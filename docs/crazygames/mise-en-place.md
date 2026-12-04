@@ -1,6 +1,6 @@
 # Mettre en place Daily Jump sur CrazyGames (lot CG0)
 
-Guide pas à pas pour Nathan, **à faire une fois**, environ **40 minutes**. **État du lot** : les étapes 0 à 4 (le serveur) sont prêtes ; les étapes 5 et 6 supposent le build du zip (`npm run crazygames -- jump`), **partie 2 du lot, pas encore faite** (`docs/crazygames/partie-2-a-faire.md`). Il suit `docs/plateforme/recette.md` (même projet Google Cloud, même organisation Turso, mêmes comptes de déploiement) : **un agent ne crée ni service, ni base, ni secret**, c'est ce guide qui dit quoi créer. Tant que rien n'est fait, les workflows `deploy-api-crazygames.yml` (appelés par `recette.yml` et par « Mettre en production ») **ne font rien et le disent dans leur résumé** : Du Jour n'est pas touché.
+Guide pas à pas pour Nathan, **à faire une fois**, environ **40 minutes**. **État du lot** : tout est prêt côté dépôt : le serveur (étapes 0 à 4) et le zip (`npm run crazygames -- jump`, étapes 5 et 6 ; règles : `docs/regles/racine/crazygames.md`). Il suit `docs/plateforme/recette.md` (même projet Google Cloud, même organisation Turso, mêmes comptes de déploiement) : **un agent ne crée ni service, ni base, ni secret**, c'est ce guide qui dit quoi créer. Tant que rien n'est fait, les workflows `deploy-api-crazygames.yml` (appelés par `recette.yml` et par « Mettre en production ») **ne font rien et le disent dans leur résumé** : Du Jour n'est pas touché.
 
 **Ce que ça crée** : deux services Cloud Run (`daily-games-api-recette`, `daily-games-api`), la même image que `cdj-api`, chacun avec **sa base Turso** et **ses secrets** ; le mode CrazyGames s'active par la variable `CRAZYGAMES_JEUX` (`jump=<identifiant du jeu>`) et ne sert que les routes d'un jeu : classement, niveau du jour, rediffusion, profil du jeu (le reste répond 404). Pourquoi un service à part, et ce que ça coûte : `docs/plateforme/couts.md` § 15 (plafond de 3 instances, quota Turso **commun** à l'organisation). Règles du mode : `docs/regles/racine/crazygames.md`.
 
@@ -59,6 +59,7 @@ Dépôt → **Settings** → **Secrets and variables** → **Actions** → **Var
 | `CG_GCP_SERVICE` · `CG_RECETTE_GCP_SERVICE` | `daily-games-api` · `daily-games-api-recette` | non (défauts) |
 | `CG_GCP_RUNTIME_SA` · `CG_RECETTE_GCP_RUNTIME_SA` | les comptes de l'étape 2 | non (défauts) |
 | `CG_RECETTE_JEUX` | un autre `jump=<gameId>` pour la recette (un second jeu « test » sur le portail) | non (défaut : `CG_JEUX`) |
+| `CG_API_URL` | l'**adresse du service de recette** (étape 4) — celle qu'écrit le zip de la PR | non (sans elle, le zip de la PR ne parle à aucun serveur) |
 | `CG_ALLOWED_ORIGINS` | origines permises, séparées par `;` | non (défaut `*` : l'identité est le jeton, jamais un cookie) |
 
 Aucun secret GitHub de plus : les secrets de fédération (`GCP_WORKLOAD_IDENTITY_PROVIDER`, `GCP_SERVICE_ACCOUNT`) servent aussi à ces workflows.
@@ -67,11 +68,11 @@ Aucun secret GitHub de plus : les secrets de fédération (`GCP_WORKLOAD_IDENTIT
 
 1. **Actions → « Deploy API CrazyGames » → Run workflow** (cible `recette`), ou simplement la prochaine fusion dans `main` (`recette.yml` l'appelle après `cdj-api-recette`).
 2. **Tu dois voir**, dans le résumé : « Service CrazyGames déployé (recette) », l'adresse du service, santé `ok`, et les deux contrôles du mode : `GET /api/amis` → **404** (les routes du portail n'existent pas) et `POST /api/cg/session` → **401** sans jeton.
-3. Note l'**adresse du service de recette** (`https://daily-games-api-recette-….run.app`) : c'est l'API du zip de test.
+3. Note l'**adresse du service de recette** (`https://daily-games-api-recette-….run.app`) : c'est l'API du zip de test : **ajoute-la comme variable `CG_API_URL`** (étape 3), puis relance le job « CrazyGames » de la PR (ou pousse un commit) pour que son zip la porte.
 
 ## Étape 5 — Essayer sur CrazyGames (10 min)
 
-1. Télécharge **`daily-jump.zip`** (artefact de la PR de CI, ou `npm run crazygames -- jump --api <adresse du service de recette>` en local) et téléverse-le dans l'**outil de test** du portail (jeu **Daily Jump**).
+1. Télécharge **`daily-jump.zip`** : l'artefact **`daily-jump-zip`** du job « CrazyGames » de la PR (page du run → *Artifacts* ; il porte l'adresse `CG_API_URL`), ou `npm run crazygames -- jump --api <adresse du service de recette>` en local (le zip est `crazygames/daily-jump.zip`) et téléverse-le dans l'**outil de test** du portail (jeu **Daily Jump**).
 2. **Invité** : joue un niveau : « Sign in to join the leaderboard » s'affiche, ton record reste sur l'appareil, pas de classement. **Connecte-toi** (bouton du portail) : ton pseudo et ta photo CrazyGames apparaissent ; finis le niveau : ta ligne est au classement, avec **ton pseudo CrazyGames**.
 3. Pas de pub dans ce lot (prévu plus tard).
 

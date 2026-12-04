@@ -1,23 +1,27 @@
-# Lot CG0 — Daily Jump sur CrazyGames, lancement d'essai (partie 1 : le serveur)
+# Lot CG0 — Daily Jump sur CrazyGames, lancement d'essai
 
-**État : partie 1 faite, partie 2 (le zip) non commencée** — arrêt propre prévu par l'énoncé. Pas à pas de Nathan : `docs/crazygames/mise-en-place.md` ; reste à faire : `docs/crazygames/partie-2-a-faire.md` ; règles : `docs/regles/racine/crazygames.md`.
-Documentation CrazyGames lue (docs.crazygames.com) : exigences techniques, exigences de gameplay, intégration des comptes, SDK HTML5 v3 (module utilisateur).
+**État : parties 1 (serveur) et 2 (zip) faites.** Pas à pas de Nathan : `docs/crazygames/mise-en-place.md` ; règles (isolation, service, build, « aucune trace », ce qu'un jeu doit faire) : `docs/regles/racine/crazygames.md`.
+Documentation CrazyGames lue (docs.crazygames.com) : exigences techniques et de gameplay, comptes, SDK HTML5 v3.
 
 ## Ce qui est fait
-- **Mode CrazyGames du serveur** (`apps/api/src/crazygames.ts`, `CRAZYGAMES_JEUX=jump=<gameId>`) : seules les routes du jeu (niveau du jour, envoi, classement, rediffusion, profil) et `POST /api/cg/session` ; **tout le reste 404** (portail, amis, groupes, retours, avatars, nouveautés, admin, identité d'appareil, autres jeux).
-- **Identité** : jeton du SDK (`getUserToken`, clé `IN_GAME_AUTH`) vérifié en **RS256** avec le JWKS de CrazyGames (gardé 6 h, relu une fois si la clé change, au plus 1 fois/min), expiration et `gameId` contrôlés ; joueur = empreinte du `userId` (**aucune table de plus**, rien à ajouter à la remise à zéro ni à l'effacement) ; pseudo relu à chaque session, photo jamais stockée ; sans jeton valide, envoi refusé (`cg_token_invalid`, `cg_wrong_game` : liste des codes et catalogues à jour).
-- **Pourquoi un service à part** (`daily-games-api`, même image que `cdj-api`) : son plafond de **3 instances** protège Du Jour d'un pic CrazyGames (et inversement : les instances sont comptées par service) ; sa base et ses secrets sont les siens. Déploiement : `deploy-api-crazygames.yml`, appelé par `recette.yml` (fusion dans main) et par « Mettre en production » (`serveur-crazygames`, mêmes jours figés) ; **sans ses variables, il saute** et le dit.
-- **Coûts** (`couts.md` § 15) : un joueur = 13 requêtes, 1 292 lignes lues, 32 écrites ; ≈ 10 400 joueurs/jour avant le plafond d'écritures du quota Turso, **commun à l'organisation** : alerte à régler par Nathan.
-- 15 tests (`apps/api/test/crazygames.test.ts`), dont l'isolation et les 404.
+- **Serveur** : mode CrazyGames (`apps/api/src/crazygames.ts`, `CRAZYGAMES_JEUX=jump=<gameId>`), jeton du SDK vérifié en RS256 (JWKS), joueur = empreinte du `userId` (aucune table de plus), tout le reste en 404 ; service Cloud Run à part (`daily-games-api`, 3 instances, même image), `deploy-api-crazygames.yml` (sans ses variables : il saute) ; coûts `couts.md` § 15 (≈ 10 400 joueurs/jour avant le plafond d'écritures Turso, quota commun : alerte à régler).
+- **Zip** : `npm run crazygames -- jump --api <service>` → `crazygames/daily-jump.zip` (0,53 Mo, 89 fichiers, chemins relatifs) ; configuration **à part** (`apps/jump/vite.crazygames.config.ts`, `apps/jump/crazygames/`), adaptateur du SDK v3 réutilisable (`packages/kit/src/crazygames/`).
+- **Dans le jeu** : « Daily Jump » ; invité = « Sign in to join the leaderboard » (`showAuthPrompt`), connecté = pseudo CrazyGames et classement (jeton en `Authorization: Bearer`) ; langue et appareil lus du SDK ; `loadingStart/Stop`, `gameplayStart/Stop` seulement en partie ; son repris au premier geste ; écran « Privacy » dans le jeu + mention au premier lancement ; ni lien vers le site, ni Discord, ni Ko-fi, ni mentions légales.
+- **Tests** : `apps/jump/test/crazygamesAucuneTrace.test.ts` (lit le zip : aucune trace, < 20 Mo, niveaux sans preuve), `packages/kit/test/crazygames.test.ts` (adaptateur), `apps/jump/crazygames/e2e/` (4 parcours : invité → connecté → classé, annonces `gameplay*`, langue et appareil, confidentialité), `apps/api/test/crazygames.test.ts` (15). Job de CI **« CrazyGames »** : zip gardé en artefact `daily-jump-zip`.
+- **Le jeu de Du Jour ne grossit pas** : les 3 024 fichiers de tous les `dist` sont identiques à l'octet avec et sans les fichiers du lot (seul `packages/kit/dist/tsconfig.tsbuildinfo` diffère, ce n'est pas un livrable) ; aucun fichier de jeu ni `vite.config.ts` modifié.
 
 ## Vérifié / non vérifié
-- Vérifié : tests unitaires du mode (clés de test, jamais le vrai JWKS), `npm run verifier`, contrôles des workflows (`securite-workflows`, tests de workflows).
-- **Non vérifié** : le déploiement réel (aucune ressource créée par un agent : le workflow n'a jamais tourné contre Google Cloud) ; la vérification contre le vrai JWKS de CrazyGames (le réseau de la session ne le permet pas, clé lue dans la documentation) ; **rien de la partie 2** : pas de zip, pas d'adaptateur du SDK, pas de test « aucune trace », pas de preuve que le jeu de Du Jour ne grossit pas (il n'a pas été touché).
+- Vérifié : tests ci-dessus, `npm run verifier`, contrôles des workflows, `npm run consignes`.
+- **Non vérifié** : le déploiement réel (aucune ressource créée par un agent) ; le vrai JWKS de CrazyGames (réseau de la session) ; **le vrai SDK dans l'outil de test de CrazyGames** (SDK factice seulement : c'est le scénario de Nathan ci-dessous) ; les 15 s de repli du chargement et le plein écran du portail.
+- **Rouge hors de ce lot, à trancher par Nathan** : le job `api-image` (smoke « DailyJump : un lot de vies accepté… 0 acceptée sur 1 ») échoue aussi sur `main` depuis le 30/11 et se reproduit sans ce lot ; non corrigé (règle d'arrêt) ; piste : `apps/api/scripts/smoke.ts` l. 285.
+- Les `CLAUDE.md` d'une session Track étaient à 30 jetons du plafond : deux commandes de la racine déplacées mot pour mot (`docs/regles/deplacements.md`).
 
-- **Rouge hors de ce lot, à trancher par Nathan** : le job `api-image` (étape « Recette — l'image démarre… », essai de bout en bout `smoke` : « DailyJump : un lot de vies accepté… 0 acceptée(s) sur 1 ») échoue **aussi sur `main`** (runs 46430020431 du 30/11 à 47265087949 du 04/12, même commit `2d03faa`) et se reproduit en local sans ce lot (chemin de Du Jour inchangé : `git diff` de `api.ts`). Non corrigé (règle d'arrêt : un échec d'une zone non touchée) ; piste : le niveau du jour n'a peut-être aucune mort dans `demoAttempts` (`apps/api/scripts/smoke.ts` l. 285).
-- Les CLAUDE.md d'une session Track étaient à 30 jetons du plafond (le job « Kit de bout en bout », qui copie le dépôt, a échoué à 54 064) : deux commandes de la racine (mise en ligne, scénario du lot 21) sont déplacées mot pour mot dans `docs/regles/racine/commandes-mise-en-ligne-et-scenario.md` (`docs/regles/deplacements.md`).
+## Pour les joueurs
+rien
+
+## Scénario pour Nathan (2 clics)
+1. PR → run de CI → *Artifacts* → **`daily-jump-zip`** → décompresse `daily-jump.zip` → téléverse-le dans l'outil de test du portail développeur CrazyGames.
+2. En invité : joue → « Sign in to join the leaderboard » ; connecte-toi, finis le niveau : **ton pseudo CrazyGames est au classement** (il faut `CG_API_URL` et le service de recette : `mise-en-place.md`).
 
 ## Décisions pour Nathan
-- Le service partage l'organisation Turso (comme demandé) : décider de l'alerte et du seuil de bascule (`couts.md` § 15).
-- CORS `*` pour le service (l'identité est le jeton, aucun cookie) ; la photo n'est pas stockée (relue du jeton à chaque session).
-- Créer ressources et variables (`mise-en-place.md`, étapes 0 à 3) ; la partie 2 est un lot à part.
+- Alerte et seuil du quota Turso commun (`couts.md` § 15) ; CORS `*` du service (l'identité est le jeton) ; publicités : hors lot.
