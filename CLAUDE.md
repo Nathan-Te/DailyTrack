@@ -26,6 +26,7 @@ Une ligne par dossier ; le texte long (contenu, particularités, Tower, Cibles) 
 | `packages/core` · `packages/clock` | socle sans logique de jeu ; jour de Paris | **partagée** | `packages/core/CLAUDE.md` · `apps/api/CLAUDE.md` « Jour de Paris » |
 | `packages/profile` · `packages/ui` · `packages/kit` · `packages/visuels` | profil commun côté client ; socle de l'interface ; briques communes côté jeu ; visuels communs (les blocs de Tower : description, dessinateurs Three.js et Canvas 2D) | **partagée** | leurs `CLAUDE.md` |
 | `packages/musique` · `musique/` | la musique commune | **partagée** | `packages/musique/CLAUDE.md`, `docs/plateforme/musique.md` |
+| `crazygames/` · `docs/crazygames/` | **CrazyGames (lot CG0)** : mode du serveur (`CRAZYGAMES_JEUX`, service `daily-games-api`), cible de build `npm run crazygames -- jump` (zip sans aucune trace de Du Jour) ; **le code CrazyGames n'entre que dans ce build** | Jump (puis d'autres) | [docs/regles/racine/crazygames.md](docs/regles/racine/crazygames.md) · `docs/crazygames/mise-en-place.md` |
 | `apps/portail` | portail « Du Jour », mentions légales, `/admin/`, nouveautés | **partagée** | `apps/portail/CLAUDE.md` |
 | `.github/workflows/`, `scripts/`, `e2e/`, `config/` | CI, recette, production ; fiches des jeux (`config/jeux/`), date du lancement | **partagée** | ce fichier, `apps/api/CLAUDE.md` « Recette » |
 | `package.json`, `package-lock.json`, `vitest.config.ts`, `tsconfig*.json`, ce fichier | configuration racine | **partagée** | ce fichier |

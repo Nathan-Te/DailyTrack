@@ -1,0 +1,216 @@
+name: Deploy API CrazyGames
+# Lot CG0 (plateforme) — le service de Daily Jump sur CrazyGames : `daily-games-api` (production) et `daily-games-api-recette` (recette), la MÊME image que `cdj-api`
+# (apps/api/Dockerfile), un autre service Cloud Run, sa propre base Turso et ses propres secrets, `CRAZYGAMES_JEUX` posée (mode CrazyGames : apps/api/src/crazygames.ts).
+# Pourquoi un service à part : son plafond d'instances (3) protège Du Jour d'un pic venu de CrazyGames ; l'inverse aussi. Pas à pas pour Nathan : docs/crazygames/mise-en-place.md.
+# Même chemin que `cdj-api` : la recette reçoit chaque fusion dans main (recette.yml), la production part par « Mettre en production » (production.yml, après `serveur`,
+# avec les mêmes jours figés : le niveau du jour est celui de Du Jour). Un agent ne crée ni service, ni base, ni secret.
+# Tant que la cible n'est pas configurée (variables ci-dessous), le job ne fait rien et le dit dans son résumé : rien ne casse, ni la recette ni le bouton.
+#
+# Variables GitHub (Settings → Secrets and variables → Actions → Variables) — en plus de GCP_PROJECT_ID / GCP_REGION et des secrets de fédération d'identité de deploy-api.yml :
+#   production : CG_TURSO_DATABASE_URL (une base à elle, dans la même organisation Turso ; son nom ne contient pas « recette »), CG_JEUX (jump=<identifiant du jeu sur CrazyGames>),
+#                CG_GCP_SERVICE (défaut daily-games-api), CG_GCP_RUNTIME_SA (défaut daily-games-runtime@…), CG_ALLOWED_ORIGINS (défaut * : aucune session, l'identité est le jeton)
+#   recette    : CG_RECETTE_TURSO_DATABASE_URL (son nom contient « recette »), CG_RECETTE_JEUX (défaut : CG_JEUX), CG_RECETTE_GCP_SERVICE (défaut daily-games-api-recette),
+#                CG_RECETTE_GCP_RUNTIME_SA (défaut daily-games-recette-runtime@…)
+# Secrets de l'API (Secret Manager, jamais ici) : production daily-games-turso-token, daily-games-rate-salt · recette daily-games-recette-turso-token, daily-games-recette-rate-salt.
+# Pas de ADMIN_TOKEN : le mode CrazyGames n'a ni administration ni route d'identité (elles répondent 404).
+on:
+  workflow_call:
+    inputs:
+      target:
+        description: "production ou recette"
+        type: string
+        required: true
+      ref:
+        description: "commit à construire (défaut : celui du workflow)"
+        type: string
+        default: ""
+      image:
+        description: "l'image déjà construite et poussée par deploy-api.yml pour ce commit (vide : ce workflow la construit)"
+        type: string
+        default: ""
+      jours:
+        description: "artefact `jours` de « Mettre en production » (mêmes jours figés que Du Jour), posé avant la construction ; vide : ceux du dépôt"
+        type: string
+        default: ""
+    outputs:
+      enabled:
+        description: "« true » si la cible est configurée et déployée"
+        value: ${{ jobs.deploy.outputs.enabled }}
+      url:
+        description: "adresse du service"
+        value: ${{ jobs.deploy.outputs.url }}
+  workflow_dispatch:
+    inputs:
+      target:
+        description: "recette (la production passe par « Mettre en production »)"
+        type: choice
+        options: [recette]
+        default: recette
+
+permissions:
+  contents: read
+  id-token: write # fédération d'identité (aucune clé longue durée)
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: ${{ inputs.target == 'production' && 'production' || 'recette' }}
+      url: ${{ steps.deploy.outputs.url }}
+    concurrency:
+      group: deploy-api-crazygames-${{ inputs.target }}
+      cancel-in-progress: false
+    outputs:
+      enabled: ${{ steps.cfg.outputs.enabled }}
+      url: ${{ steps.deploy.outputs.url }}
+    env:
+      TARGET: ${{ inputs.target }}
+      IMAGE_IN: ${{ inputs.image }}
+      JOURS: ${{ inputs.jours }}
+      GCP_PROJECT_ID: ${{ vars.GCP_PROJECT_ID }}
+      GCP_REGION: ${{ vars.GCP_REGION }}
+      PROD_AR_REPO: ${{ vars.GCP_AR_REPO }}
+      RECETTE_AR_REPO: ${{ vars.RECETTE_GCP_AR_REPO }}
+      PROD_DB: ${{ vars.CG_TURSO_DATABASE_URL }}
+      PROD_JEUX: ${{ vars.CG_JEUX }}
+      PROD_SERVICE: ${{ vars.CG_GCP_SERVICE }}
+      PROD_RUNTIME_SA: ${{ vars.CG_GCP_RUNTIME_SA }}
+      PROD_ORIGINS: ${{ vars.CG_ALLOWED_ORIGINS }}
+      DUJOUR_DB: ${{ vars.TURSO_DATABASE_URL }}
+      DUJOUR_RECETTE_DB: ${{ vars.RECETTE_TURSO_DATABASE_URL }}
+      RECETTE_DB: ${{ vars.CG_RECETTE_TURSO_DATABASE_URL }}
+      RECETTE_JEUX: ${{ vars.CG_RECETTE_JEUX }}
+      RECETTE_SERVICE: ${{ vars.CG_RECETTE_GCP_SERVICE }}
+      RECETTE_RUNTIME_SA: ${{ vars.CG_RECETTE_GCP_RUNTIME_SA }}
+      WIF_PROVIDER: ${{ secrets.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+      WIF_SERVICE_ACCOUNT: ${{ secrets.GCP_SERVICE_ACCOUNT }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: ${{ inputs.ref || github.sha }}
+
+      - name: Configuration présente ?
+        id: cfg
+        run: |
+          if [ "$TARGET" != production ] && [ "$TARGET" != recette ]; then
+            echo "::error::cible inconnue : « $TARGET » (production ou recette)"; exit 1
+          fi
+          if [ "$TARGET" = recette ]; then
+            db="$RECETTE_DB"; dbvar=CG_RECETTE_TURSO_DATABASE_URL; jeux="${RECETTE_JEUX:-$PROD_JEUX}"
+            service="${RECETTE_SERVICE:-daily-games-api-recette}"
+            runtime_sa="${RECETTE_RUNTIME_SA:-daily-games-recette-runtime@${GCP_PROJECT_ID}.iam.gserviceaccount.com}"
+            secret_prefix=daily-games-recette; max=1; origins="*"; environnement=recette
+          else
+            db="$PROD_DB"; dbvar=CG_TURSO_DATABASE_URL; jeux="$PROD_JEUX"
+            service="${PROD_SERVICE:-daily-games-api}"
+            runtime_sa="${PROD_RUNTIME_SA:-daily-games-runtime@${GCP_PROJECT_ID}.iam.gserviceaccount.com}"
+            secret_prefix=daily-games; max=3; origins="${PROD_ORIGINS:-*}"; environnement=production
+          fi
+          missing=""
+          [ -n "$GCP_PROJECT_ID" ] || missing="$missing GCP_PROJECT_ID"
+          [ -n "$db" ] || missing="$missing $dbvar"
+          [ -n "$jeux" ] || missing="$missing CG_JEUX"
+          [ -n "$WIF_PROVIDER" ] && [ -n "$WIF_SERVICE_ACCOUNT" ] || missing="$missing (GCP_WORKLOAD_IDENTITY_PROVIDER + GCP_SERVICE_ACCOUNT)"
+          if [ -n "$missing" ]; then
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "### Service CrazyGames ($TARGET) : non configuré, étape sautée" >> "$GITHUB_STEP_SUMMARY"
+            echo "Il manque :$missing. Voir docs/crazygames/mise-en-place.md. Du Jour n'est pas concerné." >> "$GITHUB_STEP_SUMMARY"
+            echo "::notice title=Service CrazyGames non configuré::il manque :$missing (docs/crazygames/mise-en-place.md)"
+            exit 0
+          fi
+          # Les mêmes garde-fous que deploy-api.yml : jamais la base de recette en production, ni l'inverse, ni la base de Du Jour.
+          dbname="$(printf '%s' "$db" | sed -E 's#^[a-z]+://##; s#[/:?].*$##; s#\..*$##' | tr '[:upper:]' '[:lower:]')"
+          if [ "$TARGET" = recette ]; then
+            case "$dbname" in *recette*) ;; *) echo "::error title=Base de recette mal branchée::CG_RECETTE_TURSO_DATABASE_URL vise « $dbname », dont le nom ne contient pas « recette »."; exit 1 ;; esac
+          else
+            case "$dbname" in *recette*) echo "::error title=Base de production mal branchée::CG_TURSO_DATABASE_URL vise « $dbname », une base de recette."; exit 1 ;; esac
+          fi
+          # La base de Du Jour est celle des variables de deploy-api.yml : celle-ci doit être une autre (isolation totale).
+          for autre in "$DUJOUR_DB" "$DUJOUR_RECETTE_DB"; do
+            if [ -n "$autre" ] && [ "$autre" = "$db" ]; then echo "::error title=Base partagée::la base du service CrazyGames est celle de Du Jour : elle doit être une base à part (docs/crazygames/mise-en-place.md, étape 1)."; exit 1; fi
+          done
+          printf '%s' "$jeux" | grep -Eq '^[a-z][a-z0-9]*=[A-Za-z0-9_-]{1,64}(,[a-z][a-z0-9]*=[A-Za-z0-9_-]{1,64})*$' || { echo "::error::CG_JEUX : « jump=<identifiant> » attendu (séparés par des virgules)"; exit 1; }
+          region="${GCP_REGION:-europe-west1}"
+          if [ "$TARGET" = recette ]; then repo="${RECETTE_AR_REPO:-cdj-recette}"; else repo="${PROD_AR_REPO:-cdj}"; fi
+          sha="$(git rev-parse HEAD)"
+          image="$IMAGE_IN"
+          if [ -z "$image" ]; then
+            tag="$sha"; [ -z "$JOURS" ] || tag="${sha}-f${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+            image="${region}-docker.pkg.dev/${GCP_PROJECT_ID}/${repo}/api:cg-${tag}"
+          fi
+          {
+            echo "enabled=true"
+            echo "region=$region"
+            echo "service=$service"
+            echo "db=$db"
+            echo "jeux=$jeux"
+            echo "image=$image"
+            echo "construire=$([ -z "$IMAGE_IN" ] && echo true || echo false)"
+            echo "runtime_sa=$runtime_sa"
+            echo "origins=$origins"
+            echo "max=$max"
+            echo "sha=$sha"
+            echo "environnement=$environnement"
+            echo "secret_prefix=$secret_prefix"
+          } >> "$GITHUB_OUTPUT"
+
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        if: steps.cfg.outputs.enabled == 'true' && steps.cfg.outputs.construire == 'true' && inputs.jours != ''
+        with:
+          name: ${{ inputs.jours }}
+          path: ${{ runner.temp }}/jours
+      - name: Les jours de la mise en production
+        if: steps.cfg.outputs.enabled == 'true' && steps.cfg.outputs.construire == 'true' && inputs.jours != ''
+        run: node scripts/mise-en-production.mjs poser-jours "$RUNNER_TEMP/jours" --resume "$GITHUB_STEP_SUMMARY"
+
+      - name: Authentification Google Cloud (fédération d'identité)
+        if: steps.cfg.outputs.enabled == 'true'
+        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
+        with:
+          workload_identity_provider: ${{ secrets.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ secrets.GCP_SERVICE_ACCOUNT }}
+
+      - name: Outils Google Cloud
+        if: steps.cfg.outputs.enabled == 'true'
+        uses: google-github-actions/setup-gcloud@aa5489c8933f4cc7a4f7d45035b3b1440c9c10db # v3.0.1
+
+      # La même image que cdj-api quand deploy-api.yml vient de la pousser (`image`) ; sinon (lancement seul) elle est construite ici.
+      - name: Construire et pousser l'image
+        if: steps.cfg.outputs.enabled == 'true' && steps.cfg.outputs.construire == 'true'
+        run: |
+          gcloud auth configure-docker "${{ steps.cfg.outputs.region }}-docker.pkg.dev" --quiet
+          docker build -f apps/api/Dockerfile -t "${{ steps.cfg.outputs.image }}" .
+          docker push "${{ steps.cfg.outputs.image }}"
+
+      # gcloud directement (comme la recette de deploy-api.yml) : la virgule sépare les variables ; CRAZYGAMES_JEUX en contient (« jump=1,tower=2 ») : séparateur choisi (^|^).
+      # Bornes du coût : 0 instance au repos ; 3 au plus en production (1 en recette) ; 1 vCPU, 1 Gio, 40 requêtes à la fois (comme cdj-api).
+      - name: Déployer sur Cloud Run
+        id: deploy
+        if: steps.cfg.outputs.enabled == 'true'
+        run: |
+          service="${{ steps.cfg.outputs.service }}"
+          region="${{ steps.cfg.outputs.region }}"
+          prefix="${{ steps.cfg.outputs.secret_prefix }}"
+          envs="^|^ENVIRONMENT=${{ steps.cfg.outputs.environnement }}|TURSO_DATABASE_URL=${{ steps.cfg.outputs.db }}|ALLOWED_ORIGINS=${{ steps.cfg.outputs.origins }}|TRUST_PROXY=1|GIT_SHA=${{ steps.cfg.outputs.sha }}|CRAZYGAMES_JEUX=${{ steps.cfg.outputs.jeux }}"
+          gcloud run deploy "$service" --region "$region" --image "${{ steps.cfg.outputs.image }}" --quiet \
+            --set-env-vars="$envs" \
+            --set-secrets="TURSO_AUTH_TOKEN=${prefix}-turso-token:latest,RATE_SALT=${prefix}-rate-salt:latest" \
+            --allow-unauthenticated --min-instances=0 --max-instances=${{ steps.cfg.outputs.max }} --cpu=1 --memory=1Gi --concurrency=40 --timeout=30 --port=8080 \
+            --service-account="${{ steps.cfg.outputs.runtime_sa }}"
+          echo "url=$(gcloud run services describe "$service" --region "$region" --format='value(status.url)')" >> "$GITHUB_OUTPUT"
+
+      - name: Vérifier la santé et le mode CrazyGames
+        if: steps.cfg.outputs.enabled == 'true'
+        run: |
+          url="${{ steps.deploy.outputs.url }}"
+          curl --fail --silent --show-error --retry 5 --retry-delay 3 --retry-all-errors "$url/api/health" | tee health.json
+          jq -e '.ok == true and .db == "ok"' health.json
+          # Le mode CrazyGames : les routes du portail n'existent pas (404) et la route de session répond (401 sans jeton, jamais 404).
+          [ "$(curl -s -o /dev/null -w '%{http_code}' "$url/api/amis")" = 404 ] || { echo "::error::le service répond sur une route du portail : le mode CrazyGames n'est pas actif"; exit 1; }
+          [ "$(curl -s -o /dev/null -w '%{http_code}' -X POST "$url/api/cg/session")" = 401 ] || { echo "::error::/api/cg/session ne répond pas 401 sans jeton"; exit 1; }
+          {
+            echo "### Service CrazyGames déployé (${TARGET})"
+            echo "- Adresse : $url"
+            echo "- Santé : \`$url/api/health\` · session : \`POST $url/api/cg/session\` (401 sans jeton)"
+            echo "- Commit : \`$(git rev-parse --short HEAD)\`${JOURS:+ + jours figés de la mise en production}"
+          } >> "$GITHUB_STEP_SUMMARY"

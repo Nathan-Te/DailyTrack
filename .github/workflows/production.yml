@@ -571,6 +571,21 @@ jobs:
       bascule_le: ${{ needs.verifier.outputs.bascule_le }}
     secrets: inherit
 
+  # Lot CG0 : le service de Daily Jump sur CrazyGames (daily-games-api), la même image et les mêmes jours figés que `cdj-api`, juste après lui. Sans ses variables
+  # (docs/crazygames/mise-en-place.md), il ne fait rien. Rien n'en dépend : un échec ici ne touche ni le site de Du Jour ni l'étiquette, et se voit dans le run.
+  serveur-crazygames:
+    needs: [verifier, serveur]
+    if: ${{ !cancelled() && needs.serveur.result == 'success' && needs.serveur.outputs.enabled == 'true' }}
+    permissions:
+      contents: read
+      id-token: write
+    uses: ./.github/workflows/deploy-api-crazygames.yml
+    with:
+      target: production
+      ref: ${{ needs.verifier.outputs.sha }}
+      image: ${{ needs.serveur.outputs.image }}
+    secrets: inherit
+
   site:
     needs: [verifier, serveur]
     if: ${{ !cancelled() && needs.serveur.result == 'success' }}
