@@ -62,6 +62,7 @@ const CORS = { "access-control-allow-origin": "*", "access-control-allow-headers
 /** Le serveur du jeu fictif : refuse sans jeton (comme le vrai : `cg_token_invalid`), accepte un envoi avec jeton et rend un classement où le joueur est premier. */
 export async function brancherApi(context: BrowserContext, ticksDe: () => number): Promise<JournalApi> {
   const journal: JournalApi = { requetes: [] };
+  let envoye: { ticks: number; date: string; levelId: string } | null = null; // le classement du jour : vide jusqu'à l'envoi, puis le joueur y est premier
   const json = (route: Route, status: number, corps: unknown) => route.fulfill({ status, contentType: "application/json", headers: CORS, body: JSON.stringify(corps) });
   await context.route(`${API}/**`, async (route) => {
     const q: Request = route.request();
@@ -73,10 +74,23 @@ export async function brancherApi(context: BrowserContext, ticksDe: () => number
     if (chemin === "/api/jump/submit") {
       const corps = q.postDataJSON() as { date: string; levelId: string };
       const ticks = ticksDe();
+      envoye = { ticks, date: corps.date, levelId: corps.levelId };
       const moi = { rank: 1, name: "Zoe", ticks, deaths: 0, medal: null as null, ref: "0123456789ab" };
       return json(route, 200, {
         accepted: true, date: corps.date, levelId: corps.levelId, ticks, deaths: 0, improved: true, bestTicks: ticks, bestDeaths: 0, medal: null, rank: 1, participants: 1,
         board: { date: corps.date, open: true, participants: 1, levelId: corps.levelId, top: [moi], me: moi },
+      });
+    }
+    const jour = /^\/api\/jump\/day\/([^/]+)\/bundle$/.exec(chemin);
+    if (jour) {
+      // La lecture regroupée du jour (le jeu la relit à l'arrivée) : le même classement que la réponse de l'envoi, pour que l'écran ne dépende pas de l'ordre des deux.
+      const date = jour[1]!;
+      const moi = envoye ? { rank: 1, name: "Zoe", ticks: envoye.ticks, deaths: 0, medal: null as null, ref: "0123456789ab" } : null;
+      return json(route, 200, {
+        date, open: true,
+        board: { date, open: true, participants: moi ? 1 : 0, levelId: envoye?.levelId ?? null, top: moi ? [moi] : [], me: moi },
+        ghost: null,
+        deaths: { date, levelId: envoye?.levelId ?? null, open: true, players: 0, deaths: 0, tiles: [] },
       });
     }
     if (chemin === "/api/jump/lives") return json(route, 200, { accepted: 0, received: 0, duplicates: 0, invalid: 0, notDeath: 0, overCap: 0, dayCount: 0, cap: 30, results: [], message: "" });
