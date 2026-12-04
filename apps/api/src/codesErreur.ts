@@ -40,6 +40,10 @@ export const CODES_ERREUR = {
   game_unavailable: { status: 404, sens: "Interrupteur des jeux (lot P) : ce jeu n'est pas ouvert au public (état `off`, ou `preview` sans la bonne clé d'aperçu dans l'en-tête X-Preview-Key) ; l'envoi ou la lecture est refusé." },
   invalid_cursor: { status: 400, sens: "Portail, nouveautés (lot N2) : `avant` n'est pas au format AAAA-MM-JJ.<n>." },
 
+  // --- Mode CrazyGames (lot CG0) ---------------------------------------------------------------------------
+  cg_token_invalid: { status: 401, sens: "Mode CrazyGames (lot CG0) : jeton du SDK absent (pour un envoi), mal formé, d'une autre signature que celle de CrazyGames ou expiré." },
+  cg_wrong_game: { status: 403, sens: "Mode CrazyGames (lot CG0) : le jeton est valide, mais son `gameId` n'est pas celui du jeu visé (un jeton d'un autre jeu ne donne aucun accès)." },
+
   // --- Jours, circuits et niveaux ----------------------------------------------------------------------------
   invalid_date: { status: 400, sens: "Date illisible (AAAA-MM-JJ attendue)." },
   invalid_view: { status: 400, sens: "Portail, classement du jour : `vue` n'est ni `cumul` ni le dossier d'un jeu qui existe ce jour-là (lot A1)." },

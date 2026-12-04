@@ -16,6 +16,8 @@ import { lireListeAdresses } from "./adminGoogle";
  *   GIT_SHA, K_REVISION, K_SERVICE : posées par le déploiement / Cloud Run
  *   Lot N1 (panneau d'administration, `/admin/`) : ADMIN_GOOGLE_CLIENT_ID (identifiant client OAuth, public) · ADMIN_EMAILS (secret `cdj-admin-emails` : adresses permises) ·
  *   ADMIN_SESSION_KEY (secret `cdj-admin-session-key`, 32 caractères au moins) · RELEASE_TAG (étiquette `prod-…` de la mise en production) ·
+ *   Lot CG0 (mode CrazyGames, service à part) : CRAZYGAMES_JEUX (`jump=<identifiant du jeu sur CrazyGames>`, plusieurs séparés par des virgules : active le mode) ·
+ *   CRAZYGAMES_JWKS_URL (autre adresse des clés : recette et local seulement) · CRAZYGAMES_JWKS_TEST (clés en JSON, **tests locaux et CI seulement — refusée en ligne**)
  *   ADMIN_FAKE_VERIFIER=1 : vérificateur factice, **tests locaux et CI seulement — le serveur refuse de démarrer en production et en recette s'il la voit**
  *
  * Règle des noms de base (lot R1) : en `recette`, le nom de la base doit contenir « recette » ; en `production`, il ne doit pas le contenir.
@@ -48,6 +50,8 @@ export interface ServerConfig {
   revision?: string;
   /** Lot R8 : la journée n° 1 réglée par `LANCEMENT_PREMIER_JOUR` (jours depuis 1970) ; absent : la date de `config/lancement.json`. */
   premierJourDuJour?: number;
+  /** Lot CG0 : le mode CrazyGames (service à part) ; absent : le serveur de Du Jour. */
+  crazygames?: ConfigCrazyGamesServeur;
   /** Lot N1 : le panneau d'administration (voir `ApiOptions.admin`). */
   admin: {
     clientId?: string;
@@ -61,7 +65,28 @@ export interface ServerConfig {
   };
 }
 
+/** Lot CG0 : le mode CrazyGames (`CRAZYGAMES_JEUX`), absent : le serveur de Du Jour. */
+export interface ConfigCrazyGamesServeur {
+  jeux: Record<string, string>;
+  jwksUrl?: string;
+  jwksFixe?: unknown;
+}
+
 export class ConfigError extends Error {}
+
+/** Lot CG0 : `jump=20267,tower=20268` → `{ jump: "20267", tower: "20268" }` ; chaque jeu une seule fois, identifiant fait de lettres, chiffres, `_` et `-`. */
+export function lireJeuxCrazyGames(brut: string | undefined): Record<string, string> | undefined {
+  const texte = brut?.trim();
+  if (!texte) return undefined;
+  const jeux: Record<string, string> = {};
+  for (const part of texte.split(/[,;\s]+/).filter(Boolean)) {
+    const m = /^([a-z][a-z0-9]*)=([A-Za-z0-9_-]{1,64})$/.exec(part);
+    if (!m) throw new ConfigError(`CRAZYGAMES_JEUX : « ${part} » n'est pas de la forme <jeu>=<identifiant du jeu sur CrazyGames> (jump=20267).`);
+    if (m[1]! in jeux) throw new ConfigError(`CRAZYGAMES_JEUX : le jeu « ${m[1]} » est donné deux fois.`);
+    jeux[m[1]!] = m[2]!;
+  }
+  return jeux;
+}
 
 /** Lot R7 : ce que le journal de démarrage dit d'un `ADMIN_TOKEN` faible (jamais sa valeur) ; `null` : rien à dire (absent, ou d'au moins 32 caractères). */
 export function adminTokenWarning(token: string | undefined): string | null {
@@ -206,6 +231,28 @@ export function readConfig(env: Env): ServerConfig {
   if (fakeVerifier && (production || recette || environment !== "local" || onCloudRun)) {
     throw new ConfigError("ADMIN_FAKE_VERIFIER est réglée alors que le serveur tourne en production ou en recette : ce vérificateur factice accepterait n'importe quelle connexion au panneau d'administration. Il sert aux essais locaux et à la CI, jamais en ligne. Supprime la variable.");
   }
+  // Lot CG0 : le mode CrazyGames. Les clés de test et une autre adresse de clés ne servent jamais en ligne : un jeton signé par qui l'on veut ouvrirait n'importe quel compte.
+  const cgJeux = lireJeuxCrazyGames(env.CRAZYGAMES_JEUX);
+  let crazygames: ConfigCrazyGamesServeur | undefined;
+  const cgJwksUrl = env.CRAZYGAMES_JWKS_URL?.trim() || undefined;
+  const cgJwksTest = env.CRAZYGAMES_JWKS_TEST?.trim() || undefined;
+  if (cgJwksUrl || cgJwksTest) {
+    if (!cgJeux) throw new ConfigError("CRAZYGAMES_JWKS_URL / CRAZYGAMES_JWKS_TEST sans CRAZYGAMES_JEUX : le mode CrazyGames n'est pas actif.");
+    if (environment === "production" || (onCloudRun && !recette)) throw new ConfigError("CRAZYGAMES_JWKS_URL et CRAZYGAMES_JWKS_TEST sont réglées alors que le serveur tourne en production : les clés qui signent les jetons sont celles de CrazyGames, jamais une variable. Supprime-les.");
+    if (cgJwksTest && (production || recette || onCloudRun)) throw new ConfigError("CRAZYGAMES_JWKS_TEST est réglée alors que le serveur tourne en ligne : elle accepterait des jetons signés par n'importe qui. Elle sert aux essais locaux et à la CI, jamais en ligne. Supprime la variable.");
+    if (cgJwksUrl && !/^https:\/\/[^\s/]+(\/\S*)?$/.test(cgJwksUrl)) throw new ConfigError("CRAZYGAMES_JWKS_URL : une adresse https:// attendue.");
+  }
+  if (cgJeux) {
+    let jwksFixe: unknown;
+    if (cgJwksTest) {
+      try {
+        jwksFixe = JSON.parse(cgJwksTest);
+      } catch {
+        throw new ConfigError("CRAZYGAMES_JWKS_TEST : un JSON (JWKS) attendu.");
+      }
+    }
+    crazygames = { jeux: cgJeux, jwksUrl: cgJwksUrl, jwksFixe };
+  }
   const avertissements: string[] = [];
   const clientId = env.ADMIN_GOOGLE_CLIENT_ID?.trim() || undefined;
   if (clientId && !/^[A-Za-z0-9._-]{8,120}\.apps\.googleusercontent\.com$/.test(clientId)) {
@@ -235,6 +282,7 @@ export function readConfig(env: Env): ServerConfig {
     testClockOffsetMs,
     revision: env.K_REVISION ?? env.GIT_SHA,
     premierJourDuJour,
+    crazygames,
     admin: { clientId, emails, sessionKey: sessionKey && sessionKey.length >= 32 ? sessionKey : undefined, fakeVerifier, releaseTag, commit, avertissements },
   };
 }
