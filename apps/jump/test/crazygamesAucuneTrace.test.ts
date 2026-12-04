@@ -11,6 +11,8 @@ import { ZIP_MAX_OCTETS, lireZip } from "../../../scripts/crazygames.mjs";
 // Le test lit le zip **lui-même** (celui que la CI garde en pièce jointe : `CRAZYGAMES_ZIP=<chemin>` ; sans cette variable, il le construit dans un dossier temporaire, en une ou deux secondes).
 // Règles : docs/regles/racine/crazygames.md.
 const RACINE = join(__dirname, "../../..");
+/** L'adresse du serveur du jeu que le zip porte : `CRAZYGAMES_API` quand la CI donne le zip, sinon celle de la construction du test. */
+const API = process.env.CRAZYGAMES_API ?? "https://api.exemple.invalid";
 let dossier = "";
 let fichiers: Map<string, Buffer>;
 let octets = 0;
@@ -19,7 +21,7 @@ beforeAll(async () => {
   let zip = process.env.CRAZYGAMES_ZIP;
   if (!zip) {
     dossier = mkdtempSync(join(tmpdir(), "cg-zip-"));
-    const r = spawnSync("node", ["scripts/crazygames.mjs", "jump", "--api", "https://api.exemple.invalid", "--sortie", dossier], { cwd: RACINE, encoding: "utf8" });
+    const r = spawnSync("node", ["scripts/crazygames.mjs", "jump", "--api", API, "--sortie", dossier], { cwd: RACINE, encoding: "utf8" });
     expect(r.status, r.stderr).toBe(0);
     zip = join(dossier, "daily-jump.zip");
   }
@@ -72,11 +74,12 @@ describe("le zip de Daily Jump (lot CG0)", () => {
     expect(html).toMatch(/<title[^>]*>Daily Jump<\/title>/);
     expect(html).toMatch(/<html lang="en"/);
     const js = [...fichiers].filter(([n]) => n.endsWith(".js")).map(([, c]) => c.toString("utf8")).join("\n");
-    expect(js).toContain("api.exemple.invalid"); // l'adresse du serveur du jeu vient de la construction
+    expect(js).toContain(API); // l'adresse du serveur du jeu vient de la construction
     expect(js).toContain("sdk.crazygames.com");
     const adresses = new Set([...js.matchAll(/https?:\/\/[a-z0-9.-]+/gi)].map((m) => m[0].toLowerCase().replace(/^https?:\/\//, "")));
     // Les adresses de la liste sont des références dans les commentaires et les espaces de noms des bibliothèques (Three.js) : aucune n'est appelée ; le jeu n'appelle que son serveur et le SDK.
-    const permises = (h: string) => /(^|\.)(w3\.org|exemple\.invalid|crazygames\.com|threejs\.org|github\.com|mozilla\.org|reactjs\.org|developer\.mozilla\.org|www\.khronos\.org|jcgt\.org|fonts\.gstatic\.com|localhost)$/.test(h) || h === "localhost";
+    const serveur = new URL(API).host;
+    const permises = (h: string) => h === serveur || /(^|\.)(w3\.org|exemple\.invalid|crazygames\.com|threejs\.org|github\.com|mozilla\.org|reactjs\.org|developer\.mozilla\.org|www\.khronos\.org|jcgt\.org|fonts\.gstatic\.com|localhost)$/.test(h) || h === "localhost";
     expect([...adresses].filter((h) => !permises(h))).toEqual([]);
   });
 });

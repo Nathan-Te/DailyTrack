@@ -2,7 +2,8 @@ import type { BrowserContext, Request, Route } from "@playwright/test";
 
 // Lot CG0 — un SDK de CrazyGames factice et un serveur du jeu fictif, pour l'e2e du build. Le SDK est le script que le jeu charge depuis `sdk.crazygames.com` (intercepté) ; il garde le joueur
 // connecté dans `sessionStorage` (une page rechargée retrouve son compte, comme sur la plateforme) et note chaque appel dans `window.__cg`.
-export const API = "https://api-cg.invalid";
+/** L'adresse du serveur du jeu que le zip porte (`CRAZYGAMES_API` quand la CI donne le zip de l'artefact, sinon l'adresse fictive du zip construit par `serveur.mjs`). */
+export const API = process.env.CRAZYGAMES_API ?? "https://api-cg.invalid";
 
 export interface Appels {
   sdk: string[];

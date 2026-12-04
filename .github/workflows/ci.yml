@@ -384,6 +384,7 @@ jobs:
       - name: Aucune trace de Du Jour dans le zip, adaptateur du SDK
         env:
           CRAZYGAMES_ZIP: ${{ github.workspace }}/crazygames/daily-jump.zip
+          CRAZYGAMES_API: ${{ vars.CG_API_URL || 'https://api-cg.invalid' }}
         run: npx vitest run --project sqlite apps/jump/test/crazygamesAucuneTrace.test.ts packages/kit/test/crazygames.test.ts
       - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         id: browsers
@@ -416,6 +417,7 @@ jobs:
       - name: e2e du zip (SDK et serveur factices)
         env:
           CRAZYGAMES_ZIP: ${{ github.workspace }}/crazygames/daily-jump.zip
+          CRAZYGAMES_API: ${{ vars.CG_API_URL || 'https://api-cg.invalid' }}
           CI: "true"
         run: npm run e2e:crazygames
 

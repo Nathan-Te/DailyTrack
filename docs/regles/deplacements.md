@@ -227,3 +227,4 @@ Chaque ligne : où la règle était, son titre, sa nouvelle place. Le texte est 
 | `packages/kit/CLAUDE.md` | le bilan de la partie, les dessins de « Comment jouer » et l'ouverture en haut (lot PG2) | `docs/regles/kit/bilan-et-aide-lot-pg2.md` |
 | `CLAUDE.md` | « Commandes » : Relecture du site (lot QA1), lot O1 | `docs/regles/racine/relecture-du-site.md` |
 | `CLAUDE.md` | « Commandes » : Mise en ligne (lot 28) et Scénario du lot 21 (lot CG0) | `docs/regles/racine/commandes-mise-en-ligne-et-scenario.md` |
+| `CLAUDE.md` | « Mentions légales et confidentialité » : règle de fidélité (détail) (lot CG0) | `docs/regles/racine/mentions-legales-fidelite.md` |

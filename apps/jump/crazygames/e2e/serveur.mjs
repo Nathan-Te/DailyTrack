@@ -13,7 +13,7 @@ const RACINE = resolve(dirname(fileURLToPath(import.meta.url)), "../../../..");
 const temp = mkdtempSync(join(tmpdir(), "cg-e2e-"));
 let zip = process.env.CRAZYGAMES_ZIP;
 if (!zip) {
-  const r = spawnSync("node", ["scripts/crazygames.mjs", "jump", "--api", "https://api-cg.invalid", "--sortie", temp], { cwd: RACINE, stdio: ["ignore", "ignore", "inherit"] });
+  const r = spawnSync("node", ["scripts/crazygames.mjs", "jump", "--api", process.env.CRAZYGAMES_API ?? "https://api-cg.invalid", "--sortie", temp], { cwd: RACINE, stdio: ["ignore", "ignore", "inherit"] });
   if (r.status !== 0) process.exit(r.status ?? 1);
   zip = join(temp, "daily-jump.zip");
 }
