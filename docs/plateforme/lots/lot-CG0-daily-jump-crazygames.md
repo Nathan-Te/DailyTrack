@@ -14,6 +14,9 @@ Documentation CrazyGames lue (docs.crazygames.com) : exigences techniques, exige
 - Vérifié : tests unitaires du mode (clés de test, jamais le vrai JWKS), `npm run verifier`, contrôles des workflows (`securite-workflows`, tests de workflows).
 - **Non vérifié** : le déploiement réel (aucune ressource créée par un agent : le workflow n'a jamais tourné contre Google Cloud) ; la vérification contre le vrai JWKS de CrazyGames (le réseau de la session ne le permet pas, clé lue dans la documentation) ; **rien de la partie 2** : pas de zip, pas d'adaptateur du SDK, pas de test « aucune trace », pas de preuve que le jeu de Du Jour ne grossit pas (il n'a pas été touché).
 
+- **Rouge hors de ce lot, à trancher par Nathan** : le job `api-image` (étape « Recette — l'image démarre… », essai de bout en bout `smoke` : « DailyJump : un lot de vies accepté… 0 acceptée(s) sur 1 ») échoue **aussi sur `main`** (runs 46430020431 du 30/11 à 47265087949 du 04/12, même commit `2d03faa`) et se reproduit en local sans ce lot (chemin de Du Jour inchangé : `git diff` de `api.ts`). Non corrigé (règle d'arrêt : un échec d'une zone non touchée) ; piste : le niveau du jour n'a peut-être aucune mort dans `demoAttempts` (`apps/api/scripts/smoke.ts` l. 285).
+- Les CLAUDE.md d'une session Track étaient à 30 jetons du plafond (le job « Kit de bout en bout », qui copie le dépôt, a échoué à 54 064) : deux commandes de la racine (mise en ligne, scénario du lot 21) sont déplacées mot pour mot dans `docs/regles/racine/commandes-mise-en-ligne-et-scenario.md` (`docs/regles/deplacements.md`).
+
 ## Décisions pour Nathan
 - Le service partage l'organisation Turso (comme demandé) : décider de l'alerte et du seuil de bascule (`couts.md` § 15).
 - CORS `*` pour le service (l'identité est le jeton, aucun cookie) ; la photo n'est pas stockée (relue du jeton à chaque session).
