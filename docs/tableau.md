@@ -8,7 +8,7 @@
 
 | Zone | Fiche | Dernier lot | Passation |
 |---|---|---|---|
-| **Plateforme** | — | CG1 — Daily Jump sur CrazyGames : la… (05/12) | 05/12 |
+| **Plateforme** | — | D5 — le smoke des vies de Jump (05/12) | 05/12 |
 | **Track** | jour · `on` | R17 (Track, CI) — le test du Salon serveur… (18/11) | 20/11 |
 | **Jump** | jour · `on` | 33 — Incident du 06/11/2026 : le niveau du… (06/11) | 20/11 |
 | **Tower** | arcade · `off` | T9 — Les visuels : décors, bonus et malus,… (02/11) | 20/11 |
@@ -21,7 +21,7 @@
 | **Pile poil** | party · `off` | PA2 — « Pile poil », le premier jeu Party… (22/11) | 22/11 |
 
 ## Plateforme
-- **Dernier lot** : CG1 — Daily Jump sur CrazyGames : la musique, le son coupé, la fête, le zip de production — 05/12 (`lot-CG1-daily-jump-crazygames-suite.md`).
+- **Dernier lot** : D5 — le smoke des vies de Jump — 05/12 (`lot-D5-smoke-vies-jump.md`).
 - **Passation** : mise à jour le 05/12 (`docs/plateforme/passation.md`).
 - **Où on en est** :
   - Plateforme (portail, serveur `apps/api`, socle, kit, recette, production) ; dernier README de lot : CG1 (05/12) : la musique de Jump dans le build CrazyGames, `muteAudio` et `happytime`, le workflow « Zip CrazyGames » (jeu de production, fichiers à téléverser) ; avant : CG0 (04/12) : le mode CrazyGames du serveur (service `daily-games-api`, jeton RS256 du SDK), son déploiement (`deploy-api-crazygames.yml`), les coûts, la mise en place, et le **build du zip de Daily Jump** (`npm run crazygames -- jump`, adaptateur du SDK `@cdj/kit/crazygames`, test « aucune trace », job de CI « CrazyGames » : `docs/regles/racine/crazygames.md`).
