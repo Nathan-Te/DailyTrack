@@ -26,7 +26,7 @@ export default defineConfig({
           name: "libsql",
           testTimeout: DELAI_TEST_MS,
           include: ["apps/api/test/**/*.test.ts"],
-          exclude: ["apps/api/test/portailDemo.test.ts", "apps/api/test/jumpHistory.test.ts", "apps/api/test/classementDemo.test.ts"],
+          exclude: ["apps/api/test/portailDemo.test.ts", "apps/api/test/jumpHistory.test.ts", "apps/api/test/classementDemo.test.ts", "apps/api/test/smokeMortsJump.test.ts"],
           env: { CDJ_TEST_DB: "libsql" },
         },
       },
