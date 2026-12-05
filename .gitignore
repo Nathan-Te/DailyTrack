@@ -26,4 +26,7 @@ musique/pistes/*
 
 # Lot CG0 : le build CrazyGames (apps/jump/dist-crazygames) et son zip (crazygames/) se produisent par `npm run crazygames`
 dist-crazygames/
-/crazygames/
+# Lot CG2 : `crazygames/` ne garde que les sources des vidéos d'aperçu (`crazygames/<jeu>/` : couvertures, montage) ; les vidéos et la construction vidéo se produisent par `npm run crazygames:video`
+/crazygames/*
+!/crazygames/jump/
+dist-video/

@@ -1,0 +1,65 @@
+name: Vidéos CrazyGames
+# Lot CG2 (plateforme) — les deux vidéos d'aperçu que le formulaire de CrazyGames exige (paysage 1920 × 1080 et portrait 1080 × 1620, 18 s, H.264 sans son), et leur planche
+# de contrôle (une image par seconde). Lancé à la main par Nathan ; ne déploie rien, ne crée ni ressource ni secret, n'écrit rien dans le dépôt : il construit le jeu en mode vidéo
+# (hors production, jamais publié), rend les passages image par image et met les fichiers dans l'artefact `daily-jump-videos`, à téléverser à la main dans le formulaire.
+# Les passages : `crazygames/jump/video/montage.json` (pour en changer : modifier ce fichier, puis relancer). Règles : docs/regles/racine/crazygames.md, « Les vidéos d'aperçu (lot CG2) ».
+on:
+  workflow_dispatch:
+    inputs:
+      jeu:
+        description: "Le jeu (un jeu de plus : son option ici et sa ligne dans scripts/crazygames-video.mjs)."
+        type: choice
+        options: [jump]
+        default: jump
+      choisir:
+        description: "Refaire le choix automatique des passages (sinon : ceux de montage.json). Le nouveau choix est dans l'artefact (montage.json), à recopier dans le dépôt s'il convient."
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  videos:
+    name: Vidéos CrazyGames
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Chromium et ffmpeg
+        # apt borné (règle « Les installations de la CI ne se tuent pas, elles se bornent par apt », docs/regles/racine/tests-et-ci.md)
+        timeout-minutes: 15
+        run: |
+          printf 'Acquire::Retries "3";\nAcquire::http::Timeout "30";\nAcquire::https::Timeout "30";\n' | sudo tee /etc/apt/apt.conf.d/99-borne > /dev/null
+          npx playwright install --with-deps chromium
+          if ! command -v ffmpeg > /dev/null; then sudo apt-get install -y --no-install-recommends ffmpeg; fi
+          ffmpeg -version | head -1
+      - name: Rendre les vidéos
+        env:
+          JEU: ${{ inputs.jeu }}
+          CHOISIR: ${{ inputs.choisir }}
+        run: |
+          options=""
+          if [ "$CHOISIR" = "true" ]; then options="--choisir"; fi
+          npm run crazygames:video -- "$JEU" $options | tee "$RUNNER_TEMP/videos.txt"
+          cp "crazygames/$JEU/video/montage.json" "crazygames/daily-$JEU-videos/montage.json"
+          {
+            echo "### Vidéos CrazyGames ($JEU)"
+            echo
+            echo '```'
+            grep -E '^(Montage|  [a-z]|daily-|Attention)' "$RUNNER_TEMP/videos.txt" || true
+            echo '```'
+            echo
+            echo "Artefact **daily-$JEU-videos** : les deux MP4 à téléverser dans le formulaire de CrazyGames, leur planche de contrôle (une image par seconde), \`rapport.json\` et le \`montage.json\` utilisé."
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: daily-${{ inputs.jeu }}-videos
+          path: crazygames/daily-${{ inputs.jeu }}-videos/
+          if-no-files-found: error
+          retention-days: 14

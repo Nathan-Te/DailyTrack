@@ -258,3 +258,4 @@ Jump se branche par `@cdj/kit` (`packages/kit/CLAUDE.md`) et **ne recopie plus**
 
 ## Build CrazyGames (lot CG0)
 Build à part (`npm run crazygames -- jump`) : **aucun fichier du jeu n'est modifié pour lui** → `docs/regles/racine/crazygames.md`.
+- Vidéos (CG2) : `?capture`, construction hors production seulement.
