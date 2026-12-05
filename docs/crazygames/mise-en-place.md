@@ -7,7 +7,7 @@ Guide pas à pas pour Nathan, **à faire une fois**, environ **40 minutes**. **�
 ## Étape 0 — Le jeu sur le portail CrazyGames (10 min)
 
 1. Portail développeur CrazyGames → **Add a game** → nom **Daily Jump** (série « Daily … » : aucun lien avec Du Jour, rien à y dire de plus).
-2. Note l'**identifiant du jeu** (`gameId`, visible dans l'adresse du jeu sur le portail) : le serveur refuse tout jeton dont le `gameId` n'est pas celui-ci. C'est la valeur de **`CG_JEUX`** : `jump=<gameId>` (exemple : `jump=20267`).
+2. Note l'**identifiant du jeu** (`gameId`, visible dans l'adresse du jeu sur le portail) : le serveur refuse tout jeton dont le `gameId` n'est pas celui-ci. C'est la valeur de **`CG_JEUX`** : `jump=<gameId>`. **Celui de Daily Jump : `197978`** (lu dans le jeton du SDK en Preview, le 05/12/2026 : `CG_JEUX` = `jump=197978`). Pour le retrouver : dans la Preview, connecté, console du navigateur, contexte de l'iframe du jeu : `CrazyGames.SDK.user.getUserToken({signingKeyType:"IN_GAME_AUTH"}).then(t=>console.log(JSON.parse(atob(t.split(".")[1].replace(/-/g,"+").replace(/_/g,"/"))).gameId))`. Ne pas confondre avec l'identifiant long (UUID) de l'adresse de la Preview.
 3. Rien d'autre ici avant l'étape 5 : le zip (`npm run crazygames -- jump`, artefact `daily-jump.zip` de la PR) se téléverse dans l'outil de test du portail.
 
 ## Étape 1 — Deux bases Turso, dans la même organisation (5 min)
@@ -53,12 +53,12 @@ Dépôt → **Settings** → **Secrets and variables** → **Actions** → **Var
 
 | Nom | Valeur | Obligatoire |
 |---|---|---|
-| `CG_JEUX` | `jump=<gameId>` (étape 0) | oui |
+| `CG_JEUX` | `jump=197978` (étape 0) | oui |
 | `CG_TURSO_DATABASE_URL` | l'URL de `daily-games` | oui (production) |
 | `CG_RECETTE_TURSO_DATABASE_URL` | l'URL de `daily-games-recette` | oui (recette) |
 | `CG_GCP_SERVICE` · `CG_RECETTE_GCP_SERVICE` | `daily-games-api` · `daily-games-api-recette` | non (défauts) |
 | `CG_GCP_RUNTIME_SA` · `CG_RECETTE_GCP_RUNTIME_SA` | les comptes de l'étape 2 | non (défauts) |
-| `CG_RECETTE_JEUX` | un autre `jump=<gameId>` pour la recette (un second jeu « test » sur le portail) | non (défaut : `CG_JEUX`) |
+| `CG_RECETTE_JEUX` | inutile tant que la recette et la production essaient le même jeu : sans elle, la recette prend `CG_JEUX` (`jump=197978`) | non (défaut : `CG_JEUX`) |
 | `CG_API_URL` | l'**adresse du service de recette** (étape 4) — celle qu'écrit le zip de la PR | non (sans elle, le zip de la PR ne parle à aucun serveur) |
 | `CG_ALLOWED_ORIGINS` | origines permises, séparées par `;` | non (défaut `*` : l'identité est le jeton, jamais un cookie) |
 
