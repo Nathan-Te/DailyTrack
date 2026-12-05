@@ -127,6 +127,7 @@
     "docs/lots/lot-8-surfaces-themes.md": "2026-10-07",
     "docs/lots/lot-9-juice.md": "2026-10-07",
     "docs/lots/lot-9b-visuels.md": "2026-10-07",
+    "docs/lots/lot-D6-grammaire23-fenetre-fixe.md": "2026-12-05",
     "docs/lots/lot-Q1-qualite-bridage.md": "2026-11-05",
     "docs/lots/lot-R17-salon-serveur-test-stable.md": "2026-11-18",
     "docs/lots/lot-V2-track-variete-des-circuits.md": "2026-10-29",
@@ -294,7 +295,7 @@
     "docs/plateforme/passation.md": {"empreinte":"d60786d74b27","jour":"2026-12-05"},
     "docs/rush/passation.md": {"empreinte":"817af8b16644","jour":"2026-11-20"},
     "docs/tower/passation.md": {"empreinte":"6a3b8c8125ee","jour":"2026-11-20"},
-    "docs/track/passation.md": {"empreinte":"927c65cab9e5","jour":"2026-11-20"},
+    "docs/track/passation.md": {"empreinte":"ee380a4795c1","jour":"2026-12-05"},
     "docs/vertige/passation.md": {"empreinte":"5d1799a29bbb","jour":"2026-11-20"}
   }
 }
