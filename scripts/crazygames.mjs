@@ -147,6 +147,7 @@ function principal() {
   const { dossier, zip } = JEUX[jeu];
   const r = spawnSync("npx", ["vite", "build", "-c", `${dossier}/vite.crazygames.config.ts`], {
     cwd: RACINE,
+    shell: process.platform === "win32", // `npx` est un `npx.cmd` sous Windows
     stdio: ["ignore", "ignore", "inherit"],
     env: { ...process.env, VITE_API_URL: api, VITE_PRODUCTION: "1", VITE_CONFIG_NATIVE_IGNORE_WARNING: "true" },
   });
@@ -166,4 +167,6 @@ function principal() {
   }
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) principal();
+// Le fichier lancé est celui-ci ? (comparaison sans casse ni barre inverse : sous Windows `process.argv[1]` et l'adresse du module ne s'écrivent pas toujours pareil — la commande ne faisait alors rien, sans un mot.)
+const norme = (p) => resolve(p).replace(/\\/g, "/").toLowerCase();
+if (process.argv[1] && norme(process.argv[1]) === norme(fileURLToPath(import.meta.url))) principal();
