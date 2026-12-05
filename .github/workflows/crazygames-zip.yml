@@ -25,8 +25,8 @@ jobs:
         env:
           API_URL: ${{ inputs.api_url }}
         run: |
-          if ! printf '%s' "$API_URL" | grep -Eq '^https://[a-z0-9-]+\.run\.app$'; then
-            echo "::error::L'adresse doit être de la forme https://daily-games-api-….run.app (sans chemin, sans barre finale)."
+          if ! printf '%s' "$API_URL" | grep -Eq '^https://[a-z0-9-]+(\.[a-z0-9-]+)*\.run\.app$'; then
+            echo "::error::L'adresse doit être de la forme https://daily-games-api-….run.app ou …-ew.a.run.app (sans chemin, sans barre finale)."
             exit 1
           fi
           case "$API_URL" in
