@@ -18,7 +18,18 @@ export interface SdkCG {
   init(): Promise<void>;
   /** `crazygames` (sur la plateforme), `local` (essai en local) ou `disabled` (ailleurs : aucun appel ne fait rien). */
   environment?: string;
-  game: { loadingStart(): void; loadingStop(): void; gameplayStart(): void; gameplayStop(): void };
+  game: {
+    loadingStart(): void;
+    loadingStop(): void;
+    gameplayStart(): void;
+    gameplayStop(): void;
+    /** La plateforme fait la fête (confettis) : à n'appeler que pour un vrai exploit, avec parcimonie. */
+    happytime?(): void;
+    /** Réglages de la plateforme : `muteAudio` = le jeu coupe tout son (il passe avant les réglages du jeu). */
+    settings?: { muteAudio?: boolean; disableChat?: boolean };
+    addSettingsChangeListener?(fn: (reglages: { muteAudio?: boolean; disableChat?: boolean }) => void): void;
+    removeSettingsChangeListener?(fn: (reglages: { muteAudio?: boolean; disableChat?: boolean }) => void): void;
+  };
   user: {
     isUserAccountAvailable: boolean;
     systemInfo?: { countryCode?: string; locale?: string; device?: { type?: string } };
@@ -141,4 +152,47 @@ export function reprendreLeSon(fenetre: Pick<Window, "document"> & { BaseAudioCo
   fenetre.document.addEventListener("visibilitychange", () => {
     if (fenetre.document.visibilityState === "visible") reprendre();
   });
+}
+
+/**
+ * Le réglage `muteAudio` de CrazyGames passe **avant** les réglages du jeu (leur documentation : un interrupteur « son » du jeu ne doit jamais le rallumer). Le jeu n'est pas modifié : chaque
+ * contexte audio reçoit un **gain maître** que son `destination` rend à sa place (tout ce que le jeu branche sur `destination` passe par lui : musique, effets, couche) ; `muet(true)` le met à 0,
+ * `muet(false)` le rend. Le gain tient pour les contextes ouverts plus tard comme pour ceux d'avant. À installer **avant** que le jeu n'ouvre son premier contexte. Rien n'est ouvert ici.
+ */
+export function installerLeSilence(fenetre: { BaseAudioContext?: unknown } = window): (muet: boolean) => void {
+  const proto = (fenetre.BaseAudioContext as { prototype?: object } | undefined)?.prototype;
+  const origine = proto ? Object.getOwnPropertyDescriptor(proto, "destination") : undefined;
+  if (!proto || !origine?.get) return () => {};
+  const lire = origine.get;
+  let muet = false;
+  const maitres = new WeakMap<object, { gain: { value: number } }>();
+  const tous = new Set<{ gain: { value: number } }>();
+  Object.defineProperty(proto, "destination", {
+    configurable: true,
+    enumerable: origine.enumerable ?? true,
+    get(this: { createGain(): { gain: { value: number }; connect(n: unknown): void } }) {
+      let g = maitres.get(this);
+      if (!g) {
+        const maitre = this.createGain();
+        maitre.gain.value = muet ? 0 : 1;
+        maitre.connect(lire.call(this));
+        g = maitre;
+        maitres.set(this, g);
+        tous.add(g);
+      }
+      return g;
+    },
+  });
+  return (m: boolean): void => {
+    muet = m;
+    for (const g of tous) g.gain.value = m ? 0 : 1;
+  };
+}
+
+/** Suit `muteAudio` : à l'ouverture du jeu, puis à chaque changement annoncé par la plateforme. Sans SDK (ou sans ce réglage) : le jeu garde ses propres réglages. */
+export function suivreLeSilence(sdk: SdkCG | null, muet: (m: boolean) => void): void {
+  const jeu = sdk?.game;
+  if (!jeu) return;
+  muet(jeu.settings?.muteAudio === true);
+  jeu.addSettingsChangeListener?.((r) => muet(r?.muteAudio === true));
 }

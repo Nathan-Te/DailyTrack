@@ -56,3 +56,25 @@ export function suivreLaPartie(sdk: SdkCG | null, doc: Document = document): () 
     doc.removeEventListener("visibilitychange", verifier);
   };
 }
+
+/**
+ * `happytime()` : la plateforme fait la fête (confettis) quand le joueur réalise un exploit — **avec parcimonie** (leur documentation : pas pour un niveau fini). Ici : un **nouveau record du jour**
+ * (« Nouveau record du jour ! » de l'écran d'arrivée), une seule fois par arrivée. Le jeu n'est pas modifié : l'état se lit sur la page.
+ */
+export function celebrerLesRecords(sdk: SdkCG | null, doc: Document = document): () => void {
+  let fait = false;
+  const verifier = (): void => {
+    const arrivee = doc.getElementById("arrival");
+    if (!arrivee || !visible(arrivee, doc)) {
+      fait = false; // la prochaine arrivée peut célébrer
+      return;
+    }
+    const record = arrivee.querySelector(".arrivee__meilleur--record");
+    if (fait || !record || !visible(record, doc)) return;
+    fait = true;
+    sdk?.game.happytime?.();
+  };
+  const observateur = new MutationObserver(verifier);
+  observateur.observe(doc.body, { attributes: true, attributeFilter: ["class", "hidden", "style"], subtree: true, childList: true });
+  return () => observateur.disconnect();
+}

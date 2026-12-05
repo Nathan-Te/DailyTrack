@@ -69,6 +69,19 @@ describe("le zip de Daily Jump (lot CG0)", () => {
     expect(trouvees).toEqual([]);
   });
 
+  it("porte la musique de Jump seule, en chemin relatif, sans le nom du site dans les crédits ni dans les fichiers audio (lot CG1)", () => {
+    const liste = JSON.parse(fichiers.get("musique/liste.json")!.toString("utf8")) as { pistes: { fichier: string; jeux: string[]; scenes: string[]; credit: string }[] };
+    expect(liste.pistes.length).toBeGreaterThanOrEqual(6); // l'accueil et les cinq thèmes
+    expect(liste.pistes.every((p) => p.jeux.length === 1 && p.jeux[0] === "jump")).toBe(true);
+    expect(liste.pistes.flatMap((p) => p.scenes)).toContain("menu");
+    for (const p of liste.pistes) expect(fichiers.has(`musique/${p.fichier}`), p.fichier).toBe(true);
+    expect([...fichiers.keys()].filter((n) => n.startsWith("musique/") && n !== "musique/liste.json" && !liste.pistes.some((p) => n === `musique/${p.fichier}`))).toEqual([]); // aucun morceau d'un autre jeu
+    for (const [nom, contenu] of fichiers) if (nom.endsWith(".m4a")) expect(TRACES.test(contenu.toString("latin1")), nom).toBe(false);
+    const code = [...fichiers].filter(([n]) => n.endsWith(".js")).map(([, c]) => c.toString("utf8")).join("\n");
+    expect(code).not.toContain('"/musique/"'); // le lecteur lit `./musique/`
+    expect(code).toContain("./musique/");
+  });
+
   it("s'appelle Daily Jump et ne parle qu'au serveur de CrazyGames", () => {
     const html = fichiers.get("index.html")!.toString("utf8");
     expect(html).toMatch(/<title[^>]*>Daily Jump<\/title>/);

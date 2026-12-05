@@ -1,9 +1,9 @@
-import { appareilSelonLeSdk, estTelephone, fetchCrazyGames, langueDuSdk, ouvrirCompte, ouvrirSdk, reprendreLeSon } from "@cdj/kit/crazygames";
+import { appareilSelonLeSdk, estTelephone, fetchCrazyGames, installerLeSilence, langueDuSdk, ouvrirCompte, ouvrirSdk, reprendreLeSon, suivreLeSilence } from "@cdj/kit/crazygames";
 import { LANGUE_KEY, NAME_KEY, PLAYER_KEY } from "@cdj/profile";
 import { BUILD_API_URL, gameStorage } from "../src/storage";
 import "./habillage.css";
 import { fermerLaVieSurEchap } from "./echap";
-import { suivreLaPartie } from "./partie";
+import { celebrerLesRecords, suivreLaPartie } from "./partie";
 
 // Lot CG0 (plateforme) — le point d'entrée du build CrazyGames de Daily Jump (`vite.crazygames.config.ts`) : il prépare ce que le jeu lit (SDK, compte, langue, identité, appareil, son) **avant** de
 // charger le jeu lui-même, qui n'a pas été modifié. Rien ici ne s'ajoute au jeu de Du Jour. Règles : docs/regles/racine/crazygames.md.
@@ -35,6 +35,8 @@ try {
 
 // 4. Le son reprend au premier geste (le jeu ouvre son contexte audio lui-même ; les navigateurs le suspendent jusque-là).
 reprendreLeSon();
+// Le réglage « son coupé » de CrazyGames passe avant ceux du jeu (Full Launch) : un gain maître sur la sortie de chaque contexte, installé avant que le jeu n'en ouvre un.
+suivreLeSilence(sdk, installerLeSilence());
 
 // 5. Le jeu. **Tout ce qui lit la langue (`../src/i18n`) s'importe après les points 2 et 3** : un import statique s'évaluerait avant, avec la langue du navigateur.
 fermerLaVieSurEchap();
@@ -44,3 +46,4 @@ const { monterMention, monterVie } = await import("./vie");
 monterConnexion(compte);
 monterMention(monterVie());
 suivreLaPartie(sdk);
+celebrerLesRecords(sdk);

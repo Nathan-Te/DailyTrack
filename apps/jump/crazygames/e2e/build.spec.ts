@@ -68,6 +68,7 @@ test("un invité joue sans entrer au classement, se connecte, joue et entre au c
     expect(await appelsSdk(page)).toEqual(expect.arrayContaining(["init", "loadingStart", "loadingStop"]));
     await jouerJusquALArrivee(page);
     await expect(page.locator("#arrival")).toContainText("Sign in to join the leaderboard");
+    await expect.poll(async () => (await appelsSdk(page)).filter((a) => a === "happytime").length).toBe(1); // son premier record du jour : la plateforme fait la fête (lot CG1)
     expect(journal.requetes.filter((r) => r.methode === "POST")).toEqual([]); // un invité n'écrit pas : le refus ne part même pas
     expect(journal.requetes.every((r) => r.autorisation === null && r.joueur === null)).toBe(true);
 
@@ -88,7 +89,48 @@ test("un invité joue sans entrer au classement, se connecte, joue et entre au c
     await expect(page.locator("#arrival")).not.toContainText("Sending to the leaderboard");
     await expect(page.locator("#arrival")).toContainText("1st of 1");
     await expect(page.locator("#arrival")).toContainText("Zoe"); // son pseudo CrazyGames sur le classement
+    expect((await appelsSdk(page)).filter((a) => a === "happytime").length).toBe(0); // (la page s'est rechargée à la connexion : le journal repart de zéro) le même temps n'est pas un nouveau record : pas de seconde fête, la parcimonie que CrazyGames demande
     expect(sorties, "rien ne sort vers un autre site que CrazyGames et le serveur du jeu").toEqual([]);
+  });
+});
+
+test("le son coupé par CrazyGames passe avant le jeu : gain maître à 0 dès l'ouverture, rendu quand la plateforme le rend (lot CG1)", async ({ browser }) => {
+  await atInstant(browser, FIXED_NOW, async (page, context) => {
+    await brancherSdk(context, { muet: true });
+    await brancherApi(context, () => 0);
+    await page.goto("/?debug");
+    await accueilPret(page);
+    // Un contexte audio d'essai : sa sortie (`destination`) est le gain maître du build.
+    const gain = () =>
+      page.evaluate(() => {
+        const w = window as unknown as { __ctxEssai?: AudioContext };
+        w.__ctxEssai ??= new AudioContext();
+        return (w.__ctxEssai.destination as unknown as { gain?: { value: number } }).gain?.value;
+      });
+    const reglages = (muteAudio: boolean) => page.evaluate((m) => (window as unknown as { __cg: { reglages: (r: { muteAudio: boolean }) => void } }).__cg.reglages({ muteAudio: m }), muteAudio);
+    expect(await gain()).toBe(0);
+    await reglages(false);
+    expect(await gain()).toBe(1);
+    await reglages(true);
+    expect(await gain()).toBe(0);
+  });
+});
+
+test("la musique de Jump est servie par le zip, en chemin relatif (lot CG1)", async ({ browser }) => {
+  await atInstant(browser, FIXED_NOW, async (page, context) => {
+    await brancherSdk(context);
+    await brancherApi(context, () => 0);
+    const vus: { url: string; statut: number }[] = [];
+    page.on("response", (r) => {
+      if (r.url().includes("/musique/")) vus.push({ url: new URL(r.url()).pathname, statut: r.status() });
+    });
+    await page.goto("/?debug");
+    await accueilPret(page);
+    if (await page.locator("#help-close").isVisible()) await page.locator("#help-close").click();
+    await page.locator("#home-play").click(); // un geste du joueur : le lecteur se charge, lit la liste puis un morceau
+    await expect.poll(() => vus.map((v) => v.url)).toContain("/musique/liste.json");
+    await expect.poll(() => vus.filter((v) => v.url.endsWith(".m4a")).length).toBeGreaterThan(0);
+    expect(vus.every((v) => v.statut === 200), JSON.stringify(vus)).toBe(true);
   });
 });
 

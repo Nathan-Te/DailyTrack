@@ -1,0 +1,63 @@
+name: Zip CrazyGames
+# Lot CG1 (plateforme) — le jeu à téléverser sur CrazyGames, construit **avec l'adresse du serveur que tu lui donnes** (celle du service de production `daily-games-api-….run.app`, lue dans le résumé du run
+# « Mettre en production »). Le zip de la CI de chaque PR parle au service de **recette** : il ne part jamais en production. Ce workflow ne déploie rien, ne crée ni ressource ni secret : il construit, vérifie et
+# met à disposition. Le portail CrazyGames n'accepte pas un zip : l'artefact contient **les fichiers** (`index.html` à la racine, `assets/`, `levels/`, `musique/`), à décompresser puis à téléverser tels quels.
+# Pas à pas : docs/crazygames/mise-en-place.md, étape 6. Lancé à la main, sur `main` seulement (le jeu publié est celui de `main`).
+on:
+  workflow_dispatch:
+    inputs:
+      api_url:
+        description: "Adresse du service du jeu : https://daily-games-api-….run.app (sans barre finale). Production : celle du résumé de « Mettre en production »."
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  zip:
+    if: github.ref == 'refs/heads/main'
+    name: Zip CrazyGames
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: L'adresse est bien celle d'un service Cloud Run
+        env:
+          API_URL: ${{ inputs.api_url }}
+        run: |
+          if ! printf '%s' "$API_URL" | grep -Eq '^https://[a-z0-9-]+\.run\.app$'; then
+            echo "::error::L'adresse doit être de la forme https://daily-games-api-….run.app (sans chemin, sans barre finale)."
+            exit 1
+          fi
+          case "$API_URL" in
+            *recette*) echo "::warning::Cette adresse est celle de la RECETTE : le jeu construit ne doit pas être publié sur CrazyGames." ;;
+          esac
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Construire
+        env:
+          API_URL: ${{ inputs.api_url }}
+        run: |
+          npm run crazygames -- jump --api "$API_URL" | tee "$RUNNER_TEMP/zip.txt"
+          {
+            echo "### Zip CrazyGames : $(cat "$RUNNER_TEMP/zip.txt")"
+            echo
+            echo "- Serveur du jeu : \`$API_URL\`"
+            echo "- Commit : \`$GITHUB_SHA\`"
+            echo "- À téléverser sur CrazyGames : **les fichiers de l'artefact** \`daily-jump-fichiers\` (à décompresser ; le portail n'accepte pas un zip)."
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Aucune trace de Du Jour, adaptateur du SDK
+        env:
+          CRAZYGAMES_ZIP: ${{ github.workspace }}/crazygames/daily-jump.zip
+          CRAZYGAMES_API: ${{ inputs.api_url }}
+        run: npx vitest run --project sqlite apps/jump/test/crazygamesAucuneTrace.test.ts packages/kit/test/crazygames.test.ts
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: daily-jump-fichiers
+          path: crazygames/daily-jump/
+          if-no-files-found: error
+          retention-days: 14
