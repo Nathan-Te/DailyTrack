@@ -21,6 +21,7 @@ Règles : `docs/regles/racine/crazygames.md`, « Les vidéos d'aperçu (lot CG2)
 - Vérifié : rendu complet en local (images regardées sur les deux planches : ni chrono, ni bouton, ni texte, ni curseur) ; `apps/jump/test/crazygamesVideo.test.ts` (un passage par thème, jours passés seulement, pas de mort, 18 s, refus du jour même et d'un jour à venir, montage du dépôt valable, capture absente des constructions publiées) ; `securite-workflows` ; `npm run consignes`.
 - **Non vérifié** : le workflow (il n'est lançable qu'une fois sur `main`) ; **les couvertures ne m'ont pas été transmises** : `crazygames/jump/couvertures/` est vide, la vidéo commence donc sur une couverture provisoire (première image) et l'outil le signale.
 - Le jeu publié ne change pas : aucun fichier de son graphe de construction n'est modifié (`vite.config.ts`, `index.html`, `src/` intacts) ; le job « Budgets » le confirme.
+- Durée du nouveau test déclarée dans `scripts/unit-durees.json` (1 s) : sans elle il comptait 5 s et une PR Jump dépassait la minute de `ciZones.test.ts` (63 s pour 60) ; elle est maintenant à 59 s.
 - `?capture` n'est pas dans `urlOptions.ts` ni dans `/jump/admin/` : il n'est pas un paramètre du jeu, seulement de la construction vidéo.
 
 ## Pour les joueurs
