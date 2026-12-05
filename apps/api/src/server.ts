@@ -37,6 +37,8 @@ if (tokenWarning) consoleLog("WARNING", tokenWarning, { longueur: config.adminTo
 for (const a of config.admin.avertissements) consoleLog("WARNING", a);
 if (config.admin.fakeVerifier) consoleLog("WARNING", "ADMIN_FAKE_VERIFIER : vérificateur factice du panneau d'administration (tests et CI seulement, jamais en ligne)");
 
+// Lot CG0 : le mode CrazyGames ; jamais un identifiant de jeu ni une clé dans le journal, seulement les jeux servis.
+if (config.crazygames) consoleLog("INFO", "mode CrazyGames : seules les routes des jeux listés répondent, le joueur est celui du jeton du SDK", { jeux: Object.keys(config.crazygames.jeux).join(",") });
 if (config.salonMinutes !== undefined) {
   consoleLog("WARNING", "SALON_MINUTES : sessions du Salon raccourcies (tests et essais locaux seulement, jamais en production)", { salonMinutes: config.salonMinutes });
 }
@@ -118,6 +120,7 @@ const api = createApi({
   testClock: now !== undefined,
   revision: config.revision,
   admin: config.admin,
+  crazygames: config.crazygames && { jeux: config.crazygames.jeux, jwksUrl: config.crazygames.jwksUrl, jwksFixe: config.crazygames.jwksFixe }, // lot CG0 : le mode CrazyGames (service à part)
   log: consoleLog,
 });
 

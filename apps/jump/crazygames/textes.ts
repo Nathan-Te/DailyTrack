@@ -1,0 +1,30 @@
+// Lot CG0 — les textes que le build CrazyGames ajoute au catalogue de Daily Jump (aucun octet de plus pour Du Jour : le plugin `neutraliser.ts` les écrit dans les catalogues de cette construction
+// seulement). L'anglais est la langue par défaut ; le français suit la langue de CrazyGames (`langueDuSdk`). Aucun nom de plateforme du site, aucun lien.
+export const AJOUTS = {
+  fr: {
+    "erreur.cg_token_invalid": "Connecte-toi avec CrazyGames pour entrer au classement.",
+    "erreur.cg_wrong_game": "Ce compte CrazyGames ne peut pas jouer ici.",
+    "cg.connexion.invite": "Connecte-toi pour entrer au classement",
+    "cg.connexion.pseudo": "Connecté : {pseudo}",
+    "cg.vie.bouton": "Confidentialité",
+    "cg.vie.titre": "Confidentialité",
+    "cg.vie.garde": "Ce que ce jeu garde sur ton appareil : tes meilleurs temps par jour, tes réglages (son, commandes, langue) et un identifiant technique.",
+    "cg.vie.compte": "Connecté avec CrazyGames, ton pseudo, ton temps du jour et la rediffusion de ta partie (pour la vérifier) sont envoyés au classement de ce jeu. Ta photo de profil n'est jamais enregistrée. Invité, rien n'est envoyé.",
+    "cg.vie.sdk": "CrazyGames, la plateforme qui héberge ce jeu, a ses propres règles de confidentialité.",
+    "cg.vie.fermer": "Fermer",
+    "cg.vie.mention": "Ce jeu garde tes temps sur ton appareil.",
+  },
+  en: {
+    "erreur.cg_token_invalid": "Sign in to join the leaderboard.",
+    "erreur.cg_wrong_game": "This CrazyGames account can't be used here.",
+    "cg.connexion.invite": "Sign in to join the leaderboard",
+    "cg.connexion.pseudo": "Signed in as {pseudo}",
+    "cg.vie.bouton": "Privacy",
+    "cg.vie.titre": "Privacy",
+    "cg.vie.garde": "What this game keeps on your device: your best times for each day, your settings (sound, controls, language) and a technical identifier.",
+    "cg.vie.compte": "Signed in with CrazyGames, your username, your time of the day and the replay of your run (to check it) are sent to this game's leaderboard. Your profile picture is never saved. As a guest, nothing is sent.",
+    "cg.vie.sdk": "CrazyGames, the platform that hosts this game, has its own privacy rules.",
+    "cg.vie.fermer": "Close",
+    "cg.vie.mention": "This game keeps your times on your device.",
+  },
+} as const;

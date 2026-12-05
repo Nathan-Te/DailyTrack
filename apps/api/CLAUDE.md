@@ -75,6 +75,9 @@ Synthèse de la plateforme : `docs/plateforme/synthese.md`. Guide des coûts : `
 - `scripts/domaine.mjs` (adresses, origines permises, canal d'aperçu), `scripts/site.mjs` (site assemblé avec la page des mentions, `firebase.json` d'un déploiement), `scripts/mise-en-production.mjs` (étiquette, changements, jours figés), `scripts/sonde-proxy.mjs` (mesure de `TRUST_PROXY` derrière Firebase ; lot R5 : `entetes`, `faille`) : testés dans `apps/portail/test/`. `docs/plateforme/effacement.md` (lot R5) : la procédure d'effacement d'un joueur. `firebase.json` (racine) : en-têtes, redirections, renvoi `/api/**`.
 - `scripts/recette.mjs` — étiquette de révision, dossier d'aperçu, adresse de révision, liste des chemins du serveur (`SERVER_PATHS`) : partagés par les workflows, testés dans `apps/api/test/recette.test.ts`.
 
+## Mode CrazyGames (lot CG0)
+`CRAZYGAMES_JEUX` : routes des jeux seulement, le reste 404. **→ Détail : [crazygames.md](../../docs/regles/racine/crazygames.md)**
+
 ## Recette (lot R1)
 **Rien ne part en production sans passer par la recette.** Une PR qui touche le serveur (`SERVER_PATHS` : `apps/api`, `packages/sim`, `core`, `clock`, `jump-sim`, le module de profil, […] **→ Détail : [docs/regles/api/recette-lot-r1.md](../../docs/regles/api/recette-lot-r1.md)**
 

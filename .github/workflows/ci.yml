@@ -103,7 +103,7 @@ jobs:
   # Lot R10 : `unit` est sauté quand il n'y a rien à lancer (docs seuls) : « sauté » est un succès ici, mais jamais si `scope` a échoué.
   # Retouche du lot I6 : il porte aussi le verdict de `zones` (une PR de jeu restée dans ses zones).
   test:
-    needs: [scope, unit, zones, budgets, jeu-fictif, kit-bout-en-bout]
+    needs: [scope, unit, zones, budgets, jeu-fictif, kit-bout-en-bout, crazygames]
     if: always()
     runs-on: ubuntu-latest
     steps:
@@ -115,6 +115,8 @@ jobs:
           case "${{ needs.jeu-fictif.result }}" in success|skipped) ;; *) echo "::error::un jeu fictif ne passe pas la suite (job jeu fictif, scripts/jeu-fictif.mjs : la plateforme lit un jeu en dur)"; exit 1;; esac
           # Lot K4g : un jeu généré par `npm run nouveau-jeu` qui casse le typage, un test, la construction, un budget, l'e2e ou les zones bloque la fusion (job « Kit de bout en bout »).
           case "${{ needs.kit-bout-en-bout.result }}" in success|skipped) ;; *) echo "::error::le kit ne tient plus de bout en bout (job Kit de bout en bout, scripts/kit-bout-en-bout.mjs : un jeu généré ne passe pas)"; exit 1;; esac
+          # Lot CG0 : le zip de Daily Jump (aucune trace de Du Jour, SDK, e2e) bloque aussi la fusion (job « CrazyGames »).
+          case "${{ needs.crazygames.result }}" in success|skipped) ;; *) echo "::error::le build CrazyGames ne passe pas (job CrazyGames : zip, test « aucune trace », e2e avec SDK factice)"; exit 1;; esac
           case "${{ needs.unit.result }}" in success|skipped) ;; *) echo "::error::une part des tests unitaires a échoué (jobs unit)"; exit 1;; esac
           [ "${{ needs.zones.result }}" = success ] || { echo "::error::une PR de jeu sort de ses zones (job zones, docs/orchestration.md « Lots en parallèle »)"; exit 1; }
           [ "${{ needs.unit.result }}" != skipped ] || echo "### test : aucun test unitaire concerné (docs seuls) — verdict vert" | tee -a "$GITHUB_STEP_SUMMARY"
@@ -170,6 +172,7 @@ jobs:
       budgets_actif: ${{ steps.scope.outputs.budgets_actif }}
       jeu_fictif: ${{ steps.fictif.outputs.jeu_fictif }}
       kit_bout_en_bout: ${{ steps.kit.outputs.kit_bout_en_bout }}
+      crazygames: ${{ steps.cg.outputs.crazygames }}
       durees: ${{ steps.durees.outputs.durees }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
@@ -231,6 +234,17 @@ jobs:
           if [ "$MODE" != pr ]; then actif=true; fi
           if grep -Eq '^(packages/(kit|core)/|apps/api/src/jeux/|config/jeux/|apps/cibles/|packages/cibles-sim/|apps/api/(src|scripts|test)/cibles|scripts/(nouveau-jeu|kit-bout-en-bout|jeu-fictif|fiches|e2e-suite|ci-zones)|packages/ui/src/(catalogue|fiches)|apps/portail/src/catalogue\.ts|docs/plateforme/budgets\.md|apps/api/Dockerfile|package(-lock)?\.json|\.github/workflows/ci\.yml)' "$RUNNER_TEMP/files.txt"; then actif=true; fi
           echo "kit_bout_en_bout=$actif" >> "$GITHUB_OUTPUT"
+      # Lot CG0 — « CrazyGames » : le zip de Daily Jump (npm run crazygames), son test « aucune trace » et son e2e avec un SDK factice. Toute CI qui n'est pas celle d'une PR courte, et une PR qui touche le jeu, ses
+      # paquets communs, le build CrazyGames, le verrou ou ce fichier.
+      - name: Le build CrazyGames est-il à lancer ?
+        id: cg
+        env:
+          MODE: ${{ steps.scope.outputs.mode }}
+        run: |
+          actif=false
+          if [ "$MODE" != pr ]; then actif=true; fi
+          if grep -Eq '^(apps/jump/|packages/(kit|ui|profile|core|musique|visuels|jump-sim|clock)/|scripts/crazygames\.mjs|package(-lock)?\.json|\.github/workflows/ci\.yml)' "$RUNNER_TEMP/files.txt"; then actif=true; fi
+          echo "crazygames=$actif" >> "$GITHUB_OUTPUT"
       # Lot R16 : les parts de la CI complète et de main sont composées avec les durées MESURÉES par le dernier run de nuit de main (artefact `durees-e2e`,
       # scripts/durees-e2e.mjs), validées ici une fois puis passées à toutes les parts (`E2E_DUREES`) : chacune compose les mêmes parts. Rien de lisible : durees.json
       # du dépôt, comme avant (jamais d'arrêt pour cela). Une PR n'en a pas besoin (ses specs viennent de ses zones).
@@ -334,6 +348,78 @@ jobs:
           key: ${{ steps.paquets.outputs.cle }}
       - name: Deux jeux générés dans une copie du dépôt (typage, unitaires, construction, budgets, e2e, zones)
         run: node scripts/kit-bout-en-bout.mjs
+
+  # Lot CG0 (plateforme) — **Daily Jump sur CrazyGames** : `npm run crazygames -- jump` construit `crazygames/daily-jump.zip` (le build à part, `apps/jump/vite.crazygames.config.ts` : le jeu de Du Jour n'est pas touché), le job le garde
+  # en pièce jointe de la PR (`daily-jump-zip` : à téléverser dans l'outil de test du portail de CrazyGames), lui applique le test « aucune trace de Du Jour » (lu **dans le zip**), les tests de l'adaptateur du SDK et l'e2e du zip
+  # avec un SDK et un serveur factices (invité → connecté → classé). L'adresse du serveur du jeu est la variable `CG_API_URL` du dépôt (le service de la recette : docs/crazygames/mise-en-place.md) ; sans elle, une adresse fictive
+  # (le zip se construit et passe les tests, mais ne parle à aucun serveur). Rien ici ne touche une base ni un secret.
+  crazygames:
+    needs: scope
+    if: needs.scope.outputs.crazygames == 'true'
+    name: CrazyGames
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: ${{ inputs.ref }}
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Le zip de Daily Jump
+        env:
+          CG_API_URL: ${{ vars.CG_API_URL }}
+        run: |
+          api="${CG_API_URL:-https://api-cg.invalid}"
+          npm run crazygames -- jump --api "$api" | tee "$RUNNER_TEMP/zip.txt"
+          { echo "### CrazyGames : $(cat "$RUNNER_TEMP/zip.txt")"; echo; echo "Serveur du jeu : \`$api\`"; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: daily-jump-zip
+          path: crazygames/daily-jump.zip
+          if-no-files-found: error
+          retention-days: 14
+      - name: Aucune trace de Du Jour dans le zip, adaptateur du SDK
+        env:
+          CRAZYGAMES_ZIP: ${{ github.workspace }}/crazygames/daily-jump.zip
+          CRAZYGAMES_API: ${{ vars.CG_API_URL || 'https://api-cg.invalid' }}
+        run: npx vitest run --project sqlite apps/jump/test/crazygamesAucuneTrace.test.ts packages/kit/test/crazygames.test.ts
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        id: browsers
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-chromium
+      - run: npx playwright install chromium
+        working-directory: apps/web
+        if: steps.browsers.outputs.cache-hit != 'true'
+      - name: Clé des paquets système
+        id: paquets
+        run: |
+          pw="$(node -p 'require("./node_modules/@playwright/test/package.json").version')"
+          echo "prefixe=paquets-${{ runner.os }}-chromium-pw$pw-$ImageOS-" >> "$GITHUB_OUTPUT"
+          echo "cle=paquets-${{ runner.os }}-chromium-pw$pw-$ImageOS-$ImageVersion" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        id: paquets-cache
+        with:
+          path: ~/paquets-playwright
+          key: ${{ steps.paquets.outputs.cle }}
+          restore-keys: ${{ steps.paquets.outputs.prefixe }}
+      - name: Paquets système de Playwright
+        run: bash scripts/paquets-playwright.sh chromium "$HOME/paquets-playwright"
+        timeout-minutes: 15
+      - uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        if: steps.paquets-cache.outputs.cache-hit != 'true'
+        with:
+          path: ~/paquets-playwright
+          key: ${{ steps.paquets.outputs.cle }}
+      - name: e2e du zip (SDK et serveur factices)
+        env:
+          CRAZYGAMES_ZIP: ${{ github.workspace }}/crazygames/daily-jump.zip
+          CRAZYGAMES_API: ${{ vars.CG_API_URL || 'https://api-cg.invalid' }}
+          CI: "true"
+        run: npm run e2e:crazygames
 
   # Lot R17 — les budgets de TOUS les jeux et du portail, sur chaque PR qui touche ce que charge un joueur (scripts/ci-zones.mjs, `budgetsPour`). Pas de navigateur : on construit (comme les e2e,
   # avec la date de lancement de test : les plafonds ont été posés sur cette construction) et `scripts/budgets-controle.mjs` compare chaque ligne de docs/plateforme/budgets.md à sa mesure ; il échoue

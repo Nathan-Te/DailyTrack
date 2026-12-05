@@ -32,6 +32,7 @@
     "./amisDom": "./src/amisDom.ts",
     "./jeu": "./src/jeu/index.ts",
     "./jeu/*": "./src/jeu/*.ts",
-    "./jeu.css": "./src/jeu/jeu.css"
+    "./jeu.css": "./src/jeu/jeu.css",
+    "./crazygames": "./src/crazygames/index.ts"
   }
 }

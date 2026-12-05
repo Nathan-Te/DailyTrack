@@ -14,6 +14,7 @@ import { fileURLToPath } from "node:url";
 export const ECRITURES_PERMISES = {
   "apercu.yml": ["pull-requests", "id-token"],
   "deploy-api.yml": ["id-token"],
+  "deploy-api-crazygames.yml": ["id-token"],
   "deploy-site.yml": ["id-token"],
   "production.yml": ["contents", "actions", "id-token"],
   "jours-figes.yml": ["contents", "pull-requests", "actions"],
