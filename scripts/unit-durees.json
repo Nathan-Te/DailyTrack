@@ -65,6 +65,7 @@
   "apps/jump/test/classement.test.ts": 1,
   "apps/jump/test/commandes.test.ts": 1,
   "apps/jump/test/crazygamesAucuneTrace.test.ts": 1,
+  "apps/jump/test/crazygamesVideo.test.ts": 1,
   "apps/jump/test/fantomes.test.ts": 1,
   "apps/jump/test/figeageDeclare.test.ts": 2,
   "apps/jump/test/figes.test.ts": 1,
