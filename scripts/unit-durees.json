@@ -40,6 +40,7 @@
   "apps/api/test/salon.test.ts": 3,
   "apps/api/test/server.test.ts": 1,
   "apps/api/test/smokeLecture.test.ts": 6,
+  "apps/api/test/smokeMortsJump.test.ts": 23,
   "apps/api/test/zonesJeu.test.ts": 1,
   "apps/gravity/test/essai.test.ts": 1,
   "apps/gravity/test/fiche.test.ts": 1,
