@@ -9,7 +9,7 @@
 | Zone | Fiche | Dernier lot | Passation |
 |---|---|---|---|
 | **Plateforme** | — | D5 — le smoke des vies de Jump (05/12) | 05/12 |
-| **Track** | jour · `on` | R17 (Track, CI) — le test du Salon serveur… (18/11) | 20/11 |
+| **Track** | jour · `on` | D6 — Track : les tests `grammaire23` ne… (05/12) | 05/12 |
 | **Jump** | jour · `on` | 33 — Incident du 06/11/2026 : le niveau du… (06/11) | 20/11 |
 | **Tower** | arcade · `off` | T9 — Les visuels : décors, bonus et malus,… (02/11) | 20/11 |
 | **Cibles** | jour · `off` · témoin | — | aucune |
@@ -34,8 +34,8 @@
 
 ## Track — jour
 - **Fiche** : état de départ `on`, premier jour 2026-10-13 ; identité complète. Production et recette : `/admin/` › Jeux.
-- **Dernier lot** : R17 (Track, CI) — le test du Salon serveur ne dépend plus de l'heure — 18/11 (`lot-R17-salon-serveur-test-stable.md`).
-- **Passation** : mise à jour le 20/11 (`docs/track/passation.md`).
+- **Dernier lot** : D6 — Track : les tests `grammaire23` ne dépendent plus du registre — 05/12 (`lot-D6-grammaire23-fenetre-fixe.md`).
+- **Passation** : mise à jour le 05/12 (`docs/track/passation.md`).
 - **Où on en est** :
   - Track (jour ; fiche `on`, premier jour 2026-10-13) ; dernier README de lot : R17 (18/11), le test du Salon serveur ne dépend plus de l'heure (`docs/lots/lot-R17-salon-serveur-test-stable.md`).
   - L'état des lots est dans `docs/orchestration.md` § 2 ; ses lots sont dans `docs/lots/`.
