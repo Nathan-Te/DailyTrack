@@ -1,0 +1,17 @@
+{
+  "format": 1,
+  "jeu": "tower",
+  "date": "2026-12-12",
+  "g": 3,
+  "tirage": 0,
+  "sim": 5,
+  "contenu": {
+    "pieces": "TZJLSIOZLIOJSTOTSZLJIZTJILOSIZLSJTOZSLOJ",
+    "plateformeDemi8": 24,
+    "paliers": [{"metres":8,"effet":"lierre"},{"metres":16,"effet":"vent"},{"metres":24,"effet":"figee"},{"metres":32,"effet":"glissante"},{"metres":40,"effet":"petite"},{"metres":48,"effet":"geante"}],
+    "ventSens": 1,
+    "theme": "banquise"
+  },
+  "medailles": { "auteur": 31182, "or": 15591, "argent": 9354, "bronze": 4677 },
+  "preuve": "AQUDAL-iARQEOAMMAQgpDAEJAggnDAEILwwDCCcMAQgpDAEIUAoBCFkMAQkCCCYJAwgvDAMJBQhOCQQIKAwBCQUIMw"
+}

@@ -1,0 +1,17 @@
+{
+  "format": 1,
+  "jeu": "tower",
+  "date": "2026-12-18",
+  "g": 3,
+  "tirage": 0,
+  "sim": 5,
+  "contenu": {
+    "pieces": "ZLSJOITSLZIJOTLTJZSOIJZSLITOLOISTJZSLJOZ",
+    "plateformeDemi8": 28,
+    "paliers": [{"metres":8,"effet":"petite"},{"metres":16,"effet":"glissante"},{"metres":24,"effet":"lierre"},{"metres":32,"effet":"vent"},{"metres":40,"effet":"figee"},{"metres":48,"effet":"geante"}],
+    "ventSens": -1,
+    "theme": "port"
+  },
+  "medailles": { "auteur": 47992, "or": 23996, "argent": 14397, "bronze": 7198 },
+  "preuve": "AQUDAMWiARQEOAMMAQgpDAMKAQgsCgIIKwwBCgMIJgoCCCsMAQoCCCQMAwoBCCYKAggrDAMKAQgmDAEKAggnDAEKAwgmDAMKAQgmCgMIKgwBCgIIJwwDCgIIJQwBCgQIJQwDCgIIJQwBCCkMAQhWDAEJAQgiDAMJAQgmDAEKAghYDAEJBQi4AQ"
+}

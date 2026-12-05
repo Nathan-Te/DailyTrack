@@ -1,0 +1,27 @@
+{
+  "format": 1,
+  "jeu": "pinball",
+  "date": "2026-11-07",
+  "g": 8,
+  "sim": 9,
+  "bot": 8,
+  "seuils": {
+    "bronze": 279800,
+    "silver": 652800,
+    "gold": 1119100,
+    "author": 1865200
+  },
+  "contenu": {
+    "theme": "foire",
+    "plan": "doublette",
+    "modules": [
+      "manege",
+      "trou",
+      "bumpers",
+      "mini",
+      "mini",
+      "mini"
+    ],
+    "empreinte": "a4e6d6f2"
+  }
+}
