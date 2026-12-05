@@ -72,7 +72,7 @@ Aucun secret GitHub de plus : les secrets de fédération (`GCP_WORKLOAD_IDENTIT
 
 ## Étape 5 — Essayer sur CrazyGames (10 min)
 
-1. Télécharge **`daily-jump.zip`** : l'artefact **`daily-jump-zip`** du job « CrazyGames » de la PR (page du run → *Artifacts* ; il porte l'adresse `CG_API_URL`), ou `npm run crazygames -- jump --api <adresse du service de recette>` en local (le zip est `crazygames/daily-jump.zip`) et téléverse-le dans l'**outil de test** du portail (jeu **Daily Jump**).
+1. Télécharge **`daily-jump.zip`** : l'artefact **`daily-jump-zip`** du job « CrazyGames » de la PR (page du run → *Artifacts* ; il porte l'adresse `CG_API_URL`), ou `npm run crazygames -- jump --api <adresse du service de recette>` en local (le zip est `crazygames/daily-jump.zip`) et téléverse-le dans l'**outil de test** du portail (jeu **Daily Jump**). **Avant de téléverser, essaie le zip sur ton poste : `npm run crazygames:essayer -- jump`, puis http://127.0.0.1:4178/** (il sert le contenu du zip lui-même ; un double-clic sur `index.html` ne marche pas, un navigateur refuse les modules d'une page ouverte depuis un fichier ; hors de CrazyGames le SDK donne un faux utilisateur : c'est l'essai du jeu, pas du classement).
 2. **Invité** : joue un niveau : « Sign in to join the leaderboard » s'affiche, ton record reste sur l'appareil, pas de classement. **Connecte-toi** (bouton du portail) : ton pseudo et ta photo CrazyGames apparaissent ; finis le niveau : ta ligne est au classement, avec **ton pseudo CrazyGames**.
 3. Pas de pub dans ce lot (prévu plus tard).
 

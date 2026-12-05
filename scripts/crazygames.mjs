@@ -40,22 +40,31 @@ export function fichiersDe(dossier) {
   return out;
 }
 
-/** Un zip (format ZIP classique, méthode « deflate », date fixe) de `{ nom → octets }`. */
+/** Un zip (format ZIP classique, méthode « deflate », date fixe) de `{ nom → octets }`. Comme un zip fait par `zip -r` : **une entrée par dossier** (`assets/`, `levels/`…, avant leurs fichiers) et des droits Unix (644 / 755) ;
+ *  le téléversement du portail CrazyGames range chaque fichier d'après son chemin, et un zip sans entrée de dossier (sans « Unix » ni droits) est le cas le moins courant : on ne s'y fie pas. */
 export function creerZip(entrees) {
   const locaux = [];
   const centraux = [];
   let decalage = 0;
   const DATE = (30 << 9) | (1 << 5) | 1; // 1980-01-01 : un zip reproductible
-  for (const [nom, octets] of entrees) {
+  const dossiers = new Set();
+  for (const [nom] of entrees) {
+    const morceaux = nom.split("/").slice(0, -1);
+    for (let i = 1; i <= morceaux.length; i++) dossiers.add(`${morceaux.slice(0, i).join("/")}/`);
+  }
+  const toutes = [...[...dossiers].sort().map((d) => [d, Buffer.alloc(0), true]), ...entrees.map(([n, o]) => [n, o, false])];
+  for (const [nom, octets, estDossier] of toutes) {
     const brut = Buffer.from(octets);
-    const comp = deflateRawSync(brut, { level: 9 });
+    const comp = estDossier ? brut : deflateRawSync(brut, { level: 9 });
     const nomB = Buffer.from(nom, "utf8");
+    const drapeaux = nomB.length === nom.length ? 0 : 0x0800; // UTF-8 seulement si le nom n'est pas ASCII
+    const methode = estDossier ? 0 : 8;
     const crc = crc32(brut);
     const local = Buffer.alloc(30);
     local.writeUInt32LE(0x04034b50, 0);
-    local.writeUInt16LE(20, 4);
-    local.writeUInt16LE(0x0800, 6); // noms en UTF-8
-    local.writeUInt16LE(8, 8);
+    local.writeUInt16LE(estDossier ? 10 : 20, 4);
+    local.writeUInt16LE(drapeaux, 6);
+    local.writeUInt16LE(methode, 8);
     local.writeUInt16LE(0, 10);
     local.writeUInt16LE(DATE, 12);
     local.writeUInt32LE(crc, 14);
@@ -66,16 +75,18 @@ export function creerZip(entrees) {
     locaux.push(local, nomB, comp);
     const central = Buffer.alloc(46);
     central.writeUInt32LE(0x02014b50, 0);
-    central.writeUInt16LE(20, 4);
-    central.writeUInt16LE(20, 6);
-    central.writeUInt16LE(0x0800, 8);
-    central.writeUInt16LE(8, 10);
+    central.writeUInt16LE((3 << 8) | 20, 4); // créé sous Unix (droits lisibles)
+    central.writeUInt16LE(estDossier ? 10 : 20, 6);
+    central.writeUInt16LE(drapeaux, 8);
+    central.writeUInt16LE(methode, 10);
     central.writeUInt16LE(0, 12);
     central.writeUInt16LE(DATE, 14);
     central.writeUInt32LE(crc, 16);
     central.writeUInt32LE(comp.length, 20);
     central.writeUInt32LE(brut.length, 24);
     central.writeUInt16LE(nomB.length, 28);
+    central.writeUInt32LE(((estDossier ? 0o040755 : 0o100644) << 16) >>> 0, 38);
+    if (estDossier) central.writeUInt32LE((((0o040755 << 16) | 0x10) >>> 0), 38);
     central.writeUInt32LE(decalage, 42);
     centraux.push(central, nomB);
     decalage += local.length + nomB.length + comp.length;
@@ -83,8 +94,8 @@ export function creerZip(entrees) {
   const tailleCentral = centraux.reduce((s, b) => s + b.length, 0);
   const fin = Buffer.alloc(22);
   fin.writeUInt32LE(0x06054b50, 0);
-  fin.writeUInt16LE(entrees.length, 8);
-  fin.writeUInt16LE(entrees.length, 10);
+  fin.writeUInt16LE(toutes.length, 8);
+  fin.writeUInt16LE(toutes.length, 10);
   fin.writeUInt32LE(tailleCentral, 12);
   fin.writeUInt32LE(decalage, 16);
   return Buffer.concat([...locaux, ...centraux, fin]);
@@ -111,7 +122,7 @@ export async function lireZip(octets) {
     const nom = b.subarray(p + 46, p + 46 + lNom).toString("utf8");
     const debut = local + 30 + b.readUInt16LE(local + 26) + b.readUInt16LE(local + 28);
     const brut = b.subarray(debut, debut + taille);
-    out.set(nom, methode === 8 ? inflateRawSync(brut) : brut);
+    if (!nom.endsWith("/")) out.set(nom, methode === 8 ? inflateRawSync(brut) : brut); // les entrées de dossier ne portent rien
     p += 46 + lNom + lExtra + lCom;
   }
   return out;

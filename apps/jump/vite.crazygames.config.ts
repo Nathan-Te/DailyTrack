@@ -66,7 +66,7 @@ function pageSansPartage(): Plugin {
           .replace(/<meta name="apple-mobile-web-app-title"[^>]*>\s*/g, "")
           .replace(/<meta name="(mobile-web-app-capable|apple-mobile-web-app-capable|apple-mobile-web-app-status-bar-style)"[^>]*>\s*(<!--[^>]*-->)?\s*/g, "")
           .replace(/<html lang="fr"/, '<html lang="en"')
-          .replace(/<script type="module" src="\/src\/boot\.ts"><\/script>/, `<script type="module" src="/crazygames/entree.ts"></script>`),
+          .replace(/<script type="module" src="\/src\/boot\.ts"><\/script>/, `<script src="https://sdk.crazygames.com/crazygames-sdk-v3.js"></script>\n    <script type="module" src="/crazygames/entree.ts"></script>`), // le SDK dans la page, comme la documentation de CrazyGames le demande (son outil de test le détecte ainsi) ; `ouvrirSdk` le trouve déjà là
     },
   };
 }
@@ -125,7 +125,18 @@ export default defineConfig({
     modulePreload: { polyfill: false },
     rollupOptions: {
       input: { main: "index.html" },
-      output: { manualChunks: (id: string) => (id.includes("node_modules/three/") ? "three" : undefined) },
+      output: {
+        manualChunks: (id: string) => (id.includes("node_modules/three/") ? "three" : undefined),
+        // Des noms de fichiers **en minuscules** et sans casse ambiguë (hachage hexadécimal) : le portail CrazyGames range les fichiers d'un zip sur son stockage, et un nom à majuscules est le premier suspect d'un « 404 ».
+        hashCharacters: "hex",
+        entryFileNames: (i: { name: string }) => `assets/${i.name.toLowerCase()}-[hash].js`,
+        chunkFileNames: (i: { name: string }) => `assets/${i.name.toLowerCase()}-[hash].js`,
+        assetFileNames: (i: { names?: string[]; name?: string }) => {
+          const nom = (i.names?.[0] ?? i.name ?? "fichier").toLowerCase();
+          const m = /^(.*?)(\.[^.]+)?$/.exec(nom)!;
+          return `assets/${m[1]}-[hash]${m[2] ?? ""}`;
+        },
+      },
     },
     chunkSizeWarningLimit: 600,
   },
