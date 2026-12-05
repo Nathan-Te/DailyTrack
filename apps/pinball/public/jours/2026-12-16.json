@@ -1,0 +1,27 @@
+{
+  "format": 1,
+  "jeu": "pinball",
+  "date": "2026-12-16",
+  "g": 8,
+  "sim": 9,
+  "bot": 8,
+  "seuils": {
+    "bronze": 572000,
+    "silver": 1334600,
+    "gold": 2287900,
+    "author": 3813200
+  },
+  "contenu": {
+    "theme": "ocean",
+    "plan": "bretelle",
+    "modules": [
+      "tourbillon",
+      "trou",
+      "mini",
+      "mini",
+      "cibles",
+      "mini"
+    ],
+    "empreinte": "5e42cce3"
+  }
+}

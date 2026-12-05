@@ -1,0 +1,27 @@
+{
+  "format": 1,
+  "jeu": "pinball",
+  "date": "2026-11-12",
+  "g": 8,
+  "sim": 9,
+  "bot": 8,
+  "seuils": {
+    "bronze": 624900,
+    "silver": 1458200,
+    "gold": 2499800,
+    "author": 4166300
+  },
+  "contenu": {
+    "theme": "volcan",
+    "plan": "tremplin",
+    "modules": [
+      "coulee",
+      "trou",
+      "bumpers",
+      "spinner",
+      "geyser",
+      "mini"
+    ],
+    "empreinte": "7378f8d6"
+  }
+}

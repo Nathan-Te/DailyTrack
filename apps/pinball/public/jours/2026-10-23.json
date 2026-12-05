@@ -1,0 +1,27 @@
+{
+  "format": 1,
+  "jeu": "pinball",
+  "date": "2026-10-23",
+  "g": 8,
+  "sim": 9,
+  "bot": 8,
+  "seuils": {
+    "bronze": 903200,
+    "silver": 2107600,
+    "gold": 3613000,
+    "author": 6021600
+  },
+  "contenu": {
+    "theme": "ocean",
+    "plan": "boucle",
+    "modules": [
+      "tourbillon",
+      "trou",
+      "mini",
+      "mini",
+      "mini",
+      "mini"
+    ],
+    "empreinte": "aae59479"
+  }
+}
