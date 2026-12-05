@@ -60,6 +60,7 @@ Dépôt → **Settings** → **Secrets and variables** → **Actions** → **Var
 | `CG_GCP_RUNTIME_SA` · `CG_RECETTE_GCP_RUNTIME_SA` | les comptes de l'étape 2 | non (défauts) |
 | `CG_RECETTE_JEUX` | inutile tant que la recette et la production essaient le même jeu : sans elle, la recette prend `CG_JEUX` (`jump=197978`) | non (défaut : `CG_JEUX`) |
 | `CG_API_URL` | l'**adresse du service de recette** (étape 4) — celle qu'écrit le zip de la PR | non (sans elle, le zip de la PR ne parle à aucun serveur) |
+| `CG_PRODUCTION_API_URL` | l'**adresse du service de production** (`daily-games-api-….run.app`, résumé de « Mettre en production »), pour le workflow « Zip CrazyGames » en cible `production` | non (étape 6) |
 | `CG_ALLOWED_ORIGINS` | origines permises, séparées par `;` | non (défaut `*` : l'identité est le jeton, jamais un cookie) |
 
 Aucun secret GitHub de plus : les secrets de fédération (`GCP_WORKLOAD_IDENTITY_PROVIDER`, `GCP_SERVICE_ACCOUNT`) servent aussi à ces workflows.
@@ -79,7 +80,7 @@ Aucun secret GitHub de plus : les secrets de fédération (`GCP_WORKLOAD_IDENTIT
 ## Étape 6 — La production (via le bouton), puis le jeu à publier
 
 1. **« Mettre en production »** (lancé par toi, sur `main`) déploie `daily-games-api` juste après `cdj-api`, **avec les mêmes jours figés** : le niveau du jour est celui de Du Jour (le job `serveur-crazygames`, qui ne bloque ni le site ni l'étiquette). Dans son résumé : **l'adresse du service de production** (`https://daily-games-api-….run.app`). Le bouton ne produit aucun jeu pour CrazyGames.
-2. **Actions → « Zip CrazyGames » → Run workflow** (branche `main`), en collant cette adresse. Le workflow construit le jeu avec elle, relance le test « aucune trace » et met en téléchargement l'artefact **`daily-jump-fichiers`** (14 jours).
+2. **Une fois** : crée la variable **`CG_PRODUCTION_API_URL`** (étape 3) avec cette adresse. **Actions → « Zip CrazyGames » → Run workflow** (branche `main`), **cible `production`** : l'adresse vient de la variable, rien à retaper (un champ `api_url` permet d'en donner une autre). Il construit le jeu, relance le test « aucune trace » et met en téléchargement l'artefact **`daily-jump-fichiers`** (14 jours). Cible `recette` : même chose avec `CG_API_URL`, pour l'essai en Preview ; la cible `production` refuse l'adresse d'une recette.
 3. Décompresse cet artefact et **téléverse les fichiers** (pas un zip : le portail n'en accepte pas) : `index.html` à la racine, avec `assets/`, `levels/` et `musique/`. **Ne publie jamais l'artefact d'une PR** : il parle au service de recette.
 
 ## À régler par toi
