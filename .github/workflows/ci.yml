@@ -243,7 +243,7 @@ jobs:
         run: |
           actif=false
           if [ "$MODE" != pr ]; then actif=true; fi
-          if grep -Eq '^(apps/jump/|packages/(kit|ui|profile|core|musique|visuels|jump-sim|clock)/|scripts/crazygames\.mjs|package(-lock)?\.json|\.github/workflows/ci\.yml)' "$RUNNER_TEMP/files.txt"; then actif=true; fi
+          if grep -Eq '^(apps/jump/|musique/|packages/(kit|ui|profile|core|musique|visuels|jump-sim|clock)/|scripts/crazygames\.mjs|package(-lock)?\.json|\.github/workflows/ci\.yml)' "$RUNNER_TEMP/files.txt"; then actif=true; fi
           echo "crazygames=$actif" >> "$GITHUB_OUTPUT"
       # Lot R16 : les parts de la CI complète et de main sont composées avec les durées MESURÉES par le dernier run de nuit de main (artefact `durees-e2e`,
       # scripts/durees-e2e.mjs), validées ici une fois puis passées à toutes les parts (`E2E_DUREES`) : chacune compose les mêmes parts. Rien de lisible : durees.json
@@ -379,6 +379,12 @@ jobs:
         with:
           name: daily-jump-zip
           path: crazygames/daily-jump.zip
+          if-no-files-found: error
+          retention-days: 14
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: daily-jump-fichiers
+          path: crazygames/daily-jump/
           if-no-files-found: error
           retention-days: 14
       - name: Aucune trace de Du Jour dans le zip, adaptateur du SDK

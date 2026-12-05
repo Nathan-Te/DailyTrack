@@ -3,7 +3,7 @@ import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { defineConfig, type Plugin } from "vite";
 import { pagesDuSocle } from "../../packages/ui/outils/vite";
-import { musiqueServie } from "../../packages/musique/outils/vite";
+import { musiqueDuBuild } from "./crazygames/musique";
 import { CATALOGUE_APERCU } from "./src/catalogue.apercu";
 import { CATALOGUE_COMMUN } from "../../packages/ui/src/catalogue";
 import { en as accueilEn } from "./src/catalogue.accueil.en";
@@ -111,7 +111,7 @@ export default defineConfig({
     renommerLesTraces(),
     modulesCrazyGames(),
     filDuGenerateur(),
-    musiqueServie(),
+    ...musiqueDuBuild(),
     pageSansPartage(),
     pageRenommee(),
     niveauxSansPreuve(),

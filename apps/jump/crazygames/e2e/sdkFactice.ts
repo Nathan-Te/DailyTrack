@@ -11,7 +11,8 @@ export interface Appels {
 
 const SCRIPT = `(() => {
   const cle = "fake-cg-user";
-  const appels = (window.__cg = { sdk: [], ecouteurs: [] });
+  let ecouteurReglages = null;
+  const appels = (window.__cg = { sdk: [], ecouteurs: [], reglages: (r) => ecouteurReglages && ecouteurReglages(r) });
   const lu = () => JSON.parse(sessionStorage.getItem(cle) || "null");
   const jeton = () => "e30." + btoa(JSON.stringify({ exp: 4102444800, userId: "u1" })).replace(/=+$/, "") + ".signature";
   window.CrazyGames = { SDK: {
@@ -20,6 +21,9 @@ const SCRIPT = `(() => {
     game: {
       loadingStart() { appels.sdk.push("loadingStart"); }, loadingStop() { appels.sdk.push("loadingStop"); },
       gameplayStart() { appels.sdk.push("gameplayStart"); }, gameplayStop() { appels.sdk.push("gameplayStop"); },
+      happytime() { appels.sdk.push("happytime"); },
+      settings: { muteAudio: !!window.__cgMute },
+      addSettingsChangeListener(f) { ecouteurReglages = f; },
     },
     user: {
       isUserAccountAvailable: true,
@@ -40,15 +44,16 @@ const SCRIPT = `(() => {
 })();`;
 
 /** Branche le SDK factice : `connecte` pose un joueur déjà connecté ; `locale` et `appareil` sont ceux que le SDK annonce. */
-export async function brancherSdk(context: BrowserContext, o: { connecte?: boolean; locale?: string; appareil?: string } = {}): Promise<void> {
+export async function brancherSdk(context: BrowserContext, o: { connecte?: boolean; locale?: string; appareil?: string; muet?: boolean } = {}): Promise<void> {
   await context.addInitScript(
-    ({ connecte, locale, appareil }) => {
-      const w = window as unknown as { __cgLocale?: string; __cgDevice?: string };
+    ({ connecte, locale, appareil, muet }) => {
+      const w = window as unknown as { __cgLocale?: string; __cgDevice?: string; __cgMute?: boolean };
       w.__cgLocale = locale;
       w.__cgDevice = appareil;
+      w.__cgMute = muet;
       if (connecte && !sessionStorage.getItem("fake-cg-user")) sessionStorage.setItem("fake-cg-user", JSON.stringify({ username: "Zoe", profilePictureUrl: "" }));
     },
-    { connecte: o.connecte ?? false, locale: o.locale ?? "en-US", appareil: o.appareil ?? "desktop" },
+    { connecte: o.connecte ?? false, locale: o.locale ?? "en-US", appareil: o.appareil ?? "desktop", muet: o.muet ?? false },
   );
   await context.route("https://sdk.crazygames.com/**", (r) => r.fulfill({ contentType: "text/javascript", body: SCRIPT }));
 }

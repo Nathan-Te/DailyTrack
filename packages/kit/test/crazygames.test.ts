@@ -4,6 +4,8 @@ import {
   MARGE_JETON_S,
   appareilSelonLeSdk,
   estTelephone,
+  installerLeSilence,
+  suivreLeSilence,
   expirationDuJeton,
   fetchCrazyGames,
   langueDuSdk,
@@ -116,6 +118,59 @@ describe("le son", () => {
     rappels.get("visibilitychange")!();
     expect(resume).toHaveBeenCalledTimes(2);
     reprendreLeSon({ document } as never); // sans Web Audio : rien ne casse
+  });
+});
+
+describe("le silence de la plateforme (lot CG1)", () => {
+  /** Un `BaseAudioContext` factice : `destination` réelle, `createGain` qui rend un gain branchable. */
+  function fauxAudio() {
+    class Base {
+      branches: unknown[] = [];
+      get destination(): unknown {
+        return "reelle";
+      }
+      createGain() {
+        const g = { gain: { value: 1 }, connect: (n: unknown) => void this.branches.push(n) };
+        return g;
+      }
+    }
+    return Base;
+  }
+
+  it("rend un gain maître à la place de `destination`, branché sur la vraie, et le coupe ou le rend", () => {
+    const Base = fauxAudio();
+    const muet = installerLeSilence({ BaseAudioContext: Base });
+    const a = new Base();
+    const d = a.destination as { gain: { value: number } };
+    expect(d.gain.value).toBe(1);
+    expect(a.branches).toEqual(["reelle"]); // le maître est branché sur la vraie sortie
+    expect(a.destination).toBe(d); // toujours le même objet
+    muet(true);
+    expect(d.gain.value).toBe(0);
+    const b = new Base(); // un contexte ouvert plus tard naît muet
+    expect((b.destination as { gain: { value: number } }).gain.value).toBe(0);
+    muet(false);
+    expect(d.gain.value).toBe(1);
+    expect((b.destination as { gain: { value: number } }).gain.value).toBe(1);
+  });
+
+  it("sans Web Audio : rien ne casse", () => {
+    expect(() => installerLeSilence({})(true)).not.toThrow();
+  });
+
+  it("suit `muteAudio` à l'ouverture et à chaque changement ; sans SDK, ne fait rien", () => {
+    const appels: boolean[] = [];
+    let ecouteur: ((r: { muteAudio?: boolean }) => void) | undefined;
+    const sdk = { ...faux(), game: { loadingStart() {}, loadingStop() {}, gameplayStart() {}, gameplayStop() {}, settings: { muteAudio: true }, addSettingsChangeListener: (f: typeof ecouteur) => void (ecouteur = f) } } as unknown as SdkCG;
+    suivreLeSilence(sdk, (m) => appels.push(m));
+    expect(appels).toEqual([true]);
+    ecouteur!({ muteAudio: false });
+    ecouteur!({ muteAudio: true });
+    expect(appels).toEqual([true, false, true]);
+    const sans: boolean[] = [];
+    suivreLeSilence(null, (m) => sans.push(m));
+    suivreLeSilence({ ...faux() } as unknown as SdkCG, (m) => sans.push(m)); // ni réglage ni écouteur : un jeu non muet
+    expect(sans).toEqual([false]);
   });
 });
 

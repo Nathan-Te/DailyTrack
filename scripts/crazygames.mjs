@@ -4,7 +4,7 @@
 // (`crazygames/daily-jump.zip`, à téléverser dans l'outil de test du portail de CrazyGames). L'adresse du serveur du jeu (`daily-games-api…`) vient de `--api` ou de `CRAZYGAMES_API_URL`.
 // Règles : docs/regles/racine/crazygames.md. Le zip ne doit pas dépasser 20 Mo (limite de CrazyGames).
 import { spawnSync } from "node:child_process";
-import { mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { deflateRawSync } from "node:zlib";
@@ -159,6 +159,13 @@ function principal() {
   const buf = creerZip(fichiers.map((f) => [f, readFileSync(join(construit, f))]));
   const chemin = join(sortie, zip);
   writeFileSync(chemin, buf);
+  // Les mêmes fichiers, en dossier : le portail de CrazyGames n'accepte pas un zip, on y téléverse les fichiers (`index.html` à la racine).
+  const dossierDesFichiers = join(sortie, zip.replace(/\.zip$/, ""));
+  rmSync(dossierDesFichiers, { recursive: true, force: true });
+  for (const f of fichiers) {
+    mkdirSync(dirname(join(dossierDesFichiers, f)), { recursive: true });
+    copyFileSync(join(construit, f), join(dossierDesFichiers, f));
+  }
   const mo = (buf.length / 1024 / 1024).toFixed(2);
   console.log(`${relative(RACINE, chemin)} : ${fichiers.length} fichiers, ${mo} Mo (limite ${ZIP_MAX_OCTETS / 1024 / 1024} Mo)`);
   if (buf.length > ZIP_MAX_OCTETS) {
