@@ -14,7 +14,7 @@ La run « Mettre en production » 47546908391 (05/12/2026) échouait sur `gramma
 
 ## Ce qui change
 - `helpers/grammaire23.ts` : fenêtre ancrée au **01/01/2028** (`ANCRE_FENETRE_23`, une date de test, pas une règle du jeu), `max` avec le premier jour absent du registre (qui ne la dépasse que dans des années).
-- **Décision à confirmer, seuil relâché avec mesure** : « la plupart » = **50 %** (plus de la moitié) au lieu de 65 %. Le « 68 % au moins » du lot 57b n'était vrai que de la fenêtre d'alors. **Ville à 65 % demande un lot du générateur (v24), pas un test** : 4 circuits de ville sur 10 n'ont aucun saut hors de l'axe.
+- **Décision à confirmer, seuil relâché avec mesure** : « la plupart » = **50 %** (plus de la moitié) au lieu de 65 %. Le « 68 % au moins » du lot 57b n'était vrai que de la fenêtre d'alors. **Ville à 65 % demande un lot du générateur (v24), pas un test** : 4 circuits de ville sur 10 n'ont aucun saut hors de l'axe. (`docs/track/passation.md` n'est pas dans les zones de Track : la décision reste notée ici, la CI `zones` l'a refusée.)
 - `grammaire23-avant-apres.test.ts` : sur la nouvelle fenêtre, le rapport v23/v22 de la ressemblance entre jours consécutifs vaut 1,053 (seuil 1,05). Mesuré sur sept fenêtres : 0,95 à 1,05 (une centaine de paires : bruit de ±5 %), les trois autres rapports restent sous 1,00. Seuil de ce seul rapport : **1,10** ; les autres restent à 1,05.
 
 ## Vérifié / non vérifié
