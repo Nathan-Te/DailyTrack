@@ -149,3 +149,16 @@ textarea {
   cursor: pointer;
   padding: 6px;
 }
+
+/* Lot CG1b — le titre de l'accueil, « DAILY » plus petit au-dessus de « JUMP » (`titre.ts` coupe le titre du catalogue en deux lignes) : la même police et la même ombre que l'étiquette ;
+   « JUMP » garde la taille du jeu (`.accueil__titre`) et « DAILY » en prend la moitié environ, calée sur la gauche. */
+.accueil__titre-serie,
+.accueil__titre-nom {
+  display: block;
+}
+.accueil__titre-serie {
+  font-size: 0.42em;
+  line-height: 1;
+  letter-spacing: 0.08em;
+  margin-bottom: 0.12em;
+}

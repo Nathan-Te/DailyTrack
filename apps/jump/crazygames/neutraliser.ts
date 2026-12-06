@@ -20,6 +20,32 @@ export const SURCOUCHE: Record<string, string> = {
   "lignePartage.titreSansNumero": "Daily Jump {date}",
 };
 
+/**
+ * Lot CG1b — les clés dont la valeur **nomme le jeu** : le nom affiché dans le jeu est celui de la page CrazyGames, « Daily Jump » (exigence du formulaire), dans les deux langues.
+ * « Jump » devient « Daily Jump » et « JUMP » « DAILY JUMP » dans ces valeurs seulement. Les mots qui désignent l'action (`tactile.saut*`, `commandes.action.sauter`, `commandes.tactile.saut`)
+ * n'y sont pas : le test du zip (`crazygamesAucuneTrace.test.ts`) refuse tout « Jump » seul qui n'est pas l'un d'eux, donc une clé de plus qui nomme le jeu s'ajoute ici.
+ */
+export const CLES_NOM_DU_JEU: ReadonlySet<string> = new Set([
+  "jeu.jump.nom",
+  "jeu.jump.titre",
+  "accueil.aria",
+  "accueil.serie.legende",
+  "arrivee.accueil",
+  "pause.accueil",
+  "jour.titre",
+  "hud.tourner",
+  "cadre.retourJump",
+  "page.description",
+  "page.sansWebgl",
+  "commun.versionDebug",
+  "apercu.image",
+  "retours.page.jump",
+]);
+
+export function nommerLeJeu(valeur: string): string {
+  return valeur.replace(/\bJUMP\b/g, "DAILY JUMP").replace(/\bJump\b/g, "Daily Jump");
+}
+
 const LIGNE = /^(\s*"([^"]+)":\s*)(["'`])((?:\\.|(?!\3).)*)\3(,?\s*)$/;
 
 export function neutraliserCatalogue(source: string): string {
@@ -27,7 +53,8 @@ export function neutraliserCatalogue(source: string): string {
     .split("\n")
     .map((l) => {
       const m = LIGNE.exec(l);
-      if (!m || !TRACES.test(m[4]!)) return l;
+      if (!m) return l;
+      if (!TRACES.test(m[4]!)) return CLES_NOM_DU_JEU.has(m[2]!) ? `${m[1]}${m[3]}${nommerLeJeu(m[4]!)}${m[3]}${m[5]}` : l;
       const valeur = SURCOUCHE[m[2]!] ?? "";
       return `${m[1]}${m[3]}${valeur}${m[3]}${m[5]}`;
     })
@@ -55,7 +82,7 @@ export function neutraliserLesCatalogues(): Plugin {
 
 /** Le même traitement pour un catalogue déjà chargé (le HTML pré-rempli par `pagesDuSocle` le lit côté Node). */
 export function neutraliserObjet(catalogue: Record<string, string>): Record<string, string> {
-  return Object.fromEntries(Object.entries(catalogue).map(([k, v]) => [k, TRACES.test(v) ? (SURCOUCHE[k] ?? "") : v]));
+  return Object.fromEntries(Object.entries(catalogue).map(([k, v]) => [k, TRACES.test(v) ? (SURCOUCHE[k] ?? "") : CLES_NOM_DU_JEU.has(k) ? nommerLeJeu(v) : v]));
 }
 
 /**

@@ -196,3 +196,108 @@ test("la confidentialité est dans le jeu : une mention au premier lancement, un
     await expect(ecran).toBeHidden();
   });
 });
+
+// Lot CG1b — le titre de l'accueil est « DAILY JUMP » : « DAILY » plus petit au-dessus de « JUMP », l'étiquette garde sa mise en page, rien n'est coupé, en 1920 × 1080, 844 × 390 et 390 × 844.
+for (const [nom, w, h, tactile] of [["ordinateur", 1920, 1080, false], ["téléphone en paysage", 844, 390, true], ["téléphone en portrait", 390, 844, true]] as const) {
+  test(`l'accueil affiche « DAILY JUMP » en deux lignes, sans texte coupé (${nom}, ${w} × ${h}) (lot CG1b)`, async ({ browser }) => {
+    await atInstant(browser, FIXED_NOW, async (page, context) => {
+      await brancherSdk(context, { appareil: tactile ? "mobile" : "desktop" });
+      await brancherApi(context, () => 0);
+      await page.setViewportSize({ width: w, height: h });
+      await page.goto("/?debug");
+      await accueilPret(page);
+      if (await page.locator("#help-close").isVisible()) await page.locator("#help-close").click();
+      const titre = page.locator("#home .accueil__titre");
+      await expect(titre).toHaveText("DAILY JUMP");
+      await expect(page.locator("#home")).toHaveAttribute("aria-label", "Daily Jump home");
+      const m = await page.evaluate(() => {
+        const d = document.querySelector<HTMLElement>("#home .accueil__defile")!;
+        d.scrollTo(0, 0);
+        const r = (s: string) => document.querySelector(s)!.getBoundingClientRect();
+        const taille = (s: string) => parseFloat(getComputedStyle(document.querySelector(s)!).fontSize);
+        const serie = r(".accueil__titre-serie");
+        const nom = r(".accueil__titre-nom");
+        const etiquette = r("#home .etiquette");
+        const coupes: string[] = [];
+        for (const e of document.querySelectorAll<HTMLElement>("#home .etiquette *")) {
+          if (!e.getClientRects().length || e.clientWidth <= 1 || e.clientHeight <= 1) continue;
+          const cs = getComputedStyle(e);
+          if (cs.display === "inline" || cs.display === "contents") continue;
+          if (e.scrollWidth > e.clientWidth + 1 && cs.overflowX !== "visible") coupes.push(`${e.className} (largeur : ${e.scrollWidth} > ${e.clientWidth})`);
+          if (e.scrollHeight > e.clientHeight + 1 && cs.overflowY !== "visible") coupes.push(`${e.className} (hauteur : ${e.scrollHeight} > ${e.clientHeight})`);
+        }
+        const titreBoite = r("#home .accueil__titre");
+        d.scrollTo(0, 1e5);
+        const jouer = r("#home-play");
+        return {
+          serieTaille: taille(".accueil__titre-serie"),
+          nomTaille: taille(".accueil__titre-nom"),
+          serieAuDessus: serie.bottom <= nom.top + 1,
+          dansLEtiquette: titreBoite.left >= etiquette.left - 1 && titreBoite.right <= etiquette.right + 1 && serie.right <= etiquette.right + 1 && nom.right <= etiquette.right + 1,
+          // Le texte lui-même tient dans le titre : ni « DAILY » ni « JUMP » ne déborde de la colonne.
+          debord: document.querySelector<HTMLElement>("#home .accueil__titre")!.scrollWidth > document.querySelector<HTMLElement>("#home .accueil__titre")!.clientWidth + 1,
+          coupes,
+          atteignable: d.scrollHeight - d.clientHeight - d.scrollTop <= 1,
+          jouerVu: jouer.top >= -1 && jouer.bottom <= innerHeight + 1,
+        };
+      });
+      expect(m.serieTaille, "« DAILY » est plus petit que « JUMP »").toBeLessThan(m.nomTaille);
+      expect(m.serieAuDessus, "« DAILY » est au-dessus de « JUMP »").toBe(true);
+      expect(m.dansLEtiquette, "le titre reste dans l'étiquette").toBe(true);
+      expect(m.debord, "le titre ne déborde pas de sa colonne").toBe(false);
+      expect(m.coupes, "un bloc de l'étiquette est coupé").toEqual([]);
+      expect(m.atteignable, "l'accueil défile jusqu'au bout").toBe(true);
+      expect(m.jouerVu, "JOUER se voit au bas du défilement").toBe(true);
+      if (process.env.CAPTURES) await page.locator("#home .accueil__defile").evaluate((e) => e.scrollTo(0, 0));
+      if (process.env.CAPTURES) await page.screenshot({ path: `captures/accueil-${w}x${h}.png` });
+    });
+  });
+}
+
+// Lot CG1b — partout où le jeu se nomme, c'est « Daily Jump », en anglais comme en français : l'accueil, « Comment jouer », les archives, les réglages, la pause, l'arrivée, la confidentialité.
+// On lit le texte **vu** (`innerText`) et les noms lus par les lecteurs d'écran (`aria-label`, `title`, `alt`) ; les mots qui désignent l'action (« jump », « saut ») restent permis (aucune majuscule du nom).
+for (const [langue, locale, accueilAria] of [["anglais", "en-US", "Daily Jump home"], ["français", "fr-FR", "Accueil de Daily Jump"]] as const) {
+  test(`aucun écran ne nomme le jeu « Jump » seul, en ${langue} (lot CG1b)`, async ({ browser }) => {
+    await atInstant(browser, FIXED_NOW, async (page, context) => {
+      await brancherSdk(context, { locale });
+      await brancherApi(context, () => ticksJoues);
+      const nomme = (): Promise<string[]> =>
+        page.evaluate(() => {
+          const MOT_SEUL = /(?<!DAILY )\bJUMP\b|(?<!Daily )\bJump\b/;
+          const ACTION = /^Jump(: change key \d+, currently .+)?$/; // l'action « Jump » (verbe) de la liste des commandes, en anglais : permise
+          const vus: string[] = [document.title, document.body.innerText];
+          for (const e of document.querySelectorAll<HTMLElement>("[aria-label], [title], img[alt]")) {
+            if (e.getClientRects().length) vus.push(e.getAttribute("aria-label") ?? "", e.getAttribute("title") ?? "", e.getAttribute("alt") ?? "");
+          }
+          // Les blocs sont séparés par des retours à la ligne, sauf le titre en deux lignes (« DAILY » puis « JUMP » : un seul nom) : on le recolle avant de chercher.
+          return vus.map((t) => t.replace(/(DAILY|Daily)\s+(JUMP|Jump)/g, "$1 $2")).flatMap((t) => t.split("\n")).filter((l) => MOT_SEUL.test(l) && !ACTION.test(l));
+        });
+      const accueil = async (): Promise<void> => {
+        await page.goto("/?debug");
+        await accueilPret(page);
+        if (await page.locator("#help-close").isVisible()) await page.locator("#help-close").click();
+      };
+      await accueil();
+      await expect(page.locator("#home")).toHaveAttribute("aria-label", accueilAria);
+      expect(await nomme(), "accueil").toEqual([]);
+      await page.locator("#cg-mention button").click(); // la confidentialité
+      await expect(page.locator("#cg-vie")).toBeVisible();
+      expect(await nomme(), "confidentialité").toEqual([]);
+      await page.keyboard.press("Escape");
+      for (const [id, ecran] of [["#home-help", "comment jouer"], ["#home-archives", "archives"], ["#home-settings", "réglages"]] as const) {
+        await accueil();
+        await page.locator(id).click();
+        await page.waitForTimeout(300);
+        expect(await nomme(), ecran).toEqual([]);
+      }
+      await accueil();
+      await page.locator("#home-play").click(); // la partie, puis la pause
+      await page.keyboard.press("Escape");
+      await expect(page.locator("#menu")).toBeVisible();
+      expect(await nomme(), "pause").toEqual([]);
+      await accueil();
+      await jouerJusquALArrivee(page);
+      expect(await nomme(), "arrivée").toEqual([]);
+    });
+  });
+}
