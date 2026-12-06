@@ -95,4 +95,27 @@ describe("le zip de Daily Jump (lot CG0)", () => {
     const permises = (h: string) => h === serveur || /(^|\.)(w3\.org|exemple\.invalid|crazygames\.com|threejs\.org|github\.com|mozilla\.org|reactjs\.org|developer\.mozilla\.org|www\.khronos\.org|jcgt\.org|fonts\.gstatic\.com|localhost)$/.test(h) || h === "localhost";
     expect([...adresses].filter((h) => !permises(h))).toEqual([]);
   });
+
+  // Lot CG1b — le nom affiché dans le jeu est celui de la page CrazyGames (« Daily Jump », exigence du formulaire), dans les deux langues, partout où le jeu se nomme.
+  it("s'écrit « Daily Jump » partout où le jeu se nomme, en français et en anglais, jamais « Jump » seul (lot CG1b)", () => {
+    const js = [...fichiers].filter(([n]) => n.endsWith(".js")).map(([, c]) => c.toString("utf8")).join("\n");
+    // L'accueil : le titre de l'étiquette vient de `jeu.jump.titre` (coupé en « DAILY » / « JUMP » à l'affichage : `crazygames/titre.ts`) ; le nom court, de `jeu.jump.nom`.
+    expect(js).toMatch(/"jeu\.jump\.titre":\s*[`"']DAILY JUMP[`"']/);
+    expect(js).toMatch(/"jeu\.jump\.nom":\s*[`"']Daily Jump[`"']/);
+    expect(js).toContain("accueil__titre-serie"); // la ligne du dessus de l'accueil
+    // Les mots d'action restent permis : le bouton de saut tactile et ses aides, par leur clé.
+    const ACTIONS = new Set(["tactile.saut", "tactile.saut.aria", "commandes.action.sauter", "commandes.tactile.saut"]);
+    const MOT_SEUL = /(?<!DAILY )\bJUMP\b|(?<!Daily )\bJump\b/;
+    const ENTREE = /"([\w.]+)":\s*([`"'])((?:\\.|(?!\2).)*)\2/g;
+    const fautes: string[] = [];
+    for (const [, cle, , valeur] of js.matchAll(ENTREE)) if (MOT_SEUL.test(valeur!) && !ACTIONS.has(cle!)) fautes.push(`${cle} : ${valeur}`);
+    // Les chaînes qui ne sont pas des entrées de catalogue (un texte écrit en dur dans le code du jeu) : même règle, sans exception.
+    for (const [, , valeur] of js.replace(ENTREE, "").matchAll(/([`"'])((?:\\.|(?!\1).)*)\1/g)) if (MOT_SEUL.test(valeur!)) fautes.push(`(en dur) ${valeur}`);
+    expect(fautes).toEqual([]);
+    for (const cle of ACTIONS) expect(js, cle).toContain(`"${cle}"`); // le test lit bien les entrées qu'il écarte
+    // La page : titre de l'onglet et texte pré-rempli.
+    const html = fichiers.get("index.html")!.toString("utf8");
+    expect(html).toMatch(/<title[^>]*>Daily Jump<\/title>/);
+    expect(html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<!--[\s\S]*?-->|<[^>]*>/g, " ")).not.toMatch(MOT_SEUL);
+  });
 });
