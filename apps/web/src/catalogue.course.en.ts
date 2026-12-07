@@ -53,6 +53,7 @@ export const en: Catalogues<typeof fr>["en"] = {
   "fantome.bouton": "Ghost: {nom}",
   "course.fantome.pasDePremier": "No leader yet",
   "course.depart": "GO!",
+  "course.serie": "{n} in a row!",
   "course.arrivee": "FINISH",
   "course.portique.depart": "START",
   "course.portique.arrivee": "FINISH",

@@ -88,7 +88,7 @@ export function mountSettings(root: HTMLElement, host: SettingsHost): SettingsUi
   };
   const s = host.settings;
   const yesNo = (): readonly (readonly [boolean, string])[] => [[true, t("reglages.oui")], [false, t("reglages.non")]];
-  const bool = (key: "particles" | "skids" | "shake" | "shadows" | "board" | "splits", label: string) => reg(segmented<boolean>(yesNo(), () => s[key], (v) => host.apply({ [key]: v }), label));
+  const bool = (key: "particles" | "skids" | "shake" | "reduire" | "shadows" | "board" | "splits", label: string) => reg(segmented<boolean>(yesNo(), () => s[key], (v) => host.apply({ [key]: v }), label));
 
   /** Bâtit tout l'écran dans la langue courante (à l'ouverture et à chaque changement de langue). */
   function build(): void {
@@ -108,6 +108,7 @@ export function mountSettings(root: HTMLElement, host: SettingsHost): SettingsUi
       row(t("reglages.particules.nom"), bool("particles", t("reglages.particules.nom")).box, t("reglages.particules.aide")),
       row(t("reglages.traces.nom"), bool("skids", t("reglages.traces.nom")).box),
       row(t("reglages.secousses.nom"), bool("shake", t("reglages.secousses.nom")).box, t("reglages.secousses.aide")),
+      row(t("reglages.reduire.nom"), bool("reduire", t("reglages.reduire.nom")).box, t("reglages.reduire.aide")),
       row(t("reglages.sensation.nom"), speedFeel.box, t("reglages.sensation.aide")),
       row(t("reglages.ombres.nom"), bool("shadows", t("reglages.ombres.nom")).box, t("reglages.ombres.aide")),
     );

@@ -41,7 +41,7 @@ export interface AudioFrame {
   active: boolean;
 }
 
-export type OneShot = "countdown" | "go" | "checkpoint" | "finish" | "medal" | "impact" | "land" | "turbo" | "cut" | "fall" | "respawn";
+export type OneShot = "countdown" | "go" | "checkpoint" | "finish" | "medal" | "impact" | "land" | "turbo" | "cut" | "fall" | "respawn" | "foule";
 
 export class GameAudio {
   settings: AudioSettings;

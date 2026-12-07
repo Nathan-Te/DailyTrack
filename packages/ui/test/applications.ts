@@ -91,6 +91,7 @@ export const EXCLUSIONS: Record<string, string> = {
   "apps/portail/partage": "lot I6 : la source des images de partage (outil de construction, jamais servie) : seulement les noms de la marque",
   // Lot I4 : les outils internes de Nathan restent en français (hors du périmètre de l'anglais, charte et lot I4 § 1).
   "apps/web/src/tune.ts": "outil de réglage de la conduite (`?debug&tune`) : outil interne, en français",
+  "apps/web/src/sensationsPanneau.ts": "dosage des sensations de course (`?debug&fx`, lot TCG1) : outil interne de Nathan, en français",
   "apps/web/src/admin.ts": "page d'administration (`/admin/`) : outil interne, en français",
   "apps/web/src/adminAcces.ts": "porte de la page d'administration de Track (`/track/admin/`, connexion du panneau) : outil interne de l'éditeur, en français",
   "apps/web/src/adminBackend.ts": "page d'administration (`/admin/`) : outil interne, en français",
