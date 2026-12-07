@@ -2,6 +2,9 @@
 
 Daily Jump est publié sur CrazyGames sous la série « Daily … » : **isolation totale** de Du Jour. Un joueur CrazyGames ne voit aucune trace de Du Jour (nom, lien, texte, logo, adresse) ; ses classements, fantômes et profils sont séparés. Pas à pas de Nathan : `docs/crazygames/mise-en-place.md` ; coûts : `docs/plateforme/couts.md` § 15.
 
+## Daily Track : les maquettes font foi (lot TCG0)
+Le parcours de **Daily Track** sur CrazyGames (tutoriel d'arrivée, menu à grandes tuiles, campagne, course avec les fantômes des médailles, arrivée, Daily Challenge, Live Lobby, Garage) est fixé par **`docs/crazygames/track/maquettes/daily-track-parcours.html`** : elle **fait foi pour les lots suivants de Daily Track** (TCG1 et après), avec la liste des effets et des sons `docs/crazygames/track/maquettes/effets-et-sons.md` et le découpage en lots et les décisions en attente de son README. Identité de Track (Barlow Condensed italique, livrée orange et crème, asphalte), la GT (Moray) en avant ; aucune trace de Du Jour. Une maquette se refait par `outil/` (captures du jeu, assemblage), jamais à la main dans le fichier assemblé.
+
 ## Le service (mode CrazyGames du serveur)
 - **Un service Cloud Run à part (`daily-games-api`), la même image que `cdj-api`**, sa propre base Turso (même organisation : **le quota gratuit est commun**, `couts.md` § 10 et § 15) et ses propres secrets. Le mode s'active par `CRAZYGAMES_JEUX=jump=<gameId>` (`readConfig`, `apps/api/src/config.ts`) ; sans elle, le serveur est celui de Du Jour, inchangé (aucun code CrazyGames n'y répond : `POST /api/cg/session` y fait 404).
 - **Ce qu'il sert** : les routes des jeux nommés (niveau du jour, envoi, classement, rediffusion, profil du jeu) et `POST /api/cg/session`. **Tout le reste répond 404** : portail, amis, groupes, retours, avatars, nouveautés, administration, identité d'appareil, les autres jeux. Il ne prépare ni circuit de Track ni jour d'un autre jeu.
