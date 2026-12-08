@@ -24,7 +24,7 @@ import { PALETTE_LABELS } from "./labels";
 import { world, type V3 } from "./meshKit";
 import type { EtatFeux } from "./feux";
 import type { PoseLog } from "./decorPose";
-import type { ModuleDecor, PasScene, TextesScene } from "./scene/types";
+import type { EtatBord, ModuleDecor, PasScene, TextesScene } from "./scene/types";
 
 /** Couleurs et éclairage d'un thème. Une palette différente par jour : `paletteForDay` (sim) choisit laquelle. */
 export interface Palette {
@@ -335,6 +335,8 @@ export interface TrackScene {
   animer?(t: number, camera: PerspectiveCamera, hauteurPx: number): void;
   /** Lot 46 : la voiture passe la ligne d'arrivée (au temps d'affichage `t`) : les confettis du Stade. */
   arrivee?(t: number): void;
+  /** Lot TCG2 : la voiture (lecture seule) et le dosage, pour le bord de route vivant ; à chaque image, avant `animer`. Absent : rien ne réagit. */
+  bord?(e: EtatBord): void;
   /**
    * Lot 45 : les reflets ciblés du palier 2 — la carte d'environnement du thème (calculée au premier appel : elle demande le moteur de rendu, hors course), posée
    * sur le métal des portiques et sur `objet` (la voiture) ; sans reflets (palier 1), retirée de `objet`. Jamais `scene.environment`.

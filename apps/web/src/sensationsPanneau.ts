@@ -37,6 +37,9 @@ export const CURSEURS_FX: readonly Curseur[] = [
   { cle: "ralentiVitesse", nom: "Arrivée : vitesse du ralenti (×)", min: 0.1, max: 1, pas: 0.05 },
   { cle: "orbite", nom: "Arrivée : vitesse de la caméra (rad/s)", min: 0, max: 2, pas: 0.05 },
   { cle: "clics", nom: "Interface : volume des clics", min: 0, max: 2, pas: 0.05 },
+  { cle: "bord", nom: "Bord de route : intensité (chevrons, bandes, foule, canons)", min: 0, max: 2, pas: 0.05 },
+  { cle: "bordDensite", nom: "Bord de route : densité (spectateurs, confettis)", min: 0, max: 1, pas: 0.05 },
+  { cle: "clignotants", nom: "Bord de route : clignotements (0 : fixes)", min: 0, max: 1, pas: 1 },
 ];
 
 const CLE = "cdj:fx";

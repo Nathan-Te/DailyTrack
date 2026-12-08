@@ -41,11 +41,11 @@ function scene(c: { track: Track; palette: PaletteName }, pas: readonly PasScene
 }
 
 describe("lot 45 : le palier 2 du jeu", () => {
-  it("les paliers : le 2 prend la finition, le 3 la finition, la vie, le ciel et les ombres ; le jeu donne au palier 2 la vie et le ciel", () => {
-    expect(PAS_DU_PALIER.P2).toEqual(["finition"]);
-    expect(PAS_DU_PALIER.P3).toEqual(["finition", "vie", "ciel", "ombres"]);
-    expect(pasVoulus("P2", GROUPE_VIE_CIEL)).toEqual(["finition", "vie", "ciel"]);
-    expect(pasVoulus("P2", [], ["finition"])).toEqual([]);
+  it("les paliers : le 2 prend la finition, le 3 la finition, la vie, le ciel et les ombres (lot TCG2 : et le bord de route, aux deux) ; le jeu donne au palier 2 la vie et le ciel", () => {
+    expect(PAS_DU_PALIER.P2).toEqual(["finition", "bord"]);
+    expect(PAS_DU_PALIER.P3).toEqual(["finition", "vie", "ciel", "ombres", "bord"]);
+    expect(pasVoulus("P2", GROUPE_VIE_CIEL)).toEqual(["finition", "bord", "vie", "ciel"]);
+    expect(pasVoulus("P2", [], ["finition", "bord"])).toEqual([]);
   });
 
   it.each(THEMES)("aucun appel de rendu de plus que le palier 1 : %s (les mêmes calques ; aucun maillage posé)", (p) => {

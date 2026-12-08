@@ -1,7 +1,7 @@
 // Lot 38 — ce qu'est une direction de la scène : des fonctions de construction par élément (portique de départ, arrivée, porte de contrôle,
 // plaques, panneaux, rebords, décor), paramétrées par thème, et une ambiance (ciel, lumière, brume) par thème. La vitrine (`/track/vitrine/`) les
 // compare à l'existant ; les lots de mise en œuvre les reprendront telles quelles dans `trackMesh.ts` (voir le README du lot 38).
-import type { BufferGeometry, Mesh, PerspectiveCamera, Scene, Texture, Vector3, WebGLRenderer } from "three";
+import type { BufferGeometry, Mesh, MeshStandardMaterial, Object3D, PerspectiveCamera, Scene, Texture, Vector3, WebGLRenderer } from "three";
 import type { Block, PaletteName, Track } from "@cdj/sim";
 import type { Builder, V3 } from "../meshKit";
 import type { SignSpec } from "../signage";
@@ -54,6 +54,8 @@ export interface Calques {
    * Absent : feux rouges fixes (vitrine).
    */
   feux?: { poser(lumineux: Builder, run: () => void, colonne: number): void };
+  /** Lot TCG2 : les pièces du bord de route vivant (pas « bord », `bordJeu.ts`), posées par ses `elements`, reprises par son `poser`. */
+  bord?: unknown;
 }
 
 /** Lot 43 : les textes peints sur la scène (bandeaux des portiques), tirés du catalogue de la langue du joueur par le jeu. */
@@ -222,6 +224,8 @@ export interface ModuleDecor {
   grain(): Texture;
   sol(palette: PaletteName): Texture;
   uvMonde(g: BufferGeometry, pas: number): void;
+  /** Lot TCG2 : les strates, le dégradé et les taches du thème sur le matériau du décor (`decor/plein.ts`) ; `sol` : la hauteur du sol lointain. */
+  strates?(m: MeshStandardMaterial, palette: PaletteName, sol: number, fond?: readonly Object3D[]): void;
 }
 
 export type { V3 };
@@ -241,9 +245,25 @@ export interface ScenePas {
   sansDom: boolean;
 }
 
+/**
+ * Lot TCG2 : ce que le bord de route vivant lit de la voiture à chaque image (**lecture seule**) — sa position (m), si elle touche le sol — et son dosage
+ * (`?debug&fx` : intensité, densité ; « Réduire les effets » : sans clignotement). Un seul objet, réutilisé (rien n'est créé à chaque image).
+ */
+export interface EtatBord {
+  x: number;
+  y: number;
+  z: number;
+  auSol: boolean;
+  intensite: number;
+  densite: number;
+  clignote: boolean;
+}
+
 /** Ce qu'un pas anime une fois posé. **Un temps d'affichage, jamais l'état de la course.** */
 export interface AnimationPas {
   animer?(t: number, camera: PerspectiveCamera, hauteurPx: number): void;
+  /** Lot TCG2 : la voiture (lecture seule) et le dosage du bord de route vivant, à chaque image avant `animer`. */
+  voiture?(e: EtatBord): void;
   /** La voiture passe la ligne (temps d'affichage). */
   arrivee?(t: number): void;
   /** Lot 51 : le temps de la course en cours (s) pour le chronomètre du portique — **lecture seule** de l'état de la course, comme les feux (`main.ts` le donne à chaque image). */

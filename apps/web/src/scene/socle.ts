@@ -86,7 +86,7 @@ export const PAS_DU_JEU: Registre = {};
  * (`vie` : drapeaux, foule, écrans, particules, confettis du Stade), le ciel (`ciel` : nuages, brume de profondeur) et les ombres fines (`ombres` : carte
  * 2048 posée devant la voiture).
  */
-export const PAS_DU_PALIER: Record<Palier, readonly string[]> = { existant: ["existant"], P1: [], P2: ["finition"], P3: ["finition", "vie", "ciel", "ombres"] };
+export const PAS_DU_PALIER: Record<Palier, readonly string[]> = { existant: ["existant"], P1: [], P2: ["finition", "bord"], P3: ["finition", "vie", "ciel", "ombres", "bord"] };
 
 /**
  * Lot 46 : **le groupe « vie et ciel »** (décision du 22/10/2026) — la vie et le ciel sans aucune passe plein écran, que la règle de qualité (lot 45,
