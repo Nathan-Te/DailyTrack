@@ -34,6 +34,8 @@ export const fr = {
   "reglages.traces.nom": "Traces de pneus",
   "reglages.secousses.nom": "Secousses de caméra",
   "reglages.secousses.aide": "Chocs, réceptions et vibreurs.",
+  "reglages.reduire.nom": "Réduire les effets",
+  "reglages.reduire.aide": "Ni secousses, ni flash, ni flou de vitesse.",
   "reglages.sensation.nom": "Sensation de vitesse",
   "reglages.sensation.aide": "Champ de vision qui s'ouvre, lignes de vitesse, vibration à très haute vitesse.",
   "reglages.sensation.off": "Aucune",

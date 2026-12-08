@@ -25,6 +25,8 @@ export interface GameSettings {
   /** Secousses de caméra (chocs, réceptions, vibreurs). */
   shake: boolean;
   speedFeel: SpeedFeel;
+  /** Lot TCG1 : « Réduire les effets » — ni secousses, ni flash, ni flou de vitesse (les sensations de course : `sensations.ts`). */
+  reduire: boolean;
   /** Ombres portées (retirées seules par le régulateur de fluidité si le jeu ramerait). */
   shadows: boolean;
   ghost: GhostChoice;
@@ -41,6 +43,7 @@ export const DEFAULT_SETTINGS: Readonly<GameSettings> = Object.freeze({
   skids: true,
   shake: true,
   speedFeel: "normal",
+  reduire: false,
   shadows: true,
   ghost: "mine",
   board: true,
@@ -81,7 +84,7 @@ export function parseSettings(raw: string | null): GameSettings {
     s.speedFeel = oneOf(SPEED_FEEL_CHOICES, o.speedFeel) ?? s.speedFeel;
     s.ghost = oneOf(GHOST_CHOICES, o.ghost) ?? s.ghost;
     s.unit = oneOf(["kmh", "mph"] as const, o.unit) ?? s.unit;
-    for (const k of ["particles", "skids", "shake", "shadows", "board", "splits"] as const) if (typeof o[k] === "boolean") s[k] = o[k] as boolean;
+    for (const k of ["particles", "skids", "shake", "reduire", "shadows", "board", "splits"] as const) if (typeof o[k] === "boolean") s[k] = o[k] as boolean;
   } catch {
     /* réglages illisibles : valeurs par défaut */
   }

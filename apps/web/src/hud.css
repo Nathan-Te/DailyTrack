@@ -529,7 +529,73 @@ body.watch #helpchip {
   mask-image: radial-gradient(ellipse at 50% 52%, transparent 38%, black 80%);
 }
 #flash {
-  box-shadow: inset 0 0 0 10px var(--dj-ambre);
+  box-shadow: inset 0 0 0 var(--flash-bord, 10px) var(--dj-ambre);
+}
+/* Lot TCG1 : le flash prend la couleur du passage (vert en avance, rouge en retard ; jetons de la plateforme en attendant ceux de Track). */
+#flash.vert {
+  box-shadow: inset 0 0 0 var(--flash-bord, 10px) var(--tower-bonus);
+}
+#flash.rouge {
+  box-shadow: inset 0 0 0 var(--flash-bord, 10px) var(--jump-danger);
+}
+
+/* Lot TCG1 — les sensations de course (sensations.ts) : le grand décompte, l'écart en grand qui rejoint sa plaque, la série de verts. Du texte cerné d'asphalte
+   (aucune ombre floue) ; main.ts / sensations.ts animent l'échelle et l'opacité à chaque image (présentation seule). */
+#compte,
+#ecart-vol,
+#serie {
+  left: 50%;
+  top: 30%;
+  opacity: 0;
+  white-space: nowrap;
+  font-family: var(--track-police);
+  font-style: italic;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--track-texte);
+  -webkit-text-stroke: 4px var(--track-asphalte);
+  paint-order: stroke fill;
+  transform: translate(-50%, -50%);
+  will-change: transform, opacity;
+}
+#compte {
+  top: 38%;
+  font-size: clamp(96px, 24vh, 220px);
+  -webkit-text-stroke: 7px var(--track-asphalte);
+}
+#compte.go {
+  color: var(--dj-ambre);
+}
+#ecart-vol {
+  font-size: clamp(48px, 12vh, 104px);
+  -webkit-text-stroke: 5px var(--track-asphalte);
+}
+#ecart-vol.vert {
+  color: var(--tower-bonus);
+}
+#ecart-vol.rouge {
+  color: var(--jump-danger);
+}
+#serie {
+  top: calc(30% + clamp(44px, 10vh, 92px));
+  font-size: var(--dj-taille-38);
+  color: var(--dj-ambre);
+  text-transform: uppercase;
+}
+/* Le flou de vitesse du super turbo : des traînées douces au bord de l'écran (un motif de rayons, pas un vrai flou de l'image). */
+#flou {
+  position: fixed;
+  inset: -8%;
+  pointer-events: none;
+  opacity: 0;
+  background: repeating-conic-gradient(from 0deg at 50% 52%, var(--track-texte) 0deg, transparent 2.2deg 4.5deg);
+  -webkit-mask-image: radial-gradient(ellipse at 50% 52%, transparent 42%, black 92%);
+  mask-image: radial-gradient(ellipse at 50% 52%, transparent 42%, black 92%);
+  will-change: transform, opacity;
+}
+/* Le ralenti de l'arrivée : l'écran d'arrivée attend la fin du ralenti (toute touche ou tout toucher le coupe). */
+body.ralenti #finish {
+  visibility: hidden;
 }
 #fall {
   background: var(--track-asphalte);
@@ -545,7 +611,11 @@ body.home .hud,
 body.home #helpchip,
 body.home #board,
 body.home #lines,
-body.home #flash {
+body.home #flash,
+body.home #compte,
+body.home #ecart-vol,
+body.home #serie,
+body.home #flou {
   display: none !important;
 }
 /* En pause, le voile à rayures couvre la scène : les plaques de course s'effacent (maquette track-pause.html) plutôt que d'apparaître hachées. */
@@ -584,7 +654,8 @@ body.no-splits #splits {
 
 /* L'outil de réglage de la conduite (`?debug&tune`, lot 7) : un outil interne de Nathan, qui reste en français et garde son fonctionnement ; seul son habillage suit
    les jetons (plaque asphalte nette, devant tout, même devant l'arrivée). Exempté du test des chaînes en dur (packages/ui/test/applications.ts). */
-#tune {
+#tune,
+#tune-fx {
   position: fixed;
   right: 12px;
   top: 150px;
@@ -602,16 +673,19 @@ body.no-splits #splits {
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
-#tune[hidden] {
+#tune[hidden],
+#tune-fx[hidden] {
   display: none;
 }
-#tune .head {
+#tune .head,
+#tune-fx .head {
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 8px;
 }
-#tune .head button {
+#tune .head button,
+#tune-fx .head button {
   font: inherit;
   color: var(--track-texte);
   background: var(--track-coque);
@@ -621,33 +695,40 @@ body.no-splits #splits {
   height: 22px;
   cursor: pointer;
 }
-#tune.folded .body {
+#tune.folded .body,
+#tune-fx.folded .body {
   display: none;
 }
-#tune .row {
+#tune .row,
+#tune-fx .row {
   display: grid;
   grid-template-columns: 1fr auto;
   gap: 0 8px;
   margin-top: 6px;
 }
-#tune .row input {
+#tune .row input,
+#tune-fx .row input {
   grid-column: 1 / 3;
   width: 100%;
   margin: 2px 0 0;
 }
-#tune .row.changed {
+#tune .row.changed,
+#tune-fx .row.changed {
   color: var(--dj-moutarde);
 }
-#tune .status {
+#tune .status,
+#tune-fx .status {
   margin-top: 8px;
   color: var(--track-texte-doux);
 }
-#tune .actions {
+#tune .actions,
+#tune-fx .actions {
   display: flex;
   gap: 6px;
   margin-top: 6px;
 }
-#tune .actions button {
+#tune .actions button,
+#tune-fx .actions button {
   font: inherit;
   color: var(--track-texte);
   background: var(--track-coque);
@@ -655,4 +736,9 @@ body.no-splits #splits {
   border-radius: var(--dj-rayon-bouton);
   padding: 4px 8px;
   cursor: pointer;
+}
+/* Lot TCG1 : le dosage des sensations de course (`?debug&fx`) — le même habillage, à gauche (le panneau de conduite est à droite). */
+#tune-fx {
+  right: auto;
+  left: 12px;
 }

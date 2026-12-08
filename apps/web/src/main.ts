@@ -112,6 +112,8 @@ import { CarPose } from "./carPose";
 import { predictLanding } from "./landing";
 import { DetecteurBridage } from "@cdj/core/bridage";
 import { Effects, QualityGovernor, type Quality } from "./fx";
+import type { Sensations } from "./sensations";
+import { FOV_MAX, FX_COUPES, FX_DEFAUT, demiTonsCarillon, dosageJoueur, type ReglagesFx } from "./sensationsLogique";
 import { createTelemetry, readTelemetry } from "./telemetry";
 import { formatDelta, formatTime } from "./format";
 import type { Leaderboard } from "./api";
@@ -524,7 +526,7 @@ const bridage = new DetecteurBridage();
 let travailImage: number | null = null;
 effects.particlesOn = settings.particles;
 effects.skidMarksOn = settings.skids;
-let shakeScale = params.get("shake") === "0" || !settings.shake ? 0 : 1;
+let shakeScale = params.get("shake") === "0" || !settings.shake || settings.reduire ? 0 : 1;
 /** Intensité de la sensation de vitesse (champ de vision, lignes, vibration) : 0 à 1,5. */
 let feel = SPEED_FEEL_FACTOR[settings.speedFeel];
 const demo = params.has("demo");
@@ -552,7 +554,11 @@ let shake = 0;
 let lastKerbBuzz = 0;
 let lastGround = 0;
 let fovKick = 0;
-let flash = 0;
+/** Lot TCG1 : le ralenti de l'arrivée — son âge en secondes (temps réel), `-1` sans ralenti ; `ralentiCap` : le cap de la caméra quand il commence. */
+let ralenti = -1;
+let ralentiCap = 0;
+/** Lot TCG1 : turbo (plaque ou super turbo) à l'image d'avant : un turbo qui commence donne un coup de champ de vision. */
+let turboVu = 0;
 /** Chute en cours (voile sombre qui monte, caméra qui ne suit plus la voiture vers le bas) et opacité du voile. */
 let wasFalling = false;
 let fallVeil = 0;
@@ -608,6 +614,50 @@ function syncCalqueHud(live: boolean) {
   document.body.classList.toggle("en-course", live);
 }
 const hudSplits = $("splits");
+// Lot TCG1 — les sensations de course (sensations.ts) : grand décompte, portiques qui s'allument et éclatent, écart en grand, série, flash coloré, coup de champ de
+// vision, flou du super turbo, ralenti de l'arrivée. Présentation seule. `?debug&fx` : le panneau de dosage (à la demande) ; `?fx=off` coupe les effets visibles.
+// Le dosage (`fx`) est ici, au premier chargement ; les effets visibles (`sensations`) arrivent par un seul `import()` au démarrage (budget `track.horsThree`) :
+// avant leur arrivée, rien ne se voit de plus (l'annonce du décompte reste l'ancienne), rien n'attend.
+let sensations: Sensations | undefined;
+let fxBase: ReglagesFx = params.get("fx") === "off" ? { ...FX_COUPES } : { ...FX_DEFAUT };
+let fx = dosageJoueur(fxBase, settings.reduire);
+function doserFx(base: ReglagesFx) {
+  fxBase = base;
+  fx = dosageJoueur(base, settings.reduire);
+  sensations?.doser(base, settings.reduire);
+}
+void import("./sensations").then((m) => {
+  sensations = new m.Sensations(view.scene, hudFlash, hudSplits);
+  sensations.doser(fxBase, settings.reduire);
+});
+const panneauFx = params.has("debug") && params.has("fx") && params.get("fx") !== "off";
+if (panneauFx) void import("./sensationsPanneau").then((m) => m.monterPanneauFx($("tune-fx"), doserFx));
+/** Le ralenti de l'arrivée : jamais sous les outils de test (`?debug`, sauf avec le panneau), qui enchaînent les arrivées. */
+const ralentiPermis = !params.has("debug") || panneauFx;
+function finRalenti() {
+  if (ralenti < 0) return;
+  ralenti = -1;
+  document.body.classList.remove("ralenti");
+  // L'écran d'arrivée attendait, caché : son action principale reprend le focus (le clavier la retrouve).
+  if (!hudFinish.hidden && !hudFinish.contains(document.activeElement)) hudFinish.querySelector<HTMLElement>("button.restart, button")?.focus({ preventScroll: true });
+}
+// Toute touche ou tout toucher coupe le ralenti (la touche garde son effet : « Recommencer » reste instantané).
+for (const type of ["keydown", "pointerdown"]) window.addEventListener(type, finRalenti, { capture: true, passive: true });
+/** Arrivée : confettis, fumigènes du portique, la foule (`medaille` : 0 sans médaille, 1 bronze … 4 diamant). */
+function feuArrivee(medaille: number) {
+  const r = fx;
+  // La réserve de particules est un anneau de 420 (fx.ts) : au plus ≈ 360 ici (dosage par défaut), la gerbe de la voiture en dernier (elle ne se fait pas écraser).
+  const g = track?.gates[track.gates.length - 1];
+  if (g?.kind === "finish") {
+    const w = g.halfWidth + 2.2;
+    effects.fumigene(g.x - g.fz * w, g.y, g.z + g.fx * w, 0.91, 0.33, 0.18, r.fumigenes); // l'orange de la livrée d'un côté, l'ambre de l'autre
+    effects.fumigene(g.x + g.fz * w, g.y, g.z - g.fx * w, 0.95, 0.71, 0.27, r.fumigenes);
+    // Le portique crache : un jet de confettis du haut de chaque pilier.
+    for (const s of [-1, 1]) effects.confetti(g.x - s * g.fz * (w - 1.5), g.y, g.z + s * g.fx * (w - 1.5), r.confettis * 0.25, 6, true);
+  }
+  effects.confetti(car.x, car.y, car.z, r.confettis * 0.5, 0.5, true, car.vx * 0.6, car.vz * 0.6); // une gerbe qui accompagne la voiture (vue de la caméra basse du ralenti)
+  gameAudio.play("foule", medaille);
+}
 const hudBanner = $("banner");
 const hudFinish = $("finish");
 /** L'écran d'arrivée du circuit du jour : posé sur la scène (lot I4b), l'étiquette Track (arriveeUi.ts). */
@@ -923,7 +973,8 @@ function applySettings(patch: Partial<GameSettings> = {}) {
   syncSceneQuality();
   effects.particlesOn = settings.particles;
   effects.skidMarksOn = settings.skids;
-  shakeScale = params.get("shake") === "0" || !settings.shake ? 0 : 1;
+  shakeScale = params.get("shake") === "0" || !settings.shake || settings.reduire ? 0 : 1;
+  doserFx(fxBase);
   feel = SPEED_FEEL_FACTOR[settings.speedFeel];
   document.body.classList.toggle("no-splits", !settings.splits);
   syncBoardFold();
@@ -1362,6 +1413,9 @@ function startAttempt(force = false) {
   lastRespawns = 0;
   snapCamera = true;
   effects.reset();
+  sensations?.reset();
+  finRalenti(); // « Recommencer » coupe le ralenti : aucun ralenti quand on recommence
+  turboVu = 0;
   lastCountdown = 0;
   idleHintShown = false;
   shake = 0;
@@ -1781,7 +1835,7 @@ function finishSalonRun() {
   });
   document.body.classList.add("finished");
   showBanner(t("salon.arrivee.titre"), 2.5);
-  effects.confetti(car.x, car.y, car.z);
+  feuArrivee(0);
   view.arrivee?.(performance.now() / 1000); // lot 46 : les confettis du Stade (palier 3, pas « vie »), sur le temps d'affichage
   gameAudio.play("finish");
 }
@@ -1842,11 +1896,17 @@ function finishRun() {
   finishNext = zones.suite;
   if (showOnline) startOnlineFlow(onlineBox);
   showBanner(t("course.arrivee"), 2.5);
-  effects.confetti(car.x, car.y, car.z);
+  const medal = daily && counted ? medalFor(ms, daily.medals) : null;
+  feuArrivee(medal ? { bronze: 1, silver: 2, gold: 3, author: 4 }[medal] : 0);
   view.arrivee?.(performance.now() / 1000); // lot 46 : les confettis du Stade (palier 3, pas « vie »), sur le temps d'affichage
   gameAudio.play("finish");
-  const medal = daily && counted ? medalFor(ms, daily.medals) : null;
   if (medal) gameAudio.play("medal", { bronze: 0, silver: 1, gold: 2, author: 3 }[medal]);
+  // Lot TCG1 : un court ralenti, la caméra qui tourne autour de la voiture, puis l'écran d'arrivée (toute touche ou tout toucher le coupe).
+  if (ralentiPermis && fx.ralenti > 0) {
+    ralenti = 0;
+    ralentiCap = camYaw;
+    document.body.classList.add("ralenti");
+  }
   demoTimer = 6;
 }
 
@@ -1877,8 +1937,8 @@ function restartWatch(tick: number) {
   fallVeil = 0;
   snapCamera = true;
   effects.reset();
+  sensations?.reset();
   shake = 0;
-  flash = 0;
   lastCountdown = 0;
   renderSplits();
   hudFinish.hidden = true;
@@ -2148,7 +2208,7 @@ function stepOnce(input: CarInput) {
       lastImpactAt = t;
       if (touchPad) vibrate(touchPad.settings, 40);
       const strength = Math.min(1, (carSpeed(previous) - carSpeed(car)) / 8);
-      shake = Math.max(shake, 0.35 + 0.5 * strength);
+      shake = Math.max(shake, (0.35 + 0.5 * strength) * fx.secousseMur); // lot TCG1 : dosée
       if (t - lastImpactSoundAt > 120) {
         lastImpactSoundAt = t;
         gameAudio.play("impact", strength);
@@ -2161,7 +2221,7 @@ function stepOnce(input: CarInput) {
       lastLanding = { strength, quality };
       effects.landing(car.x, car.y, car.z, strength);
       gameAudio.play("land", strength, quality);
-      shake = Math.max(shake, (0.2 + 0.7 * strength) * (1 + 0.6 * (1 - quality)));
+      shake = Math.max(shake, (0.2 + 0.7 * strength) * (1 + 0.6 * (1 - quality)) * fx.secousseSaut); // lot TCG1 : dosée
     }
   }
 }
@@ -2211,9 +2271,12 @@ function frame(now: number) {
   if (dayCardShown) hudDayCard.hidden = phase !== "countdown";
   const manualTicksNow = manual ? manualTicks : 0;
   manualTicks = 0;
-  const elapsed = manual ? manualTicksNow * DT : frozen ? 0 : Math.min((now - last) / 1000, 0.5) * timeScale * (watch ? watch.speed : 1); // borne : pas de spirale après un onglet en pause ; 0,5 s : la course reste à l'heure jusqu'à 2 images/s (téléphone lent, rendu logiciel)
+  const brut = manual ? manualTicksNow * DT : frozen ? 0 : Math.min((now - last) / 1000, 0.5) * timeScale * (watch ? watch.speed : 1); // borne : pas de spirale après un onglet en pause ; 0,5 s : la course reste à l'heure jusqu'à 2 images/s (téléphone lent, rendu logiciel)
   const frameMs = now - last;
   last = now;
+  // Lot TCG1 : le ralenti de l'arrivée ralentit tout ce qui bouge (la voiture qui freine après la ligne, les particules) ; il dure `ralenti` secondes de temps réel.
+  if (ralenti >= 0 && (ralenti += brut) >= fx.ralenti) finRalenti();
+  const elapsed = ralenti >= 0 ? brut * fx.ralentiVitesse : brut;
   if (homeOpen) homeSpin += Math.min(frameMs, 100) / 1000;
   suivreQualite(frameMs); // lot 45 : la mesure de l'accueil (règle automatique) et le réglage « Qualité graphique », hors course
   surveillerCourse(frameMs, frozen); // lot 50 : la règle surveille la course (rien n'y change : la descente attend l'arrêt)
@@ -2263,12 +2326,13 @@ function frame(now: number) {
       accumulator = 0;
       const hadNotice = !!salonNoticePending;
       touchPad?.go();
-      showBanner(salonNoticePending || t("course.depart"), salonNoticePending ? 5 : 0.9, hadNotice);
+      const grand = sensations?.go(t("course.depart")); // lot TCG1 : « GO! » en très grand
+      if (salonNoticePending || !grand) showBanner(salonNoticePending || t("course.depart"), salonNoticePending ? 5 : 0.9, hadNotice);
       salonNoticePending = "";
       if (touchPad && !watch && !hadNotice) showAide(hintText(touchPad.settings), 6); // l'aide de départ : une ligne sous la bande, jusqu'au premier appui sur le gaz
       gameAudio.play("go");
     } else {
-      showBanner(String(Math.ceil(countdown)), 0.2);
+      if (!sensations?.decompte(countdown)) showBanner(String(Math.ceil(countdown)), 0.2); // lot TCG1 : le grand décompte
       if (Math.ceil(countdown) !== lastCountdown) {
         lastCountdown = Math.ceil(countdown);
         if (!frozen) gameAudio.play("countdown", lastCountdown);
@@ -2306,9 +2370,13 @@ function frame(now: number) {
       const proche = !watch && fantomes ? fantomes.ecart(shownSplits, race.splits[shownSplits - 1]!) : null; // lot 55 : l'écart avec le fantôme choisi le plus proche, une ligne de 3 s
       if (proche) showBanner(proche, 3, true);
       if (touchPad) vibrate(touchPad.settings, 25);
-      effects.checkpoint(car.x, car.y, car.z);
-      gameAudio.play("checkpoint");
-      flash = 1;
+      // Lot TCG1 : vert en avance sur la référence (le fantôme suivi, sinon le record), rouge en retard ; l'écart en grand, la série, le carillon qui monte.
+      const pcMs = race.splits[shownSplits - 1]!;
+      const pcRef = watch ? undefined : (ghostSource ?? best)?.splits[shownSplits - 1];
+      const devant = pcRef === undefined ? null : pcMs <= pcRef;
+      const serie = sensations?.pointDeControle(track?.gates[shownSplits - 1], devant, watch ? null : pcRef === undefined ? fTemps(pcMs) : fEcart(pcMs - pcRef), (n) => t("course.serie", { n })) ?? 0;
+      effects.checkpoint(car.x, car.y, car.z, devant === null ? undefined : devant ? [0.35, 1, 0.45] : [1, 0.3, 0.25]);
+      gameAudio.play("checkpoint", devant ? demiTonsCarillon(serie, fx.carillonPas) : 0);
     }
     if (race.fallTicks > 0 && !wasFalling) {
       // Chute (lot 17) : la voiture a quitté la route par le bas ; la reprise suit après FALL_TICKS pas.
@@ -2497,6 +2565,14 @@ function frame(now: number) {
     camera.lookAt(x + Math.sin(camYaw) * rig.ahead + camUp.x * rig.lookHeight, camBaseY + camUp.y * rig.lookHeight, z + Math.cos(camYaw) * rig.ahead + camUp.z * rig.lookHeight);
   }
 
+  if (ralenti >= 0) {
+    // Lot TCG1 : le ralenti de l'arrivée — la caméra part de derrière la voiture et tourne autour d'elle en s'éloignant un peu.
+    const a = ralentiCap + ralenti * fx.orbite;
+    const d = 8 + 1.5 * ralenti;
+    camera.position.set(x - Math.sin(a) * d, y + 2.4 + 0.5 * ralenti, z - Math.cos(a) * d);
+    camera.up.set(0, 1, 0);
+    camera.lookAt(x, y + 1.6, z); // un peu au-dessus de la voiture : la gerbe de confettis est dans l'image
+  }
   if (freeActive) {
     // Caméra libre : sur une sphère autour de la voiture (lacet et hauteur au doigt, distance à la molette), le regard sur elle.
     const o = orbitOffset(orbit.yaw, orbit.pitch, orbit.dist);
@@ -2523,7 +2599,11 @@ function frame(now: number) {
   if (hood && ghostMesh.visible && ghostMesh.position.distanceToSquared(camera.position) < HOOD_GHOST_CLEARANCE * HOOD_GHOST_CLEARANCE) ghostMesh.visible = false;
   // Turbo : le champ de vision s'ouvre encore (coup de zoom arrière), puis revient.
   fovKick += ((car.turbo > 0 ? 7 : car.boost > 0 ? 4 : 0) - fovKick) * (1 - Math.exp(-5 * elapsed));
-  const fov = rig.fov + feel * (speedRatio * rig.fovAtSpeed + (hood ? fastCam.fov * 0.5 : fastCam.fov) + fovKick);
+  // Lot TCG1 : un turbo qui commence (plaque, ou super turbo qui prend le relais) donne un coup de champ de vision, qui retombe en ≈ 0,5 s.
+  const turboNow = car.turbo > 0 ? 2 : car.boost > 0 ? 1 : 0;
+  if (turboNow > turboVu && phase === "racing") sensations?.turbo();
+  turboVu = turboNow;
+  const fov = Math.min(FOV_MAX, rig.fov + feel * (speedRatio * rig.fovAtSpeed + (hood ? fastCam.fov * 0.5 : fastCam.fov) + fovKick) + Math.min(1, feel) * (sensations?.coup ?? 0));
   if (Math.abs(camera.fov - fov) > 0.01) {
     camera.fov = fov;
     camera.updateProjectionMatrix();
@@ -2534,6 +2614,8 @@ function frame(now: number) {
   view.setView(window.innerHeight * renderer.getPixelRatio(), camera.fov);
   effects.setViewport(window.innerHeight, camera.fov, renderer.getPixelRatio());
   effects.update({ dt: elapsed, x, y, z, yaw, tel, braking: wheelPose.braking, boost: car.boost > 0, turbo: car.turbo > 0, racing: phase !== "countdown" });
+  sensations?.frame(elapsed, x, z, race ? track?.gates[race.nextGate] : undefined, car.turbo > 0, phase === "racing" && !homeOpen);
+  gameAudio.ext?.doser(fx); // lot TCG1 : le dosage des bruitages (panneau `?debug&fx`)
   gameAudio.update({
     speed,
     // Lot 58 : sous le régulateur, le moteur tient la vitesse tout seul (on l'entend appuyer, quoi que fasse le pied).
@@ -2552,8 +2634,6 @@ function frame(now: number) {
   // Lignes de vitesse au-delà de 75 % de la pointe, éclair du point de contrôle.
   const lines = Math.min(0.6, speedLinesOpacity(speed, car.turbo > 0) * feel);
   hudLines.style.opacity = phase === "countdown" ? "0" : lines.toFixed(2);
-  flash = Math.max(0, flash - elapsed * 2.2);
-  hudFlash.style.opacity = flash.toFixed(2);
   // Voile de la chute : il monte pendant les FALL_TICKS pas de la chute, et s'efface vite à la reprise.
   const veilTarget = race && race.fallTicks > 0 ? Math.min(1, (race.fallTicks / FALL_TICKS) * 1.25) : 0;
   fallVeil += (veilTarget - fallVeil) * (1 - Math.exp(-(veilTarget > fallVeil ? 14 : 7) * elapsed));
@@ -2616,6 +2696,7 @@ function adopterScene(next: TrackScene) {
   next.scene.add(carMesh, carShadow, ghostMesh);
   if (ghostField) next.scene.add(ghostField.group);
   effects.attach(next.scene);
+  sensations?.attach(next.scene);
   next.setQuality(niveauScene(), settings.shadows);
   next.reflets?.(renderer, carMesh); // lot 45 : la carte d'environnement de la nouvelle scène sur la voiture (ou retirée, au palier 1), avant que l'ancienne soit libérée
   view = next;
@@ -2912,7 +2993,7 @@ const salonHost: SalonHost = {
   },
   banner: showBanner,
   flash() {
-    flash = 1;
+    sensations?.eclair("neutre", fx.flash);
   },
   ghostsChanged(entries: GhostEntry[]) {
     if (watch || watchWait) return; // un spectateur ne court pas : pas de fantômes autour de la voiture regardée
@@ -3002,6 +3083,10 @@ if (params.has("debug")) {
       advance(n: number) {
         manualTicks += n;
         return new Promise<void>((resolve) => manualWaiters.push(resolve));
+      },
+      /** Lot TCG1 : les sensations de course (série, coup de champ de vision, flou, portiques, dosage). */
+      get sensations() {
+        return { ...sensations?.etat(), ralenti };
       },
       /** Effets : particules émises, qualité, particules vivantes (tests de navigateur). */
       get fx() {

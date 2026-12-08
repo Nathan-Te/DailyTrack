@@ -29,6 +29,8 @@ export interface AdminState {
   tune: boolean;
   /** Outils de test (`debug`). */
   debug: boolean;
+  /** Lot TCG1 : le panneau de dosage des sensations de course (`debug` + `fx`). */
+  fxPanneau: boolean;
   demo: boolean;
   fxOff: boolean;
   quality: "" | "0" | "1" | "2";
@@ -92,6 +94,7 @@ export const DEFAULT_ADMIN: Readonly<AdminState> = Object.freeze({
   figureMirror: false,
   tune: false,
   debug: false,
+  fxPanneau: false,
   demo: false,
   fxOff: false,
   quality: "",
@@ -141,9 +144,10 @@ export function buildQuery(s: Readonly<AdminState>): string {
     if (s.figureMirror) p.set("m", "1");
   }
   // `tune` et `timescale` ne marchent qu'avec `debug` : on le sous-entend.
-  const debug = s.debug || s.tune || s.timescale !== "";
+  const debug = s.debug || s.tune || s.fxPanneau || s.timescale !== "";
   if (debug) p.set("debug", "");
   if (s.tune) p.set("tune", "");
+  if (s.fxPanneau && !s.fxOff) p.set("fx", "");
   if (s.timescale !== "") p.set("timescale", s.timescale);
   if (s.demo) p.set("demo", "");
   if (s.fxOff) p.set("fx", "off");
@@ -188,7 +192,7 @@ export function parseAdmin(raw: string | null): AdminState {
     if (o.scenario === "jour" || o.scenario === "essai" || o.scenario === "pilotage" || o.scenario === "surfaces" || o.scenario === "largeurs" || o.scenario === "vitesse" || o.scenario === "glace" || o.scenario === "relief" || o.scenario === "cuves" || o.scenario === "air" || o.scenario === "bas-cotes" || o.scenario === "herbe" || o.scenario === "figures" || o.scenario === "sauts" || o.scenario === "blocs" || o.scenario === "figure" || o.scenario === "plat") s.scenario = o.scenario;
     if (typeof o.date === "string" && /^(\d{4}-\d{2}-\d{2})?$/.test(o.date)) s.date = o.date;
     if (typeof o.theme === "string" && (["", ...THEME_NAMES] as readonly string[]).includes(o.theme)) s.theme = o.theme;
-    for (const k of ["tune", "debug", "demo", "fxOff", "shakeOff", "ghostOff", "palierExistant", "banc", "zones", "home", "howto", "salon", "watch"] as const) if (typeof o[k] === "boolean") s[k] = o[k] as boolean;
+    for (const k of ["tune", "debug", "fxPanneau", "demo", "fxOff", "shakeOff", "ghostOff", "palierExistant", "banc", "zones", "home", "howto", "salon", "watch"] as const) if (typeof o[k] === "boolean") s[k] = o[k] as boolean;
     if (o.quality === "" || o.quality === "0" || o.quality === "1" || o.quality === "2") s.quality = o.quality;
     if (o.scene === "" || (SCENES_ADMIN as readonly unknown[]).includes(o.scene)) s.scene = o.scene as AdminState["scene"];
     if (typeof o.essaiQualite === "string" && (o.essaiQualite === "" || o.essaiQualite in ESSAIS_QUALITE)) s.essaiQualite = o.essaiQualite;

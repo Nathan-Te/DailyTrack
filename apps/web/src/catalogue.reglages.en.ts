@@ -30,6 +30,8 @@ export const en: Catalogues<typeof fr>["en"] = {
   "reglages.traces.nom": "Tyre marks",
   "reglages.secousses.nom": "Camera shake",
   "reglages.secousses.aide": "Hits, landings and kerbs.",
+  "reglages.reduire.nom": "Reduce effects",
+  "reglages.reduire.aide": "No shake, no flash, no speed blur.",
   "reglages.sensation.nom": "Sense of speed",
   "reglages.sensation.aide": "Widening field of view, speed lines, shaking at very high speed.",
   "reglages.sensation.off": "None",

@@ -56,6 +56,7 @@ export const fr = {
   "fantome.bouton": "Fantôme : {nom}",
   "course.fantome.pasDePremier": "Pas encore de premier",
   "course.depart": "PARTEZ !",
+  "course.serie": "{n} d'affilée !",
   "course.arrivee": "ARRIVÉE",
   "course.portique.depart": "DÉPART",
   "course.portique.arrivee": "ARRIVÉE",

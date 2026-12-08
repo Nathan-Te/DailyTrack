@@ -8,6 +8,7 @@
 import type { SurfaceKind } from "@cdj/sim";
 import type { AudioFrame, OneShot } from "../audio";
 import type { landingSound, rollVoice, skidLevel, windGain } from "../audioLogic";
+import type { ReglagesFx } from "../sensationsLogique";
 import { boiteInitiale, pasBoite, type EtatBoite } from "./boite";
 import manifeste from "./boucles/manifeste.json";
 import { Compteur, type Moteur } from "./moteur";
@@ -46,7 +47,12 @@ export interface EtatExtension {
   ponctuels: string[];
 }
 
+/** Lot TCG1 : le dosage des bruitages des sensations de course (panneau `?debug&fx`), donné par `main.ts`. */
+export type DosageSon = Pick<ReglagesFx, "carillon" | "souffle" | "foule" | "clics">;
+
 export interface ExtensionSon {
+  /** Lot TCG1 : le dosage des bruitages (lu à chaque son : le panneau agit tout de suite). */
+  doser(d: DosageSon): void;
   /** La voiture qu'on voit change (hors course) : son moteur se charge, puis remplace le précédent. */
   voiture(id: string): void;
   /** À chaque image. Rend `true` quand l'extension fait le moteur et les pneus (le moteur du lot 9 se tait). */
@@ -210,6 +216,13 @@ export async function creerExtension(h: HoteSon): Promise<ExtensionSon> {
   };
 
   // --- Les bruitages ---
+  let dose: DosageSon = { carillon: 1, souffle: 1, foule: 1, clics: 1 };
+  /** Lot TCG1 : le super turbo (son souffle propre) ; lu au bruitage du turbo, que `audio.ts` joue juste après `maj`. */
+  let enTurbo = false;
+  let enBoost = false;
+  /** Suite pseudo-aléatoire sans hasard (règle du son : ni hasard non semé ni horloge) : la foule varie d'un passage à l'autre. */
+  let graine = 7;
+  const alea = () => ((graine = (graine * 16807) % 2147483647) - 1) / 2147483646;
   const bref = <T extends AudioScheduledSourceNode>(src: T, ...liés: AudioNode[]): T => c.bref(src, ...liés);
   const ton = (freq: number, duree: number, type: OscillatorType, gain: number, delai = 0, vers?: number) => {
     const t0 = ctx.currentTime + delai;
@@ -247,12 +260,46 @@ export async function creerExtension(h: HoteSon): Promise<ExtensionSon> {
     s.start(t0, (t0 % 1) * 0.9); // un départ qui varie sans hasard
     s.stop(t0 + duree + 0.05);
   };
+  /** Lot TCG1 : un bruit filtré qui enfle (`monte` s) puis s'éteint : la rumeur de la foule, le souffle du super turbo. */
+  const rumeur = (duree: number, freq: number, q: number, gain: number, monte: number, delai = 0, vers?: number) => {
+    const t0 = ctx.currentTime + delai;
+    const f = ctx.createBiquadFilter();
+    const g = ctx.createGain();
+    const s = bref(ctx.createBufferSource(), f, g);
+    s.buffer = bruit;
+    s.loop = true;
+    f.type = "bandpass";
+    f.Q.value = q;
+    f.frequency.setValueAtTime(freq, t0);
+    if (vers) f.frequency.exponentialRampToValueAtTime(vers, t0 + duree);
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(Math.max(0.0002, gain), t0 + monte);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + duree);
+    s.connect(f).connect(g).connect(bus.effects);
+    s.start(t0, alea() * 1.5);
+    s.stop(t0 + duree + 0.05);
+  };
+  /** Lot TCG1 : la foule qui acclame — une rumeur, des cris qui montent (« ouais ! »), des applaudissements ; `n` : 0 sans médaille, 1 bronze … 4 diamant (plus fort, plus long). */
+  const foule = (n: number) => {
+    const k = dose.foule * (0.7 + 0.15 * n);
+    if (k <= 0) return;
+    const duree = 2.6 + 0.5 * n;
+    rumeur(duree, 900, 0.7, 0.16 * k, 0.35);
+    rumeur(duree * 0.9, 1800, 1.1, 0.07 * k, 0.25, 0.1);
+    for (let i = 0; i < 3 + 2 * n; i++) rumeur(0.5 + alea() * 0.4, 450 + alea() * 250, 6, 0.05 * k, 0.12, 0.1 + alea() * (duree * 0.5), 900 + alea() * 500);
+    for (let i = 0; i < 26 + 10 * n; i++) souffle(0.03, 1800 + alea() * 2400, 0.08 * k * (0.5 + alea()), 0.15 + alea() * (duree - 0.6));
+  };
   const journal: string[] = [];
   const noter = (nom: string) => {
     journal.push(nom);
     if (journal.length > 24) journal.shift();
   };
   const note = outils.noteFreq;
+  const superSouffle = () => {
+    if (dose.souffle <= 0) return;
+    rumeur(1.4, 260, 0.9, 0.3 * Math.min(1.6, dose.souffle), 0.18, 0, 2600);
+    ton(90, 1.1, "sawtooth", 0.06, 0, 240);
+  };
   const ponctuel = (nom: OneShot, n: number, q: number): boolean => {
     if (ctx.state !== "running") return false;
     noter(nom);
@@ -269,9 +316,18 @@ export async function creerExtension(h: HoteSon): Promise<ExtensionSon> {
         ton(660, 0.4, "sine", 0.1);
         souffle(0.04, 3600, 0.12);
         return true;
-      case "checkpoint":
-        cloche(988, 0.45, 0.17);
-        cloche(1318, 0.7, 0.17, 0.1);
+      case "checkpoint": {
+        // Lot TCG1 : `n` demi-tons de plus à chaque vert d'affilée ; le volume suit le dosage.
+        const m = Math.pow(2, n / 12);
+        const g = 0.17 * dose.carillon;
+        if (g <= 0) return true;
+        cloche(988 * m, 0.45, g);
+        cloche(1318 * m, 0.7, g, 0.1);
+        if (n > 0) cloche(1976 * m, 0.5, g * 0.5, 0.2);
+        return true;
+      }
+      case "foule":
+        foule(n);
         return true;
       case "finish":
         [0, 4, 7, 12].forEach((s, i) => cloche(note(s - 9), 0.6, 0.15, i * 0.11));
@@ -297,11 +353,16 @@ export async function creerExtension(h: HoteSon): Promise<ExtensionSon> {
         ton(l.thumpFreq, l.thumpDur, "sine", l.thumpGain, 0, 35);
         return true;
       }
-      case "turbo":
-        souffle(0.9, 400, 0.34, 0, 3500);
+      case "turbo": {
+        // Lot TCG1 : un souffle (dosé) ; au super turbo, un souffle plus long et plus grave, qui enfle, en plus.
+        const k = dose.souffle;
+        if (k <= 0) return true;
+        souffle(0.9, 400, 0.34 * Math.min(1.6, k), 0, 3500);
         ton(500, 0.9, "sawtooth", 0.07, 0, 2200);
         ton(1800, 0.8, "sine", 0.05, 0.05, 2600);
+        if (enTurbo) superSouffle();
         return true;
+      }
       case "cut":
         ton(300, 0.5, "sawtooth", 0.14, 0, 60);
         souffle(0.3, 600, 0.1, 0, 150);
@@ -326,7 +387,7 @@ export async function creerExtension(h: HoteSon): Promise<ExtensionSon> {
     const t = performance.now();
     if (t - dernierTic < 70) return;
     dernierTic = t;
-    ton(1900, 0.03, "sine", 0.05);
+    if (dose.clics > 0) ton(1900, 0.03, "sine", 0.05 * dose.clics); // lot TCG1 : dosé
   };
   if (!leger) document.addEventListener("click", clic, true);
 
@@ -338,6 +399,10 @@ export async function creerExtension(h: HoteSon): Promise<ExtensionSon> {
     dernier = maintenant;
     const t = ctx.currentTime;
     const k = 0.05;
+    // Lot TCG1 : le super turbo qui prend le relais d'une plaque (le turbo jouait déjà : `audio.ts` ne rejoue rien) a son propre souffle.
+    if (f.turbo && !enTurbo && enBoost && f.active) superSouffle();
+    enTurbo = f.turbo;
+    enBoost = f.boost || f.turbo;
     const profil = profilDe(courant);
     const gaz = f.cut ? 0 : f.throttle;
     boite = pasBoite(boite, profil, f.speed, gaz, dt, !f.grounded);
@@ -380,6 +445,9 @@ export async function creerExtension(h: HoteSon): Promise<ExtensionSon> {
     },
     maj,
     ponctuel,
+    doser(d) {
+      dose = d;
+    },
     etat: () => ({
       voiture: moteurId || courant,
       pret: moteur !== null,
