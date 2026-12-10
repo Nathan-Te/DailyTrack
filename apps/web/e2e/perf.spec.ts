@@ -90,7 +90,10 @@ test("le post-traitement, à la demande : rien dans le premier chargement, FXAA 
   const code = post.fichiers.map((f) => readFileSync(new URL(f, dist), "utf8")).join("\n");
   expect(code, "FXAA (dans la passe de fin)").toContain("#ifdef FXAA");
   expect(code, "lot 50 : aucune passe de three.js dans le morceau du jeu").not.toMatch(/FXAAShader|UnrealBloomPass|OutputShader|LuminosityHighPass/);
-  for (const f of readdirSync(dist).filter((x) => x.endsWith(".js"))) expect(readFileSync(new URL(f, dist), "utf8"), `${f} : ni GTAO ni SMAA`).not.toMatch(/GTAO|SMAA/);
+  // Lot TCG4b : les rediffusions des fantômes des médailles (morceaux `coupe-<n>-…`, données en base64url) contiennent ces quatre lettres par hasard (« …ASMAAAKC… ») : les longues
+  // chaînes faites seulement de caractères base64url sont retirées avant la recherche (un code GTAO ou SMAA — noms de classes, sources de shaders — n'en est jamais une).
+  const sansDonnees = (code: string) => code.replace(/([`"'])[A-Za-z0-9_-]{40,}\1/g, '""');
+  for (const f of readdirSync(dist).filter((x) => x.endsWith(".js"))) expect(sansDonnees(readFileSync(new URL(f, dist), "utf8")), `${f} : ni GTAO ni SMAA`).not.toMatch(/GTAO|SMAA/);
 });
 
 // Lot 41 (ligne ajoutée par le lot de plateforme « suites de Track 2 ») : le Garage, à la demande, hors du premier chargement : `garage-*.js` et ce qu'il tire hors du
