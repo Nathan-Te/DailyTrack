@@ -1,6 +1,6 @@
 {
   "extends": "../../tsconfig.base.json",
   "compilerOptions": { "lib": ["ES2022"], "types": ["node"], "outDir": "dist", "rootDir": ".", "resolveJsonModule": true },
-  "include": ["src", "src/jours-track.json", "src/campagne-track.json", "test"],
+  "include": ["src", "src/jours-track.json", "src/campagne-track.json", "src/campagne-fantomes/*.json", "test"],
   "references": [{ "path": "../core" }]
 }

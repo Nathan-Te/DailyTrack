@@ -1,7 +1,7 @@
 import { CIRCUITS_PAR_COUPE, COUPES, REGISTRE_CAMPAGNE, campagneTrackId, medalFor, type Medal, type Medals, type PlaceCampagne } from "@cdj/sim";
 
 // Lot TCG4 — la logique de la campagne, pure et testée (`test/campagne.test.ts`) : la progression lue dans les records du navigateur, le déblocage, le compte des médailles,
-// les fantômes des médailles (le temps du pilote ralenti ou accéléré au temps de chaque médaille) et le dépassement (« Overtake! »). Aucun DOM, aucun rendu.
+// et le dépassement (« Overtake! ») des fantômes des médailles (lot TCG4b : de vraies courses, `coursesMedailles.ts`). Aucun DOM, aucun rendu.
 
 /** Les médailles, de la plus facile à la plus dure (l'ordre des fantômes et de la liste des cibles). */
 export const MEDAILLES: readonly Medal[] = ["bronze", "silver", "gold", "author"];
@@ -79,23 +79,11 @@ export const gagnees = (meilleure: Medal | null): Set<Medal> => new Set(meilleur
 /** La médaille la plus haute de deux (pour garder la meilleure). */
 export const plusHaute = (a: Medal | null, b: Medal | null): Medal | null => (!a ? b : !b ? a : RANG[a] >= RANG[b] ? a : b);
 
-// --- Les fantômes des médailles ----------------------------------------------------------------------------------------------------------------------
+// --- Le dépassement ------------------------------------------------------------------------------------------------------------------------------------
 
 /**
- * Le pas du pilote que montre le fantôme d'une médaille au pas `tick` de la course (fractionnaire) : le pilote met `pilotTicks` pas, la médaille `medailleMs` ; le fantôme roule à
- * la vitesse du pilote multipliée par `pilote / médaille` (plus lent pour le bronze, plus rapide pour le Diamant). Il s'arrête sur la ligne.
- */
-export function pasDuFantome(tick: number, pilotTicks: number, pilotMs: number, medailleMs: number): number {
-  if (tick <= 0) return 0;
-  return Math.min(pilotTicks, (tick * pilotMs) / medailleMs);
-}
-
-/** Le pas de la course où le fantôme d'une médaille passe la ligne (pour l'effacer peu après). */
-export const pasArriveeFantome = (pilotTicks: number, pilotMs: number, medailleMs: number): number => (pilotTicks * medailleMs) / pilotMs;
-
-/**
- * L'avancée du joueur sur la course du pilote : le pas du pilote le plus proche de la voiture (distance au carré, dans le plan), cherché autour de la dernière avancée connue
- * (`depuis`) — de quoi comparer le joueur et un fantôme sans simulation. `xyz` : la trajectoire (`pas` valeurs par pas, x en 0, y en 1, z en 2).
+ * L'avancée d'une voiture (le joueur, un fantôme) sur le tracé du pilote : le pas du pilote le plus proche de la voiture (distance au carré, dans le plan), cherché autour de la
+ * dernière avancée connue (`depuis`) — la même règle pour le joueur et les fantômes, quels que soient leurs temps. `traj` : le tracé (`pas` valeurs par pas, x en 0, y en 1, z en 2).
  */
 export function avanceeSurPilote(traj: ArrayLike<number>, pas: number, x: number, y: number, z: number, depuis: number, arriere = 120, avant = 480): number {
   const n = Math.floor(traj.length / pas);
@@ -130,7 +118,7 @@ export const nouveauSuivi = (): SuiviDepassement => ({ derriere: false, depasse:
 
 /**
  * Un pas du suivi : vrai au moment où le joueur passe devant le fantôme après avoir été derrière lui (une fois par fantôme et par course : un dépassement compte, il ne se rejoue
- * pas après une reprise). `joueur` et `fantome` sont des avancées sur la course du pilote.
+ * pas après une reprise). `joueur` et `fantome` sont des avancées sur le tracé du pilote.
  */
 export function suivreDepassement(s: SuiviDepassement, joueur: number, fantome: number): boolean {
   if (s.depasse) return false;

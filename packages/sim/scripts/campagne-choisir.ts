@@ -1,6 +1,7 @@
 // Lot TCG4 (Track) : **l'outil de choix de la campagne**. `npm run campagne:choisir -w @cdj/sim` (hors CI, quelques minutes) mesure des centaines de graines de la
 // campagne (`CAMPAGNE_SEED_BASE`, hors des jours et du Salon), propose l'ordre des thèmes et les 40 circuits, et écrit le registre figé
-// (`packages/sim/src/campagne-track.json`) et le rapport (`docs/track/campagne-rapport.md`). Options : `--candidats 48` (graines par coupe), `--themes 40` (graines par thème
+// (`packages/sim/src/campagne-track.json`) et le rapport (`docs/track/campagne-rapport.md`), **puis il faut lancer `npm run campagne:fantomes -w @cdj/sim`** (lot TCG4b) :
+// il cherche les fantômes des médailles de ces circuits, dont les temps sont les seuils des médailles (il les refait seuls, sans changer les circuits). Options : `--candidats 48` (graines par coupe), `--themes 40` (graines par thème
 // pour l'ordre des thèmes), `--ordre stade,ville,…` (imposer l'ordre des thèmes), `--sans-ecrire` (la console seule).
 //
 // **Un registre écrit est figé** : relancer l'outil propose une autre campagne seulement si le générateur a changé ; ne le réécrire que dans un lot qui le décide (les records
@@ -23,7 +24,6 @@ import {
   generateCircuit,
   isCurve,
   isWide,
-  medalsFor,
   technicite,
   themeByName,
   type FormatCircuit,
@@ -159,7 +159,7 @@ const registre: RegistreCampagne = {
       piloteMin: format.piloteMin,
       piloteMax: format.piloteMax,
       pilote: m.pilote,
-      medailles: medalsFor(m.pilote, m.graine, GENERATOR_VERSION),
+      medailles: { author: 0, gold: 0, silver: 0, bronze: 0 }, // les temps des fantômes (lot TCG4b) : écrits ensuite par `campagne:fantomes`
       empreinte: empreinteTexte(m.spec),
       mesure: { technicite: m.technicite, figures: m.figures, difficulte: m.difficulte },
     })),
@@ -185,16 +185,17 @@ const lignes: string[] = [
   "",
   `## Les 40 circuits (${CANDIDATS} graines par coupe ; cinq pris à des quantiles de difficulté qui montent)`,
   "",
-  "| circuit | thème | échelle | pilote (s) | Diamant (s) | technicité | figures | difficulté | graine |",
-  "|---|---|---|---|---|---|---|---|---|",
+  "| circuit | thème | échelle | pilote (s) | technicité | figures | difficulté | graine |",
+  "|---|---|---|---|---|---|---|---|",
 ];
 coupes.forEach(({ theme, format, pris }, c) =>
-  pris.forEach((m, i) => lignes.push(`| ${c + 1}-${i + 1} | ${theme} | ${format.echelle} | ${s1(m.pilote)} | ${s1(medalsFor(m.pilote, m.graine, GENERATOR_VERSION).author)} | ${m.technicite} | ${m.figures} | ${m.difficulte} | ${m.graine - CAMPAGNE_SEED_BASE} |`)),
+  pris.forEach((m, i) => lignes.push(`| ${c + 1}-${i + 1} | ${theme} | ${format.echelle} | ${s1(m.pilote)} | ${m.technicite} | ${m.figures} | ${m.difficulte} | ${m.graine - CAMPAGNE_SEED_BASE} |`)),
 );
-lignes.push("", `Durée de l'outil : ${Math.round((performance.now() - t0) / 1000)} s.`, "");
+lignes.push("", "Les seuils des médailles sont les temps des fantômes : `campagne-fantomes-rapport.md`.", "", `Durée de l'outil : ${Math.round((performance.now() - t0) / 1000)} s.`, "");
 
+// Les fantômes des médailles se cherchent ensuite (`campagne:fantomes`) : ils refont chaque circuit par `campagneCircuit`, qui lit le registre écrit ici.
 if (ECRIRE) {
   writeFileSync(join(RACINE, "packages/sim/src/campagne-track.json"), `${JSON.stringify(registre, null, 1)}\n`);
   writeFileSync(join(RACINE, "docs/track/campagne-rapport.md"), lignes.join("\n"));
-  console.log("écrits : packages/sim/src/campagne-track.json, docs/track/campagne-rapport.md");
+  console.log("écrits : packages/sim/src/campagne-track.json, docs/track/campagne-rapport.md — lancer maintenant `npm run campagne:fantomes -w @cdj/sim` (les seuils des médailles)");
 } else console.log(lignes.join("\n"));

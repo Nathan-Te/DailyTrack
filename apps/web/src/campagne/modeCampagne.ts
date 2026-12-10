@@ -4,6 +4,7 @@ import type { Cadre } from "../cadre";
 import type { CampagneData } from "../circuitCalc";
 import type { CircuitEngine } from "../circuitEngine";
 import type { ZonesArrivee } from "../arriveeUi";
+import { fantomesDuCircuit } from "@cdj/sim/src/campagneFantomes";
 import { en as TEXTES_EN } from "../catalogue.course.campagne.en";
 import { fr as TEXTES_FR } from "../catalogue.course.campagne.fr";
 import { FantomesMedailles, type Oeil, type OutilsFantomes } from "./fantomesMedailles";
@@ -35,7 +36,7 @@ import "./modeCampagne.css";
 
 export const TEXTES_CAMPAGNE = { fr: TEXTES_FR, en: TEXTES_EN };
 
-/** Ce que le jeu court : la place, le circuit figé, refait par le fil de travail, et la trajectoire de son pilote (les fantômes). */
+/** Ce que le jeu court : la place, le circuit figé, refait par le fil de travail, le tracé de son pilote (l'avancée) et les courses des fantômes des médailles. */
 export interface CourseCampagne {
   place: PlaceCampagne;
   nom: string;
@@ -46,6 +47,8 @@ export interface CourseCampagne {
   data: CampagneData;
   /** L'écran de la campagne s'ouvre au chargement (`?campagne` sans circuit, ou un circuit encore fermé). */
   ecranAuDepart: boolean;
+  /** Lot TCG4b : les rediffusions des fantômes des médailles (vraies courses figées, `campagne-fantomes/` de `@cdj/sim`, chargées à la demande) ; `null` si elles manquent. */
+  fantomes: Partial<Record<Medal, string>> | null;
   /** L'étiquette au nom des fantômes : celle des fantômes du Salon, prise dans son morceau (à la demande). */
   etiquette: () => NameLabel;
   /** Le temps du pilote recalculé n'est pas celui du registre (le générateur a changé sans que le test le voie) : les seuils figés restent, on le signale. */
@@ -64,11 +67,16 @@ export async function chargerCampagne(valeur: string | null, toutOuvert: boolean
   const entree = circuitCampagne(place)!;
   const theme = REGISTRE_CAMPAGNE.coupes[place.coupe]!.theme;
   const th = themeByName(theme)!;
-  const [data, salon] = await Promise.all([engine.campagne({ id: campagneTrackId(place, entree.g), graine: entree.graine, g: entree.g, echelle: entree.echelle, piloteMin: entree.piloteMin, piloteMax: entree.piloteMax, theme }), import("../salonBundle")]);
+  // Le circuit (fil de travail), le morceau du Salon (l'étiquette) et les fantômes de la coupe (un fichier par coupe, à la demande) : en même temps.
+  const [data, salon, fantomes] = await Promise.all([
+    engine.campagne({ id: campagneTrackId(place, entree.g), graine: entree.graine, g: entree.g, echelle: entree.echelle, piloteMin: entree.piloteMin, piloteMax: entree.piloteMax, theme }),
+    import("../salonBundle"),
+    fantomesDuCircuit(place).catch(() => null),
+  ]);
   if (!data) return null;
   const ecart = data.authorMs !== entree.pilote;
   if (ecart) console.warn(`campagne ${nomCircuitCampagne(place)} : pilote ${data.authorMs} ms, registre ${entree.pilote} ms`);
-  return { place, nom: nomCircuitCampagne(place), entree, theme, palette: th.palette, track: parseTrack(data.id, data.spec), data, ecranAuDepart: !ouverte, etiquette: salon.createNameLabel, ecart };
+  return { place, nom: nomCircuitCampagne(place), entree, theme, palette: th.palette, track: parseTrack(data.id, data.spec), data, fantomes: fantomes?.replays ?? null, ecranAuDepart: !ouverte, etiquette: salon.createNameLabel, ecart };
 }
 
 type ElSocle = typeof import("@cdj/ui")["el"];
@@ -106,8 +114,10 @@ export interface HoteCampagne {
 }
 
 export interface ImageCampagne {
-  /** Pas de la course, fractionnaire (interpolation) ; `null` sans course (décompte : 0). */
-  tick: number;
+  /** Pas courus par la course du joueur (`race.car.tick` ; 0 sans course et au décompte) : les fantômes des médailles en sont au même pas. */
+  pas: number;
+  /** Fraction du pas suivant (interpolation de l'affichage, comme la voiture du joueur). */
+  alpha: number;
   dt: number;
   x: number;
   y: number;
@@ -251,9 +261,11 @@ export function monterCampagne(h: HoteCampagne, course: CourseCampagne): Control
   }
 
   // --- La course : les fantômes, les cibles, le dépassement ---------------------------------------------------------------------------------------------
-  const fantomes = new FantomesMedailles(course.data.trajectoire, course.data.pas, course.entree.pilote, course.entree.medailles, (m) => t("campagne.fantome", { medaille: h.nomMedaille(m) }), { ...h.outils, etiquette: course.etiquette });
+  const fantomes = new FantomesMedailles(course.track, course.fantomes ?? {}, (m) => t("campagne.fantome", { medaille: h.nomMedaille(m) }), { ...h.outils, etiquette: course.etiquette });
   let suivis = new Map<Medal, SuiviDepassement>();
   let avancee = 0;
+  /** L'avancée de chaque fantôme sur le tracé du pilote (comme celle du joueur). */
+  let avanceesFantomes = new Map<Medal, number>();
   let avant: Set<Medal> = new Set();
   let depasses: Medal[] = [];
   let meilleurAvant: Medal | null = null;
@@ -297,6 +309,7 @@ export function monterCampagne(h: HoteCampagne, course: CourseCampagne): Control
     avant = gagnees(meilleurAvant);
     depasses = [];
     avancee = 0;
+    avanceesFantomes = new Map(MEDAILLES.map((m) => [m, 0]));
     suivis = new Map(MEDAILLES.map((m) => [m, nouveauSuivi()]));
     fantomes.activer(new Set(h.fantomesVoulus() ? MEDAILLES.filter((m) => !avant.has(m)) : []));
     annonce.hidden = true;
@@ -343,10 +356,17 @@ export function monterCampagne(h: HoteCampagne, course: CourseCampagne): Control
     image(i) {
       if (!annonce.hidden && performance.now() > annonceFin) annonce.hidden = true;
       if (i.caches || ouvert) return fantomes.cacher();
-      fantomes.place(i.tick, i.dt, i.oeil);
+      fantomes.place(i.pas, i.alpha, i.dt, i.oeil);
       if (!i.enCourse) return;
-      avancee = avanceeSurPilote(course.data.trajectoire, course.data.pas, i.x, i.y, i.z, avancee);
-      for (const m of fantomes.actifs()) if (suivreDepassement(suivis.get(m)!, avancee, fantomes.avancee(m, i.tick))) depasser(m);
+      // L'avancée du joueur et celle de chaque fantôme : le pas le plus proche sur le tracé du pilote (la même règle pour tous).
+      const tr = course.data.trajectoire;
+      avancee = avanceeSurPilote(tr, course.data.pas, i.x, i.y, i.z, avancee);
+      for (const m of fantomes.actifs()) {
+        const q = fantomes.position(m)!;
+        const a = avanceeSurPilote(tr, course.data.pas, q.x, q.y, q.z, avanceesFantomes.get(m) ?? 0);
+        avanceesFantomes.set(m, a);
+        if (suivreDepassement(suivis.get(m)!, avancee, a)) depasser(m);
+      }
     },
     arrivee({ zones, ms, ancienMs, compte, rejouer }) {
       relire();
@@ -411,6 +431,7 @@ export function monterCampagne(h: HoteCampagne, course: CourseCampagne): Control
       fantomes: fantomes.etat(),
       depasses: [...depasses],
       avancee,
+      avanceesFantomes: Object.fromEntries(avanceesFantomes),
     }),
   };
 }

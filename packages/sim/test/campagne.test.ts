@@ -19,7 +19,7 @@ import {
   themeOccurrence,
 } from "../src/index";
 
-// Lot TCG4 — la forme du registre de la campagne (`campagne-track.json`) et ses petites fonctions. La reconstruction des 40 circuits : `campagne-a` … `campagne-d`.
+// Lot TCG4 — la forme du registre de la campagne (`campagne-track.json`) et ses petites fonctions. La reconstruction des 40 circuits : `campagne-a` … `campagne-e`.
 
 const tous = REGISTRE_CAMPAGNE.coupes.flatMap((c) => c.circuits);
 

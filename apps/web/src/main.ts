@@ -2643,9 +2643,10 @@ function frame(now: number) {
   // Étiquettes des fantômes du Salon : taille constante à l'écran (la caméra de l'image précédente suffit).
   const oeilFantomes = { x: camera.position.x, y: camera.position.y, z: camera.position.z, pixelAtOneMeter: Math.tan((camera.fov * Math.PI) / 360) / window.innerHeight, clearance: CAMERAS[cameraIndex]!.mount ? HOOD_GHOST_CLEARANCE : 0 };
   ghostField?.place(alpha, elapsed, oeilFantomes);
-  // Lot TCG4 : les fantômes des médailles (la trajectoire du pilote, au temps de chaque médaille) et le dépassement ; présentation seule.
+  // Lot TCG4 : les fantômes des médailles et le dépassement ; présentation seule. Lot TCG4b : de vraies courses, rejouées au même pas que la tienne et interpolées comme ta voiture.
   campagneCtl?.image({
-    tick: race ? Math.max(0, race.car.tick - 1 + alpha) : 0,
+    pas: race ? race.car.tick : 0,
+    alpha,
     dt: elapsed,
     x: car.x,
     y: car.y,

@@ -134,6 +134,7 @@
     "docs/lots/lot-TCG2-bord-vivant-decors.md": "2026-12-08",
     "docs/lots/lot-TCG3-tutoriel-arrivee.md": "2026-12-10",
     "docs/lots/lot-TCG4-campagne.md": "2026-12-10",
+    "docs/lots/lot-TCG4b-fantomes-medailles.md": "2026-12-10",
     "docs/lots/lot-V2-track-variete-des-circuits.md": "2026-10-29",
     "docs/pilepoil/lots/lot-PA2-pile-poil.md": "2026-11-22",
     "docs/pinball/lots/lot-PB0-creation.md": "2026-11-14",
@@ -301,7 +302,7 @@
     "docs/plateforme/passation.md": {"empreinte":"c297d4d3eda0","jour":"2026-12-06"},
     "docs/rush/passation.md": {"empreinte":"817af8b16644","jour":"2026-11-20"},
     "docs/tower/passation.md": {"empreinte":"6a3b8c8125ee","jour":"2026-11-20"},
-    "docs/track/passation.md": {"empreinte":"aca20ba486a5","jour":"2026-12-10"},
+    "docs/track/passation.md": {"empreinte":"92379750f97c","jour":"2026-12-10"},
     "docs/vertige/passation.md": {"empreinte":"5d1799a29bbb","jour":"2026-11-20"}
   }
 }

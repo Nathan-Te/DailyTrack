@@ -1,4 +1,4 @@
-import { ReplayPlayer, createRace, dailyCircuit, forwardSpeed, generateCircuit, stepRace, themeByName, type Medals, type PaletteName, type ThemeName, type Track, type Replay } from "@cdj/sim";
+import { ReplayPlayer, createRace, dailyCircuit, generateCircuit, stepRace, themeByName, type Medals, type PaletteName, type ThemeName, type Track, type Replay } from "@cdj/sim";
 
 // Le calcul d'un circuit du jour (générateur, figures, pilote de validation) : lot 36. Il ne tourne jamais dans le paquet du premier chargement : le fil de
 // travail des circuits (`circuitWorker.ts`) l'appelle, et `circuitEngine.ts` ne le charge (`import()`) que si le navigateur n'a pas de fil de travail. Le même
@@ -46,8 +46,8 @@ export interface RecetteCampagne {
   piloteMax: number;
   theme: ThemeName;
 }
-/** Valeurs par pas de la trajectoire du pilote (`trajectoire`) : position, cap, tangage, roulis, normale au sol, vitesse dans l'axe, volant. */
-export const PAS_TRAJECTOIRE = 11;
+/** Valeurs par pas du tracé du pilote (`trajectoire`) : la position (x, y, z). */
+export const PAS_TRAJECTOIRE = 3;
 export interface CampagneData {
   id: string;
   spec: string;
@@ -56,23 +56,23 @@ export interface CampagneData {
   /** Temps du pilote (ms) recalculé : le jeu le compare au registre (un écart = le circuit n'est plus celui qui a été figé). */
   authorMs: number;
   /**
-   * La course du pilote automatique, pas par pas (`PAS_TRAJECTOIRE` valeurs par pas, du départ à l'arrivée) : les fantômes des médailles la rejouent ralentie ou accélérée au temps de
-   * chaque médaille (présentation seule, aucune physique). Lot R9 : la rediffusion du pilote du **jour** ne quitte jamais le serveur ; celle d'un circuit de la campagne, qu'aucun
-   * classement ne compte, sert ici (le classement par circuit, lot PCG1, devra refuser sa copie comme celle du jour).
+   * Le tracé du pilote automatique, pas par pas (`PAS_TRAJECTOIRE` valeurs par pas, du départ à l'arrivée) : la règle de l'avancée du joueur et des fantômes des médailles
+   * (« Dépassé ! »). Lot TCG4b : les fantômes ne la rejouent plus (ce sont de vraies courses, `campagne/coursesMedailles.ts`). Lot R9 : la rediffusion du pilote du **jour** ne
+   * quitte jamais le serveur ; ici seules ses positions sortent du fil de travail, pour un circuit de la campagne qu'aucun classement ne compte.
    */
   trajectoire: Float32Array;
   /** Valeurs par pas de `trajectoire` (`PAS_TRAJECTOIRE`) : le module de la campagne la lit sans importer ce fichier (qui tire le générateur). */
   pas: number;
 }
 
-/** La course du pilote rejouée pas à pas : la trajectoire des fantômes des médailles. */
+/** La course du pilote rejouée pas à pas : son tracé (les positions), la règle de l'avancée de la campagne. */
 export function trajectoirePilote(track: Track, replay: Replay): Float32Array {
   const race = createRace(track);
   const player = new ReplayPlayer(replay);
   const out: number[] = [];
   const poser = () => {
     const c = race.car;
-    out.push(c.x, c.y, c.z, c.yaw, c.pitch, c.roll, c.nx, c.ny, c.nz, forwardSpeed(c), c.steer);
+    out.push(c.x, c.y, c.z);
   };
   poser();
   for (let i = 0; i < 120 * 300 && race.finishMs < 0; i++) {

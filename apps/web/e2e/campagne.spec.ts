@@ -20,8 +20,10 @@ function envois(page: Page): string[] {
 
 test("finir le 1-1 (et dépasser le fantôme bronze) ouvre le 1-2 ; rien n'est envoyé au serveur", async ({ page }) => {
   const c = campagneCircuit({ coupe: 0, circuit: 0 })!;
-  // La course du pilote, partie une demi-seconde en retard : il dépasse le fantôme bronze en route et finit avec le bronze.
-  const enRetard: Replay = { ...c.authorReplay, runs: [{ count: 60, steer: 0, throttle: 0, brake: 0, respawn: 0 }, ...c.authorReplay.runs] };
+  // La course du pilote, partie en retard pour finir entre l'argent et le bronze (lot TCG4b : les seuils sont les temps des fantômes, de vraies courses) : il dépasse le
+  // fantôme bronze en route et finit avec le bronze.
+  const retard = Math.round((((c.medals.silver + c.medals.bronze) / 2 - c.authorMs) * 120) / 1000);
+  const enRetard: Replay = { ...c.authorReplay, runs: [{ count: retard, steer: 0, throttle: 0, brake: 0, respawn: 0 }, ...c.authorReplay.runs] };
   const fin = replayRace(c.track, enRetard);
   expect(fin.finished).toBe(true);
   expect(fin.finishMs).toBeLessThan(c.medals.bronze);
@@ -43,6 +45,8 @@ test("finir le 1-1 (et dépasser le fantôme bronze) ouvre le 1-2 ; rien n'est e
   // Les quatre fantômes des médailles roulent (aucune médaille encore) ; la liste des cibles est en haut à droite.
   const fantomes = await page.evaluate(() => window.__cdj.campagne!.fantomes as { medaille: string; actif: boolean }[]);
   expect(fantomes.filter((f) => f.actif).map((f) => f.medaille)).toEqual(["bronze", "silver", "gold", "author"]);
+  // Lot TCG4b : les fantômes sont de vraies courses, au même pas que la course du joueur (au départ, tous sur la ligne).
+  expect((await page.evaluate(() => window.__cdj.campagne!.fantomes as { pas: number }[])).map((f) => f.pas)).toEqual([0, 0, 0, 0]);
   await expect(page.locator("#medals .campagne-cibles__ligne")).toHaveCount(4);
   // La course, pas à pas (indépendante de la vitesse de la machine).
   await page.evaluate((code) => {
@@ -52,6 +56,9 @@ test("finir le 1-1 (et dépasser le fantôme bronze) ouvre le 1-2 ; rien n'est e
   for (let i = 0; i < 80 && (await page.evaluate(() => window.__cdj.phase)) !== "finished"; i++) await page.evaluate(() => window.__cdj.advance(60));
   expect(await page.evaluate(() => window.__cdj.phase)).toBe("finished");
   expect(await page.evaluate(() => window.__cdj.campagne!.depasses)).toEqual(["bronze"]);
+  // Les fantômes des médailles plus rapides que toi ont fini au temps exact de leur médaille.
+  const arrivees = await page.evaluate(() => Object.fromEntries((window.__cdj.campagne!.fantomes as { medaille: string; arriveeMs: number }[]).map((f) => [f.medaille, f.arriveeMs])));
+  expect(arrivees).toMatchObject({ silver: c.medals.silver, gold: c.medals.gold, author: c.medals.author });
   expect(await page.evaluate(() => window.__cdj.audio.log)).toContain("depasse");
   // L'arrivée : la médaille de bronze, le premier temps, « Suivant » vers le 1-2 ; le 1-2 est ouvert.
   const arrivee = page.locator("#finish");
