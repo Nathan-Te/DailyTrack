@@ -35,6 +35,8 @@ export interface GameSettings {
   /** Temps intermédiaires affichés en course. */
   splits: boolean;
   unit: SpeedUnit;
+  /** Lot TCG3 : le tutoriel d'arrivée a été fait (fini ou passé) : il ne se relance plus au lancement (option `tutorielAuLancement`). Un réglage gardé (`cdj:settings`). */
+  tutoriel: boolean;
 }
 
 export const DEFAULT_SETTINGS: Readonly<GameSettings> = Object.freeze({
@@ -49,6 +51,7 @@ export const DEFAULT_SETTINGS: Readonly<GameSettings> = Object.freeze({
   board: true,
   splits: true,
   unit: "kmh",
+  tutoriel: false,
 });
 
 /**
@@ -84,7 +87,7 @@ export function parseSettings(raw: string | null): GameSettings {
     s.speedFeel = oneOf(SPEED_FEEL_CHOICES, o.speedFeel) ?? s.speedFeel;
     s.ghost = oneOf(GHOST_CHOICES, o.ghost) ?? s.ghost;
     s.unit = oneOf(["kmh", "mph"] as const, o.unit) ?? s.unit;
-    for (const k of ["particles", "skids", "shake", "reduire", "shadows", "board", "splits"] as const) if (typeof o[k] === "boolean") s[k] = o[k] as boolean;
+    for (const k of ["particles", "skids", "shake", "reduire", "shadows", "board", "splits", "tutoriel"] as const) if (typeof o[k] === "boolean") s[k] = o[k] as boolean;
   } catch {
     /* réglages illisibles : valeurs par défaut */
   }

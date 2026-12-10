@@ -190,7 +190,8 @@
       "apps/api/scripts/history-seed.ts",
       "docs/lots/**",
       "docs/orchestration.md",
-      "apps/api/scripts/track-*.ts"
+      "apps/api/scripts/track-*.ts",
+      "docs/track/**"
     ],
     "serveur": [
       "apps/api/src/cdj.ts",
@@ -398,6 +399,14 @@
           "apps/api/src/salon.ts",
           "apps/api/scripts/measure-salon.ts",
           "apps/api/scripts/history-seed.ts"
+        ]
+      },
+      "track-tutoriel": {
+        "_": "Lot TCG3 : le tutoriel d'arrivée (son circuit, ses consignes, ses textes).",
+        "globs": [
+          "apps/web/src/tutoriel/**",
+          "apps/web/src/catalogue.course.tutoriel.*.ts",
+          "packages/sim/src/tutoriel.ts"
         ]
       }
     },
@@ -641,6 +650,10 @@
       "watch.spec.ts": [
         "track-salon",
         "track-sim"
+      ],
+      "tutoriel.spec.ts": [
+        "track-tutoriel",
+        "track-coeur"
       ]
     },
     "regression": [
