@@ -538,6 +538,7 @@
         "track.steerWheel",
         "track.steerGyro",
         "track.touchReglages",
+        "track.bord",
         "track.polices"
       ],
       "outilsAdmin": true

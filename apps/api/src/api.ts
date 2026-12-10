@@ -145,7 +145,7 @@ export interface ApiOptions {
   admin?: AdminOptions;
   /**
    * Lot CG0 : le **mode CrazyGames** (service à part : `CRAZYGAMES_JEUX`, `config.ts`). Le serveur ne sert alors que les routes des jeux listés et `POST /api/cg/session`, reconnaît le joueur par le jeton du SDK de
-   * CrazyGames et répond 404 à tout le reste (portail, amis, groupes, retours, avatars, nouveautés, administration, DailyTrack). Absent : le serveur de Du Jour, inchangé. `crazygames.ts`.
+   * CrazyGames et répond 404 à tout le reste (portail, amis, groupes, retours, avatars, nouveautés, administration ; de DailyTrack, listé `track=…`, le Daily Challenge seulement : lot PCG1). Absent : le serveur de Du Jour, inchangé. `crazygames.ts`.
    */
   crazygames?: ConfigCrazyGames;
 }
@@ -487,6 +487,7 @@ export function createApi(options: ApiOptions) {
       if (common !== undefined) return answer(reply, common);
       for (const g of byPrefix) {
         if (path !== g.prefix && !path.startsWith(`${g.prefix}/`)) continue;
+        if (cg && !cg.cheminServi(g.code, path)) continue; // lot PCG1 : de Track, le Daily Challenge seulement ; le reste répond 404 sans lire de jeton
         // Lot P : l'interrupteur des jeux. Les outils d'administration de DailyTrack (`/api/admin/…`, leur propre porte) ne sont pas « le jeu » ; tout le reste l'est : un jeu `off` refuse
         // (404 `game_unavailable`), un jeu en `preview` n'accepte que la clé d'aperçu et ne laisse écrire que ce qu'il range à part (`ecrituresApercu`).
         let infoJeu = info;
@@ -508,7 +509,7 @@ export function createApi(options: ApiOptions) {
           const filtre = await amis.classementJeu(g.code, path, req, url, infoJeu);
           if (filtre !== undefined) return answer(reply, filtre);
         }
-        const body = await g.instance.route(path, req, url, infoJeu);
+        const body = await g.instance.route(path, req, cg ? new URL(req.url) : url, infoJeu); // lot PCG1 : en mode CrazyGames, l'adresse telle qu'`entrer` l'a rendue (sans `?player=`)
         if (body !== undefined) return answer(reply, body);
       }
       throw new HttpError(404, "not_found", "Route inconnue");
@@ -532,7 +533,7 @@ export function createApi(options: ApiOptions) {
   async function tick(): Promise<void> {
     try {
       await ensureSchema();
-      for (const g of actives) await g.instance.tick?.();
+      for (const g of actives) if (!cg || cg.tacheServie(g.code)) await g.instance.tick?.(); // lot PCG1 : pas de Salon de Track en mode CrazyGames
     } catch (e) {
       log("ERROR", "tâche périodique du Salon", { error: e instanceof Error ? e.message.slice(0, 200) : "inconnue" }); // réessayée au prochain passage ; ne doit jamais arrêter le serveur
     }

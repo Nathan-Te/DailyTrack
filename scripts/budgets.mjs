@@ -247,6 +247,7 @@ export const ENTREES_TRACK_A_LA_DEMANDE = {
   "track.steerWheel": /^steerWheel-.*\.js$/,
   "track.steerGyro": /^steerGyro-.*\.js$/,
   "track.touchReglages": /^touchReglages-.*\.js$/,
+  "track.bord": /^bordJeu-.*\.js$/, // lot PCG1 (proposée par TCG2) : le bord de route vivant, paliers 2 et 3
 };
 
 /**
@@ -257,7 +258,7 @@ export const ENTREES_TRACK_A_LA_DEMANDE = {
 export const CLES_MESUREES = [
   "portail.premier", "portail.polices", "portail.classement",
   "track.jsCss", "track.js", "track.horsThree", "track.anglais", "track.miniatures", "track.salon", "track.admin", "track.decor", "track.palier2", "track.vieCiel", "track.post", "track.qualiteMesure", "track.garage", "track.polices",
-  "track.ombres", "track.fantomes", "track.son", "track.sonBoucles", "track.steerSlider", "track.steerWheel", "track.steerGyro", "track.touchReglages",
+  "track.ombres", "track.fantomes", "track.son", "track.sonBoucles", "track.steerSlider", "track.steerWheel", "track.steerGyro", "track.touchReglages", "track.bord",
   "jump.jsCss", "jump.anglais", "jump.polices",
   "tower.jsCss", "tower.jeu", "tower.physique", "tower.anglais", "tower.polices", "tower.decors", "tower.habits",
   "musique.lecteur", "retours.dialogue",

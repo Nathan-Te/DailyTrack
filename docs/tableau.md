@@ -8,7 +8,7 @@
 
 | Zone | Fiche | Dernier lot | Passation |
 |---|---|---|---|
-| **Plateforme** | — | CG1b — « Daily Jump » écrit dans le jeu… (06/12) | 06/12 |
+| **Plateforme** | — | PCG1 (plateforme) — Track sur le service… (10/12) | 10/12 |
 | **Track** | jour · `on` | TCG2 (Track) — Un bord de route vivant et… (08/12) | 08/12 |
 | **Jump** | jour · `on` | 33 — Incident du 06/11/2026 : le niveau du… (06/11) | 20/11 |
 | **Tower** | arcade · `off` | T9 — Les visuels : décors, bonus et malus,… (02/11) | 20/11 |
@@ -21,13 +21,14 @@
 | **Pile poil** | party · `off` | PA2 — « Pile poil », le premier jeu Party… (22/11) | 22/11 |
 
 ## Plateforme
-- **Dernier lot** : CG1b — « Daily Jump » écrit dans le jeu (CrazyGames) — 06/12 (`lot-CG1b-daily-jump-ecrit-dans-le-jeu.md`).
-- **Passation** : mise à jour le 06/12 (`docs/plateforme/passation.md`).
+- **Dernier lot** : PCG1 (plateforme) — Track sur le service CrazyGames, et le budget du bord de route — 10/12 (`lot-PCG1-track-service-crazygames.md`).
+- **Passation** : mise à jour le 10/12 (`docs/plateforme/passation.md`).
 - **Où on en est** :
-  - Plateforme (portail, serveur `apps/api`, socle, kit, recette, production) ; dernier README de lot : CG1b (05/12) : « Daily Jump » écrit dans le jeu du build CrazyGames (titre de l'accueil en deux lignes, nom du jeu par les catalogues, règle du formulaire : `docs/regles/racine/crazygames.md`) ; avant : CG2 (05/12) : les deux vidéos d'aperçu de Daily Jump pour CrazyGames (`npm run crazygames:video -- jump`, workflow « Vidéos CrazyGames », montage `crazygames/jump/video/montage.json`) ; avant : CG1 (05/12) : la musique de Jump dans le build CrazyGames, `muteAudio` et `happytime`, le workflow « Zip CrazyGames » (jeu de production, fichiers à téléverser) ; avant : CG0 (04/12) : le mode CrazyGames du serveur (service `daily-games-api`, jeton RS256 du SDK), son déploiement (`deploy-api-crazygames.yml`), les coûts, la mise en place, et le **build du zip de Daily Jump** (`npm run crazygames -- jump`, adaptateur du SDK `@cdj/kit/crazygames`, test « aucune trace », job de CI « CrazyGames » : `docs/regles/racine/crazygames.md`).
+  - Plateforme (portail, serveur `apps/api`, socle, kit, recette, production) ; dernier README de lot : PCG1 (10/12) : Track sur le service CrazyGames (`CRAZYGAMES_JEUX=…,track=<gameId>` : le Daily Challenge par les routes historiques, liste `ROUTES_CRAZYGAMES`, le reste de Track en 404) et la ligne de budget `track.bord` ; avant : CG1b (05/12) : « Daily Jump » écrit dans le jeu du build CrazyGames (titre de l'accueil en deux lignes, nom du jeu par les catalogues, règle du formulaire : `docs/regles/racine/crazygames.md`) ; avant : CG2 (05/12) : les deux vidéos d'aperçu de Daily Jump pour CrazyGames (`npm run crazygames:video -- jump`, workflow « Vidéos CrazyGames », montage `crazygames/jump/video/montage.json`) ; avant : CG1 (05/12) : la musique de Jump dans le build CrazyGames, `muteAudio` et `happytime`, le workflow « Zip CrazyGames » (jeu de production, fichiers à téléverser) ; avant : CG0 (04/12) : le mode CrazyGames du serveur (service `daily-games-api`, jeton RS256 du SDK), son déploiement (`deploy-api-crazygames.yml`), les coûts, la mise en place, et le **build du zip de Daily Jump** (`npm run crazygames -- jump`, adaptateur du SDK `@cdj/kit/crazygames`, test « aucune trace », job de CI « CrazyGames » : `docs/regles/racine/crazygames.md`).
   - L'état d'ensemble est dans `docs/plateforme/synthese.md` et `docs/orchestration.md` ; les jeux ont chacun leur passation (`docs/<jeu>/passation.md`) et `docs/tableau.md` les rassemble.
 - **Prochain lot** : Nathan dépose les trois couvertures dans `crazygames/jump/couvertures/` (`paysage.*`, `portrait.*`), lance « Vidéos CrazyGames » et téléverse les deux MP4 ; il finit `docs/crazygames/mise-en-place.md` (étape 6 : « Mettre en production » puis le workflow « Zip CrazyGames » avec l'adresse de production, et téléverse les fichiers sur CrazyGames) ; ensuite, les publicités, ou un autre jeu sur CrazyGames (une ligne de `CRAZYGAMES_JEUX`, une configuration `vite.crazygames.config.ts`).
 - **Décisions en attente (Nathan)** : 
+  - Nathan (PCG1) : quand Daily Track a son `gameId` sur CrazyGames, ajouter `track=<gameId>` à `CG_RECETTE_JEUX` (recette), puis à `CG_JEUX` (production) — README du lot.
   - Nathan (CG1b) : relancer « Zip CrazyGames » (cible `production`) et téléverser les fichiers de l'artefact `daily-jump-fichiers` à la place des précédents (relecture en cours chez CrazyGames).
   - Nathan (CG2) : verser les couvertures (non reçues par le lot : la vidéo commence sur une couverture provisoire), regarder les vidéos et garder ou changer les passages (`montage.json`).
   - Nathan : régler l'alerte du quota Turso commun (`couts.md` § 15) ; surveiller le job `api-image` (instable, rouge aussi sur `main` avant CG0) ; passer du lancement Basic à Full quand il le décide (le panneau « Full requirements » de la Preview dit ce qui manque).
