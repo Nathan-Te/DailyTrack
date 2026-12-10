@@ -19,6 +19,7 @@
 ## Vérifié
 - `crazygamesTrack.test.ts` + `crazygames.test.ts` : 23 tests verts en SQLite **et** libSQL — envoi rejoué et classé ; invité qui lit (circuit, classement, fantômes) et refusé à l'écriture, `X-Player-Id` et `?player=` sans effet ; classement d'un jour passé ; jeton de Jump refusé sur Track (et l'inverse) ; Salon, Garage, planning, administration, profil, portail à 404 avec et sans jeton ; aucun circuit du Salon préparé ; sans la variable, Track inchangé (envoi par `X-Player-Id`, planning, Garage, pas de `/api/cg/session`).
 - Bancs de Track et de Jump (`bancTrack`, `bancJump`), `codesErreur.test.ts`, `budgets.test.ts`, `npm run typecheck` : verts en local.
+- CI, premier passage : `unit (3/4)` rouge sur `api.test.ts` › « rejouer une course coûte quelques dizaines de millisecondes » (157 ms mesurés pour un seuil de 150 ms) ; test de durée du serveur de Du Jour, dont le chemin ne change pas ici (vert en local) : relancé une fois par le commit de ce README.
 - Mesure du morceau `bordJeu-` sur la construction des e2e (`VITE_LANCEMENT_PREMIER_JOUR=2026-10-13`) : 3 995 o, comme TCG2.
 
 ## Pour Nathan : régler `CRAZYGAMES_JEUX`
