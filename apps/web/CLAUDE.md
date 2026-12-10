@@ -21,8 +21,8 @@ Chargé quand on lit un fichier de `apps/web`. Le jeu affiche ce que calcule `pa
 ## Sensations de course (lot TCG1)
 **Présentation seule** (grand décompte, portiques vert / rouge, écart en grand, série, ralenti de l'arrivée, coup de champ de vision, flou du super turbo, foule) ; dosage `?debug&fx`, réglage « Réduire les effets ». **→ Détail : [docs/regles/web/sensations-de-course-lot-tcg1.md](../../docs/regles/web/sensations-de-course-lot-tcg1.md)**
 
-## Tutoriel d'arrivée (lot TCG3)
-`?tutoriel` : un circuit fixe, **jamais classé, envoyé ni enregistré**. **→ Détail : [docs/track/tutoriel-lot-tcg3.md](../../docs/track/tutoriel-lot-tcg3.md)**
+## Tutoriel et campagne (TCG3, TCG4)
+`?tutoriel`, `?campagne` : **ni classés ni envoyés** (tutoriel : ni enregistré). **→ Détail : [tutoriel](../../docs/track/tutoriel-lot-tcg3.md), [campagne](../../docs/track/campagne-lot-tcg4.md)**
 
 ## Graphismes, ambiance et caméras (lot 23)
 **Règle : rendu seul, `packages/sim` n'a pas bougé** (golden et versions inchangés). **→ Détail : [docs/regles/web/graphismes-ambiance-et-cameras-lot-23.md](../../docs/regles/web/graphismes-ambiance-et-cameras-lot-23.md)**
@@ -130,7 +130,7 @@ L'identité, le code `CDJ2`, le client du profil (`/api/me`, `/api/name`, `/api/
 **Chemins** : DailyTrack est servi sous **`/track/`** (`https://playdujour.com/track/`, la recette `https://recette.playdujour.com/track/`, un aperçu […] **→ Détail : [docs/regles/web/playdujour-com-lot-r4-de-la-plateforme.md](../../docs/regles/web/playdujour-com-lot-r4-de-la-plateforme.md)**
 
 ## Retour au portail (lot I2 de la plateforme)
-- Un lien discret **« ‹ Du Jour »** vers `../` (le portail, racine du site) : en haut à gauche de l'**accueil** (`#home-portail`, `homeUi.ts`) et dans le **menu ⏸** (`#pause-portail`, `index.html`), cibles de 44 px. Texte en français tant que le jeu l'est ; clés prêtes à traduire : `barre.retour` (attribut `data-t`) et `barre.retour.aria` du catalogue commun de `@cdj/ui`. **À garder quand l'interface passera au socle (lot I4)** : la barre `barreJeu` de `@cdj/ui` porte ce retour. e2e : `domaine.spec.ts` (portail → jeu → « ‹ Du Jour » → portail, au doigt en portrait).
+- Un lien discret **« ‹ Du Jour »** vers `../` (le portail, racine du site) : en haut à gauche de l'**accueil** (`#home-portail`, `homeUi.ts`) et dans le **menu ⏸** (`#pause-portail`, `index.html`), cibles de 44 px. Clés `barre.retour` et `barre.retour.aria` du catalogue commun de `@cdj/ui` ; la barre `barreJeu` porte ce retour. e2e : `domaine.spec.ts` (portail → jeu → « ‹ Du Jour » → portail, au doigt en portrait).
 
 ## « Jeu suivant du jour » à l'arrivée (lot I3 de la plateforme)
 À l'arrivée du circuit du jour **classé**, sous la ligne à partager et avant les actions (`#finish-next`, `jeuSuivant.ts`) : s'il reste un jeu du jour non fini, **un lien « Jeu suivant du […] **→ Détail : [docs/regles/web/jeu-suivant-du-jour-a-l-arrivee-lot-i3-de-la-plateforme.md](../../docs/regles/web/jeu-suivant-du-jour-a-l-arrivee-lot-i3-de-la-plateforme.md)**

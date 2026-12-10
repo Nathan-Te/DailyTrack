@@ -2,7 +2,7 @@
 
 Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts/traductions.ts`) : ne pas le modifier à la main, modifier les catalogues puis relancer la commande (le test `packages/ui/test/traductions.test.ts` échoue si ce fichier n'est pas à jour). Pour Nathan : toutes les chaînes anglaises, la clé et le français en face, rangées par application puis par écran (le premier mot de la clé). Commencer par les **choix discutables** listés dans `docs/plateforme/lots/lot-I6-finitions.md`.
 
-3208 clés. Les paramètres (`{n}`, `{temps}`…) sont remplacés à l'affichage ; un pluriel s'écrit `one : …` · `other : …`. Les outils internes (`?debug&tune`, administration, galerie des morceaux) restent en français et ne sont pas ici ; les mentions légales anglaises sont une page statique (`apps/portail/legal/`), la page 404 porte les deux langues (`apps/portail/404.html`).
+3243 clés. Les paramètres (`{n}`, `{temps}`…) sont remplacés à l'affichage ; un pluriel s'écrit `one : …` · `other : …`. Les outils internes (`?debug&tune`, administration, galerie des morceaux) restent en français et ne sont pas ici ; les mentions légales anglaises sont une page statique (`apps/portail/legal/`), la page 404 porte les deux langues (`apps/portail/404.html`).
 
 ## Catalogue commun (`@cdj/ui` : composants, noms des jeux, médailles, erreurs du serveur, répliques de Jump)
 
@@ -1023,6 +1023,7 @@ Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts
 | `accueil.prochain` | Prochain circuit dans {temps} (minuit, heure de Paris) | Next track in {temps} (midnight, Paris time) |
 | `accueil.liens` | Autres pages | Other pages |
 | `accueil.archives` | Archives | Archives |
+| `accueil.campagne` | Campagne | Campaign |
 | `accueil.reglages` | Réglages | Settings |
 | `accueil.aide` | Comment jouer | How to play |
 | `accueil.profil` | Mon profil Du Jour | My Du Jour profile |
@@ -1126,6 +1127,44 @@ Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts
 | Clé | Français | Anglais |
 |---|---|---|
 | `cadre.retourTrack` | Retour à l'accueil de Track | Back to Track home |
+
+### campagne (`campagne.*`, `apps/web/src/catalogue.course.*.ts`)
+
+| Clé | Français | Anglais |
+|---|---|---|
+| `campagne.titre` | Campagne | Campaign |
+| `campagne.aria` | La campagne | The campaign |
+| `campagne.meta` | Campagne · {circuit} · {theme} | Campaign · {circuit} · {theme} |
+| `campagne.coupe` | Coupe {n} | Cup {n} |
+| `campagne.coupe.aria` | Coupe {n}, {theme} | Cup {n}, {theme} |
+| `campagne.coupe.verrou` | Finis la coupe {n} pour l'ouvrir | Finish cup {n} to open it |
+| `campagne.circuit.aria` | Circuit {nom} : {etat} | Track {nom}: {etat} |
+| `campagne.circuit.afaire` | à faire | to do |
+| `campagne.circuit.verrou` | Finis le {nom} pour l'ouvrir | Finish {nom} to open it |
+| `campagne.circuit.sansMedaille` | fini, sans médaille | done, no medal |
+| `campagne.regle` | Finir un circuit ouvre le suivant ; finir les cinq ouvre la coupe suivante. Les médailles sont le défi. | Finishing a track opens the next one; finishing all five opens the next cup. Medals are the challenge. |
+| `campagne.compte` | {n} / {total} médailles | {n} / {total} medals |
+| `campagne.medailles` | Les médailles du {nom} | Medals of {nom} |
+| `campagne.courir` | Courir le {nom} | Race {nom} |
+| `campagne.ouverte` | Tout est ouvert (essai) | Everything is open (test) |
+| `campagne.cibles.aria` | Les médailles à battre | Medals to beat |
+| `campagne.fantome` | Fantôme {medaille} | {medaille} ghost |
+| `campagne.depasse` | Dépassé ! | Overtake! |
+| `campagne.depasse.detail` | Fantôme {medaille} dépassé | {medaille} ghost passed |
+| `campagne.fantomes.oui` | Fantômes des médailles : oui | Medal ghosts: on |
+| `campagne.fantomes.non` | Fantômes des médailles : non | Medal ghosts: off |
+| `campagne.arrivee.medaille` | Médaille {medaille} | {medaille} medal |
+| `campagne.arrivee.diamant` | Médaille Diamant | Diamond medal |
+| `campagne.arrivee.aucune` | Pas encore de médaille | No medal yet |
+| `campagne.arrivee.record` | Nouveau record ! | New record! |
+| `campagne.arrivee.premier` | Circuit fini ! | Track done! |
+| `campagne.arrivee.recordActuel` | Ton record : {temps} | Your record: {temps} |
+| `campagne.arrivee.ouvert` | Le {nom} est ouvert | {nom} is open |
+| `campagne.arrivee.coupeOuverte` | La coupe {n} est ouverte | Cup {n} is open |
+| `campagne.arrivee.fin` | Toute la campagne est finie ! | The whole campaign is done! |
+| `campagne.arrivee.rejouer` | Rejouer | Retry |
+| `campagne.arrivee.suivant` | Suivant | Next |
+| `campagne.arrivee.menu` | Menu | Menu |
 
 ### Commandes (`commandes.*`, `apps/web/src/catalogue.reglages.*.ts`)
 
@@ -1355,6 +1394,7 @@ Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts
 | `course.sol.turf` | Herbe de course | Racing turf |
 | `course.sol.sled` | Glace de piste | Track ice |
 | `course.scenario.tutoriel` | Tutoriel | Tutorial |
+| `course.scenario.campagne` | Campagne | Campaign |
 
 ### Erreurs (`erreur.*`, `apps/web/src/catalogue.base.*.ts`)
 

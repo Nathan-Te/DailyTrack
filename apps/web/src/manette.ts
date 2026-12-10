@@ -9,7 +9,8 @@ export const ECRANS_MANETTE: readonly EcranManette[] = [
   { ecran: "#home", principal: "#home-daily" }, // l'accueil : « Courir » ; B ne quitte pas le jeu
   { ecran: "#howto", principal: "#howto-done", retour: "#howto-done" }, // « Comment jouer »
   { ecran: '#pause [role="dialog"]', principal: "#pause-stay, #pause-resume", retour: "#pause-stay, #pause-resume" }, // la pause : « Reprendre » (ou « Rester » à la confirmation)
-  { ecran: "#finish", principal: ".dj-bouton--track", retour: "#finish-home" }, // l'arrivée (jour, Salon, rediffusion) : « Recourir » ; B : l'accueil de Track
+  { ecran: "#finish", principal: ".dj-bouton--track", retour: "#finish-home" },
+  { ecran: "#campagne", principal: "#campagne-courir", retour: ".dj-barre-jeu__retour" }, // lot TCG4 : l'écran de la campagne : « Courir le 1-2 » ; B : l'accueil de Track // l'arrivée (jour, Salon, rediffusion) : « Recourir » ; B : l'accueil de Track
   { ecran: "#board-screen", principal: "#board-screen-watch, .dj-barre-jeu__retour" }, // le classement du jour
   { ecran: "#settings", principal: '[role="tab"][aria-selected="true"]' }, // les réglages : l'onglet ouvert
   { ecran: "#archive", principal: ".etiquette a[href], .etiquette button" }, // les archives : le premier jour

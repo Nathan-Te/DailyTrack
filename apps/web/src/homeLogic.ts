@@ -12,10 +12,10 @@ import { dayShort } from "./dates";
  * Réglages d'adresse qui **choisissent un circuit ou un mode** : un lien de test (ou d'archive, ou de partage d'un jour passé) qui en
  * porte un va droit en course, comme avant l'accueil. `debug` en fait partie : les tests de navigateur ouvrent le jeu avec `?debug`.
  */
-export const DIRECT_KEYS = ["seed", "day", "scenario", "mode", "watch", "demo", "debug", "theme", "variant", "spec", "tutoriel"] as const;
+export const DIRECT_KEYS = ["seed", "day", "scenario", "mode", "watch", "demo", "debug", "theme", "variant", "spec", "tutoriel", "campagne"] as const;
 
 /** Réglages qu'on abandonne en revenant à l'accueil : ceux qui choisissent un circuit ou un mode (les autres, comme `api` ou `touch`, restent). */
-const CIRCUIT_KEYS = ["mode", "scenario", "seed", "day", "theme", "variant", "spec", "f", "v", "m", "salonAt", "watch", "demo", "home", "tutoriel"];
+const CIRCUIT_KEYS = ["mode", "scenario", "seed", "day", "theme", "variant", "spec", "f", "v", "m", "salonAt", "watch", "demo", "home", "tutoriel", "campagne", "ouverte"];
 
 /** L'accueil s'affiche-t-il à l'ouverture ? `?home=1` le force, `?home=0` le coupe ; sinon, sauf lien direct, oui. */
 export function wantsHome(params: URLSearchParams): boolean {
@@ -55,6 +55,19 @@ export function tutorielHref(search: string): string {
   const p = new URLSearchParams(homeHref(search));
   p.delete("home");
   p.set("tutoriel", "");
+  return `?${p.toString().replace(/=(?=&|$)/g, "")}`;
+}
+
+/**
+ * Lot TCG4 : l'adresse de la campagne — son écran (`?campagne`), ou un circuit en course directe (`?campagne=1-2`) ; les mêmes réglages d'affichage et de test (`debug`,
+ * `ouverte`…), sans autre choix de circuit.
+ */
+export function campagneHref(search: string, place: string | null): string {
+  const garder = new URLSearchParams(search).has("ouverte");
+  const p = new URLSearchParams(homeHref(search));
+  p.delete("home");
+  p.set("campagne", place ?? "");
+  if (garder) p.set("ouverte", "");
   return `?${p.toString().replace(/=(?=&|$)/g, "")}`;
 }
 
