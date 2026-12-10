@@ -135,6 +135,7 @@ import { listDayBests, loadBest, saveBest, type BestRun } from "./records";
 import { MEDAL_ICON, shareLine, shareUrl, type ShareResult } from "./share";
 import { RunSession } from "./session";
 import { LOOKS, type TrackScene } from "./trackMesh";
+import type { EtatBord } from "./scene/types";
 import { GROUPE_VIE_CIEL, PALIER_DEFAUT, PAS_DU_JEU, PAS_DU_PALIER, brancherComposeur, buildTrackScene, chargerPas, composer, creerReconstructeur, palierBranche, pasVoulus, type Palier } from "./scene/socle";
 import { NIVEAU_DU_CHOIX, QUALITE_KEY, chaineAuChargement, lireMemoire, niveauALAccueil, niveauDeScene, palierAuChargement, passesPermises, postVoulu, type Appareil, type ChoixGraphismes, type MemoireQualite, type NiveauQualite } from "./qualite";
 import type { SerieMesures } from "./qualiteMesure";
@@ -337,6 +338,7 @@ PAS_DU_JEU.finition = () => import("./scene/finitionJeu");
 PAS_DU_JEU.vie = () => import("./scene/vieJeu");
 PAS_DU_JEU.ciel = () => import("./scene/cielJeu");
 PAS_DU_JEU.ombres = () => import("./scene/ombres3");
+PAS_DU_JEU.bord = () => import("./scene/bordJeu"); // lot TCG2 : le bord de route vivant (paliers 2 et 3)
 // Lot 47 : le post-traitement du palier 3 (halo, étalonnage, FXAA ; ordinateur seulement, jamais sans demi-flottants) : un module à la demande, demandé avec le palier 3
 // là où les passes plein écran sont permises (`passesPermises`) et nulle part ailleurs ; `?reglages=3-post` (recette et aperçus) le coupe.
 let moduleCible: typeof import("./scene/postJeu") | null = null;
@@ -621,6 +623,7 @@ const hudSplits = $("splits");
 let sensations: Sensations | undefined;
 let fxBase: ReglagesFx = params.get("fx") === "off" ? { ...FX_COUPES } : { ...FX_DEFAUT };
 let fx = dosageJoueur(fxBase, settings.reduire);
+const etatBord: EtatBord = { x: 0, y: 0, z: 0, auSol: true, intensite: 1, densite: 1, clignote: true };
 function doserFx(base: ReglagesFx) {
   fxBase = base;
   fx = dosageJoueur(base, settings.reduire);
@@ -2615,6 +2618,15 @@ function frame(now: number) {
   effects.setViewport(window.innerHeight, camera.fov, renderer.getPixelRatio());
   effects.update({ dt: elapsed, x, y, z, yaw, tel, braking: wheelPose.braking, boost: car.boost > 0, turbo: car.turbo > 0, racing: phase !== "countdown" });
   sensations?.frame(elapsed, x, z, race ? track?.gates[race.nextGate] : undefined, car.turbo > 0, phase === "racing" && !homeOpen);
+  // Lot TCG2 : le bord de route vivant lit la voiture (position, au sol ou non) et son dosage ; lecture seule, un objet réutilisé.
+  etatBord.x = x;
+  etatBord.y = y;
+  etatBord.z = z;
+  etatBord.auSol = tel.grounded;
+  etatBord.intensite = fx.bord;
+  etatBord.densite = fx.bordDensite;
+  etatBord.clignote = fx.clignotants > 0;
+  view.bord?.(etatBord);
   gameAudio.ext?.doser(fx); // lot TCG1 : le dosage des bruitages (panneau `?debug&fx`)
   gameAudio.update({
     speed,

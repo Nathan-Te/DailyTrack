@@ -55,6 +55,16 @@ test("la vie et le ciel, à la demande : rien dans le premier chargement", () =>
   expect(aLaDemande(/^ombres3-.*\.js$/).fichiers.length, "les ombres fines, à la demande : un morceau à part").toBeGreaterThanOrEqual(1);
 });
 
+// Lot TCG2 : le bord de route vivant (pas « bord » des paliers 2 et 3 : chevrons, bandes, gradins, canons), à la demande, hors du premier chargement : un morceau à
+// part (mesuré : 3 995 o ; son poids sera une ligne de budgets.md, `track.bord`, proposée à Nathan au README du lot : `scripts/budgets.mjs` est partagé).
+test("le bord de route vivant, à la demande : rien dans le premier chargement", () => {
+  const { fichiers: premier } = mesureTrack() as { fichiers: string[] };
+  expect(premier.filter((f) => /^bordJeu-/.test(f)), "le pas « bord » n'est pas dans le premier chargement").toEqual([]);
+  const bord = aLaDemande(/^bordJeu-.*\.js$/);
+  test.info().annotations.push({ type: "mesure", description: `bord de route à la demande : ${bord.octets} o (${bord.fichiers.join(", ")})` });
+  expect(bord.fichiers.length, "un morceau à part").toBeGreaterThanOrEqual(1);
+});
+
 // Lot 45 : le palier 2 (le pas « finition » : géométrie, variété, matière sobre, traces, reflets ciblés), à la demande, hors du premier chargement : 7 000 o au
 // plus (énoncé du lot : 6 000 o ; relevé à 7 000 o par Nathan le 23/10/2026 — les rebords complets, ≈ 1,2 ko, n'étaient pas comptés dans les 5,0 ko de la 38b).
 // La mesure de la règle de qualité (`qualiteMesure`) : à la demande aussi (première visite, chaque semaine), petite.

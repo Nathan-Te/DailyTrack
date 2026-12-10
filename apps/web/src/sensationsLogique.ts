@@ -46,6 +46,12 @@ export interface ReglagesFx {
   ralentiVitesse: number;
   /** Vitesse de la caméra qui tourne autour de la voiture pendant le ralenti (radians par seconde). */
   orbite: number;
+  /** Lot TCG2 — bord de route vivant : intensité (lueur des chevrons et des bandes, agitation de la foule, taille des confettis ; 0 : rien ne réagit, aucun tir). */
+  bord: number;
+  /** Lot TCG2 — bord de route vivant : densité (part des spectateurs et des confettis, 0 à 1). */
+  bordDensite: number;
+  /** Lot TCG2 — chevrons et bandes clignotent (1) ou restent allumés, fixes (0) ; « Réduire les effets » le met à 0. */
+  clignotants: number;
 }
 
 /** Les valeurs par défaut : franchement punchy (Nathan les ajuste dans une retouche « b »). */
@@ -71,6 +77,9 @@ export const FX_DEFAUT: Readonly<ReglagesFx> = Object.freeze({
   ralenti: 2.4,
   ralentiVitesse: 0.3,
   orbite: 0.7,
+  bord: 1,
+  bordDensite: 1,
+  clignotants: 1,
 });
 
 /** `?fx=off` (outil d'essai) : les effets visibles coupés, le ralenti aussi ; les sons gardent leur dosage. */
@@ -90,11 +99,13 @@ export const FX_COUPES: Readonly<ReglagesFx> = Object.freeze({
   confettis: 0,
   fumigenes: 0,
   ralenti: 0,
+  bord: 0,
+  clignotants: 0,
 });
 
-/** « Réduire les effets » (réglage du joueur) : ni secousses, ni flash, ni flou. */
+/** « Réduire les effets » (réglage du joueur) : ni secousses, ni flash, ni flou ; lot TCG2 : ni clignotement des chevrons et des bandes (allumés, fixes). */
 export function dosageJoueur(r: Readonly<ReglagesFx>, reduire: boolean): ReglagesFx {
-  return reduire ? { ...r, secousseSaut: 0, secousseMur: 0, flash: 0, flou: 0, eclatGo: 0 } : { ...r };
+  return reduire ? { ...r, secousseSaut: 0, secousseMur: 0, flash: 0, flou: 0, eclatGo: 0, clignotants: 0 } : { ...r };
 }
 
 /** La série de verts : +1 en avance (ou à égalité) sur la référence, 0 en retard ou sans référence. */

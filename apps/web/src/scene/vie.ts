@@ -31,16 +31,22 @@ import { SPONSORS, encreDe, sponsorsDuTheme } from "./sponsors";
 import type { SorteParticules, Theme3 } from "./lumiere3";
 import type { Calques, Contexte } from "./types";
 
-/** Le temps de la scène (s), partagé par toutes les animations. */
+/** Le temps de la scène (s), partagé par toutes les animations ; lot TCG2 : la voiture (x, y, z) et l'intensité du bord de route vivant (w), absente dans la vitrine. */
 export interface Temps {
   uTemps: { value: number };
+  uVoit?: { value: Vector4 };
 }
+
+/** Lot TCG2 : l'excitation (0 à 1) d'un sommet selon la distance de la voiture, pour la foule et les drapeaux qui s'agitent au passage. */
+const EXCITE = "uniform vec4 uVoit;\nfloat excite(vec3 p) { return (1.0 - smoothstep(10.0, 55.0, distance(p.xz, uVoit.xz))) * uVoit.w; }";
+const LOIN = { value: new Vector4(0, -1e5, 0, 0) };
 
 /** Ajoute le temps à un matériau et y injecte un bout de nuanceur de sommets après `begin_vertex` (déformation). */
 function animer(m: Material, t: Temps, entetes: string, deformation: string, cle: string) {
   m.onBeforeCompile = (s) => {
     s.uniforms.uTemps = t.uTemps;
-    s.vertexShader = `uniform float uTemps;\n${entetes}\n${s.vertexShader.replace("#include <begin_vertex>", `#include <begin_vertex>\n${deformation}`)}`;
+    s.uniforms.uVoit = t.uVoit ?? LOIN;
+    s.vertexShader = `uniform float uTemps;\n${EXCITE}\n${entetes}\n${s.vertexShader.replace("#include <begin_vertex>", `#include <begin_vertex>\n${deformation}`)}`;
   };
   m.customProgramCacheKey = () => cle;
 }
@@ -57,7 +63,7 @@ export function drapeauxAnimes(d: Drapeaux, t: Temps): Mesh {
     mat,
     t,
     "attribute vec3 aFlot;\nattribute vec3 aOndule;",
-    "transformed += aOndule * (sin(uTemps * 3.1 + aFlot.y) + 0.25 * sin(uTemps * 7.3 + aFlot.y * 2.0)) * aFlot.z * aFlot.x / 1.25;",
+    "float ex = excite(position);\ntransformed += aOndule * (sin(uTemps * (3.1 + 4.0 * ex) + aFlot.y) + 0.25 * sin(uTemps * 7.3 + aFlot.y * 2.0)) * aFlot.z * aFlot.x / 1.25 * (1.0 + ex);",
     "drapeaux38b",
   );
   const m = new Mesh(d.geometry(), mat);
@@ -92,11 +98,7 @@ export function fouleAnimee(gens: readonly { x: number; y: number; z: number; ca
   const geo = g.geometry();
   geo.setAttribute("aRythme", new Float32BufferAttribute(rythme, 2));
   const mat = new MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.9 });
-  mat.onBeforeCompile = (s) => {
-    s.uniforms.uTemps = t.uTemps;
-    s.vertexShader = `uniform float uTemps;\nattribute vec2 aRythme;\n${s.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\ntransformed.y += max(0.0, sin(uTemps * aRythme.x + aRythme.y)) * 0.22;")}`;
-  };
-  mat.customProgramCacheKey = () => "foule46";
+  animer(mat, t, "attribute vec2 aRythme;", "float ex = excite(position);\ntransformed.y += max(0.0, sin(uTemps * aRythme.x * (1.0 + 1.5 * ex) + aRythme.y)) * (0.22 + 0.35 * ex);", "foule46");
   const m = new Mesh(geo, mat);
   m.userData.vie = "foule";
   m.userData.spectateurs = gens.length;

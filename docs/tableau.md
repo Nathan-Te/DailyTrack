@@ -9,7 +9,7 @@
 | Zone | Fiche | Dernier lot | Passation |
 |---|---|---|---|
 | **Plateforme** | — | CG1b — « Daily Jump » écrit dans le jeu… (06/12) | 06/12 |
-| **Track** | jour · `on` | TCG1 (Track) — Les sensations de course (07/12) | 07/12 |
+| **Track** | jour · `on` | TCG2 (Track) — Un bord de route vivant et… (08/12) | 08/12 |
 | **Jump** | jour · `on` | 33 — Incident du 06/11/2026 : le niveau du… (06/11) | 20/11 |
 | **Tower** | arcade · `off` | T9 — Les visuels : décors, bonus et malus,… (02/11) | 20/11 |
 | **Cibles** | jour · `off` · témoin | — | aucune |
@@ -36,18 +36,19 @@
 
 ## Track — jour
 - **Fiche** : état de départ `on`, premier jour 2026-10-13 ; identité complète. Production et recette : `/admin/` › Jeux.
-- **Dernier lot** : TCG1 (Track) — Les sensations de course — 07/12 (`lot-TCG1-sensations-de-course.md`).
-- **Passation** : mise à jour le 07/12 (`docs/track/passation.md`).
+- **Dernier lot** : TCG2 (Track) — Un bord de route vivant et des décors pleins — 08/12 (`lot-TCG2-bord-vivant-decors.md`).
+- **Passation** : mise à jour le 08/12 (`docs/track/passation.md`).
 - **Où on en est** :
   - Track (jour ; fiche `on`, premier jour 2026-10-13) ; dernier README de lot : R17 (18/11), le test du Salon serveur ne dépend plus de l'heure (`docs/lots/lot-R17-salon-serveur-test-stable.md`).
   - L'état des lots est dans `docs/orchestration.md` § 2 ; ses lots sont dans `docs/lots/`.
-  - Repris le 20/11 (lot O1) des README de lots et des CLAUDE.md ; à compléter par la conversation du jeu.
   - 07/12 : lot TCG0, les maquettes de **Daily Track pour CrazyGames** (`docs/crazygames/track/maquettes/`, README du lot) ; aucun code du jeu n'a changé.
   - 07/12 : lot TCG1, **les sensations de course** (grand décompte, portiques vert / rouge, écart en grand, série, ralenti de l'arrivée, coup de champ de vision, flou du super turbo, foule ; panneau `?debug&fx`, réglage « Réduire les effets ») : `docs/lots/lot-TCG1-sensations-de-course.md`, règle `docs/regles/web/sensations-de-course-lot-tcg1.md`. Présentation seule.
-- **Prochain lot** : Retouche TCG1b : Nathan dose les effets (`?debug&fx`, « Copier les réglages ») et le JSON devient `FX_DEFAUT`. Puis la suite de Daily Track sur CrazyGames (découpage au README de TCG0, `docs/crazygames/track/maquettes/README.md`).
+  - 08/12 : lot TCG2, **un bord de route vivant et des décors pleins** (chevrons, bandes de turbo, gradins, canons à confettis : pas « bord » des paliers 2 et 3 ; strates sur le décor et l'horizon, éboulis, remplissage au loin) : `docs/lots/lot-TCG2-bord-vivant-decors.md`. Présentation seule.
+- **Prochain lot** : Retouche TCG1b : Nathan dose les effets (`?debug&fx`, « Copier les réglages », bord de route compris) et le JSON devient `FX_DEFAUT`. Puis la suite de Daily Track sur CrazyGames (découpage au README de TCG0, `docs/crazygames/track/maquettes/README.md`).
 - **Décisions en attente (Nathan)** : 
   - Daily Track (CrazyGames) : déblocage des voitures (GT offerte ?), règles de la campagne, fantômes des médailles (rediffusion ralentie ou bot), écart vert / rouge, fantômes de remplissage du salon, tutoriel (README de TCG0, « Décisions »).
   - TCG1 : le dosage par défaut des effets (retouche « b ») ; des jetons vert / rouge propres à Track (le lot emprunte `--tower-bonus` et `--jump-danger`) ; fiche et passation hors des zones de Track (job `zones`) — README du lot.
+  - TCG2 : la ligne de budget `track.bord` (morceau `bordJeu-`, 3 995 o mesurés, plafond proposé 5 Ko ; `scripts/budgets.mjs` est partagé) ; `docs/track/**` et `docs/regles/web/**` dans les zones de la fiche de Track (le job `zones` les refuse) — README du lot.
 
 ## Jump — jour
 - **Fiche** : état de départ `on`, premier jour 2026-10-16 ; identité complète. Production et recette : `/admin/` › Jeux.

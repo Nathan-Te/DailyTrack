@@ -131,6 +131,7 @@
     "docs/lots/lot-Q1-qualite-bridage.md": "2026-11-05",
     "docs/lots/lot-R17-salon-serveur-test-stable.md": "2026-11-18",
     "docs/lots/lot-TCG1-sensations-de-course.md": "2026-12-07",
+    "docs/lots/lot-TCG2-bord-vivant-decors.md": "2026-12-08",
     "docs/lots/lot-V2-track-variete-des-circuits.md": "2026-10-29",
     "docs/pilepoil/lots/lot-PA2-pile-poil.md": "2026-11-22",
     "docs/pinball/lots/lot-PB0-creation.md": "2026-11-14",
@@ -298,7 +299,7 @@
     "docs/plateforme/passation.md": {"empreinte":"c297d4d3eda0","jour":"2026-12-06"},
     "docs/rush/passation.md": {"empreinte":"817af8b16644","jour":"2026-11-20"},
     "docs/tower/passation.md": {"empreinte":"6a3b8c8125ee","jour":"2026-11-20"},
-    "docs/track/passation.md": {"empreinte":"55e855624c1c","jour":"2026-12-07"},
+    "docs/track/passation.md": {"empreinte":"8f97cf784baf","jour":"2026-12-08"},
     "docs/vertige/passation.md": {"empreinte":"5d1799a29bbb","jour":"2026-11-20"}
   }
 }

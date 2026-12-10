@@ -51,7 +51,7 @@ import { THEMES_C, occlusionSommets, textureFlaque } from "./lumiere";
 import { texturedCielC } from "./textures";
 import { FeuxDepart, arriveeP, coupureP, effetP, eclairagePisteP, paletteP1, panneauP, panneauxDistanceP, plaqueP, porteP, portiqueDepartP, routeP, rythmeP, sponsorsRebordsP, turboP, type EclairagePiste } from "./palier1";
 import { atlasSponsors } from "./sponsors";
-import { HORIZONS, type Ambiance, type Calques, type CalquesDecor, type Contexte, type AnimationPas, type ModuleDecor, type PasScene, type Spectateur, type TribunePosee } from "./types";
+import { HORIZONS, type Ambiance, type Calques, type CalquesDecor, type Contexte, type AnimationPas, type EtatBord, type ModuleDecor, type PasScene, type Spectateur, type TribunePosee } from "./types";
 import type { Terrain } from "./decor/commun";
 
 /** Demi-largeur (m) de la carte d'ombres : celle d'avant (lot 23). */
@@ -418,6 +418,7 @@ export function composerP1(track: Track, palette: PaletteName, options: TrackSce
     // Lot 46 : ce qui s'accroche à la tribune (mâts dans le décor, drapeaux, ruban, foule), avant que le maillage du décor soit fait.
     for (const [, a] of animations) a.decor?.({ tribune: d.tribune, foule: d.foule, decor: d.decor });
     const matiere = new MeshStandardMaterial({ vertexColors: true, flatShading: true, side: DoubleSide, map: options.headless ? null : d.module.grain() });
+    d.module.strates?.(matiere, palette, floorY, backdrop.children[1]?.children.slice(0, 3)); // lot TCG2 : des parois pleines, et les silhouettes de l'horizon
     const decorMesh = maillage(d.decor, matiere, "decor");
     decorMesh.receiveShadow = true;
     decorMesh.castShadow = !!fines; // lot 46 : avec les ombres fines, le décor projette aussi
@@ -523,6 +524,9 @@ export function composerP1(track: Track, palette: PaletteName, options: TrackSce
           },
           arrivee(t: number) {
             for (const [, a] of animations) a.arrivee?.(t);
+          },
+          bord(e: EtatBord) {
+            for (const [, a] of animations) a.voiture?.(e);
           },
           chrono(secondes: number) {
             chronoVu = secondes;

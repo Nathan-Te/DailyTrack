@@ -19,6 +19,7 @@ import { VENT, ROUGE_PISTE } from "../palier1";
 import { rectSponsor, sponsorsDuTheme } from "../sponsors";
 import { THEMES_C } from "../lumiere";
 import { SOLS_C, grain, texturedSol, uvMonde } from "./matiereC";
+import { PETITS, strates } from "./plein";
 import type { CalquesDecor, Contexte, DecorTheme, ModuleDecor, PlaceDecor, TribunePosee } from "../types";
 
 // --- Le sol relevé ---------------------------------------------------------------------------------------------------------------------
@@ -619,11 +620,28 @@ export function construireDecor(t: DecorTheme, c: CalquesDecor, x: Contexte, nea
     muet(p.cx, p.cz);
     poserSurTerrain(s, calquesDenses, "decor", x.palette, () => t.remplissage(c.dense, x, p, dense));
   }
+  // Lot TCG2 — des décors pleins, chacun sa suite (le décor d'avant ne bouge pas) : des éboulis et des buissons près de la piste (qualité 1), puis le
+  // remplissage du thème plus loin, jusqu'au bord du sol relevé (qualité 2 : l'horizon proche ne s'ouvre plus sur un sol nu).
+  const plein = seeded(`${x.track.id}:${x.palette}:plein`);
+  const [roche, vert] = PETITS[x.palette];
+  for (const p of placesDeDecor(x.track, plein, (anneau) => combien(anneau === 1 ? 0.7 : 0.9, plein), 2, terrain)) {
+    muet(p.cx, p.cz);
+    poserSurTerrain(s, c, "decor", x.palette, () => {
+      const r = 0.5 + plein() * 0.9;
+      for (let i = 0; i < 3; i++) rocher(c.decor, p.x + (plein() - 0.5) * 3, p.y, p.z + (plein() - 0.5) * 3, r * (1 - i * 0.25), shade(roche, 0.9 + plein() * 0.2), plein);
+      if (vert) for (let i = 0; i < 2; i++) c.decor.prism(p.x + (plein() - 0.5) * 4, p.y, p.z + (plein() - 0.5) * 4, 0.6 + plein() * 0.5, 0.25, 0.7 + plein() * 0.6, 5, shade(vert, 0.9 + plein() * 0.25), shade(vert, 1.15), plein());
+    });
+  }
+  const loin = seeded(`${x.track.id}:${x.palette}:loin`);
+  for (const p of placesDeDecor(x.track, loin, (anneau) => combien(anneau < 3 ? 0 : anneau === 3 ? 0.6 : 1.1, loin), PORTEE_TERRAIN - 1, terrain)) {
+    muet(p.cx, p.cz);
+    poserSurTerrain(s, calquesDenses, "decor", x.palette, () => t.remplissage(c.dense, x, p, loin));
+  }
   c.decor.mute = c.decorLumineux.mute = c.dense.mute = false;
   return terrain;
 }
 
 /** Le module d'un thème : ses recettes, assemblées par `construireDecor`. */
 export function moduleDecor(t: DecorTheme): ModuleDecor {
-  return { theme: t, construire: (c, x, near) => construireDecor(t, c, x, near), grain, sol: (palette) => texturedSol(SOLS_C[palette], THEMES_C[palette].sol[0], THEMES_C[palette].sol[1]), uvMonde };
+  return { theme: t, construire: (c, x, near) => construireDecor(t, c, x, near), grain, sol: (palette) => texturedSol(SOLS_C[palette], THEMES_C[palette].sol[0], THEMES_C[palette].sol[1]), uvMonde, strates };
 }
