@@ -7,8 +7,9 @@ import { PLAYER_ID, cleanName } from "./validate";
 // Lot CG0 (plateforme) — **le mode CrazyGames** du serveur : un service à part (même image, sa propre base, ses propres secrets) qui ne sert que les routes des jeux
 // publiés sur CrazyGames et reconnaît le joueur par **son compte CrazyGames**, jamais par un identifiant d'appareil. Règles : `docs/regles/racine/crazygames.md`.
 //
-//   - Le mode se règle par `CRAZYGAMES_JEUX` (`jump=<identifiant du jeu sur CrazyGames>`, plusieurs séparés par des virgules ; `config.ts`). Il ne sert que `/api/<jeu>/…` des jeux listés
-//     et `POST /api/cg/session` ; **tout le reste répond 404** (portail, amis, groupes, retours, avatars, nouveautés, administration, routes de DailyTrack) : `api.ts`.
+//   - Le mode se règle par `CRAZYGAMES_JEUX` (`jump=<identifiant du jeu sur CrazyGames>`, `track=…`, plusieurs séparés par des virgules ; `config.ts`). Il ne sert que `/api/<jeu>/…` des jeux listés,
+//     le Daily Challenge de Track s'il est listé (ses routes historiques, `ROUTES_CRAZYGAMES`, lot PCG1) et `POST /api/cg/session` ; **tout le reste répond 404** (portail, amis, groupes,
+//     retours, avatars, nouveautés, administration, Salon, Garage, planning) : `api.ts`.
 //   - **Identité** : le jeu envoie le jeton du SDK (`getUserToken`, en-tête `Authorization: Bearer`). Le serveur vérifie sa signature RS256 avec la clé publique de CrazyGames
 //     (JWKS, gardée en mémoire et relue quand la vérification échoue), son expiration et son `gameId` (celui du jeu visé : un jeton d'un autre jeu est refusé), puis range le joueur
 //     sous **une référence interne dérivée de son `userId`** (jamais envoyée au client, jamais lue dans une requête : `X-Player-Id` est retiré de toute requête de ce mode).
@@ -40,8 +41,18 @@ export interface JetonCG {
   exp: number;
 }
 
+/**
+ * Lot PCG1 — **les routes servies d'un jeu dont les routes ne sont pas sous son propre préfixe.** Track (code `cdj` au registre) garde ses routes historiques sous `/api` ;
+ * en mode CrazyGames il n'en sert que le **Daily Challenge** : le circuit du jour (`GET /api/day/<date>`), l'envoi (`POST /api/submit`), le classement d'un jour
+ * (`/leaderboard`) et ses fantômes (`/ghost`, `/run/<ref>`). Tout le reste de Track (Salon, Garage, planning, administration, profil) répond 404, **avant** la lecture du jeton.
+ * Un jeu absent de cette liste (Jump : `/api/jump/…`) sert toutes ses routes. Clé : le nom du jeu dans `CRAZYGAMES_JEUX` (son site).
+ */
+export const ROUTES_CRAZYGAMES: Readonly<Record<string, readonly RegExp[]>> = {
+  track: [/^\/api\/submit$/, /^\/api\/day\/[^/]+$/, /^\/api\/day\/[^/]+\/(?:leaderboard|ghost)$/, /^\/api\/day\/[^/]+\/run\/[^/]+$/],
+};
+
 export interface ConfigCrazyGames {
-  /** Code du jeu du registre (`jump`) → identifiant du jeu sur CrazyGames (le `gameId` des jetons). */
+  /** Nom du jeu (son site : `jump`, `track`) → identifiant du jeu sur CrazyGames (le `gameId` des jetons). */
   jeux: Readonly<Record<string, string>>;
   /** Adresse des clés (essais et recette seulement : la production lit toujours `CG_JWKS_URL`). */
   jwksUrl?: string;
@@ -188,8 +199,25 @@ export type CrazyGames = ReturnType<typeof creerCrazyGames>;
 export function creerCrazyGames(platform: Platform, config: ConfigCrazyGames, instances: readonly { code: string; prefix: string; instance: GameInstance }[]) {
   const { now, players, readJson } = platform;
   const cles = creerCles({ url: config.jwksUrl, fixe: config.jwksFixe, fetch: config.fetch, now });
-  for (const code of Object.keys(config.jeux)) if (!instances.some((g) => g.code === code)) throw new Error(`CRAZYGAMES_JEUX : le jeu « ${code} » n'existe pas au registre`);
-  const sert = (code: string): boolean => code in config.jeux;
+  // Lot PCG1 : un jeu se nomme par son site (`track`, `jump`), pas par son code au registre (Track y est `cdj`).
+  const nomDe = (g: (typeof instances)[number]): string => g.instance.portail?.site ?? g.code;
+  /** Code du registre → `gameId` attendu, et → routes servies (`null` : toutes). */
+  const gameIdDe = new Map<string, string>();
+  const routesDe = new Map<string, readonly RegExp[] | null>();
+  for (const [nom, gameId] of Object.entries(config.jeux)) {
+    const g = instances.find((i) => nomDe(i) === nom);
+    if (!g) throw new Error(`CRAZYGAMES_JEUX : le jeu « ${nom} » n'existe pas au registre`);
+    gameIdDe.set(g.code, gameId);
+    routesDe.set(g.code, ROUTES_CRAZYGAMES[nom] ?? null);
+  }
+  const sert = (code: string): boolean => gameIdDe.has(code);
+  /** Ce chemin est-il servi pour ce jeu ? Sinon la requête passe au jeu suivant, puis 404 (sans lire de jeton). */
+  const cheminServi = (code: string, path: string): boolean => {
+    const routes = routesDe.get(code);
+    return routes === null || (routes !== undefined && routes.some((r) => r.test(path)));
+  };
+  /** La tâche périodique d'un jeu ne tourne que s'il est servi en entier (le Salon de Track n'existe pas ici : pas de circuit du Salon préparé). */
+  const tacheServie = (code: string): boolean => routesDe.get(code) === null;
   /** Le pseudo déjà rangé pour chaque joueur (d'après le nom du compte) : un nom inchangé ne coûte aucune lecture. */
   const synchronise = new Map<string, { username: string; nom: string }>();
 
@@ -246,20 +274,25 @@ export function creerCrazyGames(platform: Platform, config: ConfigCrazyGames, in
     const ecriture = req.method !== "GET" && req.method !== "HEAD";
     const headers = new Headers(req.headers);
     headers.delete("x-player-id");
+    // Lot PCG1 : l'ancien `?player=` de Track (lot 32) ne dit pas non plus qui lit ici.
+    const adresse = new URL(req.url);
+    const sansPlayer = adresse.searchParams.has("player");
+    if (sansPlayer) adresse.searchParams.delete("player");
+    const lecture = (h: Headers) => (sansPlayer ? new Request(adresse.toString(), { method: req.method, headers: h }) : new Request(req, { headers: h }));
     const v = await verifier(req, info);
     if (!v) {
       if (ecriture) throw refuse("absent");
-      return new Request(req, { headers });
+      return lecture(headers);
     }
-    if (v.jeton.gameId !== config.jeux[code]) throw new HttpError(403, "cg_wrong_game", "Ce jeton est celui d'un autre jeu");
+    if (v.jeton.gameId !== gameIdDe.get(code)) throw new HttpError(403, "cg_wrong_game", "Ce jeton est celui d'un autre jeu");
     await majJoueur(v.id, v.jeton.username, ecriture);
     headers.set("x-player-id", v.id);
-    if (!ecriture) return new Request(req, { headers });
+    if (!ecriture) return lecture(headers);
     const corps = await readJson(req); // même limite de taille que partout
     delete corps.name;
     corps.playerId = v.id;
     headers.delete("content-length");
-    return new Request(req.url, { method: req.method, headers, body: JSON.stringify(corps) });
+    return new Request(adresse.toString(), { method: req.method, headers, body: JSON.stringify(corps) });
   }
 
   /** `POST /api/cg/session` : le jeton est vérifié (pour le premier jeu servi qui le reconnaît), le pseudo remis à jour, `{ pseudo, photo }` rendus. `undefined` : autre chemin. */
@@ -273,5 +306,5 @@ export function creerCrazyGames(platform: Platform, config: ConfigCrazyGames, in
     return { pseudo, photo: v.jeton.profilePictureUrl };
   }
 
-  return { sert, entrer, route, jeux: Object.keys(config.jeux), oublier: () => synchronise.clear() };
+  return { sert, cheminServi, tacheServie, entrer, route, jeux: Object.keys(config.jeux), oublier: () => synchronise.clear() };
 }

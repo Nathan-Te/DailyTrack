@@ -4,6 +4,7 @@ import { JUMP_GENERATOR_VERSION, JUMP_SIM_VERSION, dailyLevel, type DailyLevel }
 import { CG_RELECTURE_MIN_MS, joueurDeCompte, lireJeton, creerCles } from "../src/crazygames";
 import { ConfigError, lireJeuxCrazyGames, readConfig } from "../src/config";
 import { DAY_MS, makeApi, parisDayStart, playerId, TEST_DB } from "./helpers";
+import { auth, b64url, paire, signer, type Paire } from "./crazygamesAide";
 
 // Lot CG0 (plateforme) : le mode CrazyGames du serveur (`src/crazygames.ts`). Les jetons sont signés ici par une paire de clés de test (RS256, comme ceux de CrazyGames) ; le mode ne sert
 // que les routes de Jump, le joueur est celui du jeton, jamais un identifiant d'appareil. SQLite et libSQL.
@@ -18,31 +19,8 @@ beforeAll(() => {
   D = dailyLevel(DAY);
 }, 60_000);
 
-const b64url = (data: Uint8Array | string): string => {
-  const bytes = typeof data === "string" ? new TextEncoder().encode(data) : data;
-  let s = "";
-  for (const b of bytes) s += String.fromCharCode(b);
-  return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-};
-
-async function paire(kid: string) {
-  const kp = await crypto.subtle.generateKey({ name: "RSASSA-PKCS1-v1_5", modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: "SHA-256" }, true, ["sign", "verify"]);
-  const jwk = { ...(await crypto.subtle.exportKey("jwk", kp.publicKey)), kid, use: "sig", alg: "RS256" };
-  return { kid, privee: kp.privateKey, jwk };
-}
-type Paire = Awaited<ReturnType<typeof paire>>;
-
-async function signer(p: Paire, charge: Record<string, unknown>, entete: Record<string, unknown> = {}): Promise<string> {
-  const tete = b64url(JSON.stringify({ alg: "RS256", typ: "JWT", kid: p.kid, ...entete }));
-  const corps = b64url(JSON.stringify(charge));
-  const sig = new Uint8Array(await crypto.subtle.sign("RSASSA-PKCS1-v1_5", p.privee, new TextEncoder().encode(`${tete}.${corps}`)));
-  return `${tete}.${corps}.${b64url(sig)}`;
-}
-
 const jeton = (p: Paire, o: { userId?: string; username?: string; gameId?: string; exp?: number; photo?: string } = {}, entete: Record<string, unknown> = {}) =>
   signer(p, { userId: o.userId ?? "UOuZBKgjwpY9k4TSBB2NPugbsHD3", gameId: o.gameId ?? GAME_ID, username: o.username ?? "RustyCake.ZU9H", profilePictureUrl: o.photo ?? "https://images.crazygames.com/userportal/avatars/16.png", iat: NOON / 1000, exp: o.exp ?? NOON / 1000 + 3600 }, entete);
-
-const auth = (t: string) => ({ headers: { Authorization: `Bearer ${t}` } });
 
 async function cgApi(cles: Paire[], extra: Record<string, unknown> = {}) {
   const t = await makeApi({ seed: false, environment: "recette", crazygames: { jeux: { jump: GAME_ID }, jwksFixe: { keys: cles.map((c) => c.jwk) } }, ...extra });
