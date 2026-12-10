@@ -1,0 +1,41 @@
+import type { Catalogues } from "@cdj/ui";
+import type { fr } from "./catalogue.course.campagne.fr";
+
+// Lot TCG4 — the campaign (`?campagne`), in English: loaded with the campaign module (both languages travel together); same keys as the French.
+
+export const en: Catalogues<typeof fr>["en"] = {
+  "course.scenario.campagne": "Campaign",
+  "campagne.titre": "Campaign",
+  "campagne.aria": "The campaign",
+  "campagne.meta": "Campaign · {circuit} · {theme}",
+  "campagne.coupe": "Cup {n}",
+  "campagne.coupe.aria": "Cup {n}, {theme}",
+  "campagne.coupe.verrou": "Finish cup {n} to open it",
+  "campagne.circuit.aria": "Track {nom}: {etat}",
+  "campagne.circuit.afaire": "to do",
+  "campagne.circuit.verrou": "Finish {nom} to open it",
+  "campagne.circuit.sansMedaille": "done, no medal",
+  "campagne.regle": "Finishing a track opens the next one; finishing all five opens the next cup. Medals are the challenge.",
+  "campagne.compte": "{n} / {total} medals",
+  "campagne.medailles": "Medals of {nom}",
+  "campagne.courir": "Race {nom}",
+  "campagne.ouverte": "Everything is open (test)",
+  "campagne.cibles.aria": "Medals to beat",
+  "campagne.fantome": "{medaille} ghost",
+  "campagne.depasse": "Overtake!",
+  "campagne.depasse.detail": "{medaille} ghost passed",
+  "campagne.fantomes.oui": "Medal ghosts: on",
+  "campagne.fantomes.non": "Medal ghosts: off",
+  "campagne.arrivee.medaille": "{medaille} medal",
+  "campagne.arrivee.diamant": "Diamond medal",
+  "campagne.arrivee.aucune": "No medal yet",
+  "campagne.arrivee.record": "New record!",
+  "campagne.arrivee.premier": "Track done!",
+  "campagne.arrivee.recordActuel": "Your record: {temps}",
+  "campagne.arrivee.ouvert": "{nom} is open",
+  "campagne.arrivee.coupeOuverte": "Cup {n} is open",
+  "campagne.arrivee.fin": "The whole campaign is done!",
+  "campagne.arrivee.rejouer": "Retry",
+  "campagne.arrivee.suivant": "Next",
+  "campagne.arrivee.menu": "Menu",
+};

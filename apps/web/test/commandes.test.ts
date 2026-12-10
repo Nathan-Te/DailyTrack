@@ -28,6 +28,7 @@ describe("commandes réglables de Track (lot M2)", () => {
       classement: [["KeyL"], null],
       fantome: [["KeyG"], null],
       son: [["KeyM"], null],
+      passer: [["KeyK"], "b1"], // lot TCG3 : « Passer le tutoriel » (jamais Échap)
     });
   });
 

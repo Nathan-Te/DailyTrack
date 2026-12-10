@@ -1,6 +1,10 @@
 // Accès de débogage exposé par le jeu avec `?debug` (voir src/main.ts), tel que les tests de navigateur le lisent.
 interface CdjDebug {
   phase: string;
+  /** Lot TCG4 : la campagne (`null` hors de la campagne). */
+  campagne: { place: string; ecran: boolean; ecart: boolean; finis: string[]; ouverts: string[]; fantomes: unknown[]; depasses: string[]; avancee: number } | null;
+  /** Lot TCG3 : le tutoriel d'arrivée (`null` hors du tutoriel). */
+  tutoriel: { courante: string | null; statuts: Record<string, string>; appareil: "tactile" | "clavier" | "manette" } | null;
   /** Interface (lot 29) : accueil, réglages, aide ouverts ; classement replié ou masqué ; réglages courants ; qualité. */
   ui: {
     home: boolean;
@@ -8,7 +12,7 @@ interface CdjDebug {
     howto: boolean;
     boardFolded: boolean;
     boardHidden: boolean;
-    settingsValues: { graphismes: string; particles: boolean; skids: boolean; shake: boolean; speedFeel: string; shadows: boolean; ghost: string; board: boolean; splits: boolean; unit: string };
+    settingsValues: { graphismes: string; particles: boolean; skids: boolean; shake: boolean; speedFeel: string; shadows: boolean; ghost: string; board: boolean; splits: boolean; unit: string; tutoriel?: boolean };
     paused: boolean;
     quality: number;
     qualityLocked: boolean;

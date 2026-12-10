@@ -6,7 +6,7 @@ import type { Replay } from "./replay";
 import { createTestTrack } from "./circuits";
 import { Rng, daysFromCivil, formatDay, mixSeed } from "@cdj/core";
 import { GENERATOR_SAC_THEMES, dailyTrackId, generatorVersionOf } from "./dailyId";
-import { SALON_SEED_BASE } from "./salon";
+import { CAMPAGNE_SEED_BASE, SALON_SEED_BASE } from "./salon";
 import { medalsFor, type Medals } from "./medals";
 import { MAX_BRAKING_ADD, secureBraking } from "./braking";
 import { MAX_TIGHT, maxTightOf, themeAncien, themeByName, themeForDay, type PaletteName, type Signature, type Theme, type ThemeName } from "./themes";
@@ -76,6 +76,65 @@ const ESTIMATE_MAX_23 = 40;
  * génération dépassait la limite du test de durée en CI (3,6 s contre 3,5).
  */
 const QUICK_SLACK_MS = 500;
+
+/**
+ * Lot TCG4 — **le format d'un circuit** : sa longueur. Le circuit du jour et le Salon ont `FORMAT_JOUR` (pilote 30–40 s, échelle 1 : les constantes de ce fichier, rien ne change) ;
+ * un circuit de la campagne a le sien, **écrit dans le registre de la campagne** (`campagne-track.json`) avec sa graine et ses versions : la recette d'un circuit figé est entière.
+ * L'échelle multiplie le nombre de figures, le budget de durée, les plafonds de composition (sauts, cuves, catégories, virages serrés, sauts dans l'axe, technicité) et les points de
+ * passage ; la fenêtre du pilote donne celle de la durée estimée (comme 30–40 s donne 30–44 s).
+ */
+export interface FormatCircuit {
+  /** Échelle de longueur (1 = le circuit du jour). */
+  echelle: number;
+  /** Fenêtre du temps du pilote (ms). */
+  piloteMin: number;
+  piloteMax: number;
+}
+/** Le format du circuit du jour et du Salon. */
+export const FORMAT_JOUR: FormatCircuit = { echelle: 1, piloteMin: AUTHOR_MIN_MS, piloteMax: AUTHOR_MAX_MS };
+
+/** Les bornes d'une composition, tirées d'un format (lot TCG4) ; à l'échelle 1, exactement les constantes d'avant (`test/campagne.test.ts`). */
+export interface Limites {
+  figuresMin: number;
+  budget: number;
+  totalMax: number;
+  capJumps: number;
+  capCuves: number;
+  capCuts: number;
+  capCategory: Record<FigureCategory, number>;
+  serres: (theme: Theme) => number;
+  sautsAxe: number;
+  technicite: number;
+  points: number;
+  estimeMin: number;
+  estimeMax: number;
+  estimeMax23: number;
+  piloteMin: number;
+  piloteMax: number;
+}
+export function limites(f: FormatCircuit = FORMAT_JOUR): Limites {
+  const e = f.echelle;
+  const fois = (n: number) => Math.max(1, Math.round(n * e));
+  const plus = (n: number) => Math.max(n, Math.round(n * e)); // un circuit plus court garde les plafonds du jour
+  return {
+    figuresMin: fois(FIGURES_MIN),
+    budget: FIGURE_BUDGET * e,
+    totalMax: FIGURE_TOTAL_MAX * e,
+    capJumps: fois(CAP_JUMPS),
+    capCuves: fois(CAP_CUVES),
+    capCuts: fois(CAP_CUTS),
+    capCategory: Object.fromEntries(Object.entries(CAP_CATEGORY).map(([k, v]) => [k, fois(v)])) as Record<FigureCategory, number>,
+    serres: e === 1 ? maxTightOf : (theme) => plus(maxTightOf(theme)),
+    sautsAxe: plus(MAX_SAUTS_AXE),
+    technicite: plus(TECHNICITE_MAX),
+    points: plus(2),
+    estimeMin: f.piloteMin / 1000,
+    estimeMax: f.piloteMax === AUTHOR_MAX_MS ? ESTIMATE_MAX : (f.piloteMax / 1000) * 1.1,
+    estimeMax23: f.piloteMax === AUTHOR_MAX_MS ? ESTIMATE_MAX_23 : f.piloteMax / 1000,
+    piloteMin: f.piloteMin,
+    piloteMax: f.piloteMax,
+  };
+}
 
 // --- Construction -----------------------------------------------------------------------------
 
@@ -245,13 +304,13 @@ export const TECHNICITE_MAX = 8;
  * « droite → tremplin → axe » (`sautDansLAxe`), ou deux sauts de la même combinaison (approche, appel, vol, réception, sortie). `reserve` : les sauts « droite → tremplin → axe »
  * que les figures encore à poser ne peuvent éviter (leur minimum, `sautsDansLAxe`) : une figure posée avant elles ne prend pas leur place.
  */
-export function fauteSauts(tokens: readonly string[], reserve = 0): string | null {
+export function fauteSauts(tokens: readonly string[], reserve = 0, maxAxe = MAX_SAUTS_AXE): string | null {
   // Un circuit en cours de pose n'a pas encore son repère de départ.
   const t = tokens.length > 0 && !tokens[0]!.includes("@") ? [`${tokens[0]!}@start`, ...tokens.slice(1)] : [...tokens];
   while (t.length > 1 && !/^S(\/[^@]*)?(@[a-z]+)?$/.test(t[t.length - 1]!)) t.pop();
   if (!t[t.length - 1]!.includes("@finish")) t[t.length - 1] = `${t[t.length - 1]!.split("@")[0]!}@finish`;
   const sauts = classerSauts(parseTrack("sauts", t.join(" ")));
-  if (sauts.filter(sautDansLAxe).length + reserve > MAX_SAUTS_AXE) return "plusieurs sauts droite → tremplin → axe";
+  if (sauts.filter(sautDansLAxe).length + reserve > maxAxe) return "plusieurs sauts droite → tremplin → axe";
   const cles = sauts.map(combinaison);
   if (new Set(cles).size < cles.length) return "deux sauts de la même combinaison";
   return null;
@@ -326,7 +385,7 @@ const BRAKING_SHORT = 6;
 const isFast = (f: Figure) => f.category === "rapide" || !!f.turbo;
 
 /** Figures d'un circuit, dans le désordre : signature, relief, saut, cuve, portion rapide, techniques, puis le reste au poids. */
-function selectFigures(rng: Rng, theme: Theme, day: number, count: number, wants: { jump: boolean; cuve: boolean }, budget: number, generator: number, vedette: string | null, poids?: readonly Poids[], sansMotif = false, sansFreinage = false, blocs?: readonly string[], tourBloc?: string, gram?: Tour23, regles23 = false, avecTransition = true): Figure[] | null {
+function selectFigures(rng: Rng, theme: Theme, day: number, count: number, wants: { jump: boolean; cuve: boolean }, budget: number, generator: number, vedette: string | null, poids?: readonly Poids[], sansMotif = false, sansFreinage = false, blocs?: readonly string[], tourBloc?: string, gram?: Tour23, regles23 = false, avecTransition = true, lim: Limites = limites()): Figure[] | null {
   const banned = new Set(theme.figures.ban);
   const signature = figureByName(SIGNATURE_FIGURE[theme.signature])!;
   const chosen: Figure[] = [signature];
@@ -352,15 +411,15 @@ function selectFigures(rng: Rng, theme: Theme, day: number, count: number, wants
   const allowed = (f: Figure, optimiste = false) =>
     !names.has(f.name) &&
     // Lot 57b (v23) : les sauts de la grammaire ont leur place à part (un de plus que les deux permis) : un thème dont la signature et la vedette sont des sauts n'en aurait plus.
-    (!f.jump || count_((g) => !!g.jump && !g.grammaire) < CAP_JUMPS || (!!f.grammaire && regles23 && count_((g) => !!g.grammaire && !!g.jump) < 1)) &&
-    (!f.cuve || count_((g) => !!g.cuve) < CAP_CUVES) &&
-    (!f.cut || count_((g) => !!g.cut) < CAP_CUTS) &&
-    chosen.reduce((sum, g) => sum + minTightTurns(g), 0) + minTightTurns(f) <= maxTightOf(theme) &&
-    count_((g) => g.category === f.category && !g.grammaire) < CAP_CATEGORY[f.category] + (f.grammaire && regles23 ? 1 : 0) &&
+    (!f.jump || count_((g) => !!g.jump && !g.grammaire) < lim.capJumps || (!!f.grammaire && regles23 && count_((g) => !!g.grammaire && !!g.jump) < 1)) &&
+    (!f.cuve || count_((g) => !!g.cuve) < lim.capCuves) &&
+    (!f.cut || count_((g) => !!g.cut) < lim.capCuts) &&
+    chosen.reduce((sum, g) => sum + minTightTurns(g), 0) + minTightTurns(f) <= lim.serres(theme) &&
+    count_((g) => g.category === f.category && !g.grammaire) < lim.capCategory[f.category] + (f.grammaire && regles23 ? 1 : 0) &&
     // Lot 57b (v23) : au plus un saut « droite → tremplin → axe » par circuit et le budget de technicité. Les figures déjà choisies comptent au mieux (leur variante sans tel saut suffit :
     // la pose choisit celle-là, `fauteSauts` avec sa réserve) ; le tirage libre compte au pire (une figure qui peut poser un tel saut en pose un), sauf la signature, la vedette et la
     // famille de blocs (`optimiste`), que le thème impose.
-    (!regles23 || (axeMin + (optimiste ? sautsDansLAxe(f).min : sautsDansLAxe(f).max) <= MAX_SAUTS_AXE && technicitePosee + technicite(f) <= TECHNICITE_MAX));
+    (!regles23 || (axeMin + (optimiste ? sautsDansLAxe(f).min : sautsDansLAxe(f).max) <= lim.sautsAxe && technicitePosee + technicite(f) <= lim.technicite));
   const pick = (pred: (f: Figure) => boolean, from = pool, optimiste = false): Figure | null => {
     const list = from.filter((f) => allowed(f, optimiste) && pred(f));
     if (list.length === 0) return null;
@@ -446,7 +505,7 @@ function selectFigures(rng: Rng, theme: Theme, day: number, count: number, wants
     const room = budget - total();
     const fitting = pick((f) => figureSeconds(f) <= room);
     if (fitting) add(fitting);
-    else if (chosen.length < FIGURES_MIN) {
+    else if (chosen.length < lim.figuresMin) {
       const pool_ = pool.filter((f) => allowed(f)).sort((a, b) => figureSeconds(a) - figureSeconds(b));
       if (!add(pool_[0] ?? null)) break;
     } else break;
@@ -472,6 +531,8 @@ export const ANCRE_V18 = daysFromCivil(2026, 11, 4);
 const occurrences = new Map<string, number>();
 export function themeOccurrence(day: number, theme: ThemeName, generator = generatorVersionOf(day)): number {
   if (day >= SALON_SEED_BASE) return day - SALON_SEED_BASE;
+  // Lot TCG4 : une graine de la campagne (au-delà de tous les jours, en deçà du Salon) prend son numéro, comme une session du Salon.
+  if (day >= CAMPAGNE_SEED_BASE) return day - CAMPAGNE_SEED_BASE;
   // Lot V1 : un jour d'avant le sac de thèmes compte les apparitions avec l'ancienne règle de tous les jours (comme toujours : son circuit ne change pas) ; un jour du sac
   // les compte avec le thème que chaque jour a réellement servi (`themeForDay(d)`, qui lit la version de d dans le registre).
   const ancien = generator < GENERATOR_SAC_THEMES;
@@ -675,7 +736,9 @@ const CONNECTORS: readonly (readonly string[])[] = [[], [], [], [], [], ["S"], [
  * figure deux fois. Chacune est posée dans un sens (miroir) et avec une variante tirés au sort, la première qui tient sur la grille
  * (sans croisement, sans dépasser les hauteurs permises, dans le budget de virages serrés) l'emporte.
  */
-export function composeFigures(day: number, attempt: number, themeAsked?: Theme | null, variant = 0, generator = generatorVersionOf(day)): Composition | null {
+export function composeFigures(day: number, attempt: number, themeAsked?: Theme | null, variant = 0, generator = generatorVersionOf(day), format: FormatCircuit = FORMAT_JOUR): Composition | null {
+  // Lot TCG4 : les bornes du format (celles du jour : les constantes d'avant).
+  const lim = limites(format);
   // Lot 34 (v16) : freinage possible après un boost (`secureBraking`, braking.ts) ; v15 : les règles d'avant, au tirage près.
   const rules34 = generator >= 16;
   // Lot 48 (v17) : le thème tel que cette version le connaît (la Campagne roule sur l'herbe de course) ; avant, le thème tel quel.
@@ -724,7 +787,7 @@ export function composeFigures(day: number, attempt: number, themeAsked?: Theme 
   // au lieu de chercher plus loin : mesuré, un Stade passait de 8 à 64 tentatives).
   const graine = rules23 && theme.figures.sauts ? (attempt >= TENTATIVES_GRAMMAIRE ? attempt - TENTATIVES_GRAMMAIRE : attempt) : rules58 && theme.figures.blocs && attempt >= TENTATIVES_BLOCS ? attempt - TENTATIVES_BLOCS : attempt;
   const rng = new Rng(mixSeed(day, graine + 1 + variant * 1000));
-  const count = FIGURES_MIN + rng.int(FIGURES_SPAN);
+  const count = lim.figuresMin + rng.int(FIGURES_SPAN);
   // Plusieurs tirages de figures, le premier dont la durée estimée tient dans le budget l'emporte (sinon le plus court) : les figures
   // obligatoires d'un thème (saut, cuve, signature) pèsent lourd, et sept tirages sur dix donneraient un circuit trop long.
   // Un saut et une cuve, selon les chances du thème : tirés une fois pour toutes (les tirages de figures ne les écartent pas).
@@ -735,12 +798,12 @@ export function composeFigures(day: number, attempt: number, themeAsked?: Theme 
   let picked: Figure[] | null = null;
   let best = -Infinity;
   for (let tries = 0; tries < (rules23 ? SELECTION_TRIES_23 : SELECTION_TRIES); tries++) {
-    const candidate = selectFigures(rng, theme, restDay, count, wants, rules34 ? FIGURE_BUDGET - BRAKING_BUDGET : FIGURE_BUDGET, generator, vedette, poids, rules21 && motifPermis === 0, rythme === "vertical" || rythme === "aerien" || rythme === "technique", blocs, tourBloc, tour23, varietes, attempt < TENTATIVES_BLOCS ? tries % 4 !== 3 : tries % 2 === 0);
+    const candidate = selectFigures(rng, theme, restDay, count, wants, rules34 ? lim.budget - BRAKING_BUDGET : lim.budget, generator, vedette, poids, rules21 && motifPermis === 0, rythme === "vertical" || rythme === "aerien" || rythme === "technique", blocs, tourBloc, tour23, varietes, attempt < TENTATIVES_BLOCS ? tries % 4 !== 3 : tries % 2 === 0, lim);
     if (!candidate) continue;
     const seconds = candidate.reduce((sum, f) => sum + figureSeconds(f), 0);
     // Hors budget : on garde le plus court seulement faute de mieux ; dans le budget : celui où l'on lâche le plus le gaz (somme des `off` des figures).
     // Lot 57b (v23) : à budget égal, un tirage qui a sa transition de la grammaire l'emporte (+ 6 : à peu près la durée d'une transition).
-    const score = (seconds <= FIGURE_TOTAL_MAX - (rules34 ? BRAKING_BUDGET : 0) ? 1000 : -seconds) + candidate.reduce((sum, f) => sum + f.off, 0) + (rules23 && candidate.some((f) => f.grammaire && !f.jump) ? 6 : 0);
+    const score = (seconds <= lim.totalMax - (rules34 ? BRAKING_BUDGET : 0) ? 1000 : -seconds) + candidate.reduce((sum, f) => sum + f.off, 0) + (rules23 && candidate.some((f) => f.grammaire && !f.jump) ? 6 : 0);
     if (score > best) {
       best = score;
       picked = candidate;
@@ -762,7 +825,7 @@ export function composeFigures(day: number, attempt: number, themeAsked?: Theme 
   const w: Walk = { cx: 0, cz: 0, dir: 0, y: 0, cells: new Set(), tokens: [] };
   place(w, [`S/${width}`]);
   const placed: PlacedFigure[] = [];
-  let tightLeft = maxTightOf(theme);
+  let tightLeft = lim.serres(theme);
   let majorHill = false;
   const names = new Set(order.map((f) => f.name));
   // Lot 34 : virages qui reçoivent un bas-côté, blocs d'approche protégés, un seul virage-piège (signature, ou Ville).
@@ -841,7 +904,7 @@ export function composeFigures(day: number, attempt: number, themeAsked?: Theme 
             // on le pose, on regarde le circuit en cours, et on le retire s'il fait faute.
             const snap = varietes && figure.jump ? { cx: w.cx, cz: w.cz, dir: w.dir, y: w.y, cells: new Set(w.cells) } : null;
             if (!place(w, tokens)) continue;
-            if (snap && fauteSauts(w.tokens, order.slice(i + 1).reduce((n, g) => n + sautsDansLAxe(g).min, 0))) {
+            if (snap && fauteSauts(w.tokens, order.slice(i + 1).reduce((n, g) => n + sautsDansLAxe(g).min, 0), lim.sautsAxe)) {
               Object.assign(w, snap);
               w.tokens.length = before;
               continue;
@@ -906,7 +969,7 @@ export function composeFigures(day: number, attempt: number, themeAsked?: Theme 
     if (w.tokens[cutAt + 1] !== "S" || w.tokens[cutAt + 2] !== "S" || cutAt + 2 >= n - 1) return null;
     used2.add(cutAt + 2);
   }
-  const cpCount = used2.size > 0 ? 2 + rng.int(2) : 2 + rng.int(3); // le point de contrôle du moteur coupé compte
+  const cpCount = used2.size > 0 ? lim.points + rng.int(2) : lim.points + rng.int(3); // le point de contrôle du moteur coupé compte
   for (let k = 1; used2.size < cpCount; k++) {
     const target = Math.round((k * (n - 1)) / (cpCount + 1));
     for (let d = 0; d < n; d++) {
@@ -1233,25 +1296,26 @@ export interface GeneratedCircuit {
  * assemblage de figures, durée estimée dans la fenêtre, puis pilote automatique (il finit, dans la fenêtre 30–40 s, à une vitesse de
  * pointe suffisante). `null` si aucune des `MAX_ATTEMPTS` tentatives n'a abouti.
  */
-export function generateCircuit(seed: number, theme: Theme, variant: number, id: string, generator = generatorVersionOf(seed)): GeneratedCircuit | null {
+export function generateCircuit(seed: number, theme: Theme, variant: number, id: string, generator = generatorVersionOf(seed), format: FormatCircuit = FORMAT_JOUR): GeneratedCircuit | null {
+  const lim = limites(format);
   for (let attempt = 0; attempt < maxAttempts(generator); attempt++) {
-    const composed = composeFigures(seed, attempt, theme, variant, generator);
+    const composed = composeFigures(seed, attempt, theme, variant, generator, format);
     if (!composed) continue;
     const { spec } = composed;
     const estimate = estimateSeconds(spec.split(" "));
-    if (estimate < ESTIMATE_MIN || estimate > (generator >= GENERATOR_GRAMMAIRE && attempt < TENTATIVES_GRAMMAIRE ? ESTIMATE_MAX_23 : ESTIMATE_MAX)) continue;
+    if (estimate < lim.estimeMin || estimate > (generator >= GENERATOR_GRAMMAIRE && attempt < TENTATIVES_GRAMMAIRE ? lim.estimeMax23 : lim.estimeMax)) continue;
     // Lot 57b (v23) : les règles de variété des sauts sur le circuit fini (les retouches de revêtement, de bosses, de rebords et de bas-côtés ne les défont pas, mais on le vérifie).
-    if (generator >= GENERATOR_GRAMMAIRE && attempt < MAX_ATTEMPTS_23 - TENTATIVES_LIBRES && fauteSauts(spec.split(" "))) continue;
+    if (generator >= GENERATOR_GRAMMAIRE && attempt < MAX_ATTEMPTS_23 - TENTATIVES_LIBRES && fauteSauts(spec.split(" "), 0, lim.sautsAxe)) continue;
     const track = parseTrack(id, spec);
     const first = generator >= 18 ? runPilot(track, { grip: PILOT_GRIPS[0], wall: false }) : undefined;
-    if (first && first.valid && first.jumpsOk && first.finishMs > AUTHOR_MAX_MS + QUICK_SLACK_MS) continue;
+    if (first && first.valid && first.jumpsOk && first.finishMs > lim.piloteMax + QUICK_SLACK_MS) continue;
     // Lot 57b (v23) : un circuit dont le pilote, à la meilleure adhérence, rate la fenêtre d'un saut n'est presque jamais sauvé par une autre adhérence (mesuré : 20 tentatives de suite
     // d'un Canyon, 3,4 s) : on le refuse tout de suite, sans les autres courses.
     if (generator >= GENERATOR_GRAMMAIRE && first && first.valid && !first.jumpsOk) continue;
     // La coupe par le bas-côté (lot 21) n'est essayée que sur la tentative retenue : une course de plus, pas une par tentative.
     const uncut = bestPilotRun(track, { cut: false, first });
-    if (!uncut || uncut.finishMs < AUTHOR_MIN_MS || uncut.finishMs > AUTHOR_MAX_MS || uncut.maxSpeed < FAST_PEAK) continue;
-    const pilot = withCut(track, uncut, AUTHOR_MIN_MS);
+    if (!uncut || uncut.finishMs < lim.piloteMin || uncut.finishMs > lim.piloteMax || uncut.maxSpeed < FAST_PEAK) continue;
+    const pilot = withCut(track, uncut, lim.piloteMin);
     return { attempt, spec, figures: composed.figures, track, authorMs: pilot.finishMs, authorReplay: pilot.replay, medals: medalsFor(pilot.finishMs, seed, generator) };
   }
   return null;

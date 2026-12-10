@@ -3,7 +3,7 @@ import { FIGURE_NAMES, THEME_NAMES } from "@cdj/sim";
 // Page /admin : construit l'adresse du jeu à partir de choix de test. Logique pure (testée par Vitest) ; le DOM est dans
 // `admin.ts`. Rien de tout cela ne touche à la simulation : ce ne sont que les paramètres d'adresse que le jeu connaît déjà.
 
-export type Scenario = "jour" | "essai" | "pilotage" | "surfaces" | "largeurs" | "vitesse" | "glace" | "relief" | "cuves" | "air" | "bas-cotes" | "herbe" | "figures" | "sauts" | "blocs" | "figure" | "plat";
+export type Scenario = "jour" | "essai" | "pilotage" | "surfaces" | "largeurs" | "vitesse" | "glace" | "relief" | "cuves" | "air" | "bas-cotes" | "herbe" | "figures" | "sauts" | "blocs" | "figure" | "plat" | "tutoriel" | "campagne";
 
 /** Lot 46 : les scènes que la page d'admin propose (`?reglages=`) : le palier 3 (ordinateur), le palier 2 et le groupe « vie et ciel » (téléphone récent) ; lot 45 : les paliers 1 et 2 seuls. */
 export const SCENES_ADMIN = ["3", "2+vie+ciel", "3-ombres", "3-post", "1", "2"] as const;
@@ -127,7 +127,9 @@ export const DEFAULT_ADMIN: Readonly<AdminState> = Object.freeze({
 export function buildQuery(s: Readonly<AdminState>): string {
   if (s.banc) return "banc"; // lot 50 : le banc prend la page (le jeu ne démarre pas)
   const p = new URLSearchParams();
-  if (s.scenario !== "jour") p.set("scenario", s.scenario);
+  if (s.scenario === "tutoriel") p.set("tutoriel", ""); // lot TCG3 : le tutoriel d'arrivée (`?tutoriel`)
+  else if (s.scenario === "campagne") p.set("campagne", ""); // lot TCG4 : la campagne (`?campagne`), cachée sur Du Jour
+  else if (s.scenario !== "jour") p.set("scenario", s.scenario);
   if (s.watch) p.set("watch", "best");
   if (s.salon) {
     // Le Salon remplace le circuit du jour : ni date, ni thème, ni variante.
@@ -189,7 +191,7 @@ export function parseAdmin(raw: string | null): AdminState {
   if (!raw) return s;
   try {
     const o = JSON.parse(raw) as Partial<Record<keyof AdminState, unknown>>;
-    if (o.scenario === "jour" || o.scenario === "essai" || o.scenario === "pilotage" || o.scenario === "surfaces" || o.scenario === "largeurs" || o.scenario === "vitesse" || o.scenario === "glace" || o.scenario === "relief" || o.scenario === "cuves" || o.scenario === "air" || o.scenario === "bas-cotes" || o.scenario === "herbe" || o.scenario === "figures" || o.scenario === "sauts" || o.scenario === "blocs" || o.scenario === "figure" || o.scenario === "plat") s.scenario = o.scenario;
+    if (o.scenario === "jour" || o.scenario === "essai" || o.scenario === "pilotage" || o.scenario === "surfaces" || o.scenario === "largeurs" || o.scenario === "vitesse" || o.scenario === "glace" || o.scenario === "relief" || o.scenario === "cuves" || o.scenario === "air" || o.scenario === "bas-cotes" || o.scenario === "herbe" || o.scenario === "figures" || o.scenario === "sauts" || o.scenario === "blocs" || o.scenario === "figure" || o.scenario === "plat" || o.scenario === "tutoriel" || o.scenario === "campagne") s.scenario = o.scenario;
     if (typeof o.date === "string" && /^(\d{4}-\d{2}-\d{2})?$/.test(o.date)) s.date = o.date;
     if (typeof o.theme === "string" && (["", ...THEME_NAMES] as readonly string[]).includes(o.theme)) s.theme = o.theme;
     for (const k of ["tune", "debug", "fxPanneau", "demo", "fxOff", "shakeOff", "ghostOff", "palierExistant", "banc", "zones", "home", "howto", "salon", "watch"] as const) if (typeof o[k] === "boolean") s[k] = o[k] as boolean;
@@ -224,6 +226,8 @@ export function gameKeys(keys: string[]): string[] {
 }
 
 export const PRESETS: { label: string; hint: string; state: Partial<AdminState> }[] = [
+  { label: "Campagne", hint: "lot TCG4 : 8 coupes de 5 circuits figés (?campagne), fantômes des médailles, « Dépassé ! » ; rien n'est envoyé ; ajoute debug et « ouverte » à la main pour tout ouvrir", state: { scenario: "campagne" } },
+  { label: "Tutoriel d'arrivée", hint: "lot TCG3 : le petit circuit guidé (?tutoriel), une consigne à la fois, jamais classé ; « Passer le tutoriel » (touche K, bouton B) ; ajoute le téléphone avec ?touch=1", state: { scenario: "tutoriel" } },
   { label: "Réglage de la voiture", hint: "circuit de pilotage + panneau de réglages", state: { scenario: "pilotage", tune: true } },
   { label: "Revêtements et blocs", hint: "terre, glace, herbe, turbo, relevés, plaque", state: { scenario: "surfaces" } },
   { label: "Largeurs de route", hint: "14, 20 et 26 m, transitions, courbe ample, S large, rétrécissement avant un virage", state: { scenario: "largeurs" } },

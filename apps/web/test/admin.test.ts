@@ -27,6 +27,19 @@ describe("adresse du jeu construite par /admin", () => {
     expect(PRESETS.some((p) => p.state.scenario === "air")).toBe(true);
   });
 
+  it("le tutoriel d'arrivée (lot TCG3) a son adresse `?tutoriel` et son raccourci", () => {
+    expect(buildQuery({ ...DEFAULT_ADMIN, scenario: "tutoriel" })).toBe("tutoriel");
+    expect(buildQuery({ ...DEFAULT_ADMIN, scenario: "tutoriel", touch: "1" })).toContain("touch=1");
+    expect(parseAdmin(JSON.stringify({ scenario: "tutoriel" })).scenario).toBe("tutoriel");
+    expect(PRESETS.some((p) => p.state.scenario === "tutoriel")).toBe(true);
+  });
+
+  it("la campagne (lot TCG4) a son adresse `?campagne` et son raccourci", () => {
+    expect(buildQuery({ ...DEFAULT_ADMIN, scenario: "campagne" })).toBe("campagne");
+    expect(parseAdmin(JSON.stringify({ scenario: "campagne" })).scenario).toBe("campagne");
+    expect(PRESETS.some((p) => p.state.scenario === "campagne")).toBe(true);
+  });
+
   it("les scénarios des figures (lot 20) : le tour, et une figure avec sa variante et son miroir", () => {
     expect(buildQuery({ ...DEFAULT_ADMIN, scenario: "figures" })).toBe("scenario=figures");
     expect(buildQuery({ ...DEFAULT_ADMIN, scenario: "figure" })).toBe(`scenario=figure&f=${FIGURE_NAMES[0]}`);

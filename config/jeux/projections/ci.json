@@ -18,7 +18,8 @@
           "apps/api/scripts/history-seed.ts",
           "docs/lots/**",
           "docs/orchestration.md",
-          "apps/api/scripts/track-*.ts"
+          "apps/api/scripts/track-*.ts",
+          "docs/track/**"
         ],
         "serveur": [
           "apps/api/src/cdj.ts",
@@ -226,6 +227,24 @@
               "apps/api/src/salon.ts",
               "apps/api/scripts/measure-salon.ts",
               "apps/api/scripts/history-seed.ts"
+            ]
+          },
+          "track-tutoriel": {
+            "_": "Lot TCG3 : le tutoriel d'arrivée (son circuit, ses consignes, ses textes).",
+            "globs": [
+              "apps/web/src/tutoriel/**",
+              "apps/web/src/catalogue.course.tutoriel.*.ts",
+              "packages/sim/src/tutoriel.ts"
+            ]
+          },
+          "track-campagne": {
+            "_": "Lot TCG4 : la campagne (registre figé, écran, fantômes des médailles, textes).",
+            "globs": [
+              "apps/web/src/campagne/**",
+              "apps/web/src/catalogue.course.campagne.*.ts",
+              "packages/sim/src/campagne.ts",
+              "packages/sim/src/campagne-track.json",
+              "packages/sim/src/campagneCircuit.ts"
             ]
           }
         },
@@ -469,6 +488,14 @@
           "watch.spec.ts": [
             "track-salon",
             "track-sim"
+          ],
+          "tutoriel.spec.ts": [
+            "track-tutoriel",
+            "track-coeur"
+          ],
+          "campagne.spec.ts": [
+            "track-campagne",
+            "track-coeur"
           ]
         },
         "regression": [

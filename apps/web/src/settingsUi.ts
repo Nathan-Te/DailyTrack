@@ -43,6 +43,8 @@ export interface SettingsHost {
   /** Lot 45 : la « Qualité graphique » — un choix qui attend la fin de la course, le palier de la scène en ce moment (1 à 3). */
   graphismes(): { bride?: boolean; enAttente: boolean; niveau: NiveauQualite | null; trop?: boolean };
   openHowto(): void;
+  /** Lot TCG3 : « Rejouer le tutoriel » (absent dans le Salon et en spectateur). */
+  rejouerTutoriel?: () => void;
 }
 
 export interface SettingsUi {
@@ -197,6 +199,11 @@ export function mountSettings(root: HTMLElement, host: SettingsHost): SettingsUi
     const howto = bouton({ texte: t("reglages.aide"), variante: "secondaire", onClick: () => host.openHowto() });
     howto.id = "settings-howto";
     commands.append(howto);
+    if (host.rejouerTutoriel) {
+      const tuto = bouton({ texte: t("reglages.tutoriel"), variante: "secondaire", onClick: host.rejouerTutoriel });
+      tuto.id = "settings-tutoriel";
+      commands.append(tuto);
+    }
 
     pages = { graphics, sound, game, controls: commands };
     const tabs = el("div", "segment reglages__onglets");

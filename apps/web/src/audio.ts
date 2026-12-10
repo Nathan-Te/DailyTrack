@@ -41,7 +41,8 @@ export interface AudioFrame {
   active: boolean;
 }
 
-export type OneShot = "countdown" | "go" | "checkpoint" | "finish" | "medal" | "impact" | "land" | "turbo" | "cut" | "fall" | "respawn" | "foule";
+/** Lot TCG3 : `ding` (consigne du tutoriel réussie) n'est joué que par le nouveau son (`son/extension.ts`, à la demande) : ce fichier ne grossit pas. */
+export type OneShot = "countdown" | "go" | "checkpoint" | "finish" | "medal" | "impact" | "land" | "turbo" | "cut" | "fall" | "respawn" | "foule" | "ding" | "depasse";
 
 export class GameAudio {
   settings: AudioSettings;
