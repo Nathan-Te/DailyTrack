@@ -62,8 +62,8 @@ test("captures du lot TCG4 : la course, « Dépassé ! », l'arrivée", async ({
     window.__cdj.manual(true);
     window.__cdj.autoplay(code);
   }, encodeReplay(enRetard));
-  // La course : les quatre fantômes devant, dans le premier virage.
-  await page.evaluate(() => window.__cdj.advance(240));
+  // La course : les quatre fantômes devant (le départ passé, quatre secondes de course).
+  for (let garde = 0; garde < 400 && (await page.evaluate(() => (window.__cdj.car as { tick?: number } | null)?.tick ?? 0)) < 240; garde++) await page.evaluate(() => window.__cdj.advance(20));
   await dessiner(page);
   await capture(page, "course");
   // « Dépassé ! » : juste après le dépassement du fantôme bronze.
