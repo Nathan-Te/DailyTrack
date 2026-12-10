@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { formatDay } from "@cdj/core";
 import { joueurDeCompte } from "../src/crazygames";
-import { readConfig } from "../src/config";
+import { lireJeuxCrazyGames } from "../src/config";
 import { DAY, DAY_MS, NOON, makeApi, pilotReplay, playerId, TEST_DB } from "./helpers";
 import { auth, paire, signer, type Paire } from "./crazygamesAide";
 
@@ -135,8 +135,7 @@ describe(`Track sur le service CrazyGames (${TEST_DB})`, () => {
   });
 
   it("CRAZYGAMES_JEUX nomme Track `track` (son site), jamais `cdj` (son code au registre)", async () => {
-    const base = { ENVIRONMENT: "production", NODE_ENV: "production", TURSO_DATABASE_URL: "libsql://daily-games-x.turso.io", ALLOWED_ORIGINS: "*", RATE_SALT: "0123456789abcdef0123" };
-    expect(readConfig({ ...base, CRAZYGAMES_JEUX: `jump=${JUMP_ID},track=${TRACK_ID}` }).crazygames?.jeux).toEqual({ jump: JUMP_ID, track: TRACK_ID });
+    expect(lireJeuxCrazyGames(`jump=${JUMP_ID},track=${TRACK_ID}`)).toEqual({ jump: JUMP_ID, track: TRACK_ID });
     const a = await paire("ingame-auth");
     await expect(makeApi({ crazygames: { jeux: { cdj: TRACK_ID }, jwksFixe: { keys: [a.jwk] } } })).rejects.toThrow(/cdj/);
   });
