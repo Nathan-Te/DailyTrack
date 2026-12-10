@@ -10,6 +10,7 @@ export { MUR_ROULABLE_BAS, MUR_ROULABLE_HAUT, cuveAmplitude, cuveHeight, cuveRad
 export * from "./race";
 export * from "./jump";
 export * from "./circuits";
+export * from "./tutoriel";
 export * from "./replay";
 export { Rng, mixSeed, daysFromCivil, civilFromDays, formatDay, parseDay } from "@cdj/core";
 export * from "./calendar";

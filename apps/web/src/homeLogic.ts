@@ -12,10 +12,10 @@ import { dayShort } from "./dates";
  * Réglages d'adresse qui **choisissent un circuit ou un mode** : un lien de test (ou d'archive, ou de partage d'un jour passé) qui en
  * porte un va droit en course, comme avant l'accueil. `debug` en fait partie : les tests de navigateur ouvrent le jeu avec `?debug`.
  */
-export const DIRECT_KEYS = ["seed", "day", "scenario", "mode", "watch", "demo", "debug", "theme", "variant", "spec"] as const;
+export const DIRECT_KEYS = ["seed", "day", "scenario", "mode", "watch", "demo", "debug", "theme", "variant", "spec", "tutoriel"] as const;
 
 /** Réglages qu'on abandonne en revenant à l'accueil : ceux qui choisissent un circuit ou un mode (les autres, comme `api` ou `touch`, restent). */
-const CIRCUIT_KEYS = ["mode", "scenario", "seed", "day", "theme", "variant", "spec", "f", "v", "m", "salonAt", "watch", "demo", "home"];
+const CIRCUIT_KEYS = ["mode", "scenario", "seed", "day", "theme", "variant", "spec", "f", "v", "m", "salonAt", "watch", "demo", "home", "tutoriel"];
 
 /** L'accueil s'affiche-t-il à l'ouverture ? `?home=1` le force, `?home=0` le coupe ; sinon, sauf lien direct, oui. */
 export function wantsHome(params: URLSearchParams): boolean {
@@ -30,6 +30,31 @@ export function homeHref(search: string): string {
   const p = new URLSearchParams(search);
   for (const k of CIRCUIT_KEYS) p.delete(k);
   p.set("home", "1");
+  return `?${p.toString().replace(/=(?=&|$)/g, "")}`;
+}
+
+/**
+ * Lot TCG3 : le tutoriel d'arrivée s'ouvre-t-il ? Toujours avec `?tutoriel` (l'adresse d'essai, « Rejouer le tutoriel », « Essayer le tutoriel ») ;
+ * sinon seulement si l'option `tutorielAuLancement` est active (le futur build CrazyGames), qu'il n'a jamais été fait et que l'adresse ne choisit rien
+ * (ni lien direct, ni `?home=1`). Sur Du Jour l'option est éteinte : l'accueil reste le premier écran.
+ */
+export function wantsTutoriel(params: URLSearchParams, auLancement: boolean, dejaFait: boolean): boolean {
+  if (params.has("tutoriel")) return true;
+  return auLancement && !dejaFait && params.get("home") !== "1" && !DIRECT_KEYS.some((k) => params.has(k));
+}
+
+/** Lot TCG3 : l'adresse du circuit du jour, course directe (sans l'accueil), depuis la fin du tutoriel. */
+export function jourHref(search: string): string {
+  const p = new URLSearchParams(homeHref(search));
+  p.set("home", "0");
+  return `?${p.toString().replace(/=(?=&|$)/g, "")}`;
+}
+
+/** Lot TCG3 : l'adresse du tutoriel (les mêmes réglages d'affichage et de test, sans le choix d'un circuit). */
+export function tutorielHref(search: string): string {
+  const p = new URLSearchParams(homeHref(search));
+  p.delete("home");
+  p.set("tutoriel", "");
   return `?${p.toString().replace(/=(?=&|$)/g, "")}`;
 }
 

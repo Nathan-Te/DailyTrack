@@ -2,7 +2,7 @@
 
 Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts/traductions.ts`) : ne pas le modifier à la main, modifier les catalogues puis relancer la commande (le test `packages/ui/test/traductions.test.ts` échoue si ce fichier n'est pas à jour). Pour Nathan : toutes les chaînes anglaises, la clé et le français en face, rangées par application puis par écran (le premier mot de la clé). Commencer par les **choix discutables** listés dans `docs/plateforme/lots/lot-I6-finitions.md`.
 
-3175 clés. Les paramètres (`{n}`, `{temps}`…) sont remplacés à l'affichage ; un pluriel s'écrit `one : …` · `other : …`. Les outils internes (`?debug&tune`, administration, galerie des morceaux) restent en français et ne sont pas ici ; les mentions légales anglaises sont une page statique (`apps/portail/legal/`), la page 404 porte les deux langues (`apps/portail/404.html`).
+3208 clés. Les paramètres (`{n}`, `{temps}`…) sont remplacés à l'affichage ; un pluriel s'écrit `one : …` · `other : …`. Les outils internes (`?debug&tune`, administration, galerie des morceaux) restent en français et ne sont pas ici ; les mentions légales anglaises sont une page statique (`apps/portail/legal/`), la page 404 porte les deux langues (`apps/portail/404.html`).
 
 ## Catalogue commun (`@cdj/ui` : composants, noms des jeux, médailles, erreurs du serveur, répliques de Jump)
 
@@ -1142,6 +1142,7 @@ Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts
 | `commandes.action.classement` | Classement | Leaderboard |
 | `commandes.action.fantome` | Changer de fantôme | Change ghost |
 | `commandes.action.son` | Couper le son | Mute |
+| `commandes.action.passer` | Passer le tutoriel | Skip tutorial |
 | `commandes.manette.tourner` | Tourner | Steer |
 | `commandes.fixe.stick` | Stick · croix | Stick · D-pad |
 
@@ -1219,6 +1220,7 @@ Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts
 |---|---|---|
 | `aide.titre` | Comment jouer | How to play |
 | `aide.parti` | C'est parti | Let's go |
+| `aide.tutoriel` | Essayer le tutoriel | Try the tutorial |
 | `aide.zone.libre` | Libre | Clear |
 | `aide.schema.legende` | En haut à gauche : pause, dernier point de contrôle, recommencer. Le centre reste libre. | Top left: pause, last checkpoint, restart. The centre stays clear. |
 | `aide.point.tourner.doigts` | Tourne avec ← → en bas à gauche. | Steer with ← → at the bottom left. |
@@ -1352,6 +1354,7 @@ Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts
 | `course.sol.snow` | Neige poudreuse | Powder snow |
 | `course.sol.turf` | Herbe de course | Racing turf |
 | `course.sol.sled` | Glace de piste | Track ice |
+| `course.scenario.tutoriel` | Tutoriel | Tutorial |
 
 ### Erreurs (`erreur.*`, `apps/web/src/catalogue.base.*.ts`)
 
@@ -1679,6 +1682,7 @@ Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts
 | `reglages.temps.aide` | Ton temps à chaque point de contrôle, comparé au fantôme. | Your time at each checkpoint, against the ghost. |
 | `reglages.unite.nom` | Unité de vitesse | Speed unit |
 | `reglages.aide` | Comment jouer | How to play |
+| `reglages.tutoriel` | Rejouer le tutoriel | Replay the tutorial |
 | `reglages.langue.titre` | Langue | Language |
 | `reglages.profil` | Mon profil Du Jour | My Du Jour profile |
 | `reglages.mentions` | Mentions légales | Legal notice |
@@ -1816,6 +1820,40 @@ Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts
 | `theme.canyon` | Canyon | Canyon |
 | `theme.col` | Col alpin | Mountain pass |
 | `theme.ville` | Ville | City |
+
+### tutoriel (`tutoriel.*`, `apps/web/src/catalogue.course.*.ts`)
+
+| Clé | Français | Anglais |
+|---|---|---|
+| `tutoriel.titre` | Tutoriel | Tutorial |
+| `tutoriel.etapes.aria` | Consigne {n} sur {total} | Step {n} of {total} |
+| `tutoriel.passer` | Passer le tutoriel | Skip tutorial |
+| `tutoriel.accelerer.titre` | Maintiens pour accélérer | Hold to accelerate |
+| `tutoriel.accelerer.clavier` | Garde {accelerer} enfoncé. | Keep {accelerer} pressed. |
+| `tutoriel.accelerer.tactile` | Garde le pouce sur GAZ, en bas à droite. | Keep your thumb on GAS, bottom right. |
+| `tutoriel.accelerer.manette` | Garde {m_accelerer} enfoncé. | Keep {m_accelerer} pressed. |
+| `tutoriel.tourner.titre` | Tourne dans le virage | Steer into the turn |
+| `tutoriel.tourner.clavier` | {gauche} pour la gauche, {droite} pour la droite. | {gauche} for left, {droite} for right. |
+| `tutoriel.tourner.tactile` | Gauche et droite : les flèches du côté de la direction. | Left and right: the arrows on the steering side. |
+| `tutoriel.tourner.manette` | Le stick gauche pour tourner. | Use the left stick to steer. |
+| `tutoriel.pointDePassage.titre` | Passe le point de passage | Go through the checkpoint |
+| `tutoriel.pointDePassage.texte` | Ton temps y est comparé à ton record. | Your time there is compared to your best. |
+| `tutoriel.turbo.titre` | Prends la plaque turbo | Hit the boost pad |
+| `tutoriel.turbo.texte` | Roule dessus : elle te propulse. | Drive over it: it launches you. |
+| `tutoriel.freiner.titre` | Freine avant l'épingle | Brake before the hairpin |
+| `tutoriel.freiner.clavier` | {freiner} pour freiner, puis tourne. | {freiner} to brake, then steer. |
+| `tutoriel.freiner.tactile` | FREIN, en bas à droite, puis tourne. | BRAKE, bottom right, then steer. |
+| `tutoriel.freiner.manette` | {m_freiner} pour freiner, puis tourne. | {m_freiner} to brake, then steer. |
+| `tutoriel.revenir.titre` | Reviens au point de passage | Back to the checkpoint |
+| `tutoriel.revenir.clavier` | Sorti de piste ou coincé ? {point} te ramène au dernier. | Off the track or stuck? {point} takes you back to the last one. |
+| `tutoriel.revenir.tactile` | Sorti de piste ou coincé ? Le drapeau, en haut à gauche, te ramène au dernier. | Off the track or stuck? The flag, top left, takes you back to the last one. |
+| `tutoriel.revenir.manette` | Sorti de piste ou coincé ? {m_point} te ramène au dernier. | Off the track or stuck? {m_point} takes you back to the last one. |
+| `tutoriel.finir.titre` | Franchis l'arrivée | Cross the finish line |
+| `tutoriel.finir.texte` | Plus que la ligne : fonce ! | Just the line left: go for it! |
+| `tutoriel.fin.titre` | Prêt à courir ! | You're ready! |
+| `tutoriel.fin.texte` | Tu connais les commandes : le circuit du jour t'attend, le même pour tout le monde. | You know the controls: today's track is waiting, the same for everyone. |
+| `tutoriel.fin.jour` | Courir le circuit du jour | Race today's track |
+| `tutoriel.fin.rejouer` | Rejouer le tutoriel | Replay the tutorial |
 
 ### voiture (`voiture.*`, `apps/web/src/catalogue.base.*.ts`)
 

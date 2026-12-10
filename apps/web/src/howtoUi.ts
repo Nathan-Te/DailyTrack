@@ -72,7 +72,7 @@ function touchDiagram(): HTMLElement {
   return d;
 }
 
-export function mountHowto(root: HTMLElement, device: Device, hooks: { onSeen?: () => void } = {}): HowtoUi {
+export function mountHowto(root: HTMLElement, device: Device, hooks: { onSeen?: () => void; essayerTutoriel?: () => void } = {}): HowtoUi {
   let onClose: (() => void) | undefined;
   let opened = false;
   const close = () => {
@@ -111,6 +111,12 @@ export function mountHowto(root: HTMLElement, device: Device, hooks: { onSeen?: 
     done = bouton({ texte: t("aide.parti"), variante: "track", pleineLargeur: true, onClick: close });
     done.id = "howto-done";
     corps.replaceChildren(el("h2", "dialogue__titre", t("aide.titre")), grille, done);
+    // Lot TCG3 : « Essayer le tutoriel » (le petit circuit guidé, jamais classé), sous le bouton principal.
+    if (hooks.essayerTutoriel) {
+      const essayer = bouton({ texte: t("aide.tutoriel"), variante: "secondaire", pleineLargeur: true, onClick: hooks.essayerTutoriel });
+      essayer.id = "howto-tutoriel";
+      corps.append(essayer);
+    }
   }
   render();
   root.append(racine);

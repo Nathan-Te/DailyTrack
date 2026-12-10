@@ -375,6 +375,11 @@ export async function creerExtension(h: HoteSon): Promise<ExtensionSon> {
         ton(note(-2), 0.1, "triangle", 0.12);
         ton(note(5), 0.16, "triangle", 0.12, 0.08);
         return true;
+      case "ding":
+        // Lot TCG3 : une consigne du tutoriel réussie — le tic d'interface (1 900 Hz), en plus brillant : deux notes hautes, la seconde qui sonne plus longtemps.
+        ton(2400, 0.08, "sine", 0.08);
+        ton(3600, 0.22, "sine", 0.06, 0.06);
+        return true;
     }
     return false;
   };

@@ -25,7 +25,7 @@ import { creerCadre, definirJour } from "./cadre";
 import { actionArrivee, autocollantMedaille, badgeEtEcart, creerArrivee, ligneNouvelleVoiture, ligneRang, tempsEnGrand, typeDeMedaille, type Arrivee } from "./arriveeUi";
 import { buzzAllowed, buzzAmplitude, flatRatio, speedCamera, speedLevel, speedLinesOpacity } from "./speedFeel";
 import { SPEED_FEEL_FACTOR, formatSpeed, loadSettings, qualityPlan, saveSettings, type GameSettings } from "./settings";
-import { dailyTitle, homeHref, lookupSalon, medalWord, wantsHome, withoutHome } from "./homeLogic";
+import { dailyTitle, homeHref, jourHref, lookupSalon, medalWord, tutorielHref, wantsHome, wantsTutoriel, withoutHome } from "./homeLogic";
 import { mountHome, type HomeUi } from "./homeUi";
 import { mountBoardScreen } from "./boardScreen";
 import { mountSettings, type SettingsTab } from "./settingsUi";
@@ -188,11 +188,16 @@ if ((params.has("banc") || params.has("galerie")) && !isRestricted(location.sear
 // `essai` (le circuit écrit à la main des lots 2-3), `pilotage` (le circuit de mise au point de la conduite, lot 7),
 // `surfaces` (lot 8), `largeurs` (lot 12 : les trois largeurs de route et leurs transitions), `vitesse` (lot 15 : portions à plus de 80 m/s), `glace` (lot 16 : ligne droite de glace, virages en roue libre, slalom), `relief` (lot 17 : montées, descentes, deux sauts au-dessus du vide, section surélevée sans rebords), `cuves` (lot 18 : cuve droite, mur latéral, virage en cuve à pleine vitesse puis abordé trop lentement), `air` (lot 19 : dos d'âne, tremplin, long saut, saut vers un virage relevé, chute de trois niveaux, mur latéral quitté en l'air), `figures` (lot 20 : onze figures marquantes de la bibliothèque), `figure` (lot 20 : une seule figure, `&f=<nom>` avec `&v=<variante>` et `&m=1` pour le miroir) et `plat` (le terrain d'essai du lot 1).
 const requested = params.get("scenario");
+// Lot TCG3 : le tutoriel d'arrivée (`?tutoriel`, ou au lancement quand l'option `tutorielAuLancement` est active — le futur build CrazyGames — et qu'il n'a jamais été fait).
+// Un petit circuit fixe, jamais classé, envoyé ni enregistré ; son module (consignes, textes, feuille) est chargé à la demande. Du Jour garde son accueil : l'option y est éteinte.
+const TUTORIEL_AU_LANCEMENT = (import.meta.env.VITE_TUTORIEL_AU_LANCEMENT as string | undefined) === "1";
+const tutorielMod = wantsTutoriel(params, TUTORIEL_AU_LANCEMENT, loadSettings().tutoriel) ? await import("./tutoriel/tutoriel") : null;
+if (tutorielMod) ajouterTextes(tutorielMod.TEXTES_TUTORIEL);
 // Revoir le meilleur tour (lot 27b) : `?watch=best` (avec `?day=` ou `?mode=salon`). Mode spectateur, voir plus bas.
 const watchWanted = wantsWatch(params);
 // `?debug&spec=<blocs>` : un circuit écrit à la main (notation de `parseTrack`), pour les tests de navigateur.
 let customTrack: ReturnType<typeof parseTrack> | null = null;
-if (params.has("debug") && params.has("spec")) {
+if (params.has("debug") && params.has("spec") && !tutorielMod) {
   try {
     customTrack = parseTrack("test", params.get("spec")!);
   } catch (e) {
@@ -203,7 +208,7 @@ if (params.has("debug") && params.has("spec")) {
 // `?api=demo`). Sans lui, un message clair et le circuit du jour. Un scénario demandé explicitement l'emporte (outils de test).
 let salon: SalonController | null = null;
 let salonNotice = "";
-const wantsSalon = params.get("mode") === "salon" && !customTrack && requested === null;
+const wantsSalon = params.get("mode") === "salon" && !customTrack && requested === null && !tutorielMod;
 // Le Salon et le spectateur ne sont pas dans le premier chargement (lot 36) : chargés ici seulement si l'adresse les demande.
 const salonMod = wantsSalon || watchWanted ? await import("./salonBundle") : null;
 if (wantsSalon) {
@@ -217,12 +222,12 @@ if (wantsSalon) {
   }
 }
 // Les circuits des scénarios d'essai (lot 36) : chargés seulement quand l'adresse en demande un (`?scenario=…`), pas dans le premier chargement.
-const scenarios = !customTrack && !salon && requested !== null ? await import("./scenarios") : null;
+const scenarios = !customTrack && !salon && !tutorielMod && requested !== null ? await import("./scenarios") : null;
 // `?scenario=figure&f=<nom>` : une seule figure (lot 20) ; lot 49 : `?scenario=figure-<nom>`. Un nom inconnu, ou une variante impossible, ramène au circuit d'essai.
 const figureName = scenarios ? scenarios.figureDemandee(requested, params) : null;
 const figureTrack = scenarios && figureName !== null ? scenarios.scenarioTrack(requested!, params) : null;
 if (scenarios) ajouterTextes(scenarios.TEXTES_FIGURES); // lot 49 : la page des nouvelles figures et leurs titres (fr + en)
-const scenario: string = salon ? "salon" : customTrack ? "essai" : figureName !== null ? (figureTrack ? "figure" : "essai") : scenarios && (scenarios.SCENARIOS as readonly string[]).includes(requested!) ? requested! : "jour";
+const scenario: string = tutorielMod ? "tutoriel" : salon ? "salon" : customTrack ? "essai" : figureName !== null ? (figureTrack ? "figure" : "essai") : scenarios && (scenarios.SCENARIOS as readonly string[]).includes(requested!) ? requested! : "jour";
 // `?today=AAAA-MM-JJ` (avec `?debug`) simule une autre date du jour : pour tester les archives.
 // Production (lot 31) : outils d'essai coupés, aucun circuit à venir (voir `access.ts`).
 const restricted = isRestricted(location.search);
@@ -302,7 +307,7 @@ if (params.has("home")) {
     /* tant pis : l'adresse garde home= */
   }
 }
-let track: Track | null = salon ? salon.circuit.track : scenario === "plat" ? null : daily ? daily.track : customTrack ?? (scenario === "figure" ? figureTrack! : scenarios!.scenarioTrack(scenario, params)!);
+let track: Track | null = tutorielMod ? tutorielMod.createTutorielTrack() : salon ? salon.circuit.track : scenario === "plat" ? null : daily ? daily.track : customTrack ?? (scenario === "figure" ? figureTrack! : scenarios!.scenarioTrack(scenario, params)!);
 // Réglages de la voiture : ceux du classement, sauf avec le panneau `?debug&tune` (courses alors jamais classées).
 const tuning = params.has("debug") && params.has("tune");
 // L'outil de réglage (`?debug&tune`, interne) n'est chargé que s'il est demandé : il ne pèse pas sur le premier chargement (lot I4, budget).
@@ -420,7 +425,7 @@ const premierPalier: Palier = palierBranche(palierDepart) && pasDepartCharges ? 
 const premierPlus = premierPalier === palierDepart ? plusDepart : [];
 let constructionMs = 0;
 /** La palette d'un scénario d'essai : celle de la Campagne pour l'herbe de course (lot 48 : on la voit contre son décor), celle du thème d'une figure qui lui est propre (lot 49), le désert sinon. */
-const paletteEssai: PaletteName = scenario === "herbe" ? "campagne" : (scenarios?.figurePalette(figureName) ?? "desert"); // lot 49 : une figure propre à un thème, sur sa palette
+const paletteEssai: PaletteName = scenario === "tutoriel" ? "stade" : scenario === "herbe" ? "campagne" : (scenarios?.figurePalette(figureName) ?? "desert"); // lot 49 : une figure propre à un thème, sur sa palette
 let view = track ? composerOuDefaut(track, salon?.circuit.palette ?? daily?.palette ?? paletteEssai, premierPalier, premierPlus) : buildFlatArena();
 /** Compose la scène au palier voulu (et ses pas en plus) ; si ce palier ou un pas n'a pas pu se brancher (module pas chargé), au palier par défaut. */
 function composerOuDefaut(t0: Track, palette: PaletteName, palier: Palier, plus: readonly string[] = []) {
@@ -924,7 +929,7 @@ function renderPause() {
   ghostBtn.hidden = !track;
   syncSoundButton();
 }
-let best: BestRun | null = track && !salon ? loadBest(track.id) : null;
+let best: BestRun | null = track && !salon && !tutorielMod ? loadBest(track.id) : null; // le tutoriel n'a jamais de record
 // Fantôme affiché : son record par défaut (`G` pour passer au premier, au joueur devant, ou à aucun).
 let ghostMode: GhostMode = params.get("ghost") === "off" || settings.ghost === "none" ? "off" : "mine";
 let ghostSource: BestRun | null = ghostMode === "mine" ? best : null;
@@ -958,7 +963,9 @@ let lastRespawns = 0;
 // --- Écrans : accueil, réglages, aide, pause (lot 29) --------------------------------------------------------------------------
 // Tout ce qui suit est de la présentation : rien ici ne touche à la simulation (les mêmes commandes, les mêmes rediffusions).
 let settingsPanel: ReturnType<typeof mountSettings> | null = null;
-const howto = mountHowto(document.body, touchMode ? "touch" : "keyboard", { onSeen: () => markHowtoSeen() });
+/** Lot TCG3 : « Essayer le tutoriel » (« Comment jouer ») et « Rejouer le tutoriel » (Réglages) ouvrent `?tutoriel` ; ni dans le Salon ni en spectateur. */
+const ouvrirTutoriel = !salon && !watchWanted ? () => location.assign(tutorielHref(location.search)) : undefined;
+const howto = mountHowto(document.body, touchMode ? "touch" : "keyboard", { onSeen: () => markHowtoSeen(), essayerTutoriel: ouvrirTutoriel });
 /** L'aide s'ouvre d'elle-même à la première visite ; pas pour les liens de test (`?debug`, sauf `?howto=1`). */
 const autoHowto = !howtoSeen() && (!params.has("debug") || params.get("howto") === "1");
 const needsHowto = () => autoHowto && !howtoSeen();
@@ -1021,7 +1028,32 @@ settingsPanel = mountSettings(document.body, {
   touch: touchPad ? { pad: touchPad, changed: () => touchUi?.refresh() } : null,
   graphismes: () => ({ bride: bridage.bride, enAttente: graphismesEnAttente, niveau: ({ P1: 1, P2: 2, P3: 3 } as Record<string, NiveauQualite>)[reconstructeur.palier()] ?? null, trop: !!memoireQualite?.trop }),
   openHowto: () => howto.open(),
+  rejouerTutoriel: ouvrirTutoriel,
 });
+// Lot TCG3 : le tutoriel d'arrivée — ses consignes, posées sur la course (le module est déjà chargé : `tutorielMod`). Rien n'est classé ni enregistré ;
+// seul le réglage gardé `tutoriel` (fini ou passé) est écrit, pour ne pas le relancer au lancement.
+function tutorielFait(): void {
+  if (settings.tutoriel) return;
+  settings.tutoriel = true;
+  saveSettings(settings);
+}
+const tuto = tutorielMod
+  ? tutorielMod.monterTutoriel({
+      el: makeEl,
+      t,
+      onLangue,
+      langue: langueCourante,
+      commandes,
+      icone: (nom) => icone(nom),
+      tactile: touchMode,
+      ding: () => gameAudio.play("ding"),
+      passer: () => {
+        tutorielFait();
+        location.assign(homeHref(location.search)); // « Passer le tutoriel » : l'accueil de Track (dans le build CrazyGames : son menu, plus tard)
+      },
+      actif: () => !isFrozen() && phase !== "finished",
+    })
+  : null;
 // Lot 49 : la page des nouvelles figures (`?scenario=figures`), posée sur le tour des figures ; ouverte au chargement, le jeu est gelé tant qu'elle l'est.
 const pageFigures = (scenario === "figures" || scenario === "sauts" || scenario === "blocs") && scenarios ? scenarios.pageFigures({ el: elDuSocle, creerCadre, t, onLangue }, location.search, scenario) : null;
 // Lot 41 : le Garage, chargé à la demande (`import()` : son code, sa feuille, ses textes) ; ouvert depuis l'accueil, la pause ou l'arrivée.
@@ -1852,6 +1884,7 @@ function arrivalSubtitle(): string {
 function finishRun() {
   if (watch) return finishWatch();
   if (salon) return finishSalonRun();
+  if (tuto) return finirTutoriel();
   if (!race || !track || !session) return;
   phase = "finished";
   const ms = race.finishMs;
@@ -1913,6 +1946,53 @@ function finishRun() {
   demoTimer = 6;
 }
 
+/** Lot TCG3 : une image des consignes, sur l'état de la course (lecture seule). */
+function imageTutoriel(frozen: boolean, dt: number) {
+  if (!tuto || !race || !track) return;
+  tuto.image(
+    tutorielMod!.etatCourse({ track, x: car.x, z: car.z, enCourse: phase === "racing" && !frozen, points: race.splits.length, reprises: race.respawns, chute: race.fallTicks > 0, vitesse: carSpeed(car), gaz: lastInput.throttle > 0, volant: lastInput.steer / AXIS_MAX, frein: lastInput.brake > 0, turbo: car.boost > 0 || car.turbo > 0, fini: race.finishMs >= 0 }),
+    dt,
+  );
+}
+
+/**
+ * Lot TCG3 : la fin du tutoriel — « Prêt à courir ! », le temps, et les effets d'arrivée du lot TCG1 (feu d'arrivée, confettis, ralenti, son). Ni record, ni médaille,
+ * ni envoi : le bouton principal mène au circuit du jour (course directe) ; « Rejouer le tutoriel » repart sur place.
+ */
+function finirTutoriel() {
+  if (!race || !tuto) return;
+  imageTutoriel(false, 0); // « Finir » est faite (son « ding ») avant que la plaque ne s'efface
+  phase = "finished";
+  tuto.arrivee();
+  tutorielFait();
+  const zones = arrivee.ouvrir({ sousTitre: t("course.scenario.tutoriel") });
+  document.body.classList.add("finished");
+  const titre = hudFinish.querySelector("h1");
+  if (titre) titre.textContent = t("tutoriel.fin.titre");
+  zones.resultat.append(tempsEnGrand(race.finishMs), makeEl("div", "note", t("tutoriel.fin.texte")));
+  zones.medaille.hidden = true;
+  zones.classement.hidden = true;
+  zones.partage.hidden = true;
+  actionArrivee(zones, { texte: t("tutoriel.fin.jour"), principal: true, id: "tutoriel-fin-jour", onClick: () => location.assign(jourHref(location.search)) });
+  actionArrivee(zones, {
+    texte: t("tutoriel.fin.rejouer"),
+    id: "tutoriel-fin-rejouer",
+    onClick: () => {
+      startAttempt();
+      tuto.recommencer();
+    },
+  });
+  actionArrivee(zones, { texte: t("arrivee.accueil"), id: "finish-home", onClick: () => goHome() });
+  showBanner(t("course.arrivee"), 2.5);
+  feuArrivee(4); // le plus beau feu d'arrivée : le tutoriel fini est une fête
+  view.arrivee?.(performance.now() / 1000);
+  gameAudio.play("finish");
+  if (ralentiPermis && fx.ralenti > 0) {
+    ralenti = 0;
+    ralentiCap = camYaw;
+    document.body.classList.add("ralenti");
+  }
+}
 
 // --- Revoir le meilleur tour : lecture (lot 27b) -------------------------------------------------------------------------------
 /**
@@ -2406,6 +2486,8 @@ function frame(now: number) {
     setTimerText("");
     syncCalqueHud(false);
   }
+  // Lot TCG3 : les consignes du tutoriel lisent la course (lecture seule) ; gelé, rien n'avance.
+  if (tuto && phase !== "finished") imageTutoriel(frozen, frozen ? 0 : elapsed);
 
   if (bannerTimer > 0) {
     bannerTimer -= elapsed;
@@ -3095,6 +3177,10 @@ if (params.has("debug")) {
       advance(n: number) {
         manualTicks += n;
         return new Promise<void>((resolve) => manualWaiters.push(resolve));
+      },
+      /** Lot TCG3 : le tutoriel d'arrivée (consigne en cours, état de chacune, appareil dessiné) ; `null` hors du tutoriel. */
+      get tutoriel() {
+        return tuto?.etat() ?? null;
       },
       /** Lot TCG1 : les sensations de course (série, coup de champ de vision, flou, portiques, dosage). */
       get sensations() {

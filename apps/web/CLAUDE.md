@@ -21,6 +21,9 @@ Chargé quand on lit un fichier de `apps/web`. Le jeu affiche ce que calcule `pa
 ## Sensations de course (lot TCG1)
 **Présentation seule** (grand décompte, portiques vert / rouge, écart en grand, série, ralenti de l'arrivée, coup de champ de vision, flou du super turbo, foule) ; dosage `?debug&fx`, réglage « Réduire les effets ». **→ Détail : [docs/regles/web/sensations-de-course-lot-tcg1.md](../../docs/regles/web/sensations-de-course-lot-tcg1.md)**
 
+## Tutoriel d'arrivée (lot TCG3)
+`?tutoriel` : un circuit fixe, **jamais classé, envoyé ni enregistré**. **→ Détail : [docs/track/tutoriel-lot-tcg3.md](../../docs/track/tutoriel-lot-tcg3.md)**
+
 ## Graphismes, ambiance et caméras (lot 23)
 **Règle : rendu seul, `packages/sim` n'a pas bougé** (golden et versions inchangés). **→ Détail : [docs/regles/web/graphismes-ambiance-et-cameras-lot-23.md](../../docs/regles/web/graphismes-ambiance-et-cameras-lot-23.md)**
 
