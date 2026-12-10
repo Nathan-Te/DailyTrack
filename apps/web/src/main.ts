@@ -107,7 +107,7 @@ import { createShadow, placeShadow, type CarModel, type WheelPose } from "./carM
 import { VoitureEnJeu } from "./voiture/enJeu";
 import { CHOIX_DEFAUT, choixDeLAdresse, lireChoix, voitureChoisie, voituresNouvelles, type ChoixVoiture } from "./voiture/choix";
 import type { GarageUi } from "./garage";
-import type { ControleCampagne } from "./campagne/campagne";
+import type { ControleCampagne } from "./campagne/modeCampagne";
 import { chargerMateriaux2 } from "./voiture/modeles";
 import { construireFantome } from "./voiture/modele";
 import { PLAN_CIVILE } from "./voiture/modeleCivile";
@@ -200,7 +200,7 @@ if (tutorielMod) ajouterTextes(tutorielMod.TEXTES_TUTORIEL);
 // médailles et ses écrans sont chargés à la demande ; le circuit se calcule dans le fil de travail. Rien n'est envoyé au serveur. L'option `campagne` (le futur build
 // CrazyGames) montre son entrée à l'accueil ; sur Du Jour elle est éteinte et seule l'adresse y mène.
 const CAMPAGNE_OPTION = (import.meta.env.VITE_CAMPAGNE as string | undefined) === "1";
-const campagneMod = !tutorielMod && params.has("campagne") ? await import("./campagne/campagne") : null;
+const campagneMod = !tutorielMod && params.has("campagne") ? await import("./campagne/modeCampagne") : null;
 if (campagneMod) ajouterTextes(campagneMod.TEXTES_CAMPAGNE);
 const campagneOuverte = params.has("debug") && params.has("ouverte") && !isRestricted(location.search);
 const campagne = campagneMod ? await campagneMod.chargerCampagne(params.get("campagne"), campagneOuverte, gameStorage(), sharedCircuitEngine()).catch(() => null) : null;

@@ -25,7 +25,7 @@ import {
   type Progression,
   type SuiviDepassement,
 } from "./campagneLogique";
-import "./campagne.css";
+import "./modeCampagne.css";
 
 // Lot TCG4 — **la campagne** (`?campagne`, l'option `campagne` du futur build CrazyGames) : 8 coupes de 5 circuits figés (`campagne-track.json`, `@cdj/sim`), l'écran des
 // coupes (médailles, verrous, temps des médailles), la course avec les **fantômes des médailles** (« Dépassé ! » / “Overtake!”, la liste des cibles), et l'arrivée (la

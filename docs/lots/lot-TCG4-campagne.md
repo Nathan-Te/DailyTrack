@@ -84,7 +84,8 @@ Outil : `npm run campagne:choisir -w @cdj/sim` (hors CI, ≈ 4 min). Il mesure 8
 1. **Les 40 circuits et l'ordre des thèmes** : à rejouer, surtout les coupes 7 et 8. Pour en changer : relancer l'outil (ou changer ses quantiles), le test garde le registre.
 2. **La fiche de règles est dans `docs/track/`**, pas dans `docs/regles/web/` (hors des zones de Track, comme au lot TCG3).
 3. **Les noms** « Coupe 1 », « 1-1 » sont provisoires. Le script `campagne:choisir` est dans `packages/sim/package.json` : le `package.json` racine est partagé.
-4. **Marges** : `track.horsThree` 0,28 Ko, `track.miniatures` 0,22 Ko. Le prochain lot de Track devra retirer ailleurs ou demander un relèvement.
+4. **Consignes** : le plafond de jetons d'une session Track (54 000) était presque atteint. Les rubriques du tutoriel et de la campagne sont fusionnées dans `apps/web/CLAUDE.md`, la ligne de `packages/sim/CLAUDE.md` est fondue dans la puce « Changer le générateur », et une phrase périmée de « Retour au portail » est ôtée (elle annonçait le lot I4). Résultat : 53 888 jetons, contre 53 900 sur `main`.
+5. **Marges** : `track.horsThree` 0,28 Ko, `track.miniatures` 0,22 Ko. Le prochain lot de Track devra retirer ailleurs ou demander un relèvement.
 
 ## Pour les joueurs
 rien (la campagne est cachée sur Du Jour).

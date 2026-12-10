@@ -1,4 +1,4 @@
-// Lot TCG4 — la campagne (`?campagne`), en français : chargé **avec le module de la campagne** (`campagne/campagne.ts`, `ajouterTextes`), jamais au premier écran ;
+// Lot TCG4 — la campagne (`?campagne`), en français : chargé **avec le module de la campagne** (`campagne/modeCampagne.ts`, `ajouterTextes`), jamais au premier écran ;
 // réuni à la zone « course » pour les tests et le relevé des traductions (`catalogue.course.ts`). Noms des coupes et des circuits provisoires (« Coupe 1 », « 1-1 »).
 export const fr = {
   "course.scenario.campagne": "Campagne",
