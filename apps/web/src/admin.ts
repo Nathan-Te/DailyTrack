@@ -45,6 +45,7 @@ const SCENARIOS: [Scenario, string][] = [
   ["figure", "Une figure"],
   ["plat", "Terrain plat"],
   ["tutoriel", "Tutoriel d'arrivée (lot TCG3)"],
+  ["campagne", "Campagne (lot TCG4)"],
 ];
 
 function save() {

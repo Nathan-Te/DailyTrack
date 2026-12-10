@@ -380,6 +380,11 @@ export async function creerExtension(h: HoteSon): Promise<ExtensionSon> {
         ton(2400, 0.08, "sine", 0.08);
         ton(3600, 0.22, "sine", 0.06, 0.06);
         return true;
+      case "depasse":
+        // Lot TCG4 : un fantôme de médaille dépassé (« Dépassé ! ») — un souffle qui passe et trois notes qui montent vite.
+        souffle(0.35, 1600, 0.12, 0, 900);
+        [0, 4, 7].forEach((s, i) => ton(note(s + 7), 0.18, "triangle", 0.09, i * 0.06));
+        return true;
     }
     return false;
   };

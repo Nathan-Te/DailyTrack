@@ -68,7 +68,8 @@
     "voiture.spec.ts": 20,
     "watch-serveur.spec.ts": 60,
     "watch.spec.ts": 227,
-    "tutoriel.spec.ts": 60
+    "tutoriel.spec.ts": 60,
+    "campagne.spec.ts": 45
   },
   "essentiel": {
     "amis.spec.ts": 30,
@@ -111,6 +112,7 @@
     "voiture.spec.ts": 20,
     "watch-serveur.spec.ts": 60,
     "watch.spec.ts": 20,
-    "tutoriel.spec.ts": 60
+    "tutoriel.spec.ts": 60,
+    "campagne.spec.ts": 45
   }
 }

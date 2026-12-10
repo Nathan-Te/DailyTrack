@@ -1,0 +1,356 @@
+/* Lot TCG4 — la campagne (maquette `docs/crazygames/track/maquettes/`, écrans 3, 4 et 5) : l'écran des coupes (huit coupes, cinq circuits, médailles et verrous, les temps
+   des médailles du circuit choisi), la liste des cibles en course (en haut à droite, médailles battues barrées), « Dépassé ! » au milieu, et à l'arrivée la médaille qui tombe.
+   Jetons seulement (couleurs des médailles : `--dj-bronze`, `--dj-argent`, `--dj-or`, `--dj-diamant`) ; le mouvement réduit coupe les animations. Chargée avec le module. */
+
+#campagne[hidden],
+.campagne-depasse[hidden] {
+  display: none;
+}
+
+/* --- L'écran des coupes ------------------------------------------------------------------------------------------------------------------------------------ */
+.campagne {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.campagne .etiquette__tete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.campagne__compte {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  color: var(--track-texte-doux);
+  font-size: var(--dj-taille-legende);
+}
+.campagne__compte-med {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--track-texte);
+  font-weight: 700;
+}
+.campagne__vide {
+  opacity: 0.25;
+}
+
+.campagne__coupes {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 6px;
+}
+.campagne__coupe {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-end;
+  min-height: var(--dj-cible-jeu);
+  padding: 6px 8px;
+  border: var(--dj-trait) solid var(--track-route);
+  border-radius: var(--dj-rayon-tuile);
+  background: var(--track-piste);
+  color: var(--track-texte);
+  font-family: var(--track-police);
+  font-weight: 700;
+  font-size: var(--dj-taille-22, 18px);
+  text-transform: uppercase;
+  text-align: left;
+  cursor: pointer;
+}
+.campagne__coupe small {
+  font-family: var(--dj-police-texte);
+  font-size: var(--dj-taille-legende);
+  font-weight: 600;
+  text-transform: none;
+  color: var(--track-texte-doux);
+}
+.campagne__coupe--vue {
+  border-color: var(--track-livree);
+  box-shadow: inset 0 -4px 0 var(--track-livree);
+}
+.campagne__coupe--finie small::after {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-left: 6px;
+  border-radius: 50%;
+  background: var(--dj-or);
+}
+.campagne__coupe--fermee {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.campagne__grille {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: 14px;
+}
+.campagne__circuits {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.campagne__circuit {
+  display: grid;
+  grid-template-columns: 3.2em minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 10px;
+  min-height: var(--dj-cible);
+  padding: 4px 10px;
+  border: var(--dj-trait) solid var(--track-route);
+  border-radius: var(--dj-rayon-tuile);
+  background: var(--track-piste);
+  color: var(--track-texte);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.campagne__circuit--vu {
+  border-color: var(--track-livree);
+}
+.campagne__circuit--ferme {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.campagne__circuit-nom {
+  font-weight: 800;
+  font-size: 1.1em;
+}
+.campagne__circuit-etat {
+  color: var(--track-texte-doux);
+  font-size: var(--dj-taille-legende);
+}
+.campagne__circuit-meds {
+  display: inline-flex;
+  gap: 3px;
+}
+.campagne__choisi {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.campagne__seuils {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.campagne__seuil {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+}
+@media (max-width: 900px), (max-height: 520px) {
+  .campagne__coupes {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .campagne__grille {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* --- La liste des cibles (en course, à la place de l'objectif) -------------------------------------------------------------------------------------------- */
+#medals.campagne-cibles {
+  flex-direction: column;
+  align-items: stretch;
+  height: auto;
+  gap: 2px;
+  padding: 4px 8px;
+}
+.campagne-cibles__ligne {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: var(--dj-taille-legende);
+}
+.campagne-cibles__nom {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.campagne-cibles__ligne--battue {
+  opacity: 0.5;
+  text-decoration: line-through;
+}
+
+/* --- « Dépassé ! » ------------------------------------------------------------------------------------------------------------------------------------------ */
+.campagne-depasse {
+  position: fixed;
+  left: 50%;
+  top: 34%;
+  transform: translate(-50%, -50%);
+  z-index: var(--z-hud);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: none;
+  text-align: center;
+}
+.campagne-depasse b {
+  font-family: var(--track-police);
+  font-style: italic;
+  font-weight: 900;
+  font-size: clamp(36px, 8vw, 84px);
+  text-transform: uppercase;
+  color: var(--track-texte);
+  text-shadow: 4px 4px 0 var(--track-livree-ombre);
+}
+.campagne-depasse span {
+  font-weight: 700;
+  color: var(--track-texte);
+  text-shadow: 2px 2px 0 var(--track-asphalte);
+}
+.campagne-depasse--joue {
+  animation: campagne-depasse 1.6s ease-out both;
+}
+@keyframes campagne-depasse {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(1.6);
+  }
+  12% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -60%) scale(1);
+  }
+}
+
+/* --- L'arrivée : la médaille qui tombe, la ligne des médailles ---------------------------------------------------------------------------------------------- */
+.campagne-arrivee__med {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.campagne-med {
+  --medaille: var(--track-route);
+  position: relative;
+  width: 64px;
+  height: 84px;
+  flex: none;
+  animation: campagne-med-tombe 0.9s cubic-bezier(0.3, 1.4, 0.5, 1) both;
+}
+.campagne-med--bronze {
+  --medaille: var(--dj-bronze);
+}
+.campagne-med--argent {
+  --medaille: var(--dj-argent);
+}
+.campagne-med--or {
+  --medaille: var(--dj-or);
+}
+.campagne-med--diamant {
+  --medaille: var(--dj-diamant);
+}
+.campagne-med__ruban {
+  position: absolute;
+  left: 20px;
+  top: 0;
+  width: 24px;
+  height: 30px;
+  background: var(--track-livree);
+}
+.campagne-med__disque {
+  position: absolute;
+  left: 2px;
+  bottom: 0;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: var(--medaille);
+  box-shadow: inset 0 -5px 0 var(--track-asphalte), 3px 3px 0 var(--track-asphalte);
+  overflow: hidden;
+}
+.campagne-med__disque::after {
+  content: "";
+  position: absolute;
+  top: -20%;
+  left: -60%;
+  width: 30%;
+  height: 140%;
+  background: var(--dj-blanc);
+  opacity: 0.45;
+  transform: rotate(20deg);
+  animation: campagne-med-reflet 1.4s 0.9s ease-in-out both;
+}
+.campagne-med--aucune .campagne-med__disque {
+  background: transparent;
+  border: var(--dj-trait) dashed var(--track-texte-doux);
+  box-shadow: none;
+}
+.campagne-med--aucune .campagne-med__disque::after,
+.campagne-med--aucune .campagne-med__ruban {
+  display: none;
+}
+.campagne-med__nom {
+  margin: 0;
+  font-family: var(--track-police);
+  font-weight: 800;
+  font-size: 1.4em;
+  text-transform: uppercase;
+}
+@keyframes campagne-med-tombe {
+  0% {
+    opacity: 0;
+    transform: translateY(-120px);
+  }
+  60% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  80% {
+    transform: translateY(-10px);
+  }
+  100% {
+    transform: translateY(0);
+  }
+}
+@keyframes campagne-med-reflet {
+  to {
+    left: 140%;
+  }
+}
+.campagne-arrivee__seuils {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 8px;
+  font-size: var(--dj-taille-legende);
+}
+.campagne-arrivee__seuil {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding-bottom: 2px;
+}
+.campagne-arrivee__seuil--visee {
+  box-shadow: inset 0 -2px 0 var(--track-livree);
+}
+.campagne-arrivee__ouvert {
+  margin: 8px 0 0;
+  font-weight: 700;
+  color: var(--track-livree-texte);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .campagne-depasse--joue,
+  .campagne-med,
+  .campagne-med__disque::after {
+    animation: none;
+  }
+}

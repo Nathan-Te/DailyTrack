@@ -1,12 +1,22 @@
 import { SIM_VERSION } from "@cdj/sim";
 import { DEMO_BASE, LeaderboardApi, apiBase, type ApiResult, type GhostData, type Leaderboard, type LeaderboardSource, type SubmitResult } from "./api";
-import { DemoApi } from "./demo";
 import { Profile, type ChangeCodeResult, type RenameResult } from "@cdj/profile";
 import { getName, getPlayerId, getSubmittedBest, identity, setPlayerId, setSubmittedBest } from "./identity";
 import { ProfileSync } from "./profileSync";
 import { listDayBests, type BestRun } from "./records";
 import { gameStorage } from "./storage";
 import { lireChoix, noterDeblocages } from "./voiture/choix";
+
+/**
+ * Lot TCG4 : le client de démonstration (`?api=demo`, `demo.ts`) chargé à la demande — il n'a rien à faire au premier chargement d'un joueur (budget
+ * `track.horsThree`). Les mêmes appels, qui attendent le morceau : toutes ses réponses sont déjà des promesses.
+ */
+function demoALaDemande(bestOf: ConstructorParameters<typeof import("./demo").DemoApi>[0]): LeaderboardSource {
+  const api = import("./demo").then((d) => new d.DemoApi(bestOf));
+  const source: Record<string, (...a: unknown[]) => Promise<unknown>> = {};
+  for (const k of ["submit", "rename", "leaderboard", "ghost", "me", "checkName", "rotateCode"] as const) source[k] = (...a) => api.then((x) => (x[k] as (...b: unknown[]) => Promise<unknown>)(...a));
+  return source as unknown as LeaderboardSource;
+}
 
 export type GhostMode = "mine" | "first" | "ahead" | "selection" | "off";
 
@@ -48,7 +58,7 @@ export class Online {
     readonly base = apiBase(),
   ) {
     this.demo = base === DEMO_BASE;
-    this.api = base && date && trackId ? (this.demo ? new DemoApi((d) => listDayBests().get(d) ?? null) : new LeaderboardApi(base)) : null;
+    this.api = base && date && trackId ? (this.demo ? demoALaDemande((d) => listDayBests().get(d) ?? null) : new LeaderboardApi(base)) : null;
     this.profileApi = this.api ?? (base && !this.demo ? new LeaderboardApi(base) : null);
     // Rien à synchroniser en démonstration (lecture seule) ni sans serveur.
     this.sync = new ProfileSync({ api: () => (this.demo ? null : this.profileApi), playerId: () => this.playerId, adopt: setPlayerId, storage: gameStorage() });

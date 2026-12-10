@@ -408,6 +408,16 @@
           "apps/web/src/catalogue.course.tutoriel.*.ts",
           "packages/sim/src/tutoriel.ts"
         ]
+      },
+      "track-campagne": {
+        "_": "Lot TCG4 : la campagne (registre figé, écran, fantômes des médailles, textes).",
+        "globs": [
+          "apps/web/src/campagne/**",
+          "apps/web/src/catalogue.course.campagne.*.ts",
+          "packages/sim/src/campagne.ts",
+          "packages/sim/src/campagne-track.json",
+          "packages/sim/src/campagneCircuit.ts"
+        ]
       }
     },
     "specs": {
@@ -653,6 +663,10 @@
       ],
       "tutoriel.spec.ts": [
         "track-tutoriel",
+        "track-coeur"
+      ],
+      "campagne.spec.ts": [
+        "track-campagne",
         "track-coeur"
       ]
     },

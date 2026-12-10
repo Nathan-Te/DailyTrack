@@ -23,6 +23,7 @@ export const fr = {
   "accueil.prochain": "Prochain circuit dans {temps} (minuit, heure de Paris)",
   "accueil.liens": "Autres pages",
   "accueil.archives": "Archives",
+  "accueil.campagne": "Campagne",
   "accueil.reglages": "Réglages",
   "accueil.aide": "Comment jouer",
   "accueil.profil": "Mon profil Du Jour",
