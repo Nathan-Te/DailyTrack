@@ -39,6 +39,7 @@ Posé le 04/11/2026 (lot B1) sur la construction des e2e, polices découpées co
 | `track.steerWheel` | Track | le volant tactile | demande | 3 Ko | 1 801 | 1 199 |
 | `track.steerGyro` | Track | le gyroscope tactile | demande | 6 Ko | 4 558 | 1 442 |
 | `track.touchReglages` | Track | les réglages tactiles | demande | 2 Ko | 848 | 1 152 |
+| `track.bord` | Track | le bord de route vivant à la demande (`bordJeu-`, paliers 2 et 3 ; lot TCG2, ligne posée au lot PCG1) | demande | 5 Ko | 3 995 | 1 005 |
 | `track.polices` | Track | polices | police | 129 Ko | 116 796 | 12 204 |
 | `jump.jsCss` | Jump | JS + CSS du premier chargement | premier | 402 Ko | 382 856 | 19 144 |
 | `jump.anglais` | Jump | catalogue anglais | demande | 8 Ko | 6 299 | 1 701 |

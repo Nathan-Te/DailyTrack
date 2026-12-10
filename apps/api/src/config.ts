@@ -16,7 +16,7 @@ import { lireListeAdresses } from "./adminGoogle";
  *   GIT_SHA, K_REVISION, K_SERVICE : posées par le déploiement / Cloud Run
  *   Lot N1 (panneau d'administration, `/admin/`) : ADMIN_GOOGLE_CLIENT_ID (identifiant client OAuth, public) · ADMIN_EMAILS (secret `cdj-admin-emails` : adresses permises) ·
  *   ADMIN_SESSION_KEY (secret `cdj-admin-session-key`, 32 caractères au moins) · RELEASE_TAG (étiquette `prod-…` de la mise en production) ·
- *   Lot CG0 (mode CrazyGames, service à part) : CRAZYGAMES_JEUX (`jump=<identifiant du jeu sur CrazyGames>`, plusieurs séparés par des virgules : active le mode) ·
+ *   Lot CG0 (mode CrazyGames, service à part) : CRAZYGAMES_JEUX (`jump=<identifiant du jeu sur CrazyGames>`, `track=…` (lot PCG1), plusieurs séparés par des virgules : active le mode) ·
  *   CRAZYGAMES_JWKS_URL (autre adresse des clés : recette et local seulement) · CRAZYGAMES_JWKS_TEST (clés en JSON, **tests locaux et CI seulement — refusée en ligne**)
  *   ADMIN_FAKE_VERIFIER=1 : vérificateur factice, **tests locaux et CI seulement — le serveur refuse de démarrer en production et en recette s'il la voit**
  *
