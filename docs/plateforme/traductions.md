@@ -2,7 +2,7 @@
 
 Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts/traductions.ts`) : ne pas le modifier à la main, modifier les catalogues puis relancer la commande (le test `packages/ui/test/traductions.test.ts` échoue si ce fichier n'est pas à jour). Pour Nathan : toutes les chaînes anglaises, la clé et le français en face, rangées par application puis par écran (le premier mot de la clé). Commencer par les **choix discutables** listés dans `docs/plateforme/lots/lot-I6-finitions.md`.
 
-3288 clés. Les paramètres (`{n}`, `{temps}`…) sont remplacés à l'affichage ; un pluriel s'écrit `one : …` · `other : …`. Les outils internes (`?debug&tune`, administration, galerie des morceaux) restent en français et ne sont pas ici ; les mentions légales anglaises sont une page statique (`apps/portail/legal/`), la page 404 porte les deux langues (`apps/portail/404.html`).
+3287 clés. Les paramètres (`{n}`, `{temps}`…) sont remplacés à l'affichage ; un pluriel s'écrit `one : …` · `other : …`. Les outils internes (`?debug&tune`, administration, galerie des morceaux) restent en français et ne sont pas ici ; les mentions légales anglaises sont une page statique (`apps/portail/legal/`), la page 404 porte les deux langues (`apps/portail/404.html`).
 
 ## Catalogue commun (`@cdj/ui` : composants, noms des jeux, médailles, erreurs du serveur, répliques de Jump)
 
@@ -200,8 +200,6 @@ Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts
 | `erreur.invalid_replay` | Cette partie est illisible : elle n'a pas été comptée. | This game couldn't be read: it wasn't counted. |
 | `erreur.not_finished` | Cette partie n'est pas allée jusqu'au bout. | This game wasn't played to the end. |
 | `erreur.replay_copy` | Cette partie est la copie d'une autre. | This game is a copy of another one. |
-| `erreur.campaign_ghost_copy` | Cette course est la copie d'un fantôme de médaille. | This run is a copy of a medal ghost. |
-| `erreur.unknown_circuit` | Ce circuit n'existe pas. | This circuit doesn't exist. |
 | `erreur.track_mismatch` | Cette partie n'est pas celle du bon jour. | This game isn't the right one for this day. |
 | `erreur.sim_version` | Une nouvelle version du jeu est disponible : recharge la page. | A new version of the game is out: reload the page. |
 | `erreur.version` | Une nouvelle version du jeu est disponible : recharge la page. | A new version of the game is out: reload the page. |
@@ -1414,7 +1412,7 @@ Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts
 | `course.scenario.tutoriel` | Tutoriel | Tutorial |
 | `course.scenario.campagne` | Campagne | Campaign |
 
-### Erreurs (`erreur.*`, `apps/web/src/catalogue.base.*.ts`)
+### Erreurs (`erreur.*`, `apps/web/src/catalogue.base.*.ts`, `apps/web/src/catalogue.course.*.ts`)
 
 | Clé | Français | Anglais |
 |---|---|---|
@@ -1422,6 +1420,7 @@ Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts
 | `erreur.local.timeout` | Le serveur ne répond pas. | The server isn't answering. |
 | `erreur.local.http_error` | Le serveur a répondu par une erreur. | The server answered with an error. |
 | `erreur.local.inconnue` | Quelque chose n'a pas marché. | Something went wrong. |
+| `erreur.campaign_ghost_copy` | Cette course est la copie d'un fantôme de médaille. | This run is a copy of a medal ghost. |
 
 ### fantomes (`fantomes.*`, `apps/web/src/catalogue.course.*.ts`)
 

@@ -67,9 +67,12 @@ describe("catalogues de traduction", () => {
     const codes = Object.keys(CODES_ERREUR).sort();
     expect(codes.length).toBeGreaterThan(40);
     // Lot F2 : les codes des amis sont traduits dans le catalogue des amis (à la demande), pas dans le commun, que le portail charge au premier affichage et dont le budget est au plafond.
-    const traduits = [...Object.keys(CATALOGUE_COMMUN.fr), ...Object.keys(CATALOGUE_AMIS.fr), ...Object.keys(CATALOGUE_RETOURS.fr), ...Object.keys(CATALOGUE_CRAZYGAMES.fr)].filter((k) => k.startsWith("erreur.")).map((k) => k.slice("erreur.".length)).sort();
+    // Lot PCG2 : `campaign_ghost_copy` est traduit dans le catalogue de la campagne de Track (à la demande, `apps/web`), pas dans le commun (budget de Track au plafond).
+    const campagne = (await import(/* @vite-ignore */ join(ROOT, "apps/web/src/catalogue.course.campagne.fr.ts"))) as { fr: Catalogue };
+    const campagneEn = (await import(/* @vite-ignore */ join(ROOT, "apps/web/src/catalogue.course.campagne.en.ts"))) as { en: Catalogue };
+    const traduits = [...Object.keys(campagne.fr).filter((k) => k.startsWith("erreur.")), ...Object.keys(CATALOGUE_COMMUN.fr), ...Object.keys(CATALOGUE_AMIS.fr), ...Object.keys(CATALOGUE_RETOURS.fr), ...Object.keys(CATALOGUE_CRAZYGAMES.fr)].filter((k) => k.startsWith("erreur.")).map((k) => k.slice("erreur.".length)).sort();
     expect(traduits).toEqual(codes);
-    for (const code of codes) for (const l of ["fr", "en"] as const) expect(((CATALOGUE_COMMUN[l] as Catalogue)[`erreur.${code}`] ?? (CATALOGUE_AMIS[l] as Catalogue)[`erreur.${code}`] ?? (CATALOGUE_RETOURS[l] as Catalogue)[`erreur.${code}`] ?? (CATALOGUE_CRAZYGAMES[l] as Catalogue)[`erreur.${code}`]), `${l} ${code}`).toBeTruthy();
+    for (const code of codes) for (const l of ["fr", "en"] as const) expect(((CATALOGUE_COMMUN[l] as Catalogue)[`erreur.${code}`] ?? ((l === "fr" ? campagne.fr : campagneEn.en) as Catalogue)[`erreur.${code}`] ?? (CATALOGUE_AMIS[l] as Catalogue)[`erreur.${code}`] ?? (CATALOGUE_RETOURS[l] as Catalogue)[`erreur.${code}`] ?? (CATALOGUE_CRAZYGAMES[l] as Catalogue)[`erreur.${code}`]), `${l} ${code}`).toBeTruthy();
     expect(readFileSync(chemin, "utf8")).toContain("erreur.<code>");
   });
 });

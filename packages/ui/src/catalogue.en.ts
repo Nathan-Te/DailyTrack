@@ -104,8 +104,6 @@ export const en: Catalogues<typeof CATALOGUE_COMMUN_FR>["en"] = {
   "erreur.invalid_replay": "This game couldn't be read: it wasn't counted.",
   "erreur.not_finished": "This game wasn't played to the end.",
   "erreur.replay_copy": "This game is a copy of another one.",
-  "erreur.campaign_ghost_copy": "This run is a copy of a medal ghost.",
-  "erreur.unknown_circuit": "This circuit doesn't exist.",
   "erreur.track_mismatch": "This game isn't the right one for this day.",
   "erreur.sim_version": "A new version of the game is out: reload the page.",
   "erreur.version": "A new version of the game is out: reload the page.",

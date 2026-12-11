@@ -48,6 +48,8 @@ export const fr = {
   "campagne.classement.titre": "Classement · {nom}",
   "campagne.classement.aria": "Classement du circuit",
   "campagne.classement.total": "Joueurs classés : {total}",
+  // Le code d'erreur du serveur `campaign_ghost_copy` : traduit ici (à la demande, avec la campagne) et non dans le catalogue commun, dont le budget est au plafond ; `catalogues.test.ts` de `@cdj/ui` le compte.
+  "erreur.campaign_ghost_copy": "Cette course est la copie d'un fantôme de médaille.",
   "campagne.classement.vide": "Personne n'est encore classé sur ce circuit.",
   "campagne.classement.toi": "Toi",
   "campagne.classement.absent": "pas fini",

@@ -112,7 +112,7 @@ export function createCampagne(kit: CampagneKit) {
     const body = await kit.platform.readJson(req);
     const playerId = platform.playerIdOf(req.headers.get("x-player-id") ?? body.playerId);
     const place = placeDe(body.circuit);
-    if (!place) throw new HttpError(404, "unknown_circuit", "Circuit inconnu");
+    if (!place) throw new HttpError(404, "not_found", "Circuit inconnu");
     if (typeof body.replay !== "string" || body.replay.length === 0) throw new HttpError(400, "invalid_replay", "Rediffusion manquante");
     await platform.hitAddress(info, "cmp", limits.perClient);
     await platform.hit(await platform.hashKey("p", playerId), limits.perPlayer);
@@ -176,7 +176,7 @@ export function createCampagne(kit: CampagneKit) {
   /** `GET /api/campagne/<circuit>/leaderboard?limit=10` : `{ circuit, participants, top [{ rank, name, ms, medal }], me }`. Les seuils sont ceux du registre : aucun calcul de circuit. */
   async function leaderboard(circuit: string, req: Request, url: URL, info: RequestInfo): Promise<unknown> {
     const place = placeDe(circuit);
-    if (!place) throw new HttpError(404, "unknown_circuit", "Circuit inconnu");
+    if (!place) throw new HttpError(404, "not_found", "Circuit inconnu");
     await platform.readHitAddress(info, "cmpl", CAMPAGNE_LECTURES_PAR_ADRESSE);
     const limit = Math.min(CAMPAGNE_LIGNES_MAX, Math.max(1, Math.floor(Number(url.searchParams.get("limit") ?? 10)) || 10));
     const me = kit.playerOf(req, url, "campagne");
@@ -255,6 +255,6 @@ function decodeURIComponentSure(raw: string): string {
   try {
     return decodeURIComponent(raw);
   } catch {
-    throw new HttpError(404, "unknown_circuit", "Circuit inconnu");
+    throw new HttpError(404, "not_found", "Circuit inconnu");
   }
 }

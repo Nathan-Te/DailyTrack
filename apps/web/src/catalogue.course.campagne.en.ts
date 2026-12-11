@@ -50,6 +50,7 @@ export const en: Catalogues<typeof fr>["en"] = {
   "campagne.classement.titre": "Leaderboard · {nom}",
   "campagne.classement.aria": "Circuit leaderboard",
   "campagne.classement.total": "Players ranked: {total}",
+  "erreur.campaign_ghost_copy": "This run is a copy of a medal ghost.",
   "campagne.classement.vide": "Nobody is ranked on this circuit yet.",
   "campagne.classement.toi": "You",
   "campagne.classement.absent": "not finished",

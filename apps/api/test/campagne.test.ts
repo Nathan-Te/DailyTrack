@@ -81,7 +81,7 @@ describe(`classement des circuits de la campagne (${TEST_DB})`, () => {
     const autre = await t.call("POST", "/api/campagne/submit", { circuit: "1-2", replay: rapide.code, name: "A" }, de(alice));
     expect([autre.status, autre.body.error]).toEqual([409, "track_mismatch"]);
     const inconnu = await t.call("POST", "/api/campagne/submit", { circuit: "9-9", replay: rapide.code }, de(alice));
-    expect([inconnu.status, inconnu.body.error]).toEqual([404, "unknown_circuit"]);
+    expect([inconnu.status, inconnu.body.error]).toEqual([404, "not_found"]);
     const nonFinie = { ...rapide.replay, runs: rapide.replay.runs.slice(0, Math.floor(rapide.replay.runs.length / 2)) };
     const nf = await envoyer(t, alice, encodeReplay(nonFinie));
     expect([nf.status, nf.body.error]).toEqual([422, "not_finished"]);
@@ -135,8 +135,8 @@ describe(`classement des circuits de la campagne (${TEST_DB})`, () => {
     expect(anonyme.body).toMatchObject({ participants: 2, me: null });
     expect(anonyme.body.top).toHaveLength(1);
     expect((await t.call("GET", `/api/campagne/${CIRCUIT}/leaderboard?limit=999`)).body.top).toHaveLength(2);
-    expect((await t.call("GET", "/api/campagne/9-9/leaderboard")).body.error).toBe("unknown_circuit");
-    expect((await t.call("GET", "/api/campagne/%E0%A4%A/leaderboard")).body.error).toBe("unknown_circuit");
+    expect((await t.call("GET", "/api/campagne/9-9/leaderboard")).body.error).toBe("not_found");
+    expect((await t.call("GET", "/api/campagne/%E0%A4%A/leaderboard")).body.error).toBe("not_found");
     // Masquer Alice (action de l'administration) : elle quitte le classement, Bob devient premier.
     await t.db.run("UPDATE players SET hidden = 1 WHERE id = ?", [alice]);
     await t.db.run("UPDATE campaign_runs SET hidden = 1 WHERE player_id = ?", [alice]);

@@ -26,6 +26,9 @@ import {
   type Progression,
   type SuiviDepassement,
 } from "./campagneLogique";
+import type { Online } from "../online";
+import { isValidName, normalizeName } from "../identity";
+import { fNombre, fRang, messageErreur } from "../i18n"; // déjà dans le premier chargement : rien de plus
 import type { EnvoiCircuit } from "./classementCircuit";
 import "./modeCampagne.css";
 import { regle } from "../voiture/choix";
@@ -108,10 +111,8 @@ export interface HoteCampagne {
   creerCadre: (o: { id: string; titreAria: string; retour: "portail" | "jeu"; onRetour?: () => void }) => Cadre;
   fTemps: (ms: number) => string;
   fEcart: (ms: number) => string;
-  fNombre: (n: number) => string;
-  fRang: (n: number) => string;
-  /** Lot PCG2 : le classement des circuits ; `null` : tout reste local. */
-  serveur: ServeurCampagne | null;
+  /** Lot PCG2 : le client du classement (serveur, identité, pseudo) ; le module en fait le `ServeurCampagne` de l'arrivée. */
+  online: Pick<Online, "base" | "demo" | "playerId" | "name" | "rename">;
   nomTheme: (t: ThemeName) => string;
   nomMedaille: (m: Medal) => string;
   stockage: Pick<Storage, "getItem">;
@@ -161,7 +162,7 @@ export interface ControleCampagne {
   depart(meilleurMs: number | null): void;
   image(i: ImageCampagne): void;
   /** L'arrivée : remplit l'écran d'arrivée (le record est déjà enregistré par le jeu). Rend la médaille gagnée (pour le son et le feu d'arrivée). */
-  arrivee(o: { zones: ZonesArrivee; ms: number; ancienMs: number | null; compte: boolean; rejouer: () => void; replay: string | null }): Medal | null;
+  arrivee(o: { zones: ZonesArrivee; ms: number; ancienMs: number | null; rejouer: () => void; replay: string | false }): Medal | null;
   titre(): string;
   etat(): Record<string, unknown>;
 }
@@ -352,6 +353,24 @@ export function monterCampagne(h: HoteCampagne, course: CourseCampagne): Control
   if (h.actionsPause) h.actionsPause.insertBefore(boutonPause, h.avant);
 
   // --- Lot PCG2 : le classement du circuit ---------------------------------------------------------------------------------------------------------------
+  /** Le classement des circuits quand un serveur répond (ni adresse d'API, ni démonstration : `null`, la course reste locale). */
+  function serveur(): ServeurCampagne | null {
+    const o = h.online;
+    if (!o.base || o.demo) return null;
+    return {
+      base: o.base,
+      playerId: () => o.playerId,
+      name: () => o.name,
+      erreur: messageErreur,
+      renommer: async (raw) => {
+        const name = normalizeName(raw);
+        if (!isValidName(name)) return { ok: false, code: "invalid_name" };
+        const r = await o.rename(name, { viaSubmit: true }); // le pseudo part avec la course
+        if (!r.ok) return { ok: false, code: r.code };
+        return { ok: true };
+      },
+    };
+  }
   let panneau: Promise<ReturnType<typeof import("./classementCircuit")["monterPanneau"]>> | null = null;
   /** Le panneau « Classement » (les dix premiers et ta ligne), monté à la première ouverture : le module n'est pas dans le premier chargement. */
   async function ouvrirClassement(srv: ServeurCampagne): Promise<void> {
@@ -360,8 +379,8 @@ export function monterCampagne(h: HoteCampagne, course: CourseCampagne): Control
         t,
         fTemps: h.fTemps,
         fEcart: h.fEcart,
-        fRang: h.fRang,
-        fNombre: h.fNombre,
+        fRang,
+        fNombre,
         creerCadre: h.creerCadre,
         onLangue: h.onLangue,
         nom: course.nom,
@@ -380,7 +399,7 @@ export function monterCampagne(h: HoteCampagne, course: CourseCampagne): Control
         "div",
         { classe: "campagne-place", attrs: { id: "campagne-place", "data-rang": String(r.rank), "data-total": String(r.participants) } },
         el("span", { classe: "campagne-place__legende", texte: t("campagne.place.legende") }),
-        el("span", { classe: ["campagne-place__valeur", "chiffres"], texte: t("campagne.place", { rang: h.fNombre(r.rank), total: h.fNombre(r.participants) }) }),
+        el("span", { classe: ["campagne-place__valeur", "chiffres"], texte: t("campagne.place", { rang: fNombre(r.rank), total: fNombre(r.participants) }) }),
       ),
     );
   }
@@ -462,7 +481,9 @@ export function monterCampagne(h: HoteCampagne, course: CourseCampagne): Control
         if (suivreDepassement(suivis.get(m)!, avancee, a)) depasser(m);
       }
     },
-    arrivee({ zones, ms, ancienMs, compte, rejouer, replay }) {
+    arrivee({ zones, ms, ancienMs, rejouer, replay }) {
+      zones.partage.hidden = true; // pas de ligne à partager pour la campagne
+      const compte = replay !== false; // course comptée = rediffusion fournie
       const avantCourse = prog;
       relire();
       const e = course.entree;
@@ -523,8 +544,8 @@ export function monterCampagne(h: HoteCampagne, course: CourseCampagne): Control
         return b;
       };
       // Lot PCG2 : ta place au classement du circuit (course envoyée si tu as un compte) et le bouton « Classement ».
-      const srv = h.serveur;
-      if (srv && compte && replay) void classer(zones.classement, srv, replay);
+      const srv = serveur();
+      if (srv && replay) void classer(zones.classement, srv, replay);
       else zones.classement.hidden = true;
       const peutSuivre = !!suivante && circuitOuvert(suivante, prog, h.toutOuvert);
       if (peutSuivre) ajouter({ texte: suivante.coupe !== course.place.coupe ? t("campagne.arrivee.coupeSuivante", { n: suivante.coupe + 1 }) : t("campagne.arrivee.suivant"), id: "campagne-suivant", principal: true, onClick: () => h.aller(nomDe(suivante)) });

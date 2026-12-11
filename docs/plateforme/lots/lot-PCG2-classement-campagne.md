@@ -26,7 +26,7 @@ Ressemblance = part des pas dont les quatre commandes sont celles d'un fantôme 
 ## Différences voulues et points pour Nathan
 - **Bancs** : `banc-track.json`, `banc-jump.json`, `banc-tower.json` gagnent 2 lignes chacun, `tempsCampagne: 0` dans la réponse d'effacement (`UPDATE_BANC=1`, rien d'autre ne change) ; `effacement.test.ts` et `docs/plateforme/effacement.md` suivent.
 - **L'e2e est en Régression** (nuit, `main`, bouton de mise en production) : environ 40 s en CI, et le budget de 900 s d'une PR large (`ciZones.test.ts`) n'a pas la marge ; pour l'Essentiel, il faut relever `BUDGET_E2E_S` (décision de Nathan).
-- Premier chargement de Track : **+99 o** (mesuré) ; `track.horsThree` reste sous son plafond. `GET /api/campagne/me` n'est pas encore lu par l'écran de la campagne.
+- Premier chargement de Track : `track.horsThree` mesure 158 993 o pour 159 000 o (**marge de 7 o**, main : 158 828 o) ; pour y tenir, le texte de `campaign_ghost_copy` est dans le catalogue de la campagne (à la demande, `catalogues.test.ts` l'y compte) et le circuit inconnu répond `not_found` ; le plafond n'est pas relevé. `GET /api/campagne/me` n'est pas encore lu par l'écran de la campagne.
 - La campagne n'est visible nulle part sur Du Jour (`?campagne` seulement). En aperçu (`preview`) d'un jeu, l'envoi est refusé comme les autres écritures : la course reste locale.
 
 ## Scénario pour Nathan
