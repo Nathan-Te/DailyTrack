@@ -1,16 +1,15 @@
 // Lot TCG5 — **le menu principal de Daily Track pour CrazyGames** (maquette `docs/crazygames/track/maquettes/`, écran 2) : de grandes tuiles (Campagne, Défi du jour, Salon
-// en direct grisé, Garage, Réglages, Éditeur grisé), le titre « DAILY TRACK » et, au centre, ta voiture (la GT au départ) qui tourne dans la lumière du Garage
-// (`garageStudio.ts`). **Il n'existe que pour CrazyGames** : l'option `menuPrincipal` (`VITE_MENU_PRINCIPAL=1`, le futur build) ou l'adresse d'essai `?menu` ; Du Jour garde son
+// en direct grisé, Garage, Réglages, Éditeur grisé), le titre « DAILY TRACK » et, au centre, ta voiture (la GT au départ) qui tourne, posée sur la route
+// sous le soleil de la scène (aucune lumière de plus : elle recompilerait tous les shaders). **Il n'existe que pour CrazyGames** : l'option `menuPrincipal` (`VITE_MENU_PRINCIPAL=1`, le futur build) ou l'adresse d'essai `?menu` ; Du Jour garde son
 // accueil. Il prend la place de l'accueil (`HomeUi`) : le jeu l'ouvre et le ferme comme lui (`homeOpen`, « Menu » de la pause, fin du tutoriel). **Chargé à la demande**
 // (`import()` de `main.ts`), avec sa feuille et ses textes ; il pose en arrivant la règle des déblocages de CrazyGames (`regleCrazyGames.ts` : la campagne, sur l'appareil).
 // Les outils du jeu lui sont prêtés (comme au Garage) : importés ici, ils changeraient le découpage du premier chargement.
 import { CIRCUITS_PAR_COUPE, COUPES, REGISTRE_CAMPAGNE } from "@cdj/sim";
 import type { Catalogue, Langue, Parametres, el as El } from "@cdj/ui";
-import type { PerspectiveCamera, Scene } from "three";
+import type { PerspectiveCamera } from "three";
 import { cle, lireProgression, placeCourante } from "../campagne/campagneLogique";
 import { en as TEXTES_EN } from "../catalogue.accueil.menu.en";
 import { fr as TEXTES_FR } from "../catalogue.accueil.menu.fr";
-import { creerStudio } from "../garageStudio";
 import type { HomeHost, HomeUi } from "../homeUi";
 import { gameStorage } from "../storage";
 import { VOITURES } from "../voiture/catalogue";
@@ -41,7 +40,6 @@ export interface PlateauMenu {
   voiture: VoitureEnJeu;
   camera: PerspectiveCamera;
   toile: HTMLElement;
-  scene: () => Scene;
 }
 
 export interface MenuUi extends HomeUi {
@@ -68,11 +66,13 @@ export function compteARebours(ms: number): string {
 export function monterMenu(accueil: HomeHost, p: PlateauMenu): MenuUi {
   const { el, t, onLangue, icone } = p.outils;
   regleMenu.relire = () => p.voiture.relire(); // « Essayer » (arrivée de la campagne) : la voiture se montre tout de suite
-  const studio = creerStudio(p.scene);
   let ouvert = false;
   let garageDessus = false;
   let minuterie = 0;
-  const reduit = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const mouvementReduit = matchMedia("(prefers-reduced-motion: reduce)"); // lu une fois : pas une requête par image
+  const reduit = () => mouvementReduit.matches;
+  let zone: { cx: number; cy: number; part: number } | null = null; // la place libre, recalculée au redimensionnement et à l'ouverture
+  window.addEventListener("resize", () => (zone = null));
 
   const racine = el("section", { classe: "menu", attrs: { id: "menu-principal", "aria-labelledby": "menu-titre" } });
   racine.hidden = true;
@@ -122,6 +122,7 @@ export function monterMenu(accueil: HomeHost, p: PlateauMenu): MenuUi {
   const nomVoiture = el("p", { classe: "menu-voiture", attrs: { "aria-live": "polite" } });
 
   function dessiner(): void {
+    zone = null; // les tuiles changent de taille (langue, progression)
     const c = etatCampagne();
     const jour = tuile({ id: "menu-jour", nom: t("menu.jour"), icone: "jour", onClick: () => accueil.playDaily() });
     jour.querySelector(".menu-tuile__texte")!.append(etatJour);
@@ -159,11 +160,10 @@ export function monterMenu(accueil: HomeHost, p: PlateauMenu): MenuUi {
     if (ouvert) dessiner();
   });
 
-  /** Le Garage se pose sur la scène, à la place du menu (il a sa propre lumière) ; à sa fermeture, le jeu appelle `refresh` et le menu revient. */
+  /** Le Garage se pose sur la scène, à la place du menu ; à sa fermeture, le jeu appelle `refresh` et le menu revient. */
   function ouvrirGarage(): void {
     garageDessus = true;
     racine.hidden = true;
-    studio.demonter();
     accueil.openGarage();
   }
 
@@ -202,11 +202,10 @@ export function monterMenu(accueil: HomeHost, p: PlateauMenu): MenuUi {
 
   function cadrer(x: number, y: number, z: number, ms: number): void {
     if (!visible()) return;
-    studio.placer(x, y, z);
     if (!glisse && !reduit() && performance.now() - toucheA > 3000) orbite.lacet += (Math.min(ms, 100) / 1000) * 0.3;
     const W = window.innerWidth;
     const H = window.innerHeight;
-    const libre = zoneLibre();
+    const libre = (zone ??= zoneLibre()); // pas de mise en page forcée à chaque image
     const d = Math.min(13, Math.max(5, 2.6 / Math.max(0.2, libre.part)));
     const ch = Math.cos(orbite.hauteur);
     const cam = p.camera;
@@ -219,7 +218,6 @@ export function monterMenu(accueil: HomeHost, p: PlateauMenu): MenuUi {
   function montrer(): void {
     dessiner();
     racine.hidden = false;
-    studio.monter();
     window.clearInterval(minuterie);
     minuterie = window.setInterval(majJour, 1000);
   }
@@ -236,7 +234,6 @@ export function monterMenu(accueil: HomeHost, p: PlateauMenu): MenuUi {
       garageDessus = false;
       racine.hidden = true;
       window.clearInterval(minuterie);
-      studio.demonter();
       p.camera.clearViewOffset();
     },
     isOpen: () => ouvert,

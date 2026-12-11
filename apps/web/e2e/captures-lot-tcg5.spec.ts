@@ -18,7 +18,7 @@ async function ouvrirMenu(page: Page) {
   await page.goto("/?menu&home=1&debug&api=demo");
   await page.waitForFunction(() => window.__cdj?.ui.home === true, undefined, { timeout: 90_000 });
   await expect(page.locator("#menu-principal")).toBeVisible();
-  await page.waitForTimeout(1500); // la GT a tourné un peu, le studio est allumé
+  await page.waitForTimeout(1500); // la GT a tourné un peu
 }
 
 test.describe("ordinateur", () => {

@@ -1113,8 +1113,7 @@ const pageFigures = (scenario === "figures" || scenario === "sauts" || scenario 
 let garageUi: GarageUi | null = null;
 /** Les outils du jeu prêtés au Garage et au menu (lot TCG5), et ce qu'ils montrent : la voiture, la caméra, la toile, la scène. */
 const outilsJeu = { el: elDuSocle, creerCadre, t, onLangue, ajouterTextes, icone: iconeDeTraces, moteur: sharedRenderer, liberer: releaseThumbnailRenderer };
-// La scène est lue à chaque montage : la qualité automatique la reconstruit après le lancement.
-const plateau = { voiture: garage, camera, toile: renderer.domElement, scene: () => view.scene };
+const plateau = { voiture: garage, camera, toile: renderer.domElement };
 const garageOuvert = () => !!garageUi?.estOuvert();
 async function ouvrirGarage(voir?: string) {
   try {
@@ -2825,7 +2824,8 @@ function frame(now: number) {
   if (hudSpeed.dataset.level !== speedLevelNow) hudSpeed.dataset.level = speedLevelNow; // jaune, orange puis rouge au-delà de la pointe
   updateEffects();
   // Accueil ouvert : la scène tourne derrière, mais à 30 images par seconde (20 sur téléphone) : c'est un décor, pas une course.
-  const homeSkip = homeOpen && !mesureEnCours() && lastHomeRender > 0 && now - lastHomeRender < (touchMode ? 48 : 31); // lot 45 : pas pendant la mesure
+  // Lot TCG5 : le menu et le Garage tournent autour de la voiture, de près : 20 images par seconde s'y voient saccader, ils restent à 30.
+  const homeSkip = homeOpen && !mesureEnCours() && lastHomeRender > 0 && now - lastHomeRender < (touchMode && !homeUi.cadrer && !garageOuvert() ? 48 : 31); // lot 45 : pas pendant la mesure
   if (!manual && !homeSkip) {
     // pas à pas (outil de test) : pas de rendu, seulement la simulation et l'interface
     const t0 = performance.now();

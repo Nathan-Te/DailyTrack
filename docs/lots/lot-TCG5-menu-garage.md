@@ -14,7 +14,7 @@ Sur l'aperçu de la PR : **`/track/?menu&tutoriel`** › passer le tutoriel › 
   - **Réglages** ;
   - **Éditeur** : grisée, « Bientôt disponible ».
 
-  Au centre, la voiture choisie tourne dans le studio du Garage (`garageStudio.ts`, désormais partagé), et le doigt la fait tourner. Les plaques de la course s'effacent ; le plein écran reste, en haut à droite. Il y a les marges de l'iPhone, une mise en page pour le téléphone en paysage et en portrait, et les textes en français et en anglais (`catalogue.accueil.menu.*.ts`). **Pas d'Échap** : dans la pause, « Accueil de Track » devient **« Menu »**. La fin du tutoriel dit « Aller au menu » et y mène.
+  Au centre, la voiture choisie tourne, posée sur la route, et le doigt la fait tourner. Les plaques de la course s'effacent ; le plein écran reste, en haut à droite. Il y a les marges de l'iPhone, une mise en page pour le téléphone en paysage et en portrait, et les textes en français et en anglais (`catalogue.accueil.menu.*.ts`). **Pas d'Échap** : dans la pause, « Accueil de Track » devient **« Menu »**. La fin du tutoriel dit « Aller au menu » et y mène.
 - **Les déblocages de CrazyGames** : la table `DEBLOCAGES_CRAZYGAMES` (`packages/sim/src/garageCrazyGames.ts`) est à côté de `DEBLOCAGES`, qui ne change pas.
   - La GT (« Moray ») et la civile sont offertes ; **la GT est choisie au premier lancement**.
   - Les autres voitures se gagnent en finissant les coupes 1 à 6 et 8, plus 10 Diamants pour la proto.
@@ -34,8 +34,10 @@ Sur l'aperçu de la PR : **`/track/?menu&tutoriel`** › passer le tutoriel › 
 
 ## Retour de Nathan sur l'aperçu (Garage sur téléphone)
 - **Cartes écrasées** : sous la règle de CrazyGames, la condition (« Finir la coupe 2 · 0/5 ») passe sur sa ligne, au-dessus du cadenas et des cases (`garage-progres--condition`). Du Jour garde « 2/10 » à droite des cases.
-- **Garage lent, qualité au plus bas** (décision de Nathan : « poser la voiture sur la route, pas besoin de ce plateau ») : le plateau miroir est **retiré** (`Reflector`, voile, liseré ; lot 40c). Il redessinait la scène, et la qualité automatique, qui mesure sur le menu, tombait au plus bas. Restent les deux lumières de présentation. Les deux lignes de `docs/regles/web/` qui décrivent le plateau (`garage-lot-41.md`, `voiture-lots-40-40b-40c-et-42.md`) sont en zone partagée : à mettre à jour par un lot de la plateforme.
-- **Défaut corrigé au passage** (introduit par ce lot) : le Garage et le menu recevaient la scène du démarrage. Une reconstruction par la qualité automatique laissait alors le studio dans l'ancienne scène. Désormais, la scène est lue à chaque montage, et le studio suit quand elle change.
+- **Garage lent, qualité au plus bas** (décision de Nathan : « poser la voiture sur la route, pas besoin de ce plateau ») : le plateau miroir est **retiré** (`Reflector`, voile, liseré ; lot 40c), il redessinait la scène. Les deux lignes de `docs/regles/web/` qui le décrivent (`garage-lot-41.md`, `voiture-lots-40-40b-40c-et-42.md`) sont en zone partagée : à mettre à jour par un lot de la plateforme.
+- **« L'accueil et le Garage rament » — mesures** (Chromium sans tête, 890 × 400, rendu logiciel) : par image, menu, Garage, accueil et course coûtent pareil (≈ 220 k triangles, 36 à 38 appels). Le vrai coût venait des **deux lumières du studio** (`garageStudio.ts`, lot 40c) : une lumière de plus change la clé de **tous** les shaders, donc 9 programmes recompilés à l'ouverture du Garage (écran figé **1,9 s → 0,65 s** sans elles) et au départ en course depuis le menu (**1,66 s → 0,19 s**) ; elles alourdissaient aussi chaque pixel de la scène pendant la mesure de la qualité automatique, faite sur le menu. **Studio supprimé** : la voiture est éclairée par le soleil de la scène, comme en course (Du Jour aussi). Un test unitaire interdit toute lumière au menu et au Garage.
+- **Cadence** : l'accueil est rendu à 20 images/s sur téléphone ; le menu et le Garage, qui tournent de près autour de la voiture, saccadaient. Ils passent à **30 images/s** régulières (une image sur deux à 60 Hz). Le menu ne relit plus la mise en page à chaque image (place libre gardée jusqu'au redimensionnement), ni `matchMedia`.
+- **Non mesurable ici** : le processeur graphique d'un téléphone (le rendu logiciel n'en dit rien) ; à confirmer sur l'appareil de Nathan.
 
 ## Tests
 - **Unitaires** :
@@ -57,9 +59,9 @@ Sur l'aperçu de la PR : **`/track/?menu&tutoriel`** › passer le tutoriel › 
 | ![](img/lot-TCG5-garage.jpg) | ![](img/lot-TCG5-arrivee.jpg) |
 
 ## Budgets
-Mesures de `node scripts/budgets.mjs` après le lot. Le premier chargement `track.horsThree` est à **158 826 o** : +116 o par rapport à `main` (158 710), pour un plafond de 159 000, soit une marge de 174 o. Ce surcoût vient de la règle `regle.r` de `choix.ts`, de `cadrer` dans la boucle d'image et de l'import du menu. Autres lignes du premier chargement : `track.jsCss` 305 042, `track.admin` 12 854, `track.anglais` 8 395.
+Mesures de `node scripts/budgets.mjs` après le lot. Le premier chargement `track.horsThree` est à **158 815 o** : +105 o par rapport à `main` (158 710), pour un plafond de 159 000, soit une marge de 185 o. Ce surcoût vient de la règle `regle.r` de `choix.ts`, de `cadrer` dans la boucle d'image et de l'import du menu. Autres lignes du premier chargement : `track.jsCss` 305 031, `track.admin` 12 853, `track.anglais` 8 394.
 
-Le menu est un morceau à la demande, qui n'entre jamais dans le premier chargement : `menu-*.js` pèse 3 673 o et `menu-*.css` 1 575 o, une fois compressés. Le studio du Garage (`garageStudio-*.js`) est sorti du morceau du Garage et partagé entre les deux.
+Le menu est un morceau à la demande, qui n'entre jamais dans le premier chargement : `menu-*.js` pèse 3 652 o et `menu-*.css` 1 581 o, une fois compressés. Le studio du Garage (`garageStudio.ts`) est supprimé.
 
 ## Laissé à Nathan
 - **La ligne de budget `track.menu`** : morceau `menu-*.js` + `menu-*.css`, 5 248 o compressés, plafond proposé de 8 Ko. `scripts/budgets.mjs` est partagé : c'est à un lot de la plateforme de l'ajouter.

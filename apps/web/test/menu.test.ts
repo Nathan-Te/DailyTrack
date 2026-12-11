@@ -78,24 +78,14 @@ describe("la manette", () => {
   });
 });
 
-describe("studio du Garage : sans plateau, il suit la scène courante (retour de Nathan, lot TCG5)", () => {
-  it("ne pose que deux lumières (plus de plateau miroir) et passe dans la nouvelle scène quand la qualité la reconstruit", async () => {
-    const { DirectionalLight, Mesh, Scene } = await import("three");
-    const { creerStudio } = await import("../src/garageStudio");
-    let courante = new Scene();
-    const premiere = courante;
-    const studio = creerStudio(() => courante);
-    studio.monter();
-    expect(premiere.children).toHaveLength(1);
-    const objets: unknown[] = [];
-    premiere.children[0]!.traverse((o) => objets.push(o));
-    expect(objets.filter((o) => o instanceof Mesh)).toHaveLength(0);
-    expect(objets.filter((o) => o instanceof DirectionalLight)).toHaveLength(2);
-    courante = new Scene();
-    studio.placer(0, 0, 0);
-    expect(premiere.children).toHaveLength(0);
-    expect(courante.children).toHaveLength(1);
-    studio.demonter();
-    expect(courante.children).toHaveLength(0);
+describe("menu et Garage : aucune lumière de plus (retour de Nathan, lot TCG5)", () => {
+  // Une lumière ajoutée à la scène change la clé de tous les shaders : chaque matériau se recompile à l'ouverture du Garage
+  // (mesuré : 9 programmes, l'écran figé 1,9 s au lieu de 0,65 s) et au départ en course depuis le menu ; la voiture est posée sur la route, sous le soleil de la scène.
+  it("ni le menu ni le Garage ne créent de lumière ni de plateau", async () => {
+    const { readFileSync } = await import("node:fs");
+    for (const f of ["../src/menu/menu.ts", "../src/garage.ts"]) {
+      const source = readFileSync(new URL(f, import.meta.url), "utf8");
+      expect(source, f).not.toMatch(/\b(Directional|Point|Spot|Hemisphere|Ambient|RectArea)Light\b|Reflector|garageStudio/);
+    }
   });
 });

@@ -109,7 +109,7 @@ test("Du Jour sans `?menu` ni `?campagne` : ni menu, ni campagne, rien de leurs 
   const morceaux: string[] = [];
   page.on("request", (r) => {
     const nom = new URL(r.url()).pathname.split("/").pop() ?? "";
-    if (/^(menu|modeCampagne|campagne|campagneLogique|garageStudio)-/.test(nom)) morceaux.push(nom);
+    if (/^(menu|modeCampagne|campagne|campagneLogique)-/.test(nom)) morceaux.push(nom);
   });
   await page.goto(`/?home=1&debug&api=${encodeURIComponent(API)}`);
   await page.waitForFunction(() => window.__cdj?.ui.home === true, undefined, { timeout: 30_000 });

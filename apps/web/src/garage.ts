@@ -14,14 +14,13 @@
 // ils changeaient le découpage des morceaux du premier chargement (mesuré : +500 o, la compression par fichier se perd ; voir le README du lot).
 import { avancement, etatGarage, type EtatVoiture, type ProgresGarage } from "@cdj/sim";
 import type { Catalogue, Langue, Parametres, el as El } from "@cdj/ui";
-import type { PerspectiveCamera, Scene, WebGLRenderer } from "three";
+import type { PerspectiveCamera, WebGLRenderer } from "three";
 import type { ApiResult } from "@cdj/profile";
 import type { GarageStatut } from "./api";
 import type { Cadre, OptionsCadre } from "./cadre";
 import { en as textesEn } from "./catalogue.base.garage.en";
 import { fr as textesFr } from "./catalogue.base.garage.fr";
 import "./garage.css";
-import { creerStudio, type Studio } from "./garageStudio";
 import { vignetteMotif } from "./garageMotifs";
 import { enSilhouette, vignette } from "./garageVignettes";
 import { VOITURES, VOITURE_DEFAUT, ficheVoiture, type FicheVoiture } from "./voiture/catalogue";
@@ -65,8 +64,6 @@ export interface GarageHost {
   /** La caméra de la scène (le Garage la pose autour de la voiture) et la toile où l'on glisse le doigt. */
   camera: PerspectiveCamera;
   toile: HTMLElement;
-  /** La scène courante du jeu : le Garage y pose sa lumière de présentation (lot 40c), retirée à sa fermeture. Sans elle, rien. */
-  scene?: () => Scene;
   /** Le Garage s'est fermé (le jeu reprend l'écran du dessous : accueil, pause, arrivée). */
   ferme(): void;
 }
@@ -95,7 +92,6 @@ export function monterGarage(host: GarageHost): GarageUi {
   let regardee = VOITURE_DEFAUT;
   let generation = 0;
   const images = new Map<string, string | null>();
-  const studio: Studio | null = host.scene ? creerStudio(host.scene) : null;
 
   const cadre = creerCadre({ id: "garage", titreAria: "garage.aria", retour: "jeu", onRetour: () => fermer(), haut: true });
   cadre.racine.classList.add("garage");
@@ -316,7 +312,8 @@ export function monterGarage(host: GarageHost): GarageUi {
   const orbite = { lacet: 2.4, hauteur: 0.28, recul: 1 };
   let glisse: { id: number; x: number; y: number } | null = null;
   let toucheA = 0; // dernier geste (la rotation lente s'arrête 4 s)
-  const reduit = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const mouvementReduit = matchMedia("(prefers-reduced-motion: reduce)"); // lu une fois : pas une requête par image
+  const reduit = () => mouvementReduit.matches;
   host.toile.addEventListener("pointerdown", (e) => {
     if (!ouvert) return;
     glisse = { id: e.pointerId, x: e.clientX, y: e.clientY };
@@ -362,7 +359,6 @@ export function monterGarage(host: GarageHost): GarageUi {
 
   function cadrer(x: number, y: number, z: number, ms: number) {
     const cam = host.camera;
-    studio?.placer(x, y, z);
     if (!glisse && !reduit() && performance.now() - toucheA > 4000) orbite.lacet += (Math.min(ms, 100) / 1000) * 0.25;
     const W = window.innerWidth;
     const H = window.innerHeight;
@@ -400,7 +396,6 @@ export function monterGarage(host: GarageHost): GarageUi {
     toucheA = 0;
     render();
     cadre.racine.hidden = false;
-    studio?.monter();
     void chargerVignettes();
     const g = generation;
     void lireStatut().then((s) => {
@@ -424,7 +419,6 @@ export function monterGarage(host: GarageHost): GarageUi {
     host.voiture.apercu(null);
     host.voiture.relire();
     host.camera.clearViewOffset();
-    studio?.demonter();
     cadre.racine.hidden = true;
     host.ferme();
     // Le cadre est créé au premier clic : `suivreDialogue` n'a pas vu ce qui l'ouvrait ; on rend le focus nous-mêmes (il ne touche pas un focus déjà posé).
