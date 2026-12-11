@@ -65,10 +65,8 @@ export interface GarageHost {
   /** La caméra de la scène (le Garage la pose autour de la voiture) et la toile où l'on glisse le doigt. */
   camera: PerspectiveCamera;
   toile: HTMLElement;
-  /** La scène du jeu : le Garage y pose sa lumière de présentation et son plateau (lot 40c), retirés à sa fermeture. Sans elle, rien. */
+  /** La scène courante du jeu : le Garage y pose sa lumière de présentation (lot 40c), retirée à sa fermeture. Sans elle, rien. */
   scene?: () => Scene;
-  /** Lot TCG5 : le plateau reflète la voiture (faux au palier 1 : un plateau sombre, sans reflet). */
-  reflet?: () => boolean;
   /** Le Garage s'est fermé (le jeu reprend l'écran du dessous : accueil, pause, arrivée). */
   ferme(): void;
 }
@@ -97,7 +95,7 @@ export function monterGarage(host: GarageHost): GarageUi {
   let regardee = VOITURE_DEFAUT;
   let generation = 0;
   const images = new Map<string, string | null>();
-  const studio: Studio | null = host.scene ? creerStudio(host.scene, { voiture: () => host.voiture.voiture.group, reflet: host.reflet }) : null;
+  const studio: Studio | null = host.scene ? creerStudio(host.scene) : null;
 
   const cadre = creerCadre({ id: "garage", titreAria: "garage.aria", retour: "jeu", onRetour: () => fermer(), haut: true });
   cadre.racine.classList.add("garage");

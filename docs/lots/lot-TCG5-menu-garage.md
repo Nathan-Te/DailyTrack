@@ -34,10 +34,7 @@ Sur l'aperçu de la PR : **`/track/?menu&tutoriel`** › passer le tutoriel › 
 
 ## Retour de Nathan sur l'aperçu (Garage sur téléphone)
 - **Cartes écrasées** : sous la règle de CrazyGames, la condition (« Finir la coupe 2 · 0/5 ») passe sur sa ligne, au-dessus du cadenas et des cases (`garage-progres--condition`). Du Jour garde « 2/10 » à droite des cases.
-- **Garage lent** : le plateau miroir (`Reflector`) redessinait **tout le circuit** une image sur trois, alors que seule la voiture s'y voit sous le voile.
-  - Le reflet ne dessine plus que la voiture et les lumières (`cacherSaufVoiture`).
-  - Au palier 1, il n'y a plus de reflet du tout : le plateau est un disque sombre.
-  - Mesuré en rendu logiciel, au palier maximal : de 50 à 43 appels de dessin par image au Garage, de 45 à 37 au menu. Une mesure sur un vrai téléphone reste à faire : ce rendu ne reproduit pas son GPU.
+- **Garage lent, qualité au plus bas** (décision de Nathan : « poser la voiture sur la route, pas besoin de ce plateau ») : le plateau miroir est **retiré** (`Reflector`, voile, liseré ; lot 40c). Il redessinait la scène, et la qualité automatique, qui mesure sur le menu, tombait au plus bas. Restent les deux lumières de présentation. Les deux lignes de `docs/regles/web/` qui décrivent le plateau (`garage-lot-41.md`, `voiture-lots-40-40b-40c-et-42.md`) sont en zone partagée : à mettre à jour par un lot de la plateforme.
 - **Défaut corrigé au passage** (introduit par ce lot) : le Garage et le menu recevaient la scène du démarrage. Une reconstruction par la qualité automatique laissait alors le studio dans l'ancienne scène. Désormais, la scène est lue à chaque montage, et le studio suit quand elle change.
 
 ## Tests
@@ -60,7 +57,7 @@ Sur l'aperçu de la PR : **`/track/?menu&tutoriel`** › passer le tutoriel › 
 | ![](img/lot-TCG5-garage.jpg) | ![](img/lot-TCG5-arrivee.jpg) |
 
 ## Budgets
-Mesures de `node scripts/budgets.mjs` après le lot. Le premier chargement `track.horsThree` est à **158 863 o** : +153 o par rapport à `main` (158 710), pour un plafond de 159 000, soit une marge de 137 o. Ce surcoût vient de la règle `regle.r` de `choix.ts`, de `cadrer` dans la boucle d'image et de l'import du menu. Autres lignes du premier chargement : `track.jsCss` 305 091, `track.js` 292 520, `track.admin` 12 854, `track.anglais` 8 395.
+Mesures de `node scripts/budgets.mjs` après le lot. Le premier chargement `track.horsThree` est à **158 826 o** : +116 o par rapport à `main` (158 710), pour un plafond de 159 000, soit une marge de 174 o. Ce surcoût vient de la règle `regle.r` de `choix.ts`, de `cadrer` dans la boucle d'image et de l'import du menu. Autres lignes du premier chargement : `track.jsCss` 305 042, `track.admin` 12 854, `track.anglais` 8 395.
 
 Le menu est un morceau à la demande, qui n'entre jamais dans le premier chargement : `menu-*.js` pèse 3 673 o et `menu-*.css` 1 575 o, une fois compressés. Le studio du Garage (`garageStudio-*.js`) est sorti du morceau du Garage et partagé entre les deux.
 

@@ -1113,8 +1113,8 @@ const pageFigures = (scenario === "figures" || scenario === "sauts" || scenario 
 let garageUi: GarageUi | null = null;
 /** Les outils du jeu prêtés au Garage et au menu (lot TCG5), et ce qu'ils montrent : la voiture, la caméra, la toile, la scène. */
 const outilsJeu = { el: elDuSocle, creerCadre, t, onLangue, ajouterTextes, icone: iconeDeTraces, moteur: sharedRenderer, liberer: releaseThumbnailRenderer };
-// La scène est lue à chaque montage (la qualité automatique la reconstruit après le lancement) ; pas de reflet du plateau au palier 1 (lot TCG5 : le Garage ramait sur téléphone).
-const plateau = { voiture: garage, camera, toile: renderer.domElement, scene: () => view.scene, reflet: () => reconstructeur.palier() !== "P1" };
+// La scène est lue à chaque montage : la qualité automatique la reconstruit après le lancement.
+const plateau = { voiture: garage, camera, toile: renderer.domElement, scene: () => view.scene };
 const garageOuvert = () => !!garageUi?.estOuvert();
 async function ouvrirGarage(voir?: string) {
   try {
