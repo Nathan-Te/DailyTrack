@@ -18,7 +18,7 @@ Sur l'aperçu de la PR : **`/track/?menu&salonMinutes=2&robots`** › tuile « L
 
 ## Vérifié
 - `test/salonRobots.test.ts` : robots identiques sur deux instances du module, aux temps tous différents ; le contrôleur ne demande ni n'envoie aucun robot ; cinq voitures au plus ; fusion du classement.
-- `apps/api/test/crazygamesTrack.test.ts` (SQLite) : le Salon répond, le Garage et le planning restent en 404, invité / jeton d'un autre jeu / pseudo du corps. **La passe libSQL n'a pas été lancée ici** (elle demande `sqld`) : c'est la CI.
+- `apps/api/test/crazygamesTrack.test.ts` (SQLite) : le Salon répond, le Garage et le planning restent en 404, invité / jeton d'un autre jeu / pseudo du corps. `npm run verifier` en local est vert, libSQL compris (1 056 s).
 - e2e en local : `lobby.spec.ts` (Régression, 17 s), `menu.spec.ts` (tuile active) et `salon.spec.ts` (Du Jour inchangé) verts. Typecheck, build, budgets, `npm run consignes`, `fiches`, `traductions` verts.
 - Budget : premier chargement de Track **+25 o** hors three.js (158 912 o, plafond 159 000 : marge de 88 o) ; `main.ts` n'a pas bougé (l'option est lue dans `bootSalon`, le module de l'habillage est à la demande). Fil du Salon : 38 821 o (plafond 39 Ko).
 
