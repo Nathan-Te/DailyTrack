@@ -19,10 +19,10 @@ Chargé quand on lit un fichier de `apps/web`. Le jeu affiche ce que calcule `pa
 **Règle : le rendu ne modifie jamais un résultat de sim ; la télémétrie est en lecture seule.** Tout est dans `apps/web` ; `packages/sim` n'a pas bougé (golden inchangés). **Lot Q1 : le choix de « Qualité graphique » fait foi ; le régulateur (`QualityGovernor`) ne décide de la scène qu'en Auto, et sur le travail de rendu par image, jamais sur l'intervalle seul (un appareil bridé à 30 images/s n'est pas lent).** → « Scène » ci-dessous et `docs/plateforme/bridage-30-images.md`. **→ Détail : [docs/regles/web/rendu-effets-et-sons-lot-9.md](../../docs/regles/web/rendu-effets-et-sons-lot-9.md)**
 
 ## Sensations de course (lot TCG1)
-**Présentation seule** (grand décompte, portiques vert / rouge, écart en grand, série, ralenti de l'arrivée, coup de champ de vision, flou du super turbo, foule) ; dosage `?debug&fx`, réglage « Réduire les effets ». **→ Détail : [docs/regles/web/sensations-de-course-lot-tcg1.md](../../docs/regles/web/sensations-de-course-lot-tcg1.md)**
+**Présentation seule** (décompte, portiques, écart, série, ralenti, champ de vision, flou, foule) ; dosage `?debug&fx`, réglage « Réduire les effets ». **→ Détail : [docs/regles/web/sensations-de-course-lot-tcg1.md](../../docs/regles/web/sensations-de-course-lot-tcg1.md)**
 
-## Tutoriel, campagne, menu de CrazyGames (TCG3 à TCG5)
-`?tutoriel`, `?campagne` : **ni classés ni envoyés** (tutoriel : ni enregistré) ; `?menu` (option `menuPrincipal`) : la GT au départ, voitures gagnées dans la campagne. **→ Détail : [tutoriel](../../docs/track/tutoriel-lot-tcg3.md), [campagne](../../docs/track/campagne-lot-tcg4.md), [menu](../../docs/track/menu-lot-tcg5.md)**
+## Tutoriel, campagne, menu (TCG3 à TCG5)
+`?tutoriel`, `?campagne` : **ni classés ni envoyés** (tutoriel : ni enregistré). **→ [tutoriel](../../docs/track/tutoriel-lot-tcg3.md), [campagne](../../docs/track/campagne-lot-tcg4.md), [menu](../../docs/track/menu-lot-tcg5.md)**
 
 ## Graphismes, ambiance et caméras (lot 23)
 **Règle : rendu seul, `packages/sim` n'a pas bougé** (golden et versions inchangés). **→ Détail : [docs/regles/web/graphismes-ambiance-et-cameras-lot-23.md](../../docs/regles/web/graphismes-ambiance-et-cameras-lot-23.md)**
