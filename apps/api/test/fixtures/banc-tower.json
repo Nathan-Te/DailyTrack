@@ -3359,6 +3359,7 @@
    "pseudo": "Nouveau",
    "tempsDailyTrack": 0,
    "coursesSalon": 0,
+   "tempsCampagne": 0,
    "essaisDailyJump": 0,
    "viesDailyJump": 0,
    "partiesDailyTower": 1
@@ -3376,6 +3377,7 @@
    "pseudo": "Nouveau",
    "tempsDailyTrack": 0,
    "coursesSalon": 0,
+   "tempsCampagne": 0,
    "essaisDailyJump": 0,
    "viesDailyJump": 0,
    "partiesDailyTower": 1

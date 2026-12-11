@@ -1,5 +1,5 @@
 import { declareFrozenGenerators } from "@cdj/jump-sim";
-import { dailyCircuit, replayTicks, type PaletteName, type ThemeName } from "@cdj/sim";
+import { campagneCircuit, dailyCircuit, encodeReplay, replayTicks, type PaletteName, type ThemeName } from "@cdj/sim";
 import { trackInputs } from "./copies";
 import { computeJumpDay } from "./jump";
 import type { GameDefinition } from "./games";
@@ -13,7 +13,8 @@ import type { ExecuteurRejeu } from "./jeux/fil";
 /** Ce que demande le serveur : le niveau de Jump d'un jour (avec son fichier figé s'il y en a un), ou le circuit de Track d'un jour (variante et thème du planning). */
 export type DemandeNiveau =
   | { jeu: "jump"; day: number; fige: unknown; generateurs: Readonly<Record<string, number>> }
-  | { jeu: "track"; day: number; variante: number; theme: ThemeName | null };
+  | { jeu: "track"; day: number; variante: number; theme: ThemeName | null }
+  | { jeu: "campagne"; coupe: number; circuit: number };
 
 /** Le circuit de Track, sans l'objet `Track` (reconstruit par `parseTrack(trackId, spec)`) : ce qui traverse le fil. */
 export interface CircuitCalcule {
@@ -28,7 +29,10 @@ export interface CircuitCalcule {
   repli: boolean;
 }
 
-export type ReponseNiveau = ReturnType<typeof computeJumpDay> | CircuitCalcule;
+/** Lot PCG2 : un circuit de la campagne refait depuis le registre figé, avec la course du pilote (une référence publique de l'anti-copie : `copieFantome.ts`), encodée. `null` : le générateur ne le retrouve pas. */
+export type CircuitCampagneCalcule = { trackId: string; spec: string; pilote: string } | null;
+
+export type ReponseNiveau = ReturnType<typeof computeJumpDay> | CircuitCalcule | CircuitCampagneCalcule;
 
 /** Le calcul, pur et synchrone (le fil l'appelle ; le repli aussi). */
 export function calculerNiveau(d: DemandeNiveau): ReponseNiveau {
@@ -36,6 +40,10 @@ export function calculerNiveau(d: DemandeNiveau): ReponseNiveau {
     // Le thème d'un jour de Jump dépend de ce que le serveur a appris des niveaux figés (`declareFrozenGenerators`, un état du module : le fil n'a pas celui du fil principal) : il part avec la demande.
     declareFrozenGenerators(d.generateurs);
     return computeJumpDay(d.day, d.fige);
+  }
+  if (d.jeu === "campagne") {
+    const c = campagneCircuit({ coupe: d.coupe, circuit: d.circuit });
+    return c ? { trackId: c.track.id, spec: c.spec, pilote: encodeReplay(c.authorReplay) } : null;
   }
   const c = dailyCircuit(d.day, d.variante, d.theme);
   return {

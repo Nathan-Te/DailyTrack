@@ -21,7 +21,7 @@ export const RETRAIT_REDIFFUSION_JOURS = 30;
 const JOUR_MS = 86_400_000;
 
 /** Les refus d'une rediffusion à l'envoi (comptés « rediffusions refusées » quand ils viennent d'une route d'envoi). */
-export const CODES_REDIFFUSION_REFUSEE: readonly string[] = ["invalid_replay", "sim_version", "track_mismatch", "not_finished", "replay_copy", "version", "not_daily", "invalid_level"];
+export const CODES_REDIFFUSION_REFUSEE: readonly string[] = ["invalid_replay", "sim_version", "track_mismatch", "not_finished", "replay_copy", "campaign_ghost_copy", "version", "not_daily", "invalid_level"];
 
 /**
  * Lot D2 (C1) — **les refus par cause.** Le tableau de bord additionnait huit codes qui n'ont pas la même gravité (D1) : un onglet resté ouvert pendant une mise en production n'est pas un écart de
@@ -41,6 +41,7 @@ export const CAUSE_DES_CODES: Readonly<Record<string, Cause>> = {
   invalid_replay: "invalide",
   not_finished: "invalide",
   replay_copy: "invalide",
+  campaign_ghost_copy: "invalide",
   invalid_level: "invalide",
   rate_limited: "limites",
   busy: "limites",

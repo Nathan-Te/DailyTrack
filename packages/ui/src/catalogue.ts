@@ -116,6 +116,8 @@ const fr = {
   "erreur.invalid_replay": "Cette partie est illisible : elle n'a pas été comptée.",
   "erreur.not_finished": "Cette partie n'est pas allée jusqu'au bout.",
   "erreur.replay_copy": "Cette partie est la copie d'une autre.",
+  "erreur.campaign_ghost_copy": "Cette course est la copie d'un fantôme de médaille.",
+  "erreur.unknown_circuit": "Ce circuit n'existe pas.",
   "erreur.track_mismatch": "Cette partie n'est pas celle du bon jour.",
   "erreur.sim_version": "Une nouvelle version du jeu est disponible : recharge la page.",
   "erreur.version": "Une nouvelle version du jeu est disponible : recharge la page.",

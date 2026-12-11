@@ -1083,6 +1083,26 @@ if (campagne && campagneMod) {
       creerCadre,
       fTemps,
       fEcart,
+      fNombre: (n) => fNombre(n),
+      fRang,
+      // Lot PCG2 : le classement des circuits de la campagne, quand un serveur répond ; sans serveur (ni adresse d'API, ni démonstration), la course reste locale.
+      serveur:
+        online.base && !online.demo
+          ? {
+              base: online.base,
+              playerId: () => online.playerId,
+              name: () => online.name,
+              renommer: async (raw) => {
+                const name = normalizeName(raw);
+                if (!isValidName(name)) return { ok: false, code: "invalid_name" };
+                const r = await online.rename(name, { viaSubmit: true }); // le pseudo part avec la course
+                if (!r.ok) return { ok: false, code: r.code };
+                settingsPanel?.sync();
+                return { ok: true };
+              },
+              erreur: messageErreur,
+            }
+          : null,
       nomTheme,
       nomMedaille: (m) => nomMedaille(traducteurDuSocle(), typeDeMedaille(m)),
       stockage: gameStorage(),
@@ -1971,10 +1991,10 @@ function finishRun() {
   // Le résultat : le temps en grand, puis le badge de record et l'écart (réglages modifiés : rien n'est enregistré).
   zones.resultat.append(tempsEnGrand(ms));
   if (!counted) zones.resultat.append(badgeEtEcart({ texte: t(voitureEssai && !tunedRun ? "arrivee.voitureEssai" : "arrivee.reglagesModifies") }));
-  // Lot TCG4 : l'arrivée de la campagne (la médaille qui tombe, « Nouveau record ! », Suivant / Rejouer / Menu) ; ni classement ni partage, rien n'est envoyé.
+  // Lot TCG4 : l'arrivée de la campagne (la médaille qui tombe, « Nouveau record ! », Suivant / Rejouer / Menu), sans partage. Lot PCG2 : la course part au classement du circuit quand le joueur a un compte.
   if (campagneCtl) {
-    zones.classement.hidden = zones.partage.hidden = true;
-    campagneCtl.arrivee({ zones, ms, ancienMs: previousBest?.ms ?? null, compte: counted, rejouer: () => startAttempt() });
+    zones.partage.hidden = true;
+    campagneCtl.arrivee({ zones, ms, ancienMs: previousBest?.ms ?? null, compte: counted, rejouer: () => startAttempt(), replay: counted ? encodeReplay(session.toReplay()) : null });
   } else {
     if (isRecord) zones.resultat.append(badgeEtEcart(previousBest ? { badge: t("arrivee.recordNouveau"), ton: "ok", ecartMs: ms - previousBest.ms } : { badge: t("arrivee.premierTemps"), ton: "ok" }));
     else if (counted) zones.resultat.append(badgeEtEcart({ texte: t("arrivee.recordActuel", { temps: fTemps(best!.ms) }), ecartMs: ms - best!.ms }));

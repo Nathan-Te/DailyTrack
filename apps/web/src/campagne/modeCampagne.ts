@@ -26,14 +26,16 @@ import {
   type Progression,
   type SuiviDepassement,
 } from "./campagneLogique";
+import type { EnvoiCircuit } from "./classementCircuit";
 import "./modeCampagne.css";
 import { regle } from "../voiture/choix";
 
 // Lot TCG4 — **la campagne** (`?campagne`, l'option `campagne` du futur build CrazyGames) : 8 coupes de 5 circuits figés (`campagne-track.json`, `@cdj/sim`), l'écran des
 // coupes (médailles, verrous, temps des médailles), la course avec les **fantômes des médailles** (« Dépassé ! » / “Overtake!”, la liste des cibles), et l'arrivée (la
-// médaille qui tombe, « Nouveau record ! », Rejouer / Suivant / Menu). Chargé à la demande (`import()` de `main.ts`) : rien au premier écran de Du Jour. **Rien n'est envoyé
-// au serveur** (le classement par circuit viendra après le lot PCG1) ; la progression est lue dans les records du navigateur (`cdj:best:campagne-…`, données de jeu : le
-// « Nouveau départ » les efface). Les outils du jeu sont prêtés par `main.ts` (comme au tutoriel) pour ne pas changer le découpage du premier chargement.
+// médaille qui tombe, « Nouveau record ! », Rejouer / Suivant / Menu). Chargé à la demande (`import()` de `main.ts`) : rien au premier écran de Du Jour. **Lot PCG2 : l'arrivée envoie
+// la course au serveur quand le joueur a un compte (un pseudo) et que le serveur répond** — le classement du circuit (« #87 / 4 102 ») et le bouton « Classement » (`classementCircuit.ts`,
+// à la demande) ; sans serveur, hors ligne ou refusé, le temps reste celui de l'appareil. La progression, elle, est lue dans les records du navigateur (`cdj:best:campagne-…`, données
+// de jeu : le « Nouveau départ » les efface). Les outils du jeu sont prêtés par `main.ts` (comme au tutoriel) pour ne pas changer le découpage du premier chargement.
 
 export const TEXTES_CAMPAGNE = { fr: TEXTES_FR, en: TEXTES_EN };
 
@@ -82,6 +84,22 @@ export async function chargerCampagne(valeur: string | null, toutOuvert: boolean
 
 type ElSocle = typeof import("@cdj/ui")["el"];
 
+/** Lot PCG2 : ce que le jeu sait du serveur et du joueur, prêté à l'arrivée (`null` sans serveur : la course reste locale). L'identifiant secret ne sort jamais d'ici que dans l'en-tête de l'appel. */
+export interface ServeurCampagne {
+  base: string;
+  playerId(): string;
+  /** Le pseudo du joueur ; `null` : pas encore de compte, l'arrivée le demande. */
+  name(): string | null;
+  /** Choisit le pseudo (vérifié par le serveur, gardé ; il part avec la course). */
+  renommer(raw: string): Promise<{ ok: true } | { ok: false; code: string }>;
+  /** Le texte d'un code d'erreur du serveur (`messageErreur`). */
+  erreur(code: string): string;
+}
+
+/** Une réponse du serveur, comme `ApiResult` de `@cdj/profile`. */
+type Reponse<T> = { ok: true; data: T } | { ok: false; status: number; code: string };
+export type { EnvoiCircuit };
+
 /** Les outils du jeu prêtés au module. */
 export interface HoteCampagne {
   el: ElSocle;
@@ -90,6 +108,10 @@ export interface HoteCampagne {
   creerCadre: (o: { id: string; titreAria: string; retour: "portail" | "jeu"; onRetour?: () => void }) => Cadre;
   fTemps: (ms: number) => string;
   fEcart: (ms: number) => string;
+  fNombre: (n: number) => string;
+  fRang: (n: number) => string;
+  /** Lot PCG2 : le classement des circuits ; `null` : tout reste local. */
+  serveur: ServeurCampagne | null;
   nomTheme: (t: ThemeName) => string;
   nomMedaille: (m: Medal) => string;
   stockage: Pick<Storage, "getItem">;
@@ -139,7 +161,7 @@ export interface ControleCampagne {
   depart(meilleurMs: number | null): void;
   image(i: ImageCampagne): void;
   /** L'arrivée : remplit l'écran d'arrivée (le record est déjà enregistré par le jeu). Rend la médaille gagnée (pour le son et le feu d'arrivée). */
-  arrivee(o: { zones: ZonesArrivee; ms: number; ancienMs: number | null; compte: boolean; rejouer: () => void }): Medal | null;
+  arrivee(o: { zones: ZonesArrivee; ms: number; ancienMs: number | null; compte: boolean; rejouer: () => void; replay: string | null }): Medal | null;
   titre(): string;
   etat(): Record<string, unknown>;
 }
@@ -329,6 +351,77 @@ export function monterCampagne(h: HoteCampagne, course: CourseCampagne): Control
   majBouton();
   if (h.actionsPause) h.actionsPause.insertBefore(boutonPause, h.avant);
 
+  // --- Lot PCG2 : le classement du circuit ---------------------------------------------------------------------------------------------------------------
+  let panneau: Promise<ReturnType<typeof import("./classementCircuit")["monterPanneau"]>> | null = null;
+  /** Le panneau « Classement » (les dix premiers et ta ligne), monté à la première ouverture : le module n'est pas dans le premier chargement. */
+  async function ouvrirClassement(srv: ServeurCampagne): Promise<void> {
+    panneau ??= import("./classementCircuit").then((m) =>
+      m.monterPanneau({
+        t,
+        fTemps: h.fTemps,
+        fEcart: h.fEcart,
+        fRang: h.fRang,
+        fNombre: h.fNombre,
+        creerCadre: h.creerCadre,
+        onLangue: h.onLangue,
+        nom: course.nom,
+        lire: () => m.lireClassement(srv.base, srv.playerId(), course.nom),
+        erreur: srv.erreur,
+      }),
+    );
+    (await panneau).ouvrir();
+  }
+
+  /** La place affichée à l'arrivée : « #87 / 4 102 » (les nombres au format de la langue). */
+  function dessinerPlace(box: HTMLElement, r: EnvoiCircuit): void {
+    box.hidden = false;
+    box.replaceChildren(
+      el(
+        "div",
+        { classe: "campagne-place", attrs: { id: "campagne-place", "data-rang": String(r.rank), "data-total": String(r.participants) } },
+        el("span", { classe: "campagne-place__legende", texte: t("campagne.place.legende") }),
+        el("span", { classe: ["campagne-place__valeur", "chiffres"], texte: t("campagne.place", { rang: h.fNombre(r.rank), total: h.fNombre(r.participants) }) }),
+      ),
+    );
+  }
+
+  /** Envoie la course quand le joueur a un compte (un pseudo) ; sinon le pseudo est demandé. Rien ne casse : hors ligne ou refusé, le temps reste celui de l'appareil. */
+  async function classer(box: HTMLElement, srv: ServeurCampagne, replay: string): Promise<void> {
+    const note = (texte: string, ton = "") => el("div", { classe: `status ${ton}`.trim(), texte });
+    box.hidden = false;
+    const envoyer = async (): Promise<void> => {
+      box.replaceChildren(note(t("campagne.place.envoi")));
+      let r: Reponse<EnvoiCircuit>;
+      try {
+        const m = await import("./classementCircuit");
+        r = await m.envoyerCourse(srv.base, srv.playerId(), course.nom, replay, srv.name());
+      } catch {
+        r = { ok: false, status: 0, code: "network" };
+      }
+      if (r.ok) return dessinerPlace(box, r.data);
+      if (r.code === "name_taken") return demanderPseudo(r.code);
+      if (r.status === 0 || r.status >= 429 || r.code === "timeout") return void box.replaceChildren(note(t("campagne.place.local")));
+      box.replaceChildren(note(t("campagne.place.refuse", { detail: srv.erreur(r.code) }), "error"));
+    };
+    const demanderPseudo = (probleme?: string): void => {
+      const champ = el("input", { classe: "champ", attrs: { type: "text", maxlength: "20", autocomplete: "off", id: "campagne-pseudo", "aria-label": t("arrivee.pseudo.placeholder"), placeholder: t("arrivee.pseudo.placeholder") } }) as HTMLInputElement;
+      const ok = el("button", { classe: ["dj-bouton", "dj-bouton--track"], attrs: { type: "submit" }, texte: t("campagne.place.pseudo.ok") });
+      const erreur = el("div", { classe: "status error", texte: probleme ? srv.erreur(probleme) : "" });
+      const form = el("form", { classe: "campagne-pseudo" }, el("p", { classe: "note", texte: t("campagne.place.pseudo") }), champ, ok, erreur);
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        ok.disabled = true;
+        const r = await srv.renommer(champ.value);
+        if (r.ok) return void envoyer();
+        ok.disabled = false;
+        erreur.textContent = srv.erreur(r.code);
+      });
+      box.replaceChildren(form);
+    };
+    if (srv.name()) await envoyer();
+    else demanderPseudo();
+  }
+
   h.onLangue(() => {
     majBouton();
     dessinerCibles();
@@ -369,7 +462,7 @@ export function monterCampagne(h: HoteCampagne, course: CourseCampagne): Control
         if (suivreDepassement(suivis.get(m)!, avancee, a)) depasser(m);
       }
     },
-    arrivee({ zones, ms, ancienMs, compte, rejouer }) {
+    arrivee({ zones, ms, ancienMs, compte, rejouer, replay }) {
       const avantCourse = prog;
       relire();
       const e = course.entree;
@@ -429,9 +522,14 @@ export function monterCampagne(h: HoteCampagne, course: CourseCampagne): Control
         zones.actions.append(b);
         return b;
       };
+      // Lot PCG2 : ta place au classement du circuit (course envoyée si tu as un compte) et le bouton « Classement ».
+      const srv = h.serveur;
+      if (srv && compte && replay) void classer(zones.classement, srv, replay);
+      else zones.classement.hidden = true;
       const peutSuivre = !!suivante && circuitOuvert(suivante, prog, h.toutOuvert);
       if (peutSuivre) ajouter({ texte: suivante.coupe !== course.place.coupe ? t("campagne.arrivee.coupeSuivante", { n: suivante.coupe + 1 }) : t("campagne.arrivee.suivant"), id: "campagne-suivant", principal: true, onClick: () => h.aller(nomDe(suivante)) });
       ajouter({ texte: t("campagne.arrivee.rejouer"), id: "campagne-rejouer", principal: !peutSuivre, classe: "restart", onClick: rejouer });
+      if (srv) ajouter({ texte: t("campagne.classement"), id: "campagne-classement-bouton", onClick: () => void ouvrirClassement(srv) });
       ajouter({ texte: t("campagne.arrivee.menu"), id: "finish-home", onClick: () => h.aller(null) });
       return medaille;
     },

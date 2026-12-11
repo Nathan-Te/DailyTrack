@@ -18,7 +18,7 @@ curl -sS -X POST https://playdujour.com/api/admin/effacer \
   -d "{\"code\":\"$CODE\"}"
 ```
 
-- **Tu dois voir** `{"essai":true,"pseudo":"…","tempsDailyTrack":12,"coursesSalon":0,"essaisDailyJump":4,"viesDailyJump":30,"partiesDailyTower":2}` : le pseudo et ce qui serait effacé. Vérifie que le pseudo est bien celui que le joueur dit avoir.
+- **Tu dois voir** `{"essai":true,"pseudo":"…","tempsDailyTrack":12,"coursesSalon":0,"tempsCampagne":0,"essaisDailyJump":4,"viesDailyJump":30,"partiesDailyTower":2}` : le pseudo et ce qui serait effacé. Vérifie que le pseudo est bien celui que le joueur dit avoir.
 - `404 unknown_player` : aucun profil sur le serveur pour ce code (le joueur n'a jamais envoyé de temps) — rien à effacer chez nous ; dis-lui d'effacer les données du site dans son navigateur.
 - `410 code_revoked` : le code a été remplacé (« Changer mon code ») ; demande-lui le code **actuel**.
 - `400 invalid_code` : code mal copié. `401` : jeton faux (10 échecs en 10 minutes bloquent l'adresse).
