@@ -2,7 +2,7 @@
 
 Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts/traductions.ts`) : ne pas le modifier à la main, modifier les catalogues puis relancer la commande (le test `packages/ui/test/traductions.test.ts` échoue si ce fichier n'est pas à jour). Pour Nathan : toutes les chaînes anglaises, la clé et le français en face, rangées par application puis par écran (le premier mot de la clé). Commencer par les **choix discutables** listés dans `docs/plateforme/lots/lot-I6-finitions.md`.
 
-3271 clés. Les paramètres (`{n}`, `{temps}`…) sont remplacés à l'affichage ; un pluriel s'écrit `one : …` · `other : …`. Les outils internes (`?debug&tune`, administration, galerie des morceaux) restent en français et ne sont pas ici ; les mentions légales anglaises sont une page statique (`apps/portail/legal/`), la page 404 porte les deux langues (`apps/portail/404.html`).
+3287 clés. Les paramètres (`{n}`, `{temps}`…) sont remplacés à l'affichage ; un pluriel s'écrit `one : …` · `other : …`. Les outils internes (`?debug&tune`, administration, galerie des morceaux) restent en français et ne sont pas ici ; les mentions légales anglaises sont une page statique (`apps/portail/legal/`), la page 404 porte les deux langues (`apps/portail/404.html`).
 
 ## Catalogue commun (`@cdj/ui` : composants, noms des jeux, médailles, erreurs du serveur, répliques de Jump)
 
@@ -1166,6 +1166,21 @@ Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts
 | `campagne.arrivee.coupeSuivante` | Suivant : coupe {n} | Next: Cup {n} |
 | `campagne.arrivee.suivant` | Suivant | Next |
 | `campagne.arrivee.menu` | Menu | Menu |
+| `campagne.place.legende` | Classement du circuit | Circuit leaderboard |
+| `campagne.place` | #{rang} / {total} | #{rang} / {total} |
+| `campagne.place.envoi` | Envoi du temps… | Sending your time… |
+| `campagne.place.local` | Hors ligne : ton temps reste sur cet appareil. | Offline: your time stays on this device. |
+| `campagne.place.pseudo` | Choisis un pseudo pour entrer au classement du circuit. | Pick a nickname to join the circuit leaderboard. |
+| `campagne.place.pseudo.ok` | Entrer au classement | Join the leaderboard |
+| `campagne.place.refuse` | Ce temps n'a pas été classé : {detail} | This time wasn't ranked: {detail} |
+| `campagne.classement` | Classement | Leaderboard |
+| `campagne.classement.titre` | Classement · {nom} | Leaderboard · {nom} |
+| `campagne.classement.aria` | Classement du circuit | Circuit leaderboard |
+| `campagne.classement.total` | Joueurs classés : {total} | Players ranked: {total} |
+| `campagne.classement.vide` | Personne n'est encore classé sur ce circuit. | Nobody is ranked on this circuit yet. |
+| `campagne.classement.toi` | Toi | You |
+| `campagne.classement.absent` | pas fini | not finished |
+| `campagne.classement.erreur` | Classement indisponible pour le moment. | The leaderboard isn't available right now. |
 
 ### Commandes (`commandes.*`, `apps/web/src/catalogue.reglages.*.ts`)
 
@@ -1397,7 +1412,7 @@ Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts
 | `course.scenario.tutoriel` | Tutoriel | Tutorial |
 | `course.scenario.campagne` | Campagne | Campaign |
 
-### Erreurs (`erreur.*`, `apps/web/src/catalogue.base.*.ts`)
+### Erreurs (`erreur.*`, `apps/web/src/catalogue.base.*.ts`, `apps/web/src/catalogue.course.*.ts`)
 
 | Clé | Français | Anglais |
 |---|---|---|
@@ -1405,6 +1420,7 @@ Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts
 | `erreur.local.timeout` | Le serveur ne répond pas. | The server isn't answering. |
 | `erreur.local.http_error` | Le serveur a répondu par une erreur. | The server answered with an error. |
 | `erreur.local.inconnue` | Quelque chose n'a pas marché. | Something went wrong. |
+| `erreur.campaign_ghost_copy` | Cette course est la copie d'un fantôme de médaille. | This run is a copy of a medal ghost. |
 
 ### fantomes (`fantomes.*`, `apps/web/src/catalogue.course.*.ts`)
 

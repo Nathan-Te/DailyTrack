@@ -261,7 +261,7 @@ export const CHEMINS_HERITES: Readonly<Record<string, readonly string[]>> = {
 };
 /** Les tables d'un jeu qui ne commencent pas par `<id>_` : celles de Track, avant la règle (le serveur de DailyTrack est le plus ancien). */
 export const TABLES_HERITEES: Readonly<Record<string, readonly string[]>> = {
-  track: ["results", "circuits", "planning", "garage_choices", "salon_runs", "salon_sessions", "salon_circuits", "salon_presence", "salon_throttle"],
+  track: ["results", "circuits", "planning", "garage_choices", "campaign_runs", "salon_runs", "salon_sessions", "salon_circuits", "salon_presence", "salon_throttle"],
 };
 /** Le préfixe de stockage d'un jeu quand ce n'est pas `<id>:` : `cdj:` est celui de Track et de la plateforme (l'identité commune y vit). */
 export const PREFIXES_HERITES: Readonly<Record<string, string>> = { track: "cdj:" };

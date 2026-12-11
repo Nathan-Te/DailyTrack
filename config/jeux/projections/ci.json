@@ -505,6 +505,11 @@
             "track-campagne",
             "track-coeur"
           ],
+          "campagne-classement.spec.ts": [
+            "track-campagne",
+            "api-track",
+            "api-coeur"
+          ],
           "menu.spec.ts": [
             "track-menu",
             "track-campagne",
@@ -517,6 +522,7 @@
           "admin.spec.ts",
           "air.spec.ts",
           "cameras.spec.ts",
+          "campagne-classement.spec.ts",
           "decor.spec.ts",
           "demo.spec.ts",
           "figures.spec.ts",

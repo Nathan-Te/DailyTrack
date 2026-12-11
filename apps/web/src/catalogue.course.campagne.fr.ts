@@ -36,4 +36,22 @@ export const fr = {
   "campagne.arrivee.coupeSuivante": "Suivant : coupe {n}",
   "campagne.arrivee.suivant": "Suivant",
   "campagne.arrivee.menu": "Menu",
+  // Lot PCG2 : le classement de chaque circuit (la place à l'arrivée, le bouton « Classement », ses dix premiers).
+  "campagne.place.legende": "Classement du circuit",
+  "campagne.place": "#{rang} / {total}",
+  "campagne.place.envoi": "Envoi du temps…",
+  "campagne.place.local": "Hors ligne : ton temps reste sur cet appareil.",
+  "campagne.place.pseudo": "Choisis un pseudo pour entrer au classement du circuit.",
+  "campagne.place.pseudo.ok": "Entrer au classement",
+  "campagne.place.refuse": "Ce temps n'a pas été classé : {detail}",
+  "campagne.classement": "Classement",
+  "campagne.classement.titre": "Classement · {nom}",
+  "campagne.classement.aria": "Classement du circuit",
+  "campagne.classement.total": "Joueurs classés : {total}",
+  // Le code d'erreur du serveur `campaign_ghost_copy` : traduit ici (à la demande, avec la campagne) et non dans le catalogue commun, dont le budget est au plafond ; `catalogues.test.ts` de `@cdj/ui` le compte.
+  "erreur.campaign_ghost_copy": "Cette course est la copie d'un fantôme de médaille.",
+  "campagne.classement.vide": "Personne n'est encore classé sur ce circuit.",
+  "campagne.classement.toi": "Toi",
+  "campagne.classement.absent": "pas fini",
+  "campagne.classement.erreur": "Classement indisponible pour le moment.",
 };

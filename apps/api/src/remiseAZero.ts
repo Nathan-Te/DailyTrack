@@ -19,6 +19,7 @@ export const TABLES_VIDEES: Readonly<Record<string, string>> = {
   rate: "compteurs de débit (empreintes d'adresses et d'identifiants)",
   results: "DailyTrack : meilleurs temps, rediffusions (fantômes), places finales, voiture de chaque course (lot 51)",
   garage_choices: "DailyTrack : le choix de voiture de chaque joueur (voiture, couleur, motif, teinte du motif ; lot 51)",
+  campaign_runs: "DailyTrack, campagne (lot PCG2) : le meilleur temps de chaque joueur sur chaque circuit de la campagne (le temps seulement, jamais la rediffusion)",
   salon_runs: "Salon : courses de la session en cours (avec la voiture de chacune, lot 51)",
   salon_sessions: "Salon : versions de classement des sessions",
   salon_circuits: "Salon : circuits de session (cache, sessions du moment)",

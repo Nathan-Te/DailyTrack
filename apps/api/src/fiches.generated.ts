@@ -64,6 +64,10 @@ export const FICHES_SERVEUR = [
         "sort": "videe"
       },
       {
+        "nom": "campaign_runs",
+        "sort": "videe"
+      },
+      {
         "nom": "salon_runs",
         "sort": "videe"
       },

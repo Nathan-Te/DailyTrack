@@ -54,11 +54,12 @@ describe(`le calcul du niveau dans un fil (${TEST_DB})`, () => {
         ...["2026-10-30", "2026-11-04", "2026-11-12", "2026-12-01"].map((d) => ({ jeu: "jump" as const, day: D(d), fige: undefined, generateurs })),
         ...["2026-10-14", "2026-11-12", "2026-12-01"].map((d) => ({ jeu: "track" as const, day: D(d), variante: 0, theme: null })),
         { jeu: "track", day: D("2026-11-12"), variante: 2, theme: null },
+        { jeu: "campagne", coupe: 0, circuit: 0 }, // lot PCG2 : un circuit de la campagne, refait depuis le registre
       ];
       for (const d of demandes) {
         const a = await fil.rejouer(d);
         const b = await principal.rejouer(d);
-        expect(a, `${d.jeu} ${d.day}`).toEqual(b);
+        expect(a, `${d.jeu} ${"day" in d ? d.day : `${d.coupe + 1}-${d.circuit + 1}`}`).toEqual(b);
         expect(a).toEqual(calculerNiveau(d));
       }
     } finally {

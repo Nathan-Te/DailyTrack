@@ -44,11 +44,20 @@ export interface JetonCG {
 /**
  * Lot PCG1 — **les routes servies d'un jeu dont les routes ne sont pas sous son propre préfixe.** Track (code `cdj` au registre) garde ses routes historiques sous `/api` ;
  * en mode CrazyGames il n'en sert que le **Daily Challenge** : le circuit du jour (`GET /api/day/<date>`), l'envoi (`POST /api/submit`), le classement d'un jour
- * (`/leaderboard`) et ses fantômes (`/ghost`, `/run/<ref>`). Tout le reste de Track (Salon, Garage, planning, administration, profil) répond 404, **avant** la lecture du jeton.
+ * (`/leaderboard`) et ses fantômes (`/ghost`, `/run/<ref>`), et (lot PCG2) **le classement des circuits de la campagne** (`POST /api/campagne/submit`, `GET /api/campagne/me`, `GET /api/campagne/<circuit>/leaderboard`). Tout le reste de Track (Salon, Garage, planning, administration, profil) répond 404, **avant** la lecture du jeton.
  * Un jeu absent de cette liste (Jump : `/api/jump/…`) sert toutes ses routes. Clé : le nom du jeu dans `CRAZYGAMES_JEUX` (son site).
  */
 export const ROUTES_CRAZYGAMES: Readonly<Record<string, readonly RegExp[]>> = {
-  track: [/^\/api\/submit$/, /^\/api\/day\/[^/]+$/, /^\/api\/day\/[^/]+\/(?:leaderboard|ghost)$/, /^\/api\/day\/[^/]+\/run\/[^/]+$/],
+  track: [
+    /^\/api\/submit$/,
+    /^\/api\/day\/[^/]+$/,
+    /^\/api\/day\/[^/]+\/(?:leaderboard|ghost)$/,
+    /^\/api\/day\/[^/]+\/run\/[^/]+$/,
+    // Lot PCG2 : le classement de chaque circuit de la campagne (l'envoi, le classement d'un circuit, mes temps).
+    /^\/api\/campagne\/submit$/,
+    /^\/api\/campagne\/me$/,
+    /^\/api\/campagne\/[^/]+\/leaderboard$/,
+  ],
 };
 
 export interface ConfigCrazyGames {
