@@ -40,6 +40,8 @@ export interface SalonRow {
   gap: number;
   /** Vrai pour la ligne du joueur qui interroge. */
   mine?: boolean;
+  /** Lot TCG6 : un robot du Live Lobby (`salonRobots.ts`) — ajouté par le jeu, jamais par le serveur. */
+  robot?: true;
 }
 
 export interface SalonBoard {

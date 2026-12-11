@@ -189,7 +189,7 @@ body:has(#menu-principal:not([hidden])) #menu > :not(#btn-fullscreen) {
   box-shadow: 0 2px 0 var(--track-livree-ombre);
 }
 
-/* Grisée (Salon en direct, Éditeur) : en pointillé, le texte adouci ; on ne peut pas la toucher. */
+/* Grisée (Live Lobby sans serveur, Éditeur) : en pointillé, le texte adouci ; on ne peut pas la toucher. */
 .menu-tuile--grisee {
   border-style: dashed;
   box-shadow: none;

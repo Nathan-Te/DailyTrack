@@ -30,14 +30,14 @@ test("tutoriel → menu → Garage → campagne : finir le 1-1", async ({ page }
   expect(new URL(page.url()).searchParams.has("menu")).toBe(true);
   await page.waitForFunction(() => window.__cdj?.ui.home === true, undefined, { timeout: 30_000 });
 
-  // Le menu : le titre, les six tuiles (Salon en direct et Éditeur grisés), la GT au départ ; l'accueil de Du Jour n'est pas là.
+  // Le menu : le titre, les six tuiles (seul l'Éditeur est grisé : le Live Lobby est actif depuis le lot TCG6), la GT au départ ; l'accueil de Du Jour n'est pas là.
   const menu = page.locator("#menu-principal");
   await expect(menu).toBeVisible();
   await expect(page.locator("#home")).toBeHidden();
   await expect(menu.locator(".menu-titre")).toHaveText(/Daily\s*Track/i);
   await expect(page.locator("#menu-campagne")).toContainText(/Coupe 1 · .+ — circuit 1\/5/);
   await expect(page.locator("#menu-jour")).toContainText(/·/);
-  await expect(page.locator("#menu-salon")).toBeDisabled();
+  await expect(page.locator("#menu-salon")).toBeEnabled(); // lot TCG6 : le Live Lobby est actif
   await expect(page.locator("#menu-editeur")).toBeDisabled();
   await expect(page.locator("#menu-garage")).toContainText("2 / 10 voitures");
   await expect(menu.locator(".menu-voiture b")).toHaveText("Moray");

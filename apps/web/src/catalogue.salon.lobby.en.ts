@@ -1,0 +1,21 @@
+// Lot TCG6 — le Live Lobby de Daily Track (CrazyGames), en anglais : voir `catalogue.salon.lobby.fr.ts`. Mêmes clés, mêmes paramètres, mêmes pluriels (`packages/ui/test/catalogues.test.ts`).
+export const en = {
+  "lobby.robot.nom": "Bot {nom}",
+  "lobby.live": "LIVE",
+  "lobby.compte": "Session ends in",
+  "lobby.joueurs": { one: "{n} racer", other: "{n} racers" },
+  "lobby.podium.titre": "Session podium",
+  "lobby.nom": "Live Lobby",
+  "lobby.circuit": "Live Lobby {heure} · {theme}",
+  "lobby.boot.sansServeur": "The Live Lobby needs the server",
+  "lobby.boot.sansSalon": "The Live Lobby needs the server (this API has no Live Lobby)",
+  "lobby.boot.injoignable": "Live Lobby unreachable: {raison}",
+  "lobby.classement.chargement": "Live Lobby {heure} · loading the leaderboard…",
+  "lobby.classement.vide": "Live Lobby {heure} · no time yet",
+  "lobby.classement.titre": "Live Lobby {heure} · {classes} · {presents}",
+  "lobby.partage.titre": "Live Lobby {heure}",
+  "lobby.arrivee.accueil": "Menu",
+  "lobby.arrivee.pseudo": "Pick a name to enter the Live Lobby leaderboard",
+  "lobby.podium.fin": "Live Lobby {heure} · over",
+  "lobby.podium.aria": "Live Lobby results",
+};

@@ -11,7 +11,7 @@ const feuilles = readdirSync(SRC).filter((f) => f.endsWith(".css"));
 
 describe("feuilles de style de DailyTrack", () => {
   it("les feuilles du jeu existent (lot 41 : `garage.css`, chargée avec le Garage ; lot N2 : `annonce.css`, chargée avec le message en direct ; lot 52 : `steer*.css`, chargées avec leur mode de direction ; lot 55 : `fantomes.css`, chargée avec le choix des fantômes ; lot F2 : `amisClassement.css`, chargée avec le filtre « Amis » ; `adminTrack.css` : la page d'administration)", () => {
-    expect(feuilles.sort()).toEqual(["accueil.css", "adminTrack.css", "amisClassement.css", "annonce.css", "arrivee.css", "fantomes.css", "garage.css", "hud.css", "interface.css", "reglages.css", "salon.css", "steerGyro.css", "steerSlider.css", "steerWheel.css", "tactile.css"]);
+    expect(feuilles.sort()).toEqual(["accueil.css", "adminTrack.css", "amisClassement.css", "annonce.css", "arrivee.css", "fantomes.css", "garage.css", "hud.css", "interface.css", "lobby.css", "reglages.css", "salon.css", "steerGyro.css", "steerSlider.css", "steerWheel.css", "tactile.css"]);
   });
 
   for (const f of feuilles) {

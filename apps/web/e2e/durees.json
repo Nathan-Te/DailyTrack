@@ -71,6 +71,7 @@
     "tutoriel.spec.ts": 60,
     "campagne.spec.ts": 45,
     "campagne-classement.spec.ts": 40,
+    "lobby.spec.ts": 20,
     "menu.spec.ts": 100
   },
   "essentiel": {

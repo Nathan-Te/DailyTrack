@@ -49,6 +49,8 @@ export interface DemoSalonOptions {
   engine: SalonEngine;
   /** Circuit d'une session (mis en cache par l'appelant) : c'est lui qui rejoue les courses du joueur. */
   circuit(session: number): Promise<LoadedSalonCircuit | null>;
+  /** Lot TCG6 : un Salon sans joueur fictif (le Live Lobby : les robots, calculés par le jeu, remplissent la piste). */
+  sansPilotes?: boolean;
 }
 
 export class DemoSalonApi implements SalonApi {
@@ -75,7 +77,7 @@ export class DemoSalonApi implements SalonApi {
   private data(session: number): SessionData {
     let d = this.sessions.get(session);
     if (!d) {
-      d = { plan: demoPlan(session, this.o.sessionMs), computed: new Map(), mine: new Map(), version: 1, signature: "", pumping: false };
+      d = { plan: this.o.sansPilotes ? [] : demoPlan(session, this.o.sessionMs), computed: new Map(), mine: new Map(), version: 1, signature: "", pumping: false };
       this.sessions.set(session, d);
       void this.pump(session, d);
     }
