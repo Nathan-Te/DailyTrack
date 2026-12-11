@@ -125,6 +125,16 @@
 .garage-voiture__etat .garage-progres {
   flex: 1;
 }
+/* Lot TCG5 (menu de CrazyGames) : la condition entière (« Finir la coupe 3 · 2/5 ») passe sur sa ligne, au-dessus du cadenas et des cases ; elle ne se coupe qu'entre deux mots. */
+.garage-progres--condition {
+  flex-wrap: wrap;
+  row-gap: 2px;
+}
+.garage-progres--condition .garage-progres__texte {
+  order: -1;
+  flex: 1 0 100%;
+  overflow-wrap: normal;
+}
 .garage-progres__case {
   flex: 1;
   height: 6px;

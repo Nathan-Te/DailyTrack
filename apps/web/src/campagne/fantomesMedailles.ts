@@ -34,6 +34,30 @@ export function couleurMedaille(m: Medal): number {
   return hex ? parseInt(hex[1]!, 16) : 0xffffff;
 }
 
+/** Distance (m, au sol) en deçà de laquelle deux étiquettes se chevauchent : la plus lente monte d'un étage (lot TCG5). */
+export const ECART_ETIQUETTES_M = 6;
+
+/**
+ * Lot TCG5 (retouche de TCG4b) : l'étage de l'étiquette de chaque fantôme (0 = à sa place), pour que les noms ne se chevauchent pas quand les voitures sont proches
+ * (au départ, les quatre partent ensemble). Dans l'ordre donné, chacun prend le plus bas étage qu'aucun fantôme déjà placé à moins de `ecart` mètres n'occupe ;
+ * `null` : fantôme caché, sans étage.
+ */
+export function etagesEtiquettes(positions: readonly ({ x: number; z: number } | null)[], ecart = ECART_ETIQUETTES_M): number[] {
+  const etages: number[] = [];
+  positions.forEach((p, i) => {
+    if (!p) return void (etages[i] = 0);
+    const pris = new Set<number>();
+    for (let j = 0; j < i; j++) {
+      const q = positions[j];
+      if (q && Math.hypot(p.x - q.x, p.z - q.z) < ecart) pris.add(etages[j]!);
+    }
+    let e = 0;
+    while (pris.has(e)) e++;
+    etages[i] = e;
+  });
+  return etages;
+}
+
 interface Fantome {
   medaille: Medal;
   modele: CarModel;
@@ -124,7 +148,16 @@ export class FantomesMedailles {
       f.etiquette.set(this.nom(f.medaille), f.couleur);
       f.etiquette.place(dist, oeil.pixelAtOneMeter, LABEL_NEAR);
     }
+    // Les étiquettes de fantômes proches s'empilent (un étage = la hauteur de l'étiquette, un peu plus) au lieu de se chevaucher.
+    const etages = etagesEtiquettes(this.fantomes.map((f) => (f.modele.group.visible && f.etiquette.sprite.visible ? f.modele.group.position : null)));
+    this.fantomes.forEach((f, i) => {
+      if (etages[i]) f.etiquette.sprite.position.y += etages[i]! * f.etiquette.sprite.scale.y * 1.15;
+    });
+    this.etagesVus = etages;
   }
+
+  /** Les étages des étiquettes à la dernière image (essais). */
+  private etagesVus: number[] = [];
 
   /** Les fantômes ne se voient pas (Garage, écran de la campagne) ; `place` les remontre. */
   cacher(): void {
@@ -132,10 +165,10 @@ export class FantomesMedailles {
   }
 
   /** L'état, pour les essais (`__cdj.campagne`). */
-  etat(): { medaille: Medal; actif: boolean; visible: boolean; couleur: string; pas: number; arriveeMs: number }[] {
-    return this.fantomes.map((f) => {
+  etat(): { medaille: Medal; actif: boolean; visible: boolean; couleur: string; pas: number; arriveeMs: number; etage: number }[] {
+    return this.fantomes.map((f, i) => {
       const c = this.courses.course(f.medaille)!;
-      return { medaille: f.medaille, actif: f.actif, visible: f.modele.group.visible, couleur: `#${f.couleur.toString(16).padStart(6, "0")}`, pas: c.race.car.tick, arriveeMs: c.race.finishMs };
+      return { medaille: f.medaille, actif: f.actif, visible: f.modele.group.visible, couleur: `#${f.couleur.toString(16).padStart(6, "0")}`, pas: c.race.car.tick, arriveeMs: c.race.finishMs, etage: this.etagesVus[i] ?? 0 };
     });
   }
 }

@@ -14,18 +14,17 @@
 // ils changeaient le découpage des morceaux du premier chargement (mesuré : +500 o, la compression par fichier se perd ; voir le README du lot).
 import { avancement, etatGarage, type EtatVoiture, type ProgresGarage } from "@cdj/sim";
 import type { Catalogue, Langue, Parametres, el as El } from "@cdj/ui";
-import type { PerspectiveCamera, Scene, WebGLRenderer } from "three";
+import type { PerspectiveCamera, WebGLRenderer } from "three";
 import type { ApiResult } from "@cdj/profile";
 import type { GarageStatut } from "./api";
 import type { Cadre, OptionsCadre } from "./cadre";
 import { en as textesEn } from "./catalogue.base.garage.en";
 import { fr as textesFr } from "./catalogue.base.garage.fr";
 import "./garage.css";
-import { creerStudio, type Studio } from "./garageStudio";
 import { vignetteMotif } from "./garageMotifs";
 import { enSilhouette, vignette } from "./garageVignettes";
 import { VOITURES, VOITURE_DEFAUT, ficheVoiture, type FicheVoiture } from "./voiture/catalogue";
-import { choisirVoiture, marquerVues, noterDeblocages, voitureChoisie, voituresDebloquees, voituresNouvelles, type ChoixVoiture } from "./voiture/choix";
+import { choisirVoiture, marquerVues, noterDeblocages, regle, voitureChoisie, voituresDebloquees, voituresNouvelles, type ChoixVoiture } from "./voiture/choix";
 import { noterChoixLocal } from "./voiture/synchro";
 import type { VoitureEnJeu } from "./voiture/enJeu";
 import { LIVREE, MOTIFS, PALETTE, TEINTES_MOTIF, luminance, teinteLisible, type MotifLivree } from "./voiture/livree";
@@ -65,8 +64,6 @@ export interface GarageHost {
   /** La caméra de la scène (le Garage la pose autour de la voiture) et la toile où l'on glisse le doigt. */
   camera: PerspectiveCamera;
   toile: HTMLElement;
-  /** La scène du jeu : le Garage y pose sa lumière de présentation et son plateau (lot 40c), retirés à sa fermeture. Sans elle, rien. */
-  scene?: Scene;
   /** Le Garage s'est fermé (le jeu reprend l'écran du dessous : accueil, pause, arrivée). */
   ferme(): void;
 }
@@ -95,7 +92,6 @@ export function monterGarage(host: GarageHost): GarageUi {
   let regardee = VOITURE_DEFAUT;
   let generation = 0;
   const images = new Map<string, string | null>();
-  const studio: Studio | null = host.scene ? creerStudio(host.scene) : null;
 
   const cadre = creerCadre({ id: "garage", titreAria: "garage.aria", retour: "jeu", onRetour: () => fermer(), haut: true });
   cadre.racine.classList.add("garage");
@@ -109,13 +105,15 @@ export function monterGarage(host: GarageHost): GarageUi {
   const etatDe = (id: string): EtatVoiture | undefined => statut?.voitures.find((v) => v.id === id);
   /** La progression d'une voiture verrouillée : celle du serveur, `null` hors connexion (on ne l'invente pas). */
   const progresDe = (f: FicheVoiture) => (statut ? (etatDe(f.id)?.progres ?? avancement(f.deblocage, statut.progres)) : null);
-  const cleDeblocage = (f: FicheVoiture): "or" | "auteur" | "jours" | null => (f.deblocage.type === "jours" ? "jours" : f.deblocage.type === "medailles" ? f.deblocage.medaille : null);
-  const nombreDe = (f: FicheVoiture) => (f.deblocage.type === "jours" || f.deblocage.type === "medailles" ? f.deblocage.nombre : 0);
+  // Lot TCG5 : sous la règle du menu de CrazyGames (`regle.r`), la condition vient d'elle (une coupe à finir, des Diamants), pas de la table de Du Jour.
+  const cleDeblocage = (f: FicheVoiture): string | null => (regle.r ? (regle.r.condition(f.id)?.cle ?? null) : f.deblocage.type === "jours" ? "jours" : f.deblocage.type === "medailles" ? f.deblocage.medaille : null);
+  const nombreDe = (f: FicheVoiture) => (regle.r ? (regle.r.condition(f.id)?.n ?? 0) : f.deblocage.type === "jours" || f.deblocage.type === "medailles" ? f.deblocage.nombre : 0);
 
-  function barreDeProgres(p: { fait: number; nombre: number }, texte: string): HTMLElement {
+  /** `condition` (lot TCG5, menu de CrazyGames) : le texte est une condition entière (« Finir la coupe 3 · 2/5 ») : il passe sur sa ligne, au-dessus des cases. */
+  function barreDeProgres(p: { fait: number; nombre: number }, texte: string, condition = false): HTMLElement {
     const cases = el("span", { classe: "garage-progres__cases" });
     for (let i = 0; i < Math.min(p.nombre, 10); i++) cases.append(el("span", { classe: ["garage-progres__case", i < Math.round((p.fait * Math.min(p.nombre, 10)) / p.nombre) && "garage-progres__case--pleine"] }));
-    return el("span", { classe: "garage-progres" }, iconeDeTraces("cadenas", ICONES.cadenas, 14), cases, el("span", { texte }));
+    return el("span", { classe: ["garage-progres", condition && "garage-progres--condition"] }, iconeDeTraces("cadenas", ICONES.cadenas, 14), cases, el("span", { classe: "garage-progres__texte", texte }));
   }
 
   function carte(f: FicheVoiture, choisie: string, nouvelles: string[]): HTMLElement {
@@ -126,7 +124,7 @@ export function monterGarage(host: GarageHost): GarageUi {
     if (f.id === choisie) etat.append(iconeDeTraces("coche", ICONES.coche, 14), el("span", { texte: t("garage.tienne") }));
     else if (ok && nouvelles.includes(f.id)) etat.append(el("span", { classe: "garage-pastille garage-pastille--nouveau", texte: t("garage.nouveau") }));
     else if (ok) etat.append(el("span", { texte: t("garage.debloquee") }));
-    else if (p && cle) etat.append(barreDeProgres(p, `${p.fait}/${p.nombre}`));
+    else if (p && cle) etat.append(regle.r ? barreDeProgres(p, t(`garage.carte.${cle}`, { n: nombreDe(f), fait: p.fait, total: p.nombre }), true) : barreDeProgres(p, `${p.fait}/${p.nombre}`)); // lot TCG5 : « Finir la coupe 3 · 2/5 »
     else etat.append(iconeDeTraces("cadenas", ICONES.cadenas, 14), el("span", { texte: t("garage.verrouillee") }));
     const image = el("img", { classe: "garage-voiture__image", attrs: { alt: "", width: 240, height: 110, draggable: "false" } });
     const src = images.get(`${f.id}|${!ok}`);
@@ -262,8 +260,8 @@ export function monterGarage(host: GarageHost): GarageUi {
   /** Lot 51 : enregistre le choix (il ne compte, et n'est envoyé, que s'il change : toucher la voiture déjà choisie ne doit pas écraser un choix plus récent fait ailleurs). */
   function enregistrer(nouveau: ChoixVoiture, ancien: ChoixVoiture) {
     if (nouveau.id === ancien.id && nouveau.couleur === ancien.couleur && nouveau.motif === ancien.motif && nouveau.teinteMotif === ancien.teinteMotif) return;
-    if (choisirVoiture(nouveau)) {
-      noterChoixLocal();
+    if (choisirVoiture(nouveau) && !regle.r) {
+      noterChoixLocal(); // lot TCG5 : sous la règle du menu de CrazyGames, rien ne part au serveur
       host.envoyer();
     }
   }
@@ -314,7 +312,8 @@ export function monterGarage(host: GarageHost): GarageUi {
   const orbite = { lacet: 2.4, hauteur: 0.28, recul: 1 };
   let glisse: { id: number; x: number; y: number } | null = null;
   let toucheA = 0; // dernier geste (la rotation lente s'arrête 4 s)
-  const reduit = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const mouvementReduit = matchMedia("(prefers-reduced-motion: reduce)"); // lu une fois : pas une requête par image
+  const reduit = () => mouvementReduit.matches;
   host.toile.addEventListener("pointerdown", (e) => {
     if (!ouvert) return;
     glisse = { id: e.pointerId, x: e.clientX, y: e.clientY };
@@ -360,7 +359,6 @@ export function monterGarage(host: GarageHost): GarageUi {
 
   function cadrer(x: number, y: number, z: number, ms: number) {
     const cam = host.camera;
-    studio?.placer(x, y, z);
     if (!glisse && !reduit() && performance.now() - toucheA > 4000) orbite.lacet += (Math.min(ms, 100) / 1000) * 0.25;
     const W = window.innerWidth;
     const H = window.innerHeight;
@@ -377,6 +375,7 @@ export function monterGarage(host: GarageHost): GarageUi {
 
   /** Les déblocages : ceux du serveur (gardés dans le navigateur par `noterDeblocages`) ; `null` hors connexion ou sans serveur. */
   async function lireStatut(): Promise<GarageStatut | null> {
+    if (regle.r) return regle.r.statut(); // lot TCG5 : le menu de CrazyGames (la campagne, sur l'appareil)
     if (host.demo) return statutDemo();
     const r = await host.statut();
     return r?.ok ? r.data : null;
@@ -397,7 +396,6 @@ export function monterGarage(host: GarageHost): GarageUi {
     toucheA = 0;
     render();
     cadre.racine.hidden = false;
-    studio?.monter();
     void chargerVignettes();
     const g = generation;
     void lireStatut().then((s) => {
@@ -421,7 +419,6 @@ export function monterGarage(host: GarageHost): GarageUi {
     host.voiture.apercu(null);
     host.voiture.relire();
     host.camera.clearViewOffset();
-    studio?.demonter();
     cadre.racine.hidden = true;
     host.ferme();
     // Le cadre est créé au premier clic : `suivreDialogue` n'a pas vu ce qui l'ouvrait ; on rend le focus nous-mêmes (il ne touche pas un focus déjà posé).

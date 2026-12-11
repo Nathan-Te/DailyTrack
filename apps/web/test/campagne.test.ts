@@ -144,3 +144,15 @@ describe("adresses et manette", () => {
     expect(ECRANS_MANETTE.find((e) => e.ecran === "#campagne")?.principal).toBe("#campagne-courir");
   });
 });
+
+describe("étiquettes des fantômes (lot TCG5, retouche de TCG4b)", () => {
+  it("au départ, les quatre étiquettes s'empilent ; séparés, elles reviennent à leur place", async () => {
+    const { etagesEtiquettes } = await import("../src/campagne/fantomesMedailles");
+    const ligne = [{ x: 0, z: 0 }, { x: 0.5, z: 1 }, { x: -0.5, z: 2 }, { x: 0, z: 3 }];
+    expect(etagesEtiquettes(ligne)).toEqual([0, 1, 2, 3]);
+    expect(etagesEtiquettes([{ x: 0, z: 0 }, { x: 0, z: 40 }, { x: 0, z: 80 }, { x: 0, z: 120 }])).toEqual([0, 0, 0, 0]);
+    // Deux paires éloignées : chacune a ses deux étages ; un fantôme caché ne compte pas.
+    expect(etagesEtiquettes([{ x: 0, z: 0 }, { x: 0, z: 50 }, { x: 0, z: 2 }, { x: 0, z: 51 }])).toEqual([0, 0, 1, 1]);
+    expect(etagesEtiquettes([null, { x: 0, z: 0 }, { x: 0, z: 1 }, null])).toEqual([0, 0, 1, 0]);
+  });
+});

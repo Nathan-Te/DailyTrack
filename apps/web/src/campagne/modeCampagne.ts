@@ -27,6 +27,7 @@ import {
   type SuiviDepassement,
 } from "./campagneLogique";
 import "./modeCampagne.css";
+import { regle } from "../voiture/choix";
 
 // Lot TCG4 — **la campagne** (`?campagne`, l'option `campagne` du futur build CrazyGames) : 8 coupes de 5 circuits figés (`campagne-track.json`, `@cdj/sim`), l'écran des
 // coupes (médailles, verrous, temps des médailles), la course avec les **fantômes des médailles** (« Dépassé ! » / “Overtake!”, la liste des cibles), et l'arrivée (la
@@ -369,6 +370,7 @@ export function monterCampagne(h: HoteCampagne, course: CourseCampagne): Control
       }
     },
     arrivee({ zones, ms, ancienMs, compte, rejouer }) {
+      const avantCourse = prog;
       relire();
       const e = course.entree;
       const medaille = medalFor(ms, e.medailles);
@@ -405,7 +407,19 @@ export function monterCampagne(h: HoteCampagne, course: CourseCampagne): Control
           zones.resultat.append(el("p", { classe: "campagne-arrivee__ouvert", texte: suivante.coupe !== course.place.coupe ? t("campagne.arrivee.coupeOuverte", { n: suivante.coupe + 1 }) : t("campagne.arrivee.ouvert", { nom: nomDe(suivante) }) }));
         }
       }
-      // Rejouer, Suivant (le circuit d'après, ou la première de la coupe suivante : s'il est ouvert), Menu.
+      // Lot TCG5 : avec le menu de CrazyGames, les voitures se gagnent ici (`regle.r`) : la voiture que ce circuit débloque, et « Essayer » qui l'équipe.
+      const r = regle.r;
+      const neuves = r && compte ? r.nouvelles(r.depuis(avantCourse), r.depuis(prog)) : [];
+      for (const id of neuves) {
+        const essayer = el("button", { classe: ["dj-bouton", "dj-bouton--secondaire"], attrs: { type: "button", id: "campagne-essayer", "data-voiture": id }, texte: t("menu.essayer") });
+        essayer.addEventListener("click", () => {
+          r!.essayer(id);
+          essayer.textContent = t("menu.essayee");
+          essayer.disabled = true;
+        });
+        zones.resultat.append(el("div", { classe: "campagne-arrivee__voiture" }, el("p", { texte: t("menu.nouvelle", { nom: t(`voiture.${id}.nom`) }) }), essayer));
+      }
+      // Rejouer, Suivant (le circuit d'après, ou la première de la coupe suivante : s'il est ouvert ; lot TCG5 : « Coupe 2 » quand c'est une autre coupe), Menu.
       const ajouter = (o: { texte: string; id: string; principal?: boolean; classe?: string; onClick: () => void }) => {
         const b = el("button", { classe: ["dj-bouton", o.principal ? "dj-bouton--track" : "dj-bouton--secondaire", "dj-bouton--large", !o.principal && "arrivee__secondaire", o.classe], attrs: { type: "button", id: o.id }, texte: o.texte });
         b.addEventListener("click", () => {
@@ -416,7 +430,7 @@ export function monterCampagne(h: HoteCampagne, course: CourseCampagne): Control
         return b;
       };
       const peutSuivre = !!suivante && circuitOuvert(suivante, prog, h.toutOuvert);
-      if (peutSuivre) ajouter({ texte: t("campagne.arrivee.suivant"), id: "campagne-suivant", principal: true, onClick: () => h.aller(nomDe(suivante)) });
+      if (peutSuivre) ajouter({ texte: suivante.coupe !== course.place.coupe ? t("campagne.arrivee.coupeSuivante", { n: suivante.coupe + 1 }) : t("campagne.arrivee.suivant"), id: "campagne-suivant", principal: true, onClick: () => h.aller(nomDe(suivante)) });
       ajouter({ texte: t("campagne.arrivee.rejouer"), id: "campagne-rejouer", principal: !peutSuivre, classe: "restart", onClick: rejouer });
       ajouter({ texte: t("campagne.arrivee.menu"), id: "finish-home", onClick: () => h.aller(null) });
       return medaille;

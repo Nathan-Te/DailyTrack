@@ -1,0 +1,355 @@
+/* Lot TCG5 — le menu principal de CrazyGames (maquette `docs/crazygames/track/maquettes/`, écran 2) : le titre en haut à gauche, les grandes tuiles en deux colonnes de part
+   et d'autre de la voiture qui tourne (paysage), sous elle en portrait ; le nom de la voiture en bas au milieu. Plaques opaques sur la scène, sans voile (comme le Garage : la
+   voiture se voit) ; le doigt passe à la scène hors des plaques (elle tourne). Jetons seulement ; marges de l'iPhone (`env(safe-area-inset-*)`). Chargée avec le module. */
+
+#menu-principal[hidden] {
+  display: none;
+}
+
+/* Le menu efface les plaques et les boutons de la course (comme le voile d'un écran posé sur la scène, interface.css), sauf le plein écran, toujours en vue (lot I7) :
+   la rangée d'outils passe en haut à droite, le titre garde le coin gauche. Un écran posé par-dessus (réglages, Garage) efface le menu. */
+body:has(#menu-principal:not([hidden])) > :not(#menu-principal, #menu, .cadre, .voile, canvas, textarea, #lines, #flash, #fall, #tune),
+body:has(.cadre:not([hidden])) #menu-principal {
+  visibility: hidden;
+}
+body:has(#menu-principal:not([hidden])) #menu {
+  left: auto;
+  right: max(10px, var(--sure-droite));
+}
+body:has(#menu-principal:not([hidden])) #menu > :not(#btn-fullscreen) {
+  display: none;
+}
+
+.menu {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-hud);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: max(18px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right)) max(18px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left));
+  pointer-events: none;
+  color: var(--track-texte);
+  font-family: var(--track-police);
+}
+
+/* --- Le titre ------------------------------------------------------------------------------------------------------------------------------------------- */
+.menu-titre {
+  display: flex;
+  flex-direction: column;
+  align-self: flex-start;
+  margin: 0;
+  font-family: var(--track-police);
+  font-style: italic;
+  font-weight: 800;
+  line-height: 0.86;
+  text-transform: uppercase;
+}
+.menu-titre span {
+  font-size: 44px;
+  letter-spacing: 0.08em;
+  color: var(--track-texte);
+}
+.menu-titre b {
+  font-size: 104px;
+  color: var(--track-livree);
+  -webkit-text-stroke: 2px var(--track-livree-ombre);
+}
+
+/* --- Les tuiles ----------------------------------------------------------------------------------------------------------------------------------------- */
+.menu-tuiles {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 38%) 1fr minmax(0, 27%);
+  grid-template-rows: 1fr auto;
+  gap: 12px;
+  min-height: 0;
+}
+.menu-colonne {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  pointer-events: auto;
+}
+.menu-colonne--gauche {
+  grid-column: 1;
+  grid-row: 1;
+  align-self: center;
+}
+.menu-colonne--droite {
+  grid-column: 3;
+  grid-row: 1;
+  align-self: center;
+}
+.menu-colonne--bas {
+  grid-column: 3;
+  grid-row: 2;
+  flex-direction: row;
+}
+
+.menu-tuile {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 14px;
+  min-height: 84px;
+  padding: 12px 16px;
+  border: var(--dj-trait) solid var(--track-route);
+  border-radius: var(--dj-rayon-tuile);
+  background: var(--track-piste);
+  box-shadow: 0 4px 0 var(--track-asphalte);
+  color: var(--track-texte);
+  font-family: var(--track-police);
+  text-align: left;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.menu-tuile:hover:not(:disabled) {
+  border-color: var(--track-texte-doux);
+}
+.menu-tuile:focus-visible {
+  outline: 3px solid var(--dj-focus);
+  outline-offset: 2px;
+}
+.menu-tuile:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 var(--track-asphalte);
+}
+.menu-tuile__icone {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: var(--dj-rayon-bouton);
+  background: var(--track-asphalte);
+  color: var(--track-texte);
+}
+.menu-tuile__icone svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.menu-tuile__texte {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.menu-tuile__nom {
+  font-style: italic;
+  font-weight: 800;
+  font-size: 34px;
+  line-height: 1;
+  text-transform: uppercase;
+}
+.menu-tuile__etat {
+  font-family: var(--track-police);
+  font-weight: 600;
+  font-size: var(--dj-taille-16, 16px);
+  color: var(--track-texte-doux);
+}
+.menu-tuile__barre {
+  display: block;
+  height: 6px;
+  margin-top: 4px;
+  border-radius: 3px;
+  background: var(--track-livree-ombre);
+  overflow: hidden;
+}
+.menu-tuile__barre span {
+  display: block;
+  height: 100%;
+  background: var(--track-texte);
+}
+.menu-tuile__suite {
+  color: var(--track-texte-doux);
+}
+.menu-tuile__suite svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+}
+
+/* La tuile principale (la campagne) : la livrée de Track. */
+.menu-tuile--principale {
+  border-color: var(--track-livree-ombre);
+  background: var(--track-livree);
+  box-shadow: 0 4px 0 var(--track-livree-ombre);
+}
+.menu-tuile--principale .menu-tuile__etat,
+.menu-tuile--principale .menu-tuile__suite {
+  color: var(--track-texte);
+}
+.menu-tuile--principale .menu-tuile__icone {
+  background: var(--track-livree-ombre);
+}
+.menu-tuile--principale:active {
+  box-shadow: 0 2px 0 var(--track-livree-ombre);
+}
+
+/* Grisée (Salon en direct, Éditeur) : en pointillé, le texte adouci ; on ne peut pas la toucher. */
+.menu-tuile--grisee {
+  border-style: dashed;
+  box-shadow: none;
+  color: var(--track-texte-doux);
+  cursor: default;
+}
+.menu-tuile--grisee .menu-tuile__icone {
+  color: var(--track-texte-doux);
+}
+
+.menu-tuile--petite {
+  flex: 1;
+  min-height: 64px;
+  gap: 10px;
+  padding: 8px 12px;
+}
+.menu-tuile--petite .menu-tuile__nom {
+  font-size: 24px;
+}
+.menu-tuile--petite .menu-tuile__etat {
+  font-size: var(--dj-taille-12, 12px);
+  text-transform: uppercase;
+}
+.menu-tuile--petite .menu-tuile__icone {
+  width: 40px;
+  height: 40px;
+}
+
+/* --- Le nom de la voiture, sous elle ---------------------------------------------------------------------------------------------------------------- */
+.menu-voiture {
+  position: absolute;
+  left: 50%;
+  bottom: max(18px, env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 0;
+  transform: translateX(-50%);
+  font-style: italic;
+  text-align: center;
+  pointer-events: none;
+}
+.menu-voiture b {
+  font-weight: 800;
+  font-size: 40px;
+  line-height: 1;
+  text-transform: uppercase;
+}
+.menu-voiture span {
+  font-weight: 600;
+  font-size: var(--dj-taille-16, 16px);
+  color: var(--track-texte-doux);
+}
+
+/* --- Téléphone en paysage (844 × 390) : tout se resserre ---------------------------------------------------------------------------------------------- */
+@media (max-height: 520px) {
+  .menu {
+    gap: 6px;
+    padding-top: max(10px, env(safe-area-inset-top));
+    padding-bottom: max(10px, env(safe-area-inset-bottom));
+  }
+  .menu-titre span {
+    font-size: 22px;
+  }
+  .menu-titre b {
+    font-size: 48px;
+  }
+  .menu-tuiles,
+  .menu-colonne {
+    gap: 8px;
+  }
+  .menu-tuiles {
+    grid-template-columns: minmax(0, 37%) 1fr minmax(0, 31%);
+  }
+  .menu-tuile {
+    min-height: 60px;
+    gap: 10px;
+    padding: 6px 10px;
+  }
+  .menu-tuile__nom {
+    font-size: 22px;
+  }
+  .menu-tuile__etat {
+    font-size: var(--dj-taille-12, 12px);
+  }
+  .menu-tuile__icone {
+    width: 36px;
+    height: 36px;
+  }
+  .menu-tuile--petite {
+    min-height: 48px;
+  }
+  .menu-tuile--petite .menu-tuile__nom {
+    font-size: 18px;
+  }
+  .menu-tuile--petite .menu-tuile__icone {
+    width: 32px;
+    height: 32px;
+  }
+  .menu-voiture {
+    bottom: max(8px, env(safe-area-inset-bottom));
+  }
+  .menu-voiture b {
+    font-size: 24px;
+  }
+  .menu-voiture span {
+    font-size: var(--dj-taille-12, 12px);
+  }
+}
+
+/* --- Portrait : la voiture en haut, les tuiles dessous ------------------------------------------------------------------------------------------------- */
+@media (orientation: portrait) and (max-width: 700px) {
+  .menu-titre span {
+    font-size: 26px;
+  }
+  .menu-titre b {
+    font-size: 60px;
+  }
+  .menu-voiture {
+    position: static;
+    order: 2;
+    margin-top: auto;
+    transform: none;
+    align-self: center;
+  }
+  .menu-tuiles {
+    order: 3;
+    flex: 0 0 auto;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto;
+    gap: 8px;
+  }
+  .menu-colonne {
+    display: contents;
+  }
+  #menu-campagne {
+    grid-column: 1 / -1;
+  }
+  .menu-tuile {
+    min-height: 64px;
+    padding: 8px 10px;
+    gap: 8px;
+  }
+  .menu-tuile__nom {
+    font-size: 22px;
+  }
+  .menu-tuile__icone {
+    width: 36px;
+    height: 36px;
+  }
+  .menu-tuile__suite {
+    display: none;
+  }
+  #menu-campagne .menu-tuile__suite {
+    display: block;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menu-tuile:active:not(:disabled) {
+    transform: none;
+  }
+}

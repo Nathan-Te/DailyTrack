@@ -70,6 +70,8 @@ export interface HomeUi {
   open(): void;
   close(): void;
   isOpen(): boolean;
+  /** Lot TCG5 : le menu de CrazyGames, qui prend la place de l'accueil, pose la caméra autour de la voiture (l'accueil de Du Jour n'en a pas : le jeu survole la scène). */
+  cadrer?(x: number, y: number, z: number, ms: number): void;
 }
 
 const MEDALS: readonly Medal[] = ["author", "gold", "silver", "bronze"];

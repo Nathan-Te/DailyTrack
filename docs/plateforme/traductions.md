@@ -2,7 +2,7 @@
 
 Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts/traductions.ts`) : ne pas le modifier à la main, modifier les catalogues puis relancer la commande (le test `packages/ui/test/traductions.test.ts` échoue si ce fichier n'est pas à jour). Pour Nathan : toutes les chaînes anglaises, la clé et le français en face, rangées par application puis par écran (le premier mot de la clé). Commencer par les **choix discutables** listés dans `docs/plateforme/lots/lot-I6-finitions.md`.
 
-3243 clés. Les paramètres (`{n}`, `{temps}`…) sont remplacés à l'affichage ; un pluriel s'écrit `one : …` · `other : …`. Les outils internes (`?debug&tune`, administration, galerie des morceaux) restent en français et ne sont pas ici ; les mentions légales anglaises sont une page statique (`apps/portail/legal/`), la page 404 porte les deux langues (`apps/portail/404.html`).
+3271 clés. Les paramètres (`{n}`, `{temps}`…) sont remplacés à l'affichage ; un pluriel s'écrit `one : …` · `other : …`. Les outils internes (`?debug&tune`, administration, galerie des morceaux) restent en français et ne sont pas ici ; les mentions légales anglaises sont une page statique (`apps/portail/legal/`), la page 404 porte les deux langues (`apps/portail/404.html`).
 
 ## Catalogue commun (`@cdj/ui` : composants, noms des jeux, médailles, erreurs du serveur, répliques de Jump)
 
@@ -1163,6 +1163,7 @@ Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts
 | `campagne.arrivee.coupeOuverte` | La coupe {n} est ouverte | Cup {n} is open |
 | `campagne.arrivee.fin` | Toute la campagne est finie ! | The whole campaign is done! |
 | `campagne.arrivee.rejouer` | Rejouer | Retry |
+| `campagne.arrivee.coupeSuivante` | Suivant : coupe {n} | Next: Cup {n} |
 | `campagne.arrivee.suivant` | Suivant | Next |
 | `campagne.arrivee.menu` | Menu | Menu |
 
@@ -1548,6 +1549,12 @@ Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts
 | `garage.progres.or` | one : {fait}/{n} médaille d'or · other : {fait}/{n} médailles d'or | one : {fait}/{n} gold medal · other : {fait}/{n} gold medals |
 | `garage.progres.jours` | one : {fait}/{n} jour · other : {fait}/{n} jours | one : {fait}/{n} day · other : {fait}/{n} days |
 | `garage.progres.auteur` | one : {fait}/{n} médaille Diamant · other : {fait}/{n} médailles Diamant | one : {fait}/{n} Diamond medal · other : {fait}/{n} Diamond medals |
+| `garage.condition.coupe` | Finis les cinq circuits de la coupe {n} de la campagne. | Finish all five tracks of Cup {n} in the campaign. |
+| `garage.condition.diamants` | one : Décroche un Diamant dans la campagne. · other : Décroche {n} Diamants dans la campagne. | one : Get a Diamond in the campaign. · other : Get {n} Diamonds in the campaign. |
+| `garage.progres.coupe` | one : {fait}/{n} circuit fini · other : {fait}/{n} circuits finis | one : {fait}/{n} track finished · other : {fait}/{n} tracks finished |
+| `garage.progres.diamants` | one : {fait}/{n} Diamant · other : {fait}/{n} Diamants | one : {fait}/{n} Diamond · other : {fait}/{n} Diamonds |
+| `garage.carte.coupe` | Finir la coupe {n} · {fait}/{total} | Finish Cup {n} · {fait}/{total} |
+| `garage.carte.diamants` | {n} Diamants · {fait}/{total} | {n} Diamonds · {fait}/{total} |
 
 ### Ligne à partager (`lignePartage.*`, `apps/web/src/catalogue.course.*.ts`)
 
@@ -1555,6 +1562,32 @@ Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts
 |---|---|---|
 | `lignePartage.titre` | Du Jour · Track #{numero} | Du Jour · Track #{numero} |
 | `lignePartage.titreSansNumero` | Du Jour · Track {date} | Du Jour · Track {date} |
+
+### menu (`menu.*`, `apps/web/src/catalogue.accueil.*.ts`)
+
+| Clé | Français | Anglais |
+|---|---|---|
+| `menu.aria` | Menu de Daily Track | Daily Track menu |
+| `menu.titre.haut` | Daily | Daily |
+| `menu.titre.bas` | Track | Track |
+| `menu.campagne` | Campagne | Campaign |
+| `menu.campagne.etat` | Coupe {coupe} · {theme} — circuit {circuit}/5 | Cup {coupe} · {theme} — track {circuit}/5 |
+| `menu.campagne.fini` | Toutes les coupes sont finies | Every cup is finished |
+| `menu.jour` | Défi du jour | Daily Challenge |
+| `menu.jour.etat` | {theme} · nouveau circuit dans {temps} | {theme} · new track in {temps} |
+| `menu.salon` | Salon en direct | Live Lobby |
+| `menu.bientot` | Bientôt | Soon |
+| `menu.garage` | Garage | Garage |
+| `menu.garage.etat` | one : {n} / {total} voiture · other : {n} / {total} voitures | one : {n} / {total} car · other : {n} / {total} cars |
+| `menu.reglages` | Réglages | Settings |
+| `menu.editeur` | Éditeur | Editor |
+| `menu.editeur.etat` | Bientôt disponible | Coming soon |
+| `menu.tourner` | Glisse pour la faire tourner | Drag to spin |
+| `menu.retour` | Menu | Menu |
+| `menu.pret` | Aller au menu | Go to menu |
+| `menu.nouvelle` | Nouvelle voiture : {nom} ! | New car: {nom}! |
+| `menu.essayer` | L'essayer | Try it |
+| `menu.essayee` | Équipée ! | Equipped! |
 
 ### Miniatures (`miniature.*`, `apps/web/src/catalogue.course.*.ts`)
 

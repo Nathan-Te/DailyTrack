@@ -26,7 +26,7 @@ import { actionArrivee, autocollantMedaille, badgeEtEcart, creerArrivee, ligneNo
 import { buzzAllowed, buzzAmplitude, flatRatio, speedCamera, speedLevel, speedLinesOpacity } from "./speedFeel";
 import { SPEED_FEEL_FACTOR, formatSpeed, loadSettings, qualityPlan, saveSettings, type GameSettings } from "./settings";
 import { campagneHref, dailyTitle, homeHref, jourHref, lookupSalon, medalWord, tutorielHref, wantsHome, wantsTutoriel, withoutHome } from "./homeLogic";
-import { mountHome, type HomeUi } from "./homeUi";
+import { mountHome, type HomeHost, type HomeUi } from "./homeUi";
 import { mountBoardScreen } from "./boardScreen";
 import { mountSettings, type SettingsTab } from "./settingsUi";
 import { profilHref } from "./profilLien";
@@ -205,6 +205,10 @@ if (campagneMod) ajouterTextes(campagneMod.TEXTES_CAMPAGNE);
 const campagneOuverte = params.has("debug") && params.has("ouverte") && !isRestricted(location.search);
 const campagne = campagneMod ? await campagneMod.chargerCampagne(params.get("campagne"), campagneOuverte, gameStorage(), sharedCircuitEngine()).catch(() => null) : null;
 let campagneCtl: ControleCampagne | null = null; // monté plus bas, quand la scène et la pause sont là
+// Lot TCG5 : le menu principal de CrazyGames (option `menuPrincipal`, `VITE_MENU_PRINCIPAL=1`, ou adresse d'essai `?menu`) prend la place de l'accueil ; chargé à la demande, il pose
+// en arrivant la règle des déblocages de CrazyGames (la campagne), avant que la voiture ne soit construite. Du Jour n'en charge rien.
+const menuMod = (import.meta.env.VITE_MENU_PRINCIPAL as string | undefined) === "1" || params.has("menu") ? await import("./menu/menu") : null;
+if (menuMod) ajouterTextes(menuMod.TEXTES_MENU);
 // Revoir le meilleur tour (lot 27b) : `?watch=best` (avec `?day=` ou `?mode=salon`). Mode spectateur, voir plus bas.
 const watchWanted = wantsWatch(params);
 // `?debug&spec=<blocs>` : un circuit écrit à la main (notation de `parseTrack`), pour les tests de navigateur.
@@ -1107,13 +1111,16 @@ if (campagne && campagneMod) {
 const pageFigures = (scenario === "figures" || scenario === "sauts" || scenario === "blocs") && scenarios ? scenarios.pageFigures({ el: elDuSocle, creerCadre, t, onLangue }, location.search, scenario) : null;
 // Lot 41 : le Garage, chargé à la demande (`import()` : son code, sa feuille, ses textes) ; ouvert depuis l'accueil, la pause ou l'arrivée.
 let garageUi: GarageUi | null = null;
+/** Les outils du jeu prêtés au Garage et au menu (lot TCG5), et ce qu'ils montrent : la voiture, la caméra, la toile, la scène. */
+const outilsJeu = { el: elDuSocle, creerCadre, t, onLangue, ajouterTextes, icone: iconeDeTraces, moteur: sharedRenderer, liberer: releaseThumbnailRenderer };
+const plateau = { voiture: garage, camera, toile: renderer.domElement };
 const garageOuvert = () => !!garageUi?.estOuvert();
 async function ouvrirGarage(voir?: string) {
   try {
     garageUi ??= (await import("./garage")).monterGarage({
-      outils: { el: elDuSocle, creerCadre, t, onLangue, ajouterTextes, icone: iconeDeTraces, moteur: sharedRenderer, liberer: releaseThumbnailRenderer },
+      outils: outilsJeu,
+      ...plateau,
       demo: online.demo,
-      voiture: garage,
       // Lot 51 : le choix de voiture du serveur arrive avec les déblocages ; l'appareil s'y recale avant que le Garage ne relise sa voiture.
       statut: () => {
         const p = online.profileApi?.garage?.(online.playerId);
@@ -1125,7 +1132,6 @@ async function ouvrirGarage(voir?: string) {
           : null;
       },
       envoyer: () => void import("./voiture/synchro").then((m) => m.envoyerChoix(online.profileApi, online.playerId)).then((change) => change && garage.relire()).catch(() => undefined),
-      camera, toile: renderer.domElement, scene: view.scene,
       ferme: () => homeUi.refresh(),
     });
     garageUi.ouvrir(voir);
@@ -1185,8 +1191,8 @@ function goHome() {
 
 /** Revient à l'accueil : sur place pour le circuit du jour (rien à recharger), par la page sinon (Salon, archive, scénario, rediffusion). */
 function leaveToHome() {
-  if (campagneCtl) {
-    // Lot TCG4 : l'« accueil » de la campagne est son écran (sur place : le circuit chargé reste derrière).
+  if (campagneCtl && !menuMod) {
+    // Lot TCG4 : l'« accueil » de la campagne est son écran (lot TCG5 : avec le menu, « Menu » mène au menu) (sur place : le circuit chargé reste derrière).
     showPauseConfirm(false);
     setPaused(false);
     startAttempt();
@@ -1238,7 +1244,7 @@ async function fetchBoard(limit: number) {
 const homeLeaderboard = (limit: number) => fetchBoard(limit);
 const noBoardReason = apiBase() === null ? "sans_serveur" : "hors_ligne";
 
-const homeUi: HomeUi = mountHome($("home"), {
+const hoteAccueil: HomeHost = {
   daily: {
     get number() {
       return daily?.number ?? 0;
@@ -1271,7 +1277,7 @@ const homeUi: HomeUi = mountHome($("home"), {
   touch: touchMode,
   playDaily,
   playSalon,
-  playCampagne: CAMPAGNE_OPTION ? () => location.assign(campagneHref(location.search, null)) : undefined,
+  playCampagne: CAMPAGNE_OPTION || menuMod ? () => location.assign(campagneHref(location.search, null)) : undefined,
   watchBest: () => location.assign(watchHref(location.search)),
   openArchive: () => openArchive(),
   openSettings: () => openSettings(),
@@ -1281,7 +1287,8 @@ const homeUi: HomeUi = mountHome($("home"), {
   garageNouveau: () => voituresNouvelles().length > 0,
   ghost: () => (track && daily ? { nom: ghostText(ghostTag) } : null),
   cycleGhost: () => cycleGhost(),
-});
+};
+const homeUi: HomeUi = menuMod ? menuMod.monterMenu(hoteAccueil, { outils: outilsJeu, ...plateau }) : mountHome($("home"), hoteAccueil);
 // Le classement du jour en pleine page (lot I4) : ouvert depuis l'accueil, fermé par « ‹ TRACK » ou Échap.
 const boardScreen = mountBoardScreen({
   daily: {
@@ -2039,7 +2046,7 @@ function finirTutoriel() {
   zones.medaille.hidden = true;
   zones.classement.hidden = true;
   zones.partage.hidden = true;
-  actionArrivee(zones, { texte: t("tutoriel.fin.jour"), principal: true, id: "tutoriel-fin-jour", onClick: () => location.assign(jourHref(location.search)) });
+  actionArrivee(zones, { texte: t("tutoriel.fin.jour"), principal: true, id: "tutoriel-fin-jour", onClick: () => location.assign((menuMod ? homeHref : jourHref)(location.search)) }); // lot TCG5 : avec le menu, « Aller au menu »
   actionArrivee(zones, {
     texte: t("tutoriel.fin.rejouer"),
     id: "tutoriel-fin-rejouer",
@@ -2744,7 +2751,8 @@ function frame(now: number) {
     camera.up.set(0, 1, 0);
     camera.lookAt(x, y + 1, z);
   }
-  if (homeOpen) {
+  if (homeOpen && homeUi.cadrer) homeUi.cadrer(x, y, z, frameMs); // lot TCG5 : le menu de CrazyGames tourne autour de la voiture
+  else if (homeOpen) {
     // Accueil : la scène du jour est survolée lentement, la voiture au départ au centre. Présentation seule (la course est gelée).
     const o = orbitOffset(0.9 + homeSpin * (matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 0.14), 0.3, 15);
     camera.position.set(x + o.x, y + 1 + o.y, z + o.z);
@@ -2816,7 +2824,8 @@ function frame(now: number) {
   if (hudSpeed.dataset.level !== speedLevelNow) hudSpeed.dataset.level = speedLevelNow; // jaune, orange puis rouge au-delà de la pointe
   updateEffects();
   // Accueil ouvert : la scène tourne derrière, mais à 30 images par seconde (20 sur téléphone) : c'est un décor, pas une course.
-  const homeSkip = homeOpen && !mesureEnCours() && lastHomeRender > 0 && now - lastHomeRender < (touchMode ? 48 : 31); // lot 45 : pas pendant la mesure
+  // Lot TCG5 : le menu et le Garage tournent autour de la voiture, de près : 20 images par seconde s'y voient saccader, ils restent à 30.
+  const homeSkip = homeOpen && !mesureEnCours() && lastHomeRender > 0 && now - lastHomeRender < (touchMode && !homeUi.cadrer && !garageOuvert() ? 48 : 31); // lot 45 : pas pendant la mesure
   if (!manual && !homeSkip) {
     // pas à pas (outil de test) : pas de rendu, seulement la simulation et l'interface
     const t0 = performance.now();
