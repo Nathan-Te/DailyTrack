@@ -1614,7 +1614,7 @@ Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts
 | `menu.campagne.fini` | Toutes les coupes sont finies | Every cup is finished |
 | `menu.jour` | Défi du jour | Daily Challenge |
 | `menu.jour.etat` | {theme} · nouveau circuit dans {temps} | {theme} · new track in {temps} |
-| `menu.salon` | Salon en direct | Live Lobby |
+| `menu.salon` | Live Lobby | Live Lobby |
 | `menu.salon.vide` | Rejoins la session en cours | Join the session in progress |
 | `menu.salon.etat` | one : {n} pilote en ligne · other : {n} pilotes en ligne | one : {n} racer online · other : {n} racers online |
 | `menu.salon.horsligne` | Hors ligne | Offline |

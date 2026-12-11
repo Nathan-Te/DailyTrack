@@ -105,7 +105,7 @@ L'identité, le code `CDJ2`, le client du profil (`/api/me`, `/api/name`, `/api/
 ## Salon (lots 26 et 27)
 **Le Salon** = deuxième mode : un circuit qui change **toutes les 10 minutes à heure fixe**, le même pour tous, avec les fantômes des autres joueurs et le classement de la session. **→ Détail : [docs/regles/web/salon-lots-26-et-27.md](../../docs/regles/web/salon-lots-26-et-27.md)**
 
-**Live Lobby (TCG6)** : option `salonRobots` / `?robots` : le Salon habillé, avec des robots du pilote automatique (calculés par le jeu, jamais envoyés au serveur) jusqu'à 5 voitures. **→ Détail : [docs/regles/web/salon-lots-26-et-27.md](../../docs/regles/web/salon-lots-26-et-27.md), « Live Lobby et robots (TCG6) »**
+**Live Lobby (TCG6)** : option `salonRobots` / `?robots`, robots jamais envoyés au serveur. **→ [docs/regles/web/salon-lots-26-et-27.md](../../docs/regles/web/salon-lots-26-et-27.md)**
 
 ## Finale du Salon (lot 31)
 **À `fin − 15 s` (`FINALE_MS`)** : plus aucun départ (`startOpen`/`startLocked` ; boutons « Recommencer » et « Rejouer » grisés, message « Dernière chance : plus de départ », la tentative […] **→ Détail : [docs/regles/web/finale-du-salon-lot-31.md](../../docs/regles/web/finale-du-salon-lot-31.md)**
