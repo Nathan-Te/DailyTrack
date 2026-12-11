@@ -9,7 +9,7 @@
 | Zone | Fiche | Dernier lot | Passation |
 |---|---|---|---|
 | **Plateforme** | — | PCG1 (plateforme) — Track sur le service… (10/12) | 10/12 |
-| **Track** | jour · `on` | TCG4 (Track) — La campagne et les fantômes… (10/12) | 10/12 |
+| **Track** | jour · `on` | TCG4b (Track, retouche) — Des fantômes des… (10/12) | 10/12 |
 | **Jump** | jour · `on` | 33 — Incident du 06/11/2026 : le niveau du… (06/11) | 20/11 |
 | **Tower** | arcade · `off` | T9 — Les visuels : décors, bonus et malus,… (02/11) | 20/11 |
 | **Cibles** | jour · `off` · témoin | — | aucune |
@@ -37,17 +37,18 @@
 
 ## Track — jour
 - **Fiche** : état de départ `on`, premier jour 2026-10-13 ; identité complète. Production et recette : `/admin/` › Jeux.
-- **Dernier lot** : TCG4 (Track) — La campagne et les fantômes des médailles — 10/12 (`lot-TCG4-campagne.md`).
+- **Dernier lot** : TCG4b (Track, retouche) — Des fantômes des médailles qui roulent pour de vrai — 10/12 (`lot-TCG4b-fantomes-medailles.md`).
 - **Passation** : mise à jour le 10/12 (`docs/track/passation.md`).
 - **Où on en est** :
   - Track (jour ; fiche `on`, premier jour 2026-10-13) ; dernier README de lot : R17 (18/11), le test du Salon serveur ne dépend plus de l'heure (`docs/lots/lot-R17-salon-serveur-test-stable.md`).
   - L'état des lots est dans `docs/orchestration.md` § 2 ; ses lots sont dans `docs/lots/`.
   - 07/12 et 08/12 : lots TCG0, les maquettes de **Daily Track pour CrazyGames** (`docs/crazygames/track/maquettes/`), TCG1, **les sensations de course** (grand décompte, portiques vert / rouge, ralenti de l'arrivée, foule ; panneau `?debug&fx`, réglage « Réduire les effets » ; règle `docs/regles/web/sensations-de-course-lot-tcg1.md`), et TCG2, **un bord de route vivant et des décors pleins** (pas « bord » des paliers 2 et 3) : READMEs dans `docs/lots/`. Présentation seule.
   - 10/12 : lot TCG3, **le tutoriel d'arrivée** (`?tutoriel` : un circuit fixe, une consigne à la fois validée par le geste, « Passer le tutoriel » par K ou B, « Prêt à courir ! » ; « Essayer le tutoriel » dans « Comment jouer » ; option `tutorielAuLancement`, éteinte sur Du Jour) : `docs/lots/lot-TCG3-tutoriel-arrivee.md`, règle `docs/track/tutoriel-lot-tcg3.md`. Jamais classé ; golden inchangés.
-  - 10/12 : lot TCG4, **la campagne et les fantômes des médailles** (`?campagne` : 8 coupes de 5 circuits figés dans `packages/sim/src/campagne-track.json`, finir un circuit ouvre le suivant, fantômes Bronze / Argent / Or / Diamant tirés de la course du pilote, « Dépassé ! », arrivée Suivant / Rejouer / Menu ; option `campagne`, éteinte sur Du Jour) : `docs/lots/lot-TCG4-campagne.md`, règle `docs/track/campagne-lot-tcg4.md`. Rien n'est envoyé ; golden et `SIM_VERSION` inchangés.
-- **Prochain lot** : Le build CrazyGames (il allume `tutorielAuLancement` et `campagne` ; « Passer », la fin du tutoriel et « Menu » de la campagne mèneront à son menu ; la progression de la campagne passera sur la sauvegarde du compte). Après PCG1 : le classement par circuit de la campagne. Retouche TCG1b : Nathan dose les effets (`?debug&fx`, « Copier les réglages », bord de route compris) et le JSON devient `FX_DEFAUT`. Puis la suite de Daily Track sur CrazyGames (découpage au README de TCG0, `docs/crazygames/track/maquettes/README.md`).
+  - 10/12 : lot TCG4, **la campagne et les fantômes des médailles** (`?campagne` : 8 coupes de 5 circuits figés dans `packages/sim/src/campagne-track.json`, finir un circuit ouvre le suivant, fantômes Bronze / Argent / Or / Diamant tirés de la course du pilote, « Dépassé ! », arrivée Suivant / Rejouer / Menu ; option `campagne`, éteinte sur Du Jour) : `docs/lots/lot-TCG4-campagne.md`, règle `docs/track/campagne-lot-tcg4.md`. Rien n'est envoyé ; golden et `SIM_VERSION` inchangés. Retouche TCG4b : **les fantômes des médailles sont de vraies courses** du pilote automatique (cherchées hors ligne : `npm run campagne:fantomes -w @cdj/sim`), rejouées au pas du joueur, et les seuils de la campagne sont leurs temps ; rediffusions dans `packages/sim/src/campagne-fantomes/` (un fichier par coupe, à la demande) : `docs/lots/lot-TCG4b-fantomes-medailles.md`.
+- **Prochain lot** : Le build CrazyGames (il allume `tutorielAuLancement` et `campagne` ; « Passer », la fin du tutoriel et « Menu » de la campagne mèneront à son menu ; la progression de la campagne passera sur la sauvegarde du compte). Après PCG1 : le classement par circuit de la campagne (il devra refuser un envoi identique à un fantôme de médaille : leurs rediffusions sont publiques). Retouche TCG1b : Nathan dose les effets (`?debug&fx`, « Copier les réglages », bord de route compris) et le JSON devient `FX_DEFAUT`. Puis la suite de Daily Track sur CrazyGames (découpage au README de TCG0, `docs/crazygames/track/maquettes/README.md`).
 - **Décisions en attente (Nathan)** : 
   - Daily Track (CrazyGames) : déblocage des voitures (GT offerte ?), écart vert / rouge, fantômes de remplissage du salon (README de TCG0, « Décisions »).
+  - TCG4b : le Diamant devient plus facile (0,83 s sous le pilote en moyenne, au lieu de 8 %) ; 4 Bronze trop proches de l'Argent sur des circuits à sauts (× 1,09 à 1,10) ; étiquettes des fantômes qui se chevauchent au départ — README du lot.
   - TCG4 : l'ordre des thèmes et les 40 circuits proposés (rejouer quelques circuits, surtout la coupe 8) ; noms des coupes et des circuits (provisoires) ; marge de `track.horsThree` (≈ 0,28 Ko, le client de démonstration est passé à la demande pour tenir) — README du lot.
   - TCG1 : le dosage par défaut des effets (retouche « b ») ; des jetons vert / rouge propres à Track (le lot emprunte `--tower-bonus` et `--jump-danger`) ; fiche et passation hors des zones de Track (job `zones`) — README du lot.
   - TCG3 : `docs/regles/web/**` refusé par la validation des fiches (`CHEMINS_HERITES.track`, `packages/core/src/fiche.ts`, zone partagée) : la fiche de règles est dans `docs/track/` en attendant ; K et B pour « Passer » ; marge de `track.horsThree` à 0,50 Ko — README du lot.

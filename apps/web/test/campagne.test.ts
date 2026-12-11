@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { REGISTRE_CAMPAGNE, campagneTrackId, type PlaceCampagne } from "@cdj/sim";
+import { REGISTRE_CAMPAGNE, campagneCircuit, campagneTrackId, createRace, type PlaceCampagne } from "@cdj/sim";
+import { fantomesDuCircuit } from "@cdj/sim/src/campagneFantomes";
+import { CoursesMedailles } from "../src/campagne/coursesMedailles";
 import {
   DERRIERE,
   DEVANT,
@@ -11,8 +13,6 @@ import {
   gagnees,
   lireProgression,
   nouveauSuivi,
-  pasArriveeFantome,
-  pasDuFantome,
   placeCourante,
   plusHaute,
   suivreDepassement,
@@ -21,7 +21,7 @@ import { campagneHref } from "../src/homeLogic";
 import { ECRANS_MANETTE } from "../src/manette";
 
 // Lot TCG4 — la logique de la campagne (sans navigateur) : la progression lue dans les records, le déblocage (finir ouvre la suite, quel que soit le temps), les médailles,
-// les fantômes des médailles (le pilote ralenti ou accéléré) et le dépassement. Le parcours dans la page : `e2e/campagne.spec.ts`.
+// les fantômes des médailles (lot TCG4b : de vraies courses, rejouées au pas du joueur) et le dépassement. Le parcours dans la page : `e2e/campagne.spec.ts`.
 
 /** Un stockage où les places données ont un record de `ms` (le temps du pilote multiplié par `facteur` : 1,2 = pas de médaille, 0,9 = Diamant). */
 function stockage(finis: Array<[PlaceCampagne, number]>): Pick<Storage, "getItem"> {
@@ -78,7 +78,7 @@ describe("progression et déblocage", () => {
   it("les médailles se comptent (une médaille compte aussi les plus faciles) sur les seuils figés", () => {
     const prog = lireProgression(stockage([
       [p(0, 0), 0.9],
-      [p(0, 1), 1.02], // bronze à ×1,04 du pilote : ×1,02 a le bronze
+      [p(0, 1), 1.02], // ×1,02 du pilote : entre le Diamant et l'Or (les seuils sont les temps des fantômes) — l'or compte aussi le bronze
     ]));
     expect(prog.get("1-1")?.medaille).toBe("author");
     const c = compteMedailles(prog);
@@ -92,19 +92,29 @@ describe("progression et déblocage", () => {
 });
 
 describe("fantômes des médailles", () => {
-  it("le fantôme d'une médaille roule à la vitesse du pilote multipliée par pilote ÷ médaille, et s'arrête sur la ligne", () => {
-    // Pilote 40 s (4 800 pas) ; bronze 45,2 s : plus lent ; Diamant 36,8 s : plus rapide.
-    expect(pasDuFantome(1200, 4800, 40_000, 40_000)).toBe(1200);
-    expect(pasDuFantome(1200, 4800, 40_000, 45_200)).toBeLessThan(1200);
-    expect(pasDuFantome(1200, 4800, 40_000, 36_800)).toBeGreaterThan(1200);
-    expect(pasDuFantome(99_999, 4800, 40_000, 36_800)).toBe(4800);
-    expect(pasDuFantome(-5, 4800, 40_000, 36_800)).toBe(0);
-    // Il passe la ligne au temps de sa médaille.
-    expect(pasArriveeFantome(4800, 40_000, 45_200)).toBeCloseTo(5424, 6);
+  it("les fantômes sont de vraies courses : au même pas que le joueur, ensemble au départ, chacun à l'arrivée au temps de sa médaille", async () => {
+    const place = p(0, 0);
+    const circuit = campagneCircuit(place)!;
+    const replays = (await fantomesDuCircuit(place))!.replays;
+    const courses = new CoursesMedailles(circuit.track, { ...replays, author: "illisible" }, ["bronze", "silver", "gold", "author"]);
+    // Une rediffusion illisible est écartée sans planter (le Diamant ici) ; les trois autres roulent.
+    expect(courses.courses.map((c) => c.medaille)).toEqual(["bronze", "silver", "gold"]);
+    const toutes = new CoursesMedailles(circuit.track, replays, ["bronze", "silver", "gold", "author"]);
+    const depart = createRace(circuit.track).car;
+    for (const c of toutes.courses) expect([c.race.car.x, c.race.car.z]).toEqual([depart.x, depart.z]); // sur la ligne, avec le joueur
+    toutes.avancer(60); // 0,5 s après le « GO! » : au même pas que le joueur, encore ensemble
+    for (const c of toutes.courses) expect(c.race.car.tick).toBe(60);
+    for (const a of toutes.courses) for (const b of toutes.courses) expect(Math.hypot(a.race.car.x - b.race.car.x, a.race.car.z - b.race.car.z)).toBeLessThan(1);
+    toutes.avancer(150 * 120); // jusqu'au bout : chacun finit exactement au seuil de sa médaille
+    const e = REGISTRE_CAMPAGNE.coupes[0]!.circuits[0]!;
+    for (const c of toutes.courses) expect(c.race.finishMs).toBe(e.medailles[c.medaille]);
+    toutes.avancer(10); // un nouveau départ (le joueur recommence) : tout repart de la ligne
+    for (const c of toutes.courses) expect(c.race.car.tick).toBe(10);
+    expect(toutes.pasCourus).toBe(10);
   });
 
-  it("l'avancée du joueur est le pas le plus proche de la trajectoire du pilote, cherché près de la précédente", () => {
-    const pas = 11;
+  it("l'avancée (joueur ou fantôme) est le pas le plus proche du tracé du pilote, cherché près de la précédente", () => {
+    const pas = 3;
     const traj = new Float32Array(100 * pas);
     for (let i = 0; i < 100; i++) traj[i * pas + 2] = i; // une ligne droite le long de z
     expect(avanceeSurPilote(traj, pas, 0, 0, 42.2, 40)).toBe(42);
