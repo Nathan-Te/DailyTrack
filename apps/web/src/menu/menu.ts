@@ -41,7 +41,8 @@ export interface PlateauMenu {
   voiture: VoitureEnJeu;
   camera: PerspectiveCamera;
   toile: HTMLElement;
-  scene: Scene;
+  scene: () => Scene;
+  reflet?: () => boolean;
 }
 
 export interface MenuUi extends HomeUi {
@@ -68,7 +69,7 @@ export function compteARebours(ms: number): string {
 export function monterMenu(accueil: HomeHost, p: PlateauMenu): MenuUi {
   const { el, t, onLangue, icone } = p.outils;
   regleMenu.relire = () => p.voiture.relire(); // « Essayer » (arrivée de la campagne) : la voiture se montre tout de suite
-  const studio = creerStudio(p.scene);
+  const studio = creerStudio(p.scene, { voiture: () => p.voiture.voiture.group, reflet: p.reflet });
   let ouvert = false;
   let garageDessus = false;
   let minuterie = 0;

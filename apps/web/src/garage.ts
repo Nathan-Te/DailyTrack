@@ -66,7 +66,9 @@ export interface GarageHost {
   camera: PerspectiveCamera;
   toile: HTMLElement;
   /** La scène du jeu : le Garage y pose sa lumière de présentation et son plateau (lot 40c), retirés à sa fermeture. Sans elle, rien. */
-  scene?: Scene;
+  scene?: () => Scene;
+  /** Lot TCG5 : le plateau reflète la voiture (faux au palier 1 : un plateau sombre, sans reflet). */
+  reflet?: () => boolean;
   /** Le Garage s'est fermé (le jeu reprend l'écran du dessous : accueil, pause, arrivée). */
   ferme(): void;
 }
@@ -95,7 +97,7 @@ export function monterGarage(host: GarageHost): GarageUi {
   let regardee = VOITURE_DEFAUT;
   let generation = 0;
   const images = new Map<string, string | null>();
-  const studio: Studio | null = host.scene ? creerStudio(host.scene) : null;
+  const studio: Studio | null = host.scene ? creerStudio(host.scene, { voiture: () => host.voiture.voiture.group, reflet: host.reflet }) : null;
 
   const cadre = creerCadre({ id: "garage", titreAria: "garage.aria", retour: "jeu", onRetour: () => fermer(), haut: true });
   cadre.racine.classList.add("garage");
@@ -113,10 +115,11 @@ export function monterGarage(host: GarageHost): GarageUi {
   const cleDeblocage = (f: FicheVoiture): string | null => (regle.r ? (regle.r.condition(f.id)?.cle ?? null) : f.deblocage.type === "jours" ? "jours" : f.deblocage.type === "medailles" ? f.deblocage.medaille : null);
   const nombreDe = (f: FicheVoiture) => (regle.r ? (regle.r.condition(f.id)?.n ?? 0) : f.deblocage.type === "jours" || f.deblocage.type === "medailles" ? f.deblocage.nombre : 0);
 
-  function barreDeProgres(p: { fait: number; nombre: number }, texte: string): HTMLElement {
+  /** `condition` (lot TCG5, menu de CrazyGames) : le texte est une condition entière (« Finir la coupe 3 · 2/5 ») : il passe sur sa ligne, au-dessus des cases. */
+  function barreDeProgres(p: { fait: number; nombre: number }, texte: string, condition = false): HTMLElement {
     const cases = el("span", { classe: "garage-progres__cases" });
     for (let i = 0; i < Math.min(p.nombre, 10); i++) cases.append(el("span", { classe: ["garage-progres__case", i < Math.round((p.fait * Math.min(p.nombre, 10)) / p.nombre) && "garage-progres__case--pleine"] }));
-    return el("span", { classe: "garage-progres" }, iconeDeTraces("cadenas", ICONES.cadenas, 14), cases, el("span", { texte }));
+    return el("span", { classe: ["garage-progres", condition && "garage-progres--condition"] }, iconeDeTraces("cadenas", ICONES.cadenas, 14), cases, el("span", { classe: "garage-progres__texte", texte }));
   }
 
   function carte(f: FicheVoiture, choisie: string, nouvelles: string[]): HTMLElement {
@@ -127,7 +130,7 @@ export function monterGarage(host: GarageHost): GarageUi {
     if (f.id === choisie) etat.append(iconeDeTraces("coche", ICONES.coche, 14), el("span", { texte: t("garage.tienne") }));
     else if (ok && nouvelles.includes(f.id)) etat.append(el("span", { classe: "garage-pastille garage-pastille--nouveau", texte: t("garage.nouveau") }));
     else if (ok) etat.append(el("span", { texte: t("garage.debloquee") }));
-    else if (p && cle) etat.append(barreDeProgres(p, regle.r ? t(`garage.carte.${cle}`, { n: nombreDe(f), fait: p.fait, total: p.nombre }) : `${p.fait}/${p.nombre}`)); // lot TCG5 : « Finir la coupe 3 · 2/5 »
+    else if (p && cle) etat.append(regle.r ? barreDeProgres(p, t(`garage.carte.${cle}`, { n: nombreDe(f), fait: p.fait, total: p.nombre }), true) : barreDeProgres(p, `${p.fait}/${p.nombre}`)); // lot TCG5 : « Finir la coupe 3 · 2/5 »
     else etat.append(iconeDeTraces("cadenas", ICONES.cadenas, 14), el("span", { texte: t("garage.verrouillee") }));
     const image = el("img", { classe: "garage-voiture__image", attrs: { alt: "", width: 240, height: 110, draggable: "false" } });
     const src = images.get(`${f.id}|${!ok}`);

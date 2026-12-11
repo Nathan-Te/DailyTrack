@@ -23,12 +23,17 @@
 - **L'arrivée d'un circuit qui débloque une voiture** l'annonce (« Nouvelle voiture : Badger ! ») avec **« L'essayer »** (`#campagne-essayer[data-voiture]`), qui l'équipe (`regle.r.essayer`). « Suivant » après le dernier circuit d'une coupe dit **« Suivant : coupe N »**.
 - Le Garage montre ce qu'il faut pour gagner chaque voiture verrouillée (`garage.carte.coupe` / `garage.carte.diamants`, `garage.condition.*`), les 8 couleurs et les 8 motifs ; ses vignettes sont un rendu de chaque modèle (`garageVignettes.ts`, distinctes : vérifié par l'e2e).
 
+## Le studio du Garage (plateau miroir) — retour de Nathan
+- **Le reflet ne dessine que la voiture** : pendant son dessin (une image sur trois), `cacherSaufVoiture` (`garageStudio.ts`) cache les objets du premier niveau de la scène qui ne portent pas la voiture (les lumières restent). **Au palier 1, pas de reflet** : un disque sombre (`reflet` du plateau, `main.ts`).
+- **La scène est une fonction** (`creerStudio(() => view.scene, …)`) : la qualité automatique reconstruit la scène après le lancement ; le studio se remonte dans la scène courante au `placer` suivant.
+- Les cartes verrouillées du Garage sous la règle : la condition sur sa ligne (`garage-progres--condition`).
+
 ## Retouches de TCG4b
 - **Étiquettes des fantômes** : quand des fantômes roulent à moins de 6 m l'un de l'autre (au départ), leurs étiquettes s'empilent (`etagesEtiquettes`, `fantomesMedailles.ts` ; `__cdj.campagne.fantomes[].etage`) ; séparés, elles reviennent à leur place.
 - **Rien de la campagne sur Du Jour hors `?campagne`** : vérifié dans le navigateur (3ᵉ test de `e2e/menu.spec.ts`) et dans le code (tout passe par `campagneMod` / `CAMPAGNE_OPTION` / `menuMod`).
 
 ## Budgets
-Premier chargement `track.horsThree` : 158 852 o mesurés après le lot (plafond 159 000) — à remesurer par `node scripts/budgets.mjs`. Le menu est un morceau à la demande (`menu-*.js`, `menu-*.css`) ; une ligne `track.menu` est proposée au README (ligne de `scripts/budgets.mjs`, zone partagée).
+Premier chargement `track.horsThree` : 158 863 o mesurés après le lot (plafond 159 000) — à remesurer par `node scripts/budgets.mjs`. Le menu est un morceau à la demande (`menu-*.js`, `menu-*.css`) ; une ligne `track.menu` est proposée au README (ligne de `scripts/budgets.mjs`, zone partagée).
 
 ## Essais
 `apps/web/test/menu.test.ts` (règle, choix de départ, conditions, manette), `test/campagne.test.ts` (étages des étiquettes), `test/admin.test.ts` (`?menu`), `e2e/menu.spec.ts` (tutoriel → menu → Garage → campagne → 1-1 ; 1-5 → la rallye ; Du Jour sans menu). Captures : `CAPTURES=1 npx playwright test captures-lot-tcg5 --project=chromium`.

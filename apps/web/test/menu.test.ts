@@ -77,3 +77,36 @@ describe("la manette", () => {
     expect(ECRANS_MANETTE).toContainEqual({ ecran: "#menu-principal", principal: "#menu-campagne" });
   });
 });
+
+describe("studio du Garage : le reflet ne dessine que la voiture (retour de Nathan, lot TCG5)", () => {
+  it("cache les objets du premier niveau qui ne portent pas la voiture, garde les lumières, et le studio suit la scène courante", async () => {
+    const { Group, Scene, DirectionalLight, Mesh } = await import("three");
+    const { cacherSaufVoiture, creerStudio } = await import("../src/garageStudio");
+    const scene = new Scene();
+    const decor = new Group();
+    const route = new Mesh();
+    const porteur = new Group();
+    const voiture = new Group();
+    porteur.add(voiture);
+    const soleil = new DirectionalLight();
+    const cache = new Group();
+    cache.visible = false;
+    scene.add(decor, route, porteur, soleil, cache);
+    const caches = cacherSaufVoiture(scene, [voiture]);
+    expect(caches).toEqual([decor, route]);
+    expect([decor.visible, route.visible, porteur.visible, soleil.visible, cache.visible]).toEqual([false, false, true, true, false]);
+
+    // Le studio se monte dans la scène courante ; la scène change (qualité automatique) : il passe dans la nouvelle au `placer` suivant.
+    let courante = scene;
+    const studio = creerStudio(() => courante, { voiture: () => voiture, reflet: () => false });
+    studio.monter();
+    const avant = scene.children.length;
+    const nouvelle = new Scene();
+    courante = nouvelle;
+    studio.placer(0, 0, 0);
+    expect(scene.children.length).toBe(avant - 1);
+    expect(nouvelle.children).toHaveLength(1);
+    studio.demonter();
+    expect(nouvelle.children).toHaveLength(0);
+  });
+});
