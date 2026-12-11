@@ -7,7 +7,6 @@ import { avatar, el } from "@cdj/ui";
 import { ligne, podium, type PlaceClassement, type TraducteurClassement } from "@cdj/ui/src/classement";
 import type { Medal } from "@cdj/sim";
 import type { Cadre } from "../cadre";
-import { ajouterTextes, traducteurDuSocle } from "../i18n";
 import { CATALOGUE_CLASSEMENT } from "@cdj/ui/src/catalogue.classement";
 
 // Lot PCG2 (plateforme et Track) — **le classement d'un circuit de la campagne, côté jeu** : les deux appels au serveur (`POST /api/campagne/submit`, `GET /api/campagne/<circuit>/leaderboard`) et le
@@ -67,14 +66,16 @@ export interface OutilsClassement {
   lire: () => Promise<ApiResult<ClassementCircuit>>;
   /** Le code d'erreur d'une lecture refusée, traduit (`messageErreur`). */
   erreur: (code: string) => string;
+  ajouterTextes: (textes: never) => void;
+  traducteur: () => unknown;
 }
 
 /** Le panneau du classement du circuit ; `ouvrir` le (re)charge, `fermer` le cache. */
 export function monterPanneau(o: OutilsClassement): { ouvrir(): void; fermer(): void; ouvert(): boolean } {
   const { t } = o;
-  ajouterTextes(CATALOGUE_CLASSEMENT as never); // les textes du composant commun (podium « Place à prendre »…), avec ceux du catalogue du jeu
+  o.ajouterTextes(CATALOGUE_CLASSEMENT as never); // les textes du composant commun (podium « Place à prendre »…), avec ceux du catalogue du jeu
   /** Le traducteur du composant commun : le catalogue du jeu et du socle, qui porte aussi `classement.*` une fois les textes ajoutés. */
-  const tc = (): TraducteurClassement => traducteurDuSocle() as unknown as TraducteurClassement;
+  const tc = (): TraducteurClassement => o.traducteur() as unknown as TraducteurClassement;
   let ouvert = false;
   let donnees: ClassementCircuit | "erreur" | "chargement" = "chargement";
   let derniereErreur = "";

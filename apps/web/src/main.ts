@@ -1085,6 +1085,7 @@ if (campagne && campagneMod) {
       fEcart,
       // Lot PCG2 : le classement des circuits de la campagne passe par `online` (sans serveur ni démonstration, la course reste locale) ; le module en tire ce qu'il lui faut.
       online,
+      langue: { fRang, fNombre, erreur: messageErreur, ajouterTextes, traducteur: traducteurDuSocle },
       nomTheme,
       nomMedaille: (m) => nomMedaille(traducteurDuSocle(), typeDeMedaille(m)),
       stockage: gameStorage(),
@@ -1975,7 +1976,7 @@ function finishRun() {
   if (!counted) zones.resultat.append(badgeEtEcart({ texte: t(voitureEssai && !tunedRun ? "arrivee.voitureEssai" : "arrivee.reglagesModifies") }));
   // Lot TCG4 : l'arrivée de la campagne (la médaille qui tombe, « Nouveau record ! », Suivant / Rejouer / Menu), sans partage. Lot PCG2 : la course part au classement du circuit quand le joueur a un compte.
   if (campagneCtl) {
-    campagneCtl.arrivee({ zones, ms, ancienMs: previousBest?.ms ?? null, rejouer: () => startAttempt(), replay: counted && encodeReplay(session.toReplay()) });
+    campagneCtl.arrivee({ zones, ms, ancienMs: previousBest?.ms ?? null, compte: counted, rejouer: () => startAttempt(), replay: counted && best?.replay });
   } else {
     if (isRecord) zones.resultat.append(badgeEtEcart(previousBest ? { badge: t("arrivee.recordNouveau"), ton: "ok", ecartMs: ms - previousBest.ms } : { badge: t("arrivee.premierTemps"), ton: "ok" }));
     else if (counted) zones.resultat.append(badgeEtEcart({ texte: t("arrivee.recordActuel", { temps: fTemps(best!.ms) }), ecartMs: ms - best!.ms }));

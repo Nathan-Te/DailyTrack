@@ -28,8 +28,7 @@ import {
 } from "./campagneLogique";
 import type { Online } from "../online";
 import { isValidName, normalizeName } from "../identity";
-import { fNombre, fRang, messageErreur } from "../i18n"; // déjà dans le premier chargement : rien de plus
-import type { EnvoiCircuit } from "./classementCircuit";
+import type { EnvoiCircuit, OutilsClassement } from "./classementCircuit";
 import "./modeCampagne.css";
 import { regle } from "../voiture/choix";
 
@@ -113,6 +112,8 @@ export interface HoteCampagne {
   fEcart: (ms: number) => string;
   /** Lot PCG2 : le client du classement (serveur, identité, pseudo) ; le module en fait le `ServeurCampagne` de l'arrivée. */
   online: Pick<Online, "base" | "demo" | "playerId" | "name" | "rename">;
+  /** Les outils de langue du jeu, prêtés (importer `i18n` ici ferait un morceau de plus dans le premier chargement). */
+  langue: Pick<OutilsClassement, "fRang" | "fNombre" | "erreur" | "ajouterTextes" | "traducteur">;
   nomTheme: (t: ThemeName) => string;
   nomMedaille: (m: Medal) => string;
   stockage: Pick<Storage, "getItem">;
@@ -162,7 +163,7 @@ export interface ControleCampagne {
   depart(meilleurMs: number | null): void;
   image(i: ImageCampagne): void;
   /** L'arrivée : remplit l'écran d'arrivée (le record est déjà enregistré par le jeu). Rend la médaille gagnée (pour le son et le feu d'arrivée). */
-  arrivee(o: { zones: ZonesArrivee; ms: number; ancienMs: number | null; rejouer: () => void; replay: string | false }): Medal | null;
+  arrivee(o: { zones: ZonesArrivee; ms: number; ancienMs: number | null; compte: boolean; rejouer: () => void; replay?: string | false }): Medal | null;
   titre(): string;
   etat(): Record<string, unknown>;
 }
@@ -361,7 +362,7 @@ export function monterCampagne(h: HoteCampagne, course: CourseCampagne): Control
       base: o.base,
       playerId: () => o.playerId,
       name: () => o.name,
-      erreur: messageErreur,
+      erreur: h.langue.erreur,
       renommer: async (raw) => {
         const name = normalizeName(raw);
         if (!isValidName(name)) return { ok: false, code: "invalid_name" };
@@ -379,8 +380,7 @@ export function monterCampagne(h: HoteCampagne, course: CourseCampagne): Control
         t,
         fTemps: h.fTemps,
         fEcart: h.fEcart,
-        fRang,
-        fNombre,
+        ...h.langue,
         creerCadre: h.creerCadre,
         onLangue: h.onLangue,
         nom: course.nom,
@@ -399,7 +399,7 @@ export function monterCampagne(h: HoteCampagne, course: CourseCampagne): Control
         "div",
         { classe: "campagne-place", attrs: { id: "campagne-place", "data-rang": String(r.rank), "data-total": String(r.participants) } },
         el("span", { classe: "campagne-place__legende", texte: t("campagne.place.legende") }),
-        el("span", { classe: ["campagne-place__valeur", "chiffres"], texte: t("campagne.place", { rang: fNombre(r.rank), total: fNombre(r.participants) }) }),
+        el("span", { classe: ["campagne-place__valeur", "chiffres"], texte: t("campagne.place", { rang: h.langue.fNombre(r.rank), total: h.langue.fNombre(r.participants) }) }),
       ),
     );
   }
@@ -481,9 +481,8 @@ export function monterCampagne(h: HoteCampagne, course: CourseCampagne): Control
         if (suivreDepassement(suivis.get(m)!, avancee, a)) depasser(m);
       }
     },
-    arrivee({ zones, ms, ancienMs, rejouer, replay }) {
+    arrivee({ zones, ms, ancienMs, compte, rejouer, replay }) {
       zones.partage.hidden = true; // pas de ligne à partager pour la campagne
-      const compte = replay !== false; // course comptée = rediffusion fournie
       const avantCourse = prog;
       relire();
       const e = course.entree;
@@ -545,7 +544,7 @@ export function monterCampagne(h: HoteCampagne, course: CourseCampagne): Control
       };
       // Lot PCG2 : ta place au classement du circuit (course envoyée si tu as un compte) et le bouton « Classement ».
       const srv = serveur();
-      if (srv && replay) void classer(zones.classement, srv, replay);
+      if (srv && replay) void classer(zones.classement, srv, replay); // la rediffusion du meilleur temps de l'appareil (le serveur rejoue et garde le meilleur)
       else zones.classement.hidden = true;
       const peutSuivre = !!suivante && circuitOuvert(suivante, prog, h.toutOuvert);
       if (peutSuivre) ajouter({ texte: suivante.coupe !== course.place.coupe ? t("campagne.arrivee.coupeSuivante", { n: suivante.coupe + 1 }) : t("campagne.arrivee.suivant"), id: "campagne-suivant", principal: true, onClick: () => h.aller(nomDe(suivante)) });
