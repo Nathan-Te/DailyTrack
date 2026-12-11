@@ -36,6 +36,7 @@ export const en: Catalogues<typeof fr>["en"] = {
   "campagne.arrivee.coupeOuverte": "Cup {n} is open",
   "campagne.arrivee.fin": "The whole campaign is done!",
   "campagne.arrivee.rejouer": "Retry",
+  "campagne.arrivee.coupeSuivante": "Next: Cup {n}",
   "campagne.arrivee.suivant": "Next",
   "campagne.arrivee.menu": "Menu",
 };

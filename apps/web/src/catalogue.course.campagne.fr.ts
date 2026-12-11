@@ -33,6 +33,7 @@ export const fr = {
   "campagne.arrivee.coupeOuverte": "La coupe {n} est ouverte",
   "campagne.arrivee.fin": "Toute la campagne est finie !",
   "campagne.arrivee.rejouer": "Rejouer",
+  "campagne.arrivee.coupeSuivante": "Suivant : coupe {n}",
   "campagne.arrivee.suivant": "Suivant",
   "campagne.arrivee.menu": "Menu",
 };

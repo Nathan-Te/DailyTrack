@@ -40,6 +40,14 @@ describe("adresse du jeu construite par /admin", () => {
     expect(PRESETS.some((p) => p.state.scenario === "campagne")).toBe(true);
   });
 
+  it("le menu de CrazyGames (lot TCG5) a son adresse `?menu`, qui se combine au tutoriel et à la campagne, et son raccourci", () => {
+    expect(buildQuery({ ...DEFAULT_ADMIN, menu: true })).toBe("menu");
+    expect(buildQuery({ ...DEFAULT_ADMIN, menu: true, scenario: "tutoriel" })).toBe("tutoriel&menu");
+    expect(buildQuery({ ...DEFAULT_ADMIN, menu: true, scenario: "campagne" })).toBe("campagne&menu");
+    expect(parseAdmin(JSON.stringify({ menu: true })).menu).toBe(true);
+    expect(PRESETS.some((p) => p.state.menu)).toBe(true);
+  });
+
   it("les scénarios des figures (lot 20) : le tour, et une figure avec sa variante et son miroir", () => {
     expect(buildQuery({ ...DEFAULT_ADMIN, scenario: "figures" })).toBe("scenario=figures");
     expect(buildQuery({ ...DEFAULT_ADMIN, scenario: "figure" })).toBe(`scenario=figure&f=${FIGURE_NAMES[0]}`);

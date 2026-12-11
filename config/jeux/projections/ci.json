@@ -246,6 +246,14 @@
               "packages/sim/src/campagne-track.json",
               "packages/sim/src/campagneCircuit.ts"
             ]
+          },
+          "track-menu": {
+            "_": "Lot TCG5 : le menu principal de CrazyGames (`?menu`), la règle des déblocages par la campagne, ses textes.",
+            "globs": [
+              "apps/web/src/menu/**",
+              "apps/web/src/catalogue.accueil.menu.*.ts",
+              "packages/sim/src/garageCrazyGames.ts"
+            ]
           }
         },
         "specs": {
@@ -495,6 +503,12 @@
           ],
           "campagne.spec.ts": [
             "track-campagne",
+            "track-coeur"
+          ],
+          "menu.spec.ts": [
+            "track-menu",
+            "track-campagne",
+            "track-tutoriel",
             "track-coeur"
           ]
         },

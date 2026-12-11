@@ -21,8 +21,8 @@ Chargé quand on lit un fichier de `apps/web`. Le jeu affiche ce que calcule `pa
 ## Sensations de course (lot TCG1)
 **Présentation seule** (grand décompte, portiques vert / rouge, écart en grand, série, ralenti de l'arrivée, coup de champ de vision, flou du super turbo, foule) ; dosage `?debug&fx`, réglage « Réduire les effets ». **→ Détail : [docs/regles/web/sensations-de-course-lot-tcg1.md](../../docs/regles/web/sensations-de-course-lot-tcg1.md)**
 
-## Tutoriel et campagne (TCG3, TCG4)
-`?tutoriel`, `?campagne` : **ni classés ni envoyés** (tutoriel : ni enregistré). **→ Détail : [tutoriel](../../docs/track/tutoriel-lot-tcg3.md), [campagne](../../docs/track/campagne-lot-tcg4.md)**
+## Tutoriel, campagne, menu de CrazyGames (TCG3 à TCG5)
+`?tutoriel`, `?campagne` : **ni classés ni envoyés** (tutoriel : ni enregistré) ; `?menu` (option `menuPrincipal`) : la GT au départ, voitures gagnées dans la campagne. **→ Détail : [tutoriel](../../docs/track/tutoriel-lot-tcg3.md), [campagne](../../docs/track/campagne-lot-tcg4.md), [menu](../../docs/track/menu-lot-tcg5.md)**
 
 ## Graphismes, ambiance et caméras (lot 23)
 **Règle : rendu seul, `packages/sim` n'a pas bougé** (golden et versions inchangés). **→ Détail : [docs/regles/web/graphismes-ambiance-et-cameras-lot-23.md](../../docs/regles/web/graphismes-ambiance-et-cameras-lot-23.md)**

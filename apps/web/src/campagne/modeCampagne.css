@@ -354,3 +354,26 @@
     animation: none;
   }
 }
+
+/* Lot TCG5 : la voiture que ce circuit débloque (menu de CrazyGames), et « Essayer ». */
+.campagne-arrivee__voiture {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 8px;
+  padding: 8px 12px;
+  border: var(--dj-trait) solid var(--track-livree);
+  border-radius: var(--dj-rayon-tuile);
+  background: var(--track-asphalte);
+}
+.campagne-arrivee__voiture p {
+  margin: 0;
+  font-family: var(--track-police);
+  font-style: italic;
+  font-weight: 800;
+  font-size: var(--dj-taille-22, 20px);
+  text-transform: uppercase;
+  color: var(--track-texte);
+}

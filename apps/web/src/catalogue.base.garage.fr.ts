@@ -23,6 +23,13 @@ export const fr = {
   "garage.progres.or": { one: "{fait}/{n} médaille d'or", other: "{fait}/{n} médailles d'or" },
   "garage.progres.jours": { one: "{fait}/{n} jour", other: "{fait}/{n} jours" },
   "garage.progres.auteur": { one: "{fait}/{n} médaille Diamant", other: "{fait}/{n} médailles Diamant" },
+  // Lot TCG5 : le Garage du menu de CrazyGames (les voitures se gagnent dans la campagne).
+  "garage.condition.coupe": "Finis les cinq circuits de la coupe {n} de la campagne.",
+  "garage.condition.diamants": { one: "Décroche un Diamant dans la campagne.", other: "Décroche {n} Diamants dans la campagne." },
+  "garage.progres.coupe": { one: "{fait}/{n} circuit fini", other: "{fait}/{n} circuits finis" },
+  "garage.progres.diamants": { one: "{fait}/{n} Diamant", other: "{fait}/{n} Diamants" },
+  "garage.carte.coupe": "Finir la coupe {n} · {fait}/{total}",
+  "garage.carte.diamants": "{n} Diamants · {fait}/{total}",
   "voiture.civile.description": "Compacte cinq portes, hayon, petit becquet. À toi dès le premier jour.",
   "voiture.evolution.description": "Coupé trapu : passages de roue larges, aileron sur deux jambes, quatre phares ronds.",
   "voiture.gt.description": "GT basse et large : capot long, grand aileron sur cols de cygne.",

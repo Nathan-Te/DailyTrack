@@ -28,6 +28,7 @@ export * from "./traps";
 export * from "./braking";
 export * from "./medalStats";
 export * from "./garage";
+export * from "./garageCrazyGames";
 export * from "./ressemblance";
 export * from "./rythmes";
 export * from "./variete";

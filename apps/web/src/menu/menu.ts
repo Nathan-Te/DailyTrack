@@ -1,0 +1,254 @@
+// Lot TCG5 — **le menu principal de Daily Track pour CrazyGames** (maquette `docs/crazygames/track/maquettes/`, écran 2) : de grandes tuiles (Campagne, Défi du jour, Salon
+// en direct grisé, Garage, Réglages, Éditeur grisé), le titre « DAILY TRACK » et, au centre, ta voiture (la GT au départ) qui tourne dans la lumière du Garage
+// (`garageStudio.ts`). **Il n'existe que pour CrazyGames** : l'option `menuPrincipal` (`VITE_MENU_PRINCIPAL=1`, le futur build) ou l'adresse d'essai `?menu` ; Du Jour garde son
+// accueil. Il prend la place de l'accueil (`HomeUi`) : le jeu l'ouvre et le ferme comme lui (`homeOpen`, « Menu » de la pause, fin du tutoriel). **Chargé à la demande**
+// (`import()` de `main.ts`), avec sa feuille et ses textes ; il pose en arrivant la règle des déblocages de CrazyGames (`regleCrazyGames.ts` : la campagne, sur l'appareil).
+// Les outils du jeu lui sont prêtés (comme au Garage) : importés ici, ils changeraient le découpage du premier chargement.
+import { CIRCUITS_PAR_COUPE, COUPES, REGISTRE_CAMPAGNE } from "@cdj/sim";
+import type { Catalogue, Langue, Parametres, el as El } from "@cdj/ui";
+import type { PerspectiveCamera, Scene } from "three";
+import { cle, lireProgression, placeCourante } from "../campagne/campagneLogique";
+import { en as TEXTES_EN } from "../catalogue.accueil.menu.en";
+import { fr as TEXTES_FR } from "../catalogue.accueil.menu.fr";
+import { creerStudio } from "../garageStudio";
+import type { HomeHost, HomeUi } from "../homeUi";
+import { gameStorage } from "../storage";
+import { VOITURES } from "../voiture/catalogue";
+import { voitureChoisie, voituresDebloquees } from "../voiture/choix";
+import type { VoitureEnJeu } from "../voiture/enJeu";
+import "./menu.css";
+import { poserRegle } from "./regleCrazyGames";
+
+/** La règle des déblocages de CrazyGames est posée dès le chargement du module, avant que le jeu ne construise sa voiture (la GT si rien n'est choisi). */
+const regleMenu = poserRegle(gameStorage());
+
+/** Les textes du menu, et ceux du jeu qu'il renomme : « Accueil de Track » devient « Menu », « Courir le circuit du jour » (fin du tutoriel) « Aller au menu ». */
+export const TEXTES_MENU: { fr: Catalogue; en: Catalogue } = {
+  fr: { ...TEXTES_FR, "arrivee.accueil": TEXTES_FR["menu.retour"], "tutoriel.fin.jour": TEXTES_FR["menu.pret"] },
+  en: { ...TEXTES_EN, "arrivee.accueil": TEXTES_EN["menu.retour"], "tutoriel.fin.jour": TEXTES_EN["menu.pret"] },
+};
+
+export interface OutilsMenu {
+  el: typeof El;
+  t(cle: string, params?: Parametres): string;
+  onLangue(cb: (l: Langue) => void): () => void;
+  icone(nom: string, traces: readonly string[], taille?: number): SVGSVGElement;
+}
+
+/** Ce que le menu montre et fait tourner : la voiture du jeu, la caméra, la toile (le doigt), la scène (la lumière du Garage). */
+export interface PlateauMenu {
+  outils: OutilsMenu;
+  voiture: VoitureEnJeu;
+  camera: PerspectiveCamera;
+  toile: HTMLElement;
+  scene: Scene;
+}
+
+export interface MenuUi extends HomeUi {
+  /** Pose la caméra autour de la voiture (appelée par le jeu à chaque image, menu ouvert). */
+  cadrer(x: number, y: number, z: number, ms: number): void;
+}
+
+const ICONES: Record<string, string[]> = {
+  coupe: ["M7 4h10v5a5 5 0 0 1-10 0z", "M7 6H4a3 3 0 0 0 3 4", "M17 6h3a3 3 0 0 1-3 4", "M12 14v4", "M8 20h8"],
+  jour: ["M4 6h16v14H4z", "M4 10h16", "M8 3v5", "M16 3v5"],
+  salon: ["M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6", "M3 20c0-3 3-5 6-5s6 2 6 5", "M16 11a2.5 2.5 0 1 0 0-5", "M17 15c2.5 0 4 2 4 5"],
+  garage: ["M4 15l2-6h12l2 6v4H4z", "M4 15h16", "M7 19v2", "M17 19v2"],
+  reglages: ["M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6", "M12 2v4", "M12 18v4", "M2 12h4", "M18 12h4", "M5 5l3 3", "M16 16l3 3", "M19 5l-3 3", "M8 16l-3 3"],
+  editeur: ["M4 20l4-1 11-11-3-3L5 16z", "M14 7l3 3"],
+  suite: ["M9 6l6 6-6 6"],
+};
+
+/** Le temps jusqu'au prochain circuit : « 08:42:10 » (heures, minutes, secondes). */
+export function compteARebours(ms: number): string {
+  const s = Math.max(0, Math.ceil(ms / 1000));
+  return [Math.floor(s / 3600), Math.floor(s / 60) % 60, s % 60].map((n) => String(n).padStart(2, "0")).join(":");
+}
+
+export function monterMenu(accueil: HomeHost, p: PlateauMenu): MenuUi {
+  const { el, t, onLangue, icone } = p.outils;
+  regleMenu.relire = () => p.voiture.relire(); // « Essayer » (arrivée de la campagne) : la voiture se montre tout de suite
+  const studio = creerStudio(p.scene);
+  let ouvert = false;
+  let garageDessus = false;
+  let minuterie = 0;
+  const reduit = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  const racine = el("section", { classe: "menu", attrs: { id: "menu-principal", "aria-labelledby": "menu-titre" } });
+  racine.hidden = true;
+  document.body.append(racine);
+
+  // « Accueil de Track » de la pause devient « Menu » : il ramène ici (pas d'Échap pour revenir au menu : CrazyGames réserve Échap au plein écran).
+  const pauseMenu = document.getElementById("pause-home");
+  if (pauseMenu) {
+    pauseMenu.dataset.t = "menu.retour";
+    pauseMenu.textContent = t("menu.retour");
+  }
+
+  function tuile(o: { id: string; nom: string; etat?: string | null; icone: string; principal?: boolean; grisee?: boolean; barre?: number; onClick?: () => void; classe?: string }): HTMLElement {
+    const corps = el("span", { classe: "menu-tuile__texte" }, el("span", { classe: "menu-tuile__nom", texte: o.nom }));
+    if (o.etat) corps.append(el("span", { classe: "menu-tuile__etat", texte: o.etat }));
+    if (o.barre !== undefined) corps.append(el("span", { classe: "menu-tuile__barre", attrs: { "aria-hidden": "true" } }, el("span", { style: { width: `${Math.round(o.barre * 100)}%` } })));
+    const b = el(
+      "button",
+      { classe: ["menu-tuile", o.principal && "menu-tuile--principale", o.grisee && "menu-tuile--grisee", o.classe], attrs: { type: "button", id: o.id, disabled: o.grisee ? "" : null } },
+      el("span", { classe: "menu-tuile__icone" }, icone(o.icone, ICONES[o.icone]!, 24)),
+      corps,
+      ...(o.grisee ? [] : [el("span", { classe: "menu-tuile__suite" }, icone("suite", ICONES.suite!, 18))]),
+    );
+    if (o.onClick) b.addEventListener("click", o.onClick);
+    return b;
+  }
+
+  /** La campagne : la coupe en cours et le prochain circuit, la part de la coupe déjà faite. */
+  function etatCampagne(): { etat: string; barre: number } {
+    const prog = lireProgression(gameStorage());
+    if (prog.size >= COUPES * CIRCUITS_PAR_COUPE) return { etat: t("menu.campagne.fini"), barre: 1 };
+    const place = placeCourante(prog);
+    let faits = 0;
+    for (let n = 0; n < CIRCUITS_PAR_COUPE; n++) if (prog.has(cle({ coupe: place.coupe, circuit: n }))) faits++;
+    const theme = REGISTRE_CAMPAGNE.coupes[place.coupe]!.theme;
+    return { etat: t("menu.campagne.etat", { coupe: place.coupe + 1, theme: t(`theme.${theme}`), circuit: place.circuit + 1 }), barre: faits / CIRCUITS_PAR_COUPE };
+  }
+
+  const etatJour = el("span", { classe: "menu-tuile__etat" });
+  function majJour(): void {
+    const reste = accueil.msUntilNextDay();
+    if (reste !== null && reste <= 0) return accueil.onNewDay();
+    const theme = t(`theme.${accueil.daily.theme}`);
+    etatJour.textContent = reste === null ? theme : t("menu.jour.etat", { theme, temps: compteARebours(reste) });
+  }
+
+  const nomVoiture = el("p", { classe: "menu-voiture", attrs: { "aria-live": "polite" } });
+
+  function dessiner(): void {
+    const c = etatCampagne();
+    const jour = tuile({ id: "menu-jour", nom: t("menu.jour"), icone: "jour", onClick: () => accueil.playDaily() });
+    jour.querySelector(".menu-tuile__texte")!.append(etatJour);
+    majJour();
+    const id = voitureChoisie().id;
+    nomVoiture.replaceChildren(el("b", { texte: t(`voiture.${id}.nom`) }), el("span", { texte: t("menu.tourner") }));
+    racine.replaceChildren(
+      el("h1", { classe: "menu-titre", attrs: { id: "menu-titre", "aria-label": `${t("menu.titre.haut")} ${t("menu.titre.bas")}` } }, el("span", { texte: t("menu.titre.haut") }), el("b", { texte: t("menu.titre.bas") })),
+      el(
+        "nav",
+        { classe: "menu-tuiles", attrs: { "aria-label": t("menu.aria") } },
+        el(
+          "div",
+          { classe: "menu-colonne menu-colonne--gauche" },
+          tuile({ id: "menu-campagne", nom: t("menu.campagne"), etat: c.etat, barre: c.barre, icone: "coupe", principal: true, onClick: () => accueil.playCampagne?.() }),
+          jour,
+        ),
+        el(
+          "div",
+          { classe: "menu-colonne menu-colonne--droite" },
+          tuile({ id: "menu-salon", nom: t("menu.salon"), etat: t("menu.bientot"), icone: "salon", grisee: true }),
+          tuile({ id: "menu-garage", nom: t("menu.garage"), etat: t("menu.garage.etat", { n: voituresDebloquees().size, total: VOITURES.length }), icone: "garage", onClick: ouvrirGarage }),
+        ),
+        el(
+          "div",
+          { classe: "menu-colonne menu-colonne--bas" },
+          tuile({ id: "menu-reglages", nom: t("menu.reglages"), icone: "reglages", classe: "menu-tuile--petite", onClick: () => accueil.openSettings() }),
+          tuile({ id: "menu-editeur", nom: t("menu.editeur"), etat: t("menu.editeur.etat"), icone: "editeur", grisee: true, classe: "menu-tuile--petite" }),
+        ),
+      ),
+      nomVoiture,
+    );
+  }
+  onLangue(() => {
+    if (ouvert) dessiner();
+  });
+
+  /** Le Garage se pose sur la scène, à la place du menu (il a sa propre lumière) ; à sa fermeture, le jeu appelle `refresh` et le menu revient. */
+  function ouvrirGarage(): void {
+    garageDessus = true;
+    racine.hidden = true;
+    studio.demonter();
+    accueil.openGarage();
+  }
+
+  // --- La voiture qui tourne : au doigt, à la souris (comme au Garage), lentement sinon -------------------------------------------------------------
+  const orbite = { lacet: 0.9, hauteur: 0.22 };
+  let glisse: { id: number; x: number; y: number } | null = null;
+  let toucheA = 0;
+  const visible = () => ouvert && !racine.hidden;
+  p.toile.addEventListener("pointerdown", (e) => {
+    if (!visible()) return;
+    glisse = { id: e.pointerId, x: e.clientX, y: e.clientY };
+    toucheA = performance.now();
+  });
+  p.toile.addEventListener("pointermove", (e) => {
+    if (!visible() || !glisse || glisse.id !== e.pointerId) return;
+    orbite.lacet -= (e.clientX - glisse.x) * 0.01;
+    orbite.hauteur = Math.min(0.8, Math.max(0.05, orbite.hauteur + (e.clientY - glisse.y) * 0.006));
+    glisse = { id: e.pointerId, x: e.clientX, y: e.clientY };
+    toucheA = performance.now();
+  });
+  for (const type of ["pointerup", "pointercancel"] as const) p.toile.addEventListener(type, () => (glisse = null));
+
+  /** La place libre pour la voiture : entre les deux colonnes de tuiles (paysage), au-dessus d'elles (portrait). */
+  function zoneLibre(): { cx: number; cy: number; part: number } {
+    const W = window.innerWidth;
+    const H = window.innerHeight;
+    const titre = racine.querySelector(".menu-titre")?.getBoundingClientRect();
+    const gauche = racine.querySelector(".menu-colonne--gauche")?.getBoundingClientRect();
+    const droite = racine.querySelector(".menu-colonne--droite")?.getBoundingClientRect();
+    if (!gauche || !droite || !titre) return { cx: W / 2, cy: H / 2, part: 1 };
+    if (droite.left > gauche.right + 40) return { cx: (gauche.right + droite.left) / 2, cy: (Math.min(titre.bottom, H * 0.3) + H) / 2, part: Math.min((droite.left - gauche.right) / W, 0.6) };
+    const haut = titre.bottom;
+    const bas = Math.min(gauche.top, droite.top);
+    return { cx: W / 2, cy: (haut + bas) / 2, part: Math.max(0.2, (bas - haut) / H) };
+  }
+
+  function cadrer(x: number, y: number, z: number, ms: number): void {
+    if (!visible()) return;
+    studio.placer(x, y, z);
+    if (!glisse && !reduit() && performance.now() - toucheA > 3000) orbite.lacet += (Math.min(ms, 100) / 1000) * 0.3;
+    const W = window.innerWidth;
+    const H = window.innerHeight;
+    const libre = zoneLibre();
+    const d = Math.min(13, Math.max(5, 2.6 / Math.max(0.2, libre.part)));
+    const ch = Math.cos(orbite.hauteur);
+    const cam = p.camera;
+    cam.position.set(x + Math.sin(orbite.lacet) * ch * d, y + 0.6 + Math.sin(orbite.hauteur) * d, z + Math.cos(orbite.lacet) * ch * d);
+    cam.up.set(0, 1, 0);
+    cam.lookAt(x, y + 0.6, z);
+    cam.setViewOffset(W, H, W / 2 - libre.cx, H / 2 - libre.cy, W, H);
+  }
+
+  function montrer(): void {
+    dessiner();
+    racine.hidden = false;
+    studio.monter();
+    window.clearInterval(minuterie);
+    minuterie = window.setInterval(majJour, 1000);
+  }
+
+  return {
+    open() {
+      ouvert = true;
+      garageDessus = false;
+      p.voiture.relire();
+      montrer();
+    },
+    close() {
+      ouvert = false;
+      garageDessus = false;
+      racine.hidden = true;
+      window.clearInterval(minuterie);
+      studio.demonter();
+      p.camera.clearViewOffset();
+    },
+    isOpen: () => ouvert,
+    refresh() {
+      if (!ouvert) return;
+      if (garageDessus) {
+        if (document.getElementById("garage")?.hidden === false) return; // une synchronisation pendant que le Garage est ouvert : le menu attend sa fermeture
+        garageDessus = false;
+        montrer();
+      } else dessiner();
+    },
+    bridage: () => undefined,
+    cadrer,
+  };
+}

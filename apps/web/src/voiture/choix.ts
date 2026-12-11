@@ -9,6 +9,7 @@
 import { gameStorage } from "../storage";
 import { VOITURES, VOITURE_DEFAUT, ficheVoiture } from "./catalogue";
 import { MOTIF_DEFAUT, PALETTE, TEINTES_MOTIF, motifLu, type MotifLivree } from "./livree";
+import type { RegleDeblocages } from "../menu/regleCrazyGames";
 
 /**
  * Le choix : la voiture (id du catalogue), la couleur (rang dans `PALETTE`, 0 = orange de Track), le motif de la livrée (lot 40c : huit motifs ; un ancien nom
@@ -68,13 +69,20 @@ export function ecrire(stockage: Ecriture, maj: Partial<Garde>): boolean {
 /** Les identifiants connus du catalogue dans une liste lue (le reste est ignoré). */
 const ids = (brut: unknown): string[] => (Array.isArray(brut) ? VOITURES.map((v) => v.id).filter((id) => brut.includes(id)) : []);
 
-/** Les voitures débloquées : la civile, plus ce que le dernier appel réussi au serveur a débloqué (gardé dans le navigateur). */
+/**
+ * Lot TCG5 : la règle du menu de CrazyGames (`menu/regleCrazyGames.ts`, posée par le module du menu) : les voitures se gagnent dans la campagne, calculées sur l'appareil ;
+ * le serveur n'en décide plus (rien n'est noté ni envoyé). `null` : Du Jour, le serveur fait foi.
+ */
+export const regle: { r: RegleDeblocages | null } = { r: null };
+
+/** Les voitures débloquées : la civile, plus ce que le dernier appel réussi au serveur a débloqué (gardé dans le navigateur) — ou ce que la règle du menu donne. */
 export function voituresDebloquees(stockage: Lecture = gameStorage): Set<string> {
-  return new Set([VOITURE_DEFAUT, ...ids(lire(stockage).debloquees)]);
+  return new Set([VOITURE_DEFAUT, ...ids(regle.r ? regle.r.debloquees(stockage()) : lire(stockage).debloquees)]);
 }
 
-/** Note la réponse du serveur (les voitures débloquées) : elle remplace la précédente (le serveur fait foi, un code chargé compris). */
+/** Note la réponse du serveur (les voitures débloquées) : elle remplace la précédente (le serveur fait foi, un code chargé compris). Sous la règle du menu : rien. */
 export function noterDeblocages(debloquees: readonly string[], stockage: Ecriture = gameStorage): void {
+  if (regle.r) return;
   const liste = ids(debloquees).filter((id) => id !== VOITURE_DEFAUT);
   if (JSON.stringify(liste) !== JSON.stringify(ids(lire(stockage).debloquees))) ecrire(stockage, { debloquees: liste });
 }

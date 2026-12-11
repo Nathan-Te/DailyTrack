@@ -25,7 +25,7 @@ import { creerStudio, type Studio } from "./garageStudio";
 import { vignetteMotif } from "./garageMotifs";
 import { enSilhouette, vignette } from "./garageVignettes";
 import { VOITURES, VOITURE_DEFAUT, ficheVoiture, type FicheVoiture } from "./voiture/catalogue";
-import { choisirVoiture, marquerVues, noterDeblocages, voitureChoisie, voituresDebloquees, voituresNouvelles, type ChoixVoiture } from "./voiture/choix";
+import { choisirVoiture, marquerVues, noterDeblocages, regle, voitureChoisie, voituresDebloquees, voituresNouvelles, type ChoixVoiture } from "./voiture/choix";
 import { noterChoixLocal } from "./voiture/synchro";
 import type { VoitureEnJeu } from "./voiture/enJeu";
 import { LIVREE, MOTIFS, PALETTE, TEINTES_MOTIF, luminance, teinteLisible, type MotifLivree } from "./voiture/livree";
@@ -109,8 +109,9 @@ export function monterGarage(host: GarageHost): GarageUi {
   const etatDe = (id: string): EtatVoiture | undefined => statut?.voitures.find((v) => v.id === id);
   /** La progression d'une voiture verrouillée : celle du serveur, `null` hors connexion (on ne l'invente pas). */
   const progresDe = (f: FicheVoiture) => (statut ? (etatDe(f.id)?.progres ?? avancement(f.deblocage, statut.progres)) : null);
-  const cleDeblocage = (f: FicheVoiture): "or" | "auteur" | "jours" | null => (f.deblocage.type === "jours" ? "jours" : f.deblocage.type === "medailles" ? f.deblocage.medaille : null);
-  const nombreDe = (f: FicheVoiture) => (f.deblocage.type === "jours" || f.deblocage.type === "medailles" ? f.deblocage.nombre : 0);
+  // Lot TCG5 : sous la règle du menu de CrazyGames (`regle.r`), la condition vient d'elle (une coupe à finir, des Diamants), pas de la table de Du Jour.
+  const cleDeblocage = (f: FicheVoiture): string | null => (regle.r ? (regle.r.condition(f.id)?.cle ?? null) : f.deblocage.type === "jours" ? "jours" : f.deblocage.type === "medailles" ? f.deblocage.medaille : null);
+  const nombreDe = (f: FicheVoiture) => (regle.r ? (regle.r.condition(f.id)?.n ?? 0) : f.deblocage.type === "jours" || f.deblocage.type === "medailles" ? f.deblocage.nombre : 0);
 
   function barreDeProgres(p: { fait: number; nombre: number }, texte: string): HTMLElement {
     const cases = el("span", { classe: "garage-progres__cases" });
@@ -126,7 +127,7 @@ export function monterGarage(host: GarageHost): GarageUi {
     if (f.id === choisie) etat.append(iconeDeTraces("coche", ICONES.coche, 14), el("span", { texte: t("garage.tienne") }));
     else if (ok && nouvelles.includes(f.id)) etat.append(el("span", { classe: "garage-pastille garage-pastille--nouveau", texte: t("garage.nouveau") }));
     else if (ok) etat.append(el("span", { texte: t("garage.debloquee") }));
-    else if (p && cle) etat.append(barreDeProgres(p, `${p.fait}/${p.nombre}`));
+    else if (p && cle) etat.append(barreDeProgres(p, regle.r ? t(`garage.carte.${cle}`, { n: nombreDe(f), fait: p.fait, total: p.nombre }) : `${p.fait}/${p.nombre}`)); // lot TCG5 : « Finir la coupe 3 · 2/5 »
     else etat.append(iconeDeTraces("cadenas", ICONES.cadenas, 14), el("span", { texte: t("garage.verrouillee") }));
     const image = el("img", { classe: "garage-voiture__image", attrs: { alt: "", width: 240, height: 110, draggable: "false" } });
     const src = images.get(`${f.id}|${!ok}`);
@@ -262,8 +263,8 @@ export function monterGarage(host: GarageHost): GarageUi {
   /** Lot 51 : enregistre le choix (il ne compte, et n'est envoyé, que s'il change : toucher la voiture déjà choisie ne doit pas écraser un choix plus récent fait ailleurs). */
   function enregistrer(nouveau: ChoixVoiture, ancien: ChoixVoiture) {
     if (nouveau.id === ancien.id && nouveau.couleur === ancien.couleur && nouveau.motif === ancien.motif && nouveau.teinteMotif === ancien.teinteMotif) return;
-    if (choisirVoiture(nouveau)) {
-      noterChoixLocal();
+    if (choisirVoiture(nouveau) && !regle.r) {
+      noterChoixLocal(); // lot TCG5 : sous la règle du menu de CrazyGames, rien ne part au serveur
       host.envoyer();
     }
   }
@@ -377,6 +378,7 @@ export function monterGarage(host: GarageHost): GarageUi {
 
   /** Les déblocages : ceux du serveur (gardés dans le navigateur par `noterDeblocages`) ; `null` hors connexion ou sans serveur. */
   async function lireStatut(): Promise<GarageStatut | null> {
+    if (regle.r) return regle.r.statut(); // lot TCG5 : le menu de CrazyGames (la campagne, sur l'appareil)
     if (host.demo) return statutDemo();
     const r = await host.statut();
     return r?.ok ? r.data : null;
