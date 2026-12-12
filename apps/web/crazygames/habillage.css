@@ -12,6 +12,13 @@ a.dj-barre-jeu__retour, /* le lien vers le site (les boutons « retour » des é
   display: none !important;
 }
 
+/* Le jeu efface tout enfant de `body` hors de sa liste quand le menu ou un écran est ouvert (`visibility: hidden`, menu.css et interface.css) : ces éléments-ci en sont exemptés. */
+#cg-compte,
+#cg-vie,
+#cg-vie-bouton,
+#cg-mention {
+  visibility: visible !important;
+}
 #cg-compte {
   position: fixed;
   right: max(10px, env(safe-area-inset-right));

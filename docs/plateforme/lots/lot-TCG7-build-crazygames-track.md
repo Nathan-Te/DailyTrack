@@ -21,7 +21,8 @@ Sur la PR, télécharger l'artefact **`daily-track-zip`**, puis `npm run crazyga
 ## Vérifié
 - `apps/web/test/crazygamesAucuneTrace.test.ts` (lit le zip) : taille, chemins, noms en minuscules, aucune trace de Du Jour, musique de Track seule, seuls hôtes le serveur et le SDK, « Track » jamais seul sauf pour un circuit. Il a trouvé et fait corriger : des noms de fichiers à majuscules (fils de travail).
 - `packages/kit/test/crazygamesSauvegarde.test.ts` : fusion, autre compte, regroupement des écritures, plafond, module désactivé.
-- e2e du zip (`apps/web/crazygames/e2e/build.spec.ts`, SDK et serveur factices) : voir les résultats de la CI.
+- e2e du zip (`apps/web/crazygames/e2e/build.spec.ts`, 17 tests, SDK et serveur factices ; **tous verts en local**, en plusieurs passes) : tutoriel puis menu, menu « DAILY TRACK » en 1920 × 1080, 844 × 390 et 390 × 844 en anglais et en français (aucune mention d'Échap), `gameplayStart/Stop` en course seulement, Échap sans effet, `P`, claviers AZERTY et QWERTY, invité (rien envoyé), connecté (jeton, `data`, autre appareil, autre compte), module `data` absent, connexion en cours de session, son, musique, confidentialité, rien du site de Du Jour. Il a trouvé : le bandeau de connexion caché par le menu du jeu (`visibility`) et « Comment jouer » ouvert sur le tutoriel (corrigés).
+- `crazygamesFete.test.ts` : `happytime` seulement pour un premier Diamant ou une coupe finie (l'e2e n'en fait pas arriver : l'autopilote de l'auteur finit en Or).
 - **Non vérifié** : le zip sur le vrai portail CrazyGames (QA Tool), la sauvegarde `data` avec un vrai compte, le français annoncé par un vrai SDK.
 
 ## À faire par Nathan

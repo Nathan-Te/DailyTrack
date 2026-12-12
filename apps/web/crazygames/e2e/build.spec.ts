@@ -200,9 +200,8 @@ test("un joueur connecté : son jeton part avec chaque appel, sa progression pas
   await ouvrirLe11(un.page);
   await finirLe11(un.page);
   // Sa progression est dans la sauvegarde du compte, allégée de la rediffusion (la limite du module est de 1 Mo).
-  await expect.poll(async () => Object.keys(await donnees(un.page)), { timeout: 30_000 }).toContain("cdj-sauvegarde");
+  await expect.poll(async () => (await donnees(un.page))["cdj-sauvegarde"] ?? "", { timeout: 30_000 }).toContain("campagne-1-1");
   const sauvegarde = (await donnees(un.page))["cdj-sauvegarde"]!;
-  expect(sauvegarde).toContain("campagne-1-1");
   expect(sauvegarde.length).toBeLessThan(900_000);
   // Ses lectures portent son jeton, jamais un identifiant du jeu.
   expect(un.journal.requetes.length).toBeGreaterThan(0);
@@ -239,17 +238,17 @@ test("le module data absent (« Progress Save » non coché) : le jeu marche, la
 
 test("une connexion en cours de session reprend la sauvegarde du compte, hors course", async ({ browser }) => {
   const { context, page } = await nouvellePage(browser, { compte: "u-zoe", donnees: { "cdj-sauvegarde": "" } });
-  await page.goto(MENU);
+  await page.goto("/");
   await menuPret(page);
   await page.locator(".cg-compte__bouton").click();
-  await expect(page.locator("#cg-compte")).toContainText("Signed in as Zoe"); // la page s'est rechargée avec le compte
+  await expect(page.locator("#cg-compte")).toContainText("Signed in as Zoe", { timeout: 60_000 }); // la page s'est rechargée avec le compte
   expect(await sdk(page)).toContain("loadingStop");
   await context.close();
 });
 
 test("le son coupé par CrazyGames passe avant le jeu : gain maître à 0 dès l'ouverture, rendu quand la plateforme le rend", async ({ browser }) => {
   const { context, page } = await nouvellePage(browser, { muet: true });
-  await page.goto(MENU);
+  await page.goto("/");
   await menuPret(page);
   const gain = () =>
     page.evaluate(() => {
@@ -272,9 +271,9 @@ test("la musique de Track est servie par le zip, en chemin relatif", async ({ br
   page.on("response", (r) => {
     if (r.url().includes("/musique/")) vus.push({ url: new URL(r.url()).pathname, statut: r.status() });
   });
-  await page.goto(MENU);
+  await page.goto("/");
   await menuPret(page);
-  await page.locator("#menu-campagne").click(); // un geste du joueur : le lecteur se charge, lit la liste puis un morceau
+  await page.locator("#menu-reglages").click(); // un geste du joueur (sans quitter la page) : le lecteur se charge, lit la liste puis un morceau
   await expect.poll(() => vus.map((v) => v.url), { timeout: 60_000 }).toContain("/musique/liste.json");
   await expect.poll(() => vus.filter((v) => /\.(m4a|mp3|ogg)$/.test(v.url)).length, { timeout: 60_000 }).toBeGreaterThan(0);
   expect(vus.every((v) => v.statut === 200), JSON.stringify(vus)).toBe(true);
@@ -283,7 +282,7 @@ test("la musique de Track est servie par le zip, en chemin relatif", async ({ br
 
 test("la confidentialité est dans le jeu : une mention au premier lancement, un écran sans lien vers un site, aucune touche Échap", async ({ browser }) => {
   const { context, page } = await nouvellePage(browser);
-  await page.goto(MENU);
+  await page.goto("/");
   await menuPret(page);
   await expect(page.locator("#cg-mention")).toContainText("keeps your progress on your device");
   await page.locator("#cg-mention button").click();

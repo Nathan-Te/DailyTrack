@@ -157,6 +157,6 @@ export function ecouterLeStockage(noter: (cle: string) => void, prefixe = "", fe
     proto[nom] = function (this: Storage, k: string, v?: string): void {
       (origine as (a: string, b?: string) => void).call(this, k, v);
       if (this === local && typeof k === "string" && k.startsWith(prefixe)) noter(k.slice(prefixe.length));
-    } as Storage["setItem"];
+    } as never;
   }
 }
