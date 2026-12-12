@@ -146,6 +146,8 @@
   "apps/web/test/ciComplete.test.ts": 1,
   "apps/web/test/ciZones.test.ts": 1,
   "apps/web/test/circuitEngine.test.ts": 3,
+  "apps/web/test/crazygamesAucuneTrace.test.ts": 1,
+  "apps/web/test/crazygamesFete.test.ts": 1,
   "apps/web/test/dates.test.ts": 1,
   "apps/web/test/decorPose.test.ts": 6,
   "apps/web/test/demo.test.ts": 4,
