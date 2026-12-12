@@ -533,7 +533,7 @@ export function createApi(options: ApiOptions) {
   async function tick(): Promise<void> {
     try {
       await ensureSchema();
-      for (const g of actives) if (!cg || cg.tacheServie(g.code)) await g.instance.tick?.(); // lot PCG1 : pas de Salon de Track en mode CrazyGames
+      for (const g of actives) if (!cg || cg.tacheServie(g.code)) await g.instance.tick?.(); // lot TCG6 : en mode CrazyGames, la tâche tourne pour les jeux servis (le Salon de Track y est servi)
     } catch (e) {
       log("ERROR", "tâche périodique du Salon", { error: e instanceof Error ? e.message.slice(0, 200) : "inconnue" }); // réessayée au prochain passage ; ne doit jamais arrêter le serveur
     }

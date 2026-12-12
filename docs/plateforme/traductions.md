@@ -2,7 +2,7 @@
 
 Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts/traductions.ts`) : ne pas le modifier à la main, modifier les catalogues puis relancer la commande (le test `packages/ui/test/traductions.test.ts` échoue si ce fichier n'est pas à jour). Pour Nathan : toutes les chaînes anglaises, la clé et le français en face, rangées par application puis par écran (le premier mot de la clé). Commencer par les **choix discutables** listés dans `docs/plateforme/lots/lot-I6-finitions.md`.
 
-3287 clés. Les paramètres (`{n}`, `{temps}`…) sont remplacés à l'affichage ; un pluriel s'écrit `one : …` · `other : …`. Les outils internes (`?debug&tune`, administration, galerie des morceaux) restent en français et ne sont pas ici ; les mentions légales anglaises sont une page statique (`apps/portail/legal/`), la page 404 porte les deux langues (`apps/portail/404.html`).
+3307 clés. Les paramètres (`{n}`, `{temps}`…) sont remplacés à l'affichage ; un pluriel s'écrit `one : …` · `other : …`. Les outils internes (`?debug&tune`, administration, galerie des morceaux) restent en français et ne sont pas ici ; les mentions légales anglaises sont une page statique (`apps/portail/legal/`), la page 404 porte les deux langues (`apps/portail/404.html`).
 
 ## Catalogue commun (`@cdj/ui` : composants, noms des jeux, médailles, erreurs du serveur, répliques de Jump)
 
@@ -1579,6 +1579,29 @@ Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts
 | `lignePartage.titre` | Du Jour · Track #{numero} | Du Jour · Track #{numero} |
 | `lignePartage.titreSansNumero` | Du Jour · Track {date} | Du Jour · Track {date} |
 
+### lobby (`lobby.*`, `apps/web/src/catalogue.salon.*.ts`)
+
+| Clé | Français | Anglais |
+|---|---|---|
+| `lobby.robot.nom` | Robot {nom} | Bot {nom} |
+| `lobby.live` | LIVE | LIVE |
+| `lobby.compte` | Fin de session dans | Session ends in |
+| `lobby.joueurs` | one : {n} pilote · other : {n} pilotes | one : {n} racer · other : {n} racers |
+| `lobby.podium.titre` | Podium de la session | Session podium |
+| `lobby.nom` | Live Lobby | Live Lobby |
+| `lobby.circuit` | Live Lobby {heure} · {theme} | Live Lobby {heure} · {theme} |
+| `lobby.boot.sansServeur` | Le Live Lobby a besoin du serveur | The Live Lobby needs the server |
+| `lobby.boot.sansSalon` | Le Live Lobby a besoin du serveur (cette API n'a pas de Live Lobby) | The Live Lobby needs the server (this API has no Live Lobby) |
+| `lobby.boot.injoignable` | Live Lobby injoignable : {raison} | Live Lobby unreachable: {raison} |
+| `lobby.classement.chargement` | Live Lobby {heure} · classement en chargement… | Live Lobby {heure} · loading the leaderboard… |
+| `lobby.classement.vide` | Live Lobby {heure} · personne n'a encore de temps | Live Lobby {heure} · no time yet |
+| `lobby.classement.titre` | Live Lobby {heure} · {classes} · {presents} | Live Lobby {heure} · {classes} · {presents} |
+| `lobby.partage.titre` | Live Lobby {heure} | Live Lobby {heure} |
+| `lobby.arrivee.accueil` | Menu | Menu |
+| `lobby.arrivee.pseudo` | Choisis ton pseudo pour entrer au classement du Live Lobby | Pick a name to enter the Live Lobby leaderboard |
+| `lobby.podium.fin` | Live Lobby {heure} · terminé | Live Lobby {heure} · over |
+| `lobby.podium.aria` | Résultats du Live Lobby | Live Lobby results |
+
 ### menu (`menu.*`, `apps/web/src/catalogue.accueil.*.ts`)
 
 | Clé | Français | Anglais |
@@ -1591,8 +1614,10 @@ Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts
 | `menu.campagne.fini` | Toutes les coupes sont finies | Every cup is finished |
 | `menu.jour` | Défi du jour | Daily Challenge |
 | `menu.jour.etat` | {theme} · nouveau circuit dans {temps} | {theme} · new track in {temps} |
-| `menu.salon` | Salon en direct | Live Lobby |
-| `menu.bientot` | Bientôt | Soon |
+| `menu.salon` | Live Lobby | Live Lobby |
+| `menu.salon.vide` | Rejoins la session en cours | Join the session in progress |
+| `menu.salon.etat` | one : {n} pilote en ligne · other : {n} pilotes en ligne | one : {n} racer online · other : {n} racers online |
+| `menu.salon.horsligne` | Hors ligne | Offline |
 | `menu.garage` | Garage | Garage |
 | `menu.garage.etat` | one : {n} / {total} voiture · other : {n} / {total} voitures | one : {n} / {total} car · other : {n} / {total} cars |
 | `menu.reglages` | Réglages | Settings |

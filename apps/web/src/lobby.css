@@ -1,0 +1,177 @@
+/* DailyTrack (lot TCG6) — l'habillage du Live Lobby (CrazyGames : option `salonRobots`), d'après la maquette `docs/crazygames/track/maquettes/` (écran 7). Chargé avec `lobby.ts`, jamais pour Du Jour ; tout
+   est sous `body.lobby` : les plaques de course et le classement du Salon gardent leur place, ils prennent la livrée orange et crème de Daily Track. Charte : jetons `--track-*` et `--dj-*` seulement. */
+
+/* --- Le chrono de la session (#medals) : LIVE · fin de session dans 04:12 · N pilotes ------------------------------------------------------------------------------------------------ */
+body.lobby #medals {
+  gap: 8px;
+  padding: 0 10px;
+  background: var(--track-asphalte);
+  color: var(--track-texte);
+}
+body.lobby #medals .lobby-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--track-police);
+  font-weight: 800;
+  font-style: italic;
+  letter-spacing: 0.04em;
+  color: var(--track-livree-texte);
+}
+body.lobby #medals .lobby-vivant {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+  animation: lobby-pouls 1.4s ease-in-out infinite;
+}
+body.lobby #medals .lobby-legende {
+  color: var(--track-texte-doux);
+  font-size: var(--dj-taille-legende);
+}
+body.lobby #medals .lobby-temps {
+  font-size: var(--dj-taille-13);
+  font-weight: 800;
+  color: var(--track-texte);
+}
+body.lobby #medals .lobby-joueurs {
+  color: var(--track-texte-doux);
+  font-size: var(--dj-taille-legende);
+  white-space: nowrap;
+}
+body.lobby #medals.last {
+  background: var(--track-livree);
+}
+body.lobby #medals.last .lobby-live,
+body.lobby #medals.last .lobby-legende,
+body.lobby #medals.last .lobby-temps,
+body.lobby #medals.last .lobby-joueurs {
+  color: var(--track-asphalte);
+}
+/* Un petit écran garde le point, LIVE, le temps et le nombre de pilotes : la légende reste lisible par les lecteurs d'écran. */
+@media (max-width: 900px), (max-height: 520px) {
+  body.lobby #medals .lobby-legende {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+@keyframes lobby-pouls {
+  50% {
+    transform: scale(0.6);
+  }
+}
+
+/* --- Le classement en direct (#board) : un coin asphalte, ta ligne en livrée ------------------------------------------------------------------------------------------------------------ */
+body.lobby #board.salon {
+  border-left: 4px solid var(--track-livree);
+}
+body.lobby #board.salon .ligne--moi {
+  box-shadow: inset 4px 0 0 var(--track-livree);
+}
+/* Un robot : une icône devant son nom, un nom qui dit « Robot … » ; le trait en pointillé de l'étiquette 3D se retrouve ici (jamais pris pour un joueur). */
+.salon-robot {
+  flex: none;
+  margin-right: 4px;
+  vertical-align: -2px;
+  color: var(--track-texte-doux);
+}
+body.lobby .ligne--robot .ligne__nom {
+  font-style: italic;
+  color: var(--track-texte-doux);
+}
+
+/* --- Le podium de la session : les marches montent (2ᵉ, 3ᵉ, puis la 1ʳᵉ) ----------------------------------------------------------------------------------------------------------------- */
+body.lobby #podium .marches {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 8px;
+  margin: 8px 0 4px;
+}
+body.lobby #podium .marche {
+  flex: 1 1 0;
+  max-width: 9em;
+  min-width: 0;
+  text-align: center;
+  animation: lobby-monte 0.6s cubic-bezier(0.2, 1.4, 0.5, 1) both;
+}
+body.lobby #podium .marche.p1 {
+  animation-delay: 0.5s;
+}
+body.lobby #podium .marche.p3 {
+  animation-delay: 0.25s;
+}
+body.lobby #podium .marche .nom {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  font-family: var(--track-police);
+  font-weight: 800;
+  font-style: italic;
+  font-size: var(--dj-taille-18, 1.1em);
+  overflow: hidden;
+  white-space: nowrap;
+}
+body.lobby #podium .marche .nom span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+body.lobby #podium .marche .tps {
+  margin-bottom: 4px;
+  color: var(--track-texte-doux);
+  font-size: var(--dj-taille-legende);
+}
+body.lobby #podium .marche .bloc {
+  display: grid;
+  place-items: start center;
+  padding-top: 4px;
+  border-radius: 6px 6px 0 0;
+  font-family: var(--track-police);
+  font-weight: 800;
+  font-style: italic;
+  font-size: var(--dj-taille-24);
+  color: var(--track-asphalte);
+}
+body.lobby #podium .marche.p1 .bloc {
+  height: 6em;
+  background: var(--dj-or);
+}
+body.lobby #podium .marche.p2 .bloc {
+  height: 4.4em;
+  background: var(--dj-argent);
+}
+body.lobby #podium .marche.p3 .bloc {
+  height: 3.2em;
+  background: var(--dj-bronze);
+}
+body.lobby #podium .marche.moi .nom {
+  color: var(--track-livree-texte);
+}
+@media (max-height: 520px) {
+  body.lobby #podium .marche.p1 .bloc {
+    height: 3.6em;
+  }
+  body.lobby #podium .marche.p2 .bloc {
+    height: 2.6em;
+  }
+  body.lobby #podium .marche.p3 .bloc {
+    height: 1.9em;
+  }
+}
+@keyframes lobby-monte {
+  from {
+    transform: translateY(3em);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  body.lobby #podium .marche,
+  body.lobby #medals .lobby-vivant {
+    animation: none;
+  }
+}

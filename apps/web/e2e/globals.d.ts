@@ -53,7 +53,7 @@ interface CdjDebug {
     theme: string;
     sessionMs: number;
     demo: boolean;
-    board: { version: number; participants: number; players: number; rows: { rank: number; ref: string; name: string; ms: number; gap: number; mine?: boolean }[]; me: { rank: number; name: string; ms: number } | null } | null;
+    board: { version: number; participants: number; players: number; rows: { rank: number; ref: string; name: string; ms: number; gap: number; mine?: boolean; robot?: boolean }[]; me: { rank: number; name: string; ms: number } | null } | null;
     best: number | null;
     players: number;
     lastError: string;

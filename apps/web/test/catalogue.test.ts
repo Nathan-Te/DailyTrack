@@ -10,6 +10,7 @@ import { fr as FIGURES_FR } from "../src/catalogue.course.figures.fr";
 import { fr as FANTOMES_FR } from "../src/catalogue.course.fantomes.fr";
 import { fr as TUTORIEL_FR } from "../src/catalogue.course.tutoriel.fr";
 import { fr as CAMPAGNE_FR } from "../src/catalogue.course.campagne.fr";
+import { fr as LOBBY_FR } from "../src/catalogue.salon.lobby.fr";
 import { fr as COMMANDES_FR } from "../src/catalogue.reglages.commandes";
 import { fr as GLISSIERE_FR } from "../src/catalogue.reglages.glissiere";
 import { fr as GYROSCOPE_FR } from "../src/catalogue.reglages.gyroscope";
@@ -26,7 +27,7 @@ const sources = readdirSync(SRC).filter((f) => f.endsWith(".ts") && !f.startsWit
 const code = sources.map((f) => readFileSync(join(SRC, f), "utf8")).join("\n") + readFileSync(join(__dirname, "../index.html"), "utf8");
 // Lot I6 : les balises de partage de `index.html` lisent le catalogue de l'aperçu (construction seulement).
 // Lot 41 : les textes du Garage sont chargés avec lui (`catalogue.base.garage.*.ts`, réunis à la zone « base » pour les tests).
-const connues = new Set([...Object.keys(CATALOGUE_TRACK.fr), ...Object.keys(CATALOGUE_BASE.fr), ...Object.keys(CATALOGUE_COMMUN.fr), ...Object.keys(CATALOGUE_APERCU.fr), ...Object.keys(FIGURES_FR), ...Object.keys(COMMANDES_FR), ...Object.keys(FANTOMES_FR), ...Object.keys(GLISSIERE_FR), ...Object.keys(VOLANT_FR), ...Object.keys(GYROSCOPE_FR), ...Object.keys(TUTORIEL_FR), ...Object.keys(CAMPAGNE_FR)]);
+const connues = new Set([...Object.keys(CATALOGUE_TRACK.fr), ...Object.keys(CATALOGUE_BASE.fr), ...Object.keys(CATALOGUE_COMMUN.fr), ...Object.keys(CATALOGUE_APERCU.fr), ...Object.keys(FIGURES_FR), ...Object.keys(LOBBY_FR), ...Object.keys(COMMANDES_FR), ...Object.keys(FANTOMES_FR), ...Object.keys(GLISSIERE_FR), ...Object.keys(VOLANT_FR), ...Object.keys(GYROSCOPE_FR), ...Object.keys(TUTORIEL_FR), ...Object.keys(CAMPAGNE_FR)]);
 // Lot TCG3 : les textes du tutoriel, chargés avec son module (`catalogue.course.tutoriel.*.ts`).
 // Lot 49 : la page des nouvelles figures, chargée avec les scénarios (`catalogue.course.figures.*.ts`).
 

@@ -329,6 +329,9 @@
         "globs": [
           "apps/web/src/salon*.ts",
           "apps/web/src/salon.css",
+          "apps/web/src/lobby.ts",
+          "apps/web/src/lobby.css",
+          "apps/web/src/catalogue.salon.lobby.*.ts",
           "apps/web/src/watch*.ts"
         ]
       },
@@ -686,6 +689,10 @@
         "api-track",
         "api-coeur"
       ],
+      "lobby.spec.ts": [
+        "track-salon",
+        "track-menu"
+      ],
       "menu.spec.ts": [
         "track-menu",
         "track-campagne",
@@ -706,6 +713,7 @@
       "hud-compact.spec.ts",
       "identite-plateforme.spec.ts",
       "juice.spec.ts",
+      "lobby.spec.ts",
       "mobile.spec.ts",
       "plein-ecran.spec.ts",
       "post.spec.ts",

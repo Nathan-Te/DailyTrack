@@ -1,5 +1,5 @@
 import { parseTrack, type PaletteName, type ThemeName, type Track } from "@cdj/sim";
-import type { CircuitData, PilotRunData } from "./salonJobs";
+import type { CircuitData, PilotRunData, RobotRunData } from "./salonJobs";
 import type { SalonReply, SalonRequest } from "./salonWorker";
 
 /** Un circuit de session prêt à jouer. */
@@ -18,6 +18,8 @@ export interface SalonEngine {
   /** `null` si le générateur n'a pas abouti (circuit de secours : on ne joue pas dessus). */
   circuit(session: number): Promise<LoadedSalonCircuit | null>;
   pilotRun(session: number, sessionMs: number, pilot: number, attempt: number): Promise<PilotRunData | null>;
+  /** Lot TCG6 : la course du robot `slot` du Live Lobby sur le circuit de la session (le fil de travail ; jamais le serveur). */
+  robotRun(session: number, slot: number): Promise<RobotRunData | null>;
 }
 
 const later = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
@@ -93,6 +95,17 @@ export function createSalonEngine(onMainThread?: () => void): SalonEngine {
       onMainThread?.();
       await later();
       return (await import("./salonJobs")).computePilotRun(session, sessionMs, pilot, attempt);
+    },
+    async robotRun(session, slot) {
+      try {
+        const reply = await ask((id) => ({ seq: id, type: "robot", session, slot }));
+        if (reply && !reply.error) return reply.robot ?? null;
+      } catch {
+        // idem
+      }
+      onMainThread?.();
+      await later();
+      return (await import("./salonJobs")).computeRobotRun(session, slot);
     },
   };
 }

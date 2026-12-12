@@ -9,7 +9,7 @@ import { PLAYER_ID, cleanName } from "./validate";
 //
 //   - Le mode se règle par `CRAZYGAMES_JEUX` (`jump=<identifiant du jeu sur CrazyGames>`, `track=…`, plusieurs séparés par des virgules ; `config.ts`). Il ne sert que `/api/<jeu>/…` des jeux listés,
 //     le Daily Challenge de Track s'il est listé (ses routes historiques, `ROUTES_CRAZYGAMES`, lot PCG1) et `POST /api/cg/session` ; **tout le reste répond 404** (portail, amis, groupes,
-//     retours, avatars, nouveautés, administration, Salon, Garage, planning) : `api.ts`.
+//     retours, avatars, nouveautés, administration, Garage, planning) : `api.ts`. Lot TCG6 : le Salon de Track (le Live Lobby) y est servi.
 //   - **Identité** : le jeu envoie le jeton du SDK (`getUserToken`, en-tête `Authorization: Bearer`). Le serveur vérifie sa signature RS256 avec la clé publique de CrazyGames
 //     (JWKS, gardée en mémoire et relue quand la vérification échoue), son expiration et son `gameId` (celui du jeu visé : un jeton d'un autre jeu est refusé), puis range le joueur
 //     sous **une référence interne dérivée de son `userId`** (jamais envoyée au client, jamais lue dans une requête : `X-Player-Id` est retiré de toute requête de ce mode).
@@ -44,7 +44,8 @@ export interface JetonCG {
 /**
  * Lot PCG1 — **les routes servies d'un jeu dont les routes ne sont pas sous son propre préfixe.** Track (code `cdj` au registre) garde ses routes historiques sous `/api` ;
  * en mode CrazyGames il n'en sert que le **Daily Challenge** : le circuit du jour (`GET /api/day/<date>`), l'envoi (`POST /api/submit`), le classement d'un jour
- * (`/leaderboard`) et ses fantômes (`/ghost`, `/run/<ref>`), et (lot PCG2) **le classement des circuits de la campagne** (`POST /api/campagne/submit`, `GET /api/campagne/me`, `GET /api/campagne/<circuit>/leaderboard`). Tout le reste de Track (Salon, Garage, planning, administration, profil) répond 404, **avant** la lecture du jeton.
+ * (`/leaderboard`) et ses fantômes (`/ghost`, `/run/<ref>`), (lot PCG2) **le classement des circuits de la campagne** (`POST /api/campagne/submit`, `GET /api/campagne/me`, `GET /api/campagne/<circuit>/leaderboard`)
+ * et (lot TCG6) **le Salon** (le Live Lobby : `GET /api/salon/now`, `/api/salon/<session>/board` et `/ghosts`, `POST /api/salon/<session>/submit`). Tout le reste de Track (Garage, planning, administration, profil) répond 404, **avant** la lecture du jeton.
  * Un jeu absent de cette liste (Jump : `/api/jump/…`) sert toutes ses routes. Clé : le nom du jeu dans `CRAZYGAMES_JEUX` (son site).
  */
 export const ROUTES_CRAZYGAMES: Readonly<Record<string, readonly RegExp[]>> = {
@@ -57,6 +58,9 @@ export const ROUTES_CRAZYGAMES: Readonly<Record<string, readonly RegExp[]>> = {
     /^\/api\/campagne\/submit$/,
     /^\/api\/campagne\/me$/,
     /^\/api\/campagne\/[^/]+\/leaderboard$/,
+    // Lot TCG6 : le Salon unique (le Live Lobby) : l'heure et la session, le classement, les fantômes, l'envoi. Rien d'autre sous `/api/salon/`.
+    /^\/api\/salon\/now$/,
+    /^\/api\/salon\/[^/]+\/(?:board|ghosts|submit)$/,
   ],
 };
 
@@ -225,8 +229,8 @@ export function creerCrazyGames(platform: Platform, config: ConfigCrazyGames, in
     const routes = routesDe.get(code);
     return routes === null || (routes !== undefined && routes.some((r) => r.test(path)));
   };
-  /** La tâche périodique d'un jeu ne tourne que s'il est servi en entier (le Salon de Track n'existe pas ici : pas de circuit du Salon préparé). */
-  const tacheServie = (code: string): boolean => routesDe.get(code) === null;
+  /** La tâche périodique d'un jeu tourne dès qu'il est servi (lot TCG6 : le Salon de Track y est servi, son circuit se prépare d'avance comme sur Du Jour). */
+  const tacheServie = (code: string): boolean => routesDe.has(code);
   /** Le pseudo déjà rangé pour chaque joueur (d'après le nom du compte) : un nom inchangé ne coûte aucune lecture. */
   const synchronise = new Map<string, { username: string; nom: string }>();
 

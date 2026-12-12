@@ -21,6 +21,7 @@ Chaque ligne : où la règle était, son titre, sa nouvelle place. Le texte est 
 | `apps/web/CLAUDE.md` | Les amis dans le classement (lot F2) | `docs/regles/web/les-amis-dans-le-classement-lot-f2.md` |
 | `apps/web/CLAUDE.md` | Les jours passés de Track (lots R6 et R11 de la plateforme) | `docs/regles/web/les-jours-passes-de-track-lots-r6-et-r11-de-la-plateform.md` |
 | `apps/web/CLAUDE.md` | Miniatures (lot 13) | `docs/regles/web/miniatures-lot-13.md` |
+| `apps/web/CLAUDE.md` | Galerie des circuits à venir (lot V2) | `docs/regles/web/galerie-des-circuits-a-venir-lot-v2.md` |
 | `apps/web/CLAUDE.md` | Profil commun (lot P0 de la plateforme) | `docs/regles/web/profil-commun-lot-p0-de-la-plateforme.md` |
 | `apps/web/CLAUDE.md` | Admin et planning (lot 14) | `docs/regles/web/admin-et-planning-lot-14.md` |
 | `apps/web/CLAUDE.md` | La porte de la page d'outils (`/track/admin/`) | `docs/regles/web/la-porte-de-la-page-d-outils-track-admin.md` |

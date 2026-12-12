@@ -1,5 +1,5 @@
 // Lot TCG5 — **le menu principal de Daily Track pour CrazyGames** (maquette `docs/crazygames/track/maquettes/`, écran 2) : de grandes tuiles (Campagne, Défi du jour, Salon
-// en direct grisé, Garage, Réglages, Éditeur grisé), le titre « DAILY TRACK » et, au centre, ta voiture (la GT au départ) qui tourne, posée sur la route
+// en direct, Garage, Réglages, Éditeur grisé), le titre « DAILY TRACK » et, au centre, ta voiture (la GT au départ) qui tourne, posée sur la route
 // sous le soleil de la scène (aucune lumière de plus : elle recompilerait tous les shaders). **Il n'existe que pour CrazyGames** : l'option `menuPrincipal` (`VITE_MENU_PRINCIPAL=1`, le futur build) ou l'adresse d'essai `?menu` ; Du Jour garde son
 // accueil. Il prend la place de l'accueil (`HomeUi`) : le jeu l'ouvre et le ferme comme lui (`homeOpen`, « Menu » de la pause, fin du tutoriel). **Chargé à la demande**
 // (`import()` de `main.ts`), avec sa feuille et ses textes ; il pose en arrivant la règle des déblocages de CrazyGames (`regleCrazyGames.ts` : la campagne, sur l'appareil).
@@ -119,6 +119,20 @@ export function monterMenu(accueil: HomeHost, p: PlateauMenu): MenuUi {
     etatJour.textContent = reste === null ? theme : t("menu.jour.etat", { theme, temps: compteARebours(reste) });
   }
 
+  /** Lot TCG6 — l'état de la tuile « Live Lobby » : les pilotes en ligne (la session en cours), ou une invitation à la rejoindre ; sans serveur, la tuile est grisée. */
+  function etatSalon(tuileSalon: HTMLElement): HTMLElement {
+    const etat = el("span", { classe: "menu-tuile__etat", texte: t("menu.salon.vide") });
+    void accueil.salon().then((r) => {
+      if (r.ok) etat.textContent = r.status.players > 0 ? t("menu.salon.etat", { n: r.status.players }) : t("menu.salon.vide");
+      else if (r.reason === "sans_serveur") {
+        etat.textContent = t("menu.salon.horsligne");
+        tuileSalon.setAttribute("disabled", "");
+        tuileSalon.classList.add("menu-tuile--grisee");
+      }
+    });
+    return etat;
+  }
+
   const nomVoiture = el("p", { classe: "menu-voiture", attrs: { "aria-live": "polite" } });
 
   function dessiner(): void {
@@ -127,6 +141,8 @@ export function monterMenu(accueil: HomeHost, p: PlateauMenu): MenuUi {
     const jour = tuile({ id: "menu-jour", nom: t("menu.jour"), icone: "jour", onClick: () => accueil.playDaily() });
     jour.querySelector(".menu-tuile__texte")!.append(etatJour);
     majJour();
+    const salon = tuile({ id: "menu-salon", nom: t("menu.salon"), icone: "salon", onClick: () => accueil.playSalon() });
+    salon.querySelector(".menu-tuile__texte")!.append(etatSalon(salon));
     const id = voitureChoisie().id;
     nomVoiture.replaceChildren(el("b", { texte: t(`voiture.${id}.nom`) }), el("span", { texte: t("menu.tourner") }));
     racine.replaceChildren(
@@ -143,7 +159,7 @@ export function monterMenu(accueil: HomeHost, p: PlateauMenu): MenuUi {
         el(
           "div",
           { classe: "menu-colonne menu-colonne--droite" },
-          tuile({ id: "menu-salon", nom: t("menu.salon"), etat: t("menu.bientot"), icone: "salon", grisee: true }),
+          salon,
           tuile({ id: "menu-garage", nom: t("menu.garage"), etat: t("menu.garage.etat", { n: voituresDebloquees().size, total: VOITURES.length }), icone: "garage", onClick: ouvrirGarage }),
         ),
         el(

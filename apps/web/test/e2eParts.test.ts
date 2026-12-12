@@ -20,7 +20,7 @@ describe("parts e2e", () => {
   it("lot K1b : la « Régression » de chaque jeu est celle de sa fiche (plus celle d'e2e/zones.json) ; les specs de la plateforme rangés dans apps/web/e2e y restent", () => {
     const web = specsRegression("web");
     const jump = specsRegression("jump");
-    expect(web).toHaveLength(28); // 27 specs de Track (fiche ; lot PCG2 : campagne-classement.spec.ts) + manette.spec.ts (plateforme, e2e/zones.json)
+    expect(web).toHaveLength(29); // 28 specs de Track (fiche ; lot PCG2 : campagne-classement.spec.ts ; lot TCG6 : lobby.spec.ts) + manette.spec.ts (plateforme, e2e/zones.json)
     expect(web).toContain("manette.spec.ts");
     expect(web).toContain("garage.spec.ts");
     expect(jump).toHaveLength(15);

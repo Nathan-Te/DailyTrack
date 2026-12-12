@@ -1,5 +1,6 @@
 import { decodeReplay, parseTrack, replayRace, runFictional, salonCircuit, styleFor, mixSeed, type PaletteName, type ThemeName, type Track } from "@cdj/sim";
 import { demoPlan, pilotRef } from "./salonPlan";
+import { ROBOTS, graineRobot } from "./salonRobots";
 
 // Les deux tâches lourdes du Salon, partagées par le fil de travail (`salonWorker.ts`) et le repli sur le fil principal
 // (`salonEngine.ts`) : générer le circuit d'une session (≈ 0,5 s), et faire rouler un pilote fictif (≈ 0,1 s la course).
@@ -25,6 +26,14 @@ export interface PilotRunData {
   replay: string;
   /** Instant prévu de l'envoi (ms depuis le début de la session). */
   at: number;
+}
+
+/** Lot TCG6 : la course d'un robot du Live Lobby (`salonRobots.ts`) — le temps est celui du rejeu, jamais une annonce. */
+export interface RobotRunData {
+  slot: number;
+  ms: number;
+  splits: number[];
+  replay: string;
 }
 
 /** Circuits déjà construits dans ce contexte (le fil de travail garde les derniers : les pilotes fictifs roulent dessus). */
@@ -64,6 +73,26 @@ export function computePilotRun(session: number, sessionMs: number, pilot: numbe
     const verdict = replayRace(track, decodeReplay(run.code));
     if (!verdict.finished || verdict.respawns > 0) continue;
     return { ref: plan.ref, name: plan.name, ms: verdict.finishMs, splits: verdict.splits, replay: run.code, at: a.at };
+  }
+  return null;
+}
+
+/**
+ * Lot TCG6 : la course du robot `slot` sur le circuit de la session. Elle ne dépend que de la session et de la place du robot (niveau et graine fixes) : **le même résultat sur tout
+ * navigateur**, sans un mot au serveur. Comme pour un pilote fictif, un échec (sorti de la route, repris) refait la course en plus sage ; la rediffusion est rejouée et c'est ce rejeu
+ * qui donne le temps. `null` si le circuit n'existe pas (secours) ou si aucune tentative n'aboutit.
+ */
+export function computeRobotRun(session: number, slot: number): RobotRunData | null {
+  const def = ROBOTS.find((r) => r.slot === slot);
+  const track = trackOf(session);
+  if (!def || !track) return null;
+  for (let retry = 0; retry < 4; retry++) {
+    const style = styleFor(Math.min(1, def.niveau + retry * 0.12));
+    const run = runFictional(track, { ...style, wobble: style.wobble / (1 + retry) }, mixSeed(graineRobot(session, slot), retry));
+    if (!run) continue;
+    const verdict = replayRace(track, decodeReplay(run.code));
+    if (!verdict.finished || verdict.respawns > 0) continue;
+    return { slot, ms: verdict.finishMs, splits: verdict.splits, replay: run.code };
   }
   return null;
 }

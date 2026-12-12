@@ -76,7 +76,7 @@ Synthèse de la plateforme : `docs/plateforme/synthese.md`. Guide des coûts : `
 - `scripts/recette.mjs` — étiquette de révision, dossier d'aperçu, adresse de révision, liste des chemins du serveur (`SERVER_PATHS`) : partagés par les workflows, testés dans `apps/api/test/recette.test.ts`.
 
 ## Mode CrazyGames (lot CG0)
-`CRAZYGAMES_JEUX` : routes des jeux seulement, le reste 404 (lot PCG1 : de Track, le Daily Challenge seulement, `ROUTES_CRAZYGAMES`). **→ Détail : [crazygames.md](../../docs/regles/racine/crazygames.md)**
+`CRAZYGAMES_JEUX` : routes des jeux seulement, le reste 404 (lot PCG1 : de Track, le Daily Challenge ; lot TCG6 : et le Salon ; `ROUTES_CRAZYGAMES`). **→ Détail : [crazygames.md](../../docs/regles/racine/crazygames.md)**
 
 ## Recette (lot R1)
 **Rien ne part en production sans passer par la recette.** Une PR qui touche le serveur (`SERVER_PATHS` : `apps/api`, `packages/sim`, `core`, `clock`, `jump-sim`, le module de profil, […] **→ Détail : [docs/regles/api/recette-lot-r1.md](../../docs/regles/api/recette-lot-r1.md)**

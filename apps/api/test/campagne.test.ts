@@ -226,7 +226,8 @@ describe(`la campagne sur le service CrazyGames (${TEST_DB})`, () => {
       ["POST", "/api/campagne/1-1/submit"],
       ["GET", "/api/campagne/submit/leaderboard/x"],
       ["GET", "/api/garage"],
-      ["GET", "/api/salon/now"],
+      ["GET", "/api/salon"], // lot TCG6 : le Salon est servi (`now`, `board`, `ghosts`, `submit`), pas le reste de son préfixe
+      ["GET", "/api/salon/1/autre"],
     ] as const) {
       for (const extra of [jt, {}]) {
         const r = await t.call(m, path, m === "GET" ? undefined : {}, extra);
