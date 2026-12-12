@@ -250,6 +250,7 @@
     "docs/plateforme/lots/lot-S2-son-melange.md": "2026-11-07",
     "docs/plateforme/lots/lot-T1-economie-de-jetons.md": "2026-11-04",
     "docs/plateforme/lots/lot-TCG6-live-lobby.md": "2026-12-12",
+    "docs/plateforme/lots/lot-TCG7-build-crazygames-track.md": "2026-12-12",
     "docs/plateforme/lots/lot-TP-tower-sur-la-plateforme.md": "2026-10-31",
     "docs/plateforme/lots/lot-U1-salle-de-jeux.md": "2026-11-06",
     "docs/plateforme/lots/lot-U2-classements.md": "2026-11-06",
@@ -303,10 +304,10 @@
     "docs/jump/passation.md": {"empreinte":"607965a6b347","jour":"2026-11-20"},
     "docs/pilepoil/passation.md": {"empreinte":"4f5772d9630b","jour":"2026-11-22"},
     "docs/pinball/passation.md": {"empreinte":"c4e48fa922e4","jour":"2026-11-20"},
-    "docs/plateforme/passation.md": {"empreinte":"8fed5b243676","jour":"2026-12-12"},
+    "docs/plateforme/passation.md": {"empreinte":"bf5abe2f57b4","jour":"2026-12-12"},
     "docs/rush/passation.md": {"empreinte":"817af8b16644","jour":"2026-11-20"},
     "docs/tower/passation.md": {"empreinte":"6a3b8c8125ee","jour":"2026-11-20"},
-    "docs/track/passation.md": {"empreinte":"84cd631c7ec7","jour":"2026-12-12"},
+    "docs/track/passation.md": {"empreinte":"b268ade6412a","jour":"2026-12-12"},
     "docs/vertige/passation.md": {"empreinte":"5d1799a29bbb","jour":"2026-11-20"}
   }
 }

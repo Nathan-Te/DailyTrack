@@ -14,7 +14,7 @@ on:
       jeu:
         description: "Le jeu (un jeu de plus sur CrazyGames : son option ici et sa ligne dans scripts/crazygames.mjs)."
         type: choice
-        options: [jump]
+        options: [jump, track]
         default: jump
       api_url:
         description: "Facultatif : une autre adresse que celle de la variable (https://daily-games-api-….run.app, sans barre finale)."
@@ -86,8 +86,11 @@ jobs:
         env:
           CRAZYGAMES_ZIP: ${{ github.workspace }}/crazygames/${{ steps.sortie.outputs.dossier }}.zip
           CRAZYGAMES_API: ${{ env.API_URL }}
-        # (le test « aucune trace » est celui de Daily Jump : un jeu de plus ajoute le sien ici)
-        run: npx vitest run --project sqlite apps/jump/test/crazygamesAucuneTrace.test.ts packages/kit/test/crazygames.test.ts
+          JEU: ${{ inputs.jeu }}
+        # (chaque jeu a son test « aucune trace » : un jeu de plus ajoute le sien ici)
+        run: |
+          if [ "$JEU" = track ]; then test=apps/web/test/crazygamesAucuneTrace.test.ts; else test=apps/jump/test/crazygamesAucuneTrace.test.ts; fi
+          npx vitest run --project sqlite "$test" packages/kit/test/crazygames.test.ts
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: ${{ steps.sortie.outputs.dossier }}-fichiers
