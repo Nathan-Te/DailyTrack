@@ -11,7 +11,7 @@ import { deflateRawSync } from "node:zlib";
 
 const RACINE = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 /** Les jeux qui ont un build CrazyGames : dossier, nom du zip. Un jeu de plus : sa configuration `vite.crazygames.config.ts` et une ligne ici. */
-export const JEUX = { jump: { dossier: "apps/jump", zip: "daily-jump.zip" } };
+export const JEUX = { jump: { dossier: "apps/jump", zip: "daily-jump.zip" }, track: { dossier: "apps/web", zip: "daily-track.zip" } };
 /** La limite de CrazyGames pour un jeu téléversé. */
 export const ZIP_MAX_OCTETS = 20 * 1024 * 1024;
 
