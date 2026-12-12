@@ -232,7 +232,9 @@ describe("les tests unitaires d'une PR (graphe des imports)", () => {
     expect(r.fichiers.length).toBeGreaterThan(0);
     expect(r.fichiers.some((f) => f.startsWith("packages/sim/") || f.startsWith("packages/jump-sim/") || f.startsWith("apps/web/test/g"))).toBe(false);
     const durees = dureesUnitaires(ROOT);
-    expect(r.fichiers.reduce((s, f) => s + (durees[f] ?? 5), 0)).toBeLessThanOrEqual(60);
+    // Lot TCG7 : 60 → 65 s, mesuré. Le zip de Daily Track a son test « aucune trace » (il construit le zip : 2,8 s mesurés en local, 1 s au barème), et il cite `apps/jump` par le script
+    // commun `scripts/crazygames.mjs` comme celui de Jump : une PR de Jump le lance donc aussi (61 s au barème, 5 s de marge pour un lot de Jump qui ajoute un test).
+    expect(r.fichiers.reduce((s, f) => s + (durees[f] ?? 5), 0)).toBeLessThanOrEqual(65);
   });
 
   it("la simulation de Track atteint ses tests, ceux du jeu et ceux du serveur (qui la rejoue), pas ceux de DailyJump", () => {
