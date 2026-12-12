@@ -33,3 +33,5 @@ Sur la PR, télécharger l'artefact **`daily-track-zip`**, puis `npm run crazyga
 ## Décisions laissées à Nathan
 - Le premier lancement n'ouvre plus « Comment jouer » sur le tutoriel (il reste dans la pause et le menu).
 - Pas de publicité, de couvertures ni de vidéos dans ce lot (le lot suivant).
+- Plafond d'une PR de Jump relevé de 60 à 65 s (`apps/web/test/ciZones.test.ts`) : le test du zip de Track (2,8 s mesurées) cite `apps/jump` par `scripts/crazygames.mjs`, donc toute PR de Jump le lance (61 s au barème). À confirmer.
+- Cette PR (#399) remplace la #398, à fermer : la branche imposée à la session n'avait pas le mot `plateforme`, la garde de zones la prenait pour une PR de Track.
