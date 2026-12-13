@@ -17,7 +17,7 @@ Posé le 04/11/2026 (lot B1) sur la construction des e2e, polices découpées co
 |---|---|---|---|---:|---:|---:|
 | `portail.premier` | Portail | premier chargement de l'accueil (HTML, JS, CSS) ; lot U1 : la salle de jeux (barre, cloche, fronton, deux colonnes, arcade, colonne de droite) — **plafond proposé, à valider par Nathan** | premier | 47 Ko | 44 527 | 2 473 |
 | `portail.polices` | Portail | polices de l'accueil | police | 120 Ko | 108 340 | 11 660 |
-| `portail.classement` | Portail | premier chargement de la page `/classement/` (HTML, JS, CSS) ; lot U2 : la salle de jeux (barre, fronton, onglets de vue, podium, liste à photos, panneau des groupes) — **ligne nouvelle, plafond posé, à valider par Nathan** | premier | 57 Ko | 53 663 | 3 337 |
+| `portail.classement` | Portail | premier chargement de la page `/classement/` (HTML, JS, CSS) ; lot U2 : la salle de jeux (barre, fronton, onglets de vue, podium, liste à photos, panneau des groupes) — **ligne nouvelle, plafond posé, à valider par Nathan** | premier | 60 Ko | 53 663 | 6 337 |
 | `track.jsCss` | Track | JS + CSS du premier chargement | premier | 312 Ko | 296 957 | 15 043 |
 | `track.js` | Track | JS du premier chargement | premier | 300 Ko | 284 811 | 15 189 |
 | `track.horsThree` | Track | le code du jeu, hors three.js | premier | 159 Ko | 151 154 | 7 846 |
@@ -40,6 +40,7 @@ Posé le 04/11/2026 (lot B1) sur la construction des e2e, polices découpées co
 | `track.steerGyro` | Track | le gyroscope tactile | demande | 6 Ko | 4 558 | 1 442 |
 | `track.touchReglages` | Track | les réglages tactiles | demande | 2 Ko | 848 | 1 152 |
 | `track.bord` | Track | le bord de route vivant à la demande (`bordJeu-`, paliers 2 et 3 ; lot TCG2, ligne posée au lot PCG1) | demande | 5 Ko | 3 995 | 1 005 |
+| `track.menu` | Track | le menu principal de CrazyGames à la demande (`menu-`, JS et ce que le morceau importe hors du premier chargement ; lot TCG5, ligne posée au lot PCG3) | demande | 8 Ko | 6 874 | 1 126 |
 | `track.polices` | Track | polices | police | 129 Ko | 116 796 | 12 204 |
 | `jump.jsCss` | Jump | JS + CSS du premier chargement | premier | 402 Ko | 382 856 | 19 144 |
 | `jump.anglais` | Jump | catalogue anglais | demande | 8 Ko | 6 299 | 1 701 |
@@ -93,6 +94,7 @@ Un plafond au-dessus de ce que donne la règle (mesure à la pose + marge de sa 
 | 2026-11-16 | `pinball.rendu` | 178 Ko | 190 Ko | Lot PBG1 (Pinball), **relèvement proposé par le lot** (le prompt : « sinon, propose un relèvement chiffré ») et **à confirmer par Nathan à la relecture de la PR** (refusé : retirer le commit de budgets et alléger `rails3d.ts` : trois maillages au plus, environ 15 Ko avant compression, plus les rails à plat de `dessin.ts`). Mesure : 183 522 o après le lot (`mesureJeuNeuf`). Marge : 6,5 Ko. |
 | 2026-11-16 | `pinball.demande` | 228 Ko | 245 Ko | Lot PBG1 (Pinball), même proposition et même raison (cette ligne compte aussi `corps-` et `dessin-`, plus les sons de PBS1 déjà fusionnés avant ce lot : le plafond de 228 Ko n'a pas été relevé alors). Mesure : 238 455 o après le lot. Marge : 6,5 Ko. |
 | 2026-11-16 | `pinball.demande` | 245 Ko | 255 Ko | Lot PBG2 (Pinball), **relèvement proposé par le lot** et **à confirmer par Nathan à la relecture de la PR** (refusé : retirer ce commit, et le lot retire le rendu de la multibille ou les six sons). Mesure : 244 706 o après le lot (`mesureJeuNeuf`, 244 706 sur 245 000 : la marge de 294 o ne tient pas à une retouche), contre 238 455 o après le PBG1 (+6,3 Ko : plusieurs billes, verrou, halos et plaques, message, éclat et secousse dans `corps-` et `dessin-` ; les six sons, la boucle du HUD, les curseurs d'essai et les catalogues). **Les deux autres lignes restent sous leur plafond** : `pinball.jsCss` 45 248 o sur 48 Ko (+0,5 Ko : les textes du catalogue français), `pinball.rendu` 185 564 o sur 190 Ko. Marge : ≈ 10 Ko. |
+| 2026-12-13 | `portail.classement` | 57 Ko | 60 Ko | Lot PCG3 (plateforme), décision de Nathan, proposée au lot U6 (« la marge réelle est mince »). Mesure à la pose : 53 663 o ; 56 289 o après U6 (marge de 711 o sous 57 Ko), 56 636 o mesurés au lot PCG3 (marge : 364 o). Nouvelle marge : ≈ 3,4 Ko. |
 
 ## La musique (lot « musique »)
 

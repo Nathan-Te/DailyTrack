@@ -254,6 +254,7 @@ export const CHEMINS_HERITES: Readonly<Record<string, readonly string[]>> = {
     "apps/api/scripts/measure-budget.ts",
     "apps/api/scripts/history-seed.ts",
     "docs/lots/",
+    "docs/regles/web/", // lot PCG3 : les règles déplacées de `apps/web/CLAUDE.md` (docs/track/ est déjà permis par la règle `docs/<id>/`)
     "docs/orchestration.md",
     "docs/seed.md",
     "docs/guide-technique.md",
