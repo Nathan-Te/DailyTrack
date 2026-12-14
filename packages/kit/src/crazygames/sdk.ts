@@ -30,6 +30,8 @@ export interface SdkCG {
     addSettingsChangeListener?(fn: (reglages: { muteAudio?: boolean; disableChat?: boolean }) => void): void;
     removeSettingsChangeListener?(fn: (reglages: { muteAudio?: boolean; disableChat?: boolean }) => void): void;
   };
+  /** Le module de sauvegarde du compte (lot TCG7) : même interface que `localStorage` ; **absent ou désactivé** (« Progress Save » non coché) : ses méthodes lèvent `dataModuleDisabled`. */
+  data?: { getItem(cle: string): string | null; setItem(cle: string, valeur: string): void; removeItem(cle: string): void };
   user: {
     isUserAccountAvailable: boolean;
     systemInfo?: { countryCode?: string; locale?: string; device?: { type?: string } };
