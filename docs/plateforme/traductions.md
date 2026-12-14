@@ -1146,46 +1146,46 @@ Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts
 | `campagne.coupe.nom.6` | Plein Gel | Deep Freeze |
 | `campagne.coupe.nom.7` | Feu des Mesas | Mesa Fire |
 | `campagne.coupe.nom.8` | Toit du Monde | Roof of the World |
-| `campagne.circuit.nom.1-1` | Chemin des Blés | Wheat Lane |
-| `campagne.circuit.nom.1-2` | Pré Fleuri | Meadow Run |
-| `campagne.circuit.nom.1-3` | Moulin Vieux | Old Mill |
-| `campagne.circuit.nom.1-4` | Haie Vive | Hedgerow |
-| `campagne.circuit.nom.1-5` | Grand Verger | Orchard Loop |
-| `campagne.circuit.nom.2-1` | Tribune Sud | South Stand |
-| `campagne.circuit.nom.2-2` | Pelouse Folle | Turf Rush |
-| `campagne.circuit.nom.2-3` | Chicane Haute | High Chicane |
-| `campagne.circuit.nom.2-4` | Tour d'Honneur | Victory Lap |
-| `campagne.circuit.nom.2-5` | Grande Finale | Grand Final |
-| `campagne.circuit.nom.3-1` | Gravier Rouge | Red Gravel |
-| `campagne.circuit.nom.3-2` | Sous-Bois | Forest Cut |
-| `campagne.circuit.nom.3-3` | Pont de Bois | Timber Bridge |
-| `campagne.circuit.nom.3-4` | Épingle Sèche | Dry Hairpin |
-| `campagne.circuit.nom.3-5` | Étape Reine | Queen Stage |
-| `campagne.circuit.nom.4-1` | Phares Allumés | Headlights On |
-| `campagne.circuit.nom.4-2` | Néon Bleu | Blue Neon |
-| `campagne.circuit.nom.4-3` | Sillage Lunaire | Moon Trail |
-| `campagne.circuit.nom.4-4` | Minuit Pile | Midnight Mark |
-| `campagne.circuit.nom.4-5` | Aube Lointaine | Far Dawn |
-| `campagne.circuit.nom.5-1` | Place Centrale | Central Square |
-| `campagne.circuit.nom.5-2` | Rue des Toits | Rooftop Row |
-| `campagne.circuit.nom.5-3` | Grand Boulevard | Grand Avenue |
-| `campagne.circuit.nom.5-4` | Passerelle | Skybridge |
-| `campagne.circuit.nom.5-5` | Tour de Verre | Glass Tower |
-| `campagne.circuit.nom.6-1` | Blanc Total | Whiteout |
-| `campagne.circuit.nom.6-2` | Lac Gelé | Frozen Lake |
-| `campagne.circuit.nom.6-3` | Crête de Givre | Frost Ridge |
-| `campagne.circuit.nom.6-4` | Longue Glissade | Long Slide |
-| `campagne.circuit.nom.6-5` | Cap Polaire | Polar Cape |
-| `campagne.circuit.nom.7-1` | Piste des Cactus | Cactus Trail |
-| `campagne.circuit.nom.7-2` | Gorge Étroite | Narrow Gorge |
-| `campagne.circuit.nom.7-3` | Soleil Couchant | Sundown |
-| `campagne.circuit.nom.7-4` | Arche de Pierre | Stone Arch |
-| `campagne.circuit.nom.7-5` | Saut du Faucon | Falcon Leap |
-| `campagne.circuit.nom.8-1` | Premier Lacet | First Switchback |
-| `campagne.circuit.nom.8-2` | Neige Haute | High Snow |
-| `campagne.circuit.nom.8-3` | Mur de Roche | Rock Wall |
-| `campagne.circuit.nom.8-4` | Ciel Ouvert | Open Sky |
-| `campagne.circuit.nom.8-5` | Le Sommet | The Summit |
+| `campagne.circuit.nom.1_1` | Chemin des Blés | Wheat Lane |
+| `campagne.circuit.nom.1_2` | Pré Fleuri | Meadow Run |
+| `campagne.circuit.nom.1_3` | Moulin Vieux | Old Mill |
+| `campagne.circuit.nom.1_4` | Haie Vive | Hedgerow |
+| `campagne.circuit.nom.1_5` | Grand Verger | Orchard Loop |
+| `campagne.circuit.nom.2_1` | Tribune Sud | South Stand |
+| `campagne.circuit.nom.2_2` | Pelouse Folle | Turf Rush |
+| `campagne.circuit.nom.2_3` | Chicane Haute | High Chicane |
+| `campagne.circuit.nom.2_4` | Tour d'Honneur | Victory Lap |
+| `campagne.circuit.nom.2_5` | Grande Finale | Grand Final |
+| `campagne.circuit.nom.3_1` | Gravier Rouge | Red Gravel |
+| `campagne.circuit.nom.3_2` | Sous-Bois | Forest Cut |
+| `campagne.circuit.nom.3_3` | Pont de Bois | Timber Bridge |
+| `campagne.circuit.nom.3_4` | Épingle Sèche | Dry Hairpin |
+| `campagne.circuit.nom.3_5` | Étape Reine | Queen Stage |
+| `campagne.circuit.nom.4_1` | Phares Allumés | Headlights On |
+| `campagne.circuit.nom.4_2` | Néon Bleu | Blue Neon |
+| `campagne.circuit.nom.4_3` | Sillage Lunaire | Moon Trail |
+| `campagne.circuit.nom.4_4` | Minuit Pile | Midnight Mark |
+| `campagne.circuit.nom.4_5` | Aube Lointaine | Far Dawn |
+| `campagne.circuit.nom.5_1` | Place Centrale | Central Square |
+| `campagne.circuit.nom.5_2` | Rue des Toits | Rooftop Row |
+| `campagne.circuit.nom.5_3` | Grand Boulevard | Grand Avenue |
+| `campagne.circuit.nom.5_4` | Passerelle | Skybridge |
+| `campagne.circuit.nom.5_5` | Tour de Verre | Glass Tower |
+| `campagne.circuit.nom.6_1` | Blanc Total | Whiteout |
+| `campagne.circuit.nom.6_2` | Lac Gelé | Frozen Lake |
+| `campagne.circuit.nom.6_3` | Crête de Givre | Frost Ridge |
+| `campagne.circuit.nom.6_4` | Longue Glissade | Long Slide |
+| `campagne.circuit.nom.6_5` | Cap Polaire | Polar Cape |
+| `campagne.circuit.nom.7_1` | Piste des Cactus | Cactus Trail |
+| `campagne.circuit.nom.7_2` | Gorge Étroite | Narrow Gorge |
+| `campagne.circuit.nom.7_3` | Soleil Couchant | Sundown |
+| `campagne.circuit.nom.7_4` | Arche de Pierre | Stone Arch |
+| `campagne.circuit.nom.7_5` | Saut du Faucon | Falcon Leap |
+| `campagne.circuit.nom.8_1` | Premier Lacet | First Switchback |
+| `campagne.circuit.nom.8_2` | Neige Haute | High Snow |
+| `campagne.circuit.nom.8_3` | Mur de Roche | Rock Wall |
+| `campagne.circuit.nom.8_4` | Ciel Ouvert | Open Sky |
+| `campagne.circuit.nom.8_5` | Le Sommet | The Summit |
 | `campagne.circuit.aria` | Circuit {nom} : {etat} | Track {nom}: {etat} |
 | `campagne.circuit.afaire` | à faire | to do |
 | `campagne.circuit.verrou` | Finis le {nom} pour l'ouvrir | Finish {nom} to open it |

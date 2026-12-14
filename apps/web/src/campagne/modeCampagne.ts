@@ -175,7 +175,7 @@ export function monterCampagne(h: HoteCampagne, course: CourseCampagne): Control
   const nomDe = (p: PlaceCampagne) => nomCircuitCampagne(p);
   /** Lot TCG9 : les vrais noms (catalogue) ; l'identifiant « 1-1 » reste celui des adresses, des classements et des essais. */
   const nomCoupe = (c: number) => t(`campagne.coupe.nom.${c + 1}`);
-  const titreCircuit = (p: PlaceCampagne) => t(`campagne.circuit.nom.${nomDe(p)}`);
+  const titreCircuit = (p: PlaceCampagne) => t(`campagne.circuit.nom.${nomDe(p).replace("-", "_")}`);
   let prog: Progression = lireProgression(h.stockage);
   const relire = () => (prog = lireProgression(h.stockage));
   const pastille = (m: Medal, pleine: boolean) => el("span", { classe: ["pastille", `pastille--${TYPE[m]}`, !pleine && "campagne__vide"], attrs: { "aria-hidden": "true" } });
