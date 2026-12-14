@@ -1,0 +1,12 @@
+/* Lot TCG8 (plateforme et Track) — `?capture` (construction vidéo seulement, `vite.video.config.ts`) : l'image ne garde que le rendu du jeu (route, décor, voiture, effets de la scène).
+   Toute surimpression d'interface (chrono, plaques, aides, bandeaux, messages, splash) est cachée ; aucun pointeur. Le canevas du jeu est un enfant direct de `body`
+   (`document.body.appendChild(renderer.domElement)`). **Reste visible le voile des lignes de vitesse du jeu** (`#lines`, sensations de course, lot TCG1) : il fait partie de
+   l'image du jeu, pas de son interface. L'éclair des points de contrôle (`#flash`, un cadre orange) est caché : sur une vidéo, il ressemble à un défaut. */
+html.capture body > :not(canvas):not(#lines) {
+  visibility: hidden !important;
+  opacity: 0 !important;
+}
+html.capture,
+html.capture * {
+  cursor: none !important;
+}

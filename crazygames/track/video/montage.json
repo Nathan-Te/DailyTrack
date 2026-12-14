@@ -1,0 +1,49 @@
+{
+  "couverture": {
+    "fixe": 0.7,
+    "fondu": 0.3
+  },
+  "transition": 0,
+  "passages": [
+    {
+      "theme": "stade",
+      "circuit": "2-1",
+      "debut": 3420,
+      "duree": 3.5,
+      "camera": "arriere",
+      "note": "1 saut, 1,6 s de turbo, 0,0 s de dérapage, 1 portique, jusqu'à 317 km/h"
+    },
+    {
+      "theme": "nuit",
+      "circuit": "4-2",
+      "debut": 4230,
+      "duree": 3.5,
+      "camera": "avant",
+      "note": "0 saut, 2,9 s de turbo, 0,0 s de dérapage, 0 portique, jusqu'à 317 km/h"
+    },
+    {
+      "theme": "banquise",
+      "circuit": "6-1",
+      "debut": 1230,
+      "duree": 3.5,
+      "camera": "flanc",
+      "note": "2 sauts, 0,0 s de turbo, 0,0 s de dérapage, 1 portique, jusqu'à 158 km/h"
+    },
+    {
+      "theme": "canyon",
+      "circuit": "7-4",
+      "debut": 4920,
+      "duree": 3.4,
+      "camera": "arriere",
+      "note": "1 saut, 1,7 s de turbo, 0,0 s de dérapage, 1 portique, jusqu'à 317 km/h"
+    },
+    {
+      "theme": "col",
+      "circuit": "8-2",
+      "debut": 900,
+      "duree": 3.4,
+      "camera": "avant",
+      "note": "0 saut, 2,9 s de turbo, 0,0 s de dérapage, 1 portique, jusqu'à 317 km/h"
+    }
+  ]
+}
