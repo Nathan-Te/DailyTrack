@@ -84,9 +84,11 @@ test("le tutoriel se passe par le bouton « Passer » et par K, jamais par Écha
   const appels = surveillerLeReseau(page);
   test.skip(!(await ouvrir(page)), "WebGL indisponible dans ce navigateur : la scène ne peut pas se construire");
   await page.keyboard.press("Escape"); // la pause du jeu, pas la sortie du tutoriel
+  await expect(page.locator("#menu")).toBeVisible();
   await expect(page.locator("body.tutoriel")).toBeVisible();
   expect(new URL(page.url()).search).toContain("tutoriel");
-  await page.keyboard.press("Escape");
+  await page.keyboard.press("Escape"); // referme la pause : on attend qu'elle le soit, un « Passer » pressé dans la pause ne compte pas
+  await expect(page.locator("#menu")).toBeHidden();
   await expect(page.locator("body.tutoriel")).toBeVisible();
 
   await page.keyboard.press("KeyK");
