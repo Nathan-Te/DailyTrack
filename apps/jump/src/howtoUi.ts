@@ -46,7 +46,7 @@ export interface HowtoUi {
   readonly isOpen: boolean;
 }
 
-export function mountHowto(device: "touch" | "keys", hooks: { onChange?: () => void } = {}): HowtoUi {
+export function mountHowto(device: "touch" | "keys", hooks: { onChange?: () => void; essayerTutoriel?: () => void } = {}): HowtoUi {
   let onClose: (() => void) | undefined;
   const racine = el("div", { classe: "voile voile--aide", attrs: { id: "help", hidden: true } });
   const dialogue = el("section", { classe: ["dialogue", "dialogue--aide"], attrs: { role: "dialog", "aria-modal": "true" } });
@@ -61,7 +61,10 @@ export function mountHowto(device: "touch" | "keys", hooks: { onChange?: () => v
     else aside.append(listeCommandes(COMMANDES.clavier));
     done = bouton({ texte: t("aide.parti"), variante: "jump", pleineLargeur: true, onClick: () => self.close() }) as HTMLButtonElement;
     done.id = "help-close";
-    dialogue.replaceChildren(el("h2", { classe: "dialogue__titre", texte: t("aide.titre") }), el("div", { classe: "aide" }, points, aside), done);
+    // Lot JCG4 : « Essayer le tutoriel » (le petit niveau guidé, jamais classé), sous le bouton principal.
+    const essayer = hooks.essayerTutoriel ? bouton({ texte: t("aide.tutoriel"), variante: "secondaire", pleineLargeur: true, onClick: hooks.essayerTutoriel }) : null;
+    if (essayer) essayer.id = "help-tutoriel";
+    dialogue.replaceChildren(el("h2", { classe: "dialogue__titre", texte: t("aide.titre") }), el("div", { classe: "aide" }, points, aside), done, ...(essayer ? [essayer] : []));
   }
   render();
   document.body.append(racine);

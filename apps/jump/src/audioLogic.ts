@@ -59,7 +59,9 @@ export type SoundId =
   | "foule"
   | "mortPlus"
   | "carillon"
-  | "retard";
+  | "retard"
+  // Lot JCG4 : la consigne du tutoriel réussie (`sensationsSons.ts`).
+  | "ding";
 
 export interface SoundSpec {
   id: SoundId;

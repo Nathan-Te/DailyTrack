@@ -90,6 +90,7 @@ export const en: Catalogues<typeof fr>["en"] = {
   "aide.point2": "You'll die. It's free: you're back at once, at the last checkpoint flag — or from zero before the first one.",
   "aide.point3": "Hold jump to go higher. Against a wall, jump: you bounce off.",
   "aide.parti": "Let's go",
+  "aide.tutoriel": "Try the tutorial",
   "aide.schema.legende": "Left side: direction. Right side: jump. The middle of the screen belongs to the game.",
   "aide.zone.libre": "the game",
   "carnage.titre": "CARNAGE",

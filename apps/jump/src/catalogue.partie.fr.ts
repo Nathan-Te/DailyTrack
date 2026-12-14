@@ -98,6 +98,7 @@ export const fr = {
   "aide.point2": "Tu vas mourir. C'est gratuit : on repart aussitôt, depuis le dernier fanion — ou de zéro avant le premier.",
   "aide.point3": "Tiens le saut pour monter plus haut. Contre un mur, saute : tu rebondis.",
   "aide.parti": "C'est parti",
+  "aide.tutoriel": "Essayer le tutoriel",
   "aide.schema.legende": "À gauche, la direction ; à droite, le saut. Le milieu de l'écran reste au jeu.",
   "aide.zone.libre": "le jeu",
   // Le carnage (maquette jump-carnage.html)

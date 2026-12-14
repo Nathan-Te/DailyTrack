@@ -28,6 +28,12 @@ export const URL_OPTIONS: readonly UrlOption[] = [
     values: SCENARIOS,
   },
   {
+    name: "tutoriel",
+    description:
+      "Lot JCG4 : le tutoriel d'arrivée : un petit niveau fixe (des morceaux du catalogue), une consigne à la fois, validée par le geste ; jamais classé, envoyé ni enregistré. « Passer le tutoriel » : un bouton, la touche K, le bouton B. Au lancement (option `tutorielAuLancement` du build CrazyGames, ou premier passage d'un joueur qui n'a encore joué à aucun niveau), il s'ouvre de lui-même tant qu'il n'a pas été fait : `?tutoriel`.",
+    values: [],
+  },
+  {
     name: "seed",
     description:
       "Le niveau du jour d'une date (AAAA-MM-JJ) : `?seed=2026-10-20`. Une date passée se joue en archive. Sur le site publié, une date future est refusée (le niveau d'aujourd'hui s'ouvre, « Ce niveau n'est pas encore sorti ») ; sur un aperçu de branche ou en local, toutes les dates sont ouvertes. Une date illisible ouvre le niveau du jour.",
@@ -183,7 +189,9 @@ export const URL_OPTIONS: readonly UrlOption[] = [
 export interface UrlChoices {
   /** Un niveau écrit à la main (`?scenario=`), ou null : le niveau du jour. */
   scenario: Scenario | null;
-  /** Le niveau du jour (lot 5) : ni `scenario`, ni morceau, ni galerie. */
+  /** Lot JCG4 : le tutoriel d'arrivée (`?tutoriel`, ou ouvert au lancement : `readUrlOptions(…, true)`) ; il remplace le niveau du jour. */
+  tutoriel: boolean;
+  /** Le niveau du jour (lot 5) : ni `scenario`, ni morceau, ni galerie, ni tutoriel. */
   daily: boolean;
   /** `?seed=AAAA-MM-JJ` lu (numéro de jour), null s'il est absent ou illisible. */
   seed: number | null;
@@ -252,19 +260,22 @@ export interface UrlChoices {
  * `theme`, `module`…) ne peut ni faire classer un temps (le serveur rejoue tout ; un essai n'est jamais envoyé : `mayRank`) ni révéler un niveau à venir
  * (`isPreview` refuse une date future) : l'inventaire est au README du lot R9.
  */
-export function readUrlOptions(search: string, restricted = false): UrlChoices {
+export function readUrlOptions(search: string, restricted = false, tutorielAuLancement = false): UrlChoices {
   const params = new URLSearchParams(search);
   const scenario = params.get("scenario");
   const debug = params.has("debug");
-  const mod = moduleOf(params, restricted);
-  const semaine = restricted ? null : parseDay(params.get("semaine") ?? "");
-  const gallery = semaine === null && (params.has("modules") || (params.has("module") && mod === null));
+  // Lot JCG4 : le tutoriel est un niveau à part : il écarte le morceau, la galerie et l'outil de la variété demandés par la même adresse.
+  const tutoriel = tutorielAuLancement || params.has("tutoriel");
+  const mod = tutoriel ? null : moduleOf(params, restricted);
+  const semaine = restricted || tutoriel ? null : parseDay(params.get("semaine") ?? "");
+  const gallery = !tutoriel && semaine === null && (params.has("modules") || (params.has("module") && mod === null));
   const chosen = scenario === null ? null : (SCENARIOS as readonly string[]).includes(scenario) ? (scenario as Scenario) : "essai";
-  const daily = chosen === null && mod === null && !gallery && semaine === null;
+  const daily = !tutoriel && chosen === null && mod === null && !gallery && semaine === null;
   const g = params.get("ghost");
   const ghost = g === "off" || g === "best" || g === "first" ? g : null;
   return {
-    scenario: chosen,
+    scenario: tutoriel ? null : chosen,
+    tutoriel,
     daily,
     seed: daily ? parseDay(params.get("seed") ?? "") : null,
     solution: !restricted && daily && params.has("solution"),
@@ -280,8 +291,8 @@ export function readUrlOptions(search: string, restricted = false): UrlChoices {
     ghostOff: ghost === "off" || ghost === "first",
     firstGhostOff: ghost === "off" || ghost === "best",
     ghost,
-    carnageDemo: !restricted && params.get("carnage") === "demo",
-    watchBest: params.get("watch") === "best",
+    carnageDemo: !restricted && !tutoriel && params.get("carnage") === "demo",
+    watchBest: !tutoriel && params.get("watch") === "best",
     watchFirst: daily && params.get("watch") === "first",
     gallery,
     semaine,
@@ -337,6 +348,21 @@ export function moduleHref(target: { id: string; variant: number; entry: ModuleE
   const kept = target.theme ? carried(from).filter((p) => !p.startsWith("theme=")) : carried(from);
   if (target.theme) parts.push(`theme=${target.theme}`);
   return `?${[...parts, ...kept].join("&")}`;
+}
+
+/** Lot JCG4 : l'adresse du tutoriel (les mêmes réglages d'affichage et de test, sans le choix d'un niveau). */
+export function tutorielHref(from: UrlChoices): string {
+  return `?${["tutoriel", ...carried(from)].join("&")}`;
+}
+
+/** Lot JCG4 : l'adresse de l'accueil du jeu **montré** (`?accueil=1` : le tutoriel du premier passage ne le détourne pas), depuis la pause du tutoriel. */
+export function accueilHref(from: UrlChoices): string {
+  return `?${["accueil=1", ...carried(from)].join("&")}`;
+}
+
+/** Lot JCG4 : l'adresse du niveau du jour, **jouée tout de suite** (sans l'accueil), depuis la fin du tutoriel (« Niveau du jour ») ou en le passant. */
+export function jourHref(from: UrlChoices): string {
+  return `?${["accueil=0", ...carried(from)].join("&")}`;
 }
 
 /** Lien vers la galerie des morceaux. */

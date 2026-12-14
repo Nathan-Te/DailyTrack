@@ -14,6 +14,7 @@ import {
   ESSAI_LEVEL,
   ESSAI_SOLUTION_CODE,
   INPUT_ATTEMPT_MASK,
+  INPUT_JUMP,
   INPUT_RESPAWN,
   JUMP_SIM_VERSION,
   PLAYER_HEIGHT,
@@ -99,19 +100,20 @@ import { JumpSession, decompteDigit, formatTicks, readyTicks, type SessionEvent 
 import { wantsTouch } from "./touch";
 import { mountTouchUi, type TouchUi } from "./touchUi";
 import { loadCameraTune, loadTuned, mountTunePanel } from "./tune";
-import { archiveHref, dailyHref, homeHref, moduleHref, readUrlOptions, watchFirstHref, type Scenario } from "./urlOptions";
+import { accueilHref, archiveHref, dailyHref, homeHref, jourHref, moduleHref, readUrlOptions, tutorielHref, watchFirstHref, type Scenario } from "./urlOptions";
 import { FIRST_GHOST_COLOR, OWN_GHOST_COLOR, checkFirstGhost, firstGhostLabel, showFirstGhost, type FirstGhost } from "./firstGhost";
 import { browserFrozen, loadDaily, progressMessage, yieldToPaint, type DailyLoad } from "./dailyLoader";
 import { browserWorker } from "./workerNavigateur";
 import { chooseDay, dayLine, finishMedalText, isPreview, originLine, medalWord, newDayText, nextMedal, refusedText, shortDate, type DayChoice } from "./dailyInfo";
 import { FROZEN_DAYS } from "./frozen";
 import { History, mayRecord, type DayRecord } from "./history";
-import { archiveDays, archiveRow, archiveStreakText, arrivalLine, countdownText, etatDuJour, helpSeen, homeHeading, homeStatus, markHelpSeen, medalText, nomDeLaCourse, recordTile, streakText, wantsHome } from "./homeLogic";
+import { archiveDays, archiveRow, archiveStreakText, arrivalLine, countdownText, etatDuJour, helpSeen, homeHeading, homeStatus, markHelpSeen, medalText, nomDeLaCourse, recordTile, streakText, wantsHome, wantsTutoriel } from "./homeLogic";
 import { ligneClassement, mountHome, type Home, type HomeView } from "./home";
 import { mountArrival, type ArrivalView } from "./arrival";
 import { mountResult, resultGap, type ResultView } from "./resultat";
 import { definirJour } from "./cadre";
 import { mountHowto } from "./howtoUi";
+import type { EtatCourse } from "./tutoriel/tutorielLogique";
 import { mountSettings } from "./settingsUi";
 import { mountArchives, mountBoard, type BoardView } from "./screensUi";
 import type { ControleurAmis } from "./classementAmis";
@@ -384,6 +386,8 @@ export interface JumpDebug {
   readonly banner: boolean;
   /** Lot JCG3 : l'état des sensations (dosage appliqué, série, temps figé ou ralenti, attente de l'arrivée, zoom) ; `null` avant leur chargement. */
   readonly sensations: ReturnType<Sensations["etat"]> | null;
+  /** Lot JCG4 : le tutoriel d'arrivée (consigne montrée, statuts, appareil dessiné, écran de fin) ; `null` hors du tutoriel. */
+  readonly tutoriel: { courante: string | null; statuts: Record<string, string>; appareil: string; faites: number; fin: boolean } | null;
   /** Les réglages en vigueur (modifiés en place par le panneau). */
   params: JumpParams;
   /** Partie aux réglages modifiés : jamais enregistrée. */
@@ -604,7 +608,12 @@ declare global {
   }
 }
 
-const options = readUrlOptions(location.search, BUILD_RESTRICTED);
+const optionsUrl = readUrlOptions(location.search, BUILD_RESTRICTED);
+// Lot JCG4 : le tutoriel d'arrivée. Avec `?tutoriel`, toujours ; sinon sur la page nue du niveau du jour, tant qu'il n'a pas été fait : au build CrazyGames (`VITE_TUTORIEL_AU_LANCEMENT=1`, l'option
+// `tutorielAuLancement`) pour tout joueur ; sur Du Jour pour un joueur qui n'a encore joué à aucun niveau de Jump (`wantsTutoriel`, `homeLogic.ts`). Il remplace alors le niveau du jour (`readUrlOptions(…, true)`).
+const TUTORIEL_AU_LANCEMENT = (import.meta.env.VITE_TUTORIEL_AU_LANCEMENT as string | undefined) === "1";
+const options =
+  !optionsUrl.tutoriel && wantsTutoriel(optionsUrl, TUTORIEL_AU_LANCEMENT, loadSettings(browserStorage()).tutoriel, new History(browserStorage()).entries.length > 0) ? readUrlOptions(location.search, BUILD_RESTRICTED, true) : optionsUrl;
 // Lot I5 : la langue de la plateforme (`cdj:langue`) : l'anglais se charge avant le premier écran (un fichier à part), puis le titre, `<html lang>` et les textes du HTML.
 await chargerLangue();
 demarrerLangue();
@@ -776,7 +785,7 @@ const syncIfReady = () => {
   if (gameReady) syncPause();
 };
 // Lot I5 : « Comment jouer » dans le jeu (posé sur la scène, sous le voile à rayures), une seule fois au premier lancement ; puis par la pause et l'accueil.
-const howto = mountHowto(touchOn ? "touch" : "keys", { onChange: syncIfReady });
+const howto = mountHowto(touchOn ? "touch" : "keys", { onChange: syncIfReady, essayerTutoriel: options.tutoriel ? undefined : () => location.assign(location.pathname + tutorielHref(options)) }); // lot JCG4 : « Essayer le tutoriel »
 // Lot I5 : les archives et le classement du jour du jeu, deux écrans du cadre crème ouverts depuis l'accueil (« ‹ JUMP » les ferme).
 const archivesUi = mountArchives({ href: (date) => archiveHref(date, options), onToggle: () => (syncIfReady(), home?.focus()) });
 // Lot F2 : le module des amis du classement (sélecteur « Tous / Amis », feuille d'un joueur), chargé à la demande à la première ouverture d'un joueur qui a une identité sur un vrai serveur.
@@ -869,12 +878,15 @@ accueilDonnees.medals = daily?.medals ?? null;
 // Lot 4 : un morceau du catalogue (`?module=<id>&variante=<n>&entree=arret|elan[&solution]`). En jeu humain avec l'entrée en élan, un
 // couloir de lancement est ajouté devant le palier d'entrée ; la solution, elle, part lancée du départ du morceau (sans couloir).
 const mod = options.module;
+// Lot JCG4 : le tutoriel (son niveau, ses consignes et leurs textes) se charge à la demande, seulement quand l'adresse (ou le lancement) le demande.
+// Le module s'appelle `course-tutoriel` : son morceau (`course-tutoriel-*.js` et `.css`) est ainsi dans la liste « à la demande » de la mesure du premier chargement (`mesureJump` : préfixe `course-`).
+const tutorielMod = options.tutoriel ? await import("./tutoriel/course-tutoriel") : null;
 // Lot 21 : le catalogue des morceaux n'est chargé que pour jouer un morceau (`?module=`), pas pour le niveau du jour ni un scénario.
 const modApi = mod ? await import("./modulesInfo") : null;
 // Lot 21 : les joueurs fictifs du carnage de démonstration d'un jour (qui reprennent bien après une mort) demandent le catalogue : chargés à la demande, avec `?carnage=demo` seulement.
 const demoApi = options.carnageDemo && choice ? await import("./demoFictifs") : null;
 const built = mod && modApi ? modApi.buildModule(mod.id, mod.variant, { lancement: mod.entry === "elan" && !mod.solution ? modApi.LAUNCH_TILES : 0 }) : null;
-const level = built ? built.level : daily ? daily.level : LEVELS[options.scenario ?? "essai"];
+const level = built ? built.level : tutorielMod ? tutorielMod.tutorielLevel() : daily ? daily.level : LEVELS[options.scenario ?? "essai"];
 const reference = mod && modApi ? modApi.referenceTicks(mod.id, mod.variant, mod.entry, mod.entry === "elan" && !mod.solution) : null;
 const nextId = mod && modApi ? modApi.nextModule(mod.id) : null;
 const nextHref = mod && modApi && nextId ? moduleHref({ id: nextId, variant: 0, entry: mod.entry, theme: modApi.moduleTheme(nextId, 0) ?? undefined }, options) : null;
@@ -885,7 +897,7 @@ const dayText = formatDay(today);
 // donne un (cosmétique, ils n'ont pas de mécanique de thème). La palette en vient.
 const modTheme = mod && modApi ? modApi.moduleTheme(mod.id, mod.variant) : null;
 // Lot 13 : la galerie des courants d'air (`?scenario=vent`) s'ouvre dans son thème (la forêt).
-const theme = daily ? THEMES[daily.theme] : (themeByName(options.theme) ?? (modTheme ? THEMES[modTheme] : options.scenario === "vent" ? THEMES.foret : themeForDay(today)));
+const theme = daily ? THEMES[daily.theme] : (themeByName(options.theme) ?? (modTheme ? THEMES[modTheme] : options.scenario === "vent" || tutorielMod ? THEMES.foret : themeForDay(today)));
 /** Lot 11 : essai (thème forcé) : rien n'est enregistré, comme avec des réglages modifiés. */
 const isTrial = daily !== null && daily.forcedTheme;
 const palette = theme.palette;
@@ -913,8 +925,8 @@ if (options.sprint) Object.assign(params, SPRINT_TRIAL_PARAMS);
 
 // ——— Mémoire du jour (lot 3) : par niveau, purgée au changement de jour ou de niveau ———
 // Un morceau : `module:<id>:<variante>` (lot 4), rangé à part selon l'entrée (le niveau à couloir n'est pas le même).
-const levelId: string = built ? built.levelId : daily ? daily.id : (options.scenario ?? "essai");
-const memory = new DayMemory({ store, level, levelId, key: mod ? `${levelId}:${mod.entry}` : levelId, today: () => formatDay(gameDay()) });
+const levelId: string = built ? built.levelId : tutorielMod ? tutorielMod.TUTORIEL_ID : daily ? daily.id : (options.scenario ?? "essai");
+const memory = new DayMemory({ store: tutorielMod ? null : store, level, levelId, key: mod ? `${levelId}:${mod.entry}` : levelId, today: () => formatDay(gameDay()) });
 // ——— Lot P2 (plateforme) : le fantôme du premier de ce jour (niveau du jour ou archive ; jamais un essai de thème forcé ni un jour à venir),
 // lu sur le serveur (ou la démonstration) et **vérifié par le rejeu du jeu** (`checkFirstGhost` : une autre version est ignorée). Sans réseau :
 // rien. `?watch=first` l'attend avant de commencer (lien direct : le délai du client, 8 s, borne l'attente ; sinon partie normale).
@@ -1033,7 +1045,7 @@ try {
   const clockLabel = (k: number) => (singleClock(level) && sectionPeriod(level, k) > 0 ? ` · phase ${level.sections[k]!.phase} / ${sectionPeriod(level, k)}` : "");
   const pieces = options.pieces && daily ? daily.pieces.map((p, k) => ({ col0: p.col0, col1: p.col1, row: p.entryRow, label: `${p.id} v${p.variant} · ${"●".repeat(p.exigence)}${"○".repeat(5 - p.exigence)} ${p.exigence}/5${clockLabel(k)}` })) : undefined; // i18n-ok: outil ?debug (limites des morceaux et horloge)
   // Lot 16 : le repère d'entrée des voies lentes (toujours) ; avec `?debug`, leurs deux trajets et leurs temps.
-  const slowRoutes = daily ? daily.slowRoutes : undefined;
+  const slowRoutes = daily ? daily.slowRoutes : tutorielMod ? tutorielMod.TUTORIEL_DONNEES.voiesLentes : undefined; // lot JCG4 : le tutoriel a la sienne (le repère d'entrée)
   const slowDebug = options.pieces && daily && daily.replay ? slowDebugPaths({ level: daily.level, replay: daily.replay, slowRoutes: daily.slowRoutes, pieces: daily.pieces }) : undefined; // lot R9 : sans preuve (fichier publié), pas de trajets de débogage
   scene = createScene(document.body, level, theme, { hitbox: options.hitbox, burst, pieces, levelId, detail: sceneDetail(levels), slowRoutes, slowDebug });
   scene.animate = levels.animate;
@@ -1059,7 +1071,7 @@ if (scene && !watching && !options.carnageDemo) {
       shake,
       niveaux: () => levels,
       level,
-      routes: daily ? daily.slowRoutes : [],
+      routes: daily ? daily.slowRoutes : tutorielMod ? tutorielMod.TUTORIEL_DONNEES.voiesLentes : [],
       temps: !options.debug || options.fxPanneau, // sous `?debug` (les tests enchaînent morts et arrivées) ni image figée ni ralenti, sauf avec le panneau `fx`
       actif: () => !watching && !carnage && !menuOpen && !homeOpen() && sc === scene,
     });
@@ -1068,6 +1080,71 @@ if (scene && !watching && !options.carnageDemo) {
       void import("./sensationsPanneau").then((p) => p.monterPanneauFx((r) => ((dosageFx = r), sensations?.doser(r, settings.reduceFx))));
     }
   });
+}
+
+
+// ——— Lot JCG4 : le tutoriel d'arrivée (`tutoriel/course-tutoriel.ts`, chargé à la demande avec `?tutoriel` ou au lancement) : ses consignes sont posées sur la partie, déclenchées par la position du
+// personnage et validées par le geste ; « Passer » (bouton, touche K, bouton B de la manette ; jamais Échap) et la fin « Prêt à sauter ! » mènent au niveau du jour. **Ni temps, ni record, ni classement,
+// ni historique, ni envoi : le niveau n'est pas celui du jour (`daily` nul) et sa mémoire n'a pas de stockage (`DayMemory`) ; seul le passage est gardé (`settings.tutoriel`, une clé gardée du « Nouveau départ »).**
+/** Les pas joués depuis la dernière image : les délais du tutoriel se comptent en **temps de jeu** (rien ne passe en pause, et le pas à pas des tests suit le jeu). */
+let pasTuto = 0;
+/** Ce que le tutoriel compte de la partie (événements du jeu et de la session). */
+const tutoCompte = { sauts: 0, murs: 0, morts: 0, reprises: 0 };
+/** Le tutoriel est fait (fini ou passé) : il ne se relance plus tout seul, et « Comment jouer » n'a plus à s'ouvrir seul à l'accueil. */
+function marquerTutorielFait(): void {
+  if (!settings.tutoriel) {
+    settings = { ...settings, tutoriel: true };
+    saveSettings(store, settings);
+    settingsUi.set(settings);
+  }
+  markHelpSeen(store);
+}
+/** Quitte le tutoriel : le niveau du jour (joué tout de suite) ou l'accueil du jeu. */
+function quitterTutoriel(vers: "jour" | "accueil"): void {
+  marquerTutorielFait();
+  location.assign(location.pathname + (vers === "jour" ? jourHref(options) : accueilHref(options)));
+}
+const tutoFin = tutorielMod ? tutorielMod.monterFinTutoriel({ jour: () => quitterTutoriel("jour"), rejouer: () => location.assign(location.pathname + tutorielHref(options)) }) : null;
+const tuto = tutorielMod
+  ? tutorielMod.monterTutoriel({
+      tactile: touchOn,
+      ding: () => void import("./sensationsSons").then((m) => audio.jouer(m.ding(), 1)),
+      passer: () => quitterTutoriel("jour"),
+      actif: () => gameReady && !menuOpen && !panelOpen && !homeOpen() && !tutoFin!.visible,
+    })
+  : null;
+const etatTuto: EtatCourse = { enCourse: false, parti: false, cx: 0, cy: 0, vx: 0, vivant: true, saut: false, points: 0, morts: 0, reprises: 0, sauts: 0, murs: 0, fini: false };
+/** À chaque image : l'état de la partie, lu en lecture seule (un seul objet réutilisé : rien n'est créé en jeu). */
+function imageTutoriel(): void {
+  if (!tuto || !tutoFin) return;
+  const dt = pasTuto / TICK_RATE;
+  pasTuto = 0;
+  const pl = session.state.player;
+  const e = etatTuto;
+  e.enCourse = gameReady && !menuOpen && !panelOpen && !homeOpen() && !watching && !carnage && !tutoFin.visible;
+  e.parti = !session.ready;
+  e.cx = (pl.x + PLAYER_WIDTH / 2) / T;
+  e.cy = (pl.y + PLAYER_HEIGHT / 2) / T;
+  e.vx = (pl.vx * TICK_RATE) / T;
+  e.vivant = session.state.status !== ATTEMPT_DEAD;
+  e.saut = (lastBits & INPUT_JUMP) !== 0;
+  e.points = session.state.checkpoint + 1;
+  e.morts = tutoCompte.morts;
+  e.reprises = tutoCompte.reprises;
+  e.sauts = tutoCompte.sauts;
+  e.murs = tutoCompte.murs;
+  e.fini = session.state.status === ATTEMPT_FINISHED;
+  tuto.image(e, dt);
+}
+/** L'arrivée du tutoriel : « ARRIVÉE ! » et la foule des sensations (JCG3), puis l'écran de fin — ni temps, ni record, ni carnage. */
+function arriveeTutoriel(time: number): void {
+  marquerTutorielFait();
+  const suite = (): void => {
+    tuto?.arrivee();
+    tutoFin?.montrer();
+    syncMessage();
+  };
+  if (!(sensations && scene && sensations.arrivee({ record: false, temps: fTicks(time) }, vueDuChamp(), suite))) suite();
 }
 
 // ——— Lot 3 : fantôme, taches ———
@@ -1545,6 +1622,11 @@ function dispatch(events: readonly GameEvent[]): void {
   const part = carnage?.governor?.particles ?? 1;
   for (const e of events) {
     eventLog.push(e);
+    if (e.source === "jeu") {
+      // Lot JCG4 : ce que le tutoriel lit de la partie (un saut, un saut mural), compté une fois.
+      if (e.kind === "saut") tutoCompte.sauts++;
+      else if (e.kind === "sautMural") tutoCompte.murs++;
+    }
     sensations?.surEvenement(e); // lot JCG3 : la poussière en plus, la mort lisible (présentation seule)
     const out = feelEvent(e, particles, colors, part < 1 && e.source !== "jeu" ? governedLevels(part) : levels);
     if (out.shake > 0) shake.start(out.shake, out.shakeDuration);
@@ -1615,6 +1697,8 @@ function startDemo(max = 0, crowd = false): boolean {
 }
 
 function onEvent(e: SessionEvent): void {
+  if (e.kind === "death") tutoCompte.morts++;
+  else if (e.kind === "resume") tutoCompte.reprises++;
   if (e.kind === "death") {
     // Éclats et tremblement : par les événements de jeu (`dispatch`, lot 8). Tache de la journée (pas en lecture, pas avec des réglages modifiés).
     if (!watching && memory.recordDeath({ x: e.x, y: e.y, cause: e.cause }, session.tuned || isTrial)) stains?.add(stainFor(level, e.x, e.y));
@@ -1633,6 +1717,11 @@ function onEvent(e: SessionEvent): void {
     stepper.reset();
     sensations?.reapparition(); // lot JCG3 : la mort est finie, plus d'image figée ni de ralenti
   } else if (e.kind === "finish") {
+    // Lot JCG4 : l'arrivée du tutoriel : ni temps, ni record, ni carnage, ni écran d'arrivée — « Prêt à sauter ! ».
+    if (tutorielMod) {
+      arriveeTutoriel(e.time);
+      return;
+    }
     if (watching) {
       // Une lecture n'est pas un temps du joueur : le meilleur affiché reste celui du jour.
       session.best = memory.best?.time ?? null;
@@ -1843,6 +1932,10 @@ function replayCarnage(): void {
 
 /** Lot 10 : l'accueil. Sur la page du niveau du jour, il se pose sur la partie (en pause) ; ailleurs, on va à la page du niveau du jour. */
 function goHome(): void {
+  if (tutorielMod) {
+    quitterTutoriel("accueil"); // lot JCG4 : quitter le tutoriel pour l'accueil, c'est le passer
+    return;
+  }
   if (!home) {
     location.assign(location.pathname + homeHref(options));
     return;
@@ -1902,6 +1995,7 @@ let autoplayInputs: number[] | null = null;
 let autoplayIndex = 0;
 
 function stepOnce(): void {
+  pasTuto++;
   if (carnage) {
     stepCarnage();
     if (carnage?.course?.speed === 2) stepCarnage(); // lot 31 : la course du n° 1 en ×2
@@ -1986,6 +2080,12 @@ function restart(): void {
     carnage.run.stop();
     carnage.demo = false;
     endCarnage();
+  }
+  if (tutoFin?.visible) {
+    // Lot JCG4 : « recommencer » après l'arrivée du tutoriel : on le rejoue (l'écran de fin se ferme, les consignes reprennent).
+    tutoFin.cacher();
+    tuto?.recommencer();
+    tutoCompte.sauts = tutoCompte.murs = tutoCompte.morts = tutoCompte.reprises = 0;
   }
   session.restart();
   sensations?.reset(); // lot JCG3 : tout s'éteint (temps, éclats, attente de l'arrivée) : le recommencer reste instantané
@@ -2294,6 +2394,9 @@ const info: JumpDebug = {
   },
   get sensations() {
     return sensations ? sensations.etat() : null;
+  },
+  get tutoriel() {
+    return tuto ? { ...tuto.etat(), fin: tutoFin?.visible ?? false } : null;
   },
   params,
   get tuned() {
@@ -2668,7 +2771,7 @@ const info: JumpDebug = {
     arrival.setSuite(suite);
   },
   autoplay(code?: string) {
-    const c = code ?? (BUILD_RESTRICTED ? undefined : daily?.code) ?? (level === ESSAI_LEVEL ? ESSAI_SOLUTION_CODE : null);
+    const c = code ?? (tutorielMod ? tutorielMod.TUTORIEL_DONNEES.preuve : undefined) ?? (BUILD_RESTRICTED ? undefined : daily?.code) ?? (level === ESSAI_LEVEL ? ESSAI_SOLUTION_CODE : null); // lot JCG4 : celle du tutoriel est publique (un niveau fixe)
     if (!c) throw new Error("rien à jouer : donne une rediffusion");
     autoplayInputs = fromRuns(decodeReplay(c).runs);
     autoplayIndex = 0;
@@ -2781,6 +2884,7 @@ const settingsUi = mountSettings({
   onChange: applySettings,
   profilHref: profil,
   onRetours: () => ouvrirRetours(),
+  rejouerTutoriel: () => location.assign(location.pathname + tutorielHref(options)), // lot JCG4 : « Rejouer le tutoriel »
   onToggle: (open) => {
     syncPause();
     if (!open) {
@@ -3245,6 +3349,7 @@ if (!scene) {
       infoSens.vivant = session.state.status !== ATTEMPT_DEAD;
       if (!menuOpen && !panelOpen && !homeOpen()) sensations.frame(dt, infoSens);
     }
+    if (tuto) imageTutoriel();
     updateOverlay();
     const t2 = performance.now();
     workStats.stepMs += t1 - t0;

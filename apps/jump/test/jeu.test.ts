@@ -37,7 +37,7 @@ describe("paramètres d'adresse", () => {
       // L'adresse ne se lit que dans urlOptions.ts.
       if (file !== "urlOptions.ts") {
         expect(code, `${file} construit un URLSearchParams`).not.toMatch(/URLSearchParams/);
-        expect(code.replace(/readUrlOptions\(location\.search(?:, BUILD_RESTRICTED)?\)/g, ""), `${file} lit location.search`).not.toMatch(/location\.(search|hash)/);
+        expect(code.replace(/readUrlOptions\(location\.search(?:, BUILD_RESTRICTED(?:, true)?)?\)/g, ""), `${file} lit location.search`).not.toMatch(/location\.(search|hash)/);
       }
       for (const m of code.matchAll(/\.(?:get|has|getAll)\(\s*["'`]([^"'`]+)["'`]\s*\)/g)) {
         if (file === "urlOptions.ts") expect(known.has(m[1]!), `${file} lit ?${m[1]}`).toBe(true);
@@ -51,7 +51,7 @@ describe("paramètres d'adresse", () => {
   });
 
   it("lit le scénario, debug et tune (tune seulement avec debug)", () => {
-    const none = { debug: false, tune: false, sprint: false, touch: null, zones: false, hitbox: false, pieces: false, fx: true, ghostOff: false, firstGhostOff: false, ghost: null, carnageDemo: false, watchBest: false, watchFirst: false, gallery: false, semaine: null, semaineG13: false, semaineG14: false, module: null, daily: false, seed: null, solution: false, theme: null, metronome: true, simuler: null, home: null, archives: false, api: null, apercu: false, filtre: "tous", fxPanneau: false };
+    const none = { debug: false, tune: false, sprint: false, touch: null, zones: false, hitbox: false, pieces: false, fx: true, ghostOff: false, firstGhostOff: false, ghost: null, carnageDemo: false, watchBest: false, watchFirst: false, gallery: false, semaine: null, semaineG13: false, semaineG14: false, module: null, daily: false, seed: null, solution: false, theme: null, metronome: true, simuler: null, home: null, archives: false, api: null, apercu: false, filtre: "tous", fxPanneau: false, tutoriel: false };
     // Lot 5 : sans paramètre, le niveau du jour.
     expect(readUrlOptions("")).toEqual({ ...none, scenario: null, daily: true });
     expect(readUrlOptions("?scenario=bac-a-sable&debug")).toEqual({ ...none, scenario: "bac-a-sable", debug: true, pieces: true });

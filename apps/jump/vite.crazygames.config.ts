@@ -121,7 +121,8 @@ export default defineConfig({
     niveauxSansPreuve(),
     pagesDuSocle({ catalogue: neutraliserObjet({ ...CATALOGUE_COMMUN.en, ...baseEn, ...partieEn, ...accueilEn, ...arriveeEn, ...reglagesEn, ...CATALOGUE_APERCU.en }), prechargees: ["lilita-one-latin-400-normal", "archivo-latin-400-normal"], absolues: false }),
   ],
-  define: { __JUMP_FROZEN_DAYS__: JSON.stringify(enPlages(niveauxFiges())), __JUMP_FROZEN_OLD_DAYS__: JSON.stringify(enPlages(niveauxFigesAnciens())) },
+  // Lot JCG4 : le build CrazyGames tombe directement dans le tutoriel d'arrivée (jusqu'à ce qu'il soit fait ou passé : `settings.tutoriel`) ; Du Jour ne pose pas cette option.
+  define: { "import.meta.env.VITE_TUTORIEL_AU_LANCEMENT": JSON.stringify("1"), __JUMP_FROZEN_DAYS__: JSON.stringify(enPlages(niveauxFiges())), __JUMP_FROZEN_OLD_DAYS__: JSON.stringify(enPlages(niveauxFigesAnciens())) },
   build: {
     target: "es2022",
     outDir: "dist-crazygames",

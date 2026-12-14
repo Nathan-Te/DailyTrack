@@ -37,6 +37,7 @@ const CIBLES_TEXTE: Record<Cible, string> = {
   morceau: "Un morceau",
   galerie: "Galerie des morceaux",
   semaine: "Variété de la semaine",
+  tutoriel: "Tutoriel d'arrivée",
 };
 
 const ctx = (): ContexteAdmin => ({ restreint: BUILD_RESTRICTED, aujourdhui: formatDay(parisDay(Date.now())) });
@@ -165,7 +166,7 @@ function render() {
   }
   const jour = cible === "jour";
   const semaine = cible === "semaine";
-  const ouvreUnNiveau = cible !== "galerie" && !semaine;
+  const ouvreUnNiveau = cible !== "galerie" && !semaine && cible !== "tutoriel";
   $("dayrow").hidden = !(jour || semaine);
   $("date-nom").textContent = semaine ? "Premier jour" : "Date";
   $("date-aide").textContent = semaine ? "les sept niveaux du jour à partir de cette date" : "une date passée s'ouvre en archive ; un jour à venir est refusé sur le site publié";

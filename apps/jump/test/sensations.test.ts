@@ -384,7 +384,7 @@ function memoryStore(fail: "get" | "set" | null = null): KeyValue & { data: Map<
 describe("réglages du joueur", () => {
   it("défauts : tout actif, mouvement réduit selon le système", () => {
     // Lot I5 : `sound` (« Son : oui / non » de la pause), oui par défaut.
-    expect(defaultSettings()).toEqual({ volume: 0.8, sfx: 1, ambience: 0.7, vibration: true, shake: "normal", effects: "normal", reducedMotion: false, firstGhost: true, othersStains: true, sound: true, buttonSize: "medium", reduceFx: false });
+    expect(defaultSettings()).toEqual({ volume: 0.8, sfx: 1, ambience: 0.7, vibration: true, shake: "normal", effects: "normal", reducedMotion: false, firstGhost: true, othersStains: true, sound: true, buttonSize: "medium", reduceFx: false, tutoriel: false });
     expect(defaultSettings(true).reducedMotion).toBe(true);
     // Lot 14 : le système demande un mouvement réduit → secousses Réduites par défaut.
     expect(defaultSettings(true).shake).toBe("reduit");

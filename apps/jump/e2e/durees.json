@@ -29,7 +29,8 @@
     "themes.spec.ts": 11,
     "tout-le-monde.spec.ts": 13,
     "variete.spec.ts": 4,
-    "voie-lente.spec.ts": 1
+    "voie-lente.spec.ts": 1,
+    "tutoriel.spec.ts": 12
   },
   "essentiel": {
     "arrivee.spec.ts": 4,
@@ -45,6 +46,7 @@
     "poids.spec.ts": 1,
     "profil-commun.spec.ts": 14,
     "replay.spec.ts": 1,
-    "smoke.spec.ts": 2
+    "smoke.spec.ts": 2,
+    "tutoriel.spec.ts": 10
   }
 }
