@@ -74,3 +74,12 @@ export function estimationGeometrique(c: Pick<Contenu, "pieces" | "plateformeDem
   // aire (huitièmes²) / largeur (huitièmes) = hauteur en huitièmes de mètre ; × 125 = millimètres.
   return medaillesDe(diamantDe(idiv(aireDuJour(c.pieces) * 125 * coefficientPct, 2 * c.plateformeDemi8 * 100)));
 }
+
+/**
+ * **Les seuils d'un jour tel qu'on le sert** (lot TW-S) : ceux **écrits dans le fichier du jour** (`medailles`, le Diamant du bot et ses fractions, ou `lu.medailles` d'un fichier de `jours.ts`) s'il en a ;
+ * sinon seulement, l'estimation géométrique du contenu, avec les règles COURANTES (provisoire : un jour sans fichier préparé). Le serveur, le jeu et l'empreinte des jours passent par cette seule fonction : monter
+ * `MEDAILLES_VERSION`, changer les pourcentages, le coefficient ou le bot ne change donc jamais les seuils d'un jour qui porte les siens (règle commune « un jour figé fige aussi ses seuils »).
+ */
+export function seuilsDuJour(jour: { contenu: Pick<Contenu, "pieces" | "plateformeDemi8">; medailles: Medailles | null }): Medailles {
+  return jour.medailles ?? estimationGeometrique(jour.contenu);
+}

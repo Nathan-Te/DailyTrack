@@ -49,6 +49,9 @@ Tower est un jeu de la CI au même titre que Track et Jump (`CLAUDE.md` racine, 
 - **Petit ensemble Firefox et WebKit** : les tests étiquetés `@navigateurs` de Tower (la rediffusion du banc, bit à bit) tournent dans le job `e2e-parts` de `ci.yml` (étape « Tower, petit ensemble »), avec ceux de Track et de Jump. Plus de workflow à part.
 - **Budget** : les lignes `tower.*` de `docs/plateforme/budgets.md` (premier chargement, physique à la demande, anglais, polices), lues et vérifiées par `apps/tower/e2e/poids.spec.ts` sur `mesureTower` (`scripts/budgets.mjs`, après `npm run build -w @cdj/tower`). Un poids changé = la ligne remesurée dans le même lot ; un budget ne se relève qu'avec Nathan.
 - **Branché par le lot TP** : le registre, la remise à zéro, les mentions, l'image du serveur, le portail, la journée, la série, « Jeu suivant du jour », « Mettre en production » (voir « Tower naît `off` »).
+## Les seuils d'un jour figé (lot TW-S)
+**Tower lit les seuils du fichier du jour** (`seuilsDuJour`, `@cdj/tower-sim` : `medailles` du fichier, sinon seulement l'estimation géométrique) : serveur (`tower.ts`), jeu (`preparation.ts`) et empreinte des jours (`scripts/tower-empreintes.ts`) n'ont que cette fonction ; changer `MEDAILLES_VERSION`, les pourcentages, le coefficient ou le bot ne change jamais un jour figé (`apps/api/test/towerSeuilsFiges.test.ts`).
+
 ## Le serveur (lot T4)
 **Code** (`apps/api`, zone de Tower : `src/tower*.ts`, `test/tower*.test.ts`, `scripts/tower-*.ts`) : **depuis le lot K2, le serveur de Tower = son contrat et son adaptateur de table** — […] **→ Détail : [docs/regles/tower/le-serveur-lot-t4.md](../../docs/regles/tower/le-serveur-lot-t4.md)**
 

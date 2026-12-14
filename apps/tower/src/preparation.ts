@@ -1,5 +1,5 @@
 import { formatDay } from "@cdj/core";
-import { type Contenu, estimationGeometrique, estBonus, type Medailles, medailleObtenue, medailleVisee, type NomMedaille, numeroTower, type Scenario } from "@cdj/tower-sim";
+import { type Contenu, seuilsDuJour, estBonus, type Medailles, medailleObtenue, medailleVisee, type NomMedaille, numeroTower, type Scenario } from "@cdj/tower-sim";
 import { chargerJour, type JourDuJeu } from "./jour";
 import { type EtatMedailles, SANS_MEDAILLES } from "./medailles";
 import { choisirJour, type OptionsUrl, PRODUCTION } from "./urlOptions";
@@ -31,8 +31,8 @@ export async function preparerJour(options: OptionsUrl, aujourdhui: number): Pro
   const choix = choisirJour(options.seed, aujourdhui, PRODUCTION);
   const jourLu = await chargerJour(choix.jour, options.tirage);
   let medailles: EtatMedailles = SANS_MEDAILLES;
-  if (jourLu.medailles) medailles = { medailles: jourLu.medailles, provisoire: false, enCalcul: false };
-  else if (PRODUCTION) medailles = { medailles: estimationGeometrique(jourLu.contenu), provisoire: true, enCalcul: false };
+  // Lot TW-S : les seuils du fichier du jour d'abord (`seuilsDuJour`, la fonction du serveur) ; provisoires seulement quand le jour n'en porte pas.
+  if (jourLu.medailles || PRODUCTION) medailles = { medailles: seuilsDuJour(jourLu), provisoire: jourLu.medailles === null, enCalcul: false };
   else medailles = { medailles: null, provisoire: false, enCalcul: true };
   const numero = numeroTower(choix.jour);
   return {

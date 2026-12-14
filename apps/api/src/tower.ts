@@ -5,7 +5,7 @@ import {
   decoderRediffusion,
   empreinteContenu,
   ErreurGenerateur,
-  estimationGeometrique,
+  seuilsDuJour,
   type Medailles,
   MEDAILLES_VERSION,
   medailleObtenue,
@@ -333,9 +333,9 @@ export function contratTower(platform: Platform, options: TowerOptions | undefin
         if (!("refus" in ex)) {
           const rediffusion = decoderRediffusion(ex.lu.preuve);
           const niveau: Niveau = {
-            info: infoDe(day, ex.lu.contenu, ex.lu.medailles, "prepare"),
+            info: infoDe(day, ex.lu.contenu, seuilsDuJour(ex.lu), "prepare"),
             contenu: ex.lu.contenu,
-            medailles: ex.lu.medailles,
+            medailles: seuilsDuJour(ex.lu),
             authorHash: await inputsHash(towerInputs(rediffusion.plages)),
             silhouette: ex.silhouette,
           };
@@ -344,14 +344,14 @@ export function contratTower(platform: Platform, options: TowerOptions | undefin
         // Un fichier seulement figé (sans médailles ni preuve) donne son contenu, comme dans le jeu ; un fichier préparé qui ne se vérifie pas est refusé (journal) et le jour est généré.
         const lu = lireJour(raw, day);
         if (typeof lu !== "string" && lu.medailles === null && lu.preuve === null && empreinteContenu(lu.contenu) === empreinteContenu(dailyTower(day, lu.contenu.g, lu.contenu.tirage ?? 0))) {
-          const m = estimationGeometrique(lu.contenu);
+          const m = seuilsDuJour(lu);
           const niveau: Niveau = { info: infoDe(day, lu.contenu, m, "genere"), contenu: lu.contenu, medailles: m, authorHash: null, silhouette: null };
           return { niveau, ligne: ligneDe(niveau, true) };
         }
         log("WARNING", "DailyTower : fichier du jour refusé, jour généré", { day: formatDay(day), reason: ex.refus.slice(0, 120) });
       }
       const contenu = dailyTower(day, TOWER_GENERATOR_VERSION, 0);
-      const m = estimationGeometrique(contenu);
+      const m = seuilsDuJour({ contenu, medailles: null });
       const niveau: Niveau = { info: infoDe(day, contenu, m, "genere"), contenu, medailles: m, authorHash: null, silhouette: null };
       return { niveau, ligne: ligneDe(niveau, false) };
     },
