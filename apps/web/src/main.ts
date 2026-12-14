@@ -228,14 +228,11 @@ const wantsSalon = params.get("mode") === "salon" && !customTrack && requested =
 // Le Salon et le spectateur ne sont pas dans le premier chargement (lot 36) : chargés ici seulement si l'adresse les demande.
 const salonMod = wantsSalon || watchWanted ? await import("./salonBundle") : null;
 if (wantsSalon) {
-  const base = apiBase();
-  if (!base) salonNotice = t("salon.boot.repli", { raison: t("salon.boot.sansServeur") });
-  else {
-    // Lot R9 : `?salonAt=` (la session du Salon à une autre heure : un circuit à venir) est fermé en production.
-    const booted = await salonMod!.bootSalon({ search: location.search, base, startAt: params.has("debug") && !isRestricted(location.search) ? Number(params.get("salonAt")) || null : null, spectator: watchWanted });
-    if (salonMod!.isBootError(booted)) salonNotice = t("salon.boot.repli", { raison: booted.error });
-    else salon = booted;
-  }
+  // Lot R9 : `?salonAt=` (la session du Salon à une autre heure : un circuit à venir) est fermé en production. Lot T-SR : sans serveur (`base` nulle) `bootSalon` répond lui-même « a besoin du
+  // serveur », sauf à l'essai court (`?salonMinutes=`, hors production : la démonstration).
+  const booted = await salonMod!.bootSalon({ search: location.search, base: apiBase(), startAt: params.has("debug") && !isRestricted(location.search) ? Number(params.get("salonAt")) || null : null, spectator: watchWanted });
+  if (salonMod!.isBootError(booted)) salonNotice = t("salon.boot.repli", { raison: booted.error });
+  else salon = booted;
 }
 // Les circuits des scénarios d'essai (lot 36) : chargés seulement quand l'adresse en demande un (`?scenario=…`), pas dans le premier chargement.
 const scenarios = !customTrack && !salon && !tutorielMod && !campagne && requested !== null ? await import("./scenarios") : null;

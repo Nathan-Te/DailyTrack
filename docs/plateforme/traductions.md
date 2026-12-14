@@ -1631,7 +1631,6 @@ Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts
 
 | Clé | Français | Anglais |
 |---|---|---|
-| `lobby.robot.nom` | Robot {nom} | Bot {nom} |
 | `lobby.live` | LIVE | LIVE |
 | `lobby.compte` | Fin de session dans | Session ends in |
 | `lobby.joueurs` | one : {n} pilote · other : {n} pilotes | one : {n} racer · other : {n} racers |
@@ -1929,6 +1928,7 @@ Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts
 | `salon.arrivee.aide` | {recommencer} : rejouer · Tab : classement | {recommencer}: race again · Tab: leaderboard |
 | `salon.arrivee.terminee` | Session terminée | Session over |
 | `salon.arrivee.nonCompte` | Session terminée : tour non compté | Session over: lap not counted |
+| `salon.robot.nom` | Robot {nom} | Bot {nom} |
 
 ### sauts (`sauts.*`, `apps/web/src/catalogue.course.*.ts`)
 

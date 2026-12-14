@@ -72,17 +72,7 @@ body.lobby #board.salon {
 body.lobby #board.salon .ligne--moi {
   box-shadow: inset 4px 0 0 var(--track-livree);
 }
-/* Un robot : une icône devant son nom, un nom qui dit « Robot … » ; le trait en pointillé de l'étiquette 3D se retrouve ici (jamais pris pour un joueur). */
-.salon-robot {
-  flex: none;
-  margin-right: 4px;
-  vertical-align: -2px;
-  color: var(--track-texte-doux);
-}
-body.lobby .ligne--robot .ligne__nom {
-  font-style: italic;
-  color: var(--track-texte-doux);
-}
+/* Les robots (icône, nom en italique et atténué) : `salonRobots.css`, commun à Du Jour et au Live Lobby (lot T-SR). */
 
 /* --- Le podium de la session : les marches montent (2ᵉ, 3ᵉ, puis la 1ʳᵉ) ----------------------------------------------------------------------------------------------------------------- */
 body.lobby #podium .marches {

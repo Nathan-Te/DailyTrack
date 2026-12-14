@@ -63,6 +63,8 @@ export interface AdminState {
   menu: boolean;
   /** Lot TCG6 : le Live Lobby de CrazyGames (`?robots`) : des robots complètent la piste du Salon et l'écran prend l'habillage de Daily Track. */
   robots: boolean;
+  /** Lot T-SR : `?sansRobots` coupe les robots du Salon (sur Du Jour ils roulent toujours) : les essais qui comptent les vrais joueurs. Hors production seulement. */
+  sansRobots: boolean;
   /** Le Salon (`?mode=salon`, lot 26) : un circuit toutes les 10 minutes ; avec `api=demo` ou une API. Remplace le circuit du jour. */
   salon: boolean;
   /** Revoir le meilleur tour (`?watch=best`, lot 27b) : mode spectateur sur le circuit du jour ou, avec le Salon, la session en cours. */
@@ -118,6 +120,7 @@ export const DEFAULT_ADMIN: Readonly<AdminState> = Object.freeze({
   howto: false,
   menu: false,
   robots: false,
+  sansRobots: false,
   salon: false,
   watch: false,
   salonMinutes: "",
@@ -177,6 +180,7 @@ export function buildQuery(s: Readonly<AdminState>): string {
   if (s.howto) p.set("howto", "1");
   if (s.menu) p.set("menu", ""); // lot TCG5
   if (s.robots) p.set("robots", ""); // lot TCG6
+  if (s.sansRobots) p.set("sansRobots", ""); // lot T-SR
   if (s.voiture !== "") {
     p.set("voiture", s.voiture);
     if (s.couleur !== "") p.set("couleur", s.couleur);
@@ -202,7 +206,7 @@ export function parseAdmin(raw: string | null): AdminState {
     if (o.scenario === "jour" || o.scenario === "essai" || o.scenario === "pilotage" || o.scenario === "surfaces" || o.scenario === "largeurs" || o.scenario === "vitesse" || o.scenario === "glace" || o.scenario === "relief" || o.scenario === "cuves" || o.scenario === "air" || o.scenario === "bas-cotes" || o.scenario === "herbe" || o.scenario === "figures" || o.scenario === "sauts" || o.scenario === "blocs" || o.scenario === "figure" || o.scenario === "plat" || o.scenario === "tutoriel" || o.scenario === "campagne") s.scenario = o.scenario;
     if (typeof o.date === "string" && /^(\d{4}-\d{2}-\d{2})?$/.test(o.date)) s.date = o.date;
     if (typeof o.theme === "string" && (["", ...THEME_NAMES] as readonly string[]).includes(o.theme)) s.theme = o.theme;
-    for (const k of ["tune", "debug", "fxPanneau", "demo", "fxOff", "shakeOff", "ghostOff", "palierExistant", "banc", "zones", "home", "howto", "menu", "robots", "salon", "watch"] as const) if (typeof o[k] === "boolean") s[k] = o[k] as boolean;
+    for (const k of ["tune", "debug", "fxPanneau", "demo", "fxOff", "shakeOff", "ghostOff", "palierExistant", "banc", "zones", "home", "howto", "menu", "robots", "sansRobots", "salon", "watch"] as const) if (typeof o[k] === "boolean") s[k] = o[k] as boolean;
     if (o.quality === "" || o.quality === "0" || o.quality === "1" || o.quality === "2") s.quality = o.quality;
     if (o.scene === "" || (SCENES_ADMIN as readonly unknown[]).includes(o.scene)) s.scene = o.scene as AdminState["scene"];
     if (typeof o.essaiQualite === "string" && (o.essaiQualite === "" || o.essaiQualite in ESSAIS_QUALITE)) s.essaiQualite = o.essaiQualite;
@@ -256,6 +260,7 @@ export const PRESETS: { label: string; hint: string; state: Partial<AdminState> 
   { label: "Tremplin et sauts", hint: "circuit d'essai", state: { scenario: "essai" } },
   { label: "Le Salon (démonstration)", hint: "un circuit toutes les 10 minutes, joueurs fictifs, fantômes, classement de session, podium (?mode=salon&api=demo)", state: { api: "demo", salon: true } },
   { label: "Le Salon, sessions de 2 minutes", hint: "pour voir une bascule de circuit en deux minutes (?salonMinutes=2)", state: { api: "demo", salon: true, salonMinutes: "2" } },
+  { label: "Le Salon avec robots, sessions de 2 minutes", hint: "lot T-SR : sans joueur fictif, quatre ou cinq robots marqués roulent avec toi (?mode=salon&salonMinutes=2, la démonstration sert le serveur)", state: { salon: true, salonMinutes: "2" } },
   { label: "Revoir le meilleur tour (démonstration)", hint: "un jour passé du jeu de données de démonstration, en spectateur (?api=demo&day=2026-09-30&watch=best)", state: { api: "demo", date: "2026-09-30", watch: true } },
   { label: "Accueil (démonstration)", hint: "l'écran d'accueil du jeu, classement et Salon de démonstration (?api=demo) ; ajoute le téléphone avec ?touch=1", state: { api: "demo" } },
   { label: "Accueil avec les outils de test", hint: "l'accueil forcé (?home=1) malgré debug : pour tester le parcours accueil → course", state: { api: "demo", home: true, debug: true } },

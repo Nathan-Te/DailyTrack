@@ -234,7 +234,7 @@ const T0 = 1791549980000;
 const SESSION = Math.floor(T0 / LONG);
 const START = SESSION * LONG;
 const salon = salonCircuit(SESSION);
-const salonUrl = (extra = "") => `/?mode=salon&api=demo&debug&salonMinutes=10&salonAt=${START + 300_000}&timescale=8${extra}`;
+const salonUrl = (extra = "") => `/?mode=salon&api=demo&sansRobots&debug&salonMinutes=10&salonAt=${START + 300_000}&timescale=8${extra}`;
 
 test("Salon (démo) : « Revoir le meilleur tour » d'une session en cours ; le premier du classement, sans autre fantôme", { tag: "@regression" }, async ({ page }) => {
   await page.goto(salonUrl());
@@ -260,7 +260,7 @@ test("Salon (démo) : « Revoir le meilleur tour » d'une session en cours ; le 
 });
 
 test("Salon (démo) : ?mode=salon&watch=best attend le premier temps de la session s'il n'y en a pas encore", { tag: "@regression" }, async ({ page }) => {
-  await page.goto(`/?mode=salon&api=demo&debug&salonMinutes=10&salonAt=${START + 1000}&timescale=8&watch=best`);
+  await page.goto(`/?mode=salon&api=demo&sansRobots&debug&salonMinutes=10&salonAt=${START + 1000}&timescale=8&watch=best`);
   await page.waitForFunction(() => window.__cdj?.watch, undefined, { timeout: 60_000 });
   const first = await state(page);
   if (first.waiting) await expect(page.locator("#banner")).toContainText("En attente");
@@ -274,7 +274,7 @@ test("Salon (démo, sessions de 2 minutes) : la session regardée finit, retour 
   const SHORT = 2 * 60_000;
   const s2 = Math.floor(T0 / SHORT);
   const start2 = s2 * SHORT;
-  await page.goto(`/?mode=salon&api=demo&debug&salonMinutes=2&salonAt=${start2 + 90_000}&timescale=8&watch=best`);
+  await page.goto(`/?mode=salon&api=demo&sansRobots&debug&salonMinutes=2&salonAt=${start2 + 90_000}&timescale=8&watch=best`);
   await page.waitForFunction(() => window.__cdj?.watch, undefined, { timeout: 60_000 });
   if ((await state(page)).waiting) await page.waitForFunction(() => !!window.__cdj.watch?.name, undefined, { timeout: 120_000, polling: 500 });
   await page.evaluate((ms) => window.__cdj.salon!.setNow(ms), start2 + SHORT + 500);
