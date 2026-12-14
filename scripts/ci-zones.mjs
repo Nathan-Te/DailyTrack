@@ -38,11 +38,11 @@ export const CIBLE_PART_UNITAIRE_S = 150;
 export const DEFAUT_UNITAIRE_S = 5;
 export const MAX_IMPORTEURS = 12;
 /**
- * Budget de la CI de PR : somme des durées (durees.json) des specs choisis, hors fumée et specs modifiés par la PR (toujours lancés). 900 s en
- * 4 parts ≈ 4 min de tests + 45 s de préparation. Au-delà, les specs les moins liés aux fichiers modifiés sont reportés à la CI complète de `main`
+ * Budget de la CI de PR : somme des durées (durees.json) des specs choisis, hors fumée et specs modifiés par la PR (toujours lancés). 1000 s en
+ * 4 parts ≈ 4 min de tests + 45 s de préparation (lot PCG3 : 900 → 1000 s, la PR large mesure 960 s avec `campagne-classement` et `lobby` dans l'Essentiel). Au-delà, les specs les moins liés aux fichiers modifiés sont reportés à la CI complète de `main`
  * (et nommés dans le résumé du run) : une PR large reste courte, et rien n'est perdu — c'est reporté.
  */
-export const BUDGET_E2E_S = 900;
+export const BUDGET_E2E_S = 1000;
 
 const norm = (p) => String(p).trim().replace(/\\/g, "/").replace(/^(\.\/)+/, "");
 const estOutil = (fichier) => /^(captures|mesure)[-.]/.test(posix.basename(fichier));

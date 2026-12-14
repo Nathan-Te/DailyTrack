@@ -182,7 +182,7 @@ describe("les specs e2e d'une PR", () => {
   });
 
   it("le budget : une PR large reste dans son budget de specs (fumée et specs modifiés en plus), les moins liés sont reportés et nommés", () => {
-    // Lot R13 : depuis le tri, l'Essentiel d'une PR large tient dans les 900 s (BUDGET_E2E_S) ; la règle se vérifie avec un budget plus petit.
+    // Lot R13 : depuis le tri, l'Essentiel d'une PR large tient dans les 1000 s (BUDGET_E2E_S ; lot PCG3 : 960 s mesurées) ; la règle se vérifie avec un budget plus petit.
     const budget = 300;
     const duree = (jeu: "web" | "jump", s: string) => dureeE2e(ROOT, jeu, s);
     const large = ["packages/sim/src/car.ts", "apps/web/src/scene/post.ts", "apps/web/src/hud.css", "apps/web/src/salonMode.ts", "apps/web/src/garage.ts", "packages/ui/src/index.ts", "packages/profile/src/index.ts", "apps/api/src/server.ts", "packages/core/src/index.ts"];

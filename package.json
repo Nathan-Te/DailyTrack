@@ -46,6 +46,7 @@
     "crazygames": "node scripts/crazygames.mjs",
     "crazygames:essayer": "node scripts/crazygames-essayer.mjs",
     "crazygames:video": "node scripts/crazygames-video.mjs",
+    "crazygames:couvertures": "node scripts/crazygames-couvertures.mjs",
     "e2e:crazygames": "npx playwright test -c apps/jump/crazygames/playwright.config.ts",
     "e2e:crazygames:track": "npx playwright test -c apps/web/crazygames/playwright.config.ts",
     "mesure-ci": "node scripts/mesure-ci.mjs",
