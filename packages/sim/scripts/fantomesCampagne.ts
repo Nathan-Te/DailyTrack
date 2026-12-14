@@ -29,11 +29,12 @@ const CUT_GRIP_MIN = 0.9;
 export interface CourseFantome {
   ms: number;
   replay: Replay;
-  reglages: { grip: number; look: number; cut: number; wall: boolean };
+  /** `gaz` : la part de l'accélérateur (lot TCG9) ; absent = à fond (toutes les courses d'avant). */
+  reglages: { grip: number; look: number; cut: number; wall: boolean; gaz?: number };
 }
 
 /** Une course du pilote, volant à 60 Hz et 17 crans ; `null` si elle ne finit pas (chute, reprise, bloquée, trop longue). */
-export function courseFantome(track: Track, o: Required<Pick<AutopilotOptions, "grip" | "look" | "cut" | "wall">>): CourseFantome | null {
+export function courseFantome(track: Track, o: Required<Pick<AutopilotOptions, "grip" | "look" | "cut" | "wall">> & Pick<AutopilotOptions, "gaz">): CourseFantome | null {
   const race = createRace(track);
   const drive = createAutopilot(track, o);
   const rec = new ReplayRecorder();
@@ -50,7 +51,8 @@ export function courseFantome(track: Track, o: Required<Pick<AutopilotOptions, "
     if (stuck > 3 * TICK_RATE) return null;
   }
   if (race.finishMs < 0 || race.respawns !== 0) return null;
-  return { ms: race.finishMs, replay: rec.toReplay(track.id), reglages: { ...o } };
+  const { gaz, ...reglages } = o;
+  return { ms: race.finishMs, replay: rec.toReplay(track.id), reglages: gaz !== undefined && gaz < 1 ? { ...reglages, gaz } : reglages };
 }
 
 /** Toutes les courses valides du circuit, de la plus rapide à la plus lente. */
@@ -66,6 +68,37 @@ export function coursesValides(track: Track): CourseFantome[] {
           if (c) out.push(c);
         }
   return out.sort((a, b) => a.ms - b.ms);
+}
+
+/**
+ * Lot TCG9 — **gaz bridé** : les courses d'un pilote qui ménage l'accélérateur (`AutopilotOptions.gaz`), pour les Bronze que les réglages d'adhérence et d'anticipation ne
+ * ralentissent pas assez (4-2, 4-5, 5-4, 7-3 : Bronze à Diamant × 1,09 au lieu de × 1,13). Un sous-ensemble des réglages d'avant, croisé avec les gaz de `GAZ_BRIDES`.
+ */
+export const GAZ_BRIDES = [0.9, 0.8, 0.7, 0.6, 0.5, 0.4, 0.3] as const;
+const GRIPS_BRIDES = [1.2, 1, 0.84, 0.66] as const;
+const LOOKS_BRIDES = [0.2, 0.3, 0.5, 0.8] as const;
+export function coursesBridees(track: Track): CourseFantome[] {
+  const wall = false;
+  const out: CourseFantome[] = [];
+  for (const gaz of GAZ_BRIDES)
+    for (const grip of GRIPS_BRIDES)
+      for (const look of LOOKS_BRIDES) {
+        const c = courseFantome(track, { grip, look, cut: 0, wall, gaz });
+        if (c) out.push(c);
+      }
+  return out.sort((a, b) => a.ms - b.ms);
+}
+
+/**
+ * Le Bronze d'un circuit refait avec les courses à gaz bridé en plus : la course la plus proche de Diamant × l'écart visé, **strictement plus lente que l'Argent** déjà choisi.
+ * Diamant, Or et Argent ne changent jamais (ce sont les courses de `m`). `null` si aucune course ne passe.
+ */
+export function bronzeBride(m: Medailles, bridees: readonly CourseFantome[]): Medailles | null {
+  const vise = m.seuils.author * ECARTS.bronze;
+  let best: CourseFantome | null = null;
+  for (const c of [...bridees, m.courses.bronze]) if (c.ms > m.seuils.silver && (!best || Math.abs(c.ms - vise) < Math.abs(best.ms - vise))) best = c;
+  if (!best) return null;
+  return { ...m, seuils: { ...m.seuils, bronze: best.ms }, courses: { ...m.courses, bronze: best }, valides: m.valides + bridees.length };
 }
 
 /** Les écarts visés à Diamant (ceux des médailles du jour). */
@@ -100,7 +133,7 @@ export function choisirMedailles(courses: readonly CourseFantome[]): Medailles |
 
 /** Le fichier d'une coupe (`src/campagne-fantomes/coupe-<n>.json`) : par circuit, les quatre rediffusions encodées et les réglages du pilote (pour le rapport). */
 export function entreeFantomes(m: Medailles): { replays: Record<Medal, string>; reglages: Record<Medal, string> } {
-  const r = (c: CourseFantome) => `grip ${c.reglages.grip} · look ${c.reglages.look}${c.reglages.cut ? ` · cut ${c.reglages.cut}` : ""}${c.reglages.wall ? " · paroi" : ""}`;
+  const r = (c: CourseFantome) => `grip ${c.reglages.grip} · look ${c.reglages.look}${c.reglages.cut ? ` · cut ${c.reglages.cut}` : ""}${c.reglages.wall ? " · paroi" : ""}${c.reglages.gaz !== undefined ? ` · gaz ${c.reglages.gaz}` : ""}`;
   return {
     replays: { author: encodeReplay(m.courses.author.replay), gold: encodeReplay(m.courses.gold.replay), silver: encodeReplay(m.courses.silver.replay), bronze: encodeReplay(m.courses.bronze.replay) },
     reglages: { author: r(m.courses.author), gold: r(m.courses.gold), silver: r(m.courses.silver), bronze: r(m.courses.bronze) },

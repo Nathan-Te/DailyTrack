@@ -443,7 +443,9 @@ const premierPlus = premierPalier === palierDepart ? plusDepart : [];
 let constructionMs = 0;
 /** La palette d'un scénario d'essai : celle de la Campagne pour l'herbe de course (lot 48 : on la voit contre son décor), celle du thème d'une figure qui lui est propre (lot 49), le désert sinon. */
 const paletteEssai: PaletteName = campagne ? campagne.palette : scenario === "tutoriel" ? "stade" : scenario === "herbe" ? "campagne" : (scenarios?.figurePalette(figureName) ?? "desert"); // lot 49 : une figure propre à un thème, sur sa palette
-let view = track ? composerOuDefaut(track, salon?.circuit.palette ?? daily?.palette ?? paletteEssai, premierPalier, premierPlus) : buildFlatArena();
+// Lot TCG9 : le menu de CrazyGames est posé sur un décor fixe, clair et de jour (le stade en plein soleil, aucun phare : la nuit, l'écran était presque noir et le cône des phares débordait), quel que soit le thème du circuit du jour ; la course reprend le décor de son circuit (`sceneDe`).
+const paletteDepart: PaletteName | null = menuMod && homeOpen && daily && track === daily.track ? "stade" : null;
+let view = track ? composerOuDefaut(track, paletteDepart ?? salon?.circuit.palette ?? daily?.palette ?? paletteEssai, premierPalier, premierPlus) : buildFlatArena();
 /** Compose la scène au palier voulu (et ses pas en plus) ; si ce palier ou un pas n'a pas pu se brancher (module pas chargé), au palier par défaut. */
 function composerOuDefaut(t0: Track, palette: PaletteName, palier: Palier, plus: readonly string[] = []) {
   const debut = performance.now();
@@ -1212,6 +1214,7 @@ function leaveToHome() {
   showPauseConfirm(false);
   startAttempt(); // la voiture revient au départ, le décompte attendra le bouton « Circuit du jour »
   homeOpen = true;
+  sceneDe("stade");
   syncMusique();
   garage.relire(); // le choix de voiture (Garage) est relu à l'accueil
   syncSceneQuality();
@@ -1221,6 +1224,7 @@ function leaveToHome() {
 
 function playDaily() {
   homeOpen = false;
+  sceneDe(daily?.palette);
   syncMusique();
   syncSceneQuality();
   homeUi.close();
@@ -2873,7 +2877,15 @@ if (demo && track) {
 // La scène se construit par `composer` (scene/socle.ts), au palier courant (aujourd'hui « existant », le seul branché). Un autre palier se demande
 // (`reconstructeur.demander`) : ses modules se chargent à la demande, puis la scène est reconstruite **hors course seulement** (accueil, pause, arrivée,
 // podium du Salon : `peutReconstruire`) ; la voiture, les fantômes et les effets passent dans la nouvelle (`adopterScene`), l'ancienne est libérée.
-let scenePalette = salon?.circuit.palette ?? daily?.palette ?? paletteEssai;
+let scenePalette = paletteDepart ?? salon?.circuit.palette ?? daily?.palette ?? paletteEssai;
+
+/** Lot TCG9 : avec le menu de CrazyGames, la scène suit l'écran — le décor fixe du menu à l'accueil, celui du circuit en course (refaite à l'arrêt, comme celle du Salon). */
+function sceneDe(palette: PaletteName | undefined) {
+  if (!menuMod || !daily || track !== daily.track || !palette || palette === scenePalette) return;
+  scenePalette = palette;
+  adopterScene(composerOuDefaut(daily.track, palette, reconstructeur.palier(), reconstructeur.plus()));
+  suivreDecor(palette);
+}
 
 function adopterScene(next: TrackScene) {
   const old = view;

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "./fixtures";
-import { campagneCircuit, createTutorielTrack, encodeReplay, runPilot, type Replay } from "@cdj/sim";
+import { campagneCircuit, createTutorielTrack, daysFromCivil, encodeReplay, formatDay, runPilot, themeForDay, type Replay } from "@cdj/sim";
 
 // Lot TCG5 : le menu principal de CrazyGames (`?menu`). Un parcours de joueur nouveau : tutoriel → « Aller au menu » → le menu (tuiles, la GT au départ) → le Garage
 // (voitures gagnées dans la campagne, vignettes distinctes) → la campagne → finir le 1-1 ; puis finir le 1-5 (`&debug&ouverte`) débloque la rallye et « Essayer » l'équipe.
@@ -148,3 +148,30 @@ for (const taille of [
     await contexte.close();
   });
 }
+
+test("le menu a un décor fixe, clair et sans phares, même un jour de nuit ; la course reprend le décor du circuit (lot TCG9)", async ({ page }) => {
+  let d = daysFromCivil(2026, 10, 10);
+  while (themeForDay(d).name !== "nuit") d++;
+  await page.goto(`/?menu&home=1&debug&today=${formatDay(d)}&api=${encodeURIComponent(API)}`);
+  await page.waitForFunction(() => window.__cdj?.ui.home === true, undefined, { timeout: 30_000 });
+  // Le circuit du jour est de nuit, le menu est posé sur le stade en plein jour : plus de phares (le cône qui débordait).
+  expect(await page.evaluate(() => window.__cdj.circuit?.palette)).toBe("nuit");
+  expect(await page.evaluate(() => window.__cdj.decor.palette)).toBe("stade");
+  await page.evaluate(() => window.__cdj.manual(true));
+  await page.evaluate(() => window.__cdj.advance(4));
+  const menu = await page.evaluate(() => window.__cdj.render);
+  expect(menu.headlights).toBe(0);
+  // Le Défi du jour : la scène de son circuit.
+  await page.locator("#menu-jour").click();
+  await page.waitForFunction(() => window.__cdj.ui.home === false);
+  expect(await page.evaluate(() => window.__cdj.decor.palette)).toBe("nuit");
+  await page.evaluate(() => window.__cdj.advance(4));
+  expect((await page.evaluate(() => window.__cdj.render)).headlights).toBeGreaterThan(0);
+  // Retour au menu (la pause) : le décor fixe revient.
+  await page.keyboard.press("KeyP");
+  await page.locator("#pause-home").click();
+  await page.waitForFunction(() => window.__cdj.ui.home === true);
+  expect(await page.evaluate(() => window.__cdj.decor.palette)).toBe("stade");
+  await page.evaluate(() => window.__cdj.advance(4));
+  expect((await page.evaluate(() => window.__cdj.render)).headlights).toBe(0);
+});

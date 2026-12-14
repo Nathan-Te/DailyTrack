@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DEBLOCAGES, DEBLOCAGES_CRAZYGAMES, PROGRES_CAMPAGNE_VIDE, VOITURES_GARAGE, VOITURE_DEPART_CRAZYGAMES, avancementCrazyGames, etatGarageCrazyGames, nouvellesVoituresCrazyGames, voituresCrazyGames, type ProgresCampagne } from "../src";
+import { DEBLOCAGES, DEBLOCAGES_CRAZYGAMES, PROGRES_CAMPAGNE_VIDE, VOITURES_GARAGE, VOITURE_DEPART_CRAZYGAMES, avancementCrazyGames, etatGarageCrazyGames, progresCampagneDesTemps, REGISTRE_CAMPAGNE, voitureAutoriseeCrazyGames, voitureOfferte, nouvellesVoituresCrazyGames, voituresCrazyGames, type ProgresCampagne } from "../src";
 
 // Lot TCG5 : les déblocages du Garage sur CrazyGames passent par la campagne (une table à part ; celle de Du Jour ne change pas).
 
@@ -52,5 +52,24 @@ describe("DEBLOCAGES_CRAZYGAMES (décision de Nathan, lot TCG5)", () => {
     expect(e.find((v) => v.id === "gt")).toEqual({ id: "gt", debloquee: true, progres: null });
     expect(e.find((v) => v.id === "fourgon")).toEqual({ id: "fourgon", debloquee: false, progres: { fait: 2, nombre: 5 } });
     expect(e.find((v) => v.id === "proto")).toEqual({ id: "proto", debloquee: false, progres: { fait: 3, nombre: 10 } });
+  });
+});
+
+describe("la voiture d'une course sur le service CrazyGames (lot TCG9)", () => {
+  const gt = { id: "gt", couleur: 3, motif: "chevrons", teinteMotif: 1 };
+  it("la GT et la civile sont offertes d'office ; une autre voiture selon la campagne ; un choix illisible donne la Sparrow en orange", () => {
+    expect(voitureOfferte("gt") && voitureOfferte("civile") && !voitureOfferte("rallye")).toBe(true);
+    expect(voitureAutoriseeCrazyGames(gt, PROGRES_CAMPAGNE_VIDE)).toEqual(gt);
+    expect(voitureAutoriseeCrazyGames({ ...gt, id: "rallye" }, PROGRES_CAMPAGNE_VIDE).id).toBe("civile");
+    expect(voitureAutoriseeCrazyGames({ ...gt, id: "rallye" }, progres([5])).id).toBe("rallye");
+    expect(voitureAutoriseeCrazyGames("n'importe quoi", progres([5]))).toEqual({ id: "civile", couleur: 0, motif: "course", teinteMotif: 0 });
+  });
+  it("la progression lue des temps du serveur : même règle que le jeu (coupe finie au 5ᵉ circuit, sinon 4 au plus), Diamants au seuil figé", () => {
+    const seuil = (c: number, n: number) => REGISTRE_CAMPAGNE.coupes[c - 1]!.circuits[n - 1]!.medailles.author;
+    expect(progresCampagneDesTemps([])).toEqual(PROGRES_CAMPAGNE_VIDE);
+    expect(progresCampagneDesTemps([{ circuit: "1-1", ms: 99_000 }, { circuit: "1-2", ms: seuil(1, 2) }, { circuit: "9-9", ms: 1 }, { circuit: "x", ms: 1 }])).toEqual(progres([2], 1));
+    expect(progresCampagneDesTemps([{ circuit: "2-5", ms: seuil(2, 5) + 1 }])).toEqual(progres([0, 5], 0));
+    const quatre = [1, 2, 3, 4].map((n) => ({ circuit: `3-${n}`, ms: seuil(3, n) }));
+    expect(progresCampagneDesTemps(quatre)).toEqual(progres([0, 0, 4], 4));
   });
 });

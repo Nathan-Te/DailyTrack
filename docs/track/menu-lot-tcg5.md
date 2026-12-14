@@ -35,3 +35,6 @@ Premier chargement `track.horsThree` : 158 815 o mesurés après le lot (plafond
 
 ## Essais
 `apps/web/test/menu.test.ts` (règle, choix de départ, conditions, manette), `test/campagne.test.ts` (étages des étiquettes), `test/admin.test.ts` (`?menu`), `e2e/menu.spec.ts` (tutoriel → menu → Garage → campagne → 1-1 ; 1-5 → la rallye ; Du Jour sans menu). Captures : `CAPTURES=1 npx playwright test captures-lot-tcg5 --project=chromium`.
+
+## Lot TCG9 : le décor du menu
+Le menu n'est plus posé sur le thème du jour (nuit : presque noir, cône des phares) mais sur **un décor fixe et lumineux, de jour** (palette « stade », `paletteDepart` de `main.ts`) ; la scène du circuit revient quand on court et le décor fixe quand on revient au menu. Voir `docs/regles/racine/crazygames.md` (lot TCG9). Test : `apps/web/e2e/menu.spec.ts` (« le menu a un décor fixe, clair et sans phares »).

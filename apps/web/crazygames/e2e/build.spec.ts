@@ -304,6 +304,32 @@ test("la confidentialité est dans le jeu : une mention au premier lancement, un
   await context.close();
 });
 
+test("la barre « ‹ MENU » : sur l'écran de la campagne et sur l'arrivée, elle ramène au menu (lot TCG9)", async ({ browser }) => {
+  const { context, page } = await nouvellePage(browser);
+  await page.goto(MENU);
+  await menuPret(page);
+  await page.locator("#menu-campagne").click();
+  await page.waitForFunction(() => (window as unknown as { __cdj?: Cdj }).__cdj?.campagne?.ecran === true, undefined, { timeout: 90_000 });
+  const retourCampagne = page.locator("#campagne .dj-barre-jeu__retour");
+  await expect(retourCampagne).toBeVisible();
+  await expect(retourCampagne).toHaveText(/menu/i);
+  await expect(retourCampagne).toHaveAttribute("aria-label", "Back to the menu");
+  await expect(retourCampagne).not.toContainText(/track|du jour/i);
+  await retourCampagne.click(); // l'écran se ferme : le menu est dessous
+  await menuPret(page);
+  await ouvrirLe11(page);
+  await finirLe11(page);
+  const retourArrivee = page.locator("#finish .dj-barre-jeu__retour");
+  await expect(retourArrivee).toBeVisible();
+  await expect(retourArrivee).toHaveText(/menu/i);
+  await expect(retourArrivee).toHaveAttribute("aria-label", "Back to the menu");
+  expect(await page.locator("#finish a.dj-barre-jeu__retour").count()).toBe(0); // plus de lien vers un site
+  await retourArrivee.click();
+  await menuPret(page);
+  await expect(page.locator("#finish")).toBeHidden();
+  await context.close();
+});
+
 test("rien du site de Du Jour sur le menu, les réglages ni le Garage : ni retour au site, ni retours, ni mentions, ni profil, ni plein écran", async ({ browser }) => {
   const { context, page } = await nouvellePage(browser, { locale: "fr-FR" });
   await page.goto(MENU);

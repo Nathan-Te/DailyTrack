@@ -531,12 +531,12 @@ body.watch #helpchip {
 #flash {
   box-shadow: inset 0 0 0 var(--flash-bord, 10px) var(--dj-ambre);
 }
-/* Lot TCG1 : le flash prend la couleur du passage (vert en avance, rouge en retard ; jetons de la plateforme en attendant ceux de Track). */
+/* Lot TCG1 : le flash prend la couleur du passage (vert en avance, rouge en retard ; lot TCG9 : les jetons propres à Track, `--track-avance` et `--track-retard`). */
 #flash.vert {
-  box-shadow: inset 0 0 0 var(--flash-bord, 10px) var(--tower-bonus);
+  box-shadow: inset 0 0 0 var(--flash-bord, 10px) var(--track-avance);
 }
 #flash.rouge {
-  box-shadow: inset 0 0 0 var(--flash-bord, 10px) var(--jump-danger);
+  box-shadow: inset 0 0 0 var(--flash-bord, 10px) var(--track-retard);
 }
 
 /* Lot TCG1 — les sensations de course (sensations.ts) : le grand décompte, l'écart en grand qui rejoint sa plaque, la série de verts. Du texte cerné d'asphalte
@@ -571,10 +571,10 @@ body.watch #helpchip {
   -webkit-text-stroke: 5px var(--track-asphalte);
 }
 #ecart-vol.vert {
-  color: var(--tower-bonus);
+  color: var(--track-avance);
 }
 #ecart-vol.rouge {
-  color: var(--jump-danger);
+  color: var(--track-retard);
 }
 #serie {
   top: calc(30% + clamp(44px, 10vh, 92px));

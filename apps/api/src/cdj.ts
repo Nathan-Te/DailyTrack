@@ -38,6 +38,9 @@ import {
   thresholdsOf,
   themeForDay,
   voitureAutorisee,
+  voitureAutoriseeCrazyGames,
+  voitureOfferte,
+  progresCampagneDesTemps,
   voitureLue,
   type EtatVoiture,
   type Medal,
@@ -194,6 +197,8 @@ export interface CdjOptions {
   demoPlayers?: boolean;
   /** Lot D3 : ce qui calcule le circuit d'un jour (le fil de calcul `niveaux-fil.mjs`, ou le fil principal en repli) ; absent : le calcul se fait sur place, comme avant. */
   niveaux?: ExecuteurNiveaux;
+  /** Lot TCG9 : le service CrazyGames sert Track (`CRAZYGAMES_JEUX` liste `track`) : la voiture d'une course se vérifie selon `DEBLOCAGES_CRAZYGAMES` (la campagne), pas selon le Garage de Du Jour. */
+  crazygames?: boolean;
 }
 
 interface Circuit {
@@ -506,7 +511,7 @@ export function createCdj(platform: Platform, options: CdjOptions): CdjInstance 
     const pApres = progresGarage(apresRows);
     const ouvert = await garageOuvert(playerId);
     // Lot 51 : la voiture de cette course — celle que le jeu annonce si elle est débloquée pour ce joueur, sinon la Sparrow en orange. Une donnée à part : jamais dans la rediffusion.
-    const car = coderVoiture(voitureAutorisee(body.voiture, pApres, ouvert));
+    const car = coderVoiture(options.crazygames ? await voitureCrazyGames(playerId, body.voiture) : voitureAutorisee(body.voiture, pApres, ouvert));
     if (improved) {
       await db.run(
         `INSERT INTO results (day, player_id, ms, splits, replay, respawns, submitted_at, inputs_hash, car, hidden, apercu) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
@@ -593,7 +598,21 @@ export function createCdj(platform: Platform, options: CdjOptions): CdjInstance 
     const v = voitureLue(annoncee);
     if (!v) return { ...VOITURE_PAR_DEFAUT };
     if (v.id === VOITURE_PAR_DEFAUT.id) return v;
+    if (options.crazygames) return voitureCrazyGames(id, v);
     return voitureAutorisee(v, progresGarage(await resultatsGarage(id)), await garageOuvert(id));
+  }
+
+  /**
+   * Lot TCG9 — **sur le service CrazyGames** : la GT (et la civile) sont permises d'office, sans lecture ; les autres voitures se gagnent dans la campagne (`DEBLOCAGES_CRAZYGAMES`) : le serveur
+   * lit les meilleurs temps du joueur (`campaign_runs`, index `campaign_by_player`, au plus 40 lignes) et refait le calcul du jeu (`progresCampagneDesTemps`). Sans cela, un fantôme sur une GT
+   * apparaissait aux autres en Sparrow orange (le Garage de Du Jour ne la donne qu'après des jours joués).
+   */
+  async function voitureCrazyGames(id: string, annoncee: unknown): Promise<VoitureDeCourse> {
+    const v = voitureLue(annoncee);
+    if (!v) return { ...VOITURE_PAR_DEFAUT };
+    if (voitureOfferte(v.id)) return v;
+    const temps = await db.all<{ circuit: string; ms: number }>("SELECT circuit, ms FROM campaign_runs WHERE player_id = ?", [id]);
+    return voitureAutoriseeCrazyGames(v, progresCampagneDesTemps(temps));
   }
 
   /** Lot 51 : le choix de voiture gardé pour ce joueur (`voiture` + sa `minute`), ou `null` s'il n'en a jamais enregistré. */

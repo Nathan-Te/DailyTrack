@@ -64,9 +64,11 @@ suivreLeSilence(sdk, installerLeSilence());
 await import("../src/main");
 const { monterConnexion } = await import("./connexion");
 const { monterMention, monterVie } = await import("./vie");
+const { monterLaBarreMenu } = await import("./barre");
 monterConnexion(compte, document, () => {
   sauvegarde?.enregistrer();
   location.reload();
 });
 monterMention(monterVie());
 suivreLaPartie(sdk);
+monterLaBarreMenu(); // lot TCG9 : « ‹ MENU » sur l'écran de la campagne et sur l'arrivée

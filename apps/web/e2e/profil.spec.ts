@@ -84,6 +84,55 @@ let a: Page; // l'appareil de Nowy (le premier propriétaire du pseudo)
 let b: Page; // un autre joueur, qui veut le même pseudo
 let c: Page; // le second appareil de Nowy (charge son code)
 let nowyCode = "";
+/** Le record rapide de Nowy (`fastA`) est posé : le scénario qui l'améliore ne le refait pas, ceux d'après le trouvent au serveur. */
+let recordRapidePose = false;
+let renommeNowyPro = false;
+
+/**
+ * Lot TCG9 : **les deux appareils de Nowy** (A, premier propriétaire du pseudo, avec une course lente ; C, son second appareil, qui charge son identité). Le premier scénario les
+ * pose en vérifiant tout ce qu'il y a à vérifier ; un scénario lancé seul (`-g`) les pose ici, avec la même chose en moins : les contrôles. Ainsi aucun scénario ne dépend de
+ * l'ordre dans lequel les tests tournent (avant ce lot, lancé seul, le deuxième échouait : A et C n'existaient pas).
+ */
+async function appareilsDeNowy(browser: Browser): Promise<void> {
+  if (a && c) return;
+  a = await newDevice(browser);
+  keepOpen(a.context());
+  await race(a, slowCode);
+  await chooseName(a, "Nowy");
+  await expect(a.locator("#finish .online .rank")).toHaveText("1er sur 1");
+  await sleep(a);
+  c = await newDevice(browser);
+  keepOpen(c.context());
+  const idA = await idOf(a);
+  await c.evaluate((id) => {
+    localStorage.setItem("cdj:player", id);
+    localStorage.setItem("cdj:name", "Nowy");
+  }, idA);
+  await syncedGoto(c, `/?home=1&${GAME}`); // la synchronisation rapporte le record d'A
+  await expect.poll(async () => (await bestOf(c))?.ms, { timeout: 30_000 }).toBe(slow.finishMs);
+  await sleep(c);
+}
+
+/** A bat son record (`fastA`) : le serveur le classe ; C ne le sait pas encore. Une seule fois par exécution. */
+async function ameliorerLeRecordDeNowy(): Promise<void> {
+  if (recordRapidePose) return;
+  await wake(a);
+  await a.keyboard.press("Enter"); // rejouer
+  await a.waitForFunction(() => window.__cdj.phase === "countdown" || window.__cdj.phase === "racing");
+  await race(a, fastA.code);
+  await expect(a.locator("#finish .online .rank")).toBeVisible();
+  await expect.poll(async () => (await board()).top.find((r) => r.name === "Nowy")?.ms).toBe(fastA.ms);
+  await sleep(a);
+  recordRapidePose = true;
+}
+
+/** Le portail change le pseudo de Nowy en « Nowy Pro » (`PUT /api/player` : les mêmes règles et refus que dans le jeu avant le lot I4). Une seule fois par exécution. */
+async function renommerNowyEnPro(): Promise<void> {
+  if (renommeNowyPro) return;
+  const res = await fetch(`${API}/api/player`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ playerId: await idOf(a), name: "Nowy Pro" }) });
+  expect(res.status).toBe(200);
+  renommeNowyPro = true;
+}
 
 test("un pseudo appartient à son premier propriétaire : refusé (casse et accents), suggestions libres, puis le code le rend", async ({ browser }) => {
   // --- A joue (lentement) et prend « Nowy » ---
@@ -141,16 +190,12 @@ test("un pseudo appartient à son premier propriétaire : refusé (casse et acce
   await sleep(c);
 });
 
-test("un record fait sur un appareil apparaît sur l'autre : temps, fantôme « ton record », médaille", async () => {
+test("un record fait sur un appareil apparaît sur l'autre : temps, fantôme « ton record », médaille", async ({ browser }) => {
+  await appareilsDeNowy(browser);
   // A bat son record ; C ne le sait pas encore.
-  await wake(a);
-  await a.keyboard.press("Enter"); // rejouer
-  await a.waitForFunction(() => window.__cdj.phase === "countdown" || window.__cdj.phase === "racing");
-  await race(a, fastA.code);
-  await expect(a.locator("#finish .online .rank")).toBeVisible();
-  await expect.poll(async () => (await board()).top.find((r) => r.name === "Nowy")?.ms).toBe(fastA.ms);
   expect((await bestOf(c))!.ms).toBe(slow.finishMs);
-  await sleep(a);
+  await ameliorerLeRecordDeNowy();
+  expect((await bestOf(c))!.ms).toBe(slow.finishMs);
 
   // C revient à l'accueil après la pause de synchronisation (30 s) : on la saute en rechargeant, ce qui est un nouveau lancement.
   await syncedGoto(c, `/?home=1&${GAME}`);
@@ -201,10 +246,10 @@ test("les médailles des jours passés viennent du serveur (archives d'un appare
   await context.close();
 });
 
-test("un pseudo changé sur un appareil (dans le profil commun du portail) se voit sur l'autre", async () => {
-  // Le portail change le pseudo par `PUT /api/player` (les mêmes règles et refus que dans le jeu avant le lot I4).
-  const res = await fetch(`${API}/api/player`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ playerId: await idOf(a), name: "Nowy Pro" }) });
-  expect(res.status).toBe(200);
+test("un pseudo changé sur un appareil (dans le profil commun du portail) se voit sur l'autre", async ({ browser }) => {
+  await appareilsDeNowy(browser);
+  // Le portail change le pseudo par `PUT /api/player`.
+  await renommerNowyEnPro();
   await expect.poll(async () => (await board()).top.map((r) => r.name)).toContain("Nowy Pro");
   // L'ancien pseudo est libre pour un autre : le pseudo n'appartient qu'à qui l'a.
   expect((await (await fetch(`${API}/api/name?name=nowy`)).json()).available).toBe(true);
@@ -241,7 +286,10 @@ test("hors ligne : le cache sert et le dit discrètement ; le record fait hors l
   await ctx.close();
 });
 
-test("un code remplacé ailleurs : l'ancien ne vaut plus rien, le jeu le sait (code révoqué) et le nouveau garde tout", async () => {
+test("un code remplacé ailleurs : l'ancien ne vaut plus rien, le jeu le sait (code révoqué) et le nouveau garde tout", async ({ browser }) => {
+  await appareilsDeNowy(browser);
+  await ameliorerLeRecordDeNowy(); // lancé seul : le record rapide et le pseudo « Nowy Pro » que le nouveau code garde
+  await renommerNowyEnPro();
   // Lot I4 : « Changer mon code » n'est plus dans le jeu ; la rotation est une route de la plateforme (`POST /api/me/code`, packages/profile), testée ici côté serveur.
   const oldId = await idOf(a);
   expect((await me(oldId)).status).toBe(200);

@@ -2,8 +2,8 @@
 // joués (`DEBLOCAGES`, garage.ts, qui ne change pas) : trop long ici. Sur CrazyGames, les voitures se gagnent **dans la campagne** (coupes finies, Diamants), calculées
 // sur l'appareil à partir des records de la campagne (le build CrazyGames les branchera sur la sauvegarde du compte). Une ligne par voiture, comme `DEBLOCAGES`.
 // Fichier léger : il n'importe que des constantes et des types (la campagne, le Garage). Purement cosmétique : rien ici ne touche à la simulation.
-import { CIRCUITS_PAR_COUPE, COUPES } from "./campagne";
-import { VOITURES_GARAGE, type EtatVoiture, type IdVoiture } from "./garage";
+import { CIRCUITS_PAR_COUPE, COUPES, REGISTRE_CAMPAGNE } from "./campagne";
+import { VOITURES_GARAGE, VOITURE_PAR_DEFAUT, voitureLue, type EtatVoiture, type IdVoiture, type VoitureDeCourse } from "./garage";
 
 /** Comment une voiture se gagne sur CrazyGames : `defaut` (offerte), `coupe` (finir la coupe `n`, comptée à partir de 1), `diamants` (`nombre` Diamants dans la campagne). */
 export type DeblocageCrazyGames = { type: "defaut" } | { type: "coupe"; coupe: number } | { type: "diamants"; nombre: number };
@@ -60,3 +60,34 @@ export function nouvellesVoituresCrazyGames(avant: ProgresCampagne, apres: Progr
 
 /** Une progression vide (rien de fait) : la GT et la civile seulement. */
 export const PROGRES_CAMPAGNE_VIDE: ProgresCampagne = Object.freeze({ finis: Object.freeze(Array.from({ length: COUPES }, () => 0)), diamants: 0 });
+
+/**
+ * Lot TCG9 — **la progression de la campagne telle que le serveur la lit** : les meilleurs temps d'un joueur par circuit (`campaign_runs` : `circuit` « 1-1 » à « 8-5 », `ms`). Même règle que
+ * le jeu (`progresDe`, `regleCrazyGames.ts`) : une coupe compte finie quand son dernier circuit l'est, avant cela ses circuits finis (4 au plus) ; un Diamant = un temps au seuil Diamant figé du registre.
+ */
+export function progresCampagneDesTemps(temps: readonly { circuit: string; ms: number }[]): ProgresCampagne {
+  const faits = Array.from({ length: COUPES }, () => new Set<number>());
+  let diamants = 0;
+  for (const t of temps) {
+    const [c, n] = t.circuit.split("-").map(Number) as [number, number];
+    const circuit = REGISTRE_CAMPAGNE.coupes[c - 1]?.circuits[n - 1];
+    if (!circuit || !Number.isInteger(t.ms)) continue;
+    faits[c - 1]!.add(n);
+    if (t.ms <= circuit.medailles.author) diamants++;
+  }
+  const finis = faits.map((f) => (f.has(CIRCUITS_PAR_COUPE) ? CIRCUITS_PAR_COUPE : Math.min(CIRCUITS_PAR_COUPE - 1, f.size)));
+  return { finis, diamants };
+}
+
+/**
+ * Lot TCG9 — **la voiture d'une course sur le service CrazyGames** : celle qu'annonce le jeu si `DEBLOCAGES_CRAZYGAMES` la donne à ce joueur (la GT et la civile : d'office), sinon la Sparrow en
+ * orange. (Sur Du Jour, c'est `voitureAutorisee`, selon le Garage de Du Jour : la GT y est une voiture à gagner en 30 jours.) Une donnée à part, jamais dans la rediffusion.
+ */
+export function voitureAutoriseeCrazyGames(brut: unknown, progres: ProgresCampagne): VoitureDeCourse {
+  const v = voitureLue(brut);
+  if (!v) return { ...VOITURE_PAR_DEFAUT };
+  return voituresCrazyGames(progres).includes(v.id) ? v : { ...VOITURE_PAR_DEFAUT };
+}
+
+/** Une voiture est-elle offerte d'office sur CrazyGames (la GT, la civile) : aucune lecture de la progression n'est alors nécessaire. */
+export const voitureOfferte = (id: IdVoiture): boolean => DEBLOCAGES_CRAZYGAMES[id]?.type === "defaut";

@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { valeurJeton } from "@cdj/ui/src/jetons";
+import { ROUGE, VERT } from "../src/sensations";
 import { FOV_MAX, FX_COUPES, FX_DEFAUT, chiffreDecompte, claque, coupApres, demiTonsCarillon, dosageJoueur, ecartVolant, lueurPorte, serieSuivante } from "../src/sensationsLogique";
 import { CURSEURS_FX, lireFx, texteFx } from "../src/sensationsPanneau";
 
@@ -80,5 +82,12 @@ describe("sensations de course : départ et caméra", () => {
     for (let i = 0; i < 30; i++) c = coupApres(c, 1 / 60);
     expect(c).toBeLessThan(FX_DEFAUT.coupTurbo * 0.1);
     expect(FOV_MAX).toBe(105);
+  });
+});
+
+describe("sensations de course : les couleurs de Track (lot TCG9)", () => {
+  it("l'éclat des portiques a la couleur des jetons `--track-avance` et `--track-retard`", () => {
+    expect(VERT).toBe(parseInt(valeurJeton("track-avance").slice(1), 16));
+    expect(ROUGE).toBe(parseInt(valeurJeton("track-retard").slice(1), 16));
   });
 });
