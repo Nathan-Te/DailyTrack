@@ -73,3 +73,29 @@ describe("la voiture d'une course sur le service CrazyGames (lot TCG9)", () => {
     expect(progresCampagneDesTemps(quatre)).toEqual(progres([0, 0, 4], 4));
   });
 });
+
+// Lot PDJ1 : le Garage de Du Jour avec la campagne — seules les voitures GAGNÉES dans la campagne comptent (pas la GT offerte d'office).
+import { gagneeParLaCampagne, voituresGagneesParLaCampagne } from "../src/garageCrazyGames";
+
+describe("le Garage de Du Jour avec la campagne (lot PDJ1)", () => {
+  it("rien de gagné au départ : ni la GT ni la civile ne sont des voitures de la campagne", () => {
+    expect(voituresGagneesParLaCampagne(PROGRES_CAMPAGNE_VIDE)).toEqual([]);
+    expect(gagneeParLaCampagne("gt", PROGRES_CAMPAGNE_VIDE)).toBe(false);
+  });
+  it("une coupe finie donne sa voiture ; les Diamants donnent le proto ; la GT jamais", () => {
+    const tout = { finis: [5, 5, 5, 5, 5, 5, 5, 5], diamants: 40 };
+    expect(voituresGagneesParLaCampagne(tout).sort()).toEqual(["evolution", "fourgon", "monoplace", "muscle", "pickup", "proto", "rallye", "roadster"]);
+    expect(gagneeParLaCampagne("rallye", { finis: [5, 0, 0, 0, 0, 0, 0, 0], diamants: 0 })).toBe(true);
+    expect(gagneeParLaCampagne("rallye", { finis: [4, 0, 0, 0, 0, 0, 0, 0], diamants: 0 })).toBe(false);
+    expect(gagneeParLaCampagne("proto", { finis: [0, 0, 0, 0, 0, 0, 0, 0], diamants: 10 })).toBe(true);
+    expect(gagneeParLaCampagne("gt", tout)).toBe(false);
+  });
+  it("la progression ne recule pas : plus de circuits finis ne retire jamais une voiture", () => {
+    let avant = voituresGagneesParLaCampagne({ finis: [5, 5, 0, 0, 0, 0, 0, 0], diamants: 0 });
+    for (const finis of [[5, 5, 1, 0, 0, 0, 0, 0], [5, 5, 5, 3, 0, 0, 0, 0]]) {
+      const apres = voituresGagneesParLaCampagne({ finis, diamants: 0 });
+      for (const id of avant) expect(apres).toContain(id);
+      avant = apres;
+    }
+  });
+});
