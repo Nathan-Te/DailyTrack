@@ -243,6 +243,8 @@ export function creerClassementAmis(d: DepsClassementAmis) {
 
     let corps: Record<string, unknown>;
     if (format === "portail") {
+      // Lot PCG4 : la vue d'un jeu filtrée porte, comme « Tous », les seuils des médailles de ce jour (lus avec le classement gardé).
+      const seuils = jeuVue ? (await v.seuilsDe(day, jeuVue)).seuils : null;
       corps = {
         date: formatDay(day),
         journee: numeroDeJournee(day, v.premierJour),
@@ -256,6 +258,7 @@ export function creerClassementAmis(d: DepsClassementAmis) {
         absents,
         moi: moi ? { ...moi, classes } : null,
         ...(hauteur ? { unite: jeuVue!.portail.unite ?? ("mm" as const) } : {}),
+        ...(seuils ? { seuils } : {}),
       };
     } else if (format === "cdj") {
       corps = { ...commune, participants, me: moi };

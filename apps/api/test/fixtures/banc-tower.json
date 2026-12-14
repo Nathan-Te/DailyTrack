@@ -1620,7 +1620,13 @@
      }
     }
    ],
-   "unite": "mm"
+   "unite": "mm",
+   "seuils": {
+    "author": 52800,
+    "gold": 26400,
+    "silver": 15840,
+    "bronze": 7920
+   }
   }
  },
  {
@@ -1785,6 +1791,12 @@
     }
    ],
    "unite": "mm",
+   "seuils": {
+    "author": 52800,
+    "gold": 26400,
+    "silver": 15840,
+    "bronze": 7920
+   },
    "moi": {
     "rang": 4,
     "pseudo": "Joueur2",
@@ -2196,7 +2208,13 @@
     },
     "classes": 2
    },
-   "unite": "mm"
+   "unite": "mm",
+   "seuils": {
+    "author": 52800,
+    "gold": 26400,
+    "silver": 15840,
+    "bronze": 7920
+   }
   }
  },
  {
@@ -2857,7 +2875,13 @@
      }
     }
    ],
-   "unite": "mm"
+   "unite": "mm",
+   "seuils": {
+    "author": 52800,
+    "gold": 26400,
+    "silver": 15840,
+    "bronze": 7920
+   }
   }
  },
  {

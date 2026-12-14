@@ -105,6 +105,8 @@ export interface VuePartagee {
   /** Lot PA1 : `{ categorie }` à écrire dans une réponse pour un jeu hors journée (`arcade` ou `party`), `{}` pour un jeu du jour : la forme d'avant n'est pas changée pour les jeux existants. */
   categorieEcrite(j: JeuPortail, day: number): { categorie?: "arcade" | "party" };
   classementDe(day: number): Promise<ClassementDuJour>;
+  /** Lot PCG4 : les seuils des médailles de ce jour dans ce jeu (ceux que l'accueil montre pour ce jour), gardés avec le classement du jour : `seuils` `null` sans médaille, `provisoire` quand le niveau n'est pas encore prêt. */
+  seuilsDe(day: number, j: JeuPortail): Promise<{ seuils: JourPortail["seuils"]; provisoire: boolean }>;
   etatsDe(id: string, day: number, ouverts: readonly JeuPortail[], c?: ClassementDuJour): Promise<EtatPortail[]>;
   bilanDe(id: string, etats: readonly EtatPortail[], ouverts: readonly JeuPortail[], toutJeu?: boolean): LigneDuJour | null;
   resultatsCorps(jeuxDuJour: readonly string[], resultats: readonly (ResultatJeu | null)[]): Record<string, unknown>;
@@ -354,6 +356,8 @@ export function createPortailRoutes(platform: Platform, jeux: readonly JeuPortai
     at: number;
     pending: Promise<ClassementDuJour>;
     noms: Map<string, Promise<Map<string, { name: string; ref: string; avatar: string | null; groupe: EmblemeGroupe | null }>>>;
+    /** Lot PCG4 : les seuils des médailles du jour de chaque jeu (code du jeu), lus au premier besoin par `portail.jour(day)` et gardés avec le classement (aucune lecture de plus tant que la fenêtre dure). Un résultat provisoire n'est pas gardé. */
+    seuils: Map<string, Promise<{ seuils: JourPortail["seuils"]; provisoire: boolean }>>;
     /** Lot « manques de Blocks » : le calcul est fini et n'a trouvé aucun classé (dans aucune vue). Un classement vide d'un jour ouvert n'est pas gardé : il ne coûte aucune ligne à refaire. */
     vide?: boolean;
   }
@@ -379,7 +383,7 @@ export function createPortailRoutes(platform: Platform, jeux: readonly JeuPortai
       return c;
     });
     if (classements.size >= CLASSEMENT_JOURS_GARDES) for (const [d] of classements) if (d !== day) { classements.delete(d); break; }
-    const neuve: Gardee = { at: now(), pending, noms: new Map() };
+    const neuve: Gardee = { at: now(), pending, noms: new Map(), seuils: new Map() };
     classements.set(day, neuve);
     void pending.then((c) => {
       neuve.vide = c.cumul.length === 0 && (c.hauteurs ?? []).every((h) => h.classes.length === 0) && c.parJeu.every((l) => l.length === 0);
@@ -391,6 +395,30 @@ export function createPortailRoutes(platform: Platform, jeux: readonly JeuPortai
     return neuve;
   }
   const classementDe = (day: number): Promise<ClassementDuJour> => gardeeDe(day).pending;
+
+  /**
+   * Lot PCG4 : les seuils des médailles d'un jour dans un jeu — **la même source que l'accueil** (`portail.jour(day)` : le fichier du jour figé et ses seuils, sinon le calcul du jeu ; rien n'est inventé),
+   * lue une fois par entrée gardée. Un jeu dont le niveau n'est pas prêt (`provisoire`) ou dont la lecture échoue n'est pas gardé : la requête suivante réessaie. Le jour est déjà vérifié (jamais un jour futur).
+   */
+  function seuilsDe(day: number, j: JeuPortail): Promise<{ seuils: JourPortail["seuils"]; provisoire: boolean }> {
+    const g = gardeeDe(day);
+    let p = g.seuils.get(j.code);
+    if (!p) {
+      p = j.portail.jour(day).then(
+        (r) => ({ seuils: r.seuils, provisoire: r.provisoire === true }),
+        (e) => {
+          log("WARNING", "portail : seuils d'un jeu indisponibles", { jeu: j.code, error: e instanceof HttpError ? e.code : "inconnue" });
+          return { seuils: null, provisoire: true };
+        },
+      );
+      g.seuils.set(j.code, p);
+      const lue = p;
+      void lue.then((r) => {
+        if (r.provisoire && g.seuils.get(j.code) === lue) g.seuils.delete(j.code);
+      });
+    }
+    return p;
+  }
 
   /** Ce que le joueur a fait ce jour-là, à partir de ses états exacts dans chaque jeu du jour (`null` : rien fini). Son `at` ne sert à rien (`placer` le fait passer après les égaux). */
   function bilanDe(id: string, etats: readonly EtatPortail[], ouverts: readonly JeuPortail[], toutJeu = false): LigneDuJour | null {
@@ -612,6 +640,8 @@ export function createPortailRoutes(platform: Platform, jeux: readonly JeuPortai
       resultats: { [jeuVue!.code]: { rang, tempsMs: x.tempsMs, medaille: x.medaille, score: x.score ?? null } },
     });
     const ouvert = jourOuvert(day);
+    // Lot PCG4 : la vue d'un jeu porte les seuils de ses médailles pour ce jour (aujourd'hui comme un jour passé) ; rien pour le cumul, ni pour un jeu sans médailles.
+    const lus = jeuVue ? await seuilsDe(day, jeuVue) : null;
     const publique = {
       date: formatDay(day),
       journee: numeroDeJournee(day, premierJour),
@@ -621,10 +651,11 @@ export function createPortailRoutes(platform: Platform, jeux: readonly JeuPortai
       classes: liste.length,
       top: hauteur ? hauteur.classes.slice(0, CLASSEMENT_TOP).map((x, i) => ligneHauteur(x, i + 1, noms.get(x.playerId)?.name ?? "?", noms.get(x.playerId)?.ref, noms.get(x.playerId)?.avatar, noms.get(x.playerId)?.groupe)) : (gardes as LigneDuJour[]).map((l, i) => ligneCorps(l, i + 1, noms.get(l.id)?.name ?? "?", noms.get(l.id)?.ref, noms.get(l.id)?.avatar, noms.get(l.id)?.groupe)),
       ...(hauteur ? { unite: jeuVue!.portail.unite ?? ("mm" as const) } : {}),
+      ...(lus?.seuils ? { seuils: lus.seuils } : {}),
     };
     if (!id) {
       const restant = Math.floor((parisDayStart(aujourdhui + 1) - now()) / 1000);
-      const maxAge = ouvert ? Math.max(0, Math.min(CLASSEMENT_PUBLIC_MAX_S, restant)) : CLASSEMENT_FERME_MAX_S;
+      const maxAge = lus?.provisoire ? PORTAIL_PROVISOIRE_MAX_S : ouvert ? Math.max(0, Math.min(CLASSEMENT_PUBLIC_MAX_S, restant)) : CLASSEMENT_FERME_MAX_S;
       return new WithHeaders(publique, { "Cache-Control": `public, max-age=${maxAge}`, Vary: "X-Player-Id" });
     }
     const row = await joueurConnu(id, publique);
@@ -726,7 +757,7 @@ export function createPortailRoutes(platform: Platform, jeux: readonly JeuPortai
   }
 
   /** Lot F2 : ce que les classements filtrés « Amis » lisent du portail. */
-  const vue: VuePartagee = { jeux, premierJour, comptes, jourOuvert, estHauteur, estHorsJournee, categorieEcrite, classementDe, etatsDe, bilanDe, resultatsCorps, charger };
+  const vue: VuePartagee = { jeux, premierJour, comptes, jourOuvert, estHauteur, estHorsJournee, categorieEcrite, classementDe, seuilsDe, etatsDe, bilanDe, resultatsCorps, charger };
 
   return {
     route,
