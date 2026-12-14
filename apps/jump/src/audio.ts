@@ -423,6 +423,12 @@ export class JumpAudio {
     }
   }
 
+  /** Lot JCG3 : joue un son que décident les sensations (`sensationsSons.ts`, chargé à la demande), compté comme les autres (`__jump.audio`). Rien avant le premier geste. */
+  jouer(s: SoundSpec, gain = 1): void {
+    this.requested[s.id] = (this.requested[s.id] ?? 0) + 1;
+    this.play(s, gain);
+  }
+
   /** Aperçu du niveau des effets (menu ⏸) : un saut, hors des compteurs. */
   preview(): void {
     const s = soundFor({ kind: "saut", x: 0, y: 0, tick: 0, source: "jeu" });

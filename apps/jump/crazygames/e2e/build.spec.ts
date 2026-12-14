@@ -144,7 +144,12 @@ test("CrazyGames annonce les parties : gameplayStart en jeu, gameplayStop en pau
     expect(await appelsSdk(page)).not.toContain("gameplayStart"); // l'accueil n'est pas une partie
     await page.locator("#home-play").click();
     await expect.poll(() => appelsSdk(page)).toContain("gameplayStart");
+    // Lot JCG3 : Échap n'est jamais une touche du jeu (CrazyGames la réserve au plein écran) : rien ne se passe ; la pause est P (ou le bouton ⏸).
     await page.keyboard.press("Escape");
+    await page.waitForTimeout(400);
+    await expect(page.locator("#menu")).toBeHidden();
+    expect((await appelsSdk(page)).at(-1)).toBe("gameplayStart");
+    await page.keyboard.press("KeyP");
     await expect(page.locator("#menu")).toBeVisible();
     await expect.poll(async () => (await appelsSdk(page)).at(-1)).toBe("gameplayStop");
     await page.locator("#menu-resume").click();
@@ -184,7 +189,9 @@ test("la confidentialité est dans le jeu : une mention au premier lancement, un
     await expect(ecran).toContainText("Privacy");
     await expect(ecran).toContainText("technical identifier");
     await expect(ecran.locator("a")).toHaveCount(0);
-    await page.keyboard.press("Escape");
+    await page.keyboard.press("Escape"); // Échap n'est pas une touche du jeu : l'écran se ferme par son bouton
+    await expect(ecran).toBeVisible();
+    await page.locator("#cg-vie-fermer").click();
     await expect(ecran).toBeHidden();
     // La mention ne revient pas (une fois) ; le bouton, lui, reste.
     await page.reload();
@@ -283,7 +290,7 @@ for (const [langue, locale, accueilAria] of [["anglais", "en-US", "Daily Jump ho
       await page.locator("#cg-mention button").click(); // la confidentialité
       await expect(page.locator("#cg-vie")).toBeVisible();
       expect(await nomme(), "confidentialité").toEqual([]);
-      await page.keyboard.press("Escape");
+      await page.locator("#cg-vie-fermer").click();
       for (const [id, ecran] of [["#home-help", "comment jouer"], ["#home-archives", "archives"], ["#home-settings", "réglages"]] as const) {
         await accueil();
         await page.locator(id).click();
@@ -292,7 +299,7 @@ for (const [langue, locale, accueilAria] of [["anglais", "en-US", "Daily Jump ho
       }
       await accueil();
       await page.locator("#home-play").click(); // la partie, puis la pause
-      await page.keyboard.press("Escape");
+      await page.keyboard.press("KeyP");
       await expect(page.locator("#menu")).toBeVisible();
       expect(await nomme(), "pause").toEqual([]);
       await accueil();
@@ -301,3 +308,68 @@ for (const [langue, locale, accueilAria] of [["anglais", "en-US", "Daily Jump ho
     });
   });
 }
+
+// Lot JCG3 — « Échap n'est jamais une touche du jeu » (CrazyGames la réserve à la sortie du plein écran) : ni dans les textes, ni dans les fenêtres. On joue d'un seul toucher dès le lancement (pas d'aide
+// « Comment jouer » qui s'ouvre d'elle-même), au clavier AZERTY comme QWERTY (les touches sont lues par leur place, `KeyboardEvent.code`), et un classement vide invite à faire le premier temps.
+test("un seul toucher depuis le lancement ; Échap n'est dit nulle part et ne ferme rien ; AZERTY et QWERTY sans réglage", async ({ browser }) => {
+  await atInstant(browser, FIXED_NOW, async (page, context) => {
+    await brancherSdk(context);
+    await brancherApi(context, () => 0);
+    await page.goto("/?debug");
+    await accueilPret(page);
+    await expect(page.locator("#help")).toBeHidden(); // « Comment jouer » ne s'ouvre pas de lui-même au premier lancement
+    await expect(page.locator("#home-play")).toBeVisible();
+    // Aucun texte ne cite Échap : l'accueil, « Comment jouer », les réglages (touches).
+    const echap = () => page.evaluate(() => /Échap|\bEsc\b|Escape/.test(document.body.innerText));
+    expect(await echap(), "accueil").toBe(false);
+    await page.locator("#home-help").click();
+    await expect(page.locator("#help")).toBeVisible();
+    expect(await echap(), "comment jouer").toBe(false);
+    await page.locator("#help-close").click();
+    await page.locator("#home-settings").click();
+    await page.getByRole("button", { name: /Controls|Commandes/i }).first().click();
+    expect(await echap(), "réglages › commandes").toBe(false);
+    await page.reload();
+    await accueilPret(page);
+    // Un seul toucher : JOUER, et la partie est lancée (le décompte tourne, aucune aide par-dessus).
+    await page.locator("#home-play").click();
+    await expect(page.locator("#home")).toBeHidden();
+    await expect(page.locator("#help")).toBeHidden();
+    // Échap ne met pas en pause (ni ne ferme quoi que ce soit) ; P met en pause ; le bouton ⏸ aussi.
+    await page.keyboard.press("Escape");
+    await page.waitForTimeout(300);
+    await expect(page.locator("#menu")).toBeHidden();
+    await page.keyboard.press("KeyP");
+    await expect(page.locator("#menu")).toBeVisible();
+    expect(await echap(), "pause").toBe(false);
+    await page.locator("#menu-resume").click();
+    await expect(page.locator("#menu")).toBeHidden();
+    await page.locator("#pausebtn").click();
+    await expect(page.locator("#menu")).toBeVisible();
+    await page.locator("#menu-resume").click();
+    // Les touches se lisent par leur place sur le clavier (AZERTY : Z, Q, S, D sont aux places de W, A, S, D) : `KeyboardEvent.code`, jamais `key`.
+    const code = await page.evaluate(() => {
+      const vus: string[] = [];
+      for (const [key, code] of [["z", "KeyW"], ["q", "KeyA"], ["d", "KeyD"]] as const) {
+        window.dispatchEvent(new KeyboardEvent("keydown", { key, code, bubbles: true, cancelable: true }));
+        vus.push(code);
+        window.dispatchEvent(new KeyboardEvent("keyup", { key, code, bubbles: true, cancelable: true }));
+      }
+      return vus;
+    });
+    expect(code).toEqual(["KeyW", "KeyA", "KeyD"]);
+  });
+});
+
+test("un classement vide ne s'affiche pas : un message invite à faire le premier temps (anglais, puis français)", async ({ browser }) => {
+  for (const [locale, attendu] of [["en-US", "Nobody has a time yet today: set the first one!"], ["fr-FR", "Personne n'a encore de temps aujourd'hui : fais le premier !"]] as const) {
+    await atInstant(browser, FIXED_NOW, async (page, context) => {
+      await brancherSdk(context, { locale });
+      await brancherApi(context, () => 0);
+      await page.goto("/?debug");
+      await accueilPret(page);
+      await expect(page.locator("#home")).toContainText(attendu);
+      await expect(page.locator("#home")).not.toContainText(/place est chaude|seat is warm/);
+    });
+  }
+});

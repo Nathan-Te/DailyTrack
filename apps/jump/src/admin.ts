@@ -98,7 +98,7 @@ $<HTMLSelectElement>("generateur").addEventListener("change", (e) => set({ gener
 $<HTMLInputElement>("date").addEventListener("change", (e) => set({ date: (e.target as HTMLInputElement).value }));
 $("today").addEventListener("click", () => set({ date: "" }));
 
-const coches = ["solution", "debug", "tune", "sprint", "hitbox", "piecesOff", "fxOff", "metronomeOff", "zones", "carnageDemo", "archives"] as const;
+const coches = ["solution", "debug", "tune", "sprint", "hitbox", "piecesOff", "fxOff", "fxPanneau", "metronomeOff", "zones", "carnageDemo", "archives"] as const;
 for (const id of coches) $<HTMLInputElement>(id).addEventListener("change", (e) => set({ [id]: (e.target as HTMLInputElement).checked }));
 $<HTMLSelectElement>("touch").addEventListener("change", (e) => set({ touch: (e.target as HTMLSelectElement).value as AdminJumpState["touch"] }));
 $<HTMLSelectElement>("ghost").addEventListener("change", (e) => set({ ghost: (e.target as HTMLSelectElement).value as AdminJumpState["ghost"] }));

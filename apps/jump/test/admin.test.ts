@@ -69,6 +69,8 @@ describe("l'adresse construite est celle que le jeu lit", () => {
   });
   it("effets, métronome, tactile, zones, fantômes, API", () => {
     expect(lire({ fxOff: true }).fx).toBe(false);
+    expect(lire({ fxPanneau: true })).toMatchObject({ debug: true, fxPanneau: true, fx: true }); // lot JCG3 : `?debug&fx`
+    expect(lire({ fxPanneau: true, fxOff: true })).toMatchObject({ fxPanneau: false, fx: false });
     expect(lire({ metronomeOff: true }).metronome).toBe(false);
     expect(lire({ touch: "0" }).touch).toBe("0");
     expect(lire({ touch: "1", zones: true })).toMatchObject({ touch: "1", zones: true });

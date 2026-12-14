@@ -96,7 +96,7 @@ export function mountSettings(opts: SettingsUiOptions): SettingsUi {
     shows.push(() => boutons.forEach((b, i) => b.setAttribute("aria-pressed", s[key] === choix[i]!.valeur ? "true" : "false")));
     return groupe;
   };
-  const ouiNon = (key: "vibration" | "reducedMotion", cle: string) =>
+  const ouiNon = (key: "vibration" | "reducedMotion" | "reduceFx", cle: string) =>
     el("div", { classe: "reglages__ligne" }, lier(el("span", { classe: "reglages__nom" }), cle), segment(key, cle, [{ valeur: true, cle: "commun.oui" }, { valeur: false, cle: "commun.non" }]));
 
   // Lot C1 : « Un bug ? Une idée ? » — un bouton qui a l'allure des autres liens du bas.
@@ -152,6 +152,8 @@ export function mountSettings(opts: SettingsUiOptions): SettingsUi {
       el("div", { classe: "reglages__ligne" }, lier(el("span", { classe: "reglages__nom" }), "reglages.tremblement"), segment("shake", "reglages.tremblement", EFFECTS.map((e) => ({ valeur: e, cle: `reglages.tremblement.${e}` })))),
       ouiNon("reducedMotion", "reglages.mouvement"),
       aide("reglages.mouvement.aide"),
+      ouiNon("reduceFx", "reglages.reduire"),
+      aide("reglages.reduire.aide"),
       el("div", { classe: "reglages__ligne" }, lier(el("span", { classe: "reglages__nom" }), "reglages.effets"), segment("effects", "reglages.effets", EFFECTS.map((e) => ({ valeur: e, cle: `reglages.effets.${e}` })))),
       aide("reglages.effets.aide"),
       bridageNote,

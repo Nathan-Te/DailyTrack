@@ -117,7 +117,7 @@ import { mountArchives, mountBoard, type BoardView } from "./screensUi";
 import type { ControleurAmis } from "./classementAmis";
 import { profilHref } from "./profilLien";
 import { boutonFantome, boutonPleinEcran, el, icone, majPleinEcran, modeApplication, reglerAideIphone, svg } from "@cdj/ui";
-import { aCle, chargerLangue, demarrerLangue, fNumero, fTicks, langueCourante, lier, nomTheme, onLangue, repliqueTheme, t } from "./i18n";
+import { aCle, chargerLangue, demarrerLangue, fEcart, fNumero, fTicks, langueCourante, lier, nomTheme, onLangue, repliqueTheme, t } from "./i18n";
 import { shareText } from "./share";
 import { sendShare } from "./clipboard";
 import { CarnageGovernor } from "./carnageGovernor";
@@ -144,6 +144,8 @@ import { brancherMusique } from "@cdj/musique/branche";
 import { BUILD_API_URL, BUILD_RESTRICTED, demoStorage, gameStorage } from "./storage";
 import { BELT_EVERY, Blink, ParticleMesh, Particles, SLIDE_EVERY, Trail, Vibrator, beltSpark, feelColors, feelEvent, slideSpark } from "./feel";
 import { feelLevels, loadSettings, saveSettings, type FeelLevels, type PlayerSettings } from "./settings";
+import type { ReglagesFx } from "./sensationsLogique";
+import type { Sensations } from "./sensations";
 import { mountPauseMenu, type PauseView } from "./pauseMenu";
 import { baseDuMessage, ecranDuMessage, type EcranMessage } from "./messageEnDirectLogic";
 import { monterMessageEnDirect, type MessageEnDirect } from "./messageEnDirect";
@@ -380,6 +382,8 @@ export interface JumpDebug {
   readonly fx: { enabled: boolean; emitted: number; alive: number; shaking: boolean };
   /** Bandeau d'arrivée affiché. */
   readonly banner: boolean;
+  /** Lot JCG3 : l'état des sensations (dosage appliqué, série, temps figé ou ralenti, attente de l'arrivée, zoom) ; `null` avant leur chargement. */
+  readonly sensations: ReturnType<Sensations["etat"]> | null;
   /** Les réglages en vigueur (modifiés en place par le panneau). */
   params: JumpParams;
   /** Partie aux réglages modifiés : jamais enregistrée. */
@@ -1039,6 +1043,33 @@ try {
 }
 const particleMesh = scene ? new ParticleMesh(particles, scene.world) : null;
 
+// ——— Lot JCG3 : les sensations (départ, saut, seconde voie, morceau, record, arrivée, mort) : présentation seule, **à la demande** (un seul `import()` ; avant son arrivée rien de plus ne se voit, rien n'attend) ———
+/** Les sensations, une fois chargées (`sensations.ts`) ; `null` avant, en rediffusion et sans scène. */
+let sensations: Sensations | null = null;
+/** Le dosage voulu (`?debug&fx` : le panneau ; sinon les valeurs par défaut, ou `?fx=off` : tout ce qui se voit coupé). */
+let dosageFx: ReglagesFx | null = null;
+if (scene && !watching && !options.carnageDemo) {
+  const sc = scene;
+  void Promise.all([import("./sensations"), import("./sensationsLogique")]).then(([m, l]) => {
+    dosageFx = options.fx ? { ...l.FX_DEFAUT } : { ...l.FX_COUPES };
+    sensations = new m.Sensations({
+      audio,
+      particles,
+      colors,
+      shake,
+      niveaux: () => levels,
+      level,
+      routes: daily ? daily.slowRoutes : [],
+      temps: !options.debug || options.fxPanneau, // sous `?debug` (les tests enchaînent morts et arrivées) ni image figée ni ralenti, sauf avec le panneau `fx`
+      actif: () => !watching && !carnage && !menuOpen && !homeOpen() && sc === scene,
+    });
+    sensations.doser(dosageFx, settings.reduceFx);
+    if (options.fxPanneau && options.fx) {
+      void import("./sensationsPanneau").then((p) => p.monterPanneauFx((r) => ((dosageFx = r), sensations?.doser(r, settings.reduceFx))));
+    }
+  });
+}
+
 // ——— Lot 3 : fantôme, taches ———
 let ghost: Ghost | null = null;
 /** Lot I5 : le record du jour (pas) et ses temps de passage : l'écart signé de la bande du HUD s'y compare. */
@@ -1514,6 +1545,7 @@ function dispatch(events: readonly GameEvent[]): void {
   const part = carnage?.governor?.particles ?? 1;
   for (const e of events) {
     eventLog.push(e);
+    sensations?.surEvenement(e); // lot JCG3 : la poussière en plus, la mort lisible (présentation seule)
     const out = feelEvent(e, particles, colors, part < 1 && e.source !== "jeu" ? governedLevels(part) : levels);
     if (out.shake > 0) shake.start(out.shake, out.shakeDuration);
     if (out.vibrate !== null && !watching) vibrator.play(out.vibrate, performance.now());
@@ -1591,12 +1623,15 @@ function onEvent(e: SessionEvent): void {
     // Lot I5 : l'écart signé au record, à ce point de passage (le temps du meilleur essai du jour au même point).
     const ref = recordSplits[e.index];
     hud.setProgress(e.index, level.checkpoints.length, ref === undefined || watching ? null : session.state.time - ref);
+    // Lot JCG3 : le flash et l'écart en grand, bleu devant le record, terre cuite derrière ; le carillon monte avec la série.
+    if (!watching) sensations?.pointDePassage(ref === undefined ? null : session.state.time <= ref, ref === undefined ? null : fEcart(session.state.time - ref));
   } else if (e.kind === "respawn" || e.kind === "resume") {
     // Lot 27 : « respawn » sans point = un nouvel essai à zéro (v11 : la mort avant le premier point), « resume » = la reprise volontaire au dernier point (le chrono continue).
     if (e.kind === "respawn" && !e.checkpoint) hud.setProgress(-1, level.checkpoints.length, null);
     look = restLook();
     if (scene) camera = snapCamera(follow(session.state.player), scene.frame);
     stepper.reset();
+    sensations?.reapparition(); // lot JCG3 : la mort est finie, plus d'image figée ni de ralenti
   } else if (e.kind === "finish") {
     if (watching) {
       // Une lecture n'est pas un temps du joueur : le meilleur affiché reste celui du jour.
@@ -1623,7 +1658,11 @@ function onEvent(e: SessionEvent): void {
     // Lot P3 : les vies du jour partent à l'arrivée (en arrière-plan).
     void livesSender.flush();
     // Le carnage démarre de lui-même ; sans essai enregistré (réglages modifiés), l'arrivée tout de suite.
-    if (!(rec?.result.finished && startCarnage(rec.replay, memory.liveReplays(rec.essai), false, lastBits, null, false, lastResult))) showFinish();
+    const suite = (): void => {
+      if (!(rec?.result.finished && startCarnage(rec.replay, memory.liveReplays(rec.essai), false, lastBits, null, false, lastResult))) showFinish();
+    };
+    // Lot JCG3 : le record battu ou l'arrivée, en grand, avec ralenti et confettis ; la suite (le carnage, l'écran d'arrivée) attend la fin du ralenti ou une touche. « Recommencer » l'éteint tout de suite.
+    if (!(sensations && scene && sensations.arrivee({ record: finishNewBest, temps: fTicks(e.time) }, vueDuChamp(), suite))) suite();
   }
 }
 
@@ -1871,9 +1910,14 @@ function stepOnce(): void {
   // Lot 15 : le « Prêt… » d'un niveau à une seule horloge : l'horloge tourne, aucune commande n'est jouée (ni rediffusion consommée).
   if (session.ready) {
     // Lot 27 : le décompte « 3, 2, 1, Partez ! » (un chiffre par tiers du décompte), puis « Partez ! » quand le chrono part.
-    hud.decompte(decompteDigit(session.countdown, readyTicks()));
+    const chiffre = decompteDigit(session.countdown, readyTicks());
+    hud.decompte(chiffre);
+    sensations?.decompte(chiffre); // lot JCG3 : un bip par chiffre ; le chiffre, lui, est grossi par `sensations.frame`
     const go = session.step(injected ?? controls.sample());
-    if (go) hud.decompte("go");
+    if (go) {
+      hud.decompte("go");
+      sensations?.go((session.state.player.x + PLAYER_WIDTH / 2) / T, (session.state.player.y + PLAYER_HEIGHT / 2) / T);
+    }
     return;
   }
   let bits = watching ? (watchInputs[watchIndex++] ?? 0) : (injected ?? controls.sample());
@@ -1905,6 +1949,16 @@ function follow(s: PlayerState): Follow {
 }
 
 let camera: CameraView = { x: 0, y: 0, ahead: 0 };
+/** Lot JCG3 : le champ affiché (caméra et demi-tailles, en tuiles, y vers le haut), un objet réutilisé à chaque image (rien n'est créé en jeu). */
+const champ = { x: 0, y: 0, halfW: 1, halfH: 1 };
+function vueDuChamp(): typeof champ {
+  champ.x = camera.x;
+  champ.y = camera.y;
+  champ.halfW = scene?.frame.halfW ?? 1;
+  champ.halfH = scene?.frame.halfH ?? 1;
+  return champ;
+}
+const infoSens = { x: 0, cx: 0, cy: 0, vivant: true, vue: champ };
 
 /** Lot 27 : une reprise volontaire attend le prochain pas de simulation (elle s'y joue, avec son bit dans la commande). */
 let resumePending = false;
@@ -1934,6 +1988,7 @@ function restart(): void {
     endCarnage();
   }
   session.restart();
+  sensations?.reset(); // lot JCG3 : tout s'éteint (temps, éclats, attente de l'arrivée) : le recommencer reste instantané
   resumePending = false;
   hud.decompte(null);
   resultat.hide();
@@ -2236,6 +2291,9 @@ const info: JumpDebug = {
   },
   get banner() {
     return hud.finishShown;
+  },
+  get sensations() {
+    return sensations ? sensations.etat() : null;
   },
   params,
   get tuned() {
@@ -2691,6 +2749,7 @@ function applySettings(next: PlayerSettings, changed: keyof PlayerSettings): voi
   saveSettings(store, settings);
   levels = feelLevels(settings, options.fx);
   particles.amount = levels.particles;
+  if (dosageFx) sensations?.doser(dosageFx, settings.reduceFx); // lot JCG3 : « Réduire les effets »
   if (scene) {
     scene.animate = levels.animate;
     scene.windParticles = levels.particles;
@@ -3019,8 +3078,18 @@ function draw(alpha: number, dt: number): void {
     camera = followCamera(camera, { ...f, cx: x + PLAYER_WIDTH / T / 2, cy: -(y + PLAYER_HEIGHT / T / 2) }, scene.frame, dt);
   }
   const jolt = shake.offset(dt);
+  // Lot JCG3 : le coup de zoom du départ et le zoom de l'arrivée resserrent le champ le temps de l'image (rien d'autre ne lit `frame` entre-temps).
+  const zoom = sensations ? sensations.zoom() : 1;
+  const fr = scene.frame;
+  const [hw, hh] = [fr.halfW, fr.halfH];
+  if (zoom !== 1) {
+    fr.halfW = hw * zoom;
+    fr.halfH = hh * zoom;
+  }
   scene.setView(camera.x + jolt.x, camera.y + jolt.y);
   scene.render();
+  fr.halfW = hw;
+  fr.halfH = hh;
   hud.update(session);
 }
 
@@ -3158,13 +3227,24 @@ if (!scene) {
     if (controls.takeMenu()) setMenu(!menuOpen);
     if (controls.takeRestart()) restart();
     if (controls.takeRespawn()) respawnRequest();
+    // Lot JCG3 : l'image figée et le ralenti (mort, arrivée) ne changent que de combien de temps réel l'horloge du jeu avance : jamais un pas de simulation ni une commande.
+    const echelle = sensations ? sensations.echelleTemps(dt) : 1;
     if (!manual && !panelOpen && !menuOpen && !homeOpen()) {
-      const steps = stepper.advance(dt);
+      const steps = stepper.advance(dt * echelle);
       for (let i = 0; i < steps; i++) stepOnce();
       workStats.steps += steps;
     }
     const t1 = performance.now();
-    draw(manual ? 1 : stepper.alpha, dt);
+    draw(manual ? 1 : stepper.alpha, dt * echelle);
+    if (sensations) {
+      vueDuChamp();
+      const pl = session.state.player;
+      infoSens.x = pl.x;
+      infoSens.cx = (pl.x + PLAYER_WIDTH / 2) / T;
+      infoSens.cy = (pl.y + PLAYER_HEIGHT / 2) / T;
+      infoSens.vivant = session.state.status !== ATTEMPT_DEAD;
+      if (!menuOpen && !panelOpen && !homeOpen()) sensations.frame(dt, infoSens);
+    }
     updateOverlay();
     const t2 = performance.now();
     workStats.stepMs += t1 - t0;

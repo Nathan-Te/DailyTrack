@@ -27,6 +27,16 @@ export const fr = {
   // Messages courts (sous la bande)
   "toast.pointDePassage": "Point de passage",
   "decompte.partez": "Partez !",
+  // Lot JCG3 : les grands mots des sensations (l'arrivée, la mort, les séries de points de passage)
+  "fx.record": "NOUVEAU RECORD !",
+  "fx.arrivee": "ARRIVÉE !",
+  "fx.serie": "{n} d'affilée !",
+  "fx.mort.pic": "Pics !",
+  "fx.mort.scie": "Scie !",
+  "fx.mort.chute": "Chute !",
+  "fx.mort.presse": "Écrasé !",
+  "fx.mort.stalactite": "Glace !",
+  "fx.mort.laser": "Laser !",
   "toast.finDemo": "Fin de la démonstration",
   "toast.demoEssai": "Démonstration : seulement sur ?scenario=essai ou sur un niveau du jour",
   "toast.rediffAuteur": "Rediffusion de l'auteur",

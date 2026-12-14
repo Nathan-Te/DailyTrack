@@ -2,7 +2,7 @@
 
 Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts/traductions.ts`) : ne pas le modifier à la main, modifier les catalogues puis relancer la commande (le test `packages/ui/test/traductions.test.ts` échoue si ce fichier n'est pas à jour). Pour Nathan : toutes les chaînes anglaises, la clé et le français en face, rangées par application puis par écran (le premier mot de la clé). Commencer par les **choix discutables** listés dans `docs/plateforme/lots/lot-I6-finitions.md`.
 
-3355 clés. Les paramètres (`{n}`, `{temps}`…) sont remplacés à l'affichage ; un pluriel s'écrit `one : …` · `other : …`. Les outils internes (`?debug&tune`, administration, galerie des morceaux) restent en français et ne sont pas ici ; les mentions légales anglaises sont une page statique (`apps/portail/legal/`), la page 404 porte les deux langues (`apps/portail/404.html`).
+3366 clés. Les paramètres (`{n}`, `{temps}`…) sont remplacés à l'affichage ; un pluriel s'écrit `one : …` · `other : …`. Les outils internes (`?debug&tune`, administration, galerie des morceaux) restent en français et ne sont pas ici ; les mentions légales anglaises sont une page statique (`apps/portail/legal/`), la page 404 porte les deux langues (`apps/portail/404.html`).
 
 ## Catalogue commun (`@cdj/ui` : composants, noms des jeux, médailles, erreurs du serveur, répliques de Jump)
 
@@ -2308,6 +2308,20 @@ Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts
 | `fantome.nom.aucun` | aucun | none |
 | `fantome.premier` | {nom} · {rang} | {nom} · {rang} |
 
+### fx (`fx.*`, `apps/jump/src/catalogue.partie.*.ts`)
+
+| Clé | Français | Anglais |
+|---|---|---|
+| `fx.record` | NOUVEAU RECORD ! | NEW RECORD! |
+| `fx.arrivee` | ARRIVÉE ! | FINISH! |
+| `fx.serie` | {n} d'affilée ! | {n} in a row! |
+| `fx.mort.pic` | Pics ! | Spikes! |
+| `fx.mort.scie` | Scie ! | Saw! |
+| `fx.mort.chute` | Chute ! | Fall! |
+| `fx.mort.presse` | Écrasé ! | Crushed! |
+| `fx.mort.stalactite` | Glace ! | Ice! |
+| `fx.mort.laser` | Laser ! | Laser! |
+
 ### Jour (`jour.*`, `apps/jump/src/catalogue.partie.*.ts`)
 
 | Clé | Français | Anglais |
@@ -2455,6 +2469,8 @@ Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts
 | `reglages.tremblement.aucun` | Aucune | None |
 | `reglages.mouvement` | Mouvement réduit | Reduced motion |
 | `reglages.mouvement.aide` | Ni secousse, ni particules, ni traînée ; le fond ne défile plus. | No shake, no particles, no trail; the background stops scrolling. |
+| `reglages.reduire` | Réduire les effets | Reduce effects |
+| `reglages.reduire.aide` | Moins d'éclats de lumière, ni coup de zoom ni image figée ; les grands mots et les sons restent. | Fewer flashes, no zoom punch and no freeze frame; the big words and the sounds stay. |
 | `reglages.effets` | Effets visuels | Visual effects |
 | `reglages.effets.normal` | Normal | Normal |
 | `reglages.effets.reduit` | Réduit | Reduced |

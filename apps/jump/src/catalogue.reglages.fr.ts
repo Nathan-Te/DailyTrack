@@ -19,6 +19,8 @@ export const fr = {
   "reglages.tremblement.aucun": "Aucune",
   "reglages.mouvement": "Mouvement réduit",
   "reglages.mouvement.aide": "Ni secousse, ni particules, ni traînée ; le fond ne défile plus.",
+  "reglages.reduire": "Réduire les effets",
+  "reglages.reduire.aide": "Moins d'éclats de lumière, ni coup de zoom ni image figée ; les grands mots et les sons restent.",
   "reglages.effets": "Effets visuels",
   "reglages.effets.normal": "Normal",
   "reglages.effets.reduit": "Réduit",

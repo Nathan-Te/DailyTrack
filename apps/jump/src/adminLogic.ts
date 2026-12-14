@@ -35,6 +35,8 @@ export interface AdminJumpState {
   /** `?pieces=off` : cache les limites des morceaux dessinées sur le niveau du jour (avec `debug`). */
   piecesOff: boolean;
   fxOff: boolean;
+  /** `?debug&fx` : le panneau de dosage des sensations (lot JCG3). */
+  fxPanneau: boolean;
   metronomeOff: boolean;
   touch: "" | "1" | "0";
   zones: boolean;
@@ -63,6 +65,7 @@ export const DEFAULT_ADMIN: Readonly<AdminJumpState> = Object.freeze({
   hitbox: false,
   piecesOff: false,
   fxOff: false,
+  fxPanneau: false,
   metronomeOff: false,
   touch: "",
   zones: false,
@@ -136,7 +139,7 @@ export function buildQuery(s: Readonly<AdminJumpState>, c: ContexteAdmin): strin
   if (s.carnageDemo && !c.restreint && cible !== "semaine" && cible !== "galerie") p.set("carnage", "demo");
 
   // `tune`, `sprint`, `hitbox` et `pieces` ne marchent qu'avec `debug` : on le sous-entend.
-  const debug = s.debug || s.tune || s.hitbox || s.piecesOff || s.sprint;
+  const debug = s.debug || s.tune || s.hitbox || s.piecesOff || s.sprint || s.fxPanneau;
   if (debug) p.set("debug", "");
   const tune = s.tune || s.sprint;
   if (tune) p.set("tune", "");
@@ -144,6 +147,7 @@ export function buildQuery(s: Readonly<AdminJumpState>, c: ContexteAdmin): strin
   if (s.hitbox) p.set("hitbox", "");
   if (s.piecesOff) p.set("pieces", "off");
   if (s.fxOff) p.set("fx", "off");
+  else if (s.fxPanneau) p.set("fx", "");
   if (s.metronomeOff) p.set("metronome", "off");
   if (s.touch !== "") p.set("touch", s.touch);
   if (s.zones) p.set("zones", "");
@@ -175,7 +179,7 @@ export function parseAdmin(raw: string | null): AdminJumpState {
     if (typeof o.variante === "string" && /^\d{0,2}$/.test(o.variante)) s.variante = o.variante;
     if (dans(o.entree, ["", "elan"] as const)) s.entree = o.entree;
     if (dans(o.generateur, ["", "13", "14"] as const)) s.generateur = o.generateur;
-    for (const k of ["solution", "debug", "tune", "sprint", "hitbox", "piecesOff", "fxOff", "metronomeOff", "zones", "carnageDemo", "archives"] as const) if (typeof o[k] === "boolean") s[k] = o[k] as boolean;
+    for (const k of ["solution", "debug", "tune", "sprint", "hitbox", "piecesOff", "fxOff", "fxPanneau", "metronomeOff", "zones", "carnageDemo", "archives"] as const) if (typeof o[k] === "boolean") s[k] = o[k] as boolean;
     if (dans(o.touch, ["", "1", "0"] as const)) s.touch = o.touch;
     if (dans(o.ghost, ["", "off", "best", "first"] as const)) s.ghost = o.ghost;
     if (dans(o.watch, ["", "best", "first"] as const)) s.watch = o.watch;
