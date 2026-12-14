@@ -40,6 +40,7 @@ export {
   medailleObtenue,
   medailleVisee,
   medaillesDe,
+  seuilsDuJour,
   MEDAILLES_VERSION,
   type NomMedaille,
   NOMS_MEDAILLES,

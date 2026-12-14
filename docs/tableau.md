@@ -11,7 +11,7 @@
 | **Plateforme** | — | TCG8 (plateforme et Track) — Les… (14/12) | 14/12 |
 | **Track** | jour · `on` | TCG5 (Track) — Le menu principal et le… (11/12) | 14/12 |
 | **Jump** | jour · `on` | 33 — Incident du 06/11/2026 : le niveau du… (06/11) | 20/11 |
-| **Tower** | arcade · `off` | T9 — Les visuels : décors, bonus et malus,… (02/11) | 20/11 |
+| **Tower** | arcade · `off` | TW-S (Tower) — Un jour figé de Tower garde… (14/12) | 14/12 |
 | **Cibles** | jour · `off` · témoin | — | aucune |
 | **Blocks** | arcade · `off` | B8c — Blocks : un tirage adapté à la… (08/11) | 20/11 |
 | **Rush** | arcade · `off` | BR-A2 — Rush : le niveau, la lumière et… (09/11) | 20/11 |
@@ -76,10 +76,10 @@
 
 ## Tower — arcade
 - **Fiche** : état de départ `off`, premier jour 2026-11-02 ; identité complète. Production et recette : `/admin/` › Jeux.
-- **Dernier lot** : T9 — Les visuels : décors, bonus et malus, taquet (Tower) — 02/11 (`lot-T9-visuels.md`).
-- **Passation** : mise à jour le 20/11 (`docs/tower/passation.md`).
+- **Dernier lot** : TW-S (Tower) — Un jour figé de Tower garde ses seuils — 14/12 (`lot-TW-S-seuils-figes.md`).
+- **Passation** : mise à jour le 14/12 (`docs/tower/passation.md`).
 - **Où on en est** :
-  - Tower (arcade, `off`) ; dernier README de lot : T9 (02/11), les visuels : six décors, habillage des effets, taquet (`docs/tower/lots/lot-T9-visuels.md`).
+  - Tower (arcade, `off`) ; dernier README de lot : TW-S (14/12), les seuils d'un jour figé : `seuilsDuJour`, serveur, jeu et empreinte (`docs/tower/lots/lot-TW-S-seuils-figes.md`) ; avant : T9 (02/11), les visuels.
   - Non vérifié à T9 : un vrai téléphone, iPhone, Firefox et WebKit, les six effets en partie réelle de bout en bout.
   - Repris le 20/11 (lot O1) des README de lots et des CLAUDE.md ; à compléter par la conversation du jeu.
 - **Prochain lot** : à compléter par la conversation du jeu (T9 note qu'une ligne de budget `tower.decors` / `tower.habits` est un lot de plateforme).
