@@ -173,6 +173,9 @@ const TYPE: Record<Medal, string> = { bronze: "bronze", silver: "argent", gold: 
 export function monterCampagne(h: HoteCampagne, course: CourseCampagne): ControleCampagne {
   const { el, t } = h;
   const nomDe = (p: PlaceCampagne) => nomCircuitCampagne(p);
+  /** Lot TCG9 : les vrais noms (catalogue) ; l'identifiant « 1-1 » reste celui des adresses, des classements et des essais. */
+  const nomCoupe = (c: number) => t(`campagne.coupe.nom.${c + 1}`);
+  const titreCircuit = (p: PlaceCampagne) => t(`campagne.circuit.nom.${nomDe(p)}`);
   let prog: Progression = lireProgression(h.stockage);
   const relire = () => (prog = lireProgression(h.stockage));
   const pastille = (m: Medal, pleine: boolean) => el("span", { classe: ["pastille", `pastille--${TYPE[m]}`, !pleine && "campagne__vide"], attrs: { "aria-hidden": "true" } });
@@ -203,7 +206,8 @@ export function monterCampagne(h: HoteCampagne, course: CourseCampagne): Control
       el("small", { texte: t("campagne.coupe", { n: c + 1 }) }),
       el("span", { texte: h.nomTheme(theme) }),
     );
-    b.setAttribute("aria-label", ouverte ? t("campagne.coupe.aria", { n: c + 1, theme: h.nomTheme(theme) }) : t("campagne.coupe.verrou", { n: c }));
+    b.title = nomCoupe(c);
+    b.setAttribute("aria-label", ouverte ? t("campagne.coupe.aria", { n: c + 1, theme: `${nomCoupe(c)}, ${h.nomTheme(theme)}` }) : t("campagne.coupe.verrou", { n: c }));
     if (!ouverte) b.setAttribute("aria-disabled", "true");
     b.addEventListener("click", () => {
       if (!ouverte) return;
@@ -233,11 +237,11 @@ export function monterCampagne(h: HoteCampagne, course: CourseCampagne): Control
       "button",
       { classe: ["campagne__circuit", vue && "campagne__circuit--vu", !ouvertP && "campagne__circuit--ferme", fini && "campagne__circuit--fini"], attrs: { type: "button", "data-circuit": nom, "aria-pressed": String(vue) } },
       el("span", { classe: "campagne__circuit-nom chiffres", texte: nom }),
-      el("span", { classe: "campagne__circuit-etat", texte: ouvertP && !fini ? t("campagne.circuit.afaire") : !ouvertP ? etat : "" }),
+      el("span", { classe: "campagne__circuit-etat" }, el("b", { classe: "campagne__circuit-titre", texte: titreCircuit(p) }), el("small", { texte: ouvertP && !fini ? t("campagne.circuit.afaire") : !ouvertP ? etat : "" })),
       el("span", { classe: "campagne__circuit-temps chiffres", texte: fini ? h.fTemps(fini.ms) : "—" }),
       el("span", { classe: "campagne__circuit-meds" }, ...MEDAILLES.map((m) => pastille(m, !!fini?.medaille && gagnees(fini.medaille).has(m)))),
     );
-    b.setAttribute("aria-label", t("campagne.circuit.aria", { nom, etat }));
+    b.setAttribute("aria-label", t("campagne.circuit.aria", { nom: `${nom} ${titreCircuit(p)}`, etat }));
     if (!ouvertP) b.setAttribute("aria-disabled", "true");
     b.addEventListener("click", () => {
       if (!ouvertP) return;
@@ -258,7 +262,7 @@ export function monterCampagne(h: HoteCampagne, course: CourseCampagne): Control
       if (choisie.coupe === course.place.coupe && choisie.circuit === course.place.circuit) h.courir();
       else h.aller(nom);
     });
-    return el("div", { classe: "campagne__choisi" }, el("h3", { classe: "etiquette__sous-titre", texte: t("campagne.medailles", { nom }) }), el("ul", { classe: "campagne__seuils" }, ...lignes), courir);
+    return el("div", { classe: "campagne__choisi" }, el("h3", { classe: "etiquette__sous-titre", texte: t("campagne.medailles", { nom }) }, el("span", { classe: "campagne__theme", texte: ` · ${titreCircuit(choisie)}` })), el("ul", { classe: "campagne__seuils" }, ...lignes), courir);
   }
 
   function dessiner(): void {
@@ -275,7 +279,7 @@ export function monterCampagne(h: HoteCampagne, course: CourseCampagne): Control
         el(
           "section",
           { classe: "campagne__detail" },
-          el("h2", { classe: "etiquette__sous-titre", texte: `${t("campagne.coupe", { n: coupeVue + 1 })} · ${h.nomTheme(theme)}` }),
+          el("h2", { classe: "etiquette__sous-titre", texte: `${t("campagne.coupe", { n: coupeVue + 1 })} · ${nomCoupe(coupeVue)}` }, el("span", { classe: "campagne__theme", texte: ` · ${h.nomTheme(theme)}` })),
           el("p", { classe: "note", texte: t("campagne.regle") }),
           ...(h.toutOuvert ? [el("p", { classe: "legende", texte: t("campagne.ouverte") })] : []),
           el("div", { classe: "campagne__circuits" }, ...circuits),
@@ -553,7 +557,7 @@ export function monterCampagne(h: HoteCampagne, course: CourseCampagne): Control
       ajouter({ texte: t("campagne.arrivee.menu"), id: "finish-home", onClick: () => h.aller(null) });
       return medaille;
     },
-    titre: () => t("campagne.meta", { circuit: course.nom, theme: h.nomTheme(course.theme) }),
+    titre: () => t("campagne.meta", { circuit: `${course.nom} ${titreCircuit(course.place)}`, theme: h.nomTheme(course.theme) }),
     etat: () => ({
       place: course.nom,
       ecran: ouvert,

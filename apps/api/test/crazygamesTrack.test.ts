@@ -182,6 +182,33 @@ describe(`Track sur le service CrazyGames (${TEST_DB})`, () => {
     expect(await t.db.first("SELECT COUNT(*) AS n FROM salon_runs")).toEqual({ n: 1 });
   });
 
+  it("la voiture d'une course se vérifie selon DEBLOCAGES_CRAZYGAMES : la GT est permise d'office, la rallye après la coupe 1 (lot TCG9)", async () => {
+    const a = await paire("ingame-auth");
+    const t = await cgApi(a);
+    await seedSalonCircuit(t.db, SALON_SESSION);
+    const course = salonReplay(SALON_SESSION, 0.85);
+    const id = await joueurDeCompte(COMPTE);
+    const gt = { id: "gt", couleur: 3, motif: "chevrons", teinteMotif: 1 };
+    const rallye = { id: "rallye", couleur: 2, motif: "course", teinteMotif: 0 };
+    const voitureGardee = async () => (await t.db.first<{ car: string }>("SELECT car FROM salon_runs WHERE session = ? AND player_id = ?", [SALON_SESSION, id]))?.car;
+    const envoyer = async (voiture: unknown) => {
+      await t.db.run("DELETE FROM salon_runs"); // un autre départ du même joueur : la ligne et la cadence d'envoi repartent de zéro
+      await t.db.run("DELETE FROM salon_throttle");
+      return t.call("POST", `/api/salon/${SALON_SESSION}/submit`, { replay: course.code, voiture }, auth(await jeton(a)));
+    };
+
+    // La GT : offerte d'office, sans aucun circuit fini (sur Du Jour, le Garage ne la donne qu'après des jours joués : la Sparrow en orange).
+    expect((await envoyer(gt)).status).toBe(200);
+    expect(await voitureGardee()).toBe("gt.3.chevrons.1");
+    // La rallye est à gagner : sans la coupe 1, la Sparrow en orange.
+    expect((await envoyer(rallye)).status).toBe(200);
+    expect(await voitureGardee()).toBe("civile.0.course.0");
+    // Les cinq circuits de la coupe 1 finis (le temps importe peu : finir ouvre) : la rallye est gagnée.
+    for (let n = 1; n <= 5; n++) await t.db.run("INSERT INTO campaign_runs (circuit, player_id, ms, respawns, submitted_at, hidden) VALUES (?, ?, ?, 0, ?, 0)", [`1-${n}`, id, 99_000, NOON]);
+    expect((await envoyer(rallye)).status).toBe(200);
+    expect(await voitureGardee()).toBe("rallye.2.course.0");
+  });
+
   it("CRAZYGAMES_JEUX nomme Track `track` (son site), jamais `cdj` (son code au registre)", async () => {
     expect(lireJeuxCrazyGames(`jump=${JUMP_ID},track=${TRACK_ID}`)).toEqual({ jump: JUMP_ID, track: TRACK_ID });
     const a = await paire("ingame-auth");

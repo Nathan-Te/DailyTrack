@@ -35,6 +35,8 @@
   --track-livree: #E8552D;
   --track-livree-texte: #FF8A5C;
   --track-livree-ombre: #8E2E14;
+  --track-avance: #3FD46A;
+  --track-retard: #FF5A4F;
   --jump-jaune: #FFD23F;
   --jump-papier: var(--dj-papier);
   --jump-encre: var(--dj-encre);

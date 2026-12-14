@@ -188,6 +188,7 @@ export function createApi(options: ApiOptions) {
       salonLimits: options.salonLimits,
       demoPlayers: options.demoPlayers,
       niveaux: options.niveauxExecuteur,
+      crazygames: options.crazygames !== undefined && "track" in options.crazygames.jeux, // lot TCG9 : la voiture se vérifie selon la campagne, pas selon le Garage de Du Jour
     } satisfies CdjOptions,
     jump: { frozen: options.jumpFrozen, niveaux: options.niveauxExecuteur } satisfies JumpOptions,
     tower: { frozen: options.towerFrozen, executeur: options.towerExecuteur } satisfies TowerOptions,

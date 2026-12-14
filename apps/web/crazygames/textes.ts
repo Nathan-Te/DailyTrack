@@ -16,6 +16,8 @@ export const AJOUTS = {
     "cg.vie.sdk": "CrazyGames, la plateforme qui héberge ce jeu, a ses propres règles de confidentialité.",
     "cg.vie.fermer": "Fermer",
     "cg.vie.mention": "Ce jeu garde ta progression sur ton appareil.",
+    "cg.barre.menu": "MENU",
+    "cg.barre.menu.aria": "Retour au menu",
   },
   en: {
     "erreur.cg_token_invalid": "Sign in to join the leaderboard.",
@@ -32,6 +34,8 @@ export const AJOUTS = {
     "cg.vie.sdk": "CrazyGames, the platform that hosts this game, has its own privacy rules.",
     "cg.vie.fermer": "Close",
     "cg.vie.mention": "This game keeps your progress on your device.",
+    "cg.barre.menu": "MENU",
+    "cg.barre.menu.aria": "Back to the menu",
   },
 } as const;
 

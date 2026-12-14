@@ -124,8 +124,27 @@
   font-size: 1.1em;
 }
 .campagne__circuit-etat {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
   color: var(--track-texte-doux);
   font-size: var(--dj-taille-legende);
+}
+.campagne__circuit-etat small:empty {
+  display: none;
+}
+/* Lot TCG9 : le nom du circuit, au-dessus de son état. */
+.campagne__circuit-titre {
+  color: var(--track-texte);
+  font-size: var(--dj-taille-15);
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.campagne__theme {
+  color: var(--track-texte-doux);
+  font-weight: 600;
 }
 .campagne__circuit-meds {
   display: inline-flex;

@@ -23,8 +23,9 @@ function arche(): BufferGeometry {
 /** Hauteur de l'arche gonflable (`ARCHE_H` de palier1.ts). */
 const ARCHE_H = 8.5;
 const AMBRE = 0xf2b544;
-const VERT = 0x3fd46a;
-const ROUGE = 0xff3b30;
+/** Lot TCG9 : les couleurs des jetons `--track-avance` et `--track-retard` (`@cdj/ui`) ; `test/sensations.test.ts` vérifie l'accord. */
+export const VERT = 0x3fd46a;
+export const ROUGE = 0xff5a4f;
 
 export type Ton = "vert" | "rouge" | "neutre";
 
