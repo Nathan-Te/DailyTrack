@@ -23,7 +23,7 @@ Chaque consigne dessine **la touche du joueur** (commandes réglables), **le bou
 Sur le lien d'aperçu de la PR : **`/jump/?tutoriel`** (clavier, puis téléphone) ; puis **`/jump/` en fenêtre privée** : le tutoriel se lance seul (premier passage). CrazyGames : artefact `daily-jump-zip`, `npm run crazygames:essayer -- jump` : on tombe dans le tutoriel, en anglais.
 
 ## 6. Vérifié / non vérifié
-- **Vérifié** : `npm run typecheck` ; Vitest `packages/jump-sim` et `apps/jump` ; `npm run verifier` (résultat en bas) ; e2e `tutoriel.spec.ts` (il se finit, il se passe par K et le bouton — Échap non —, page nue : une seule fois, **rien d'envoyé ni de gardé** hors `jump:settings`) ; e2e du build CrazyGames (14 tests, dont le tutoriel) ; budgets.
+- **Vérifié** : `npm run typecheck` ; Vitest `packages/jump-sim` et `apps/jump` ; `npm run verifier` complet, tout vert (unitaires SQLite + libSQL, builds, e2e des 9 jeux, budgets ; `origin/main` déjà à jour, aucune fusion) ; e2e `tutoriel.spec.ts` (il se finit, il se passe par K et le bouton — Échap non —, page nue : une seule fois, **rien d'envoyé ni de gardé** hors `jump:settings`) ; e2e du build CrazyGames (14 tests, dont le tutoriel) ; budgets.
 - **Non vérifié** : un vrai téléphone (le tactile est émulé : doigts et pulsation vérifiés par captures) ; une vraie manette (l'action et le front montant sont testés, pas le bouton physique) ; le « ding » à l'oreille ; le premier jet des consignes par un vrai débutant (30–45 s : estimation, la preuve fait 13,8 s).
 
 ## 7. Budgets
