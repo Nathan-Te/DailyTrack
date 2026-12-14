@@ -9,7 +9,7 @@ import { CONSIGNES, LogiqueTutoriel, type EtatCourse, type IdConsigne } from "./
 import "./tutoriel.css";
 
 // Lot JCG4 — le tutoriel d'arrivée de Jump (`?tutoriel`, ou au lancement : le build CrazyGames, ou le premier passage d'un joueur qui n'a encore joué à rien) : un petit niveau fixe (`tutorielLevel`,
-// `@cdj/jump-sim` : des morceaux du catalogue assemblés à la main, preuve rejouée par `test/tutoriel.test.ts`), une consigne à la fois, déclenchée par la position (`tutorielLogique.ts`), avec l'image de
+// `@cdj/jump-sim` : des morceaux du catalogue assemblés à la main, preuve rejouée par `packages/jump-sim/test/tutoriel.test.ts`), une consigne à la fois, déclenchée par la position (`tutorielLogique.ts`), avec l'image de
 // la commande — le bouton tactile qui pulse, la touche dessinée (celle du joueur : lot M2), le bouton de la manette — et validée par le geste (un « ding »). « Passer le tutoriel » est toujours en vue
 // (bouton, touche `passer` — jamais Échap —, bouton de la manette). Rien n'est classé, envoyé ni enregistré : `main.ts` ne fait ni record, ni envoi, ni historique pour ce niveau.
 // Chargé à la demande (`import()`) : ni le niveau (7 ko de texte), ni les consignes, ni leurs textes n'alourdissent le premier chargement.

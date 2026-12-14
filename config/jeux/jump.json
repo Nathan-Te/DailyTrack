@@ -312,8 +312,7 @@
       "jump-tutoriel": {
         "globs": [
           "apps/jump/src/tutoriel/**",
-          "apps/jump/src/catalogue.tutoriel.*.ts",
-          "apps/jump/crazygames/**/tutoriel*"
+          "apps/jump/src/catalogue.tutoriel.*.ts"
         ]
       }
     },

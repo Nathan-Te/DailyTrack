@@ -1,6 +1,6 @@
 import { TUTORIEL_DONNEES as D } from "@cdj/jump-sim";
 
-// Lot JCG4 — la logique des consignes du tutoriel d'arrivée de Jump, sans DOM ni horloge (testée : `test/tutoriel.test.ts`). Une consigne à la fois : elle apparaît quand le personnage arrive à son
+// Lot JCG4 — la logique des consignes du tutoriel d'arrivée de Jump, sans DOM ni horloge (testée : `test/sensations.test.ts`, bloc « lot JCG4 »). Une consigne à la fois : elle apparaît quand le personnage arrive à son
 // endroit du niveau (la colonne où il se trouve ; les repères viennent des morceaux du niveau figé, `TUTORIEL_DONNEES` de `@cdj/jump-sim`), et disparaît quand le geste est fait. Une consigne dont
 // l'endroit est passé sans geste est « passée » (on ne la montre plus). Présentation seule : rien ici ne touche à la simulation. Même patron que le tutoriel de Track (TCG3).
 

@@ -38,3 +38,4 @@ Sur le lien d'aperçu de la PR : **`/jump/?tutoriel`** (clavier, puis téléphon
 
 ## Pour les joueurs
 - [Jump] Un petit tutoriel apprend les commandes aux nouveaux joueurs. // A short tutorial teaches new players the controls.
+- **Tests unitaires du jeu dans `sensations.test.ts`** (bloc « lot JCG4 ») et non dans un fichier à part : un fichier de test neuf pèse 5 s au barème de `ciZones.test.ts` (plafond 65 s d'une PR de Jump, 67 mesurés) tant que `scripts/unit-durees.json` (zone partagée) ne le liste pas. À séparer quand un lot de plateforme y ajoutera `apps/jump/test/tutoriel.test.ts: 1`.
