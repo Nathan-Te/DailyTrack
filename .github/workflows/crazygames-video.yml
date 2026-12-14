@@ -2,14 +2,15 @@ name: Vidéos CrazyGames
 # Lot CG2 (plateforme) — les deux vidéos d'aperçu que le formulaire de CrazyGames exige (paysage 1920 × 1080 et portrait 1080 × 1620, 18 s, H.264 sans son), et leur planche
 # de contrôle (une image par seconde). Lancé à la main par Nathan ; ne déploie rien, ne crée ni ressource ni secret, n'écrit rien dans le dépôt : il construit le jeu en mode vidéo
 # (hors production, jamais publié), rend les passages image par image et met les fichiers dans l'artefact `daily-jump-videos`, à téléverser à la main dans le formulaire.
-# Les passages : `crazygames/jump/video/montage.json` (pour en changer : modifier ce fichier, puis relancer). Règles : docs/regles/racine/crazygames.md, « Les vidéos d'aperçu (lot CG2) ».
+# Les passages : `crazygames/<jeu>/video/montage.json` (pour en changer : modifier ce fichier, puis relancer). Lot TCG8 : Daily Track (`track`, artefact `daily-track-videos`) : ses passages sont les
+# rediffusions des fantômes Diamant de la campagne, ses couvertures `crazygames/track/couvertures/` (faites par `npm run crazygames:couvertures -- track`, déposées dans le dépôt). Règles : docs/regles/racine/crazygames.md, « Les vidéos d'aperçu (lot CG2) ».
 on:
   workflow_dispatch:
     inputs:
       jeu:
         description: "Le jeu (un jeu de plus : son option ici et sa ligne dans scripts/crazygames-video.mjs)."
         type: choice
-        options: [jump]
+        options: [jump, track]
         default: jump
       choisir:
         description: "Refaire le choix automatique des passages (sinon : ceux de montage.json). Le nouveau choix est dans l'artefact (montage.json), à recopier dans le dépôt s'il convient."
@@ -23,7 +24,7 @@ jobs:
   videos:
     name: Vidéos CrazyGames
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 90 # Track : ≈ 3 min par passage et par format sur un processeur sans carte graphique (10 passages)
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
