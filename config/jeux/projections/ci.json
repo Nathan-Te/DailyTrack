@@ -19,7 +19,8 @@
           "docs/lots/**",
           "docs/orchestration.md",
           "apps/api/scripts/track-*.ts",
-          "docs/track/**"
+          "docs/track/**",
+          "docs/regles/web/**"
         ],
         "serveur": [
           "apps/api/src/cdj.ts",
@@ -529,7 +530,6 @@
           "admin.spec.ts",
           "air.spec.ts",
           "cameras.spec.ts",
-          "campagne-classement.spec.ts",
           "decor.spec.ts",
           "demo.spec.ts",
           "figures.spec.ts",
@@ -537,7 +537,6 @@
           "hud-compact.spec.ts",
           "identite-plateforme.spec.ts",
           "juice.spec.ts",
-          "lobby.spec.ts",
           "mobile.spec.ts",
           "plein-ecran.spec.ts",
           "post.spec.ts",
@@ -594,6 +593,7 @@
         "track.steerGyro",
         "track.touchReglages",
         "track.bord",
+        "track.menu",
         "track.polices"
       ],
       "outilsAdmin": true

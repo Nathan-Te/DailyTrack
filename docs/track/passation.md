@@ -14,11 +14,10 @@ Le build CrazyGames (il allume `tutorielAuLancement`, `campagne` et `menuPrincip
 
 ## Décisions en attente
 - TCG6 : ordre et niveaux des cinq robots (0,88 · 0,62 · 0,97 · 0,45 · 0,76) ; essai d'aperçu sans joueurs fictifs (`?robots&salonMinutes=N` tourne sur la démonstration) ; pas de ligne à partager au Live Lobby ; la barre « ‹ DU JOUR » sur le podium (build CrazyGames) — README du lot.
-- PCG2 : `campagne-classement.spec.ts` est rangé en **Régression** (le budget de 900 s de la CI de PR est plein : `ciZones.test.ts`) ; l'Essentiel demande un budget plus grand (décision de Nathan) ; seuil de copie 0,8 et ses limites — README du lot.
-- TCG5 : la ligne de budget `track.menu` (morceau `menu-`, plafond proposé 8 Ko ; `scripts/budgets.mjs` est partagé) ; la barre « ‹ DU JOUR » de l'écran et de l'arrivée de la campagne sur CrazyGames ; les textes du menu — README du lot.
+- PCG2 : seuil de copie 0,8 et ses limites — README du lot.
+- TCG5 : la barre « ‹ DU JOUR » de l'écran et de l'arrivée de la campagne sur CrazyGames ; les textes du menu — README du lot.
 - Daily Track (CrazyGames) : écart vert / rouge (README de TCG0, « Décisions ») ; les fantômes de remplissage du salon sont faits (TCG6 : cinq robots, ordre et niveaux à confirmer) ; le déblocage des voitures est tranché (TCG5).
 - TCG4b : le Diamant devient plus facile (0,83 s sous le pilote en moyenne, au lieu de 8 %) ; 4 Bronze trop proches de l'Argent sur des circuits à sauts (× 1,09 à 1,10) — README du lot (les étiquettes qui se chevauchaient : réglé par TCG5).
 - TCG4 : l'ordre des thèmes et les 40 circuits proposés (rejouer quelques circuits, surtout la coupe 8) ; noms des coupes et des circuits (provisoires) ; marge de `track.horsThree` (≈ 0,28 Ko, le client de démonstration est passé à la demande pour tenir) — README du lot.
 - TCG1 : le dosage par défaut des effets (retouche « b ») ; des jetons vert / rouge propres à Track (le lot emprunte `--tower-bonus` et `--jump-danger`) ; fiche et passation hors des zones de Track (job `zones`) — README du lot.
 - TCG3 : `docs/regles/web/**` refusé par la validation des fiches (`CHEMINS_HERITES.track`, `packages/core/src/fiche.ts`, zone partagée) : la fiche de règles est dans `docs/track/` en attendant ; K et B pour « Passer » ; marge de `track.horsThree` à 0,50 Ko — README du lot.
-- TCG2 : la ligne de budget `track.bord` (morceau `bordJeu-`, 3 995 o mesurés, plafond proposé 5 Ko ; `scripts/budgets.mjs` est partagé) ; `docs/track/**` et `docs/regles/web/**` dans les zones de la fiche de Track (le job `zones` les refuse) — README du lot.
