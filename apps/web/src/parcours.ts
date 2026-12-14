@@ -6,5 +6,6 @@
 import { isRestricted } from "./access";
 
 export function parcoursDailyTrack(search: string, buildFlag: string | undefined = import.meta.env.VITE_PRODUCTION as string | undefined, menuCrazyGames: string | undefined = import.meta.env.VITE_MENU_PRINCIPAL as string | undefined): boolean {
-  return !isRestricted(search, buildFlag) && menuCrazyGames !== "1";
+  // `?parcours=0` coupe le parcours seul (les essais et les specs qui veulent l'ancien accueil sans perdre les options d'essai que `?prod` retire) ; comme `?prod`, il ne peut que couper.
+  return !isRestricted(search, buildFlag) && menuCrazyGames !== "1" && new URLSearchParams(search).get("parcours") !== "0";
 }

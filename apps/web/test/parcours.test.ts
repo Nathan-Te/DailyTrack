@@ -34,6 +34,11 @@ describe("parcoursDailyTrack : la règle recette / production", () => {
     expect(parcoursDailyTrack("", "1", undefined)).toBe(false);
     expect(parcoursDailyTrack("?menu&campagne", "1", undefined)).toBe(false);
   });
+  it("?parcours=0 coupe le parcours seul ; il ne peut rien allumer", () => {
+    expect(parcoursDailyTrack("?parcours=0", undefined, undefined)).toBe(false);
+    expect(parcoursDailyTrack("?parcours=1", undefined, undefined)).toBe(true);
+    expect(parcoursDailyTrack("?parcours=1", "1", undefined)).toBe(false);
+  });
   it("l'adresse ne peut que le couper : ?prod", () => {
     expect(parcoursDailyTrack("?prod", undefined, undefined)).toBe(false);
   });

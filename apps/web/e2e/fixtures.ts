@@ -19,14 +19,14 @@ const OFFSET = Number(process.env.E2E_CLOCK_OFFSET_MS ?? FIXED_NOW - Date.now())
 
 /** Décale `Date` (constructeur sans argument, `Date.now()`) de `offset` ms ; minuteurs, `performance.now` et rAF restent réels. */
 // Lot PDJ1 : le parcours de Daily Track sur Du Jour (`parcoursDailyTrack`, tutoriel au premier passage, menu à grandes tuiles) est **allumé dans la construction des e2e** (sans `VITE_PRODUCTION`,
-// comme la recette) et **coupé en production**. Les specs de l'accueil de Track restent des specs du mode **production** : tout `goto` vers la page de Track y reçoit `prod` (`isRestricted`,
-// `access.ts` : l'adresse ne peut que couper l'option), sauf dans un spec qui veut la recette (`modeRecette()` ; `parcours.spec.ts`). Un seul état par worker (les tests y passent un à un).
+// comme la recette) et **coupé en production**. Les specs existants testent l'accueil et les options d'essai d'avant : tout `goto` vers la page de Track y reçoit `parcours=0` (`parcours.ts` : l'adresse ne peut
+// que couper l'option ; `prod` couperait aussi `?palier`, `?voiture`, `?seed`…), sauf dans un spec qui veut la recette (`modeRecette()` ; `parcours.spec.ts`). Un seul état par worker (les tests y passent un à un).
 let recette = false;
-/** À appeler au début d'un spec (ou d'un `describe`) qui veut le parcours (la recette) : les adresses de Track ne reçoivent plus `prod`. Remis à zéro avant chaque test qui ne le demande pas. */
+/** À appeler au début d'un spec (ou d'un `describe`) qui veut le parcours (la recette) : les adresses de Track ne reçoivent plus `parcours=0`. Remis à zéro avant chaque test qui ne le demande pas. */
 export function modeRecette(): void {
   recette = true;
 }
-/** L'adresse d'une page de Track avec `prod` (production) : `/`, `/track/` ; le reste (portail, Jump, outils, `about:blank`) ne change pas. */
+/** L'adresse d'une page de Track avec `parcours=0` (l'accueil d'avant) : `/`, `/track/` ; le reste (portail, Jump, outils, `about:blank`) ne change pas. */
 export function enProduction(url: string): string {
   let u: URL;
   try {
@@ -35,9 +35,9 @@ export function enProduction(url: string): string {
     return url;
   }
   const piste = (u.origin === "http://localhost:4173" && u.pathname === "/") || /^\/track\/(index\.html)?$/.test(u.pathname);
-  if (!piste || u.searchParams.has("prod") || u.protocol === "about:") return url;
+  if (!piste || u.searchParams.has("parcours") || u.protocol === "about:") return url;
   const [sansAncre, ancre] = url.split("#", 2);
-  return `${sansAncre}${sansAncre!.includes("?") ? "&" : "?"}prod${ancre === undefined ? "" : `#${ancre}`}`;
+  return `${sansAncre}${sansAncre!.includes("?") ? "&" : "?"}parcours=0${ancre === undefined ? "" : `#${ancre}`}`;
 }
 function adresses(page: Page): void {
   const goto = page.goto.bind(page);
@@ -74,7 +74,7 @@ export function keepOpen(context: BrowserContext): void {
 }
 
 export const test = base.extend<{ closeExtraContexts: void; recetteRemise: void }>({
-  // Les contextes et pages ouverts à la main (`browser.newContext`, `browser.newPage` : un téléphone, une autre langue) reçoivent aussi `prod` : un seul endroit pour tous les specs.
+  // Les contextes et pages ouverts à la main (`browser.newContext`, `browser.newPage` : un téléphone, une autre langue) reçoivent aussi `parcours=0` : un seul endroit pour tous les specs.
   browser: [
     async ({ browser }, use) => {
       const nouveauContexte = browser.newContext.bind(browser);
@@ -93,7 +93,7 @@ export const test = base.extend<{ closeExtraContexts: void; recetteRemise: void 
     },
     { scope: "worker" },
   ],
-  // Chaque test repart du mode production : un spec de la recette le redemande (`modeRecette()` au début du test).
+  // Chaque test repart de l'accueil d'avant : un spec de la recette le redemande (`modeRecette()` au début du test).
   recetteRemise: [
     // eslint-disable-next-line no-empty-pattern
     async ({}, use) => {

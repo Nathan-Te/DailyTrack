@@ -4,7 +4,7 @@ import { expect, modeRecette, test, TODAY, type Page } from "./fixtures";
 // Lot PDJ1 : le parcours de Daily Track sur Du Jour (option `parcoursDailyTrack`, **la recette** : site construit sans `VITE_PRODUCTION`). Un joueur nouveau : le tutoriel se lance au premier
 // passage et se passe d'un geste, puis le menu de Du Jour (le circuit du jour en grand, Campagne, Salon, Garage, Réglages, pas d'Éditeur, « ‹ DU JOUR », titre « Track ») ; le circuit du jour et
 // la campagne (le 1-1) s'y lancent ; la progression de la campagne vient du serveur et le Garage ajoute les voitures de la campagne à ses règles. La production (`prod`) garde l'accueil d'avant :
-// c'est ce que vérifient les specs de l'accueil (`fixtures.ts` ajoute `prod` à leurs adresses). Le vrai serveur local (port 8787).
+// c'est ce que vérifient les specs de l'accueil (`fixtures.ts` ajoute `parcours=0` à leurs adresses : le parcours seul est coupé). Le vrai serveur local (port 8787).
 test.skip(({ browserName }) => browserName !== "chromium", "WebGL : Chromium seulement");
 test.setTimeout(180_000);
 
