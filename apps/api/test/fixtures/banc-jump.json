@@ -2058,7 +2058,13 @@
       }
      }
     }
-   ]
+   ],
+   "seuils": {
+    "author": 29425,
+    "gold": 31983,
+    "silver": 38383,
+    "bronze": 50217
+   }
   }
  },
  {
@@ -2170,6 +2176,12 @@
      "moi": true
     }
    ],
+   "seuils": {
+    "author": 29425,
+    "gold": 31983,
+    "silver": 38383,
+    "bronze": 50217
+   },
    "moi": {
     "rang": 5,
     "pseudo": "Joueur2",
@@ -3473,6 +3485,12 @@
      }
     },
     "classes": 2
+   },
+   "seuils": {
+    "author": 29425,
+    "gold": 31983,
+    "silver": 38383,
+    "bronze": 50217
    }
   }
  },
@@ -4288,7 +4306,13 @@
       }
      }
     }
-   ]
+   ],
+   "seuils": {
+    "author": 29425,
+    "gold": 31983,
+    "silver": 38383,
+    "bronze": 50217
+   }
   }
  },
  {

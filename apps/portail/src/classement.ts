@@ -26,7 +26,7 @@ import { CATALOGUE_PORTAIL } from "./catalogue";
 import { FICHES, ficheDuRegistre } from "./jeuxFiches";
 import { formatDeVue } from "./formatDeVue";
 import { CATALOGUE_PAGES } from "./cataloguePages";
-import { lireClassement, type AmiAbsent, type Classement, type LectureClassement, type LigneClassement, type ResultatClassement } from "./classementDonnees";
+import { lireClassement, seuilsBrutsDeLaVue, type AmiAbsent, type Classement, type LectureClassement, type LigneClassement, type ResultatClassement } from "./classementDonnees";
 import { absentsLisibles, adresseDuClassement, filtreEffectif, ficheAffichee, ligneTouchable, nombreDAmis, sansAmi } from "./classementAmis";
 import { lienRetours } from "./retoursLien";
 import { baseApi, formatCompte, prochainMinuit } from "./jour";
@@ -439,9 +439,9 @@ function rendre(): void {
   // --- Lot U2 : la salle — la barre, le fronton, les onglets de vue, puis la liste et, à droite (sous la liste sur téléphone), les groupes ---
   const identite = readIdentity(stockage);
   const copie = copieDeLAccueil();
-  // Lot U6 : les seuils des médailles du jour, ceux que le serveur a déjà donnés à l'accueil (`GET /api/portail/jour`, copie gardée dans le navigateur : aucune requête de plus) ; pas de seuils pour un jour passé, une vue sans
-  // médaille ou un jeu dont le niveau n'est pas prêt : aucune ligne de seuil.
-  const seuils = c && copie && seuilsModule && c.vue !== VUE_CUMUL && c.date === copie.date ? seuilsModule.seuilsDuServeur(copie.jeux.find((j) => j.site === c.vue)?.seuils) : null;
+  // Lot PCG4 : les seuils des médailles de ce jour viennent **du classement que le serveur rend** (aujourd'hui comme un jour passé). La copie de l'accueil (`GET /api/portail/jour`, gardée dans le navigateur) n'est plus qu'un
+  // secours, et seulement pour aujourd'hui : un serveur qui ne les donne pas (ancienne version, niveau pas prêt). Une vue sans médaille : aucune ligne de seuil.
+  const seuils = c && seuilsModule && c.vue !== VUE_CUMUL ? seuilsModule.seuilsDuServeur(seuilsBrutsDeLaVue(c, copie)) : null;
   const reponses = copie?.joueur?.messagesNonLus ?? 0;
   const nouveaute = nonLue(copie?.nouveaute, stockage);
   const items = itemsDeNavigation((cle) => t.t(cle));
@@ -547,7 +547,7 @@ function rendre(): void {
   );
   // Lot U6 : « Ta course » arrive à la demande (module, feuille et textes), seulement si tu es classé dans la vue.
   if (c && !groupes && c.moi) {
-    const contexte = { langue, format: formatDeLaVue(c), nomDuJeu: (j: { jeu: string; nom: string }) => nomDuJeu(t, j), nomMedaille: (type: Seuil["type"]) => t.t(`medaille.${type}`), rangLu: (r: number) => formatRang(r, langue), seuils, racine: "../" };
+    const contexte = { langue, format: formatDeLaVue(c), nomDuJeu: (j: { jeu: string; nom: string }) => nomDuJeu(t, j), nomMedaille: (type: Seuil["type"]) => t.t(`medaille.${type}`), rangLu: (r: number) => formatRang(r, langue), seuils: c.ouvert ? seuils : null /* lot PCG4 : « il te manque … pour l'or » n'a de sens que le jour en cours */, racine: "../" };
     void import("./taCourse").then((m) => m.monterLaCourse(racine.querySelector<HTMLElement>("#classement-course-zone"), c, langue, contexte));
   }
   const options = { tr: t, langue, base: baseApi(), id: identifiant(), date: jourAffiche, vue: vueAffichee, surVue: changerVue, pseudo: identite.exists ? identite.name : null, stockage };
