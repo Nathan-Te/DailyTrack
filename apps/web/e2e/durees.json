@@ -73,7 +73,7 @@
     "campagne-classement.spec.ts": 40,
     "lobby.spec.ts": 20,
     "menu.spec.ts": 100,
-    "parcours.spec.ts": 120
+    "parcours.spec.ts": 59
   },
   "essentiel": {
     "amis.spec.ts": 30,
@@ -121,6 +121,6 @@
     "campagne-classement.spec.ts": 40,
     "lobby.spec.ts": 20,
     "menu.spec.ts": 100,
-    "parcours.spec.ts": 120
+    "parcours.spec.ts": 36
   }
 }

@@ -56,7 +56,7 @@ test("joueur nouveau : le tutoriel au premier passage, passé d'un geste, puis l
   await expect(page.locator("#howto")).toBeVisible();
 });
 
-test("l'anglais : « Du Jour Track », « Daily circuit », « How to play », les mêmes tuiles", async ({ browser }) => {
+test("l'anglais : « Du Jour Track », « Daily circuit », « How to play », les mêmes tuiles", { tag: "@regression" }, async ({ browser }) => {
   const contexte = await browser.newContext({ locale: "en-US" });
   const page = await contexte.newPage();
   await page.goto(`/?home=1&debug&${UN}`);
@@ -69,7 +69,7 @@ test("l'anglais : « Du Jour Track », « Daily circuit », « How to play », l
   await contexte.close();
 });
 
-test("le circuit du jour depuis le menu : la course, puis « Menu » à l'arrivée", async ({ page }) => {
+test("le circuit du jour depuis le menu : la course, puis « Menu » à l'arrivée", { tag: "@regression" }, async ({ page }) => {
   await page.goto(`/?home=1&debug&${UN}`);
   await page.waitForFunction(() => window.__cdj?.ui.home === true, undefined, { timeout: 60_000 });
   await expect(page.locator("#menu-jour")).toContainText(/·/); // le thème et le compte à rebours jusqu'au prochain circuit
@@ -102,7 +102,7 @@ test("la campagne depuis le menu : finir le 1-1, puis « ‹ DU JOUR » ramène 
   await expect(page.locator("#home-portail")).toHaveAttribute("href", "../");
 });
 
-test("la progression de la campagne vient du serveur, et le Garage y gagne ses voitures (appareil neuf)", async ({ browser, request }) => {
+test("la progression de la campagne vient du serveur, et le Garage y gagne ses voitures (appareil neuf)", { tag: "@regression" }, async ({ browser, request }) => {
   // Un joueur qui a fini la coupe 1 sur un autre appareil : ses cinq temps sont chez le serveur (il les rejoue), cet appareil n'a rien.
   const id = Array.from({ length: 32 }, () => "0123456789abcdef"[Math.floor(Math.random() * 16)]).join("");
   const pseudo = `Pilote${Date.now() % 100000}`;
