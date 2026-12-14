@@ -1,6 +1,5 @@
 // Lot TCG6 — le Live Lobby de Daily Track (CrazyGames), en anglais : voir `catalogue.salon.lobby.fr.ts`. Mêmes clés, mêmes paramètres, mêmes pluriels (`packages/ui/test/catalogues.test.ts`).
 export const en = {
-  "lobby.robot.nom": "Bot {nom}",
   "lobby.live": "LIVE",
   "lobby.compte": "Session ends in",
   "lobby.joueurs": { one: "{n} racer", other: "{n} racers" },

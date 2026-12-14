@@ -23,8 +23,8 @@ const SESSION2 = Math.floor(T0 / SHORT);
 const END = START + LONG;
 const START2 = SESSION2 * SHORT;
 const END2 = START2 + SHORT;
-const salonUrl = (at: number, extra = "") => `/?mode=salon&api=demo&debug&salonMinutes=10&salonAt=${at}${extra}`;
-const salonUrl2 = (at: number, extra = "") => `/?mode=salon&api=demo&debug&salonMinutes=3&salonAt=${at}${extra}`;
+const salonUrl = (at: number, extra = "") => `/?mode=salon&api=demo&sansRobots&debug&salonMinutes=10&salonAt=${at}${extra}`;
+const salonUrl2 = (at: number, extra = "") => `/?mode=salon&api=demo&sansRobots&debug&salonMinutes=3&salonAt=${at}${extra}`;
 
 // La rediffusion d'un bon pilote sur le circuit de la session (calculée ici, rejouée dans le navigateur).
 const circuit = salonCircuit(SESSION);
@@ -232,7 +232,7 @@ const END1 = START1 + MIN1;
 const circuit1 = salonCircuit(SESSION1);
 const code1 = encodeReplay(runPilot(circuit1.track, { grip: 0.9 }).replay);
 const finishMs1 = runPilot(circuit1.track, { grip: 0.9 }).finishMs;
-const salonUrl1 = (at: number, extra = "") => `/?mode=salon&api=demo&debug&salonMinutes=1&salonAt=${at}${extra}`;
+const salonUrl1 = (at: number, extra = "") => `/?mode=salon&api=demo&sansRobots&debug&salonMinutes=1&salonAt=${at}${extra}`;
 const FINALE = 15_000;
 
 test("une course commencée avant la fin et finie avant l'heure pile est acceptée et compte (podium)", { tag: "@regression" }, async ({ page }) => {
@@ -400,7 +400,7 @@ test("accueil ⇄ Salon : on passe de l'un à l'autre en gardant l'API, par l'ac
   await page.locator("#home-daily").click();
   await expect(page.locator("#meta")).toContainText("Circuit n°");
   // La pause du Salon propose aussi l'accueil.
-  await page.goto("/?api=demo&debug&mode=salon");
+  await page.goto("/?api=demo&debug&mode=salon&sansRobots");
   await loaded(page);
   await page.locator("#btn-pause").click(); // (la touche P pressée dès le chargement pouvait précéder l'écoute du clavier : le bouton attend qu'il soit actionnable)
   await expect(page.locator("#pause-home")).toBeVisible();

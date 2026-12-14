@@ -2,7 +2,7 @@ import { isRestricted } from "./access";
 import { salonSessionAt, salonSessionEnd } from "@cdj/sim";
 import { DEMO_BASE, apiBase, type ApiResult } from "./api";
 import { lireChoix, type ChoixVoiture } from "./voiture/choix";
-import { messageErreur, nomTheme, onLangue, t } from "./i18n";
+import { ajouterTextes, messageErreur, nomTheme, onLangue, t } from "./i18n";
 import { getName, getPlayerId } from "./identity";
 import {
   BOARD_POLL_MS,
@@ -27,7 +27,10 @@ import { HttpSalonApi, type SalonApi, type SalonBoard, type SalonGhost, type Sal
 import { DemoSalonApi } from "./salonDemo";
 import { createSalonEngine, type LoadedSalonCircuit, type SalonEngine } from "./salonEngine";
 import type { RobotRunData } from "./salonJobs";
-import { ROBOTS, avecRobots, refRobot, robotsAMontrer, type CourseRobot, type DefRobot } from "./salonRobots";
+import { ROBOTS, avecRobots, refRobot, robotsActifs, robotsAMontrer, type CourseRobot, type DefRobot } from "./salonRobots";
+import { en as ROBOTS_EN } from "./catalogue.salon.robots.en";
+import { fr as ROBOTS_FR } from "./catalogue.salon.robots.fr";
+import "./salonRobots.css";
 import type { GhostEntry } from "./salonGhosts";
 import type { BoardPanel } from "./boardPanel";
 import { iconeRobot, renderCountdown, renderPodium, renderSalonBoard, renderSalonBoardError, type PeauLobby } from "./salonUi";
@@ -87,8 +90,8 @@ export interface SalonBootError {
 
 export interface SalonOptions {
   search: string;
-  /** Adresse de l'API (`demo` ou une URL). */
-  base: string;
+  /** Adresse de l'API (`demo` ou une URL) ; `null` : aucune — le Salon n'a alors que l'essai court (démonstration, `?salonMinutes=`). */
+  base: string | null;
   /** Heure de départ imposée (essais, avec `?debug&salonAt=`). */
   startAt?: number | null;
   /** Spectateur (`?watch=best`, lot 27b) : ne s'annonce pas au serveur, donc ne compte pas parmi les présents. */
@@ -113,7 +116,7 @@ export class SalonController {
   board: SalonBoard | null = null;
   /** Lot TCG6 : le dernier classement tel que le serveur l'a donné (sans robots) ; `board` en est tiré (`vue`). */
   serverBoard: SalonBoard | null = null;
-  /** Lot TCG6 : le Live Lobby — robots et habillage (jamais pour un spectateur). */
+  /** Lots TCG6 et T-SR : les robots complètent la piste (Du Jour et Live Lobby ; jamais pour un spectateur) ; l'habillage du Live Lobby est `peau`. */
   robots = false;
   /** Lot TCG6 : l'habillage du Live Lobby (`lobby.ts`), ou `null` : le Salon de Du Jour. */
   peau: PeauLobby | null = null;
@@ -195,9 +198,15 @@ export class SalonController {
     return this.board?.me ? { rank: this.board.me.rank, participants: this.board.participants } : null;
   }
 
+  /** Ta place **parmi les vrais joueurs** (le classement du serveur : un robot n'est jamais un joueur) — celle qu'on partage ; `myRank` est celle de l'écran, robots compris. */
+  private get rangDesJoueurs(): { rank: number; participants: number } | null {
+    const b = this.serverBoard;
+    return b?.me ? { rank: b.me.rank, participants: b.participants } : null;
+  }
+
   shareLine(): string | null {
     if (!this.best) return null;
-    const r = this.myRank;
+    const r = this.robots ? this.rangDesJoueurs : this.myRank;
     return salonShareLine(this.label, this.best.ms, r?.rank, r?.participants);
   }
 
@@ -316,7 +325,9 @@ export class SalonController {
   }
 
   renderBoard(): void {
-    if (this.dom) renderSalonBoard(this.dom.board, this.board, this.label, this.spectator ? undefined : watchHref(location.search));
+    // Revoir le meilleur tour : celui du serveur, donc d'un vrai joueur — jamais proposé quand un robot est premier ou qu'aucun joueur n'a de temps (lot T-SR).
+    const unVrai = (this.serverBoard?.rows.length ?? 0) > 0 && !this.board?.rows[0]?.robot;
+    if (this.dom) renderSalonBoard(this.dom.board, this.board, this.label, this.spectator || !unVrai ? undefined : watchHref(location.search));
     if (this.dom && this.lastError && !this.board) renderSalonBoardError(this.dom.board, this.lastError);
   }
 
@@ -352,11 +363,11 @@ export class SalonController {
     this.pushGhosts(entries);
   }
 
-  // --- Les robots du Live Lobby (lot TCG6) ------------------------------------------------------------------------------
+  // --- Les robots du Salon : Du Jour et Live Lobby (lots TCG6 et T-SR) ------------------------------------------------------------------------------
 
   /** Le prénom du robot dans la langue courante : « Robot Apex » / “Bot Apex”. */
   private nomRobot(def: DefRobot): string {
-    return t("lobby.robot.nom", { nom: def.nom });
+    return t("salon.robot.nom", { nom: def.nom });
   }
 
   /** Les robots à montrer avec ce classement de joueurs (leur course est prête) : de quoi remplir la piste jusqu'à 5 voitures. */
@@ -364,7 +375,7 @@ export class SalonController {
     return ROBOTS.slice(0, robotsAMontrer(pickGhostRefs(board).length)).filter((r) => this.robotRuns.has(r.slot));
   }
 
-  /** Le classement tel qu'on le montre : celui du serveur, plus les robots quand le Live Lobby est là. */
+  /** Le classement tel qu'on le montre : celui du serveur, plus les robots du Salon (lot T-SR : Du Jour aussi ; jamais pour un spectateur). */
   private vue(b: SalonBoard): SalonBoard {
     if (!this.robots) return b;
     const courses = new Map<number, CourseRobot>([...this.robotRuns].map(([slot, c]) => [slot, c]));
@@ -379,6 +390,7 @@ export class SalonController {
   /** Calcule, une course à la fois (fil de travail), les robots de la session ; chaque robot prêt entre au classement et à la piste. */
   async loadRobots(session: number): Promise<void> {
     if (!this.robots) return;
+    ajouterTextes({ fr: ROBOTS_FR, en: ROBOTS_EN }); // le nom « Robot Apex » / “Bot Apex” : avec le Salon, jamais au premier écran (lot T-SR)
     for (const def of ROBOTS) {
       const run = await this.engine.robotRun(session, def.slot).catch(() => null);
       if (session !== this.session) return;
@@ -564,7 +576,10 @@ export class SalonController {
     if (!this.dom || !old) return;
     this.podiumShown = Math.max(0, Math.ceil(secondsLeft));
     const mine = old.board?.me && old.best ? { ms: old.board.me.ms, rank: old.board.me.rank, participants: old.board.participants } : null;
-    const line = mine ? salonShareLine(old.label, mine.ms, mine.rank, mine.participants) : null;
+    // La ligne à partager compte les vrais joueurs seulement (lot T-SR : un robot n'est pas un participant qu'on annonce à ses amis).
+    const reels = this.robots && old.board?.me ? old.board.rows.filter((r) => !r.robot) : null;
+    const rangReel = reels && old.board?.me ? reels.findIndex((r) => r.mine) + 1 : 0;
+    const line = mine ? salonShareLine(old.label, mine.ms, reels && rangReel > 0 ? rangReel : mine.rank, reels ? reels.length : mine.participants) : null;
     renderPodium(this.dom.podium, {
       label: old.label,
       board: old.board,
@@ -586,13 +601,18 @@ export class SalonController {
  * classement. Renvoie une erreur lisible si le Salon n'est pas joignable : le jeu retombe alors sur le circuit du jour.
  */
 export async function bootSalon(opts: SalonOptions): Promise<SalonController | SalonBootError> {
-  // Lot TCG6 : le Live Lobby de CrazyGames — l'option `salonRobots` (`VITE_SALON_ROBOTS=1`, le futur build) ou l'adresse d'essai `?robots` : des robots complètent la piste et l'écran prend
-  // l'habillage de Daily Track (`lobby.ts`, chargé avant tout texte du Salon : il le renomme). Éteint sur Du Jour : son Salon ne change pas. Décidé ici, pas dans `main.ts` (premier chargement).
+  // Lot TCG6 : le Live Lobby de CrazyGames — `VITE_SALON_ROBOTS=1` (le build CrazyGames) ou l'adresse d'essai `?robots` : l'écran prend l'habillage de Daily Track (`lobby.ts`, chargé avant tout
+  // texte du Salon : il le renomme). Lot T-SR : **les robots, eux, roulent aussi sur Du Jour** (`robotsActifs` : sauf spectateur et `?sansRobots`), avec l'habillage de Du Jour (`salonUi.ts`) ;
+  // l'habillage du Live Lobby reste à CrazyGames. Décidé ici, pas dans `main.ts` (premier chargement).
   const params = new URLSearchParams(opts.search);
-  const robots = ((import.meta.env.VITE_SALON_ROBOTS as string | undefined) === "1" || params.has("robots")) && !opts.spectator;
-  const peau = robots ? (await import("./lobby")).monterLobby(iconeRobot) : null;
-  // Un essai court (`?robots&salonMinutes=N`, sans `?api=`, hors production) tourne sur la démonstration : avec un vrai serveur la durée d'une session vient du serveur.
-  const base = robots && params.has("salonMinutes") && !params.has("api") && !isRestricted(opts.search) ? DEMO_BASE : opts.base;
+  const lobby = ((import.meta.env.VITE_SALON_ROBOTS as string | undefined) === "1" || params.has("robots")) && !opts.spectator;
+  const robots = robotsActifs(opts.search, !!opts.spectator, lobby, isRestricted(opts.search));
+  // Un essai court (`?salonMinutes=N`, sans `?api=`, hors production) tourne sur la démonstration, sans joueurs fictifs (les robots tiennent ce rôle), **même sans serveur configuré** (un aperçu, un
+  // test) : avec un vrai serveur la durée d'une session vient du serveur. `?api=demo` garde ses joueurs fictifs sur Du Jour (les robots n'y complètent la piste que s'il en manque).
+  const essaiCourt = robots && params.has("salonMinutes") && !params.has("api") && !isRestricted(opts.search);
+  const base = essaiCourt ? DEMO_BASE : opts.base;
+  if (!base) return { error: t("salon.boot.sansServeur") }; // sans serveur : le circuit du jour, avant tout habillage
+  const peau = lobby ? (await import("./lobby")).monterLobby(iconeRobot) : null;
   const demo = base === DEMO_BASE;
   const clock = new SalonClock();
   let sessionMs = sessionMsFromParams(opts.search);
@@ -610,7 +630,7 @@ export async function bootSalon(opts: SalonOptions): Promise<SalonController | S
       clock,
       sessionMs,
       engine,
-      sansPilotes: peau !== null, // lot TCG6 : au Live Lobby, ce sont les robots qui remplissent la piste, pas des joueurs fictifs
+      sansPilotes: peau !== null || essaiCourt, // lots TCG6 et T-SR : au Live Lobby et à l'essai court, ce sont les robots qui remplissent la piste, pas des joueurs fictifs
       // Le circuit d'une session se génère une seule fois ; le contrôleur et la démonstration partagent le même cache.
       circuit: (s) => (controller ? controller.circuitFor(s) : (cache.get(s) ?? cache.set(s, engine.circuit(s)).get(s)!)),
     });
@@ -627,7 +647,7 @@ export async function bootSalon(opts: SalonOptions): Promise<SalonController | S
   if (!circuit) return { error: t("salon.boot.circuit") };
   controller = new SalonController(api, engine, clock, sessionMs, circuit, demo);
   controller.spectator = !!opts.spectator;
-  controller.robots = peau !== null;
+  controller.robots = robots;
   controller.peau = peau;
   controller.stats.mainThreadGenerations = bootGenerations;
   // Premier classement et premiers fantômes avant le départ (2,5 s au plus : le Salon démarre même si le serveur traîne). Lot TCG6 : les robots se calculent en même temps.

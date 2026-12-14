@@ -1,7 +1,7 @@
 import { mixSeed } from "@cdj/sim";
 import type { SalonBoard, SalonRow } from "./salonApi";
 
-// Lot TCG6 — **les robots du Live Lobby** (option `salonRobots`, `?robots`) : quand il y a peu de monde, de bons fantômes remplissent le Salon jusqu'à 5 voitures en piste. Ce sont de
+// Lot TCG6 — **les robots du Live Lobby** (option `salonRobots`, active sur Du Jour et au Live Lobby) : quand il y a peu de monde, de bons fantômes remplissent le Salon jusqu'à 5 voitures en piste. Ce sont de
 // vraies courses du pilote automatique (`runFictional`, `salonJobs.ts`) sur le circuit de la session, à plusieurs réglages, **calculées par le jeu** (le fil de travail du Salon) : tout vient
 // du seul numéro de session, donc deux joueurs voient les mêmes robots, et le serveur n'en sait rien (**aucun robot n'est jamais envoyé ni demandé au serveur**). Un robot est
 // toujours marqué (nom de robot, icône) : on ne le fait jamais passer pour un joueur. Logique pure et testée (`test/salonRobots.test.ts`) ; aucun import du pilote : ce fichier est léger.
@@ -26,6 +26,16 @@ export const ROBOTS: readonly DefRobot[] = [
   { slot: 3, nom: "Drift", niveau: 0.45 },
   { slot: 4, nom: "Nitro", niveau: 0.76 },
 ];
+
+/**
+ * Lot T-SR — **les robots roulent aussi sur Du Jour** : l'option `salonRobots` est active partout, sauf pour un spectateur (`?watch=`, jamais de robots) et quand l'adresse d'essai
+ * `?sansRobots` les coupe (les e2e qui comptent les vrais joueurs ; hors production seulement, comme tout outil d'essai (`isRestricted`) : en production le paramètre est ignoré). Le Live Lobby de
+ * CrazyGames (`lobby`) a toujours ses robots. Pur et testé.
+ */
+export function robotsActifs(search: string, spectateur: boolean, lobby: boolean, restreint: boolean): boolean {
+  if (spectateur) return false;
+  return lobby || restreint || !new URLSearchParams(search).has("sansRobots");
+}
 
 /** Voitures en piste, fantômes des autres joueurs et robots ensemble (`MAX_GHOSTS`, `salon.ts`). */
 export const VOITURES_EN_PISTE = 5;

@@ -14,7 +14,7 @@ const SESSION_MS = 180_000; // SALON_MINUTES=3 : de la marge pour deux courses c
 // Lot R17 : le délai du test suit la session choisie (`test.setTimeout` dans le test) : du travail après le début de la session (deux courses et la bascule : ≈ 190 s mesurés,
 // 420 s de marge), plus l'attente de ce début, mesurée sur l'horloge du serveur.
 const TRAVAIL_MS = 420_000;
-const url = `/?mode=salon&api=${encodeURIComponent(API)}&debug&timescale=6`;
+const url = `/?mode=salon&api=${encodeURIComponent(API)}&sansRobots&debug&timescale=6`;
 
 async function device(browser: Browser, name: string): Promise<Page> {
   const context = await newClockedContext(browser, { viewport: { width: 1000, height: 560 } });
