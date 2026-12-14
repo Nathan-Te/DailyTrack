@@ -111,7 +111,7 @@ test("aucune adresse ne porte l'identifiant du joueur : course du jour, Salon, r
   }
 
   // --- Le Salon : l'heure, le classement, les fantômes (Bob a un temps dans cette session) --------------------------------------------------
-  await page.goto(`/?mode=salon&debug&api=${encodeURIComponent(API)}`);
+  await page.goto(`/?mode=salon&debug&sansRobots&api=${encodeURIComponent(API)}`);
   await page.waitForFunction(() => window.__cdj?.salon?.trackId, undefined, { timeout: 60_000 });
   await page.evaluate(() => window.__cdj.salon!.refresh());
   await expect.poll(() => watching.seen.some((s) => routeOf(s.url) === "salon/ghosts"), { timeout: 60_000 }).toBe(true);

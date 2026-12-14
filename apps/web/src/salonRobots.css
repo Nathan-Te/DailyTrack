@@ -1,0 +1,13 @@
+/* Lot T-SR — les robots du Salon, sur Du Jour comme au Live Lobby de CrazyGames : un robot n'est jamais pris pour un joueur. Chargé avec le Salon (`salonMode.ts`), jamais au premier écran.
+   Une icône devant son nom, un nom qui dit « Robot … » (ni la couleur ni l'icône ne sont seules à le dire), en italique et atténué ; le trait en pointillé de l'étiquette 3D se retrouve ici.
+   Valeurs : jetons seulement (test apps/web/test/interface.test.ts). */
+.salon-robot {
+  flex: none;
+  margin-right: 4px;
+  vertical-align: -2px;
+  color: var(--track-texte-doux);
+}
+.ligne--robot .ligne__nom {
+  font-style: italic;
+  color: var(--track-texte-doux);
+}

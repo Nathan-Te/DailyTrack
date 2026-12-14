@@ -2,8 +2,6 @@
 // `ajouterTextes`), jamais au premier écran de Du Jour ; réuni à la zone « salon » pour les tests et le relevé des traductions (`catalogue.salon.ts`). Le Salon s'y appelle
 // « Live Lobby » (le nom de la tuile du menu) : `lobby.ts` met ces textes à la place de ceux du Salon (`salon.titre`…), comme le menu renomme « Accueil de Track ».
 export const fr = {
-  // Les robots : un nom de robot, toujours (le jeu ne fait jamais passer un robot pour un joueur).
-  "lobby.robot.nom": "Robot {nom}",
   // Le chrono de la session (plaque du haut) et le podium
   "lobby.live": "LIVE",
   "lobby.compte": "Fin de session dans",
