@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Daily Track — la campagne dans le menu (maquettes, lot MQ1)</title>
+<style>
+@font-face { font-family: "BC"; font-weight: 600; font-style: normal; src: url(@@police:barlow-condensed-latin-600-normal@@) format("woff2"); }
+@font-face { font-family: "BC"; font-weight: 700; font-style: italic; src: url(@@police:barlow-condensed-latin-700-italic@@) format("woff2"); }
+@font-face { font-family: "BC"; font-weight: 800; font-style: italic; src: url(@@police:barlow-condensed-latin-800-italic@@) format("woff2"); }
+:root {
+  --asphalte: #1E1B19; --coque: #3A3430; --coque2: #2A2522; --texte: #F4EFE6; --doux: #CFC6BA; --pale: #8F857A;
+  --livree: #E8552D; --livree-texte: #FF8A5C; --livree-ombre: #8E2E14; --creme: #EDE3CF;
+  --bronze: #C07A42; --argent: #C3C5C8; --or: #E2AE22; --diamant: #5FD0F0; --vert: #35C46A;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: #12100F; color: var(--texte); font-family: "BC", "Barlow Condensed", "Arial Narrow", sans-serif; }
+
+/* ---------- La barre de la maquette (hors écrans du jeu) ---------- */
+.barre { position: sticky; top: 0; z-index: 50; display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; padding: 10px 16px; background: #0B0A09ee; border-bottom: 2px solid var(--livree); }
+.barre h1 { margin: 0 10px 0 0; font: 800 italic 22px/1 "BC"; }
+.barre h1 small { display: block; font: 600 12px/1.2 "BC"; color: var(--doux); letter-spacing: .04em; text-transform: uppercase; }
+.groupe { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; }
+.groupe > span { font: 600 12px "BC"; color: var(--doux); text-transform: uppercase; margin-right: 4px; }
+.barre button { border: 0; color: var(--texte); background: var(--coque); padding: 6px 10px; border-radius: 6px; font: 700 italic 15px "BC"; cursor: pointer; }
+.barre button[aria-pressed="true"] { background: var(--livree); color: #fff; }
+main { padding: 18px 16px 60px; }
+.ecran-bloc { margin: 0 auto 40px; max-width: 1500px; }
+.ecran-bloc > h2 { font: 800 italic 28px/1.1 "BC"; margin: 0 0 4px; }
+.ecran-bloc > h2 b { color: var(--livree-texte); margin-right: 8px; }
+.cadres { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start; }
+.cadre-legende { font: 600 13px "BC"; color: var(--doux); margin: 0 0 4px; text-transform: uppercase; letter-spacing: .05em; }
+.boite { overflow: hidden; border-radius: 14px; box-shadow: 0 0 0 3px #2b2724, 0 10px 30px #0008; }
+.etats { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 8px; }
+.etats button { border: 0; color: var(--texte); background: var(--coque); padding: 5px 10px; border-radius: 6px; font: 700 italic 15px "BC"; cursor: pointer; }
+.etats button[aria-pressed="true"] { background: var(--creme); color: var(--asphalte); }
+.notes { margin: 12px 0 0; padding: 12px 16px; background: #1b1816; border-left: 4px solid var(--livree); border-radius: 8px; font: 600 15px/1.45 "BC"; color: var(--doux); max-width: 1440px; }
+.notes b { color: var(--texte); } .notes ul { margin: 4px 0 0; padding-left: 18px; }
+.notes .neuf { color: var(--livree-texte); } .notes .existe { color: var(--vert); }
+.notes img { width: 360px; border-radius: 8px; float: right; margin: 0 0 8px 14px; }
+body.capture .barre, body.capture .notes, body.capture .cadre-legende, body.capture .ecran-bloc > h2, body.capture .etats { display: none; }
+body.capture main { padding: 0; } body.capture .boite { border-radius: 0; box-shadow: none; }
+
+/* ---------- Le cadre d'un écran : 1440 × 900 (ordinateur) ou 844 × 390 (téléphone paysage) ---------- */
+.frame { position: relative; overflow: hidden; width: 1440px; height: 900px; font-size: 16px; background: #2f6fd0; user-select: none; transform-origin: 0 0; }
+.frame.tel { width: 844px; height: 390px; font-size: 8.4px; }
+/* Le décor du menu, deux fois plus large que l'écran : il glisse comme la caméra du jeu. */
+.decor { position: absolute; top: 0; height: 100%; width: 200%; left: -50%; background: center / 100% 100% no-repeat; transform-origin: 55.5% 60%; transition: left .6s cubic-bezier(.45,0,.2,1), transform .6s cubic-bezier(.45,0,.2,1), opacity .5s; }
+.pc .decor { background-image: url(@@img:menu-large-ordinateur@@); }
+.tel .decor { background-image: url(@@img:menu-large-telephone@@); }
+.frame[data-vue="campagne"] .decor, .frame.fixe-campagne .decor { left: -31%; transform: scale(1.18); }
+.frame.var-c[data-vue="campagne"] .decor { left: -40%; transform: scale(1.08); }
+.theme-fond { position: absolute; inset: 0; background: center / cover no-repeat; opacity: 0; transition: opacity .6s; }
+.frame.var-b .theme-fond.ici { opacity: 1; }
+.voile-g { position: absolute; inset: 0 auto 0 0; width: 70%; background: linear-gradient(90deg, #0b0a09b0, #0b0a0900); opacity: 0; transition: opacity .5s; pointer-events: none; }
+.frame[data-vue="campagne"] .voile-g, .fixe-campagne .voile-g { opacity: 1; }
+.voile-bas { position: absolute; inset: auto 0 0 0; height: 40%; background: linear-gradient(transparent, #0b0a09c0); pointer-events: none; }
+
+/* Médailles */
+.med { --c: var(--or); position: relative; display: inline-block; flex: 0 0 auto; width: 1.35em; height: 1.35em; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff9 0 14%, transparent 15%), var(--c); box-shadow: inset 0 -.12em 0 #0004, 0 .08em 0 #0006; vertical-align: -.25em; }
+.med.b { --c: var(--bronze); } .med.a { --c: var(--argent); } .med.o { --c: var(--or); }
+.med.x { border-radius: .15em; transform: rotate(45deg) scale(.86); --c: var(--diamant); background: linear-gradient(135deg, #fff 0 18%, transparent 19%), var(--c); }
+.med.vide { background: transparent; box-shadow: inset 0 0 0 .13em #fff4; }
+.cadenas { display: inline-block; width: 1.1em; height: 1.1em; vertical-align: -.15em; }
+
+/* ---------- Le menu (repris du jeu : lot TCG5) ---------- */
+.titre-jeu { position: absolute; left: 1.6%; top: 2%; line-height: .8; font-weight: 800; font-style: italic; text-transform: uppercase; font-size: 5.4em; transition: transform .45s cubic-bezier(.5,0,.2,1), opacity .35s; }
+.titre-jeu .serie { display: block; font-size: .46em; letter-spacing: .06em; color: #fff; }
+.titre-jeu .nom { display: block; color: var(--livree); text-shadow: .03em .05em 0 var(--livree-ombre); }
+.m-tuile { position: absolute; display: flex; align-items: center; gap: 1em; padding: 1em 1.2em; border-radius: .35em; background: #24201ee8; box-shadow: 0 .25em 0 #0007; transition: transform .45s cubic-bezier(.5,0,.2,1), opacity .35s; }
+.m-tuile .ic { flex: 0 0 3em; height: 3em; border-radius: .3em; display: grid; place-items: center; background: #0003; font-size: 1em; }
+.m-tuile h3 { margin: 0; font: 800 italic 2.1em/1 "BC"; text-transform: uppercase; }
+.m-tuile p { margin: .2em 0 0; font: 600 1.05em "BC"; color: var(--doux); }
+.m-tuile .fl { margin-left: auto; font: 800 1.6em "BC"; opacity: .7; }
+.m-tuile.campagne { left: 1.6%; top: 42%; width: 37%; background: var(--livree); box-shadow: 0 .25em 0 var(--livree-ombre); }
+.m-tuile.campagne p { color: #fff; } .m-tuile.campagne .prog { height: .35em; border-radius: 99em; background: #0004; margin-top: .45em; width: 28em; } .m-tuile.campagne .prog i { display: block; height: 100%; width: 30%; background: var(--creme); border-radius: inherit; }
+.m-tuile.jour { left: 1.6%; top: 55%; width: 37%; }
+.m-tuile.salon { right: 1.6%; top: 43%; width: 26%; } .m-tuile.garage { right: 1.6%; top: 54.5%; width: 26%; }
+.m-tuile.reglages { right: 16%; bottom: 2%; width: 12.5%; padding: .7em 1em; } .m-tuile.editeur { right: 1.6%; bottom: 2%; width: 12.5%; padding: .7em 1em; opacity: .7; }
+.m-tuile.reglages h3, .m-tuile.editeur h3 { font-size: 1.5em; } .m-tuile.reglages .ic, .m-tuile.editeur .ic { flex-basis: 2.2em; height: 2.2em; }
+.socle-gt { position: absolute; left: 50%; bottom: 2.5%; transform: translateX(-50%); text-align: center; font: 700 italic 1.1em "BC"; color: var(--creme); text-shadow: 0 .1em .3em #000; transition: opacity .3s; }
+.socle-gt b { display: block; font: 800 italic 2.2em/1 "BC"; color: #fff; }
+.frame[data-vue="campagne"] .titre-jeu, .frame[data-vue="campagne"] .m-tuile.campagne, .frame[data-vue="campagne"] .m-tuile.jour { transform: translateX(-120%); opacity: 0; }
+.frame[data-vue="campagne"] .m-tuile.salon, .frame[data-vue="campagne"] .m-tuile.garage, .frame[data-vue="campagne"] .m-tuile.reglages, .frame[data-vue="campagne"] .m-tuile.editeur { transform: translateX(130%); opacity: 0; }
+.frame[data-vue="campagne"] .socle-gt { opacity: 0; }
+.frame .clic { position: absolute; width: 4em; height: 4em; margin: -2em 0 0 -2em; border-radius: 50%; border: .3em solid #fff; opacity: 0; pointer-events: none; }
+.frame .clic.vu { animation: clic .7s ease-out; }
+@keyframes clic { from { opacity: 1; transform: scale(.3); } to { opacity: 0; transform: scale(1.6); } }
+
+/* ---------- Le panneau de la campagne (commun aux variantes) ---------- */
+.pan { position: absolute; transition: transform .5s cubic-bezier(.2,.9,.25,1) .08s, opacity .35s .08s; }
+.frame[data-vue="menu"] .pan.g { transform: translateX(-110%); opacity: 0; }
+.frame[data-vue="menu"] .pan.d { transform: translateX(110%); opacity: 0; }
+.frame[data-vue="menu"] .pan.h { transform: translateY(-120%); opacity: 0; }
+.frame[data-vue="menu"] .pan.bas { transform: translateY(120%); opacity: 0; }
+.frame[data-vue="menu"] .pan.f { opacity: 0; }
+.verre { background: #1d1a18e6; border-radius: .5em; box-shadow: 0 .3em 0 #0007, 0 0 0 .08em #ffffff14 inset; }
+.entete { display: flex; align-items: center; gap: 1em; }
+.retour { flex: 0 0 auto; width: 3em; height: 3em; border-radius: .4em; display: grid; place-items: center; background: var(--coque); font: 800 2em/1 "BC"; color: var(--creme); }
+.retour small { display: none; }
+.entete h2 { margin: 0; font: 800 italic 2.6em/1 "BC"; text-transform: uppercase; }
+.compte { margin-left: auto; text-align: right; }
+.compte .chiffre { font: 800 italic 2em/1 "BC"; } .compte .chiffre small { font-size: .55em; color: var(--doux); }
+.compte .barre-p { width: 13em; height: .45em; border-radius: 99em; background: #0006; margin: .35em 0 .3em auto; overflow: hidden; } .compte .barre-p i { display: block; height: 100%; background: linear-gradient(90deg, var(--livree), var(--or)); border-radius: inherit; }
+.compte .medailles { display: flex; gap: .7em; justify-content: flex-end; font: 700 1.05em "BC"; color: var(--doux); } .compte .medailles span { display: inline-flex; align-items: center; gap: .3em; }
+.compte .medailles .med { font-size: .85em; }
+
+/* Le détail d'un circuit */
+.detail h4 { margin: 0; font: 700 1em "BC"; color: var(--doux); text-transform: uppercase; letter-spacing: .06em; }
+.detail h3 { margin: .1em 0 .1em; font: 800 italic 2.4em/1 "BC"; text-transform: uppercase; }
+.detail h3 .num { color: var(--livree-texte); margin-right: .25em; }
+.detail .lignes { display: grid; gap: .25em; margin: .7em 0; }
+.detail .ligne { display: flex; align-items: center; gap: .6em; padding: .35em .6em; border-radius: .35em; background: #0003; font: 700 1.25em "BC"; }
+.detail .ligne .t { margin-left: auto; font-variant-numeric: tabular-nums; }
+.detail .ligne.gagnee { color: var(--pale); } .detail .ligne.gagnee .t { text-decoration: line-through; text-decoration-thickness: .08em; }
+.detail .ligne.visee { background: #E8552D33; box-shadow: inset 0 0 0 .1em var(--livree); } .detail .ligne.visee::after { content: attr(data-visee); font: 700 .7em "BC"; color: var(--livree-texte); text-transform: uppercase; }
+.detail .moi { display: flex; gap: .8em; }
+.detail .moi > div { flex: 1; padding: .45em .6em; border-radius: .35em; background: #0004; }
+.detail .moi small { display: block; font: 700 .85em "BC"; color: var(--doux); text-transform: uppercase; letter-spacing: .05em; }
+.detail .moi b { font: 800 italic 1.6em/1.1 "BC"; font-variant-numeric: tabular-nums; }
+.detail .moi .lien { font: 700 .9em "BC"; color: var(--livree-texte); text-decoration: underline; }
+.detail .ferme { margin: .7em 0 0; padding: .6em .8em; border-radius: .35em; background: #0005; font: 700 1.2em/1.2 "BC"; color: var(--doux); display: flex; gap: .6em; align-items: center; }
+.jouer { display: flex; align-items: center; justify-content: center; gap: .5em; padding: .45em 1em; border-radius: .35em; background: var(--livree); color: #fff; box-shadow: 0 .2em 0 var(--livree-ombre); font: 800 italic 2.6em/1 "BC"; text-transform: uppercase; }
+.jouer small { font: 700 .45em "BC"; font-style: normal; background: #0003; padding: .2em .5em; border-radius: .3em; }
+.jouer.non { background: var(--coque); box-shadow: 0 .2em 0 #0007; color: var(--pale); }
+.jouer.vivant { animation: souffle 1.6s ease-in-out infinite; }
+@keyframes souffle { 50% { box-shadow: 0 .2em 0 var(--livree-ombre), 0 0 1.2em #E8552Daa; } }
+.v-suivante { display: flex; align-items: center; gap: .8em; padding: .5em .7em; }
+.v-suivante .img { flex: 0 0 7.5em; height: 4.2em; border-radius: .35em; background-color: #0004; background-position: center; background-size: cover; }
+.v-suivante small { display: block; font: 700 .9em "BC"; color: var(--doux); text-transform: uppercase; letter-spacing: .05em; }
+.v-suivante b { display: block; font: 800 italic 1.7em/1 "BC"; text-transform: uppercase; }
+.v-suivante span { font: 600 1.05em "BC"; color: var(--creme); }
+.v-suivante .petite-barre { height: .35em; border-radius: 99em; background: #0006; margin-top: .3em; width: 11em; overflow: hidden; } .v-suivante .petite-barre i { display: block; height: 100%; background: var(--creme); }
+.voiture-img-evolution { background-image: url(@@tcg0:voiture-evolution@@); } .voiture-img-roadster { background-image: url(@@tcg0:voiture-roadster@@); } .voiture-img-proto { background-image: url(@@tcg0:voiture-proto@@); } .voiture-img-monoplace { background-image: url(@@tcg0:voiture-monoplace@@); }
+.annonce { position: absolute; display: flex; align-items: center; gap: 1em; padding: .8em 1.2em; border-radius: .5em; background: linear-gradient(100deg, var(--or), #f4cf5a); color: var(--asphalte); box-shadow: 0 .3em 0 #7a5a0c, 0 0 2em #E2AE2277; animation: arrive .6s cubic-bezier(.2,1.5,.4,1); }
+.annonce b { display: block; font: 800 italic 2em/1 "BC"; text-transform: uppercase; } .annonce span { font: 700 1.2em "BC"; }
+.annonce .btn { margin-left: auto; padding: .4em .9em; border-radius: .35em; background: var(--asphalte); color: var(--creme); font: 800 italic 1.4em "BC"; text-transform: uppercase; }
+.annonce .coupe { font-size: 3em; line-height: 1; }
+@keyframes arrive { from { transform: translateY(-1em) scale(.9); opacity: 0; } }
+
+/* Tuile de circuit (variante A : la grille) */
+.grille { display: grid; gap: .45em; }
+.rang { display: grid; grid-template-columns: 11.5em repeat(5, 1fr); gap: .45em; align-items: stretch; }
+.rang .coupe-c { position: relative; display: flex; flex-direction: column; justify-content: center; padding: .35em .7em .35em 1em; border-radius: .35em; background: #0004; overflow: hidden; }
+.rang .coupe-c::before { content: ""; position: absolute; inset: 0 auto 0 0; width: .45em; background: var(--tc); }
+.rang .coupe-c small { font: 700 .85em "BC"; color: var(--doux); text-transform: uppercase; letter-spacing: .05em; }
+.rang .coupe-c b { font: 800 italic 1.35em/1 "BC"; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tel .rang .coupe-c b { font-size: 1.15em; }
+.rang .coupe-c .cm { position: absolute; right: .5em; top: .35em; font: 700 .9em "BC"; color: var(--doux); }
+.rang.fermee .coupe-c b, .rang.fermee .coupe-c small { color: var(--pale); }
+.tc { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .2em; min-height: 4.5em; border-radius: .35em; background: #ffffff10 center / cover; font: 800 italic 1.25em/1 "BC"; overflow: hidden; }
+.tc::before { content: ""; position: absolute; inset: 0; background: #12100fb8; }
+.tc > * { position: relative; }
+.tc.fini::before { background: #12100f90; }
+.tc.ferme { color: var(--pale); } .tc.ferme::before { background: #12100fe6; }
+.tc.cours { box-shadow: inset 0 0 0 .14em var(--livree); animation: cours 1.4s ease-in-out infinite; }
+@keyframes cours { 50% { box-shadow: inset 0 0 0 .14em var(--livree), 0 0 .9em #E8552Daa; } }
+.tc.choisi { box-shadow: inset 0 0 0 .16em #fff; }
+.tc.cours.choisi { box-shadow: inset 0 0 0 .16em #fff, 0 0 .9em #E8552D; }
+.tc .med { font-size: 1.05em; }
+.tc.neuf { animation: neuf 1.2s ease-out 2; }
+@keyframes neuf { 30% { box-shadow: inset 0 0 0 .16em var(--or), 0 0 1.4em var(--or); } }
+.th-campagne { --tc: #7DA84B; } .th-stade { --tc: #3F7FD8; } .th-rallye { --tc: #D59A4A; } .th-nuit { --tc: #6E5BD8; } .th-ville { --tc: #9AA4B0; } .th-banquise { --tc: #BFE6F2; } .th-canyon { --tc: #D2622F; } .th-col { --tc: #E9F1F4; }
+.img-campagne { background-image: url(@@img:theme-campagne@@); } .img-stade { background-image: url(@@img:theme-stade@@); } .img-rallye { background-image: url(@@img:theme-rallye@@); } .img-nuit { background-image: url(@@img:theme-nuit@@); }
+.img-ville { background-image: url(@@img:theme-ville@@); } .img-banquise { background-image: url(@@img:theme-banquise@@); } .img-canyon { background-image: url(@@img:theme-canyon@@); } .img-col { background-image: url(@@img:theme-col@@); }
+
+/* Variante A : la grille (8 coupes × 5 circuits), la GT à droite */
+.var-a .pan-grille { left: 1.6%; top: 2.5%; bottom: 2.5%; width: 59%; padding: 1.1em 1.3em; display: flex; flex-direction: column; gap: .9em; }
+.var-a .pan-grille .grille { flex: 1; min-height: 0; grid-template-rows: repeat(8, minmax(0, 1fr)); }
+.var-a .tc { min-height: 0; }
+.var-a .pan-detail { right: 1.6%; top: 2.5%; width: 34%; padding: 1em 1.2em; }
+.var-a .pan-jouer { right: 1.6%; bottom: 2.5%; width: 34%; display: grid; gap: .6em; }
+.tel.var-a .pan-grille { padding: .7em .8em; gap: .5em; width: 58%; }
+.tel.var-a .rang { grid-template-columns: 10.5em repeat(5, 1fr); gap: .35em; } .tel .grille { gap: .35em; }
+.tel .tc { min-height: 0; font-size: 1.15em; }
+.tel.var-a .pan-detail { width: 37%; padding: .7em .9em; } .tel.var-a .pan-jouer { width: 37%; }
+.tel .detail .lignes { margin: .4em 0; gap: .2em; } .tel .detail .ligne { padding: .2em .5em; font-size: 1.15em; }
+.tel .detail h3 { font-size: 2em; }
+.tel .v-suivante { display: none; }
+.tel .pan-jouer .jouer { font-size: 2.6em; }
+
+/* Variante B : les coupes en cartes, le décor de la coupe derrière */
+.var-b .pan-coupes { left: 1.6%; right: 1.6%; top: 14.5%; display: grid; grid-template-columns: repeat(8, 1fr); gap: .7em; }
+.carte { position: relative; height: 10em; border-radius: .45em; background: center / cover; overflow: hidden; box-shadow: 0 .25em 0 #0008; }
+.carte::after { content: ""; position: absolute; inset: 0; background: linear-gradient(#0000 30%, #0b0a09e6); }
+.carte > div { position: absolute; left: .6em; right: .6em; bottom: .5em; z-index: 1; }
+.carte small { font: 700 .85em "BC"; color: var(--doux); text-transform: uppercase; letter-spacing: .05em; }
+.carte b { display: block; font: 800 italic 1.3em/1 "BC"; text-transform: uppercase; }
+.carte .meds { display: flex; gap: .2em; margin-top: .3em; } .carte .meds .med { font-size: .75em; }
+.carte.fermee { filter: grayscale(.9) brightness(.55); }
+.carte.fermee .cad { position: absolute; z-index: 1; top: .5em; right: .5em; }
+.carte.choisie { outline: .22em solid #fff; transform: translateY(-.4em); }
+.var-b .pan-haut { left: 1.6%; right: 1.6%; top: 2.5%; padding: .8em 1.1em; }
+.var-b .pan-circuits { left: 1.6%; bottom: 2.5%; width: 62%; display: grid; grid-template-columns: repeat(5, 1fr); gap: .7em; }
+.var-b .pan-circuits .tc { min-height: 9em; font-size: 1.5em; background-color: #1d1a18; }
+.var-b .pan-circuits .tc .nomc { font: 700 .62em/1.1 "BC"; text-transform: uppercase; color: var(--creme); text-align: center; padding: 0 .4em; }
+.var-b .pan-detail { right: 1.6%; bottom: 2.5%; width: 34%; padding: 1em 1.2em; display: grid; gap: .4em; }
+.var-b .pan-detail .lignes { grid-template-columns: 1fr 1fr; }
+.tel.var-b .pan-coupes { top: 17%; gap: .45em; } .tel .carte { height: 8.5em; } .tel .carte b { font-size: 1.1em; }
+.tel.var-b .pan-haut { padding: .45em .8em; } .tel.var-b .pan-haut h2 { font-size: 2.1em; } .tel.var-b .pan-haut .retour { width: 2.4em; height: 2.4em; }
+.tel.var-b .pan-circuits .tc { min-height: 9em; font-size: 1.25em; } .tel.var-b .pan-circuits { width: 56%; gap: .45em; }
+.tel.var-b .pan-detail { width: 40%; padding: .55em .8em; gap: .2em; } .tel.var-b .pan-detail .moi { display: none; } .tel.var-b .pan-detail .jouer { font-size: 2.1em; }
+
+/* Variante C : le panneau à la place des tuiles, la GT reste au milieu */
+.var-c .pan-cote { left: 1.6%; top: 2.5%; bottom: 2.5%; width: 33%; padding: 1em 1.2em; display: flex; flex-direction: column; gap: .7em; }
+.selecteur { display: flex; align-items: center; gap: .6em; }
+.selecteur .fl { width: 2.4em; height: 2.4em; border-radius: .35em; display: grid; place-items: center; background: var(--coque); font: 800 1.5em "BC"; }
+.selecteur .mil { flex: 1; text-align: center; }
+.selecteur .mil small { font: 700 .9em "BC"; color: var(--doux); text-transform: uppercase; letter-spacing: .05em; }
+.selecteur .mil b { display: block; font: 800 italic 1.9em/1 "BC"; text-transform: uppercase; }
+.pastilles { display: flex; justify-content: center; gap: .35em; } .pastilles i { width: 1.4em; height: .35em; border-radius: 99em; background: #fff3; } .pastilles i.f { background: var(--creme); } .pastilles i.ici { background: var(--livree); }
+.liste { display: grid; gap: .4em; }
+.lc { display: flex; align-items: center; gap: .7em; padding: .55em .7em; border-radius: .35em; background: #0004; font: 700 1.25em "BC"; }
+.lc .n { font: 800 italic 1.1em "BC"; color: var(--livree-texte); width: 2.1em; } .lc .t { margin-left: auto; color: var(--doux); font-variant-numeric: tabular-nums; }
+.lc.ferme { color: var(--pale); } .lc.ferme .n { color: var(--pale); }
+.lc.cours { box-shadow: inset 0 0 0 .12em var(--livree); } .lc.choisi { background: #ffffff1c; box-shadow: inset 0 0 0 .12em #fff; }
+.var-c .fantomes { right: 1.6%; top: 4%; width: 23%; padding: .9em 1em; }
+.var-c .fantomes h4 { margin: 0 0 .4em; font: 700 1em "BC"; color: var(--doux); text-transform: uppercase; letter-spacing: .06em; }
+.var-c .pan-jouer { right: 1.6%; bottom: 2.5%; width: 30%; display: grid; gap: .6em; }
+.tel.var-c .pan-cote { width: 40%; padding: .6em .8em; gap: .4em; } .tel .lc { padding: .3em .6em; font-size: 1.15em; } .tel .liste { gap: .25em; }
+.tel.var-c .fantomes { width: 25%; padding: .5em .7em; } .tel.var-c .pan-jouer { width: 31%; } .tel .selecteur .mil b { font-size: 1.5em; }
+.tel.var-c .pan-cote .compte, .tel.var-c .pan-cote .moi { display: none; }
+
+/* Le geste de retour */
+.geste { position: absolute; left: 1.6%; top: 50%; display: flex; align-items: center; gap: .5em; font: 800 italic 1.6em "BC"; color: #fff; text-shadow: 0 .1em .3em #000; opacity: 0; pointer-events: none; }
+.geste i { width: 3.2em; height: 3.2em; border-radius: 50%; background: #fff3; border: .15em solid #fff; }
+.geste.vu { animation: balaye 1s ease-in-out; }
+@keyframes balaye { 0% { opacity: 0; transform: translateX(0); } 20% { opacity: 1; } 100% { opacity: 0; transform: translateX(10em); } }
+.pc .geste .doigt, .tel .geste .clavier { display: none; }
+.legende-anim { position: absolute; left: 50%; top: 1.2em; transform: translateX(-50%); padding: .45em 1em; border-radius: 99em; background: #0b0a09d0; font: 700 1.2em "BC"; color: var(--creme); white-space: nowrap; z-index: 5; }
+.capture .legende-anim { display: none; }
+.frise { position: absolute; left: 50%; bottom: 1.2em; transform: translateX(-50%); display: flex; gap: .3em; z-index: 5; }
+.frise span { padding: .3em .7em; border-radius: .3em; background: #0b0a09c0; font: 700 1em "BC"; color: var(--pale); }
+.frise span.ici { background: var(--creme); color: var(--asphalte); }
+.capture .frise { display: none; }
+</style>
+</head>
+<body>
+<header class="barre">
+  <h1>Daily Track <small>La campagne dans le menu — maquettes du lot MQ1</small></h1>
+  <div class="groupe" id="onglets"><span>Écran</span></div>
+  <div class="groupe" id="appareils"><span>Vue</span>
+    <button data-app="pc tel" aria-pressed="true">Les deux</button><button data-app="pc">Ordinateur</button><button data-app="tel">Téléphone</button>
+  </div>
+  <div class="groupe" id="langues"><span>Langue du jeu</span><button data-l="en" aria-pressed="true">EN</button><button data-l="fr">FR</button></div>
+  <div class="groupe"><button id="rejouer">↻ Rejouer les animations</button></div>
+</header>
+<main id="scene"></main>
+
+<!-- Les écrans : un gabarit par écran (`data-variante` : a, b ou c ; `data-anim` : la transition animée ; `data-etats` : le sélecteur d'états). -->
+<template id="e1" data-titre="Du menu à la campagne, sans chargement" data-variante="a" data-anim="1"></template>
+<template id="e2" data-titre="Variante A — la grille (8 coupes × 5 circuits), la GT à droite" data-variante="a"></template>
+<template id="e3" data-titre="Variante B — les coupes en cartes, le décor de la coupe derrière" data-variante="b"></template>
+<template id="e4" data-titre="Variante C — le panneau à la place des tuiles, la GT au milieu" data-variante="c"></template>
+<template id="e5" data-titre="Les états (variante A) : verrouillé, en cours, coupe finie, campagne finie" data-variante="a" data-etats="1"></template>
+
+<template id="n1">
+  <img src="@@img:campagne-aujourdhui@@" alt="">
+  <b>Aujourd'hui</b> (à droite, capture du jeu) : la tuile Campaign ouvre <code>modeCampagne</code> par <code>import()</code>, avec son écran de chargement, puis un écran posé sur un circuit. <b class="neuf">Proposé</b> : <b>la campagne est un panneau du menu</b>, comme le Garage (lot TCG5).
+  <ul>
+    <li><b>Le geste</b> : un toucher sur Campaign. Les tuiles sortent par les côtés (0,45 s), <b>la caméra glisse vers la GT</b> qui passe à droite et grandit un peu (0,6 s, même scène, même voiture, aucun écran noir), le panneau entre par la gauche, posé sur <b>le prochain circuit</b> : « Play » est déjà sous le doigt.</li>
+    <li><b>Le retour, d'un geste</b> : le bouton ‹ en haut à gauche, glisser vers la droite depuis le bord (téléphone), B à la manette, Retour arrière au clavier. <b>Jamais Échap</b> (CrazyGames s'en sert, règle du lot TCG5). Même mouvement à l'envers.</li>
+    <li><b>Sans chargement</b> (pour le lot) : le module de la campagne, ses textes et les fantômes de la coupe en cours sont <b>préchargés quand le menu est au repos</b> (après la première image, à basse priorité) ; le circuit choisi se prépare derrière le panneau (le fil de travail, comme le Salon) ; le décor du menu reste jusqu'au départ. Si quelque chose n'est pas encore là au toucher, le panneau s'ouvre quand même et seul « Play » attend (petite roue dans le bouton).</li>
+    <li>« Play » part en course <b>depuis le menu</b> : la caméra plonge derrière la GT (le départ actuel du menu, déjà mesuré à 0,19 s sans lumière ajoutée).</li>
+  </ul>
+</template>
+<template id="n2">
+  <b class="neuf">Variante A — la grille</b>, la plus proche de Trackmania : <b>les 40 circuits d'un seul regard</b>, une ligne par coupe (nom, thème, couleur du thème, médailles de la coupe), un carré par circuit avec sa meilleure médaille ; le circuit en cours bat doucement en orange ; un circuit verrouillé est sombre avec un cadenas.
+  <ul>
+    <li>À droite, sur le ciel : <b>le circuit choisi</b> (nom, coupe, thème, <b>les quatre temps des fantômes</b> — la prochaine médaille à viser entourée, les médailles gagnées barrées —, ton meilleur temps et <b>ta place au classement du circuit</b>, avec le lien « Classement »). Sous la GT : <b>la prochaine voiture à gagner</b> (règle du lot TCG5) et <b>« Play »</b>.</li>
+    <li>En haut : <b>la progression totale</b> (circuits finis sur 40, la barre, le compte de chaque médaille).</li>
+    <li>Données <span class="existe">réelles</span> : noms des coupes et des circuits (lot TCG9), thèmes, temps des fantômes (registre, lot TCG4b). <b>Fictifs</b> : les médailles du joueur, ses temps et sa place (« #87 / 4 102 »).</li>
+    <li>Téléphone : la grille tient (carrés de 5 mm environ) ; le panneau du circuit garde les quatre temps et « Play ». Toucher un carré le choisit ; toucher deux fois, ou « Play », lance la course.</li>
+  </ul>
+</template>
+<template id="n3">
+  <b class="neuf">Variante B — les cartes</b>, plus proche de PolyTrack : <b>huit cartes de coupes</b> avec l'image de leur thème, puis <b>les cinq circuits de la coupe choisie</b> en grands carrés. <b>La caméra va vers le décor</b> : choisir une coupe fait passer le fond du menu au décor de son thème (ici, le rallye de la coupe 3), la GT y roule.
+  <ul>
+    <li>Plus désirable sur téléphone (de grandes cibles, l'envie de voir le thème suivant) ; mais <b>on ne voit qu'une coupe à la fois</b>, et le changement de décor coûte un chargement de thème (à mesurer : sinon une image fixe du thème, comme ici).</li>
+  </ul>
+</template>
+<template id="n4">
+  <b class="neuf">Variante C — le panneau à côté</b> : la campagne prend <b>la place des tuiles de gauche</b> ; la GT reste au milieu, la caméra ne bouge presque pas. Une coupe à la fois (‹ ›, et les huit pastilles), ses cinq circuits en liste ; les quatre fantômes en haut à droite, « Play » sous la GT.
+  <ul><li>Le plus sobre et le plus rapide à faire (c'est presque le menu d'aujourd'hui) ; le moins « grille de campagne ».</li></ul>
+</template>
+<template id="n5">
+  Les quatre états, sur la variante A (choisir au-dessus de l'écran) :
+  <ul>
+    <li><b>Circuit verrouillé</b> (3-5 choisi) : sombre, cadenas ; le panneau dit ce qui l'ouvre (« Finis Dry Hairpin ») ; les temps des fantômes restent visibles (l'envie), « Play » est grisé.</li>
+    <li><b>Circuit en cours</b> (3-3) : le carré bat ; pas encore de temps ; la cible est le Bronze ; « Play » respire.</li>
+    <li><b>Coupe finie</b> : la bannière d'or au retour de l'arrivée (« Coupe 3 finie ! Weasel gagnée — L'essayer »), la coupe 4 s'ouvre (ses carrés brillent deux fois), la prochaine voiture devient Gecko.</li>
+    <li><b>Campagne finie</b> : 40/40, la bannière « Campagne finie ! Toutes les coupes » ; le prochain but devient <b>les Diamants</b> (la Dragonfly à 10 Diamants), et la grille sert à repérer les médailles à améliorer.</li>
+  </ul>
+</template>
+
+<script>
+"use strict";
+const DONNEES = @@donnees@@;
+const params = new URLSearchParams(location.search);
+const etat = { ecran: Number(params.get("ecran") || 1), apps: (params.get("vue") || "pc tel").split(" "), langue: params.get("langue") || "en", etatFixe: params.get("etat"), vueFixe: params.get("v") };
+if (params.has("capture")) document.body.classList.add("capture");
+const ECRANS = 5;
+const minuteurs = [];
+const scene = document.getElementById("scene");
+
+/* ---------- Petits outils ---------- */
+function h(tag, cls, ...enfants) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  for (const k of enfants.flat()) if (k !== null && k !== undefined && k !== false) e.append(k);
+  return e;
+}
+function T(en, fr) { const s = h("span"); s.dataset.en = en; s.dataset.fr = fr; s.textContent = etat.langue === "fr" ? fr : en; return s; }
+const L = (o) => T(o.en, o.fr);
+const fois = (n, f) => Array.from({ length: n }, (_, i) => f(i));
+function fTemps(ms) {
+  const s = ms / 1000;
+  if (s < 60) return s.toFixed(3);
+  const m = Math.floor(s / 60);
+  return `${m}:${(s - m * 60).toFixed(3).padStart(6, "0")}`;
+}
+function fNombre(n) { return etat.langue === "fr" ? n.toLocaleString("fr-FR") : n.toLocaleString("en-US"); }
+function med(k) { return h("span", `med ${k ?? "vide"}`); }
+function cadenas() {
+  const s = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("class", "cadenas");
+  const p = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  p.setAttribute("fill", "currentColor"); p.setAttribute("d", "M7 10V7a5 5 0 0 1 10 0v3h1.5v11h-13V10zm2 0h6V7a3 3 0 0 0-6 0z");
+  s.append(p);
+  return s;
+}
+const MEDAILLES = ["x", "o", "a", "b"]; // Diamant, Or, Argent, Bronze
+const NOM_MED = { x: ["Diamond", "Diamant"], o: ["Gold", "Or"], a: ["Silver", "Argent"], b: ["Bronze", "Bronze"] };
+const circuit = (id) => { const [c, n] = id.split("-").map(Number); return { coupe: DONNEES[c - 1], ...DONNEES[c - 1].circuits[n - 1] }; };
+
+/* ---------- La progression du joueur (fictive) : quatre états ---------- */
+const DEPART = { "1-1": "x", "1-2": "o", "1-3": "o", "1-4": "a", "1-5": "o", "2-1": "o", "2-2": "a", "2-3": "b", "2-4": "o", "2-5": "a", "3-1": "o", "3-2": "b" };
+const TOUT = {};
+const MOTIF = ["o", "a", "x", "o", "b", "a", "o", "o", "x", "a", "b", "o", "o", "a", "x", "o", "a", "b", "o", "o", "x", "a", "o", "b", "o", "o", "a", "x", "o", "a", "b", "o", "a", "o", "x", "o", "b", "a", "o", "a"];
+DONNEES.forEach((c, i) => c.circuits.forEach((k, j) => { TOUT[k.id] = MOTIF[i * 5 + j]; }));
+const ETATS = {
+  cours: { nom: ["Circuit in progress", "Circuit en cours"], meds: DEPART, courant: "3-3", choisi: "3-3" },
+  ferme: { nom: ["Locked circuit", "Circuit verrouillé"], meds: DEPART, courant: "3-3", choisi: "3-5" },
+  coupe: { nom: ["Cup finished", "Coupe finie"], meds: { ...DEPART, "3-3": "a", "3-4": "b", "3-5": "o" }, courant: "4-1", choisi: "4-1", annonce: "coupe" },
+  fin: { nom: ["Campaign finished", "Campagne finie"], meds: TOUT, courant: null, choisi: "6-4", annonce: "fin" },
+};
+const ORDRE_ETATS = ["ferme", "cours", "coupe", "fin"];
+function ouvert(e, id) {
+  if (e.meds[id]) return true;
+  return id === e.courant;
+}
+function meilleur(e, id) {
+  const m = e.meds[id];
+  if (!m) return null;
+  const c = circuit(id), k = MEDAILLES.indexOf(m);
+  const bas = c.med[k], haut = k > 0 ? c.med[k - 1] : c.med[0] - 900;
+  return Math.round(bas - (bas - haut) * (0.25 + ((c.med[0] % 7) / 20)));
+}
+function place(e, id) {
+  const m = e.meds[id];
+  if (!m) return null;
+  const [cu] = id.split("-").map(Number);
+  const total = Math.round(4102 / (1 + (cu - 1) * 0.42));
+  const r = { x: 3, o: 87, a: 412, b: 1250 }[m];
+  return [Math.min(r + cu * 3, total - 1), total];
+}
+function compte(e) {
+  const v = Object.values(e.meds);
+  return { finis: v.length, x: v.filter((m) => m === "x").length, o: v.filter((m) => m === "o").length, a: v.filter((m) => m === "a").length, b: v.filter((m) => m === "b").length };
+}
+const VOITURE_COUPE = { 1: "rallye", 2: "fourgon", 3: "evolution", 4: "roadster", 5: "pickup", 6: "muscle", 8: "monoplace" };
+const NOMS_V = { rallye: "Badger", fourgon: "Pelican", evolution: "Weasel", roadster: "Gecko", pickup: "Armadillo", muscle: "Boar", proto: "Dragonfly", monoplace: "Sailfish" };
+function voitureSuivante(e) {
+  const k = compte(e);
+  if (k.finis === 40) return { id: "proto", cond: [`10 Diamonds · ${k.x}/10`, `10 Diamants · ${k.x}/10`], part: k.x / 10 };
+  const cu = Number((e.courant ?? "8-5").split("-")[0]);
+  for (let c = cu; c <= 8; c++) if (VOITURE_COUPE[c]) {
+    const finis = DONNEES[c - 1].circuits.filter((x) => e.meds[x.id]).length;
+    return { id: VOITURE_COUPE[c], cond: [`Finish cup ${c} · ${finis}/5`, `Finir la coupe ${c} · ${finis}/5`], part: finis / 5 };
+  }
+  return null;
+}
+
+/* ---------- Les morceaux du panneau ---------- */
+function entete(e, avecRetour = true) {
+  const k = compte(e);
+  const barre = h("div", "barre-p", h("i"));
+  barre.firstChild.style.width = `${(k.finis / 40) * 100}%`;
+  return h("div", "entete",
+    avecRetour && h("div", "retour", "‹"),
+    h("h2", null, T("Campaign", "Campagne")),
+    h("div", "compte",
+      h("div", "chiffre", String(k.finis), h("small", null, " / 40 ", T("tracks", "circuits"))),
+      barre,
+      h("div", "medailles", ...MEDAILLES.map((m) => h("span", null, med(m), String(k[m]))))));
+}
+function detail(e, id, options = {}) {
+  const c = circuit(id);
+  const m = e.meds[id], mi = m ? MEDAILLES.indexOf(m) : 4;
+  const ouv = ouvert(e, id);
+  const visee = mi > 0 ? mi - 1 : -1;
+  const lignes = h("div", "lignes", ...MEDAILLES.map((k, i) => {
+    const l = h("div", `ligne${i >= mi ? "" : " "}${m && i >= mi ? " gagnee" : ""}${ouv && i === (m ? visee : 3) ? " visee" : ""}`, med(k), T(NOM_MED[k][0], NOM_MED[k][1]), h("span", "t", fTemps(c.med[i])));
+    l.dataset.visee = etat.langue === "fr" ? "à viser" : "next";
+    return l;
+  }));
+  const best = meilleur(e, id), pl = place(e, id);
+  const enfants = [
+    h("h4", null, T(`Cup ${c.coupe.n} · `, `Coupe ${c.coupe.n} · `), L(c.coupe.nom), " · ", L(c.coupe.themeNom)),
+    h("h3", null, h("span", "num", id), L(c.nom)),
+    lignes,
+  ];
+  if (!ouv) {
+    const avant = `${id.split("-")[0]}-${Number(id.split("-")[1]) - 1}`;
+    enfants.push(h("div", "ferme", cadenas(), T(`Finish ${circuit(avant).nom.en} (${avant}) to unlock`, `Finis ${circuit(avant).nom.fr} (${avant}) pour l'ouvrir`)));
+  } else if (!options.sansMoi) {
+    enfants.push(h("div", "moi",
+      h("div", null, h("small", null, T("Your best", "Ton record")), h("b", null, best ? fTemps(best) : "—")),
+      h("div", null, h("small", null, T("Leaderboard", "Classement")), h("b", null, pl ? `#${fNombre(pl[0])}` : "—"), h("span", "lien", pl ? ` / ${fNombre(pl[1])}` : T(" finish it to rank", " finis-le pour être classé")))));
+  }
+  if (options.jouer) enfants.push(bouton(e, id));
+  return h("div", "detail", enfants);
+}
+function bouton(e, id) {
+  const ouv = ouvert(e, id);
+  const b = h("div", `jouer${ouv ? (id === e.courant ? " vivant" : "") : " non"}`, ouv ? T("Play", "Jouer") : T("Locked", "Verrouillé"), ouv && h("small", null, id));
+  return b;
+}
+function carteVoiture(e) {
+  const v = voitureSuivante(e);
+  if (!v) return null;
+  const barre = h("div", "petite-barre", h("i")); barre.firstChild.style.width = `${v.part * 100}%`;
+  return h("div", "v-suivante verre", h("div", `img voiture-img-${v.id}`), h("div", null, h("small", null, T("Next car", "Prochaine voiture")), h("b", null, NOMS_V[v.id]), h("span", null, T(v.cond[0], v.cond[1])), barre));
+}
+function tuileCircuit(e, id, classeImg = false) {
+  const m = e.meds[id], ouv = ouvert(e, id);
+  const t = h("div", `tc${m ? " fini" : ""}${!ouv ? " ferme" : ""}${id === e.courant ? " cours" : ""}${id === e.choisi ? " choisi" : ""}`);
+  if (classeImg) t.classList.add(`img-${circuit(id).coupe.theme}`);
+  if (e.neufs?.includes(id)) t.classList.add("neuf");
+  t.append(h("span", null, id), ouv ? med(m) : cadenas());
+  return t;
+}
+function annonce(e) {
+  if (e.annonce === "coupe") return h("div", "annonce", h("span", "coupe", "🏆"), h("div", null, h("b", null, T("Cup 3 finished!", "Coupe 3 finie !")), h("span", null, T("Weasel unlocked · Cup 4 is open", "Weasel gagnée · la coupe 4 est ouverte"))), h("span", "btn", T("Try it", "L'essayer")));
+  if (e.annonce === "fin") return h("div", "annonce", h("span", "coupe", "🏁"), h("div", null, h("b", null, T("Campaign finished!", "Campagne finie !")), h("span", null, T("40 / 40 tracks · every cup is yours", "40 / 40 circuits · toutes les coupes"))), h("span", "btn", T("Chase diamonds", "Viser les Diamants")));
+  return null;
+}
+
+/* ---------- Le menu (repris du jeu) ---------- */
+function menu(f) {
+  const ic = (txt) => h("div", "ic", txt);
+  const prog = h("div", "prog", h("i"));
+  f.append(
+    h("div", "titre-jeu", h("span", "serie", "Daily"), h("span", "nom", "Track")),
+    h("div", "m-tuile campagne", ic("🏆"), h("div", null, h("h3", null, T("Campaign", "Campagne")), h("p", null, T("Cup 3 · Wild Dust — track 3/5", "Coupe 3 · Poussière Folle — circuit 3/5")), prog), h("span", "fl", "›")),
+    h("div", "m-tuile jour", ic("📅"), h("div", null, h("h3", null, T("Daily Challenge", "Défi du jour")), h("p", null, T("Ice floe · new track in 03:13:22", "Banquise · nouveau circuit dans 03:13:22"))), h("span", "fl", "›")),
+    h("div", "m-tuile salon", ic("👥"), h("div", null, h("h3", null, T("Live Lobby", "Salon en direct")), h("p", null, T("12 racing now", "12 en piste"))), h("span", "fl", "›")),
+    h("div", "m-tuile garage", ic("🚗"), h("div", null, h("h3", null, "Garage"), h("p", null, T("4 / 10 cars", "4 / 10 voitures"))), h("span", "fl", "›")),
+    h("div", "m-tuile reglages", ic("⚙"), h("h3", null, T("Settings", "Réglages"))),
+    h("div", "m-tuile editeur", ic("✎"), h("h3", null, T("Editor", "Éditeur"))),
+    h("div", "socle-gt", h("b", null, "Moray"), T("Drag to spin", "Glisse pour la tourner")));
+}
+
+/* ---------- Les trois variantes ---------- */
+function varianteA(f, e) {
+  const grille = h("div", "grille", ...DONNEES.map((c) => {
+    const finis = c.circuits.filter((x) => e.meds[x.id]).length;
+    const ferme = !c.circuits.some((x) => ouvert(e, x.id));
+    return h("div", `rang th-${c.theme}${ferme ? " fermee" : ""}`,
+      h("div", "coupe-c", h("small", null, T(`Cup ${c.n} · `, `Coupe ${c.n} · `), L(c.themeNom)), h("b", null, L(c.nom)), h("span", "cm", ferme ? cadenas() : `${finis}/5`)),
+      ...c.circuits.map((x) => tuileCircuit(e, x.id)));
+  }));
+  f.append(
+    h("div", "pan g verre pan-grille", entete(e), grille),
+    h("div", "pan d verre pan-detail", detail(e, e.choisi)),
+    h("div", "pan d pan-jouer", carteVoiture(e), bouton(e, e.choisi)));
+  const a = annonce(e);
+  if (a) { a.style.cssText = "left:1.6%;top:2.5%;width:59%;z-index:3"; f.append(a); }
+}
+function varianteB(f, e) {
+  const coupeChoisie = Number(e.choisi.split("-")[0]);
+  for (const c of DONNEES) f.querySelector(".decor").after(h("div", `theme-fond img-${c.theme}${c.n === coupeChoisie ? " ici" : ""}`));
+  f.querySelector(".voile-g").style.width = "100%";
+  const coupes = h("div", "pan h pan-coupes", ...DONNEES.map((c) => {
+    const ferme = !c.circuits.some((x) => ouvert(e, x.id));
+    return h("div", `carte img-${c.theme}${ferme ? " fermee" : ""}${c.n === coupeChoisie ? " choisie" : ""}`, ferme && h("span", "cad", cadenas()),
+      h("div", null, h("small", null, T(`Cup ${c.n} · `, `Coupe ${c.n} · `), L(c.themeNom)), h("b", null, L(c.nom)), h("div", "meds", ...c.circuits.map((x) => med(e.meds[x.id])))));
+  }));
+  const c = DONNEES[coupeChoisie - 1];
+  const circuits = h("div", "pan bas pan-circuits", ...c.circuits.map((x) => { const t = tuileCircuit(e, x.id, true); t.append(h("span", "nomc", L(x.nom))); return t; }));
+  f.append(h("div", "pan h verre pan-haut", entete(e)), coupes, circuits, h("div", "pan d verre pan-detail", detail(e, e.choisi, { jouer: true })));
+}
+function varianteC(f, e) {
+  const cu = Number(e.choisi.split("-")[0]), c = DONNEES[cu - 1];
+  const past = h("div", "pastilles", ...DONNEES.map((k) => h("i", k.n < cu ? "f" : k.n === cu ? "ici" : "")));
+  const liste = h("div", "liste", ...c.circuits.map((x) => {
+    const ouv = ouvert(e, x.id), best = meilleur(e, x.id);
+    return h("div", `lc${!ouv ? " ferme" : ""}${x.id === e.courant ? " cours" : ""}${x.id === e.choisi ? " choisi" : ""}`, h("span", "n", x.id), L(x.nom), h("span", "t", best ? fTemps(best) : ouv ? "—" : ""), ouv ? med(e.meds[x.id]) : cadenas());
+  }));
+  const d = detail(e, e.choisi, { sansMoi: false });
+  d.querySelector(".lignes").remove();
+  d.querySelector("h3").remove(); d.querySelector("h4").remove();
+  const fant = detail(e, e.choisi).querySelector(".lignes");
+  f.append(
+    h("div", "pan g verre pan-cote", entete(e),
+      h("div", "selecteur", h("span", "fl", "‹"), h("div", "mil", h("small", null, T(`Cup ${cu} · `, `Coupe ${cu} · `), L(c.themeNom)), h("b", null, L(c.nom))), h("span", "fl", "›")),
+      past, liste, d),
+    h("div", "pan d verre fantomes", h("h4", null, T(`Ghosts of ${e.choisi} · `, `Fantômes du ${e.choisi} · `), L(circuit(e.choisi).nom)), h("div", "detail", fant)),
+    h("div", "pan d pan-jouer", carteVoiture(e), bouton(e, e.choisi)));
+}
+
+/* ---------- Un écran ---------- */
+function monter(f, t, nomEtat) {
+  f.replaceChildren();
+  const variante = t.dataset.variante;
+  f.className = `frame ${f.dataset.app} var-${variante}`;
+  f.append(h("div", "decor"), h("div", "voile-g"), h("div", "voile-bas"));
+  const e = { ...ETATS[nomEtat] };
+  if (nomEtat === "coupe") e.neufs = ["4-1", "4-2", "4-3", "4-4", "4-5"];
+  if (t.dataset.anim) menu(f);
+  ({ a: varianteA, b: varianteB, c: varianteC })[variante](f, e);
+  if (t.dataset.anim) {
+    f.append(h("div", "geste", h("i"), h("span", "doigt", T("Swipe back", "Glisse pour revenir")), h("span", "clavier", T("‹ Back · B · Backspace", "‹ Retour · B · Retour arrière"))), h("div", "clic"));
+  }
+}
+
+function vivant(f, t, id) {
+  const anim = Boolean(t.dataset.anim);
+  if (!anim) { f.dataset.vue = "campagne"; return; }
+  const leg = h("div", "legende-anim");
+  const frise = h("div", "frise", ...["Menu", "0,45 s", "Campaign", "‹"].map((x) => h("span", null, x)));
+  f.append(leg, frise);
+  const etapes = [
+    { vue: "menu", d: 2200, en: "The menu: the GT on the road", fr: "Le menu : la GT sur la route", i: 0 },
+    { vue: "menu", d: 700, en: "One tap on Campaign", fr: "Un toucher sur Campagne", i: 0, clic: true },
+    { vue: "campagne", d: 900, en: "Tiles slide away, the camera glides to the GT", fr: "Les tuiles s'effacent, la caméra glisse vers la GT", i: 1 },
+    { vue: "campagne", d: 3400, en: "The campaign, opened on the next track: Play is one tap away", fr: "La campagne, ouverte sur le prochain circuit : Jouer est à un toucher", i: 2 },
+    { vue: "campagne", d: 1100, en: "Back in one gesture", fr: "Le retour, d'un geste", i: 3, geste: true },
+  ];
+  const fixe = etat.vueFixe;
+  if (fixe) { f.dataset.vue = fixe; leg.remove(); frise.remove(); return; }
+  let k = 0;
+  const jouer = () => {
+    const s = etapes[k];
+    f.dataset.vue = s.vue;
+    leg.textContent = etat.langue === "fr" ? s.fr : s.en;
+    leg.dataset.en = s.en; leg.dataset.fr = s.fr;
+    frise.querySelectorAll("span").forEach((x, i) => x.classList.toggle("ici", i === s.i));
+    if (s.clic) { const c = f.querySelector(".clic"); const tu = f.querySelector(".m-tuile.campagne"); c.style.left = `${(tu.offsetLeft + tu.offsetWidth * 0.3) / f.offsetWidth * 100}%`; c.style.top = `${(tu.offsetTop + tu.offsetHeight / 2) / f.offsetHeight * 100}%`; c.classList.remove("vu"); void c.offsetWidth; c.classList.add("vu"); }
+    if (s.geste) { const g = f.querySelector(".geste"); g.classList.remove("vu"); void g.offsetWidth; g.classList.add("vu"); }
+    minuteurs.push(setTimeout(() => { k = (k + 1) % etapes.length; jouer(); }, s.d));
+  };
+  jouer();
+}
+
+/* ---------- La page ---------- */
+const onglets = document.getElementById("onglets");
+for (let i = 1; i <= ECRANS; i++) {
+  const b = document.createElement("button");
+  b.textContent = String(i);
+  b.title = document.getElementById(`e${i}`).dataset.titre;
+  b.addEventListener("click", () => { etat.ecran = i; dessiner(); });
+  onglets.append(b);
+}
+document.querySelectorAll("#appareils button").forEach((b) => b.addEventListener("click", () => { etat.apps = b.dataset.app.split(" "); dessiner(); }));
+document.querySelectorAll("#langues button").forEach((b) => b.addEventListener("click", () => { etat.langue = b.dataset.l; dessiner(); }));
+document.getElementById("rejouer").addEventListener("click", () => dessiner());
+document.addEventListener("keydown", (ev) => {
+  if (ev.key === "ArrowRight" && etat.ecran < ECRANS) { etat.ecran++; dessiner(); }
+  if (ev.key === "ArrowLeft" && etat.ecran > 1) { etat.ecran--; dessiner(); }
+});
+
+function echelle() {
+  const dispo = Math.min(window.innerWidth - 40, 1500);
+  document.querySelectorAll(".boite").forEach((b) => {
+    const f = b.firstElementChild;
+    const w = f.offsetWidth, hh = f.offsetHeight;
+    const deux = etat.apps.length === 2 && window.innerWidth > 900;
+    const cible = f.classList.contains("tel") ? (deux ? dispo * 0.4 : dispo) : (deux ? dispo * 0.58 : dispo);
+    const s = document.body.classList.contains("capture") ? 1 : Math.min(1, cible / w);
+    f.style.transform = `scale(${s})`;
+    b.style.width = `${w * s}px`;
+    b.style.height = `${hh * s}px`;
+  });
+}
+
+let etatChoisi = etat.etatFixe && ETATS[etat.etatFixe] ? etat.etatFixe : "cours";
+function dessiner() {
+  minuteurs.splice(0).forEach((m) => { clearTimeout(m); clearInterval(m); });
+  scene.replaceChildren();
+  const id = etat.ecran;
+  const t = document.getElementById(`e${id}`);
+  const bloc = h("section", "ecran-bloc", h("h2", null, h("b", null, `${id}.`), t.dataset.titre));
+  if (t.dataset.etats) {
+    const ch = h("div", "etats", ...ORDRE_ETATS.map((k) => {
+      const b = h("button", null, ETATS[k].nom[etat.langue === "fr" ? 1 : 0]);
+      b.setAttribute("aria-pressed", String(k === etatChoisi));
+      b.addEventListener("click", () => { etatChoisi = k; dessiner(); });
+      return b;
+    }));
+    bloc.append(ch);
+  }
+  const cadres = h("div", "cadres");
+  for (const app of etat.apps) {
+    const f = h("div", `frame ${app}`);
+    f.dataset.app = app;
+    monter(f, t, t.dataset.etats ? etatChoisi : "cours");
+    cadres.append(h("div", null, h("p", "cadre-legende", app === "pc" ? "Ordinateur · 1440 × 900" : "Téléphone paysage · 844 × 390"), h("div", "boite", f)));
+  }
+  bloc.append(cadres, h("div", "notes", document.getElementById(`n${id}`).content.cloneNode(true)));
+  scene.append(bloc);
+  for (const f of scene.querySelectorAll(".frame")) vivant(f, t, id);
+  onglets.querySelectorAll("button").forEach((b, i) => b.setAttribute("aria-pressed", String(i + 1 === etat.ecran)));
+  document.querySelectorAll("#appareils button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.app === etat.apps.join(" "))));
+  document.querySelectorAll("#langues button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.l === etat.langue)));
+  echelle();
+}
+window.addEventListener("resize", echelle);
+document.fonts.ready.then(dessiner);
+dessiner();
+</script>
+</body>
+</html>
