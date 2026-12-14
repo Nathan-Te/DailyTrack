@@ -62,7 +62,7 @@ export const URL_OPTIONS: readonly UrlOption[] = [
   {
     name: "fx",
     description:
-      "`off` coupe les effets visuels : éclatement à la mort, poussière, débris, confettis, traînée, tremblement d'écran (comme « Effets visuels : aucun » des Réglages, sans toucher au réglage mémorisé). Les taches restent. Affichage seulement.",
+      "`off` coupe les effets visuels : éclatement à la mort, poussière, débris, confettis, traînée, tremblement d'écran (comme « Effets visuels : aucun » des Réglages, sans toucher au réglage mémorisé). Les taches restent. Affichage seulement. Lot JCG3 : `?debug&fx` (sans valeur) ouvre le panneau de dosage des sensations — un curseur par effet, « Copier les réglages » — et rend à l'arrivée et à la mort leur ralenti, qu'un `?debug` seul coupe pour les tests ; gardé dans `jump:fx`.",
     values: ["off"],
   },
   {
@@ -204,6 +204,8 @@ export interface UrlChoices {
   pieces: boolean;
   /** Effets visuels (particules, secousses, traînée) ; `?fx=off` les coupe (pas les taches). */
   fx: boolean;
+  /** Lot JCG3 : le panneau de dosage des sensations (`?debug&fx`, sans `=off`). */
+  fxPanneau: boolean;
   /** Fantôme forcé à « caché » (`?ghost=off`, ou `?ghost=first` : seulement celui du premier). */
   ghostOff: boolean;
   /** Lot P2 : fantôme du premier forcé à « caché » (`?ghost=off` ou `?ghost=best`). */
@@ -274,6 +276,7 @@ export function readUrlOptions(search: string, restricted = false): UrlChoices {
     hitbox: debug && params.has("hitbox"),
     pieces: debug && params.get("pieces") !== "off",
     fx: params.get("fx") !== "off",
+    fxPanneau: debug && params.has("fx") && params.get("fx") !== "off",
     ghostOff: ghost === "off" || ghost === "first",
     firstGhostOff: ghost === "off" || ghost === "best",
     ghost,
@@ -315,6 +318,7 @@ function carried(from: UrlChoices, home = false): string[] {
   if (from.debug) out.push("debug");
   if (from.touch) out.push(`touch=${from.touch}`);
   if (!from.fx) out.push("fx=off");
+  else if (from.fxPanneau) out.push("fx");
   if (from.ghost) out.push(`ghost=${from.ghost}`);
   if (from.theme) out.push(`theme=${from.theme}`);
   if (!from.metronome) out.push("metronome=off");

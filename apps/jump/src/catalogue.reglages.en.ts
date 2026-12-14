@@ -19,6 +19,8 @@ export const en: Catalogues<typeof fr>["en"] = {
   "reglages.tremblement.aucun": "None",
   "reglages.mouvement": "Reduced motion",
   "reglages.mouvement.aide": "No shake, no particles, no trail; the background stops scrolling.",
+  "reglages.reduire": "Reduce effects",
+  "reglages.reduire.aide": "Fewer flashes, no zoom punch and no freeze frame; the big words and the sounds stay.",
   "reglages.effets": "Visual effects",
   "reglages.effets.normal": "Normal",
   "reglages.effets.reduit": "Reduced",

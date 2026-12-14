@@ -28,3 +28,23 @@ export const AJOUTS = {
     "cg.vie.mention": "This game keeps your times on your device.",
   },
 } as const;
+
+/**
+ * Lot JCG3 — les textes de Du Jour que ce build dit autrement (par clé, dans chaque langue ; appliqués aux catalogues `.fr.ts` / `.en.ts` de Jump seulement) :
+ * - **un classement vide ne s'affiche pas** : un message invite à faire le premier temps (« Personne n'est encore classé. La place est chaude. » disait seulement le vide) ;
+ * - **Échap n'est jamais une touche du jeu** (`echap.ts`) : les rappels de touches disent « P : pause » et ne parlent plus de quitter par Échap.
+ */
+export const ECRASEMENTS: { fr: Readonly<Record<string, string>>; en: Readonly<Record<string, string>> } = {
+  fr: {
+    "accueil.classement.vide": "Personne n'a encore de temps aujourd'hui : fais le premier !",
+    "classement.vide": "Personne n'a encore de temps aujourd'hui : fais le premier !",
+    "aide.course": "{pause} : pause",
+    "commandes.clavier.pause": "{pause} : pause",
+  },
+  en: {
+    "accueil.classement.vide": "Nobody has a time yet today: set the first one!",
+    "classement.vide": "Nobody has a time yet today: set the first one!",
+    "aide.course": "{pause}: pause",
+    "commandes.clavier.pause": "{pause}: pause",
+  },
+};

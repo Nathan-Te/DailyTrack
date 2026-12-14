@@ -1,4 +1,10 @@
 import { describe, expect, it } from "vitest";
+import { CAUSES_MORT, FX_COUPES, FX_DEFAUT, TempsVu, claque, coupDeZoom, dansOuverture, demiTonsCarillon, dosageJoueur, passageDeMorceau, serieSuivante, versLEcran, zoomDeLArrivee } from "../src/sensationsLogique";
+import { CURSEURS_FX, lireFx, texteFx } from "../src/sensationsPanneau";
+import { RECETTES, carillon } from "../src/sensationsSons";
+import { CATALOGUE_JUMP } from "../src/catalogue";
+import { readFileSync as lireFichier } from "node:fs";
+import { join as joindre } from "node:path";
 import {
   ATTEMPT_FINISHED,
   DEFAULT_JUMP_PARAMS,
@@ -378,7 +384,7 @@ function memoryStore(fail: "get" | "set" | null = null): KeyValue & { data: Map<
 describe("réglages du joueur", () => {
   it("défauts : tout actif, mouvement réduit selon le système", () => {
     // Lot I5 : `sound` (« Son : oui / non » de la pause), oui par défaut.
-    expect(defaultSettings()).toEqual({ volume: 0.8, sfx: 1, ambience: 0.7, vibration: true, shake: "normal", effects: "normal", reducedMotion: false, firstGhost: true, othersStains: true, sound: true, buttonSize: "medium" });
+    expect(defaultSettings()).toEqual({ volume: 0.8, sfx: 1, ambience: 0.7, vibration: true, shake: "normal", effects: "normal", reducedMotion: false, firstGhost: true, othersStains: true, sound: true, buttonSize: "medium", reduceFx: false });
     expect(defaultSettings(true).reducedMotion).toBe(true);
     // Lot 14 : le système demande un mouvement réduit → secousses Réduites par défaut.
     expect(defaultSettings(true).shake).toBe("reduit");
@@ -535,5 +541,184 @@ describe("effets : particules, secousse, vibrations, traînée, clignement", () 
     for (let i = 0; i < 60 * 12; i++) if (b.update(1 / 60) > 0.5) closedFrames++;
     expect(closedFrames).toBeGreaterThan(2);
     expect(closedFrames).toBeLessThan(60);
+  });
+});
+
+// Lot JCG3 — les sensations de Daily Jump : logique pure (dosage, temps vu, animations), recettes sonores, panneau `?debug&fx`, catalogues. Présentation seule : rien ici ne touche `jump-sim`.
+
+const SRC = joindre(__dirname, "../src");
+
+describe("dosage", () => {
+  it("un curseur par réglage, dans les bornes, valeurs par défaut comprises", () => {
+    expect(CURSEURS_FX.map((c) => c.reg).sort()).toEqual(Object.keys(FX_DEFAUT).sort());
+    for (const c of CURSEURS_FX) {
+      expect(FX_DEFAUT[c.reg], c.reg).toBeGreaterThanOrEqual(c.min);
+      expect(FX_DEFAUT[c.reg], c.reg).toBeLessThanOrEqual(c.max);
+      expect(FX_COUPES[c.reg], c.reg).toBeGreaterThanOrEqual(c.min);
+      expect(FX_COUPES[c.reg], c.reg).toBeLessThanOrEqual(c.max);
+    }
+  });
+
+  it("`?fx=off` coupe ce qui se voit et ce qui touche au temps, et garde les sons", () => {
+    expect(FX_COUPES.ralenti).toBe(0);
+    expect(FX_COUPES.mortGel).toBe(0);
+    expect(FX_COUPES.mortRalenti).toBe(0);
+    expect(FX_COUPES.zoomArrivee).toBe(0);
+    expect(FX_COUPES.decompte).toBe(0);
+    expect(FX_COUPES.fanfare).toBe(FX_DEFAUT.fanfare);
+    expect(FX_COUPES.sonMort).toBe(FX_DEFAUT.sonMort);
+  });
+
+  it("« Réduire les effets » : plus d'éclat, de zoom, d'image figée ni de secousse de plus ; le reste reste", () => {
+    const r = dosageJoueur(FX_DEFAUT, true);
+    for (const k of ["eclatGo", "coupGo", "flashPoint", "mortFlash", "zoomArrivee", "mortGel"] as const) expect(r[k], k).toBe(0);
+    expect(r.secousseMort).toBe(1);
+    expect(r.fanfare).toBe(FX_DEFAUT.fanfare);
+    expect(r.confettis).toBe(FX_DEFAUT.confettis);
+    expect(dosageJoueur(FX_DEFAUT, false)).toEqual(FX_DEFAUT);
+  });
+
+  it("valeurs par défaut franchement punchy", () => {
+    expect(FX_DEFAUT.saut).toBeGreaterThan(1);
+    expect(FX_DEFAUT.atterrissage).toBeGreaterThan(1);
+    expect(FX_DEFAUT.ralenti).toBeGreaterThan(0);
+    expect(FX_DEFAUT.mortGel).toBeGreaterThan(0);
+    expect(FX_DEFAUT.mortGel).toBeLessThanOrEqual(120);
+    expect(FX_DEFAUT.mortRalenti).toBeLessThanOrEqual(0.4); // la mort ne fait jamais attendre
+  });
+
+  it("le panneau relit, borne et copie dans l'ordre de FX_DEFAUT", () => {
+    expect(lireFx(null)).toEqual(FX_DEFAUT);
+    expect(lireFx("pas du json")).toEqual(FX_DEFAUT);
+    expect(lireFx(JSON.stringify({ saut: 99, ralenti: -3, confettis: "x" }))).toEqual({ ...FX_DEFAUT, saut: 3, ralenti: 0 });
+    expect(Object.keys(JSON.parse(texteFx(FX_DEFAUT)))).toEqual(Object.keys(FX_DEFAUT));
+    expect(lireFx(texteFx({ ...FX_DEFAUT, ralenti: 2 })).ralenti).toBe(2);
+  });
+});
+
+describe("animations", () => {
+  it("serie et carillon", () => {
+    expect(serieSuivante(2, true)).toBe(3);
+    expect(serieSuivante(2, false)).toBe(0);
+    expect(serieSuivante(2, null)).toBe(2);
+    expect(demiTonsCarillon(1, 2)).toBe(0);
+    expect(demiTonsCarillon(4, 2)).toBe(6);
+    expect(demiTonsCarillon(99, 5)).toBe(40);
+  });
+
+  it("claque : grand à l'apparition, à sa taille ensuite, effacé à la fin", () => {
+    expect(claque(0, 1).echelle).toBeCloseTo(1.8);
+    expect(claque(0.5, 1).echelle).toBe(1);
+    expect(claque(0.5, 1).opacite).toBe(1);
+    expect(claque(0.99, 1).opacite).toBeLessThan(0.1);
+    expect(claque(1, 1).opacite).toBe(0);
+    expect(claque(-1, 1).opacite).toBe(0);
+  });
+
+  it("coup de zoom et zoom d'arrivée : bornés, reviennent ou restent", () => {
+    expect(coupDeZoom(0, 1)).toBeCloseTo(0.9);
+    expect(coupDeZoom(0.4, 1)).toBe(1);
+    expect(coupDeZoom(0.1, 0)).toBe(1);
+    expect(zoomDeLArrivee(0, 0.2)).toBe(1);
+    expect(zoomDeLArrivee(0.25, 0.2)).toBeLessThan(1);
+    expect(zoomDeLArrivee(5, 0.2)).toBeCloseTo(0.8);
+    expect(zoomDeLArrivee(5, 0)).toBe(1);
+  });
+
+  it("passage de morceau : seulement en avançant, jamais au départ", () => {
+    expect(passageDeMorceau(-1, 0)).toEqual({ derniere: 0, fete: false });
+    expect(passageDeMorceau(0, 1)).toEqual({ derniere: 1, fete: true });
+    expect(passageDeMorceau(2, 1)).toEqual({ derniere: 2, fete: false });
+    expect(passageDeMorceau(2, 2)).toEqual({ derniere: 2, fete: false });
+  });
+
+  it("ouverture de la seconde voie et position à l'écran", () => {
+    const route = { zone: 10, entryRow: 20 };
+    expect(dansOuverture(route, 10.5, 16)).toBe(true);
+    expect(dansOuverture(route, 3, 16)).toBe(false);
+    const p = versLEcran(5, 5, { x: 5, y: 5, halfW: 8, halfH: 4.5 }, 1600, 900);
+    expect(p.px).toBeCloseTo(800);
+    expect(p.py).toBeCloseTo(450);
+  });
+
+  it("une cause de mort a son nom dans les deux langues", () => {
+    for (const l of ["fr", "en"] as const) for (const c of CAUSES_MORT) expect(CATALOGUE_JUMP[l][`fx.mort.${c}`], `${l} ${c}`).toBeTruthy();
+    for (const l of ["fr", "en"] as const) for (const k of ["fx.record", "fx.arrivee", "fx.serie", "reglages.reduire", "reglages.reduire.aide"]) expect(CATALOGUE_JUMP[l][k], `${l} ${k}`).toBeTruthy();
+  });
+});
+
+describe("temps vu : jamais la simulation", () => {
+  it("image figée puis ralenti, comptés en temps réel", () => {
+    const t = new TempsVu();
+    expect(t.echelle(0.016)).toBe(1);
+    t.figer(60);
+    t.ralentir(0.2, 0.4);
+    expect(t.actif).toBe(true);
+    let vu = 0;
+    let reel = 0;
+    while (t.actif && reel < 2) {
+      vu += t.echelle(0.016) * 0.016;
+      reel += 0.016;
+    }
+    expect(reel).toBeLessThan(0.4);
+    expect(vu).toBeLessThan(reel);
+    expect(t.echelle(0.016)).toBe(1);
+  });
+
+  it("recommencer l'éteint tout de suite", () => {
+    const t = new TempsVu();
+    t.figer(200);
+    t.ralentir(1, 0.1);
+    t.clear();
+    expect(t.actif).toBe(false);
+    expect(t.echelle(0.016)).toBe(1);
+  });
+
+  it("la plus longue des demandes et la plus lente des vitesses", () => {
+    const t = new TempsVu();
+    t.ralentir(0.5, 0.5);
+    t.ralentir(0.2, 0.3);
+    expect(t.echelle(0.01)).toBeCloseTo(0.3);
+    t.figer(0);
+    t.ralentir(0, 0.1);
+    expect(t.echelle(0.01)).toBeCloseTo(0.3);
+  });
+});
+
+describe("recettes sonores", () => {
+  it("bornées : quelques couches, courtes, à un volume raisonnable", () => {
+    expect(RECETTES.length).toBeGreaterThan(8);
+    for (const r of RECETTES) {
+      expect(r.layers.length, r.id).toBeGreaterThan(0);
+      expect(r.layers.length, r.id).toBeLessThanOrEqual(20); // la foule : une volée de 18 claquements
+      for (const l of r.layers) {
+        expect(l.dur + (l.delay ?? 0), r.id).toBeLessThanOrEqual(3);
+        expect(l.gain, r.id).toBeGreaterThan(0);
+        expect(l.gain, r.id).toBeLessThanOrEqual(0.3);
+        expect(l.freq, r.id).toBeGreaterThan(20);
+      }
+    }
+  });
+
+  it("le carillon monte avec la série", () => {
+    expect(carillon(6).layers[0]!.freq).toBeGreaterThan(carillon(0).layers[0]!.freq);
+  });
+});
+
+describe("pureté et garde-fous de source", () => {
+  const lire = (f: string) => lireFichier(joindre(SRC, f), "utf8").replace(/\/\/[^\n]*|\/\*[\s\S]*?\*\//g, "");
+
+  it("la logique pure n'importe ni Three.js ni la simulation, aucun alea ni horloge", () => {
+    for (const f of ["sensationsLogique.ts", "sensationsSons.ts"]) {
+      const code = lire(f);
+      expect(code, f).not.toMatch(/from "three"|from "@cdj\/jump-sim"|Math\.random|Date\.now|performance\.now/);
+    }
+  });
+
+  it("aucune sensation n'écrit dans la simulation ni ne crée d'élément audio", () => {
+    for (const f of ["sensations.ts", "sensationsSons.ts", "sensationsLogique.ts", "sensationsPanneau.ts"]) {
+      const code = lire(f);
+      expect(code, f).not.toMatch(/new Audio\(|createMediaElementSource|<audio|<video|innerHTML|outerHTML|insertAdjacentHTML/);
+    }
   });
 });

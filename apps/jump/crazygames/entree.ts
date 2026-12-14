@@ -2,7 +2,7 @@ import { appareilSelonLeSdk, estTelephone, fetchCrazyGames, installerLeSilence, 
 import { LANGUE_KEY, NAME_KEY, PLAYER_KEY } from "@cdj/profile";
 import { BUILD_API_URL, gameStorage } from "../src/storage";
 import "./habillage.css";
-import { fermerLaVieSurEchap } from "./echap";
+import { ecarterEchap } from "./echap";
 import { celebrerLesRecords, suivreLaPartie } from "./partie";
 
 // Lot CG0 (plateforme) — le point d'entrée du build CrazyGames de Daily Jump (`vite.crazygames.config.ts`) : il prépare ce que le jeu lit (SDK, compte, langue, identité, appareil, son) **avant** de
@@ -10,6 +10,9 @@ import { celebrerLesRecords, suivreLaPartie } from "./partie";
 const sdk = await ouvrirSdk();
 sdk?.game.loadingStart();
 const compte = await ouvrirCompte(sdk);
+
+// 0. Échap n'est jamais une touche du jeu (CrazyGames la réserve au plein écran) : retirée des événements avant que le jeu ne les lise. La pause : P et le bouton ⏸.
+ecarterEchap();
 
 // 1. Le serveur : chaque appel au serveur du jeu porte le jeton du compte ; un invité n'écrit pas.
 if (BUILD_API_URL) window.fetch = fetchCrazyGames(BUILD_API_URL, compte, window.fetch.bind(window));
@@ -38,8 +41,15 @@ reprendreLeSon();
 // Le réglage « son coupé » de CrazyGames passe avant ceux du jeu (Full Launch) : un gain maître sur la sortie de chaque contexte, installé avant que le jeu n'en ouvre un.
 suivreLeSilence(sdk, installerLeSilence());
 
+// 4b. On joue d'un seul toucher depuis le lancement : « Comment jouer » ne s'ouvre pas de lui-même au premier lancement (il reste à la demande, dans l'accueil et la pause).
+try {
+  const { markHelpSeen } = await import("../src/homeLogic");
+  if (stockage) markHelpSeen(stockage);
+} catch {
+  /* stockage refusé : l'aide s'ouvre */
+}
+
 // 5. Le jeu. **Tout ce qui lit la langue (`../src/i18n`) s'importe après les points 2 et 3** : un import statique s'évaluerait avant, avec la langue du navigateur.
-fermerLaVieSurEchap();
 await import("../src/boot");
 const { monterConnexion } = await import("./connexion");
 const { monterMention, monterVie } = await import("./vie");

@@ -1,5 +1,5 @@
 import type { Plugin } from "vite";
-import { AJOUTS } from "./textes";
+import { AJOUTS, ECRASEMENTS } from "./textes";
 
 // Lot CG0 (plateforme) — le build CrazyGames de Daily Jump ne porte aucune trace de Du Jour. Ce plugin neutralise, **à la construction de ce build seulement**,
 // les valeurs de catalogue qui nomment Du Jour, son portail, sa communauté ou ses mentions légales : la source des catalogues (celle de Du Jour) ne bouge pas.
@@ -48,12 +48,15 @@ export function nommerLeJeu(valeur: string): string {
 
 const LIGNE = /^(\s*"([^"]+)":\s*)(["'`])((?:\\.|(?!\3).)*)\3(,?\s*)$/;
 
-export function neutraliserCatalogue(source: string): string {
+export function neutraliserCatalogue(source: string, langue: "fr" | "en" | null = null): string {
+  const ecrase: Readonly<Record<string, string>> = langue ? ECRASEMENTS[langue] : {};
   return source
     .split("\n")
     .map((l) => {
       const m = LIGNE.exec(l);
       if (!m) return l;
+      // Un texte que CrazyGames dit autrement (classement vide, rappel des touches) : la valeur de `ECRASEMENTS`, quelle que soit celle de Du Jour.
+      if (m[2]! in ecrase) return `${m[1]}${JSON.stringify(ecrase[m[2]!])}${m[5]}`;
       if (!TRACES.test(m[4]!)) return CLES_NOM_DU_JEU.has(m[2]!) ? `${m[1]}${m[3]}${nommerLeJeu(m[4]!)}${m[3]}${m[5]}` : l;
       const valeur = SURCOUCHE[m[2]!] ?? "";
       return `${m[1]}${m[3]}${valeur}${m[3]}${m[5]}`;
@@ -68,7 +71,9 @@ export function neutraliserLesCatalogues(): Plugin {
     transform(code, id) {
       const chemin = id.split("?")[0]!.replace(/\\/g, "/");
       if (!/\/(packages\/ui\/src|apps\/jump\/src)\/catalogue[^/]*\.ts$/.test(chemin)) return null;
-      let sortie = neutraliserCatalogue(code);
+      // Les catalogues de Jump sont un fichier par langue (`.fr.ts`, `.en.ts`) : les `ECRASEMENTS` n'y touchent que là (les catalogues du socle mêlent les deux langues dans un fichier).
+      const dejump = /\/apps\/jump\/src\/catalogue\.[^/]*\.(fr|en)\.ts$/.exec(chemin)?.[1] as "fr" | "en" | undefined;
+      let sortie = neutraliserCatalogue(code, dejump ?? null);
       // Les textes de Daily Jump (connexion, confidentialité) : ajoutés au catalogue de base du jeu, une ligne par clé, en tête de l'objet.
       const langue = /\/apps\/jump\/src\/catalogue\.base\.(fr|en)\.ts$/.exec(chemin)?.[1] as "fr" | "en" | undefined;
       if (langue) {
@@ -82,7 +87,7 @@ export function neutraliserLesCatalogues(): Plugin {
 
 /** Le même traitement pour un catalogue déjà chargé (le HTML pré-rempli par `pagesDuSocle` le lit côté Node). */
 export function neutraliserObjet(catalogue: Record<string, string>): Record<string, string> {
-  return Object.fromEntries(Object.entries(catalogue).map(([k, v]) => [k, TRACES.test(v) ? (SURCOUCHE[k] ?? "") : CLES_NOM_DU_JEU.has(k) ? nommerLeJeu(v) : v]));
+  return Object.fromEntries(Object.entries(catalogue).map(([k, v]) => [k, k in ECRASEMENTS.en ? ECRASEMENTS.en[k]! : TRACES.test(v) ? (SURCOUCHE[k] ?? "") : CLES_NOM_DU_JEU.has(k) ? nommerLeJeu(v) : v]));
 }
 
 /**

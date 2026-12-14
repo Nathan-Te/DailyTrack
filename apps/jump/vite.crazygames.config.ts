@@ -15,6 +15,7 @@ import { enPlages } from "./src/plagesJours";
 import { JUMP_GENERATOR_SAC } from "../../packages/jump-sim/src/versionSac";
 import { neutraliserLesCatalogues, neutraliserObjet, renommer, renommerLesTraces } from "./crazygames/neutraliser";
 import { modulesCrazyGames } from "./crazygames/modules";
+import { retouchesDeSource } from "./crazygames/retouches";
 import { titreDeLAccueil } from "./crazygames/titre";
 
 // Lot CG0 (plateforme) — la construction de Daily Jump pour CrazyGames : `npm run crazygames -- jump` (`scripts/crazygames.mjs`). **Une configuration à part : la configuration de Du Jour
@@ -108,6 +109,7 @@ export default defineConfig({
   base: "./",
   publicDir: false,
   plugins: [
+    retouchesDeSource(),
     neutraliserLesCatalogues(),
     renommerLesTraces(),
     titreDeLAccueil(),

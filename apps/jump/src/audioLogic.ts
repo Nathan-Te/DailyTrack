@@ -49,7 +49,17 @@ export type SoundId =
   | "bascule"
   | "metronome"
   | "ventDebut"
-  | "rafale";
+  | "rafale"
+  // Lot JCG3 : les sons des sensations (recettes dans `sensationsSons.ts`, à la demande).
+  | "bip"
+  | "go"
+  | "voieLente"
+  | "morceau"
+  | "record"
+  | "foule"
+  | "mortPlus"
+  | "carillon"
+  | "retard";
 
 export interface SoundSpec {
   id: SoundId;
