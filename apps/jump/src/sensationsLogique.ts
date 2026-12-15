@@ -18,7 +18,7 @@ export interface ReglagesFx {
   atterrissage: number;
   /** Éclat, onde et son à l'entrée de la seconde voie (×). */
   voieLente: number;
-  /** Trait de lumière et tic au passage d'un morceau à l'autre (×). */
+  /** Tic et étincelles au passage d'un morceau à l'autre (×). */
   morceau: number;
   /** Flash du bord de l'écran à un point de passage (×). */
   flashPoint: number;

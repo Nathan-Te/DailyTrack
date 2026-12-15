@@ -113,9 +113,9 @@ test("une page nue sur un stockage vierge tombe dans le tutoriel, une seule fois
   await expect(page.locator("body.tutoriel")).toBeVisible();
   await expect(page.locator("#tutoriel-consigne")).toBeVisible();
   await page.keyboard.press("KeyK"); // passé : le tutoriel ne revient plus tout seul
-  await page.waitForURL((u) => u.search.includes("accueil=0"), { waitUntil: "domcontentloaded" });
+  await page.waitForURL((u) => u.search.includes("menu"), { waitUntil: "domcontentloaded" }); // lot JCG5 : la page nue (hors production) mène au menu principal
   await page.goto("/");
-  await expect(page.locator("#home")).toBeVisible();
+  await expect(page.locator("#menu-principal")).toBeVisible();
   await expect(page.locator("body.tutoriel")).toHaveCount(0);
   expect(appels).toEqual([]);
 });

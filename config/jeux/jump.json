@@ -314,6 +314,13 @@
           "apps/jump/src/tutoriel/**",
           "apps/jump/src/catalogue.tutoriel.*.ts"
         ]
+      },
+      "jump-menu": {
+        "globs": [
+          "apps/jump/src/menu/**",
+          "apps/jump/src/menuOption.ts",
+          "apps/jump/src/catalogue.menu.*.ts"
+        ]
       }
     },
     "specs": {
@@ -444,6 +451,11 @@
         "jump-jour",
         "jump-ui",
         "jump-sim"
+      ],
+      "menu.spec.ts": [
+        "jump-menu",
+        "jump-tutoriel",
+        "jump-ui"
       ]
     },
     "regression": [

@@ -20,8 +20,8 @@ export interface HomeView {
   replique: string;
   /** La tuile « Ton record » : le temps (ou « Pas encore ») et la médaille à viser. */
   record: { valeur: string; sous: string };
-  /** La tuile « Série Jump » : « 3 jours », « 5 médailles ». */
-  serie: { valeur: string; sous: string };
+  /** La tuile « Série Jump » : « 3 jours », « 5 médailles ». Lot JCG5 : `jours`, la série en nombre (le menu n'en montre la pastille qu'au-delà de zéro). */
+  serie: { valeur: string; sous: string; jours?: number };
   etat: EtatDuJour;
   /** L'état en une ligne (lecteurs d'écran, `__jump.home`). */
   status: string;
@@ -55,6 +55,8 @@ export interface HomeOptions {
   /** Lot I7 : le stockage où se souvenir que l'astuce de l'iPhone (plein écran) a été fermée. */
   store?: Pick<Storage, "getItem" | "setItem" | "removeItem"> | null;
   onChange?(): void;
+  /** Lot JCG5 : partager le résultat du jour depuis le menu (Du Jour) : rend le message à montrer, ou `null`. L'accueil n'en a pas. */
+  onShare?(): Promise<string | null>;
 }
 
 export interface Home {

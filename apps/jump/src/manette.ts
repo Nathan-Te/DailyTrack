@@ -7,6 +7,7 @@ export { demarrerManette } from "@cdj/ui/src/manette"; // le moteur voyage avec 
 // listé se pilote quand même (le focus part du premier élément) ; un nouvel écran s'ajoute ici (`test/manette.test.ts` vérifie que les éléments nommés existent).
 export const ECRANS_MANETTE: readonly EcranManette[] = [
   { ecran: "#home", principal: "#home-play" }, // l'accueil : JOUER / CONTINUER / REJOUER ; B ne quitte pas le jeu
+  { ecran: "#menu-principal", principal: "#menu-jour" }, // lot JCG5 : le menu principal (CrazyGames, Du Jour en recette) : « Défi du jour » ; B ne quitte pas le jeu
   { ecran: '#help [role="dialog"]', principal: "#help-close", retour: "#help-close" }, // « Comment jouer »
   { ecran: '#menu [role="dialog"]', principal: "#menu-resume", retour: "#menu-resume" }, // la pause : REPRENDRE
   { ecran: "#tutoriel-fin", principal: "#tutoriel-fin-jour" }, // lot JCG4 : la fin du tutoriel : A mène au niveau du jour (le tutoriel lui-même se joue : B passe)

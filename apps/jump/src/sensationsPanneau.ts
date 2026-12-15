@@ -23,7 +23,7 @@ export const CURSEURS_FX: readonly Curseur[] = [
   { reg: "saut", nom: "Saut : nuage au décollage", min: 0, max: 3, pas: 0.05 },
   { reg: "atterrissage", nom: "Saut : nuage à la réception", min: 0, max: 3, pas: 0.05 },
   { reg: "voieLente", nom: "Seconde voie : éclat, onde et son à l'entrée", min: 0, max: 2, pas: 0.05 },
-  { reg: "morceau", nom: "Passage d'un morceau : trait de lumière et tic", min: 0, max: 2, pas: 0.05 },
+  { reg: "morceau", nom: "Passage d'un morceau : tic et étincelles", min: 0, max: 2, pas: 0.05 },
   { reg: "flashPoint", nom: "Point de passage : flash du bord de l'écran", min: 0, max: 2, pas: 0.05 },
   { reg: "ecartGrand", nom: "Point de passage : écart en grand, durée (s ; 0 : coupé)", min: 0, max: 2.5, pas: 0.05 },
   { reg: "serie", nom: "Série en avance : affichée dès (0 : jamais)", min: 0, max: 6, pas: 1 },
