@@ -24,6 +24,7 @@ import "./garage.css";
 import { vignetteMotif } from "./garageMotifs";
 import { enSilhouette, vignette } from "./garageVignettes";
 import { VOITURES, VOITURE_DEFAUT, ficheVoiture, type FicheVoiture } from "./voiture/catalogue";
+import { gameStorage } from "./storage";
 import { choisirVoiture, marquerVues, noterDeblocages, regle, voitureChoisie, voituresDebloquees, voituresNouvelles, type ChoixVoiture } from "./voiture/choix";
 import { noterChoixLocal } from "./voiture/synchro";
 import type { VoitureEnJeu } from "./voiture/enJeu";
@@ -106,8 +107,10 @@ export function monterGarage(host: GarageHost): GarageUi {
   /** La progression d'une voiture verrouillée : celle du serveur, `null` hors connexion (on ne l'invente pas). */
   const progresDe = (f: FicheVoiture) => (statut ? (etatDe(f.id)?.progres ?? avancement(f.deblocage, statut.progres)) : null);
   // Lot TCG5 : sous la règle du menu de CrazyGames (`regle.r`), la condition vient d'elle (une coupe à finir, des Diamants), pas de la table de Du Jour.
-  const cleDeblocage = (f: FicheVoiture): string | null => (regle.r ? (regle.r.condition(f.id)?.cle ?? null) : f.deblocage.type === "jours" ? "jours" : f.deblocage.type === "medailles" ? f.deblocage.medaille : null);
-  const nombreDe = (f: FicheVoiture) => (regle.r ? (regle.r.condition(f.id)?.n ?? 0) : f.deblocage.type === "jours" || f.deblocage.type === "medailles" ? f.deblocage.nombre : 0);
+  // Lot PDJ1 : sur Du Jour avec le parcours (`fusion`), la règle de la campagne s'ajoute à celle du Garage : les conditions du Garage restent (jours, médailles), la campagne est une ligne de plus.
+  const remplace = () => !!regle.r && !regle.r.fusion;
+  const cleDeblocage = (f: FicheVoiture): string | null => (remplace() ? (regle.r!.condition(f.id)?.cle ?? null) : f.deblocage.type === "jours" ? "jours" : f.deblocage.type === "medailles" ? f.deblocage.medaille : null);
+  const nombreDe = (f: FicheVoiture) => (remplace() ? (regle.r!.condition(f.id)?.n ?? 0) : f.deblocage.type === "jours" || f.deblocage.type === "medailles" ? f.deblocage.nombre : 0);
 
   /** `condition` (lot TCG5, menu de CrazyGames) : le texte est une condition entière (« Finir la coupe 3 · 2/5 ») : il passe sur sa ligne, au-dessus des cases. */
   function barreDeProgres(p: { fait: number; nombre: number }, texte: string, condition = false): HTMLElement {
@@ -124,7 +127,7 @@ export function monterGarage(host: GarageHost): GarageUi {
     if (f.id === choisie) etat.append(iconeDeTraces("coche", ICONES.coche, 14), el("span", { texte: t("garage.tienne") }));
     else if (ok && nouvelles.includes(f.id)) etat.append(el("span", { classe: "garage-pastille garage-pastille--nouveau", texte: t("garage.nouveau") }));
     else if (ok) etat.append(el("span", { texte: t("garage.debloquee") }));
-    else if (p && cle) etat.append(regle.r ? barreDeProgres(p, t(`garage.carte.${cle}`, { n: nombreDe(f), fait: p.fait, total: p.nombre }), true) : barreDeProgres(p, `${p.fait}/${p.nombre}`)); // lot TCG5 : « Finir la coupe 3 · 2/5 »
+    else if (p && cle) etat.append(remplace() ? barreDeProgres(p, t(`garage.carte.${cle}`, { n: nombreDe(f), fait: p.fait, total: p.nombre }), true) : barreDeProgres(p, `${p.fait}/${p.nombre}`)); // lot TCG5 : « Finir la coupe 3 · 2/5 »
     else etat.append(iconeDeTraces("cadenas", ICONES.cadenas, 14), el("span", { texte: t("garage.verrouillee") }));
     const image = el("img", { classe: "garage-voiture__image", attrs: { alt: "", width: 240, height: 110, draggable: "false" } });
     const src = images.get(`${f.id}|${!ok}`);
@@ -222,6 +225,9 @@ export function monterGarage(host: GarageHost): GarageUi {
         ligne.classList.add("garage-fiche__progres");
         corps.append(ligne);
       }
+      // Lot PDJ1 : « Ou : finis les cinq circuits de la coupe 3 » — la campagne est l'autre chemin (la première des deux qui arrive débloque).
+      const autre = regle.r?.fusion ? regle.r.condition(f.id) : null;
+      if (autre) corps.append(el("p", { classe: "garage-fiche__condition garage-fiche__condition--campagne", texte: t("parcours.garage.ou", { condition: t(`garage.condition.${autre.cle}`, { n: autre.n }) }) }));
     }
     corps.append(el("p", { classe: "garage-fiche__tourner" }, iconeDeTraces("tourner", ICONES.tourner, 16), el("span", { texte: t("garage.tourner") })));
     fiche.replaceChildren(corps);
@@ -260,7 +266,7 @@ export function monterGarage(host: GarageHost): GarageUi {
   /** Lot 51 : enregistre le choix (il ne compte, et n'est envoyé, que s'il change : toucher la voiture déjà choisie ne doit pas écraser un choix plus récent fait ailleurs). */
   function enregistrer(nouveau: ChoixVoiture, ancien: ChoixVoiture) {
     if (nouveau.id === ancien.id && nouveau.couleur === ancien.couleur && nouveau.motif === ancien.motif && nouveau.teinteMotif === ancien.teinteMotif) return;
-    if (choisirVoiture(nouveau) && !regle.r) {
+    if (choisirVoiture(nouveau) && !remplace()) {
       noterChoixLocal(); // lot TCG5 : sous la règle du menu de CrazyGames, rien ne part au serveur
       host.envoyer();
     }
@@ -375,10 +381,13 @@ export function monterGarage(host: GarageHost): GarageUi {
 
   /** Les déblocages : ceux du serveur (gardés dans le navigateur par `noterDeblocages`) ; `null` hors connexion ou sans serveur. */
   async function lireStatut(): Promise<GarageStatut | null> {
-    if (regle.r) return regle.r.statut(); // lot TCG5 : le menu de CrazyGames (la campagne, sur l'appareil)
+    if (remplace()) return regle.r!.statut(); // lot TCG5 : le menu de CrazyGames (la campagne, sur l'appareil)
     if (host.demo) return statutDemo();
     const r = await host.statut();
-    return r?.ok ? r.data : null;
+    const s = r?.ok ? r.data : null;
+    // Lot PDJ1 : la campagne débloque aussi : les voitures qu'elle a données comptent ouvertes (le serveur de Du Jour ne les connaît pas dans cet état ; il les accepte au choix et à l'envoi).
+    const gagnees = regle.r?.fusion ? new Set(regle.r.debloquees(gameStorage())) : null;
+    return s && gagnees ? { ...s, voitures: s.voitures.map((v) => (gagnees.has(v.id) ? { ...v, debloquee: true } : v)) } : s;
   }
 
   // --- Ouvrir, fermer -------------------------------------------------------------------------------------------------------------------------

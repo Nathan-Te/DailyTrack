@@ -523,6 +523,13 @@
             "track-campagne",
             "track-tutoriel",
             "track-coeur"
+          ],
+          "parcours.spec.ts": [
+            "track-menu",
+            "track-campagne",
+            "track-tutoriel",
+            "track-coeur",
+            "track-voiture"
           ]
         },
         "regression": [
@@ -947,7 +954,8 @@
       "budget": [
         "jump.jsCss",
         "jump.anglais",
-        "jump.polices"
+        "jump.polices",
+        "jump.sensations"
       ],
       "outilsAdmin": true
     },

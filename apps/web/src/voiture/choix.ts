@@ -82,7 +82,7 @@ export function voituresDebloquees(stockage: Lecture = gameStorage): Set<string>
 
 /** Note la réponse du serveur (les voitures débloquées) : elle remplace la précédente (le serveur fait foi, un code chargé compris). Sous la règle du menu : rien. */
 export function noterDeblocages(debloquees: readonly string[], stockage: Ecriture = gameStorage): void {
-  if (regle.r) return;
+  if (regle.r && !regle.r.fusion) return; // lot PDJ1 : sous la règle de Du Jour (`fusion`), le serveur fait toujours foi pour ses voitures : sa liste est gardée (`regleDuJour.ts` y ajoute celles de la campagne)
   const liste = ids(debloquees).filter((id) => id !== VOITURE_DEFAUT);
   if (JSON.stringify(liste) !== JSON.stringify(ids(lire(stockage).debloquees))) ecrire(stockage, { debloquees: liste });
 }
