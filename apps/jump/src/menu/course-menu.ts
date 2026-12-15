@@ -4,6 +4,7 @@ import type { Home, HomeOptions, HomeView } from "../home";
 import "./menu.css";
 import { SautDuHeros, etatDesTuiles, type VarianteMenu } from "./menuLogique";
 import { NIVEAUX_CAMPAGNE, chargerProgression, niveauCourant, totalMedailles, type PlaceCampagne } from "../campagne/campagneLogique";
+import type { ServeurNiveaux } from "../campagne/course-campagneClassement";
 
 export { RENOMMES, TEXTES_MENU, type VarianteMenu } from "./menuLogique";
 
@@ -34,6 +35,8 @@ export interface OptionsCampagneMenu {
   toutOuvert: boolean;
   /** Joue un niveau (le jeu change d'adresse : `?campagne=2-4`). */
   jouer(place: PlaceCampagne): void;
+  /** Lot PJ1 : le serveur du classement des niveaux, ou `null` (campagne locale). */
+  serveur?: ServeurNiveaux | null;
 }
 
 /** Les emplacements que le menu offre aux extras de Du Jour. */
@@ -146,6 +149,7 @@ export function monterMenu(opts: OptionsMenu): Home {
       store: opts.store ?? null,
       toutOuvert: campagneOpts.toutOuvert,
       jouer: (place) => campagneOpts.jouer(place),
+      serveur: campagneOpts.serveur ?? null,
       fermer: () => {
         majCampagne();
         if (ouvert) (pret ? jour : campagne).focus({ preventScroll: true });

@@ -103,6 +103,12 @@
           <p>Your best time of the session, its replay, your nickname and the car you made it with.</p>
           <p class="duree">Kept: forgotten <span data-constante="SALON_SERVE_MS" data-valeur="20000">20 seconds</span> after the end of the session (a session lasts <span data-constante="SALON_SESSION_MS" data-valeur="600000">10 minutes</span>).</p>
         </li>
+        <li data-tables="jump_campaign_runs">
+          <h3>Your DailyJump campaign times</h3>
+          <p>For each campaign level where you sent a run: your best time, the number of deaths in that run and the date it was sent. The server does not keep the replay of these runs: it replays it to check the time, then keeps only the time and the deaths.</p>
+          <p>Purpose: the leaderboard of each level (the top ten, your rank and the number of ranked players) and your best time on each level, which the game gives back to you from one device to another.</p>
+          <p class="duree">Kept: until you ask for erasure.</p>
+        </li>
         <li data-tables="jump_lives jump_deaths">
           <h3>Your deaths in DailyJump</h3>
           <p>At most <span data-constante="JUMP_LIVES_PER_DAY" data-valeur="30">30</span> per day: the replay of the life and the place where it ends.</p>

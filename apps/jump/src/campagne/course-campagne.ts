@@ -27,6 +27,7 @@ import {
   type ResultatEssai,
 } from "./campagneLogique";
 import { RENOMMES } from "../menu/menuLogique";
+import type { ServeurNiveaux } from "./course-campagneClassement";
 import "./campagne.css";
 
 // Lot JCG6 — **un niveau de la campagne en partie** (`?campagne=2-4`) : ce que le jeu ajoute à la partie, chargé à la demande (`import()` de `main.ts`, seulement avec cette adresse ; le nom `course-…`
@@ -34,7 +35,8 @@ import "./campagne.css";
 //   - **Les fantômes des médailles** : quatre rediffusions rejouées **par la simulation** (`Ghost` : `ReplayRunner`, au même pas que le joueur, calées sur son chrono) — Diamant (la preuve de l'auteur) puis Or,
 //     Argent et Bronze (de vraies parties du joueur fictif, avec leurs fautes et leurs reprises) ; teintés (les couleurs des médailles) et nommés. **Le fantôme d'une médaille déjà gagnée s'efface** (il ne reste que
 //     les cibles). **« Dépassé ! »** quand on franchit un point de passage (ou l'arrivée) avant lui. Le choix « fantôme » de la partie (touche G, bouton) les montre ou les coupe, et c'est gardé avec la progression.
-//   - **La progression** (`campagneLogique.ts`) : gardée sur l'appareil sous `jump:campagne` ; **rien n'est classé, envoyé ni compté** (ni journée, ni cumul, ni série).
+//   - **La progression** (`campagneLogique.ts`) : gardée sur l'appareil sous `jump:campagne` ; **ni journée, ni cumul, ni série**. Lot PJ1 : l'arrivée **envoie la partie au serveur** quand il y en a un (le classement de chaque
+//     niveau : `course-campagneClassement.ts`, chargé à la demande), affiche ta place (« #87 / 4 102 ») et propose « Leaderboard » ; hors ligne, rien ne casse.
 //   - **L'arrivée** : la médaille, « Nouveau record ! », « Recommencer », « Suivant » et « Menu » ; jamais Échap.
 
 export const TEXTES_CAMPAGNE = { fr: TEXTES_FR, en: TEXTES_EN };
@@ -71,6 +73,8 @@ export interface HoteCampagne {
   medaille: (m: JumpMedal) => void;
   /** Le niveau écoute : les fantômes se montrent seulement alors (pas de fantôme sur une pause ni pendant l'arrivée). */
   actif: () => boolean;
+  /** Lot PJ1 : le serveur du classement du niveau (adresse de l'API et identité), ou `null` (ni serveur ni démonstration : la campagne reste locale, rien n'est envoyé). */
+  serveur: ServeurNiveaux | null;
 }
 
 interface Cible {
@@ -95,7 +99,7 @@ export interface ControleCampagne {
   /** Un point de passage franchi. */
   pointDePassage(index: number, time: number): void;
   /** L'arrivée : garde le résultat (progression, médaille) et le rend ; l'écran se montre ensuite (`montrer`), après les sensations. */
-  arrivee(time: number, morts: number): ResultatEssai;
+  arrivee(time: number, morts: number, replay?: string | null): ResultatEssai;
   /** Montre l'écran d'arrivée (la médaille sonne). */
   montrer(): void;
   /** Chaque image : pose les fantômes. */
@@ -213,11 +217,28 @@ export function monterCampagne(h: HoteCampagne): ControleCampagne {
       menu.id = "campagne-menu";
       actions.append(menu);
     }
+    if (h.serveur) {
+      const srv = h.serveur;
+      const classement = bouton({ texte: t("campagne.classement"), variante: "secondaire", pleineLargeur: true, onClick: () => void ouvrirClassement(srv) });
+      classement.id = "campagne-classement-bouton";
+      actions.append(classement);
+    }
     carte.setAttribute("aria-label", fin ? t("campagne.arrivee.fin") : t("campagne.arrivee.titre"));
-    carte.replaceChildren(el("h2", { classe: "campagne-arrivee__titre", texte: fin ? t("campagne.arrivee.fin") : t("campagne.arrivee.titre") }), ...lignes, actions);
+    carte.replaceChildren(el("h2", { classe: "campagne-arrivee__titre", texte: fin ? t("campagne.arrivee.fin") : t("campagne.arrivee.titre") }), ...lignes, zonePlace, actions);
   }
   let dernierTemps: number | null = null;
   let dernieresMorts = 0;
+  /** Lot PJ1 : la place au classement du niveau, dans la carte d'arrivée (le même élément d'un dessin à l'autre : l'envoi écrit dedans). */
+  const zonePlace = el("div", { classe: "campagne-arrivee__place", attrs: { id: "campagne-arrivee-place", "aria-live": "polite", hidden: true } });
+  let dernierReplay: string | null = null;
+  let panneauClassement: Promise<ReturnType<typeof import("./course-campagneClassement")["monterClassement"]>> | null = null;
+  /** Le panneau « Leaderboard » du niveau (les dix premiers, ta ligne, le podium), monté à la première ouverture. */
+  async function ouvrirClassement(srv: ServeurNiveaux): Promise<void> {
+    panneauClassement ??= import("./course-campagneClassement").then((m) =>
+      m.monterClassement({ niveau: () => id, nom: () => `${id} ${t(`campagne.niveau.${id}`)}`, lire: () => m.lireClassement(srv.base, srv.playerId(), id) }),
+    );
+    (await panneauClassement).ouvrir();
+  }
 
   document.body.append(titre, liste, banniere, racine);
   suivreDialogue(racine, { focusInitial: () => principal });
@@ -261,7 +282,7 @@ export function monterCampagne(h: HoteCampagne): ControleCampagne {
       const nouveaux = depasses(r, dejaDepasses, index, time);
       if (nouveaux.length > 0) annoncer(nouveaux);
     },
-    arrivee(time, morts) {
+    arrivee(time, morts, replay = null) {
       // Les cibles encore à battre : l'arrivée compte comme un dernier point de passage (sans bannière : l'écran d'arrivée la remplace).
       const r: Partial<Record<CleMedaille, Reperes>> = {};
       for (const c of cibles) if (!c.gagnee) r[c.cle] = c.reperes;
@@ -272,6 +293,9 @@ export function monterCampagne(h: HoteCampagne): ControleCampagne {
       dernierEssai = res;
       dernierTemps = time;
       dernieresMorts = morts;
+      dernierReplay = replay;
+      zonePlace.hidden = true;
+      zonePlace.replaceChildren();
       ecrireCibles();
       return res;
     },
@@ -283,6 +307,10 @@ export function monterCampagne(h: HoteCampagne): ControleCampagne {
       montrerArrivee = true;
       racine.hidden = false;
       principal?.focus({ preventScroll: true });
+      // Lot PJ1 : la partie part au serveur (qui la rejoue) quand le joueur a un compte ; le module du classement ne se charge que s'il y a un serveur et une partie à envoyer.
+      const srv = h.serveur;
+      const code = dernierReplay;
+      if (srv && code) void import("./course-campagneClassement").then((c) => c.classerPartie(zonePlace, srv, id, code)).catch(() => zonePlace.replaceChildren());
     },
     dessiner(alpha) {
       const visible = voulus && h.actif();

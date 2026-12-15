@@ -141,6 +141,7 @@ import { OTHERS_MAX_TILES, keepoutDistance as keepoutDistanceOf, keepoutOf, othe
 import { everyoneLabel, everyoneLives, everyonePlan, type EveryoneLives } from "./everyone";
 import type { DeathMapData } from "./rankApi";
 import { Ranking, mayRank } from "./ranking";
+import type { ServeurNiveaux } from "./campagne/course-campagneClassement";
 import { arrivalRankView, classesText, homeRankText, rowsOf } from "./rankView";
 import { DEMO_TODAY, DemoRankSource } from "./demoRank";
 import { brancherMusique } from "@cdj/musique/branche";
@@ -702,6 +703,27 @@ const identity = createIdentity(() => {
   if (!store) throw new Error("stockage indisponible");
   return store;
 });
+/**
+ * Lot PJ1 : le serveur du classement des niveaux de la campagne — l'adresse de l'API et l'identité du joueur (identifiant et pseudo de la plateforme : jamais créés par une lecture ; le premier pseudo
+ * se choisit à l'arrivée, `Ranking.chooseName`). `null` sans serveur et en démonstration : la campagne reste locale, rien n'est envoyé.
+ */
+let serveurDesNiveaux: ServeurNiveaux | null | undefined;
+function serveurNiveaux(): ServeurNiveaux | null {
+  if (serveurDesNiveaux !== undefined) return serveurDesNiveaux;
+  serveurDesNiveaux =
+    apiBase && !demoRank
+      ? {
+          base: apiBase,
+          playerId: ownId,
+          name: () => ranking.name,
+          choisirPseudo: async (raw) => {
+            const r = await ranking.chooseName(raw);
+            return r.ok ? { ok: true, playerId: identity.getPlayerId() } : { ok: false, code: r.code };
+          },
+        }
+      : null;
+  return serveurDesNiveaux;
+}
 // ——— Lot P2 (plateforme) : le profil DailyJump synchronisé par le serveur (`GET /api/jump/me`), fusionné avec l'historique local — le meilleur
 // gagne, morts et essais locaux gardés, jours d'un autre appareil ajoutés (`jumpProfile.ts`). Au chargement, au retour sur l'accueil (au plus
 // une fois par 30 s) et après chaque envoi accepté. Seulement avec un serveur (pas la démonstration) et une identité déjà là (jamais créée pour
@@ -838,7 +860,7 @@ const optionsAccueil: HomeOptions = {
 // Lot JCG5 : le menu principal (`menuMod`) prend la place de l'accueil (même interface `Home`) ; le personnage qui saute joue le son du saut (aperçu des effets, hors des compteurs).
 const home: Home | null = homeHere
   ? menuMod
-    ? menuMod.monterMenu({ ...optionsAccueil, variante: MENU_CRAZYGAMES ? "crazygames" : "dujour", onSaut: () => (audio.unlock(), audio.preview()), extras: menuDuJourMod ? menuDuJourMod.extrasDuJour(optionsAccueil) : null, campagne: CAMPAGNE ? { ouvrirAuDepart: options.campagneOuverte, toutOuvert: options.toutOuvert, jouer: (p) => location.assign(location.pathname + campagneHref(p, options)) } : undefined })
+    ? menuMod.monterMenu({ ...optionsAccueil, variante: MENU_CRAZYGAMES ? "crazygames" : "dujour", onSaut: () => (audio.unlock(), audio.preview()), extras: menuDuJourMod ? menuDuJourMod.extrasDuJour(optionsAccueil) : null, campagne: CAMPAGNE ? { ouvrirAuDepart: options.campagneOuverte, toutOuvert: options.toutOuvert, jouer: (p) => location.assign(location.pathname + campagneHref(p, options)), serveur: serveurNiveaux() } : undefined })
     : mountHome(optionsAccueil)
   : null;
 if (home && homeAtStart) {
@@ -1238,6 +1260,7 @@ const campagneCtl = campagneMod && campagneNiveau && options.campagne
       ding: () => void import("./sensationsSons").then((m) => audio.jouer(m.ding(), 1)),
       medaille: (m) => dispatch([{ kind: "medaille", medal: m, ...centerOf(session.state.player), tick: eventTick, source: "jeu" }]),
       actif: () => gameReady && !menuOpen && !panelOpen && !homeOpen() && !watching && !carnage,
+      serveur: serveurNiveaux(),
     })
   : null;
 if (campagneCtl) ghostChoice = campagneCtl.voulus ? "mien" : "aucun"; // le choix des fantômes des médailles est celui de la campagne (gardé avec sa progression), pas `jump:fantome`
@@ -1822,9 +1845,10 @@ function onEvent(e: SessionEvent): void {
   }
 }
 
-/** Lot JCG6 : l'arrivée d'un niveau de campagne. */
+/** Lot JCG6 : l'arrivée d'un niveau de campagne. Lot PJ1 : la partie finie (sa rediffusion) part au classement du niveau quand il y a un serveur ; une partie aux réglages modifiés n'est jamais enregistrée, donc jamais envoyée. */
 function arriveeCampagne(ctl: NonNullable<typeof campagneCtl>, time: number): void {
-  const res = ctl.arrivee(time, session.attemptDeaths);
+  const rec = serveurNiveaux() ? drainEssais() : null;
+  const res = ctl.arrivee(time, session.attemptDeaths, rec && rec.result.finished ? encodeReplay(rec.replay) : null);
   const suite = (): void => ctl.montrer();
   if (!(sensations && scene && sensations.arrivee({ record: res.record, temps: fTicks(time) }, vueDuChamp(), suite))) suite();
 }
