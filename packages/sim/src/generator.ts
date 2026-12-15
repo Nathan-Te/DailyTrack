@@ -59,8 +59,9 @@ const maxAttempts = (generator: number): number => (generator >= GENERATOR_TECHN
  * Lot TC1 (v24) — **le repli** : les `TENTATIVES_24` premières tentatives d'un jour suivent les règles de la v24 ; au-delà, la tentative `TENTATIVES_24 + k` est la tentative `k` de la
  * v23 (mêmes règles, même graine, même circuit ; l'identifiant reste celui de la v24). Un jour qui ne trouve aucun circuit avec les séquences techniques (mesuré : quelques jours de
  * Nuit, de Banquise et de Campagne, où les figures imposées remplissent déjà la fenêtre de durée) retrouve ainsi celui que la v23 lui aurait donné, jamais le circuit de secours.
+ * 130 : mesuré sur 365 jours (2029), le pire jour coûte 2,7 s de génération (4,4 s à 180, 2,1 s en v23) pour 20 jours au repli (4 à 180) ; la moyenne baisse aussi (548 ms contre 556).
  */
-export const TENTATIVES_24 = 180;
+export const TENTATIVES_24 = 130;
 /**
  * Vitesse que le pilote doit dépasser au moins une fois (lot 15) : 30 % au-dessus de la pointe du plat. Un circuit sans
  * portion rapide (descente, turbos, grande courbe prise à fond) est refusé, graine voisine. Lot TC1 (v24) : sauf un jour technique.
@@ -899,8 +900,13 @@ export function composeFigures(day: number, attempt: number, themeAsked?: Theme 
   if (rules24 && rythme === "technique" && theme.cuveChance < 100 && wants.cuve) wants.cuve = rng.chance(50);
   let picked: Figure[] | null = null;
   let best = -Infinity;
+  // Lot TC1 (v24) : les séquences techniques exigées suivent le calendrier de la grammaire — un jour technique en exige deux sur les `TENTATIVES_SEQUENCES_2` premières tentatives,
+  // une jusqu'à la fin des tentatives allégées ; les autres jours, une un tirage sur deux jusque-là ; au-delà, plus rien d'exigé (leurs poids les favorisent encore). Mesuré
+  // sur 365 jours (2029) : exigées à toutes les tentatives, 22 jours n'aboutissaient qu'au repli et le pire coûtait 4,6 s de génération (2,1 s en v23).
+  const exigeSequences = rules24 && attempt < TENTATIVES_GRAMMAIRE + TENTATIVES_ALLEGEES;
   for (let tries = 0; tries < (rules23 ? SELECTION_TRIES_23 : SELECTION_TRIES); tries++) {
-    const candidate = selectFigures(rng, theme, restDay, count, wants, (rules34 ? lim.budget - BRAKING_BUDGET : lim.budget) - (rules24 ? LIAISONS_BUDGET : 0), generator, vedette, poids, rules21 && motifPermis === 0, rythme === "vertical" || rythme === "aerien" || rythme === "technique", blocs, tourBloc, tour23, varietes, rules24 ? rythme !== "technique" && tries % 2 === 1 : attempt < TENTATIVES_BLOCS ? tries % 4 !== 3 : tries % 2 === 0, lim, capLongs, !rules24 ? 0 : rythme === "technique" ? 2 : tries % 2 === 0 ? 1 : 0, rules24 && rythme === "technique");
+    const sequencesExigees = !exigeSequences ? 0 : rythme === "technique" ? (attempt < TENTATIVES_SEQUENCES_2 ? 2 : 1) : tries % 2 === 0 ? 1 : 0;
+    const candidate = selectFigures(rng, theme, restDay, count, wants, (rules34 ? lim.budget - BRAKING_BUDGET : lim.budget) - (rules24 ? LIAISONS_BUDGET : 0), generator, vedette, poids, rules21 && motifPermis === 0, rythme === "vertical" || rythme === "aerien" || rythme === "technique", blocs, tourBloc, tour23, varietes, rules24 ? rythme !== "technique" && tries % 2 === 1 : attempt < TENTATIVES_BLOCS ? tries % 4 !== 3 : tries % 2 === 0, lim, capLongs, sequencesExigees, rules24 && rythme === "technique");
     if (!candidate) continue;
     const seconds = candidate.reduce((sum, f) => sum + secondesFigure(f, generator), 0);
     // Hors budget : on garde le plus court seulement faute de mieux ; dans le budget : celui où l'on lâche le plus le gaz (somme des `off` des figures).
@@ -1146,6 +1152,8 @@ const TENTATIVES_BLOCS = 30;
 const TENTATIVES_GRAMMAIRE = 90;
 /** Lot 57b (v23) : tentatives « allégées » qui suivent : une transition de la grammaire seule (4 à 7 s, elle tient lieu d'une technique) ; au-delà, plus rien n'est exigé. */
 const TENTATIVES_ALLEGEES = 30;
+/** Lot TC1 (v24) : tentatives d'un jour technique qui exigent deux séquences techniques (au-delà, une, jusqu'à la fin des tentatives allégées). */
+const TENTATIVES_SEQUENCES_2 = 60;
 /** Lot 58 (v22) : tentatives d'un jour avec la même famille (son tour), avant de passer à la suivante. */
 const TOUR_BLOCS = 10;
 

@@ -23,7 +23,7 @@ Règle du générateur v24 (`GENERATOR_VERSION` 24, `GENERATOR_TECHNIQUES`, `ryt
 - **Poids** (`POIDS_RYTHME_V24`, `POIDS_V24`, themesVersion.ts) : un jour technique pèse technique ×3, serrés ×1,5, séquences ×3, sauts ×0,5, sauts longs ×0,2, rapides ×0,3 ; aérien : sauts longs ×0,6 ; partout séquences ×1,5, sauts longs ×0,5.
 - **Rythmes** (`rythmeDuJour`, rythmes.ts) : un cycle du sac sur deux, l'aérien devient technique (sauf si un jour voisin est déjà technique : jamais deux jours de suite le même rythme). Sur un an : technique 87 → 104 jours, aérien 83 → 60.
 - **Points de contrôle** : jamais dans une séquence technique ni sur le bloc qui la précède (`dansSequence`) — mesuré : `S@cp R2/+` tombait devant les virages en pente ; le point se pose avant la séquence ou sur sa droite de sortie.
-- **Repli** : au-delà de `TENTATIVES_24` (180) tentatives, le jour reprend les tentatives de la v23 (jamais de circuit de secours ; 10 jours sur 200 mesurés).
+- **Calendrier des exigences** : les séquences sont exigées jusqu'à la fin des tentatives allégées de la grammaire (120 ; deux un jour technique sur les 60 premières, `TENTATIVES_SEQUENCES_2`), puis plus rien d'exigé. **Repli** : au-delà de `TENTATIVES_24` (130) tentatives, le jour reprend les tentatives de la v23 (jamais de circuit de secours). Mesuré sur 365 jours (2029) : pire jour 2,7 s de génération (v23 : 2,1 s), 20 jours au repli ; exigées à toutes les tentatives avec le repli à 180, le pire coûtait 4,6 s (`variete365.test.ts` le refuse au-delà de 4,5 s).
 
 ## Scénario et tests
 - `?scenario=techniques` (`TECHNIQUES_TRACK_SPEC`, circuits.ts) : les sept séquences enchaînées, un point de contrôle entre deux, trois droites avant la suivante ; raccourci « Séquences techniques » de `/track/admin/`.

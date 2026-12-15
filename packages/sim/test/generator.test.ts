@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import type { ThemeName } from "../src/themes";
 import {
   AUTHOR_MAX_MS,
   AUTHOR_MIN_MS,
@@ -60,7 +61,7 @@ const circuit = (day: number) => {
 const cellsOf = (k: Parameters<typeof isCurve>[0]) => (k === "grandL" || k === "grandR" ? 8 : k === "wideL" || k === "wideR" ? 4 : 1);
 const isTight = (k: Parameters<typeof isCurve>[0]) => isCurve(k) && !isWide(k);
 /** Lot TC1 : le rythme d'un jour de la v24 ou plus (`null` avant) — ses règles (virages serrés en plus, pas de portion rapide un jour technique) en dépendent. */
-const rythme24 = (day: number, theme: string) => (generatorVersionOf(day) >= GENERATOR_TECHNIQUES ? rythmeDuJour(day, generatorVersionOf(day), theme) : null);
+const rythme24 = (day: number, theme: ThemeName) => (generatorVersionOf(day) >= GENERATOR_TECHNIQUES ? rythmeDuJour(day, generatorVersionOf(day), theme) : null);
 
 describe("circuit du jour : construction", () => {
   // Six générations (trois jours, deux fois) : ≈ 0,3 à 1 s chacune sur la CI (2 cœurs, tests en parallèle), le délai par défaut de 5 s ne suffit pas.
