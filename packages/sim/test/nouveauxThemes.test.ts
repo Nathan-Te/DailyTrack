@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
+  parseDay,
+  GENERATOR_TECHNIQUES,
+  SERRES_EN_PLUS_24,
+  generatorVersionOf,
+  rythmeDuJour,
   FIGURES,
   FLAT_WORLD,
   NO_GROUND,
@@ -58,6 +63,13 @@ const circuitOf = (name: ThemeName, k: number): DailyCircuit => {
 };
 const sample = (name: ThemeName, n = 8) => Array.from({ length: n }, (_, k) => circuitOf(name, k));
 const isTight = (kind: Parameters<typeof isCurve>[0]) => isCurve(kind) && !isWide(kind);
+/** Lot TC1 : le rythme d'un jour de la v24 ou plus pour ce thème (`null` avant) : trois virages serrés de plus un jour technique, un de plus les autres jours, et pas de portion rapide exigée un jour technique. */
+const rythme24 = (day: number, theme: ThemeName) => (generatorVersionOf(day) >= GENERATOR_TECHNIQUES ? rythmeDuJour(day, generatorVersionOf(day), theme) : null);
+const serresEnPlus = (day: number, theme: ThemeName) => {
+  const r = rythme24(day, theme);
+  return r ? SERRES_EN_PLUS_24[r] : 0;
+};
+const jourDe = (c: DailyCircuit) => parseDay(c.date)!;
 
 describe("sable (revêtement de bloc et bas-côté)", () => {
   it("notation : `S/s` (bloc), `~s` (bord)", () => {
@@ -215,14 +227,14 @@ describe("Col alpin", () => {
 describe("Ville : des angles droits", () => {
   const circuits = sample("ville", 10);
 
-  it("jusqu'à quatre virages serrés (exception documentée), jamais deux de suite, jamais sur la route large, route étroite ou normale seulement", () => {
+  it("jusqu'à quatre virages serrés (exception documentée ; v24 : plus le supplément du rythme), jamais deux de suite, jamais sur la route large, route étroite ou normale seulement", () => {
     expect(maxTightOf(THEMES.ville)).toBe(4);
     for (const name of THEME_NAMES) if (name !== "ville") expect(maxTightOf(THEMES[name]), name).toBe(2);
     let most = 0;
     for (const c of circuits) {
       const tight = c.track.blocks.filter((b) => isTight(b.kind));
       most = Math.max(most, tight.length);
-      expect(tight.length, c.spec).toBeLessThanOrEqual(4);
+      expect(tight.length, c.spec).toBeLessThanOrEqual(4 + serresEnPlus(jourDe(c), "ville"));
       for (const b of tight) {
         const next = c.track.blocks[b.index + 1];
         if (next) expect(isTight(next.kind), `${c.spec} @${b.index}`).toBe(false);
@@ -232,7 +244,7 @@ describe("Ville : des angles droits", () => {
     expect(most).toBeGreaterThanOrEqual(3); // la règle propre se voit
   });
 
-  it("sur 80 dates (composition seule, sans pilote) : jamais plus de quatre virages serrés, jamais deux de suite, jamais sur la route large", () => {
+  it("sur 80 dates (composition seule, sans pilote) : jamais plus de quatre virages serrés (v24 : plus le supplément du rythme), jamais deux de suite, jamais sur la route large", () => {
     let most = 0;
     let composed = 0;
     for (let d = 0; d < 80; d++) {
@@ -242,8 +254,9 @@ describe("Ville : des angles droits", () => {
       composed++;
       const track = parseTrack("ville", c.spec);
       const tight = track.blocks.filter((b) => isTight(b.kind));
+      const plafond = 4 + serresEnPlus(JOUR + d, "ville");
       most = Math.max(most, tight.length);
-      expect(tight.length, c.spec).toBeLessThanOrEqual(4);
+      expect(tight.length, c.spec).toBeLessThanOrEqual(plafond);
       for (const b of tight) {
         expect(b.w0, c.spec).toBeLessThan(26);
         const next = track.blocks[b.index + 1];
@@ -251,7 +264,7 @@ describe("Ville : des angles droits", () => {
       }
     }
     expect(composed).toBeGreaterThan(70);
-    expect(most).toBeLessThanOrEqual(4);
+    expect(most).toBeLessThanOrEqual(4 + SERRES_EN_PLUS_24.technique);
   });
 
   it("des murs sans bas-côté, et la chicane d'angles droits dans chaque circuit", () => {
@@ -265,14 +278,14 @@ describe("Ville : des angles droits", () => {
 
 describe("validation par le pilote (thèmes imposés)", () => {
   for (const name of ["canyon", "col", "ville"] as const) {
-    it(`${name} : circuit validé, durée d'auteur entre 30 et 40 s, portion rapide, pilote sans chute`, () => {
+    it(`${name} : circuit validé, durée d'auteur entre 30 et 40 s, portion rapide (sauf un jour technique de la v24), pilote sans chute`, () => {
       for (const c of sample(name)) {
         expect(c.fallback, c.spec).toBe(false);
         expect(c.authorMs, c.spec).toBeGreaterThanOrEqual(30_000);
         expect(c.authorMs, c.spec).toBeLessThanOrEqual(40_000);
         const run = bestPilotRun(c.track)!;
         expect(run.respawns, c.spec).toBe(0);
-        expect(run.maxSpeed, c.spec).toBeGreaterThanOrEqual(62.4);
+        if (rythme24(jourDe(c), name) !== "technique") expect(run.maxSpeed, c.spec).toBeGreaterThanOrEqual(62.4);
       }
     });
 

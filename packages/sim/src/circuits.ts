@@ -157,6 +157,19 @@ export function createBasCotesTrack() {
 }
 
 /**
+ * Scénario `techniques` (lot TC1) : les sept séquences techniques de la v24 (`figuresTechniques.ts`), dans l'ordre, sur route normale, leur variante 0 — chicane serrée,
+ * épingles enchaînées, dévers puis virage et contre-virage, virages en pente, rétrécissement entre deux virages (la route revient à 20 m derrière), changement de revêtement
+ * (terre) dans l'enchaînement, petit saut de placement. Un point de contrôle entre deux séquences, trois droites avant la suivante (jamais juste avant une difficulté).
+ * Testé : `test/techniques24.test.ts` (le pilote le finit).
+ */
+export const TECHNIQUES_TRACK_SPEC =
+  "S/n@start S S S L S R S S@cp S S S L S L S R S R S S@cp S S S S/i S/i S L2 S R S S@cp S S S L/- S R/+ S S@cp S S S L2 S/n>e R S L S S/e>n S@cp S S S L2 R/t S/t L S S@cp S S S L2 S S K GD S S S R S S S@finish";
+
+export function createTechniquesTrack() {
+  return parseTrack("techniques", TECHNIQUES_TRACK_SPEC);
+}
+
+/**
  * Scénario `herbe` (lot 48) : l'herbe de course (`S/z`). Longue ligne droite d'herbe bordée d'herbe haute (bas-côtés `~h` : celle-là
  * punit la sortie), virage ample en herbe, transition vers la route ; S large herbe-route ; virage serré en herbe sur la route étroite puis
  * grande courbe d'herbe ; ligne droite d'herbe entre deux virages larges. Un point de contrôle entre chaque épreuve.

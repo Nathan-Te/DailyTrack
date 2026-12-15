@@ -21,7 +21,10 @@ import {
   formatDay,
   generatorVersionOf,
   GENERATOR_RYTHMES,
+  GENERATOR_TECHNIQUES,
   MAX_ATTEMPTS_23,
+  SERRES_EN_PLUS_24,
+  rythmeDuJour,
   medalFor,
   medalsFor,
   paletteForDay,
@@ -56,6 +59,8 @@ const circuit = (day: number) => {
 /** Cellules occupées par un bloc : une pour un virage serré ou une droite, quatre pour un virage large, huit pour un virage ample. */
 const cellsOf = (k: Parameters<typeof isCurve>[0]) => (k === "grandL" || k === "grandR" ? 8 : k === "wideL" || k === "wideR" ? 4 : 1);
 const isTight = (k: Parameters<typeof isCurve>[0]) => isCurve(k) && !isWide(k);
+/** Lot TC1 : le rythme d'un jour de la v24 ou plus (`null` avant) — ses règles (virages serrés en plus, pas de portion rapide un jour technique) en dépendent. */
+const rythme24 = (day: number, theme: string) => (generatorVersionOf(day) >= GENERATOR_TECHNIQUES ? rythmeDuJour(day, generatorVersionOf(day), theme) : null);
 
 describe("circuit du jour : construction", () => {
   // Six générations (trois jours, deux fois) : ≈ 0,3 à 1 s chacune sur la CI (2 cœurs, tests en parallèle), le délai par défaut de 5 s ne suffit pas.
@@ -211,11 +216,12 @@ describe("circuit du jour : largeurs de route et courbes amples (lot 12)", () =>
     }
   });
 
-  it("limite les virages serrés : deux au plus par circuit (quatre à Ville, lot 22 ; quatre au Canyon à partir de la v21, lot V2), jamais deux de suite, jamais sur la route large", () => {
+  it("limite les virages serrés : deux au plus par circuit (quatre à Ville, lot 22 ; quatre au Canyon à partir de la v21, lot V2 ; v24, lot TC1 : trois de plus un jour technique, un de plus les autres jours), jamais deux de suite, jamais sur la route large", () => {
     for (const day of DAYS) {
       const { track, spec, theme } = circuit(day);
       const tight = track.blocks.filter((b) => isTight(b.kind));
-      expect(tight.length, spec).toBeLessThanOrEqual(theme === "ville" || (theme === "canyon" && generatorVersionOf(day) >= GENERATOR_RYTHMES) ? 4 : 2);
+      const r = rythme24(day, theme);
+      expect(tight.length, spec).toBeLessThanOrEqual((theme === "ville" || (theme === "canyon" && generatorVersionOf(day) >= GENERATOR_RYTHMES) ? 4 : 2) + (r ? SERRES_EN_PLUS_24[r] : 0));
       for (const b of tight) {
         expect(b.w0, `${spec} @${b.index}`).toBeLessThan(26);
         const next = track.blocks[b.index + 1];
@@ -384,18 +390,20 @@ describe("thèmes du jour", () => {
 });
 
 describe("circuit du jour : portions rapides (lot 15)", () => {
-  it("sur 60 dates, le pilote dépasse la pointe du plat de 30 % ou plus au moins une fois par circuit", () => {
+  it("sur 60 dates, le pilote dépasse la pointe du plat de 30 % ou plus au moins une fois par circuit (sauf un jour technique de la v24, lot TC1)", () => {
     for (const day of DAYS.slice(0, 60)) {
       const c = circuit(day);
       const run = bestPilotRun(c.track)!;
-      expect(run.maxSpeed, `${c.date} ${c.spec}`).toBeGreaterThanOrEqual(FAST_PEAK);
+      if (rythme24(day, c.theme) !== "technique") expect(run.maxSpeed, `${c.date} ${c.spec}`).toBeGreaterThanOrEqual(FAST_PEAK);
       expect(run.finishMs, c.date).toBe(c.authorMs);
     }
   }, 120_000);
 
-  it("chaque circuit porte une portion rapide dans son texte : un super turbo ou une plaque (66 m/s, +37 % de la pointe)", () => {
+  // Lot TC1 (v24) : un jour technique n'exige plus de portion rapide (ses séquences techniques en tiennent lieu) ; tous les autres jours, si.
+  it("chaque circuit porte une portion rapide dans son texte : un super turbo ou une plaque (66 m/s, +37 % de la pointe), sauf un jour technique de la v24", () => {
     for (const day of DAYS) {
       const c = circuit(day);
+      if (rythme24(day, c.theme) === "technique") continue;
       const tokens = c.spec.split(" ").map((t) => t.split("@")[0]!.split("/")[0]!);
       expect(tokens.includes("T") || tokens.includes("P"), c.spec).toBe(true);
     }
