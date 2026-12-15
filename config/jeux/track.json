@@ -699,6 +699,13 @@
         "track-campagne",
         "track-tutoriel",
         "track-coeur"
+      ],
+      "parcours.spec.ts": [
+        "track-menu",
+        "track-campagne",
+        "track-tutoriel",
+        "track-coeur",
+        "track-voiture"
       ]
     },
     "regression": [

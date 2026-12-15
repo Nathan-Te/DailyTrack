@@ -15,8 +15,8 @@ const RACINE = join(import.meta.dirname, "../../..");
 const CLAUDE_MD: string[] = claudeMd();
 const DOCUMENTS_DEPLACES = "docs/regles/deplacements.md";
 const REGLAGES = ".claude/settings.json";
-/** Plafond, en jetons estimés, de ce qu'une session charge toute seule (mesure du lot T1 + 25 %). */
-const PLAFOND_SESSION: Record<string, number> = { portail: 30_000, track: 54_000, "jeu neuf": 38_000, api: 19_000 };
+/** Plafond, en jetons estimés, de ce qu'une session charge toute seule (mesure du lot T1 + 25 %). Lot PDJ1 : Track relevé de 54 000 à 56 000 sur décision de Nathan (14/12/2026) — les lots TCG et PCG l'avaient amené à 54 027 dans la copie du kit, déjà rouge sur `main`. */
+const PLAFOND_SESSION: Record<string, number> = { portail: 30_000, track: 56_000, "jeu neuf": 38_000, api: 19_000 };
 
 const globVersRegExp = (glob: string) =>
   new RegExp(`^${glob.replace(/[.+^${}()|[\]\\]/g, "\\$&").replace(/\*\*\//g, "\u0001").replace(/\*\*/g, "\u0000").replace(/\*/g, "[^/]*").replace(/\u0001/g, "(?:.*/)?").replace(/\u0000/g, ".*")}$`);

@@ -89,5 +89,15 @@ export function voitureAutoriseeCrazyGames(brut: unknown, progres: ProgresCampag
   return voituresCrazyGames(progres).includes(v.id) ? v : { ...VOITURE_PAR_DEFAUT };
 }
 
+/**
+ * Lot PDJ1 — **le Garage de Du Jour avec la campagne** : sur Du Jour, une voiture est débloquée par ses règles (`DEBLOCAGES` : jours joués, médailles) **ou** par la campagne, « selon ce qui vient en
+ * premier ». Seules comptent les voitures **gagnées** dans la campagne (une coupe finie, des Diamants) : celles que la table CrazyGames offre d'office (`defaut` : la GT, la civile) ne sont pas
+ * gagnées là, la GT reste à 10 jours joués sur Du Jour. Rien ne se reverrouille : la progression d'une campagne ne recule jamais (le meilleur temps d'un circuit ne s'efface pas).
+ */
+export const voituresGagneesParLaCampagne = (p: ProgresCampagne): IdVoiture[] => etatGarageCrazyGames(p).filter((v) => v.debloquee && DEBLOCAGES_CRAZYGAMES[v.id].type !== "defaut").map((v) => v.id);
+
+/** Cette voiture est-elle gagnée par cette progression de la campagne (Du Jour, lot PDJ1) ? */
+export const gagneeParLaCampagne = (id: IdVoiture, p: ProgresCampagne): boolean => voituresGagneesParLaCampagne(p).includes(id);
+
 /** Une voiture est-elle offerte d'office sur CrazyGames (la GT, la civile) : aucune lecture de la progression n'est alors nécessaire. */
 export const voitureOfferte = (id: IdVoiture): boolean => DEBLOCAGES_CRAZYGAMES[id]?.type === "defaut";

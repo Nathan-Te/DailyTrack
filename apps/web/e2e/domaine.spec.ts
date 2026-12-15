@@ -352,7 +352,10 @@ test("lot I4 : Track demande ses polices à /assets/, les mêmes fichiers que le
 
 // ——— Lot I2 : le retour au portail depuis les jeux (« ‹ Du Jour », accueil et menu ⏸), au doigt en portrait ———
 test("lot I2 : portail → jeu → « ‹ Du Jour » → portail, au doigt en portrait, dans les deux jeux", async ({ browser }) => {
-  const page = await (await newClockedContext(browser, { ...PORTRAIT, locale: "fr-FR" })).newPage();
+  const contexte = await newClockedContext(browser, { ...PORTRAIT, locale: "fr-FR" });
+  // Lot PDJ1 : on arrive depuis le portail (un tap, pas une adresse) : un joueur qui a déjà couru (aucun tutoriel au premier passage, le menu de Du Jour à la place de l'accueil, même « ‹ DU JOUR »).
+  await contexte.addInitScript(() => localStorage.setItem("cdj:best:essai", "{}"));
+  const page = await contexte.newPage();
   await page.goto(`${SITE}/`);
   test.skip(!(await hasWebGL(page)), "ce navigateur n'a pas WebGL : les jeux ne démarrent pas (portail testé à part)");
   for (const [jeu, chemin, pause] of [["track", "/track/", "#pause-portail"], ["jump", "/jump/", "#menu-portail"]] as const) {
