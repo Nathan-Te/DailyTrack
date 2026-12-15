@@ -17,6 +17,8 @@ Branche `claude/jump-campaign-leaderboard-ymgrsp`. Modèle : PCG2 (Track). Règl
 
 ## Vérifié / pas vérifié
 - Vérifié en local : `tsc -b` ; `apps/api/test/jumpCampagne.test.ts` (9 tests) SQLite **et** libSQL, `crazygamesJump.test.ts`, bancs Jump / Tower / Track **sans changer leurs références** (le décompte `tempsCampagneJump` de l'effacement n'apparaît que s'il y en a : pas de `UPDATE_BANC`) ; `campagneClassement.test.ts` ; e2e `campagne-classement.spec.ts` (Chromium : envoi, place, « Leaderboard », panneau, hors ligne), déclaré dans la fiche et `durees.json` (Essentiel, 14 s).
+- `npm run verifier` : typecheck, unitaires SQLite (185 fichiers) et libSQL (100), constructions : verts. e2e Jump (49 tests, dont `campagne-classement`) : verts ; budgets : `jump.campagne` 92,77 / 95 Ko, `jump.jsCss` 395,64 / 402 Ko.
+- **Échec hors zone, déjà rouge sur `main`** (run 49518498954, même test) : `apps/web/e2e/domaine.spec.ts:354` « lot I2 : portail → jeu → « ‹ Du Jour » … » (Jump s'ouvre sur le tutoriel, pas sur `#home-portail`). Rejoué une fois en local : même échec. Non corrigé (règle d'arrêt) : à trancher par Nathan.
 - CI de la PR : voir le dernier commentaire de la PR (non vérifiée dans ce README).
 
 ## À décider / à savoir (Nathan)
