@@ -12,6 +12,8 @@ import { CHOIX_DEFAUT, choisirVoiture, lire, regle, voitureChoisie } from "../vo
 type Lecture = Pick<Storage, "getItem">;
 
 export interface RegleDeblocages {
+  /** Lot PDJ1 : sur Du Jour, la règle s'**ajoute** à celle du Garage (le serveur) au lieu de la remplacer : `debloquees` n'est alors que ce que la campagne gagne, et le choix part toujours au serveur. */
+  fusion?: boolean;
   /** Les voitures gagnées (la civile en plus, toujours là). */
   debloquees(stockage: Lecture): readonly string[];
   /** L'état du Garage, comme la réponse du serveur (déblocages et progression vers chacun). */

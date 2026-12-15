@@ -39,6 +39,7 @@ import {
   themeForDay,
   voitureAutorisee,
   voitureAutoriseeCrazyGames,
+  gagneeParLaCampagne,
   voitureOfferte,
   progresCampagneDesTemps,
   voitureLue,
@@ -511,7 +512,7 @@ export function createCdj(platform: Platform, options: CdjOptions): CdjInstance 
     const pApres = progresGarage(apresRows);
     const ouvert = await garageOuvert(playerId);
     // Lot 51 : la voiture de cette course — celle que le jeu annonce si elle est débloquée pour ce joueur, sinon la Sparrow en orange. Une donnée à part : jamais dans la rediffusion.
-    const car = coderVoiture(options.crazygames ? await voitureCrazyGames(playerId, body.voiture) : voitureAutorisee(body.voiture, pApres, ouvert));
+    const car = coderVoiture(options.crazygames ? await voitureCrazyGames(playerId, body.voiture) : await voitureDuJour(playerId, body.voiture, pApres, ouvert));
     if (improved) {
       await db.run(
         `INSERT INTO results (day, player_id, ms, splits, replay, respawns, submitted_at, inputs_hash, car, hidden, apercu) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
@@ -599,7 +600,7 @@ export function createCdj(platform: Platform, options: CdjOptions): CdjInstance 
     if (!v) return { ...VOITURE_PAR_DEFAUT };
     if (v.id === VOITURE_PAR_DEFAUT.id) return v;
     if (options.crazygames) return voitureCrazyGames(id, v);
-    return voitureAutorisee(v, progresGarage(await resultatsGarage(id)), await garageOuvert(id));
+    return voitureDuJour(id, v, progresGarage(await resultatsGarage(id)), await garageOuvert(id));
   }
 
   /**
@@ -613,6 +614,25 @@ export function createCdj(platform: Platform, options: CdjOptions): CdjInstance 
     if (voitureOfferte(v.id)) return v;
     const temps = await db.all<{ circuit: string; ms: number }>("SELECT circuit, ms FROM campaign_runs WHERE player_id = ?", [id]);
     return voitureAutoriseeCrazyGames(v, progresCampagneDesTemps(temps));
+  }
+
+  /**
+   * Lot PDJ1 — **la campagne débloque aussi des voitures sur Du Jour** (`gagneeParLaCampagne`, `packages/sim/src/garageCrazyGames.ts` : une coupe finie, des Diamants ; la GT offerte d'office
+   * à CrazyGames n'en est pas une). La voiture est permise si le Garage de Du Jour la donne **ou** si la campagne la donne. **Lecture paresseuse** : les meilleurs temps de la campagne
+   * (`campaign_runs`, index `campaign_by_player`, au plus 40 lignes) ne sont lus que pour une voiture que le Garage de Du Jour ne donne pas : un joueur qui n'utilise pas ce chemin ne coûte rien de plus.
+   */
+  async function campagneDonne(id: string, voiture: VoitureDeCourse["id"]): Promise<boolean> {
+    const temps = await db.all<{ circuit: string; ms: number }>("SELECT circuit, ms FROM campaign_runs WHERE player_id = ?", [id]);
+    return gagneeParLaCampagne(voiture, progresCampagneDesTemps(temps));
+  }
+
+  /** La voiture d'une course de Du Jour : celle que le Garage de Du Jour permet, ou que la campagne a gagnée ; sinon la Sparrow en orange. */
+  async function voitureDuJour(id: string, annoncee: unknown, progres: ProgresGarage, ouvert: boolean): Promise<VoitureDeCourse> {
+    const v = voitureLue(annoncee);
+    if (!v) return { ...VOITURE_PAR_DEFAUT };
+    const permise = voitureAutorisee(v, progres, ouvert);
+    if (permise.id === v.id || (await campagneDonne(id, v.id)) === false) return permise;
+    return v;
   }
 
   /** Lot 51 : le choix de voiture gardé pour ce joueur (`voiture` + sa `minute`), ou `null` s'il n'en a jamais enregistré. */
@@ -661,7 +681,7 @@ export function createCdj(platform: Platform, options: CdjOptions): CdjInstance 
     const demandee = voitureLue(body.voiture) ?? { ...VOITURE_PAR_DEFAUT };
     const gardee = await choixGarde(id);
     const progres = progresGarage(await resultatsGarage(id));
-    const permise = (await garageOuvert(id)) || estDebloquee(DEBLOCAGES[demandee.id], progres);
+    const permise = (await garageOuvert(id)) || estDebloquee(DEBLOCAGES[demandee.id], progres) || (options.crazygames ? false : await campagneDonne(id, demandee.id));
     if (!permise || (gardee && gardee.minute > annoncee)) return { enregistre: false, voiture: gardee?.voiture ?? null, minute: gardee?.minute ?? null };
     await db.run(
       "INSERT INTO garage_choices (player_id, car, minute) VALUES (?, ?, ?) ON CONFLICT (player_id) DO UPDATE SET car = excluded.car, minute = excluded.minute WHERE excluded.minute >= garage_choices.minute",

@@ -211,6 +211,19 @@ describe("page des mentions légales et de la confidentialité", () => {
     }
   });
 
+  // Lot PDJ1 : la campagne de Track sur Du Jour — la copie de ses temps gardée sur l'appareil (nouvelle clé) et ce que le serveur en fait (le Garage) sont dits dans les deux langues.
+  it("la copie des temps de la campagne (cdj:campagne:serveur) et l'usage au Garage sont nommés, dans les deux langues", () => {
+    const cle = /export const CLE_COPIE_SERVEUR = "([^"]+)"/.exec(readFileSync(join(ROOT, "apps/web/src/campagne/campagneLogique.ts"), "utf8"))?.[1];
+    expect(cle).toBe("cdj:campagne:serveur");
+    for (const [page, textes] of [
+      [PAGE, ["tes meilleurs temps de la campagne de DailyTrack", "d'un appareil à l'autre", "les voitures du Garage que tes coupes finies débloquent", "Du Jour"]],
+      [PAGE_EN, ["your best DailyTrack campaign times", "from one device to another", "the Garage cars that your finished cups unlock", "Du Jour"]],
+    ] as const) {
+      expect(page).toContain(`<code>${cle}</code>`);
+      for (const t of textes) expect(page, t).toContain(t);
+    }
+  });
+
   it("la procédure d'effacement donne les délais du code (mémoire, cache)", () => {
     expect(CLOSED_GHOST_TTL_MS).toBe(10 * 60_000);
     expect(EFFACEMENT).toContain("jusqu'à 10 minutes");

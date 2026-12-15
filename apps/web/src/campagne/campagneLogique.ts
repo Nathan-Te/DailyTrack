@@ -22,6 +22,12 @@ export const cle = (p: PlaceCampagne): string => `${p.coupe + 1}-${p.circuit + 1
  */
 export function lireProgression(stockage: Pick<Storage, "getItem">): Map<string, Fini> {
   const out = new Map<string, Fini>();
+  const ajouter = (c: number, n: number, ms: number): void => {
+    const e = REGISTRE_CAMPAGNE.coupes[c]?.circuits[n];
+    const k = cle({ coupe: c, circuit: n });
+    const actuel = out.get(k);
+    if (e && !(actuel && actuel.ms <= ms)) out.set(k, { ms, medaille: medalFor(ms, e.medailles) });
+  };
   REGISTRE_CAMPAGNE.coupes.forEach((coupe, c) =>
     coupe.circuits.forEach((e, n) => {
       const p = { coupe: c, circuit: n };
@@ -33,6 +39,27 @@ export function lireProgression(stockage: Pick<Storage, "getItem">): Map<string,
       }
     }),
   );
+  // Lot PDJ1 : sur Du Jour, la progression suit le joueur d'un appareil à l'autre — la copie de ce que le serveur sait (`copieServeur.ts`, `GET /api/campagne/me`) s'ajoute aux records de l'appareil.
+  for (const t of lireCopieServeur(stockage)) ajouter(t.coupe, t.circuit, t.ms);
+  return out;
+}
+
+/** La clé de la copie, sur l'appareil, des meilleurs temps que le serveur connaît (une donnée de jeu : effacée au « Nouveau départ », nommée dans les mentions légales). */
+export const CLE_COPIE_SERVEUR = "cdj:campagne:serveur";
+
+/** Les temps de la copie du serveur : `[{ circuit: "1-1", ms }]`, lus avec prudence (un texte illisible ou une place inconnue ne comptent pas). */
+export function lireCopieServeur(stockage: Pick<Storage, "getItem">): { coupe: number; circuit: number; ms: number }[] {
+  const out: { coupe: number; circuit: number; ms: number }[] = [];
+  try {
+    const brut = JSON.parse(stockage.getItem(CLE_COPIE_SERVEUR) ?? "null") as unknown;
+    if (!Array.isArray(brut)) return out;
+    for (const t of brut as { circuit?: unknown; ms?: unknown }[]) {
+      const m = typeof t?.circuit === "string" ? /^([1-8])-([1-5])$/.exec(t.circuit) : null;
+      if (m && typeof t.ms === "number" && Number.isFinite(t.ms) && t.ms > 0) out.push({ coupe: Number(m[1]) - 1, circuit: Number(m[2]) - 1, ms: t.ms });
+    }
+  } catch {
+    /* une copie illisible ne compte pas */
+  }
   return out;
 }
 

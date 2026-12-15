@@ -85,6 +85,7 @@ import {
   type Track,
 } from "@cdj/sim";
 import { isRestricted, judgeAddress, sceneDemandee, trialKeysAllowed, withoutRefused } from "./access";
+import { parcoursDailyTrack } from "./parcours";
 import { msUntilNextParisDay, parisDay } from "@cdj/clock";
 import { sharedCircuitEngine, type DailyCircuit } from "./circuitEngine";
 import { archiveDays, disposeArchive, mountArchive, nextTheme, randomSeedHref, themeHref, type ArchiveArgs, type ThumbSource } from "./archive";
@@ -120,7 +121,7 @@ import { FOV_MAX, FX_COUPES, FX_DEFAUT, demiTonsCarillon, dosageJoueur, type Reg
 import { createTelemetry, readTelemetry } from "./telemetry";
 import { formatDelta, formatTime } from "./format";
 import type { Leaderboard } from "./api";
-import { isValidName, normalizeName, setName, getName } from "./identity";
+import { isValidName, normalizeName, setName, getName, getPlayerId } from "./identity";
 import { commandes } from "./commandes";
 import { Controls, isTyping } from "./input";
 import { IMPACT_COOLDOWN_MS, TouchPad, impactFelt, loadTouchSettings, vibrate, wantsTouch, type SteerMode } from "./touch";
@@ -193,8 +194,13 @@ if ((params.has("banc") || params.has("galerie")) && !isRestricted(location.sear
 const requested = params.get("scenario");
 // Lot TCG3 : le tutoriel d'arrivée (`?tutoriel`, ou au lancement quand l'option `tutorielAuLancement` est active — le futur build CrazyGames — et qu'il n'a jamais été fait).
 // Un petit circuit fixe, jamais classé, envoyé ni enregistré ; son module (consignes, textes, feuille) est chargé à la demande. Du Jour garde son accueil : l'option y est éteinte.
-const TUTORIEL_AU_LANCEMENT = (import.meta.env.VITE_TUTORIEL_AU_LANCEMENT as string | undefined) === "1";
-const tutorielMod = wantsTutoriel(params, TUTORIEL_AU_LANCEMENT, loadSettings().tutoriel) ? await import("./tutoriel/tutoriel") : null;
+// Lot PDJ1 : l'option `parcoursDailyTrack` (`parcours.ts` : recette et aperçus, jamais la production) allume aussi le tutoriel au premier passage d'un joueur nouveau, le menu et la campagne sur Du Jour.
+// (`VITE_PRODUCTION` écrit ici, en clair : l'empaqueteur le remplace par sa valeur et **supprime tout ce que `PARCOURS` commande** — sur le site de production, rien du parcours n'est même présent dans les fichiers.)
+const PARCOURS = (import.meta.env.VITE_PRODUCTION as string | undefined) !== "1" && (import.meta.env.VITE_MENU_PRINCIPAL as string | undefined) !== "1" && parcoursDailyTrack(location.search); // (le build CrazyGames a son menu : rien de celui de Du Jour n'y entre)
+const TUTORIEL_AU_LANCEMENT = (import.meta.env.VITE_TUTORIEL_AU_LANCEMENT as string | undefined) === "1" || PARCOURS;
+// Lot PDJ1 : sur Du Jour (`PARCOURS`) le tutoriel est pour un joueur nouveau seulement (aucune course de Track sur l'appareil) ; sur CrazyGames, comme avant, tant qu'il n'a pas été fait.
+const parcoursMod = PARCOURS ? await import("./menu/parcoursDuJour") : null; // (les textes, le joueur nouveau, la copie de la campagne : un module à part, jamais chargé hors de l'option)
+const tutorielMod = wantsTutoriel(params, TUTORIEL_AU_LANCEMENT, loadSettings().tutoriel || (!!parcoursMod && !parcoursMod.joueurNouveau(gameStorage()))) ? await import("./tutoriel/tutoriel") : null;
 if (tutorielMod) ajouterTextes(tutorielMod.TEXTES_TUTORIEL);
 // Lot TCG4 : la campagne (`?campagne` : son écran ; `?campagne=1-2` : un circuit ; `&debug&ouverte` hors production : tout ouvert). Ses 40 circuits figés, ses fantômes des
 // médailles et ses écrans sont chargés à la demande ; le circuit se calcule dans le fil de travail. Rien n'est envoyé au serveur. L'option `campagne` (le futur build
@@ -203,12 +209,20 @@ const CAMPAGNE_OPTION = (import.meta.env.VITE_CAMPAGNE as string | undefined) ==
 const campagneMod = !tutorielMod && params.has("campagne") ? await import("./campagne/modeCampagne") : null;
 if (campagneMod) ajouterTextes(campagneMod.TEXTES_CAMPAGNE);
 const campagneOuverte = params.has("debug") && params.has("ouverte") && !isRestricted(location.search);
+// Lot PDJ1 : avec le parcours, la progression de la campagne suit le joueur (copie du serveur sur l'appareil) : relue avant de charger l'écran (court : 1,5 s au plus, hors ligne on garde les records).
+const outilsParcours = { ajouterTextes, base: apiBase, playerId: getPlayerId, stockage: gameStorage() }; // (ce que le module du parcours reçoit : il n'importe rien du premier chargement)
+if (parcoursMod && params.has("campagne")) await parcoursMod.relireCampagne(outilsParcours, 1500).catch(() => false);
 const campagne = campagneMod ? await campagneMod.chargerCampagne(params.get("campagne"), campagneOuverte, gameStorage(), sharedCircuitEngine()).catch(() => null) : null;
 let campagneCtl: ControleCampagne | null = null; // monté plus bas, quand la scène et la pause sont là
 // Lot TCG5 : le menu principal de CrazyGames (option `menuPrincipal`, `VITE_MENU_PRINCIPAL=1`, ou adresse d'essai `?menu`) prend la place de l'accueil ; chargé à la demande, il pose
 // en arrivant la règle des déblocages de CrazyGames (la campagne), avant que la voiture ne soit construite. Du Jour n'en charge rien.
-const menuMod = (import.meta.env.VITE_MENU_PRINCIPAL as string | undefined) === "1" || params.has("menu") ? await import("./menu/menu") : null;
-if (menuMod) ajouterTextes(menuMod.TEXTES_MENU);
+const menuMod = (import.meta.env.VITE_MENU_PRINCIPAL as string | undefined) === "1" || params.has("menu") || PARCOURS ? await import("./menu/menu") : null;
+// Lot PDJ1 : sur Du Jour (`PARCOURS`), le menu est celui de Track (textes « Track », Garage qui ajoute la campagne à ses règles) ; `?menu` et le build CrazyGames gardent celui de CrazyGames.
+if (menuMod) {
+  ajouterTextes(menuMod.TEXTES_MENU);
+  if (parcoursMod) parcoursMod.preparer(menuMod, outilsParcours);
+  else menuMod.preparerMenu("crazygames");
+}
 // Revoir le meilleur tour (lot 27b) : `?watch=best` (avec `?day=` ou `?mode=salon`). Mode spectateur, voir plus bas.
 const watchWanted = wantsWatch(params);
 // `?debug&spec=<blocs>` : un circuit écrit à la main (notation de `parseTrack`), pour les tests de navigateur.
@@ -985,7 +999,7 @@ let settingsPanel: ReturnType<typeof mountSettings> | null = null;
 const ouvrirTutoriel = !salon && !watchWanted ? () => location.assign(tutorielHref(location.search)) : undefined;
 const howto = mountHowto(document.body, touchMode ? "touch" : "keyboard", { onSeen: () => markHowtoSeen(), essayerTutoriel: ouvrirTutoriel });
 /** L'aide s'ouvre d'elle-même à la première visite ; pas pour les liens de test (`?debug`, sauf `?howto=1`). */
-const autoHowto = !howtoSeen() && (!params.has("debug") || params.get("howto") === "1");
+const autoHowto = !tutorielMod && !howtoSeen() && (!params.has("debug") || params.get("howto") === "1"); // lot PDJ1 : le tutoriel d'un joueur nouveau tient lieu d'aide : « Comment jouer » ne s'ouvre pas par-dessus
 const needsHowto = () => autoHowto && !howtoSeen();
 
 /** Applique un changement de réglage tout de suite (qualité, effets, secousses, sensation de vitesse, ombres, classement…), puis le mémorise. */
@@ -1114,7 +1128,7 @@ const pageFigures = (scenario === "figures" || scenario === "sauts" || scenario 
 // Lot 41 : le Garage, chargé à la demande (`import()` : son code, sa feuille, ses textes) ; ouvert depuis l'accueil, la pause ou l'arrivée.
 let garageUi: GarageUi | null = null;
 /** Les outils du jeu prêtés au Garage et au menu (lot TCG5), et ce qu'ils montrent : la voiture, la caméra, la toile, la scène. */
-const outilsJeu = { el: elDuSocle, creerCadre, t, onLangue, ajouterTextes, icone: iconeDeTraces, moteur: sharedRenderer, liberer: releaseThumbnailRenderer };
+const outilsJeu = { el: elDuSocle, creerCadre, t, onLangue, ajouterTextes, icone: iconeDeTraces, moteur: sharedRenderer, liberer: releaseThumbnailRenderer, fTemps };
 const plateau = { voiture: garage, camera, toile: renderer.domElement };
 const garageOuvert = () => !!garageUi?.estOuvert();
 async function ouvrirGarage(voir?: string) {

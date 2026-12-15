@@ -13,13 +13,29 @@ import { fr as TEXTES_FR } from "../catalogue.accueil.menu.fr";
 import type { HomeHost, HomeUi } from "../homeUi";
 import { gameStorage } from "../storage";
 import { VOITURES } from "../voiture/catalogue";
-import { voitureChoisie, voituresDebloquees } from "../voiture/choix";
+import { regle, voitureChoisie, voituresDebloquees } from "../voiture/choix";
 import type { VoitureEnJeu } from "../voiture/enJeu";
 import "./menu.css";
-import { poserRegle } from "./regleCrazyGames";
+import { poserRegle, type RegleDeblocages } from "./regleCrazyGames";
+import { creerRegleDuJour } from "./regleDuJour";
 
-/** La règle des déblocages de CrazyGames est posée dès le chargement du module, avant que le jeu ne construise sa voiture (la GT si rien n'est choisi). */
-const regleMenu = poserRegle(gameStorage());
+/** Lot PDJ1 : le menu a deux variantes — celui de CrazyGames (`crazygames`, le build et `?menu`) et celui de Track sur Du Jour (`dujour`, l'option `parcoursDailyTrack`, `parcours.ts`). */
+export type VarianteMenu = "crazygames" | "dujour";
+let variante: VarianteMenu = "crazygames";
+let regleMenu: RegleDeblocages & { relire: () => void };
+
+/**
+ * La règle des déblocages se pose **avant** que le jeu ne construise sa voiture, par `main.ts`, dès le chargement du module. CrazyGames : la campagne remplace le serveur et la GT est la voiture de
+ * départ. Du Jour (lot PDJ1) : la règle s'**ajoute** à celle du Garage (`fusion`), la civile reste la voiture de départ.
+ */
+/** Du Jour : relit la progression de la campagne au serveur (vrai si elle a changé) ; donné par `parcoursDuJour.ts` (le build CrazyGames n'en sait rien). */
+let relireCampagne: (() => Promise<boolean>) | undefined;
+export function preparerMenu(v: VarianteMenu, relire?: () => Promise<boolean>): void {
+  variante = v;
+  relireCampagne = relire;
+  if (v === "dujour") regle.r = regleMenu = creerRegleDuJour();
+  else regleMenu = poserRegle(gameStorage());
+}
 
 /** Les textes du menu, et ceux du jeu qu'il renomme : « Accueil de Track » devient « Menu », « Courir le circuit du jour » (fin du tutoriel) « Aller au menu ». */
 export const TEXTES_MENU: { fr: Catalogue; en: Catalogue } = {
@@ -32,6 +48,8 @@ export interface OutilsMenu {
   t(cle: string, params?: Parametres): string;
   onLangue(cb: (l: Langue) => void): () => void;
   icone(nom: string, traces: readonly string[], taille?: number): SVGSVGElement;
+  /** Un temps (« 31,42 s »), dans la langue courante. */
+  fTemps(ms: number): string;
 }
 
 /** Ce que le menu montre et fait tourner : la voiture du jeu, la caméra, la toile (le doigt), la scène (la lumière du Garage). */
@@ -74,7 +92,8 @@ export function monterMenu(accueil: HomeHost, p: PlateauMenu): MenuUi {
   let zone: { cx: number; cy: number; part: number } | null = null; // la place libre, recalculée au redimensionnement et à l'ouverture
   window.addEventListener("resize", () => (zone = null));
 
-  const racine = el("section", { classe: "menu", attrs: { id: "menu-principal", "aria-labelledby": "menu-titre" } });
+  const duJour = variante === "dujour";
+  const racine = el("section", { classe: ["menu", duJour && "menu--dujour"], attrs: { id: "menu-principal", "aria-labelledby": "menu-titre" } });
   racine.hidden = true;
   document.body.append(racine);
 
@@ -112,11 +131,16 @@ export function monterMenu(accueil: HomeHost, p: PlateauMenu): MenuUi {
   }
 
   const etatJour = el("span", { classe: "menu-tuile__etat" });
+  const etatTemps = el("span", { classe: "menu-tuile__etat menu-tuile__etat--temps" }); // lot PDJ1 : ton temps du jour (Du Jour seulement)
   function majJour(): void {
     const reste = accueil.msUntilNextDay();
     if (reste !== null && reste <= 0) return accueil.onNewDay();
     const theme = t(`theme.${accueil.daily.theme}`);
-    etatJour.textContent = reste === null ? theme : t("menu.jour.etat", { theme, temps: compteARebours(reste) });
+    etatJour.textContent = reste === null ? theme : t(duJour ? "parcours.jour.etat" : "menu.jour.etat", { theme, temps: compteARebours(reste) });
+    if (duJour) {
+      const b = accueil.best();
+      etatTemps.textContent = b ? t("parcours.jour.temps", { temps: p.outils.fTemps(b.ms) }) : t("parcours.jour.pas");
+    }
   }
 
   /** Lot TCG6 — l'état de la tuile « Live Lobby » : les pilotes en ligne (la session en cours), ou une invitation à la rejoindre ; sans serveur, la tuile est grisée. */
@@ -135,7 +159,66 @@ export function monterMenu(accueil: HomeHost, p: PlateauMenu): MenuUi {
 
   const nomVoiture = el("p", { classe: "menu-voiture", attrs: { "aria-live": "polite" } });
 
+  /** Lot PDJ1 : un lien secondaire du menu de Du Jour (classement, jours passés, aide, profil). */
+  function lien(id: string, texte: string, onClick: () => void): HTMLElement {
+    const b = el("button", { classe: "menu-lien", attrs: { type: "button", id }, texte });
+    b.addEventListener("click", onClick);
+    return b;
+  }
+
+  /**
+   * Lot PDJ1 — **le menu de Track sur Du Jour** : la tuile « Circuit du jour » est la plus grande (le cœur de Du Jour), puis Campagne, Salon, Garage, Réglages ; pas d'Éditeur (pas d'annonce « bientôt »).
+   * Tout ce que l'ancien accueil offrait reste là : « ‹ DU JOUR » (le portail), le classement, les jours passés, « Comment jouer », le profil (amis et groupes y sont), le message en direct (le bandeau
+   * se pose sur ce menu : `annonceUi.ts`) ; le partage est sur l'arrivée, le plein écran en haut à droite.
+   */
+  function dessinerDuJour(): void {
+    zone = null;
+    const c = etatCampagne();
+    const jour = tuile({ id: "menu-jour", nom: t("parcours.jour"), icone: "jour", principal: true, classe: "menu-tuile--grande", onClick: () => accueil.playDaily() });
+    jour.querySelector(".menu-tuile__texte")!.append(etatJour, etatTemps);
+    majJour();
+    const salon = tuile({ id: "menu-salon", nom: t("parcours.salon"), icone: "salon", onClick: () => accueil.playSalon() });
+    salon.querySelector(".menu-tuile__texte")!.append(etatSalon(salon));
+    const id = voitureChoisie().id;
+    nomVoiture.replaceChildren(el("b", { texte: t(`voiture.${id}.nom`) }), el("span", { texte: t("menu.tourner") }));
+    const profil = el("a", { classe: "menu-lien", attrs: { id: "menu-profil", href: accueil.profileHref() }, texte: t("parcours.profil") });
+    const retour = el("a", { classe: "menu-retour", attrs: { id: "home-portail", href: "../", "aria-label": t("barre.retour.aria") }, texte: `‹ ${t("barre.retour")}` });
+    const bandeau = racine.querySelector(":scope > .annonce-track"); // le message en direct (`annonceUi.ts`) reste posé quand le menu se redessine
+    racine.replaceChildren(
+      retour,
+      el("h1", { classe: "menu-titre", attrs: { id: "menu-titre", "aria-label": `${t("parcours.titre.haut")} ${t("parcours.titre.bas")}` } }, el("span", { texte: t("parcours.titre.haut") }), el("b", { texte: t("parcours.titre.bas") })),
+      el(
+        "nav",
+        { classe: "menu-tuiles", attrs: { "aria-label": t("parcours.aria") } },
+        el(
+          "div",
+          { classe: "menu-colonne menu-colonne--gauche" },
+          jour,
+          tuile({ id: "menu-campagne", nom: t("menu.campagne"), etat: c.etat, barre: c.barre, icone: "coupe", onClick: () => accueil.playCampagne?.() }),
+        ),
+        el(
+          "div",
+          { classe: "menu-colonne menu-colonne--droite" },
+          salon,
+          tuile({ id: "menu-garage", nom: t("menu.garage"), etat: t("menu.garage.etat", { n: voituresDebloquees().size, total: VOITURES.length }), icone: "garage", onClick: ouvrirGarage }),
+        ),
+        el(
+          "div",
+          { classe: "menu-colonne menu-colonne--bas", attrs: { role: "group", "aria-label": t("parcours.liens") } },
+          tuile({ id: "menu-reglages", nom: t("menu.reglages"), icone: "reglages", classe: "menu-tuile--petite", onClick: () => accueil.openSettings() }),
+          lien("menu-classement", t("parcours.classement"), () => accueil.openBoard()),
+          lien("menu-archives", t("parcours.archives"), () => accueil.openArchive()),
+          lien("menu-aide", t("parcours.aide"), () => accueil.openHowto()),
+          profil,
+        ),
+      ),
+      nomVoiture,
+    );
+    if (bandeau) retour.after(bandeau);
+  }
+
   function dessiner(): void {
+    if (duJour) return dessinerDuJour();
     zone = null; // les tuiles changent de taille (langue, progression)
     const c = etatCampagne();
     const jour = tuile({ id: "menu-jour", nom: t("menu.jour"), icone: "jour", onClick: () => accueil.playDaily() });
@@ -212,7 +295,9 @@ export function monterMenu(accueil: HomeHost, p: PlateauMenu): MenuUi {
     if (!gauche || !droite || !titre) return { cx: W / 2, cy: H / 2, part: 1 };
     if (droite.left > gauche.right + 40) return { cx: (gauche.right + droite.left) / 2, cy: (Math.min(titre.bottom, H * 0.3) + H) / 2, part: Math.min((droite.left - gauche.right) / W, 0.6) };
     const haut = titre.bottom;
-    const bas = Math.min(gauche.top, droite.top);
+    // Lot PDJ1 : en portrait de Du Jour les colonnes se fondent dans la grille (`display: contents`, rectangle nul) : la place libre s'arrête au nom de la voiture, juste au-dessus des tuiles.
+    const nom = duJour ? racine.querySelector(".menu-voiture")?.getBoundingClientRect() : undefined;
+    const bas = nom && gauche.height === 0 ? nom.top : Math.min(gauche.top, droite.top);
     return { cx: W / 2, cy: (haut + bas) / 2, part: Math.max(0.2, (bas - haut) / H) };
   }
 
@@ -244,6 +329,13 @@ export function monterMenu(accueil: HomeHost, p: PlateauMenu): MenuUi {
       garageDessus = false;
       p.voiture.relire();
       montrer();
+      // Lot PDJ1 : la progression de la campagne vient du serveur (copie sur l'appareil) : le menu se redessine quand elle change (une coupe finie ailleurs, une voiture gagnée).
+      if (duJour && relireCampagne)
+        void relireCampagne().then((change) => {
+          if (!change || !ouvert || racine.hidden) return;
+          p.voiture.relire();
+          dessiner();
+        });
     },
     close() {
       ouvert = false;

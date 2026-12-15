@@ -71,12 +71,14 @@ export function mesureTrack(dist = join(ROOT, "apps/web/dist/assets")) {
 export function mesureJump(dist = join(ROOT, "apps/jump/dist/assets")) {
   const js = readdirSync(dist).filter((f) => f.endsWith(".js"));
   // Lot « musique » : le lecteur (`demarrage-`) et le panneau des réglages (`panneauMusique-`) sont chargés à la demande, au premier geste : ligne `musique.lecteur`. Lot M1 : `manette-` aussi ; lot M2 : `commandesEcran-` (l'écran Commandes).
-  const aLaDemande = (f) => ["catalogue.en-", "tune-", "verify-", "admin-", "interrupteur-", "manette-", "commandesEcran-", "demarrage-", "panneauMusique-", "liensCommunauteJeu-", "classementAmis-", "course-", "retoursJeu-", "message-", "suite-", "versionJeu-", "simuler-"].some((p) => f.startsWith(p)); // lot K3 : message- et suite- = les briques du kit (message en direct, jeu suivant) chargées par `import()` ; lot D2 : versionJeu- et simuler- = le bandeau « Nouvelle version en ligne » (brique du kit) et les essais `?debug&simuler=`, chargés par `import()` ; lot F2 : classementAmis- = les amis du classement, course- = la barre de la course du n° 1 (à la demande ; mesure alignée sur `apps/jump/e2e/poids.spec.ts`, qui exclut aussi interrupteur-)
+  const aLaDemande = (f) => ["catalogue.en-", "tune-", "verify-", "admin-", "interrupteur-", "manette-", "commandesEcran-", "demarrage-", "panneauMusique-", "liensCommunauteJeu-", "classementAmis-", "course-", "retoursJeu-", "message-", "suite-", "versionJeu-", "simuler-", "sensations"].some((p) => f.startsWith(p)); // lot PDJ1 : "sensations" = les morceaux à la demande du lot JCG3 (`sensations-`, `sensationsLogique-`, `sensationsPanneau-`) : ligne `jump.sensations` ; lot K3 : message- et suite- = les briques du kit (message en direct, jeu suivant) chargées par `import()` ; lot D2 : versionJeu- et simuler- = le bandeau « Nouvelle version en ligne » (brique du kit) et les essais `?debug&simuler=`, chargés par `import()` ; lot F2 : classementAmis- = les amis du classement, course- = la barre de la course du n° 1 (à la demande ; mesure alignée sur `apps/jump/e2e/poids.spec.ts`, qui exclut aussi interrupteur-)
   const total = js.filter((f) => !aLaDemande(f)).reduce((n, f) => n + gz(join(dist, f)), 0);
   const html = readFileSync(join(dist, "../index.html"), "utf8");
   const style = [...html.matchAll(/<style>([\s\S]*?)<\/style>/g)].reduce((n, m) => n + gzipSync(m[1]).length, 0);
-  const css = readdirSync(dist).filter((f) => f.endsWith(".css") && !f.startsWith("admin-") && !f.startsWith("interrupteur-") && !f.startsWith("manette-") && !f.startsWith("commandes-") && !f.startsWith("panneauMusique-") && !f.startsWith("liensCommunauteJeu-") && !f.startsWith("classementAmis-") && !f.startsWith("course-") && !f.startsWith("retoursJeu-") && !f.startsWith("versionJeu-")).reduce((n, f) => n + gz(join(dist, f)), 0) + style;
-  return { js: total, css, jsCss: total + css, anglais: js.filter((f) => f.startsWith("catalogue.en-")).reduce((n, f) => n + gz(join(dist, f)), 0), polices: polices(dist) };
+  const css = readdirSync(dist).filter((f) => f.endsWith(".css") && !f.startsWith("admin-") && !f.startsWith("interrupteur-") && !f.startsWith("manette-") && !f.startsWith("commandes-") && !f.startsWith("panneauMusique-") && !f.startsWith("liensCommunauteJeu-") && !f.startsWith("classementAmis-") && !f.startsWith("course-") && !f.startsWith("retoursJeu-") && !f.startsWith("versionJeu-") && !f.startsWith("sensations")).reduce((n, f) => n + gz(join(dist, f)), 0) + style;
+  // Lot PDJ1 (reste du lot JCG3) : les sensations de Jump (départ, saut, morceau, arrivée, mort ; panneau `?debug&fx`) sont chargées par `import()` : elles ont leur ligne, `jump.sensations` (JS + feuille), et ne comptent plus dans `jump.jsCss`.
+  const sensations = readdirSync(dist).filter((f) => f.startsWith("sensations") && (f.endsWith(".js") || f.endsWith(".css"))).reduce((n, f) => n + gz(join(dist, f)), 0);
+  return { js: total, css, jsCss: total + css, sensations, anglais: js.filter((f) => f.startsWith("catalogue.en-")).reduce((n, f) => n + gz(join(dist, f)), 0), polices: polices(dist) };
 }
 
 /**
@@ -260,7 +262,7 @@ export const CLES_MESUREES = [
   "portail.premier", "portail.polices", "portail.classement",
   "track.jsCss", "track.js", "track.horsThree", "track.anglais", "track.miniatures", "track.salon", "track.admin", "track.decor", "track.palier2", "track.vieCiel", "track.post", "track.qualiteMesure", "track.garage", "track.polices",
   "track.ombres", "track.fantomes", "track.son", "track.sonBoucles", "track.steerSlider", "track.steerWheel", "track.steerGyro", "track.touchReglages", "track.bord", "track.menu",
-  "jump.jsCss", "jump.anglais", "jump.polices",
+  "jump.jsCss", "jump.anglais", "jump.polices", "jump.sensations",
   "tower.jsCss", "tower.jeu", "tower.physique", "tower.anglais", "tower.polices", "tower.decors", "tower.habits",
   "musique.lecteur", "retours.dialogue",
   // Lot K4e : les lignes des jeux neufs, lues dans leurs fiches (vide tant qu'aucun jeu neuf n'existe).
@@ -287,6 +289,7 @@ export function mesuresParLigne({ portail = mesurePortail } = {}) {
     "jump.jsCss": jump.jsCss,
     "jump.anglais": jump.anglais,
     "jump.polices": jump.polices,
+    "jump.sensations": jump.sensations,
     "tower.jsCss": tower.jsCss,
     "tower.jeu": tower.jeu,
     "tower.physique": tower.physique,

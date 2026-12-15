@@ -226,6 +226,7 @@
     "docs/plateforme/lots/lot-PCG2-classement-campagne.md": "2026-12-11",
     "docs/plateforme/lots/lot-PCG3-menage.md": "2026-12-14",
     "docs/plateforme/lots/lot-PCG4-seuils-jours-passes.md": "2026-12-14",
+    "docs/plateforme/lots/lot-PDJ1-parcours-du-jour.md": "2026-12-14",
     "docs/plateforme/lots/lot-PG1-manques-du-kit-vus-par-gravity.md": "2026-11-16",
     "docs/plateforme/lots/lot-PG2-retours-de-nathan.md": "2026-11-17",
     "docs/plateforme/lots/lot-QA1.md": "2026-11-12",
@@ -311,10 +312,10 @@
     "docs/jump/passation.md": {"empreinte":"0c234781bcea","jour":"2026-12-14"},
     "docs/pilepoil/passation.md": {"empreinte":"4f5772d9630b","jour":"2026-11-22"},
     "docs/pinball/passation.md": {"empreinte":"c4e48fa922e4","jour":"2026-11-20"},
-    "docs/plateforme/passation.md": {"empreinte":"c2973acad49c","jour":"2026-12-14"},
+    "docs/plateforme/passation.md": {"empreinte":"e3fcf727c0b3","jour":"2026-12-14"},
     "docs/rush/passation.md": {"empreinte":"817af8b16644","jour":"2026-11-20"},
     "docs/tower/passation.md": {"empreinte":"4b7a8f30f3fe","jour":"2026-12-14"},
-    "docs/track/passation.md": {"empreinte":"b72ef478dc09","jour":"2026-12-14"},
+    "docs/track/passation.md": {"empreinte":"52f3c3872ddc","jour":"2026-12-14"},
     "docs/vertige/passation.md": {"empreinte":"5d1799a29bbb","jour":"2026-11-20"}
   }
 }

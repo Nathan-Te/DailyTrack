@@ -348,6 +348,160 @@ body:has(#menu-principal:not([hidden])) #menu > :not(#btn-fullscreen) {
   }
 }
 
+/* --- Lot PDJ1 : la variante de Du Jour (`menu--dujour`) : la tuile « Circuit du jour » est la plus grande, les liens secondaires en dessous, « ‹ DU JOUR » en haut à gauche ----------------- */
+.menu--dujour .menu-retour {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 12px 0 2px;
+  color: var(--track-texte-doux);
+  font-family: var(--track-police);
+  font-style: italic;
+  font-weight: 800;
+  font-size: var(--dj-taille-16, 16px);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none;
+  pointer-events: auto;
+}
+.menu--dujour .menu-retour {
+  color: var(--track-texte);
+  text-shadow: 0 1px 4px rgb(0 0 0 / 70%);
+}
+.menu--dujour .menu-retour:focus-visible {
+  outline: 3px solid var(--dj-focus);
+  outline-offset: 2px;
+}
+.menu--dujour .menu-titre span {
+  font-size: 30px;
+}
+.menu--dujour .menu-titre b {
+  font-size: 88px;
+}
+.menu--dujour .menu-colonne--gauche {
+  gap: 14px;
+}
+/* Le nom de la voiture passe au-dessus de la rangée des liens (elle prend le bas de l'écran). */
+.menu--dujour .menu-voiture {
+  bottom: calc(max(18px, env(safe-area-inset-bottom)) + 76px);
+}
+.menu--dujour .menu-colonne--bas {
+  grid-column: 1 / -1;
+  flex-wrap: wrap;
+  align-items: stretch;
+  justify-content: flex-start;
+}
+.menu--dujour .menu-colonne--bas .menu-tuile--petite {
+  flex: 0 1 auto;
+}
+.menu--dujour .menu-tuile--grande {
+  min-height: 132px;
+  grid-template-columns: auto 1fr auto;
+}
+.menu--dujour .menu-tuile--grande .menu-tuile__nom {
+  font-size: 46px;
+}
+.menu--dujour .menu-tuile--grande .menu-tuile__icone {
+  width: 64px;
+  height: 64px;
+}
+.menu-tuile__etat--temps {
+  color: var(--track-texte);
+  font-weight: 800;
+}
+.menu-lien {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 16px;
+  border: var(--dj-trait) solid var(--track-route);
+  border-radius: var(--dj-rayon-bouton);
+  background: var(--track-piste);
+  box-shadow: 0 3px 0 var(--track-asphalte);
+  color: var(--track-texte);
+  font-family: var(--track-police);
+  font-weight: 700;
+  font-size: var(--dj-taille-16, 16px);
+  text-decoration: none;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.menu-lien:hover {
+  border-color: var(--track-texte-doux);
+}
+.menu-lien:focus-visible {
+  outline: 3px solid var(--dj-focus);
+  outline-offset: 2px;
+}
+/* Le message en direct se pose dans le menu : cliquable (il se ferme), au-dessus des tuiles. */
+.menu > .annonce-track {
+  pointer-events: auto;
+}
+
+@media (max-height: 520px) {
+  .menu--dujour .menu-retour {
+    min-height: 32px;
+  }
+  .menu--dujour .menu-titre {
+    flex-direction: row;
+    align-items: baseline;
+    gap: 10px;
+  }
+  .menu--dujour .menu-titre span {
+    font-size: 18px;
+  }
+  .menu--dujour .menu-titre b {
+    font-size: 40px;
+  }
+  .menu--dujour .menu-tuile--grande {
+    min-height: 84px;
+  }
+  .menu--dujour .menu-tuile--grande .menu-tuile__nom {
+    font-size: 30px;
+  }
+  .menu--dujour .menu-tuile--grande .menu-tuile__icone {
+    width: 44px;
+    height: 44px;
+  }
+  .menu-lien {
+    min-height: 36px;
+    padding: 4px 12px;
+    font-size: var(--dj-taille-12, 12px);
+  }
+  .menu--dujour .menu-voiture {
+    bottom: calc(max(8px, env(safe-area-inset-bottom)) + 56px);
+  }
+}
+
+@media (orientation: portrait) and (max-width: 700px) {
+  .menu--dujour .menu-voiture {
+    bottom: auto;
+  }
+  .menu--dujour .menu-titre b {
+    font-size: 56px;
+  }
+  .menu--dujour #menu-jour {
+    grid-column: 1 / -1;
+    min-height: 96px;
+  }
+  .menu--dujour #menu-campagne {
+    grid-column: auto;
+  }
+  .menu--dujour #menu-jour .menu-tuile__nom {
+    font-size: 30px;
+  }
+  .menu--dujour #menu-jour .menu-tuile__suite {
+    display: block;
+  }
+  .menu--dujour .menu-colonne--bas {
+    display: contents;
+  }
+  .menu--dujour .menu-lien {
+    justify-content: center;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .menu-tuile:active:not(:disabled) {
     transform: none;

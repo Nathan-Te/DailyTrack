@@ -18,7 +18,34 @@ export const TODAY = parisDay(FIXED_NOW); // « aujourd'hui » = la date à Pari
 const OFFSET = Number(process.env.E2E_CLOCK_OFFSET_MS ?? FIXED_NOW - Date.now());
 
 /** Décale `Date` (constructeur sans argument, `Date.now()`) de `offset` ms ; minuteurs, `performance.now` et rAF restent réels. */
+// Lot PDJ1 : le parcours de Daily Track sur Du Jour (`parcoursDailyTrack`, tutoriel au premier passage, menu à grandes tuiles) est **allumé dans la construction des e2e** (sans `VITE_PRODUCTION`,
+// comme la recette) et **coupé en production**. Les specs existants testent l'accueil et les options d'essai d'avant : tout `goto` vers la page de Track y reçoit `parcours=0` (`parcours.ts` : l'adresse ne peut
+// que couper l'option ; `prod` couperait aussi `?palier`, `?voiture`, `?seed`…), sauf dans un spec qui veut la recette (`modeRecette()` ; `parcours.spec.ts`). Un seul état par worker (les tests y passent un à un).
+let recette = false;
+/** À appeler au début d'un spec (ou d'un `describe`) qui veut le parcours (la recette) : les adresses de Track ne reçoivent plus `parcours=0`. Remis à zéro avant chaque test qui ne le demande pas. */
+export function modeRecette(): void {
+  recette = true;
+}
+/** L'adresse d'une page de Track avec `parcours=0` (l'accueil d'avant) : `/`, `/track/` ; le reste (portail, Jump, outils, `about:blank`) ne change pas. */
+export function enProduction(url: string): string {
+  let u: URL;
+  try {
+    u = new URL(url, "http://localhost:4173");
+  } catch {
+    return url;
+  }
+  const piste = (u.origin === "http://localhost:4173" && u.pathname === "/") || /^\/track\/(index\.html)?$/.test(u.pathname);
+  if (!piste || u.searchParams.has("parcours") || u.protocol === "about:") return url;
+  const [sansAncre, ancre] = url.split("#", 2);
+  return `${sansAncre}${sansAncre!.includes("?") ? "&" : "?"}parcours=0${ancre === undefined ? "" : `#${ancre}`}`;
+}
+function adresses(page: Page): void {
+  const goto = page.goto.bind(page);
+  page.goto = ((url: string, options?: Parameters<Page["goto"]>[1]) => goto(recette ? url : enProduction(url), options)) as Page["goto"];
+}
+
 async function shiftDate(context: BrowserContext, offsetMs: number = OFFSET): Promise<void> {
+  context.on("page", adresses);
   await context.addInitScript((offset: number) => {
     const Real = Date;
     class Shifted extends Real {
@@ -46,7 +73,35 @@ export function keepOpen(context: BrowserContext): void {
   opened.delete(context);
 }
 
-export const test = base.extend<{ closeExtraContexts: void }>({
+export const test = base.extend<{ closeExtraContexts: void; recetteRemise: void }>({
+  // Les contextes et pages ouverts à la main (`browser.newContext`, `browser.newPage` : un téléphone, une autre langue) reçoivent aussi `parcours=0` : un seul endroit pour tous les specs.
+  browser: [
+    async ({ browser }, use) => {
+      const nouveauContexte = browser.newContext.bind(browser);
+      browser.newContext = (async (options?: Parameters<Browser["newContext"]>[0]) => {
+        const contexte = await nouveauContexte(options);
+        contexte.on("page", adresses);
+        return contexte;
+      }) as Browser["newContext"];
+      const nouvellePage = browser.newPage.bind(browser);
+      browser.newPage = (async (options?: Parameters<Browser["newPage"]>[0]) => {
+        const page = await nouvellePage(options);
+        adresses(page);
+        return page;
+      }) as Browser["newPage"];
+      await use(browser);
+    },
+    { scope: "worker" },
+  ],
+  // Chaque test repart de l'accueil d'avant : un spec de la recette le redemande (`modeRecette()` au début du test).
+  recetteRemise: [
+    // eslint-disable-next-line no-empty-pattern
+    async ({}, use) => {
+      recette = false;
+      await use();
+    },
+    { auto: true },
+  ],
   context: async ({ context }, use) => {
     await shiftDate(context);
     await use(context);

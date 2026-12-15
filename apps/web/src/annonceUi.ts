@@ -45,7 +45,8 @@ function poser(ecran: EcranAnnonce | null, a: Annonce | null, fermer: () => void
     return;
   }
   bande?.remove();
-  const h = HOTES[ecran];
+  // Lot PDJ1 : sur Du Jour avec le parcours, l'« accueil » est le menu de Track : le bandeau se pose dedans, sous le retour au portail.
+  const h = ecran === "accueil" && document.querySelector("#menu-principal:not([hidden])") ? { racine: "#menu-principal", avant: ".menu-titre" } : HOTES[ecran];
   const racine = document.querySelector(h.racine);
   const avant = racine?.querySelector(h.avant);
   if (!racine || !avant) return;
