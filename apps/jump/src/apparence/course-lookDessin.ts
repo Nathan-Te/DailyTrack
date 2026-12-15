@@ -35,9 +35,45 @@ function etoile5(cx: number, cy: number, r: number): string {
   return pts.join(" ");
 }
 
-/** Les yeux (les « classiques » sont ceux du personnage du jeu). */
+// ——— Le personnage du jeu dans le repère de la maquette ———
+// `creerPersonnage` (`@cdj/visuels`) au repos (`restLook` : il regarde à droite), converti : le corps de la boîte (largeur `PW`, hauteur `PH` en tuiles) va de x 3 à 37 et de y 6 (haut) à 41 (pieds).
+// **Ses mesures sont recopiées ici** (boîte `PLAYER_WIDTH` / `PLAYER_HEIGHT`, `STEP`, `restLook`, les yeux de `creerPersonnage`, `PIEDS_ASSOMBRIS`) : ce morceau à la demande n'importe aucun module du
+// premier chargement (l'outil de construction découperait le morceau principal). `test/apparence.test.ts` pose le vrai personnage au repos et compare chaque rectangle : une mesure changée là-bas fait échouer le test.
+export const PERSO_REPOS = {
+  largeur: 0.75,
+  hauteur: 0.75,
+  jambe: 0.08,
+  pied: { l: 0.2, h: 0.09, x: 0.19 },
+  regard: { x: 1, y: 0 },
+  yeux: { y: 0.62, ecart: 0.16, l: 0.2, h: 0.26, decalage: 0.07 },
+  pupille: { l: 0.09, h: 0.14, decalage: 0.045, monte: 0.055 },
+  piedsAssombris: 0.45,
+} as const;
+const PW = PERSO_REPOS.largeur;
+const PH = PERSO_REPOS.hauteur;
+const UX = 34 / PW;
+const UY = 35 / PH;
+/** La couleur des pieds d'un corps (la formule de `@cdj/visuels`, au bit près). */
+export function piedsDuPerso(c: number): number {
+  const m = (s: number) => Math.round(((c >> s) & 255) + (0 - ((c >> s) & 255)) * PERSO_REPOS.piedsAssombris) << s;
+  return m(16) | m(8) | m(0);
+}
+/** Un rectangle du personnage : centre (`cx` depuis le milieu, `cy` depuis le bas, en tuiles), taille en tuiles. */
+const RJ = (cx: number, cy: number, w: number, h: number, f: string): Forme => R(20 + (cx - w / 2) * UX, 41 - (cy + h / 2) * UY, w * UX, h * UY, f);
+const { yeux: Y, pupille: P_, regard: G } = PERSO_REPOS;
+const YEUX_DU_JEU: Forme[] = [
+  ...[-Y.ecart, Y.ecart].map((dx) => RJ(dx + G.x * Y.decalage, PH * Y.y, Y.l, Y.h, BLANC)),
+  ...[-Y.ecart, Y.ecart].map((dx) => RJ(dx + G.x * Y.decalage + G.x * P_.decalage, PH * Y.y + G.y * P_.monte, P_.l, P_.h, "#101820")),
+];
+/** Le corps et les pieds du personnage au repos (le corps commence au-dessus des jambes ; corps + pieds remplissent la boîte). */
+export function corpsDuPerso(corps: string, pieds: string): Forme[] {
+  const { jambe, pied } = PERSO_REPOS;
+  return [RJ(0, (jambe + PH) / 2, PW, PH - jambe, corps), RJ(-pied.x, pied.h / 2, pied.l, pied.h, pieds), RJ(pied.x, pied.h / 2, pied.l, pied.h, pieds)];
+}
+
+/** Les yeux (les « classiques » sont ceux du personnage du jeu, au repos). */
 export const YEUX: Record<string, Forme[]> = {
-  classiques: [R(11, 13, 7, 10, BLANC), R(23, 13, 7, 10, BLANC), R(14, 15, 3, 7, NOIR), R(26, 15, 3, 7, NOIR)],
+  classiques: YEUX_DU_JEU,
   ronds: [C(14.5, 18, 5.4, BLANC), C(26.5, 18, 5.4, BLANC), C(15.8, 18.6, 2.5, NOIR), C(27.8, 18.6, 2.5, NOIR)],
   contents: [L("M9.5 21 Q14 12.5 18.5 21", NOIR, 2.8), L("M22.5 21 Q27 12.5 31.5 21", NOIR, 2.8)],
   lunettes: [R(7, 13, 26, 9, NOIR, { rx: 2 }), R(9, 15, 7, 1.8, "#ffffff99"), R(22, 15, 7, 1.8, "#ffffff99"), R(5, 15, 3, 2.5, NOIR), R(32, 15, 3, 2.5, NOIR)],
@@ -114,30 +150,25 @@ function animer(e: SVGElement, teintes: readonly string[]): void {
 }
 
 export interface OptionsSvg {
-  /** Le contour d'encre des écrans (en course, le jeu n'en met pas). */
-  contour?: boolean;
   classe?: string;
 }
 
-/** Jumpy et son look, en SVG (repère de la maquette, `viewBox -4 -16 48 60`). */
+/** Jumpy et son look, en SVG (repère de la maquette, `viewBox -4 -16 48 60`) : **le personnage du jeu** (corps, pieds et yeux de `creerPersonnage` au repos, sans contour), les yeux et le chapeau du look. */
 export function jumpySvg(look: Look, o: OptionsSvg = {}): SVGSVGElement {
   const aurore = estAurore(look);
   const corpsC = couleurFixe(look);
-  const pied = ombre(corpsC);
+  const pied = (c: string): string => hex(piedsDuPerso(Number.parseInt(c.slice(1), 16)));
   const g = noeud("g", { class: "look-jumpy__corps" });
-  const p1 = noeud("rect", { x: 6, y: 36, width: 11, height: 5, rx: 1, fill: pied });
-  const p2 = noeud("rect", { x: 23, y: 36, width: 11, height: 5, rx: 1, fill: pied });
-  const corps = noeud("rect", { x: 3, y: 6, width: 34, height: 31, rx: 3, fill: corpsC, ...(o.contour ? { stroke: ENCRE, "stroke-width": 1.6 } : {}) });
+  const [corps, ...pieds] = corpsDuPerso(corpsC, pied(corpsC)).map(versSvg) as [SVGElement, ...SVGElement[]];
   if (aurore) {
     animer(corps, TEINTES_AURORE);
-    animer(p1, TEINTES_AURORE.map((c) => ombre(c)));
-    animer(p2, TEINTES_AURORE.map((c) => ombre(c)));
+    for (const p of pieds) animer(p, TEINTES_AURORE.map(pied));
   }
   const yeux = noeud("g", { class: "look-jumpy__yeux" });
   for (const f of YEUX[look.yeux] ?? YEUX.classiques!) yeux.append(versSvg(f));
   const chapeau = noeud("g", { class: "look-jumpy__chapeau" });
   for (const f of CHAPEAUX[look.chapeau] ?? []) chapeau.append(versSvg(f));
-  g.append(p1, p2, corps, noeud("rect", { x: 3, y: 31, width: 34, height: 6, rx: 2, fill: "#00000022" }), yeux, chapeau);
+  g.append(corps, ...pieds, yeux, chapeau);
   const s = noeud("svg", { viewBox: "-4 -16 48 60", "aria-hidden": "true", focusable: "false", class: `look-jumpy${o.classe ? ` ${o.classe}` : ""}` }) as SVGSVGElement;
   s.append(g);
   return s;

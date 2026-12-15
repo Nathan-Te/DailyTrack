@@ -7,8 +7,9 @@ import { jumpySvg, yeuxSvg } from "./course-lookDessin";
 import { avancement, condition, conditionCourte, nomCategorie, nomObjet, vignette } from "./course-lookTextes";
 import "./course-look.css";
 
-// Lot JCG7 — **l'écran Look** (maquette `docs/jump/maquettes/look.html`, écran « Look ») : en tête le retour et le compte « 12 / 34 objets » ; à gauche Jumpy sur son socle, qui saute avec le look (l'objet
-// choisi par-dessus le look équipé : un aperçu, même d'un objet pas encore gagné), son nom, sa catégorie et « Saut », « Mort », « Arrivée » pour voir les effets ; à droite les six catégories, la grille de
+// Lot JCG7 — **l'écran Look** (maquette `docs/jump/maquettes/look.html`, écran « Look ») : en tête le retour et le compte « 12 / 34 objets » ; à gauche Jumpy sur son socle avec le look (l'objet
+// choisi par-dessus le look équipé : un aperçu, même d'un objet pas encore gagné ; **le personnage du jeu**, `Portrait`), son nom, sa catégorie et « Saut », « Mort », « Arrivée » pour voir les effets —
+// **il ne bouge que par ces trois boutons ou un toucher sur lui** (choisir une catégorie, un objet ou « Équiper » ne le fait pas sauter : retour de Nathan, illisible) ; à droite les six catégories, la grille de
 // leurs objets (gagné, équipé, ou verrouillé avec ce qui le débloque) et le détail de l'objet choisi avec « Équiper ». Ouvert depuis la tuile Look du menu ; jamais en production (le menu non plus) ;
 // chargé à la demande (`course-…`). Jamais Échap : « ‹ » revient au menu (B à la manette).
 
@@ -29,9 +30,9 @@ export interface EcranLook {
 }
 
 const ICONES_CAT: Record<CategorieLook, () => Element> = {
-  corps: () => jumpySvg({ ...LOOK_DEFAUT, corps: "menthe" }, { contour: true }),
+  corps: () => jumpySvg({ ...LOOK_DEFAUT, corps: "menthe" }),
   yeux: () => yeuxSvg("ronds"),
-  chapeau: () => jumpySvg({ ...LOOK_DEFAUT, chapeau: "haut" }, { contour: true }),
+  chapeau: () => jumpySvg({ ...LOOK_DEFAUT, chapeau: "haut" }),
   trainee: () => vignette(objetLook("etincelles")!),
   mort: () => vignette(objetLook("nuage")!),
   arrivee: () => vignette(objetLook("confettis")!),
@@ -62,7 +63,8 @@ export function monterEcranLook(o: OptionsEcranLook): EcranLook {
   );
 
   // ——— La scène : Jumpy et ses essais ———
-  const zone = el("div", { classe: "lk__zone" }, el("span", { classe: "lk__socle", attrs: { "aria-hidden": "true" } }));
+  const socle = el("span", { classe: "lk__socle", attrs: { "aria-hidden": "true" } });
+  const zone = el("div", { classe: "lk__zone" }, socle);
   const heros = el("button", { classe: "lk__heros", attrs: { type: "button", id: "look-heros" } }, zone) as HTMLButtonElement;
   lier(heros, "look.heros.aria", undefined, "aria-label");
   const nom = el("p", { classe: "lk__nom", attrs: { id: "look-nom" } });
@@ -99,7 +101,7 @@ export function monterEcranLook(o: OptionsEcranLook): EcranLook {
   suivreDialogue(racine, { focusInitial: () => bouton });
 
   const taille = (): number => Math.max(48, Math.min(zone.clientWidth * 0.42, zone.clientHeight * 0.55));
-  const acteur = new Acteur(zone, apercu(), { corps: 90, reduit: o.reduit });
+  const acteur = new Acteur(zone, apercu(), { corps: 90, reduit: o.reduit, perso: o.hote.perso, sol: () => zone.clientHeight - socle.offsetHeight * 0.88 });
   const ro = typeof ResizeObserver === "function" ? new ResizeObserver(() => estOuvert && acteur.redimensionner(taille())) : null;
   ro?.observe(zone);
 
@@ -127,7 +129,6 @@ export function monterEcranLook(o: OptionsEcranLook): EcranLook {
           cat = c;
           choisi = null;
           dessiner();
-          acteur.essayer(c);
         });
         return b;
       }),
@@ -162,7 +163,6 @@ export function monterEcranLook(o: OptionsEcranLook): EcranLook {
           choisi = x;
           message.textContent = "";
           dessiner();
-          acteur.essayer(x.cat);
         });
         return b;
       }),
@@ -206,7 +206,6 @@ export function monterEcranLook(o: OptionsEcranLook): EcranLook {
     message.textContent = r.ok ? "" : r.code === "look_locked" ? t("look.refuse") : messageErreur(r.code);
     if (r.ok && lireGarde(o.hote.store).attente) message.textContent = t("look.horsLigne");
     dessiner();
-    acteur.essayer(x.cat);
   }
 
   function fermer(): void {
@@ -232,7 +231,6 @@ export function monterEcranLook(o: OptionsEcranLook): EcranLook {
       acteur.demarrer();
       dessiner();
       bouton.focus({ preventScroll: true });
-      window.setTimeout(() => estOuvert && acteur.sauter(), 450);
       // Le serveur fait foi quand le joueur a un compte : l'écran se redessine avec sa réponse.
       const e = await lireEtat(o.hote).catch(() => etat);
       if (!estOuvert) return;

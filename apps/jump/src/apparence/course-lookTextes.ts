@@ -65,7 +65,7 @@ function jumpyMini(c: CanvasRenderingContext2D, x: number, y: number, s: number)
 
 /** La vignette d'un objet : Jumpy qui le porte (couleur, yeux, chapeau), ou l'effet figé (traînée, mort, arrivée). */
 export function vignette(o: ObjetLook): SVGSVGElement | HTMLCanvasElement {
-  if (o.cat === "corps" || o.cat === "yeux" || o.cat === "chapeau") return jumpySvg({ ...LOOK_DEFAUT, [o.cat]: o.id }, { contour: true });
+  if (o.cat === "corps" || o.cat === "yeux" || o.cat === "chapeau") return jumpySvg({ ...LOOK_DEFAUT, [o.cat]: o.id });
   const cv = document.createElement("canvas");
   cv.width = 192;
   cv.height = 144;

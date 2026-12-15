@@ -2,6 +2,12 @@ import { describe, expect, it } from "vitest";
 import { AURORE, COULEURS_CORPS, LOOK_DEFAUT, OBJETS_A_GAGNER, objetLook } from "@cdj/jump-sim/src/look";
 import { contrastRatio, hueDistance, hueOf } from "../src/contrast";
 import { HAZARD, PLAYER, THEMES, THEME_NAMES, backdropColors, solidColors } from "../src/themes";
+import { Box3, Mesh } from "three";
+import { PLAYER_HEIGHT, PLAYER_WIDTH, UNITS_PER_TILE } from "@cdj/jump-sim";
+import { creerPersonnage } from "@cdj/visuels/plateformes/three";
+import { STEP, restLook } from "../src/look";
+import { piedsDe } from "../src/tenueJoueur";
+import { PERSO_REPOS, YEUX, corpsDuPerso, piedsDuPerso, type Forme } from "../src/apparence/course-lookDessin";
 import { debloques, ecrireGarde, equiper, etatLocal, lireGarde, marquerVus, noterChute, nouveaux, progresLocal, type HoteLook, type JourJoue } from "../src/apparence/course-lookDonnees";
 
 // Lot JCG7 — le look de Jumpy côté jeu : les couleurs du corps se lisent sur chaque thème (et sur le Désert à venir), aucune n'est rouge (le rouge est aux dangers) ; ce que le jeu garde sous `jump:look`,
@@ -116,5 +122,40 @@ describe("les textes du look", () => {
     }
     const { OBJETS_LOOK } = await import("@cdj/jump-sim/src/look");
     for (const o of OBJETS_LOOK) expect((fr as Record<string, string>)[`look.objet.${o.id}`], o.id).toBeTruthy();
+  });
+});
+
+describe("le personnage hors de la course est celui du jeu (retouche de JCG7)", () => {
+  it("les mesures recopiées par le dessin SVG sont celles du jeu (boîte, jambes, pieds, regard au repos, teinte des pieds)", () => {
+    expect(PERSO_REPOS.largeur).toBe(PLAYER_WIDTH / UNITS_PER_TILE);
+    expect(PERSO_REPOS.hauteur).toBe(PLAYER_HEIGHT / UNITS_PER_TILE);
+    expect(PERSO_REPOS.jambe).toBe(STEP.leg);
+    expect(PERSO_REPOS.pied).toEqual({ l: STEP.footW, h: STEP.footH, x: STEP.footX });
+    const r = restLook();
+    expect([r.eyeX, r.eyeY]).toEqual([PERSO_REPOS.regard.x, PERSO_REPOS.regard.y]);
+    for (const c of [PLAYER, ...Object.values(COULEURS_CORPS).filter((v): v is number => typeof v === "number"), ...AURORE, 0x000000, 0xffffff]) expect(piedsDuPerso(c)).toBe(piedsDe(c));
+  });
+  it("chaque rectangle du dessin (corps, pieds, blancs et pupilles des yeux) est celui de `creerPersonnage` au repos, dans le repère de la maquette", () => {
+    const PW = PLAYER_WIDTH / UNITS_PER_TILE;
+    const PH = PLAYER_HEIGHT / UNITS_PER_TILE;
+    const perso = creerPersonnage({ couleur: PLAYER, largeur: PW, hauteur: PH });
+    perso.poser({ look: restLook(), blink: 0, squashAmount: 1 });
+    perso.groupe.updateMatrixWorld(true);
+    // Les rectangles du vrai personnage, en unités de la maquette (x 3 à 37 pour le corps, y vers le bas, les pieds à 41), rangés par couleur puis de gauche à droite.
+    const vrais: { f: number; x: number; y: number; w: number; h: number }[] = [];
+    perso.groupe.traverse((o) => {
+      if (!(o instanceof Mesh)) return;
+      const b = new Box3().setFromObject(o);
+      vrais.push({ f: o.material.color.getHex(), x: 20 + (b.min.x * 34) / PW, y: 41 - (b.max.y * 35) / PH, w: ((b.max.x - b.min.x) * 34) / PW, h: ((b.max.y - b.min.y) * 35) / PH });
+    });
+    const dessin = [...corpsDuPerso("#ffd23f", `#${piedsDe(PLAYER).toString(16).padStart(6, "0")}`), ...YEUX.classiques!].map((f: Forme) => {
+      if (f.k !== "r") throw new Error("le personnage n'a que des rectangles");
+      return { f: Number.parseInt(f.f.slice(1), 16), x: f.x, y: f.y, w: f.w, h: f.h };
+    });
+    const ranger = (l: typeof vrais) => [...l].sort((a, b) => a.f - b.f || a.x - b.x);
+    const a = ranger(vrais);
+    const d = ranger(dessin);
+    expect(d.map((r) => r.f)).toEqual(a.map((r) => r.f));
+    for (let i = 0; i < a.length; i++) for (const k of ["x", "y", "w", "h"] as const) expect(d[i]![k]).toBeCloseTo(a[i]![k], 4); // les géométries de Three.js sont en flottants 32 bits
   });
 });

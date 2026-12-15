@@ -42,18 +42,27 @@ test("équiper, jouer, débloquer : le look de Jumpy", async ({ page }) => {
   const tuile = page.locator("#menu-look");
   await expect(tuile).toHaveAttribute("data-nombre", "2");
   await expect(page.locator("#menu-look-neuf")).toBeVisible();
+  // Le personnage du menu est celui du jeu (sa toile WebGL), pas un dessin à part.
+  await expect(page.locator("#menu-heros .menu__acteur")).toHaveAttribute("data-portrait", "jeu");
 
   // 2. L'écran Look : un objet verrouillé ne s'équipe pas ; la casquette et les yeux ronds, si.
   await tuile.click();
   const ecran = page.locator("#look");
   await expect(ecran).toHaveAttribute("data-pret", "1");
+  const scene = page.locator("#look .lk__zone");
+  await expect(scene).toHaveAttribute("data-portrait", "jeu"); // le personnage du jeu
+  // Il ne saute que quand on le lui demande : ni une catégorie, ni un objet, ni « Équiper » (retour de Nathan) ; « Saut », si.
   await page.locator("#look-cat-chapeau").click();
   await page.locator("#look-objet-couronne").click();
+  await expect(scene).not.toHaveAttribute("data-saute", "1");
   await expect(page.locator("#look-equiper")).toHaveAttribute("data-etat", "verrou");
   await expect(page.locator("#look-equiper")).toBeDisabled();
   await page.locator("#look-objet-casquette").click();
   await page.locator("#look-equiper").click();
   await expect(page.locator("#look-equiper")).toHaveAttribute("data-etat", "equipe");
+  await expect(scene).not.toHaveAttribute("data-saute", "1");
+  await page.locator("#look-essai-saut").click();
+  await expect(scene).toHaveAttribute("data-saute", "1");
   await page.locator("#look-cat-yeux").click();
   await page.locator("#look-objet-ronds").click();
   await page.locator("#look-equiper").click();

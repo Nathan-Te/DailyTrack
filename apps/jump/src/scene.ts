@@ -42,7 +42,8 @@ import { viewHeightTiles, VIEW_TILES_DESKTOP, type Frame } from "./camera";
 import { SOLID_STENCIL } from "./actors";
 import { BurstMesh, type BurstPool } from "./fx";
 import type { Look } from "./look";
-import { PIEDS_ASSOMBRIS, artGeometry, creerPersonnage, creerPiques } from "@cdj/visuels/plateformes/three";
+import { artGeometry, creerPersonnage, creerPiques } from "@cdj/visuels/plateformes/three";
+import { tenueDuJoueur } from "./tenueJoueur";
 import type { Art } from "./artKit";
 import { buildDecorArt, keepouts, placeDecor, type DecorChunk } from "./decor";
 import { buildParallax, layerOffset, visibleLayers } from "./parallax";
@@ -475,21 +476,8 @@ export function createScene(canvasParent: HTMLElement, level: Level, theme: Them
   const player = personnage.groupe;
   player.position.z = 0.2;
   world.add(player);
-  // Lot JCG7 : les matériaux du corps, des pieds et des yeux de base, relevés une fois (le look les reteinte ou cache les yeux ; sans look, rien ne change).
-  const matsCorps: MeshBasicMaterial[] = [];
-  const matsPieds: MeshBasicMaterial[] = [];
-  const yeuxBase: Mesh[] = [];
-  const piedsDe = (c: number): number => {
-    const m = (s: number) => Math.round(((c >> s) & 255) + (0 - ((c >> s) & 255)) * PIEDS_ASSOMBRIS) << s; // la formule de `@cdj/visuels` (pieds au bit près)
-    return m(16) | m(8) | m(0);
-  };
-  player.traverse((o) => {
-    if (!(o instanceof Mesh) || !(o.material instanceof MeshBasicMaterial)) return;
-    const c = o.material.color.getHex();
-    if (c === palette.player) matsCorps.push(o.material);
-    else if (c === 0xffffff || c === 0x101820) yeuxBase.push(o);
-    else matsPieds.push(o.material);
-  });
+  // Lot JCG7 : la tenue (corps, pieds, yeux de base), la même que celle du personnage du menu et de l'écran Look (`tenueJoueur.ts`) ; sans look, rien ne change.
+  const tenue = tenueDuJoueur(player, palette.player);
 
   // ——— Lot 8 : traînée à pleine vitesse, quelques carrés pâles (un matériau chacun pour son opacité ; pool fixe) ———
   const trailMeshes: Mesh[] = [];
@@ -713,13 +701,11 @@ export function createScene(canvasParent: HTMLElement, level: Level, theme: Them
     },
     accessoireJoueur: personnage.accessoire,
     teinterJoueur(teinte) {
-      const couleur = teinte ?? palette.player; // null : la couleur de départ
-      for (const m of matsCorps) m.color.setHex(couleur);
-      for (const m of matsPieds) m.color.setHex(piedsDe(couleur));
-      for (const t of trailMeshes) (t.material as MeshBasicMaterial).color.setHex(couleur);
+      tenue.teinter(teinte);
+      for (const t of trailMeshes) (t.material as MeshBasicMaterial).color.setHex(teinte ?? palette.player); // null : la couleur de départ
     },
     yeuxDeBase(visibles) {
-      for (const m of yeuxBase) m.visible = visibles;
+      tenue.yeuxDeBase(visibles);
     },
     setPlayer(pose) {
       player.visible = pose.visible !== false;

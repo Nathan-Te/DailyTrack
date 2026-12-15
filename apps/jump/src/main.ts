@@ -77,7 +77,10 @@ import { stainFor } from "./stains";
 import { CARNAGE, followCamera, snapCamera, type CameraView, type Follow } from "./camera";
 import { commandes } from "./commandes";
 import { Controls } from "./input";
-import { animateLook, motionOf, onSkid, onStep, restLook, stridePhase, type FeetPose, type Look } from "./look";
+import { LOOK, animateLook, motionOf, onSkid, onStep, restLook, stridePhase, type FeetPose, type Look } from "./look";
+import { PLAYER } from "@cdj/visuels/plateformes";
+import { creerPersonnage } from "@cdj/visuels/plateformes/three";
+import { tenueDuJoueur } from "./tenueJoueur";
 import { BurstMesh, BurstPool, Shake } from "./fx";
 import { mountHud, type Objective } from "./hud";
 import { FixedStepper } from "./loop";
@@ -865,6 +868,22 @@ const lookHote = CAMPAGNE
       store,
       jours: () => history.entries.map((r) => ({ date: r.date, medal: r.medal, best: r.best })),
       serveur: serveurNiveaux(),
+      // Le personnage du jeu, prêté au menu, à l'écran Look et à la carte du déblocage : on y voit exactement celui de la course (`course-lookPortrait.ts`).
+      perso: {
+        creer: () => {
+          const personnage = creerPersonnage({ couleur: PLAYER, largeur: PLAYER_WIDTH / UNITS_PER_TILE, hauteur: PLAYER_HEIGHT / UNITS_PER_TILE });
+          return { personnage, tenue: tenueDuJoueur(personnage.groupe, PLAYER) };
+        },
+        animer: animateLook,
+        repos: restLook,
+        cligne: () => new Blink(),
+        etirement: LOOK.takeoff,
+        ecrasement: LOOK.landing,
+        largeur: PLAYER_WIDTH / UNITS_PER_TILE,
+        hauteur: PLAYER_HEIGHT / UNITS_PER_TILE,
+        course: (DEFAULT_JUMP_PARAMS.runSpeed * TICK_RATE) / UNITS_PER_TILE,
+        chute: (DEFAULT_JUMP_PARAMS.fallSpeed * TICK_RATE) / UNITS_PER_TILE,
+      },
     }
   : null;
 /** Lot JCG7 : les effets du look sont permis (« Réduire les effets » non coché, `?fx` ouvert). */

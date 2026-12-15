@@ -49,7 +49,11 @@ export function carteDeblocage(o: OptionsDeblocage): CarteDeblocage | null {
   );
 
   const apercu = (): Look => ({ ...etat.look, [objet.cat]: objet.id });
-  const acteur = new Acteur(vitrine, apercu(), { corps: 40, reduit: o.reduit });
+  const acteur = new Acteur(vitrine, apercu(), { corps: 40, reduit: o.reduit, perso: o.hote.perso });
+  /** Un effet (traînée, mort, arrivée) se montre en action ; une couleur, des yeux ou un chapeau se voient au repos (il ne saute pas pour rien). */
+  const montrer = (): void => {
+    if (objet.cat === "trainee" || objet.cat === "mort" || objet.cat === "arrivee") acteur.essayer(objet.cat);
+  };
 
   function dessiner(): void {
     carte.setAttribute("aria-label", t("look.deblocage.aria"));
@@ -86,7 +90,7 @@ export function carteDeblocage(o: OptionsDeblocage): CarteDeblocage | null {
       essayer.disabled = equipe;
       if (ok) dessiner();
       acteur.porter(apercu());
-      acteur.essayer(objet.cat);
+      montrer();
     })();
   });
   continuer.addEventListener("click", () => fermer());
@@ -95,7 +99,7 @@ export function carteDeblocage(o: OptionsDeblocage): CarteDeblocage | null {
   function fermer(): void {
     if (ferme) return;
     ferme = true;
-    acteur.arreter();
+    acteur.detruire();
     carte.remove();
   }
 
@@ -106,7 +110,7 @@ export function carteDeblocage(o: OptionsDeblocage): CarteDeblocage | null {
     if (ferme) return;
     acteur.redimensionner(Math.max(28, vitrine.clientWidth * 0.36));
     acteur.demarrer();
-    window.setTimeout(() => !ferme && acteur.essayer(objet.cat), 350);
+    window.setTimeout(() => !ferme && montrer(), 350);
   });
   return { el: carte, fermer };
 }

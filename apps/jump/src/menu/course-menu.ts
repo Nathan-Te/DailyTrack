@@ -5,16 +5,17 @@ import "./menu.css";
 import { SautDuHeros, etatDesTuiles, type VarianteMenu } from "./menuLogique";
 import { NIVEAUX_CAMPAGNE, chargerProgression, niveauCourant, totalMedailles, type PlaceCampagne } from "../campagne/campagneLogique";
 import type { ServeurNiveaux } from "../campagne/course-campagneClassement";
-import { LOOK_DEFAUT, estLookDefaut, type Look } from "@cdj/jump-sim/src/look";
+import { LOOK_DEFAUT, type Look } from "@cdj/jump-sim/src/look";
 import { etatLocal, lireGarde, nouveaux, type HoteLook } from "../apparence/course-lookDonnees";
 import { jumpySvg } from "../apparence/course-lookDessin";
+import { Acteur } from "../apparence/course-lookActeur";
 import "../apparence/course-lookTextes";
 
 export { RENOMMES, TEXTES_MENU, type VarianteMenu } from "./menuLogique";
 
 // Lot JCG5 — **le menu principal de Daily Jump** (maquette `docs/jump/maquettes/menu-et-campagne.html`, écran 1) : le titre, les tuiles Campagne (lot JCG6 : ouverte ; son panneau est `campagne/course-campagneMenu.ts`, à la demande), Défi du jour (le niveau, le compte à rebours,
 // la série), Carnage (ouvert après l'arrivée du jour, comme l'accueil), Look (lot JCG7 : le compte des objets gagnés, l'écran `apparence/course-lookEcran.ts` à la demande) et Réglages, et, au centre, le
-// personnage sur son socle néon (avec son look), **qu'un toucher fait sauter**. Il prend la place de l'accueil (`Home` : le jeu l'ouvre et le ferme comme lui — `homeOpen`, `goHome`, « Menu » de la pause et de l'arrivée, fin du tutoriel). Le décor est fixe
+// personnage sur son socle néon (lot JCG7 : **le personnage du jeu**, avec son look), **qu'un toucher fait sauter**. Il prend la place de l'accueil (`Home` : le jeu l'ouvre et le ferme comme lui — `homeOpen`, `goHome`, « Menu » de la pause et de l'arrivée, fin du tutoriel). Le décor est fixe
 // (`menu.css`) : jamais le thème du jour. **Chargé à la demande** (`import()` de `main.ts`, seulement sous l'option `menuPrincipal` : `menuOption.ts`) ; il s'appelle `course-…` pour que son morceau soit dans la
 // liste « à la demande » de `mesureJump` (préfixe `course-`, `scripts/budgets.mjs`, comme `course-tutoriel`). Jamais Échap (CrazyGames la réserve au plein écran) : on revient au menu par « Menu » de la
 // pause et de l'arrivée. Les extras de Du Jour (la barre « ‹ DU JOUR », le profil, les jours passés, le classement, le partage, la communauté) sont dans `course-menuDuJour.ts`, **absent du build CrazyGames**.
@@ -80,30 +81,6 @@ const ICONES: Record<"reglages" | "aide" | "suite", string[]> = {
 };
 function dessin(nom: keyof typeof ICONES, taille = 24): SVGSVGElement {
   return svg("svg", { classe: "dj-icone", attrs: { viewBox: "0 0 24 24", width: taille, height: taille, fill: "none", stroke: "currentColor", "stroke-width": 2.25, "stroke-linecap": "square", "stroke-linejoin": "miter", "aria-hidden": "true", focusable: "false" } }, ...ICONES[nom].map((d) => svg("path", { attrs: { d } })));
-}
-
-/** Le personnage : le bloc jaune du jeu — deux yeux, deux pieds —, dessiné ici (le décor et lui sont du DOM, rien de la scène du niveau). */
-function dessinerPerso(): SVGSVGElement {
-  return svg(
-    "svg",
-    { classe: "menu__perso", attrs: { viewBox: "0 0 140 150", "aria-hidden": "true", focusable: "false" } },
-    svg(
-      "g",
-      { classe: "menu__perso-corps" },
-      svg("rect", { attrs: { x: 28, y: 126, width: 28, height: 12, rx: 3, fill: "#b8901c" } }),
-      svg("rect", { attrs: { x: 84, y: 126, width: 28, height: 12, rx: 3, fill: "#b8901c" } }),
-      svg("rect", { attrs: { x: 10, y: 8, width: 120, height: 124, rx: 12, fill: "#ffd23f" } }),
-      svg("rect", { attrs: { x: 10, y: 104, width: 120, height: 28, rx: 12, fill: "#e8b23a" } }),
-      svg(
-        "g",
-        { classe: "menu__perso-yeux" },
-        svg("rect", { attrs: { x: 32, y: 36, width: 28, height: 36, rx: 4, fill: "#fff6e0" } }),
-        svg("rect", { attrs: { x: 80, y: 36, width: 28, height: 36, rx: 4, fill: "#fff6e0" } }),
-        svg("rect", { attrs: { x: 40, y: 42, width: 12, height: 26, rx: 2, fill: "#2a1e16" } }),
-        svg("rect", { attrs: { x: 88, y: 42, width: 12, height: 26, rx: 2, fill: "#2a1e16" } }),
-      ),
-    ),
-  );
 }
 
 /** Le décor fixe (voir `menu.css`) : un seul élément vide, l'image et les lueurs sont dans la feuille. */
@@ -202,7 +179,7 @@ export function monterMenu(opts: OptionsMenu): Home {
   const lookEtat = ligne("menu-look-etat");
   const lookNeuf = el("span", { classe: "menu-tuile__neuf", attrs: { id: "menu-look-neuf", hidden: true } });
   const lookTuile = lookOpts
-    ? tuile({ id: "menu-look", classe: "menu-tuile--look", icone: jumpySvg({ ...LOOK_DEFAUT, chapeau: "haut" }, { contour: true }), nom: "look.menu", onClick: () => void ouvrirLook(), suite: true }, lookEtat, lookNeuf)
+    ? tuile({ id: "menu-look", classe: "menu-tuile--look", icone: jumpySvg({ ...LOOK_DEFAUT, chapeau: "haut" }), nom: "look.menu", onClick: () => void ouvrirLook(), suite: true }, lookEtat, lookNeuf)
     : null;
   let ecranLook: import("../apparence/course-lookEcran").EcranLook | null = null;
   async function ouvrirLook(): Promise<void> {
@@ -233,38 +210,44 @@ export function monterMenu(opts: OptionsMenu): Home {
   const gauche = el("div", { classe: "menu__gauche" }, campagne, jour);
   const droite = el("div", { classe: "menu__droite" }, carnage, ...(lookTuile ? [lookTuile] : []));
 
-  // ——— Le personnage au centre : un toucher le fait sauter (et jouer le son du saut) ———
+  // ——— Le personnage au centre : **le personnage du jeu** (lot JCG7 : `Acteur`, avec le look équipé), qu'un toucher fait sauter (et jouer le son du saut) ———
   const saut = new SautDuHeros();
-  let perso: SVGSVGElement = dessinerPerso();
+  const socle = el("span", { classe: "menu__socle", attrs: { "aria-hidden": "true" } });
+  const hoteActeur = el("span", { classe: "menu__acteur", attrs: { "aria-hidden": "true" } });
+  const sceneHeros = el("span", { classe: "menu__heros-scene" }, socle, hoteActeur);
+  /** Les pieds sur le dessus du socle. */
+  const sol = (): number | null => {
+    const h = hoteActeur.getBoundingClientRect();
+    const so = socle.getBoundingClientRect();
+    return h.height > 0 && so.height > 0 ? so.top - h.top + so.height * 0.12 : null;
+  };
+  const acteur = new Acteur(hoteActeur, lookOpts ? lireGarde(lookOpts.hote.store).look : { ...LOOK_DEFAUT }, { corps: 100, reduit: () => true, perso: lookOpts?.hote.perso, sol });
+  const corpsDuHeros = (): number => Math.max(32, sceneHeros.clientWidth * 0.7);
+  const caler = (): void => acteur.redimensionner(corpsDuHeros());
+  const ro = typeof ResizeObserver === "function" ? new ResizeObserver(() => ouvert && caler()) : null;
+  ro?.observe(sceneHeros);
   let lookDuPerso = "";
-  /** Lot JCG7 : le personnage du menu porte le look équipé (le dessin d'avant pour le look de départ). */
+  /** Lot JCG7 : le personnage du menu porte le look équipé. */
   function poserPerso(look: Look): void {
     const cle = JSON.stringify(look);
     if (cle === lookDuPerso) return;
     lookDuPerso = cle;
-    let neuf: SVGSVGElement;
-    if (estLookDefaut(look)) neuf = dessinerPerso();
-    else {
-      neuf = jumpySvg(look, { contour: true, classe: "menu__perso" });
-      neuf.querySelector(".look-jumpy__corps")?.classList.add("menu__perso-corps");
-      neuf.querySelector(".look-jumpy__yeux")?.classList.add("menu__perso-yeux");
-    }
-    perso.replaceWith(neuf);
-    perso = neuf;
+    acteur.porter(look);
   }
   const heros = el(
     "button",
     { classe: "menu__heros", attrs: { type: "button", id: "menu-heros", "data-sauts": "0" } },
-    el("span", { classe: "menu__heros-scene" }, perso, el("span", { classe: "menu__socle", attrs: { "aria-hidden": "true" } })),
+    sceneHeros,
     lier(el("span", { classe: "menu__heros-nom" }), "menu.heros.nom"),
     lier(el("span", { classe: "menu__heros-aide" }), "menu.heros.aide"),
   ) as HTMLButtonElement;
   lier(heros, "menu.heros.aria", undefined, "aria-label");
+  const mouvementReduit = (): boolean => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
   const lancerSaut = (): void => {
-    heros.classList.remove("menu__heros--saute");
-    void heros.offsetWidth; // relance l'animation même d'un toucher à l'autre
     heros.classList.add("menu__heros--saute");
     heros.dataset.sauts = String(saut.sauts);
+    const c = corpsDuHeros();
+    acteur.sauter(mouvementReduit() ? 0 : c * 0.8, 0.78, () => heros.classList.remove("menu__heros--saute"));
     opts.onSaut?.();
   };
   let minuterie = 0;
@@ -279,9 +262,6 @@ export function monterMenu(opts: OptionsMenu): Home {
     }
   };
   heros.addEventListener("click", () => surSaut());
-  heros.addEventListener("animationend", (e) => {
-    if ((e as AnimationEvent).animationName === "menu-saut") heros.classList.remove("menu__heros--saute");
-  });
   const centre = el("div", { classe: "menu__centre" }, heros);
 
   // ——— Le pied : « Comment jouer » (les deux variantes), puis les extras de Du Jour ———
@@ -355,6 +335,11 @@ export function monterMenu(opts: OptionsMenu): Home {
       heros.classList.remove("menu__heros--saute");
       majBridage();
       racine.hidden = false;
+      requestAnimationFrame(() => {
+        if (!ouvert) return;
+        caler();
+        acteur.demarrer();
+      });
       document.body.classList.add("home-open", "menu-open"); // `home-open` cache le HUD (hud.css), comme pour l'accueil
       extras?.ouvrir();
       if (pret) jour.focus({ preventScroll: true });
@@ -366,6 +351,7 @@ export function monterMenu(opts: OptionsMenu): Home {
     },
     close() {
       ouvert = false;
+      acteur.arreter();
       window.clearTimeout(minuterie);
       minuterie = 0;
       majBridage();

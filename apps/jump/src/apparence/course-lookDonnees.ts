@@ -14,6 +14,7 @@ import {
   type ProgresLook,
 } from "@cdj/jump-sim/src/look";
 import { storageKey } from "../storage";
+import type { FabriquePerso } from "./course-lookPortrait";
 import { chargerProgression, medailleDeIndice } from "../campagne/campagneLogique";
 
 // Lot JCG7 — **ce que le jeu sait du look** : le look équipé, les objets gagnés, l'avancement. Règles : `docs/jump/look-lot-jcg7.md`.
@@ -114,6 +115,8 @@ export interface HoteLook {
   store: StockageLook | null;
   jours: () => readonly JourJoue[];
   serveur: { base: string; playerId: () => string | null } | null;
+  /** Le personnage du jeu, pour le montrer hors de la course (menu, écran Look, déblocage) : `course-lookPortrait.ts`. */
+  perso?: FabriquePerso;
 }
 
 const enTete = (id: string | null): Record<string, string> | undefined => (id ? { "X-Player-Id": id } : undefined);

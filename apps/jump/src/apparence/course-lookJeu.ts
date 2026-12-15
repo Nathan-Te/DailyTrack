@@ -1,9 +1,9 @@
-import { CanvasTexture, Mesh, MeshBasicMaterial, PlaneGeometry, SRGBColorSpace } from "three";
 import type { GameEvent } from "../events";
-import { LOOK_DEFAUT, estLookDefaut, objetsGagnes, type Look } from "@cdj/jump-sim/src/look";
+import { LOOK_DEFAUT, objetsGagnes, type Look } from "@cdj/jump-sim/src/look";
 import type { JumpScene } from "../scene";
 import { versLEcran } from "../sensationsLogique";
-import { couleurCorps, dessinerFormes, estAurore, formesPortees } from "./course-lookDessin";
+import { couleurCorps, estAurore } from "./course-lookDessin";
+import { habiller } from "./course-lookHabit";
 import { ARRIVEES, Fx, MORTS, TRAINEES, hashTexte } from "./course-lookEffets";
 import { debloques, etatLocal, lireGarde, noterChute, type HoteLook } from "./course-lookDonnees";
 import "./course-look.css";
@@ -40,10 +40,6 @@ export interface LookJeu {
   detruire(): void;
 }
 
-/** Repère de la maquette → accroche du personnage : le corps fait 34 × 35 unités, ses pieds touchent `y` = 41, son milieu est à `x` = 20 ; la vue SVG va de (-4, -16) à (44, 44). */
-const VUE = { x: -4, y: -16, w: 48, h: 60 };
-const PX_PAR_UNITE = 8;
-
 export function monterLookJeu(o: OptionsLookJeu): LookJeu {
   const { scene, largeur: PW, hauteur: PH } = o;
   let look: Look = lireGarde(o.hote.store).look;
@@ -51,16 +47,8 @@ export function monterLookJeu(o: OptionsLookJeu): LookJeu {
   let horloge = 0;
   let enLair = false;
 
-  // ——— Les yeux et le chapeau : une texture sur l'accroche (rien sans eux) ———
-  const toileTex = document.createElement("canvas");
-  toileTex.width = VUE.w * PX_PAR_UNITE;
-  toileTex.height = VUE.h * PX_PAR_UNITE;
-  const texture = new CanvasTexture(toileTex);
-  texture.colorSpace = SRGBColorSpace;
-  const plan = new Mesh(new PlaneGeometry((VUE.w * PW) / 34, (VUE.h * PH) / 35), new MeshBasicMaterial({ map: texture, transparent: true, depthWrite: false }));
-  plan.position.set(((VUE.x + VUE.w / 2 - 20) * PW) / 34, ((41 - (VUE.y + VUE.h / 2)) * PH) / 35, 0.08);
-  plan.visible = false;
-  scene.accessoireJoueur.add(plan);
+  // ——— La couleur, les yeux et le chapeau : l'habit du look (le même que celui du menu et de l'écran Look) ———
+  const habit = habiller({ accessoire: scene.accessoireJoueur, teinter: (c) => scene.teinterJoueur(c), yeuxDeBase: (v) => scene.yeuxDeBase(v) }, PW, PH);
 
   // ——— Les effets : une toile 2D par-dessus le jeu (créée au premier effet) ———
   let toile: HTMLCanvasElement | null = null;
@@ -80,23 +68,7 @@ export function monterLookJeu(o: OptionsLookJeu): LookJeu {
     return ctx;
   }
 
-  function appliquer(): void {
-    const defaut = estLookDefaut(look);
-    scene.teinterJoueur(look.corps === LOOK_DEFAUT.corps ? null : Number.parseInt(couleurCorps(look, horloge).slice(1), 16));
-    scene.yeuxDeBase(look.yeux === LOOK_DEFAUT.yeux);
-    const formes = formesPortees(look);
-    plan.visible = !defaut && formes.length > 0;
-    if (plan.visible) {
-      const c = toileTex.getContext("2d");
-      if (c) {
-        c.setTransform(1, 0, 0, 1, 0, 0);
-        c.clearRect(0, 0, toileTex.width, toileTex.height);
-        c.setTransform(PX_PAR_UNITE, 0, 0, PX_PAR_UNITE, -VUE.x * PX_PAR_UNITE, -VUE.y * PX_PAR_UNITE);
-        dessinerFormes(c, formes);
-        texture.needsUpdate = true;
-      }
-    }
-  }
+  const appliquer = (): void => habit.porter(look);
 
   const couleurFx = (): string => (estAurore(look) ? "aurore" : couleurCorps(look, 0));
   const trainee = (ev: "air" | "decollage" | "atterrissage", x: number, y: number): void => {
@@ -145,7 +117,7 @@ export function monterLookJeu(o: OptionsLookJeu): LookJeu {
     remplaceMort,
     image(dt, x, y, vivant, vue) {
       horloge += dt;
-      if (estAurore(look)) scene.teinterJoueur(Number.parseInt(couleurCorps(look, horloge).slice(1), 16));
+      habit.tick(horloge);
       const w = window.innerWidth;
       const h = window.innerHeight;
       px = w / (2 * vue.halfW);
@@ -174,10 +146,7 @@ export function monterLookJeu(o: OptionsLookJeu): LookJeu {
       return n;
     },
     detruire() {
-      scene.accessoireJoueur.remove(plan);
-      plan.geometry.dispose();
-      (plan.material as MeshBasicMaterial).dispose();
-      texture.dispose();
+      habit.detruire();
       toile?.remove();
       toile = null;
       ctx = null;
