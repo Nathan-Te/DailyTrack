@@ -12,7 +12,7 @@ export interface Appels {
 const SCRIPT = `(() => {
   const cle = "fake-cg-user";
   let ecouteurReglages = null;
-  const appels = (window.__cg = { sdk: [], ecouteurs: [], reglages: (r) => ecouteurReglages && ecouteurReglages(r) });
+  const appels = (window.__cg = { sdk: [], ecouteurs: [], donnees: Object.assign({}, window.__cgDonnees || {}), reglages: (r) => ecouteurReglages && ecouteurReglages(r) });
   const lu = () => JSON.parse(sessionStorage.getItem(cle) || "null");
   const jeton = () => "e30." + btoa(JSON.stringify({ exp: 4102444800, userId: "u1" })).replace(/=+$/, "") + ".signature";
   window.CrazyGames = { SDK: {
@@ -24,6 +24,12 @@ const SCRIPT = `(() => {
       happytime() { appels.sdk.push("happytime"); },
       settings: { muteAudio: !!window.__cgMute },
       addSettingsChangeListener(f) { ecouteurReglages = f; },
+    },
+    // Lot JCG6 : le module « data » (la sauvegarde du compte : la progression de la campagne) ; window.__cg.donnees est ce qu'il contient.
+    data: {
+      getItem(k) { return Object.prototype.hasOwnProperty.call(appels.donnees, k) ? appels.donnees[k] : null; },
+      setItem(k, v) { appels.donnees[k] = String(v); appels.sdk.push("data.setItem"); },
+      removeItem(k) { delete appels.donnees[k]; },
     },
     user: {
       isUserAccountAvailable: true,
@@ -44,16 +50,17 @@ const SCRIPT = `(() => {
 })();`;
 
 /** Branche le SDK factice : `connecte` pose un joueur déjà connecté ; `locale` et `appareil` sont ceux que le SDK annonce. */
-export async function brancherSdk(context: BrowserContext, o: { connecte?: boolean; locale?: string; appareil?: string; muet?: boolean } = {}): Promise<void> {
+export async function brancherSdk(context: BrowserContext, o: { connecte?: boolean; locale?: string; appareil?: string; muet?: boolean; donnees?: Record<string, string> } = {}): Promise<void> {
   await context.addInitScript(
-    ({ connecte, locale, appareil, muet }) => {
-      const w = window as unknown as { __cgLocale?: string; __cgDevice?: string; __cgMute?: boolean };
+    ({ connecte, locale, appareil, muet, donnees }) => {
+      const w = window as unknown as { __cgLocale?: string; __cgDevice?: string; __cgMute?: boolean; __cgDonnees?: Record<string, string> };
+      w.__cgDonnees = donnees;
       w.__cgLocale = locale;
       w.__cgDevice = appareil;
       w.__cgMute = muet;
       if (connecte && !sessionStorage.getItem("fake-cg-user")) sessionStorage.setItem("fake-cg-user", JSON.stringify({ username: "Zoe", profilePictureUrl: "" }));
     },
-    { connecte: o.connecte ?? false, locale: o.locale ?? "en-US", appareil: o.appareil ?? "desktop", muet: o.muet ?? false },
+    { connecte: o.connecte ?? false, locale: o.locale ?? "en-US", appareil: o.appareil ?? "desktop", muet: o.muet ?? false, donnees: o.donnees ?? {} },
   );
   await context.route("https://sdk.crazygames.com/**", (r) => r.fulfill({ contentType: "text/javascript", body: SCRIPT }));
 }

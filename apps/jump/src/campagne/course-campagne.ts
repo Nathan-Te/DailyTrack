@@ -1,0 +1,302 @@
+import type { NiveauOuvert } from "@cdj/jump-sim/src/campagne";
+import type { JumpMedal, JumpMedals, JumpReplay, Level } from "@cdj/jump-sim";
+import { bouton, el, medaille, suivreDialogue } from "@cdj/ui";
+import type { Object3D } from "three";
+import { GhostMesh } from "../actors";
+import { MEDAL_TYPE } from "../dailyInfo";
+import { Ghost, checkpointTimes } from "../ghost";
+import { en as TEXTES_EN } from "../catalogue.campagne.en";
+import { fr as TEXTES_FR } from "../catalogue.campagne.fr";
+import { ajouterTextes, onLangue, t, traducteurDuSocle } from "../i18n";
+import {
+  ORDRE_MEDAILLES,
+  avecArrivee,
+  chargerProgression,
+  depasses,
+  fantomesMontres,
+  garderProgression,
+  medailleDeIndice,
+  noterArrivee,
+  placeId,
+  placeSuivante,
+  type CleMedaille,
+  type PlaceCampagne,
+  type Progression,
+  type Reperes,
+  type StockageCampagne,
+  type ResultatEssai,
+} from "./campagneLogique";
+import { RENOMMES } from "../menu/menuLogique";
+import "./campagne.css";
+
+// Lot JCG6 — **un niveau de la campagne en partie** (`?campagne=2-4`) : ce que le jeu ajoute à la partie, chargé à la demande (`import()` de `main.ts`, seulement avec cette adresse ; le nom `course-…`
+// compte comme « à la demande » dans `mesureJump`). Règles : `docs/jump/campagne-lot-jcg6.md`.
+//   - **Les fantômes des médailles** : quatre rediffusions rejouées **par la simulation** (`Ghost` : `ReplayRunner`, au même pas que le joueur, calées sur son chrono) — Diamant (la preuve de l'auteur) puis Or,
+//     Argent et Bronze (de vraies parties du joueur fictif, avec leurs fautes et leurs reprises) ; teintés (les couleurs des médailles) et nommés. **Le fantôme d'une médaille déjà gagnée s'efface** (il ne reste que
+//     les cibles). **« Dépassé ! »** quand on franchit un point de passage (ou l'arrivée) avant lui. Le choix « fantôme » de la partie (touche G, bouton) les montre ou les coupe, et c'est gardé avec la progression.
+//   - **La progression** (`campagneLogique.ts`) : gardée sur l'appareil sous `jump:campagne` ; **rien n'est classé, envoyé ni compté** (ni journée, ni cumul, ni série).
+//   - **L'arrivée** : la médaille, « Nouveau record ! », « Recommencer », « Suivant » et « Menu » ; jamais Échap.
+
+export const TEXTES_CAMPAGNE = { fr: TEXTES_FR, en: TEXTES_EN };
+ajouterTextes(TEXTES_CAMPAGNE);
+ajouterTextes(RENOMMES); // la pause et l'arrivée disent « Menu » (le menu principal est là : Du Jour en recette, CrazyGames), comme le tutoriel
+// dès le chargement du module : le titre et l'arrivée les lisent à leur montage
+
+/** Les couleurs des fantômes : celles des médailles du socle (`--dj-diamant`, `--dj-or`, `--dj-argent`, `--dj-bronze` : `packages/ui/src/jetons.css`), en nombre pour les matériaux de la scène. */
+export const COULEUR_FANTOME: Record<CleMedaille, number> = { author: 0x4fc3dc, gold: 0xd9a21b, silver: 0xa7a9ac, bronze: 0xc07a42 };
+const CLE_CSS: Record<CleMedaille, string> = { author: "diamant", gold: "or", silver: "argent", bronze: "bronze" };
+
+/** Ce que le jeu prête au module. */
+export interface HoteCampagne {
+  place: PlaceCampagne;
+  ouvert: NiveauOuvert;
+  /** Le stockage de la progression (`jump:campagne`), ou `null` (rien n'est gardé : la campagne se joue quand même). */
+  store: StockageCampagne | null;
+  /** Le monde de la scène (les fantômes y sont posés), ou `null` sans WebGL. */
+  monde: Object3D | null;
+  /** `?debug&ouverte`. */
+  toutOuvert: boolean;
+  /** Le chrono (pas) écrit comme dans le jeu (`1:02,350`). */
+  temps: (ticks: number) => string;
+  /** Dessine un fantôme : la pose interpolée, ou l'anneau de sa mort (`drawGhost` de `main.ts`). */
+  dessiner: (mesh: GhostMesh, ghost: Ghost | null, visible: boolean, alpha: number) => void;
+  recommencer: () => void;
+  /** Un autre niveau de la campagne (« Suivant »). */
+  aller: (place: PlaceCampagne) => void;
+  /** Le menu, sur le panneau de la campagne. */
+  versMenu: () => void;
+  /** Le « ding » d'une cible dépassée. */
+  ding: () => void;
+  /** Le son de la médaille gagnée. */
+  medaille: (m: JumpMedal) => void;
+  /** Le niveau écoute : les fantômes se montrent seulement alors (pas de fantôme sur une pause ni pendant l'arrivée). */
+  actif: () => boolean;
+}
+
+interface Cible {
+  cle: CleMedaille;
+  ticks: number;
+  ghost: Ghost;
+  mesh: GhostMesh | null;
+  reperes: Reperes;
+  ligne: HTMLElement;
+  /** Vrai quand la médaille est déjà gagnée : le fantôme n'est pas montré et la ligne est barrée. */
+  gagnee: boolean;
+}
+
+export interface ControleCampagne {
+  readonly progression: Progression;
+  /** Les fantômes sont voulus (le choix du fantôme de la partie : « médailles »). */
+  voulus: boolean;
+  /** Le chrono du joueur a avancé (chaque pas) : cale les fantômes. */
+  sync(time: number): void;
+  /** Un nouvel essai : les fantômes repartent, les cibles se rouvrent (celles des médailles pas encore gagnées). */
+  recommencer(): void;
+  /** Un point de passage franchi. */
+  pointDePassage(index: number, time: number): void;
+  /** L'arrivée : garde le résultat (progression, médaille) et le rend ; l'écran se montre ensuite (`montrer`), après les sensations. */
+  arrivee(time: number, morts: number): ResultatEssai;
+  /** Montre l'écran d'arrivée (la médaille sonne). */
+  montrer(): void;
+  /** Chaque image : pose les fantômes. */
+  dessiner(alpha: number): void;
+  masquer(): void;
+  /** `?debug` : l'état lu par les tests. */
+  etat(): { fantomes: { cle: CleMedaille; ticks: number; tick: number; montre: boolean; gagnee: boolean; depasse: boolean }[]; arrivee: boolean; meilleure: number | null; record: number | null };
+}
+
+/** Le texte « Fantôme Or » d'une médaille. */
+const nomFantome = (c: CleMedaille): string => t(`campagne.fantome.${c}`);
+const nomMedaille = (c: CleMedaille): string => t(`campagne.med.${c}`);
+
+export function monterCampagne(h: HoteCampagne): ControleCampagne {
+  const { place, ouvert } = h;
+  const niveau = ouvert.niveau;
+  const level: Level = niveau.level;
+  const id = placeId(place);
+  const progression = chargerProgression(h.store);
+  const suivante = placeSuivante(place);
+  const meilleureIndice = (): number | null => {
+    const r = progression.niveaux[id];
+    return r ? r.m : null;
+  };
+
+  // ——— Le titre du niveau (en haut, au centre) ———
+  const titre = el("div", { classe: "campagne-titre plaque", attrs: { id: "campagne-titre" } });
+  const monde = place.monde + 1;
+  const poserTitre = () => {
+    titre.textContent = t("campagne.niveau.titre", { monde, nomMonde: t(`campagne.monde.${monde}`), id, nom: t(`campagne.niveau.${id}`) });
+  };
+  poserTitre();
+
+  // ——— Les cibles (en haut à droite) : une ligne par fantôme, barrée quand il est dépassé ou la médaille gagnée ———
+  const liste = el("ul", { classe: "campagne-cibles plaque", attrs: { id: "campagne-cibles", "aria-label": t("campagne.cibles.aria") } });
+  const banniere = el("div", { classe: "campagne-depasse", attrs: { id: "campagne-depasse", role: "status", "aria-live": "polite" } });
+
+  const cibles: Cible[] = ORDRE_MEDAILLES.map((cle) => {
+    const f = ouvert.fantomes.find((x) => x.medaille === cle)!;
+    const replay: JumpReplay = f.replay;
+    const ghost = new Ghost(level, replay);
+    const mesh = h.monde ? new GhostMesh(h.monde, COULEUR_FANTOME[cle]) : null;
+    const ligne = el("li", { classe: ["campagne-cible", `campagne-cible--${CLE_CSS[cle]}`], attrs: { "data-medaille": cle } });
+    return { cle, ticks: f.ticks, ghost, mesh, reperes: avecArrivee(checkpointTimes(level, replay), f.ticks), ligne, gagnee: false };
+  });
+  liste.append(...cibles.map((c) => c.ligne));
+
+  const dejaDepasses = new Set<CleMedaille>();
+  let voulus = progression.fantomes;
+  let montrerArrivee = false;
+  let dernierEssai: ResultatEssai | null = null;
+
+  /** Les cibles à battre : celles des médailles que le meilleur temps du niveau ne vaut pas encore. */
+  function rafraichir(): void {
+    const aMontrer = new Set(fantomesMontres(meilleureIndice()));
+    for (const c of cibles) {
+      c.gagnee = !aMontrer.has(c.cle);
+      c.mesh?.setLabel(c.gagnee ? null : nomFantome(c.cle), COULEUR_FANTOME[c.cle]);
+    }
+    ecrireCibles();
+  }
+  function ecrireCibles(): void {
+    for (const c of cibles) {
+      const barree = c.gagnee || dejaDepasses.has(c.cle);
+      c.ligne.classList.toggle("campagne-cible--barree", barree);
+      c.ligne.classList.toggle("campagne-cible--gagnee", c.gagnee);
+      c.ligne.textContent = `${nomMedaille(c.cle)} ${h.temps(c.ticks)}`;
+      c.ligne.setAttribute("data-etat", c.gagnee ? "gagnee" : dejaDepasses.has(c.cle) ? "depasse" : "a-battre");
+    }
+  }
+
+  let minuterieBanniere = 0;
+  function annoncer(cles: CleMedaille[]): void {
+    for (const k of cles) dejaDepasses.add(k);
+    ecrireCibles();
+    const k = cles[cles.length - 1]!;
+    banniere.textContent = t("campagne.depasse");
+    banniere.setAttribute("data-medaille", k);
+    banniere.setAttribute("aria-label", t("campagne.depasse.aria", { nom: nomMedaille(k) }));
+    banniere.classList.remove("campagne-depasse--vue");
+    void banniere.offsetWidth; // relance l'animation d'un dépassement à l'autre
+    banniere.classList.add("campagne-depasse--vue");
+    window.clearTimeout(minuterieBanniere);
+    minuterieBanniere = window.setTimeout(() => banniere.classList.remove("campagne-depasse--vue"), 1400);
+    h.ding();
+  }
+
+  // ——— L'arrivée ———
+  const racine = el("div", { classe: "campagne-arrivee", attrs: { id: "campagne-arrivee", hidden: true } });
+  const carte = el("section", { classe: "campagne-arrivee__carte plaque", attrs: { role: "dialog", "aria-modal": "true" } });
+  racine.append(carte);
+  let principal: HTMLElement | null = null;
+  function dessinerArrivee(): void {
+    const r = dernierEssai;
+    if (!r) return;
+    const fin = suivante === null;
+    const m = medailleDeIndice(r.medaille);
+    const ligne = (cle: string, texte: string, classe?: string) => el("p", { classe: ["campagne-arrivee__ligne", classe], texte, attrs: { "data-ligne": cle } });
+    const temps = h.temps(dernierTemps ?? 0);
+    const lignes: HTMLElement[] = [
+      el("p", { classe: "campagne-arrivee__temps", texte: temps, attrs: { id: "campagne-arrivee-temps" } }),
+      el("div", { classe: "campagne-arrivee__medaille", attrs: { id: "campagne-arrivee-medaille" } }, m ? medaille(traducteurDuSocle(), { type: MEDAL_TYPE[m], obtenue: true, jeu: "jump" }) : el("span", { texte: t("campagne.arrivee.sans"), classe: "campagne-arrivee__sans" })),
+    ];
+    if (r.record) lignes.push(ligne("record", t("campagne.arrivee.record"), "campagne-arrivee__record"));
+    if (r.nouvelleMedaille && m) lignes.push(ligne("nouvelle", t("campagne.arrivee.nouvelle", { nom: nomMedaille(m) })));
+    lignes.push(ligne("morts", dernieresMorts === 0 ? t("campagne.arrivee.sansFaute") : t("campagne.arrivee.morts", { n: dernieresMorts })));
+    if (suivante && suivante.monde !== place.monde) lignes.push(ligne("monde", t("campagne.arrivee.mondeOuvert", { n: suivante.monde + 1, nom: t(`campagne.monde.${suivante.monde + 1}`) })));
+    principal = bouton({ texte: fin ? t("campagne.arrivee.menu") : t("campagne.arrivee.next"), variante: "jump", pleineLargeur: true, onClick: () => (suivante ? h.aller(suivante) : h.versMenu()) });
+    principal.id = "campagne-next";
+    const retry = bouton({ texte: t("campagne.arrivee.retry"), variante: "secondaire", pleineLargeur: true, onClick: () => h.recommencer() });
+    retry.id = "campagne-retry";
+    const actions = el("div", { classe: "campagne-arrivee__actions" }, principal, retry);
+    if (!fin) {
+      const menu = bouton({ texte: t("campagne.arrivee.menu"), variante: "secondaire", pleineLargeur: true, onClick: () => h.versMenu() });
+      menu.id = "campagne-menu";
+      actions.append(menu);
+    }
+    carte.setAttribute("aria-label", fin ? t("campagne.arrivee.fin") : t("campagne.arrivee.titre"));
+    carte.replaceChildren(el("h2", { classe: "campagne-arrivee__titre", texte: fin ? t("campagne.arrivee.fin") : t("campagne.arrivee.titre") }), ...lignes, actions);
+  }
+  let dernierTemps: number | null = null;
+  let dernieresMorts = 0;
+
+  document.body.append(titre, liste, banniere, racine);
+  suivreDialogue(racine, { focusInitial: () => principal });
+  rafraichir();
+  onLangue(() => {
+    poserTitre();
+    liste.setAttribute("aria-label", t("campagne.cibles.aria"));
+    rafraichir();
+    if (montrerArrivee) {
+      const avait = principal !== null && document.activeElement === principal;
+      dessinerArrivee();
+      (avait ? principal : null)?.focus({ preventScroll: true });
+    }
+  });
+
+  return {
+    progression,
+    get voulus() {
+      return voulus;
+    },
+    set voulus(v: boolean) {
+      voulus = v;
+      progression.fantomes = v;
+      garderProgression(h.store, progression);
+      if (!v) for (const c of cibles) c.mesh?.hide();
+    },
+    sync(time) {
+      for (const c of cibles) c.ghost.sync(time);
+    },
+    recommencer() {
+      dejaDepasses.clear();
+      montrerArrivee = false;
+      racine.hidden = true;
+      banniere.classList.remove("campagne-depasse--vue");
+      for (const c of cibles) c.ghost.sync(0);
+      rafraichir();
+    },
+    pointDePassage(index, time) {
+      const r: Partial<Record<CleMedaille, Reperes>> = {};
+      for (const c of cibles) if (!c.gagnee) r[c.cle] = c.reperes;
+      const nouveaux = depasses(r, dejaDepasses, index, time);
+      if (nouveaux.length > 0) annoncer(nouveaux);
+    },
+    arrivee(time, morts) {
+      // Les cibles encore à battre : l'arrivée compte comme un dernier point de passage (sans bannière : l'écran d'arrivée la remplace).
+      const r: Partial<Record<CleMedaille, Reperes>> = {};
+      for (const c of cibles) if (!c.gagnee) r[c.cle] = c.reperes;
+      for (const k of depasses(r, dejaDepasses, level.checkpoints.length, time)) dejaDepasses.add(k);
+      const medals: JumpMedals = niveau.medals;
+      const res = noterArrivee(progression, place, time, morts, medals);
+      garderProgression(h.store, progression);
+      dernierEssai = res;
+      dernierTemps = time;
+      dernieresMorts = morts;
+      ecrireCibles();
+      return res;
+    },
+    montrer() {
+      if (!dernierEssai) return;
+      const m = medailleDeIndice(dernierEssai.medaille);
+      if (m) h.medaille(m);
+      dessinerArrivee();
+      montrerArrivee = true;
+      racine.hidden = false;
+      principal?.focus({ preventScroll: true });
+    },
+    dessiner(alpha) {
+      const visible = voulus && h.actif();
+      for (const c of cibles) if (c.mesh) h.dessiner(c.mesh, c.ghost, visible && !c.gagnee, alpha);
+    },
+    masquer() {
+      for (const c of cibles) c.mesh?.hide();
+    },
+    etat: () => ({
+      fantomes: cibles.map((c) => ({ cle: c.cle, ticks: c.ticks, tick: c.ghost.tick, montre: voulus && !c.gagnee, gagnee: c.gagnee, depasse: dejaDepasses.has(c.cle) })),
+      arrivee: montrerArrivee,
+      meilleure: meilleureIndice(),
+      record: progression.niveaux[id]?.t ?? null,
+    }),
+  };
+}
+

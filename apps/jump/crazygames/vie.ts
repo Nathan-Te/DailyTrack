@@ -34,7 +34,7 @@ export function monterVie(doc: Document = document): { ouvrir(): void; fermer():
   const titre = lier(doc.createElement("h2"), "cg.vie.titre");
   titre.id = "cg-vie-titre";
   ecran.setAttribute("aria-labelledby", "cg-vie-titre");
-  const paragraphes = ["cg.vie.garde", "cg.vie.compte", "cg.vie.sdk"].map((cle) => lier(doc.createElement("p"), cle));
+  const paragraphes = ["cg.vie.garde", "cg.vie.compte", "cg.vie.sauvegarde", "cg.vie.sdk"].map((cle) => lier(doc.createElement("p"), cle));
   const fermerBouton = lier(doc.createElement("button"), "cg.vie.fermer");
   fermerBouton.type = "button";
   fermerBouton.id = "cg-vie-fermer";

@@ -14,8 +14,8 @@ export const TUILES = ["campagne", "jour", "carnage", "reglages"] as const;
 export type Tuile = (typeof TUILES)[number];
 
 export interface EtatTuiles {
-  /** La campagne (lot JCG6) : grisée, « Bientôt », tant qu'elle n'existe pas. C'est la seule tuile qui le reste. */
-  campagne: { grisee: true };
+  /** La campagne (lot JCG6) : ouverte (elle était grisée, « Bientôt », avant ce lot) ; son état (« Monde 2 · niveau 4/8 ») se lit dans la progression gardée (`campagneLogique.ts`), pas dans la vue de l'accueil. */
+  campagne: { ouverte: true };
   /** Le défi du jour : « Niveau n° 60 · Nuit », le compte à rebours jusqu'au suivant, la série (jours d'affilée ; la pastille n'est montrée qu'au-delà de zéro) et l'état du jour (« Pas encore joué », « Fini en… »). */
   jour: { niveau: string; compte: string; serie: { valeur: string; visible: boolean }; statut: string; etat: HomeView["etat"] };
   /** Le carnage : ouvert après l'arrivée du jour (`peut`, comme à l'accueil : ton meilleur essai du jour en héros), sinon verrouillé et dit pourquoi. */
@@ -25,7 +25,7 @@ export interface EtatTuiles {
 /** L'état de chaque tuile d'après la vue de l'accueil (rien de neuf à calculer : les chiffres sont ceux de l'accueil). */
 export function etatDesTuiles(v: HomeView): EtatTuiles {
   return {
-    campagne: { grisee: true },
+    campagne: { ouverte: true },
     jour: { niveau: v.subtitle, compte: v.countdown, serie: { valeur: v.serie.valeur, visible: (v.serie.jours ?? 0) > 0 }, statut: v.status, etat: v.etat },
     carnage: { ouvert: v.carnage?.peut === true, morts: v.carnage?.morts ?? null },
   };

@@ -100,7 +100,7 @@ import { JumpSession, decompteDigit, formatTicks, readyTicks, type SessionEvent 
 import { wantsTouch } from "./touch";
 import { mountTouchUi, type TouchUi } from "./touchUi";
 import { loadCameraTune, loadTuned, mountTunePanel } from "./tune";
-import { accueilHref, archiveHref, dailyHref, homeHref, jourHref, menuHref, moduleHref, readUrlOptions, tutorielHref, watchFirstHref, type Scenario } from "./urlOptions";
+import { accueilHref, archiveHref, campagneHref, campagneMenuHref, dailyHref, homeHref, jourHref, menuHref, moduleHref, readUrlOptions, tutorielHref, watchFirstHref, type Scenario } from "./urlOptions";
 import { menuPrincipalJump } from "./menuOption";
 import { FIRST_GHOST_COLOR, OWN_GHOST_COLOR, checkFirstGhost, firstGhostLabel, showFirstGhost, type FirstGhost } from "./firstGhost";
 import { browserFrozen, loadDaily, progressMessage, yieldToPaint, type DailyLoad } from "./dailyLoader";
@@ -622,6 +622,13 @@ const options =
 // `MENU` commande — le menu n'y est même pas dans les fichiers. Décidé sur l'adresse (`optionsUrl`) : le tutoriel du premier passage, qui remplace le niveau du jour, mène lui aussi au menu.
 const MENU_CRAZYGAMES = (import.meta.env.VITE_MENU_PRINCIPAL as string | undefined) === "1";
 const MENU = MENU_CRAZYGAMES || ((import.meta.env.VITE_PRODUCTION as string | undefined) !== "1" && menuPrincipalJump(optionsUrl, false, false));
+// Lot JCG6 : la campagne est où est le menu — le build CrazyGames et Du Jour hors production —, jamais en production (une adresse `?campagne=…` n'y fait rien ; l'empaqueteur retire tout ce que `CAMPAGNE` commande,
+// ses fichiers de niveaux comme ses captures ; `VITE_PRODUCTION` s'écrit ici en clair, comme pour `MENU`).
+const CAMPAGNE = MENU_CRAZYGAMES || (import.meta.env.VITE_PRODUCTION as string | undefined) !== "1";
+if (!CAMPAGNE) {
+  options.campagne = null;
+  options.campagneOuverte = false;
+}
 const menuMod = MENU ? await import("./menu/course-menu") : null;
 const menuDuJourMod = MENU && !MENU_CRAZYGAMES ? await import("./menu/course-menuDuJour") : null; // les extras de Du Jour : jamais dans le build CrazyGames
 if (menuMod) {
@@ -794,7 +801,7 @@ const profil = profilHref(location.pathname);
 // avant que le niveau soit là.
 let ghostChoice: GhostChoice = startChoice(options.ghost, loadGhostChoice(store));
 /** Le nom d'un choix, dans la langue courante. */
-const ghostName = (c: GhostChoice): string => t(`fantome.nom.${c}`);
+const ghostName = (c: GhostChoice): string => (options.campagne ? t(c === "aucun" ? "campagne.fantomes.non" : "campagne.fantomes.oui") : t(`fantome.nom.${c}`)); // lot JCG6 : dans la campagne, « le tien » est « médailles »
 // Lot I5 : la barre des jeux (date et numéro du niveau) ; le numéro du niveau du jour se calcule sans le niveau (`levelNumber`).
 definirJour(today, levelNumber(today));
 const syncIfReady = () => {
@@ -831,7 +838,7 @@ const optionsAccueil: HomeOptions = {
 // Lot JCG5 : le menu principal (`menuMod`) prend la place de l'accueil (même interface `Home`) ; le personnage qui saute joue le son du saut (aperçu des effets, hors des compteurs).
 const home: Home | null = homeHere
   ? menuMod
-    ? menuMod.monterMenu({ ...optionsAccueil, variante: MENU_CRAZYGAMES ? "crazygames" : "dujour", onSaut: () => (audio.unlock(), audio.preview()), extras: menuDuJourMod ? menuDuJourMod.extrasDuJour(optionsAccueil) : null })
+    ? menuMod.monterMenu({ ...optionsAccueil, variante: MENU_CRAZYGAMES ? "crazygames" : "dujour", onSaut: () => (audio.unlock(), audio.preview()), extras: menuDuJourMod ? menuDuJourMod.extrasDuJour(optionsAccueil) : null, campagne: CAMPAGNE ? { ouvrirAuDepart: options.campagneOuverte, toutOuvert: options.toutOuvert, jouer: (p) => location.assign(location.pathname + campagneHref(p, options)) } : undefined })
     : mountHome(optionsAccueil)
   : null;
 if (home && homeAtStart) {
@@ -903,13 +910,22 @@ const mod = options.module;
 // Lot JCG4 : le tutoriel (son niveau, ses consignes et leurs textes) se charge à la demande, seulement quand l'adresse (ou le lancement) le demande.
 // Le module s'appelle `course-tutoriel` : son morceau (`course-tutoriel-*.js` et `.css`) est ainsi dans la liste « à la demande » de la mesure du premier chargement (`mesureJump` : préfixe `course-`).
 const tutorielMod = options.tutoriel ? await import("./tutoriel/course-tutoriel") : null;
+// Lot JCG6 : un niveau de la campagne (`?campagne=2-4`) : son module (fantômes des médailles, cibles, arrivée) et son niveau figé, chargés à la demande ; jamais classé, envoyé ni compté.
+const campagneMod = CAMPAGNE && options.campagne ? await import("./campagne/course-campagne") : null;
+const campagneOuv = CAMPAGNE && options.campagne ? await (await import("@cdj/jump-sim/src/campagne")).ouvrirNiveauCampagne(options.campagne) : null;
+if (typeof campagneOuv === "string") {
+  console.error(`campagne : ${campagneOuv}`); // i18n-ok: trace de débogage
+  location.replace(location.pathname + campagneMenuHref(options)); // un niveau qui ne s'ouvre pas ramène au panneau de la campagne
+  await new Promise<never>(() => undefined);
+}
+const campagneNiveau = campagneOuv && typeof campagneOuv !== "string" ? campagneOuv : null;
 if (tutorielMod && menuMod) ajouterTextes(menuMod.RENOMMES); // lot JCG5 : le tutoriel mène au menu — ses textes de fin sont redits après les siens (le dernier gagne)
 // Lot 21 : le catalogue des morceaux n'est chargé que pour jouer un morceau (`?module=`), pas pour le niveau du jour ni un scénario.
 const modApi = mod ? await import("./modulesInfo") : null;
 // Lot 21 : les joueurs fictifs du carnage de démonstration d'un jour (qui reprennent bien après une mort) demandent le catalogue : chargés à la demande, avec `?carnage=demo` seulement.
 const demoApi = options.carnageDemo && choice ? await import("./demoFictifs") : null;
 const built = mod && modApi ? modApi.buildModule(mod.id, mod.variant, { lancement: mod.entry === "elan" && !mod.solution ? modApi.LAUNCH_TILES : 0 }) : null;
-const level = built ? built.level : tutorielMod ? tutorielMod.tutorielLevel() : daily ? daily.level : LEVELS[options.scenario ?? "essai"];
+const level = built ? built.level : campagneNiveau ? campagneNiveau.niveau.level : tutorielMod ? tutorielMod.tutorielLevel() : daily ? daily.level : LEVELS[options.scenario ?? "essai"];
 const reference = mod && modApi ? modApi.referenceTicks(mod.id, mod.variant, mod.entry, mod.entry === "elan" && !mod.solution) : null;
 const nextId = mod && modApi ? modApi.nextModule(mod.id) : null;
 const nextHref = mod && modApi && nextId ? moduleHref({ id: nextId, variant: 0, entry: mod.entry, theme: modApi.moduleTheme(nextId, 0) ?? undefined }, options) : null;
@@ -920,7 +936,7 @@ const dayText = formatDay(today);
 // donne un (cosmétique, ils n'ont pas de mécanique de thème). La palette en vient.
 const modTheme = mod && modApi ? modApi.moduleTheme(mod.id, mod.variant) : null;
 // Lot 13 : la galerie des courants d'air (`?scenario=vent`) s'ouvre dans son thème (la forêt).
-const theme = daily ? THEMES[daily.theme] : (themeByName(options.theme) ?? (modTheme ? THEMES[modTheme] : options.scenario === "vent" || tutorielMod ? THEMES.foret : themeForDay(today)));
+const theme = daily ? THEMES[daily.theme] : campagneNiveau ? THEMES[campagneNiveau.niveau.theme] : (themeByName(options.theme) ?? (modTheme ? THEMES[modTheme] : options.scenario === "vent" || tutorielMod ? THEMES.foret : themeForDay(today)));
 /** Lot 11 : essai (thème forcé) : rien n'est enregistré, comme avec des réglages modifiés. */
 const isTrial = daily !== null && daily.forcedTheme;
 const palette = theme.palette;
@@ -948,8 +964,8 @@ if (options.sprint) Object.assign(params, SPRINT_TRIAL_PARAMS);
 
 // ——— Mémoire du jour (lot 3) : par niveau, purgée au changement de jour ou de niveau ———
 // Un morceau : `module:<id>:<variante>` (lot 4), rangé à part selon l'entrée (le niveau à couloir n'est pas le même).
-const levelId: string = built ? built.levelId : tutorielMod ? tutorielMod.TUTORIEL_ID : daily ? daily.id : (options.scenario ?? "essai");
-const memory = new DayMemory({ store: tutorielMod ? null : store, level, levelId, key: mod ? `${levelId}:${mod.entry}` : levelId, today: () => formatDay(gameDay()) });
+const levelId: string = built ? built.levelId : campagneNiveau ? campagneNiveau.niveau.id : tutorielMod ? tutorielMod.TUTORIEL_ID : daily ? daily.id : (options.scenario ?? "essai");
+const memory = new DayMemory({ store: tutorielMod || campagneNiveau ? null : store, level, levelId, key: mod ? `${levelId}:${mod.entry}` : levelId, today: () => formatDay(gameDay()) });
 // ——— Lot P2 (plateforme) : le fantôme du premier de ce jour (niveau du jour ou archive ; jamais un essai de thème forcé ni un jour à venir),
 // lu sur le serveur (ou la démonstration) et **vérifié par le rejeu du jeu** (`checkFirstGhost` : une autre version est ignorée). Sans réseau :
 // rien. `?watch=first` l'attend avant de commencer (lien direct : le délai du client, 8 s, borne l'attente ; sinon partie normale).
@@ -1068,7 +1084,7 @@ try {
   const clockLabel = (k: number) => (singleClock(level) && sectionPeriod(level, k) > 0 ? ` · phase ${level.sections[k]!.phase} / ${sectionPeriod(level, k)}` : "");
   const pieces = options.pieces && daily ? daily.pieces.map((p, k) => ({ col0: p.col0, col1: p.col1, row: p.entryRow, label: `${p.id} v${p.variant} · ${"●".repeat(p.exigence)}${"○".repeat(5 - p.exigence)} ${p.exigence}/5${clockLabel(k)}` })) : undefined; // i18n-ok: outil ?debug (limites des morceaux et horloge)
   // Lot 16 : le repère d'entrée des voies lentes (toujours) ; avec `?debug`, leurs deux trajets et leurs temps.
-  const slowRoutes = daily ? daily.slowRoutes : tutorielMod ? tutorielMod.TUTORIEL_DONNEES.voiesLentes : undefined; // lot JCG4 : le tutoriel a la sienne (le repère d'entrée)
+  const slowRoutes = daily ? daily.slowRoutes : campagneNiveau ? campagneNiveau.niveau.slowRoutes : tutorielMod ? tutorielMod.TUTORIEL_DONNEES.voiesLentes : undefined; // lot JCG4 : le tutoriel a la sienne (le repère d'entrée)
   const slowDebug = options.pieces && daily && daily.replay ? slowDebugPaths({ level: daily.level, replay: daily.replay, slowRoutes: daily.slowRoutes, pieces: daily.pieces }) : undefined; // lot R9 : sans preuve (fichier publié), pas de trajets de débogage
   scene = createScene(document.body, level, theme, { hitbox: options.hitbox, burst, pieces, levelId, detail: sceneDetail(levels), slowRoutes, slowDebug });
   scene.animate = levels.animate;
@@ -1094,7 +1110,7 @@ if (scene && !watching && !options.carnageDemo) {
       shake,
       niveaux: () => levels,
       level,
-      routes: daily ? daily.slowRoutes : tutorielMod ? tutorielMod.TUTORIEL_DONNEES.voiesLentes : [],
+      routes: daily ? daily.slowRoutes : campagneNiveau ? campagneNiveau.niveau.slowRoutes : tutorielMod ? tutorielMod.TUTORIEL_DONNEES.voiesLentes : [],
       temps: !options.debug || options.fxPanneau, // sous `?debug` (les tests enchaînent morts et arrivées) ni image figée ni ralenti, sauf avec le panneau `fx`
       actif: () => !watching && !carnage && !menuOpen && !homeOpen() && sc === scene,
     });
@@ -1205,6 +1221,26 @@ refreshGhost();
 const ghostMesh = scene ? new GhostMesh(scene.world, OWN_GHOST_COLOR) : null;
 let firstGhost: Ghost | null = null;
 const firstGhostMesh = scene ? new GhostMesh(scene.world, FIRST_GHOST_COLOR) : null;
+// ——— Lot JCG6 : la campagne (`campagne/course-campagne.ts`) : les quatre fantômes des médailles (rejoués par la simulation, calés sur le chrono du joueur), les cibles, « Dépassé ! », l'arrivée. Ni classement, ni envoi, ni
+// historique : le niveau n'est pas celui du jour (`daily` nul), sa mémoire n'a pas de stockage (`DayMemory`) ; seule la progression est gardée, sous `jump:campagne`. Le choix du fantôme de la partie (G, bouton, pause) les montre ou les coupe.
+const campagneCtl = campagneMod && campagneNiveau && options.campagne
+  ? campagneMod.monterCampagne({
+      place: options.campagne,
+      ouvert: campagneNiveau,
+      store,
+      monde: scene ? scene.world : null,
+      toutOuvert: options.toutOuvert,
+      temps: (n) => fTicks(n),
+      dessiner: drawGhostOn,
+      recommencer: () => restart(),
+      aller: (p) => location.assign(location.pathname + campagneHref(p, options)),
+      versMenu: () => location.assign(location.pathname + campagneMenuHref(options)),
+      ding: () => void import("./sensationsSons").then((m) => audio.jouer(m.ding(), 1)),
+      medaille: (m) => dispatch([{ kind: "medaille", medal: m, ...centerOf(session.state.player), tick: eventTick, source: "jeu" }]),
+      actif: () => gameReady && !menuOpen && !panelOpen && !homeOpen() && !watching && !carnage,
+    })
+  : null;
+if (campagneCtl) ghostChoice = campagneCtl.voulus ? "mien" : "aucun"; // le choix des fantômes des médailles est celui de la campagne (gardé avec sa progression), pas `jump:fantome`
 /** Le fantôme du premier est-il voulu ? Le réglage du menu (« Fantôme du premier »), sauf `?ghost=off|best`. */
 const firstGhostOn = (): boolean => settings.firstGhost && !options.firstGhostOff;
 /**
@@ -1496,6 +1532,7 @@ function startCarnage(hero: JumpReplay, others: JumpReplay[], demo: boolean, bit
   hud.hideFinish();
   ghostMesh?.hide();
   firstGhostMesh?.hide();
+  campagneCtl?.masquer();
   stains?.reset([]);
   showOthers();
   scene.zoom = CARNAGE_ZOOM;
@@ -1728,6 +1765,7 @@ function onEvent(e: SessionEvent): void {
     if (!watching && memory.recordDeath({ x: e.x, y: e.y, cause: e.cause }, session.tuned || isTrial)) stains?.add(stainFor(level, e.x, e.y));
   } else if (e.kind === "checkpoint") {
     hud.toast(t("toast.pointDePassage"));
+    campagneCtl?.pointDePassage(e.index, session.state.time); // lot JCG6 : « Dépassé ! »
     // Lot I5 : l'écart signé au record, à ce point de passage (le temps du meilleur essai du jour au même point).
     const ref = recordSplits[e.index];
     hud.setProgress(e.index, level.checkpoints.length, ref === undefined || watching ? null : session.state.time - ref);
@@ -1744,6 +1782,11 @@ function onEvent(e: SessionEvent): void {
     // Lot JCG4 : l'arrivée du tutoriel : ni temps, ni record, ni carnage, ni écran d'arrivée — « Prêt à sauter ! ».
     if (tutorielMod) {
       arriveeTutoriel(e.time);
+      return;
+    }
+    // Lot JCG6 : l'arrivée d'un niveau de campagne : la progression est gardée, les sensations de l'arrivée jouent, puis l'écran (la médaille, « Nouveau record ! », Recommencer, Suivant, Menu) ; ni classement, ni carnage, ni historique.
+    if (campagneCtl) {
+      arriveeCampagne(campagneCtl, e.time);
       return;
     }
     if (watching) {
@@ -1777,6 +1820,13 @@ function onEvent(e: SessionEvent): void {
     // Lot JCG3 : le record battu ou l'arrivée, en grand, avec ralenti et confettis ; la suite (le carnage, l'écran d'arrivée) attend la fin du ralenti ou une touche. « Recommencer » l'éteint tout de suite.
     if (!(sensations && scene && sensations.arrivee({ record: finishNewBest, temps: fTicks(e.time) }, vueDuChamp(), suite))) suite();
   }
+}
+
+/** Lot JCG6 : l'arrivée d'un niveau de campagne. */
+function arriveeCampagne(ctl: NonNullable<typeof campagneCtl>, time: number): void {
+  const res = ctl.arrivee(time, session.attemptDeaths);
+  const suite = (): void => ctl.montrer();
+  if (!(sensations && scene && sensations.arrivee({ record: res.record, temps: fTicks(time) }, vueDuChamp(), suite))) suite();
 }
 
 /** Lot 27 : le résultat du dernier essai arrivé (l'autocollant du carnage, y compris « Revoir le carnage »). */
@@ -1965,6 +2015,10 @@ function replayCarnage(): void {
 
 /** Lot 10 : l'accueil. Sur la page du niveau du jour, il se pose sur la partie (en pause) ; ailleurs, on va à la page du niveau du jour. */
 function goHome(): void {
+  if (campagneCtl) {
+    location.assign(location.pathname + campagneMenuHref(options)); // lot JCG6 : « Menu » depuis un niveau de campagne : le menu, sur le panneau de la campagne
+    return;
+  }
   if (tutorielMod) {
     quitterTutoriel("accueil"); // lot JCG4 : quitter le tutoriel pour l'accueil, c'est le passer
     return;
@@ -2066,6 +2120,7 @@ function stepOnce(): void {
   if (session.state.status !== ATTEMPT_DEAD && prev.status !== ATTEMPT_DEAD) look = onStep(look, prev.player, session.state.player, session.params.fallSpeed);
   ghost?.sync(session.state.time);
   firstGhost?.sync(session.state.time);
+  campagneCtl?.sync(session.state.time);
   if (phase !== "loading" && phase !== "no-webgl") phase = phaseOf(session.state);
   if (event) onEvent(event);
   if (!carnage) drainEssais();
@@ -2136,6 +2191,7 @@ function restart(): void {
   }
   ghost?.sync(0);
   firstGhost?.sync(0);
+  campagneCtl?.recommencer(); // lot JCG6 : les fantômes repartent, les cibles se rouvrent, l'écran d'arrivée se ferme
   controls.resetLatch();
   stepper.reset();
   look = restLook();
@@ -2805,7 +2861,7 @@ const info: JumpDebug = {
     arrival.setSuite(suite);
   },
   autoplay(code?: string) {
-    const c = code ?? (tutorielMod ? tutorielMod.TUTORIEL_DONNEES.preuve : undefined) ?? (BUILD_RESTRICTED ? undefined : daily?.code) ?? (level === ESSAI_LEVEL ? ESSAI_SOLUTION_CODE : null); // lot JCG4 : celle du tutoriel est publique (un niveau fixe)
+    const c = code ?? (campagneNiveau ? campagneNiveau.niveau.code : undefined) ?? (tutorielMod ? tutorielMod.TUTORIEL_DONNEES.preuve : undefined) ?? (BUILD_RESTRICTED ? undefined : daily?.code) ?? (level === ESSAI_LEVEL ? ESSAI_SOLUTION_CODE : null); // lot JCG4 : celle du tutoriel est publique (un niveau fixe)
     if (!c) throw new Error("rien à jouer : donne une rediffusion");
     autoplayInputs = fromRuns(decodeReplay(c).runs);
     autoplayIndex = 0;
@@ -3054,12 +3110,13 @@ onLangue(() => {
 /** Ce qui existe en ce moment : le premier (lu, et pas toi) ; « le tien » et « aucun » existent toujours. */
 function ghostAvailability(): { premier: boolean } {
   const own = memory.best ? { ticks: memory.best.time, code: memory.best.code } : null;
-  return { premier: !watching && firstRemote !== null && showFirstGhost(firstRemote, own) };
+  return { premier: !campagneCtl && !watching && firstRemote !== null && showFirstGhost(firstRemote, own) };
 }
 /** Passe au fantôme suivant (Aucun compris), en sautant ceux qui n'existent pas ; rend le choix. Le fantôme choisi ne touche jamais la simulation du joueur. */
 function cycleGhost(): GhostChoice {
   ghostChoice = nextChoice(ghostChoice, ghostAvailability());
-  saveGhostChoice(store, ghostChoice);
+  if (campagneCtl) campagneCtl.voulus = ghostChoice !== "aucun"; // lot JCG6 : gardé avec la progression de la campagne
+  else saveGhostChoice(store, ghostChoice);
   syncGhostViews();
   if (!menuOpen && !home?.isOpen) hud.toast(t("fantome.bouton", { nom: ghostName(ghostChoice) }));
   return ghostChoice;
@@ -3210,6 +3267,7 @@ function draw(alpha: number, dt: number): void {
   feelFrame(scene, sb, x, y, alive, dt, session.params.runSpeed);
   drawGhost(alpha);
   drawFirstGhost(alpha);
+  campagneCtl?.dessiner(alpha);
   // Mort : la caméra reste où l'on est mort (l'éclatement se voit) ; le nouvel essai la repose au départ.
   if (sb.status !== ATTEMPT_DEAD) {
     const f = follow(b);
@@ -3290,6 +3348,17 @@ function drawGhost(alpha: number): void {
   const gs = g.state;
   if (gs.status === ATTEMPT_DEAD) ghostMesh.set(null, { x: gs.deathX / T, y: gs.deathY / T, dying: Math.min(1, gs.deathTicks / RESPAWN_TICKS) });
   else ghostMesh.set(poseBetween(g.prev.player, gs.player, alpha), null);
+}
+
+/** Lot JCG6 : un fantôme de médaille (ou n'importe quel fantôme), dessiné comme les autres : sa pose, ou l'anneau de sa mort ; caché s'il n'est pas voulu. */
+function drawGhostOn(mesh: GhostMesh, g: Ghost | null, visible: boolean, alpha: number): void {
+  if (!g || !visible || watching) {
+    mesh.hide();
+    return;
+  }
+  const gs = g.state;
+  if (gs.status === ATTEMPT_DEAD) mesh.set(null, { x: gs.deathX / T, y: gs.deathY / T, dying: Math.min(1, gs.deathTicks / RESPAWN_TICKS) });
+  else mesh.set(poseBetween(g.prev.player, gs.player, alpha), null);
 }
 
 /** Lot P2 : le fantôme du premier, dessiné comme le tien (sa couleur, son pseudo au-dessus). */

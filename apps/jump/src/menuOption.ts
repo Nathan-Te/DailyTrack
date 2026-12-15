@@ -8,7 +8,7 @@
 // - **La production de Du Jour** : jamais, et rien dans l'adresse n'y change cela (`?menu` n'y fait rien : comme tout ce qui est restreint, l'adresse ne peut que couper).
 import type { UrlChoices } from "./urlOptions";
 
-export type EntreesMenu = Pick<UrlChoices, "menu" | "daily" | "seed" | "solution" | "watchBest" | "watchFirst" | "carnageDemo" | "home" | "archives" | "debug" | "api" | "theme" | "tutoriel">;
+export type EntreesMenu = Pick<UrlChoices, "menu" | "daily" | "seed" | "solution" | "watchBest" | "watchFirst" | "carnageDemo" | "home" | "archives" | "debug" | "api" | "theme" | "tutoriel" | "campagneOuverte">;
 
 /**
  * Le menu principal remplace-t-il l'accueil ? `crazygames` : le build CrazyGames (`VITE_MENU_PRINCIPAL=1`) ; `restreint` : la construction de production (`VITE_PRODUCTION=1`, `BUILD_RESTRICTED`).
@@ -17,6 +17,7 @@ export function menuPrincipalJump(o: EntreesMenu, crazygames: boolean, restreint
   if (crazygames) return true;
   if (restreint) return false;
   if (o.menu !== null) return o.menu;
+  if (o.campagneOuverte) return true; // lot JCG6 : `?campagne` seul ouvre le menu sur son panneau ; un niveau de campagne (`?campagne=2-4`) n'a pas de menu : « Menu » y mène par l'adresse (`campagneMenuHref`)
   const nue = o.daily && o.seed === null && !o.solution && !o.watchBest && !o.watchFirst && !o.carnageDemo && !o.archives && !o.debug && o.api === null && o.theme === null && !o.tutoriel;
   return nue && o.home !== false;
 }

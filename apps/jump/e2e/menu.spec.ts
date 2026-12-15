@@ -54,9 +54,9 @@ test("tutoriel → menu → niveau du jour → menu : le jour fini se lit sur le
     await expect(page.locator("body.tutoriel")).toHaveCount(0);
     await expect(page.locator("#help")).toBeHidden(); // le tutoriel a remplacé l'ouverture automatique de « Comment jouer »
 
-    // 3. Le menu : la campagne grisée « Bientôt », le défi du jour, le carnage verrouillé, les réglages ; pas de tuile « Look » ; la barre de Du Jour.
-    await expect(page.locator("#menu-campagne")).toBeDisabled();
-    await expect(page.locator("#menu-campagne")).toContainText("Bientôt");
+    // 3. Le menu : la campagne ouverte (lot JCG6 : elle était grisée « Bientôt »), le défi du jour, le carnage verrouillé, les réglages ; pas de tuile « Look » ; la barre de Du Jour.
+    await expect(page.locator("#menu-campagne")).toBeEnabled();
+    await expect(page.locator("#menu-campagne")).not.toContainText("Bientôt");
     await expect(page.locator("#menu-jour")).toContainText("Défi du jour");
     await expect(page.locator("#menu-jour-niveau")).toContainText(/Niveau n°\s5/);
     await expect(page.locator("#menu-jour-statut")).toHaveText("Pas encore joué");

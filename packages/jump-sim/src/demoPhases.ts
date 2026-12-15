@@ -1,6 +1,9 @@
 import { ATTEMPT_DEAD, ATTEMPT_FINISHED, ATTEMPT_RUNNING, checkpointAttempt, initialAttempt, stepAttempt, type AttemptState } from "./attempt";
 import { SINGLE_CLOCK_VERSION } from "./constants";
 import type { DailyLevel } from "./daily";
+
+/** Lot JCG6 : ce que la reprise lit d'un niveau — un niveau du jour, ou un niveau figé de la campagne. */
+export type NiveauAReprendre = Pick<DailyLevel, "level" | "pieces" | "slowRoutes" | "paliers">;
 import type { DemoReprise } from "./demo";
 import { idiv } from "./idiv";
 import { hasLegacyCatalog } from "./legacyRegistry";
@@ -44,7 +47,7 @@ interface Restart {
 }
 
 /** Le morceau `k` du niveau, repris depuis son point de passage : la solution « arrêt » du morceau seul, ou, devant une portion dure, l'élan dans la zone puis la solution « élan ». */
-function restartOf(daily: DailyLevel, k: number): Restart | null {
+function restartOf(daily: NiveauAReprendre, k: number): Restart | null {
   const piece = daily.pieces[k]!;
   const level = daily.level;
   const legacy = level.minHold === 0;
@@ -95,7 +98,7 @@ function exitsCleanly(level: Level, from: Readonly<AttemptState>, wait: number, 
 }
 
 /** Les joueurs fictifs d'un niveau du jour qui reprennent bien après une mort (voir l'en-tête de ce fichier). */
-export function repriseParPhase(daily: DailyLevel): DemoReprise {
+export function repriseParPhase(daily: NiveauAReprendre): DemoReprise {
   const level = daily.level;
   const restarts = new Map<number, Restart | null>();
   const restartFor = (k: number): Restart | null => {
