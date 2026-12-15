@@ -2,6 +2,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { defineConfig, type Plugin } from "vite";
+import { nomDeMorceauCampagne } from "./src/campagne/campagneChunks.ts";
 import { pagesDuSocle } from "../../packages/ui/outils/vite";
 import { musiqueDuBuild } from "./crazygames/musique";
 import { CATALOGUE_APERCU } from "./src/catalogue.apercu";
@@ -135,7 +136,7 @@ export default defineConfig({
         // Des noms de fichiers **en minuscules** et sans casse ambiguë (hachage hexadécimal) : le portail CrazyGames range les fichiers d'un zip sur son stockage, et un nom à majuscules est le premier suspect d'un « 404 ».
         hashCharacters: "hex",
         entryFileNames: (i: { name: string }) => `assets/${i.name.toLowerCase()}-[hash].js`,
-        chunkFileNames: (i: { name: string }) => `assets/${i.name.toLowerCase()}-[hash].js`,
+        chunkFileNames: (i: { name: string; facadeModuleId?: string | null }) => `assets/${(nomDeMorceauCampagne(i) ?? i.name).toLowerCase()}-[hash].js`, // lot JCG6 : la campagne, à la demande, en morceaux `course-campagne-…`
         assetFileNames: (i: { names?: string[]; name?: string }) => {
           const nom = (i.names?.[0] ?? i.name ?? "fichier").toLowerCase();
           const m = /^(.*?)(\.[^.]+)?$/.exec(nom)!;

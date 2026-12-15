@@ -40,6 +40,17 @@ export const URL_OPTIONS: readonly UrlOption[] = [
     values: ["0"],
   },
   {
+    name: "campagne",
+    description:
+      "Lot JCG6 : la campagne (5 mondes de 8 niveaux, figés, avec les fantômes des médailles). `?campagne=2-4` joue le niveau 4 du monde 2 (jamais classé, envoyé ni compté dans la journée, le cumul ou la série) ; `?menu&campagne` ouvre le menu sur le panneau de la campagne. Au build CrazyGames et sur la recette de Du Jour (le menu principal), jamais en production.",
+    values: [],
+  },
+  {
+    name: "ouverte",
+    description: "Lot JCG6 : avec `?debug`, tous les niveaux de la campagne sont ouverts (essayer le monde Néon sans avoir fini les autres). Sans `?debug`, rien.",
+    values: [],
+  },
+  {
     name: "seed",
     description:
       "Le niveau du jour d'une date (AAAA-MM-JJ) : `?seed=2026-10-20`. Une date passée se joue en archive. Sur le site publié, une date future est refusée (le niveau d'aujourd'hui s'ouvre, « Ce niveau n'est pas encore sorti ») ; sur un aperçu de branche ou en local, toutes les dates sont ouvertes. Une date illisible ouvre le niveau du jour.",
@@ -197,7 +208,13 @@ export interface UrlChoices {
   scenario: Scenario | null;
   /** Lot JCG4 : le tutoriel d'arrivée (`?tutoriel`, ou ouvert au lancement : `readUrlOptions(…, true)`) ; il remplace le niveau du jour. */
   tutoriel: boolean;
-  /** Le niveau du jour (lot 5) : ni `scenario`, ni morceau, ni galerie, ni tutoriel. */
+  /** Lot JCG6 : le niveau de campagne joué (`?campagne=2-4` : monde 1 à 5, niveau 1 à 8), ou `null`. Il remplace le niveau du jour. */
+  campagne: { monde: number; niveau: number } | null;
+  /** Lot JCG6 : le menu s'ouvre sur le panneau de la campagne (`?menu&campagne`, sans place). */
+  campagneOuverte: boolean;
+  /** Lot JCG6 : `?debug&ouverte` : tous les niveaux de la campagne sont ouverts. */
+  toutOuvert: boolean;
+  /** Le niveau du jour (lot 5) : ni `scenario`, ni morceau, ni galerie, ni tutoriel, ni niveau de campagne. */
   daily: boolean;
   /** `?seed=AAAA-MM-JJ` lu (numéro de jour), null s'il est absent ou illisible. */
   seed: number | null;
@@ -274,16 +291,20 @@ export function readUrlOptions(search: string, restricted = false, tutorielAuLan
   const debug = params.has("debug");
   // Lot JCG4 : le tutoriel est un niveau à part : il écarte le morceau, la galerie et l'outil de la variété demandés par la même adresse.
   const tutoriel = tutorielAuLancement || params.has("tutoriel");
-  const mod = tutoriel ? null : moduleOf(params, restricted);
-  const semaine = restricted || tutoriel ? null : parseDay(params.get("semaine") ?? "");
-  const gallery = !tutoriel && semaine === null && (params.has("modules") || (params.has("module") && mod === null));
-  const chosen = scenario === null ? null : (SCENARIOS as readonly string[]).includes(scenario) ? (scenario as Scenario) : "essai";
-  const daily = !tutoriel && chosen === null && mod === null && !gallery && semaine === null;
+  const campagne = tutoriel ? null : placeDeCampagne(params.get("campagne"));
+  const mod = tutoriel || campagne ? null : moduleOf(params, restricted);
+  const semaine = restricted || tutoriel || campagne ? null : parseDay(params.get("semaine") ?? "");
+  const gallery = !tutoriel && !campagne && semaine === null && (params.has("modules") || (params.has("module") && mod === null));
+  const chosen = scenario === null || campagne ? null : (SCENARIOS as readonly string[]).includes(scenario) ? (scenario as Scenario) : "essai";
+  const daily = !tutoriel && !campagne && chosen === null && mod === null && !gallery && semaine === null;
   const g = params.get("ghost");
   const ghost = g === "off" || g === "best" || g === "first" ? g : null;
   return {
     scenario: tutoriel ? null : chosen,
     tutoriel,
+    campagne,
+    campagneOuverte: !tutoriel && !campagne && params.has("campagne"),
+    toutOuvert: debug && params.has("ouverte"),
     daily,
     seed: daily ? parseDay(params.get("seed") ?? "") : null,
     solution: !restricted && daily && params.has("solution"),
@@ -317,6 +338,12 @@ export function readUrlOptions(search: string, restricted = false, tutorielAuLan
     apercu: params.has("apercu"),
     filtre: params.get("filtre") === "amis" ? "amis" : "tous",
   };
+}
+
+/** Lot JCG6 : « 2-4 » → monde 1 (index 0) à 5, niveau 1 à 8 (index 0 à 7) ; tout autre texte : `null`. Lecture seule, rien n'est chargé. */
+function placeDeCampagne(texte: string | null): UrlChoices["campagne"] {
+  const m = /^([1-5])-([1-8])$/.exec(texte ?? "");
+  return m ? { monde: Number(m[1]) - 1, niveau: Number(m[2]) - 1 } : null;
 }
 
 function moduleOf(params: URLSearchParams, restricted = false): UrlChoices["module"] {
@@ -373,6 +400,16 @@ export function accueilHref(from: UrlChoices): string {
 /** Lot JCG5 : l'adresse du menu principal (`?menu`, plus ce que l'adresse actuelle garde) : la fin du tutoriel et « Passer » y mènent quand le menu est là. */
 export function menuHref(from: UrlChoices): string {
   return `?${["menu", ...carried({ ...from, menu: null })].join("&")}`;
+}
+
+/** Lot JCG6 : l'adresse d'un niveau de campagne (`?campagne=2-4`), plus ce que l'adresse actuelle garde ; `menu` y est gardé : « Menu » revient au menu principal. */
+export function campagneHref(place: { monde: number; niveau: number }, from: UrlChoices): string {
+  return `?${[`campagne=${place.monde + 1}-${place.niveau + 1}`, ...(from.toutOuvert ? ["ouverte"] : []), ...carried(from)].join("&")}`;
+}
+
+/** Lot JCG6 : l'adresse du menu ouvert sur le panneau de la campagne (« Menu » depuis un niveau, « Next » après le huitième niveau d'un monde…). */
+export function campagneMenuHref(from: UrlChoices): string {
+  return `?${["menu", "campagne", ...(from.toutOuvert ? ["ouverte"] : []), ...carried({ ...from, menu: null })].join("&")}`;
 }
 
 /** Lot JCG4 : l'adresse du niveau du jour, **jouée tout de suite** (sans l'accueil), depuis la fin du tutoriel (« Niveau du jour ») ou en le passant. */

@@ -319,7 +319,9 @@
         "globs": [
           "apps/jump/src/menu/**",
           "apps/jump/src/menuOption.ts",
-          "apps/jump/src/catalogue.menu.*.ts"
+          "apps/jump/src/catalogue.menu.*.ts",
+          "apps/jump/src/campagne/**",
+          "apps/jump/src/catalogue.campagne.*.ts"
         ]
       }
     },
@@ -456,6 +458,11 @@
         "jump-menu",
         "jump-tutoriel",
         "jump-ui"
+      ],
+      "campagne.spec.ts": [
+        "jump-menu",
+        "jump-ui",
+        "jump-sim"
       ]
     },
     "regression": [

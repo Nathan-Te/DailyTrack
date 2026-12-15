@@ -3,10 +3,11 @@ import { fNombre, lier, onLangue, t } from "../i18n";
 import type { Home, HomeOptions, HomeView } from "../home";
 import "./menu.css";
 import { SautDuHeros, etatDesTuiles, type VarianteMenu } from "./menuLogique";
+import { NIVEAUX_CAMPAGNE, chargerProgression, niveauCourant, totalMedailles, type PlaceCampagne } from "../campagne/campagneLogique";
 
 export { RENOMMES, TEXTES_MENU, type VarianteMenu } from "./menuLogique";
 
-// Lot JCG5 — **le menu principal de Daily Jump** (maquette `docs/jump/maquettes/menu-et-campagne.html`, écran 1) : le titre, les tuiles Campagne (grisée, « Bientôt »), Défi du jour (le niveau, le compte à rebours,
+// Lot JCG5 — **le menu principal de Daily Jump** (maquette `docs/jump/maquettes/menu-et-campagne.html`, écran 1) : le titre, les tuiles Campagne (lot JCG6 : ouverte ; son panneau est `campagne/course-campagneMenu.ts`, à la demande), Défi du jour (le niveau, le compte à rebours,
 // la série), Carnage (ouvert après l'arrivée du jour, comme l'accueil) et Réglages, et, au centre, le personnage sur son socle néon, **qu'un toucher fait sauter**. **Pas de tuile « Look »** : les accessoires
 // viendront dans un lot à eux. Il prend la place de l'accueil (`Home` : le jeu l'ouvre et le ferme comme lui — `homeOpen`, `goHome`, « Menu » de la pause et de l'arrivée, fin du tutoriel). Le décor est fixe
 // (`menu.css`) : jamais le thème du jour. **Chargé à la demande** (`import()` de `main.ts`, seulement sous l'option `menuPrincipal` : `menuOption.ts`) ; il s'appelle `course-…` pour que son morceau soit dans la
@@ -21,6 +22,18 @@ export interface OptionsMenu extends HomeOptions {
   onSaut?(): void;
   /** Sur Du Jour : monte les extras dans le menu (`course-menuDuJour.ts`) ; absent au build CrazyGames. */
   extras?: ((hotes: HotesExtras) => ExtrasMenu) | null;
+  /** Lot JCG6 : la campagne ; absent : la tuile reste (sans panneau) et n'ouvre rien. */
+  campagne?: OptionsCampagneMenu;
+}
+
+/** Lot JCG6 : ce que le jeu prête au panneau de la campagne. */
+export interface OptionsCampagneMenu {
+  /** `?menu&campagne` : le panneau s'ouvre dès l'ouverture du menu. */
+  ouvrirAuDepart: boolean;
+  /** `?debug&ouverte`. */
+  toutOuvert: boolean;
+  /** Joue un niveau (le jeu change d'adresse : `?campagne=2-4`). */
+  jouer(place: PlaceCampagne): void;
 }
 
 /** Les emplacements que le menu offre aux extras de Du Jour. */
@@ -90,6 +103,7 @@ export function monterMenu(opts: OptionsMenu): Home {
   const pied = el("div", { classe: "menu__pied" });
   let ouvert = false;
   let pret = false;
+  let campagneDejaOuverte = false;
   let vue: HomeView | null = null;
   const changed = () => opts.onChange?.();
 
@@ -120,10 +134,32 @@ export function monterMenu(opts: OptionsMenu): Home {
   };
   const ligne = (id: string) => el("span", { classe: "menu-tuile__etat", attrs: { id } });
 
-  // Campagne (lot JCG6) : grisée, « Bientôt ». Pas d'action, hors de la navigation au clavier d'un bouton actif (`disabled`).
-  const campagne = tuile({ id: "menu-campagne", classe: "menu-tuile--principale menu-tuile--grisee", icone: icone("drapeau", { taille: 24 }), nom: "menu.campagne" });
-  campagne.disabled = true;
-  campagne.append(lier(el("span", { classe: "menu-tuile__bientot" }), "menu.campagne.bientot"));
+  // Campagne (lot JCG6) : 40 niveaux en 5 mondes ; la tuile dit où l'on en est (lu dans la progression gardée) et ouvre le panneau, chargé à la demande (`campagne/course-campagneMenu.ts` : le niveau, les cartes, les vignettes).
+  const campagneEtat = ligne("menu-campagne-etat");
+  const campagne = tuile({ id: "menu-campagne", classe: "menu-tuile--principale", icone: icone("drapeau", { taille: 24 }), nom: "menu.campagne", onClick: () => void ouvrirCampagne(), suite: true }, campagneEtat);
+  const campagneOpts = opts.campagne;
+  let panneau: import("../campagne/course-campagneMenu").Panneau | null = null;
+  async function ouvrirCampagne(): Promise<void> {
+    if (!campagneOpts) return;
+    const m = await import("../campagne/course-campagneMenu");
+    panneau ??= m.monterPanneau({
+      store: opts.store ?? null,
+      toutOuvert: campagneOpts.toutOuvert,
+      jouer: (place) => campagneOpts.jouer(place),
+      fermer: () => {
+        majCampagne();
+        if (ouvert) (pret ? jour : campagne).focus({ preventScroll: true });
+      },
+    });
+    await panneau.ouvrir();
+  }
+  const majCampagne = (): void => {
+    const p = chargerProgression(opts.store ?? null);
+    const finis = Object.keys(p.niveaux).length;
+    const c = niveauCourant(p);
+    campagneEtat.textContent = finis === 0 ? t("menu.campagne.debut") : finis >= NIVEAUX_CAMPAGNE ? t("menu.campagne.fini", { n: finis }) : t("menu.campagne.etat", { monde: c.monde + 1, niveau: c.niveau + 1 });
+    campagne.dataset.medailles = totalMedailles(p).join(",");
+  };
 
   // Défi du jour : le niveau, le compte à rebours, la série ; l'action principale (la manette).
   const jourNiveau = ligne("menu-jour-niveau");
@@ -219,6 +255,7 @@ export function monterMenu(opts: OptionsMenu): Home {
     jourNiveau.textContent = e.jour.niveau;
     jourCompte.textContent = pret ? e.jour.compte : t("page.preparation");
     jourStatut.textContent = e.jour.statut;
+    majCampagne();
     jour.dataset.etat = e.jour.etat;
     jourSerie.hidden = !e.jour.serie.visible;
     jourSerie.querySelector("#menu-jour-serie-valeur")!.textContent = e.jour.serie.valeur;
@@ -252,6 +289,10 @@ export function monterMenu(opts: OptionsMenu): Home {
       document.body.classList.add("home-open", "menu-open"); // `home-open` cache le HUD (hud.css), comme pour l'accueil
       extras?.ouvrir();
       if (pret) jour.focus({ preventScroll: true });
+      if (campagneOpts?.ouvrirAuDepart && !campagneDejaOuverte) {
+        campagneDejaOuverte = true; // une fois : `?menu&campagne` ouvre le panneau au premier passage, « Retour » ramène ensuite au menu
+        void ouvrirCampagne();
+      }
       changed();
     },
     close() {

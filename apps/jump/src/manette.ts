@@ -8,6 +8,8 @@ export { demarrerManette } from "@cdj/ui/src/manette"; // le moteur voyage avec 
 export const ECRANS_MANETTE: readonly EcranManette[] = [
   { ecran: "#home", principal: "#home-play" }, // l'accueil : JOUER / CONTINUER / REJOUER ; B ne quitte pas le jeu
   { ecran: "#menu-principal", principal: "#menu-jour" }, // lot JCG5 : le menu principal (CrazyGames, Du Jour en recette) : « Défi du jour » ; B ne quitte pas le jeu
+  { ecran: "#campagne-panneau", principal: "#campagne-jouer", retour: "#campagne-retour" }, // lot JCG6 : le panneau de la campagne (menu) : A joue le niveau choisi, B revient au menu
+  { ecran: "#campagne-arrivee", principal: "#campagne-next", retour: "#campagne-menu" }, // lot JCG6 : l'arrivée d'un niveau de campagne : A mène au suivant, B au menu
   { ecran: '#help [role="dialog"]', principal: "#help-close", retour: "#help-close" }, // « Comment jouer »
   { ecran: '#menu [role="dialog"]', principal: "#menu-resume", retour: "#menu-resume" }, // la pause : REPRENDRE
   { ecran: "#tutoriel-fin", principal: "#tutoriel-fin-jour" }, // lot JCG4 : la fin du tutoriel : A mène au niveau du jour (le tutoriel lui-même se joue : B passe)

@@ -260,7 +260,7 @@ for (const [nom, w, h, tactile] of [["ordinateur", 1920, 1080, false], ["télép
   });
 }
 
-// Lot JCG5 — le build CrazyGames active le menu principal (`VITE_MENU_PRINCIPAL=1`) : c'est l'accueil du jeu. Daily Challenge, Campaign grisée « Soon », Carnage verrouillé, Settings ; pas de tuile « Look » ;
+// Lot JCG5 — le build CrazyGames active le menu principal (`VITE_MENU_PRINCIPAL=1`) : c'est l'accueil du jeu. Daily Challenge, Campaign active (lot JCG6), Carnage verrouillé, Settings ; pas de tuile « Look » ;
 // rien de Du Jour (ni profil, ni jours passés, ni barre des jeux) ; le personnage saute au toucher ; « Menu » (et non « Accueil ») dans la pause ; Échap n'est dit nulle part.
 test("le build CrazyGames ouvre le menu principal : ses tuiles, le personnage qui saute, le niveau du jour, et le retour au menu", async ({ browser }) => {
   await atInstant(browser, FIXED_NOW, async (page, context) => {
@@ -270,8 +270,8 @@ test("le build CrazyGames ouvre le menu principal : ses tuiles, le personnage qu
     await accueilPret(page);
     const menu = page.locator("#menu-principal");
     await expect(menu).toBeVisible();
-    await expect(page.locator("#menu-campagne")).toBeDisabled();
-    await expect(page.locator("#menu-campagne")).toContainText("Soon");
+    await expect(page.locator("#menu-campagne")).toBeEnabled(); // lot JCG6 : la campagne est ouverte (elle était grisée « Soon »)
+    await expect(page.locator("#menu-campagne")).toContainText("Campaign");
     await expect(page.locator("#menu-jour")).toContainText("Daily Challenge");
     await expect(page.locator("#menu-carnage")).toBeDisabled(); // ouvert après l'arrivée du jour
     await expect(page.locator("#menu-reglages")).toBeVisible();
@@ -293,6 +293,46 @@ test("le build CrazyGames ouvre le menu principal : ses tuiles, le personnage qu
     expect(await page.evaluate(() => /Échap|\bEsc\b|Escape/.test(document.body.innerText)), "le menu ne cite pas Échap").toBe(false);
   });
 });
+
+// Lot JCG6 — la campagne au build CrazyGames : la tuile ouvre le panneau, le 1-1 se joue, son arrivée s'ouvre ; **un joueur connecté** : sa progression passe par le module `data` (la sauvegarde du
+// compte) ; **un invité** : rien n'y est écrit, tout reste sur l'appareil.
+const donneesCg = (page: Page) => page.evaluate(() => (window as unknown as { __cg: { donnees: Record<string, string> } }).__cg.donnees);
+for (const connecte of [true, false]) {
+  test(`la campagne sur CrazyGames : le 1-1 se joue, ${connecte ? "la progression d'un joueur connecté passe par la sauvegarde du compte" : "un invité garde sa progression sur l'appareil"}`, async ({ browser }) => {
+    test.setTimeout(120_000);
+    await atInstant(browser, FIXED_NOW, async (page, context) => {
+      await brancherSdk(context, { connecte });
+      await brancherApi(context, () => 0);
+      await page.goto("/?debug");
+      await accueilPret(page);
+      await page.locator("#menu-campagne").click();
+      await expect(page.locator("#campagne-panneau")).toBeVisible();
+      await expect(page.locator('[data-place="1-2"]')).toHaveAttribute("data-etat", "verrouille");
+      await page.locator("#campagne-jouer").click();
+      await page.waitForURL((u) => u.search.includes("campagne=1-1"));
+      await page.waitForFunction(() => (window as unknown as { __jump?: J }).__jump?.phase === "ready");
+      await page.evaluate(() => {
+        const j = (window as unknown as { __jump: J }).__jump;
+        j.manual(true);
+        const n = j.autoplay();
+        for (let t = 1; t <= n + 10 && j.phase !== "finished"; t++) j.advance(1);
+        j.input(0);
+        j.advance(1);
+        j.input(2);
+        j.advance(1);
+        j.input(null);
+      });
+      await expect(page.locator("#campagne-arrivee")).toBeVisible();
+      expect(await page.evaluate(() => localStorage.getItem("jump:campagne"))).toContain('"1-1"');
+      if (connecte) {
+        await expect.poll(async () => (await donneesCg(page))["cdj-sauvegarde"] ?? "", { timeout: 30_000 }).toContain("jump:campagne");
+      } else {
+        await page.waitForTimeout(2500); // plus que le regroupement des écritures (1,5 s) : un invité n'écrit rien dans le module data
+        expect(await donneesCg(page)).toEqual({});
+      }
+    });
+  });
+}
 
 // Lot CG1b — partout où le jeu se nomme, c'est « Daily Jump », en anglais comme en français : l'accueil (lot JCG5 : le menu principal), « Comment jouer », les archives, les réglages, la pause, l'arrivée, la confidentialité.
 // On lit le texte **vu** (`innerText`) et les noms lus par les lecteurs d'écran (`aria-label`, `title`, `alt`) ; les mots qui désignent l'action (« jump », « saut ») restent permis (aucune majuscule du nom).

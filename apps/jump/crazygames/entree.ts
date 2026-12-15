@@ -4,6 +4,7 @@ import { BUILD_API_URL, gameStorage } from "../src/storage";
 import "./habillage.css";
 import { ecarterEchap } from "./echap";
 import { celebrerLesRecords, suivreLaPartie } from "./partie";
+import { installerLaSauvegarde } from "./sauvegarde";
 
 // Lot CG0 (plateforme) — le point d'entrée du build CrazyGames de Daily Jump (`vite.crazygames.config.ts`) : il prépare ce que le jeu lit (SDK, compte, langue, identité, appareil, son) **avant** de
 // charger le jeu lui-même, qui n'a pas été modifié. Rien ici ne s'ajoute au jeu de Du Jour. Règles : docs/regles/racine/crazygames.md.
@@ -35,6 +36,9 @@ try {
 } catch {
   /* stockage refusé : le jeu se joue sans mémoire */
 }
+
+// 3b. La sauvegarde du compte (lot JCG6 : la progression de la campagne) — un joueur connecté : celle de CrazyGames, fusionnée avec l'appareil **avant** que le jeu ne lise son stockage ; un invité : l'appareil.
+await installerLaSauvegarde(sdk, compte);
 
 // 4. Le son reprend au premier geste (le jeu ouvre son contexte audio lui-même ; les navigateurs le suspendent jusque-là).
 reprendreLeSon();

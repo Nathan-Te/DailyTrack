@@ -8,7 +8,8 @@
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "e2e": "playwright test",
-    "freeze:days": "esbuild tools/freeze-days.ts --bundle --platform=node --format=esm --target=node22 --outfile=node_modules/.outils/freeze-days.mjs --log-level=warning && node node_modules/.outils/freeze-days.mjs"
+    "freeze:days": "esbuild tools/freeze-days.ts --bundle --platform=node --format=esm --target=node22 --outfile=node_modules/.outils/freeze-days.mjs --log-level=warning && node node_modules/.outils/freeze-days.mjs",
+    "campagne:vignettes": "node tools/campagne-vignettes.mjs"
   },
   "dependencies": {
     "@cdj/clock": "*",

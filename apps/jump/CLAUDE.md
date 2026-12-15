@@ -9,7 +9,7 @@ Chargé quand on lit un fichier de `apps/jump`. Le jeu affiche ce que calcule `p
 
 ## Emplacements
 - `docs/jump/seed-dailyjump.md` — vision, piliers, plan en lots.
-- `docs/jump/lots/` — un README d'une page par lot (`lot-0-socle.md`…).
+- `docs/jump/lots/` — un README d'une page par lot.
 - `packages/jump-sim` (`@cdj/jump-sim`) — simulation pure du saut.
 - `apps/jump` (`@cdj/jump`) — le jeu (Vite + Three.js, caméra orthographique) ; affiche ce que calcule `jump-sim`.
 - `packages/core` (`@cdj/core`) — socle partagé avec DailyTrack (PRNG, calendrier, codage d'octets, test de pureté : `packages/core/CLAUDE.md`). Le jour de Paris est dans `packages/clock` (`parisDay`), qui lit l'heure : jamais importé par une simulation.
@@ -264,6 +264,9 @@ Jump se branche par `@cdj/kit` (`packages/kit/CLAUDE.md`) et **ne recopie plus**
 
 ## Menu principal (lot JCG5)
 `menuPrincipal` (jamais en production ; modules `course-menu*`). **→ [docs/jump/menu-lot-jcg5.md](../../docs/jump/menu-lot-jcg5.md)**
+
+## Campagne (lot JCG6)
+`?campagne=2-4`, jamais en production. **→ [docs/jump/campagne-lot-jcg6.md](../../docs/jump/campagne-lot-jcg6.md)**
 
 ## Build CrazyGames (lot CG0)
 Build à part (`npm run crazygames -- jump`) : **aucun fichier du jeu n'est modifié pour lui** → `docs/regles/racine/crazygames.md`.

@@ -46,8 +46,8 @@ const vue = (p: Partial<HomeView> = {}): HomeView => ({
 });
 
 describe("les tuiles", () => {
-  it("la campagne est grisée, il n'y a pas de tuile Look", () => {
-    expect(etatDesTuiles(vue()).campagne.grisee).toBe(true);
+  it("la campagne est ouverte (lot JCG6), il n'y a pas de tuile Look", () => {
+    expect(etatDesTuiles(vue()).campagne.ouverte).toBe(true);
     expect([...TUILES]).toEqual(["campagne", "jour", "carnage", "reglages"]);
   });
   it("la série n'a de pastille qu'au-delà de zéro", () => {
