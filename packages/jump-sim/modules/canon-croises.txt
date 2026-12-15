@@ -1,26 +1,26 @@
 id: canon-croises
-intention: Traverser une salle où deux canons tirent à contresens à deux hauteurs : le boulet bas arrive de la droite, le haut de la gauche, et il faut chaque fois sauter ou rester au sol selon l'éclat.
+intention: Traverser une salle où deux canons tirent à contresens à deux hauteurs : le boulet bas rase le sol (il faut sauter), le haut arrive à hauteur de saut (il faut attendre le bon moment pour franchir).
 etiquettes: canon precision
 famille: canon-croises
 format: 3
 paliers: 9 9
-variante: cy1=400 cy2=300 s1=0 s2=100
-variante: cy1=300 cy2=240 s1=120 s2=0
-variante: cy1=240 cy2=200 s1=60 s2=150
-variante: cy1=200 cy2=150 s1=20 s2=90
+variante: cy1=600 cy2=300 s1=0 s2=100
+variante: cy1=300 cy2=200 s1=120 s2=0
+variante: cy1=300 cy2=300 s1=100 s2=30
+variante: cy1=200 cy2=300 s1=50 s2=150
 grille:
 ..........................
 ..........................
 ..........................
 ..........................
 ..........................
-.#......................#.
-..........................
 .#....................#...
 ..........................
+..........................
+.#....................#...
 ##########################
 ##########################
 ##########################
 
 canon haut d 1,5 {cy2} {s2}
-canon bas g 22,7 {cy1} {s1}
+canon bas g 22,8 {cy1} {s1}

@@ -3,7 +3,7 @@
  "balancier": "Traverser un grand fossé sur une plateforme qui se balance, sous une grande scie qui monte et descend : attendre qu'elle soit en haut pour sauter.",
  "canon-barrage": "Le grand passage : un canon du plafond à l'entrée, un enclos à patrouilleur, puis un couloir bas sous le feu d'un dernier canon dont il faut enjamber la culasse pour sortir.",
  "canon-couloir": "Remonter un couloir bas où un canon tire au ras du sol : les boulets arrivent en file, il faut les sauter un à un, et enjamber le canon lui-même pour sortir.",
- "canon-croises": "Traverser une salle où deux canons tirent à contresens à deux hauteurs : le boulet bas arrive de la droite, le haut de la gauche, et il faut chaque fois sauter ou rester au sol selon l'éclat.",
+ "canon-croises": "Traverser une salle où deux canons tirent à contresens à deux hauteurs : le boulet bas rase le sol (il faut sauter), le haut arrive à hauteur de saut (il faut attendre le bon moment pour franchir).",
  "canon-ennemi-ilot": "Rejoindre un îlot gardé par un patrouilleur sous la chute d'un boulet tiré du plafond : sauter la fosse, éviter le promeneur sans croiser un boulet en l'air, puis repartir de l'autre côté.",
  "canon-fosses": "Sauter deux fosses sous la ligne de tir d'un canon haut perché : le boulet file à hauteur de saut, il faut choisir l'instant du bond pour ne jamais croiser sa route en l'air.",
  "canon-gouttiere": "Traverser un couloir dont le plafond lâche un boulet à intervalle fixe, annoncé par un éclat : une seule borne à sauter, juste sous le canon, il suffit de garder le rythme.",

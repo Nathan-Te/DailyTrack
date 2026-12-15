@@ -30,7 +30,7 @@ import { decodeReplay, encodeReplay, fromRuns, replayAttempt, toRuns, type JumpR
 import { SLOW_MAX_EXTRA, SLOW_MIN_EXIGENCE, SLOW_REACH_ROWS, SLOW_ZONE_WIDTH, carveSlowRoute, slowCostMin, slowGalleryRow, slowHeadroom, slowLedges, slowScript, type SlowRoute } from "./voies";
 
 // Lot 21 : le numéro et l'identifiant d'un niveau, ses médailles et les numéros de générateur de référence sont dans `jours.ts` ; réexportés ici.
-export { ALT_KEPT_GENERATOR, CANNON_GENERATOR, CHECKPOINT_ZONE_GENERATOR, LAME_GENERATOR, MIN_HOLD_GENERATOR, THEME_BAG_GENERATOR, MEDAILLES_ASSOUPLIES_VERSION, MEDAL_PERCENT, MEDAL_PERCENT_G1, MUSHROOM_GENERATOR, PLATFORM_GENERATOR, PREMIER_JOUR_JUMP, PRESS_GENERATOR, SECTION_CLOCK_GENERATOR, SINGLE_CLOCK_GENERATOR, SLOW_BRONZE_MARGIN, STALACTITE_GENERATOR, LASER_GENERATOR, BRIDGE_GENERATOR, RESTART_GENERATOR, dailyLevelId, jumpMedalFor, jumpMedalsFor, levelNumber, medalsWithSlow, type JumpMedal, type JumpMedals };
+export { ALT_KEPT_GENERATOR, CANNON_GENERATOR, CHECKPOINT_ZONE_GENERATOR, LAME_GENERATOR, MIN_HOLD_GENERATOR, THEME_BAG_GENERATOR, MEDAILLES_ASSOUPLIES_VERSION, MEDAL_PERCENT, MEDAL_PERCENT_G1, MUSHROOM_GENERATOR, PLATFORM_GENERATOR, PREMIER_JOUR_JUMP, PRESS_GENERATOR, SECTION_CLOCK_GENERATOR, SINGLE_CLOCK_GENERATOR, SLOW_BRONZE_MARGIN, STALACTITE_GENERATOR, LASER_GENERATOR, BRIDGE_GENERATOR, RESTART_GENERATOR, dailyLevelId, generatorOfSim, jumpMedalFor, jumpMedalsFor, levelNumber, medalsWithSlow, type JumpMedal, type JumpMedals };
 
 // Le niveau du jour (lot 5) : `dailyLevel(jour)` assemble des morceaux du catalogue (lot 4) qui **portent leur solution**, puis **rejoue** la
 // suite de ces solutions sur le niveau assemblé. Si elle arrive au bout sans mourir, le niveau est valide et ce rejeu donne le temps de
@@ -846,6 +846,8 @@ export const isOriginPiece = (c: { tags: readonly ModuleTag[]; mechanic: Mechani
 
 /** Au plus ce nombre de morceaux à canon ou à patrouilleur sur un jour. */
 export const CANNON_MAX_PIECES = 2;
+/** Lot JC1 : à partir de ce tirage, un jour à canons se compose sans canon (la contrainte n'aboutissait pas : néon, jours voisins serrés). */
+export const CANNON_RELAX_AT = 300;
 /** Part des jours « à canons ou ennemis » (‰) : 500 = un jour sur deux (mesure du lot JC1 : README). */
 export const CANNON_DAY_PERMILLE = 500;
 const CANNON_SALT = 0x63616e6f;
@@ -859,7 +861,7 @@ export function hasCannonDay(day: number): boolean {
 export const isCannonPiece = (tags: readonly ModuleTag[]): boolean => tags.includes("canon") || tags.includes("ennemi");
 
 /** Compose une suite de morceaux (sans l'assembler). Rend la raison de l'échec si elle n'aboutit pas. */
-function compose(day: number, rng: Rng, theme: JumpThemeName, simVersion: number, excluded: ReadonlySet<string> | null): Slot[] | string {
+function compose(day: number, rng: Rng, theme: JumpThemeName, simVersion: number, excluded: ReadonlySet<string> | null, index = 0): Slot[] | string {
   // Lot 11 : les variantes réservées à un autre thème sortent du catalogue ; pour un thème sans mécanique, ce qui reste est exactement le
   // catalogue d'avant (même ordre, mêmes variantes), donc la même composition.
   const mechanic = mechanicOf(theme);
@@ -868,7 +870,8 @@ function compose(day: number, rng: Rng, theme: JumpThemeName, simVersion: number
   const wantElement = balance && hasElementDay(day);
   // Lot JC1 (v15) : les jours à canons ou à ennemis — un jour sans canon n'en pose aucun ; un jour à canons en pose un ou deux.
   const cannons = simVersion >= CANNON_VERSION;
-  const wantCannon = cannons && hasCannonDay(day);
+  // Un jour à canons dont la composition n'aboutit pas après `CANNON_RELAX_AT` tirages devient un jour sans canon (plutôt que le niveau de secours) : la décision ne dépend que de l'indice du tirage.
+  const wantCannon = cannons && hasCannonDay(day) && index < CANNON_RELAX_AT;
   const pool = choices(simVersion)
     .map((list) => list.filter((c) => c.theme === null || c.theme === theme))
     // Lot 19 (v4) : les morceaux de base des jours voisins sont écartés (`varietyExcluded`) ; la référence v3 garde le repos par groupes.
@@ -2278,7 +2281,7 @@ function calculerNiveau(day: number, forced: JumpThemeName | null, simVersion: n
     for (let from = 0; from < maxAttempts && !best; from += DAILY_DRAWS) {
       const batch: { index: number; picks: Slot[]; estimate: number }[] = [];
       for (let index = from; index < from + DAILY_DRAWS && index < maxAttempts; index++) {
-        const picks = compose(day, new Rng(mixSeed(seed, index)), theme, simVersion, excluded);
+        const picks = compose(day, new Rng(mixSeed(seed, index)), theme, simVersion, excluded, index);
         if (typeof picks === "string") attempts.push({ index, status: "impasse", reason: picks, pieces: [], ticks: 0, rate: 0, score: 0 });
         else batch.push({ index, picks, estimate: estimateScore(picks) });
       }

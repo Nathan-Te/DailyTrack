@@ -471,5 +471,12 @@ describe("lot JC1 — déterminisme, rediffusion, intégrité", () => {
     // Une ligne de tir qui sort de la section (section plus courte que la salle).
     const court = parseLevel(text(roomRows([[2, 11]]), ["version 15", "section a 0-10", "section b 11-27", "canon c d 2,11 600 0"]));
     expect(cannonProblems(court).some((p) => p.includes("sort de la section"))).toBe(true);
+    // Un boulet qui tombe sur l'enclos d'un patrouilleur est permis (ils se croisent sans effet) ; deux lignes de tir qui se recoupent ne le sont pas.
+    const croise = room(["canon haut b 10,0 600 0", "patrouilleur garde 10,11 0"], [[6, 11], [14, 11]]);
+    expect(croise.cannons).toHaveLength(1);
+    expect(croise.patrollers).toHaveLength(1);
+    expect(cannonProblems(croise)).toEqual([]);
+    const doubles = room(["canon a d 3,11 600 0", "canon b g 24,11 600 0"], [[3, 11], [24, 11]]);
+    expect(cannonProblems(doubles).some((p) => p.includes("recoupe"))).toBe(true);
   });
 });

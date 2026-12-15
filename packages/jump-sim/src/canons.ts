@@ -87,8 +87,9 @@ export function cannonProblems(level: Level): string[] {
       }
     }
     for (const o of all) {
-      if (o.kind === c.kind && o.id === c.id) continue;
-      if (overlaps(c.box, o.box) && (o.kind < c.kind || (o.kind === c.kind && o.id < c.id))) out.push(`${where} : sa course recoupe celle de ${o.kind} ${o.id}`);
+      // Un boulet ne touche pas un patrouilleur (ils se croisent sans effet) : seules deux courses de même nature ne se recoupent pas.
+      if (o.kind !== c.kind || o.id === c.id) continue;
+      if (overlaps(c.box, o.box) && o.id < c.id) out.push(`${where} : sa course recoupe celle de ${o.kind} ${o.id}`);
     }
     // 3. Pas de point de passage dans sa course.
     for (const [name, cell] of [["départ", level.start] as const, ...level.checkpoints.map((p, i) => [`point ${i + 1}`, p] as const)]) {

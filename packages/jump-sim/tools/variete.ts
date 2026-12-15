@@ -1,6 +1,6 @@
 import { daysFromCivil, formatDay } from "@cdj/core";
 import * as sim from "../src/index";
-import { ALT_KEPT_VERSION, CHECKPOINT_ZONE_VERSION, LAME_GENERATOR, MIN_HOLD_VERSION, THEME_BAG_GENERATOR, RESTART_GENERATOR, JUMP_GENERATOR_VERSION, JUMP_THEME_NAMES, MUSHROOM_GENERATOR, MUSHROOM_VERSION, MODULES as ALL_MODULES, PLATFORM_GENERATOR, PLATFORM_VERSION, PRESS_GENERATOR, PRESS_VERSION, STALACTITE_GENERATOR, STALACTITE_VERSION, BRIDGE_GENERATOR, BRIDGE_VERSION, RESTART_VERSION, LASER_GENERATOR, LASER_VERSION, bridgeModuleIds, laserModuleIds, mushroomModuleIds, platformModuleIds, pressModuleIds, stalactiteModuleIds, SINGLE_CLOCK_GENERATOR, SINGLE_CLOCK_VERSION, dailyLevel, jumpThemeForDay, type JumpThemeName } from "../src/index";
+import { ALT_KEPT_VERSION, CHECKPOINT_ZONE_GENERATOR, CHECKPOINT_ZONE_VERSION, JUMP_SIM_VERSION, cannonModuleIds, calendrierDuCodePartout, generatorOfSim, LAME_GENERATOR, MIN_HOLD_VERSION, THEME_BAG_GENERATOR, RESTART_GENERATOR, JUMP_GENERATOR_VERSION, JUMP_THEME_NAMES, MUSHROOM_GENERATOR, MUSHROOM_VERSION, MODULES as ALL_MODULES, PLATFORM_GENERATOR, PLATFORM_VERSION, PRESS_GENERATOR, PRESS_VERSION, STALACTITE_GENERATOR, STALACTITE_VERSION, BRIDGE_GENERATOR, BRIDGE_VERSION, RESTART_VERSION, LASER_GENERATOR, LASER_VERSION, bridgeModuleIds, laserModuleIds, mushroomModuleIds, platformModuleIds, pressModuleIds, stalactiteModuleIds, SINGLE_CLOCK_GENERATOR, SINGLE_CLOCK_VERSION, dailyLevel, jumpThemeForDay, type JumpThemeName } from "../src/index";
 import { useLegacyCatalog } from "../src/legacy";
 
 // `npm run variete:jump -w @cdj/jump-sim` (lot 19) — **répétition des morceaux de base** d'un jour à l'autre (toutes variantes confondues) :
@@ -33,11 +33,16 @@ const G21 = opt("generateur") === "21";
 const G23 = opt("generateur") === "23";
 // Lot 32 : `--generateur=25` mesure la référence v13 (g25, avant les points de passage sur leur palier), le générateur en vigueur est g26 (version 14).
 const G25 = opt("generateur") === "25";
-const SIM_VERSION = G25 ? MIN_HOLD_VERSION : G14 ? SINGLE_CLOCK_VERSION : G15 ? PLATFORM_VERSION : G16 ? PRESS_VERSION : G17 ? MUSHROOM_VERSION : G18 ? STALACTITE_VERSION : G19 ? LASER_VERSION : G20 ? BRIDGE_VERSION : G21 ? RESTART_VERSION : G23 ? ALT_KEPT_VERSION : CHECKPOINT_ZONE_VERSION;
+// Lot JC1 : `--generateur=26` mesure la référence v14 (g26, le catalogue sans canons ni ennemis), le générateur en vigueur est g27 (version 15).
+const G26 = opt("generateur") === "26";
+const SIM_VERSION = G26 ? CHECKPOINT_ZONE_VERSION : G25 ? MIN_HOLD_VERSION : G14 ? SINGLE_CLOCK_VERSION : G15 ? PLATFORM_VERSION : G16 ? PRESS_VERSION : G17 ? MUSHROOM_VERSION : G18 ? STALACTITE_VERSION : G19 ? LASER_VERSION : G20 ? BRIDGE_VERSION : G21 ? RESTART_VERSION : G23 ? ALT_KEPT_VERSION : JUMP_SIM_VERSION;
 if (SIM_VERSION < MIN_HOLD_VERSION) useLegacyCatalog();
-const GEN = G25 ? LAME_GENERATOR : G14 ? SINGLE_CLOCK_GENERATOR : G15 ? PLATFORM_GENERATOR : G16 ? PRESS_GENERATOR : G17 ? MUSHROOM_GENERATOR : G18 ? STALACTITE_GENERATOR : G19 ? LASER_GENERATOR : G20 ? BRIDGE_GENERATOR : G21 ? RESTART_GENERATOR : G23 ? THEME_BAG_GENERATOR : JUMP_GENERATOR_VERSION;
+const GEN = G26 ? CHECKPOINT_ZONE_GENERATOR : G25 ? LAME_GENERATOR : G14 ? SINGLE_CLOCK_GENERATOR : G15 ? PLATFORM_GENERATOR : G16 ? PRESS_GENERATOR : G17 ? MUSHROOM_GENERATOR : G18 ? STALACTITE_GENERATOR : G19 ? LASER_GENERATOR : G20 ? BRIDGE_GENERATOR : G21 ? RESTART_GENERATOR : G23 ? THEME_BAG_GENERATOR : JUMP_GENERATOR_VERSION;
+// Lot JC1 : les dates mesurées sont (en partie) passées : le calendrier des bascules est celui du générateur mesuré, partout.
+calendrierDuCodePartout(generatorOfSim(SIM_VERSION));
 // Les morceaux que le générateur mesuré connaît (la référence g14 ne connaît pas ceux à plateformes, ni à presses, ni à champignons).
 const MODULES = ALL_MODULES.filter((def) => {
+  if (G26 || G25 || G23 || G21 || G20 || G19 || G18 || G17 || G16 || G15 || G14) if (cannonModuleIds().has(def.id)) return false;
   if (G14) return !platformModuleIds().has(def.id) && !pressModuleIds().has(def.id) && !mushroomModuleIds().has(def.id) && !stalactiteModuleIds().has(def.id) && !laserModuleIds().has(def.id) && !bridgeModuleIds().has(def.id);
   if (G15) return !pressModuleIds().has(def.id) && !mushroomModuleIds().has(def.id) && !stalactiteModuleIds().has(def.id) && !laserModuleIds().has(def.id) && !bridgeModuleIds().has(def.id);
   if (G16) return !mushroomModuleIds().has(def.id) && !stalactiteModuleIds().has(def.id) && !laserModuleIds().has(def.id) && !bridgeModuleIds().has(def.id);
