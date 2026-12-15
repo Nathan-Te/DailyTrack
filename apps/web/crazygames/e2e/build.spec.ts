@@ -37,7 +37,7 @@ async function ouvrirLe11(page: Page): Promise<void> {
   await page.locator("#menu-campagne").click();
   await expect(page.locator("#campagne-panneau")).toBeVisible({ timeout: 90_000 });
   await page.locator("#campagne-courir").click();
-  await page.waitForFunction(() => (window as unknown as { __cdj: Cdj }).__cdj.campagne?.place === "1-1" && (window as unknown as { __cdj: Cdj }).__cdj.phase !== "finished", undefined, { timeout: 90_000 });
+  await page.waitForFunction(() => (window as unknown as { __cdj?: Cdj }).__cdj?.campagne?.place === "1-1" && (window as unknown as { __cdj: Cdj }).__cdj.phase !== "finished", undefined, { timeout: 90_000 });
 }
 
 /** Joue la course de l'auteur du 1-1 (pas à pas) jusqu'à l'arrivée : un Diamant. */
