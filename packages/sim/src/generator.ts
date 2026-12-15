@@ -919,6 +919,10 @@ export function composeFigures(day: number, attempt: number, themeAsked?: Theme 
     }
   }
   if (!picked) return null;
+  // Lot TC1 (v24) : un tirage dont les figures seules dépassent déjà la durée estimée permise (moins une seconde) ne se pose pas : la pose ajoute toujours des blocs (liaisons,
+  // dégagements, transitions de largeur), et le circuit fini serait refusé sur son estimation. Mesuré sur 365 jours (2029) : aucun circuit retenu n'avait un tirage au-delà de
+  // 39 s, et ces tentatives perdues coûtaient près de 15 s de pose sur l'année (le temps moyen de génération d'un jour de la v24 frôlait la limite de `variete365.test.ts` en CI).
+  if (rules24 && picked.reduce((sum, f) => sum + secondesFigure(f, generator), 0) > lim.estimeMax23 - 1) return null;
   const order = orderFigures(rng, picked, order49);
   if (!order) return null;
 

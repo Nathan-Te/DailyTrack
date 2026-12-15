@@ -44,7 +44,8 @@ Sauts longs par thème : Rallye 0,54 → 0, Col 0,42 → 0,17, Ville 0,36 → 0,
 
 ## Vérifié
 - `packages/sim` : 61 fichiers, 889 tests verts (dont `figures.test.ts`, `techniques24*.test.ts`, `variete*.test.ts`, `golden-daily.test.ts` : seul le vecteur v24 est régénéré, ceux des versions publiées refusent toute réécriture ; `golden.test.ts`, `registreJours.test.ts`).
-- En cours de lot, trois défauts trouvés et corrigés : un point de contrôle juste avant une séquence ; la crête des virages en pente qui faisait décoller les pilotes fictifs ; une zone de freinage sur terre (`variete.test.ts`). Le pire jour d'un an (`variete365.test.ts`) passait 4,6 s de génération : séquences exigées jusqu'à 120 tentatives et repli à 130 (2,7 s).
+- En cours de lot, trois défauts trouvés et corrigés : un point de contrôle juste avant une séquence ; la crête des virages en pente qui faisait décoller les pilotes fictifs ; une zone de freinage sur terre (`variete.test.ts`). Génération (`variete365.test.ts`, 365 jours) : le pire jour passait 4,6 s, puis la moyenne 916 ms en CI (limite 800) ; séquences exigées jusqu'à 120 tentatives, repli à 130, tirage sans espoir écarté avant la pose : moyenne 382–394 ms en local (v23 : 323–375), pire 1,8 s (v23 : 2,0 s), golden inchangé.
+- Test ajusté sans seuil relâché : `nouveauxThemes.test.ts` (Ville, serrés) compose chaque date en 12 tentatives au lieu de 6 : la v24 écarte avant la pose les tirages sans espoir (> 39 s), donc moins de compositions par tentative ; les règles vérifiées et le seuil (> 70 dates sur 80) sont les mêmes.
 - Robots du Salon : sur un Col v24, les lacets à bords ouverts faisaient tomber les robots rapides à chaque reprise ; trois reprises plus prudentes après les quatre d'avant (`salonJobs.ts`, courses déjà trouvées inchangées). Démo régénérée (`npm run history:seed`).
 - Captures : `captures-lot-tc1.spec.ts` (outil, hors CI) ; 2 regardées.
 - `npm run verifier` et CI : voir la PR.

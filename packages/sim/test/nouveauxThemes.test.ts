@@ -249,7 +249,7 @@ describe("Ville : des angles droits", () => {
     let composed = 0;
     for (let d = 0; d < 80; d++) {
       let c = null;
-      for (let attempt = 0; attempt < 6 && !c; attempt++) c = composeFigures(JOUR + d, attempt, THEMES.ville);
+      for (let attempt = 0; attempt < 12 && !c; attempt++) c = composeFigures(JOUR + d, attempt, THEMES.ville);
       if (!c) continue;
       composed++;
       const track = parseTrack("ville", c.spec);
