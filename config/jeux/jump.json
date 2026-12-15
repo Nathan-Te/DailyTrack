@@ -493,7 +493,9 @@
       "jump.jsCss",
       "jump.anglais",
       "jump.polices",
-      "jump.sensations"
+      "jump.sensations",
+      "jump.tutoriel",
+      "jump.campagne"
     ]
   }
 }
