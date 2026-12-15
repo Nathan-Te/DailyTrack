@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Daily Track — du nouveau pour les voitures (maquette, lot MQ2)</title>
+<style>
+@font-face { font-family: "BC"; font-weight: 600; font-style: normal; src: url(@@police:barlow-condensed-latin-600-normal@@) format("woff2"); }
+@font-face { font-family: "BC"; font-weight: 700; font-style: italic; src: url(@@police:barlow-condensed-latin-700-italic@@) format("woff2"); }
+@font-face { font-family: "BC"; font-weight: 800; font-style: italic; src: url(@@police:barlow-condensed-latin-800-italic@@) format("woff2"); }
+:root {
+  --asphalte: #1E1B19; --coque: #3A3430; --coque2: #2A2522; --texte: #F4EFE6; --doux: #CFC6BA; --pale: #8F857A;
+  --livree: #E8552D; --livree-texte: #FF8A5C; --livree-ombre: #8E2E14; --creme: #EDE3CF;
+  --bronze: #C07A42; --argent: #C3C5C8; --or: #E2AE22; --diamant: #5FD0F0; --vert: #35C46A;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: #12100F; color: var(--texte); font-family: "BC", "Barlow Condensed", "Arial Narrow", sans-serif; }
+
+/* ---------- La barre de la maquette (hors écrans du jeu) ---------- */
+.barre { position: sticky; top: 0; z-index: 50; display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; padding: 10px 16px; background: #0B0A09ee; border-bottom: 2px solid var(--livree); }
+.barre h1 { margin: 0 10px 0 0; font: 800 italic 22px/1 "BC"; }
+.barre h1 small { display: block; font: 600 12px/1.2 "BC"; color: var(--doux); letter-spacing: .04em; text-transform: uppercase; }
+.groupe { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; }
+.groupe > span { font: 600 12px "BC"; color: var(--doux); text-transform: uppercase; margin-right: 4px; }
+.barre button { border: 0; color: var(--texte); background: var(--coque); padding: 6px 10px; border-radius: 6px; font: 700 italic 15px "BC"; cursor: pointer; }
+.barre button[aria-pressed="true"] { background: var(--livree); color: #fff; }
+main { padding: 18px 16px 60px; }
+.ecran-bloc { margin: 0 auto 40px; max-width: 1500px; }
+.ecran-bloc > h2 { font: 800 italic 28px/1.1 "BC"; margin: 0 0 4px; }
+.ecran-bloc > h2 b { color: var(--livree-texte); margin-right: 8px; }
+.cadres { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start; }
+.cadre-legende { font: 600 13px "BC"; color: var(--doux); margin: 0 0 4px; text-transform: uppercase; letter-spacing: .05em; }
+.boite { overflow: hidden; border-radius: 14px; box-shadow: 0 0 0 3px #2b2724, 0 10px 30px #0008; }
+.etats { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 8px; }
+.etats button { border: 0; color: var(--texte); background: var(--coque); padding: 5px 10px; border-radius: 6px; font: 700 italic 15px "BC"; cursor: pointer; }
+.etats button[aria-pressed="true"] { background: var(--creme); color: var(--asphalte); }
+.notes { margin: 12px 0 0; padding: 12px 16px; background: #1b1816; border-left: 4px solid var(--livree); border-radius: 8px; font: 600 15px/1.45 "BC"; color: var(--doux); max-width: 1440px; }
+.notes b { color: var(--texte); } .notes ul { margin: 4px 0 0; padding-left: 18px; }
+.notes .neuf { color: var(--livree-texte); } .notes .existe { color: var(--vert); }
+.notes img { width: 360px; border-radius: 8px; float: right; margin: 0 0 8px 14px; }
+body.capture .barre, body.capture .notes, body.capture .cadre-legende, body.capture .ecran-bloc > h2, body.capture .etats { display: none; }
+body.capture main { padding: 0; } body.capture .boite { border-radius: 0; box-shadow: none; }
+
+/* ---------- Le cadre d'un écran : 1440 × 900 (ordinateur) ou 844 × 390 (téléphone paysage) ---------- */
+.frame { position: relative; overflow: hidden; width: 1440px; height: 900px; font-size: 16px; background: #2f6fd0; user-select: none; transform-origin: 0 0; }
+.frame.tel { width: 844px; height: 390px; font-size: 8.4px; }
+/* Le décor du menu, deux fois plus large que l'écran : il glisse comme la caméra du jeu. */
+
+/* Médailles */
+.med { --c: var(--or); position: relative; display: inline-block; flex: 0 0 auto; width: 1.35em; height: 1.35em; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff9 0 14%, transparent 15%), var(--c); box-shadow: inset 0 -.12em 0 #0004, 0 .08em 0 #0006; vertical-align: -.25em; }
+.med.b { --c: var(--bronze); } .med.a { --c: var(--argent); } .med.o { --c: var(--or); }
+.med.x { border-radius: .15em; transform: rotate(45deg) scale(.86); --c: var(--diamant); background: linear-gradient(135deg, #fff 0 18%, transparent 19%), var(--c); }
+.med.vide { background: transparent; box-shadow: inset 0 0 0 .13em #fff4; }
+.cadenas { display: inline-block; width: 1.1em; height: 1.1em; vertical-align: -.15em; }
+
+
+.pan { position: absolute; transition: transform .5s cubic-bezier(.2,.9,.25,1) .08s, opacity .35s .08s; }
+.verre { background: #1d1a18e6; border-radius: .5em; box-shadow: 0 .3em 0 #0007, 0 0 0 .08em #ffffff14 inset; }
+.entete { display: flex; align-items: center; gap: 1em; }
+.retour { flex: 0 0 auto; width: 3em; height: 3em; border-radius: .4em; display: grid; place-items: center; background: var(--coque); font: 800 2em/1 "BC"; color: var(--creme); }
+.entete h2 { margin: 0; font: 800 italic 2.6em/1 "BC"; text-transform: uppercase; }
+.compte { margin-left: auto; text-align: right; }
+.compte .chiffre { font: 800 italic 2em/1 "BC"; } .compte .chiffre small { font-size: .55em; color: var(--doux); }
+.compte .barre-p { width: 13em; height: .45em; border-radius: 99em; background: #0006; margin: .35em 0 .3em auto; overflow: hidden; } .compte .barre-p i { display: block; height: 100%; background: linear-gradient(90deg, var(--livree), var(--or)); border-radius: inherit; }
+.compte .medailles { display: flex; gap: .7em; justify-content: flex-end; font: 700 1.05em "BC"; color: var(--doux); } .compte .medailles span { display: inline-flex; align-items: center; gap: .3em; }
+.compte .medailles .med { font-size: .85em; }
+.jouer { display: flex; align-items: center; justify-content: center; gap: .5em; padding: .45em 1em; border-radius: .35em; background: var(--livree); color: #fff; box-shadow: 0 .2em 0 var(--livree-ombre); font: 800 italic 2.6em/1 "BC"; text-transform: uppercase; }
+.jouer small { font: 700 .45em "BC"; font-style: normal; background: #0003; padding: .2em .5em; border-radius: .3em; }
+.jouer.non { background: var(--coque); box-shadow: 0 .2em 0 #0007; color: var(--pale); }
+.jouer.vivant { animation: souffle 1.6s ease-in-out infinite; }
+@keyframes souffle { 50% { box-shadow: 0 .2em 0 var(--livree-ombre), 0 0 1.2em #E8552Daa; } }
+/* ---------- Ajouts du lot MQ2 ---------- */
+.fond-ville { background-image: url(@@img:theme-ville@@); } .fond-stade { background-image: url(@@tcg0:course-stade@@); } .fond-arrivee { background-image: url(@@tcg0:arrivee-ligne@@); }
+.fond-ville, .fond-stade, .fond-arrivee { background-repeat: no-repeat; background-position: center; background-size: cover; }
+.v-civile { background-image: url(@@tcg0:voiture-civile@@); } .v-fourgon { background-image: url(@@tcg0:voiture-fourgon@@); } .v-evolution { background-image: url(@@tcg0:voiture-evolution@@); } .v-rallye { background-image: url(@@tcg0:voiture-rallye@@); } .v-gt { background-image: url(@@tcg0:voiture-gt@@); }
+.v-roadster { background-image: url(@@tcg0:voiture-roadster@@); } .v-pickup { background-image: url(@@tcg0:voiture-pickup@@); } .v-proto { background-image: url(@@tcg0:voiture-proto@@); } .v-muscle { background-image: url(@@tcg0:voiture-muscle@@); } .v-monoplace { background-image: url(@@tcg0:voiture-monoplace@@); }
+.etats { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; } .etats button { border: 0; color: var(--texte); background: var(--coque); padding: 5px 10px; border-radius: 6px; font: 700 italic 15px "BC"; cursor: pointer; } .etats button[aria-pressed="true"] { background: var(--creme); color: var(--asphalte); }
+.frame { background: #2f6fd0; }
+.fond-cadre { position: absolute; inset: 0; } .flou-fond { filter: blur(3px) brightness(.5) saturate(1.1); transform: scale(1.04); }
+.bouton { display: inline-flex; align-items: center; justify-content: center; gap: .4em; padding: .3em .9em; border-radius: .35em; background: var(--coque); color: var(--texte); font: 800 italic 1.5em/1.1 "BC"; text-transform: uppercase; box-shadow: 0 .18em 0 #0007; cursor: pointer; }
+.bouton.fort { background: var(--livree); color: #fff; box-shadow: 0 .2em 0 var(--livree-ombre); } .bouton.petit { font-size: 1.15em; padding: .22em .7em; } .bouton:active { transform: translateY(.1em); }
+.puce { display: inline-block; padding: .05em .55em; border-radius: .25em; background: #ffffff1c; font: 700 .85em "BC"; color: var(--doux); text-transform: uppercase; letter-spacing: .06em; } .puce.orange { background: var(--livree); color: #fff; } .puce.creme { background: var(--creme); color: var(--asphalte); }
+/* ----- Le Garage ----- */
+.g-ciel { position: absolute; inset: 0; background: linear-gradient(#2c62c4 0, #8fb8ea 40%, #b7d0ee 40.2%, #5d6772 40.5%, #3b3f45 100%); }
+.g-ciel::after { content: ""; position: absolute; left: 38%; right: -5%; bottom: -8%; height: 46%; border-radius: 50%; border: .5em solid #EDE3CF99; background: radial-gradient(ellipse at center, #1d2a3acc, #1d2a3a66 70%, transparent 71%); transform: rotate(-3deg); }
+.g-haut { left: 2.2%; right: 2.2%; top: 3%; padding: .45em .8em; display: flex; align-items: center; gap: 1em; }
+.g-pan { left: 2.2%; top: 17.5%; bottom: 3%; width: 37%; padding: .7em; display: flex; flex-direction: column; gap: .55em; }
+.g-onglets { display: flex; flex-wrap: wrap; gap: .35em; } .g-onglets .grp { flex-basis: 100%; font: 700 .85em "BC"; color: var(--pale); text-transform: uppercase; letter-spacing: .08em; margin-top: .1em; }
+.g-onglet { display: inline-flex; align-items: center; gap: .35em; padding: .25em .7em; border-radius: .3em; background: #0004; font: 800 italic 1.25em/1.1 "BC"; text-transform: uppercase; color: var(--doux); cursor: pointer; border: .12em solid #0000; } .g-onglet small { font: 700 .6em "BC"; color: var(--pale); font-style: normal; }
+.g-onglet.sel { background: #E8552D33; border-color: var(--livree); color: var(--texte); } .g-onglet.neuf::after { content: "NEW"; font: 800 .5em "BC"; background: var(--livree); color: #fff; padding: .1em .4em; border-radius: .2em; margin-left: .2em; }
+.g-grille { display: grid; grid-template-columns: repeat(var(--cols, 4), 1fr); gap: .45em; flex: 1; align-content: start; overflow: hidden; } .tel .g-grille { --cols: 5; gap: .3em; }
+.piece { position: relative; border-radius: .4em; background: #2A2522; border: .14em solid #ffffff14; padding: .3em .3em .35em; text-align: center; cursor: pointer; display: flex; flex-direction: column; gap: .15em; }
+.piece .vig { height: 5em; border-radius: .3em; background: #0004; display: grid; place-items: center; overflow: hidden; background-size: cover; background-position: center; } .piece .vig svg { height: 4.6em; width: 100%; }
+.piece .nm { font: 800 italic 1.1em/1.05 "BC"; text-transform: uppercase; } .piece .et { font: 700 .88em/1.1 "BC"; color: var(--pale); min-height: 2.1em; display: flex; align-items: center; justify-content: center; gap: .3em; }
+.piece.equipe { border-color: var(--creme); background: #3a342c; } .piece.equipe .et { color: var(--creme); } .piece.verrou .vig { filter: grayscale(.85) brightness(.55); } .piece.verrou .nm { color: var(--pale); }
+.piece.sel { outline: .18em solid var(--livree-texte); outline-offset: .1em; }
+.piece .cad { position: absolute; top: .2em; right: .25em; z-index: 2; width: 1.25em; height: 1.25em; } .piece .neuf { position: absolute; top: -.45em; left: -.2em; z-index: 2; padding: .03em .4em; border-radius: .2em; background: var(--livree); color: #fff; font: 800 .8em "BC"; transform: rotate(-5deg); }
+.g-detail { display: flex; align-items: center; gap: 1em; padding: .5em .7em; border-radius: .4em; background: #0005; } .g-detail .tx { flex: 1; } .g-detail h4 { margin: 0; font: 800 italic 1.7em/1 "BC"; text-transform: uppercase; } .g-detail p { margin: .15em 0 0; font: 700 1.1em/1.2 "BC"; color: var(--doux); }
+.g-detail .jauge { height: .45em; border-radius: 99em; background: #0006; margin-top: .35em; overflow: hidden; max-width: 20em; } .g-detail .jauge i { display: block; height: 100%; background: var(--livree); }
+.g-ligne { display: flex; align-items: center; gap: .6em; flex-wrap: wrap; font: 700 1.1em "BC"; color: var(--doux); } .g-ligne .pas { display: inline-grid; place-items: center; width: 1.6em; height: 1.6em; border-radius: .3em; background: var(--coque); color: var(--texte); cursor: pointer; font-weight: 800; } .g-ligne b { font: 800 italic 1.5em "BC"; color: var(--texte); }
+.g-scene { position: absolute; left: 41%; right: 2%; top: 17.5%; bottom: 3%; display: grid; place-items: center; } .g-scene .voiture { width: 100%; max-height: 100%; } .g-scene svg { width: 100%; height: auto; overflow: visible; filter: drop-shadow(0 .6em .5em #0008); }
+.g-vues { position: absolute; right: 0; bottom: 0; display: flex; gap: .4em; } .g-etiquette { position: absolute; left: 0; bottom: 0; font: 800 italic 2em/1 "BC"; text-transform: uppercase; text-shadow: 0 .08em .3em #000; } .g-etiquette small { display: block; font: 700 .5em "BC"; color: var(--creme); font-style: normal; letter-spacing: .06em; }
+.tel .g-pan { padding: .45em; gap: .35em; } .tel .piece .vig { height: 3.9em; } .tel .piece .vig svg { height: 3.5em; } .tel .piece .et { min-height: 0; } .tel .g-onglet { font-size: 1.1em; padding: .15em .45em; } .tel .g-onglets .grp { display: none; } .tel .g-detail { padding: .35em .5em; }
+.roue-t { animation: tourne 1.1s linear infinite; transform-box: fill-box; transform-origin: center; } @keyframes tourne { to { transform: rotate(360deg); } }
+.flamme { transform-box: fill-box; transform-origin: 50% 0; animation: vacille .14s ease-in-out infinite alternate; } @keyframes vacille { from { transform: scale(.92, .86); } to { transform: scale(1.06, 1.12); } }
+.essai .flamme { animation: eclat .5s ease-out infinite; } @keyframes eclat { from { transform: scale(.7, .6); opacity: .6; } 40% { transform: scale(1.5, 1.9); opacity: 1; } to { transform: scale(1.1, 1.2); opacity: .9; } }
+.trace-d { stroke-dasharray: 14 10; animation: defile .7s linear infinite; } @keyframes defile { to { stroke-dashoffset: -48; } }
+.pulse { animation: pulse 1s ease-in-out infinite; transform-box: fill-box; transform-origin: center; } @keyframes pulse { 50% { transform: scale(1.18); } }
+.arc-ciel { animation: arcciel 2.4s linear infinite; } @keyframes arcciel { to { filter: hue-rotate(360deg); } }
+/* ----- Le déblocage à l'arrivée ----- */
+.carte-arr { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 52em; padding: 1.1em 1.4em 1.3em; border-radius: .6em; background: #1d1a18f2; box-shadow: 0 .4em 0 #0008, 0 0 0 .08em #ffffff14 inset; }
+.carte-arr .tete { display: flex; align-items: center; gap: .9em; } .carte-arr .tete h2 { margin: 0; font: 800 italic 2.6em/1 "BC"; text-transform: uppercase; } .carte-arr .tete .t { margin-left: auto; font: 800 italic 3em/1 "BC"; font-variant-numeric: tabular-nums; } .carte-arr .tete .t small { display: block; font: 700 .32em "BC"; color: var(--vert); text-align: right; text-transform: uppercase; }
+.ligne-v { margin-top: .6em; display: flex; align-items: center; gap: .6em; padding: .4em .7em; border-radius: .35em; background: #0004; font: 700 1.2em "BC"; color: var(--doux); } .ligne-v .mini { width: 4em; height: 2.2em; border-radius: .25em; background-size: cover; background-position: center; }
+.nouvelle { display: flex; gap: 1.2em; align-items: center; margin-top: .7em; padding: .8em 1em; border-radius: .5em; background: linear-gradient(120deg, #E8552D33, #EDE3CF18); box-shadow: 0 0 0 .1em var(--livree) inset; position: relative; }
+.nouvelle .vit { flex: 0 0 17em; height: 11em; border-radius: .4em; background: linear-gradient(#6b7a86, #3b3f45); overflow: hidden; display: grid; place-items: center; } .nouvelle .vit svg { width: 100%; height: auto; overflow: visible; }
+.nouvelle h3 { margin: .2em 0 0; font: 800 italic 2.6em/1 "BC"; text-transform: uppercase; } .nouvelle p { margin: .25em 0 0; font: 700 1.2em/1.25 "BC"; color: var(--doux); } .nouvelle .actions { display: flex; gap: .6em; margin-top: .8em; flex-wrap: wrap; }
+.autre-ligne { margin-top: .6em; font: 700 1.1em "BC"; color: var(--doux); display: flex; align-items: center; gap: .6em; } .autre-ligne .mini { width: 3.2em; height: 2.4em; border-radius: .3em; background: #0004; display: grid; place-items: center; } .autre-ligne .mini svg { height: 2.1em; width: 100%; }
+.tel .carte-arr { width: 70em; padding: .7em 1em .9em; } .tel .nouvelle { padding: .5em .7em; margin-top: .5em; } .tel .nouvelle .vit { flex-basis: 13em; height: 8em; } .tel .nouvelle h3 { font-size: 2.1em; } .tel .carte-arr .tete h2 { font-size: 2em; } .tel .carte-arr .tete .t { font-size: 2.3em; }
+/* ----- En course ----- */
+.sur { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; } .hud-c { position: absolute; left: 2.2%; top: 3%; padding: .45em .8em; border-radius: .4em; background: #1d1a18cc; } .hud-c small { display: block; font: 700 .9em "BC"; color: var(--doux); text-transform: uppercase; } .hud-c b { font: 800 italic 1.7em/1 "BC"; text-transform: uppercase; }
+.loupe { position: absolute; right: 2.2%; top: 3%; width: 15em; height: 10em; border-radius: .6em; border: .2em solid var(--creme); overflow: hidden; box-shadow: 0 .3em .8em #000a; } .loupe .cap { position: absolute; left: .4em; bottom: .3em; padding: .05em .45em; background: #000a; font: 700 .85em "BC"; text-transform: uppercase; letter-spacing: .06em; color: var(--creme); border-radius: .2em; }
+.etiq { position: absolute; transform: translate(-50%, 0); white-space: nowrap; padding: .12em .5em; border-radius: .25em; background: #12100Fcc; font: 800 italic 1.05em "BC"; text-transform: uppercase; color: var(--creme); }
+/* ----- Pages ----- */
+.page { max-width: 1440px; margin: 0 auto; } .cartes-p { display: grid; grid-template-columns: repeat(auto-fill, minmax(440px, 1fr)); gap: 14px; }
+.carte-p { background: #1b1816; border: 2px solid #34302c; border-radius: 12px; padding: 12px 14px; } .carte-p h3 { margin: 0 0 4px; font: 800 italic 26px/1 "BC"; text-transform: uppercase; } .carte-p h3 small { font: 700 14px "BC"; color: var(--doux); margin-left: 8px; font-style: normal; }
+.carte-p .vues { display: flex; gap: 8px; margin: 8px 0; } .carte-p .vues > div { flex: 1; border-radius: 8px; background: linear-gradient(#6b7a86, #3b3f45); height: 130px; display: grid; place-items: center; overflow: hidden; position: relative; } .carte-p .vues svg { height: 120px; width: 100%; } .carte-p .vues small { position: absolute; left: 6px; bottom: 3px; font: 700 11px "BC"; color: #fffc; text-transform: uppercase; letter-spacing: .06em; text-shadow: 0 1px 2px #000; }
+.carte-p p { margin: 5px 0 0; font: 600 16px/1.35 "BC"; color: var(--doux); } .carte-p p b { color: var(--texte); } .cote { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; } .cote .pt { display: inline-flex; align-items: center; gap: 4px; font: 700 13px "BC"; text-transform: uppercase; letter-spacing: .05em; padding: 2px 8px; border-radius: 4px; background: #0005; color: var(--doux); } .cote .pt.oui { background: #35C46A33; color: #8be8ad; } .cote .pt.non { background: #E8552D22; color: #ff9c7a; } .cote .pt.bof { background: #E2AE2222; color: #f0cd6a; }
+.table-d { border-collapse: collapse; width: 100%; font: 600 15px/1.3 "BC"; } .table-d th, .table-d td { border-bottom: 1px solid #34302c; padding: 4px 8px; text-align: left; vertical-align: middle; } .table-d th { color: var(--doux); font: 700 13px "BC"; text-transform: uppercase; letter-spacing: .05em; position: sticky; top: 52px; background: #12100F; }
+.table-d td.vg { width: 56px; } .table-d td.vg .vig { height: 38px; width: 52px; display: grid; place-items: center; border-radius: 5px; background: #0005; overflow: hidden; } .table-d td.vg svg { height: 34px; width: 100%; }
+.table-d tr.grp td { background: #26211f; color: var(--livree-texte); font: 800 italic 20px "BC"; text-transform: uppercase; padding: 6px 8px; } .table-d .en { color: var(--pale); } .table-d td.n { color: var(--texte); }
+body.capture .table-d th { position: static; }
+.frise { position: relative; height: 94px; margin: 6px 0 22px; background: #1b1816; border-radius: 8px; border: 2px solid #34302c; } .frise .axe { position: absolute; left: 24px; right: 24px; bottom: 26px; height: 4px; background: #4a443e; border-radius: 4px; } .frise .tic { position: absolute; bottom: 12px; transform: translateX(-50%); font: 700 12px "BC"; color: var(--pale); } .frise .pt { position: absolute; bottom: 32px; transform: translateX(-50%); width: 40px; height: 40px; border-radius: 6px; background: #0006; display: grid; place-items: center; border: 2px solid #ffffff33; overflow: hidden; } .frise .pt svg { height: 34px; width: 100%; } .frise .pt.cp { border-color: var(--livree); }
+h3.s { font: 800 italic 26px "BC"; text-transform: uppercase; color: var(--livree-texte); margin: 22px 0 4px; } .matrice { border-collapse: collapse; font: 700 15px "BC"; } .matrice td, .matrice th { border: 1px solid #34302c; padding: 4px 12px; text-align: center; } .matrice th { color: var(--doux); }
+</style>
+</head>
+<body>
+<header class="barre">
+  <h1>Daily Track <small>Du nouveau pour les voitures — maquettes du lot MQ2</small></h1>
+  <div class="groupe" id="onglets"><span>Écran</span></div>
+  <div class="groupe" id="appareils"><span>Vue</span>
+    <button data-app="pc tel" aria-pressed="true">Les deux</button><button data-app="pc">Ordinateur</button><button data-app="tel">Téléphone</button>
+  </div>
+  <div class="groupe" id="langues"><span>Langue du jeu</span><button data-l="en" aria-pressed="true">EN</button><button data-l="fr">FR</button></div>
+  <div class="groupe"><button id="rejouer">↻ Rejouer les animations</button></div>
+</header>
+<main id="scene"></main>
+
+<template id="e1" data-page="1" data-titre="Ce qui manque au Garage : six candidats, jugés sur ce qui se voit en course et au Salon"></template>
+<template id="e2" data-titre="Le Garage enrichi — onglets, aperçu de la voiture (de profil, de dos), conditions" data-garage="1"></template>
+<template id="e3" data-titre="À l'arrivée : l'objet gagné, avec « Try it »" data-etats="1"></template>
+<template id="e4" data-titre="En course et au Salon : ce que les autres voient" data-etats="1"></template>
+<template id="e5" data-page="1" data-titre="La table des déblocages — Du Jour et CrazyGames (34 objets, rien n'est reverrouillé)"></template>
+
+<template id="n1">
+  <b class="neuf">Le tri.</b> Six pièces proposées, <b>chacune jugée sur ce qui se voit</b> : la caméra de course est <b>derrière</b> la voiture (on voit le dos, la plaque, les échappements, les feux, l'aileron) et la voiture occupe ~190 px de large à 1600 px ; le Salon montre des fantômes translucides d'une seule masse, sans livrée. Donc : ce qui est <b>à l'arrière ou autour de la voiture</b> (flammes, traînée, plaque) compte en course ; ce qui est <b>sur les flancs</b> (numéro, autocollants, jantes) compte au Garage, à l'arrivée et sur le podium, très peu en course.
+  <ul>
+    <li><b>Verdict proposé</b> : garder <b>les flammes du turbo, la plaque, la traînée</b> (visibles tout le circuit) en premier lot ; <b>numéro + autocollants</b> et <b>jantes</b> au Garage et à l'arrivée ; <b>le klaxon</b> en dernier (il s'entend, il ne se voit pas : il passe par la même règle de son, session <code>ambient</code>, Web Audio, jamais plus de 1,2 s).</li>
+    <li><span class="existe">Existant gardé tel quel</span> : les 10 voitures, les 8 couleurs, les 8 motifs et leurs 4 teintes ; <b>rien n'est reverrouillé</b> ; la voiture reste une donnée à part, jamais dans la rediffusion (<code>voiture</code> à l'envoi, validée par le Garage côté serveur).</li>
+    <li>Les dessins sont des <b>études vectorielles</b> (pas des captures du jeu : les jantes, autocollants et plaques n'existent pas encore). Les silhouettes et vignettes des voitures, elles, sont celles du jeu.</li>
+  </ul>
+</template>
+<template id="n2">
+  <b class="neuf">Le Garage enrichi.</b> Les trois onglets d'aujourd'hui (<b>Voiture, Couleur, Motif</b>) restent ; <b>six onglets</b> s'ajoutent sous le séparateur « Pièces » : Jantes, Flammes, Traînée, Autocollants (et le numéro), Klaxon, Plaque. Le bouton Du Jour / CrazyGames montre <b>la règle de l'un ou de l'autre</b> ; l'aperçu tourne de profil à dos ; chaque objet verrouillé dit sa condition et la jauge de ce qu'il reste.
+  <ul>
+    <li>Cliquer un objet <b>l'essaie sur l'aperçu</b> (même verrouillé : l'envie) ; « Equip » ne s'active que pour un objet gagné. « Essayer » le klaxon le joue (synthèse Web Audio, pas de fichier).</li>
+    <li>Le numéro se règle de 00 à 99 (gratuit, il est à toi) ; les autocollants se posent sur <b>deux emplacements</b> : portière et malle.</li>
+    <li>Téléphone : les onglets passent en une ligne défilante, la grille en 5 colonnes, l'aperçu garde le profil et le dos côte à côte.</li>
+  </ul>
+</template>
+<template id="n3">
+  <b class="neuf">L'arrivée.</b> Le bandeau « objet gagné » s'ajoute <b>sous le temps et la médaille</b>, comme la voiture gagnée du lot 41 : un objet à la fois, les suivants en une ligne. <b>« Try it »</b> ouvre le Garage sur l'objet, déjà posé sur la voiture ; « Continue » ne coupe jamais le geste de relance.
+  <ul><li>Plusieurs objets d'un coup (un jour qui passe le seuil de plusieurs) : le plus rare d'abord, « +2 autres » en dessous.</li></ul>
+</template>
+<template id="n4">
+  <b class="neuf">Lisibilité.</b> Ce que la caméra de poursuite montre, avec les pièces. <b>Les flammes</b> sont de la couleur choisie au turbo ; <b>la plaque</b> (avec le pseudo) n'est lisible qu'à moins de ~5 m : dans le jeu, 70 × 22 px à 1600 px, d'où l'encart ×3 ; <b>la traînée</b> est une fumée / un ruban derrière, jamais sur la piste (pas de gêne pour lire le virage).
+  <ul>
+    <li><b>Au Salon</b> : le fantôme reste translucide, d'une masse ; il porte <b>la couleur, les flammes et la traînée</b> (une étiquette l'accompagne déjà avec le pseudo) ; <b>ni numéro, ni autocollants, ni jantes, ni plaque</b> (pas de pseudo en double, rien d'imprévu sur la voiture d'un autre).</li>
+    <li>Palette des flammes sans rouge-danger ni noir : sur le sombre comme sur le clair, elle se lit.</li>
+  </ul>
+</template>
+<template id="n5">
+  Table de <b>34 objets</b>. Chaque objet a <b>une règle Du Jour</b> (jours joués, ors, médailles d'auteur, série du défi) <b>et une règle campagne</b> (circuits finis, coupe finie, Diamants) ; sur Du Jour il est à toi <b>dès que l'une des deux est remplie</b> (même principe que PDJ1), sur CrazyGames seule la règle campagne compte. Aucune voiture, couleur ou motif n'est touché.
+</template>
+
+<script>
+"use strict";
+const params = new URLSearchParams(location.search);
+const etat = { ecran: Number(params.get("ecran") || 1), apps: (params.get("vue") || "pc tel").split(" "), langue: params.get("langue") || "en", etatFixe: params.get("etat"), onglet: params.get("onglet"), mode: params.get("mode"), turbo: params.has("turbo") };
+if (params.has("capture")) document.body.classList.add("capture");
+const ECRANS = 5;
+const minuteurs = [];
+const scene = document.getElementById("scene");
+const NS = "http://www.w3.org/2000/svg";
+
+/* ---------- Petits outils ---------- */
+function h(tag, cls, ...enfants) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  for (const k of enfants.flat()) if (k !== null && k !== undefined && k !== false) e.append(k);
+  return e;
+}
+function T(en, fr) { const s = h("span"); s.dataset.en = en; s.dataset.fr = fr; s.textContent = etat.langue === "fr" ? fr : en; return s; }
+const L = (p) => T(p[0], p[1]);
+const fois = (n, f) => Array.from({ length: n }, (_, i) => f(i));
+function svg(vb, contenu, cls) { const s = document.createElementNS(NS, "svg"); s.setAttribute("viewBox", vb); if (cls) s.setAttribute("class", cls); s.innerHTML = contenu; return s; }
+function cadenas() { return svg("0 0 24 24", '<path fill="currentColor" d="M7 10V7a5 5 0 0 1 10 0v3h1.5v11h-13V10zm2 0h6V7a3 3 0 0 0-6 0z"/>', "cadenas"); }
+function med(k) { return h("span", `med ${k ?? "vide"}`); }
+const nl = (n) => (etat.langue === "fr" ? n.toLocaleString("fr-FR") : n.toLocaleString("en-US"));
+
+/* ---------- Les données (les voitures, couleurs et motifs : celles du jeu ; les pièces : proposées) ---------- */
+const PALETTE = [["orange", "#E8552D", "Orange Track", "Orange Track"], ["grenat", "#A3264F", "Garnet", "Grenat"], ["fuchsia", "#D63AA6", "Fuchsia", "Fuchsia"], ["glycine", "#C9A0DC", "Wisteria", "Glycine"], ["petrole", "#2E86A6", "Petrol", "Pétrole"], ["lagon", "#7FD6E0", "Lagoon", "Lagon"], ["olive", "#7D8A2E", "Olive", "Olive"], ["poudre", "#E0A3A0", "Powder", "Poudre"]];
+const MOTIFS = [["course", "Racing", "Course"], ["flancs", "Sides", "Flancs"], ["filet", "Pinstripe", "Filet"], ["bicolore", "Two-tone", "Bicolore"], ["chevrons", "Chevrons", "Chevrons"], ["damier", "Checkers", "Damier"], ["rond", "Roundel", "Rond"], ["unie", "Plain", "Unie"]];
+const VOITURES = [["civile", "Sparrow", "Sparrow", ["defaut"], ["defaut"]], ["fourgon", "Pelican", "Pelican", ["jours", 3], ["coupe", 2]], ["evolution", "Weasel", "Weasel", ["or", 3], ["coupe", 3]], ["rallye", "Badger", "Badger", ["jours", 7], ["coupe", 1]], ["gt", "Moray", "Moray", ["jours", 10], ["defaut"]],
+  ["roadster", "Gecko", "Gecko", ["jours", 14], ["coupe", 4]], ["pickup", "Armadillo", "Armadillo", ["or", 6], ["coupe", 5]], ["proto", "Dragonfly", "Dragonfly", ["auteur", 1], ["diamants", 10]], ["muscle", "Boar", "Boar", ["jours", 30], ["coupe", 6]], ["monoplace", "Sailfish", "Sailfish", ["auteur", 3], ["coupe", 8]]];
+/* Les pièces : id, nom [en, fr], règle Du Jour, règle campagne (CrazyGames et Du Jour). `defaut` : celle qu'on a d'office. */
+const D = (id, en, fr, dj, cg) => ({ id, nom: [en, fr], dj, cg });
+const PIECES = {
+  jantes: [D("argent", "Silver", "Argent", ["defaut"], ["defaut"]), D("noir", "Black", "Noires", ["jours", 2], ["circuits", 3]), D("bronze", "Bronze", "Bronze", ["jours", 8], ["circuits", 12]), D("blanc", "White", "Blanches", ["jours", 16], ["circuits", 16]), D("assortie", "Body colour", "Couleur carrosserie", ["or", 4], ["circuits", 20]), D("lagon", "Lagoon", "Lagon", ["jours", 20], ["coupe", 5]), D("or", "Gold", "Or", ["auteur", 2], ["diamants", 10])],
+  flammes: [D("orange", "Orange", "Orange", ["defaut"], ["defaut"]), D("bleue", "Blue", "Bleue", ["jours", 4], ["circuits", 5]), D("verte", "Green", "Verte", ["jours", 9], ["circuits", 14]), D("violette", "Violet", "Violette", ["jours", 18], ["circuits", 22]), D("rose", "Pink", "Rose", ["jours", 25], ["circuits", 27]), D("blanche", "White", "Blanche", ["or", 8], ["diamants", 15]), D("arc", "Rainbow", "Arc-en-ciel", ["serie", 14], ["diamants", 25])],
+  trainee: [D("aucune", "None", "Aucune", ["defaut"], ["defaut"]), D("etincelles", "Sparks", "Étincelles", ["jours", 6], ["circuits", 7]), D("ruban", "Light ribbon", "Ruban de lumière", ["serie", 7], ["coupe", 4]), D("fumee", "Colour smoke", "Fumée colorée", ["jours", 22], ["circuits", 29]), D("filantes", "Shooting stars", "Étoiles filantes", ["auteur", 1], ["diamants", 5])],
+  sticker: [D("aucun", "None", "Aucun", ["defaut"], ["defaut"]), D("etoile", "Star", "Étoile", ["jours", 1], ["circuits", 1]), D("eclair", "Bolt", "Éclair", ["jours", 5], ["circuits", 6]), D("flamme", "Flame", "Flamme", ["jours", 11], ["circuits", 10]), D("nuage", "Cloud", "Nuage", ["jours", 13], ["circuits", 17]), D("visage", "Smiley", "Sourire", ["jours", 15], ["circuits", 19]), D("soleil", "Sun", "Soleil", ["or", 3], ["circuits", 21]),
+    D("lune", "Moon", "Lune", ["jours", 24], ["circuits", 24]), D("fleur", "Flower", "Fleur", ["jours", 26], ["circuits", 31]), D("poisson", "Fish", "Poisson", ["jours", 35], ["circuits", 34]), D("couronne", "Crown", "Couronne", ["auteur", 5], ["diamants", 20])],
+  klaxon: [D("duo", "Duo", "Duo", ["defaut"], ["defaut"]), D("fanfare", "Fanfare", "Fanfare", ["jours", 10], ["circuits", 9]), D("cloche", "Bell", "Cloche", ["or", 5], ["coupe", 2]), D("coucou", "Cuckoo", "Coucou", ["jours", 19], ["circuits", 23]), D("gamme", "Scale", "Gamme", ["serie", 21], ["coupe", 6]), D("clown", "Squeaker", "Pouet", ["jours", 45], ["circuits", 37])],
+  plaque: [D("blanche", "White", "Blanche", ["defaut"], ["defaut"]), D("noire", "Black", "Noire", ["jours", 12], ["circuits", 11]), D("degrade", "Sunset", "Dégradée", ["jours", 28], ["coupe", 7]), D("damier", "Checkered", "Damier", ["serie", 30], ["coupe", 8])],
+};
+const CATS = [
+  { id: "voiture", nom: ["Car", "Voiture"], ancien: true }, { id: "couleur", nom: ["Colour", "Couleur"], ancien: true }, { id: "motif", nom: ["Livery", "Motif"], ancien: true },
+  { id: "jantes", nom: ["Rims", "Jantes"], neuf: true }, { id: "flammes", nom: ["Flames", "Flammes"], neuf: true }, { id: "trainee", nom: ["Trail", "Traînée"], neuf: true },
+  { id: "sticker", nom: ["Stickers", "Autocollants"], neuf: true }, { id: "klaxon", nom: ["Horn", "Klaxon"], neuf: true }, { id: "plaque", nom: ["Plate", "Plaque"], neuf: true },
+];
+const PROG_DJ = { jours: 19, or: 5, auteur: 1, serie: 8 };
+const PROG_CG = { circuits: 23, coupe: 4, diamants: 6 };
+const NOM_REGLE = {
+  jours: (n) => [`${n} day${n > 1 ? "s" : ""} played`, `${n} jour${n > 1 ? "s" : ""} joué${n > 1 ? "s" : ""}`], or: (n) => [`${n} Gold${n > 1 ? "s" : ""}`, `${n} or${n > 1 ? "s" : ""}`], auteur: (n) => [`${n} Author medal${n > 1 ? "s" : ""}`, `${n} médaille${n > 1 ? "s" : ""} d'auteur`], serie: (n) => [`${n}-day streak`, `série de ${n} jours`],
+  circuits: (n) => [`Finish ${n} circuit${n > 1 ? "s" : ""}`, `Finis ${n} circuit${n > 1 ? "s" : ""}`], coupe: (n) => [`Finish Cup ${n}`, `Finis la coupe ${n}`], diamants: (n) => [`${n} Diamonds`, `${n} Diamants`],
+};
+function regleTexte(r) { return r[0] === "defaut" ? ["Always yours", "Dès le départ"] : NOM_REGLE[r[0]](r[1]); }
+function valeur(r) { return r[0] in PROG_DJ ? PROG_DJ[r[0]] : PROG_CG[r[0]]; }
+function ok(r) { return r[0] === "defaut" || (r[0] === "coupe" ? PROG_CG.coupe >= r[1] : valeur(r) >= r[1]); }
+const G = { mode: etat.mode || "dj", onglet: etat.onglet || "flammes", sel: null, vue: "duo", turbo: etat.turbo, look: { voiture: "gt", couleur: 0, motif: "course", jantes: "bronze", flammes: "violette", trainee: "ruban", stickerP: "etoile", stickerM: "eclair", numero: 56, klaxon: "fanfare", plaque: "noire", pseudo: "Luna" } };
+/* Une pièce est à moi : Du Jour = l'une ou l'autre règle (PDJ1) ; CrazyGames = la règle campagne seule. */
+function possede(p, mode = G.mode) { return ok(p.cg) || (mode === "dj" && ok(p.dj)); }
+function possedeVoiture(v, mode = G.mode) { return ok(v[4]) || (mode === "dj" && ok(v[3])); }
+const pieceDe = (cat, id) => PIECES[cat].find((p) => p.id === id);
+const totalPieces = () => Object.values(PIECES).flat().filter((p) => !(p.dj[0] === "defaut")).length;
+const gagnees = (mode = G.mode) => Object.values(PIECES).flat().filter((p) => p.dj[0] !== "defaut" && possede(p, mode)).length;
+
+/* ---------- Dessins : la voiture de profil et de dos (études vectorielles) ---------- */
+const FLAMME = { orange: ["#FF8A2A", "#FFE08A"], bleue: ["#3C8CFF", "#D6EAFF"], verte: ["#35D06A", "#DDFFE8"], violette: ["#9B5CFF", "#EFE4FF"], rose: ["#FF5FB8", "#FFE3F3"], blanche: ["#F2F7FF", "#FFFFFF"], arc: ["url(#arcg)", "#FFFFFF"] };
+const JANTE = { argent: ["#C3C5C8", "#6a6d72"], noir: ["#1b1b1d", "#58585e"], bronze: ["#C07A42", "#6d4020"], blanc: ["#F6F6F4", "#9b9b98"], assortie: [null, "#0005"], lagon: ["#7FD6E0", "#2f7f88"], or: ["#E2AE22", "#8a6508"] };
+let uid = 0;
+function defsCommuns(id) {
+  return `<linearGradient id="arcg${id}" x1="0" x2="1"><stop offset="0" stop-color="#ff4d4d"/><stop offset=".25" stop-color="#ffd23f"/><stop offset=".5" stop-color="#3ddc84"/><stop offset=".75" stop-color="#3c8cff"/><stop offset="1" stop-color="#b05cff"/></linearGradient>`;
+}
+function sticker(idS, x, y, s) {
+  const o = 'stroke="#0008" stroke-width="1.1" stroke-linejoin="round"';
+  const f = {
+    etoile: `<polygon points="10,1 12.6,7.2 19.3,7.6 14.2,11.9 15.9,18.5 10,15 4.1,18.5 5.8,11.9 0.7,7.6 7.4,7.2" fill="#FFD23F" ${o}/>`,
+    eclair: `<polygon points="12,0.5 3.5,11 9,11 7.5,19.5 16.5,8 10.5,8" fill="#FFE04A" ${o}/>`,
+    flamme: `<path d="M10 1c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-4-1-7 1-10z" fill="#FF7A1F" ${o}/><path d="M10 10c1 2 3 3 3 5a3 3 0 0 1-6 0c0-2 2-3 3-5z" fill="#FFD23F"/>`,
+    nuage: `<path d="M5 15a4 4 0 0 1 0-8 5 5 0 0 1 9-1 4.5 4.5 0 0 1 2 9z" fill="#F6FAFF" ${o}/>`,
+    visage: `<circle cx="10" cy="10" r="8.6" fill="#FFD23F" ${o}/><circle cx="7" cy="8" r="1.3" fill="#222"/><circle cx="13" cy="8" r="1.3" fill="#222"/><path d="M5.8 12c2 3.2 6.4 3.2 8.4 0" stroke="#222" stroke-width="1.4" fill="none" stroke-linecap="round"/>`,
+    soleil: `<g stroke="#FF9A1F" stroke-width="1.7" stroke-linecap="round">${fois(8, (i) => `<line x1="10" y1="1.2" x2="10" y2="4" transform="rotate(${i * 45} 10 10)"/>`).join("")}</g><circle cx="10" cy="10" r="5" fill="#FFC21F" ${o}/>`,
+    lune: `<path d="M13 1.5A8.6 8.6 0 1 0 18.5 13 7 7 0 0 1 13 1.5z" fill="#F4EBC8" ${o}/>`,
+    fleur: `<g fill="#FF7FC0" ${o}>${fois(5, (i) => `<ellipse cx="10" cy="4.6" rx="3" ry="3.8" transform="rotate(${i * 72} 10 10)"/>`).join("")}</g><circle cx="10" cy="10" r="2.6" fill="#FFD23F" ${o}/>`,
+    poisson: `<path d="M1.5 10c3-5 8-6 11-3.5L18.5 4v12l-6-2.5C9.5 16 4.5 15 1.5 10z" fill="#4CC6D8" ${o}/><circle cx="6" cy="9" r="1.1" fill="#12202a"/>`,
+    couronne: `<path d="M2 15V5l4.5 4L10 3l3.5 6L18 5v10z" fill="#FFD23F" ${o}/><circle cx="2" cy="5" r="1.3" fill="#FFF3B0"/><circle cx="10" cy="3" r="1.3" fill="#FFF3B0"/><circle cx="18" cy="5" r="1.3" fill="#FFF3B0"/>`,
+  }[idS];
+  return f ? `<g transform="translate(${x - s / 2} ${y - s / 2}) scale(${s / 20})">${f}</g>` : "";
+}
+function motifSVG(m, hex, teinte, clip) {
+  const t = teinte;
+  const r = {
+    course: `<rect x="40" y="76" width="340" height="5" fill="${t}"/><rect x="40" y="85" width="340" height="3" fill="${t}"/>`,
+    flancs: `<rect x="30" y="94" width="350" height="18" fill="${t}" opacity=".95"/>`,
+    filet: `<rect x="30" y="88" width="350" height="2.6" fill="${t}"/>`,
+    bicolore: `<rect x="30" y="84" width="350" height="40" fill="${t}"/>`,
+    chevrons: fois(3, (i) => `<path d="M${150 + i * 34} 62l16 22-16 22h12l16-22-16-22z" fill="${t}"/>`).join(""),
+    damier: fois(2, (i) => fois(14, (j) => ((i + j) % 2 ? "" : `<rect x="${30 + j * 25}" y="${90 + i * 9}" width="25" height="9" fill="${t}"/>`)).join("")).join(""),
+    rond: `<circle cx="215" cy="84" r="26" fill="${t}"/>`,
+    unie: "",
+  }[m];
+  return `<g clip-path="url(#${clip})">${r}</g>`;
+}
+const COULEUR_NUM = (i) => PALETTE[i][1];
+const TEINTE = "#EDE3CF";
+function plaqueSVG(p, x, y, w, hh, pseudo) {
+  const id = ++uid;
+  const fond = { blanche: "#F6F4EC", noire: "#17171a", degrade: `url(#pg${id})`, damier: "#F6F4EC" }[p];
+  const texte = p === "noire" ? "#F6F4EC" : p === "degrade" ? "#fff" : "#1b1b1d";
+  const damier = p === "damier" ? fois(2, (i) => fois(Math.round(w / (hh / 2)), (j) => ((i + j) % 2 ? "" : `<rect x="${x - w / 2 + j * (hh / 2)}" y="${y - hh / 2 + i * (hh / 2)}" width="${hh / 2}" height="${hh / 2}" fill="#1b1b1d"/>`)).join("")).join("") : "";
+  const bord = p === "damier" ? "" : "";
+  return `<defs><linearGradient id="pg${id}" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#FF8A2A"/><stop offset=".55" stop-color="#E8387A"/><stop offset="1" stop-color="#6B3CE0"/></linearGradient></defs>
+    <rect x="${x - w / 2}" y="${y - hh / 2}" width="${w}" height="${hh}" rx="${hh * 0.12}" fill="${fond}" stroke="#0009" stroke-width="${Math.max(.6, hh * 0.04)}"/>${damier}
+    <text x="${x}" y="${y + hh * 0.25}" text-anchor="middle" font-family="BC, sans-serif" font-weight="800" font-style="italic" font-size="${hh * 0.7}" fill="${texte}" ${p === "damier" ? `stroke="#F6F4EC" stroke-width="${hh * 0.18}" paint-order="stroke"` : ""}>${pseudo}</text>${bord}`;
+}
+/* La traînée : une suite de motifs derrière un point (ox, oy) vers (dx, dy) ; `l` : la longueur. */
+function traineeSVG(id, ox, oy, dx, dy, l, couleurCorps) {
+  if (id === "aucune") return "";
+  const n = id === "ruban" ? 0 : 11;
+  const pt = (t, perp = 0) => [ox + dx * t * l - dy * perp, oy + dy * t * l + dx * perp];
+  if (id === "ruban") {
+    const a = pt(0, -4), b = pt(1, -22), c = pt(1, 22), d = pt(0, 4);
+    return `<defs><linearGradient id="rb${uid + 1}" gradientUnits="userSpaceOnUse" x1="${ox}" y1="${oy}" x2="${ox + dx * l}" y2="${oy + dy * l}"><stop offset="0" stop-color="#FFF6D8" stop-opacity=".95"/><stop offset=".5" stop-color="#FFB86B" stop-opacity=".6"/><stop offset="1" stop-color="#FF7AB8" stop-opacity="0"/></linearGradient></defs><polygon class="trace-d" points="${a} ${b} ${c} ${d}" fill="url(#rb${++uid})"/><polyline points="${pt(0, 0)} ${pt(1, 0)}" stroke="#fff" stroke-opacity=".7" stroke-width="2" fill="none" stroke-dasharray="14 10" class="trace-d"/>`;
+  }
+  return fois(n, (i) => {
+    const t = (i + 1) / n, [x, y] = pt(t, Math.sin(i * 2.3) * 13 * t + (i % 2 ? 4 : -4));
+    const a = (1 - t) * 0.95 + 0.05;
+    if (id === "etincelles") return `<circle cx="${x}" cy="${y}" r="${2.6 - t * 1.4}" fill="${i % 3 ? "#FFE08A" : "#FFFFFF"}" opacity="${a}"/>`;
+    if (id === "fumee") return `<circle cx="${x}" cy="${y}" r="${5 + t * 11}" fill="${["#FF8CC8", "#7FD6E0", "#FFD7A0"][i % 3]}" opacity="${0.55 * (1 - t) + 0.08}"/>`;
+    return sticker("etoile", x, y, 12 - t * 6).replace('stroke="#0008"', 'stroke="none"').replace("<g ", `<g opacity="${a}" `);
+  }).join("");
+}
+function flammesSVG(id, x, y, dx, dy, s, turbo) {
+  const [c1, c2] = FLAMME[id], k = turbo ? 1.55 : 1;
+  const L1 = 46 * s * k, W = 7.5 * s * (turbo ? 1.2 : 1), a = Math.atan2(dy, dx) * 180 / Math.PI;
+  return `<g transform="translate(${x} ${y}) rotate(${a})"><g class="flamme ${id === "arc" ? "arc-ciel" : ""}"><path d="M0 0Q${L1 * .45} ${-W} ${L1} 0Q${L1 * .45} ${W} 0 0z" fill="${id === "arc" ? "url(#arcg" + uid + ")" : c1}" opacity=".95"/><path d="M0 0Q${L1 * .3} ${-W * .5} ${L1 * .62} 0Q${L1 * .3} ${W * .5} 0 0z" fill="${c2}"/></g></g>`;
+}
+/* De profil : la voiture regarde à droite ; viewBox 0 0 400 150. */
+function voitureProfil(look, o = {}) {
+  const id = ++uid, hex = COULEUR_NUM(look.couleur), jt = JANTE[look.jantes] ?? JANTE.argent, jc = jt[0] ?? hex;
+  const roue = (cx) => `<g transform="translate(${cx} 112)"><circle r="27" fill="#161412"/><g class="${o.roule ? "roue-t" : ""}"><circle r="18.5" fill="${jc}" stroke="${jt[1]}" stroke-width="1.6"/>${look.jantes === "noir" ? '<circle r="18.5" fill="none" stroke="#7a7a82" stroke-width="1"/>' : ""}${fois(5, (i) => `<rect x="-2.3" y="-17" width="4.6" height="12" rx="1.6" fill="${jt[1]}" opacity=".85" transform="rotate(${i * 72})"/>`).join("")}<circle r="4" fill="${jt[1]}"/><circle r="1.6" fill="#fff" opacity=".7"/></g></g>`;
+  const corps = "M30 106 L36 82 Q60 72 118 68 L146 42 Q160 33 196 33 L250 33 Q274 37 288 62 L350 70 Q382 76 384 100 L384 112 L30 112Z";
+  const trainee = o.sans ? "" : traineeSVG(look.trainee, 26, 104, -1, 0, o.long ?? 190);
+  const fl = o.sans ? "" : flammesSVG(look.flammes, 28, 101, -1, 0, 1, G.turbo);
+  return `<defs>${defsCommuns(uid)}<clipPath id="c${id}"><path d="${corps}"/></clipPath></defs>
+  ${trainee}${fl}
+  <path d="${corps}" fill="${hex}"/>${motifSVG(look.motif, hex, TEINTE, "c" + id)}
+  <path d="M146 42 Q160 33 196 33 L250 33 Q274 37 288 62 L124 66z" fill="#cfe9ff" opacity=".85" stroke="#0007" stroke-width="2" stroke-linejoin="round"/><path d="M205 36 L205 64" stroke="#0007" stroke-width="3"/>
+  <path d="${corps}" fill="none" stroke="#0009" stroke-width="2.4" stroke-linejoin="round"/><path d="M52 76 Q150 66 262 70" stroke="#fff" stroke-opacity=".25" stroke-width="3" fill="none"/>
+  <circle cx="338" cy="94" r="5" fill="#fff6b8" stroke="#0007"/><rect x="26" y="90" width="9" height="12" fill="#c8232c" stroke="#0007"/>
+  ${roue(98)}${roue(310)}
+  ${look.stickerP !== "aucun" && !o.sans ? sticker(look.stickerP, 162, 98, 24) : ""}${look.stickerM !== "aucun" && !o.sans ? sticker(look.stickerM, 352, 100, 17) : ""}
+  <circle cx="226" cy="82" r="16.5" fill="#F6F4EC" stroke="#0009" stroke-width="1.6"/><text x="226" y="89" text-anchor="middle" font-family="BC, sans-serif" font-weight="800" font-style="italic" font-size="22" fill="#1b1b1d">${String(look.numero).padStart(2, "0")}</text>`;
+}
+/* De dos : viewBox 0 0 300 210 ; `fantome` : la masse translucide du Salon (couleur, flammes, traînée seulement). */
+function voitureDos(look, o = {}) {
+  const id = ++uid, hex = COULEUR_NUM(look.couleur), jt = JANTE[look.jantes] ?? JANTE.argent;
+  const f = o.fantome;
+  const corps = "M40 152 L40 102 Q40 82 62 76 L92 48 Q102 38 128 38 L172 38 Q198 38 208 48 L238 76 Q260 82 260 102 L260 152Z";
+  const pseudo = (look.pseudo || "").toUpperCase();
+  return `<defs>${defsCommuns(uid)}<clipPath id="d${id}"><path d="${corps}"/></clipPath></defs>
+  <g ${f ? 'opacity=".78"' : ""}>
+  ${traineeSVG(look.trainee, 150, 156, 0, 1, o.long ?? 90).replace(/translate/, "translate")}
+  ${flammesSVG(look.flammes, 108, 152, 0, 1, 1.3, G.turbo)}${flammesSVG(look.flammes, 192, 152, 0, 1, 1.3, G.turbo)}
+  <rect x="34" y="122" width="38" height="44" rx="9" fill="#161412"/><rect x="228" y="122" width="38" height="44" rx="9" fill="#161412"/>
+  <path d="${corps}" fill="${hex}"/>
+  ${f ? "" : look.motif === "course" ? '<rect x="136" y="38" width="9" height="112" fill="#EDE3CF" clip-path="url(#d' + id + ')"/><rect x="155" y="38" width="9" height="112" fill="#EDE3CF" clip-path="url(#d' + id + ')"/>' : ""}
+  <path d="M96 52 Q104 44 128 44 L172 44 Q196 44 204 52 L224 76 L76 76z" fill="#16222c" stroke="#0009" stroke-width="2"/><path d="M96 52 L104 76 M204 52 L196 76" stroke="#fff" stroke-opacity=".12" stroke-width="5"/>
+  <path d="${corps}" fill="none" stroke="#0009" stroke-width="2.4" stroke-linejoin="round"/>
+  <rect x="48" y="100" width="40" height="15" rx="3" fill="#E5262F" stroke="#0009" stroke-width="1.5"/><rect x="212" y="100" width="40" height="15" rx="3" fill="#E5262F" stroke="#0009" stroke-width="1.5"/>
+  <rect x="72" y="84" width="156" height="5" rx="2" fill="#0003"/>
+  ${f ? "" : plaqueSVG(look.plaque, 150, 126, 74, 22, pseudo)}
+  ${f || look.stickerM === "aucun" ? "" : sticker(look.stickerM, 150, 99, 22)}
+  <circle cx="108" cy="152" r="8" fill="#201d1b" stroke="#000" stroke-width="2"/><circle cx="192" cy="152" r="8" fill="#201d1b" stroke="#000" stroke-width="2"/></g>`;
+}
+const profil = (look, o) => svg("-120 0 520 150", voitureProfil(look, { long: 112, ...o }));
+const dos = (look, o) => svg("0 0 300 210", voitureDos(look, o));
+/* ---------- Le klaxon (synthèse Web Audio, au clic seulement ; dans le jeu : jamais d'élément audio, session ambient) ---------- */
+let ctxAudio = null;
+function jouerKlaxon(idK) {
+  ctxAudio = ctxAudio ?? new (window.AudioContext || window.webkitAudioContext)();
+  const c = ctxAudio, t0 = c.currentTime + 0.02;
+  const note = (f, d, t, type = "triangle", v = 0.13, f2 = null) => {
+    const o = c.createOscillator(), g = c.createGain(), lp = c.createBiquadFilter();
+    o.type = type; o.frequency.setValueAtTime(f, t0 + t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t0 + t + d);
+    lp.type = "lowpass"; lp.frequency.value = 2600;
+    g.gain.setValueAtTime(0.0001, t0 + t); g.gain.exponentialRampToValueAtTime(v, t0 + t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t0 + t + d);
+    o.connect(lp).connect(g).connect(c.destination); o.start(t0 + t); o.stop(t0 + t + d + 0.05);
+  };
+  ({
+    duo: () => { note(392, 0.4, 0, "square", 0.07); note(494, 0.4, 0, "square", 0.07); },
+    fanfare: () => { [523, 659, 784, 1047].forEach((f, i) => note(f, i === 3 ? 0.5 : 0.15, i * 0.15, "triangle")); },
+    cloche: () => { [0, 0.55].forEach((t) => [880, 1760, 2349].forEach((f, i) => note(f, 1.0, t, "sine", 0.12 / (i + 1)))); },
+    coucou: () => { [0, 0.55].forEach((t) => { note(784, 0.22, t, "sine", 0.16); note(622, 0.3, t + 0.24, "sine", 0.16); }); },
+    gamme: () => { [262, 294, 330, 349, 392, 440, 494, 523].forEach((f, i) => note(f, 0.12, i * 0.09, "triangle", 0.12)); },
+    clown: () => { note(330, 0.22, 0, "sawtooth", 0.08, 520); note(300, 0.3, 0.3, "sawtooth", 0.08, 180); },
+  })[idK]();
+}
+
+/* ---------- Les vignettes d'une pièce ---------- */
+function vignette(cat, p) {
+  const look0 = { ...G.look, stickerP: "aucun", stickerM: "aucun", trainee: "aucune", flammes: "orange", motif: "unie", numero: 56 };
+  if (cat === "voiture") return h("div", `vig v-${p[0]}`);
+  if (cat === "couleur") return h("div", "vig", svg("0 0 40 40", `<circle cx="20" cy="20" r="15" fill="${p[1]}" stroke="#0008" stroke-width="2"/><ellipse cx="14" cy="13" rx="6" ry="3.5" fill="#fff" opacity=".28"/>`));
+  if (cat === "motif") return h("div", "vig", svg("20 28 380 92", voitureProfil({ ...look0, motif: p[0] }, { sans: true })));
+  const id = p.id;
+  if (cat === "jantes") return h("div", "vig", svg("64 82 68 60", voitureProfil({ ...look0, jantes: id }, { sans: true })));
+  if (cat === "flammes") return h("div", "vig", svg("-52 60 110 80", `<defs>${defsCommuns(++uid)}</defs><rect x="14" y="88" width="30" height="24" rx="4" fill="#3b3430"/><rect x="26" y="96" width="20" height="9" rx="4" fill="#161412"/>${flammesSVG(id, 28, 100, -1, 0, 1.15, true)}`));
+  if (cat === "trainee") return h("div", "vig", id === "aucune" ? h("span", "puce", "—") : svg("0 0 200 60", `<rect x="176" y="22" width="22" height="16" rx="3" fill="#3b3430"/>${traineeSVG(id, 174, 30, -1, 0, 168)}`));
+  if (cat === "sticker") return h("div", "vig", id === "aucun" ? h("span", "puce", "—") : svg("0 0 24 24", sticker(id, 12, 12, 22)));
+  if (cat === "klaxon") return h("div", "vig", svg("0 0 48 36", `<path d="M6 14h8l12-8v24l-12-8H6z" fill="#EDE3CF" stroke="#0008" stroke-width="1.5" stroke-linejoin="round"/><g fill="none" stroke="#E8552D" stroke-width="2.4" stroke-linecap="round"><path d="M32 12q5 6 0 12"/><path d="M37 8q9 10 0 20" opacity=".75"/></g>`));
+  if (cat === "plaque") return h("div", "vig", svg("0 0 100 36", plaqueSVG(id, 50, 18, 86, 28, "LUNA")));
+  return h("div", "vig");
+}
+const CLE_LOOK = { voiture: "voiture", couleur: "couleur", motif: "motif", jantes: "jantes", flammes: "flammes", trainee: "trainee", klaxon: "klaxon", plaque: "plaque" };
+function cleDe(cat) { return cat === "sticker" ? (G.slot === "malle" ? "stickerM" : "stickerP") : CLE_LOOK[cat]; }
+function lookAffiche() { return G.essai ? { ...G.look, [cleDe(G.essai.cat)]: G.essai.id } : G.look; }
+function elementsDe(cat) {
+  if (cat === "voiture") return VOITURES.map((v) => ({ id: v[0], p: v, nom: [v[1], v[2]], ok: possedeVoiture(v), dj: v[3], cg: v[4], idx: v[0] }));
+  if (cat === "couleur") return PALETTE.map((c, i) => ({ id: i, p: c, nom: [c[2], c[3]], ok: true, idx: i }));
+  if (cat === "motif") return MOTIFS.map((m) => ({ id: m[0], p: m, nom: [m[1], m[2]], ok: true, idx: m[0] }));
+  return PIECES[cat].map((p) => ({ id: p.id, p, nom: p.nom, ok: p.dj[0] === "defaut" || possede(p), dj: p.dj, cg: p.cg, idx: p.id }));
+}
+const NEUFS = { jantes: ["bronze"], flammes: ["violette"], klaxon: ["cloche"] };
+
+/* ---------- 2. Le Garage ---------- */
+function fiche(el) {
+  /* Les conditions d'une pièce verrouillée (ou la source d'une pièce gagnée). */
+  const lignes = [];
+  if (!el.dj) return lignes;
+  const regle = (r, n) => { const t = regleTexte(r); const v = valeur(r); const total = r[1]; return h("div", null, h("b", null, n), " ", L(t), r[0] !== "defaut" ? ` — ${Math.min(r[0] === "coupe" ? PROG_CG.coupe : v, total)}/${total}` : ""); };
+  if (G.mode === "dj") { lignes.push(regle(el.dj, T("Du Jour", "Du Jour"))); lignes.push(regle(el.cg, T("or campaign", "ou campagne"))); }
+  else lignes.push(regle(el.cg, T("Campaign", "Campagne")));
+  return lignes;
+}
+function garage(f) {
+  f.replaceChildren();
+  const tel = f.classList.contains("tel");
+  const els = elementsDe(G.onglet);
+  const cat = CATS.find((c) => c.id === G.onglet);
+  const look = lookAffiche();
+  /* En-tête */
+  const toggle = h("div", null, ...[["dj", "Du Jour"], ["cg", "CrazyGames"]].map(([k, n]) => { const b = h("span", `bouton petit ${G.mode === k ? "fort" : ""}`, n); b.style.marginRight = ".3em"; b.addEventListener("click", () => { G.mode = k; G.essai = null; rebatir(); }); return b; }));
+  const n = gagnees(), tot = totalPieces();
+  f.append(h("div", "g-ciel"));
+  f.append(h("div", "pan verre g-haut entete", h("div", "retour", "‹"), h("h2", null, "Garage"), toggle, h("div", "compte", h("div", "chiffre", `${n} / ${tot}`, h("small", null, " ", T("PARTS EARNED", "PIÈCES GAGNÉES"))), h("div", "barre-p", h("i", null)))));
+  f.querySelector(".barre-p").style.cssText = "width:13em;height:.45em;border-radius:99em;background:#0006;margin-top:.3em;margin-left:auto;overflow:hidden";
+  const bi = f.querySelector(".barre-p i"); bi.style.cssText = `display:block;height:100%;width:${(n / tot) * 100}%;background:var(--livree)`;
+  /* Onglets */
+  const ong = h("div", "g-onglets", h("span", "grp", T("Your car", "Ta voiture")));
+  CATS.forEach((c, i) => {
+    if (i === 3) ong.append(h("span", "grp", T("Parts", "Pièces")));
+    const e = elementsDe(c.id);
+    const compte = c.neuf ? ` ${e.filter((x) => x.ok && x.dj[0] !== "defaut").length}/${e.length - 1}` : "";
+    const o = h("span", `g-onglet ${G.onglet === c.id ? "sel" : ""} ${c.neuf ? "neuf" : ""}`, L(c.nom), compte ? h("small", null, compte) : null);
+    o.addEventListener("click", () => { G.onglet = c.id; G.essai = null; rebatir(); });
+    ong.append(o);
+  });
+  /* La grille */
+  const grille = h("div", "g-grille");
+  const clef = cleDe(G.onglet);
+  for (const e of els) {
+    const equipe = look[clef] === e.id || (G.onglet === "couleur" && look.couleur === e.id);
+    const sel = G.essai && G.essai.cat === G.onglet && G.essai.id === e.id;
+    const neuf = (NEUFS[G.onglet] ?? []).includes(e.id);
+    const pc = h("div", `piece ${e.ok ? "" : "verrou"} ${equipe && G.essai == null ? "equipe" : ""} ${sel ? "sel" : ""}`, neuf && e.ok ? h("span", "neuf", "NEW") : null, !e.ok ? h("div", "cad", cadenas()) : null, vignette(G.onglet, e.p), h("div", "nm", L(e.nom)),
+      h("div", "et", e.ok ? (equipe && G.essai == null ? T("Equipped", "Équipé") : e.dj && e.dj[0] === "defaut" ? T("Default", "De départ") : T("Yours", "À toi")) : L(regleCourte(e))));
+    pc.querySelector(".cad")?.setAttribute("style", "position:absolute;top:.2em;right:.25em;width:1.25em;height:1.25em;color:var(--doux);z-index:2");
+    pc.addEventListener("click", () => {
+      if (e.ok) { G.look = { ...G.look, [clef]: e.id }; G.essai = null; if (G.onglet === "klaxon") jouerKlaxon(e.id); } else G.essai = { cat: G.onglet, id: e.id };
+      rebatir();
+    });
+    grille.append(pc);
+  }
+  /* Le détail */
+  const choisi = G.essai ? els.find((x) => x.id === G.essai.id) : els.find((x) => x.id === look[clef]) ?? els[0];
+  const detail = h("div", "g-detail", h("div", "tx", h("h4", null, L(cat.nom), ": ", L(choisi.nom)), h("p", null, ...(choisi.ok ? [choisi.dj && choisi.dj[0] !== "defaut" ? [T("Yours — ", "À toi — "), L(regleTexte(G.mode === "dj" && ok(choisi.dj) ? choisi.dj : choisi.cg))] : T("Always yours.", "À toi dès le départ.")] : fiche(choisi))), !choisi.ok ? h("div", "jauge", h("i", null)) : null));
+  if (!choisi.ok) { const r = G.mode === "dj" ? choisi.dj : choisi.cg; detail.querySelector(".jauge i").style.width = `${Math.min(100, ((r[0] === "coupe" ? PROG_CG.coupe : valeur(r)) / r[1]) * 100)}%`; }
+  if (G.onglet === "klaxon") { const b = h("span", "bouton petit", "▶ ", T("Play", "Écouter")); b.addEventListener("click", () => jouerKlaxon(choisi.id)); detail.append(b); }
+  else if (!choisi.ok) detail.append(h("span", "bouton petit", cadenas(), " ", T("Locked", "Verrouillé")));
+  const pan = [h("div", "pan verre g-pan", ong, grille)];
+  if (G.onglet === "sticker") {
+    const num = h("div", "g-ligne", T("Slot", "Emplacement"), ...[["portiere", "Door", "Portière"], ["malle", "Trunk", "Malle"]].map(([k, a, b]) => { const s = h("span", `bouton petit ${((G.slot ?? "portiere") === k) ? "fort" : ""}`, T(a, b)); s.addEventListener("click", () => { G.slot = k; rebatir(); }); return s; }), h("span", null, T("Number", "Numéro")), pas(-1), h("b", null, String(G.look.numero).padStart(2, "0")), pas(1));
+    pan[0].append(num);
+  } else if (G.onglet === "flammes") { const tb = h("span", `bouton petit ${G.turbo ? "fort" : ""}`, "⚡ Turbo"); tb.addEventListener("click", () => { G.turbo = !G.turbo; rebatir(); }); pan[0].append(h("div", "g-ligne", tb, T("See the flames at full turbo", "Voir les flammes à plein turbo"))); }
+  pan[0].append(detail);
+  f.append(...pan);
+  /* L'aperçu */
+  const apercu = h("div", "g-scene", h("div", "duo", profil(look, { roule: true }), dos(look)));
+  const duo = apercu.firstChild; duo.style.cssText = tel ? "display:flex;align-items:center;gap:2%;width:100%" : "display:flex;flex-direction:column;align-items:center;gap:2em;width:100%";
+  duo.children[0].style.width = tel ? "62%" : "100%"; duo.children[1].style.width = tel ? "36%" : "54%";
+  apercu.append(h("div", "g-etiquette", h("small", null, T("Study drawing — the shape changes with the car", "Dessin d'étude — la forme change avec la voiture")), VOITURES.find((v) => v[0] === look.voiture)[1], " · ", PALETTE[look.couleur][2]));
+  f.append(apercu);
+}
+function regleCourte(e) { const r = G.mode === "dj" ? e.dj : e.cg; const t = regleTexte(r); return [t[0], t[1]]; }
+function pas(d) { const b = h("span", "pas", d < 0 ? "−" : "+"); b.addEventListener("click", () => { G.look.numero = (G.look.numero + d + 100) % 100; rebatir(); }); return b; }
+function rebatir() { document.querySelectorAll(".frame[data-garage]").forEach((f) => { garage(f); }); }
+/* ---------- 3. L'arrivée ---------- */
+const ARRIVEES = {
+  jantes: { en: "Bronze rims", fr: "Jantes bronze", cat: "jantes", id: "bronze", regle: ["jours", 8] },
+  flammes: { cat: "flammes", id: "violette", regle: ["jours", 18] },
+  klaxon: { cat: "klaxon", id: "cloche", regle: ["or", 5] },
+  plaque: { cat: "plaque", id: "degrade", regle: ["coupe", 7], cg: true },
+  plusieurs: { cat: "flammes", id: "rose", regle: ["jours", 25], autres: [["sticker", "lune"], ["jantes", "noir"]] },
+};
+const ETATS3 = { jantes: ["Rims", "Jantes"], flammes: ["Flames", "Flammes"], klaxon: ["Horn", "Klaxon"], plaque: ["Plate (CrazyGames)", "Plaque (CrazyGames)"], plusieurs: ["Several at once", "Plusieurs d'un coup"] };
+function vitrine(cat, id) {
+  const look = { ...G.look, [cat === "sticker" ? "stickerP" : cat]: id, trainee: cat === "trainee" ? id : "aucune" };
+  if (cat === "jantes") return svg("30 56 150 100", voitureProfil({ ...look, stickerP: "aucun", stickerM: "aucun" }, { roule: true, sans: true }));
+  if (cat === "flammes") { const o = G.turbo; G.turbo = true; const s = dos({ ...look, trainee: "aucune" }); G.turbo = o; return s; }
+  if (cat === "sticker") return svg("110 44 150 90", voitureProfil({ ...look, trainee: "aucune" }, { sans: false }));
+  if (cat === "klaxon") return svg("0 0 120 80", `<path d="M20 30h18l30-20v60L38 50H20z" fill="#EDE3CF" stroke="#0008" stroke-width="3" stroke-linejoin="round"/><g fill="none" stroke="#E8552D" stroke-width="5" stroke-linecap="round"><path d="M80 28q12 12 0 24"/><path d="M92 18q22 22 0 44" opacity=".7"/><path d="M104 8q32 32 0 64" opacity=".4"/></g>`);
+  if (cat === "plaque") return svg("60 88 180 100", voitureDos({ ...look, trainee: "aucune", flammes: look.flammes }));
+  return svg("0 0 10 10", "");
+}
+function arrivee(f, nom) {
+  const a = ARRIVEES[nom], tel = f.classList.contains("tel");
+  f.append(h("div", "fond-cadre fond-arrivee flou-fond"));
+  const p = pieceDe(a.cat, a.id), cat = CATS.find((c) => c.id === a.cat);
+  const vit = h("div", "vit", vitrine(a.cat, a.id));
+  const regle = a.cg ? p.cg : a.regle;
+  const texte = a.cg ? [h("span", null, T("Cup 7 finished", "Coupe 7 finie")), " — ", L(regleTexte(p.cg))] : [L(regleTexte(regle))];
+  const actions = h("div", "actions", h("span", "bouton fort", T("Try it", "Essayer")), a.cat === "klaxon" ? h("span", "bouton", "▶ ", T("Listen", "Écouter")) : null, h("span", "bouton", T("Continue", "Continuer")));
+  actions.querySelector(".bouton:nth-child(2)")?.addEventListener("click", () => jouerKlaxon(a.id));
+  const nouv = h("div", "nouvelle", vit, h("div", null, h("span", "puce orange", T("NEW PART", "NOUVELLE PIÈCE")), h("h3", null, L(cat.nom), " — ", L(p.nom)), h("p", null, T("Unlocked: ", "Gagné : "), ...texte), actions));
+  const carte = h("div", "carte-arr", h("div", "tete", med("o"), h("h2", null, T("Finished!", "Arrivée !")), h("div", "t", "1:07.482", h("small", null, T("NEW BEST", "NOUVEAU RECORD")))), nouv);
+  if (a.autres) carte.append(h("div", "autre-ligne", T("+2 more earned:", "+2 autres gagnées :"), ...a.autres.map(([c, i]) => h("span", "mini", svg(c === "sticker" ? "0 0 24 24" : "64 82 68 60", c === "sticker" ? sticker(i, 12, 12, 22) : voitureProfil({ ...G.look, jantes: i, stickerP: "aucun", stickerM: "aucun", trainee: "aucune" }, { sans: true })))), h("span", null, T("Moon sticker · Black rims", "Autocollant Lune · Jantes noires"))));
+  else carte.append(h("div", "ligne-v", T("Next part: ", "Prochaine pièce : "), h("b", null, T("Rainbow flames", "Flammes arc-en-ciel")), " — ", T("14-day streak (8/14) or 25 Diamonds", "série de 14 jours (8/14) ou 25 Diamants")));
+  f.append(carte);
+}
+
+/* ---------- 4. En course et au Salon ---------- */
+const ETATS4 = { ville: ["Race — Neon City, turbo", "Course — ville, turbo"], stade: ["Race — Stadium, trail", "Course — stade, traînée"], salon: ["Salon — ghosts", "Salon — fantômes"] };
+function image(f, classe, w, hh, dedans) {
+  const tel = f.classList.contains("tel"), fw = tel ? 844 : 1440, fh = tel ? 390 : 900, s = Math.max(fw / w, fh / hh);
+  const c = h("div", `fond-cadre`);
+  const i = h("div", classe, dedans);
+  i.style.cssText = `position:absolute;left:${(fw - w * s) / 2}px;top:${(fh - hh * s) / 2}px;width:${w}px;height:${hh}px;transform:scale(${s});transform-origin:0 0;background-size:100% 100%`;
+  c.append(i); return c;
+}
+function surcouche(w, hh, contenu) { const s = svg(`0 0 ${w} ${hh}`, contenu); s.style.cssText = `position:absolute;inset:0;width:${w}px;height:${hh}px;overflow:visible`; return s; }
+function course(f, nom) {
+  const tel = f.classList.contains("tel"), look = G.look;
+  const o = G.turbo; G.turbo = true;
+  if (nom === "ville") {
+    const W = 1600, H = 900, ex = [[769, 677], [944, 659]];
+    const ov = () => `${ex.map(([x, y]) => flammesSVG(look.flammes, x, y, 0.12, 1, 1.0, true)).join("")}<g transform="translate(857 645) rotate(-7)">${plaqueSVG(look.plaque, 0, 0, 70, 22, look.pseudo.toUpperCase())}</g>`;
+    f.append(image(f, "fond-ville", W, H, surcouche(W, H, `<defs>${defsCommuns(uid)}</defs>${ov()}`)));
+    const lo = h("div", "loupe", h("div", "cap", T("×3 — the plate", "×3 — la plaque")));
+    const in3 = h("div", "fond-ville", surcouche(W, H, `<defs>${defsCommuns(uid)}</defs>${ov()}`));
+    in3.style.cssText = `position:absolute;left:0;top:0;width:${W}px;height:${H}px;background-size:100% 100%;transform-origin:0 0;transform:translate(${120 - 857 * 3}px,${80 - 645 * 3}px) scale(3)`;
+    const bloc = h("div"); bloc.style.cssText = "position:absolute;inset:0;overflow:hidden"; bloc.append(in3); lo.prepend(bloc);
+    f.append(h("div", "hud-c", h("small", null, T("Turbo", "Turbo")), h("b", null, T("Flames: ", "Flammes : "), L(pieceDe("flammes", look.flammes).nom))), lo);
+  }
+  if (nom === "stade") {
+    const W = 1600, H = 800;
+    const ov = `<defs>${defsCommuns(uid)}</defs><g opacity="1">${fois(9, (i) => { const t = (i + 1) / 9; return `<circle cx="${845 + Math.sin(i * 2.1) * 34 * t}" cy="${560 + t * 220}" r="${26 + t * 34}" fill="${["#FF6FB5", "#4FD6E8", "#FFC27A"][i % 3]}" opacity="${.85 - t * .5}"/>`; }).join("")}</g>${traineeSVG("ruban", 845, 556, 0.0, 1, 220)}${[[800, 548], [892, 548]].map(([x, y]) => flammesSVG(look.flammes, x, y, 0.05, 1, 1.0, true)).join("")}`;
+    f.append(image(f, "fond-stade", W, H, surcouche(W, H, ov)));
+    f.append(h("div", "hud-c", h("small", null, T("Trail", "Traînée")), h("b", null, T("Colour smoke + ribbon", "Fumée colorée + ruban"))));
+  }
+  if (nom === "salon") {
+    const W = 1600, H = 800, fantomes = [
+      [330, 600, 200, "Mika", { couleur: 4, flammes: "bleue", trainee: "aucune" }], [540, 500, 170, "Luna", { couleur: 2, flammes: "violette", trainee: "ruban" }], [200, 470, 130, "Sam", { couleur: 6, flammes: "orange", trainee: "aucune" }],
+      [660, 420, 110, "Noa", { couleur: 3, flammes: "arc", trainee: "etincelles" }], [410, 400, 95, "Eli", { couleur: 1, flammes: "orange", trainee: "aucune" }],
+    ];
+    const defs = `<defs>${defsCommuns(uid)}</defs>`;
+    const corps = fantomes.map(([x, y, w, n, l]) => `<svg x="${x - w / 2}" y="${y - w * 0.7}" width="${w}" height="${w * 0.7}" viewBox="0 0 300 210" overflow="visible">${voitureDos({ ...look, ...l, plaque: "blanche" }, { fantome: true, long: 80 })}</svg>`).join("");
+    const noms = h("div");
+    noms.style.cssText = "position:absolute;inset:0;font-size:22px";
+    fantomes.forEach(([x, y, w, n]) => { const e = h("div", "etiq", "◈ ", n); e.style.left = `${x}px`; e.style.top = `${y - w * 0.7 - 34}px`; noms.append(e); });
+    f.append(image(f, "fond-stade", W, H, [surcouche(W, H, defs + corps), noms]));
+    f.append(h("div", "hud-c", h("small", null, T("Salon — 5 players", "Salon — 5 joueurs")), h("b", null, T("Colour, flames, trail only", "Couleur, flammes, traînée seulement"))));
+  }
+  G.turbo = o;
+}
+
+/* ---------- 1. La page « ce qui manque » ---------- */
+const CANDIDATS = [
+  { nom: ["Turbo flame colour", "Couleur des flammes du turbo"], rang: "1", vues: [["dos", { flammes: "bleue" }, "Rear — race"], ["profil", { flammes: "violette" }, "Side — Garage"]], texte: "<b>En course :</b> la caméra est derrière, les échappements occupent le bas de l'écran pendant tout le turbo ; c'est le détail qu'on voit le plus souvent. <b>Salon :</b> le fantôme garde la couleur (une teinte de plus sur un sprite existant). <b>Coût :</b> faible, aucune forme neuve.", chips: [["oui", "Course"], ["oui", "Salon"], ["oui", "Garage"], ["oui", "Coût faible"]] },
+  { nom: ["Plate with the pseudo", "Plaque avec le pseudo"], rang: "1", vues: [["dos", { plaque: "noire" }, "Rear — race"], ["dos", { plaque: "degrade" }, "Sunset plate"]], texte: "<b>En course :</b> 70 × 22 px à 1600 px — lisible de près seulement (encart ×3) ; mais c'est ton nom sur ta voiture, dans l'arrivée, le podium et les captures. <b>Salon :</b> non, l'étiquette porte déjà le pseudo. <b>Risque :</b> un pseudo est un texte de joueur ; l'API n'a pas de filtre de mots → on ne l'affiche que sur <i>sa propre</i> voiture, jamais sur celle d'un autre.", chips: [["bof", "Course (de près)"], ["non", "Salon"], ["oui", "Arrivée"], ["bof", "Pseudo : à décider"]] },
+  { nom: ["Trail", "Traînée"], rang: "1", vues: [["dos", { trainee: "fumee" }, "Smoke"], ["profil", { trainee: "filantes" }, "Shooting stars"]], texte: "<b>En course :</b> derrière la voiture, vue en permanence ; ne couvre jamais la piste devant (pas de gêne pour lire le virage). <b>Salon :</b> oui, c'est ce qui fait reconnaître un fantôme de loin. <b>Coût :</b> moyen (particules : à mesurer contre le budget ; une seule émission, quelques sprites).", chips: [["oui", "Course"], ["oui", "Salon"], ["oui", "Garage"], ["bof", "Coût moyen"]] },
+  { nom: ["Number and stickers", "Numéro et autocollants"], rang: "2", vues: [["profil", { stickerP: "etoile", stickerM: "poisson" }, "Side — Garage"], ["dos", { stickerM: "couronne" }, "Trunk"]], texte: "<b>En course :</b> le dos n'a qu'un emplacement (malle) ; les flancs ne se voient que dans le décor en virage. <b>Garage, arrivée, podium :</b> c'est là qu'on les voit. Le numéro est déjà dessiné par le nuancier de livrée (10 chiffres) : il devient un réglage libre 00–99. <b>Salon :</b> non (rien d'imprévu sur la voiture d'un autre).", chips: [["bof", "Course (malle)"], ["non", "Salon"], ["oui", "Garage"], ["oui", "Coût faible"]] },
+  { nom: ["Rims", "Jantes"], rang: "2", vues: [["profil", { jantes: "or" }, "Side — Garage"], ["profil", { jantes: "lagon" }, "Lagoon"]], texte: "<b>En course :</b> presque invisibles de dos. <b>Garage et arrivée :</b> très visibles, c'est la pièce « de collection ». On commence par <b>la couleur et la finition</b> (un aplat dans le même nuancier) ; des <b>formes</b> de jantes seraient un lot de plus.", chips: [["non", "Course"], ["non", "Salon"], ["oui", "Garage"], ["oui", "Coût faible"]] },
+  { nom: ["Victory horn", "Klaxon de victoire"], rang: "3", vues: [["klaxon", {}, "Fanfare"], ["klaxon", {}, "Squeaker"]], texte: "<b>Il s'entend, il ne se voit pas.</b> Joué <b>à l'arrivée</b> (et, si Nathan le veut, au Salon quand un joueur passe la ligne). Court (≤ 1,2 s), synthétisé, sans sirène ni son qui choque ; même règle de son que le reste (session <code>ambient</code>, Web Audio) et coupé par le réglage « Sons ». Les cinq sons de la maquette se jouent au clic.", chips: [["non", "Course"], ["bof", "Salon (son)"], ["oui", "Arrivée"], ["bof", "Coût moyen"]] },
+];
+function pagePropositions() {
+  const page = h("div", "page", h("div", "cartes-p"));
+  const c = page.firstChild;
+  for (const k of CANDIDATS) {
+    const vues = h("div", "vues", ...k.vues.map(([v, o, nom]) => {
+      const d = h("div", null, h("small", null, nom));
+      if (v === "klaxon") { d.append(svg("0 0 120 80", vitrine("klaxon", "x").innerHTML)); const b = h("span", "bouton petit", "▶"); b.style.cssText = "position:absolute;right:6px;bottom:6px"; const idK = nom === "Fanfare" ? "fanfare" : "clown"; b.addEventListener("click", () => jouerKlaxon(idK)); d.append(b); return d; }
+      const lk = { ...G.look, trainee: "aucune", stickerP: "aucun", stickerM: "aucun", ...o };
+      const a = v === "dos" ? dos(lk) : profil(lk, { sans: false });
+      d.prepend(a); return d;
+    }));
+    c.append(h("div", "carte-p", h("h3", null, L(k.nom), h("small", null, "priorité ", k.rang)), vues, (() => { const p = h("p"); p.innerHTML = k.texte; return p; })(), h("div", "cote", ...k.chips.map(([c2, t]) => h("span", `pt ${c2}`, t)))));
+  }
+  return page;
+}
+
+/* ---------- 5. La table des déblocages ---------- */
+function pageTable() {
+  const page = h("div", "page");
+  const lignes = [];
+  const tr = (cls, ...tds) => h("tr", cls, ...tds.map((x) => (x instanceof Node && x.tagName === "TD" ? x : h("td", null, x))));
+  const tete = h("tr", null, ...["", "Pièce / Part", "Du Jour", "Campagne / Campaign (CrazyGames et Du Jour)", "Existant ?"].map((x) => h("th", null, x)));
+  lignes.push(h("tr", "grp", h("td", null, "Voitures — rappel (inchangées : rien n'est reverrouillé)")));
+  lignes[0].firstChild.colSpan = 5;
+  for (const v of VOITURES.filter((x) => x[3][0] !== "defaut")) lignes.push(tr("", h("td", "vg", h("div", "vig", h("span", `v-${v[0]}`, ""))), h("td", "n", L([v[1], v[2]])), L(regleTexte(v[3])), L(regleTexte(v[4])), h("span", "puce", "existant")));
+  for (const k of lignes) { const vg = k.querySelector?.(".vig span"); if (vg) vg.style.cssText = "display:block;width:100%;height:100%;background-size:cover;background-position:center"; }
+  const nbCat = {};
+  for (const c of CATS.filter((x) => x.neuf)) {
+    const tot = PIECES[c.id].filter((p) => p.dj[0] !== "defaut").length;
+    const g = tr("grp", h("td", null, L(c.nom), h("small", null, ` · ${tot}`)));
+    g.firstChild.colSpan = 5; lignes.push(g);
+    for (const p of PIECES[c.id]) {
+      if (p.dj[0] === "defaut") { lignes.push(tr("", h("td", "vg", vignette(c.id, p)), h("td", "n", L(p.nom)), h("td", null, L(["Always yours", "Dès le départ"])), h("td", null, L(["Always yours", "Dès le départ"])), h("span", "puce", "départ"))); continue; }
+      lignes.push(tr("", h("td", "vg", vignette(c.id, p)), h("td", "n", L(p.nom)), L(regleTexte(p.dj)), L(regleTexte(p.cg)), h("span", "puce orange", "NEW")));
+    }
+  }
+  const t = h("table", "table-d", h("thead", null, tete), h("tbody", null, ...lignes));
+  /* Les décomptes */
+  const types = ["jours", "or", "auteur", "serie", "circuits", "coupe", "diamants"];
+  const tout = Object.values(PIECES).flat().filter((p) => p.dj[0] !== "defaut");
+  const lig = (nom, f) => h("tr", null, h("th", null, nom), ...types.map((ty) => h("td", null, String(tout.filter((p) => f(p)[0] === ty).length))));
+  const matrice = h("table", "matrice", h("tr", null, h("th", null, ""), ...[["jours", "days"], ["or", "Golds"], ["auteur", "Author"], ["serie", "streak"], ["circuits", "circuits"], ["coupe", "cup"], ["diamants", "Diamonds"]].map(([a, b]) => h("th", null, b))), lig("Du Jour", (p) => p.dj), lig("Campagne", (p) => p.cg));
+  const nb = (m) => tout.filter((p) => (m === "dj" ? ok(p.dj) || ok(p.cg) : ok(p.cg))).length;
+  page.append(h("h3", "s", "Table des 34 pièces"), t, h("h3", "s", "Équilibre"), matrice);
+  const bilan = h("div", "notes");
+  bilan.innerHTML = `<b>Avec le profil de la maquette</b> (19 jours joués, 5 ors, 1 médaille d'auteur, série de 8 · 23 circuits, coupe 4 finie, 6 Diamants) : <b>${nb("dj")} / 34</b> pièces sur Du Jour (l'une ou l'autre règle, comme PDJ1), <b>${nb("cg")} / 34</b> sur CrazyGames (règle campagne seule).
+  <ul><li><b>Jours 1 à 45</b> : une pièce tous les ~2 jours au début (étoile à 1 jour, jantes noires à 2, flammes bleues à 4…), puis plus rare ; <b>le klaxon Pouet à 45 jours</b> est la plus longue des règles « jours » (la Boar en demande 30). Les <b>séries</b> (7, 14, 21, 30) sont les seules règles que le Garage d'aujourd'hui n'a pas : elles s'ajoutent au compteur de progression, à décider.</li>
+  <li><b>Campagne (40 circuits)</b> : les <b>circuits</b> donnent le quotidien (1 à 37) ; les <b>coupes</b> 2, 4, 5, 6, 7, 8 ouvrent les pièces « de fin de coupe » (la coupe 7, qui n'ouvre aucune voiture, ouvre la plaque dégradée) ; les <b>Diamants</b> (5 à 25) sont pour ceux qui ont tout fini.</li>
+  <li><b>Rien n'est reverrouillé</b> : aucune voiture, couleur ni motif n'a changé de règle ; une pièce déjà possédée reste à son propriétaire même si une règle est rejouée à un autre niveau.</li></ul>`;
+  page.append(bilan);
+  return page;
+}
+/* ---------- La page ---------- */
+function monter(f, t, nom) {
+  const id = Number(t.id.slice(1));
+  if (id === 2) { f.dataset.garage = "1"; garage(f); }
+  if (id === 3) arrivee(f, nom);
+  if (id === 4) course(f, nom);
+}
+const ETATS = { 3: { liste: ETATS3, ordre: ["jantes", "flammes", "klaxon", "plaque", "plusieurs"], defaut: "flammes" }, 4: { liste: ETATS4, ordre: ["ville", "stade", "salon"], defaut: "ville" } };
+const etatsChoisis = { 3: etat.ecran === 3 && etat.etatFixe ? etat.etatFixe : "flammes", 4: etat.ecran === 4 && etat.etatFixe ? etat.etatFixe : "ville" };
+function echelle() {
+  const dispo = Math.min(window.innerWidth - 40, 1500);
+  document.querySelectorAll(".boite").forEach((b) => {
+    const f = b.firstElementChild, w = f.offsetWidth, hh = f.offsetHeight;
+    const deux = etat.apps.length === 2 && window.innerWidth > 900;
+    const cible = f.classList.contains("tel") ? (deux ? dispo * 0.4 : dispo) : (deux ? dispo * 0.58 : dispo);
+    const s = document.body.classList.contains("capture") ? 1 : Math.min(1, cible / w);
+    f.style.transform = `scale(${s})`; b.style.width = `${w * s}px`; b.style.height = `${hh * s}px`;
+  });
+}
+function dessiner() {
+  minuteurs.splice(0).forEach((m) => { clearTimeout(m); clearInterval(m); });
+  scene.replaceChildren();
+  const id = etat.ecran, t = document.getElementById(`e${id}`);
+  const bloc = h("section", "ecran-bloc", h("h2", null, h("b", null, `${id}.`), t.dataset.titre));
+  if (t.dataset.etats) {
+    const E = ETATS[id];
+    bloc.append(h("div", "etats", ...E.ordre.map((k) => { const b = h("button", null, E.liste[k][etat.langue === "fr" ? 1 : 0]); b.setAttribute("aria-pressed", String(k === etatsChoisis[id])); b.addEventListener("click", () => { etatsChoisis[id] = k; dessiner(); }); return b; })));
+  }
+  if (t.dataset.page) bloc.append(id === 1 ? pagePropositions() : pageTable());
+  else {
+    const cadres = h("div", "cadres");
+    for (const app of etat.apps) {
+      const f = h("div", `frame ${app}`); f.dataset.app = app;
+      monter(f, t, etatsChoisis[id]);
+      cadres.append(h("div", null, h("p", "cadre-legende", app === "pc" ? "Ordinateur · 1440 × 900" : "Téléphone paysage · 844 × 390"), h("div", "boite", f)));
+    }
+    bloc.append(cadres);
+  }
+  bloc.append(h("div", "notes", document.getElementById(`n${id}`).content.cloneNode(true)));
+  scene.append(bloc);
+  onglets.querySelectorAll("button").forEach((b, i) => b.setAttribute("aria-pressed", String(i + 1 === etat.ecran)));
+  document.querySelectorAll("#appareils button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.app === etat.apps.join(" "))));
+  document.querySelectorAll("#langues button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.l === etat.langue)));
+  echelle();
+}
+const onglets = document.getElementById("onglets");
+for (let i = 1; i <= ECRANS; i++) {
+  const b = document.createElement("button");
+  b.textContent = String(i); b.title = document.getElementById(`e${i}`).dataset.titre;
+  b.addEventListener("click", () => { etat.ecran = i; dessiner(); });
+  onglets.append(b);
+}
+document.querySelectorAll("#appareils button").forEach((b) => b.addEventListener("click", () => { etat.apps = b.dataset.app.split(" "); dessiner(); }));
+document.querySelectorAll("#langues button").forEach((b) => b.addEventListener("click", () => { etat.langue = b.dataset.l; dessiner(); }));
+document.getElementById("rejouer").addEventListener("click", () => dessiner());
+document.addEventListener("keydown", (ev) => {
+  if (ev.key === "ArrowRight" && etat.ecran < ECRANS) { etat.ecran++; dessiner(); }
+  if (ev.key === "ArrowLeft" && etat.ecran > 1) { etat.ecran--; dessiner(); }
+});
+window.addEventListener("resize", echelle);
+document.fonts.ready.then(dessiner);
+</script>
+</body>
+</html>

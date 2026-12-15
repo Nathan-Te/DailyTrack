@@ -175,6 +175,10 @@ export const FICHES_SERVEUR = [
         "sort": "videe"
       },
       {
+        "nom": "jump_campaign_runs",
+        "sort": "videe"
+      },
+      {
         "nom": "jump_levels",
         "sort": "gardee"
       }

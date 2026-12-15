@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Daily Jump — le look de Jumpy (maquette, lot MQ2)</title>
+<style>
+@font-face { font-family: "Lilita"; font-weight: 400; src: url(@@police:lilita-one-latin-400-normal@@) format("woff2"); }
+@font-face { font-family: "Archivo"; font-weight: 400; src: url(@@police:archivo-latin-400-normal@@) format("woff2"); }
+@font-face { font-family: "Archivo"; font-weight: 700; src: url(@@police:archivo-latin-700-normal@@) format("woff2"); }
+:root {
+  --jaune: #FFD23F; --jaune-ombre: #B8901C; --encre: #2A1E16; --papier: #FFF6E0; --moutarde: #E8B23A; --terre: #7A4E1E;
+  --nuit: #141026; --nuit2: #1E1838; --neon-cyan: #3FE0FF; --neon-mauve: #C77DFF; --neon-rose: #FF4FA3; --doux: #CFC6E6; --pale: #8D86A8;
+  --diamant: #4FC3DC; --or: #D9A21B; --argent: #A7A9AC; --bronze: #C07A42; --danger: #D7263D;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: #0D0B18; color: var(--papier); font-family: "Archivo", system-ui, sans-serif; }
+
+/* ---------- La barre de la maquette ---------- */
+.barre { position: sticky; top: 0; z-index: 50; display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; padding: 10px 16px; background: #0B0A14ee; border-bottom: 2px solid var(--jaune); }
+.barre h1 { margin: 0 10px 0 0; font: 400 22px/1 "Lilita"; color: var(--jaune); }
+.barre h1 small { display: block; font: 700 11px/1.3 "Archivo"; color: var(--doux); letter-spacing: .04em; text-transform: uppercase; }
+.groupe { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; }
+.groupe > span { font: 700 11px "Archivo"; color: var(--doux); text-transform: uppercase; margin-right: 4px; }
+.barre button { border: 0; color: var(--papier); background: #2A2444; padding: 6px 10px; border-radius: 6px; font: 400 15px "Lilita"; cursor: pointer; }
+.barre button[aria-pressed="true"] { background: var(--jaune); color: var(--encre); }
+main { padding: 18px 16px 60px; }
+.ecran-bloc { margin: 0 auto 40px; max-width: 1500px; }
+.ecran-bloc > h2 { font: 400 26px/1.15 "Lilita"; margin: 0 0 6px; }
+.ecran-bloc > h2 b { color: var(--jaune); margin-right: 8px; font-weight: 400; }
+.cadres { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start; }
+.cadre-legende { font: 700 12px "Archivo"; color: var(--doux); margin: 0 0 4px; text-transform: uppercase; letter-spacing: .05em; }
+.boite { overflow: hidden; border-radius: 14px; box-shadow: 0 0 0 3px #27213f, 0 10px 30px #0008; }
+.notes { margin: 12px 0 0; padding: 12px 16px; background: #17142a; border-left: 4px solid var(--jaune); border-radius: 8px; font: 400 14.5px/1.5 "Archivo"; color: var(--doux); max-width: 1440px; }
+.notes b { color: var(--papier); } .notes ul { margin: 4px 0 0; padding-left: 18px; } .notes .neuf { color: var(--jaune); } .notes .existe { color: #7BE38F; }
+.notes table { border-collapse: collapse; margin: 6px 0; font-size: 13.5px; } .notes td, .notes th { border: 1px solid #2f2950; padding: 3px 8px; text-align: right; } .notes th { color: var(--papier); } .notes td:first-child, .notes th:first-child { text-align: left; }
+body.capture .barre, body.capture .notes, body.capture .cadre-legende, body.capture .ecran-bloc > h2 { display: none; }
+body.capture main { padding: 0; } body.capture .boite { border-radius: 0; box-shadow: none; }
+
+/* ---------- Le cadre d'un écran ---------- */
+.frame { position: relative; overflow: hidden; width: 1440px; height: 900px; font-size: 16px; background: var(--nuit); user-select: none; transform-origin: 0 0; }
+.frame.tel { width: 844px; height: 390px; font-size: 8.4px; }
+.fond { position: absolute; inset: -2%; background: center / cover no-repeat; transition: transform .7s cubic-bezier(.45,0,.2,1), filter .6s; }
+.frame .fond.flou { filter: blur(2px) brightness(.55) saturate(1.2); }
+.rayures { position: absolute; inset: 0; background: repeating-linear-gradient(135deg, #0d0b1800 0 14px, #0d0b1833 14px 28px); pointer-events: none; }
+.lueur { position: absolute; inset: 0; background: radial-gradient(ellipse 38% 46% at 50% 56%, #FFD23F22, transparent 70%), radial-gradient(ellipse 60% 70% at 50% 120%, #C77DFF33, transparent 70%); pointer-events: none; }
+
+/* Le personnage (dessiné comme celui du jeu : bloc jaune, deux yeux, deux pieds) */
+.perso { position: absolute; width: 11em; height: 11em; transition: left .7s cubic-bezier(.45,0,.2,1), top .7s cubic-bezier(.45,0,.2,1), width .7s, height .7s, opacity .2s .65s; }
+.perso svg { width: 100%; height: 100%; overflow: visible; }
+.perso .corps { animation: respire 2.4s ease-in-out infinite; transform-origin: 50% 100%; }
+@keyframes respire { 50% { transform: scaleY(.96) scaleX(1.03); } }
+.perso .yeux { animation: cligne 4.2s infinite; transform-origin: 50% 40%; }
+@keyframes cligne { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(.1); } }
+.perso.saute .corps { animation: saut .8s cubic-bezier(.3,0,.3,1); }
+@keyframes saut { 0% { transform: translateY(0) scaleY(.85); } 30% { transform: translateY(-55%) scaleY(1.1); } 60% { transform: translateY(-62%); } 100% { transform: translateY(0); } }
+.socle { position: absolute; height: 2.2em; border-radius: .3em; background: linear-gradient(#3b2f6b, #251d48); box-shadow: 0 0 0 .2em #C77DFF66, 0 0 2.4em #C77DFF88, inset 0 .25em 0 #6d5bd0; transition: left .7s cubic-bezier(.45,0,.2,1), top .7s, width .7s; }
+.perso-aide { position: absolute; transform: translateX(-50%); text-align: center; font: 400 2.2em/1 "Lilita"; color: var(--papier); text-shadow: 0 .08em 0 var(--encre); transition: opacity .3s; white-space: nowrap; }
+.perso-aide small { display: block; font: 700 .42em "Archivo"; color: var(--doux); text-shadow: none; letter-spacing: .04em; }
+
+/* Médailles */
+.med { --c: var(--or); display: inline-block; flex: 0 0 auto; width: 1.3em; height: 1.3em; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff9 0 14%, transparent 15%), var(--c); box-shadow: inset 0 -.12em 0 #0004, 0 0 0 .1em var(--encre); vertical-align: -.25em; }
+.med.b { --c: var(--bronze); } .med.a { --c: var(--argent); } .med.o { --c: var(--or); }
+.med.x { border-radius: .15em; transform: rotate(45deg) scale(.86); --c: var(--diamant); background: linear-gradient(135deg, #fff 0 18%, transparent 19%), var(--c); }
+.med.vide { background: #0003; box-shadow: inset 0 0 0 .12em #fff4; }
+.cadenas { display: inline-block; width: 1.1em; height: 1.1em; vertical-align: -.15em; }
+
+/* ---------- Le menu de Jump ---------- */
+.titre { position: absolute; left: 2.2%; top: 3%; font: 400 6.6em/.82 "Lilita"; color: var(--jaune); text-shadow: .045em .045em 0 var(--encre), .09em .09em 0 #C77DFF99; transition: transform .45s cubic-bezier(.5,0,.2,1), opacity .35s; }
+.titre small { display: block; font-size: .45em; color: var(--papier); letter-spacing: .04em; }
+.tuile { position: absolute; display: flex; align-items: center; gap: 1em; padding: .9em 1.1em; border-radius: .6em; background: #1E1838e8; border: .16em solid #ffffff22; box-shadow: 0 .3em 0 #0008; transition: transform .45s cubic-bezier(.5,0,.2,1), opacity .35s; }
+.tuile .ic { flex: 0 0 3.1em; height: 3.1em; border-radius: .5em; display: grid; place-items: center; background: #ffffff14; font-size: 1.05em; }
+.tuile h3 { margin: 0; font: 400 2em/1 "Lilita"; }
+.tuile p { margin: .25em 0 0; font: 700 1em "Archivo"; color: var(--doux); }
+.tuile .fl { margin-left: auto; font: 400 1.8em "Lilita"; opacity: .7; }
+.tuile.grande { background: var(--jaune); color: var(--encre); border-color: var(--encre); box-shadow: 0 .35em 0 var(--jaune-ombre), 0 0 2.2em #FFD23F55; }
+.tuile.grande p { color: var(--encre); } .tuile.grande .ic { background: #2A1E1618; } .tuile.grande h3 { font-size: 2.6em; }
+.tuile .prog { height: .45em; border-radius: 99em; background: #2A1E1633; margin-top: .45em; width: 24em; overflow: hidden; } .tuile .prog i { display: block; height: 100%; width: 32%; background: var(--encre); }
+.tuile.t-campagne { left: 2.2%; top: 38%; width: 34%; } .tuile.t-jour { left: 2.2%; top: 53%; width: 34%; }
+.tuile.t-jour { border-color: var(--neon-cyan); box-shadow: 0 .3em 0 #0008, 0 0 1.2em #3FE0FF44; }
+.tuile.t-carnage { right: 2.2%; top: 38%; width: 27%; border-color: #D7263D88; } .tuile.t-perso { right: 2.2%; top: 51%; width: 27%; border-color: #C77DFF99; }
+.tuile.t-reglages { right: 2.2%; bottom: 3%; width: 15%; padding: .7em 1em; } .tuile.t-reglages h3 { font-size: 1.5em; } .tuile.t-reglages .ic { flex-basis: 2.3em; height: 2.3em; }
+.serie { display: inline-flex; align-items: center; gap: .3em; padding: .1em .5em; border-radius: 99em; background: #3FE0FF22; color: var(--neon-cyan); font: 700 .9em "Archivo"; margin-left: .4em; }
+.puce-neuf { position: absolute; top: -.7em; right: .8em; padding: .15em .6em; border-radius: 99em; background: var(--neon-mauve); color: var(--encre); font: 400 1em "Lilita"; transform: rotate(4deg); }
+.frame[data-vue="campagne"] .titre, .frame[data-vue="campagne"] .t-campagne, .frame[data-vue="campagne"] .t-jour { transform: translateX(-120%); opacity: 0; }
+.frame[data-vue="campagne"] .t-carnage, .frame[data-vue="campagne"] .t-perso, .frame[data-vue="campagne"] .t-reglages { transform: translateX(130%); opacity: 0; }
+.frame[data-vue="campagne"] .perso-aide { opacity: 0; }
+.clic { position: absolute; width: 4em; height: 4em; margin: -2em 0 0 -2em; border-radius: 50%; border: .3em solid var(--encre); opacity: 0; pointer-events: none; z-index: 4; }
+.clic.vu { animation: clic .7s ease-out; }
+@keyframes clic { from { opacity: 1; transform: scale(.3); } to { opacity: 0; transform: scale(1.6); } }
+
+/* ---------- Repris de la campagne (MQ1) ---------- */
+.pan { position: absolute; transition: transform .5s cubic-bezier(.2,.9,.25,1) .08s, opacity .35s .08s; }
+.verre { background: #1A1530ee; border: .14em solid #ffffff1c; border-radius: .7em; box-shadow: 0 .3em 0 #0008; }
+.entete { display: flex; align-items: center; gap: 1em; }
+.retour { flex: 0 0 auto; width: 2.8em; height: 2.8em; border-radius: .5em; display: grid; place-items: center; background: var(--papier); color: var(--encre); font: 400 2em/1 "Lilita"; box-shadow: 0 .15em 0 var(--terre); }
+.entete h2 { margin: 0; font: 400 2.7em/1 "Lilita"; color: var(--jaune); text-shadow: .05em .05em 0 var(--encre); }
+.compte { margin-left: auto; text-align: right; }
+.compte .chiffre { font: 400 2em/1 "Lilita"; } .compte .chiffre small { font: 700 .5em "Archivo"; color: var(--doux); }
+.compte .barre-p { width: 13em; height: .5em; border-radius: 99em; background: #0006; margin: .35em 0 .3em auto; overflow: hidden; } .compte .barre-p i { display: block; height: 100%; background: linear-gradient(90deg, var(--jaune), var(--neon-cyan)); }
+.compte .meds { display: flex; gap: .7em; justify-content: flex-end; font: 700 1em "Archivo"; color: var(--doux); } .compte .meds span { display: inline-flex; gap: .3em; align-items: center; } .compte .meds .med { font-size: .85em; }
+/* ---------- Ajouts du lot MQ2 ---------- */
+.fond-neon { background-image: url(@@img:fond-neon@@); } .fond-foret { background-image: url(@@img:fond-foret@@); } .fond-usine { background-image: url(@@img:fond-usine@@); }
+.fond-glace { background-image: url(@@img:fond-glace@@); } .fond-nuit { background-image: url(@@img:fond-nuit@@); }
+.fond-neon, .fond-foret, .fond-usine, .fond-glace, .fond-nuit { background-repeat: no-repeat; background-position: center; background-size: cover; }
+.etats { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
+.etats button { border: 0; color: var(--papier); background: #2A2444; padding: 5px 10px; border-radius: 6px; font: 400 15px "Lilita"; cursor: pointer; }
+.etats button[aria-pressed="true"] { background: var(--papier); color: var(--encre); }
+.acteur { position: absolute; left: 0; top: 0; transform-origin: 50% 95%; pointer-events: none; will-change: transform; }
+.acteur svg { width: 100%; height: 100%; overflow: visible; display: block; }
+.cv-fx { position: absolute; left: 0; top: 0; pointer-events: none; }
+.puce { display: inline-block; padding: .05em .55em; border-radius: 99em; background: #ffffff1c; font: 700 .8em "Archivo"; color: var(--doux); text-transform: uppercase; letter-spacing: .05em; }
+.puce.mauve { background: var(--neon-mauve); color: var(--encre); } .puce.jaune { background: var(--jaune); color: var(--encre); }
+.bouton { display: inline-flex; align-items: center; justify-content: center; gap: .4em; padding: .3em .9em; border-radius: .45em; background: #2A2444; color: var(--papier); font: 400 1.5em/1.1 "Lilita"; border: .12em solid #ffffff22; box-shadow: 0 .18em 0 #0008; cursor: pointer; }
+.bouton.fort { background: var(--jaune); color: var(--encre); border-color: var(--encre); box-shadow: 0 .2em 0 var(--terre); }
+.bouton.petit { font-size: 1.15em; padding: .22em .7em; }
+.bouton:active { transform: translateY(.1em); }
+
+/* ----- L'écran Look ----- */
+.l-haut { left: 2.2%; right: 2.2%; top: 3%; padding: .7em 1.1em; display: flex; align-items: center; gap: 1em; }
+.l-haut .compte { margin-left: auto; }
+.l-scene { position: absolute; left: 2.2%; top: 16%; bottom: 3%; width: 35%; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; }
+.l-scene .nomobjet { font: 400 2.4em/1 "Lilita"; text-shadow: 0 .08em 0 var(--encre); margin-bottom: .15em; text-align: center; }
+.l-scene .sous { font: 700 1.05em "Archivo"; color: var(--doux); margin-bottom: .6em; text-align: center; }
+.l-scene .rangee { display: flex; gap: .5em; }
+.l-panneau { left: 39.5%; right: 2.2%; top: 16%; bottom: 3%; padding: .8em; display: flex; flex-direction: column; gap: .7em; }
+.onglets-cat { display: grid; grid-template-columns: repeat(6, 1fr); gap: .45em; }
+.onglet-cat { display: flex; flex-direction: column; align-items: center; gap: .1em; padding: .35em .2em .3em; border-radius: .5em; background: #0004; border: .14em solid #0000; cursor: pointer; font: 400 1.35em/1.05 "Lilita"; color: var(--doux); }
+.onglet-cat small { font: 700 .62em "Archivo"; color: var(--pale); } .onglet-cat svg { width: 2.3em; height: 2.3em; }
+.onglet-cat.sel { background: #FFD23F1f; border-color: var(--jaune); color: var(--papier); }
+.grille { display: grid; grid-template-columns: repeat(var(--cols, 5), 1fr); gap: .55em; flex: 1; align-content: start; overflow: hidden; }
+.tel .grille { --cols: 6; gap: .4em; }
+.objet { position: relative; border-radius: .55em; background: #261F45; border: .16em solid #ffffff1a; padding: .35em .35em .45em; text-align: center; cursor: pointer; display: flex; flex-direction: column; gap: .2em; }
+.objet .vig { height: 5.2em; display: grid; place-items: center; border-radius: .4em; background: #0003; overflow: hidden; }
+.objet .vig svg { height: 4.6em; width: auto; } .objet .vig canvas { height: 100%; width: 100%; object-fit: contain; }
+.objet .nm { font: 700 1.02em/1.1 "Archivo"; } .objet .et { font: 700 .82em/1.15 "Archivo"; color: var(--pale); min-height: 2.3em; display: flex; align-items: center; justify-content: center; gap: .3em; }
+.objet.equipe { border-color: var(--jaune); background: #3a3320; } .objet.equipe .et { color: var(--jaune); }
+.objet.verrou .vig { filter: grayscale(.9) brightness(.55); } .objet.verrou .nm { color: var(--pale); }
+.objet.sel { outline: .2em solid var(--neon-cyan); outline-offset: .12em; }
+.objet .neuf { position: absolute; top: -.5em; right: -.2em; padding: .05em .45em; border-radius: 99em; background: var(--neon-mauve); color: var(--encre); font: 400 .95em "Lilita"; transform: rotate(5deg); z-index: 2; }
+.objet .cad { position: absolute; top: .25em; right: .3em; z-index: 2; width: 1.3em; height: 1.3em; color: #fff; opacity: .9; }
+.detail-bas { display: flex; align-items: center; gap: 1em; padding: .55em .8em; border-radius: .55em; background: #0005; }
+.detail-bas .tx { flex: 1; } .detail-bas h4 { margin: 0; font: 400 1.7em/1 "Lilita"; } .detail-bas p { margin: .15em 0 0; font: 700 1.1em/1.25 "Archivo"; color: var(--doux); }
+.detail-bas .jauge { height: .5em; border-radius: 99em; background: #0006; margin-top: .4em; overflow: hidden; max-width: 22em; } .detail-bas .jauge i { display: block; height: 100%; background: linear-gradient(90deg, var(--jaune), var(--neon-cyan)); }
+.tel .l-haut { padding: .45em .8em; } .tel .l-scene { top: 18%; } .tel .l-panneau { top: 18%; padding: .55em; gap: .45em; } .tel .objet .vig { height: 4.3em; } .tel .objet .vig svg { height: 3.8em; } .tel .objet .et { min-height: 0; } .tel .detail-bas { padding: .4em .6em; } .tel .onglet-cat { font-size: 1.2em; padding: .25em .1em; } .tel .onglet-cat small { display: none; }
+.tel .l-scene .nomobjet { font-size: 2em; }
+
+/* ----- Le déblocage à l'arrivée ----- */
+.carte-arr { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 46em; padding: 1.2em 1.5em 1.4em; border-radius: .8em; background: #1A1530f4; border: .16em solid #ffffff26; box-shadow: 0 .45em 0 #0009, 0 0 3em #C77DFF44; }
+.carte-arr .tete { display: flex; align-items: center; gap: .9em; }
+.carte-arr .tete h2 { margin: 0; font: 400 2.5em/1 "Lilita"; color: var(--jaune); text-shadow: .05em .05em 0 var(--encre); }
+.carte-arr .tete .t { margin-left: auto; font: 400 2.8em/1 "Lilita"; } .carte-arr .tete .t small { display: block; font: 700 .3em "Archivo"; color: var(--neon-cyan); text-align: right; }
+.nouveau { display: flex; gap: 1.3em; align-items: center; margin-top: 1em; padding: .9em 1.1em; border-radius: .7em; background: linear-gradient(120deg, #C77DFF33, #3FE0FF22); border: .14em solid var(--neon-mauve); position: relative; }
+.nouveau .vit { position: relative; flex: 0 0 11em; height: 11em; border-radius: .6em; background: #0005; overflow: hidden; }
+.nouveau h3 { margin: .2em 0 0; font: 400 2.6em/1 "Lilita"; } .nouveau p { margin: .25em 0 0; font: 700 1.15em/1.3 "Archivo"; color: var(--doux); }
+.nouveau .actions { display: flex; gap: .6em; margin-top: .8em; flex-wrap: wrap; }
+.nouveau .brillant { position: absolute; inset: -.14em; border-radius: .7em; box-shadow: 0 0 1.6em #C77DFF99, inset 0 0 1.2em #C77DFF44; animation: halo 1.8s ease-in-out infinite; pointer-events: none; } @keyframes halo { 50% { opacity: .45; } }
+.autres-objets { margin-top: .7em; font: 700 1.05em "Archivo"; color: var(--doux); display: flex; align-items: center; gap: .6em; }
+.autres-objets .mini { width: 2.6em; height: 2.6em; border-radius: .4em; background: #0004; display: grid; place-items: center; } .autres-objets .mini svg { height: 2.3em; width: auto; }
+.tel .carte-arr { width: 62em; padding: .8em 1.1em 1em; } .tel .nouveau { padding: .6em .8em; margin-top: .6em; } .tel .nouveau .vit { flex-basis: 8em; height: 8em; } .tel .nouveau h3 { font-size: 2.2em; } .tel .carte-arr .tete h2 { font-size: 2em; } .tel .carte-arr .tete .t { font-size: 2.2em; }
+
+/* ----- En course ----- */
+.hud-niv { position: absolute; left: 2.2%; top: 3%; padding: .45em .8em; border-radius: .5em; background: #1A1530cc; }
+.hud-niv small { display: block; font: 700 .85em "Archivo"; color: var(--doux); text-transform: uppercase; } .hud-niv b { font: 400 1.7em/1 "Lilita"; }
+.fantome-fixe { position: absolute; transform-origin: 50% 95%; } .fantome-fixe .et { position: absolute; left: 50%; bottom: 105%; transform: translateX(-50%); white-space: nowrap; padding: .1em .45em; border-radius: .3em; background: #0d0b18cc; font: 700 .95em "Archivo"; color: var(--c); }
+.planche { display: grid; grid-template-columns: 7.5em repeat(5, 1fr); gap: 4px; max-width: 1100px; margin-top: 10px; } .planche .ent { font: 700 12px "Archivo"; color: var(--doux); display: flex; align-items: center; } .planche .cel { position: relative; height: 84px; border-radius: 6px; overflow: hidden; }
+.planche .cel > span { position: absolute; display: block; }
+.planche .cel .p1 { left: 14%; top: 18px; width: 52px; } .planche .cel .p2 { left: 62%; top: 40px; width: 31px; }
+.planche .cel .p1 svg, .planche .cel .p2 svg { width: 100%; height: auto; display: block; overflow: visible; }
+
+/* ----- Pages (catalogue, table) ----- */
+.page { max-width: 1440px; margin: 0 auto; }
+.cartes-cat { display: grid; grid-template-columns: repeat(auto-fill, minmax(430px, 1fr)); gap: 14px; }
+.carte-cat { background: #17142a; border-radius: 12px; padding: 12px 14px; border: 2px solid #2f2950; }
+.carte-cat h3 { margin: 0 0 6px; font: 400 24px/1 "Lilita"; color: var(--jaune); } .carte-cat h3 small { font: 700 13px "Archivo"; color: var(--doux); margin-left: 8px; }
+.carte-cat .vigs { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; } .carte-cat .v { width: 72px; text-align: center; font: 700 11px/1.1 "Archivo"; color: var(--doux); } .carte-cat .v .vig { height: 56px; border-radius: 6px; background: #0004; display: grid; place-items: center; margin-bottom: 3px; } .carte-cat .v .vig svg { height: 50px; width: auto; } .carte-cat .v .vig { overflow: hidden; } .carte-cat .v .vig canvas { height: 100%; width: 100%; object-fit: contain; }
+.carte-cat p { margin: 5px 0 0; font: 400 14px/1.4 "Archivo"; color: var(--doux); } .carte-cat p b { color: var(--papier); }
+.tailles { display: flex; align-items: flex-end; gap: 14px; margin: 6px 0; padding: 8px; border-radius: 8px; background: linear-gradient(#141026, #1E1838); } .tailles figure { margin: 0; text-align: center; font: 700 11px "Archivo"; color: var(--doux); } .tailles svg { display: block; margin: 0 auto 3px; overflow: visible; }
+.table-d { border-collapse: collapse; width: 100%; font: 400 14px/1.3 "Archivo"; } .table-d th, .table-d td { border-bottom: 1px solid #2f2950; padding: 4px 8px; text-align: left; vertical-align: middle; } .table-d th { color: var(--doux); font: 700 12px "Archivo"; text-transform: uppercase; letter-spacing: .05em; position: sticky; top: 52px; background: #0D0B18; }
+.table-d td.vg { width: 54px; } .table-d td.vg .vig { height: 40px; width: 52px; display: grid; place-items: center; border-radius: 5px; background: #0004; } .table-d td.vg svg { height: 36px; width: auto; } .table-d td.vg .vig { overflow: hidden; } .table-d td.vg canvas { height: 100%; width: 100%; object-fit: contain; }
+.table-d tr.grp td { background: #1c1832; color: var(--jaune); font: 400 18px "Lilita"; padding: 6px 8px; } .table-d .en { color: var(--pale); } .table-d td.n { text-align: right; font-family: "Lilita"; font-size: 17px; color: var(--papier); }
+.frise { position: relative; height: 92px; margin: 6px 0 22px; background: #17142a; border-radius: 8px; border: 2px solid #2f2950; } .frise .axe { position: absolute; left: 24px; right: 24px; bottom: 26px; height: 4px; background: #3a3366; border-radius: 4px; } .frise .tic { position: absolute; bottom: 14px; transform: translateX(-50%); font: 700 11px "Archivo"; color: var(--pale); } .frise .pt { overflow: hidden; position: absolute; bottom: 32px; transform: translateX(-50%); width: 38px; height: 38px; border-radius: 6px; background: #0005; display: grid; place-items: center; border: 2px solid var(--c, #fff3); } .frise .pt svg { height: 32px; width: auto; } .frise .pt canvas { height: 100%; width: 100%; object-fit: contain; }
+.frise .monde-b { position: absolute; bottom: 24px; width: 2px; height: 10px; background: var(--jaune); }
+h3.s { font: 400 24px "Lilita"; color: var(--jaune); margin: 22px 0 4px; } .matrice { border-collapse: collapse; font: 700 14px "Archivo"; } .matrice td, .matrice th { border: 1px solid #2f2950; padding: 4px 12px; text-align: center; } .matrice th { color: var(--doux); }
+</style>
+</head>
+<body>
+<header class="barre">
+  <h1>Daily Jump <small>Le look de Jumpy — maquette du lot MQ2</small></h1>
+  <div class="groupe" id="onglets"><span>Écran</span></div>
+  <div class="groupe" id="appareils"><span>Vue</span><button data-app="pc tel" aria-pressed="true">Les deux</button><button data-app="pc">Ordinateur</button><button data-app="tel">Téléphone</button></div>
+  <div class="groupe" id="langues"><span>Langue du jeu</span><button data-l="en" aria-pressed="true">EN</button><button data-l="fr">FR</button></div>
+  <div class="groupe"><button id="rejouer">↻ Rejouer les animations</button></div>
+</header>
+<main id="scene"></main>
+
+<template id="e1" data-titre="Ce qui se personnalise : six catégories, 34 objets à gagner" data-sorte="catalogue"></template>
+<template id="e2" data-titre="Le menu : la tuile Look, et le héros qui porte son look" data-sorte="menu"></template>
+<template id="e3" data-titre="L'écran Look : on essaie tout, on garde ce qu'on a gagné" data-sorte="look"></template>
+<template id="e4" data-titre="Le moment du déblocage : à l'arrivée, avec « Try it »" data-sorte="deblocage" data-etats="chapeau,corps,trainee,mort,deux"></template>
+<template id="e5" data-titre="Le look en course : cinq thèmes, et chez les autres" data-sorte="course" data-etats="foret,glace,neon,nuit,usine,autres"></template>
+<template id="e6" data-titre="La table des déblocages : 34 objets sur 40 niveaux, les médailles et le défi du jour" data-sorte="table"></template>
+
+<template id="n1">
+  <b class="neuf">Ce qui se personnalise</b> — <b>six catégories</b>, choisies pour <b>rester lisibles à la taille du personnage en course</b> : <b>37 px</b> de large sur un écran de 1600 px, <b>≈ 22 px (13 tuiles de haut au lieu de 18)</b> sur un téléphone en paysage (844 px). Les rangées « taille réelle » des cartes ci-dessus montrent Jumpy aux deux tailles.
+  <ul>
+    <li><b>Ce qui se lit à 22 px</b> : la <b>couleur du corps</b> (la plus grande surface), la <b>silhouette au-dessus de la tête</b> (chapeaux : oreilles, antenne, haut-de-forme se reconnaissent), une <b>bande noire</b> (lunettes) ou un <b>grand œil</b> (cyclope). Les détails fins (étoiles dans les yeux, pompon) se perdent à 22 px mais ne gênent jamais : ils ne servent que dans le menu, l'écran Look et l'arrivée.</li>
+    <li><b>Ce qui ne se personnalise pas</b> : la taille, la boîte de collision (<b>l'affichage seul change</b> : <code>jump-sim</code>, golden, rediffusions et jours figés ne bougent pas, comme <code>fx.ts</code>), les <b>pieds</b> (ils disent où le personnage touche le sol), le <b>rouge des dangers</b>, le <b>jaune de départ</b> (il reste le look par défaut). Pas de tenue complète, pas de forme de corps : la <b>silhouette carrée</b> est l'identité de Jumpy et ce que le joueur juge pour sauter.</li>
+    <li><b>Contrainte du lot 9 levée avec garde-fous</b> : jusqu'ici « personnage jaune dans tous les thèmes ». Le jaune reste le départ ; les sept autres couleurs passent un <b>contraste ≥ 3:1</b> sur chaque plan de chaque thème (<b>mesuré ici : ≥ 5:1</b>, 20 points relevés sur les captures) et <b>aucune n'est rouge</b> (teinte ≥ 25° du rouge des dangers, ou saturation ≤ 0,5 : le rose passe à 0,44). À fixer par un test comme <code>voieLente.test.ts</code>.</li>
+    <li><b>Aucun achat</b>, tout se gagne en jouant ; <b>rien ne se reperd</b> (un objet de série garde le <i>record</i> de série). <b>Jamais choquant</b> : pas de sang, pas de crâne, pas de regard menaçant ; l'effet de mort reste cartoon (pixels, nuage, bulles, étoiles, fantôme).</li>
+  </ul>
+</template>
+<template id="n2">
+  <b class="neuf">La tuile Look</b> arrive dans le menu de MQ1 (« Look : accessoires gagnés dans la campagne ») : <b>« 12 / 34 objets »</b> et la pastille <b>Nouveau !</b> tant qu'un objet gagné n'a pas été vu. <b>Le héros du menu porte déjà le look choisi</b> : un toucher le fait sauter, <b>avec sa traînée</b> (c'est le premier endroit où l'on voit ce qu'on a gagné). Le personnage du tutoriel et de la fin du tutoriel le porte aussi.
+  <ul><li>Le tutoriel fini offre <b>la Casquette</b> : dès la première minute, la tuile Look a quelque chose à montrer.</li><li>La tuile reste entre Carnage et Réglages, à droite ; ordre à la manette : Campagne → Défi du jour → Carnage → Look → Réglages.</li></ul>
+</template>
+<template id="n3">
+  <b class="neuf">L'écran Look</b> (interactif : cliquer une catégorie, un objet, les boutons Saut / Mort / Arrivée). <b>Jumpy au centre-gauche qui saute avec son look</b> ; à droite les <b>six catégories</b> et la grille des objets : <b>équipé</b> (cadre jaune, ✓), <b>gagné</b>, <b>à gagner</b> (grisé, cadenas, <b>la condition</b> : « Finish World 2 », « 5 Diamonds », « 7-day streak », avec la jauge).
+  <ul>
+    <li><b>On peut essayer un objet qu'on n'a pas</b> (cliquer un objet grisé : « Preview ») — c'est ce qui donne envie ; seul un objet gagné s'équipe.</li>
+    <li>Les trois boutons sous le héros rejouent <b>la traînée de saut, l'effet de mort et l'effet d'arrivée</b> du look essayé : on voit ce qu'on équipe sans lancer de niveau.</li>
+    <li>Retour : ‹, B, Retour arrière, glisser (jamais Échap, règle de CrazyGames). Manette : la grille se parcourt aux flèches, A équipe, Y essaie.</li>
+  </ul>
+</template>
+<template id="n4">
+  <b class="neuf">Le déblocage</b> : <b>sur l'écran d'arrivée</b>, sous le temps, une carte <b>« Nouvel objet »</b> avec Jumpy qui le porte, le nom, la raison (« World 1 finished ») et <b>Try it</b> : le personnage saute avec l'objet (et sa traînée, sa mort ou son arrivée si c'est un effet) ; le bouton devient <b>Equip</b>. <b>Continue</b> reprend l'arrivée normale : rien n'oblige à regarder, <b>le recommencer instantané reste sacré</b>.
+  <ul>
+    <li>États (boutons au-dessus) : un chapeau, une couleur, une traînée, un effet de mort, <b>deux objets d'un coup</b> (le premier en grand, le second en ligne).</li>
+    <li>Pour le lot : l'arrivée sait déjà calculer la progression à l'envoi ; elle compare <b>avant / après</b> (comme <code>nouvellesVoitures</code> de Track) pour sortir les objets gagnés par cette course.</li>
+  </ul>
+</template>
+<template id="n5">
+  <b class="neuf">Le look en course</b>, sur les captures du vrai jeu (le personnage d'origine est retiré de l'image), <b>à la taille réelle</b> : on voit une boucle saut → mort → arrivée avec <b>un look différent par thème</b> (Rose + casquette en Forêt, Os + bonnet en Glace, Aurore + couronne en Néon…) pour les cas les plus durs. Boutons d'état : les cinq thèmes, puis « Chez les autres ».
+  <ul>
+    <li><b>Lisibilité</b> : en dessous, la planche <b>8 couleurs × 5 thèmes</b>, à 37 px et à 22 px ; contraste mesuré ≥ 5:1 partout. Point d'attention à mesurer par test : le Citron vert contre le liseré vert clair de la Forêt (une couleur proche d'un décor, mais pas d'un danger).</li>
+    <li><b>Chez les autres</b> (dernier état) : <b>les fantômes des médailles restent neutres</b> (le jaune d'origine teinté de leur médaille : la teinte doit se lire) ; <b>le fantôme d'un joueur</b> (n° 1 du jour, le tien) montre <b>sa couleur et son chapeau</b>, en translucide ; <b>jamais ses effets</b> (bruit visuel et coût). Un look vient du serveur comme la voiture de Track : une donnée à part, validée contre les déblocages, jamais dans la rediffusion.</li>
+  </ul>
+</template>
+<template id="n6">
+  <b class="neuf">34 objets, trois sources</b> : <b>15 par la campagne</b> (un par monde fini et un tous les 2 à 4 niveaux, <b>un objet du thème à chaque fin de monde</b> : Pousse / Bonnet / Antenne / Oreilles de chat / Lunettes), <b>8 par les médailles</b> (Or, puis Diamant), <b>10 par le défi du jour</b> (série et jours joués), <b>1 par les chutes</b>. Une première session donne <b>trois objets</b> (tutoriel, niveaux 3 et 5) ; un joueur du défi du jour seul en a <b>quatre en 7 jours (Confettis, Os, Feuilles, Anneaux)</b>.
+</template>
+
+<script>
+"use strict";
+const params = new URLSearchParams(location.search);
+const etat = {
+  ecran: Number(params.get("ecran") || 1), apps: (params.get("vue") || "pc tel").split(" "), langue: params.get("langue") || "en",
+  cat: params.get("cat") || "chapeau", sel: params.get("sel") || null, deblocage: params.get("etat") && Number(params.get("ecran")) === 4 ? params.get("etat") : "chapeau",
+  course: params.get("etat") && Number(params.get("ecran")) === 5 ? params.get("etat") : "neon", avance: Number(params.get("avance") || 0), mode: params.get("mode") || "auto", essai: params.get("essai") === "1",
+  look: { corps: "menthe", yeux: "contents", chapeau: "casquette", trainee: "etincelles", mort: "pixels", arrivee: "confettis" },
+};
+if (params.get("look")) { const [a, b, c, d, e, f] = params.get("look").split("."); etat.look = { corps: a, yeux: b, chapeau: c, trainee: d, mort: e, arrivee: f }; }
+if (params.has("capture")) document.body.classList.add("capture");
+const ECRANS = 6, minuteurs = [], acteurs = [];
+const scene = document.getElementById("scene");
+const ENC = "#2A1E16";
+
+function h(tag, cls, ...enfants) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  for (const k of enfants.flat()) if (k !== null && k !== undefined && k !== false) e.append(k);
+  return e;
+}
+function T(en, fr) { const s = h("span"); s.dataset.en = en; s.dataset.fr = fr; s.textContent = etat.langue === "fr" ? fr : en; return s; }
+const txt = (en, fr) => (etat.langue === "fr" ? fr : en);
+const NS = "http://www.w3.org/2000/svg";
+function svg(tag, attrs, ...enfants) { const e = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(attrs ?? {})) e.setAttribute(k, v); e.append(...enfants); return e; }
+const fT = (s) => (etat.langue === "fr" ? s.toFixed(2).replace(".", ",") : s.toFixed(2));
+function med(k) { return h("span", `med ${k ?? "vide"}`); }
+function cadenas() { return svg("svg", { viewBox: "0 0 24 24", class: "cadenas" }, svg("path", { fill: "currentColor", d: "M7 10V7a5 5 0 0 1 10 0v3h1.5v11h-13V10zm2 0h6V7a3 3 0 0 0-6 0z" })); }
+const coche = () => svg("svg", { viewBox: "0 0 24 24", class: "cad" }, svg("circle", { cx: 12, cy: 12, r: 11, fill: "#FFD23F" }), svg("path", { d: "M6.5 12.5l4 4 7-8", fill: "none", stroke: ENC, "stroke-width": 3, "stroke-linecap": "round", "stroke-linejoin": "round" }));
+
+/* ---------- Les données : 6 catégories, 34 objets à gagner + 6 de départ ---------- */
+const CATS = [
+  { id: "corps", nom: ["Color", "Couleur"], ex: "Couleur du corps" }, { id: "yeux", nom: ["Eyes", "Yeux"], ex: "Yeux" }, { id: "chapeau", nom: ["Hat", "Chapeau"], ex: "Chapeaux" },
+  { id: "trainee", nom: ["Trail", "Traînée"], ex: "Traînée de saut" }, { id: "mort", nom: ["Death", "Mort"], ex: "Effet de mort" }, { id: "arrivee", nom: ["Finish", "Arrivée"], ex: "Effet d'arrivée" },
+];
+const COULEURS = { jaune: "#FFD23F", menthe: "#5EE2A0", ciel: "#55BFFF", lilas: "#C3A0FF", rose: "#FF8EC8", os: "#F1ECE0", citron: "#B5EC3A", aurore: "aurore" };
+const AURORE = ["#5EE2A0", "#55BFFF", "#C3A0FF", "#FF8EC8"];
+const PASTEL = ["#5EE2A0", "#55BFFF", "#C3A0FF", "#FF8EC8", "#F1ECE0", "#B5EC3A", "#FFD23F"];
+const I = (id, cat, en, fr, cond) => ({ id, cat, nom: [en, fr], cond });
+const ITEMS = [
+  I("jaune", "corps", "Yellow", "Jaune", { t: "depart" }), I("classiques", "yeux", "Classic", "Classiques", { t: "depart" }), I("aucun", "chapeau", "No hat", "Sans chapeau", { t: "depart" }),
+  I("poussiere", "trainee", "Dust", "Poussière", { t: "depart" }), I("pixels", "mort", "Pixels", "Pixels", { t: "depart" }), I("eclat", "arrivee", "Burst", "Éclat", { t: "depart" }),
+  // La campagne (15)
+  I("casquette", "chapeau", "Cap", "Casquette", { t: "tuto" }), I("ronds", "yeux", "Round eyes", "Yeux ronds", { t: "niveaux", n: 3 }), I("menthe", "corps", "Mint", "Menthe", { t: "niveaux", n: 5 }),
+  I("pousse", "chapeau", "Sprout", "Pousse", { t: "monde", n: 1 }), I("etincelles", "trainee", "Sparks", "Étincelles", { t: "niveaux", n: 10 }), I("ciel", "corps", "Sky", "Ciel", { t: "niveaux", n: 13 }),
+  I("bonnet", "chapeau", "Beanie", "Bonnet", { t: "monde", n: 2 }), I("flocons", "trainee", "Snowflakes", "Flocons", { t: "niveaux", n: 19 }), I("poof", "mort", "Poof", "Nuage", { t: "niveaux", n: 22 }),
+  I("antenne", "chapeau", "Antenna", "Antenne", { t: "monde", n: 3 }), I("notes", "trainee", "Notes", "Notes", { t: "niveaux", n: 27 }), I("lilas", "corps", "Lilac", "Lilas", { t: "niveaux", n: 30 }),
+  I("chat", "chapeau", "Cat ears", "Oreilles de chat", { t: "monde", n: 4 }), I("bulles", "mort", "Bubbles", "Bulles", { t: "niveaux", n: 36 }), I("lunettes", "yeux", "Shades", "Lunettes noires", { t: "monde", n: 5 }),
+  // Les médailles (8)
+  I("contents", "yeux", "Happy eyes", "Yeux contents", { t: "or", n: 3 }), I("fete", "chapeau", "Party hat", "Chapeau de fête", { t: "or", n: 8 }), I("rose", "corps", "Pink", "Rose", { t: "or", n: 15 }),
+  I("fleurs", "arrivee", "Flowers", "Fleurs", { t: "or", n: 24 }), I("halo", "chapeau", "Halo", "Auréole", { t: "diamant", n: 1 }), I("etoilesM", "mort", "Stars", "Étoiles", { t: "diamant", n: 5 }),
+  I("couronne", "chapeau", "Crown", "Couronne", { t: "diamant", n: 12 }), I("aurore", "corps", "Aurora", "Aurore", { t: "diamant", n: 25 }),
+  // Le défi du jour (10) et les chutes (1)
+  I("confettis", "arrivee", "Confetti", "Confettis", { t: "premiere" }), I("os", "corps", "Bone", "Os", { t: "serie", n: 3 }), I("feuilles", "trainee", "Leaves", "Feuilles", { t: "jours", n: 5 }),
+  I("citron", "corps", "Lime", "Citron vert", { t: "jours", n: 10 }), I("anneaux", "arrivee", "Rings", "Anneaux", { t: "serie", n: 7 }), I("etoilesY", "yeux", "Star eyes", "Yeux étoilés", { t: "serie", n: 14 }),
+  I("cyclope", "yeux", "Cyclops", "Cyclope", { t: "jours", n: 25 }), I("feux", "arrivee", "Fireworks", "Feu d'artifice", { t: "serie", n: 30 }), I("haut", "chapeau", "Top hat", "Haut-de-forme", { t: "jours", n: 60 }),
+  I("prisme", "trainee", "Prism", "Prisme", { t: "jours", n: 100 }), I("fantome", "mort", "Ghost", "Fantôme", { t: "morts", n: 250 }),
+];
+const PAR_ID = Object.fromEntries(ITEMS.map((i) => [i.id, i]));
+const SOURCE = { depart: "depart", tuto: "campagne", niveaux: "campagne", monde: "campagne", or: "medailles", diamant: "medailles", premiere: "jour", serie: "jour", jours: "jour", morts: "autre" };
+const NOM_SOURCE = { depart: ["Starting look", "Départ"], campagne: ["Campaign", "Campagne"], medailles: ["Medals", "Médailles"], jour: ["Daily challenge", "Défi du jour"], autre: ["Falls", "Chutes"] };
+// La progression fictive du joueur de la maquette (jamais perdue : la série est le RECORD de série).
+const PROGRES = { tuto: true, niveaux: 14, or: 4, diamant: 1, jours: 11, serie: 4, premiere: true, morts: 180 };
+const NEUFS = ["ciel", "citron"];
+const MONDES_NOMS = ["Green Hollow", "Frost Line", "Iron Works", "Dark Hours", "Neon City"];
+const MONDES_FR = ["Bois Vert", "Ligne de Givre", "Les Forges", "Heures Noires", "Ville Néon"];
+function avancement(it) {
+  const c = it.cond;
+  if (c.t === "depart") return null;
+  if (c.t === "tuto") return { fait: PROGRES.tuto ? 1 : 0, n: 1 };
+  if (c.t === "premiere") return { fait: PROGRES.premiere ? 1 : 0, n: 1 };
+  const cle = c.t === "monde" ? "niveaux" : c.t;
+  return { fait: Math.min(PROGRES[cle], c.t === "monde" ? 8 * c.n : c.n), n: c.t === "monde" ? 8 * c.n : c.n };
+}
+const possede = (it) => { const a = avancement(it); return !a || a.fait >= a.n; };
+function condition(it) {
+  const c = it.cond, n = c.n;
+  switch (c.t) {
+    case "depart": return txt("Starting look", "Look de départ");
+    case "tuto": return txt("Finish the tutorial", "Finir le tutoriel");
+    case "niveaux": return txt(`Finish ${n} campaign levels`, `Finir ${n} niveaux de la campagne`);
+    case "monde": return txt(`Finish World ${n} · ${MONDES_NOMS[n - 1]}`, `Finir le monde ${n} · ${MONDES_FR[n - 1]}`);
+    case "or": return txt(`${n} Gold medals or better`, `${n} médailles d'or ou mieux`);
+    case "diamant": return txt(n === 1 ? "1 Diamond" : `${n} Diamonds`, n === 1 ? "1 Diamant" : `${n} Diamants`);
+    case "premiere": return txt("Finish your first daily challenge", "Finir ton premier défi du jour");
+    case "serie": return txt(`${n}-day streak`, `Série de ${n} jours`);
+    case "jours": return txt(`Play ${n} daily challenges`, `Jouer ${n} défis du jour`);
+    case "morts": return txt(`Fall ${n} times`, `Tomber ${n} fois`);
+  }
+}
+const nomObjet = (it) => it.nom[etat.langue === "fr" ? 1 : 0];
+const nomCat = (id) => CATS.find((c) => c.id === id).nom[etat.langue === "fr" ? 1 : 0];
+
+/* ---------- Le personnage : le bloc du jeu (deux yeux, deux pieds) + son look ---------- */
+const ombre = (hex, k = 0.72) => "#" + [1, 3, 5].map((i) => Math.round(parseInt(hex.slice(i, i + 2), 16) * k).toString(16).padStart(2, "0")).join("");
+const etoile5 = (cx, cy, R) => Array.from({ length: 10 }, (_, i) => { const a = -Math.PI / 2 + (i * Math.PI) / 5, r = i % 2 ? R * 0.45 : R; return `${(cx + Math.cos(a) * r).toFixed(1)},${(cy + Math.sin(a) * r).toFixed(1)}`; }).join(" ");
+const R = (x, y, w, hh, fill, extra = {}) => svg("rect", { x, y, width: w, height: hh, fill, ...extra });
+const P = (d, fill, extra = {}) => svg("path", { d, fill, stroke: ENC, "stroke-width": 1.2, "stroke-linejoin": "round", ...extra });
+const C = (cx, cy, r, fill, extra = {}) => svg("circle", { cx, cy, r, fill, ...extra });
+const NOIR = "#14121c";
+const YEUX = {
+  classiques: () => [R(11, 13, 7, 10, "#fff"), R(23, 13, 7, 10, "#fff"), R(14, 15, 3, 7, NOIR), R(26, 15, 3, 7, NOIR)],
+  ronds: () => [C(14.5, 18, 5.4, "#fff"), C(26.5, 18, 5.4, "#fff"), C(15.8, 18.6, 2.5, NOIR), C(27.8, 18.6, 2.5, NOIR)],
+  contents: () => [svg("path", { d: "M9.5 21 Q14 12.5 18.5 21", fill: "none", stroke: NOIR, "stroke-width": 2.8, "stroke-linecap": "round" }), svg("path", { d: "M22.5 21 Q27 12.5 31.5 21", fill: "none", stroke: NOIR, "stroke-width": 2.8, "stroke-linecap": "round" })],
+  lunettes: () => [R(7, 13, 26, 9, NOIR, { rx: 2 }), R(9, 15, 7, 1.8, "#ffffff99"), R(22, 15, 7, 1.8, "#ffffff99"), R(5, 15, 3, 2.5, NOIR), R(32, 15, 3, 2.5, NOIR)],
+  cyclope: () => [R(12, 10, 16, 16, "#fff", { rx: 3 }), R(17, 13, 7, 10, NOIR, { rx: 1 }), R(18.5, 14.5, 2, 2.5, "#fff")],
+  etoilesY: () => [svg("polygon", { points: etoile5(14.5, 18, 7.4), fill: "#fff", stroke: NOIR, "stroke-width": 1.4, "stroke-linejoin": "round" }), svg("polygon", { points: etoile5(26.5, 18, 7.4), fill: "#fff", stroke: NOIR, "stroke-width": 1.4, "stroke-linejoin": "round" })],
+};
+const CHAPEAUX = {
+  aucun: () => [],
+  casquette: () => [P("M5 6 Q6 -4 20 -4 Q34 -4 35 6 Z", "#3F8CFF"), P("M21 3 H39 Q40 7 36 7 H21 Z", "#2459B8"), C(20, -4.2, 1.7, "#2459B8", { stroke: ENC, "stroke-width": 1 })],
+  bonnet: () => [P("M4 6 Q4 -5 20 -5 Q36 -5 36 6 Z", "#C77DFF"), R(3, 3, 34, 4.5, "#8F4FD6", { rx: 1.2, stroke: ENC, "stroke-width": 1.2 }), C(20, -5.6, 3.4, "#F6EFFF", { stroke: ENC, "stroke-width": 1.2 })],
+  haut: () => [R(10, -6, 20, 11, "#1B1626", { rx: 1, stroke: "#8D86A8", "stroke-width": 1 }), R(10, 0.8, 20, 3.2, "#C77DFF"), R(4.5, 4, 31, 3.4, "#1B1626", { rx: 1.4, stroke: "#8D86A8", "stroke-width": 1 })],
+  fete: () => [P("M13 6 L27 6 L20 -6 Z", "#FF8EC8"), svg("path", { d: "M16.5 1.2 L23.5 1.2 M18.3 -2.4 L21.7 -2.4", stroke: "#fff", "stroke-width": 1.6 }), C(20, -6.6, 2.3, "#3FE0FF", { stroke: ENC, "stroke-width": 1 })],
+  chat: () => [P("M5 6 L6 -5 L16 5 Z", "#3A3350"), P("M27 5 L34 -5 L35 6 Z", "#3A3350"), svg("path", { d: "M7.6 3.6 L8 -1.4 L12 3.6 Z", fill: "#FF8EC8" }), svg("path", { d: "M28.6 3.6 L32 -1.4 L32.4 3.6 Z", fill: "#FF8EC8" })],
+  pousse: () => [svg("path", { d: "M20 6 Q20.5 1 20 -2", fill: "none", stroke: "#2F8A44", "stroke-width": 2.4, "stroke-linecap": "round" }), P("M20 -1 Q10 -7 11.5 -1.5 Q15 1.5 20 -1 Z", "#4FC36A"), P("M20.2 -2.4 Q30 -9 29 -3.4 Q25 -0.2 20.2 -2.4 Z", "#7BE38F")],
+  antenne: () => [svg("path", { d: "M20 6 L20 -2.5", stroke: "#8D86A8", "stroke-width": 2, "stroke-linecap": "round" }), svg("ellipse", { cx: 20, cy: 5.6, rx: 3.6, ry: 1.4, fill: "#8D86A8", stroke: ENC, "stroke-width": 1 }), C(20, -5, 3.3, "#3FE0FF", { stroke: ENC, "stroke-width": 1.2 }), C(19, -6, 1, "#fff")],
+  halo: () => [svg("ellipse", { cx: 20, cy: -5, rx: 11, ry: 3.2, fill: "none", stroke: ENC, "stroke-width": 4.4 }), svg("ellipse", { cx: 20, cy: -5, rx: 11, ry: 3.2, fill: "none", stroke: "#FFE98A", "stroke-width": 2.2 })],
+  couronne: () => [P("M7 6 L9 -4.5 L15 0.5 L20 -6.5 L25 0.5 L31 -4.5 L33 6 Z", "#E5A812"), R(7, 3.4, 26, 3, "#F7CC52", { stroke: ENC, "stroke-width": 1 }), C(20, 4.9, 1.1, "#C77DFF"), C(14, 4.9, 1, "#3FE0FF"), C(26, 4.9, 1, "#FF8EC8")],
+};
+/** Un look = { corps, yeux, chapeau, … } ; `opts.contour` : le contour d'encre du menu (en course, le jeu n'en met pas) ; `opts.teinte` : un fantôme (corps teinté, sans yeux fantaisie). */
+function dessinPerso(look, opts = {}) {
+  const base = COULEURS[look.corps] ?? COULEURS.jaune, aurore = base === "aurore" && !opts.teinte;
+  const hex = opts.teinte ?? (aurore ? AURORE[0] : base);
+  const pied = ombre(hex, 0.7);
+  const anim = (vals) => svg("animate", { attributeName: "fill", values: vals.join(";") + ";" + vals[0], dur: "4.8s", repeatCount: "indefinite" });
+  const corps = R(3, 6, 34, 31, hex, opts.contour ? { rx: 3, stroke: ENC, "stroke-width": 1.6 } : { rx: 3 });
+  const p1 = R(6, 36, 11, 5, pied, { rx: 1 }), p2 = R(23, 36, 11, 5, pied, { rx: 1 });
+  if (aurore) { corps.append(anim(AURORE)); p1.append(anim(AURORE.map((c) => ombre(c, 0.7)))); p2.append(anim(AURORE.map((c) => ombre(c, 0.7)))); }
+  const yeux = svg("g", { class: "yeux" }, ...(YEUX[opts.teinte ? "classiques" : look.yeux] ?? YEUX.classiques)());
+  const g = svg("g", { class: "corps" }, p1, p2, corps, R(3, 31, 34, 6, "#0002", { rx: 2 }), yeux, svg("g", { class: "chapeau" }, ...(opts.teinte ? [] : (CHAPEAUX[look.chapeau] ?? CHAPEAUX.aucun)())));
+  const s = svg("svg", { viewBox: "-4 -16 48 60" }, g);
+  if (opts.alpha) s.style.opacity = opts.alpha;
+  return s;
+}
+
+/* ---------- Les effets : de petites particules dessinées sur une toile (traînée, mort, arrivée) ---------- */
+function rng(graine) { let s = (graine >>> 0) || 1; return () => (s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296; }
+const hash = (t) => [...t].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
+const alea = (fx, a, b) => a + (b - a) * fx.r();
+class Fx {
+  constructor(graine = 7) { this.p = []; this.r = rng(graine); }
+  add(o) { this.p.push({ x: 0, y: 0, vx: 0, vy: 0, ay: 0, drag: 0, t: 0, max: 0.5, s: 4, c: "#fff", f: "carre", r: 0, vr: 0, a: 1, ...o }); }
+  step(dt) {
+    for (const p of this.p) {
+      p.t += dt; if (p.t < 0) continue;
+      const d = Math.max(0, 1 - p.drag * dt); p.vx *= d; p.vy = p.vy * d + p.ay * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.r += p.vr * dt;
+      if (p.t >= p.max && p.fin) { const f = p.fin; p.fin = null; f(this, p); }
+    }
+    this.p = this.p.filter((p) => p.t < p.max);
+  }
+  draw(c) {
+    for (const p of this.p) {
+      if (p.t < 0) continue;
+      const u = p.t / p.max;
+      c.save(); c.globalAlpha = Math.max(0, p.a * (1 - u * u)); c.translate(p.x, p.y); c.rotate(p.r); FORMES[p.f](c, p, u); c.restore();
+    }
+  }
+}
+const FORMES = {
+  carre: (c, p) => { c.fillStyle = p.c; c.fillRect(-p.s / 2, -p.s / 2, p.s, p.s); },
+  rond: (c, p) => { c.fillStyle = p.c; c.beginPath(); c.arc(0, 0, p.s / 2, 0, 6.283); c.fill(); },
+  nuage: (c, p, u) => { c.fillStyle = p.c; c.beginPath(); c.arc(0, 0, p.s * (0.5 + 0.7 * u), 0, 6.283); c.fill(); },
+  etincelle: (c, p) => { const s = p.s, q = s * 0.24; c.fillStyle = p.c; c.beginPath(); c.moveTo(0, -s); c.lineTo(q, -q); c.lineTo(s, 0); c.lineTo(q, q); c.lineTo(0, s); c.lineTo(-q, q); c.lineTo(-s, 0); c.lineTo(-q, -q); c.closePath(); c.fill(); },
+  etoile: (c, p) => { c.fillStyle = p.c; c.strokeStyle = ENC; c.lineWidth = Math.max(1, p.s * 0.1); c.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + (i * Math.PI) / 5, r = i % 2 ? p.s * 0.45 : p.s; c[i ? "lineTo" : "moveTo"](Math.cos(a) * r, Math.sin(a) * r); } c.closePath(); c.fill(); c.stroke(); },
+  note: (c, p) => { c.fillStyle = p.c; c.beginPath(); c.ellipse(0, 0, p.s * 0.45, p.s * 0.32, -0.4, 0, 6.283); c.fill(); c.fillRect(p.s * 0.32, -p.s * 1.15, p.s * 0.14, p.s * 1.15); c.fillRect(p.s * 0.32, -p.s * 1.15, p.s * 0.55, p.s * 0.3); },
+  feuille: (c, p) => { c.fillStyle = p.c; c.beginPath(); c.ellipse(0, 0, p.s * 0.75, p.s * 0.36, 0, 0, 6.283); c.fill(); c.strokeStyle = "#0006"; c.lineWidth = 1; c.beginPath(); c.moveTo(-p.s * 0.75, 0); c.lineTo(p.s * 0.75, 0); c.stroke(); },
+  flocon: (c, p) => { c.strokeStyle = p.c; c.lineWidth = Math.max(1, p.s * 0.2); c.lineCap = "round"; c.beginPath(); for (let i = 0; i < 3; i++) { const a = (i * Math.PI) / 3; c.moveTo(Math.cos(a) * p.s * 0.65, Math.sin(a) * p.s * 0.65); c.lineTo(-Math.cos(a) * p.s * 0.65, -Math.sin(a) * p.s * 0.65); } c.stroke(); },
+  anneau: (c, p, u) => { c.strokeStyle = p.c; c.lineWidth = Math.max(1.5, p.s * 0.14 * (1 - u)); c.beginPath(); c.arc(0, 0, p.s * (0.15 + 0.85 * u), 0, 6.283); c.stroke(); },
+  confetti: (c, p) => { c.fillStyle = p.c; c.scale(1, Math.abs(Math.cos(p.t * 9 + p.s)) * 0.9 + 0.1); c.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); },
+  fleur: (c, p) => { c.fillStyle = p.c; for (let i = 0; i < 5; i++) { const a = (i * 6.283) / 5; c.beginPath(); c.arc(Math.cos(a) * p.s * 0.34, Math.sin(a) * p.s * 0.34, p.s * 0.27, 0, 6.283); c.fill(); } c.fillStyle = "#FFD23F"; c.beginPath(); c.arc(0, 0, p.s * 0.2, 0, 6.283); c.fill(); },
+  bulle: (c, p) => { c.strokeStyle = p.c; c.lineWidth = Math.max(1.2, p.s * 0.12); c.beginPath(); c.arc(0, 0, p.s / 2, 0, 6.283); c.stroke(); c.strokeStyle = "#ffffffcc"; c.beginPath(); c.arc(0, 0, p.s * 0.34, 3.6, 4.5); c.stroke(); },
+  fantome: (c, p) => { const s = p.s; c.fillStyle = p.c; c.beginPath(); c.moveTo(-s / 2, s * 0.5); c.lineTo(-s / 2, -s * 0.1); c.quadraticCurveTo(-s / 2, -s * 0.62, 0, -s * 0.62); c.quadraticCurveTo(s / 2, -s * 0.62, s / 2, -s * 0.1); c.lineTo(s / 2, s * 0.5); c.lineTo(s * 0.25, s * 0.34); c.lineTo(0, s * 0.5); c.lineTo(-s * 0.25, s * 0.34); c.closePath(); c.fill(); c.fillStyle = "#2a2444"; c.fillRect(-s * 0.27, -s * 0.2, s * 0.14, s * 0.22); c.fillRect(s * 0.13, -s * 0.2, s * 0.14, s * 0.22); },
+  trait: (c, p) => { c.strokeStyle = p.c; c.lineWidth = Math.max(1.5, p.s * 0.4); c.lineCap = "round"; c.beginPath(); c.moveTo(0, 0); c.lineTo(-p.vx * 0.05, -p.vy * 0.05); c.stroke(); },
+};
+const teinte = (fx, col) => (col === "aurore" ? AURORE[(fx.r() * 4) | 0] : col);
+/* Traînées : `ev` = « air » (à chaque image en l'air), « decollage », « atterrissage » ; (fx, ev, x, y, k, couleur du corps). k = pixels par unité du jeu. */
+const TRAINEE = {
+  poussiere: (fx, ev, x, y, k) => { if (ev === "air") return; for (let i = 0; i < 5; i++) fx.add({ x: x + alea(fx, -9, 9) * k, y: y - 2 * k, vx: alea(fx, -45, 45) * k, vy: alea(fx, -34, -6) * k, max: 0.38, s: alea(fx, 3, 6) * k, c: "#CFC6E6", f: "rond", a: 0.6, drag: 3 }); },
+  etincelles: (fx, ev, x, y, k, col) => { if (ev !== "air" || fx.r() > 0.7) return; fx.add({ x: x + alea(fx, -6, 6) * k, y: y + alea(fx, -4, 8) * k, vx: alea(fx, -22, 22) * k, vy: alea(fx, 8, 40) * k, max: 0.45, s: alea(fx, 2.6, 5.4) * k, c: fx.r() < 0.5 ? "#fff" : teinte(fx, col), f: "etincelle", a: 0.9 }); },
+  notes: (fx, ev, x, y, k, col) => { if (ev !== "air" || fx.r() > 0.16) return; fx.add({ x: x + alea(fx, -8, 4) * k, y: y + alea(fx, 0, 10) * k, vx: alea(fx, -30, -8) * k, vy: alea(fx, -34, -10) * k, max: 0.7, s: alea(fx, 4.5, 6.5) * k, c: ["#C3A0FF", "#55BFFF", "#5EE2A0", "#FF8EC8"][(fx.r() * 4) | 0], f: "note", a: 0.85 }); },
+  feuilles: (fx, ev, x, y, k) => { if (ev !== "air" || fx.r() > 0.3) return; fx.add({ x: x + alea(fx, -6, 6) * k, y: y + alea(fx, 0, 8) * k, vx: alea(fx, -26, 6) * k, vy: alea(fx, 10, 30) * k, max: 0.7, s: alea(fx, 4, 6.5) * k, c: ["#4FC36A", "#7BE38F", "#B5EC3A"][(fx.r() * 3) | 0], f: "feuille", vr: alea(fx, -6, 6), r: alea(fx, 0, 6), a: 0.85 }); },
+  flocons: (fx, ev, x, y, k) => { if (ev !== "air" || fx.r() > 0.34) return; fx.add({ x: x + alea(fx, -8, 8) * k, y: y + alea(fx, -4, 8) * k, vx: alea(fx, -20, 6) * k, vy: alea(fx, 8, 26) * k, max: 0.75, s: alea(fx, 4, 7) * k, c: "#EAF6FF", f: "flocon", vr: alea(fx, -3, 3), a: 0.9 }); },
+  prisme: (fx, ev, x, y, k) => { if (ev !== "air") return; fx.i = (fx.i ?? 0) + 1; fx.add({ x, y: y + 2 * k, max: 0.34, s: 8 * k, c: AURORE[Math.floor(fx.i / 2) % 4], f: "rond", a: 0.7 }); },
+};
+const MORT = {
+  pixels: (fx, x, y, k, col) => { for (let i = 0; i < 12; i++) { const a = alea(fx, 0, 6.283), v = alea(fx, 60, 150) * k; fx.add({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 40 * k, ay: 320 * k, max: 0.55, s: alea(fx, 3, 6.5) * k, c: teinte(fx, col), f: "carre" }); } },
+  poof: (fx, x, y, k) => { for (let i = 0; i < 8; i++) fx.add({ x: x + alea(fx, -6, 6) * k, y: y + alea(fx, -5, 5) * k, vx: alea(fx, -55, 55) * k, vy: alea(fx, -55, 5) * k, drag: 2, max: 0.6, s: alea(fx, 6, 10) * k, c: "#E9E4F2", f: "nuage", a: 0.85 }); },
+  bulles: (fx, x, y, k) => { for (let i = 0; i < 11; i++) fx.add({ x: x + alea(fx, -9, 9) * k, y: y + alea(fx, -7, 7) * k, vx: alea(fx, -26, 26) * k, vy: -alea(fx, 30, 75) * k, max: alea(fx, 0.6, 0.95), s: alea(fx, 5, 11) * k, c: "#BFEFFF", f: "bulle" }); },
+  etoilesM: (fx, x, y, k, col) => { for (let i = 0; i < 8; i++) { const a = (i * 6.283) / 8 + alea(fx, -0.2, 0.2), v = alea(fx, 80, 140) * k; fx.add({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, drag: 3.2, max: 0.7, s: alea(fx, 5, 8) * k, c: teinte(fx, col), f: "etoile", vr: alea(fx, -5, 5) }); } },
+  fantome: (fx, x, y, k) => { fx.add({ x, y, vy: -46 * k, drag: 0.4, max: 1, s: 22 * k, c: "#ffffff", f: "fantome", a: 0.9 }); },
+};
+const ARRIVEE = {
+  eclat: (fx, x, y, k, col) => { fx.add({ x, y, s: 70 * k, max: 0.55, c: teinte(fx, col), f: "anneau" }); for (let i = 0; i < 9; i++) { const a = alea(fx, 0, 6.283), v = alea(fx, 60, 130) * k; fx.add({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, drag: 3, max: 0.5, s: alea(fx, 3, 6) * k, c: "#fff", f: "etincelle" }); } },
+  confettis: (fx, x, y, k) => { for (let i = 0; i < 48; i++) fx.add({ x: x + alea(fx, -10, 10) * k, y, vx: alea(fx, -130, 130) * k, vy: -alea(fx, 120, 280) * k, ay: 430 * k, drag: 0.7, max: alea(fx, 1, 1.5), s: alea(fx, 4.5, 8) * k, c: PASTEL[(fx.r() * 7) | 0], f: "confetti", vr: alea(fx, -8, 8), r: alea(fx, 0, 6) }); },
+  anneaux: (fx, x, y, k, col) => { for (let i = 0; i < 3; i++) fx.add({ x, y, s: (70 + i * 26) * k, t: -i * 0.17, max: 0.7, c: i === 1 ? "#fff" : teinte(fx, col === "jaune" ? "#55BFFF" : col), f: "anneau" }); },
+  fleurs: (fx, x, y, k) => { for (let i = 0; i < 14; i++) fx.add({ x: x + alea(fx, -8, 8) * k, y, vx: alea(fx, -85, 85) * k, vy: -alea(fx, 70, 160) * k, ay: 210 * k, max: alea(fx, 1, 1.4), s: alea(fx, 8, 12) * k, c: ["#FF8EC8", "#F1ECE0", "#C3A0FF"][(fx.r() * 3) | 0], f: "fleur", vr: alea(fx, -3, 3) }); },
+  feux: (fx, x, y, k) => {
+    [-70, 0, 70].forEach((dx, j) => fx.add({ x: x + dx * k * 0.5, y, vx: dx * k * 0.35, vy: -alea(fx, 230, 290) * k, ay: 300 * k, t: -j * 0.18, max: 0.5, s: 3 * k, c: "#fff", f: "trait", fin: (f, p) => {
+      const col = PASTEL[(f.r() * 6) | 0];
+      for (let i = 0; i < 18; i++) { const a = (i * 6.283) / 18, v = alea(f, 70, 125) * k; f.add({ x: p.x, y: p.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, drag: 1.6, ay: 120 * k, max: 0.85, s: 3 * k, c: col, f: "trait" }); }
+    } }));
+  },
+};
+
+/* ---------- L'acteur : le personnage, sa toile d'effets, ses saut / mort / arrivée ---------- */
+class Acteur {
+  /** `cont` : l'élément qui le contient (sa taille `W × H`) ; `corpsPx` : la largeur du corps en pixels ; `getLook` : le look (fonction, il peut changer). */
+  constructor(cont, W, H, corpsPx, getLook, opts = {}) {
+    this.W = W; this.H = H; this.corps = corpsPx; this.k = Math.min(corpsPx / 37, opts.kMax ?? 9); this.getLook = getLook; this.opts = opts;
+    this.fx = new Fx(hash(String(getLook().trainee)) + 3);
+    this.cv = h("canvas", "cv-fx"); this.cv.width = W; this.cv.height = H; this.ctx = this.cv.getContext("2d");
+    this.el = h("div", "acteur"); this.larg = (corpsPx * 48) / 34; this.el.style.width = `${this.larg}px`; this.el.style.height = `${(this.larg * 60) / 48}px`;
+    this.x = 0; this.y = 0; this.anim = null; this.visible = true; this.fin = 0; this.arc = 0;
+    this.maj(); cont.append(this.cv, this.el); acteurs.push(this); this.poser(0, 0);
+  }
+  maj() { this.el.replaceChildren(dessinPerso(this.getLook(), { contour: this.opts.contour })); }
+  poser(x, y) { this.x = x; this.y = y; this.el.style.transform = `translate(${x - this.larg / 2}px, ${y - this.larg * 1.25 * 0.95}px)`; }
+  col() { return COULEURS[this.getLook().corps] ?? COULEURS.jaune; }
+  centre() { return this.y - this.corps * 0.45; }
+  saut(a, b, haut, duree, fini) { this.anim = { a, b, haut, duree, t: 0, fini }; this.poser(a[0], a[1]); TRAINEE[this.getLook().trainee](this.fx, "decollage", a[0], a[1], this.k, this.col()); }
+  hop(haut = this.corps * 1.7, duree = 0.8, fini) { this.saut([this.x, this.y], [this.x, this.y], haut, duree, fini); }
+  mourir() { this.visible = false; this.el.style.opacity = 0; MORT[this.getLook().mort](this.fx, this.x, this.centre(), this.k, this.col()); }
+  revenir() { this.visible = true; this.el.style.opacity = 1; }
+  arriver() { ARRIVEE[this.getLook().arrivee](this.fx, this.x, this.centre(), this.k, this.col()); }
+  tick(dt) {
+    const a = this.anim;
+    if (a) {
+      a.t += dt; const u = Math.min(1, a.t / a.duree);
+      this.poser(a.a[0] + (a.b[0] - a.a[0]) * u, a.a[1] + (a.b[1] - a.a[1]) * u - 4 * a.haut * u * (1 - u));
+      TRAINEE[this.getLook().trainee](this.fx, "air", this.x - this.corps * 0.2, this.centre(), this.k, this.col());
+      const e = 1 - Math.abs(2 * u - 1); this.el.style.transform += ` scale(${1 - 0.05 * e}, ${1 + 0.1 * e})`;
+      if (u >= 1) { this.anim = null; TRAINEE[this.getLook().trainee](this.fx, "atterrissage", this.x, this.y, this.k, this.col()); if (a.fini) a.fini(); }
+    }
+    this.fx.step(dt); this.ctx.clearRect(0, 0, this.W, this.H); this.fx.draw(this.ctx);
+  }
+}
+let dernier = performance.now();
+function boucle(t) { const dt = Math.min(0.05, (t - dernier) / 1000); dernier = t; for (const a of acteurs) a.tick(dt); requestAnimationFrame(boucle); }
+requestAnimationFrame(boucle);
+const later = (ms, f) => { const m = setTimeout(f, ms); minuteurs.push(m); return m; };
+const avancer = (a, s) => { for (let i = 0; i < Math.round(s * 60); i++) a.tick(1 / 60); };
+
+/* ---------- Les vignettes des objets ---------- */
+const BASE = { corps: "jaune", yeux: "classiques", chapeau: "aucun", trainee: "poussiere", mort: "pixels", arrivee: "eclat" };
+function jumpyMini(c, x, y, col, s = 1) {
+  c.fillStyle = ombre(col, 0.7); c.fillRect(x - 6 * s, y - 2 * s, 5 * s, 2 * s); c.fillRect(x + 1 * s, y - 2 * s, 5 * s, 2 * s);
+  c.fillStyle = col; c.fillRect(x - 8 * s, y - 15 * s, 16 * s, 14 * s); c.fillStyle = "#fff"; c.fillRect(x - 5 * s, y - 12 * s, 3 * s, 5 * s); c.fillRect(x + 2 * s, y - 12 * s, 3 * s, 5 * s);
+  c.fillStyle = NOIR; c.fillRect(x - 4 * s, y - 11 * s, 1.4 * s, 3.4 * s); c.fillRect(x + 3 * s, y - 11 * s, 1.4 * s, 3.4 * s);
+}
+function figerEffet(c, it) {
+  const fx = new Fx(hash(it.id)), k = it.id === "anneaux" ? 0.62 : it.id === "feux" ? 0.45 : 1.15, col = COULEURS[it.cat === "corps" ? it.id : "jaune"] ?? "#FFD23F", jaune = "#FFD23F";
+  if (it.cat === "trainee") {
+    const f = TRAINEE[it.id]; f(fx, "decollage", 14, 60, k, jaune); let x = 14, y = 60;
+    for (let i = 0; i < 40; i++) { const u = i / 39; x = 14 + u * 62; y = 60 - 4 * 30 * u * (1 - u); f(fx, "air", x - 4, y - 7, k, jaune); fx.step(1 / 60); }
+    f(fx, "atterrissage", x, 60, k, jaune); fx.step(1 / 60); fx.draw(c); jumpyMini(c, x, y, jaune);
+  } else if (it.cat === "mort") { MORT[it.id](fx, 48, 36, k, jaune); for (let i = 0; i < 14; i++) fx.step(1 / 60); fx.draw(c); }
+  else { ARRIVEE[it.id](fx, 48, it.id === "feux" ? 64 : 52, k, jaune); for (let i = 0; i < (it.id === "feux" ? 40 : 28); i++) fx.step(1 / 60); fx.draw(c); jumpyMini(c, 48, 66, jaune, 0.8); }
+}
+function vignette(it) {
+  if (["corps", "yeux", "chapeau"].includes(it.cat)) return dessinPerso({ ...BASE, [it.cat]: it.id }, { contour: true });
+  const cv = h("canvas"); cv.width = 96; cv.height = 72; figerEffet(cv.getContext("2d"), it); return cv;
+}
+
+/* ---------- Pièces communes des écrans ---------- */
+const dims = (f) => (f.classList.contains("tel") ? { W: 844, H: 390, fs: 8.4, tel: true } : { W: 1440, H: 900, fs: 16, tel: false });
+const gagnes = () => ITEMS.filter((i) => i.cond.t !== "depart" && possede(i)).length;
+const TOTAL = ITEMS.filter((i) => i.cond.t !== "depart").length;
+function courte(it) {
+  const n = it.cond.n;
+  switch (it.cond.t) {
+    case "depart": return txt("Starting look", "Départ");
+    case "tuto": return txt("Tutorial", "Tutoriel");
+    case "niveaux": return txt(`${n} levels`, `${n} niveaux`);
+    case "monde": return txt(`World ${n}`, `Monde ${n}`);
+    case "or": return txt(`${n} Gold`, `${n} Or`);
+    case "diamant": return txt(`${n} Diamond${n > 1 ? "s" : ""}`, `${n} Diamant${n > 1 ? "s" : ""}`);
+    case "premiere": return txt("1st daily", "1er défi");
+    case "serie": return txt(`${n}-day streak`, `Série ${n} j`);
+    case "jours": return txt(`${n} dailies`, `${n} défis`);
+    case "morts": return txt(`${n} falls`, `${n} chutes`);
+  }
+}
+/** Essayer un objet : le saut pour un aspect, l'effet lui-même pour une traînée, une mort, une arrivée. */
+function essayer(a, cat) {
+  if (!a.visible) return;
+  if (cat === "mort") { a.mourir(); later(950, () => a.revenir()); }
+  else if (cat === "arrivee") { a.arriver(); a.hop(a.corps * 1.2, 0.6); }
+  else a.hop();
+}
+const ICONES = {
+  corps: () => dessinPerso({ ...BASE, corps: "menthe" }, { contour: true }),
+  yeux: () => svg("svg", { viewBox: "4 8 32 20" }, ...YEUX.ronds(), R(0, 0, 0, 0, "none")),
+  chapeau: () => dessinPerso({ ...BASE, chapeau: "haut" }, { contour: true }),
+  trainee: () => svg("svg", { viewBox: "0 0 24 24" }, C(18, 12, 4, "#FFD23F"), C(10, 12, 3, "#FFD23F88"), C(4, 12, 2, "#FFD23F44")),
+  mort: () => dessinPerso({ ...BASE, yeux: "classiques" }, { contour: true, alpha: 0.9 }),
+  arrivee: () => svg("svg", { viewBox: "0 0 24 24" }, svg("path", { d: "M6 3v18", stroke: "#fff", "stroke-width": 2, "stroke-linecap": "round" }), svg("path", { d: "M6 4h12l-3 4 3 4H6z", fill: "#FFD23F" })),
+};
+function iconeCat(id) { const s = ICONES[id](); s.classList.add("ico"); if (id === "mort") { s.querySelector(".yeux").replaceChildren(svg("path", { d: "M10 14l6 7M16 14l-6 7M24 14l6 7M30 14l-6 7", stroke: NOIR, "stroke-width": 2.6, "stroke-linecap": "round" })); } return s; }
+
+/* ---------- 2. Le menu ---------- */
+function ecranMenu(f) {
+  const { W, H, fs } = dims(f);
+  const ic = (t) => h("div", "ic", t);
+  f.append(h("div", "fond fond-neon flou"), h("div", "rayures"), h("div", "lueur"));
+  const socle = h("div", "socle"); socle.style.cssText = "left:43%;top:calc(42% + 10.4em);width:14%";
+  const aide = h("div", "perso-aide", T("Jumpy", "Jumpy"), h("small", null, T("Tap me to jump", "Touche-moi pour sauter"))); aide.style.cssText = "left:50%;top:76%";
+  f.append(socle, aide,
+    h("div", "titre", h("small", null, "Daily"), "Jump"),
+    h("div", "tuile grande t-campagne", ic("🏆"), h("div", null, h("h3", null, T("Campaign", "Campagne")), h("p", null, T("World 2 · Frost Line — level 6/8", "Monde 2 · Ligne de Givre — niveau 6/8")), h("div", "prog", h("i"))), h("span", "fl", "›")),
+    h("div", "tuile t-jour", ic("📅"), h("div", null, h("h3", null, T("Daily Challenge", "Défi du jour")), h("p", null, T("Level #60 · Night · new in 03:13:22", "Niveau n° 60 · Nuit · nouveau dans 03:13:22"), h("span", "serie", "🔥 ", T("4 days", "4 jours")))), h("span", "fl", "›")),
+    h("div", "tuile t-carnage", ic("💀"), h("div", null, h("h3", null, "Carnage"), h("p", null, T("1,284 deaths today", "1 284 morts aujourd'hui"))), h("span", "fl", "›")),
+    h("div", "tuile t-perso", ic("🎩"), h("div", null, h("h3", null, "Look"), h("p", null, `${gagnes()} / ${TOTAL} `, T("items", "objets"))), h("span", "fl", "›"), h("span", "puce-neuf", T("New!", "Nouveau !"))),
+    h("div", "tuile t-reglages", ic("⚙"), h("h3", null, T("Settings", "Réglages"))));
+  const a = new Acteur(f, W, H, 9.35 * fs, () => etat.look, { contour: true, kMax: 2.4 });
+  a.poser(W / 2, 0.42 * H + 10.4 * fs);
+  const zone = h("div"); zone.style.cssText = `position:absolute;left:${W / 2 - 6 * fs}px;top:${0.42 * H - 2 * fs}px;width:${12 * fs}px;height:${13 * fs}px;cursor:pointer`;
+  zone.addEventListener("click", () => essayer(a, "trainee")); f.append(zone);
+  minuteurs.push(setInterval(() => essayer(a, "trainee"), 3000));
+  if (etat.avance) { a.hop(); avancer(a, etat.avance); }
+}
+
+/* ---------- 3. L'écran Look ---------- */
+function ecranLook(f) {
+  const { W, H, fs, tel } = dims(f);
+  f.append(h("div", "fond fond-neon flou"), h("div", "rayures"), h("div", "lueur"));
+  const apercu = { ...etat.look }; const choisi = etat.sel ? PAR_ID[etat.sel] : null; if (choisi) apercu[choisi.cat] = choisi.id;
+  const parmi = ITEMS.filter((i) => i.cat === etat.cat);
+  const ratio = (i) => { const a = avancement(i); return !a ? 2 : a.fait / a.n; };
+  parmi.sort((x, y) => ratio(y) - ratio(x) || ITEMS.indexOf(x) - ITEMS.indexOf(y));
+  const courant = choisi?.cat === etat.cat ? choisi : PAR_ID[etat.look[etat.cat]];
+  // En-tête
+  const barre = h("div", "barre-p", h("i")); barre.firstChild.style.width = `${(gagnes() / TOTAL) * 100}%`;
+  f.append(h("div", "pan verre l-haut", h("div", "retour", "‹"), h("h2", null, "Look"), h("div", "compte", h("div", "chiffre", `${gagnes()} / ${TOTAL}`, h("small", null, " ", T("items", "objets"))), barre)));
+  // La scène : Jumpy et ses trois essais
+  const zone = h("div"); zone.style.cssText = "position:relative;flex:1;width:100%";
+  const sc = h("div", "pan l-scene", zone);
+  const zW = 0.35 * W, zH = 0.81 * H - (tel ? 8.5 : 9.5) * fs;
+  const socle = h("div", "socle"); socle.style.cssText = `left:${zW / 2 - (tel ? 5.5 : 8) * fs}px;top:${zH - 2.4 * fs}px;width:${(tel ? 11 : 16) * fs}px;position:absolute`; zone.append(socle);
+  const a = new Acteur(zone, zW, zH, (tel ? 7.5 : 11) * fs, () => apercu, { contour: true, kMax: 2.6 });
+  a.poser(zW / 2, zH - 2.4 * fs + 0.1 * fs);
+  zone.addEventListener("click", () => essayer(a, "trainee"));
+  const montrer = choisi ?? PAR_ID[apercu[etat.cat]];
+  const gagne = possede(montrer);
+  sc.append(h("div", "nomobjet", nomObjet(montrer)), h("div", "sous", choisi && !gagne ? txt("Preview only — not yours yet", "Aperçu seulement — pas encore à toi") : nomCat(etat.cat)),
+    h("div", "rangee", ...[["Jump", "Saut", "trainee"], ["Fall", "Mort", "mort"], ["Finish", "Arrivée", "arrivee"]].map(([en, fr, c]) => { const b = h("span", "bouton petit", T(en, fr)); b.addEventListener("click", (e) => { e.stopPropagation(); essayer(a, c); }); return b; })));
+  f.append(sc);
+  // Le panneau : catégories, objets, détail
+  const onglets = h("div", "onglets-cat", ...CATS.map((c) => {
+    const tous = ITEMS.filter((i) => i.cat === c.id), mes = tous.filter(possede).length;
+    const o = h("div", `onglet-cat${c.id === etat.cat ? " sel" : ""}`, iconeCat(c.id), h("span", null, T(...c.nom)), h("small", null, `${mes}/${tous.length}`));
+    o.addEventListener("click", () => { etat.cat = c.id; etat.sel = null; dessiner(); }); return o;
+  }));
+  const grille = h("div", "grille", ...parmi.map((it) => {
+    const mien = possede(it), eq = etat.look[it.cat] === it.id;
+    const o = h("div", `objet ${eq ? "equipe" : mien ? "" : "verrou"}${etat.sel === it.id ? " sel" : ""}`, h("div", "vig", vignette(it)), h("div", "nm", nomObjet(it)),
+      h("div", "et", eq ? ["✓ ", T("Equipped", "Équipé")] : mien ? T("Yours", "À toi") : [cadenas(), courte(it)]));
+    if (eq) o.append(coche()); if (NEUFS.includes(it.id) && mien) o.append(h("span", "neuf", T("New!", "Nouveau !")));
+    o.addEventListener("click", () => { etat.sel = it.id; dessiner(); }); return o;
+  }));
+  const av = avancement(courant), mienC = possede(courant), eqC = etat.look[courant.cat] === courant.id;
+  const bouton = mienC ? (eqC ? h("span", "bouton fort", "✓ ", T("Equipped", "Équipé")) : h("span", "bouton fort", T("Equip", "Équiper"))) : h("span", "bouton", T("Preview", "Essayer"));
+  if (mienC && !eqC) bouton.addEventListener("click", () => { etat.look[courant.cat] = courant.id; etat.sel = null; dessiner(); });
+  const jauge = h("div", "jauge", h("i")); jauge.firstChild.style.width = `${av ? (av.fait / av.n) * 100 : 100}%`;
+  const detail = h("div", "detail-bas", h("div", "tx", h("h4", null, nomObjet(courant)), h("p", null, mienC ? (courant.cond.t === "depart" ? condition(courant) : [txt("Won: ", "Gagné : "), condition(courant)]) : [condition(courant), `  ·  ${av.fait} / ${av.n}`]), mienC ? null : jauge), bouton);
+  f.append(h("div", "pan verre l-panneau", onglets, grille, detail));
+  if (etat.avance) { a.hop(); avancer(a, etat.avance); } else later(500, () => essayer(a, etat.cat === "mort" ? "mort" : etat.cat === "arrivee" ? "arrivee" : "trainee"));
+}
+
+/* ---------- 4. Le déblocage à l'arrivée ---------- */
+const DEBLOCS = { chapeau: ["pousse"], corps: ["menthe"], trainee: ["etincelles"], mort: ["poof"], deux: ["pousse", "fete"] };
+const RAISON = { pousse: ["World 1 finished", "Monde 1 fini"], menthe: ["5 campaign levels finished", "5 niveaux de la campagne finis"], etincelles: ["10 campaign levels finished", "10 niveaux de la campagne finis"], poof: ["22 campaign levels finished", "22 niveaux de la campagne finis"], fete: ["8 Gold medals", "8 médailles d'or"] };
+function ecranDeblocage(f) {
+  const { W, H, fs, tel } = dims(f);
+  f.append(h("div", "fond fond-neon flou"), h("div", "rayures"), h("div", "lueur"));
+  const ids = DEBLOCS[etat.deblocage] ?? DEBLOCS.chapeau, it = PAR_ID[ids[0]];
+  const vit = h("div", "vit"); const vW = (tel ? 8 : 11) * fs;
+  const look = { ...etat.look, [it.cat]: it.id };
+  const essai = h("span", "bouton fort", T("Try it", "L'essayer")), suite = h("span", "bouton", T("Continue", "Continuer"));
+  const carte = h("div", "carte-arr",
+    h("div", "tete", h("h2", null, T("Level complete!", "Niveau terminé !")), h("div", "chip", med("o"), " ", T("World 1 · Level 8", "Monde 1 · Niveau 8")), h("div", "t", fT(17.42), h("small", null, T("New record!", "Nouveau record !")))),
+    h("div", "nouveau", h("span", "brillant"), vit, h("div", null, h("span", "puce mauve", T("New item", "Nouvel objet")), " ", h("span", "puce", nomCat(it.cat)), h("h3", null, nomObjet(it)), h("p", null, `${txt("Unlocked: ", "Débloqué : ")}${txt(...RAISON[it.id])}`), h("div", "actions", essai, suite))));
+  if (ids.length > 1) { const s = PAR_ID[ids[1]]; const mini = h("div", "mini", vignette(s)); carte.append(h("div", "autres-objets", mini, h("span", null, `${txt("Also unlocked: ", "Aussi débloqué : ")}${nomObjet(s)} — ${txt(...RAISON[s.id])}`))); }
+  else carte.append(h("div", "autres-objets", h("span", null, txt("Change it anytime in Look.", "À changer quand tu veux, dans Look."))));
+  f.append(carte);
+  const a = new Acteur(vit, vW, vW, (tel ? 3.2 : 4.4) * fs, () => look, { contour: true, kMax: 2.2 });
+  a.poser(vW / 2, vW - 1.3 * fs);
+  let equipe = false;
+  essai.addEventListener("click", () => {
+    if (!equipe && essai.dataset.etat === "essaye") { equipe = true; essai.replaceChildren("✓ ", T("Equipped", "Équipé")); return; }
+    essai.dataset.etat = "essaye"; essayer(a, it.cat); essai.replaceChildren(T("Equip", "Équiper"));
+  });
+  if (etat.avance) { if (etat.essai) { essai.dataset.etat = "essaye"; essai.replaceChildren(T("Equip", "Équiper")); } essayer(a, it.cat); avancer(a, etat.avance); }
+  else later(700, () => essayer(a, it.cat));
+}
+
+/* ---------- 5. Le look en course : cinq thèmes, et chez les autres ---------- */
+const THEMES = {
+  foret: { nom: ["Forest", "Forêt"], A: [740, 352], B: [1070, 452], haut: 120, look: { corps: "rose", yeux: "classiques", chapeau: "casquette", trainee: "feuilles", mort: "pixels", arrivee: "confettis" } },
+  glace: { nom: ["Ice", "Glace"], A: [560, 630], B: [900, 630], haut: 130, look: { corps: "os", yeux: "ronds", chapeau: "bonnet", trainee: "flocons", mort: "poof", arrivee: "anneaux" } },
+  usine: { nom: ["Factory", "Usine"], A: [700, 320], B: [930, 570], haut: 120, look: { corps: "citron", yeux: "cyclope", chapeau: "antenne", trainee: "etincelles", mort: "fantome", arrivee: "eclat" } },
+  nuit: { nom: ["Night", "Nuit"], A: [520, 304], B: [850, 304], haut: 130, look: { corps: "lilas", yeux: "etoilesY", chapeau: "chat", trainee: "notes", mort: "bulles", arrivee: "fleurs" } },
+  neon: { nom: ["Neon", "Néon"], A: [420, 566], B: [760, 666], haut: 160, look: { corps: "aurore", yeux: "lunettes", chapeau: "couronne", trainee: "prisme", mort: "etoilesM", arrivee: "feux" } },
+};
+const LEGENDE = { saut: ["Jump — the trail", "Saut — la traînée"], mort: ["Death — the effect", "Mort — l'effet"], arrivee: ["Finish — the effect", "Arrivée — l'effet"] };
+function ecranCourse(f) {
+  const { W, H, tel } = dims(f);
+  const th = etat.course === "autres" ? "neon" : etat.course, cfg = THEMES[th];
+  const s = Math.max(W / 1600, H / 900), ox = (W - 1600 * s) / 2, oy = (H - 900 * s) / 2, pos = (p) => [p[0] * s + ox, p[1] * s + oy];
+  const corps = tel ? 22 : 37;
+  const fond = h("div", `fond fond-${th}`); fond.style.inset = "0"; f.append(fond);
+  f.append(h("div", "hud-niv", h("small", null, txt(`${cfg.nom[0]} · daily level`, `${cfg.nom[1]} · niveau du jour`)), h("b", null, txt("Level #60", "Niveau n° 60"))));
+  if (etat.course === "autres") return courseAutres(f, W, H, tel, s, ox, oy, corps);
+  const leg = h("div", "legende-anim"); f.append(leg);
+  const a = new Acteur(f, W, H, corps, () => cfg.look, { contour: false, kMax: 2.2 });
+  const A = pos(cfg.A), B = pos(cfg.B), haut = cfg.haut * s;
+  let cycle = 0;
+  const lancer = (mode) => {
+    a.revenir(); a.poser(A[0], A[1]); leg.textContent = "";
+    const m = mode === "auto" ? ["saut", "mort", "arrivee"][cycle++ % 3] : mode;
+    leg.textContent = `${txt(...LEGENDE[m])} · ${txt("look", "look")} ${nomObjet(PAR_ID[cfg.look[m === "saut" ? "trainee" : m]])}`;
+    later(350, () => a.saut(A, B, haut, 0.85, () => {
+      if (m === "mort") a.mourir(); if (m === "arrivee") { a.arriver(); a.hop(corps * 1.3, 0.5); }
+      later(m === "saut" ? 900 : 1500, () => lancer(mode));
+    }));
+  };
+  a.poser(A[0], A[1]);
+  if (etat.avance) { const m = etat.mode === "auto" ? "saut" : etat.mode; leg.textContent = `${txt(...LEGENDE[m])} · look ${nomObjet(PAR_ID[cfg.look[m === "saut" ? "trainee" : m]])}`; a.saut(A, B, haut, 0.85, () => { if (m === "mort") a.mourir(); if (m === "arrivee") { a.arriver(); a.hop(corps * 1.3, 0.5); } }); avancer(a, etat.avance); }
+  else lancer(etat.mode);
+}
+function courseAutres(f, W, H, tel, s, ox, oy, corps) {
+  // Tous courent le même chemin (de la plate-forme de gauche à celle de droite) ; chacun est à son rang.
+  const A = [400, 566], B = [1000, 766], arc = (u) => [A[0] + (B[0] - A[0]) * u, A[1] + (B[1] - A[1]) * u - 4 * 230 * u * (1 - u)];
+  const pos = (u) => { const [x, y] = arc(u); return [x * s + ox, y * s + oy]; };
+  // Les fantômes des médailles : le Jumpy jaune d'origine, teinté de la médaille (le look ne s'y voit jamais) ; le fantôme d'un joueur : sa couleur et son chapeau, en translucide.
+  const lui = { corps: "ciel", yeux: "classiques", chapeau: "couronne", trainee: "poussiere", mort: "pixels", arrivee: "eclat" };
+  const place = (u, look, teinteFant, etiquette, c, bas) => {
+    const [x, y] = pos(u), larg = (corps * 48) / 34, el = h("div", "fantome-fixe");
+    el.style.cssText = `left:${x - larg / 2}px;top:${y - larg * 1.25 * 0.95}px;width:${larg}px;height:${larg * 1.25}px;--c:${c}`;
+    const et = h("div", "et", etiquette); if (bas) et.style.cssText = "bottom:auto;top:105%";
+    el.append(dessinPerso(look, { teinte: teinteFant, alpha: 0.62, contour: false }), et); el.querySelector("svg").style.cssText = "width:100%;height:100%;overflow:visible"; f.append(el);
+  };
+  place(0.9, lui, null, [txt("#1 · Luna ", "n°1 · Luna "), fT(16.1)], "#fff", false);
+  place(0.72, BASE, "#4FC3DC", txt(`Diamond ${fT(16.4)}`, `Diamant ${fT(16.4)}`), "#4FC3DC", true);
+  place(0.54, BASE, "#D9A21B", txt(`Gold ${fT(17.9)}`, `Or ${fT(17.9)}`), "#D9A21B", false);
+  place(0.36, BASE, "#A7A9AC", txt(`Silver ${fT(21.2)}`, `Argent ${fT(21.2)}`), "#A7A9AC", true);
+  place(0.18, BASE, "#C07A42", `Bronze ${fT(25.8)}`, "#C07A42", false);
+  const a = new Acteur(f, W, H, corps, () => etat.look, { contour: false, kMax: 2.2 });
+  const A2 = pos(0), B2 = pos(0.1);
+  a.poser(A2[0], A2[1]);
+  later(300, () => a.saut(A2, B2, 40 * s, 0.5));
+  minuteurs.push(setInterval(() => { a.poser(A2[0], A2[1]); a.saut(A2, B2, 40 * s, 0.5); }, 2200));
+  f.append(h("div", "legende-anim", txt("Medal ghosts stay neutral · a player's ghost shows color + hat · effects: never", "Fantômes de médaille neutres · fantôme d'un joueur : couleur + chapeau · effets : jamais")));
+  if (etat.avance) avancer(a, etat.avance);
+}
+function planche() {
+  const cases = Object.keys(THEMES), pts = { foret: [660, 280], glace: [668, 608], neon: [680, 620], nuit: [830, 282], usine: [650, 282] };
+  const g = h("div", "planche", h("div", "ent"), ...cases.map((t) => h("div", "ent", T(...THEMES[t].nom))));
+  for (const c of ["jaune", "menthe", "ciel", "lilas", "rose", "os", "citron", "aurore"]) {
+    g.append(h("div", "ent", nomObjet(PAR_ID[c])));
+    for (const t of cases) {
+      const cel = h("div", `cel fond-${t}`); cel.style.backgroundSize = "1600px 900px"; cel.style.backgroundPosition = `${-(pts[t][0] - 70)}px ${-(pts[t][1] - 45)}px`;
+      const p1 = h("span", "p1", dessinPerso({ ...BASE, corps: c }, {})), p2 = h("span", "p2", dessinPerso({ ...BASE, corps: c }, {})); cel.append(p1, p2); g.append(cel);
+    }
+  }
+  return h("div", null, h("p", "cadre-legende", "Lisibilité : 8 couleurs × 5 thèmes, à 37 px (ordinateur) et 22 px (téléphone)"), g);
+}
+
+/* ---------- 1. Le catalogue : ce qui se personnalise ---------- */
+const TEXTES_CAT = {
+  corps: ["La plus grande surface du personnage : elle se lit à 22 px comme à 37 px.", "Contraste ≥ 3:1 sur chaque plan de chaque thème (mesuré ≥ 5:1) ; jamais rouge ; le jaune reste le départ. Aurore : animée entre quatre pastels."],
+  yeux: ["Formes pleines et très contrastées (blanc / noir) : à 22 px il reste une bande noire (lunettes), un grand œil (cyclope), deux arcs.", "Toujours dans la moitié haute du corps, jamais plus grands que le visage ; aucun regard menaçant. Les étoiles et les reflets ne servent que dans le menu."],
+  chapeau: ["La silhouette au-dessus de la tête se reconnaît de loin (oreilles, antenne, haut-de-forme) : c'est ce qui rend un look « à soi ».", "Au plus un tiers de la hauteur du corps, dessus seulement (ni côtés, ni pieds), cerné d'encre, jamais rouge, jamais sur les yeux. Affichage seul : la boîte de collision ne bouge pas."],
+  trainee: ["Derrière le personnage, pendant le saut : on la voit sans la chercher, sans qu'elle cache le prochain bloc.", "≤ 12 particules visibles, 0,3 à 0,5 s, pastel ou teinte du corps, alpha ≤ 0,6, jamais rouge, jamais devant. Suit « Effets visuels » (coupée au niveau bas)."],
+  mort: ["Le moment le plus répété du jeu : un petit spectacle drôle qui adoucit l'échec.", "Cartoon, jamais de sang ni de crâne ; ≤ 0,9 s, un seul à la fois ; il n'attend rien : le recommencer instantané reste sacré."],
+  arrivee: ["La récompense de fin de niveau : elle se joue sur la ligne, avant l'écran d'arrivée (qui n'attend pas).", "≤ 1,2 s, pastel, jamais rouge, au plus ~50 particules ; suit « Effets visuels »."],
+};
+function pageCatalogue() {
+  const cartes = CATS.map((c) => {
+    const tous = ITEMS.filter((i) => i.cat === c.id), gagnables = tous.filter((i) => i.cond.t !== "depart").length;
+    const demo = { ...BASE, ...{ corps: { corps: "aurore" }, yeux: { yeux: "lunettes" }, chapeau: { chapeau: "haut" }, trainee: {}, mort: {}, arrivee: {} }[c.id] };
+    const fig = (px, nom) => { const s = dessinPerso(demo, {}); s.style.cssText = `width:${(px * 48) / 34}px;height:${(px * 60) / 34 * 0.8}px`; return h("figure", null, s, nom); };
+    return h("div", "carte-cat", h("h3", null, c.ex, h("small", null, `${gagnables} à gagner + 1 de départ`)),
+      h("div", "vigs", ...tous.map((i) => h("div", "v", h("div", "vig", vignette(i)), nomObjet(i)))),
+      ["corps", "yeux", "chapeau"].includes(c.id) ? h("div", "tailles", fig(37, "ordinateur · 37 px"), fig(22, "téléphone · 22 px")) : null,
+      h("p", null, h("b", null, "Pourquoi c'est lisible. "), TEXTES_CAT[c.id][0]), h("p", null, h("b", null, "Règle à tenir. "), TEXTES_CAT[c.id][1]));
+  });
+  return h("div", "page", h("div", "cartes-cat", cartes));
+}
+
+/* ---------- 6. La table des déblocages ---------- */
+function frise(titre, items, max, val, pas) {
+  const f = h("div", "frise"), axe = h("div", "axe"); f.append(axe);
+  const x = (v) => `calc(24px + (100% - 48px) * ${v / max})`;
+  for (let v = 0; v <= max; v += pas) { const t = h("div", "tic", String(v)); t.style.left = x(v); f.append(t); }
+  for (const it of items) { const p = h("div", "pt", vignette(it)); p.style.left = x(val(it)); p.title = `${nomObjet(it)} — ${condition(it)}`; f.append(p); }
+  return h("div", null, h("h3", "s", titre), f);
+}
+function pageTable() {
+  const L = etat.langue, en = () => { etat.langue = "en"; }, fr = () => { etat.langue = "fr"; }, rendre = () => { etat.langue = L; };
+  const gag = ITEMS.filter((i) => i.cond.t !== "depart");
+  const seuil = (it) => (it.cond.t === "monde" ? it.cond.n * 8 : it.cond.n ?? 0);
+  const camp = gag.filter((i) => SOURCE[i.cond.t] === "campagne").sort((x, y) => seuil(x) - seuil(y));
+  const bloc = [
+    frise("La campagne : 15 objets sur 40 niveaux (les traits jaunes : les fins de monde)", camp, 40, seuil, 4),
+    frise("Les médailles d'or (ou mieux) : 4 objets", gag.filter((i) => i.cond.t === "or"), 40, (i) => i.cond.n, 5),
+    frise("Les Diamants (la preuve de l'auteur) : 4 objets", gag.filter((i) => i.cond.t === "diamant"), 40, (i) => i.cond.n, 5),
+    frise("Le défi du jour — jours joués : 5 objets", gag.filter((i) => i.cond.t === "jours"), 100, (i) => i.cond.n, 10),
+    frise("Le défi du jour — record de série : 4 objets (+ le premier défi : Confettis)", gag.filter((i) => i.cond.t === "serie"), 30, (i) => i.cond.n, 5),
+  ];
+  const lignes = [];
+  for (const src of ["campagne", "medailles", "jour", "autre"]) {
+    const l = gag.filter((i) => SOURCE[i.cond.t] === src).sort((x, y) => seuil(x) - seuil(y) || ITEMS.indexOf(x) - ITEMS.indexOf(y));
+    lignes.push(h("tr", "grp", h("td", null, `${NOM_SOURCE[src][1]} · ${NOM_SOURCE[src][0]} — ${l.length}`)));
+    lignes[lignes.length - 1].firstChild.colSpan = 8;
+    for (const it of l) { en(); const ce = condition(it), ne = nomObjet(it); fr(); const cf = condition(it), nf = nomObjet(it); rendre();
+      lignes.push(h("tr", null, h("td", "vg", h("div", "vig", vignette(it))), h("td", null, ne, h("div", "en", nf)), h("td", null, CATS.find((c) => c.id === it.cat).ex), h("td", null, ce), h("td", null, cf), h("td", "n", it.cond.t === "tuto" ? "—" : String(seuil(it) || 1)), h("td", null, it.cond.t === "monde" ? `niveaux (fin du monde ${it.cond.n})` : it.cond.t === "niveaux" ? "niveaux finis" : ({ or: "Or ou mieux", diamant: "Diamants", jours: "jours joués", serie: "record de série", morts: "chutes", tuto: "—", premiere: "arrivées" })[it.cond.t]))); }
+  }
+  const table = h("table", "table-d", h("thead", null, h("tr", null, ...["", "Objet (EN / FR)", "Catégorie", "Condition (EN)", "Condition (FR)", "Seuil", "Compté en"].map((t) => h("th", null, t)))), h("tbody", null, ...lignes));
+  const sources = ["campagne", "medailles", "jour", "autre"];
+  const matrice = h("table", "matrice", h("tr", null, h("th", null, ""), ...sources.map((s) => h("th", null, NOM_SOURCE[s][1])), h("th", null, "Total")),
+    ...CATS.map((c) => h("tr", null, h("th", null, c.ex), ...sources.map((s) => h("td", null, String(gag.filter((i) => i.cat === c.id && SOURCE[i.cond.t] === s).length || "·"))), h("td", null, String(gag.filter((i) => i.cat === c.id).length)))),
+    h("tr", null, h("th", null, "Total"), ...sources.map((s) => h("td", null, String(gag.filter((i) => SOURCE[i.cond.t] === s).length))), h("td", null, String(gag.length))));
+  const monde = () => {}; void monde;
+  const page = h("div", "page", ...bloc, h("h3", "s", "La table (34 objets)"), table, h("h3", "s", "Équilibre : objets par catégorie et par source"), matrice);
+  // Les traits de fin de monde sur la frise de la campagne
+  const f0 = page.querySelector(".frise"); for (const m of [8, 16, 24, 32, 40]) { const t = h("div", "monde-b"); t.style.left = `calc(24px + (100% - 48px) * ${m / 40})`; f0.append(t); }
+  return page;
+}
+
+/* ---------- Le montage et la page ---------- */
+const NOMS_ETATS = {
+  4: { chapeau: ["Hat", "Chapeau"], corps: ["Color", "Couleur"], trainee: ["Trail", "Traînée"], mort: ["Death effect", "Effet de mort"], deux: ["Two items", "Deux objets"] },
+  5: { foret: ["Forest", "Forêt"], glace: ["Ice", "Glace"], usine: ["Factory", "Usine"], nuit: ["Night", "Nuit"], neon: ["Neon", "Néon"], autres: ["Seen by others", "Chez les autres"] },
+};
+function monter(f, sorte) {
+  f.replaceChildren(); f.className = `frame ${f.dataset.app}`;
+  ({ menu: ecranMenu, look: ecranLook, deblocage: ecranDeblocage, course: ecranCourse })[sorte](f);
+}
+const onglets = document.getElementById("onglets");
+for (let i = 1; i <= ECRANS; i++) {
+  const b = document.createElement("button"); b.textContent = String(i); b.title = document.getElementById(`e${i}`).dataset.titre;
+  b.addEventListener("click", () => { etat.ecran = i; dessiner(); }); onglets.append(b);
+}
+document.querySelectorAll("#appareils button").forEach((b) => b.addEventListener("click", () => { etat.apps = b.dataset.app.split(" "); dessiner(); }));
+document.querySelectorAll("#langues button").forEach((b) => b.addEventListener("click", () => { etat.langue = b.dataset.l; dessiner(); }));
+document.getElementById("rejouer").addEventListener("click", () => dessiner());
+document.addEventListener("keydown", (ev) => { if (ev.key === "ArrowRight" && etat.ecran < ECRANS) { etat.ecran++; dessiner(); } if (ev.key === "ArrowLeft" && etat.ecran > 1) { etat.ecran--; dessiner(); } });
+function echelle() {
+  const dispo = Math.min(window.innerWidth - 40, 1500);
+  document.querySelectorAll(".boite").forEach((b) => {
+    const f = b.firstElementChild, w = f.offsetWidth, hh = f.offsetHeight, deux = etat.apps.length === 2 && window.innerWidth > 900;
+    const cible = f.classList.contains("tel") ? (deux ? dispo * 0.4 : dispo) : (deux ? dispo * 0.58 : dispo);
+    const s = document.body.classList.contains("capture") ? 1 : Math.min(1, cible / w);
+    f.style.transform = `scale(${s})`; b.style.width = `${w * s}px`; b.style.height = `${hh * s}px`;
+  });
+}
+function dessiner() {
+  minuteurs.splice(0).forEach((m) => { clearTimeout(m); clearInterval(m); }); acteurs.length = 0; scene.replaceChildren();
+  const id = etat.ecran, t = document.getElementById(`e${id}`), sorte = t.dataset.sorte;
+  const bloc = h("section", "ecran-bloc", h("h2", null, h("b", null, `${id}.`), t.dataset.titre));
+  if (t.dataset.etats) {
+    const cle = id === 4 ? "deblocage" : "course";
+    bloc.append(h("div", "etats", ...t.dataset.etats.split(",").map((k) => { const b = h("button", null, NOMS_ETATS[id][k][etat.langue === "fr" ? 1 : 0]); b.setAttribute("aria-pressed", String(etat[cle] === k)); b.addEventListener("click", () => { etat[cle] = k; dessiner(); }); return b; })));
+  }
+  if (sorte === "catalogue") bloc.append(pageCatalogue());
+  else if (sorte === "table") bloc.append(pageTable());
+  else {
+    const cadres = h("div", "cadres"), frames = [];
+    for (const app of etat.apps) {
+      const f = h("div", `frame ${app}`); f.dataset.app = app; frames.push(f);
+      cadres.append(h("div", null, h("p", "cadre-legende", app === "pc" ? "Ordinateur · 1440 × 900" : "Téléphone paysage · 844 × 390"), h("div", "boite", f)));
+    }
+    bloc.append(cadres); scene.append(bloc); frames.forEach((f) => monter(f, sorte));
+    if (sorte === "course") bloc.append(planche());
+  }
+  bloc.append(h("div", "notes", document.getElementById(`n${id}`).content.cloneNode(true)));
+  if (!bloc.isConnected) scene.append(bloc);
+  onglets.querySelectorAll("button").forEach((b, i) => b.setAttribute("aria-pressed", String(i + 1 === etat.ecran)));
+  document.querySelectorAll("#appareils button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.app === etat.apps.join(" "))));
+  document.querySelectorAll("#langues button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.l === etat.langue)));
+  echelle();
+}
+window.addEventListener("resize", echelle);
+document.fonts.ready.then(dessiner);
+dessiner();
+</script>
+</body>
+</html>

@@ -928,6 +928,11 @@
             "jump-menu",
             "jump-ui",
             "jump-sim"
+          ],
+          "campagne-classement.spec.ts": [
+            "jump-menu",
+            "jump-ui",
+            "jump-sim"
           ]
         },
         "regression": [
