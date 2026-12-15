@@ -7,6 +7,7 @@
 import { CIRCUITS_PAR_COUPE, COUPES, REGISTRE_CAMPAGNE } from "@cdj/sim";
 import type { Catalogue, Langue, Parametres, el as El } from "@cdj/ui";
 import type { PerspectiveCamera } from "three";
+import type { Online } from "../online";
 import { cle, lireProgression, placeCourante } from "../campagne/campagneLogique";
 import { en as TEXTES_EN } from "../catalogue.accueil.menu.en";
 import { fr as TEXTES_FR } from "../catalogue.accueil.menu.fr";
@@ -16,6 +17,8 @@ import { VOITURES } from "../voiture/catalogue";
 import { regle, voitureChoisie, voituresDebloquees } from "../voiture/choix";
 import type { VoitureEnJeu } from "../voiture/enJeu";
 import "./menu.css";
+import "./panneauCampagne.css"; // la feuille du panneau part avec celle du menu (un morceau à la demande avec sa feuille ajoute au menu sa liste de dépendances : mesuré)
+import type { piloter } from "./panneauCampagne";
 import { poserRegle, type RegleDeblocages } from "./regleCrazyGames";
 import { creerRegleDuJour } from "./regleDuJour";
 
@@ -50,6 +53,9 @@ export interface OutilsMenu {
   icone(nom: string, traces: readonly string[], taille?: number): SVGSVGElement;
   /** Un temps (« 31,42 s »), dans la langue courante. */
   fTemps(ms: number): string;
+  /** Lot TCG10 : pour le panneau de la campagne (à la demande) : ses textes, et le client du serveur (ta place au classement du circuit). */
+  ajouterTextes(textes: { fr: Catalogue; en: Catalogue }): void;
+  online?: Pick<Online, "base" | "demo" | "playerId">;
 }
 
 /** Ce que le menu montre et fait tourner : la voiture du jeu, la caméra, la toile (le doigt), la scène (la lumière du Garage). */
@@ -87,6 +93,8 @@ export function monterMenu(accueil: HomeHost, p: PlateauMenu): MenuUi {
   let ouvert = false;
   let garageDessus = false;
   let minuterie = 0;
+  // Lot TCG10 : la campagne est un panneau du menu (`panneauCampagne.ts`, à la demande, préchargé au repos), sans chargement : les tuiles sortent, la caméra glisse vers la GT.
+  let panneau: ReturnType<typeof piloter> | null = null;
   const mouvementReduit = matchMedia("(prefers-reduced-motion: reduce)"); // lu une fois : pas une requête par image
   const reduit = () => mouvementReduit.matches;
   let zone: { cx: number; cy: number; part: number } | null = null; // la place libre, recalculée au redimensionnement et à l'ouverture
@@ -194,7 +202,7 @@ export function monterMenu(accueil: HomeHost, p: PlateauMenu): MenuUi {
           "div",
           { classe: "menu-colonne menu-colonne--gauche" },
           jour,
-          tuile({ id: "menu-campagne", nom: t("menu.campagne"), etat: c.etat, barre: c.barre, icone: "coupe", onClick: () => accueil.playCampagne?.() }),
+          tuile({ id: "menu-campagne", nom: t("menu.campagne"), etat: c.etat, barre: c.barre, icone: "coupe", onClick: () => void ouvrirCampagne() }),
         ),
         el(
           "div",
@@ -236,7 +244,7 @@ export function monterMenu(accueil: HomeHost, p: PlateauMenu): MenuUi {
         el(
           "div",
           { classe: "menu-colonne menu-colonne--gauche" },
-          tuile({ id: "menu-campagne", nom: t("menu.campagne"), etat: c.etat, barre: c.barre, icone: "coupe", principal: true, onClick: () => accueil.playCampagne?.() }),
+          tuile({ id: "menu-campagne", nom: t("menu.campagne"), etat: c.etat, barre: c.barre, icone: "coupe", principal: true, onClick: () => void ouvrirCampagne() }),
           jour,
         ),
         el(
@@ -301,12 +309,16 @@ export function monterMenu(accueil: HomeHost, p: PlateauMenu): MenuUi {
     return { cx: W / 2, cy: (haut + bas) / 2, part: Math.max(0.2, (bas - haut) / H) };
   }
 
+  const vue: import("./panneauCampagne").VueMenu = { ouvert: false, orbite, lisse: null, retour: false }; // lot TCG10 : la caméra et la place libre, que le panneau fait glisser (son module les anime)
+
   function cadrer(x: number, y: number, z: number, ms: number): void {
     if (!visible()) return;
-    if (!glisse && !reduit() && performance.now() - toucheA > 3000) orbite.lacet += (Math.min(ms, 100) / 1000) * 0.3;
     const W = window.innerWidth;
     const H = window.innerHeight;
-    const libre = (zone ??= zoneLibre()); // pas de mise en page forcée à chaque image
+    const menu = (zone ??= zoneLibre()); // pas de mise en page forcée à chaque image
+    let libre = menu;
+    if (vue.ouvert || vue.retour) libre = module?.glisserCamera(vue, vue.ouvert, ms, reduit(), menu, W, H) ?? menu;
+    else if (!glisse && !reduit() && performance.now() - toucheA > 3000) orbite.lacet += (Math.min(ms, 100) / 1000) * 0.3;
     const d = Math.min(13, Math.max(5, 2.6 / Math.max(0.2, libre.part)));
     const ch = Math.cos(orbite.hauteur);
     const cam = p.camera;
@@ -314,6 +326,44 @@ export function monterMenu(accueil: HomeHost, p: PlateauMenu): MenuUi {
     cam.up.set(0, 1, 0);
     cam.lookAt(x, y + 0.6, z);
     cam.setViewOffset(W, H, W / 2 - libre.cx, H / 2 - libre.cy, W, H);
+  }
+
+  // --- La campagne : un panneau du menu ----------------------------------------------------------------------------------------------------------------
+  let module: typeof import("./panneauCampagne") | null = null;
+  let chargement: Promise<typeof import("./panneauCampagne")> | null = null;
+  const chargerPanneau = () => (chargement ??= import("./panneauCampagne").then((m) => (module = m)));
+
+  /** Ouvre le panneau de la campagne (sur une carte, ou sur le circuit où reprendre) : les tuiles sortent, la caméra glisse, le décor entre (le pilote du panneau : `panneauCampagne.ts`). */
+  async function ouvrirCampagne(carte: string | null = null): Promise<void> {
+    if (vue.ouvert) return;
+    vue.ouvert = true; // tout de suite : un second toucher ne rouvre rien
+    racine.classList.add("menu--campagne");
+    racine.inert = true;
+    try {
+      const m = await chargerPanneau();
+      panneau ??= m.piloter({
+        racine,
+        vue,
+        outils: { ...p.outils },
+        jouer: (place) => accueil.playCampagne?.(place),
+        redessiner: () => {
+          zone = null;
+          if (!ouvert || racine.hidden) return false;
+          dessiner(); // la progression a pu changer (un record, une copie du serveur)
+          return true;
+        },
+      });
+      panneau.ouvrir(carte);
+    } catch {
+      vue.ouvert = false; // le morceau n'est pas arrivé (hors ligne) : le menu reste tel qu'il était
+      racine.classList.remove("menu--campagne");
+      racine.inert = false;
+    }
+  }
+  /** Au repos, le menu prépare la campagne (son code, puis les vignettes de la coupe en cours) ; rien si le joueur économise les données. */
+  function preparerAuRepos(): void {
+    if (!accueil.playCampagne || (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData) return;
+    setTimeout(() => void chargerPanneau().then((m) => m.prechauffer(), () => undefined), 1500);
   }
 
   function montrer(): void {
@@ -329,6 +379,14 @@ export function monterMenu(accueil: HomeHost, p: PlateauMenu): MenuUi {
       garageDessus = false;
       p.voiture.relire();
       montrer();
+      preparerAuRepos();
+      // Lot TCG10 : l'adresse `?campagne` (sans circuit ou sur un circuit fermé : « Suivant » et « Menu » de l'arrivée) ouvre le menu sur le panneau de la campagne, sur la carte voulue.
+      if (accueil.playCampagne && /[?&]campagne\b/.test(location.search)) {
+        void chargerPanneau().then((m) => {
+          const carte = m.carteDeLAdresse();
+          if (carte !== undefined) void ouvrirCampagne(carte);
+        }, () => undefined);
+      }
       // Lot PDJ1 : la progression de la campagne vient du serveur (copie sur l'appareil) : le menu se redessine quand elle change (une coupe finie ailleurs, une voiture gagnée).
       if (duJour && relireCampagne)
         void relireCampagne().then((change) => {
@@ -338,6 +396,7 @@ export function monterMenu(accueil: HomeHost, p: PlateauMenu): MenuUi {
         });
     },
     close() {
+      panneau?.fermer();
       ouvert = false;
       garageDessus = false;
       racine.hidden = true;
@@ -347,6 +406,7 @@ export function monterMenu(accueil: HomeHost, p: PlateauMenu): MenuUi {
     isOpen: () => ouvert,
     refresh() {
       if (!ouvert) return;
+      if (vue.ouvert) return panneau?.relire();
       if (garageDessus) {
         if (document.getElementById("garage")?.hidden === false) return; // une synchronisation pendant que le Garage est ouvert : le menu attend sa fermeture
         garageDessus = false;

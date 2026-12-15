@@ -206,7 +206,8 @@ if (tutorielMod) ajouterTextes(tutorielMod.TEXTES_TUTORIEL);
 // médailles et ses écrans sont chargés à la demande ; le circuit se calcule dans le fil de travail. Rien n'est envoyé au serveur. L'option `campagne` (le futur build
 // CrazyGames) montre son entrée à l'accueil ; sur Du Jour elle est éteinte et seule l'adresse y mène.
 const CAMPAGNE_OPTION = (import.meta.env.VITE_CAMPAGNE as string | undefined) === "1";
-const campagneMod = !tutorielMod && params.has("campagne") ? await import("./campagne/modeCampagne") : null;
+// Lot TCG10 : le module de la campagne ne porte plus que **la course et l'arrivée** ; `?campagne=1-2` (un circuit) le charge, `?campagne` (sans circuit) ouvre le menu sur le panneau de la campagne.
+const campagneMod = !tutorielMod && /^[1-8]-[1-5]$/.test(params.get("campagne") ?? "") ? await import("./campagne/modeCampagne") : null;
 if (campagneMod) ajouterTextes(campagneMod.TEXTES_CAMPAGNE);
 const campagneOuverte = params.has("debug") && params.has("ouverte") && !isRestricted(location.search);
 // Lot PDJ1 : avec le parcours, la progression de la campagne suit le joueur (copie du serveur sur l'appareil) : relue avant de charger l'écran (court : 1,5 s au plus, hors ligne on garde les records).
@@ -216,7 +217,7 @@ const campagne = campagneMod ? await campagneMod.chargerCampagne(params.get("cam
 let campagneCtl: ControleCampagne | null = null; // monté plus bas, quand la scène et la pause sont là
 // Lot TCG5 : le menu principal de CrazyGames (option `menuPrincipal`, `VITE_MENU_PRINCIPAL=1`, ou adresse d'essai `?menu`) prend la place de l'accueil ; chargé à la demande, il pose
 // en arrivant la règle des déblocages de CrazyGames (la campagne), avant que la voiture ne soit construite. Du Jour n'en charge rien.
-const menuMod = (import.meta.env.VITE_MENU_PRINCIPAL as string | undefined) === "1" || params.has("menu") || PARCOURS ? await import("./menu/menu") : null;
+const menuMod = (import.meta.env.VITE_MENU_PRINCIPAL as string | undefined) === "1" || params.has("menu") || PARCOURS || (params.has("campagne") && !campagne) ? await import("./menu/menu") : null;
 // Lot PDJ1 : sur Du Jour (`PARCOURS`), le menu est celui de Track (textes « Track », Garage qui ajoute la campagne à ses règles) ; `?menu` et le build CrazyGames gardent celui de CrazyGames.
 if (menuMod) {
   ajouterTextes(menuMod.TEXTES_MENU);
@@ -326,7 +327,7 @@ definirJour(daily?.day ?? todayParis, daily?.number); // la date et le numéro d
 // Accueil (lot 29) : au chargement, sauf lien direct (`?seed=`, `?day=`, `?scenario=`, `?mode=`, `?watch=`, `?demo`, `?debug`…) ; `?home=1` le force.
 // Il ne s'affiche que sur le circuit d'aujourd'hui, jamais sur un scénario, un essai, le Salon ou une rediffusion.
 const homeAllowed = !!daily && daily.day === todayParis && (seedParam === null || seedDay === null) && !trial && !salon && !watchWanted && !customTrack && !params.has("demo");
-let homeOpen = homeAllowed && wantsHome(params);
+let homeOpen = homeAllowed && (wantsHome(params) || (!!menuMod && params.has("campagne") && !campagne)); // lot TCG10 : `?campagne` sans circuit (ou fermé) : le menu, ouvert sur le panneau de la campagne
 if (params.has("home")) {
   try {
     history.replaceState(null, "", withoutHome(location.search)); // l'accueil forcé une fois ne doit pas coller aux liens suivants
@@ -1103,12 +1104,7 @@ if (campagne && campagneMod) {
       nomMedaille: (m) => nomMedaille(traducteurDuSocle(), typeDeMedaille(m)),
       stockage: gameStorage(),
       toutOuvert: campagneOuverte,
-      aller: (place) => location.assign(campagneHref(location.search, place)),
-      accueil: () => location.assign(homeHref(location.search)),
-      courir: () => {
-        campagneCtl?.fermerEcran();
-        startAttempt();
-      },
+      aller: (place, carte) => location.assign(campagneHref(location.search, place, carte)),
       son: () => gameAudio.play("depasse"),
       fantomesVoulus: () => settings.fantomesMedailles,
       basculerFantomes: () => applySettings({ fantomesMedailles: !settings.fantomesMedailles }),
@@ -1121,14 +1117,13 @@ if (campagne && campagneMod) {
   );
   view.scene.add(campagneCtl.fantomes);
   campagneCtl.depart(best?.ms ?? null);
-  if (campagne.ecranAuDepart) campagneCtl.ouvrirEcran();
 }
 // Lot 49 : la page des nouvelles figures (`?scenario=figures`), posée sur le tour des figures ; ouverte au chargement, le jeu est gelé tant qu'elle l'est.
 const pageFigures = (scenario === "figures" || scenario === "sauts" || scenario === "blocs") && scenarios ? scenarios.pageFigures({ el: elDuSocle, creerCadre, t, onLangue }, location.search, scenario) : null;
 // Lot 41 : le Garage, chargé à la demande (`import()` : son code, sa feuille, ses textes) ; ouvert depuis l'accueil, la pause ou l'arrivée.
 let garageUi: GarageUi | null = null;
 /** Les outils du jeu prêtés au Garage et au menu (lot TCG5), et ce qu'ils montrent : la voiture, la caméra, la toile, la scène. */
-const outilsJeu = { el: elDuSocle, creerCadre, t, onLangue, ajouterTextes, icone: iconeDeTraces, moteur: sharedRenderer, liberer: releaseThumbnailRenderer, fTemps };
+const outilsJeu = { el: elDuSocle, creerCadre, t, onLangue, ajouterTextes, icone: iconeDeTraces, moteur: sharedRenderer, liberer: releaseThumbnailRenderer, fTemps, online };
 const plateau = { voiture: garage, camera, toile: renderer.domElement };
 const garageOuvert = () => !!garageUi?.estOuvert();
 async function ouvrirGarage(voir?: string) {
@@ -1207,14 +1202,6 @@ function goHome() {
 
 /** Revient à l'accueil : sur place pour le circuit du jour (rien à recharger), par la page sinon (Salon, archive, scénario, rediffusion). */
 function leaveToHome() {
-  if (campagneCtl && !menuMod) {
-    // Lot TCG4 : l'« accueil » de la campagne est son écran (lot TCG5 : avec le menu, « Menu » mène au menu) (sur place : le circuit chargé reste derrière).
-    showPauseConfirm(false);
-    setPaused(false);
-    startAttempt();
-    campagneCtl.ouvrirEcran();
-    return;
-  }
   if (!homeAllowed) {
     location.assign(homeHref(location.search));
     return;
@@ -1295,7 +1282,7 @@ const hoteAccueil: HomeHost = {
   touch: touchMode,
   playDaily,
   playSalon,
-  playCampagne: CAMPAGNE_OPTION || menuMod ? () => location.assign(campagneHref(location.search, null)) : undefined,
+  playCampagne: CAMPAGNE_OPTION || menuMod ? (place) => location.assign(campagneHref(location.search, place ?? null)) : undefined,
   watchBest: () => location.assign(watchHref(location.search)),
   openArchive: () => openArchive(),
   openSettings: () => openSettings(),
@@ -2405,7 +2392,7 @@ function stepOnce(input: CarInput) {
  * le chrono compte des pas de simulation, donc geler ne coûte rien au temps de course (exact).
  */
 function isFrozen(): boolean {
-  return paused || homeOpen || !!campagneCtl?.ecranOuvert() || garageOuvert() || !!pageFigures?.ouvert() || !hudArchive.hidden || !!settingsPanel?.isOpen() || howto.isOpen() || salon?.state === "podium" || salon?.state === "switching" || watchWait || !!watch?.paused;
+  return paused || homeOpen || garageOuvert() || !!pageFigures?.ouvert() || !hudArchive.hidden || !!settingsPanel?.isOpen() || howto.isOpen() || salon?.state === "podium" || salon?.state === "switching" || watchWait || !!watch?.paused;
 }
 
 // Lot D2 : l'onglet périmé (`versionJeu.ts`, module à la demande qui se démarre seul : la version du jeu contre celle du serveur avant la course, jamais pendant).

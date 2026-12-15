@@ -86,10 +86,9 @@ test("la campagne depuis le menu : finir le 1-1, puis « ‹ DU JOUR » ramène 
   await page.waitForFunction(() => window.__cdj?.ui.home === true, undefined, { timeout: 60_000 });
   await expect(page.locator("#menu-campagne")).toContainText(/Coupe 1 · .+ — circuit 1\/5/);
   await page.locator("#menu-campagne").click();
-  await page.waitForURL(/campagne/);
-  await page.waitForFunction(() => window.__cdj?.campagne?.ecran === true, undefined, { timeout: 60_000 });
+  await expect(page.locator("#campagne-panneau")).toBeVisible({ timeout: 60_000 });
   await page.locator("#campagne-courir").click();
-  await page.waitForFunction(() => window.__cdj.campagne?.ecran === false && window.__cdj.phase !== "finished");
+  await page.waitForFunction(() => window.__cdj?.campagne?.place === "1-1" && window.__cdj.phase !== "finished", undefined, { timeout: 60_000 });
   await rouler(page, campagneCircuit({ coupe: 0, circuit: 0 })!.authorReplay);
   await expect(page.locator("#campagne-suivant")).toHaveText("Suivant");
   expect(await page.evaluate(() => window.__cdj.campagne!.finis)).toEqual(["1-1"]);

@@ -7,7 +7,8 @@
     "dev": "vite",
     "build": "tsc -b && vite build && node vitrine/construire.mjs",
     "preview": "vite preview",
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "campagne:vignettes": "node outils/vignettes-campagne.mjs"
   },
   "dependencies": {
     "@cdj/clock": "*",

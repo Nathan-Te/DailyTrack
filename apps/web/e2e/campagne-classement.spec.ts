@@ -30,9 +30,9 @@ test("finir le 1-1 : le pseudo, la place « #1 / 1 », le classement du circuit 
   const lente = course(0.6);
 
   await page.goto(`/?campagne&debug&api=${encodeURIComponent(API)}`);
-  await page.waitForFunction(() => window.__cdj?.campagne?.ecran === true, undefined, { timeout: 60_000 });
+  await expect(page.locator("#campagne-panneau")).toBeVisible({ timeout: 60_000 });
   await page.locator("#campagne-courir").click();
-  await page.waitForFunction(() => window.__cdj.campagne?.ecran === false && window.__cdj.phase !== "finished");
+  await page.waitForFunction(() => window.__cdj?.campagne?.place === "1-1" && window.__cdj.phase !== "finished", undefined, { timeout: 60_000 });
   await courir(page, rapide.code);
 
   // Pas de compte : l'arrivée demande un pseudo (la course reste locale tant qu'il n'est pas choisi).

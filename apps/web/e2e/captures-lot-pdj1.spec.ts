@@ -34,7 +34,7 @@ test.describe("ordinateur", () => {
     await page.waitForTimeout(800);
     await capture(page, "garage");
     await page.goto("/?campagne&debug&api=demo");
-    await page.waitForFunction(() => window.__cdj?.campagne?.ecran === true, undefined, { timeout: 90_000 });
+    await page.locator("#campagne-panneau").waitFor({ state: "visible", timeout: 90_000 }); // lot TCG10 : le panneau dans le menu
     await page.waitForTimeout(1200);
     await capture(page, "campagne");
   });

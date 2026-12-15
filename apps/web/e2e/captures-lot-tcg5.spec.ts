@@ -35,7 +35,7 @@ test.describe("ordinateur", () => {
 
   test("captures du lot TCG5 : l'arrivée du 1-5, la rallye débloquée", async ({ page }) => {
     await page.goto("/?menu&campagne=1-5&debug&ouverte&api=demo");
-    await page.waitForFunction(() => window.__cdj?.campagne?.place === "1-5" && window.__cdj.campagne.ecran === false, undefined, { timeout: 90_000 });
+    await page.waitForFunction(() => window.__cdj?.campagne?.place === "1-5" && !!window.__cdj.campagne, undefined, { timeout: 90_000 });
     await page.evaluate((code) => {
       window.__cdj.manual(true);
       window.__cdj.autoplay(code);

@@ -44,8 +44,8 @@ export interface HomeHost {
   touch: boolean;
   playDaily(): void;
   playSalon(): void;
-  /** Lot TCG4 : la campagne (`?campagne`) — seulement avec l'option `campagne` (le futur build CrazyGames) ; absente sur Du Jour. */
-  playCampagne?: () => void;
+  /** Lot TCG4 : la campagne (`?campagne`) — seulement avec l'option `campagne` (le futur build CrazyGames) ; absente sur Du Jour. Lot TCG10 : avec `place` (« 3-3 »), la course de ce circuit (une page) ; sans elle, l'adresse du panneau de la campagne dans le menu. */
+  playCampagne?: (place?: string) => void;
   watchBest(): void;
   openArchive(): void;
   openSettings(): void;
