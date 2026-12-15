@@ -42,32 +42,33 @@ body:has(#help:not([hidden])) #menu-principal {
   visibility: hidden;
 }
 
-/* ——— Le décor : fixe, de jour tombant — un ciel violet vers l'orangé, des blocs rayés à arête néon, une scie, un fanion. Il ne change jamais avec le thème du niveau. ——— */
+/* ——— Le décor : fixe, une nuit néon comme la maquette — un fond bleu nuit à bandes, des blocs rayés à arête néon, une scie, un fanion. Il ne change jamais avec le thème du niveau. ——— */
 .menu__decor {
   position: absolute;
   inset: 0;
   z-index: -1;
   overflow: hidden;
   background:
-    radial-gradient(ellipse 42% 50% at 50% 58%, rgba(255, 210, 63, 0.34), transparent 72%),
-    radial-gradient(ellipse 70% 60% at 50% 118%, rgba(199, 125, 255, 0.5), transparent 70%),
-    linear-gradient(180deg, #2a2370 0%, #5a3da3 38%, #b2599a 70%, #f19a6c 100%);
+    radial-gradient(ellipse 38% 46% at 50% 56%, rgba(255, 210, 63, 0.16), transparent 70%),
+    radial-gradient(ellipse 60% 70% at 50% 120%, rgba(199, 125, 255, 0.28), transparent 70%),
+    radial-gradient(ellipse 50% 40% at 0% 0%, rgba(63, 224, 255, 0.07), transparent 70%),
+    linear-gradient(180deg, #0d0a1c 0%, #15112e 45%, #1f1745 100%);
 }
 .menu__decor::after {
   content: "";
   position: absolute;
   inset: 0;
-  background: repeating-linear-gradient(135deg, transparent 0 14px, rgba(20, 16, 38, 0.1) 14px 28px);
+  background: repeating-linear-gradient(135deg, transparent 0 14px, rgba(13, 11, 24, 0.2) 14px 28px);
 }
 .menu__bloc {
   position: absolute;
   bottom: 0;
-  background: repeating-linear-gradient(135deg, #3a2b78 0 12px, #33256c 12px 24px);
-  box-shadow: inset 0 0.28em 0 var(--menu-mauve), inset 0.2em 0 0 rgba(63, 224, 255, 0.35), 0 0 2.2em rgba(199, 125, 255, 0.45);
+  background: repeating-linear-gradient(135deg, #261c58 0 12px, #20174e 12px 24px);
+  box-shadow: inset 0 0.28em 0 rgba(199, 125, 255, 0.85), inset 0.2em 0 0 rgba(63, 224, 255, 0.3), 0 0 2em rgba(199, 125, 255, 0.28);
   border-radius: 0.3em 0.3em 0 0;
 }
 .menu__bloc--1 { left: -2%; width: 17%; height: 34%; }
-.menu__bloc--2 { left: 14%; width: 9%; height: 22%; background: repeating-linear-gradient(135deg, #2f2368 0 12px, #291e5c 12px 24px); }
+.menu__bloc--2 { left: 14%; width: 9%; height: 22%; background: repeating-linear-gradient(135deg, #20174e 0 12px, #1a1342 12px 24px); }
 .menu__bloc--3 { left: 38%; width: 24%; height: 12%; }
 .menu__bloc--4 { right: 15%; width: 12%; height: 26%; }
 .menu__bloc--5 { right: -2%; width: 20%; height: 38%; }
@@ -134,6 +135,7 @@ body:has(#help:not([hidden])) #menu-principal {
   grid-area: titre;
   align-self: start;
   margin: 0;
+  font-size: 1em; /* le h1 du navigateur vaut 2em : sans ça chaque taille de dessous est doublée */
   font-family: var(--jump-police);
   font-weight: 400;
   line-height: 0.82;
@@ -143,12 +145,13 @@ body:has(#help:not([hidden])) #menu-principal {
 .menu__titre-serie {
   display: block;
   font-size: 3em;
+  margin-bottom: 0.08em;
   color: var(--jump-papier);
   letter-spacing: 0.02em;
 }
 .menu__titre-nom {
   display: block;
-  font-size: 6.6em;
+  font-size: 8em;
 }
 
 /* ——— Les notes sous le titre : le message en direct, le rappel du bridage, « Nouveau départ… » (Du Jour) ——— */
@@ -182,7 +185,7 @@ body:has(#help:not([hidden])) #menu-principal {
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: calc(var(--u) * 0.9);
+  gap: calc(var(--u) * 1.2);
   min-width: 0;
 }
 .menu__gauche { grid-area: gauche; }
@@ -223,10 +226,10 @@ body:has(#help:not([hidden])) #menu-principal {
   gap: 1em;
   width: 100%;
   min-height: 44px;
-  padding: 0.9em 1.1em;
+  padding: 1em 1.2em;
   border: 0.16em solid rgba(255, 255, 255, 0.16);
   border-radius: 0.6em;
-  background: var(--menu-nuit);
+  background: rgba(30, 24, 56, 0.93);
   color: var(--jump-papier);
   box-shadow: 0 0.3em 0 rgba(0, 0, 0, 0.55);
   font: inherit;
@@ -321,16 +324,26 @@ body:has(#help:not([hidden])) #menu-principal {
   cursor: default;
 }
 .menu-tuile--grisee {
-  background: #6d6a78;
-  color: #f0ecf8;
-  border-color: rgba(20, 16, 38, 0.6);
-  box-shadow: 0 0.3em 0 rgba(0, 0, 0, 0.5);
+  background: rgba(30, 24, 56, 0.72);
+  color: var(--menu-doux);
 }
 .menu-tuile--grisee .menu-tuile__etat {
-  color: #f0ecf8;
+  color: var(--menu-doux);
 }
 .menu-tuile--grisee .menu-tuile__icone {
-  background: rgba(20, 16, 38, 0.25);
+  background: rgba(255, 255, 255, 0.07);
+}
+/* Campagne endormie : le jaune de la maquette, éteint — la seule tuile jaune de l'écran. */
+.menu-tuile--principale.menu-tuile--grisee {
+  background: linear-gradient(180deg, #7a6f45, #5f5636);
+  color: #f6efd2;
+  border-color: rgba(20, 16, 38, 0.7);
+}
+.menu-tuile--principale.menu-tuile--grisee .menu-tuile__etat {
+  color: #f6efd2;
+}
+.menu-tuile--principale.menu-tuile--grisee .menu-tuile__icone {
+  background: rgba(20, 16, 38, 0.28);
 }
 .menu-tuile--grisee:hover,
 .menu-tuile:disabled:hover {
@@ -340,8 +353,9 @@ body:has(#help:not([hidden])) #menu-principal {
   margin-left: auto;
   padding: 0.2em 0.8em;
   border-radius: 99em;
-  background: var(--jump-encre);
-  color: var(--jump-papier);
+  background: var(--jump-jaune);
+  color: var(--jump-encre);
+  box-shadow: 0 0.12em 0 #b8901c;
   font-family: var(--jump-police);
   font-size: max(13px, 1.3em);
   line-height: 1.1;
@@ -349,10 +363,10 @@ body:has(#help:not([hidden])) #menu-principal {
 /* Défi du jour : le trait cyan — c'est l'action principale (la manette y pose le focus). */
 .menu-tuile--jour {
   border-color: var(--menu-cyan);
-  box-shadow: 0 0.3em 0 rgba(0, 0, 0, 0.55), 0 0 1.2em rgba(63, 224, 255, 0.35);
+  box-shadow: 0 0.3em 0 rgba(0, 0, 0, 0.55), 0 0 1.6em rgba(63, 224, 255, 0.3);
 }
 .menu-tuile--carnage {
-  border-color: rgba(215, 38, 61, 0.65);
+  border-color: rgba(215, 38, 61, 0.55);
 }
 .menu-tuile--carnage:disabled {
   opacity: 0.92;
@@ -417,10 +431,10 @@ body:has(#help:not([hidden])) #menu-principal {
   height: 2.2em;
   border-radius: 0.3em;
   background: linear-gradient(#3b2f6b, #251d48);
-  box-shadow: 0 0 0 0.2em rgba(199, 125, 255, 0.45), 0 0 2.4em rgba(199, 125, 255, 0.6), inset 0 0.25em 0 #6d5bd0;
+  box-shadow: 0 0 0 0.2em rgba(199, 125, 255, 0.5), 0 0 2.6em rgba(199, 125, 255, 0.55), inset 0 0.25em 0 #6d5bd0;
 }
 .menu__heros-nom {
-  margin-top: 1em;
+  margin-top: 1.3em;
   font-family: var(--jump-police);
   font-size: max(16px, 2.2em);
   line-height: 1;
@@ -431,7 +445,7 @@ body:has(#help:not([hidden])) #menu-principal {
   font-size: max(12px, 0.95em);
   font-weight: 700;
   letter-spacing: 0.03em;
-  color: var(--jump-papier);
+  color: var(--menu-doux);
   text-shadow: 0 0.1em 0 var(--jump-encre);
 }
 @keyframes menu-respire {
@@ -506,27 +520,41 @@ body:has(#help:not([hidden])) #menu-principal {
   display: none;
 }
 
-/* ——— Téléphone en paysage : le titre et le personnage rapetissent, les tuiles resserrées ——— */
+/* ——— Téléphone en paysage (≈ 844 × 390) : la hauteur est rare. Le titre tient sur une ligne à côté des notes, Réglages passe sous Carnage (colonne de droite) et le pied a toute la largeur : une rangée de moins, donc de l'air entre les tuiles. ——— */
 @media (max-height: 520px) {
   .menu {
-    row-gap: calc(var(--u) * 0.4);
+    --u: clamp(10px, 2.7vh, 13px);
+    grid-template-columns: minmax(0, 38fr) minmax(0, 24fr) minmax(0, 38fr);
+    grid-template-rows: auto auto minmax(0, 1fr) auto auto;
+    grid-template-areas:
+      "barre barre barre"
+      "titre . notes"
+      "gauche centre droite"
+      "gauche centre reglages"
+      "pied pied pied";
+    column-gap: calc(var(--u) * 1.6);
+    row-gap: calc(var(--u) * 0.9);
   }
   .menu__titre { white-space: nowrap; }
   .menu__titre-serie,
   .menu__titre-nom { display: inline; }
-  .menu__titre-serie { font-size: 1.6em; margin-right: 0.25em; }
-  .menu__titre-nom { font-size: 3.2em; }
-  .menu-tuile { padding: 0.55em 0.8em; gap: 0.7em; }
-  .menu-tuile__icone { flex-basis: 2.5em; height: 2.5em; }
-  .menu-tuile--principale .menu-tuile__nom { font-size: max(16px, 2.2em); }
-  .menu__heros-scene { width: min(9em, 30vh); height: min(11em, 34vh); }
-  .menu__heros-nom { margin-top: 0.7em; }
+  .menu__titre-serie { font-size: 1.7em; margin: 0 0.25em 0 0; }
+  .menu__titre-nom { font-size: 3.4em; }
+  .menu__gauche,
+  .menu__droite { gap: calc(var(--u) * 1.1); }
+  .menu-tuile { padding: 0.8em 1em; gap: 0.85em; }
+  .menu-tuile__icone { flex-basis: 2.7em; height: 2.7em; }
+  .menu-tuile--principale .menu-tuile__nom { font-size: max(17px, 2.3em); }
+  .menu__heros-scene { width: min(9em, 28vh); height: min(11em, 32vh); }
+  .menu__heros-nom { margin-top: 1.1em; }
+  .menu__reglages { justify-self: stretch; width: auto; align-self: start; }
+  .menu--dujour .menu__pied { margin-left: calc(var(--dj-cible, 44px) * 2 + 20px); }
 }
 
-/* ——— Téléphone en portrait : une seule colonne, qui défile si elle dépasse ——— */
+/* ——— Téléphone en portrait (≈ 390 × 844) : une seule colonne qui défile si elle dépasse ; des intervalles larges entre les blocs, des tuiles plus hautes. ——— */
 @media (max-aspect-ratio: 4/5) {
   .menu {
-    --u: clamp(11px, min(3.4vw, 1.9vh), 17px);
+    --u: clamp(11px, min(3.5vw, 1.9vh), 17px);
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: repeat(8, max-content);
     grid-template-areas:
@@ -538,18 +566,26 @@ body:has(#help:not([hidden])) #menu-principal {
       "droite"
       "reglages"
       "pied";
+    row-gap: calc(var(--u) * 1.3);
+    padding-left: max(calc(var(--u) * 1.6), env(safe-area-inset-left));
+    padding-right: max(calc(var(--u) * 1.6), env(safe-area-inset-right));
+    padding-top: max(calc(var(--u) * 1.1), env(safe-area-inset-top));
+    padding-bottom: max(calc(var(--u) * 1.6), env(safe-area-inset-bottom));
     overflow-y: auto;
     overscroll-behavior: contain;
     -webkit-overflow-scrolling: touch;
     touch-action: pan-y;
     align-content: start;
   }
-  .menu__titre { justify-self: center; text-align: center; }
-  .menu__titre-serie { font-size: 1.5em; }
-  .menu__titre-nom { font-size: 3.4em; }
-  .menu__centre { min-height: max-content; padding: 3.2em 0 0.4em; }
+  .menu__titre { justify-self: center; text-align: center; margin-top: calc(var(--u) * 0.6); }
+  .menu__titre-serie { font-size: 1.9em; }
+  .menu__titre-nom { font-size: 4.6em; }
+  .menu__centre { min-height: max-content; padding: calc(var(--u) * 0.6) 0 calc(var(--u) * 0.4); }
   .menu__notes { justify-self: stretch; }
-  .menu__heros-scene { width: min(6.5em, 16vh); height: min(8em, 18vh); }
+  .menu__heros-scene { width: min(6em, 15vh); height: min(7.2em, 18vh); }
+  .menu__gauche,
+  .menu__droite { gap: calc(var(--u) * 1.3); }
+  .menu-tuile { padding: 1.1em 1.2em; }
   .menu__reglages { justify-self: stretch; width: auto; }
   .menu--dujour .menu__pied { margin-left: 0; }
   .menu .dj-communaute { position: static; }
