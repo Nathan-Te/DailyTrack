@@ -427,3 +427,237 @@
     display: none;
   }
 }
+
+/* Lot TCG11b — les pièces : catégories, grille, détail, Turbo, numéro. Aucune ressource extérieure ; les couleurs d'échantillon viennent de variables posées par `el({ style })`. */
+.garage-pieces {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.garage-pieces__compteur {
+  margin: 0;
+  font-size: var(--dj-taille-12);
+  color: var(--track-texte-doux);
+}
+.garage-turbo {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--dj-cible);
+  padding: 0 12px;
+  background: var(--track-piste);
+  color: var(--track-texte);
+  border: var(--dj-trait) solid var(--track-route);
+  border-radius: var(--dj-rayon-bouton);
+  font-family: var(--track-police);
+  cursor: pointer;
+}
+.garage-turbo--actif {
+  background: var(--track-livree);
+  color: var(--track-asphalte);
+  border-color: var(--track-livree);
+}
+.garage-onglets {
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.garage-onglet {
+  flex: 0 0 auto;
+  min-height: var(--dj-cible);
+  padding: 0 12px;
+  background: var(--track-piste);
+  color: var(--track-texte-doux);
+  border: var(--dj-trait) solid var(--track-route);
+  border-radius: var(--dj-rayon-bouton);
+  font-size: var(--dj-taille-12);
+  cursor: pointer;
+}
+.garage-onglet--actif {
+  background: var(--track-coque);
+  color: var(--track-texte);
+  border-color: var(--track-livree);
+  box-shadow: inset 0 0 0 1px var(--track-livree);
+}
+.garage-pieces__grille {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.garage-piece {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 100%;
+  min-height: 72px;
+  padding: 6px 4px;
+  background: var(--track-piste);
+  color: var(--track-texte);
+  border: var(--dj-trait) solid var(--track-route);
+  border-radius: var(--dj-rayon-bouton);
+  font-size: var(--dj-taille-12);
+  cursor: pointer;
+}
+.garage-piece--equipee {
+  background: var(--track-coque);
+  border-color: var(--track-livree);
+  box-shadow: inset 0 0 0 1px var(--track-livree);
+}
+.garage-piece--verrouillee {
+  color: var(--track-texte-doux);
+}
+.garage-piece--verrouillee .garage-echant {
+  filter: grayscale(1);
+}
+.garage-piece--vue {
+  outline: 2px solid var(--track-texte);
+  outline-offset: 1px;
+}
+.garage-piece__nom {
+  text-align: center;
+  line-height: 1.15;
+}
+.garage-piece__etat {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  display: grid;
+  place-items: center;
+}
+.garage-echant {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 28px;
+}
+.garage-echant--vide {
+  border: var(--dj-trait) dashed var(--track-route);
+  border-radius: 4px;
+}
+.garage-echant--sticker {
+  width: 32px;
+  height: 32px;
+}
+.garage-echant--flamme {
+  color: var(--c, var(--track-livree));
+}
+.garage-echant--arc {
+  background: repeating-linear-gradient(90deg, var(--track-retard) 0 20%, var(--track-livree-texte) 0 40%, var(--track-avance) 0 60%, var(--track-texte) 0 80%, var(--track-livree) 0 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.garage-echant--jante {
+  width: 28px;
+  height: 28px;
+  background: var(--c);
+  border: 3px solid var(--track-asphalte);
+  box-shadow: inset 0 0 0 4px var(--c2, var(--track-asphalte));
+  border-radius: 50%;
+}
+.garage-echant--plaque {
+  width: 40px;
+  height: 18px;
+  background: var(--fond);
+  color: var(--texte);
+  border: 1px solid var(--track-route);
+  border-radius: 3px;
+  font-family: var(--dj-police-chiffres);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+.garage-echant--damier {
+  background-image: conic-gradient(var(--fond) 25%, var(--texte) 0 50%, var(--fond) 0 75%, var(--texte) 0);
+  background-size: 8px 8px;
+}
+.garage-echant--trainee {
+  grid-auto-flow: column;
+  gap: 3px;
+}
+.garage-echant--trainee i {
+  display: block;
+  width: 6px;
+  height: 6px;
+  background: var(--track-livree);
+  border-radius: 50%;
+}
+.garage-echant--trainee-ruban i {
+  width: 10px;
+  height: 3px;
+  border-radius: 2px;
+}
+.garage-echant--trainee-fumee i {
+  background: var(--track-texte-doux);
+}
+.garage-echant--trainee-filantes i {
+  width: 12px;
+  height: 2px;
+}
+.garage-echant--klaxon {
+  color: var(--track-livree);
+}
+.garage-pieces__detail {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.garage-pieces__nom {
+  margin: 0;
+  font-family: var(--track-police);
+  font-size: var(--dj-taille-16, 16px);
+}
+.garage-fiche__condition {
+  margin: 0;
+  font-size: var(--dj-taille-12);
+  color: var(--track-texte-doux);
+}
+.garage-fiche__condition--campagne {
+  font-style: italic;
+}
+.garage-emplacements {
+  display: flex;
+  gap: 6px;
+}
+.garage-emplacement {
+  min-height: var(--dj-cible);
+  padding: 0 12px;
+  background: var(--track-piste);
+  color: var(--track-texte);
+  border: var(--dj-trait) solid var(--track-route);
+  border-radius: var(--dj-rayon-bouton);
+  cursor: pointer;
+}
+.garage-emplacement--actif {
+  background: var(--track-coque);
+  border-color: var(--track-livree);
+  box-shadow: inset 0 0 0 1px var(--track-livree);
+}
+.garage-numero {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.garage-numero__pas {
+  width: var(--dj-cible);
+  height: var(--dj-cible);
+  padding: 0;
+  background: var(--track-piste);
+  color: var(--track-texte);
+  border: var(--dj-trait) solid var(--track-route);
+  border-radius: var(--dj-rayon-bouton);
+  font-size: var(--dj-taille-21);
+  cursor: pointer;
+}
+.garage-numero__valeur {
+  min-width: 2.5ch;
+  text-align: center;
+  font-size: var(--dj-taille-21);
+}

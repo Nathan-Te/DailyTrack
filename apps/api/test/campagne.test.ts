@@ -225,7 +225,7 @@ describe(`la campagne sur le service CrazyGames (${TEST_DB})`, () => {
       ["GET", "/api/campagne/1-1/ghost"],
       ["POST", "/api/campagne/1-1/submit"],
       ["GET", "/api/campagne/submit/leaderboard/x"],
-      ["GET", "/api/garage"],
+      // `/api/garage` est servi sur CrazyGames depuis le lot TCG11b (`ROUTES_CRAZYGAMES.track`) : il n'est plus un chemin refusé.
       ["GET", "/api/salon"], // lot TCG6 : le Salon est servi (`now`, `board`, `ghosts`, `submit`), pas le reste de son préfixe
       ["GET", "/api/salon/1/autre"],
     ] as const) {

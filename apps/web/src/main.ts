@@ -106,6 +106,7 @@ import { landingQuality, volumeIcon } from "./audioLogic";
 import { CAMERAS, HOOD_GHOST_CLEARANCE, HOOD_MAX_TILT, cameraIndexOf, nextCameraIndex } from "./cameras";
 import { createShadow, placeShadow, type CarModel, type WheelPose } from "./carMesh";
 import { VoitureEnJeu } from "./voiture/enJeu";
+import type { PiecesEquipees } from "@cdj/sim";
 import { CHOIX_DEFAUT, choixDeLAdresse, lireChoix, voitureChoisie, voituresNouvelles, type ChoixVoiture } from "./voiture/choix";
 import type { GarageUi } from "./garage";
 import type { ControleCampagne } from "./campagne/modeCampagne";
@@ -480,7 +481,31 @@ renderer.shadowMap.enabled = true;
 // aperçus, ignoré en production) montre une voiture sans rien enregistrer ni vérifier, et la course n'est alors ni classée ni enregistrée (comme `?tune`).
 // La civile est là tout de suite ; un autre modèle se charge à la demande et ne remplace la voiture qu'hors course (`peutChanger`).
 const voitureEssai = restricted ? null : choixDeLAdresse(params);
+// Lot TCG11b : les pièces du Garage (flammes, plaque, traînée, numéro, autocollants, jantes, klaxon) : **derrière le parcours** sur Du Jour (recette et aperçus, jamais la production : `VITE_PRODUCTION` écrit en clair,
+// l'empaqueteur supprime tout ce que `PIECES_ACTIVES` commande) et dans le build CrazyGames. Le module des pièces (état local) est chargé à la demande ; `piecesCourantes` est relu quand quelque chose change (Garage,
+// synchronisation, arrivée), jamais à chaque image. Ta voiture seule les porte : ni fantôme, ni rediffusion, ni Salon des autres (lot PE1).
+const PIECES_ACTIVES = (import.meta.env.VITE_PRODUCTION as string | undefined) !== "1" && (PARCOURS || (import.meta.env.VITE_MENU_PRINCIPAL as string | undefined) === "1");
+let piecesMod: typeof import("./voiture/piecesChoix") | null = null;
+let piecesCourantes: PiecesEquipees | null = null;
+const relirePieces = () => {
+  piecesCourantes = piecesMod && !voitureEssai ? piecesMod.piecesEquipees() : null;
+};
+if (PIECES_ACTIVES)
+  void import("./voiture/piecesChoix").then(
+    (m) => {
+      piecesMod = m;
+      relirePieces();
+    },
+    () => undefined,
+  );
+const envoyerChoixAuServeur = (): Promise<void> => import("./voiture/synchro").then((m) => m.envoyerChoix(online.profileApi, online.playerId)).then((change) => { if (change) { garage.relire(); relirePieces(); } }).catch(() => undefined);
+/** Lot TCG11b : ce que l'arrivée (Du Jour, campagne) prête aux pièces gagnées : relire, équiper puis envoyer (« Essayer »), ouvrir le Garage sur la pièce. */
+const hotePieces = PIECES_ACTIVES ? { relire: relirePieces, apres: () => { relirePieces(); garage.relire(); void envoyerChoixAuServeur(); }, voir: (cle: string) => void ouvrirGarage(cle) } : undefined;
 const garage = new VoitureEnJeu({
+  pieces: () => (salon ? null : piecesCourantes), // lot TCG11b : au Salon, ta voiture n'a pas de pièces (ni plaque : le pseudo n'est jamais montré ; lot PE1 pour la suite)
+  pseudo: () => online.name ?? "",
+  // Lot TCG11b : au niveau de qualité le plus bas (P1) la traînée est coupée (mesure : README du lot) ; « Réduire les effets » coupe flammes et traînée.
+  effets: () => ({ traine: reconstructeur.palier() !== "P1" && !settings.reduire, actif: !settings.reduire }),
   choix: () => voitureEssai ?? voitureChoisie(),
   // Le numéro : celui du circuit du jour ; au Salon, celui de la session dans la journée (1 à 144 pour des sessions de 10 minutes).
   numero: () => (salon ? String((salon.session % Math.max(1, Math.round(86_400_000 / salon.sessionMs))) + 1) : daily && daily.number >= 1 ? String(daily.number) : ""),
@@ -1108,6 +1133,7 @@ if (campagne && campagneMod) {
       son: () => gameAudio.play("depasse"),
       fantomesVoulus: () => settings.fantomesMedailles,
       basculerFantomes: () => applySettings({ fantomesMedailles: !settings.fantomesMedailles }),
+      pieces: hotePieces,
       cibles: $("medals"),
       actionsPause: $("pause-sound").parentElement,
       avant: $("pause-sound"),
@@ -1126,6 +1152,8 @@ let garageUi: GarageUi | null = null;
 const outilsJeu = { el: elDuSocle, creerCadre, t, onLangue, ajouterTextes, icone: iconeDeTraces, moteur: sharedRenderer, liberer: releaseThumbnailRenderer, fTemps, online };
 const plateau = { voiture: garage, camera, toile: renderer.domElement };
 const garageOuvert = () => !!garageUi?.estOuvert();
+/** Lot TCG11b : le klaxon de ta voiture, à ton arrivée seulement (jamais au Salon ni en revoyant un autre ; le volume du jeu s'applique ; `muteAudio` de CrazyGames coupe la sortie). */
+const klaxonDArrivee = () => void (piecesCourantes && !salon && import("./voiture/klaxon").then((m) => m.jouerKlaxon(piecesCourantes!.klaxon, gameAudio.settings.volume * gameAudio.settings.effects)));
 async function ouvrirGarage(voir?: string) {
   try {
     garageUi ??= (await import("./garage")).monterGarage({
@@ -1142,7 +1170,10 @@ async function ouvrirGarage(voir?: string) {
             })
           : null;
       },
-      envoyer: () => void import("./voiture/synchro").then((m) => m.envoyerChoix(online.profileApi, online.playerId)).then((change) => change && garage.relire()).catch(() => undefined),
+      envoyer: () => void envoyerChoixAuServeur(),
+      piecesChangees: relirePieces, // lot TCG11b : une pièce équipée au Garage
+      pieces: PIECES_ACTIVES,
+      volume: () => gameAudio.settings.volume * gameAudio.settings.effects,
       ferme: () => homeUi.refresh(),
     });
     garageUi.ouvrir(voir);
@@ -1215,6 +1246,7 @@ function leaveToHome() {
   sceneDe("stade");
   syncMusique();
   garage.relire(); // le choix de voiture (Garage) est relu à l'accueil
+  relirePieces();
   syncSceneQuality();
   homeUi.open();
   void syncProfile(); // un temps battu sur un autre appareil apparaît ici
@@ -1335,6 +1367,7 @@ async function synchroVoiture(serveur: unknown): Promise<void> {
   try {
     const m = await import("./voiture/synchro");
     if (await m.synchroniserChoix(serveur, online.profileApi, online.playerId)) garage.relire();
+    relirePieces(); // lot TCG11b : les pièces reçues du serveur
   } catch {
     /* hors ligne, morceau introuvable : le choix local sert, il repartira */
   }
@@ -1796,6 +1829,8 @@ function startOnlineFlow(box: HTMLElement) {
       showRank(r.data.rank, r.data.participants, gap);
       const nouvelles = r.data.garage?.nouvelles ?? []; // lot 41 : une voiture débloquée par cette course
       if (nouvelles.length) box.before(ligneNouvelleVoiture(nouvelles, (id) => void ouvrirGarage(id)));
+      const piecesNouvelles = r.data.garage?.pieces?.nouvelles; // lot TCG11b : les pièces gagnées par cette course
+      if (hotePieces && piecesNouvelles?.length) void import("./voiture/arriveePieces").then((m) => box.before(m.ligneArrivee(piecesNouvelles, hotePieces)));
     } else if (r.code === "name_taken") {
       nameForm({ code: r.code, suggestions: r.suggestions }); // pseudo pris entre-temps : on en choisit un autre, ou on retrouve son code dans le profil
     } else if (r.code === "code_revoked") {
@@ -2013,6 +2048,7 @@ function finishRun() {
   feuArrivee(medal ? { bronze: 1, silver: 2, gold: 3, author: 4 }[medal] : 0);
   view.arrivee?.(performance.now() / 1000); // lot 46 : les confettis du Stade (palier 3, pas « vie »), sur le temps d'affichage
   gameAudio.play("finish");
+  klaxonDArrivee();
   if (medal) gameAudio.play("medal", { bronze: 0, silver: 1, gold: 2, author: 3 }[medal]);
   // Lot TCG1 : un court ralenti, la caméra qui tourne autour de la voiture, puis l'écran d'arrivée (toute touche ou tout toucher le coupe).
   if (ralentiPermis && fx.ralenti > 0) {
@@ -2790,6 +2826,9 @@ function frame(now: number) {
   view.setView(window.innerHeight * renderer.getPixelRatio(), camera.fov);
   effects.setViewport(window.innerHeight, camera.fov, renderer.getPixelRatio());
   effects.update({ dt: elapsed, x, y, z, yaw, tel, braking: wheelPose.braking, boost: car.boost > 0, turbo: car.turbo > 0, racing: phase !== "countdown" });
+  // Lot TCG11b : flammes du turbo, traînée (rien sans pièces ; jamais pendant le décompte).
+  // Au Garage, la course est figée (`elapsed` = 0) mais les flammes du bouton « Turbo » doivent vivre : le temps réel de l'image.
+  if (piecesCourantes) garage.animerPieces(garageOuvert() ? Math.min(frameMs, 100) / 1000 : elapsed, { vitesse: phase === "countdown" ? 0 : carSpeed(car), boost: car.boost > 0, turbo: car.turbo > 0, echelle: (window.innerHeight * renderer.getPixelRatio()) / (2 * Math.tan((camera.fov * Math.PI) / 360)) });
   sensations?.frame(elapsed, x, z, race ? track?.gates[race.nextGate] : undefined, car.turbo > 0, phase === "racing" && !homeOpen);
   // Lot TCG2 : le bord de route vivant lit la voiture (position, au sol ou non) et son dosage ; lecture seule, un objet réutilisé.
   etatBord.x = x;
@@ -3274,6 +3313,10 @@ if (params.has("debug")) {
       manual(on: boolean) {
         manual = on;
       },
+      /** Lot TCG11b (outil de mesure) : allume les flammes du turbo sur la voiture, quoi que fasse la course. */
+      turbo(on: boolean) {
+        garage.forcerTurbo(on);
+      },
       /** Avance de `n` pas de simulation (mode pas à pas) ; rendu une fois fait, la promesse se résout. */
       advance(n: number) {
         manualTicks += n;
@@ -3311,7 +3354,7 @@ if (params.has("debug")) {
       /** Le socle par paliers (lot 39) : essais seulement (`e2e/socle.spec.ts` : un pas factice, un palier demandé en course puis à la pause). */
       /** La voiture (retouche 40b) : le choix en vigueur, la voiture d'essai, ce qui est construit, et si la voiture vue est celle voulue. */
       get voiture() {
-        return { choix: { ...garage.choix }, essai: voitureEssai, aJour: garage.aJour, stats: { ...garage.stats }, maillages: carMesh.children.length, triangles: (carModel as { triangles?: number }).triangles ?? 0, counted: !tunedRun && !demo && !voitureEssai, garage: garageUi?.etat() ?? null, fantome: ghostMesh.visible, fantomeVoiture: fantomeId, affichee: garage.affichee };
+        return { choix: { ...garage.choix }, essai: voitureEssai, aJour: garage.aJour, stats: { ...garage.stats }, maillages: carMesh.children.length, triangles: (carModel as { triangles?: number }).triangles ?? 0, counted: !tunedRun && !demo && !voitureEssai, garage: garageUi?.etat() ?? null, pieces: piecesCourantes ? { ...piecesCourantes } : null, piecesChargees: garage.piecesChargees, fantome: ghostMesh.visible, fantomeVoiture: fantomeId, affichee: garage.affichee };
       },
       /**
        * Lot 51 : la résolution — le tampon du canevas, la densité (celle de l’appareil, plafonnée à 2), la taille des cibles de la chaîne (la scène est à la

@@ -251,6 +251,8 @@ export const ENTREES_TRACK_A_LA_DEMANDE = {
   "track.qualiteMesure": /^qualiteMesure-.*\.js$/,
   "track.post": /^postJeu-.*\.js$/,
   "track.garage": /^garage-.*\.js$/,
+  // Lot TCG11b : les pièces du Garage, à la demande (Garage, arrivée, voiture en course) : leur règle (`pieces`, `piecesCampagne`), leur aspect, leurs accessoires, le klaxon, leurs textes.
+  "track.pieces": /^(garagePieces|piecesEnJeu|piecesAspect|piecesChoix|piecesCampagne|pieces|klaxon|arriveePieces|catalogue\.base\.pieces\.(fr|en))-.*\.js$/,
   "track.fantomes": /^fantomesJeu-.*\.js$/,
   "track.son": /^extension-.*\.js$/,
   "track.steerSlider": /^steerSlider-.*\.js$/,
@@ -269,7 +271,7 @@ export const ENTREES_TRACK_A_LA_DEMANDE = {
  */
 export const CLES_MESUREES = [
   "portail.premier", "portail.polices", "portail.classement",
-  "track.jsCss", "track.js", "track.horsThree", "track.anglais", "track.miniatures", "track.salon", "track.admin", "track.decor", "track.palier2", "track.vieCiel", "track.post", "track.qualiteMesure", "track.garage", "track.polices",
+  "track.jsCss", "track.js", "track.horsThree", "track.anglais", "track.miniatures", "track.salon", "track.admin", "track.decor", "track.palier2", "track.vieCiel", "track.post", "track.qualiteMesure", "track.garage", "track.pieces", "track.polices",
   "track.ombres", "track.fantomes", "track.son", "track.sonBoucles", "track.steerSlider", "track.steerWheel", "track.steerGyro", "track.touchReglages", "track.bord", "track.menu", "track.campagne",
   "jump.jsCss", "jump.anglais", "jump.polices", "jump.sensations", "jump.tutoriel", "jump.campagne",
   "tower.jsCss", "tower.jeu", "tower.physique", "tower.anglais", "tower.polices", "tower.decors", "tower.habits",

@@ -69,6 +69,7 @@ La surface (`turf`, `S/z`) est décrite dans `packages/sim/CLAUDE.md`, « Herbe 
 
 ## Garage (lot 41)
 **Le Garage est dans le jeu** : un sous-écran posé sur la scène (`creerCadre`, `haut: true`, `#garage`), **sans voile** (écart à la charte validé par Nathan : la voiture se voit ; […] **→ Détail : [docs/regles/web/garage-lot-41.md](../../docs/regles/web/garage-lot-41.md)**
+**Lot TCG11b : les pièces (flammes, plaque, traînée, autocollants, jantes, klaxon), 34 à gagner, derrière `parcoursDailyTrack` → [docs/track/garage-pieces-lot-tcg11b.md](../../docs/track/garage-pieces-lot-tcg11b.md)**
 
 ## Les amis dans le classement (lot F2)
 **Où** : la page du classement du jour (`boardScreen.ts`, `#board-screen`), pas la section de l'accueil (cinq lignes, « Tous »). **→ Détail : [docs/regles/web/les-amis-dans-le-classement-lot-f2.md](../../docs/regles/web/les-amis-dans-le-classement-lot-f2.md)**

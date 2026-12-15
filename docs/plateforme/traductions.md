@@ -2,7 +2,7 @@
 
 Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts/traductions.ts`) : ne pas le modifier à la main, modifier les catalogues puis relancer la commande (le test `packages/ui/test/traductions.test.ts` échoue si ce fichier n'est pas à jour). Pour Nathan : toutes les chaînes anglaises, la clé et le français en face, rangées par application puis par écran (le premier mot de la clé). Commencer par les **choix discutables** listés dans `docs/plateforme/lots/lot-I6-finitions.md`.
 
-3470 clés. Les paramètres (`{n}`, `{temps}`…) sont remplacés à l'affichage ; un pluriel s'écrit `one : …` · `other : …`. Les outils internes (`?debug&tune`, administration, galerie des morceaux) restent en français et ne sont pas ici ; les mentions légales anglaises sont une page statique (`apps/portail/legal/`), la page 404 porte les deux langues (`apps/portail/404.html`).
+3552 clés. Les paramètres (`{n}`, `{temps}`…) sont remplacés à l'affichage ; un pluriel s'écrit `one : …` · `other : …`. Les outils internes (`?debug&tune`, administration, galerie des morceaux) restent en français et ne sont pas ici ; les mentions légales anglaises sont une page statique (`apps/portail/legal/`), la page 404 porte les deux langues (`apps/portail/404.html`).
 
 ## Catalogue commun (`@cdj/ui` : composants, noms des jeux, médailles, erreurs du serveur, répliques de Jump)
 
@@ -1655,6 +1655,48 @@ Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts
 | `garage.progres.diamants` | one : {fait}/{n} Diamant · other : {fait}/{n} Diamants | one : {fait}/{n} Diamond · other : {fait}/{n} Diamonds |
 | `garage.carte.coupe` | Finir la coupe {n} · {fait}/{total} | Finish Cup {n} · {fait}/{total} |
 | `garage.carte.diamants` | {n} Diamants · {fait}/{total} | {n} Diamonds · {fait}/{total} |
+| `garage.pieces.titre` | Pièces | Parts |
+| `garage.pieces.compteur` | one : {n} / {total} pièce gagnée · other : {n} / {total} pièces gagnées | one : {n} / {total} part earned · other : {n} / {total} parts earned |
+| `garage.pieces.aria` | Les pièces | The parts |
+| `garage.cat.flammes` | Flammes | Flames |
+| `garage.cat.plaque` | Plaque | Plate |
+| `garage.cat.trainee` | Traînée | Trail |
+| `garage.cat.sticker` | Autocollants | Stickers |
+| `garage.cat.jantes` | Jantes | Rims |
+| `garage.cat.klaxon` | Klaxon | Horn |
+| `garage.piece.equipee` | Équipée | Fitted |
+| `garage.piece.depart` | De départ | Starter |
+| `garage.piece.condition.jours` | one : Termine un circuit du jour. · other : Termine {n} circuits du jour. | one : Finish a daily circuit. · other : Finish {n} daily circuits. |
+| `garage.piece.condition.or` | one : Décroche l'or (ou le Diamant) sur un circuit du jour. · other : Décroche l'or (ou le Diamant) sur {n} circuits du jour. | one : Win gold (or Diamond) on a daily circuit. · other : Win gold (or Diamond) on {n} daily circuits. |
+| `garage.piece.condition.auteur` | one : Bats le temps de l'auteur sur un circuit du jour. · other : Bats le temps de l'auteur sur {n} circuits du jour. | one : Beat the author's time on a daily circuit. · other : Beat the author's time on {n} daily circuits. |
+| `garage.piece.condition.serie` | Joue {n} jours de suite. | Play {n} days in a row. |
+| `garage.piece.condition.circuits` | one : Finis un circuit de la campagne. · other : Finis {n} circuits de la campagne. | one : Finish a campaign circuit. · other : Finish {n} campaign circuits. |
+| `garage.piece.progres.jours` | one : {fait}/{n} jour · other : {fait}/{n} jours | one : {fait}/{n} day · other : {fait}/{n} days |
+| `garage.piece.progres.or` | one : {fait}/{n} médaille d'or · other : {fait}/{n} médailles d'or | one : {fait}/{n} gold medal · other : {fait}/{n} gold medals |
+| `garage.piece.progres.auteur` | one : {fait}/{n} médaille Diamant · other : {fait}/{n} médailles Diamant | one : {fait}/{n} Diamond medal · other : {fait}/{n} Diamond medals |
+| `garage.piece.progres.serie` | {fait}/{n} jours de suite | {fait}/{n} days in a row |
+| `garage.piece.progres.circuits` | one : {fait}/{n} circuit fini · other : {fait}/{n} circuits finis | one : {fait}/{n} circuit finished · other : {fait}/{n} circuits finished |
+| `garage.piece.progres.coupe` | one : {fait}/{n} circuit fini · other : {fait}/{n} circuits finis | one : {fait}/{n} circuit finished · other : {fait}/{n} circuits finished |
+| `garage.piece.progres.diamants` | one : {fait}/{n} Diamant · other : {fait}/{n} Diamants | one : {fait}/{n} Diamond · other : {fait}/{n} Diamonds |
+| `garage.piece.ou` | Ou : {condition} | Or: {condition} |
+| `garage.turbo` | Turbo | Turbo |
+| `garage.turbo.aria` | Montrer les flammes du turbo | Show the turbo flames |
+| `garage.klaxon.ecouter` | Écouter | Listen |
+| `garage.klaxon.ecouter.aria` | Écouter le klaxon {nom} | Listen to the {nom} horn |
+| `garage.numero` | Numéro | Number |
+| `garage.numero.moins` | Numéro précédent | Previous number |
+| `garage.numero.plus` | Numéro suivant | Next number |
+| `garage.numero.note` | Aucun : ta voiture porte le numéro du circuit. | None: your car wears the circuit's number. |
+| `garage.sticker.portiere` | Portière | Door |
+| `garage.sticker.malle` | Malle | Trunk |
+| `garage.plaque.note` | Ton pseudo n'apparaît que sur ta propre voiture : jamais chez les autres. | Your username shows only on your own car, never on anyone else's screen. |
+| `garage.klaxon.note` | Joué à l'arrivée, pour toi seul. | Played at the finish, for you alone. |
+| `garage.arrivee.piece` | Nouvelle pièce : | New part: |
+| `garage.arrivee.pieces` | Nouvelles pièces : | New parts: |
+| `garage.arrivee.autres` | one : +{n} autre · other : +{n} autres | one : +{n} more · other : +{n} more |
+| `garage.arrivee.essayer` | Essayer | Try it |
+| `garage.arrivee.essayee` | Équipée | Fitted |
+| `garage.arrivee.voirPiece` | Voir au Garage | See it in the Garage |
 
 ### Ligne à partager (`lignePartage.*`, `apps/web/src/catalogue.course.*.ts`)
 
@@ -1823,6 +1865,51 @@ Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts
 | `pause.quitter` | Quitter cette course ? Le tour en cours ne sera pas enregistré. | Leave this run? The lap in progress won't be saved. |
 | `pause.rester` | Rester | Stay |
 | `pause.retourAccueil` | Retour à l'accueil | Back to home |
+
+### piece (`piece.*`, `apps/web/src/catalogue.base.*.ts`)
+
+| Clé | Français | Anglais |
+|---|---|---|
+| `piece.jantes.argent` | Argent | Silver |
+| `piece.jantes.noir` | Noires | Black |
+| `piece.jantes.bronze` | Bronze | Bronze |
+| `piece.jantes.blanc` | Blanches | White |
+| `piece.jantes.assortie` | Couleur carrosserie | Body colour |
+| `piece.jantes.lagon` | Lagon | Lagoon |
+| `piece.jantes.or` | Or | Gold |
+| `piece.flammes.orange` | Orange | Orange |
+| `piece.flammes.bleue` | Bleue | Blue |
+| `piece.flammes.verte` | Verte | Green |
+| `piece.flammes.violette` | Violette | Violet |
+| `piece.flammes.rose` | Rose | Pink |
+| `piece.flammes.blanche` | Blanche | White |
+| `piece.flammes.arc` | Arc-en-ciel | Rainbow |
+| `piece.trainee.aucune` | Aucune | None |
+| `piece.trainee.etincelles` | Étincelles | Sparks |
+| `piece.trainee.ruban` | Ruban de lumière | Light ribbon |
+| `piece.trainee.fumee` | Fumée colorée | Colour smoke |
+| `piece.trainee.filantes` | Étoiles filantes | Shooting stars |
+| `piece.sticker.aucun` | Aucun | None |
+| `piece.sticker.etoile` | Étoile | Star |
+| `piece.sticker.eclair` | Éclair | Bolt |
+| `piece.sticker.flamme` | Flamme | Flame |
+| `piece.sticker.nuage` | Nuage | Cloud |
+| `piece.sticker.visage` | Sourire | Smiley |
+| `piece.sticker.soleil` | Soleil | Sun |
+| `piece.sticker.lune` | Lune | Moon |
+| `piece.sticker.fleur` | Fleur | Flower |
+| `piece.sticker.poisson` | Poisson | Fish |
+| `piece.sticker.couronne` | Couronne | Crown |
+| `piece.klaxon.duo` | Duo | Duo |
+| `piece.klaxon.fanfare` | Fanfare | Fanfare |
+| `piece.klaxon.cloche` | Cloche | Bell |
+| `piece.klaxon.coucou` | Coucou | Cuckoo |
+| `piece.klaxon.gamme` | Gamme | Scale |
+| `piece.klaxon.clown` | Pouet | Squeaker |
+| `piece.plaque.blanche` | Blanche | White |
+| `piece.plaque.noire` | Noire | Black |
+| `piece.plaque.degrade` | Dégradée | Sunset |
+| `piece.plaque.damier` | Damier | Checkered |
 
 ### Podium du Salon (`podium.*`, `apps/web/src/catalogue.salon.*.ts`)
 

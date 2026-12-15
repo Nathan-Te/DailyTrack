@@ -46,7 +46,8 @@ export default defineConfig({
           // à débloquer et les matériaux des paliers 2 et 3 restent des morceaux à la demande. L'empaqueteur range avec elle les modules partagés
           // qu'elle tire (stockage, records, piste et voiture de la simulation) : mesuré, le premier chargement y gagne 1,2 ko (budgets.md, 40b).
           // Lot 42 : les six voitures du lot (modèles D à I), leur chargeur (`modelesLot42.ts`) et leur atelier commun (`atelier.ts`) restent aussi à la demande. Lot 51 : de même les fantômes (`fantomes.ts`) et la synchronisation du choix (`synchro.ts`).
-          if (/\/src\/(carMesh|voiture\/(?!modele[A-I]\b|modelesLot42\b|materiaux2\b|atelier\b|fantomes\b|synchro\b))/.test(id)) return "voiture";
+          // Lot TCG11b : les pièces du Garage (`piecesChoix`, `piecesAspect`, `accessoires`, `klaxon`, `arriveePieces`) sont chargées à la demande : hors du morceau de la voiture (rien au premier chargement).
+          if (/\/src\/(carMesh|voiture\/(?!modele[A-I]\b|modelesLot42\b|materiaux2\b|atelier\b|fantomes\b|synchro\b|piecesChoix\b|piecesAspect\b|accessoires\b|klaxon\b|arriveePieces\b|piecesEnJeu\b))/.test(id)) return "voiture";
           return undefined;
         },
       },

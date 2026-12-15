@@ -88,6 +88,8 @@ interface CdjDebug {
   autoplay(code: string): void;
   /** Pas à pas : la simulation n'avance plus qu'avec `advance`. */
   manual(on: boolean): void;
+  /** Lot TCG11b (mesure) : allume les flammes du turbo sur la voiture. */
+  turbo(on: boolean): void;
   advance(ticks: number): Promise<void>;
   /** Effets visuels (lot 9) : particules émises par type, qualité, secousse, débattement des roues. */
   fx: {
@@ -124,6 +126,9 @@ interface CdjDebug {
     counted: boolean;
     /** Lot 41 : le Garage, une fois chargé (sinon `null`) : la voiture regardée, les voitures débloquées, hors connexion, la réponse du serveur. */
     garage: { regardee: string; debloquees: string[]; horsLigne: boolean; statut: unknown } | null;
+    /** Lot TCG11b : les pièces équipées en vigueur (`null` : le parcours sans pièces) et leur rendu (flammes, plaque, traînée) est-il chargé ? */
+    pieces: { flammes: string; plaque: string; trainee: string; jantes: string; klaxon: string; stickerP: string; stickerM: string; numero: number | null } | null;
+    piecesChargees: boolean;
     /** Le fantôme du record est-il dessiné (dernière image) ? */
     fantome: boolean;
     /** Lot 51 : le modèle du fantôme affiché (celui de la voiture de sa course) et la voiture qu'on voit (celle qui part avec le temps, ou celle d'une rediffusion regardée). */

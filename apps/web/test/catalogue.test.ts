@@ -6,6 +6,7 @@ import { CATALOGUE_TRACK } from "../src/catalogue";
 import { CATALOGUE_APERCU } from "../src/catalogue.apercu";
 import { CATALOGUE_BASE } from "../src/catalogue.base";
 import { fr as GARAGE_FR } from "../src/catalogue.base.garage.fr";
+import { fr as PIECES_FR } from "../src/catalogue.base.pieces.fr"; // lot TCG11b : les pièces, chargées avec leur module
 import { fr as FIGURES_FR } from "../src/catalogue.course.figures.fr";
 import { fr as FANTOMES_FR } from "../src/catalogue.course.fantomes.fr";
 import { fr as TUTORIEL_FR } from "../src/catalogue.course.tutoriel.fr";
@@ -51,7 +52,7 @@ describe("catalogue de DailyTrack", () => {
   });
 
   it("lot 41 : les textes du Garage ne sont pas dans le premier chargement (ils viennent avec le Garage), et pas en double", () => {
-    for (const cle of Object.keys(GARAGE_FR)) expect(CATALOGUE_TRACK.fr[cle], cle).toBeUndefined();
+    for (const cle of [...Object.keys(GARAGE_FR), ...Object.keys(PIECES_FR)]) expect(CATALOGUE_TRACK.fr[cle], cle).toBeUndefined();
     expect(CATALOGUE_TRACK.fr["garage.ouvrir"]).toBe("Garage"); // le bouton, lui, est au premier écran
   });
 

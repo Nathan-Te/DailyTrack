@@ -1,0 +1,66 @@
+// Lot TCG11b — **les pièces du Garage, règle de la campagne** (et celle de Du Jour qui s'y ajoute) : fichier à part (et non la suite de `garageCrazyGames.ts`) : le menu y importe les
+// voitures de la campagne, pas les pièces ; ce fichier est chargé à la demande (Garage, arrivée, synchronisation) et n'alourdit ni le premier chargement ni le menu (budgets).
+import type { ProgresCampagne } from "./garageCrazyGames";
+import type { ProgresGarage } from "./garage";
+import { CATEGORIES_PIECES, PIECES, clePiece, piecesDuJour, type CategoriePiece } from "./pieces";
+
+/**
+ * Les circuits d'une coupe (la valeur de `CIRCUITS_PAR_COUPE`, `campagne.ts`, qu'un test compare) : écrite ici pour que ce fichier, chargé à la demande, n'importe pas le module de la campagne
+ * (l'empaqueteur découpait sinon le décor de la Campagne et sa logique autrement : budgets de Track).
+ */
+const CIRCUITS_PAR_COUPE = 5;
+
+// --- Les pièces du Garage, règle de la campagne (lot TCG11b) -------------------------------------------------------------------------------------------
+// Les 34 pièces (`PIECES`, garage.ts) se gagnent **sur CrazyGames par la campagne seule** (circuits finis, coupes, Diamants) ; **sur Du Jour, la règle de Du Jour (`DEBLOCAGES_PIECES`) ou celle de la
+// campagne : l'une ou l'autre suffit**, comme pour les voitures (lot PDJ1). Rien ne se reverrouille : la progression de la campagne ne recule jamais et la plus longue série non plus.
+
+/** Comment une pièce se gagne dans la campagne : `defaut` (celle de départ), `circuits` (`nombre` circuits finis, toutes coupes confondues), `coupe` (finir la coupe `n`), `diamants` (`nombre` Diamants). */
+export type DeblocagePieceCampagne = { type: "defaut" } | { type: "circuits"; nombre: number } | { type: "coupe"; coupe: number } | { type: "diamants"; nombre: number };
+
+const dep: DeblocagePieceCampagne = { type: "defaut" };
+const circuits = (nombre: number): DeblocagePieceCampagne => ({ type: "circuits", nombre });
+const coupe = (n: number): DeblocagePieceCampagne => ({ type: "coupe", coupe: n });
+const diamants = (nombre: number): DeblocagePieceCampagne => ({ type: "diamants", nombre });
+
+/** **La table de la campagne (décision de Nathan, lot TCG11b, d'après la maquette MQ2)** : une ligne par pièce. Les circuits donnent le quotidien (1 à 37 sur 40), les coupes les pièces de fin de coupe, les Diamants (5 à 25) les pièces de ceux qui ont tout fini. */
+export const DEBLOCAGES_PIECES_CAMPAGNE: Readonly<Record<CategoriePiece, Readonly<Record<string, DeblocagePieceCampagne>>>> = {
+  flammes: { orange: dep, bleue: circuits(5), verte: circuits(14), violette: circuits(22), rose: circuits(27), blanche: diamants(15), arc: diamants(25) },
+  plaque: { blanche: dep, noire: circuits(11), degrade: coupe(7), damier: coupe(8) },
+  trainee: { aucune: dep, etincelles: circuits(7), ruban: coupe(4), fumee: circuits(29), filantes: diamants(5) },
+  sticker: { aucun: dep, etoile: circuits(1), eclair: circuits(6), flamme: circuits(10), nuage: circuits(17), visage: circuits(19), soleil: circuits(21), lune: circuits(24), fleur: circuits(31), poisson: circuits(34), couronne: diamants(20) },
+  jantes: { argent: dep, noir: circuits(3), bronze: circuits(12), blanc: circuits(16), assortie: circuits(20), lagon: coupe(5), or: diamants(10) },
+  klaxon: { duo: dep, fanfare: circuits(9), cloche: coupe(2), coucou: circuits(23), gamme: coupe(6), clown: circuits(37) },
+};
+
+/** Le nombre de circuits finis dans la campagne, toutes coupes confondues (une coupe compte au plus ses 5 circuits). */
+export const circuitsFinis = (p: ProgresCampagne): number => p.finis.reduce((n, f) => n + Math.min(CIRCUITS_PAR_COUPE, Math.max(0, f)), 0);
+
+/** Où en est le joueur pour une pièce de la campagne : `fait` sur `nombre` (`null` : celle de départ). */
+export function avancementPieceCampagne(d: DeblocagePieceCampagne, p: ProgresCampagne): { fait: number; nombre: number } | null {
+  if (d.type === "circuits") return { fait: Math.min(d.nombre, circuitsFinis(p)), nombre: d.nombre };
+  if (d.type === "coupe") return { fait: Math.min(CIRCUITS_PAR_COUPE, Math.max(0, p.finis[d.coupe - 1] ?? 0)), nombre: CIRCUITS_PAR_COUPE };
+  if (d.type === "diamants") return { fait: Math.min(d.nombre, Math.max(0, p.diamants)), nombre: d.nombre };
+  return null;
+}
+
+/** La pièce est-elle gagnée par la campagne ? */
+export function pieceGagneeParLaCampagne(d: DeblocagePieceCampagne, p: ProgresCampagne): boolean {
+  const a = avancementPieceCampagne(d, p);
+  return a === null || a.fait >= a.nombre;
+}
+
+/** Les pièces **à gagner** que la campagne donne (CrazyGames : toutes celles que le joueur a), dans l'ordre du Garage. */
+export function piecesCampagne(p: ProgresCampagne): string[] {
+  const gagnees: string[] = [];
+  for (const cat of CATEGORIES_PIECES) for (const id of PIECES[cat].slice(1)) if (pieceGagneeParLaCampagne(DEBLOCAGES_PIECES_CAMPAGNE[cat][id]!, p)) gagnees.push(clePiece(cat, id));
+  return gagnees;
+}
+
+/**
+ * Les pièces gagnées **sur Du Jour** : la règle de Du Jour **ou** celle de la campagne (`campagne` : `null` tant qu'elle n'est pas lue, la règle de Du Jour seule). Dans l'ordre du Garage, sans doublon.
+ */
+export function piecesGagneesDuJour(p: ProgresGarage, campagne: ProgresCampagne | null): string[] {
+  const duJour = new Set(piecesDuJour(p));
+  const cg = new Set(campagne ? piecesCampagne(campagne) : []);
+  return CATEGORIES_PIECES.flatMap((cat) => PIECES[cat].slice(1).map((id) => clePiece(cat, id))).filter((c) => duJour.has(c) || cg.has(c));
+}

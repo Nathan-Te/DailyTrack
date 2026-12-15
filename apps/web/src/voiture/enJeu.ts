@@ -4,7 +4,9 @@
 // remplacée que quand le jeu le permet (`peutChanger` : accueil, pause, décompte, arrivée — jamais en course). Le palier de la voiture suit la
 // règle de qualité automatique (`palier()`) ; la Nuit allume un peu ses rayures, son numéro et ses feux. Rendu seul : rien ici ne touche à la
 // simulation (mêmes `CarParams`, même boîte, mêmes points de contact pour toutes les voitures).
+import type { PiecesEquipees } from "@cdj/sim";
 import type { CarModel } from "../carMesh";
+import type { PiecesEnJeu } from "./piecesEnJeu";
 import { VOITURE_DEFAUT, ficheVoiture } from "./catalogue";
 import type { ChoixVoiture } from "./choix";
 import { PALETTE } from "./livree";
@@ -28,9 +30,18 @@ export interface OptionsVoitureEnJeu {
   adopter(voiture: Voiture): void;
   /** Les matériaux des paliers 2 et 3 (`import()`). */
   materiaux2(): Promise<FabriqueMateriaux>;
+  /**
+   * Lot TCG11b : les pièces équipées de **ta** voiture (flammes, plaque, traînée, numéro, autocollants, jantes) ; `null` : aucune pièce (le parcours est coupé : production de Du Jour). Jamais celles d'un
+   * autre : la voiture d'une rediffusion regardée (`regarder`) n'en porte pas, et ce module ne sert à aucun fantôme.
+   */
+  pieces?(): PiecesEquipees | null;
+  /** Le pseudo écrit sur la plaque — seulement sur ta propre voiture (le serveur n'a pas de filtre de mots). */
+  pseudo?(): string;
+  /** Ce que le niveau de qualité permet : `traine` (la traînée, la plus coûteuse) et `actif` (tout). Absent : tout. */
+  effets?(): { traine: boolean; actif: boolean };
 }
 
-const cleDe = (c: ChoixVoiture, palier: number, silhouette = false) => `${c.id}|${c.couleur}|${c.motif}|${c.teinteMotif}|${palier}${silhouette ? "|s" : ""}`;
+const cleDe = (c: ChoixVoiture, palier: number, silhouette = false, jantes = "argent") => `${c.id}|${c.couleur}|${c.motif}|${c.teinteMotif}|${palier}${silhouette ? "|s" : ""}${jantes === "argent" ? "" : `|j${jantes}`}`;
 
 export class VoitureEnJeu {
   voiture: Voiture;
@@ -52,6 +63,10 @@ export class VoitureEnJeu {
   private echec: string | null = null;
   private numeroPeint: string;
   private nuitPeinte = false;
+  /** Lot TCG11b : le pilote des pièces (jantes, autocollants, flammes, traînée, plaque), chargé à la demande dès qu'une pièce est montrée. */
+  private pieces: PiecesEnJeu | null = null;
+  private chargePieces = false;
+  private turboForce = false;
   /** Compteurs (outil `?debug`, mesures) : voitures construites, remplacements, chargements ; durée de construction de la civile au démarrage ;
    *  heure (`performance.now()`) du dernier remplacement. */
   readonly stats = { construites: 0, remplacees: 0, chargements: 0, civileMs: 0, remplaceeA: 0 };
@@ -113,29 +128,33 @@ export class VoitureEnJeu {
 
   /** La voiture prête ou voulue est-elle celle qu'on voit ? (outil des tests) */
   get aJour(): boolean {
-    return this.cle === cleDe(this.vise, this.o.palier(), this.silhouette) && !this.prete;
+    return this.cle === cleDe(this.vise, this.o.palier(), this.silhouette, this.jantesVoulues(this.piecesMontrees())) && !this.prete;
   }
 
   /** À chaque image : charge ce qu'il faut, remplace la voiture quand le jeu le permet, suit le numéro et la Nuit. */
   tick(): void {
+    const pieces = this.piecesMontrees();
+    if (pieces) this.chargerPieces();
     const vise = this.vise;
-    const voulue = cleDe(vise, this.o.palier(), this.silhouette);
+    const voulue = cleDe(vise, this.o.palier(), this.silhouette, this.jantesVoulues(pieces));
     if (voulue !== this.cle && voulue !== this.echec) {
       if (this.prete && this.prete.cle !== voulue) this.liberer(this.prete);
       if (this.prete?.cle !== voulue) {
         this.prete = null;
-        this.preparer(vise, this.o.palier(), voulue, this.regardee?.retouche);
+        this.preparer(vise, this.o.palier(), voulue, this.regardee?.retouche, this.jantesVoulues(pieces));
       }
       if (this.prete && this.o.peutChanger()) this.adopter(this.prete);
     } else if (this.prete) {
       this.liberer(this.prete);
       this.prete = null;
     }
-    const n = this.o.numero();
+    // Lot TCG11b : le numéro équipé remplace celui du circuit sur ta voiture.
+    const n = pieces && pieces.numero !== null ? String(pieces.numero) : this.o.numero();
     if (n !== this.numeroPeint) {
       this.numeroPeint = n;
       this.peindre(this.voiture);
     }
+    this.pieces?.suivre(this.voiture, pieces, this.o.pseudo?.() ?? "", this.o.effets?.() ?? { traine: true, actif: true });
     const nuit = this.o.nuit();
     if (nuit !== this.nuitPeinte) {
       this.nuitPeinte = nuit;
@@ -149,18 +168,51 @@ export class VoitureEnJeu {
 
   private peindre(v: Voiture) {
     v.peindre(this.couleurDe(this.vise), this.numeroPeint, this.vise.motif, this.vise.teinteMotif);
+    this.pieces?.peindre(v, this.piecesMontrees(), true);
   }
 
-  private construire(plan: PlanVoiture, c: ChoixVoiture, palier: PalierVoiture, materiaux?: FabriqueMateriaux, retouche?: (v: Voiture) => void): Voiture {
+  // --- Les pièces du Garage (lot TCG11b) ------------------------------------------------------------------------------------------------------
+  /** Les pièces à montrer : les tiennes, sauf sur la voiture d'un autre (rediffusion regardée) ou quand le parcours est coupé. */
+  private piecesMontrees(): PiecesEquipees | null {
+    return this.imposee ? null : (this.o.pieces?.() ?? null);
+  }
+
+  private jantesVoulues(p: PiecesEquipees | null): string {
+    return p && this.pieces ? p.jantes : "argent";
+  }
+
+  /** Charge, une fois, le pilote des pièces (un `import()` : rien au premier chargement). */
+  private chargerPieces() {
+    if (this.chargePieces) return;
+    this.chargePieces = true;
+    void import("./piecesEnJeu").then((m) => (this.pieces = new m.PiecesEnJeu()), () => (this.chargePieces = false));
+  }
+
+  /** À chaque image (le jeu l'appelle avec l'état de la voiture) : anime les flammes et la traînée. Sans pièces, ne fait rien. */
+  animerPieces(dt: number, etat: { vitesse: number; boost: boolean; turbo: boolean; echelle: number }): void {
+    this.pieces?.animer(dt, { ...etat, force: this.turboForce });
+  }
+
+  /** Le Garage montre le turbo (bouton « Turbo ») : les flammes s'allument sur la voiture à l'arrêt. */
+  forcerTurbo(on: boolean): void {
+    this.turboForce = on;
+  }
+
+  /** Lot TCG11b : le pilote des pièces est-il chargé ? (outil des tests) */
+  get piecesChargees(): boolean {
+    return !!this.pieces;
+  }
+
+  private construire(plan: PlanVoiture, c: ChoixVoiture, palier: PalierVoiture, materiaux?: FabriqueMateriaux, retouche?: (v: Voiture) => void, jantes = "argent"): Voiture {
     this.stats.construites++;
-    const v = construireVoiture(plan, { palier, couleur: this.couleurDe(c), numero: this.numeroPeint, motif: c.motif, teinteMotif: c.teinteMotif, materiaux });
+    const v = construireVoiture(plan, { palier, couleur: this.couleurDe(c), numero: this.numeroPeint, motif: c.motif, teinteMotif: c.teinteMotif, materiaux, jantes: this.pieces?.jantes(jantes, this.couleurDe(c)) });
     v.nuit(this.nuitPeinte);
     retouche?.(v);
     return v;
   }
 
   /** Charge le modèle (et les matériaux du palier 2) à la demande ; une seule préparation à la fois, la dernière voulue gagne. */
-  private preparer(c: ChoixVoiture, palier: 1 | 2, cle: string, retouche?: (v: Voiture) => void) {
+  private preparer(c: ChoixVoiture, palier: 1 | 2, cle: string, retouche?: (v: Voiture) => void, jantes = "argent") {
     if (this.enCours === cle) return;
     this.enCours = cle;
     this.stats.chargements++;
@@ -169,7 +221,7 @@ export class VoitureEnJeu {
       .then(([plan, mat]) => {
         if (this.enCours !== cle) return; // un autre choix est passé entre-temps
         this.enCours = null;
-        this.prete = { cle, voiture: this.construire(plan, c, palier, mat, retouche), choix: c };
+        this.prete = { cle, voiture: this.construire(plan, c, palier, mat, retouche, jantes), choix: c };
         if (this.o.peutChanger()) this.adopter(this.prete);
       })
       .catch((e: unknown) => {

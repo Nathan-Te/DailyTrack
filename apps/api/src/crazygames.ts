@@ -45,7 +45,7 @@ export interface JetonCG {
  * Lot PCG1 — **les routes servies d'un jeu dont les routes ne sont pas sous son propre préfixe.** Track (code `cdj` au registre) garde ses routes historiques sous `/api` ;
  * en mode CrazyGames il n'en sert que le **Daily Challenge** : le circuit du jour (`GET /api/day/<date>`), l'envoi (`POST /api/submit`), le classement d'un jour
  * (`/leaderboard`) et ses fantômes (`/ghost`, `/run/<ref>`), (lot PCG2) **le classement des circuits de la campagne** (`POST /api/campagne/submit`, `GET /api/campagne/me`, `GET /api/campagne/<circuit>/leaderboard`)
- * et (lot TCG6) **le Salon** (le Live Lobby : `GET /api/salon/now`, `/api/salon/<session>/board` et `/ghosts`, `POST /api/salon/<session>/submit`). Tout le reste de Track (Garage, planning, administration, profil) répond 404, **avant** la lecture du jeton.
+ * et (lot TCG6) **le Salon** (le Live Lobby : `GET /api/salon/now`, `/api/salon/<session>/board` et `/ghosts`, `POST /api/salon/<session>/submit`). Lot TCG11b : et le Garage (`GET` et `PUT /api/garage`). Tout le reste de Track (planning, administration, profil) répond 404, **avant** la lecture du jeton.
  * Un jeu absent de cette liste sert toutes ses routes. Clé : le nom du jeu dans `CRAZYGAMES_JEUX` (son site). **Lot PJ1 : Jump y est aussi** (`jump`), parce que sa campagne rejoint le service : la liste dit **toutes** les
  * routes de Jump servies (celles d'avant, inchangées, et les trois du classement de la campagne) ; une route de Jump qu'on y oublie répond 404 sur le service (`crazygamesJump.test.ts` les essaie toutes).
  */
@@ -62,6 +62,8 @@ export const ROUTES_CRAZYGAMES: Readonly<Record<string, readonly RegExp[]>> = {
     // Lot TCG6 : le Salon unique (le Live Lobby) : l'heure et la session, le classement, les fantômes, l'envoi. Rien d'autre sous `/api/salon/`.
     /^\/api\/salon\/now$/,
     /^\/api\/salon\/[^/]+\/(?:board|ghosts|submit)$/,
+    // Lot TCG11b : le Garage (lecture et équipement des pièces, vérifiés contre les temps de la campagne du joueur du jeton ; `GET` et `PUT`, rien d'autre sous `/api/garage`).
+    /^\/api\/garage$/,
   ],
   jump: [
     // Les routes de Jump d'avant le lot PJ1 : le niveau du jour, l'envoi, le classement, le fantôme du premier, le profil, les vies, la carte des morts, le carnage et la lecture regroupée.

@@ -10,6 +10,7 @@
 //   - **le serveur refuse une voiture qu'il ne croit pas débloquée** : l'appareil reprend alors ce que le serveur garde (la Sparrow en orange sans rien) ;
 //   - la voiture reçue est forcément débloquée : elle s'ajoute aux voitures débloquées de l'appareil (sinon, avant d'ouvrir le Garage, il l'ignorerait).
 // Stockage, réseau et horloge sont injectés : la synchronisation se teste sans navigateur (`test/voitureSynchro.test.ts`).
+import { memesPieces, piecesLues, type PiecesEquipees } from "@cdj/sim";
 import type { ApiResult } from "@cdj/profile";
 import type { ReponseChoix } from "../api";
 import { gameStorage } from "../storage";
@@ -18,20 +19,29 @@ import { CHOIX_DEFAUT, ecrire, lire, lireChoix, type ChoixVoiture, type Garde } 
 type Stockage = Pick<Storage, "getItem" | "setItem">;
 
 /** L'API du choix de voiture (`LeaderboardApi.choisirVoiture`), ou `null` (aucun serveur, démonstration). */
-export type ApiChoix = { choisirVoiture?(playerId: string, voiture: ChoixVoiture, minute: number): Promise<ApiResult<ReponseChoix>> } | null;
+export type ApiChoix = { choisirVoiture?(playerId: string, voiture: ChoixVoiture, minute: number, pieces?: PiecesEquipees): Promise<ApiResult<ReponseChoix>> } | null;
 
 export const minuteDe = (ms: number): number => Math.floor(ms / 60_000);
 const entier = (x: unknown): number | null => (typeof x === "number" && Number.isInteger(x) && x >= 0 ? x : null);
 
-/** Le choix du serveur (`{ voiture, minute }`), ou `null` s'il est absent ou illisible. */
-export function choixDuServeur(brut: unknown): { voiture: ChoixVoiture; minute: number } | null {
-  const o = brut as { voiture?: unknown; minute?: unknown } | null;
+/** Le choix du serveur d'avant et d'après le lot TCG11b : sans `pieces`, celles de départ (le serveur n'en garde pas : `piecesLues(undefined)`). */
+interface ChoixRecu {
+  voiture: ChoixVoiture;
+  minute: number;
+  pieces: PiecesEquipees;
+}
+
+/** Le choix du serveur (`{ voiture, minute, pieces? }`), ou `null` s'il est absent ou illisible. Lot TCG11b : les pièces sont lues champ par champ, jamais une erreur. */
+export function choixDuServeur(brut: unknown): ChoixRecu | null {
+  const o = brut as { voiture?: unknown; minute?: unknown; pieces?: unknown } | null;
   const voiture = lireChoix(o?.voiture);
   const minute = entier(o?.minute);
-  return voiture && minute !== null ? { voiture, minute } : null;
+  return voiture && minute !== null ? { voiture, minute, pieces: piecesLues(o?.pieces) } : null;
 }
 
 const memes = (a: ChoixVoiture, b: ChoixVoiture) => a.id === b.id && a.couleur === b.couleur && a.motif === b.motif && a.teinteMotif === b.teinteMotif;
+/** Les pièces gardées sur cet appareil (celles de départ si rien n'est gardé). */
+const piecesLocales = (g: Garde): PiecesEquipees => piecesLues(g.pieces);
 
 /** Le Garage vient de faire un choix sur cet appareil : sa minute est notée et il attend d'être envoyé. */
 export function noterChoixLocal(maintenant = Date.now(), stockage: Stockage = gameStorage()): void {
@@ -39,16 +49,18 @@ export function noterChoixLocal(maintenant = Date.now(), stockage: Stockage = ga
 }
 
 /** Le choix local qui attend d'être envoyé (plus récent que ce que le serveur connaît), ou `null`. */
-export function choixEnAttente(stockage: Stockage = gameStorage()): { voiture: ChoixVoiture; minute: number } | null {
+export function choixEnAttente(stockage: Stockage = gameStorage()): { voiture: ChoixVoiture; minute: number; pieces?: PiecesEquipees } | null {
   const g: Garde = lire(() => stockage);
   const voiture = lireChoix(g);
   const minute = entier(g.minute);
-  return voiture && minute !== null && (g.attente === true || minute > (entier(g.envoye) ?? 0)) ? { voiture, minute } : null;
+  // Lot TCG11b : les pièces ne partent que si cet appareil en a déjà gardé (équipées ou reçues) : un jeu qui n'en a jamais touché envoie le même corps qu'avant.
+  return voiture && minute !== null && (g.attente === true || minute > (entier(g.envoye) ?? 0)) ? { voiture, minute, ...(g.pieces !== undefined ? { pieces: piecesLocales(g) } : {}) } : null;
 }
 
 /** Applique un choix du serveur sur cet appareil ; vrai si la voiture, sa couleur, son motif ou sa teinte ont changé. */
-function appliquer(s: { voiture: ChoixVoiture; minute: number }, stockage: Stockage): boolean {
+function appliquer(s: { voiture: ChoixVoiture; minute: number; pieces?: PiecesEquipees }, stockage: Stockage): boolean {
   const avant = lireChoix(lire(() => stockage));
+  const piecesAvant = piecesLocales(lire(() => stockage));
   const debloquees = lire(() => stockage).debloquees;
   const deja = Array.isArray(debloquees) ? (debloquees as unknown[]) : [];
   ecrire(() => stockage, {
@@ -59,9 +71,10 @@ function appliquer(s: { voiture: ChoixVoiture; minute: number }, stockage: Stock
     minute: s.minute,
     envoye: s.minute,
     attente: false,
+    ...(s.pieces && (lire(() => stockage).pieces !== undefined || !memesPieces(s.pieces, piecesLues(undefined))) ? { pieces: s.pieces } : {}),
     ...(s.voiture.id === CHOIX_DEFAUT.id || deja.includes(s.voiture.id) ? {} : { debloquees: [...deja, s.voiture.id] }),
   });
-  return !avant || !memes(avant, s.voiture);
+  return !avant || !memes(avant, s.voiture) || (!!s.pieces && !memesPieces(piecesAvant, s.pieces));
 }
 
 /**
@@ -75,7 +88,8 @@ export function recaler(serveur: unknown, stockage: Stockage = gameStorage(), ma
   const L = entier(g.minute) ?? 0;
   // Un choix fait ici qui n'est pas encore parti l'emporte sur le serveur à égalité de minute (deux choix dans la même minute : le plus récent est celui de cet appareil).
   const enAttente = g.attente === true;
-  if (s && (s.minute > L || (s.minute === L && !enAttente && (!local || !memes(local, s.voiture))))) return appliquer(s, stockage) ? "change" : "rien";
+  const differe = !!s && (!local || !memes(local, s.voiture) || !memesPieces(piecesLocales(g), s.pieces)); // lot TCG11b : les pièces comptent comme la voiture
+  if (s && (s.minute > L || (s.minute === L && !enAttente && differe))) return appliquer(s, stockage) ? "change" : "rien";
   if (s && s.minute === L && !enAttente) {
     if ((entier(g.envoye) ?? 0) < L) ecrire(() => stockage, { envoye: L }); // le serveur a déjà ce choix
     return "rien";
@@ -92,17 +106,25 @@ export function recaler(serveur: unknown, stockage: Stockage = gameStorage(), ma
 export async function envoyerChoix(api: ApiChoix, playerId: string, stockage: Stockage = gameStorage()): Promise<boolean> {
   const attente = choixEnAttente(stockage);
   if (!attente || !api?.choisirVoiture) return false;
-  const r = await api.choisirVoiture(playerId, attente.voiture, attente.minute);
+  const r = await api.choisirVoiture(playerId, attente.voiture, attente.minute, attente.pieces);
   if (!r.ok) return false; // hors ligne, joueur pas encore classé (404), débit : le choix reste là et repartira
   if (r.data.enregistre) {
     // Parti. Si le joueur a encore choisi pendant l'aller-retour, ce nouveau choix attend toujours.
     const g: Garde = lire(() => stockage);
-    const inchange = entier(g.minute) === attente.minute && memes(lireChoix(g) ?? CHOIX_DEFAUT, attente.voiture);
+    const inchange = entier(g.minute) === attente.minute && memes(lireChoix(g) ?? CHOIX_DEFAUT, attente.voiture) && memesPieces(piecesLocales(g), attente.pieces ?? piecesLocales(g));
     ecrire(() => stockage, { envoye: attente.minute, ...(inchange ? { attente: false } : {}) });
+    // Lot TCG11b : le serveur ne garde que les pièces gagnées : ce qu'il rend (des pièces annoncées non gagnées sont retombées sur celles de départ) devient ce que l'appareil équipe.
+    if (inchange && attente.pieces && r.data.pieces !== undefined) {
+      const gardees = piecesLues(r.data.pieces);
+      if (!memesPieces(gardees, attente.pieces)) {
+        ecrire(() => stockage, { pieces: gardees });
+        return true;
+      }
+    }
     return false;
   }
   // Refusé : une voiture que le serveur ne croit pas débloquée, ou un choix plus récent déjà gardé. L'appareil reprend ce que le serveur garde (la Sparrow en orange sans rien).
-  const garde = choixDuServeur({ voiture: r.data.voiture, minute: r.data.minute });
+  const garde = choixDuServeur({ voiture: r.data.voiture, minute: r.data.minute, pieces: r.data.pieces });
   return appliquer(garde ?? { voiture: { ...CHOIX_DEFAUT }, minute: attente.minute }, stockage);
 }
 

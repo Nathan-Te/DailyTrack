@@ -513,6 +513,12 @@
         "track-voiture",
         "api-track"
       ],
+      "garage-pieces.spec.ts": [
+        "track-voiture",
+        "track-menu",
+        "track-campagne",
+        "api-track"
+      ],
       "rendu.spec.ts": [
         "track-scene",
         "track-coeur"
@@ -720,6 +726,7 @@
       "decor.spec.ts",
       "demo.spec.ts",
       "figures.spec.ts",
+      "garage-pieces.spec.ts",
       "garage.spec.ts",
       "hud-compact.spec.ts",
       "identite-plateforme.spec.ts",
@@ -761,6 +768,7 @@
       "track.post",
       "track.qualiteMesure",
       "track.garage",
+      "track.pieces",
       "track.ombres",
       "track.fantomes",
       "track.son",

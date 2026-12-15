@@ -1,0 +1,69 @@
+import { expect, modeRecette, test, type Page } from "./fixtures";
+import { campagneCircuit, encodeReplay, type Replay } from "@cdj/sim";
+
+// Lot TCG11b : les pièces du Garage de Track — un parcours de joueur nouveau : équiper (ce qu'on a gagné seulement), courir (la pièce est sur la voiture), débloquer (finir le 1-1 de la
+// campagne donne l'autocollant « Étoile » : la ligne « Nouvelle pièce » de l'arrivée, « Essayer » l'équipe, « Voir au Garage » ouvre la section sur elle, le compteur passe à 1 / 34).
+// Les règles (table des déblocages, Du Jour, CrazyGames, serveur) : tests unitaires (`packages/sim`, `apps/api`, `test/piecesTcg11b.test.ts`) ; la mise en page : captures du lot.
+test.skip(({ browserName }) => browserName !== "chromium", "WebGL : Chromium seulement");
+test.setTimeout(150_000);
+
+const CLE = "cdj:track:garage";
+const API = "http://127.0.0.1:8787";
+
+// Le parcours de Du Jour (la recette : `modeRecette`, le vrai serveur local) : c'est lui qui porte les pièces (jamais la production).
+test.beforeEach(() => modeRecette());
+
+/** Fait rouler une rediffusion pas à pas jusqu'à l'arrivée (indépendant de la vitesse de la machine). */
+async function rouler(page: Page, replay: Replay) {
+  await page.evaluate((code) => {
+    window.__cdj.manual(true);
+    window.__cdj.autoplay(code);
+  }, encodeReplay(replay));
+  for (let i = 0; i < 100 && (await page.evaluate(() => window.__cdj.phase)) !== "finished"; i++) await page.evaluate(() => window.__cdj.advance(60));
+  expect(await page.evaluate(() => window.__cdj.phase)).toBe("finished");
+}
+
+test("équiper, courir, débloquer : une pièce verrouillée ne s'équipe pas ; le 1-1 donne l'Étoile, « Essayer » l'équipe, la course suivante la porte", async ({ page }) => {
+  await page.goto(`/?home=1&debug&api=${encodeURIComponent(API)}`);
+  await page.waitForFunction(() => window.__cdj?.ui.home === true, undefined, { timeout: 60_000 });
+  await expect(page.locator("#menu-principal")).toBeVisible();
+
+  // Le Garage, sans rien de gagné : le compteur à 0 / 34, une pièce verrouillée ne s'équipe pas.
+  await page.locator("#menu-garage").click();
+  const garage = page.locator("#garage");
+  await expect(garage).toBeVisible({ timeout: 30_000 });
+  await expect(garage.locator("#garage-pieces-compteur")).toHaveText(/0 \/ 34/);
+  await garage.locator("#garage-onglet-flammes").click();
+  await garage.locator('[data-piece="flammes:violette"]').click({ force: true }); // `aria-disabled` : le clic ne l'équipe pas
+  expect(await page.evaluate(() => window.__cdj.voiture.pieces?.flammes)).toBe("orange");
+  await expect(garage.locator('[data-piece="flammes:violette"]')).toHaveAttribute("aria-disabled", "true");
+  await page.keyboard.press("Escape");
+
+  // Débloquer : le 1-1 de la campagne.
+  await page.locator("#menu-campagne").click();
+  await page.locator("#campagne-courir").click();
+  await page.waitForFunction(() => window.__cdj?.campagne?.place === "1-1" && window.__cdj.phase !== "finished", undefined, { timeout: 60_000 });
+  await rouler(page, campagneCircuit({ coupe: 0, circuit: 0 })!.authorReplay);
+  const ligne = page.locator(".arrivee__piece");
+  await expect(ligne).toBeVisible({ timeout: 15_000 });
+  await expect(ligne).toHaveAttribute("data-piece", "sticker:etoile");
+  // « Essayer » équipe la pièce (sur la portière) et la garde sur l'appareil.
+  await page.locator("#finish-piece-essayer").click();
+  expect(await page.evaluate(() => window.__cdj.voiture.pieces?.stickerP)).toBe("etoile");
+  expect(await page.evaluate((k) => localStorage.getItem(k), CLE)).toContain('"stickerP":"etoile"');
+
+  // « Voir au Garage » : la section s'ouvre sur la pièce, le compteur passe à 1 / 34.
+  await page.locator("#finish-piece-garage").click();
+  await expect(garage).toBeVisible({ timeout: 30_000 });
+  await expect(garage.locator("#garage-pieces-compteur")).toHaveText(/1 \/ 34/);
+  await expect(garage.locator('[data-piece="sticker:etoile"]')).toHaveClass(/garage-piece--equipee/);
+  await page.keyboard.press("Escape");
+
+  // Courir : la voiture de la course suivante porte la pièce (rendu chargé).
+  await page.locator("#finish-home").click();
+  await expect(page.locator("#campagne-panneau")).toBeVisible({ timeout: 60_000 });
+  await page.locator("#campagne-courir").click();
+  await page.waitForFunction(() => window.__cdj?.campagne?.place === "1-2" && window.__cdj.phase !== "finished", undefined, { timeout: 60_000 });
+  await page.waitForFunction(() => window.__cdj.voiture.piecesChargees, undefined, { timeout: 30_000 });
+  expect(await page.evaluate(() => window.__cdj.voiture.pieces?.stickerP)).toBe("etoile");
+});

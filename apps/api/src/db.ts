@@ -48,6 +48,10 @@ export const MIGRATIONS: string[] = [
   // NULL pour une ligne d'avant : le jeu y voit la Sparrow en orange. (La table `garage_choices` — le choix du Garage de chaque joueur — est nouvelle : `CDJ_SCHEMA`.)
   "ALTER TABLE results ADD COLUMN car TEXT",
   "ALTER TABLE salon_runs ADD COLUMN car TEXT",
+  // Lot TCG11b : les pièces équipées au Garage (flammes, plaque, traînée, autocollants, numéro, jantes, klaxon), à côté de la voiture du joueur dans `garage_choices` : le JSON des seuls champs qui ne
+  // sont pas de départ (`coderPieces`, packages/sim/src/garage.ts), `NULL` = les pièces de départ. **Réversible** : `ALTER TABLE garage_choices DROP COLUMN pieces` (SQLite 3.35+, libSQL) ; l'ancien code l'ignore.
+  // La table existait déjà : elle est déjà vidée à la remise à zéro du lancement, effacée avec le joueur et suit « Changer mon code ».
+  "ALTER TABLE garage_choices ADD COLUMN pieces TEXT",
   "CREATE INDEX IF NOT EXISTS results_by_inputs ON results (day, inputs_hash)",
   "CREATE INDEX IF NOT EXISTS jump_results_by_inputs ON jump_results (day, inputs_hash)",
   // Lot N1 (panneau d'administration). **Réversible** : des colonnes et des index ajoutés, aucune donnée réécrite ; l'ancien code les ignore. Retour arrière :

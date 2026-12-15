@@ -6,7 +6,7 @@
 // couleurs par sommet ; aux paliers 2 et 3 une peinture à deux couches (`clearcoat`, chargée à la demande : `materiaux2.ts`).
 // **La voiture dessinée suit la simulation, elle ne la change jamais** : les roues sont aux points de contact de `@cdj/sim`, rien n'est lu en retour.
 import { AXLE_FRONT, AXLE_REAR, HALF_TRACK } from "@cdj/sim";
-import { BufferAttribute, DoubleSide, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, type Material } from "three";
+import { BufferAttribute, DoubleSide, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, type Material, type Texture } from "three";
 import type { CarModel, WheelPose } from "../carMesh";
 import { WHEEL_RADIUS, clampTravel } from "../carMesh";
 import { caisse, interpoler, prismeX, roue, type Cle, type PlanRoue } from "./forme";
@@ -101,6 +101,8 @@ export interface OptionsVoiture {
   teinteMotif?: number;
   /** Matériaux des paliers 2 et 3 (`materiaux2.ts`, chargé à la demande) ; sans eux, le palier 1. */
   materiaux?: FabriqueMateriaux;
+  /** Lot TCG11b : la finition des jantes (couleur et matière seulement, jamais une forme) ; absent : l'argent d'origine. */
+  jantes?: { hex: number; rugosite: number; metal: number };
 }
 
 /** Les matériaux d'un palier : la caisse (livrée comprise) et les roues. */
@@ -156,6 +158,8 @@ export interface Voiture extends CarModel {
   /** Lot 42 : d'où part le faisceau des phares (`PlanVoiture.phare`) ; absent : le défaut de la scène. */
   phare?: { y: number; z: number };
   peindre(couleur: number, numero?: string, motif?: MotifLivree, teinteMotif?: number): void;
+  /** Lot TCG11b : les autocollants de la portière et de la malle (rang dans la bande, `-1` : aucun) ; `texture` : la bande dessinée (`piecesAspect.ts`). */
+  autocollants(portiere: number, malle: number, texture?: Texture): void;
   /** La Nuit (retouche 40b) : les rayures, la plaque, le numéro et les feux s'allument un peu, pour que la voiture se lise dans le noir. */
   nuit(on: boolean): void;
   dispose(): void;
@@ -242,6 +246,7 @@ export function construireVoiture(plan: PlanVoiture, o: OptionsVoiture): Voiture
   // Quatre roues : une géométrie par côté, un matériau et un angle pour les quatre.
   const angle: AngleRoues = { value: 0 };
   const plRoue: PlanRoue = { ...mat.roueFinis(), ...plan.roue, rayon: WHEEL_RADIUS, largeur: 0.3, segments: palier === 1 ? 12 : 30 };
+  if (o.jantes) plRoue.metal = { ...plRoue.metal, couleur: srgb(o.jantes.hex), rugosite: o.jantes.rugosite, metal: o.jantes.metal };
   if (mat.lisse > 0) for (const k of ["pneu", "flanc", "metal"] as const) plRoue[k] = { ...plRoue[k], lisse: true };
   const geoRoue = (cote: number) => {
     const q = new Pieces();
@@ -288,6 +293,7 @@ export function construireVoiture(plan: PlanVoiture, o: OptionsVoiture): Voiture
         caisseMat.needsUpdate = true;
       }
     },
+    autocollants: (portiere, malle, texture) => livree.autocollants(portiere, malle, texture),
     nuit(on) {
       nuit.value = on ? 1 : 0;
       // Les feux, sans éclairage, passent un peu au-dessus du blanc : la tonalité les fait briller sans brûler.
