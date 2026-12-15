@@ -100,7 +100,8 @@ import { JumpSession, decompteDigit, formatTicks, readyTicks, type SessionEvent 
 import { wantsTouch } from "./touch";
 import { mountTouchUi, type TouchUi } from "./touchUi";
 import { loadCameraTune, loadTuned, mountTunePanel } from "./tune";
-import { accueilHref, archiveHref, dailyHref, homeHref, jourHref, moduleHref, readUrlOptions, tutorielHref, watchFirstHref, type Scenario } from "./urlOptions";
+import { accueilHref, archiveHref, dailyHref, homeHref, jourHref, menuHref, moduleHref, readUrlOptions, tutorielHref, watchFirstHref, type Scenario } from "./urlOptions";
+import { menuPrincipalJump } from "./menuOption";
 import { FIRST_GHOST_COLOR, OWN_GHOST_COLOR, checkFirstGhost, firstGhostLabel, showFirstGhost, type FirstGhost } from "./firstGhost";
 import { browserFrozen, loadDaily, progressMessage, yieldToPaint, type DailyLoad } from "./dailyLoader";
 import { browserWorker } from "./workerNavigateur";
@@ -108,7 +109,7 @@ import { chooseDay, dayLine, finishMedalText, isPreview, originLine, medalWord, 
 import { FROZEN_DAYS } from "./frozen";
 import { History, mayRecord, type DayRecord } from "./history";
 import { archiveDays, archiveRow, archiveStreakText, arrivalLine, countdownText, etatDuJour, helpSeen, homeHeading, homeStatus, markHelpSeen, medalText, nomDeLaCourse, recordTile, streakText, wantsHome, wantsTutoriel } from "./homeLogic";
-import { ligneClassement, mountHome, type Home, type HomeView } from "./home";
+import { ligneClassement, mountHome, type Home, type HomeOptions, type HomeView } from "./home";
 import { mountArrival, type ArrivalView } from "./arrival";
 import { mountResult, resultGap, type ResultView } from "./resultat";
 import { definirJour } from "./cadre";
@@ -119,7 +120,7 @@ import { mountArchives, mountBoard, type BoardView } from "./screensUi";
 import type { ControleurAmis } from "./classementAmis";
 import { profilHref } from "./profilLien";
 import { boutonFantome, boutonPleinEcran, el, icone, majPleinEcran, modeApplication, reglerAideIphone, svg } from "@cdj/ui";
-import { aCle, chargerLangue, demarrerLangue, fEcart, fNumero, fTicks, langueCourante, lier, nomTheme, onLangue, repliqueTheme, t } from "./i18n";
+import { aCle, ajouterTextes, chargerLangue, demarrerLangue, fEcart, fNumero, fTicks, langueCourante, lier, nomTheme, onLangue, repliqueTheme, t } from "./i18n";
 import { shareText } from "./share";
 import { sendShare } from "./clipboard";
 import { CarnageGovernor } from "./carnageGovernor";
@@ -573,6 +574,8 @@ export interface DailyView {
 export interface HomeDebug {
   /** L'accueil existe sur cette page (niveau du jour), s'est ouvert au chargement, est ouvert ; Jouer répond ; aide et archives ouvertes. */
   available: boolean;
+  /** Lot JCG5 : c'est le menu principal (et non l'accueil) qui est monté. */
+  menu: boolean;
   atStart: boolean;
   open: boolean;
   ready: boolean;
@@ -614,6 +617,19 @@ const optionsUrl = readUrlOptions(location.search, BUILD_RESTRICTED);
 const TUTORIEL_AU_LANCEMENT = (import.meta.env.VITE_TUTORIEL_AU_LANCEMENT as string | undefined) === "1";
 const options =
   !optionsUrl.tutoriel && wantsTutoriel(optionsUrl, TUTORIEL_AU_LANCEMENT, loadSettings(browserStorage()).tutoriel, new History(browserStorage()).entries.length > 0) ? readUrlOptions(location.search, BUILD_RESTRICTED, true) : optionsUrl;
+// Lot JCG5 : le menu principal (`menuPrincipal`) prend la place de l'accueil : au build CrazyGames toujours (`VITE_MENU_PRINCIPAL=1`), sur Du Jour **hors production seulement** (`VITE_PRODUCTION` absent : la recette,
+// les aperçus, les essais ; sur la page nue du niveau du jour, ou avec `?menu`). `VITE_PRODUCTION` s'écrit ici **en clair** : l'empaqueteur le remplace par sa valeur et, en production, supprime tout ce que
+// `MENU` commande — le menu n'y est même pas dans les fichiers. Décidé sur l'adresse (`optionsUrl`) : le tutoriel du premier passage, qui remplace le niveau du jour, mène lui aussi au menu.
+const MENU_CRAZYGAMES = (import.meta.env.VITE_MENU_PRINCIPAL as string | undefined) === "1";
+const MENU = MENU_CRAZYGAMES || ((import.meta.env.VITE_PRODUCTION as string | undefined) !== "1" && menuPrincipalJump(optionsUrl, false, false));
+const menuMod = MENU ? await import("./menu/course-menu") : null;
+const menuDuJourMod = MENU && !MENU_CRAZYGAMES ? await import("./menu/course-menuDuJour") : null; // les extras de Du Jour : jamais dans le build CrazyGames
+if (menuMod) {
+  ajouterTextes(menuMod.TEXTES_MENU);
+  if (menuDuJourMod) ajouterTextes(menuDuJourMod.TEXTES_DUJOUR);
+  // Une adresse qui n'a pas demandé le menu (la page nue de Du Jour) le garde d'un lien interne à l'autre : la fin du tutoriel et « Passer » y reviennent (`menuHref`).
+  if (!MENU_CRAZYGAMES && options.menu === null) options.menu = true;
+}
 // Lot I5 : la langue de la plateforme (`cdj:langue`) : l'anglais se charge avant le premier écran (un fichier à part), puis le titre, `<html lang>` et les textes du HTML.
 await chargerLangue();
 demarrerLangue();
@@ -798,25 +814,31 @@ const boardUi = mountBoard({
   },
   onCourse: () => courseDuPremier(),
 });
+const optionsAccueil: HomeOptions = {
+  onPlay: () => playFromHome(),
+  onSettings: () => settingsUi.open(),
+  onHelp: () => howto.open(() => home?.focus()),
+  onArchives: () => archivesUi.open(() => archiveDays(gameDay()).map((d) => archiveRow(d, themeForDay(d).name, history.forDate(formatDay(d))))),
+  onBoard: () => openBoard(),
+  onCourse: () => courseDuPremier(),
+  onCarnage: () => carnageFromHome(),
+  onGhost: () => cycleGhost(),
+  onShare: () => partagerLeJour(),
+  profilHref: profil,
+  store,
+  onChange: syncIfReady,
+};
+// Lot JCG5 : le menu principal (`menuMod`) prend la place de l'accueil (même interface `Home`) ; le personnage qui saute joue le son du saut (aperçu des effets, hors des compteurs).
 const home: Home | null = homeHere
-  ? mountHome({
-      onPlay: () => playFromHome(),
-      onSettings: () => settingsUi.open(),
-      onHelp: () => howto.open(() => home?.focus()),
-      onArchives: () => archivesUi.open(() => archiveDays(gameDay()).map((d) => archiveRow(d, themeForDay(d).name, history.forDate(formatDay(d))))),
-      onBoard: () => openBoard(),
-      onCourse: () => courseDuPremier(),
-      onCarnage: () => carnageFromHome(),
-      onGhost: () => cycleGhost(),
-      profilHref: profil,
-      store,
-      onChange: syncIfReady,
-    })
+  ? menuMod
+    ? menuMod.monterMenu({ ...optionsAccueil, variante: MENU_CRAZYGAMES ? "crazygames" : "dujour", onSaut: () => (audio.unlock(), audio.preview()), extras: menuDuJourMod ? menuDuJourMod.extrasDuJour(optionsAccueil) : null })
+    : mountHome(optionsAccueil)
   : null;
 if (home && homeAtStart) {
   home.open(homeView());
   if (options.archives) home.update(homeView()), archivesUi.open(() => archiveDays(gameDay()).map((d) => archiveRow(d, themeForDay(d).name, history.forDate(formatDay(d)))));
-  else if (!helpSeen(store)) {
+  else if (!menuMod && !helpSeen(store)) {
+    // Lot JCG5 : avec le menu, le tutoriel du premier passage remplace cette ouverture automatique (décision de Nathan) : « Comment jouer » reste à la demande, dans le menu.
     // « Comment jouer » s'ouvre de lui-même à la toute première visite (puis depuis la pause et l'accueil), dans le jeu, par-dessus l'accueil posé sur la scène.
     howto.open(() => home?.focus());
     markHelpSeen(store);
@@ -839,7 +861,7 @@ function homeView(): HomeView {
     ...heading,
     replique: repliqueTheme(homeTheme.name),
     record: recordTile(rec?.best ?? null, accueilDonnees.medals),
-    serie: { valeur: streakText(history.streak(gameDay(now))), sous: t("accueil.serie.medailles", { n: medals }) },
+    serie: { valeur: streakText(history.streak(gameDay(now))), sous: t("accueil.serie.medailles", { n: medals }), jours: history.streak(gameDay(now)) },
     etat: etatDuJour(rec),
     status: status.text,
     finished: status.finished,
@@ -881,6 +903,7 @@ const mod = options.module;
 // Lot JCG4 : le tutoriel (son niveau, ses consignes et leurs textes) se charge à la demande, seulement quand l'adresse (ou le lancement) le demande.
 // Le module s'appelle `course-tutoriel` : son morceau (`course-tutoriel-*.js` et `.css`) est ainsi dans la liste « à la demande » de la mesure du premier chargement (`mesureJump` : préfixe `course-`).
 const tutorielMod = options.tutoriel ? await import("./tutoriel/course-tutoriel") : null;
+if (tutorielMod && menuMod) ajouterTextes(menuMod.RENOMMES); // lot JCG5 : le tutoriel mène au menu — ses textes de fin sont redits après les siens (le dernier gagne)
 // Lot 21 : le catalogue des morceaux n'est chargé que pour jouer un morceau (`?module=`), pas pour le niveau du jour ni un scénario.
 const modApi = mod ? await import("./modulesInfo") : null;
 // Lot 21 : les joueurs fictifs du carnage de démonstration d'un jour (qui reprennent bien après une mort) demandent le catalogue : chargés à la demande, avec `?carnage=demo` seulement.
@@ -1102,7 +1125,8 @@ function marquerTutorielFait(): void {
 /** Quitte le tutoriel : le niveau du jour (joué tout de suite) ou l'accueil du jeu. */
 function quitterTutoriel(vers: "jour" | "accueil"): void {
   marquerTutorielFait();
-  location.assign(location.pathname + (vers === "jour" ? jourHref(options) : accueilHref(options)));
+  // Lot JCG5 : avec le menu, la fin du tutoriel et « Passer » mènent au menu (« Défi du jour » y est la tuile principale) ; l'accueil de la pause aussi.
+  location.assign(location.pathname + (menuMod ? menuHref(options) : vers === "jour" ? jourHref(options) : accueilHref(options)));
 }
 const tutoFin = tutorielMod ? tutorielMod.monterFinTutoriel({ jour: () => quitterTutoriel("jour"), rejouer: () => location.assign(location.pathname + tutorielHref(options)) }) : null;
 const tuto = tutorielMod
@@ -1882,17 +1906,26 @@ let lastShare = "";
 
 /** Lot 10 : « Partager » : la feuille de partage au téléphone, sinon le presse-papiers, sinon le texte à sélectionner. */
 async function share(): Promise<void> {
-  if (!daily || !choice || !memory.best || choice.mode === "essai") return; // un essai de thème ne se partage pas
+  const r = await envoyerLePartage();
+  if (r) arrival.shareResult(r.message, r.texte);
+}
+/** Lot JCG5 : « Partager » du menu (Du Jour) : la même ligne que celle de l'arrivée ; rend le message à montrer (le texte à copier à la main s'il n'a pas pu l'être), `null` : rien à partager. */
+async function partagerLeJour(): Promise<string | null> {
+  const r = await envoyerLePartage();
+  return r === null ? null : r.texte === null ? r.message : `${r.message}\n${r.texte}`;
+}
+async function envoyerLePartage(): Promise<{ message: string; texte: string | null } | null> {
+  if (!daily || !choice || !memory.best || choice.mode === "essai") return null; // un essai de thème ne se partage pas
   const best = memory.best.time;
   // Lot P1 : le rang s'ajoute à la fin (`3ᵉ/128`) s'il est celui de ce temps ; sinon (hors ligne, pas encore envoyé) la ligne du lot 10.
   const rank = choice.mode === "jour" ? ranking.shareRank(daily.date, best) : null;
   const text = shareText({ number: daily.number, date: daily.date, ticks: best, medal: jumpMedalFor(best, daily.medals), deaths: memory.totalDeaths, kind: choice.mode, rank }, location);
   lastShare = text;
   const r = await sendShare(text, touchOn);
-  if (r === "partage") arrival.shareResult(t("arrivee.partage.ok"), null);
-  else if (r === "copie") arrival.shareResult(t("arrivee.partage.copie"), null);
-  else if (r === "annule") arrival.shareResult("", null);
-  else arrival.shareResult(t("arrivee.partage.echec"), text);
+  if (r === "partage") return { message: t("arrivee.partage.ok"), texte: null };
+  if (r === "copie") return { message: t("arrivee.partage.copie"), texte: null };
+  if (r === "annule") return { message: "", texte: null };
+  return { message: t("arrivee.partage.echec"), texte: text };
 }
 
 // ——— Lot P3 : le carnage de tout le monde : l'échantillon du serveur (≈ 150 vies d'autres joueurs), ton essai en héros, par vagues ———
@@ -2735,6 +2768,7 @@ const info: JumpDebug = {
   get home(): HomeDebug {
     return {
       available: home !== null,
+      menu: menuMod !== null,
       atStart: homeAtStart,
       open: home?.isOpen ?? false,
       ready: home?.ready ?? false,

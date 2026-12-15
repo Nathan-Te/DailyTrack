@@ -162,3 +162,8 @@ textarea {
   letter-spacing: 0.08em;
   margin-bottom: 0.12em;
 }
+
+/* Lot JCG5 — le menu principal est l'accueil du build : le bouton « Privacy » (en bas à droite) et le bandeau du compte (en bas au centre) ne couvrent ni « Réglages » ni « Comment jouer ». */
+#menu-principal:not(.menu--dujour) {
+  padding-bottom: max(46px, calc(env(safe-area-inset-bottom) + 46px));
+}

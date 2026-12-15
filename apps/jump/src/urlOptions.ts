@@ -34,6 +34,12 @@ export const URL_OPTIONS: readonly UrlOption[] = [
     values: [],
   },
   {
+    name: "menu",
+    description:
+      "Lot JCG5 : le menu principal (grandes tuiles, le personnage au centre qui saute au toucher) à la place de l'accueil. Au build CrazyGames (option `menuPrincipal`, `VITE_MENU_PRINCIPAL=1`) toujours ; sur Du Jour, **hors production seulement** (la recette, les aperçus, les essais : `VITE_PRODUCTION` absent) — sur la page nue du niveau du jour il y est de lui-même, `?menu` l'ouvre aussi avec d'autres paramètres (`?menu&debug`), `?menu=0` le coupe. Rien dans l'adresse ne le rend sur la production.",
+    values: ["0"],
+  },
+  {
     name: "seed",
     description:
       "Le niveau du jour d'une date (AAAA-MM-JJ) : `?seed=2026-10-20`. Une date passée se joue en archive. Sur le site publié, une date future est refusée (le niveau d'aujourd'hui s'ouvre, « Ce niveau n'est pas encore sorti ») ; sur un aperçu de branche ou en local, toutes les dates sont ouvertes. Une date illisible ouvre le niveau du jour.",
@@ -245,6 +251,8 @@ export interface UrlChoices {
   home: boolean | null;
   /** Lot 10 : `?archives` : l'accueil s'ouvre sur la liste des archives. */
   archives: boolean;
+  /** Lot JCG5 : le menu principal — `?menu` (vrai : demandé), `?menu=0` (faux : coupé), `null` : la page décide (`menuPrincipalJump`, `menuOption.ts`). */
+  menu: boolean | null;
   /** Lot P1 : `?api=` (adresse du serveur du classement, ou `demo`), sinon `null`. */
   api: string | null;
   /** Lot P : `?apercu=` présent (un lien d'aperçu) : l'interrupteur des jeux attend la clé avant de laisser le jeu appeler le serveur. */
@@ -304,6 +312,7 @@ export function readUrlOptions(search: string, restricted = false, tutorielAuLan
     simuler: !restricted && debug && (params.get("simuler") === "lent" || params.get("simuler") === "perime") ? (params.get("simuler") as "lent" | "perime") : null,
     home: params.get("accueil") === "1" ? true : params.get("accueil") === "0" ? false : null,
     archives: daily && params.has("archives"),
+    menu: params.has("menu") ? params.get("menu") !== "0" : null,
     api: params.get("api") || null,
     apercu: params.has("apercu"),
     filtre: params.get("filtre") === "amis" ? "amis" : "tous",
@@ -335,6 +344,7 @@ function carried(from: UrlChoices, home = false): string[] {
   if (!from.metronome) out.push("metronome=off");
   if (from.simuler) out.push(`simuler=${from.simuler}`);
   if (home && from.home === false) out.push("accueil=0");
+  if (from.menu !== null) out.push(from.menu ? "menu" : "menu=0"); // lot JCG5 : une adresse d'essai qui demande (ou coupe) le menu le garde d'un lien interne à l'autre
   if (from.api) out.push(`api=${encodeURIComponent(from.api)}`);
   return out;
 }
@@ -358,6 +368,11 @@ export function tutorielHref(from: UrlChoices): string {
 /** Lot JCG4 : l'adresse de l'accueil du jeu **montré** (`?accueil=1` : le tutoriel du premier passage ne le détourne pas), depuis la pause du tutoriel. */
 export function accueilHref(from: UrlChoices): string {
   return `?${["accueil=1", ...carried(from)].join("&")}`;
+}
+
+/** Lot JCG5 : l'adresse du menu principal (`?menu`, plus ce que l'adresse actuelle garde) : la fin du tutoriel et « Passer » y mènent quand le menu est là. */
+export function menuHref(from: UrlChoices): string {
+  return `?${["menu", ...carried({ ...from, menu: null })].join("&")}`;
 }
 
 /** Lot JCG4 : l'adresse du niveau du jour, **jouée tout de suite** (sans l'accueil), depuis la fin du tutoriel (« Niveau du jour ») ou en le passant. */

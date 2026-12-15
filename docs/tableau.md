@@ -10,7 +10,7 @@
 |---|---|---|---|
 | **Plateforme** | — | MQ1 — Maquettes : la campagne de Track dans… (15/12) | 15/12 |
 | **Track** | jour · `on` | TCG10 (Track) — La campagne s'ouvre dans le… (15/12) | 15/12 |
-| **Jump** | jour · `on` | JCG4 (Jump) — le tutoriel d'arrivée de… (14/12) | 14/12 |
+| **Jump** | jour · `on` | JCG5 (Jump) — le menu principal de Daily… (15/12) | 15/12 |
 | **Tower** | arcade · `off` | TW-S (Tower) — Un jour figé de Tower garde… (14/12) | 14/12 |
 | **Cibles** | jour · `off` · témoin | — | aucune |
 | **Blocks** | arcade · `off` | B8c — Blocks : un tirage adapté à la… (08/11) | 20/11 |
@@ -71,16 +71,16 @@
 
 ## Jump — jour
 - **Fiche** : état de départ `on`, premier jour 2026-10-16 ; identité complète. Production et recette : `/admin/` › Jeux.
-- **Dernier lot** : JCG4 (Jump) — le tutoriel d'arrivée de Daily Jump — 14/12 (`lot-jcg4-tutoriel.md`).
-- **Passation** : mise à jour le 14/12 (`docs/jump/passation.md`).
+- **Dernier lot** : JCG5 (Jump) — le menu principal de Daily Jump, et la barre blanche retirée — 15/12 (`lot-jcg5-menu.md`).
+- **Passation** : mise à jour le 15/12 (`docs/jump/passation.md`).
 - **Où on en est** :
-  - Jump (jour ; fiche `on`, premier jour 2026-10-16) ; dernier README de lot : le lot 33 (06/11), incident : le niveau du jour changé par une mise en production, réparé et gardé par des garde-fous (`docs/jump/lots/lot-33-incident.md`).
-  - L'état d'ensemble est dans `docs/jump/synthese.md` ; ses lots sont dans `docs/jump/lots/`.
-  - Lot JCG3 (14/12) : Daily Jump plus punchy (départ, saut, morceau, record, arrivée au ralenti, mort lisible), panneau `?debug&fx`, « Réduire les effets », build CrazyGames aligné sur Track (Échap jamais une touche, un seul toucher, classement vide) : `docs/jump/lots/lot-jcg3-sensations.md`, règles `docs/jump/sensations-lot-jcg3.md`.
-  - Lot JCG4 (14/12) : le tutoriel d'arrivée (`?tutoriel` : niveau fixe de 13,8 s, consignes par la position, ni classé ni envoyé ; lancé seul au build CrazyGames et au premier passage d'un joueur neuf sur Du Jour ; « Passer » = K / B / bouton) : `docs/jump/lots/lot-jcg4-tutoriel.md`, règles `docs/jump/tutoriel-lot-jcg4.md`.
+  - Jump (jour ; fiche `on`, premier jour 2026-10-16) ; état d'ensemble : `docs/jump/synthese.md`, lots : `docs/jump/lots/` ; lot 33 (06/11) : incident du niveau du jour, gardé par des garde-fous (`lot-33-incident.md`).
+  - Lots JCG3 et JCG4 (14/12) : sensations (`docs/jump/sensations-lot-jcg3.md`) et tutoriel d'arrivée (`?tutoriel`, ni classé ni envoyé ; « Passer » = K / B / bouton ; lancé seul au build CrazyGames et au premier passage sur Du Jour) : README `lot-jcg3-sensations.md`, `lot-jcg4-tutoriel.md`, règles `tutoriel-lot-jcg4.md`.
+  - Lot JCG5 (15/12) : le menu principal de Daily Jump (`?menu` ; toujours au build CrazyGames, jamais en production, page nue hors production ; Campaign grisée « Soon », Daily Challenge, Carnage, Settings, le personnage qui saute ; décor fixe) et la barre blanche du passage d'un morceau retirée : `docs/jump/lots/lot-jcg5-menu.md`, règles `docs/jump/menu-lot-jcg5.md`.
   - Repris le 20/11 (lot O1) des README de lots et des CLAUDE.md ; à compléter par la conversation du jeu.
 - **Prochain lot** : La retouche « b » des valeurs par défaut des sensations (JSON du panneau `?debug&fx`) ; à compléter par la conversation du jeu.
 - **Décisions en attente (Nathan)** : 
+  - Lot JCG5 : sur Du Jour hors production, le menu n'ouvre que la page nue (et `?menu`) au lieu d'être le défaut avec `?menu=0` comme Track (pour ne pas réécrire les specs qui ouvrent l'accueil) ; à confirmer. Mesure du premier chargement `jump.jsCss` en production : 390 239 o sur `main`, 390 340 o avec le lot (la colonne « mesuré » de `budgets.md` date d'avant JCG3 : 382 856). Menu à la demande ≈ 7,7 Ko gzip.
   - Lot JCG3 : exclure les morceaux `sensations-*` de la mesure du premier chargement (ligne `jump.sensations` ≈ 8 Ko) ou relever `jump.jsCss` de 402 à 416 Ko (mesuré : 396 151 o, marge 5 849 o) ; valeurs par défaut des effets à confirmer.
   - Lot JCG4 : premier chargement `jump.jsCss` mesuré 398 520 o (marge 3 480 o sur 402 000) ; le morceau du tutoriel est nommé `course-tutoriel` pour sortir de la mesure (préfixe `course-` déjà « à la demande ») — un préfixe `tutoriel-` (et `sensations-`) dans `scripts/budgets.mjs` est à faire par un lot de la plateforme ; le tutoriel au premier passage sur Du Jour remplace l'ouverture automatique de « Comment jouer » pour un joueur neuf.
   - à compléter par la conversation du jeu (les décisions du § 6 du lot 33 n'ont pas été reprises ici : à relire).

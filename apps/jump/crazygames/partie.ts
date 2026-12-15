@@ -25,7 +25,7 @@ export function suivreLaPartie(sdk: SdkCG | null, doc: Document = document): () 
   let jouait = false;
   let pret = false;
   const verifier = (): void => {
-    const accueil = doc.getElementById("home");
+    const accueil = doc.getElementById("home") ?? doc.getElementById("menu-principal"); // lot JCG5 : le menu principal est l'accueil du build
     if (!pret && accueil && visible(accueil, doc)) {
       pret = true;
       sdk?.game.loadingStop();

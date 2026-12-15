@@ -2,7 +2,7 @@
 
 Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts/traductions.ts`) : ne pas le modifier à la main, modifier les catalogues puis relancer la commande (le test `packages/ui/test/traductions.test.ts` échoue si ce fichier n'est pas à jour). Pour Nathan : toutes les chaînes anglaises, la clé et le français en face, rangées par application puis par écran (le premier mot de la clé). Commencer par les **choix discutables** listés dans `docs/plateforme/lots/lot-I6-finitions.md`.
 
-3436 clés. Les paramètres (`{n}`, `{temps}`…) sont remplacés à l'affichage ; un pluriel s'écrit `one : …` · `other : …`. Les outils internes (`?debug&tune`, administration, galerie des morceaux) restent en français et ne sont pas ici ; les mentions légales anglaises sont une page statique (`apps/portail/legal/`), la page 404 porte les deux langues (`apps/portail/404.html`).
+3453 clés. Les paramètres (`{n}`, `{temps}`…) sont remplacés à l'affichage ; un pluriel s'écrit `one : …` · `other : …`. Les outils internes (`?debug&tune`, administration, galerie des morceaux) restent en français et ne sont pas ici ; les mentions légales anglaises sont une page statique (`apps/portail/legal/`), la page 404 porte les deux langues (`apps/portail/404.html`).
 
 ## Catalogue commun (`@cdj/ui` : composants, noms des jeux, médailles, erreurs du serveur, répliques de Jump)
 
@@ -2386,6 +2386,28 @@ Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts
 | `lignePartage.titreSansNumero` | Du Jour · Jump {date} | Du Jour · Jump {date} |
 | `lignePartage.archive` | (archive) | (archive) |
 | `lignePartage.futur` | (à venir) | (upcoming) |
+
+### menu (`menu.*`, `apps/jump/src/catalogue.accueil.*.ts`)
+
+| Clé | Français | Anglais |
+|---|---|---|
+| `menu.aria` | Menu principal de Daily Jump | Daily Jump main menu |
+| `menu.titre` | Daily Jump | Daily Jump |
+| `menu.heros.nom` | Jumpy | Jumpy |
+| `menu.heros.aide` | Touche-moi pour sauter | Tap me to jump |
+| `menu.heros.aria` | Jumpy : touche pour le faire sauter | Jumpy: tap to make it jump |
+| `menu.campagne` | Campagne | Campaign |
+| `menu.campagne.bientot` | Bientôt | Soon |
+| `menu.jour` | Défi du jour | Daily Challenge |
+| `menu.carnage` | Carnage | Carnage |
+| `menu.carnage.etat` | one : {total} mort aujourd'hui · other : {total} morts aujourd'hui | one : {total} death today · other : {total} deaths today |
+| `menu.carnage.verrou` | Après ton arrivée du jour | Unlocks after today's finish |
+| `menu.retour` | Menu | Menu |
+| `menu.pret` | Direction le menu ! | On to the menu! |
+| `menu.dujour.aria` | Menu de Jump | Jump menu |
+| `menu.dujour.titre.haut` | Du Jour | Du Jour |
+| `menu.dujour.titre.nom` | Jump | Jump |
+| `menu.dujour.classement` | Classement | Leaderboard |
 
 ### Messages courts (`toast.*`, `apps/jump/src/catalogue.partie.*.ts`)
 

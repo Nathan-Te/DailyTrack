@@ -10,10 +10,10 @@ import { FX_DEFAUT, claque, coupDeZoom, dansOuverture, demiTonsCarillon, dosageJ
 import * as sons from "./sensationsSons";
 import "./sensations.css";
 
-// Lot JCG3 — les sensations de Daily Jump : le grand décompte et son « Partez ! », la poussière du saut et de la réception, l'éclat de la seconde voie, le trait du passage d'un morceau, l'écart
+// Lot JCG3 — les sensations de Daily Jump : le grand décompte et son « Partez ! », la poussière du saut et de la réception, l'éclat de la seconde voie, le tic du passage d'un morceau, l'écart
 // en grand et la série aux points de passage, le record et l'arrivée (ralenti, confettis, foule), la mort lisible (image figée, court ralenti, anneau et nom de la cause, retour immédiat).
 // **Présentation seule** : ce module lit ce que `main.ts` lui donne (événements, position, section), il n'écrit jamais dans `jump-sim`. **Le recommencer instantané est sacré** : `reset()` éteint
-// tout (temps, calques, attente d'arrivée) à chaque nouvel essai. Rien n'est créé à chaque image (sept éléments de la page créés une fois ; les particules sont celles de `feel.ts`) ; tout bouge sur
+// tout (temps, calques, attente d'arrivée) à chaque nouvel essai. Rien n'est créé à chaque image (six éléments de la page créés une fois ; les particules sont celles de `feel.ts`) ; tout bouge sur
 // le temps de l'image : en pause, tout s'arrête. Chargé à la demande (un seul `import()` dans `main.ts`).
 
 /** Les couleurs des éclats : l'ambre du départ, le bleu du Diamant d'une avance, la terre cuite d'un retard, le rouge d'un danger (la mort), le blanc de l'arrivée (les mêmes que les jetons de la charte, en CSS : `sensations.css`). */
@@ -58,7 +58,6 @@ export class Sensations {
   private readonly serieEl = Sensations.calque("fx-serie");
   private readonly marque = Sensations.calque("fx-marque");
   private readonly anneau = Sensations.calque("fx-anneau");
-  private readonly trait = Sensations.calque("fx-trait");
   private readonly decompteEl = document.getElementById("decompte");
   private flashNiveau = 0;
   private ageGrand = -1;
@@ -67,7 +66,6 @@ export class Sensations {
   private ageSerie = -1;
   private ageMarque = -1;
   private ageAnneau = -1;
-  private ageTrait = -1;
   private ageGo = -1;
   private ageDecompte = -1;
   private texteDecompte = "";
@@ -114,7 +112,7 @@ export class Sensations {
     this.temps.clear();
     this.attente = null;
     this.sauter = false;
-    this.ageGrand = this.ageEcart = this.ageSerie = this.ageMarque = this.ageAnneau = this.ageTrait = this.ageGo = this.ageDecompte = -1;
+    this.ageGrand = this.ageEcart = this.ageSerie = this.ageMarque = this.ageAnneau = this.ageGo = this.ageDecompte = -1;
     this.flashNiveau = 0;
     this.derniereSection = -1;
     this.dedans.fill(false);
@@ -123,7 +121,7 @@ export class Sensations {
     this.texteDecompte = "";
     this.zoomArrivee = 1;
     this.mort = null;
-    for (const e of [this.flash, this.grand, this.ecart, this.serieEl, this.marque, this.anneau, this.trait]) e.style.opacity = "0";
+    for (const e of [this.flash, this.grand, this.ecart, this.serieEl, this.marque, this.anneau]) e.style.opacity = "0";
     this.decompteEl?.style.removeProperty("transform");
   }
 
@@ -361,17 +359,6 @@ export class Sensations {
         if (this.ageMarque >= MORT_DUREE) this.ageMarque = -1;
       }
     }
-    if (this.ageTrait >= 0) {
-      this.ageTrait += dt;
-      const k = this.ageTrait / 0.45;
-      if (k >= 1) {
-        this.ageTrait = -1;
-        this.trait.style.opacity = "0";
-      } else {
-        this.trait.style.transform = `translateX(${((k - 0.5) * 60).toFixed(1)}vw)`;
-        this.trait.style.opacity = (0.55 * (1 - k)).toFixed(2);
-      }
-    }
     // L'attente de l'arrivée : le ralenti dure `duree`, puis la suite ; une touche l'abrège. Le zoom suit.
     const a = this.attente;
     if (a) {
@@ -392,7 +379,6 @@ export class Sensations {
       const m = passageDeMorceau(this.derniereSection, sectionAt(this.d.level, o.x));
       this.derniereSection = m.derniere;
       if (m.fete) {
-        this.ageTrait = 0;
         this.vol(sons.morceau(), this.r.morceau);
         this.d.particles.emit({ x: o.cx, y: -o.cy, count: Math.round(6 * this.r.morceau), angle: Math.PI / 2, spread: Math.PI, vmin: 1.5, vmax: 4, life: 0.4, size: 0.1, gravity: -2, drag: 3, colors: this.d.colors.spark, jitter: 0.8 });
       }

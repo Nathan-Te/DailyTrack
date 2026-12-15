@@ -30,6 +30,7 @@
     "tout-le-monde.spec.ts": 13,
     "variete.spec.ts": 4,
     "voie-lente.spec.ts": 1,
+    "menu.spec.ts": 14,
     "tutoriel.spec.ts": 12
   },
   "essentiel": {
@@ -47,6 +48,7 @@
     "profil-commun.spec.ts": 14,
     "replay.spec.ts": 1,
     "smoke.spec.ts": 2,
+    "menu.spec.ts": 14,
     "tutoriel.spec.ts": 10
   }
 }

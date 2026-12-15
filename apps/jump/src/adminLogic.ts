@@ -46,6 +46,8 @@ export interface AdminJumpState {
   carnageDemo: boolean;
   accueil: "" | "0" | "1";
   archives: boolean;
+  /** `?menu` : le menu principal à la place de l'accueil (lot JCG5 ; sans effet sur la production de Du Jour). */
+  menu: boolean;
   /** Adresse de l'API de classement ("" : celle de la construction ; `demo` : le classement de démonstration). */
   api: string;
 }
@@ -74,6 +76,7 @@ export const DEFAULT_ADMIN: Readonly<AdminJumpState> = Object.freeze({
   carnageDemo: false,
   accueil: "",
   archives: false,
+  menu: false,
   api: "",
 });
 
@@ -154,7 +157,8 @@ export function buildQuery(s: Readonly<AdminJumpState>, c: ContexteAdmin): strin
   if (s.touch !== "") p.set("touch", s.touch);
   if (s.zones) p.set("zones", "");
   if (s.ghost !== "") p.set("ghost", s.ghost);
-  if (jour && s.accueil !== "" && !s.archives) p.set("accueil", s.accueil);
+  if (jour && s.menu && !s.archives && !c.restreint) p.set("menu", ""); // lot JCG5 : le menu principal (hors production)
+  else if (jour && s.accueil !== "" && !s.archives) p.set("accueil", s.accueil);
   if (s.api.trim() !== "") p.set("api", s.api.trim());
   return p.toString();
 }
@@ -181,7 +185,7 @@ export function parseAdmin(raw: string | null): AdminJumpState {
     if (typeof o.variante === "string" && /^\d{0,2}$/.test(o.variante)) s.variante = o.variante;
     if (dans(o.entree, ["", "elan"] as const)) s.entree = o.entree;
     if (dans(o.generateur, ["", "13", "14"] as const)) s.generateur = o.generateur;
-    for (const k of ["solution", "debug", "tune", "sprint", "hitbox", "piecesOff", "fxOff", "fxPanneau", "metronomeOff", "zones", "carnageDemo", "archives"] as const) if (typeof o[k] === "boolean") s[k] = o[k] as boolean;
+    for (const k of ["solution", "debug", "tune", "sprint", "hitbox", "piecesOff", "fxOff", "fxPanneau", "metronomeOff", "zones", "carnageDemo", "archives", "menu"] as const) if (typeof o[k] === "boolean") s[k] = o[k] as boolean;
     if (dans(o.touch, ["", "1", "0"] as const)) s.touch = o.touch;
     if (dans(o.ghost, ["", "off", "best", "first"] as const)) s.ghost = o.ghost;
     if (dans(o.watch, ["", "best", "first"] as const)) s.watch = o.watch;
@@ -214,6 +218,7 @@ export const PRESETS: { label: string; hint: string; state: Partial<AdminJumpSta
   { label: "Dangers un à un", hint: "la galerie : chaque danger seul (?scenario=dangers)", state: { cible: "dangers" } },
   { label: "Courants d'air", hint: "la galerie du vent dans le thème forêt (?scenario=vent&debug&hitbox)", state: { cible: "vent", hitbox: true } },
   { label: "Tutoriel d'arrivée", hint: "le petit niveau guidé de CrazyGames et des nouveaux joueurs (?tutoriel) : ni classé, ni envoyé", state: { cible: "tutoriel" } },
+  { label: "Menu principal", hint: "le menu de Daily Jump à la place de l'accueil (?menu) : hors production de Du Jour ; le build CrazyGames l'a toujours", state: { menu: true } },
   { label: "Galerie des morceaux", hint: "intention, étiquettes, exigence et durée de chaque variante (?modules)", state: { cible: "galerie" } },
   { label: "Niveau du jour, outils de test", hint: "le niveau du jour avec window.__jump (?debug)", state: { debug: true } },
   { label: "Classement de démonstration", hint: "des joueurs fictifs sur 14 jours, rien n'est envoyé (?api=demo)", state: { api: "demo" } },

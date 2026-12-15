@@ -27,7 +27,7 @@ async function jouerJusquALArrivee(page: Page): Promise<void> {
   await page.goto("/?debug");
   await accueilPret(page);
   if (await page.locator("#help-close").isVisible()) await page.locator("#help-close").click();
-  await page.locator("#home-play").click();
+  await page.locator("#menu-jour").click();
   ticksJoues = await page.evaluate((code) => {
     const j = (window as unknown as { __jump: J }).__jump;
     j.manual(true);
@@ -74,7 +74,7 @@ test("un invité joue sans entrer au classement, se connecte, joue et entre au c
 
     // 2. Il se connecte (la fenêtre de CrazyGames) : le jeu se recharge avec son compte.
     await page.locator("#arrival-home").click();
-    await expect(page.locator("#home")).toBeVisible();
+    await expect(page.locator("#menu-principal")).toBeVisible();
     await page.locator(".cg-compte__bouton").click();
     await expect(page.locator("#cg-compte")).toContainText("Signed in as Zoe");
 
@@ -127,7 +127,7 @@ test("la musique de Jump est servie par le zip, en chemin relatif (lot CG1)", as
     await page.goto("/?debug");
     await accueilPret(page);
     if (await page.locator("#help-close").isVisible()) await page.locator("#help-close").click();
-    await page.locator("#home-play").click(); // un geste du joueur : le lecteur se charge, lit la liste puis un morceau
+    await page.locator("#menu-jour").click(); // un geste du joueur : le lecteur se charge, lit la liste puis un morceau
     await expect.poll(() => vus.map((v) => v.url)).toContain("/musique/liste.json");
     await expect.poll(() => vus.filter((v) => v.url.endsWith(".m4a")).length).toBeGreaterThan(0);
     expect(vus.every((v) => v.statut === 200), JSON.stringify(vus)).toBe(true);
@@ -142,7 +142,7 @@ test("CrazyGames annonce les parties : gameplayStart en jeu, gameplayStop en pau
     await accueilPret(page);
     if (await page.locator("#help-close").isVisible()) await page.locator("#help-close").click();
     expect(await appelsSdk(page)).not.toContain("gameplayStart"); // l'accueil n'est pas une partie
-    await page.locator("#home-play").click();
+    await page.locator("#menu-jour").click();
     await expect.poll(() => appelsSdk(page)).toContain("gameplayStart");
     // Lot JCG3 : Échap n'est jamais une touche du jeu (CrazyGames la réserve au plein écran) : rien ne se passe ; la pause est P (ou le bouton ⏸).
     await page.keyboard.press("Escape");
@@ -164,7 +164,7 @@ test("la langue et l'appareil viennent du SDK ; rien du site de Du Jour à l'éc
     await page.goto("/?debug");
     await accueilPret(page);
     await expect(page.locator("html")).toHaveAttribute("lang", "fr");
-    await expect(page.locator("#home-play")).toHaveText("JOUER");
+    await expect(page.locator("#menu-jour")).toContainText("Défi du jour");
     await expect(page.locator("#cg-compte")).toContainText("Connecte-toi pour entrer au classement");
     // L'appareil : un téléphone selon le SDK, même sur un navigateur de bureau (l'interface tactile est choisie d'après `(pointer: coarse)`).
     expect(await page.evaluate(() => matchMedia("(pointer: coarse)").matches)).toBe(true);
@@ -204,9 +204,10 @@ test("la confidentialité est dans le jeu : une mention au premier lancement, un
   });
 });
 
-// Lot CG1b — le titre de l'accueil est « DAILY JUMP » : « DAILY » plus petit au-dessus de « JUMP », l'étiquette garde sa mise en page, rien n'est coupé, en 1920 × 1080, 844 × 390 et 390 × 844.
+// Lot CG1b, refait au lot JCG5 — le titre du menu est « DAILY JUMP » : « DAILY » plus petit que « JUMP », rien n'est coupé ni ne se chevauche, en 1920 × 1080, 844 × 390 et 390 × 844 ; le menu défile en portrait
+// jusqu'à « Réglages » et « Comment jouer ».
 for (const [nom, w, h, tactile] of [["ordinateur", 1920, 1080, false], ["téléphone en paysage", 844, 390, true], ["téléphone en portrait", 390, 844, true]] as const) {
-  test(`l'accueil affiche « DAILY JUMP » en deux lignes, sans texte coupé (${nom}, ${w} × ${h}) (lot CG1b)`, async ({ browser }) => {
+  test(`le menu affiche « DAILY JUMP », sans texte coupé ni tuiles superposées (${nom}, ${w} × ${h}) (lot JCG5)`, async ({ browser }) => {
     await atInstant(browser, FIXED_NOW, async (page, context) => {
       await brancherSdk(context, { appareil: tactile ? "mobile" : "desktop" });
       await brancherApi(context, () => 0);
@@ -214,56 +215,88 @@ for (const [nom, w, h, tactile] of [["ordinateur", 1920, 1080, false], ["télép
       await page.goto("/?debug");
       await accueilPret(page);
       if (await page.locator("#help-close").isVisible()) await page.locator("#help-close").click();
-      const titre = page.locator("#home .accueil__titre");
-      await expect(titre).toHaveText("DAILY JUMP");
-      await expect(page.locator("#home")).toHaveAttribute("aria-label", "Daily Jump home");
+      await expect(page.locator("#menu-principal .menu__titre")).toHaveText("Daily Jump");
+      await expect(page.locator("#menu-principal")).toHaveAttribute("aria-label", "Daily Jump main menu");
       const m = await page.evaluate(() => {
-        const d = document.querySelector<HTMLElement>("#home .accueil__defile")!;
-        d.scrollTo(0, 0);
-        const r = (s: string) => document.querySelector(s)!.getBoundingClientRect();
+        const menu = document.querySelector<HTMLElement>("#menu-principal")!;
+        menu.scrollTo(0, 0);
         const taille = (s: string) => parseFloat(getComputedStyle(document.querySelector(s)!).fontSize);
-        const serie = r(".accueil__titre-serie");
-        const nom = r(".accueil__titre-nom");
-        const etiquette = r("#home .etiquette");
-        const coupes: string[] = [];
-        for (const e of document.querySelectorAll<HTMLElement>("#home .etiquette *")) {
-          if (!e.getClientRects().length || e.clientWidth <= 1 || e.clientHeight <= 1) continue;
-          const cs = getComputedStyle(e);
-          if (cs.display === "inline" || cs.display === "contents") continue;
-          if (e.scrollWidth > e.clientWidth + 1 && cs.overflowX !== "visible") coupes.push(`${e.className} (largeur : ${e.scrollWidth} > ${e.clientWidth})`);
-          if (e.scrollHeight > e.clientHeight + 1 && cs.overflowY !== "visible") coupes.push(`${e.className} (hauteur : ${e.scrollHeight} > ${e.clientHeight})`);
+        const boite = (s: string) => document.querySelector(s)!.getBoundingClientRect();
+        const titre = boite(".menu__titre");
+        const blocs = [".menu__titre", "#menu-campagne", "#menu-jour", "#menu-carnage", "#menu-heros"];
+        const superposes: string[] = [];
+        for (let a = 0; a < blocs.length; a++) {
+          for (let b = a + 1; b < blocs.length; b++) {
+            const x = boite(blocs[a]!);
+            const y = boite(blocs[b]!);
+            if (x.left < y.right - 1 && y.left < x.right - 1 && x.top < y.bottom - 1 && y.top < x.bottom - 1) superposes.push(`${blocs[a]} / ${blocs[b]}`);
+          }
         }
-        const titreBoite = r("#home .accueil__titre");
-        d.scrollTo(0, 1e5);
-        const jouer = r("#home-play");
+        // Au bas du défilement, « Réglages » et « Comment jouer » se voient en entier.
+        menu.scrollTo(0, 1e5);
+        const reglages = boite("#menu-reglages");
+        const aide = boite("#menu-aide");
         return {
-          serieTaille: taille(".accueil__titre-serie"),
-          nomTaille: taille(".accueil__titre-nom"),
-          serieAuDessus: serie.bottom <= nom.top + 1,
-          dansLEtiquette: titreBoite.left >= etiquette.left - 1 && titreBoite.right <= etiquette.right + 1 && serie.right <= etiquette.right + 1 && nom.right <= etiquette.right + 1,
-          // Le texte lui-même tient dans le titre : ni « DAILY » ni « JUMP » ne déborde de la colonne.
-          debord: document.querySelector<HTMLElement>("#home .accueil__titre")!.scrollWidth > document.querySelector<HTMLElement>("#home .accueil__titre")!.clientWidth + 1,
-          coupes,
-          atteignable: d.scrollHeight - d.clientHeight - d.scrollTop <= 1,
-          jouerVu: jouer.top >= -1 && jouer.bottom <= innerHeight + 1,
+          serieTaille: taille(".menu__titre-serie"),
+          nomTaille: taille(".menu__titre-nom"),
+          titreDansLEcran: titre.left >= -1 && titre.right <= innerWidth + 1,
+          debordeEnLargeur: menu.scrollWidth > menu.clientWidth + 1,
+          superposes,
+          reglagesVu: reglages.top >= -1 && reglages.bottom <= innerHeight + 1 && reglages.right <= innerWidth + 1,
+          aideVue: aide.top >= -1 && aide.bottom <= innerHeight + 1,
         };
       });
       expect(m.serieTaille, "« DAILY » est plus petit que « JUMP »").toBeLessThan(m.nomTaille);
-      expect(m.serieAuDessus, "« DAILY » est au-dessus de « JUMP »").toBe(true);
-      expect(m.dansLEtiquette, "le titre reste dans l'étiquette").toBe(true);
-      expect(m.debord, "le titre ne déborde pas de sa colonne").toBe(false);
-      expect(m.coupes, "un bloc de l'étiquette est coupé").toEqual([]);
-      expect(m.atteignable, "l'accueil défile jusqu'au bout").toBe(true);
-      expect(m.jouerVu, "JOUER se voit au bas du défilement").toBe(true);
-      if (process.env.CAPTURES) await page.locator("#home .accueil__defile").evaluate((e) => e.scrollTo(0, 0));
-      if (process.env.CAPTURES) await page.screenshot({ path: `captures/accueil-${w}x${h}.png` });
+      expect(m.titreDansLEcran, "le titre reste dans l'écran").toBe(true);
+      expect(m.debordeEnLargeur, "le menu ne déborde pas en largeur").toBe(false);
+      expect(m.superposes, "des blocs du menu se superposent").toEqual([]);
+      expect(m.reglagesVu, "Réglages se voit au bas du menu").toBe(true);
+      expect(m.aideVue, "Comment jouer se voit au bas du menu").toBe(true);
+      if (process.env.CAPTURES) {
+        await page.evaluate(() => document.querySelector("#menu-principal")!.scrollTo(0, 0));
+        await page.screenshot({ path: `captures/menu-${w}x${h}.png` });
+      }
     });
   });
 }
 
-// Lot CG1b — partout où le jeu se nomme, c'est « Daily Jump », en anglais comme en français : l'accueil, « Comment jouer », les archives, les réglages, la pause, l'arrivée, la confidentialité.
+// Lot JCG5 — le build CrazyGames active le menu principal (`VITE_MENU_PRINCIPAL=1`) : c'est l'accueil du jeu. Daily Challenge, Campaign grisée « Soon », Carnage verrouillé, Settings ; pas de tuile « Look » ;
+// rien de Du Jour (ni profil, ni jours passés, ni barre des jeux) ; le personnage saute au toucher ; « Menu » (et non « Accueil ») dans la pause ; Échap n'est dit nulle part.
+test("le build CrazyGames ouvre le menu principal : ses tuiles, le personnage qui saute, le niveau du jour, et le retour au menu", async ({ browser }) => {
+  await atInstant(browser, FIXED_NOW, async (page, context) => {
+    await brancherSdk(context);
+    await brancherApi(context, () => 0);
+    await page.goto("/?debug");
+    await accueilPret(page);
+    const menu = page.locator("#menu-principal");
+    await expect(menu).toBeVisible();
+    await expect(page.locator("#menu-campagne")).toBeDisabled();
+    await expect(page.locator("#menu-campagne")).toContainText("Soon");
+    await expect(page.locator("#menu-jour")).toContainText("Daily Challenge");
+    await expect(page.locator("#menu-carnage")).toBeDisabled(); // ouvert après l'arrivée du jour
+    await expect(page.locator("#menu-reglages")).toBeVisible();
+    await expect(menu).not.toContainText(/\bLook\b/i);
+    for (const id of ["#menu-archives", "#menu-profil", "#menu-partager", "#home-portail"]) await expect(page.locator(id), id).toHaveCount(0);
+    // Le personnage saute au toucher.
+    const heros = page.locator("#menu-heros");
+    await expect(heros).toHaveAttribute("data-sauts", "0");
+    await heros.click();
+    await expect(heros).toHaveAttribute("data-sauts", "1");
+    // Le niveau du jour : la partie, puis la pause renvoie au menu (« Menu », pas « Accueil »).
+    await page.locator("#menu-jour").click();
+    await expect(menu).toBeHidden();
+    await page.keyboard.press("KeyP");
+    await expect(page.locator("#menu")).toBeVisible();
+    await expect(page.locator("#menu-home")).toHaveText("Menu");
+    await page.locator("#menu-home").click();
+    await expect(menu).toBeVisible();
+    expect(await page.evaluate(() => /Échap|\bEsc\b|Escape/.test(document.body.innerText)), "le menu ne cite pas Échap").toBe(false);
+  });
+});
+
+// Lot CG1b — partout où le jeu se nomme, c'est « Daily Jump », en anglais comme en français : l'accueil (lot JCG5 : le menu principal), « Comment jouer », les archives, les réglages, la pause, l'arrivée, la confidentialité.
 // On lit le texte **vu** (`innerText`) et les noms lus par les lecteurs d'écran (`aria-label`, `title`, `alt`) ; les mots qui désignent l'action (« jump », « saut ») restent permis (aucune majuscule du nom).
-for (const [langue, locale, accueilAria] of [["anglais", "en-US", "Daily Jump home"], ["français", "fr-FR", "Accueil de Daily Jump"]] as const) {
+for (const [langue, locale, accueilAria] of [["anglais", "en-US", "Daily Jump main menu"], ["français", "fr-FR", "Menu principal de Daily Jump"]] as const) {
   test(`aucun écran ne nomme le jeu « Jump » seul, en ${langue} (lot CG1b)`, async ({ browser }) => {
     await atInstant(browser, FIXED_NOW, async (page, context) => {
       await brancherSdk(context, { locale });
@@ -285,20 +318,20 @@ for (const [langue, locale, accueilAria] of [["anglais", "en-US", "Daily Jump ho
         if (await page.locator("#help-close").isVisible()) await page.locator("#help-close").click();
       };
       await accueil();
-      await expect(page.locator("#home")).toHaveAttribute("aria-label", accueilAria);
+      await expect(page.locator("#menu-principal")).toHaveAttribute("aria-label", accueilAria);
       expect(await nomme(), "accueil").toEqual([]);
       await page.locator("#cg-mention button").click(); // la confidentialité
       await expect(page.locator("#cg-vie")).toBeVisible();
       expect(await nomme(), "confidentialité").toEqual([]);
       await page.locator("#cg-vie-fermer").click();
-      for (const [id, ecran] of [["#home-help", "comment jouer"], ["#home-archives", "archives"], ["#home-settings", "réglages"]] as const) {
+      for (const [id, ecran] of [["#menu-aide", "comment jouer"], ["#menu-reglages", "réglages"]] as const) {
         await accueil();
         await page.locator(id).click();
         await page.waitForTimeout(300);
         expect(await nomme(), ecran).toEqual([]);
       }
       await accueil();
-      await page.locator("#home-play").click(); // la partie, puis la pause
+      await page.locator("#menu-jour").click(); // la partie, puis la pause
       await page.keyboard.press("KeyP");
       await expect(page.locator("#menu")).toBeVisible();
       expect(await nomme(), "pause").toEqual([]);
@@ -318,22 +351,22 @@ test("un seul toucher depuis le lancement ; Échap n'est dit nulle part et ne fe
     await page.goto("/?debug");
     await accueilPret(page);
     await expect(page.locator("#help")).toBeHidden(); // « Comment jouer » ne s'ouvre pas de lui-même au premier lancement
-    await expect(page.locator("#home-play")).toBeVisible();
+    await expect(page.locator("#menu-jour")).toBeVisible();
     // Aucun texte ne cite Échap : l'accueil, « Comment jouer », les réglages (touches).
     const echap = () => page.evaluate(() => /Échap|\bEsc\b|Escape/.test(document.body.innerText));
     expect(await echap(), "accueil").toBe(false);
-    await page.locator("#home-help").click();
+    await page.locator("#menu-aide").click();
     await expect(page.locator("#help")).toBeVisible();
     expect(await echap(), "comment jouer").toBe(false);
     await page.locator("#help-close").click();
-    await page.locator("#home-settings").click();
+    await page.locator("#menu-reglages").click();
     await page.getByRole("button", { name: /Controls|Commandes/i }).first().click();
     expect(await echap(), "réglages › commandes").toBe(false);
     await page.reload();
     await accueilPret(page);
     // Un seul toucher : JOUER, et la partie est lancée (le décompte tourne, aucune aide par-dessus).
-    await page.locator("#home-play").click();
-    await expect(page.locator("#home")).toBeHidden();
+    await page.locator("#menu-jour").click();
+    await expect(page.locator("#menu-principal")).toBeHidden();
     await expect(page.locator("#help")).toBeHidden();
     // Échap ne met pas en pause (ni ne ferme quoi que ce soit) ; P met en pause ; le bouton ⏸ aussi.
     await page.keyboard.press("Escape");
@@ -368,22 +401,28 @@ test("un classement vide ne s'affiche pas : un message invite à faire le premie
       await brancherApi(context, () => 0);
       await page.goto("/?debug");
       await accueilPret(page);
-      await expect(page.locator("#home")).toContainText(attendu);
-      await expect(page.locator("#home")).not.toContainText(/place est chaude|seat is warm/);
+      // Le menu n'a pas de classement : on ouvre l'écran du classement du jour, et on le rouvre tant que le serveur n'a pas répondu (« Loading the leaderboard… »).
+      await expect
+        .poll(async () => {
+          await page.evaluate(() => (window as unknown as { __jump: { openBoard(): void } }).__jump.openBoard());
+          return page.locator("#leaderboard").innerText();
+        })
+        .toContain(attendu);
+      await expect(page.locator("#leaderboard")).not.toContainText(/place est chaude|seat is warm/);
     });
   }
 });
 
 // Lot JCG4 — le build CrazyGames tombe directement dans le tutoriel d'arrivée (l'option `tutorielAuLancement`) : la page nue d'un joueur neuf lance le petit niveau guidé (en anglais, la langue du SDK),
-// sans accueil ; Échap n'est dit nulle part et ne le passe pas ; « Skip tutorial » (bouton ou touche K) mène au niveau du jour, et il ne revient plus.
-test("le jeu s'ouvre sur le tutoriel (anglais) ; Échap ne le passe pas ; « Skip tutorial » mène au niveau du jour, et il ne revient plus", async ({ browser }) => {
+// sans accueil ; Échap n'est dit nulle part et ne le passe pas ; « Skip tutorial » (bouton ou touche K) mène au menu (lot JCG5), et il ne revient plus.
+test("le jeu s'ouvre sur le tutoriel (anglais) ; Échap ne le passe pas ; « Skip tutorial » mène au menu, et il ne revient plus", async ({ browser }) => {
   await atInstant(browser, FIXED_NOW, async (page, context) => {
     await brancherSdk(context);
     await brancherApi(context, () => 0);
     await page.goto("/");
     await expect(page.locator("body.tutoriel")).toBeVisible();
     await expect(page.locator("#tutoriel-consigne")).toBeVisible();
-    await expect(page.locator("#home")).toBeHidden();
+    await expect(page.locator("#menu-principal")).toBeHidden();
     await expect(page.locator("#tutoriel-passer")).toContainText(/Skip tutorial/i);
     await expect(page.locator("#tutoriel-consigne")).toContainText(/Hold|Press|Keep/i); // la consigne dit la touche du joueur, en anglais
     expect(await page.evaluate(() => /Échap|\bEsc\b|Escape/.test(document.body.innerText)), "aucun texte ne cite Échap").toBe(false);
@@ -391,9 +430,9 @@ test("le jeu s'ouvre sur le tutoriel (anglais) ; Échap ne le passe pas ; « Ski
     await page.waitForTimeout(300);
     await expect(page.locator("body.tutoriel")).toBeVisible(); // Échap ne passe rien
     await page.keyboard.press("KeyK");
-    await page.waitForURL((u) => u.search.includes("accueil=0"), { waitUntil: "domcontentloaded" });
+    await page.waitForURL((u) => u.search.includes("menu"), { waitUntil: "domcontentloaded" }); // lot JCG5 : le tutoriel mène au menu
     await page.goto("/");
-    await expect(page.locator("#home")).toBeVisible(); // passé : le tutoriel ne revient plus tout seul
+    await expect(page.locator("#menu-principal")).toBeVisible(); // passé : le tutoriel ne revient plus tout seul
     await expect(page.locator("body.tutoriel")).toHaveCount(0);
   });
 });

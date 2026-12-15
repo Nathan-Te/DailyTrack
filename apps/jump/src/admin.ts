@@ -99,7 +99,7 @@ $<HTMLSelectElement>("generateur").addEventListener("change", (e) => set({ gener
 $<HTMLInputElement>("date").addEventListener("change", (e) => set({ date: (e.target as HTMLInputElement).value }));
 $("today").addEventListener("click", () => set({ date: "" }));
 
-const coches = ["solution", "debug", "tune", "sprint", "hitbox", "piecesOff", "fxOff", "fxPanneau", "metronomeOff", "zones", "carnageDemo", "archives"] as const;
+const coches = ["solution", "debug", "tune", "sprint", "hitbox", "piecesOff", "fxOff", "fxPanneau", "metronomeOff", "zones", "carnageDemo", "archives", "menu"] as const;
 for (const id of coches) $<HTMLInputElement>(id).addEventListener("change", (e) => set({ [id]: (e.target as HTMLInputElement).checked }));
 $<HTMLSelectElement>("touch").addEventListener("change", (e) => set({ touch: (e.target as HTMLSelectElement).value as AdminJumpState["touch"] }));
 $<HTMLSelectElement>("ghost").addEventListener("change", (e) => set({ ghost: (e.target as HTMLSelectElement).value as AdminJumpState["ghost"] }));
@@ -176,6 +176,7 @@ function render() {
   $("solutionrow").hidden = c.restreint || !(jour || cible === "morceau");
   $("carnagerow").hidden = c.restreint || !ouvreUnNiveau;
   $("archivesrow").hidden = !jour;
+  $("menurow").hidden = !jour || c.restreint;
   $("watchrow").hidden = !ouvreUnNiveau;
   $("accueilrow").hidden = !jour;
   $<HTMLInputElement>("date").value = state.date;
