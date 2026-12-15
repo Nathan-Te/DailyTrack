@@ -4,7 +4,7 @@ import { bouton, el, medaille, suivreDialogue } from "@cdj/ui";
 import { MEDAL_TYPE } from "../dailyInfo";
 import { en as TEXTES_EN } from "../catalogue.campagne.en";
 import { fr as TEXTES_FR } from "../catalogue.campagne.fr";
-import { ajouterTextes, fTicks, onLangue, t, traducteurDuSocle } from "../i18n";
+import { ajouterTextes, fNombre, fTicks, onLangue, t, traducteurDuSocle } from "../i18n";
 import {
   NIVEAUX_CAMPAGNE,
   NIVEAUX_PAR_MONDE,
@@ -21,6 +21,7 @@ import {
   type PlaceCampagne,
   type StockageCampagne,
 } from "./campagneLogique";
+import type { MesTemps, ServeurNiveaux } from "./course-campagneClassement";
 import "./campagneMenu.css";
 
 // Lot JCG6 — **le panneau de la campagne du menu** (maquette `docs/jump/maquettes/menu-et-campagne.html`, partie « campagne ») : l'en-tête (retour, titre, niveaux finis sur 40, médailles gagnées), les cinq mondes,
@@ -59,6 +60,8 @@ export interface HotePanneau {
   jouer(place: PlaceCampagne): void;
   /** Le panneau s'est fermé (le menu reprend le focus et relit la progression). */
   fermer(): void;
+  /** Lot PJ1 : le serveur du classement des niveaux (adresse de l'API et identité), ou absent / `null` : la campagne reste locale, ni place ni « Leaderboard ». */
+  serveur?: ServeurNiveaux | null;
 }
 
 export interface Panneau {
@@ -87,6 +90,52 @@ export function monterPanneau(h: HotePanneau): Panneau {
   let ouvert = false;
   let decorActif: "a" | "b" = "a";
   let decorId = "";
+  // ——— Lot PJ1 : ta place sur chaque niveau et le panneau « Leaderboard » (module à la demande, jamais chargé sans serveur) ———
+  /** Tes temps classés (lus une fois à l'ouverture) ; `null` : pas lus (hors ligne, sans identifiant). */
+  let tempsServeur: Map<string, MesTemps["niveaux"][number]> | null = null;
+  /** Ta place par niveau, gardée tant que le panneau est ouvert (une partie jouée ferme le panneau : la page se recharge). */
+  const places = new Map<string, { rank: number; participants: number } | "aucune">();
+  let panneauClassement: Promise<ReturnType<typeof import("./course-campagneClassement")["monterClassement"]>> | null = null;
+  let niveauClasse = "";
+  async function ouvrirClassement(srv: ServeurNiveaux, id: string): Promise<void> {
+    niveauClasse = id;
+    panneauClassement ??= import("./course-campagneClassement").then((m) =>
+      m.monterClassement({ niveau: () => niveauClasse, nom: () => `${niveauClasse} ${t(`campagne.niveau.${niveauClasse}`)}`, lire: () => m.lireClassement(srv.base, srv.playerId(), niveauClasse) }),
+    );
+    (await panneauClassement).ouvrir();
+  }
+  /** Lit tes temps classés (un seul appel) : c'est ce qui dit quels niveaux ont une place à demander. Hors ligne ou sans identifiant, rien ne casse. */
+  async function lireTempsServeur(): Promise<void> {
+    const srv = h.serveur;
+    const id = srv?.playerId();
+    if (!srv || !id) return;
+    const m = await import("./course-campagneClassement");
+    const r = await m.lireMesTemps(srv.base, id);
+    if (!r.ok) return;
+    tempsServeur = new Map(r.data.niveaux.map((n) => [n.niveau, n]));
+    const cible = racine.querySelector<HTMLElement>("#campagne-place-niveau"); // seule la ligne de la place se met à jour : le focus reste où il est
+    if (cible && ouvert) poserPlace(cible, placeId(choisi));
+  }
+  /** Ta place sur le niveau choisi : « #87 / 4 102 » ; un niveau que tu n'as pas fini (ni ici, ni au classement) n'a pas de place. */
+  function poserPlace(boite: HTMLElement, id: string): void {
+    const srv = h.serveur;
+    const connue = places.get(id);
+    const fini = progression.niveaux[id] !== undefined || tempsServeur?.has(id) === true;
+    if (!srv || !fini || connue === "aucune") return void (boite.textContent = t("campagne.panneau.placeAucune"));
+    if (connue) return void boite.replaceChildren(t("campagne.panneau.place") + " ", el("b", { texte: t("campagne.place", { rang: fNombre(connue.rank), total: fNombre(connue.participants) }), attrs: { id: "campagne-place-niveau-valeur" } }));
+    boite.textContent = t("campagne.panneau.place") + " …";
+    const joueur = srv.playerId();
+    if (!joueur) return void (boite.textContent = t("campagne.panneau.placeAucune"));
+    void import("./course-campagneClassement")
+      .then((m) => m.lireClassement(srv.base, joueur, id, 1))
+      .then((r) => {
+        if (!r.ok) return places.delete(id); // hors ligne ou refusé : rien n'est affiché de plus
+        places.set(id, r.data.me ? { rank: r.data.me.rank, participants: r.data.participants } : "aucune");
+        const cible = racine.querySelector<HTMLElement>("#campagne-place-niveau");
+        if (cible && placeId(choisi) === id) poserPlace(cible, id);
+      })
+      .catch(() => places.delete(id));
+  }
 
   const medalles = (m: JumpMedals): Record<CleMedaille, number> => ({ author: m.author, gold: m.gold, silver: m.silver, bronze: m.bronze });
   const pastille = (cle: CleMedaille, obtenue = true): HTMLElement => medaille(traducteurDuSocle(), { type: MEDAL_TYPE[cle], obtenue, jeu: "jump" });
@@ -232,6 +281,14 @@ export function monterPanneau(h: HotePanneau): Panneau {
         : el("p", { classe: "cp__verrou", texte: choisi.niveau === 0 ? t("campagne.verrou.monde", { n: choisi.monde }) : t("campagne.verrou", { id: placeId(precedent) }) }),
       el("p", { classe: "cp__note", texte: t("campagne.fantomes.note") }),
     );
+    if (h.serveur && libre) {
+      const srv = h.serveur;
+      const boite = el("p", { classe: "cp__place", attrs: { id: "campagne-place-niveau", "aria-live": "polite" } });
+      const bouton_ = bouton({ texte: t("campagne.classement"), variante: "secondaire", onClick: () => void ouvrirClassement(srv, id) });
+      bouton_.id = "campagne-panneau-classement";
+      detail.append(boite, bouton_);
+      poserPlace(boite, id);
+    }
     jouerBouton = bouton({ texte: libre ? (rec ? t("campagne.rejouer") : t("campagne.jouer")) : t("campagne.etat.verrouille"), variante: "jump", pleineLargeur: true, onClick: () => libre && h.jouer(choisi) });
     jouerBouton.id = "campagne-jouer";
     jouerBouton.classList.add("cp__jouer");
@@ -290,6 +347,8 @@ export function monterPanneau(h: HotePanneau): Panneau {
       ouvert = true;
       racine.hidden = false;
       jouerBouton?.focus({ preventScroll: true });
+      places.clear();
+      void lireTempsServeur(); // lot PJ1 : tes temps classés (une requête, jamais bloquante)
     },
     fermer,
     get ouvert() {

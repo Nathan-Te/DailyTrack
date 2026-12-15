@@ -54,7 +54,7 @@ export const CODES_ERREUR = {
   too_far: { status: 400, sens: "Admin, planning : jour trop loin dans le futur (plus de PLANNING_HORIZON jours)." },
   invalid_variant: { status: 400, sens: "Admin, planning : variante hors de 0 à MAX_VARIANT." },
   invalid_theme: { status: 400, sens: "Admin, planning : thème inconnu." },
-  circuit_unavailable: { status: 503, sens: "DailyTrack : le générateur n'a pas produit de circuit valide pour ce jour ou cette session du Salon (réessayer plus tard)." },
+  circuit_unavailable: { status: 503, sens: "DailyTrack : le générateur n'a pas produit de circuit valide pour ce jour ou cette session du Salon (réessayer plus tard) ; DailyJump (lot PJ1) : un niveau de la campagne ne s'ouvre pas." },
 
   // --- Envois et rejeu -------------------------------------------------------------------------------------------
   invalid_replay: { status: 400, sens: "Rediffusion manquante ou illisible, d'un autre niveau, ou essai qui ne part pas du départ (DailyJump)." },
@@ -62,7 +62,7 @@ export const CODES_ERREUR = {
   track_mismatch: { status: 409, sens: "DailyTrack : la rediffusion n'est pas celle du circuit de ce jour ou de cette session du Salon." },
   not_finished: { status: 422, sens: "La rediffusion, rejouée par le serveur, n'arrive pas au bout (ligne d'arrivée, fin du niveau)." },
   replay_copy: { status: 409, sens: "DailyTrack et DailyJump, classement du jour (lot R9) : les entrées de la rediffusion sont identiques à celles de l'auteur du niveau ou d'une course déjà classée d'un autre joueur ce jour-là (une copie)." },
-  campaign_ghost_copy: { status: 409, sens: "DailyTrack, campagne (lot PCG2) : la course envoyée a les mêmes commandes qu'un fantôme de médaille ou que la course du pilote du circuit, sur presque tous les pas (ces rediffusions sont publiques : une copie)." },
+  campaign_ghost_copy: { status: 409, sens: "Campagne de DailyTrack (lot PCG2) et de DailyJump (lot PJ1) : la course ou la partie envoyée a les mêmes commandes qu'un fantôme de médaille (ou, à Track, que la course du pilote du circuit), sur presque tous les pas (ces rediffusions sont publiques : une copie)." },
   no_ghost: { status: 404, sens: "Pas de fantôme à rendre : personne de classé, pas de temps pour ce joueur, ou personne devant lui." },
   invalid_kind: { status: 400, sens: "DailyTrack : fantôme demandé avec un `kind` autre que first ou ahead." },
 

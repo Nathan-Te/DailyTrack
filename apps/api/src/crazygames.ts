@@ -46,7 +46,8 @@ export interface JetonCG {
  * en mode CrazyGames il n'en sert que le **Daily Challenge** : le circuit du jour (`GET /api/day/<date>`), l'envoi (`POST /api/submit`), le classement d'un jour
  * (`/leaderboard`) et ses fantômes (`/ghost`, `/run/<ref>`), (lot PCG2) **le classement des circuits de la campagne** (`POST /api/campagne/submit`, `GET /api/campagne/me`, `GET /api/campagne/<circuit>/leaderboard`)
  * et (lot TCG6) **le Salon** (le Live Lobby : `GET /api/salon/now`, `/api/salon/<session>/board` et `/ghosts`, `POST /api/salon/<session>/submit`). Tout le reste de Track (Garage, planning, administration, profil) répond 404, **avant** la lecture du jeton.
- * Un jeu absent de cette liste (Jump : `/api/jump/…`) sert toutes ses routes. Clé : le nom du jeu dans `CRAZYGAMES_JEUX` (son site).
+ * Un jeu absent de cette liste sert toutes ses routes. Clé : le nom du jeu dans `CRAZYGAMES_JEUX` (son site). **Lot PJ1 : Jump y est aussi** (`jump`), parce que sa campagne rejoint le service : la liste dit **toutes** les
+ * routes de Jump servies (celles d'avant, inchangées, et les trois du classement de la campagne) ; une route de Jump qu'on y oublie répond 404 sur le service (`crazygamesJump.test.ts` les essaie toutes).
  */
 export const ROUTES_CRAZYGAMES: Readonly<Record<string, readonly RegExp[]>> = {
   track: [
@@ -61,6 +62,19 @@ export const ROUTES_CRAZYGAMES: Readonly<Record<string, readonly RegExp[]>> = {
     // Lot TCG6 : le Salon unique (le Live Lobby) : l'heure et la session, le classement, les fantômes, l'envoi. Rien d'autre sous `/api/salon/`.
     /^\/api\/salon\/now$/,
     /^\/api\/salon\/[^/]+\/(?:board|ghosts|submit)$/,
+  ],
+  jump: [
+    // Les routes de Jump d'avant le lot PJ1 : le niveau du jour, l'envoi, le classement, le fantôme du premier, le profil, les vies, la carte des morts, le carnage et la lecture regroupée.
+    /^\/api\/jump\/info$/,
+    /^\/api\/jump\/submit$/,
+    /^\/api\/jump\/me$/,
+    /^\/api\/jump\/lives$/,
+    /^\/api\/jump\/day\/[^/]+$/,
+    /^\/api\/jump\/day\/[^/]+\/(?:board|ghost\/first|deaths|carnage|bundle)$/,
+    // Lot PJ1 : le classement de chaque niveau de la campagne (l'envoi, le classement d'un niveau, mes temps). Rien d'autre sous `/api/jump/campagne/`.
+    /^\/api\/jump\/campagne\/submit$/,
+    /^\/api\/jump\/campagne\/me$/,
+    /^\/api\/jump\/campagne\/[^/]+\/leaderboard$/,
   ],
 };
 

@@ -32,6 +32,7 @@
     "voie-lente.spec.ts": 1,
     "menu.spec.ts": 14,
     "campagne.spec.ts": 8,
+    "campagne-classement.spec.ts": 14,
     "tutoriel.spec.ts": 12
   },
   "essentiel": {
@@ -51,6 +52,7 @@
     "smoke.spec.ts": 2,
     "menu.spec.ts": 14,
     "campagne.spec.ts": 8,
+    "campagne-classement.spec.ts": 14,
     "tutoriel.spec.ts": 10
   }
 }
