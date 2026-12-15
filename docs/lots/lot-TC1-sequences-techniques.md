@@ -23,16 +23,37 @@ Chacune avec son miroir, les trois largeurs (sauf mention), validée par le pilo
 ## La mesure : 200 jours dès le 01/01/2027, v23 contre v24
 `TECHNIQUES=1 TC1_COMPARE=23,24 npm run measure:generator` (section 6 ; `TC1_JSON`, `TC1_TABLE` pour deux processus en parallèle).
 
-TABLEAU
+| mesure | v23 | v24 |
+|---|---|---|
+| temps à pleine vitesse (≥ 95 % de la pointe du plat) | 32,0 % | **25,8 %** |
+| temps à plein gaz | 86,7 % | 85,2 % |
+| temps au-delà de la pointe du plat | 18,7 % | 14,8 % |
+| sauts longs par circuit (moyenne · circuits qui en ont) | 0,32 · 32 % | **0,19 · 18 %** |
+| vitesse moyenne | 44,3 m/s | 43,0 m/s |
+| freinages du pilote | 4,0 | **4,7** |
+| technicité | 12,7 | **14,4** |
+| moments de choix | 14,2 | 16,0 |
+| durée de l'auteur (moyenne · min · max) | 37,8 s · 32,2 · 40,0 | 38,1 s · 30,9 · 40,0 |
+| transitions courtes · séquences techniques par circuit | 0 · 0 | 0,41 · 0,55 |
+| rythmes (technique · rapide · mixte · vertical · aérien) | 48 · 41 · 23 · 42 · 46 | 60 · 41 · 28 · 42 · 29 |
+| circuits de secours · jours au repli v23 | 0 · — | 0 · 6 |
+| génération (moyenne · pire) | 343 · 1 854 ms | 421 · 2 082 ms |
+| génération au profil téléphone (×4 : moyenne · pire) | 1 165 · 4 053 ms | 1 425 · 4 838 ms |
+
+Sauts longs par thème : Rallye 0,54 → 0, Col 0,42 → 0,17, Ville 0,36 → 0,04, Canyon 1,04 → 1,08 (sa signature), Stade 0,04 → 0,16 (sa vedette). Les jours techniques passent de 34 % à 23 % du temps à pleine vitesse.
 
 ## Vérifié
-VERIFIE
+- `packages/sim` : 61 fichiers, 889 tests verts (dont `figures.test.ts`, `techniques24*.test.ts`, `variete*.test.ts`, `golden-daily.test.ts` : seul le vecteur v24 est régénéré, ceux des versions publiées refusent toute réécriture ; `golden.test.ts`, `registreJours.test.ts`).
+- En cours de lot, trois défauts trouvés et corrigés : un point de contrôle juste avant une séquence ; la crête des virages en pente qui faisait décoller les pilotes fictifs ; une zone de freinage sur terre (`variete.test.ts`). Le pire jour d'un an (`variete365.test.ts`) passait 4,6 s de génération : séquences exigées jusqu'à 120 tentatives et repli à 130 (2,7 s).
+- Captures : `captures-lot-tc1.spec.ts` (outil, hors CI) ; 2 regardées.
+- `npm run verifier` et CI : voir la PR.
 
 ## Non vérifié, décisions pour Nathan
 - Le rythme ressenti : seul un humain le juge (scénario et quelques jours v24 sur l'aperçu).
 - Le temps à plein gaz ne baisse que d'un point et demi : la voiture accélère fort et les sorties de virage comptent ; la **pleine vitesse** (≥ 95 % de la pointe du plat) est la mesure qui baisse nettement. Aller plus loin = plus de serrés ou des circuits plus courts (au prix de la durée).
 - Le Canyon garde son saut long de signature (`paroi-long-saut`, sans variante courte) : 1 par circuit environ.
-- Le repli sur les tentatives de la v23 sert quelques jours sur 200 (jamais de circuit de secours).
+- Le repli sur les tentatives de la v23 sert 6 jours sur 200 (jamais de circuit de secours).
+- **La génération est plus lente** : +23 % au profil téléphone (moyenne 1,4 s, pire 4,8 s dans le fil de travail, pendant la demande du planning). À accepter, ou un lot pour l'alléger.
 - La campagne n'a pas changé ; TCG11 pourra prendre ces figures parmi les candidates.
 
 ## Captures (`CAPTURES=1 npx playwright test captures-lot-tc1 --project=chromium`, dans `apps/web`)
