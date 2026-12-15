@@ -1,3 +1,4 @@
+import "./calendrier";
 import "./legacy";
 import { formatDay, parseDay } from "@cdj/core";
 import { describe, expect, it } from "vitest";

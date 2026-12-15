@@ -1,3 +1,4 @@
+import "./calendrier";
 import "./legacy";
 import { Rng, parseDay } from "@cdj/core";
 import { describe, expect, it } from "vitest";
@@ -103,7 +104,7 @@ function running(level: Level, col: number, row: number, time = 0): AttemptState
   return { ...s, status: ATTEMPT_RUNNING, time, player: { ...s.player, x, y, ground: 1, air: 0 } };
 }
 const step = (s: AttemptState, bits: number, level: Level, events: AttemptEvents | null = null) => stepAttempt(s, bits, level, P, events);
-const newEvents = (): AttemptEvents => ({ mushroom: -1, boost: 0, shake: -1, shatter: -1, bridge: -1 });
+const newEvents = (): AttemptEvents => ({ mushroom: -1, boost: 0, shake: -1, shatter: -1, bridge: -1, stomp: -1, stompBoost: 0 });
 const litCells = (level: Level, s: AttemptState): number[] => level.bridges[0]!.tiles.map((c) => (s.tiles[c.row * level.width + c.col] === TILE_BRIDGE_ON ? 1 : 0));
 
 /** Le niveau, le personnage venant de se poser sur l'interrupteur : l'état juste après le pas d'allumage (âge 1) et son immobilité sur la colonne 5. */
@@ -123,7 +124,7 @@ describe("lot 26 — la version de la simulation", () => {
   it("la version 10 est celle des ponts (lot 25 : la version 9 garde les lasers)", () => {
     expect(BRIDGE_VERSION).toBe(10);
     expect(LASER_VERSION).toBe(9);
-    expect(JUMP_SIM_VERSION).toBe(14); // lot 32 : la version 14 (un point de passage ne se valide que sur son palier) ; lot 30 : la version 13 a le maintien minimal du saut ; lot 28 : la version 12 garde l'état des alternés à la reprise (lot 27 : la version 11 recommence l'essai à zéro avant le premier point de passage)
+    expect(JUMP_SIM_VERSION).toBe(15); // lot JC1 : la version 15 (canons et patrouilleurs) ; lot 32 : la version 14 (un point de passage ne se valide que sur son palier) ; lot 30 : la version 13 a le maintien minimal du saut ; lot 28 : la version 12 garde l'état des alternés à la reprise (lot 27 : la version 11 recommence l'essai à zéro avant le premier point de passage)
     expect(room().simVersion).toBe(10);
   });
 });
@@ -594,7 +595,7 @@ describe("lot 26 — les sept morceaux de la nuit", () => {
 describe("lot 26 — les niveaux du jour de la nuit (g20, v10)", () => {
   it("la version 10 et g20 : l'identifiant, le figeage, la relecture ; une version incohérente est refusée", () => {
     expect(BRIDGE_GENERATOR).toBe(20);
-    expect(JUMP_GENERATOR_VERSION).toBe(BRIDGE_GENERATOR + 6); // lot 32 : g26 (v14, un point de passage ne se valide que sur son palier) ; lot 31 : g25 (la place autour de la lame, la portion dure à la pire phase, v13) ; lot 27 : g21 (v11) ; lot 28 : g22 (v12) ; lot V1 : g23 (le sac de thèmes) ; lot 30 : g24 (v13, le maintien minimal du saut)
+    expect(JUMP_GENERATOR_VERSION).toBe(BRIDGE_GENERATOR + 7); // lot JC1 : g27 (v15, canons et patrouilleurs) ; lot 32 : g26 (v14, un point de passage ne se valide que sur son palier) ; lot 31 : g25 (la place autour de la lame, la portion dure à la pire phase, v13) ; lot 27 : g21 (v11) ; lot 28 : g22 (v12) ; lot V1 : g23 (le sac de thèmes) ; lot 30 : g24 (v13, le maintien minimal du saut)
     const day = parseDay("2026-12-17")!;
     const L = dailyLevel(day, null, BRIDGE_VERSION);
     expect(L.level.simVersion).toBe(10);

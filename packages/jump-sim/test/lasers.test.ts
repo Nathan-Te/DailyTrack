@@ -95,8 +95,8 @@ describe("lot 25 — la version de la simulation", () => {
     expect(LASER_VERSION).toBe(9);
     expect(STALACTITE_VERSION).toBe(8);
     expect(LASER_GENERATOR).toBe(19);
-    expect(JUMP_SIM_VERSION).toBe(14); // lot 32 : v14 et g26 ; lot 30 : v13 et g24 (le maintien minimal du saut) ; lot 28 : v12 et g22 (les alternés gardent leur état à la reprise)
-    expect(JUMP_GENERATOR_VERSION).toBe(26); // lot 32 : g26 ; lot 31 : g25 ; lot 30 : g24 ; lot V1 : g23 (le sac de thèmes)
+    expect(JUMP_SIM_VERSION).toBe(15); // lot JC1 : v15 et g27 (canons et patrouilleurs) ; lot 32 : v14 et g26 ; lot 30 : v13 et g24 (le maintien minimal du saut) ; lot 28 : v12 et g22 (les alternés gardent leur état à la reprise)
+    expect(JUMP_GENERATOR_VERSION).toBe(27); // lot JC1 : g27 ; lot 32 : g26 ; lot 31 : g25 ; lot 30 : g24 ; lot V1 : g23 (le sac de thèmes)
     expect(gate().simVersion).toBe(9);
     expect(DEATH_LASER).toBe(6);
     expect(DEATH_NAMES[DEATH_LASER]).toBe("laser");

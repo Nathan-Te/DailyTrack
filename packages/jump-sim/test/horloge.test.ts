@@ -1,3 +1,4 @@
+import "./calendrier";
 import "./legacy";
 import { legacyCatalog } from "../src/legacyRegistry";
 import { readFileSync, writeFileSync } from "node:fs";

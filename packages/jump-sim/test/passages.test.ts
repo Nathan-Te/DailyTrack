@@ -1,3 +1,4 @@
+import "./calendrier";
 import "./legacy";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -6,6 +7,8 @@ import { describe, expect, it } from "vitest";
 import {
   ATTEMPT_DEAD,
   CHECKPOINT_ZONE_GENERATOR,
+  CANNON_GENERATOR,
+  CANNON_VERSION,
   CHECKPOINT_ZONE_VERSION,
   DEFAULT_JUMP_PARAMS,
   INPUT_LEFT,
@@ -77,9 +80,12 @@ function trace(level: Level, plan: (s: AttemptState, t: number) => number, steps
 
 describe("lot 32 — versions", () => {
   it("la simulation passe à 14, le générateur à 26 ; la zone d'un point est le palier standard", () => {
-    expect(JUMP_SIM_VERSION).toBe(CHECKPOINT_ZONE_VERSION);
+    // Lot JC1 : la version 15 (canons et patrouilleurs) et g27 sont les courantes ; la version 14 reste g26 (`CHECKPOINT_ZONE_GENERATOR`), la zone d'un point y est la même.
+    expect(JUMP_SIM_VERSION).toBe(CANNON_VERSION);
+    expect(CANNON_VERSION).toBe(CHECKPOINT_ZONE_VERSION + 1);
     expect(CHECKPOINT_ZONE_VERSION).toBe(MIN_HOLD_VERSION + 1);
-    expect(JUMP_GENERATOR_VERSION).toBe(CHECKPOINT_ZONE_GENERATOR);
+    expect(JUMP_GENERATOR_VERSION).toBe(CANNON_GENERATOR);
+    expect(CHECKPOINT_ZONE_GENERATOR).toBe(26);
     expect(PASSAGE_ZONE_COLS).toBe(PALIER_LENGTH);
     expect(PASSAGE_ZONE_ROWS).toBe(3);
     // Un palier de raccord est fermé au-dessus de lui assez haut pour un saut complet (4,1 tuiles, tête comprise 4,9).
@@ -249,7 +255,7 @@ describe("lot 32 — le générateur g26 : 120 dates sans raccourci", () => {
     let points = 0;
     for (const day of DAYS) {
       const L = dailyLevel(day);
-      expect(L.level.simVersion, L.date).toBe(CHECKPOINT_ZONE_VERSION);
+      expect(L.level.simVersion, L.date).toBe(JUMP_SIM_VERSION);
       expect(L.id, L.date).toBe(`jour-${L.date}-g${JUMP_GENERATOR_VERSION}`);
       expect(L.fallback, L.date).toBe(false);
       const asm = reassemble(L);

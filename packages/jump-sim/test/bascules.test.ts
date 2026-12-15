@@ -6,6 +6,7 @@ import {
   GenerateurDuJourError,
   JUMP_GENERATOR_VERSION,
   PREMIER_JOUR_JUMP,
+  calendrierDuCodePartout,
   calendrierPourLesTests,
   dailyLevel,
   generateurDuJour,
@@ -24,8 +25,21 @@ describe("calendrier des bascules du générateur", () => {
     expect(BASCULES_GENERATEUR.at(-1)!.generateur).toBe(JUMP_GENERATOR_VERSION);
   });
 
-  it("tous les jours que le code connaît sont du générateur courant (une seule entrée à ce jour)", () => {
-    for (let d = PREMIER_JOUR_JUMP; d < PREMIER_JOUR_JUMP + 90; d++) expect(generateurDuJour(d)).toBe(JUMP_GENERATOR_VERSION);
+  it("le générateur courant (g27, lot JC1) n'est en vigueur qu'à partir de sa bascule ; avant, c'est g26 (jours figés par « Mettre en production »)", () => {
+    const g27 = BASCULES_GENERATEUR.at(-1)!;
+    expect(g27.generateur).toBe(JUMP_GENERATOR_VERSION);
+    const depuis = parseDay(g27.depuis)!;
+    for (let d = PREMIER_JOUR_JUMP; d < depuis; d++) expect(generateurDuJour(d)).toBe(JUMP_GENERATOR_VERSION - 1);
+    for (let d = depuis; d < depuis + 90; d++) expect(generateurDuJour(d)).toBe(JUMP_GENERATOR_VERSION);
+  });
+
+  it("`calendrierDuCodePartout` (tests et outils) rend le générateur du code à tous les jours, et seulement pour eux", () => {
+    try {
+      calendrierDuCodePartout();
+      for (let d = PREMIER_JOUR_JUMP; d < PREMIER_JOUR_JUMP + 90; d++) expect(generateurDuJour(d)).toBe(JUMP_GENERATOR_VERSION);
+    } finally {
+      calendrierPourLesTests(null);
+    }
   });
 
   it("une entrée vaut de sa date (comprise) à la suivante (exclue) ; avant la première, celle de la première", () => {
@@ -80,6 +94,14 @@ describe("un jour ne se génère pas avec un générateur plus récent que celui
     expect(erreur).toBeInstanceOf(GenerateurDuJourError);
     expect((erreur as GenerateurDuJourError).attendu).toBe(JUMP_GENERATOR_VERSION - 1);
     expect(() => dailyLevel(jour("2026-11-07"))).not.toThrow();
+  });
+
+  it("lot JC1 : la version 14 (g26) se rend encore pour les jours de g26 après la bascule vers g27, et refuse ceux de g27 ; la version 15 refuse ceux de g26", () => {
+    const g27 = parseDay(BASCULES_GENERATEUR.at(-1)!.depuis)!;
+    expect(() => dailyLevel(g27 - 1, null, CHECKPOINT_ZONE_VERSION)).not.toThrow();
+    expect(() => dailyLevel(g27, null, CHECKPOINT_ZONE_VERSION)).toThrow(GenerateurDuJourError);
+    expect(() => dailyLevel(g27 - 1)).toThrow(GenerateurDuJourError);
+    expect(() => dailyLevel(g27)).not.toThrow();
   });
 
   it("les références des versions d'avant (simVersion < 14) sont des rendus à part : le calendrier ne les concerne pas", () => {

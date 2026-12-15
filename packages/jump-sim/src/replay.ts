@@ -588,6 +588,8 @@ export function replayFingerprint(level: Level, replay: JumpReplay): { hash: str
     for (const v of s.sections) h = fnv(h, v);
     // Lot 24 : l'état des stalactites (absent sans stalactite : les empreintes des autres niveaux ne changent pas).
     if (s.stalactites) for (const v of s.stalactites) h = fnv(h, v);
+    // Lot JC1 : les patrouilleurs écrasés (absent sans patrouilleur : les empreintes des autres niveaux ne changent pas).
+    if (s.enemies) for (const v of s.enemies) h = fnv(h, v);
     // Lot 26 : l'état des ponts (absent sans pont : les empreintes des autres niveaux ne changent pas).
     if (s.bridges) for (const v of s.bridges) h = fnv(h, v);
     // Lot 28 (version 12) : la parité des blocs alternés (A ou B), qui peut désormais passer une reprise ; avant, elle se déduisait du reste (les versions d'avant gardent leurs empreintes).
