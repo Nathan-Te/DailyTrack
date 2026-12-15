@@ -12,6 +12,8 @@ export const ACTIONS_JUMP: readonly ActionCommande[] = [
   { id: "recommencer", clavier: ["Enter"], manette: "b2" },
   { id: "pause", clavier: ["KeyP"], manette: null },
   { id: "fantome", clavier: ["KeyG"], manette: null },
+  // Lot JCG4 : « Passer le tutoriel » — jamais Échap (CrazyGames la réserve à la sortie du plein écran) ; B à la manette (libre en partie).
+  { id: "passer", clavier: ["KeyK"], manette: "b1" },
 ];
 
 /** La clé de catalogue qui nomme une action (Réglages › Commandes). */

@@ -12,7 +12,7 @@ Chargé quand on lit un fichier de `apps/jump`. Le jeu affiche ce que calcule `p
 - `docs/jump/lots/` — un README d'une page par lot (`lot-0-socle.md`…).
 - `packages/jump-sim` (`@cdj/jump-sim`) — simulation pure du saut.
 - `apps/jump` (`@cdj/jump`) — le jeu (Vite + Three.js, caméra orthographique) ; affiche ce que calcule `jump-sim`.
-- `packages/core` (`@cdj/core`) — socle partagé avec DailyTrack : PRNG (`Rng`, `mixSeed`), calendrier (`daysFromCivil`, `civilFromDays`, `formatDay`, `parseDay`), codage d'octets (`toBase64Url`, `fromBase64Url`, `pushVarint`, `readVarint`), et le test de pureté générique (`@cdj/core/testing`). Le jour de Paris (changement de jour) est dans `packages/clock` (`parisDay`), qui lit l'heure et n'est donc pas pur : jamais importé par une simulation.
+- `packages/core` (`@cdj/core`) — socle partagé avec DailyTrack (PRNG, calendrier, codage d'octets, test de pureté : `packages/core/CLAUDE.md`). Le jour de Paris est dans `packages/clock` (`parisDay`), qui lit l'heure : jamais importé par une simulation.
 
 ## Conventions de `apps/jump`
 - **Interface et socle commun** : **fait au lot I5** — toute l'interface passe par le socle `@cdj/ui` et les catalogues `fr` + `en` (aucune chaîne ni couleur en dur) : voir « Interface Du Jour (lot I5) ». Rendu, son, effets : lecture seule de la simulation.
@@ -258,6 +258,9 @@ Jump se branche par `@cdj/kit` (`packages/kit/CLAUDE.md`) et **ne recopie plus**
 
 ## Sensations (lot JCG3)
 **Présentation seule** (départ, saut, seconde voie, morceau, record, arrivée avec ralenti et confettis, mort lisible) ; dosage `?debug&fx`, « Réduire les effets », `?fx=off` ; build CrazyGames : Échap jamais une touche (pause : P et ⏸). **→ Détail : [docs/jump/sensations-lot-jcg3.md](../../docs/jump/sensations-lot-jcg3.md)**
+
+## Tutoriel d'arrivée (lot JCG4)
+`?tutoriel` : ni classé ni envoyé ; « Passer » = K / B, jamais Échap ; un e2e à `/` nu pose `tutorielFait`. **→ [docs/jump/tutoriel-lot-jcg4.md](../../docs/jump/tutoriel-lot-jcg4.md)**
 
 ## Build CrazyGames (lot CG0)
 Build à part (`npm run crazygames -- jump`) : **aucun fichier du jeu n'est modifié pour lui** → `docs/regles/racine/crazygames.md`.

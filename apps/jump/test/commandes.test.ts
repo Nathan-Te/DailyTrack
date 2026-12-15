@@ -100,6 +100,7 @@ describe("commandes réglables : la simulation ne voit rien (lot M2)", () => {
       recommencer: [["Enter"], "b2"],
       pause: [["KeyP"], null],
       fantome: [["KeyG"], null],
+      passer: [["KeyK"], "b1"], // lot JCG4 : « Passer » le tutoriel (jamais Échap)
     });
   });
 });

@@ -373,3 +373,27 @@ test("un classement vide ne s'affiche pas : un message invite à faire le premie
     });
   }
 });
+
+// Lot JCG4 — le build CrazyGames tombe directement dans le tutoriel d'arrivée (l'option `tutorielAuLancement`) : la page nue d'un joueur neuf lance le petit niveau guidé (en anglais, la langue du SDK),
+// sans accueil ; Échap n'est dit nulle part et ne le passe pas ; « Skip tutorial » (bouton ou touche K) mène au niveau du jour, et il ne revient plus.
+test("le jeu s'ouvre sur le tutoriel (anglais) ; Échap ne le passe pas ; « Skip tutorial » mène au niveau du jour, et il ne revient plus", async ({ browser }) => {
+  await atInstant(browser, FIXED_NOW, async (page, context) => {
+    await brancherSdk(context);
+    await brancherApi(context, () => 0);
+    await page.goto("/");
+    await expect(page.locator("body.tutoriel")).toBeVisible();
+    await expect(page.locator("#tutoriel-consigne")).toBeVisible();
+    await expect(page.locator("#home")).toBeHidden();
+    await expect(page.locator("#tutoriel-passer")).toContainText(/Skip tutorial/i);
+    await expect(page.locator("#tutoriel-consigne")).toContainText(/Hold|Press|Keep/i); // la consigne dit la touche du joueur, en anglais
+    expect(await page.evaluate(() => /Échap|\bEsc\b|Escape/.test(document.body.innerText)), "aucun texte ne cite Échap").toBe(false);
+    await page.keyboard.press("Escape");
+    await page.waitForTimeout(300);
+    await expect(page.locator("body.tutoriel")).toBeVisible(); // Échap ne passe rien
+    await page.keyboard.press("KeyK");
+    await page.waitForURL((u) => u.search.includes("accueil=0"), { waitUntil: "domcontentloaded" });
+    await page.goto("/");
+    await expect(page.locator("#home")).toBeVisible(); // passé : le tutoriel ne revient plus tout seul
+    await expect(page.locator("body.tutoriel")).toHaveCount(0);
+  });
+});

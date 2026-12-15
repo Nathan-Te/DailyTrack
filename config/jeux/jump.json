@@ -308,6 +308,12 @@
           "apps/api/src/jump*.ts",
           "apps/api/scripts/jump-*.ts"
         ]
+      },
+      "jump-tutoriel": {
+        "globs": [
+          "apps/jump/src/tutoriel/**",
+          "apps/jump/src/catalogue.tutoriel.*.ts"
+        ]
       }
     },
     "specs": {
@@ -431,6 +437,12 @@
       ],
       "voie-lente.spec.ts": [
         "jump-jour",
+        "jump-sim"
+      ],
+      "tutoriel.spec.ts": [
+        "jump-tutoriel",
+        "jump-jour",
+        "jump-ui",
         "jump-sim"
       ]
     },

@@ -34,12 +34,14 @@ export interface PlayerSettings {
   othersStains: boolean;
   /** Lot I5 : « Son : oui / non » de la pause (coupe tout le son sans toucher aux volumes ; oui par défaut). */
   sound: boolean;
+  /** Lot JCG4 : le tutoriel d'arrivée a été fait (fini ou passé) : il ne se relance plus tout seul. Un réglage gardé (`jump:settings`, `CLES_GARDEES`) : le « Nouveau départ » ne le remet pas à zéro. */
+  tutoriel: boolean;
   /** Taille des boutons tactiles dessinés (petits, moyens, grands ; moyens par défaut) : seul le visuel change, les zones de toucher suivent les flèches. */
   buttonSize: ButtonSize;
 }
 
 export function defaultSettings(systemReducedMotion = false): PlayerSettings {
-  return { volume: 0.8, sfx: 1, ambience: 0.7, vibration: true, shake: systemReducedMotion ? "reduit" : "normal", effects: "normal", reducedMotion: systemReducedMotion, reduceFx: false, firstGhost: true, othersStains: true, sound: true, buttonSize: "medium" };
+  return { volume: 0.8, sfx: 1, ambience: 0.7, vibration: true, shake: systemReducedMotion ? "reduit" : "normal", effects: "normal", reducedMotion: systemReducedMotion, reduceFx: false, firstGhost: true, othersStains: true, sound: true, tutoriel: false, buttonSize: "medium" };
 }
 
 const unit = (v: unknown, d: number): number => (typeof v === "number" && Number.isFinite(v) ? Math.max(0, Math.min(1, v)) : d);
@@ -71,6 +73,7 @@ export function parseSettings(raw: string | null, systemReducedMotion = false): 
     firstGhost: bool(o.firstGhost, d.firstGhost),
     othersStains: bool(o.othersStains, d.othersStains),
     sound: bool(o.sound, d.sound),
+    tutoriel: bool(o.tutoriel, d.tutoriel),
     buttonSize: BUTTON_SIZES.includes(o.buttonSize as ButtonSize) ? (o.buttonSize as ButtonSize) : d.buttonSize,
   };
 }

@@ -37,6 +37,9 @@ export const voieLente = (): SoundSpec =>
 /** Le passage d'un morceau : un « ding » à deux notes, court et clair (il revient souvent, il reste discret). */
 export const morceau = (): SoundSpec => spec("morceau", 1, [tone("sine", noteFreq(15), 0.1, 0.06), tone("sine", noteFreq(22), 0.18, 0.05, 0.06)]);
 
+/** Lot JCG4 : une consigne du tutoriel réussie — deux notes hautes et brillantes, la seconde qui sonne plus longtemps (plus claire que le passage d'un morceau). */
+export const ding = (): SoundSpec => spec("ding", 2, [tone("sine", noteFreq(27), 0.09, 0.08), tone("sine", noteFreq(34), 0.26, 0.07, 0.06), tone("triangle", noteFreq(39), 0.2, 0.025, 0.06)]);
+
 /** Le record battu : une fanfare qui monte en arpège et finit sur un accord plein qui scintille. */
 export const record = (): SoundSpec =>
   spec("record", 3, [

@@ -62,7 +62,7 @@ describe("vidéos CrazyGames : le choix des passages (lot CG2)", () => {
 
   it("le module de capture n'entre dans aucune construction publiée (Du Jour, recette, aperçus, CrazyGames)", () => {
     for (const f of ["apps/jump/vite.config.ts", "apps/jump/vite.crazygames.config.ts", "apps/jump/index.html"]) expect(readFileSync(join(racine, f), "utf8")).not.toMatch(/video\/capture|vite\.video/);
-    for (const f of readdirSync(join(racine, "apps/jump/src"))) expect(readFileSync(join(racine, "apps/jump/src", f), "utf8")).not.toMatch(/crazygames\/video/);
+    for (const f of readdirSync(join(racine, "apps/jump/src")).filter((n) => /\.\w+$/.test(n))) expect(readFileSync(join(racine, "apps/jump/src", f), "utf8")).not.toMatch(/crazygames\/video/);
     expect(readFileSync(join(racine, "apps/jump/vite.video.config.ts"), "utf8")).toMatch(/VITE_PRODUCTION === "1"\) throw/);
   });
 });

@@ -5,6 +5,7 @@ import { verifierAccueilTelephone, verifierFocusTactile } from "./accueilTelepho
 import { FIXED_NOW, PUBLISHED, TODAY, atInstant, servePublished, shiftDate } from "./clock";
 import { Fingers, hasWebGL } from "./phone";
 import { dayId } from "./jours";
+import { tutorielFait } from "./tutorielFait";
 
 // Lot 5 : le niveau du jour. Horloge maîtrisée par décalage de `Date` (`clock.ts`, jamais `page.clock.install`) ; tout résultat qui dépend
 // du nombre de pas se lit en pas à pas (`manual` + `advance`).
@@ -82,6 +83,7 @@ const SKIP = "WebGL indisponible dans ce navigateur : la scène ne peut pas se c
 
 test("la page par défaut ouvre le niveau du jour (date de Paris, horloge décalée) : DailyJump #5, médaille visée", async ({ browser }) => {
   await atInstant(browser, FIXED_NOW, async (page) => {
+    await tutorielFait(page); // lot JCG4 : sinon la page nue d'un joueur neuf lance le tutoriel
     test.skip(!(await open(page, "/?debug&accueil=0")), SKIP);
     const j = await jump(page);
     expect(j.day).toBe(TODAY);

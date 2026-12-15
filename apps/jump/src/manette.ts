@@ -9,6 +9,7 @@ export const ECRANS_MANETTE: readonly EcranManette[] = [
   { ecran: "#home", principal: "#home-play" }, // l'accueil : JOUER / CONTINUER / REJOUER ; B ne quitte pas le jeu
   { ecran: '#help [role="dialog"]', principal: "#help-close", retour: "#help-close" }, // « Comment jouer »
   { ecran: '#menu [role="dialog"]', principal: "#menu-resume", retour: "#menu-resume" }, // la pause : REPRENDRE
+  { ecran: "#tutoriel-fin", principal: "#tutoriel-fin-jour" }, // lot JCG4 : la fin du tutoriel : A mène au niveau du jour (le tutoriel lui-même se joue : B passe)
   { ecran: "#arrival", principal: "#arrival-replay", retour: "#arrival-home" }, // l'arrivée : REJOUER ; B : l'accueil du jeu
   { ecran: "#finish", principal: "#finish-restart" }, // le bandeau d'arrivée d'un morceau ou d'un scénario
   { ecran: "#carnage", principal: "#carnage-pause", retour: "#carnage-close" }, // le carnage : la lecture ; B le ferme

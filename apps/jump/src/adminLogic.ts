@@ -6,10 +6,10 @@ import { MODULE_INDEX } from "./moduleIndex";
 // `readUrlOptions`). Le module n'importe ni `urlOptions.ts` ni `themes.ts` (la palette de chaque thème) : la page d'outils ne tire pas le jeu avec elle.
 
 /** Ce que la page ouvre : le niveau du jour, un niveau écrit à la main (`?scenario=`), un morceau, la galerie des morceaux ou l'outil de la variété. */
-export type Cible = "jour" | "essai" | "dangers" | "bac-a-sable" | "vent" | "morceau" | "galerie" | "semaine";
+export type Cible = "jour" | "essai" | "dangers" | "bac-a-sable" | "vent" | "morceau" | "galerie" | "semaine" | "tutoriel";
 /** Les niveaux écrits à la main (`SCENARIOS` de `urlOptions.ts` : un test vérifie que ce sont les mêmes). */
 export const SCENARIOS_ADMIN = ["essai", "dangers", "bac-a-sable", "vent"] as const;
-export const CIBLES: readonly Cible[] = ["jour", "essai", "dangers", "bac-a-sable", "vent", "morceau", "galerie", "semaine"];
+export const CIBLES: readonly Cible[] = ["jour", "essai", "dangers", "bac-a-sable", "vent", "morceau", "galerie", "semaine", "tutoriel"];
 
 /** Le nom de chaque thème (le jeu lit `theme.<code>` de son catalogue ; la page d'outils, en français seulement, a le sien : un test vérifie la liste). */
 export const NOMS_THEMES: Readonly<Record<JumpThemeName, string>> = { foret: "Forêt", usine: "Usine", glace: "Glace", nuit: "Nuit", neon: "Néon" };
@@ -117,6 +117,8 @@ export function buildQuery(s: Readonly<AdminJumpState>, c: ContexteAdmin): strin
   if (cible === "semaine") {
     p.set("semaine", s.date || c.aujourdhui);
     if (s.generateur) p.set("generateur", s.generateur);
+  } else if (cible === "tutoriel") {
+    p.set("tutoriel", ""); // lot JCG4 : le petit niveau guidé (ni classé, ni envoyé)
   } else if (cible === "galerie" || (cible === "morceau" && !morceau)) {
     p.set("modules", ""); // un morceau absent ouvre la galerie (comme le jeu)
   } else if (morceau) {
@@ -134,9 +136,9 @@ export function buildQuery(s: Readonly<AdminJumpState>, c: ContexteAdmin): strin
     if (s.archives) p.set("archives", "");
   }
   // Le thème imposé : le niveau du jour devient un essai ; sur un morceau ou un scénario il ne change que le décor (le jeu le lit partout).
-  if (s.theme && cible !== "semaine" && cible !== "galerie") p.set("theme", s.theme);
-  if (!jour && s.watch === "best" && cible !== "semaine" && cible !== "galerie") p.set("watch", "best");
-  if (s.carnageDemo && !c.restreint && cible !== "semaine" && cible !== "galerie") p.set("carnage", "demo");
+  if (s.theme && cible !== "semaine" && cible !== "galerie" && cible !== "tutoriel") p.set("theme", s.theme);
+  if (!jour && s.watch === "best" && cible !== "semaine" && cible !== "galerie" && cible !== "tutoriel") p.set("watch", "best");
+  if (s.carnageDemo && !c.restreint && cible !== "semaine" && cible !== "galerie" && cible !== "tutoriel") p.set("carnage", "demo");
 
   // `tune`, `sprint`, `hitbox` et `pieces` ne marchent qu'avec `debug` : on le sous-entend.
   const debug = s.debug || s.tune || s.hitbox || s.piecesOff || s.sprint || s.fxPanneau;
@@ -211,6 +213,7 @@ export const PRESETS: { label: string; hint: string; state: Partial<AdminJumpSta
   { label: "Boîtes de collision", hint: "l'essai avec les boîtes justes, les surfaces et les blocs (?debug&hitbox)", state: { cible: "essai", hitbox: true } },
   { label: "Dangers un à un", hint: "la galerie : chaque danger seul (?scenario=dangers)", state: { cible: "dangers" } },
   { label: "Courants d'air", hint: "la galerie du vent dans le thème forêt (?scenario=vent&debug&hitbox)", state: { cible: "vent", hitbox: true } },
+  { label: "Tutoriel d'arrivée", hint: "le petit niveau guidé de CrazyGames et des nouveaux joueurs (?tutoriel) : ni classé, ni envoyé", state: { cible: "tutoriel" } },
   { label: "Galerie des morceaux", hint: "intention, étiquettes, exigence et durée de chaque variante (?modules)", state: { cible: "galerie" } },
   { label: "Niveau du jour, outils de test", hint: "le niveau du jour avec window.__jump (?debug)", state: { debug: true } },
   { label: "Classement de démonstration", hint: "des joueurs fictifs sur 14 jours, rien n'est envoyé (?api=demo)", state: { api: "demo" } },

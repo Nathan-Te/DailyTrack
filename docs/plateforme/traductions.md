@@ -2,7 +2,7 @@
 
 Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts/traductions.ts`) : ne pas le modifier à la main, modifier les catalogues puis relancer la commande (le test `packages/ui/test/traductions.test.ts` échoue si ce fichier n'est pas à jour). Pour Nathan : toutes les chaînes anglaises, la clé et le français en face, rangées par application puis par écran (le premier mot de la clé). Commencer par les **choix discutables** listés dans `docs/plateforme/lots/lot-I6-finitions.md`.
 
-3382 clés. Les paramètres (`{n}`, `{temps}`…) sont remplacés à l'affichage ; un pluriel s'écrit `one : …` · `other : …`. Les outils internes (`?debug&tune`, administration, galerie des morceaux) restent en français et ne sont pas ici ; les mentions légales anglaises sont une page statique (`apps/portail/legal/`), la page 404 porte les deux langues (`apps/portail/404.html`).
+3420 clés. Les paramètres (`{n}`, `{temps}`…) sont remplacés à l'affichage ; un pluriel s'écrit `one : …` · `other : …`. Les outils internes (`?debug&tune`, administration, galerie des morceaux) restent en français et ne sont pas ici ; les mentions légales anglaises sont une page statique (`apps/portail/legal/`), la page 404 porte les deux langues (`apps/portail/404.html`).
 
 ## Catalogue commun (`@cdj/ui` : composants, noms des jeux, médailles, erreurs du serveur, répliques de Jump)
 
@@ -2255,6 +2255,7 @@ Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts
 | `commandes.action.recommencer` | Recommencer à zéro | Start over from zero |
 | `commandes.action.pause` | Pause | Pause |
 | `commandes.action.fantome` | Fantôme suivant | Next ghost |
+| `commandes.action.passer` | Passer le tutoriel | Skip tutorial |
 | `commandes.manette.sauter` | {m_sauter} : sauter | {m_sauter}: jump |
 | `commandes.manette.reprendre` | {m_reprendre} : dernier point de passage | {m_reprendre}: last checkpoint |
 | `commandes.manette.recommencer` | {m_recommencer} : recommencer à zéro | {m_recommencer}: start over from zero |
@@ -2285,6 +2286,7 @@ Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts
 | `aide.point2` | Tu vas mourir. C'est gratuit : on repart aussitôt, depuis le dernier fanion — ou de zéro avant le premier. | You'll die. It's free: you're back at once, at the last checkpoint flag — or from zero before the first one. |
 | `aide.point3` | Tiens le saut pour monter plus haut. Contre un mur, saute : tu rebondis. | Hold jump to go higher. Against a wall, jump: you bounce off. |
 | `aide.parti` | C'est parti | Let's go |
+| `aide.tutoriel` | Essayer le tutoriel | Try the tutorial |
 | `aide.schema.legende` | À gauche, la direction ; à droite, le saut. Le milieu de l'écran reste au jeu. | Left side: direction. Right side: jump. The middle of the screen belongs to the game. |
 | `aide.zone.libre` | le jeu | the game |
 | `aide.course` | {pause} : pause · Échap : quitter | {pause}: pause · Esc: quit |
@@ -2503,6 +2505,7 @@ Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts
 | `reglages.taches` | Taches de tout le monde | Everyone's stains |
 | `reglages.taches.aide` | Les morts des autres joueurs du jour, plus pâles et plus petites que les tiennes : on voit où le niveau tue. | Other players' deaths today, paler and smaller than yours: you can see where the level kills. |
 | `reglages.commandes` | Commandes | Controls |
+| `reglages.tutoriel` | Rejouer le tutoriel | Replay the tutorial |
 | `reglages.taille` | Taille des boutons | Button size |
 | `reglages.taille.small` | Petits | Small |
 | `reglages.taille.medium` | Moyens | Medium |
@@ -2532,6 +2535,46 @@ Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts
 | `theme.glace` | Glace | Ice |
 | `theme.nuit` | Nuit | Night |
 | `theme.neon` | Néon | Neon |
+
+### tutoriel (`tutoriel.*`, `apps/jump/src/catalogue.partie.*.ts`)
+
+| Clé | Français | Anglais |
+|---|---|---|
+| `tutoriel.titre` | Tutoriel | Tutorial |
+| `tutoriel.etapes.aria` | Consigne {n} sur {total} | Hint {n} of {total} |
+| `tutoriel.passer` | Passer le tutoriel | Skip tutorial |
+| `tutoriel.courir.titre` | Cours | Run |
+| `tutoriel.courir.clavier` | Maintiens {droite} : tu cours vers la droite. | Hold {droite} to run to the right. |
+| `tutoriel.courir.manette` | Pousse le stick (ou la croix) vers la droite pour courir. | Push the stick (or the d-pad) to the right to run. |
+| `tutoriel.courir.tactile` | Garde un doigt sur la flèche de droite pour courir. | Keep a finger on the right arrow to run. |
+| `tutoriel.sauter.titre` | Saute | Leap |
+| `tutoriel.sauter.clavier` | Appuie sur {sauter} avant le bord du vide. | Press {sauter} before the edge of the gap. |
+| `tutoriel.sauter.manette` | Appuie sur {m_sauter} avant le bord du vide. | Press {m_sauter} before the edge of the gap. |
+| `tutoriel.sauter.tactile` | Touche SAUT avant le bord du vide. | Tap the jump button before the edge of the gap. |
+| `tutoriel.pointDePassage.titre` | Fanion | Flag |
+| `tutoriel.pointDePassage.texte` | Passe le fanion : si tu meurs, tu repars de là, sans perdre ton chrono. | Run through the flag: if you die, you restart from there with your clock kept. |
+| `tutoriel.maintenir.titre` | Plus haut | Higher |
+| `tutoriel.maintenir.clavier` | Tiens {sauter} pour monter plus haut ; un appui bref fait un petit saut. | Hold {sauter} to go higher; a quick tap makes a small hop. |
+| `tutoriel.maintenir.manette` | Tiens {m_sauter} pour monter plus haut ; un appui bref fait un petit saut. | Hold {m_sauter} to go higher; a quick tap makes a small hop. |
+| `tutoriel.maintenir.tactile` | Garde le doigt sur SAUT pour monter plus haut ; un appui bref fait un petit saut. | Keep your finger on the jump button to go higher; a quick tap makes a small hop. |
+| `tutoriel.mur.titre` | Rebondis | Bounce |
+| `tutoriel.mur.clavier` | Contre un mur, appuie sur {sauter} : tu rebondis. | Against a wall, press {sauter}: you bounce off it. |
+| `tutoriel.mur.manette` | Contre un mur, appuie sur {m_sauter} : tu rebondis. | Against a wall, press {m_sauter}: you bounce off it. |
+| `tutoriel.mur.tactile` | Contre un mur, touche SAUT : tu rebondis. | Against a wall, tap the jump button: you bounce off it. |
+| `tutoriel.danger.titre` | Danger | Danger |
+| `tutoriel.danger.texte` | Les scies tuent. Regarde leur va-et-vient et passe entre deux. | Saws kill. Watch them swing and slip through between two. |
+| `tutoriel.reprendre.titre` | Reprendre | Go back |
+| `tutoriel.reprendre.clavier` | {reprendre} te ramène au dernier fanion, chrono gardé. | {reprendre} takes you back to the last flag, clock kept. |
+| `tutoriel.reprendre.manette` | {m_reprendre} te ramène au dernier fanion, chrono gardé. | {m_reprendre} takes you back to the last flag, clock kept. |
+| `tutoriel.reprendre.tactile` | Touche le drapeau en haut : retour au dernier fanion, chrono gardé. | Tap the flag at the top: back to the last flag, clock kept. |
+| `tutoriel.voieLente.titre` | Seconde voie | Second route |
+| `tutoriel.voieLente.texte` | Une voie plus longue mais sans scie monte dans le mur. Facultatif : saute-y pour l'essayer. | A longer, saw-free route climbs inside the wall. Optional: jump in to try it. |
+| `tutoriel.finir.titre` | Fonce | Go go go |
+| `tutoriel.finir.texte` | Va jusqu'au drapeau ! | Reach the flag! |
+| `tutoriel.fin.titre` | Prêt à sauter ! | You're ready! |
+| `tutoriel.fin.texte` | Tu connais les commandes. Le niveau du jour t'attend. | You know the controls. Today's level is waiting. |
+| `tutoriel.fin.jour` | Niveau du jour | Today's level |
+| `tutoriel.fin.rejouer` | Rejouer le tutoriel | Replay the tutorial |
 
 ## Tower
 
