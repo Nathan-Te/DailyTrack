@@ -202,7 +202,7 @@ describe("Jump (lot K1b) : sa fiche", () => {
       preuveInterditeEnProd: true,
       fabrication: { empreinte: "apps/api/scripts/jump-empreintes.ts", figer: { paquet: "@cdj/jump", script: "freeze:days", forme: "jusqu-a-la-veille" }, apresPose: { paquet: "@cdj/api", script: "jump:seed", sorties: ["apps/jump/public/demo"] } },
     });
-    expect(j.donnees.tables.map((t) => `${t.nom}:${t.sort}`)).toEqual(["jump_results:videe", "jump_lives:videe", "jump_deaths:videe", "jump_campaign_runs:videe", "jump_levels:gardee"]);
+    expect(j.donnees.tables.map((t) => `${t.nom}:${t.sort}`)).toEqual(["jump_results:videe", "jump_lives:videe", "jump_deaths:videe", "jump_campaign_runs:videe", "jump_looks:videe", "jump_levels:gardee"]);
   });
   it("un chemin hérité (`apps/api/scripts/measure-jump.ts`) est permis à Jump seul, nommé un par un", () => {
     expect(validerFiche(brut("jump"), "jump")).toEqual([]);

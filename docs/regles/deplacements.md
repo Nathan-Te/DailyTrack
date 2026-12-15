@@ -76,6 +76,7 @@ Chaque ligne : où la règle était, son titre, sa nouvelle place. Le texte est 
 | `apps/jump/CLAUDE.md` | Lasers (lot 25) | `docs/regles/jump/lasers-lot-25.md` |
 | `apps/jump/CLAUDE.md` | Ponts à interrupteur (lot 26) | `docs/regles/jump/ponts-a-interrupteur-lot-26.md` |
 | `apps/jump/CLAUDE.md` | Ajustements (lot 27) | `docs/regles/jump/ajustements-lot-27.md` |
+| `apps/jump/CLAUDE.md` | Commandes tactiles fiables (lot 29) | `docs/regles/jump/commandes-tactiles-fiables-lot-29.md` |
 | `apps/jump/CLAUDE.md` | Message en direct (lot N2) | `docs/regles/jump/message-en-direct-lot-n2.md` |
 | `apps/jump/CLAUDE.md` | Blocs alternés lisibles (lot 28) | `docs/regles/jump/blocs-alternes-lisibles-lot-28.md` |
 | `apps/jump/CLAUDE.md` | Saut moins sensible (lot 30) | `docs/regles/jump/saut-moins-sensible-lot-30.md` |

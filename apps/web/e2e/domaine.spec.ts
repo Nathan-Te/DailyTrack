@@ -351,10 +351,16 @@ test("lot I4 : Track demande ses polices à /assets/, les mêmes fichiers que le
 });
 
 // ——— Lot I2 : le retour au portail depuis les jeux (« ‹ Du Jour », accueil et menu ⏸), au doigt en portrait ———
-test("lot I2 : portail → jeu → « ‹ Du Jour » → portail, au doigt en portrait, dans les deux jeux", async ({ browser }) => {
+// Lot JCG7 : depuis JCG4, Jump s'ouvre sur son tutoriel pour un joueur neuf. Ce test-ci est celui d'un joueur **qui a déjà vu le tutoriel de Jump** (et déjà couru dans Track) : il retrouve « ‹ Du Jour » ;
+// le joueur neuf a le sien juste après (le tutoriel, « Passer », le jeu, le portail).
+test("lot I2 : un joueur qui a déjà vu le tutoriel : portail → jeu → « ‹ Du Jour » → portail, au doigt en portrait, dans les deux jeux", async ({ browser }) => {
   const contexte = await newClockedContext(browser, { ...PORTRAIT, locale: "fr-FR" });
   // Lot PDJ1 : on arrive depuis le portail (un tap, pas une adresse) : un joueur qui a déjà couru (aucun tutoriel au premier passage, le menu de Du Jour à la place de l'accueil, même « ‹ DU JOUR »).
-  await contexte.addInitScript(() => localStorage.setItem("cdj:best:essai", "{}"));
+  // Lot JCG7 : et qui a déjà vu le tutoriel de Jump (`jump:settings`, le réglage « tutoriel fait » que pose la fin ou « Passer »).
+  await contexte.addInitScript(() => {
+    localStorage.setItem("cdj:best:essai", "{}");
+    if (!localStorage.getItem("jump:settings")) localStorage.setItem("jump:settings", JSON.stringify({ v: 1, tutoriel: true }));
+  });
   const page = await contexte.newPage();
   await page.goto(`${SITE}/`);
   test.skip(!(await hasWebGL(page)), "ce navigateur n'a pas WebGL : les jeux ne démarrent pas (portail testé à part)");
@@ -379,4 +385,31 @@ test("lot I2 : portail → jeu → « ‹ Du Jour » → portail, au doigt en po
     await expect(page, jeu).toHaveURL(`${SITE}/`);
     await expect(page.locator("#portail-jeux-titre")).toHaveText("Les jeux du jour");
   }
+});
+
+// Lot JCG7 : le joueur neuf (rien dans son navigateur) qui ouvre Jump depuis le portail tombe dans le tutoriel (lot JCG4) ; « Passer » le mène au jeu (le menu de Du Jour, hors production), avec son
+// « ‹ Du Jour », qui le ramène au portail.
+test("lot JCG7 : un joueur neuf : portail → Jump → tutoriel → « Passer » → le jeu → « ‹ Du Jour » → portail, au doigt en portrait", async ({ browser }) => {
+  const contexte = await newClockedContext(browser, { ...PORTRAIT, locale: "fr-FR" });
+  const page = await contexte.newPage();
+  await page.goto(`${SITE}/`);
+  test.skip(!(await hasWebGL(page)), "ce navigateur n'a pas WebGL : les jeux ne démarrent pas (portail testé à part)");
+  await page.locator('[data-jeu="jump"] a.dj-bouton').tap();
+  await expect(page).toHaveURL(`${SITE}/jump/`);
+  await expect(page.locator("body.tutoriel")).toBeVisible({ timeout: 30_000 });
+  await expect(page.locator("#tutoriel-consigne")).toBeVisible();
+  const passer = page.locator("#tutoriel-passer");
+  await expect(passer).toBeVisible();
+  await bigEnough(page, "#tutoriel-passer");
+  await passer.tap();
+  await page.waitForURL((u) => u.pathname === "/jump/" && u.search !== "", { waitUntil: "domcontentloaded" });
+  await expect(page.locator("body.tutoriel")).toHaveCount(0);
+  expect(await page.evaluate(() => (JSON.parse(localStorage.getItem("jump:settings") ?? "{}") as { tutoriel?: boolean }).tutoriel)).toBe(true);
+  const retour = page.locator("#home-portail");
+  await expect(retour).toBeVisible({ timeout: 30_000 });
+  await expect(retour).toHaveAccessibleName("Retour au portail Du Jour");
+  await bigEnough(page, "#home-portail");
+  await retour.tap();
+  await expect(page).toHaveURL(`${SITE}/`);
+  await expect(page.locator("#portail-jeux-titre")).toHaveText("Les jeux du jour");
 });

@@ -28,6 +28,7 @@ export const TABLES_VIDEES: Readonly<Record<string, string>> = {
   jump_results: "DailyJump : meilleurs essais, rediffusions (fantômes), places finales",
   jump_lives: "DailyJump : vies de chaque joueur (morts)",
   jump_campaign_runs: "DailyJump, campagne (lot PJ1) : le meilleur temps de chaque joueur sur chaque niveau de la campagne (le temps et les morts seulement, jamais la rediffusion)",
+  jump_looks: "DailyJump (lot JCG7) : le look équipé de chaque joueur (couleur, yeux, chapeau, effets) et le compteur de ses chutes",
   resultats_jeu: "jeux neufs (lot K4c) : meilleures parties de chaque joueur dans les jeux sur la table commune (clés de classement, rediffusion, empreinte des entrées)",
   tower_results: "Tower : meilleures parties (hauteur, vies, temps), rediffusions (fantôme « ma meilleure »)",
   jump_deaths: "DailyJump : cartes des morts et échantillons du carnage (aucun joueur n'y est nommé, mais ils viennent des vies)",

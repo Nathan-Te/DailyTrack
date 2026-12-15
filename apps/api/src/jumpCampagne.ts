@@ -53,6 +53,8 @@ export interface JumpCampagneKit {
   platform: Platform;
   /** Le joueur de l'en-tête `X-Player-Id` (en mode CrazyGames, celui du jeton) ; 400 `invalid_player` s'il est exigé et manque. */
   joueurEntete(req: Request, requis: boolean): string | null;
+  /** Lot JCG7 : une partie acceptée (ses morts sont des chutes du look). */
+  apresPartie?(playerId: string, morts: number): Promise<void>;
 }
 
 interface LigneClassee {
@@ -171,6 +173,7 @@ export function createJumpCampagne(kit: JumpCampagneKit) {
       );
       classesMemo.delete(cle);
     }
+    await kit.apresPartie?.(playerId, deaths);
     log("INFO", "temps de campagne de Jump", { niveau: cle, ticks, deaths, improved, ressemblance });
     const best = improved ? { ticks, deaths, at: t } : { ticks: previous!.ticks, deaths: previous!.deaths, at: previous!.submitted_at };
     return {

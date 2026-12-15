@@ -75,6 +75,8 @@ export const ROUTES_CRAZYGAMES: Readonly<Record<string, readonly RegExp[]>> = {
     /^\/api\/jump\/campagne\/submit$/,
     /^\/api\/jump\/campagne\/me$/,
     /^\/api\/jump\/campagne\/[^/]+\/leaderboard$/,
+    // Lot JCG7 : le look de Jumpy (lecture et équipement, vérifiés contre les parties du joueur du jeton).
+    /^\/api\/jump\/look$/,
   ],
 };
 

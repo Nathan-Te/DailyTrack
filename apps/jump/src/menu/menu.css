@@ -366,21 +366,15 @@ body:has(#help:not([hidden])) #menu-principal {
   align-items: end;
   justify-items: center;
 }
-.menu__perso {
-  width: 100%;
-  overflow: visible;
-  transform-origin: 50% 100%;
-}
-.menu__perso-corps {
-  transform-origin: 50% 100%;
-  animation: menu-respire 2.4s ease-in-out infinite;
-}
-.menu__perso-yeux {
-  transform-origin: 50% 40%;
-  animation: menu-cligne 4.2s infinite;
-}
-.menu__heros--saute .menu__perso {
-  animation: menu-saut 780ms cubic-bezier(0.3, 0, 0.3, 1);
+/* Lot JCG7 : le personnage du jeu (`Acteur` : sa toile WebGL), debout sur le socle ; l'hôte déborde au-dessus pour le saut. */
+.menu__acteur {
+  position: absolute;
+  left: -45%;
+  right: -45%;
+  top: -80%;
+  bottom: -1.4em;
+  z-index: 1;
+  pointer-events: none;
 }
 .menu__socle {
   position: absolute;
@@ -407,20 +401,6 @@ body:has(#help:not([hidden])) #menu-principal {
   color: var(--menu-doux);
   text-shadow: 0 0.1em 0 var(--jump-encre);
 }
-@keyframes menu-respire {
-  50% { transform: scaleY(0.96) scaleX(1.03); }
-}
-@keyframes menu-cligne {
-  0%, 92%, 100% { transform: scaleY(1); }
-  95% { transform: scaleY(0.1); }
-}
-@keyframes menu-saut {
-  0% { transform: translateY(0) scaleY(0.85); }
-  30% { transform: translateY(-55%) scaleY(1.1); }
-  60% { transform: translateY(-62%); }
-  100% { transform: translateY(0); }
-}
-
 /* ——— Le pied : « Comment jouer » et, sur Du Jour, les jours passés, le classement, le partage, le profil ——— */
 .menu__petit {
   display: inline-flex;
@@ -551,14 +531,33 @@ body:has(#help:not([hidden])) #menu-principal {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .menu__perso-corps,
-  .menu__perso-yeux {
-    animation: none;
-  }
-  .menu__heros--saute .menu__perso {
-    animation-duration: 1ms;
-  }
   .menu-tuile {
     transition: none;
   }
+}
+
+/* Lot JCG7 : la tuile Look (le liseré mauve de la maquette) et sa pastille « Nouveau ! ». */
+.menu-tuile--look {
+  position: relative;
+  border-color: rgba(199, 125, 255, 0.6);
+}
+.menu-tuile--look .menu-tuile__icone svg {
+  width: 80%;
+  height: 80%;
+  overflow: visible;
+}
+.menu-tuile__neuf {
+  position: absolute;
+  top: -0.7em;
+  right: 0.8em;
+  padding: 0.1em 0.6em;
+  border-radius: 99em;
+  background: var(--menu-mauve);
+  color: var(--jump-encre);
+  font-family: var(--jump-police);
+  font-size: max(11px, 1em);
+  transform: rotate(4deg);
+}
+.menu-tuile__neuf[hidden] {
+  display: none;
 }

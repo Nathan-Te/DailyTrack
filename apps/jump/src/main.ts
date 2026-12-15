@@ -77,7 +77,10 @@ import { stainFor } from "./stains";
 import { CARNAGE, followCamera, snapCamera, type CameraView, type Follow } from "./camera";
 import { commandes } from "./commandes";
 import { Controls } from "./input";
-import { animateLook, motionOf, onSkid, onStep, restLook, stridePhase, type FeetPose, type Look } from "./look";
+import { LOOK, animateLook, motionOf, onSkid, onStep, restLook, stridePhase, type FeetPose, type Look } from "./look";
+import { PLAYER } from "@cdj/visuels/plateformes";
+import { creerPersonnage } from "@cdj/visuels/plateformes/three";
+import { tenueDuJoueur } from "./tenueJoueur";
 import { BurstMesh, BurstPool, Shake } from "./fx";
 import { mountHud, type Objective } from "./hud";
 import { FixedStepper } from "./loop";
@@ -388,6 +391,8 @@ export interface JumpDebug {
   readonly banner: boolean;
   /** Lot JCG3 : l'état des sensations (dosage appliqué, série, temps figé ou ralenti, attente de l'arrivée, zoom) ; `null` avant leur chargement. */
   readonly sensations: ReturnType<Sensations["etat"]> | null;
+  /** Lot JCG7 : le look que porte ton Jumpy en course ; `null` avant son chargement et en production. */
+  readonly apparence: Record<string, string> | null;
   /** Lot JCG4 : le tutoriel d'arrivée (consigne montrée, statuts, appareil dessiné, écran de fin) ; `null` hors du tutoriel. */
   readonly tutoriel: { courante: string | null; statuts: Record<string, string>; appareil: string; faites: number; fin: boolean } | null;
   /** Les réglages en vigueur (modifiés en place par le panneau). */
@@ -857,10 +862,36 @@ const optionsAccueil: HomeOptions = {
   store,
   onChange: syncIfReady,
 };
+// Lot JCG7 : ce que le look lit (la campagne gardée, l'historique des défis du jour, le serveur s'il y a un compte) ; jamais en production (comme la campagne).
+const lookHote = CAMPAGNE
+  ? {
+      store,
+      jours: () => history.entries.map((r) => ({ date: r.date, medal: r.medal, best: r.best })),
+      serveur: serveurNiveaux(),
+      // Le personnage du jeu, prêté au menu, à l'écran Look et à la carte du déblocage : on y voit exactement celui de la course (`course-lookPortrait.ts`).
+      perso: {
+        creer: () => {
+          const personnage = creerPersonnage({ couleur: PLAYER, largeur: PLAYER_WIDTH / UNITS_PER_TILE, hauteur: PLAYER_HEIGHT / UNITS_PER_TILE });
+          return { personnage, tenue: tenueDuJoueur(personnage.groupe, PLAYER) };
+        },
+        animer: animateLook,
+        repos: restLook,
+        cligne: () => new Blink(),
+        etirement: LOOK.takeoff,
+        ecrasement: LOOK.landing,
+        largeur: PLAYER_WIDTH / UNITS_PER_TILE,
+        hauteur: PLAYER_HEIGHT / UNITS_PER_TILE,
+        course: (DEFAULT_JUMP_PARAMS.runSpeed * TICK_RATE) / UNITS_PER_TILE,
+        chute: (DEFAULT_JUMP_PARAMS.fallSpeed * TICK_RATE) / UNITS_PER_TILE,
+      },
+    }
+  : null;
+/** Lot JCG7 : les effets du look sont permis (« Réduire les effets » non coché, `?fx` ouvert). */
+const effetsDuLook = (): boolean => options.fx && !settings.reduceFx && levels.particles > 0;
 // Lot JCG5 : le menu principal (`menuMod`) prend la place de l'accueil (même interface `Home`) ; le personnage qui saute joue le son du saut (aperçu des effets, hors des compteurs).
 const home: Home | null = homeHere
   ? menuMod
-    ? menuMod.monterMenu({ ...optionsAccueil, variante: MENU_CRAZYGAMES ? "crazygames" : "dujour", onSaut: () => (audio.unlock(), audio.preview()), extras: menuDuJourMod ? menuDuJourMod.extrasDuJour(optionsAccueil) : null, campagne: CAMPAGNE ? { ouvrirAuDepart: options.campagneOuverte, toutOuvert: options.toutOuvert, jouer: (p) => location.assign(location.pathname + campagneHref(p, options)), serveur: serveurNiveaux() } : undefined })
+    ? menuMod.monterMenu({ ...optionsAccueil, variante: MENU_CRAZYGAMES ? "crazygames" : "dujour", onSaut: () => (audio.unlock(), audio.preview()), extras: menuDuJourMod ? menuDuJourMod.extrasDuJour(optionsAccueil) : null, campagne: CAMPAGNE ? { ouvrirAuDepart: options.campagneOuverte, toutOuvert: options.toutOuvert, jouer: (p) => location.assign(location.pathname + campagneHref(p, options)), serveur: serveurNiveaux() } : undefined, look: lookHote ? { hote: lookHote, reduit: () => !effetsDuLook(), onEquipe: (l) => lookJeu?.porter(l) } : undefined })
     : mountHome(optionsAccueil)
   : null;
 if (home && homeAtStart) {
@@ -1243,6 +1274,26 @@ refreshGhost();
 const ghostMesh = scene ? new GhostMesh(scene.world, OWN_GHOST_COLOR) : null;
 let firstGhost: Ghost | null = null;
 const firstGhostMesh = scene ? new GhostMesh(scene.world, FIRST_GHOST_COLOR) : null;
+// ——— Lot JCG7 : le look de Jumpy (`apparence/course-look*.ts`, docs/jump/look-lot-jcg7.md) : **affichage seul** (rien n'entre dans la simulation ni les rediffusions), **à la demande** et **jamais en production**
+// (comme la campagne). Le look de départ n'ajoute rien. « Réduire les effets » et `?fx=off` coupent ses effets. À l'arrivée (jour, campagne), un objet gagné s'affiche avec « L'essayer ».
+type LookJeuMod = typeof import("./apparence/course-lookJeu");
+let lookJeu: ReturnType<LookJeuMod["monterLookJeu"]> | null = null;
+if (lookHote && scene && !watching && !options.carnageDemo) {
+  const sc = scene;
+  void import("./apparence/course-lookJeu").then((m) => {
+    if (sc === scene) lookJeu = m.monterLookJeu({ scene: sc, hote: lookHote, largeur: PLAYER_WIDTH / UNITS_PER_TILE, hauteur: PLAYER_HEIGHT / UNITS_PER_TILE, effets: effetsDuLook });
+  });
+}
+/** Lot JCG7 : pose dans `zone` la carte des objets gagnés depuis le début du niveau (rien s'il n'y en a pas). */
+function deblocageDuLook(poser: (carte: HTMLElement) => void): void {
+  const ids = lookJeu?.nouveauxObjets() ?? [];
+  if (!lookHote || ids.length === 0) return;
+  void import("./apparence/course-lookDeblocage").then((m) => {
+    const c = m.carteDeblocage({ hote: lookHote, ids, reduit: () => !effetsDuLook(), onEquipe: (l) => lookJeu?.porter(l) });
+    if (c) poser(c.el);
+  });
+}
+
 // ——— Lot JCG6 : la campagne (`campagne/course-campagne.ts`) : les quatre fantômes des médailles (rejoués par la simulation, calés sur le chrono du joueur), les cibles, « Dépassé ! », l'arrivée. Ni classement, ni envoi, ni
 // historique : le niveau n'est pas celui du jour (`daily` nul), sa mémoire n'a pas de stockage (`DayMemory`) ; seule la progression est gardée, sous `jump:campagne`. Le choix du fantôme de la partie (G, bouton, pause) les montre ou les coupe.
 const campagneCtl = campagneMod && campagneNiveau && options.campagne
@@ -1261,6 +1312,7 @@ const campagneCtl = campagneMod && campagneNiveau && options.campagne
       medaille: (m) => dispatch([{ kind: "medaille", medal: m, ...centerOf(session.state.player), tick: eventTick, source: "jeu" }]),
       actif: () => gameReady && !menuOpen && !panelOpen && !homeOpen() && !watching && !carnage,
       serveur: serveurNiveaux(),
+      objetsGagnes: (zone) => deblocageDuLook((c) => zone.replaceChildren(c)),
     })
   : null;
 if (campagneCtl) ghostChoice = campagneCtl.voulus ? "mien" : "aucun"; // le choix des fantômes des médailles est celui de la campagne (gardé avec sa progression), pas `jump:fantome`
@@ -1712,6 +1764,7 @@ function dispatch(events: readonly GameEvent[]): void {
       else if (e.kind === "sautMural") tutoCompte.murs++;
     }
     sensations?.surEvenement(e); // lot JCG3 : la poussière en plus, la mort lisible (présentation seule)
+    lookJeu?.surEvenement(e); // lot JCG7 : la traînée, la mort et l'arrivée du look (présentation seule)
     const out = feelEvent(e, particles, colors, part < 1 && e.source !== "jeu" ? governedLevels(part) : levels);
     if (out.shake > 0) shake.start(out.shake, out.shakeDuration);
     if (out.vibrate !== null && !watching) vibrator.play(out.vibrate, performance.now());
@@ -1719,7 +1772,9 @@ function dispatch(events: readonly GameEvent[]): void {
     const amount = e.source === "jeu" ? levels.particles : levels.particles * part;
     if (e.kind === "mort" && amount > 0) {
       // Éclatement à la couleur du personnage : celui de la partie, ou le pool du carnage (héros et autres vies).
-      if (e.source === "jeu") burst.burst(e.x, -e.y, Math.max(1, Math.round(28 * amount)));
+      if (e.source === "jeu") {
+        if (!lookJeu?.remplaceMort()) burst.burst(e.x, -e.y, Math.max(1, Math.round(28 * amount)));
+      }
       else if (carnageBurst) carnageBurst.pool.burst(e.x, -e.y, Math.max(1, Math.round((e.source === "heros" ? 20 : 8) * amount)));
     }
     if (e.source !== "vie") {
@@ -1918,6 +1973,10 @@ function showFinish(): void {
     pendingMedal = null;
   }
   arrival.show(arrivalView());
+  deblocageDuLook((c) => {
+    document.getElementById("look-deblocage")?.remove();
+    document.querySelector("#arrival .arrivee__meilleur")?.after(c);
+  });
   syncMessage();
   // Lot P1 : le classement (jour : rang et top 10 après l'envoi ; archive : le classement figé de ce jour, rien n'est envoyé).
   refreshRank();
@@ -2507,6 +2566,9 @@ const info: JumpDebug = {
   },
   get sensations() {
     return sensations ? sensations.etat() : null;
+  },
+  get apparence() {
+    return lookJeu ? { ...lookJeu.look } : null;
   },
   get tutoriel() {
     return tuto ? { ...tuto.etat(), fin: tutoFin?.visible ?? false } : null;
@@ -3287,6 +3349,7 @@ function draw(alpha: number, dt: number): void {
   look = animateLook(look, dt, motionOf(b, session.params.runSpeed, session.params.fallSpeed), levels.body);
   const alive = sb.status !== ATTEMPT_DEAD;
   scene.setPlayer({ x, y, look, visible: alive, blink: blink.update(dt), squashAmount: levels.squash });
+  lookJeu?.image(dt, x, y, alive, vueDuChamp());
   scene.setWorld(sa, sb, alpha, clock);
   feelFrame(scene, sb, x, y, alive, dt, session.params.runSpeed);
   drawGhost(alpha);

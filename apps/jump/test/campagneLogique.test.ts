@@ -194,8 +194,9 @@ describe("morceaux à la demande", () => {
 });
 
 describe("sauvegarde du compte CrazyGames", () => {
-  it("ne suit que la progression de la campagne", () => {
+  it("ne suit que la progression de la campagne et le look (lot JCG7)", () => {
     expect(retenue("jump:campagne")).toBe(true);
+    expect(retenue("jump:look")).toBe(true);
     expect(retenue("jump:settings")).toBe(false);
     expect(retenue("jump:jour:2026-10-20")).toBe(false);
   });
@@ -214,5 +215,16 @@ describe("sauvegarde du compte CrazyGames", () => {
     expect(f.fantomes).toBe(false);
     expect(fusion("jump:campagne", "pas du json", "{}")).toBe("{}");
     expect(fusion("autre", "a", "b")).toBe("b");
+  });
+  it("fusion du look (lot JCG7) : le look du compte, sauf un choix de l'appareil en attente ; le plus de chutes ; les objets vus des deux côtés", () => {
+    const local = JSON.stringify({ v: 1, look: { corps: "menthe" }, chutes: 40, vus: ["menthe"], attente: false });
+    const compte = JSON.stringify({ v: 1, look: { corps: "ciel" }, chutes: 12, vus: ["ciel"], attente: false });
+    const f = JSON.parse(fusion("jump:look", local, compte)) as { look: { corps: string }; chutes: number; vus: string[] };
+    expect(f.look.corps).toBe("ciel");
+    expect(f.chutes).toBe(40);
+    expect(f.vus.sort()).toEqual(["ciel", "menthe"]);
+    const enAttente = JSON.parse(fusion("jump:look", JSON.stringify({ v: 1, look: { corps: "menthe" }, chutes: 1, vus: [], attente: true }), compte)) as { look: { corps: string } };
+    expect(enAttente.look.corps).toBe("menthe");
+    expect(fusion("jump:look", "pas du json", compte)).toBe(compte);
   });
 });

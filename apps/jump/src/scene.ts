@@ -43,6 +43,7 @@ import { SOLID_STENCIL } from "./actors";
 import { BurstMesh, type BurstPool } from "./fx";
 import type { Look } from "./look";
 import { artGeometry, creerPersonnage, creerPiques } from "@cdj/visuels/plateformes/three";
+import { tenueDuJoueur } from "./tenueJoueur";
 import type { Art } from "./artKit";
 import { buildDecorArt, keepouts, placeDecor, type DecorChunk } from "./decor";
 import { buildParallax, layerOffset, visibleLayers } from "./parallax";
@@ -163,6 +164,10 @@ export interface JumpScene {
   readonly frame: Frame;
   setView(x: number, y: number): void;
   setPlayer(pose: PlayerPose): void;
+  /** Lot JCG7 — le look (affichage seul) : l'accroche d'un accessoire du personnage (chapeau, yeux dessinés), sa teinte (corps, pieds, traînée de vitesse) et ses yeux de base. Sans appel, rien ne change. */
+  readonly accessoireJoueur: Group;
+  teinterJoueur(couleur: number | null): void;
+  yeuxDeBase(visibles: boolean): void;
   /** Le niveau dans l'état de l'essai : scies (interpolées entre `prev` et `state`), blocs friables, ressorts. `clock` : secondes. */
   setWorld(prev: Readonly<AttemptState>, state: Readonly<AttemptState>, alpha: number, clock: number): void;
   /** Lot 8 : traînée à pleine vitesse (coins haut-gauche en tuiles, y vers le bas, et opacité). */
@@ -471,6 +476,8 @@ export function createScene(canvasParent: HTMLElement, level: Level, theme: Them
   const player = personnage.groupe;
   player.position.z = 0.2;
   world.add(player);
+  // Lot JCG7 : la tenue (corps, pieds, yeux de base), la même que celle du personnage du menu et de l'écran Look (`tenueJoueur.ts`) ; sans look, rien ne change.
+  const tenue = tenueDuJoueur(player, palette.player);
 
   // ——— Lot 8 : traînée à pleine vitesse, quelques carrés pâles (un matériau chacun pour son opacité ; pool fixe) ———
   const trailMeshes: Mesh[] = [];
@@ -691,6 +698,14 @@ export function createScene(canvasParent: HTMLElement, level: Level, theme: Them
       viewX = x;
       viewY = y;
       place();
+    },
+    accessoireJoueur: personnage.accessoire,
+    teinterJoueur(teinte) {
+      tenue.teinter(teinte);
+      for (const t of trailMeshes) (t.material as MeshBasicMaterial).color.setHex(teinte ?? palette.player); // null : la couleur de départ
+    },
+    yeuxDeBase(visibles) {
+      tenue.yeuxDeBase(visibles);
     },
     setPlayer(pose) {
       player.visible = pose.visible !== false;

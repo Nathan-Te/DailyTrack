@@ -63,6 +63,8 @@ export const CODES_ERREUR = {
   not_finished: { status: 422, sens: "La rediffusion, rejouée par le serveur, n'arrive pas au bout (ligne d'arrivée, fin du niveau)." },
   replay_copy: { status: 409, sens: "DailyTrack et DailyJump, classement du jour (lot R9) : les entrées de la rediffusion sont identiques à celles de l'auteur du niveau ou d'une course déjà classée d'un autre joueur ce jour-là (une copie)." },
   campaign_ghost_copy: { status: 409, sens: "Campagne de DailyTrack (lot PCG2) et de DailyJump (lot PJ1) : la course ou la partie envoyée a les mêmes commandes qu'un fantôme de médaille (ou, à Track, que la course du pilote du circuit), sur presque tous les pas (ces rediffusions sont publiques : une copie)." },
+  invalid_look: { status: 400, sens: "DailyJump, look (lot JCG7) : le look envoyé n'a pas ses six catégories, ou un objet n'est pas de sa catégorie." },
+  look_locked: { status: 403, sens: "DailyJump, look (lot JCG7) : un objet du look n'est pas gagné (le serveur recalcule ce qui l'est depuis les parties du joueur)." },
   no_ghost: { status: 404, sens: "Pas de fantôme à rendre : personne de classé, pas de temps pour ce joueur, ou personne devant lui." },
   invalid_kind: { status: 400, sens: "DailyTrack : fantôme demandé avec un `kind` autre que first ou ahead." },
 
