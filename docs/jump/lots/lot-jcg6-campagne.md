@@ -57,6 +57,7 @@ Règles et mécanismes : [`docs/jump/campagne-lot-jcg6.md`](../campagne-lot-jcg6
 ## Poids à la demande (gzip ; rien au premier chargement hors câblage)
 - Premier chargement `jump.jsCss` : 391 142 → **394 253 o** (+3 111 : câblage de `main.ts`, du menu et des adresses ; plafond 402 000, marge 7 747 ; la colonne « mesuré » de `budgets.md` n'est pas retouchée : la règle de `budgets.test.ts` exigerait alors un plafond relevé à 414 Ko, décision de Nathan).
 - Registre 3,6 Ko, panneau 3,5 Ko + 2 Ko de feuille, logique 1 Ko, textes 2,2 Ko, simulation de la campagne 1,8 Ko, niveau en cours 2,4 Ko + 1,3 Ko de feuille.
+- **Ligne `jump.campagne`** (posée au lot PCG5 sur une estimation de 23 Ko) : **mesurée 85 853 o** (les 5 mondes additionnés ; un joueur n'en charge qu'un) ; plafond ajusté de 26 à **95 Ko** (règle : mesure + 10 %), écrit dans « Relèvements » de `budgets.md` — **à confirmer par Nathan**.
 - **Un monde à la fois** : niveaux 9,2 à 12,2 Ko, fantômes 3,2 à 3,6 Ko (ouvrir le monde 5 : ≈ 16 Ko). Captures : 40 × 6,5 Ko (261 Ko en tout), chargées affichées. Tous les morceaux sont nommés `course-campagne-…` (`mesureJump` les compte « à la demande »).
 
 ## Captures
