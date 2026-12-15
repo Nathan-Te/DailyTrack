@@ -50,7 +50,14 @@ import {
   empreinte,
   ressemblance,
   enchainementsCommuns,
+  rythmeDuJour,
+  sautsLongs,
+  TENTATIVES_24,
+  GENERATOR_TECHNIQUES,
+  techniciteCircuit,
+  ReplayPlayer,
 } from "@cdj/sim";
+import { readFileSync, writeFileSync } from "node:fs";
 
 // `npm run measure:generator` : mesure le générateur de circuits (lot 12). À relancer après toute règle de
 // générateur, toute modification du pilote ou de la physique : « toute règle de générateur se valide par ce script
@@ -62,6 +69,7 @@ import {
 // Lot 34 : `GENERATOR` (version imposée aux sections 1 et 2, la dernière par défaut, quelle que soit la date), `COMPARE` (« 15,16 » : versions
 // comparées par la section 3 et la section 2), `TRAP_DAYS` (60) et `TRAP_THEME_DAYS` (12) : dates de la section 3 (à partir de `FROM`).
 // Lot 48 : section 4 (herbe de course), à la fin ; `HERBE=1` ne lance qu'elle (≈ 20 s).
+// Lot TC1 : section 6 (séquences techniques, v23 contre v24) ; `TECHNIQUES=1` ne lance qu'elle (200 jours par version, ≈ 10 min par version ; voir la section).
 
 const DAYS = Number(process.env.DAYS ?? (process.env.FAST ? 20 : 60));
 const VALIDATION_DAYS = Number(process.env.VALIDATION_DAYS ?? (process.env.FAST ? 6 : 12));
@@ -264,6 +272,125 @@ function sectionIdentite() {
 }
 if (process.env.IDENTITE) {
   sectionIdentite();
+  process.exit(0);
+}
+
+// --- 6. Lot TC1 : des séquences plus techniques, moins de sauts à fond (v23 → v24) ----------------------------------------------
+// Les mêmes `TC1_DAYS` jours (200 par défaut, à partir de `TC1_FROM`, 2027-01-01 : une date fixe, loin du registre), générés par chaque version de `TC1_COMPARE` (« 23,24 ») imposée.
+// Par circuit : le pilote d'auteur (meilleure course sans la coupe, comme la section 1) donne la part du temps à plein gaz et au-delà de la pointe du plat, les freinages et les
+// moments de choix ; le tracé donne les sauts longs (`sautsLongs`), la technicité (`techniciteCircuit`) et les transitions courtes (un virage entre deux figures) ; la durée est le
+// temps de l'auteur ; la vitesse moyenne, la longueur de l'axe sur ce temps. `TC1_JSON=<fichier>` écrit les lignes (une version par processus : deux en parallèle, plus vite) ;
+// `TC1_TABLE=a.json,b.json` relit ces fichiers et imprime le tableau avant / après.
+interface LigneTC1 {
+  date: string;
+  g: number;
+  theme: string;
+  rythme: string;
+  fallback: boolean;
+  attempt: number;
+  genMs: number;
+  authorMs: number;
+  plein: number;
+  /** Part du temps à pleine vitesse : au moins `PLEINE_VITESSE` de la pointe du plat (vitesse réelle de la voiture, rejouée). */
+  pleine: number;
+  pointe: number;
+  longs: number;
+  vitesse: number;
+  freinages: number;
+  technicite: number;
+  choix: number;
+  transitions: number;
+  sequences: number;
+}
+/** « Pleine vitesse » : 95 % de la pointe du plat (48 m/s), soit 45,6 m/s ; la vitesse moyenne d'un circuit v23 est de 44 m/s. */
+const PLEINE_VITESSE = 0.95;
+function partPleineVitesse(track: Parameters<typeof createRace>[0], replay: ConstructorParameters<typeof ReplayPlayer>[0]): number {
+  const race = createRace(track);
+  const player = new ReplayPlayer(replay);
+  const seuil2 = (PLEINE_VITESSE * DEFAULT_CAR_PARAMS.maxSpeed) ** 2;
+  let ticks = 0;
+  let pleins = 0;
+  while (!player.done && race.finishMs < 0) {
+    stepRace(race, player.next());
+    ticks++;
+    if (race.car.vx * race.car.vx + race.car.vz * race.car.vz >= seuil2) pleins++;
+  }
+  return ticks ? pleins / ticks : 0;
+}
+function lignesTC1(g: number): LigneTC1[] {
+  const [ty = 2027, tm = 1, td = 1] = (process.env.TC1_FROM ?? "2027-01-01").split("-").map(Number);
+  const debut = daysFromCivil(ty, tm, td);
+  const n = Number(process.env.TC1_DAYS ?? 200);
+  const out: LigneTC1[] = [];
+  for (let i = 0; i < n; i++) {
+    const d = debut + i;
+    const t0 = performance.now();
+    const c = dailyCircuit(d, 0, null, g);
+    const genMs = performance.now() - t0;
+    const p = c.fallback ? null : bestPilotRun(c.track);
+    const longueur = c.track.blocks.reduce((sum, b) => sum + blockLength(b), 0);
+    let transitions = 0;
+    // Une liaison qui tourne entre deux figures (v24 : `PlacedFigure.liaison`, les blocs posés devant la figure).
+    for (const f of c.figures) if (f.liaison && c.track.blocks.slice(f.from, f.from + f.liaison).some((b) => isCurve(b.kind))) transitions++;
+    out.push({
+      date: c.date,
+      g,
+      theme: c.theme,
+      rythme: rythmeDuJour(d, g, c.theme) ?? "—",
+      fallback: c.fallback,
+      attempt: c.attempt,
+      genMs,
+      authorMs: c.authorMs,
+      plein: p ? p.fullThrottleTicks / p.ticks : 0,
+      pleine: p ? partPleineVitesse(c.track, p.replay) : 0,
+      pointe: p ? p.fastTicks / p.ticks : 0,
+      longs: sautsLongs(c.track).length,
+      vitesse: longueur / (c.authorMs / 1000),
+      freinages: p?.brakeEvents ?? 0,
+      technicite: techniciteCircuit(c.track),
+      choix: p ? choiceMoments(c.track, p).total : 0,
+      transitions,
+      sequences: c.figures.filter((f) => figureByName(f.name)?.enchainement).length,
+    });
+    if ((i + 1) % 25 === 0) console.error(`v${g} : ${i + 1}/${n}`);
+  }
+  return out;
+}
+function tableauTC1(parVersion: LigneTC1[][]) {
+  const vs = parVersion.map((l) => l[0]!.g);
+  const ligne = (nom: string, f: (l: LigneTC1[]) => string) => console.log(`| ${nom} | ${parVersion.map(f).join(" | ")} |`);
+  const m = (k: keyof LigneTC1) => (l: LigneTC1[]) => mean(l.map((r) => r[k] as number));
+  console.log(`\n## Lot TC1 : ${parVersion[0]!.length} jours à partir du ${parVersion[0]![0]!.date}, ${vs.map((g) => `v${g}`).join(" contre ")}\n`);
+  console.log(`| mesure | ${vs.map((g) => `v${g}`).join(" | ")} |`);
+  console.log(`|---|${vs.map(() => "---").join("|")}|`);
+  ligne(`temps à pleine vitesse (≥ ${Math.round(PLEINE_VITESSE * 100)} % de la pointe du plat, part)`, (l) => (l[0]!.pleine === undefined ? "—" : `${(100 * m("pleine")(l)).toFixed(1)} %`));
+  ligne("temps à plein gaz (part)", (l) => `${(100 * m("plein")(l)).toFixed(1)} %`);
+  ligne("temps au-delà de la pointe du plat (part)", (l) => `${(100 * m("pointe")(l)).toFixed(1)} %`);
+  ligne("sauts longs par circuit (moyenne · circuits qui en ont · max)", (l) => `${m("longs")(l).toFixed(2)} · ${pct(l.filter((r) => r.longs > 0).length, l.length)} · ${Math.max(...l.map((r) => r.longs))}`);
+  ligne("vitesse moyenne (m/s)", (l) => m("vitesse")(l).toFixed(1));
+  ligne("freinages du pilote", (l) => m("freinages")(l).toFixed(1));
+  ligne("technicité", (l) => m("technicite")(l).toFixed(1));
+  ligne("moments de choix", (l) => m("choix")(l).toFixed(1));
+  ligne("durée de l'auteur (moyenne · min · max)", (l) => `${sec(m("authorMs")(l))} s · ${sec(Math.min(...l.map((r) => r.authorMs)))} · ${sec(Math.max(...l.map((r) => r.authorMs)))}`);
+  ligne("transitions courtes (virage entre deux figures)", (l) => m("transitions")(l).toFixed(2));
+  ligne("séquences techniques par circuit", (l) => m("sequences")(l).toFixed(2));
+  ligne("rythmes (technique · rapide · mixte · vertical · aérien)", (l) => ["technique", "rapide", "mixte", "vertical", "aerien"].map((r) => l.filter((x) => x.rythme === r).length).join(" · "));
+  ligne("circuits de secours", (l) => String(l.filter((r) => r.fallback).length));
+  ligne("circuits du repli (tentatives de la v23, v24 seulement)", (l) => (l[0]!.g >= GENERATOR_TECHNIQUES ? String(l.filter((r) => !r.fallback && r.attempt >= TENTATIVES_24).length) : "—"));
+  ligne("tentative retenue (moyenne · max)", (l) => `${m("attempt")(l).toFixed(1)} · ${Math.max(...l.map((r) => r.attempt))}`);
+  ligne("génération (moyenne · pire, ms)", (l) => `${m("genMs")(l).toFixed(0)} · ${Math.max(...l.map((r) => r.genMs)).toFixed(0)}`);
+  console.log(`\nPar thème, durée moyenne de l'auteur et sauts longs :`);
+  for (const t of THEME_NAMES) console.log(`- ${t} : ${parVersion.map((l) => { const x = l.filter((r) => r.theme === t); return `v${x[0]?.g ?? "?"} ${sec(mean(x.map((r) => r.authorMs)))} s, ${mean(x.map((r) => r.longs)).toFixed(2)} saut long, technicité ${mean(x.map((r) => r.technicite)).toFixed(1)} (${x.length} j.)`; }).join(" → ")}`);
+  console.log(`\nPar rythme (v${vs[vs.length - 1]}) : ${["technique", "rapide", "mixte", "vertical", "aerien"].map((r) => { const x = parVersion[parVersion.length - 1]!.filter((l) => l.rythme === r); return `${r} : plein gaz ${(100 * mean(x.map((l) => l.plein))).toFixed(0)} %, technicité ${mean(x.map((l) => l.technicite)).toFixed(1)}, sauts longs ${mean(x.map((l) => l.longs)).toFixed(2)}`; }).join(" · ")}`);
+}
+if (process.env.TC1_TABLE) {
+  tableauTC1(process.env.TC1_TABLE.split(",").map((f) => JSON.parse(readFileSync(f, "utf8")) as LigneTC1[]));
+  process.exit(0);
+}
+if (process.env.TECHNIQUES) {
+  const parVersion = (process.env.TC1_COMPARE ?? "23,24").split(",").map(Number).map(lignesTC1);
+  if (process.env.TC1_JSON) writeFileSync(process.env.TC1_JSON, JSON.stringify(parVersion.flat()));
+  tableauTC1(parVersion);
   process.exit(0);
 }
 

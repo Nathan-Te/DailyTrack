@@ -3,7 +3,6 @@ import {
   AUTHOR_MAX_MS,
   AUTHOR_MIN_MS,
   FIGURES_LOT58,
-  GENERATOR_VERSION,
   SALON_SEED_BASE,
   TECHNICITE_MAX,
   THEMES,
@@ -70,11 +69,11 @@ export function suiteGrammaire(THEMES_DU_FICHIER: readonly ThemeName[]) {
   const DAYS = themeDays23(PER_THEME);
   describe(`lot 57b : générateur v23, soixante circuits par thème (${THEMES_DU_FICHIER.join(", ")})`, () => {
     for (const theme of THEMES_DU_FICHIER) {
-      it(`${theme} : ${PER_THEME} circuits validés par le pilote dans la fenêtre 30–40 s, or sous 45 s, aucun circuit de secours, identifiant -g${GENERATOR_VERSION}, règles d'équité et de variété tenues`, () => {
+      it(`${theme} : ${PER_THEME} circuits validés par le pilote dans la fenêtre 30–40 s, or sous 45 s, aucun circuit de secours, identifiant -g${V23}, règles d'équité et de variété tenues`, () => {
         for (const day of DAYS.get(theme)!) {
           const c = circuit23(day);
           expect(c.fallback, formatDay(day)).toBe(false);
-          expect(c.track.id).toBe(`jour-${formatDay(day)}-g${GENERATOR_VERSION}`);
+          expect(c.track.id).toBe(`jour-${formatDay(day)}-g${V23}`);
           expect(c.authorMs, formatDay(day)).toBeGreaterThanOrEqual(AUTHOR_MIN_MS);
           expect(c.authorMs, formatDay(day)).toBeLessThanOrEqual(AUTHOR_MAX_MS);
           expect(c.medals.gold, formatDay(day)).toBeLessThanOrEqual(45_000);

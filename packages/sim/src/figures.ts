@@ -1,5 +1,6 @@
 import { GRAMMAIRE_LOT57, REMPLACANTS_LOT57B } from "./grammaire";
 import { reach, transition } from "./figuresOutils";
+import { FIGURES_TC1 } from "./figuresTechniques";
 import { exitDelta, parseTokenLu, type BlockSurface, type WidthLetter } from "./track";
 
 // Lot 57b : `transition` et `reach` vivent dans `figuresOutils.ts` (la grammaire des sauts les lit, et `figures.ts` lit la grammaire : pas d'import circulaire).
@@ -76,6 +77,8 @@ export interface Figure {
   technicite?: number;
   /** Lot 57b : tous les blocs de la figure sont protégés des retouches du circuit fini (comme une famille du lot 58), pas seulement ses blocs spéciaux. */
   blindee?: boolean;
+  /** Lot TC1 (v24) : une séquence technique (figuresTechniques.ts) — l'étiquette `enchainement` des poids de la v24. */
+  enchainement?: boolean;
   build(c: FigureContext): string[] | null;
 }
 
@@ -936,6 +939,8 @@ export const FIGURES: readonly Figure[] = [
   // Lot 57b (générateur v23) : les sauts et les transitions de la grammaire (grammaire.ts) sont des figures.
   ...GRAMMAIRE_LOT57,
   ...REMPLACANTS_LOT57B,
+  // Lot TC1 (générateur v24) : les séquences techniques (figuresTechniques.ts).
+  ...FIGURES_TC1,
 ];
 
 export const FIGURE_NAMES: readonly string[] = FIGURES.map((f) => f.name);
@@ -943,6 +948,8 @@ export const FIGURE_NAMES: readonly string[] = FIGURES.map((f) => f.name);
 export const FIGURES_LOT49: readonly string[] = FIGURES.filter((f) => f.since === 18).map((f) => f.name);
 /** Lot 58 : les familles de blocs nouveaux (générateur v22). */
 export const FIGURES_LOT58: readonly string[] = FIGURES.filter((f) => f.bloc).map((f) => f.name);
+/** Lot TC1 : les séquences techniques (générateur v24) ; chacune a son scénario `?scenario=figure-<nom>`, et `?scenario=techniques` les enchaîne. */
+export const FIGURES_TC1_NOMS: readonly string[] = FIGURES.filter((f) => f.enchainement).map((f) => f.name);
 const BY_NAME = new Map(FIGURES.map((f) => [f.name, f] as const));
 export const figureByName = (name: string | null | undefined): Figure | null => (name ? (BY_NAME.get(name) ?? null) : null);
 

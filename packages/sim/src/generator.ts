@@ -10,11 +10,11 @@ import { CAMPAGNE_SEED_BASE, SALON_SEED_BASE } from "./salon";
 import { medalsFor, type Medals } from "./medals";
 import { MAX_BRAKING_ADD, secureBraking } from "./braking";
 import { MAX_TIGHT, maxTightOf, themeAncien, themeByName, themeForDay, type PaletteName, type Signature, type Theme, type ThemeName } from "./themes";
-import { FICHES_V21, GENERATOR_GRAMMAIRE, POIDS_RYTHME, themeOfVersion, type Etiquette, type Poids } from "./themesVersion";
+import { FICHES_V21, GENERATOR_GRAMMAIRE, GENERATOR_TECHNIQUES, POIDS_RYTHME, POIDS_RYTHME_V24, POIDS_V24, themeOfVersion, type Etiquette, type Poids } from "./themesVersion";
 import { GENERATOR_RYTHMES, rythmeDuJour, type Rythme } from "./rythmes";
 import { motifsBoostSerre } from "./variete";
 import { classerSauts, combinaison, sautDansLAxe } from "./sautsClasse";
-import { sautsDansLAxe, technicite } from "./technicite";
+import { sautsDansLAxe, sautsLongsDeLaFigure, sautsLongsDesBlocs, technicite } from "./technicite";
 import { FIGURES, buildFigure, estimateSeconds, minTightTurns, figureByName, figureSeconds, hillRise, surfaceMod, transition, widthAfter, withMod, type Figure, type FigureCategory } from "./figures";
 import { FX_CRUISE, FX_FRAGILE, FX_NO_BRAKE, FX_NO_STEER, FX_RESET, blockCells, cellKey, curveSize, exitDelta, isCurve, isWide, parseTokenLu, parseTrack, turnsLeft, type BlockSurface, type Dir, type Track, type WidthLetter } from "./track";
 
@@ -54,10 +54,17 @@ export const MAX_ATTEMPTS_SAC = 120;
 export const MAX_ATTEMPTS_23 = 360;
 /** Lot 57b (v23) : les dernières tentatives d'un jour ne tiennent plus les règles de variété des sauts (un circuit un peu moins varié vaut mieux que le circuit de secours : mesuré, un Nuit sur 480 y arrivait). */
 const TENTATIVES_LIBRES = 210;
-const maxAttempts = (generator: number): number => (generator >= GENERATOR_GRAMMAIRE ? MAX_ATTEMPTS_23 : generator >= GENERATOR_SAC_THEMES ? MAX_ATTEMPTS_SAC : MAX_ATTEMPTS);
+const maxAttempts = (generator: number): number => (generator >= GENERATOR_TECHNIQUES ? TENTATIVES_24 + MAX_ATTEMPTS_23 : generator >= GENERATOR_GRAMMAIRE ? MAX_ATTEMPTS_23 : generator >= GENERATOR_SAC_THEMES ? MAX_ATTEMPTS_SAC : MAX_ATTEMPTS);
+/**
+ * Lot TC1 (v24) — **le repli** : les `TENTATIVES_24` premières tentatives d'un jour suivent les règles de la v24 ; au-delà, la tentative `TENTATIVES_24 + k` est la tentative `k` de la
+ * v23 (mêmes règles, même graine, même circuit ; l'identifiant reste celui de la v24). Un jour qui ne trouve aucun circuit avec les séquences techniques (mesuré : quelques jours de
+ * Nuit, de Banquise et de Campagne, où les figures imposées remplissent déjà la fenêtre de durée) retrouve ainsi celui que la v23 lui aurait donné, jamais le circuit de secours.
+ * 130 : mesuré sur 365 jours (2029), le pire jour coûte 2,7 s de génération (4,4 s à 180, 2,1 s en v23) pour 20 jours au repli (4 à 180) ; la moyenne baisse aussi (548 ms contre 556).
+ */
+export const TENTATIVES_24 = 130;
 /**
  * Vitesse que le pilote doit dépasser au moins une fois (lot 15) : 30 % au-dessus de la pointe du plat. Un circuit sans
- * portion rapide (descente, turbos, grande courbe prise à fond) est refusé, graine voisine.
+ * portion rapide (descente, turbos, grande courbe prise à fond) est refusé, graine voisine. Lot TC1 (v24) : sauf un jour technique.
  */
 export const FAST_PEAK = DEFAULT_CAR_PARAMS.maxSpeed * 1.3;
 
@@ -105,6 +112,8 @@ export interface Limites {
   serres: (theme: Theme) => number;
   sautsAxe: number;
   technicite: number;
+  /** Lot TC1 (v24) : sauts longs par circuit (`MAX_SAUTS_LONGS`). */
+  sautsLongs: number;
   points: number;
   estimeMin: number;
   estimeMax: number;
@@ -127,6 +136,7 @@ export function limites(f: FormatCircuit = FORMAT_JOUR): Limites {
     serres: e === 1 ? maxTightOf : (theme) => plus(maxTightOf(theme)),
     sautsAxe: plus(MAX_SAUTS_AXE),
     technicite: plus(TECHNICITE_MAX),
+    sautsLongs: plus(MAX_SAUTS_LONGS),
     points: plus(2),
     estimeMin: f.piloteMin / 1000,
     estimeMax: f.piloteMax === AUTHOR_MAX_MS ? ESTIMATE_MAX : (f.piloteMax / 1000) * 1.1,
@@ -262,6 +272,8 @@ export interface PlacedFigure {
   left: boolean;
   from: number;
   to: number;
+  /** Lot TC1 (v24) : les blocs de liaison posés devant la figure (comptés dans `[from, to)`), quand il y en a. */
+  liaison?: number;
 }
 
 export interface Composition {
@@ -298,6 +310,23 @@ interface Tour23 {
 const MAX_SAUTS_AXE = 1;
 /** Lot 57b (v23) : le budget de technicité d'un circuit — la somme des gestes que ses sauts et ses transitions demandent (`technicite`, technicite.ts). Mesuré : voir le README du lot 57b. */
 export const TECHNICITE_MAX = 8;
+/**
+ * Lot TC1 (v24) — **le plafond des sauts longs** (`sautsLongs`, technicite.ts : deux cellules de vide, une fenêtre au-delà de 45 m/s, ou une poussée juste avant) : au plus un par
+ * circuit, aucun un jour technique — hors de ceux que le thème impose (signature, vedette, famille de blocs, figure exigée : ils comptent, mais ne sont jamais refusés).
+ */
+export const MAX_SAUTS_LONGS = 1;
+/** Lot TC1 (v24) : virages serrés permis en plus du plafond du thème (`maxTightOf`), selon le rythme du jour : trois un jour technique, un les autres jours. */
+export const SERRES_EN_PLUS_24: Readonly<Record<Rythme, number>> = { technique: 3, rapide: 1, mixte: 1, vertical: 1, aerien: 1 };
+/**
+ * Lot TC1 (v24) : secondes ajoutées à l'estimation (`estimateSeconds`) pour chaque virage serré. L'estimation compte 0,9 s par virage serré, mais le pilote perd du temps à freiner
+ * avant et à relancer après : mesuré sur 368 compositions de la v24 (30 jours), le pilote dépassait l'estimation de 1,8 s en moyenne (0,4 s en v23), l'écart croissant de 0,4 à
+ * 0,7 s par virage serré. Sans cette correction, la plupart des tentatives d'un jour technique passaient l'estimation puis sortaient trop longues au pilote (le plus cher).
+ */
+export const PENALITE_SERRE_24 = 0.65;
+/** Durée estimée d'une figure pour la version `g` (v24 : avec la pénalité de ses virages serrés). */
+const secondesFigure = (f: Figure, g: number) => figureSeconds(f) + (g >= GENERATOR_TECHNIQUES ? PENALITE_SERRE_24 * minTightTurns(f) : 0);
+/** Durée estimée d'un circuit pour la version `g` (v24 : avec la pénalité de ses virages serrés). */
+export const estimationCircuit = (tokens: readonly string[], g: number) => estimateSeconds(tokens) + (g >= GENERATOR_TECHNIQUES ? PENALITE_SERRE_24 * tightCount(tokens) : 0);
 
 /**
  * Lot 57b (v23) — **les règles de variété des sauts**, sur une suite de blocs (un circuit fini, ou en cours de pose) : `null` si elles sont tenues, sinon la faute — plus d'un saut
@@ -339,6 +368,9 @@ function etiquettes(f: Figure): Etiquette[] {
   if (f.relief) out.push("relief");
   if (f.banked) out.push("banked");
   if (f.turbo) out.push("turbo");
+  // Lot TC1 (v24) : seules les tables de la v24 regardent ces deux étiquettes (les versions d'avant n'en ont pas : leurs poids ne changent pas).
+  if (f.enchainement) out.push("enchainement");
+  if (sautsLongsDeLaFigure(f).max > 0) out.push("sautLong");
   return out;
 }
 /** Le multiplicateur d'une figure (lot V2, v21) : le produit des poids de ses étiquettes, pour chaque table donnée (rythme, biome). */
@@ -385,7 +417,7 @@ const BRAKING_SHORT = 6;
 const isFast = (f: Figure) => f.category === "rapide" || !!f.turbo;
 
 /** Figures d'un circuit, dans le désordre : signature, relief, saut, cuve, portion rapide, techniques, puis le reste au poids. */
-function selectFigures(rng: Rng, theme: Theme, day: number, count: number, wants: { jump: boolean; cuve: boolean }, budget: number, generator: number, vedette: string | null, poids?: readonly Poids[], sansMotif = false, sansFreinage = false, blocs?: readonly string[], tourBloc?: string, gram?: Tour23, regles23 = false, avecTransition = true, lim: Limites = limites()): Figure[] | null {
+function selectFigures(rng: Rng, theme: Theme, day: number, count: number, wants: { jump: boolean; cuve: boolean }, budget: number, generator: number, vedette: string | null, poids?: readonly Poids[], sansMotif = false, sansFreinage = false, blocs?: readonly string[], tourBloc?: string, gram?: Tour23, regles23 = false, avecTransition = true, lim: Limites = limites(), capLongs: number | null = null, sequences = 0, sansRapide = false): Figure[] | null {
   const banned = new Set(theme.figures.ban);
   const signature = figureByName(SIGNATURE_FIGURE[theme.signature])!;
   const chosen: Figure[] = [signature];
@@ -408,6 +440,8 @@ function selectFigures(rng: Rng, theme: Theme, day: number, count: number, wants
   // Lot 57b (v23) : ce que les figures déjà choisies posent de sauts « droite → tremplin → axe » (au moins) et de technicité (la signature comprise).
   let axeMin = sautsDansLAxe(signature).min;
   let technicitePosee = technicite(signature);
+  // Lot TC1 (v24) : les sauts longs que les figures déjà choisies posent au moins (la signature comprise).
+  let longsMin = sautsLongsDeLaFigure(signature).min;
   const allowed = (f: Figure, optimiste = false) =>
     !names.has(f.name) &&
     // Lot 57b (v23) : les sauts de la grammaire ont leur place à part (un de plus que les deux permis) : un thème dont la signature et la vedette sont des sauts n'en aurait plus.
@@ -419,7 +453,9 @@ function selectFigures(rng: Rng, theme: Theme, day: number, count: number, wants
     // Lot 57b (v23) : au plus un saut « droite → tremplin → axe » par circuit et le budget de technicité. Les figures déjà choisies comptent au mieux (leur variante sans tel saut suffit :
     // la pose choisit celle-là, `fauteSauts` avec sa réserve) ; le tirage libre compte au pire (une figure qui peut poser un tel saut en pose un), sauf la signature, la vedette et la
     // famille de blocs (`optimiste`), que le thème impose.
-    (!regles23 || (axeMin + (optimiste ? sautsDansLAxe(f).min : sautsDansLAxe(f).max) <= lim.sautsAxe && technicitePosee + technicite(f) <= lim.technicite));
+    (!regles23 || (axeMin + (optimiste ? sautsDansLAxe(f).min : sautsDansLAxe(f).max) <= lim.sautsAxe && technicitePosee + technicite(f) <= lim.technicite)) &&
+    // Lot TC1 (v24) : le plafond des sauts longs, compté au pire pour le tirage libre ; une figure que le thème impose (`optimiste`) n'est jamais refusée pour lui.
+    (capLongs === null || optimiste || sautsLongsDeLaFigure(f).max === 0 || longsMin + sautsLongsDeLaFigure(f).max <= capLongs);
   const pick = (pred: (f: Figure) => boolean, from = pool, optimiste = false): Figure | null => {
     const list = from.filter((f) => allowed(f, optimiste) && pred(f));
     if (list.length === 0) return null;
@@ -435,6 +471,7 @@ function selectFigures(rng: Rng, theme: Theme, day: number, count: number, wants
     if (!f) return false;
     axeMin += sautsDansLAxe(f).min;
     technicitePosee += technicite(f);
+    longsMin += sautsLongsDeLaFigure(f).min;
     chosen.push(f);
     names.add(f.name);
     return true;
@@ -483,30 +520,43 @@ function selectFigures(rng: Rng, theme: Theme, day: number, count: number, wants
   if (generator >= 18 && !sansFreinage && !chosen.some((f) => f.braking) && !chosen.some(isFast)) add(pick((f) => !!f.braking && isFast(f))) || add(pick((f) => !!f.braking && isFast(f), rested));
   // Lot V2 (v21) : un jour vertical ou aérien n'exige pas de freinage franc derrière une poussée (la descente, le saut font son moment fort) ; la portion rapide reste exigée.
   while (!sansFreinage && chosen.filter((f) => f.braking).length < MIN_BRAKING) if (!add(pick((f) => !!f.braking)) && !add(pick((f) => !!f.braking, rested))) return null;
-  if (!chosen.some(isFast) && !add(pick(isFast)) && !add(pick(isFast, rested))) return null;
+  // Lot TC1 (v24) : un jour technique n'exige pas de portion rapide (`sansRapide`, ni la pointe du pilote : `FAST_PEAK`, generateCircuit).
+  if (!sansRapide && !chosen.some(isFast) && !add(pick(isFast)) && !add(pick(isFast, rested))) return null;
   // Lot 57b (v23) : une transition de la grammaire, à son tour (`Tour23`), trois tirages sur quatre sur les tentatives qui exigent aussi une famille de blocs, un sur deux ensuite (`avecTransition` : le tirage retenu est le plus court, la transition ne reste donc que si le circuit
   // tient dans le budget de durée) : elle tient lieu d'une technique (et du dénivelé quand elle en fait assez) ; si aucune ne tient, ou ne se pose, le circuit s'en passe.
   if (gram && (avecTransition || gram.allege || !chosen.some((f) => f.bloc || f.grammaire))) {
     const transG = FIGURES.filter((f) => duThemeG(f) && !f.jump && !!theme.figures.transitions?.includes(f.name));
     if (transG.length > 0 && !chosen.some((f) => f.grammaire && !f.jump) && !add(pick((f) => f.name === gram.transition, transG))) add(pick(() => true, transG));
   }
+  // Lot TC1 (v24) : une séquence technique (figuresTechniques.ts), un tirage sur deux à la place de la transition de la grammaire (`sequences`) — tirée au poids parmi celles du jour,
+  // sinon parmi celles au repos ; elle tient lieu d'une technique (sa catégorie). Mesuré : tirées au poids seulement, elles n'étaient que dans 18 compositions sur 405 (les techniques
+  // exigées étaient déjà là : transition de la grammaire, vedette, figure exigée du thème) ; exigées en plus de la transition, l'estimation médiane montait de 45 à 52 s. Si aucune ne
+  // tient (plafonds), le circuit s'en passe.
+  // Un jour technique en exige deux (`sequences`), sans saut (le petit saut de placement en est un), la seconde seulement si elle tient dans le budget : il n'a ni le saut ni la
+  // transition de la grammaire.
+  while (count_((f) => !!f.enchainement) < sequences) {
+    const posees = chosen.reduce((sum, f) => sum + secondesFigure(f, generator), 0);
+    const premiere = !chosen.some((f) => f.enchainement);
+    const seq = (f: Figure) => !!f.enchainement && (!sansRapide || !f.jump) && (premiere || posees + secondesFigure(f, generator) <= budget);
+    if (!add(pick(seq)) && !add(pick(seq, rested))) break;
+  }
   // Une figure favorite du thème (en plus de la signature), si elle tient dans le budget : c'est ce qui donne au thème sa couleur.
-  const seconds = () => chosen.reduce((sum, f) => sum + figureSeconds(f), 0);
+  const seconds = () => chosen.reduce((sum, f) => sum + secondesFigure(f, generator), 0);
   // Lot 58 (v22) : la famille de blocs nouveaux en tient lieu.
-  if (!chosen.some((f) => f !== signature && (theme.figures.favor.includes(f.name) || !!blocs?.includes(f.name)))) add(pick((f) => theme.figures.favor.includes(f.name) && seconds() + figureSeconds(f) <= budget + FAVORITE_SLACK));
+  if (!chosen.some((f) => f !== signature && (theme.figures.favor.includes(f.name) || !!blocs?.includes(f.name)))) add(pick((f) => theme.figures.favor.includes(f.name) && seconds() + secondesFigure(f, generator) <= budget + FAVORITE_SLACK));
   // Lot 49 (v18) : la vedette tient lieu d'une des deux techniques (elle est le moment fort du thème ; sans cela le circuit sort trop long).
   // Lot 57b (v23) : la vedette ne tient lieu d'une technique que si elle n'en est pas une (sinon un circuit dont la vedette est la seule technique n'en avait qu'une).
   const vedetteTechnique = regles23 && !!vedette && figureByName(vedette)?.category === "technique";
   const minTechniques = vedette && !vedetteTechnique ? MIN_TECHNIQUES - 1 : MIN_TECHNIQUES;
   while (count_((f) => f.category === "technique") < minTechniques) if (!add(pick((f) => f.category === "technique"))) return null;
   // Le reste, au poids : jusqu'à cinq figures quoi qu'il arrive (les plus courtes si le budget est dépassé), puis tant que le budget le permet.
-  const total = () => chosen.reduce((sum, f) => sum + figureSeconds(f), 0);
+  const total = () => chosen.reduce((sum, f) => sum + secondesFigure(f, generator), 0);
   while (chosen.length < count) {
     const room = budget - total();
-    const fitting = pick((f) => figureSeconds(f) <= room);
+    const fitting = pick((f) => secondesFigure(f, generator) <= room);
     if (fitting) add(fitting);
     else if (chosen.length < lim.figuresMin) {
-      const pool_ = pool.filter((f) => allowed(f)).sort((a, b) => figureSeconds(a) - figureSeconds(b));
+      const pool_ = pool.filter((f) => allowed(f)).sort((a, b) => secondesFigure(a, generator) - secondesFigure(b, generator));
       if (!add(pool_[0] ?? null)) break;
     } else break;
   }
@@ -726,6 +776,43 @@ function reliefDuBiome(tokens: string[], fiche: (typeof FICHES_V21)[ThemeName], 
 }
 const LEVEL_STEP = 4;
 
+/**
+ * Lot TC1 (v24) — **les transitions courtes** entre deux figures : au lieu d'une ligne droite, un virage large (`1`) ou un S de deux virages larges (`2`), qui tournent à l'opposé du
+ * dernier virage posé (la figure suivante s'enchaîne comme une chicane). Un jour technique en tire plus souvent ; un jour rapide garde la liaison à plaque. Elles passent par la règle
+ * du freinage après un boost comme le reste (`secureBraking`) : derrière une poussée, des droites de freinage sont ajoutées ou la liaison n'est pas posée. Ni avant la première
+ * figure, ni derrière une longue ligne droite (le dégagement d'un saut, d'une cuve ou d'une poussée : `trailingStraights`), ni devant un saut ou une cuve.
+ */
+const LIAISONS_24: Readonly<Record<Rythme | "aucun", readonly string[]>> = {
+  technique: ["", "S", "1", "1", "2", "2"],
+  rapide: ["", "", "", "S", "1", "P", "B"],
+  mixte: ["", "", "S", "1", "1", "2", "B"],
+  vertical: ["", "", "S", "1", "1", "2", "B"],
+  aerien: ["", "", "S", "1", "2", "B"],
+  aucun: ["", "", "S", "1", "1", "2", "B"],
+};
+/**
+ * Lot TC1 (v24) : au plus deux liaisons qui tournent par circuit (au-delà, la liaison tirée devient une droite), et le budget de durée des figures en garde la place
+ * (`LIAISONS_BUDGET`, ≈ un virage large et demi).
+ */
+const MAX_LIAISONS_TOURNANTES = 2;
+const LIAISONS_BUDGET = 2.5;
+function liaison24(rng: Rng, rythme: Rythme | null, posés: readonly string[], place: number): string[] {
+  const liste = LIAISONS_24[rythme ?? "aucun"];
+  const l = liste[rng.int(liste.length)]!;
+  if (l === "") return [];
+  // « Quand la vitesse le permet » : pas de virage de liaison dans les six blocs qui suivent une plaque, un super turbo ou un moteur coupé (le freinage y serait imposé, des droites
+  // ajoutées : mesuré, le circuit sortait trop long) ; et seulement s'il reste la place de ce virage dans la durée estimée (`place`, s ; un virage large ≈ 1,75 s).
+  const vite = posés.slice(-6).some((t) => /^[PTC](\/|@|$)/.test(t));
+  if ((l === "1" || l === "2") && (vite || place < (l === "1" ? 1.75 : 3.5))) return place >= 0.7 ? ["S"] : [];
+  if (l === "S") return ["S"];
+  if (l === "P") return ["S", "P", "S", "S"];
+  if (l === "B") return ["S", "B", "S"];
+  const dernier = [...posés].reverse().map((t) => parseTokenLu(t).kind).find(isCurve);
+  const d = dernier ? (turnsLeft(dernier) ? "R" : "L") : rng.chance(50) ? "L" : "R";
+  const o = d === "L" ? "R" : "L";
+  return l === "1" ? [`${d}2`] : [`${d}2`, `${o}2`];
+}
+
 /** Liaisons entre deux figures : le plus souvent rien ou une droite ; parfois une plaque ou une bosse. */
 const CONNECTORS: readonly (readonly string[])[] = [[], [], [], [], [], ["S"], ["S", "P", "S", "S"], ["S", "B", "S"]];
 
@@ -737,8 +824,8 @@ const CONNECTORS: readonly (readonly string[])[] = [[], [], [], [], [], ["S"], [
  * (sans croisement, sans dépasser les hauteurs permises, dans le budget de virages serrés) l'emporte.
  */
 export function composeFigures(day: number, attempt: number, themeAsked?: Theme | null, variant = 0, generator = generatorVersionOf(day), format: FormatCircuit = FORMAT_JOUR): Composition | null {
-  // Lot TCG4 : les bornes du format (celles du jour : les constantes d'avant).
-  const lim = limites(format);
+  // Lot TCG4 : les bornes du format (celles du jour : les constantes d'avant). Lot TC1 (v24) : le plafond des virages serrés suit le rythme (plus bas).
+  let lim = limites(format);
   // Lot 34 (v16) : freinage possible après un boost (`secureBraking`, braking.ts) ; v15 : les règles d'avant, au tirage près.
   const rules34 = generator >= 16;
   // Lot 48 (v17) : le thème tel que cette version le connaît (la Campagne roule sur l'herbe de course) ; avant, le thème tel quel.
@@ -765,17 +852,31 @@ export function composeFigures(day: number, attempt: number, themeAsked?: Theme 
   // Lot 57b (v23) : les sauts et les transitions de la grammaire, exigés sur les mêmes premières tentatives que les familles du lot 58, à tour de rôle eux aussi.
   const rules23 = generator >= GENERATOR_GRAMMAIRE;
   const varietes = rules23 && attempt < MAX_ATTEMPTS_23 - TENTATIVES_LIBRES;
+  const rythme: Rythme | null = rules21 ? rythmeDuJour(day, generator, theme.name) : null;
   const allege = rules23 && attempt >= TENTATIVES_GRAMMAIRE && attempt < TENTATIVES_GRAMMAIRE + TENTATIVES_ALLEGEES;
-  const sautsDuTheme = rules23 && (attempt < TENTATIVES_GRAMMAIRE || allege) ? theme.figures.sauts : undefined;
+  // Lot TC1 (v24) : un jour technique n'exige ni le saut ni la transition de la grammaire : sa séquence technique en tient lieu. Mesuré : avec eux, la séquence et les autres
+  // figures exigées, aucune des 90 premières compositions d'un jour technique de la Nuit ne tenait dans la durée (le jour n'était trouvé qu'après 120 tentatives, 3,6 s).
+  const sansGrammaire = generator >= GENERATOR_TECHNIQUES && rythme === "technique";
+  const sautsDuTheme = rules23 && !sansGrammaire && (attempt < TENTATIVES_GRAMMAIRE || allege) ? theme.figures.sauts : undefined;
   const tour23: Tour23 | undefined = sautsDuTheme && sautsDuTheme.length > 0 ? {
     saut: sautsDuTheme[((tour % sautsDuTheme.length) + sautsDuTheme.length) % sautsDuTheme.length]!,
     transition: theme.figures.transitions?.length ? theme.figures.transitions[((tour % theme.figures.transitions.length) + theme.figures.transitions.length) % theme.figures.transitions.length]! : "",
     ...(allege ? { allege: true } : {}),
   } : undefined;
   const signatureName = SIGNATURE_FIGURE[theme.signature];
-  const rythme: Rythme | null = rules21 ? rythmeDuJour(day, generator, theme.name) : null;
   const fiche = rules21 ? FICHES_V21[theme.name] : null;
-  const poids = rythme && fiche ? [POIDS_RYTHME[rythme], fiche.poids] : undefined;
+  // Lot TC1 (v24) : les poids des rythmes de la v24, puis ceux du biome, puis les poids communs de la v24 (séquences techniques plus souvent, sauts longs moins souvent).
+  const rules24 = generator >= GENERATOR_TECHNIQUES;
+  // Lot TC1 (v24) : des virages serrés en plus (`SERRES_EN_PLUS_24`) : les séquences techniques en ont deux à quatre, et le plafond d'avant (deux par circuit) ne leur
+  // laissait que leurs variantes larges.
+  if (rules24 && rythme) {
+    const avant = lim.serres;
+    const enPlus = SERRES_EN_PLUS_24[rythme];
+    lim = { ...lim, serres: (t) => avant(t) + enPlus };
+  }
+  const poids = rythme && fiche ? (rules24 ? [POIDS_RYTHME_V24[rythme], fiche.poids, POIDS_V24] : [POIDS_RYTHME[rythme], fiche.poids]) : undefined;
+  // Lot TC1 (v24) : le plafond des sauts longs tirés librement — un les jours aériens, aucun les autres jours (les figures imposées du thème gardent les leurs).
+  const capLongs = rules24 ? (rythme === "aerien" ? lim.sautsLongs : 0) : null;
   const motifPermis = rythme === "rapide" ? 1 : 0;
   const maxDroite = fiche?.maxDroite ?? Infinity;
   // Le tiers de figures au repos (`isRested`) : par la date avant la v18 ; à partir d'elle, par le numéro d'apparition, k + ⌊k / n⌋ (mod 3), n le nombre
@@ -795,21 +896,33 @@ export function composeFigures(day: number, attempt: number, themeAsked?: Theme 
   // Lot V2 (v21) : un jour aérien a toujours un saut ; un jour technique en tire deux fois moins (sauf thème qui en a toujours un).
   if (rythme === "aerien") wants.jump = true;
   else if (rythme === "technique" && theme.jumpChance < 100 && wants.jump) wants.jump = rng.chance(50);
+  // Lot TC1 (v24) : un jour technique tire aussi deux fois moins de cuves (sauf thème qui en a toujours une) : la place va à sa séquence technique.
+  if (rules24 && rythme === "technique" && theme.cuveChance < 100 && wants.cuve) wants.cuve = rng.chance(50);
   let picked: Figure[] | null = null;
   let best = -Infinity;
+  // Lot TC1 (v24) : les séquences techniques exigées suivent le calendrier de la grammaire — un jour technique en exige deux sur les `TENTATIVES_SEQUENCES_2` premières tentatives,
+  // une jusqu'à la fin des tentatives allégées ; les autres jours, une un tirage sur deux jusque-là ; au-delà, plus rien d'exigé (leurs poids les favorisent encore). Mesuré
+  // sur 365 jours (2029) : exigées à toutes les tentatives, 22 jours n'aboutissaient qu'au repli et le pire coûtait 4,6 s de génération (2,1 s en v23).
+  const exigeSequences = rules24 && attempt < TENTATIVES_GRAMMAIRE + TENTATIVES_ALLEGEES;
   for (let tries = 0; tries < (rules23 ? SELECTION_TRIES_23 : SELECTION_TRIES); tries++) {
-    const candidate = selectFigures(rng, theme, restDay, count, wants, rules34 ? lim.budget - BRAKING_BUDGET : lim.budget, generator, vedette, poids, rules21 && motifPermis === 0, rythme === "vertical" || rythme === "aerien" || rythme === "technique", blocs, tourBloc, tour23, varietes, attempt < TENTATIVES_BLOCS ? tries % 4 !== 3 : tries % 2 === 0, lim);
+    const sequencesExigees = !exigeSequences ? 0 : rythme === "technique" ? (attempt < TENTATIVES_SEQUENCES_2 ? 2 : 1) : tries % 2 === 0 ? 1 : 0;
+    const candidate = selectFigures(rng, theme, restDay, count, wants, (rules34 ? lim.budget - BRAKING_BUDGET : lim.budget) - (rules24 ? LIAISONS_BUDGET : 0), generator, vedette, poids, rules21 && motifPermis === 0, rythme === "vertical" || rythme === "aerien" || rythme === "technique", blocs, tourBloc, tour23, varietes, rules24 ? rythme !== "technique" && tries % 2 === 1 : attempt < TENTATIVES_BLOCS ? tries % 4 !== 3 : tries % 2 === 0, lim, capLongs, sequencesExigees, rules24 && rythme === "technique");
     if (!candidate) continue;
-    const seconds = candidate.reduce((sum, f) => sum + figureSeconds(f), 0);
+    const seconds = candidate.reduce((sum, f) => sum + secondesFigure(f, generator), 0);
     // Hors budget : on garde le plus court seulement faute de mieux ; dans le budget : celui où l'on lâche le plus le gaz (somme des `off` des figures).
     // Lot 57b (v23) : à budget égal, un tirage qui a sa transition de la grammaire l'emporte (+ 6 : à peu près la durée d'une transition).
-    const score = (seconds <= lim.totalMax - (rules34 ? BRAKING_BUDGET : 0) ? 1000 : -seconds) + candidate.reduce((sum, f) => sum + f.off, 0) + (rules23 && candidate.some((f) => f.grammaire && !f.jump) ? 6 : 0);
+    // Lot TC1 (v24) : un tirage sur deux exige une séquence technique à la place de la transition de la grammaire ; à budget égal, la séquence l'emporte (+ 8).
+    const score = (seconds <= lim.totalMax - (rules34 ? BRAKING_BUDGET : 0) - (rules24 ? LIAISONS_BUDGET : 0) ? 1000 : -seconds) + candidate.reduce((sum, f) => sum + f.off, 0) + (rules23 && candidate.some((f) => f.grammaire && !f.jump) ? 6 : 0) + (rules24 && candidate.some((f) => f.enchainement) ? 8 : 0);
     if (score > best) {
       best = score;
       picked = candidate;
     }
   }
   if (!picked) return null;
+  // Lot TC1 (v24) : un tirage dont les figures seules dépassent déjà la durée estimée permise (moins une seconde) ne se pose pas : la pose ajoute toujours des blocs (liaisons,
+  // dégagements, transitions de largeur), et le circuit fini serait refusé sur son estimation. Mesuré sur 365 jours (2029) : aucun circuit retenu n'avait un tirage au-delà de
+  // 39 s, et ces tentatives perdues coûtaient près de 15 s de pose sur l'année (le temps moyen de génération d'un jour de la v24 frôlait la limite de `variete365.test.ts` en CI).
+  if (rules24 && picked.reduce((sum, f) => sum + secondesFigure(f, generator), 0) > lim.estimeMax23 - 1) return null;
   const order = orderFigures(rng, picked, order49);
   if (!order) return null;
 
@@ -822,6 +935,17 @@ export function composeFigures(day: number, attempt: number, themeAsked?: Theme 
   const changeSlots = new Set<number>();
   for (let tries = 0; changeSlots.size < changeCount && tries < 40; tries++) changeSlots.add(rng.int(order.length));
 
+  // Lot TC1 (v24) : les sauts longs permis sur ce circuit (plus bas, avant l'arrivée) ; `Infinity` avant la v24.
+  const imposee = (nom: string) => nom === signatureName || nom === vedette || !!blocs?.includes(nom) || !!theme.figures.require?.includes(nom) || !!theme.figures.requireAlso?.includes(nom);
+  // Une suite qui retombe sur une cellule déjà prise ne se lit pas (`parseTrack` refuse) : sa pose échouera de toute façon.
+  const longsDe = (t: readonly string[]) => {
+    try {
+      return sautsLongsDesBlocs(t).length;
+    } catch {
+      return Infinity;
+    }
+  };
+  const permisLongs = capLongs === null ? Infinity : capLongs + order.reduce((n, f) => n + (imposee(f.name) ? sautsLongsDeLaFigure(f).min : 0), 0);
   const w: Walk = { cx: 0, cz: 0, dir: 0, y: 0, cells: new Set(), tokens: [] };
   place(w, [`S/${width}`]);
   const placed: PlacedFigure[] = [];
@@ -834,6 +958,10 @@ export function composeFigures(day: number, attempt: number, themeAsked?: Theme 
   const sansBord = new Set<number>();
   const braking = { kept: 0, added: 0, escapes: 0 };
   const escapeKind = theme.shoulder.kind !== "void" && theme.shoulder.share > 0;
+  // Lot TC1 (v24) : les liaisons qui tournent déjà posées (`MAX_LIAISONS_TOURNANTES`), et la place (s) qu'il reste dans la durée estimée permise avant de poser la figure `i` :
+  // le plafond de l'estimation, moins ce qui est posé, ce que les figures qui restent pèsent et la dernière droite.
+  let tournantes = 0;
+  const place24 = (i: number) => lim.estimeMax23 - estimationCircuit(w.tokens, generator) - order.slice(i).reduce((sum, f) => sum + secondesFigure(f, generator), 0) - 1.4;
 
   for (let i = 0; i < order.length; i++) {
     // Une figure qui ne tient pas est remplacée par une autre de la même catégorie (même nature : saut, cuve, moteur coupé) ;
@@ -853,12 +981,14 @@ export function composeFigures(day: number, attempt: number, themeAsked?: Theme 
       const subs = FIGURES.filter((f) => !f.bloc && !f.grammaire && f.category === f0.category && !!f.jump === !!f0.jump && !!f.cuve === !!f0.cuve && !!f.cut === !!f0.cut && !names.has(f.name) && !banned.has(f.name) && ownedBy(f, theme) && knownBy(f, generator) && !isRested(f.name, restDay) && !otherVedette(f, theme, vedette) && keepsOrder(f) && !(rules21 && motifPermis === 0 && toujoursMotif(f)));
       alternatives.push(...rng.shuffle(subs).slice(0, 3));
     }
-    let done: { figure: Figure; tokens: string[]; variant: number; left: boolean; before: number; fix: ReturnType<typeof secureBraking> } | null = null;
+    let done: { figure: Figure; tokens: string[]; variant: number; left: boolean; before: number; fix: ReturnType<typeof secureBraking>; liaison: number } | null = null;
     for (const figure of alternatives) {
       // Pas de liaison derrière une longue ligne droite (le dégagement d'une figure suffit), ni avant le premier.
-      let connector = i === 0 || trailingStraights(w.tokens) > 1 ? [] : [...CONNECTORS[rng.int(CONNECTORS.length)]!];
+      let connector = i === 0 || trailingStraights(w.tokens) > 1 ? [] : rules24 ? liaison24(rng, rythme, w.tokens, tournantes < MAX_LIAISONS_TOURNANTES * lim.figuresMin / FIGURES_MIN ? place24(i) : 0) : [...CONNECTORS[rng.int(CONNECTORS.length)]!];
       // Lot V2 (v21) : la liaison à plaque n'existe qu'un jour rapide (mesuré : elle faisait une bonne part des « boost → longue ligne droite → virage » de tous les jours).
       if (rules21 && rythme !== "rapide" && connector.includes("P")) connector = ["S"];
+      // Lot TC1 (v24) : une liaison qui tourne (une transition courte) qui ne tient pas sur la grille ou devant la règle du freinage laisse sa place à la liaison sans rien.
+      const liaisons = rules24 && connector.some((t) => isCurve(parseTokenLu(t).kind)) ? [connector, []] : [connector];
       const target = changeSlots.has(i) ? pickWidth(rng, weights, NEXT_WIDTHS[width]) : null;
       const variants = rng.shuffle(Array.from({ length: figure.variants }, (_, v) => v));
       const banked = rng.chance(theme.bankChance); // virages relevés dans cette figure (selon le thème), sauf si elle n'a pas de virage ordinaire
@@ -871,6 +1001,7 @@ export function composeFigures(day: number, attempt: number, themeAsked?: Theme 
       // Lot V2 (v21) : la signature et la vedette gardent leur dessin ; les autres figures prennent les traits du biome (`tournures`).
       // Lot 58 (v22) : une famille de blocs nouveaux non plus (un virage serré après la direction bloquée, une pente sous la route bombée : interdits).
       const traits = rules21 && fiche && figure.name !== signatureName && figure.name !== vedette && !figure.cuve && !figure.bloc && !figure.grammaire;
+      for (const connector of liaisons) {
       outer: for (const withChange of target ? [true, false] : [false]) {
         const entry = withChange ? target! : width;
         const prefix = withChange ? [transition(width, target!)] : [];
@@ -892,10 +1023,15 @@ export function composeFigures(day: number, attempt: number, themeAsked?: Theme 
             if (rules34 && !fix) continue;
             if (fix) tokens = fix.tokens;
             if (tightCount(tokens) > tightLeft || !fits(w.y, tokens)) continue;
+            // Lot TC1 (v24) : une variante qui dépasserait le plafond des sauts longs n'est pas posée (on en essaie une autre).
+            if (permisLongs !== Infinity && longsDe([...w.tokens, ...tokens]) > permisLongs) continue;
             // Lot V2 (v21) : le motif et la ligne droite libre, comptés sur le circuit tel qu'il serait avec cette figure.
             if (rules21) {
               const motif = motifsBoostSerre([...w.tokens, ...tokens]);
               if (motif > motifPermis || longestFreeStraight([...w.tokens, ...tokens], rules23) > maxDroite) continue;
+              // Lot TC1 (v24) : le motif qui apparaît avec cette figure garde une zone de freinage lisible, du boost au virage : route sans revêtement, sans bosses ni bord ouvert.
+              // Mesuré : une liaison à plaque suivie de l'étranglement sur terre (son revêtement vient de la figure, pas des retouches) un jour rapide de la Campagne (11/05/2028).
+              if (rules24 && motif > motifsBoostSerre(w.tokens) && !zoneMotifLisible([...w.tokens, ...tokens])) continue;
             }
             // Le premier relief d'un circuit fait au moins deux niveaux : c'est lui qui garantit le dénivelé minimal.
             if (figure.relief && !majorHill && hillRise(body) < MIN_RELIEF) continue;
@@ -909,11 +1045,13 @@ export function composeFigures(day: number, attempt: number, themeAsked?: Theme 
               w.tokens.length = before;
               continue;
             }
-            done = { figure, tokens, variant: v, left, before, fix };
+            done = { figure, tokens, variant: v, left, before, fix, liaison: rules24 && !(figure.jump || figure.cuve) ? connector.length : 0 };
             break outer;
             }
           }
         }
+      }
+      if (done) break;
       }
       if (done) break;
     }
@@ -931,7 +1069,8 @@ export function composeFigures(day: number, attempt: number, themeAsked?: Theme 
       braking.escapes += done.fix.escapes.length / 2;
     }
     if (done.figure.relief && hillRise(done.tokens) >= MIN_RELIEF) majorHill = true;
-    placed.push({ name: done.figure.name, variant: done.variant, left: done.left, from: done.before, to: w.tokens.length });
+    if (done.liaison > 0 && done.tokens.slice(0, done.liaison).some((t) => isCurve(parseTokenLu(t).kind))) tournantes++;
+    placed.push({ name: done.figure.name, variant: done.variant, left: done.left, from: done.before, to: w.tokens.length, ...(done.liaison > 0 ? { liaison: done.liaison } : {}) });
     // Lot 58 (v22) : les blocs d'une famille nouvelle sont protégés des retouches du circuit fini (revêtement, bosses, rebords retirés, pente du biome).
     // Ni bas-côté sur elle ni sur les deux blocs qui la suivent (mesuré : un bas-côté de vide juste après le mur roulable, et la voiture qui en redescend tombait).
     if (rules58 && (done.figure.bloc || done.figure.grammaire)) {
@@ -949,6 +1088,12 @@ export function composeFigures(day: number, attempt: number, themeAsked?: Theme 
     usedWidths.add(width);
   }
 
+  // Lot TC1 (v24) : le plafond des sauts longs sur le circuit posé (`permisLongs`). Une figure que le thème impose (signature, vedette, famille de blocs, figure exigée) n'ajoute au plafond que ce
+  // qu'elle pose au moins (`sautsLongsDeLaFigure(f).min`) : quand elle a une variante sans saut long, c'est celle-là qu'il faut (mesuré sur 200 jours : sans cela, la signature du
+  // Rallye prenait sa variante à saut long dans 77 % des circuits, contre 54 % en v23, et la part des sauts longs ne baissait pas).
+  // La pose en tient déjà compte (une variante qui le dépasserait n'est pas posée) ; on le vérifie sur le circuit entier.
+  if (longsDe(w.tokens) > permisLongs) return null;
+
   // Dernière ligne droite puis arrivée.
   if (!place(w, ["S"]) && !place(w, ["S", "S"])) return null;
   if (!place(w, ["S@finish"])) return null;
@@ -962,7 +1107,10 @@ export function composeFigures(day: number, attempt: number, themeAsked?: Theme 
   // point de contrôle deux blocs plus loin : « on vit sur son élan » ~1 s, pas jusqu'à la fin du circuit.
   const n = w.tokens.length;
   // Lot 57b (v23) : pas de point de contrôle juste après un dévers (la route y penche encore : la porte du point de contrôle n'y laisse pas son passage libre).
-  const eligible = (i: number) => i > 0 && i < n - 1 && w.tokens[i] === "S" && !(rules23 && /\/[ij]/.test(w.tokens[i - 1]!));
+  // Lot TC1 (v24) : pas de point de contrôle dans une séquence technique ni sur le bloc qui la précède (« pas de point de passage juste avant une difficulté » :
+  // mesuré, `S@cp R2/+` tombait devant les virages en pente ; le point de contrôle se pose avant la séquence ou après sa droite de sortie).
+  const dansSequence = (i: number) => rules24 && placed.some((p) => figureByName(p.name)?.enchainement && i >= p.from - 1 && i < p.to - 1);
+  const eligible = (i: number) => i > 0 && i < n - 1 && w.tokens[i] === "S" && !(rules23 && /\/[ij]/.test(w.tokens[i - 1]!)) && !dansSequence(i);
   const used2 = new Set<number>();
   const cutAt = w.tokens.indexOf("C");
   if (cutAt >= 0) {
@@ -1011,6 +1159,8 @@ const TENTATIVES_BLOCS = 30;
 const TENTATIVES_GRAMMAIRE = 90;
 /** Lot 57b (v23) : tentatives « allégées » qui suivent : une transition de la grammaire seule (4 à 7 s, elle tient lieu d'une technique) ; au-delà, plus rien n'est exigé. */
 const TENTATIVES_ALLEGEES = 30;
+/** Lot TC1 (v24) : tentatives d'un jour technique qui exigent deux séquences techniques (au-delà, une, jusqu'à la fin des tentatives allégées). */
+const TENTATIVES_SEQUENCES_2 = 60;
 /** Lot 58 (v22) : tentatives d'un jour avec la même famille (son tour), avant de passer à la suivante. */
 const TOUR_BLOCS = 10;
 
@@ -1291,6 +1441,22 @@ export interface GeneratedCircuit {
   medals: Medals;
 }
 
+/** Lot TC1 (v24) : chaque motif « boost → longue ligne droite → virage serré » du circuit a sa zone de freinage (du dernier boost au virage) sur route, sans bosses ni bord ouvert. */
+function zoneMotifLisible(tokens: readonly string[]): boolean {
+  let avant = 0;
+  for (let i = 0; i < tokens.length; i++) {
+    const n = motifsBoostSerre(tokens.slice(0, i + 1));
+    if (n > avant) {
+      for (let j = i - 1; j >= 0 && !/^[PT](\/|@|$)/.test(tokens[j]!); j--) {
+        const a = parseTokenLu(tokens[j]!);
+        if (a.surface !== "road" || a.bumpy || a.open) return false;
+      }
+    }
+    avant = n;
+  }
+  return true;
+}
+
 /**
  * Cherche, tentative après tentative, un circuit de `seed` (un numéro de jour, ou la graine d'une session du Salon) pour ce thème :
  * assemblage de figures, durée estimée dans la fenêtre, puis pilote automatique (il finit, dans la fenêtre 30–40 s, à une vitesse de
@@ -1298,14 +1464,18 @@ export interface GeneratedCircuit {
  */
 export function generateCircuit(seed: number, theme: Theme, variant: number, id: string, generator = generatorVersionOf(seed), format: FormatCircuit = FORMAT_JOUR): GeneratedCircuit | null {
   const lim = limites(format);
-  for (let attempt = 0; attempt < maxAttempts(generator); attempt++) {
-    const composed = composeFigures(seed, attempt, theme, variant, generator, format);
+  for (let essai = 0; essai < maxAttempts(generator); essai++) {
+    // Lot TC1 (v24) : au-delà des `TENTATIVES_24` premières tentatives, celles de la v23 (le repli).
+    const repli = generator >= GENERATOR_TECHNIQUES && essai >= TENTATIVES_24;
+    const attempt = repli ? essai - TENTATIVES_24 : essai;
+    const g = repli ? GENERATOR_GRAMMAIRE : generator;
+    const composed = composeFigures(seed, attempt, theme, variant, g, format);
     if (!composed) continue;
     const { spec } = composed;
-    const estimate = estimateSeconds(spec.split(" "));
-    if (estimate < lim.estimeMin || estimate > (generator >= GENERATOR_GRAMMAIRE && attempt < TENTATIVES_GRAMMAIRE ? lim.estimeMax23 : lim.estimeMax)) continue;
+    const estimate = estimationCircuit(spec.split(" "), g);
+    if (estimate < lim.estimeMin || estimate > (g >= GENERATOR_GRAMMAIRE && attempt < TENTATIVES_GRAMMAIRE ? lim.estimeMax23 : lim.estimeMax)) continue;
     // Lot 57b (v23) : les règles de variété des sauts sur le circuit fini (les retouches de revêtement, de bosses, de rebords et de bas-côtés ne les défont pas, mais on le vérifie).
-    if (generator >= GENERATOR_GRAMMAIRE && attempt < MAX_ATTEMPTS_23 - TENTATIVES_LIBRES && fauteSauts(spec.split(" "), 0, lim.sautsAxe)) continue;
+    if (g >= GENERATOR_GRAMMAIRE && attempt < MAX_ATTEMPTS_23 - TENTATIVES_LIBRES && fauteSauts(spec.split(" "), 0, lim.sautsAxe)) continue;
     const track = parseTrack(id, spec);
     const first = generator >= 18 ? runPilot(track, { grip: PILOT_GRIPS[0], wall: false }) : undefined;
     if (first && first.valid && first.jumpsOk && first.finishMs > lim.piloteMax + QUICK_SLACK_MS) continue;
@@ -1314,9 +1484,9 @@ export function generateCircuit(seed: number, theme: Theme, variant: number, id:
     if (generator >= GENERATOR_GRAMMAIRE && first && first.valid && !first.jumpsOk) continue;
     // La coupe par le bas-côté (lot 21) n'est essayée que sur la tentative retenue : une course de plus, pas une par tentative.
     const uncut = bestPilotRun(track, { cut: false, first });
-    if (!uncut || uncut.finishMs < lim.piloteMin || uncut.finishMs > lim.piloteMax || uncut.maxSpeed < FAST_PEAK) continue;
+    if (!uncut || uncut.finishMs < lim.piloteMin || uncut.finishMs > lim.piloteMax || (uncut.maxSpeed < FAST_PEAK && !(g >= GENERATOR_TECHNIQUES && rythmeDuJour(seed, g, theme.name) === "technique"))) continue;
     const pilot = withCut(track, uncut, lim.piloteMin);
-    return { attempt, spec, figures: composed.figures, track, authorMs: pilot.finishMs, authorReplay: pilot.replay, medals: medalsFor(pilot.finishMs, seed, generator) };
+    return { attempt: essai, spec, figures: composed.figures, track, authorMs: pilot.finishMs, authorReplay: pilot.replay, medals: medalsFor(pilot.finishMs, seed, generator) };
   }
   return null;
 }

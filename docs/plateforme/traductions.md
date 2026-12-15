@@ -2,7 +2,7 @@
 
 Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts/traductions.ts`) : ne pas le modifier à la main, modifier les catalogues puis relancer la commande (le test `packages/ui/test/traductions.test.ts` échoue si ce fichier n'est pas à jour). Pour Nathan : toutes les chaînes anglaises, la clé et le français en face, rangées par application puis par écran (le premier mot de la clé). Commencer par les **choix discutables** listés dans `docs/plateforme/lots/lot-I6-finitions.md`.
 
-3455 clés. Les paramètres (`{n}`, `{temps}`…) sont remplacés à l'affichage ; un pluriel s'écrit `one : …` · `other : …`. Les outils internes (`?debug&tune`, administration, galerie des morceaux) restent en français et ne sont pas ici ; les mentions légales anglaises sont une page statique (`apps/portail/legal/`), la page 404 porte les deux langues (`apps/portail/404.html`).
+3470 clés. Les paramètres (`{n}`, `{temps}`…) sont remplacés à l'affichage ; un pluriel s'écrit `one : …` · `other : …`. Les outils internes (`?debug&tune`, administration, galerie des morceaux) restent en français et ne sont pas ici ; les mentions légales anglaises sont une page statique (`apps/portail/legal/`), la page 404 porte les deux langues (`apps/portail/404.html`).
 
 ## Catalogue commun (`@cdj/ui` : composants, noms des jeux, médailles, erreurs du serveur, répliques de Jump)
 
@@ -1388,6 +1388,7 @@ Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts
 | `course.scenario.air` | Circuit de l'air | Air track |
 | `course.scenario.basCotes` | Bas-côtés et vibreurs | Shoulders and kerbs |
 | `course.scenario.herbe` | Circuit de l'herbe de course | Racing turf circuit |
+| `course.scenario.techniques` | Séquences techniques | Technical sequences |
 | `course.scenario.sauts` | Sauts et transitions | Jumps and transitions |
 | `course.scenario.blocs` | Blocs plus complexes | More complex blocks |
 | `course.scenario.figures` | Les figures | The figures |
@@ -1587,6 +1588,20 @@ Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts
 | `figures.transitionRetrecissement.quoi` | La route se resserre en montant, et un virage serré attend derrière la crête. | The road narrows as it climbs, and a tight corner waits behind the crest. |
 | `figures.transitionAppui.titre` | Revêtement qui change en appui | Surface change mid-corner |
 | `figures.transitionAppui.quoi` | La seconde moitié d'un long virage est sur la glace (ou l'herbe de course) : lever le pied en appui. | The second half of a long corner is ice (or racing grass): lift off while loaded. |
+| `figures.chicaneSerree.titre` | Chicane serrée | Tight chicane |
+| `figures.chicaneSerree.quoi` | Deux ou trois virages serrés qui alternent : on freine avant le premier, on se place pour le suivant. | Two or three tight corners in alternation: brake before the first, set up for the next. |
+| `figures.epinglesEnchainees.titre` | Épingles enchaînées | Linked hairpins |
+| `figures.epinglesEnchainees.quoi` | Deux demi-tours en sens contraires : chaque épingle serrée se prend en deux virages, freiner tôt, relancer entre les deux. | Two U-turns in opposite directions: each tight hairpin is two corners, brake early, power out in between. |
+| `figures.deversContreVirage.titre` | Dévers, virage, contre-virage | Camber, corner, counter-corner |
+| `figures.deversContreVirage.quoi` | La route penche, se redresse, puis un virage large et un contre-virage serré : sortir du premier déjà placé pour le second. | The road leans, levels out, then a wide corner and a tight counter-corner: exit the first already lined up for the second. |
+| `figures.viragesEnPente.titre` | Descente et montée en virage | Dropping and climbing corners |
+| `figures.viragesEnPente.quoi` | Un virage qui descend, un virage qui remonte : la voiture s'écrase au creux, l'adhérence change en tournant. | One corner drops, the next one climbs: the car squats in the dip and grip changes mid-turn. |
+| `figures.retrecissementEnchaine.titre` | Rétrécissement entre deux virages | Narrowing between corners |
+| `figures.retrecissementEnchaine.quoi` | Après un virage large, la route se resserre à 14 m et un virage serré attend : moins de place pour corriger. | After a wide corner the road narrows to 14 m and a tight corner follows: less room to correct. |
+| `figures.revetementEnchaine.titre` | Revêtement qui change dans l'enchaînement | Surface change mid-sequence |
+| `figures.revetementEnchaine.quoi` | Au milieu des virages, la route passe sur la terre, la glace ou le sable puis revient : doser le gaz à chaque changement. | Halfway through the corners the road turns to dirt, ice or sand and back: adjust the throttle at each change. |
+| `figures.sautPlacement.titre` | Petit saut de placement | Placement hop |
+| `figures.sautPlacement.quoi` | Un petit saut à vitesse moyenne, juste après un virage : décoller droit et au milieu, un virage serré attend après la réception. | A small jump at medium speed, right after a corner: take off straight and centred, a tight corner waits after landing. |
 | `figures.blocDirection.titre` | Direction bloquée | Steering locked |
 | `figures.blocDirection.quoi` | Le portique violet bloque le volant 1,5 s : sois aligné avant la bande. Variante 2 : on saute volant bloqué. | The purple gantry locks the steering for 1.5 s: line up before the strip. Variant 2: a jump with the steering locked. |
 | `figures.blocFreins.titre` | Freins coupés | No brakes |

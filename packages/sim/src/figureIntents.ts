@@ -90,4 +90,12 @@ export const FIGURE_INTENTS: Readonly<Record<string, string>> = {
   "transition-appui": "Un long virage dont la seconde moitié passe sur la glace ou l'herbe de course : lever le pied en appui.",
   "effet-fragile-crete": "Voiture fragile : un appel sur une crête qu'on pose bien à plat une marche plus bas (une réception brutale la casse), puis la remise à zéro.",
   "saut-falaise-courbe": "La falaise (deux cellules de vide, réception deux niveaux plus bas) après un virage large : la plaque pousse, il faut se placer pour la rampe.",
+  // Lot TC1 (v24) : les séquences techniques.
+  "chicane-serree": "Deux ou trois virages serrés qui alternent, à vitesse moyenne : freiner avant le premier, sortir placé pour le suivant.",
+  "epingles-enchainees": "Deux demi-tours en sens contraires, chaque épingle serrée en deux virages : freiner tôt et relancer entre les deux.",
+  "devers-contre-virage": "La route penche puis se redresse avant un virage large et un contre-virage serré : on sort du premier déjà placé pour le second.",
+  "virages-en-pente": "Un virage qui descend et un virage qui remonte : la voiture s'écrase au creux, l'adhérence change en tournant.",
+  "retrecissement-enchaine": "La route se resserre à 14 m entre un virage large et un virage serré : moins de place pour corriger sa ligne.",
+  "revetement-enchaine": "Au milieu de l'enchaînement, la route passe sur la terre, la glace ou le sable puis revient : doser le gaz à chaque changement.",
+  "saut-placement": "Un petit saut pris à vitesse moyenne après un virage : décoller droit et au milieu, un virage serré attend après la réception.",
 };
