@@ -22,8 +22,8 @@ Posé le 04/11/2026 (lot B1) sur la construction des e2e, polices découpées co
 | `track.js` | Track | JS du premier chargement | premier | 300 Ko | 284 811 | 15 189 |
 | `track.horsThree` | Track | le code du jeu, hors three.js | premier | 160 Ko | 151 154 | 8 846 |
 | `track.anglais` | Track | catalogue anglais | demande | 9 Ko | 7 902 | 1 098 |
-| `track.miniatures` | Track | fil de travail des circuits : miniatures et circuit du jour | demande | 37 Ko | 29 472 | 3 528 |
-| `track.salon` | Track | fil de travail du Salon | demande | 39 Ko | 31 618 | 3 382 |
+| `track.miniatures` | Track | fil de travail des circuits : miniatures et circuit du jour | demande | 40 Ko | 29 472 | 3 528 |
+| `track.salon` | Track | fil de travail du Salon | demande | 42 Ko | 31 618 | 3 382 |
 | `track.admin` | Track | page d'admin `admin-*.js` (jamais chargée par un joueur) | demande | 14 Ko | 12 278 | 1 722 |
 | `track.decor` | Track | décor 3D à la demande, les huit thèmes (le morceau commun compté une fois) | demande | 15 Ko | 13 043 | 1 957 |
 | `track.palier2` | Track | palier 2 à la demande | demande | 8 Ko | 6 540 | 1 460 |
@@ -104,6 +104,8 @@ Un plafond au-dessus de ce que donne la règle (mesure à la pose + marge de sa 
 | 2026-12-15 | `track.campagne` | 13 Ko | 14 Ko | Lot PCG5 (plateforme), décision de Nathan (« plafond d'après la mesure + 2 Ko »). Mesure à la pose : 11 404 o (`panneauCampagne-` 5,4 Ko, `catalogue.course.campagne.fr-` et `campagneLogique-`, ce dernier compté aussi par `track.menu`) ; règle : 13 Ko ; décision : 11 404 + 2 000 = 13 404 o, soit 14 Ko. |
 | 2026-12-15 | `jump.tutoriel` | 8 Ko | 9 Ko | Lot PCG5 (plateforme), décision de Nathan (« plafond d'après la mesure + 2 Ko »). Mesure à la pose : 6 935 o (`course-tutoriel-` : 5 389 o de JavaScript, 1 546 o de feuille) ; règle : 8 Ko ; décision : 6 935 + 2 000 = 8 935 o, soit 9 Ko. |
 | 2026-12-15 | `jump.campagne` | 26 Ko | 95 Ko | Lot JCG6 (Jump), **ajustement prévu par la ligne posée au lot PCG5 sur une estimation de 23 000 o, à confirmer par Nathan à la relecture de la PR**. Mesure : 85 853 o (JS et feuilles gzip de `campagne*` et `course-campagne*`) ; règle : 85 853 + 10 % = 94,4 Ko, soit 95 Ko (pas de relèvement au-dessus de la règle). L'estimation ne comptait pas les niveaux : 40 grilles figées avec leur preuve = 51,6 Ko gzip, 5 fichiers de ≈ 10 Ko, dont un seul se charge à la fois. |
+| 2026-12-15 | `track.miniatures` | 37 Ko | 40 Ko | Lot TC1 (Track), décision de Nathan (choix « relever à 40 et 42 Ko », 15/12/2026). Mesure : 36 759 o sur `main` (fd4679e), 38 509 o après le lot (le générateur v24 : les sept séquences techniques, les transitions courtes, le plafond des sauts longs, le calendrier des séquences exigées et le repli sur la v23). Marge rendue : ≈ 1,5 Ko. |
+| 2026-12-15 | `track.salon` | 39 Ko | 42 Ko | Lot TC1 (Track), même décision et même raison (le Salon tire ses circuits du même générateur ; les robots y gagnent trois reprises plus prudentes). Mesure : 38 830 o sur `main` (fd4679e), 40 643 o après le lot. Marge rendue : ≈ 1,4 Ko. |
 
 ## La musique (lot « musique »)
 
