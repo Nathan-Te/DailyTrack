@@ -65,13 +65,12 @@ test("tutoriel → menu → Garage → campagne : finir le 1-1", async ({ page }
   await expect(garage).toBeHidden();
   await expect(menu).toBeVisible();
 
-  // La campagne : son écran, puis le 1-1.
+  // La campagne : son panneau dans le menu (sans changer de page), puis le 1-1.
   await page.locator("#menu-campagne").click();
-  await page.waitForURL(/campagne/);
   expect(new URL(page.url()).searchParams.has("menu")).toBe(true);
-  await page.waitForFunction(() => window.__cdj?.campagne?.ecran === true, undefined, { timeout: 60_000 });
+  await expect(page.locator("#campagne-panneau")).toBeVisible({ timeout: 60_000 });
   await page.locator("#campagne-courir").click();
-  await page.waitForFunction(() => window.__cdj.campagne?.ecran === false && window.__cdj.phase !== "finished");
+  await page.waitForFunction(() => window.__cdj?.campagne?.place === "1-1" && window.__cdj.phase !== "finished", undefined, { timeout: 60_000 });
   // Retouche de TCG4b : juste après le départ, les quatre fantômes roulent ensemble devant la voiture arrêtée ; leurs étiquettes s'empilent au lieu de se chevaucher.
   await page.evaluate(() => window.__cdj.manual(true));
   let empilees = false;
@@ -88,7 +87,7 @@ test("tutoriel → menu → Garage → campagne : finir le 1-1", async ({ page }
 
 test("finir le 1-5 débloque la rallye ; « Essayer » l'équipe ; « Suivant : coupe 2 »", async ({ page }) => {
   await page.goto(`/?menu&campagne=1-5&debug&ouverte&api=${encodeURIComponent(API)}`);
-  await page.waitForFunction(() => window.__cdj?.campagne?.place === "1-5" && window.__cdj.campagne.ecran === false, undefined, { timeout: 60_000 });
+  await page.waitForFunction(() => window.__cdj?.campagne?.place === "1-5" && window.__cdj.phase !== "finished", undefined, { timeout: 60_000 });
   expect(await page.evaluate(() => window.__cdj.voiture.choix.id)).toBe("gt");
   await rouler(page, campagneCircuit({ coupe: 0, circuit: 4 })!.authorReplay);
   const essayer = page.locator("#campagne-essayer");
@@ -98,7 +97,7 @@ test("finir le 1-5 débloque la rallye ; « Essayer » l'équipe ; « Suivant : 
   await essayer.click();
   await expect(essayer).toBeDisabled();
   expect(await page.evaluate(() => window.__cdj.voiture.choix.id)).toBe("rallye");
-  // « Menu » de l'arrivée ramène à l'écran de la campagne ; le menu principal montre ensuite la rallye équipée et 3 voitures sur 10.
+  // « Menu » de l'arrivée ramène au panneau de la campagne ; le menu principal montre ensuite la rallye équipée et 3 voitures sur 10.
   await page.goto(`/?menu&home=1&debug&api=${encodeURIComponent(API)}`);
   await page.waitForFunction(() => window.__cdj?.ui.home === true, undefined, { timeout: 30_000 });
   await expect(page.locator("#menu-garage")).toContainText("3 / 10 voitures");

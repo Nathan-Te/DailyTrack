@@ -8,7 +8,7 @@
 
 /* Le menu efface les plaques et les boutons de la course (comme le voile d'un écran posé sur la scène, interface.css), sauf le plein écran, toujours en vue (lot I7) :
    la rangée d'outils passe en haut à droite, le titre garde le coin gauche. Un écran posé par-dessus (réglages, Garage) efface le menu. */
-body:has(#menu-principal:not([hidden])) > :not(#menu-principal, #menu, .cadre, .voile, canvas, textarea, #lines, #flash, #fall, #tune),
+body:has(#menu-principal:not([hidden])) > :not(#menu-principal, #campagne-panneau, #menu, .cadre, .voile, canvas, textarea, #lines, #flash, #fall, #tune),
 body:has(.cadre:not([hidden])) #menu-principal {
   visibility: hidden;
 }
@@ -505,5 +505,33 @@ body:has(#menu-principal:not([hidden])) #menu > :not(#btn-fullscreen) {
 @media (prefers-reduced-motion: reduce) {
   .menu-tuile:active:not(:disabled) {
     transform: none;
+  }
+}
+
+/* --- Lot TCG10 : la campagne s'ouvre dans le menu — les tuiles sortent par les côtés, le titre et le nom de la voiture s'effacent (la caméra glisse vers la GT : `menu.ts`) -------------- */
+.menu-colonne,
+.menu-titre {
+  transition: transform 0.45s cubic-bezier(0.2, 0.9, 0.25, 1), visibility 0s linear 0.45s;
+}
+.menu--campagne .menu-titre,
+.menu--campagne .menu-colonne--gauche {
+  transform: translateX(-130%);
+  visibility: hidden;
+}
+.menu--campagne .menu-colonne--droite {
+  transform: translateX(130%);
+  visibility: hidden;
+}
+.menu--campagne .menu-colonne--bas {
+  transform: translateY(160%);
+  visibility: hidden;
+}
+.menu--campagne .menu-voiture {
+  visibility: hidden;
+}
+@media (prefers-reduced-motion: reduce) {
+  .menu-colonne,
+  .menu-titre {
+    transition: none;
   }
 }

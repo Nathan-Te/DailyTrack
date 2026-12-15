@@ -10,7 +10,7 @@ test.setTimeout(180_000);
 interface Cdj {
   phase: string;
   tutoriel: unknown;
-  campagne: { ecran: boolean } | null;
+  campagne: { place: string } | null;
   input: { throttle: number; brake: number; steer: number };
   paused: boolean;
   manual(on: boolean): void;
@@ -30,14 +30,14 @@ async function aDejaFaitLeTutoriel(context: BrowserContext): Promise<void> {
   });
 }
 
-/** Ouvre la course du 1-1 de la campagne depuis le menu (l'écran des coupes, puis « Courir »). */
+/** Ouvre la course du 1-1 de la campagne depuis le menu (le panneau de la campagne, dans le menu, puis « Play »). */
 async function ouvrirLe11(page: Page): Promise<void> {
   await page.goto(MENU);
   await menuPret(page);
   await page.locator("#menu-campagne").click();
-  await page.waitForFunction(() => (window as unknown as { __cdj?: Cdj }).__cdj?.campagne?.ecran === true, undefined, { timeout: 90_000 });
+  await expect(page.locator("#campagne-panneau")).toBeVisible({ timeout: 90_000 });
   await page.locator("#campagne-courir").click();
-  await page.waitForFunction(() => (window as unknown as { __cdj: Cdj }).__cdj.campagne?.ecran === false && (window as unknown as { __cdj: Cdj }).__cdj.phase !== "finished");
+  await page.waitForFunction(() => (window as unknown as { __cdj: Cdj }).__cdj.campagne?.place === "1-1" && (window as unknown as { __cdj: Cdj }).__cdj.phase !== "finished", undefined, { timeout: 90_000 });
 }
 
 /** Joue la course de l'auteur du 1-1 (pas à pas) jusqu'à l'arrivée : un Diamant. */
@@ -304,18 +304,17 @@ test("la confidentialité est dans le jeu : une mention au premier lancement, un
   await context.close();
 });
 
-test("la barre « ‹ MENU » : sur l'écran de la campagne et sur l'arrivée, elle ramène au menu (lot TCG9)", async ({ browser }) => {
+test("la barre « ‹ MENU » : le panneau de la campagne revient au menu, et sur l'arrivée la barre « ‹ MENU » ramène au menu (lots TCG9 et TCG10)", async ({ browser }) => {
   const { context, page } = await nouvellePage(browser);
   await page.goto(MENU);
   await menuPret(page);
   await page.locator("#menu-campagne").click();
-  await page.waitForFunction(() => (window as unknown as { __cdj?: Cdj }).__cdj?.campagne?.ecran === true, undefined, { timeout: 90_000 });
-  const retourCampagne = page.locator("#campagne .dj-barre-jeu__retour");
+  await expect(page.locator("#campagne-panneau")).toBeVisible({ timeout: 90_000 });
+  const retourCampagne = page.locator("#campagne-retour");
   await expect(retourCampagne).toBeVisible();
-  await expect(retourCampagne).toHaveText(/menu/i);
   await expect(retourCampagne).toHaveAttribute("aria-label", "Back to the menu");
-  await expect(retourCampagne).not.toContainText(/track|du jour/i);
-  await retourCampagne.click(); // l'écran se ferme : le menu est dessous
+  await retourCampagne.click(); // le panneau se ferme (lot TCG10) : le menu est dessous
+  await expect(page.locator("#campagne-panneau")).toBeHidden();
   await menuPret(page);
   await ouvrirLe11(page);
   await finirLe11(page);

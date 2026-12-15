@@ -39,7 +39,7 @@ const avancerJusqua = async (page: Page, pas: number) => {
 test("captures du lot TCG4b : le départ du 1-1, les fantômes ensemble puis séparés", async ({ page }) => {
   const c = campagneCircuit({ coupe: 0, circuit: 0 })!;
   await page.goto("/?campagne=1-1&debug&api=demo");
-  await page.waitForFunction(() => window.__cdj?.phase === "racing" && window.__cdj.campagne?.ecran === false, undefined, { timeout: 90_000 });
+  await page.waitForFunction(() => window.__cdj?.phase === "racing" && !!window.__cdj.campagne, undefined, { timeout: 90_000 });
   await page.evaluate((code) => {
     window.__cdj.manual(true);
     window.__cdj.autoplay(code);

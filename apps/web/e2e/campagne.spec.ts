@@ -1,8 +1,8 @@
 import { expect, test, type Page } from "./fixtures";
 import { campagneCircuit, encodeReplay, replayRace, type Replay } from "@cdj/sim";
 
-// Lot TCG4 : la campagne (`?campagne`). Un parcours de joueur nouveau : l'écran des coupes (le 1-1 ouvert, le 1-2 fermé), la course du 1-1 avec les fantômes des
-// médailles (le bronze dépassé : « Dépassé ! »), l'arrivée (médaille, « Suivant »), et le 1-2 ouvert. **Rien n'est envoyé au serveur.** La logique (déblocage, fantômes,
+// Lot TCG4 : la campagne (`?campagne`). Un parcours de joueur nouveau : le panneau des coupes dans le menu (lot TCG10 ; le 1-1 ouvert, le 1-2 fermé), la course du 1-1 avec les fantômes des
+// médailles (le bronze dépassé : « Dépassé ! »), l'arrivée (médaille, « Suivant » : retour au panneau, sur la carte du 1-2), et le 1-2 ouvert. **Rien n'est envoyé au serveur.** La logique (déblocage, fantômes,
 // dépassement) est testée sans navigateur (`test/campagne.test.ts`) ; le registre figé, par `packages/sim/test/campagne-*.test.ts`.
 test.skip(({ browserName }) => browserName !== "chromium", "WebGL : Chromium seulement");
 test.setTimeout(120_000);
@@ -31,17 +31,16 @@ test("finir le 1-1 (et dépasser le fantôme bronze) ouvre le 1-2 ; rien n'est e
 
   const vus = envois(page);
   await page.goto(`/?campagne&debug&api=${encodeURIComponent(API)}`);
-  // L'écran de la campagne : la coupe 1, le 1-1 ouvert (« Courir le 1-1 »), le 1-2 fermé ; les temps des quatre médailles du 1-1.
-  await page.waitForFunction(() => window.__cdj?.campagne?.ecran === true, undefined, { timeout: 60_000 });
-  const ecran = page.locator("#campagne");
-  await expect(ecran).toBeVisible();
-  await expect(ecran.locator('[data-circuit="1-2"]')).toHaveAttribute("aria-disabled", "true");
-  await expect(ecran.locator('[data-coupe="2"]')).toHaveAttribute("aria-disabled", "true");
-  await expect(ecran.locator(".campagne__seuil")).toHaveCount(4);
-  await expect(page.locator("#campagne-courir")).toHaveText("Courir le 1-1");
-  expect(await page.evaluate(() => window.__cdj.campagne!.ouverts)).toEqual(["1-1"]);
+  // Le panneau de la campagne : la coupe 1, le 1-1 ouvert (« Play »), le 1-2 fermé ; les temps des quatre médailles du 1-1.
+  const panneau = page.locator("#campagne-panneau");
+  await expect(panneau).toBeVisible({ timeout: 60_000 });
+  await expect(panneau.locator('button.cp-carte[data-circuit="1-1"]')).toHaveAttribute("data-etat", "en-cours");
+  await expect(panneau.locator('button.cp-carte[data-circuit="1-2"]')).toHaveAttribute("data-etat", "verrouille");
+  await expect(panneau.locator('button[data-coupe="2"]')).toHaveClass(/cp-coupe--fermee/);
+  await expect(panneau.locator(".cp-temps__ligne")).toHaveCount(4);
+  await expect(page.locator("#campagne-courir")).toHaveAttribute("data-circuit", "1-1");
   await page.locator("#campagne-courir").click();
-  await page.waitForFunction(() => window.__cdj.campagne?.ecran === false && window.__cdj.phase !== "finished");
+  await page.waitForFunction(() => window.__cdj?.campagne?.place === "1-1" && window.__cdj.phase !== "finished", undefined, { timeout: 60_000 });
   // Les quatre fantômes des médailles roulent (aucune médaille encore) ; la liste des cibles est en haut à droite.
   const fantomes = await page.evaluate(() => window.__cdj.campagne!.fantomes as { medaille: string; actif: boolean }[]);
   expect(fantomes.filter((f) => f.actif).map((f) => f.medaille)).toEqual(["bronze", "silver", "gold", "author"]);
@@ -67,9 +66,13 @@ test("finir le 1-1 (et dépasser le fantôme bronze) ouvre le 1-2 ; rien n'est e
   await expect(page.locator("#campagne-suivant")).toBeVisible();
   expect(await page.evaluate(() => window.__cdj.campagne!.ouverts)).toEqual(["1-1", "1-2"]);
   expect(vus).toEqual([]);
+  // « Suivant » ramène au panneau, sur la carte du 1-2 (lot TCG10) ; « Play » lance le 1-2.
   await page.locator("#campagne-suivant").click();
+  await expect(panneau).toBeVisible({ timeout: 60_000 });
+  await expect(panneau.locator('button.cp-carte[data-circuit="1-2"]')).toHaveAttribute("aria-pressed", "true");
+  await page.locator("#campagne-courir").click();
   await page.waitForURL(/campagne=1-2/);
-  await page.waitForFunction(() => window.__cdj?.campagne?.place === "1-2" && window.__cdj.campagne.ecran === false, undefined, { timeout: 60_000 });
+  await page.waitForFunction(() => window.__cdj?.campagne?.place === "1-2" && window.__cdj.phase !== "finished", undefined, { timeout: 60_000 });
   // Le bronze du 1-1 est gagné : sur le 1-1, son fantôme ne roulerait plus (le 1-2, lui, n'a encore aucune médaille : quatre fantômes).
   expect((await page.evaluate(() => window.__cdj.campagne!.fantomes as { actif: boolean }[])).filter((f) => f.actif)).toHaveLength(4);
   expect(vus).toEqual([]);

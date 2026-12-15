@@ -15,7 +15,7 @@ import { dayShort } from "./dates";
 export const DIRECT_KEYS = ["seed", "day", "scenario", "mode", "watch", "demo", "debug", "theme", "variant", "spec", "tutoriel", "campagne"] as const;
 
 /** Réglages qu'on abandonne en revenant à l'accueil : ceux qui choisissent un circuit ou un mode (les autres, comme `api` ou `touch`, restent). */
-const CIRCUIT_KEYS = ["mode", "scenario", "seed", "day", "theme", "variant", "spec", "f", "v", "m", "salonAt", "watch", "demo", "home", "tutoriel", "campagne", "ouverte"];
+const CIRCUIT_KEYS = ["mode", "scenario", "seed", "day", "theme", "variant", "spec", "f", "v", "m", "salonAt", "watch", "demo", "home", "tutoriel", "campagne", "ouverte", "carte"];
 
 /** L'accueil s'affiche-t-il à l'ouverture ? `?home=1` le force, `?home=0` le coupe ; sinon, sauf lien direct, oui. */
 export function wantsHome(params: URLSearchParams): boolean {
@@ -59,14 +59,15 @@ export function tutorielHref(search: string): string {
 }
 
 /**
- * Lot TCG4 : l'adresse de la campagne — son écran (`?campagne`), ou un circuit en course directe (`?campagne=1-2`) ; les mêmes réglages d'affichage et de test (`debug`,
+ * Lot TCG4 : l'adresse de la campagne — son panneau dans le menu (`?campagne`, lot TCG10 : et `&carte=1-2`, la carte choisie), ou un circuit en course directe (`?campagne=1-2`) ; les mêmes réglages d'affichage et de test (`debug`,
  * `ouverte`…), sans autre choix de circuit.
  */
-export function campagneHref(search: string, place: string | null): string {
+export function campagneHref(search: string, place: string | null, carte: string | null = null): string {
   const garder = new URLSearchParams(search).has("ouverte");
   const p = new URLSearchParams(homeHref(search));
   p.delete("home");
   p.set("campagne", place ?? "");
+  if (!place && carte) p.set("carte", carte); // lot TCG10 : le panneau de la campagne s'ouvre sur cette carte (« Suivant » de l'arrivée)
   if (garder) p.set("ouverte", "");
   return `?${p.toString().replace(/=(?=&|$)/g, "")}`;
 }
