@@ -50,7 +50,7 @@ Sauts longs par thème : Rallye 0,54 → 0, Col 0,42 → 0,17, Ville 0,36 → 0,
 - `npm run verifier` et CI : voir la PR.
 
 ## Non vérifié, décisions pour Nathan
-- **Banc de réponses de Track** (`apps/api/test/fixtures/banc-track.json`, zone partagée) : `bancTrack.test.ts` échoue sur des différences voulues — `generatorVersion` 23 → 24 (jour, administration, médailles), circuit du Salon `g24` et ses temps ; les jours figés (`-g15`) sont identiques. La réécrire (`UPDATE_BANC=1 npx vitest run --project sqlite apps/api/test/bancTrack.test.ts`) sort des zones de Track : à décider par Nathan.
+- **Banc de réponses de Track** (`apps/api/test/fixtures/banc-track.json`, zone partagée, **réécrit dans ce lot avec l'accord de Nathan** : le job `zones` le signale) : 25 réponses sur 266 changent — 13 réponses de jour et d'administration par `generatorVersion` seul (23 → 24 ; circuits, temps et médailles des jours figés identiques), 12 du Salon (circuit `g24` : temps, écarts, rediffusions). `UPDATE_BANC=1 npx vitest run --project sqlite apps/api/test/bancTrack.test.ts` ; vert sur SQLite et libSQL.
 - Le rythme ressenti : seul un humain le juge (scénario et quelques jours v24 sur l'aperçu).
 - Le temps à plein gaz ne baisse que d'un point et demi : la voiture accélère fort et les sorties de virage comptent ; la **pleine vitesse** (≥ 95 % de la pointe du plat) est la mesure qui baisse nettement. Aller plus loin = plus de serrés ou des circuits plus courts (au prix de la durée).
 - Le Canyon garde son saut long de signature (`paroi-long-saut`, sans variante courte) : 1 par circuit environ.
