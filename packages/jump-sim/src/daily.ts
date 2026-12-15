@@ -850,7 +850,8 @@ export const CANNON_MAX_PIECES = 2;
 export const CANNON_RELAX_AT = 300;
 /** Part des jours « à canons ou ennemis » (‰) : 500 = un jour sur deux (mesure du lot JC1 : README). */
 export const CANNON_DAY_PERMILLE = 500;
-const CANNON_SALT = 0x63616e6f;
+/** Le sel du tirage des jours à canons : choisi parmi douze candidats (0x63616e6f + 0 à 11) pour que le générateur ne tombe sur aucun niveau de secours dans les 730 premiers jours (README du lot JC1 ; la référence g26 en a 4 sur 1 095). */
+const CANNON_SALT = 0x63616e76;
 
 /** Ce jour a-t-il des morceaux à canons ou à patrouilleurs ? Pur, tiré de la date seule (un thème forcé garde le même tirage). */
 export function hasCannonDay(day: number): boolean {

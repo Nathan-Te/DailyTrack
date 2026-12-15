@@ -5,150 +5,150 @@
     "2026-10-16": {
       "id": "jour-2026-10-16-g27",
       "number": 1,
-      "hash": "7f0621c8",
-      "width": 274,
+      "hash": "d548da35",
+      "width": 266,
       "height": 56,
       "pieces": [
-        "neon-cheminee:1",
-        "laser-serre:3",
-        "iles-scie:6",
-        "tunnel-rase:6",
-        "pont-friable:5",
-        "tunnel:5",
-        "demi-tour:3",
-        "neon-pics:3",
-        "puits-descente:2"
+        "neon-silence:2",
+        "saut-plafond:5",
+        "tunnel-scies:1",
+        "mur-trous:2",
+        "laser-allee:6",
+        "canon-pluie:1",
+        "plongeon:1",
+        "laser-barre-sol:3",
+        "cheminee:2"
       ],
-      "authorTicks": 3385,
+      "authorTicks": 3424,
       "medals": {
-        "author": 3555,
-        "gold": 3864,
-        "silver": 4638,
-        "bronze": 5755
+        "author": 3596,
+        "gold": 3912,
+        "silver": 4691,
+        "bronze": 5821
       },
       "exigence": {
         "sum": 21,
-        "rate": 446,
+        "rate": 441,
         "thirds": [
-          16,
-          20,
-          40
-        ]
-      },
-      "chosen": 58,
-      "code": "AQ8Tam91ci0yMDI2LTEwLTE2LWcyNwCGAYID9gxSlghCdMUBYoQDggGGDtIGhgGSCoYBogZ28g1mggZm0gjWAbQBshS2AvIFlgbSAcYGMnayBqYGQqYHQsYCQkbEAUCkAUDGAoIBpgFg5AEylAJglgFS9AFBhgqyB2bCBmaiBnaSEfYBsgb2CkKkAXV0MbYJYuYPkgumBTJmogv2BkKGCaIOUPEDhgWCAcYGwgGGAkL2BiIQJEWSB4YBwgeGAmKWBlLmAbIQ"
-    },
-    "2026-10-25": {
-      "id": "jour-2026-10-25-g27",
-      "number": 10,
-      "hash": "d50aca07",
-      "width": 263,
-      "height": 57,
-      "pieces": [
-        "ressort-plafond:4",
-        "piliers:0",
-        "pont-friable:1",
-        "scie-sol:4",
-        "tremplin:3",
-        "mur-trous:0",
-        "tunnel:5",
-        "champignon-tourbillon:8",
-        "iles-scie:0",
-        "ascenseur:4",
-        "champignon-falaise:2"
-      ],
-      "authorTicks": 3360,
-      "medals": {
-        "author": 3528,
-        "gold": 3864,
-        "silver": 4604,
-        "bronze": 5712
-      },
-      "exigence": {
-        "sum": 22,
-        "rate": 471,
-        "thirds": [
-          10,
+          15,
           20,
           33
         ]
       },
-      "chosen": 52,
-      "code": "AQ8Tam91ci0yMDI2LTEwLTI1LWcyNwCCAsYBQsYFQoYP0gFmggeWA-IIxgKCE4YBwgeGAcIHhgGiFKYKMuYOkgGWAeIQ1gKCEcYEYvYFMoYGQsYGQrYJMqYNQoYBkgaGAuIHZuINtgGSDPYBsgb2CpIKdmCBARKwAcUBcIIE5gUyxgeBAcYOcmbCBmaCBmaCB2aiCrYCogt2sgtANoUBlgEx5gKwAeYU"
+      "chosen": 72,
+      "code": "AQ8Tam91ci0yMDI2LTEwLTE2LWcyNwDyBaYUQrYNwgXGC1L2DrIHdtIGZtIGxgZCxg5ChghihgRClgJixAElQoYBQoQBVTKGAUDEAUDGAkGGCjLGBEKGBkKGBkLGBkKGCRFihg9idpIGdvIJduILhgGyDYYC4gmmCYIGhgGyG2aCBqYCohRmogOhAoIDoAKCCMYJsgmmAoIVhgNiZsUBYKYCYmTFAWKGEhI"
+    },
+    "2026-10-25": {
+      "id": "jour-2026-10-25-g27",
+      "number": 10,
+      "hash": "d56792cd",
+      "width": 261,
+      "height": 56,
+      "pieces": [
+        "champignon-chapelet:4",
+        "ascenseur:6",
+        "champignon-zigzag:5",
+        "demi-tour:3",
+        "mur-trous:4",
+        "vent-brise:1",
+        "chute-pics:6",
+        "piliers:3",
+        "cheminee-scie:9",
+        "ressorts-trous:0"
+      ],
+      "authorTicks": 3534,
+      "medals": {
+        "author": 3711,
+        "gold": 3979,
+        "silver": 4842,
+        "bronze": 6008
+      },
+      "exigence": {
+        "sum": 23,
+        "rate": 468,
+        "thirds": [
+          14,
+          22,
+          32
+        ]
+      },
+      "chosen": 19,
+      "code": "AQ8Tam91ci0yMDI2LTEwLTI1LWcyNwDyBIYHki9mogdmgg_mBTJ2hAJAxgJCRoQCQIYQIqQBdXQxtgli5g9CxgRChgZChgZCxgZCpglihg1CZtIGdtIIlgHSDaYBwguWCGKmAoIGpgLCDaQC8QKyBUDCBoABQYIEhgPiB2bSBGbCB2ayBmbSFtYCMqQCkQG2AnK2A8IEhgdSpgKyDIYCcnayMg"
     },
     "2026-11-03": {
       "id": "jour-2026-11-03-g27",
       "number": 19,
-      "hash": "77bc8b3d",
-      "width": 302,
-      "height": 54,
+      "hash": "512d75c2",
+      "width": 332,
+      "height": 53,
       "pieces": [
-        "ressort-scie:1",
-        "cheminee-pics:1",
-        "ressorts-escalier:3",
-        "champignon-zigzag:5",
-        "descente-scies:4",
-        "cheminee-vide:5",
-        "radeau:0",
-        "puits-descente:2",
-        "balancier:4",
-        "champignon-iles:2"
+        "saut-long:4",
+        "pendule:2",
+        "marelle:1",
+        "ressort-mur-iles:1",
+        "va-et-vient:0",
+        "vent-brise:0",
+        "vent-piliers:0",
+        "champignon-chapelet:2",
+        "canon-pluie:1",
+        "escalier-scies:4"
       ],
-      "authorTicks": 3704,
+      "authorTicks": 3840,
       "medals": {
-        "author": 3890,
-        "gold": 4073,
-        "silver": 5075,
-        "bronze": 6297
+        "author": 4032,
+        "gold": 4327,
+        "silver": 5261,
+        "bronze": 6528
       },
       "exigence": {
-        "sum": 24,
-        "rate": 466,
+        "sum": 23,
+        "rate": 431,
         "thirds": [
           14,
-          19,
-          40
+          23,
+          46
         ]
       },
-      "chosen": 10,
-      "code": "AQ8Tam91ci0yMDI2LTExLTAzLWcyNwDCBcYGQeIRsAHUAdUCMqYDUsYBhAHhAWTyE8YHYuYJYGHCH-YFMnaEAkDGAkJGhAJAhhCiHGaCHWbCF9YCQoYBMtQBMYYBQoYBREGGCkKGAcIKhgHCB4YBghhQ8QOGBYIBxgbCAYYCQvYGIhAkRZIHhgHCB4YCYpYGUuYBghlmwgPEA5UCxgSEApIDhgLyFEBWdWZhlgJwgiY"
+      "chosen": 4,
+      "code": "AQ8Tam91ci0yMDI2LTExLTAzLWcyNwDCD4YBohSGAcIGhgHCD4YB0gfmAuIPlgKiDcYGQsYGQsYGMpYGMsYKUoYBggZ2wgW2AbIHZpIFhgHSAbYEggGGAcIPdqIJ5gGyBnbSB8YBwgvGApIFdoIFlgLSCJQBwgZmwgfGAeIMlgeCP2aCBqYC0hzWCUK2ArIG9gGyBYYDogaGArIFhgOiBoYCogWmCUL2AYIN"
     },
     "2026-12-25": {
       "id": "jour-2026-12-25-g27",
       "number": 71,
-      "hash": "0407e086",
-      "width": 283,
-      "height": 53,
+      "hash": "fd18bf01",
+      "width": 261,
+      "height": 55,
       "pieces": [
-        "vent-puits:2",
-        "vent-rafale:7",
-        "mur-trous:2",
-        "ennemi-pont:1",
-        "rebonds-doux:1",
-        "chute-pics:6",
-        "cheminee-vide:0",
-        "tremplin:3",
-        "canon-fosses:3",
-        "escalier-scies:1"
+        "balancier:6",
+        "vent-puits:0",
+        "tremplin:1",
+        "vent-piliers:0",
+        "vent-derive:0",
+        "puits-descente:0",
+        "escalier:2",
+        "cheminee:0",
+        "ressort-plafond:3",
+        "mur-seul:3",
+        "vent-colonne:2"
       ],
-      "authorTicks": 3672,
+      "authorTicks": 3435,
       "medals": {
-        "author": 3856,
-        "gold": 4172,
-        "silver": 5031,
-        "bronze": 6243
+        "author": 3607,
+        "gold": 3875,
+        "silver": 4706,
+        "bronze": 5840
       },
       "exigence": {
-        "sum": 24,
-        "rate": 470,
+        "sum": 25,
+        "rate": 524,
         "thirds": [
-          16,
-          19,
-          50
+          12,
+          23,
+          35
         ]
       },
-      "chosen": 12,
-      "code": "AQ8Tam91ci0yMDI2LTEyLTI1LWcyNwCCA8YBYsYEYuYGYqYFYdIKENIDxgKiCNQCsAF2sAPSBcYEQoYGQoYGQsYGQoYJEWKGD2J2kgZ28gl24guGAbIVZuIPhgHiDIYBgguGAYIGhgGyEqQC8QKyBUDCBoABQdIF9gIyZjKEAUGmAUJmRFH2CeIDlgHiENYCoiBm0gtmohrGCEKWA5IGhgKCBYYDkgXWApIF9gLCBYYDsgWWCTLWApIO"
+      "chosen": 1,
+      "code": "AQ8Tam91ci0yMDI2LTEyLTI1LWcyNwDCBnbiBYAD8gLmAuIMhgJCxgRCxgKCBMYCRYQBwgNBxAHiDqYCsgu2ArIRlAHCBmbCB8YBsgy2BYIB9ALCAYQDxgpCZuIE4QPSAqABggMRxgmyAXbiCHbCEGaCCWbCD-YBogWGA7ISxg2CBIYDUqQCkQG2A0KmArIF9gZyZqIPtgGCHrYDMPYFUrYDkgTGAzLGDVLWAqIS1gJCZtII"
     },
     "2027-03-28": {
       "id": "jour-2027-03-28-g27",
@@ -189,39 +189,39 @@
     "2027-06-21": {
       "id": "jour-2027-06-21-g27",
       "number": 249,
-      "hash": "90766b8f",
-      "width": 307,
-      "height": 50,
+      "hash": "f8dc5704",
+      "width": 300,
+      "height": 52,
       "pieces": [
-        "cheminee-scie:6",
-        "saut-long:4",
-        "va-et-vient:1",
+        "canon-pluie:3",
         "neon-relais:0",
+        "ennemi-pont:1",
         "escalier:2",
-        "neon-silence:0",
-        "canon-fosses:1",
-        "canon-pluie:1",
-        "neon-pics:3",
-        "ressort-mur:3"
+        "neon-couloir:2",
+        "balancier:1",
+        "cheminee:2",
+        "chaland:2",
+        "ressort-mur:3",
+        "neon-pics:2"
       ],
-      "authorTicks": 3440,
+      "authorTicks": 3396,
       "medals": {
-        "author": 3612,
-        "gold": 3919,
-        "silver": 4713,
-        "bronze": 6091
+        "author": 3566,
+        "gold": 3828,
+        "silver": 4653,
+        "bronze": 5774
       },
       "exigence": {
-        "sum": 24,
-        "rate": 502,
+        "sum": 26,
+        "rate": 551,
         "thirds": [
           10,
-          18,
-          42
+          20,
+          40
         ]
       },
-      "chosen": 13,
-      "code": "AQ8Tam91ci0yMDI3LTA2LTIxLWcyNwCiB_YCMiY0pQGmAoEB1gGiAeYCkQKVAcIGhgGCFLYB4g1mgglmwhBmwg2WCDLmBHK2AsID1gRi5gKiA8YEYrYC0gOmBWKGD2KGCWKGBmLmAaIFhgOyEsYN4gL2DmLmDKISdvIIhgGiI2aCBqYC8h6mBTJmogv2BkKGCeIVZkKGATJmwgQ"
+      "chosen": 63,
+      "code": "AQ8Tam91ci0yMDI3LTA2LTIxLWcyNwCCCoYB8gjWAcIWlggy5gRytgLCA9YEYuYCogPGBGK2AtIDpgVihg9ihglihgbSCGbiD4YB8gzmAaIFhgOyEsYNIpYCogdm4gVmggZm8gamAZIHhgTUAtUClgS0AvIChgPyD4YDYmbFAWCmAmJkxQFihhKCCcYJhAG2ATL2A-IF5hGyFmZChgEyZsIHlgUyhgkypgQyhgs"
     }
   }
 }
