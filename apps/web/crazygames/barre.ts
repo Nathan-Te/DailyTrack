@@ -3,11 +3,11 @@ import { t } from "../src/i18n";
 
 // Lot TCG9 — la barre « ‹ MENU » du build CrazyGames de Daily Track. Sur Du Jour, la barre des écrans de la campagne et de l'arrivée dit « ‹ TRACK » (le bouton qui ferme l'écran) ou « ‹ DU JOUR » (le lien vers le
 // site) ; sur CrazyGames, le jeu n'a pas de site à rejoindre : la barre dit « ‹ MENU » et **ramène au menu**. Le jeu n'est pas modifié (règle du build) : ce module réécrit la barre, à la construction
-// seulement, d'après ce que le jeu pose dans la page — `#campagne` (son bouton ferme l'écran : le menu est dessous, on y revient) et `#finish` (l'arrivée du circuit, du Défi du jour ou du Live Lobby : son
+// seulement, d'après ce que le jeu pose dans la page — `#finish` (l'arrivée du circuit, du Défi du jour ou du Live Lobby : son
 // lien vers le site, caché par l'habillage, devient un bouton qui appuie sur le « Menu » de l'arrivée, `#finish-home`, ou le sien dans le Live Lobby ; **à l'arrivée d'un circuit de la campagne, le « Menu » du jeu
-// mène à l'écran des coupes** (`aller(null)`) : la barre, elle, va au menu, par l'adresse de l'accueil (`homeHref`, comme le « Accueil » de la campagne)). Les autres écrans gardent leur barre.
+// mène à l'écran des coupes** (`aller(null)`) : la barre, elle, va au menu, par l'adresse de l'accueil (`homeHref`, comme le « Accueil » de la campagne)). Les autres écrans gardent leur barre. Lot TCG10 : le panneau de la campagne est dans le menu et a son propre retour ; l'ancien écran de la campagne et sa barre n'existent plus.
 
-const RACINES = "#campagne, #finish";
+const RACINES = "#finish";
 const BARRE = ".dj-barre-jeu";
 const RETOUR = ".dj-barre-jeu__retour";
 

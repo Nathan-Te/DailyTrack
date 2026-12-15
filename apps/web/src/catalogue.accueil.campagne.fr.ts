@@ -1,0 +1,32 @@
+// Lot TCG10 — le panneau de la campagne dans le menu (variante B de la maquette `docs/track/maquettes/campagne-dans-le-menu.html`), en français : chargé **avec le panneau**
+// (`menu/panneauCampagne.ts`, `ajouterTextes`), avec les noms des coupes et des circuits de `catalogue.course.campagne.*.ts` ; jamais au premier écran. Réuni à la zone « accueil »
+// pour les tests et le relevé des traductions (`catalogue.accueil.ts`).
+export const fr = {
+  "cp.aria": "La campagne",
+  "cp.titre": "Campagne",
+  "cp.retour": "Retour au menu",
+  "cp.compte": "{n} / {total} circuits",
+  "cp.coupes.aria": "Les huit coupes",
+  "cp.circuits.aria": "Les cinq circuits de la coupe {n}",
+  "cp.coupe.finie.aria": "Coupe {n}, {nom} : finie",
+  "cp.coupe.encours.aria": "Coupe {n}, {nom} : {faits} circuits sur 5",
+  "cp.circuit.fini": "{nom} : {medaille}",
+  "cp.circuit.afaire": "{nom} : à faire",
+  "cp.circuit.verrou": "{nom} : verrouillé",
+  "cp.jouer": "Jouer",
+  "cp.verrouille": "Verrouillé",
+  "cp.visee": "à viser",
+  "cp.verrou": "Finis le {nom} pour l'ouvrir",
+  "cp.record": "Ton record",
+  "cp.place": "Classement",
+  "cp.place.vide": "finis-le pour être classé",
+  "cp.voiture": "Prochaine voiture",
+  "cp.voiture.coupe": "Finis la coupe {n} · {fait}/{nombre}",
+  "cp.voiture.diamants": "{nombre} Diamants · {fait}/{nombre}",
+  "cp.voiture.fini": "Toutes les voitures sont gagnées",
+  "cp.finie.coupe": "Coupe {n} finie !",
+  "cp.finie.voiture": "{nom} gagnée",
+  "cp.finie.suite": "La coupe {n} est ouverte",
+  "cp.finie.campagne": "Campagne finie !",
+  "cp.finie.cap": "Cap sur les Diamants : {n} / 40",
+};

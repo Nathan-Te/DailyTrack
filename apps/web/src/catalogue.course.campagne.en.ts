@@ -5,11 +5,8 @@ import type { fr } from "./catalogue.course.campagne.fr";
 
 export const en: Catalogues<typeof fr>["en"] = {
   "course.scenario.campagne": "Campaign",
-  "campagne.titre": "Campaign",
-  "campagne.aria": "The campaign",
   "campagne.meta": "Campaign · {circuit} · {theme}",
   "campagne.coupe": "Cup {n}",
-  "campagne.coupe.aria": "Cup {n}, {theme}",
   "campagne.coupe.verrou": "Finish cup {n} to open it",
   // Lot TCG9 : les noms des 8 coupes et des 40 circuits (courts, liés au thème de la coupe ; aucune marque ni nom réel de circuit). Les identifiants restent « 1-1 » à « 8-5 ».
   "campagne.coupe.nom.1": "First Furrows",
@@ -60,15 +57,7 @@ export const en: Catalogues<typeof fr>["en"] = {
   "campagne.circuit.nom.8_3": "Rock Wall",
   "campagne.circuit.nom.8_4": "Open Sky",
   "campagne.circuit.nom.8_5": "The Summit",
-  "campagne.circuit.aria": "Track {nom}: {etat}",
-  "campagne.circuit.afaire": "to do",
-  "campagne.circuit.verrou": "Finish {nom} to open it",
   "campagne.circuit.sansMedaille": "done, no medal",
-  "campagne.regle": "Finishing a track opens the next one; finishing all five opens the next cup. Medals are the challenge.",
-  "campagne.compte": "{n} / {total} medals",
-  "campagne.medailles": "Medals of {nom}",
-  "campagne.courir": "Race {nom}",
-  "campagne.ouverte": "Everything is open (test)",
   "campagne.cibles.aria": "Medals to beat",
   "campagne.fantome": "{medaille} ghost",
   "campagne.depasse": "Overtake!",

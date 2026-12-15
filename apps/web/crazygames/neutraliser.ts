@@ -48,7 +48,6 @@ export const CLES_MOT_CIRCUIT: ReadonlySet<string> = new Set([
   "accueil.circuitDuJour",
   "accueil.medailles",
   "archives.themes",
-  "campagne.circuit.aria",
   "campagne.arrivee.premier",
   "course.meta.jour",
   "course.meta.sansNumero",

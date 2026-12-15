@@ -138,10 +138,14 @@ describe("adresses et manette", () => {
   it("l'adresse de la campagne garde les réglages d'essai et quitte les autres choix de circuit", () => {
     expect(campagneHref("?campagne=1-1&debug&ouverte&seed=2026-01-01", "1-2")).toBe("?debug&campagne=1-2&ouverte");
     expect(campagneHref("?campagne=1-1&api=demo", null)).toBe("?api=demo&campagne");
+    // Lot TCG10 : « Suivant » et « Menu » de l'arrivée ramènent au panneau, sur la carte demandée.
+    expect(campagneHref("?campagne=1-1&api=demo", null, "1-2")).toBe("?api=demo&campagne&carte=1-2");
+    expect(campagneHref("?campagne&carte=1-2&api=demo", "1-3", "1-2")).toBe("?api=demo&campagne=1-3");
   });
 
-  it("l'écran de la campagne se pilote à la manette (« Courir »)", () => {
-    expect(ECRANS_MANETTE.find((e) => e.ecran === "#campagne")?.principal).toBe("#campagne-courir");
+  it("le panneau de la campagne se pilote à la manette (« Play », B revient)", () => {
+    expect(ECRANS_MANETTE.find((e) => e.ecran === "#campagne-panneau")).toMatchObject({ principal: "#campagne-courir", retour: "#campagne-retour" });
+    expect(ECRANS_MANETTE.some((e) => e.ecran === "#campagne")).toBe(false);
   });
 });
 

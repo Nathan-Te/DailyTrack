@@ -46,9 +46,9 @@ test("captures du lot TCG4 : l'écran de la campagne", async ({ page }) => {
     for (const [k, v] of Object.entries(r)) localStorage.setItem(k, v);
   }, records);
   await page.goto("/?campagne&debug&api=demo");
-  await page.waitForFunction(() => window.__cdj?.campagne?.ecran === true, undefined, { timeout: 90_000 });
-  await page.locator('[data-coupe="1"]').click();
-  await page.locator('[data-circuit="1-3"]').click();
+  await page.locator("#campagne-panneau").waitFor({ state: "visible", timeout: 90_000 }); // lot TCG10 : le panneau dans le menu
+  await page.locator('button[data-coupe="2"]').click();
+  await page.locator('button.cp-carte[data-circuit="1-3"]').click();
   await page.waitForTimeout(400);
   await capture(page, "campagne");
 });
@@ -57,7 +57,7 @@ test("captures du lot TCG4 : la course, « Dépassé ! », l'arrivée", async ({
   const c = campagneCircuit({ coupe: 0, circuit: 0 })!;
   const enRetard: Replay = { ...c.authorReplay, runs: [{ count: 60, steer: 0, throttle: 0, brake: 0, respawn: 0 }, ...c.authorReplay.runs] };
   await page.goto("/?campagne=1-1&debug&api=demo");
-  await page.waitForFunction(() => window.__cdj?.phase === "racing" && window.__cdj.campagne?.ecran === false, undefined, { timeout: 90_000 });
+  await page.waitForFunction(() => window.__cdj?.phase === "racing" && !!window.__cdj.campagne, undefined, { timeout: 90_000 });
   await page.evaluate((code) => {
     window.__cdj.manual(true);
     window.__cdj.autoplay(code);

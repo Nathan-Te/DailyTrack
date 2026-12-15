@@ -514,6 +514,10 @@
             "api-track",
             "api-coeur"
           ],
+          "campagne-menu.spec.ts": [
+            "track-menu",
+            "track-campagne"
+          ],
           "lobby.spec.ts": [
             "track-salon",
             "track-menu"

@@ -2,7 +2,7 @@
 
 Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts/traductions.ts`) : ne pas le modifier à la main, modifier les catalogues puis relancer la commande (le test `packages/ui/test/traductions.test.ts` échoue si ce fichier n'est pas à jour). Pour Nathan : toutes les chaînes anglaises, la clé et le français en face, rangées par application puis par écran (le premier mot de la clé). Commencer par les **choix discutables** listés dans `docs/plateforme/lots/lot-I6-finitions.md`.
 
-3437 clés. Les paramètres (`{n}`, `{temps}`…) sont remplacés à l'affichage ; un pluriel s'écrit `one : …` · `other : …`. Les outils internes (`?debug&tune`, administration, galerie des morceaux) restent en français et ne sont pas ici ; les mentions légales anglaises sont une page statique (`apps/portail/legal/`), la page 404 porte les deux langues (`apps/portail/404.html`).
+3453 clés. Les paramètres (`{n}`, `{temps}`…) sont remplacés à l'affichage ; un pluriel s'écrit `one : …` · `other : …`. Les outils internes (`?debug&tune`, administration, galerie des morceaux) restent en français et ne sont pas ici ; les mentions légales anglaises sont une page statique (`apps/portail/legal/`), la page 404 porte les deux langues (`apps/portail/404.html`).
 
 ## Catalogue commun (`@cdj/ui` : composants, noms des jeux, médailles, erreurs du serveur, répliques de Jump)
 
@@ -1132,11 +1132,8 @@ Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts
 
 | Clé | Français | Anglais |
 |---|---|---|
-| `campagne.titre` | Campagne | Campaign |
-| `campagne.aria` | La campagne | The campaign |
 | `campagne.meta` | Campagne · {circuit} · {theme} | Campaign · {circuit} · {theme} |
 | `campagne.coupe` | Coupe {n} | Cup {n} |
-| `campagne.coupe.aria` | Coupe {n}, {theme} | Cup {n}, {theme} |
 | `campagne.coupe.verrou` | Finis la coupe {n} pour l'ouvrir | Finish cup {n} to open it |
 | `campagne.coupe.nom.1` | Premiers Sillons | First Furrows |
 | `campagne.coupe.nom.2` | Grands Gradins | Big Bleachers |
@@ -1186,15 +1183,7 @@ Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts
 | `campagne.circuit.nom.8_3` | Mur de Roche | Rock Wall |
 | `campagne.circuit.nom.8_4` | Ciel Ouvert | Open Sky |
 | `campagne.circuit.nom.8_5` | Le Sommet | The Summit |
-| `campagne.circuit.aria` | Circuit {nom} : {etat} | Track {nom}: {etat} |
-| `campagne.circuit.afaire` | à faire | to do |
-| `campagne.circuit.verrou` | Finis le {nom} pour l'ouvrir | Finish {nom} to open it |
 | `campagne.circuit.sansMedaille` | fini, sans médaille | done, no medal |
-| `campagne.regle` | Finir un circuit ouvre le suivant ; finir les cinq ouvre la coupe suivante. Les médailles sont le défi. | Finishing a track opens the next one; finishing all five opens the next cup. Medals are the challenge. |
-| `campagne.compte` | {n} / {total} médailles | {n} / {total} medals |
-| `campagne.medailles` | Les médailles du {nom} | Medals of {nom} |
-| `campagne.courir` | Courir le {nom} | Race {nom} |
-| `campagne.ouverte` | Tout est ouvert (essai) | Everything is open (test) |
 | `campagne.cibles.aria` | Les médailles à battre | Medals to beat |
 | `campagne.fantome` | Fantôme {medaille} | {medaille} ghost |
 | `campagne.depasse` | Dépassé ! | Overtake! |
@@ -1459,6 +1448,38 @@ Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts
 | `course.sol.sled` | Glace de piste | Track ice |
 | `course.scenario.tutoriel` | Tutoriel | Tutorial |
 | `course.scenario.campagne` | Campagne | Campaign |
+
+### cp (`cp.*`, `apps/web/src/catalogue.accueil.*.ts`)
+
+| Clé | Français | Anglais |
+|---|---|---|
+| `cp.aria` | La campagne | The campaign |
+| `cp.titre` | Campagne | Campaign |
+| `cp.retour` | Retour au menu | Back to the menu |
+| `cp.compte` | {n} / {total} circuits | {n} / {total} tracks |
+| `cp.coupes.aria` | Les huit coupes | The eight cups |
+| `cp.circuits.aria` | Les cinq circuits de la coupe {n} | The five tracks of cup {n} |
+| `cp.coupe.finie.aria` | Coupe {n}, {nom} : finie | Cup {n}, {nom}: finished |
+| `cp.coupe.encours.aria` | Coupe {n}, {nom} : {faits} circuits sur 5 | Cup {n}, {nom}: {faits} of 5 tracks |
+| `cp.circuit.fini` | {nom} : {medaille} | {nom}: {medaille} |
+| `cp.circuit.afaire` | {nom} : à faire | {nom}: to do |
+| `cp.circuit.verrou` | {nom} : verrouillé | {nom}: locked |
+| `cp.jouer` | Jouer | Play |
+| `cp.verrouille` | Verrouillé | Locked |
+| `cp.visee` | à viser | next |
+| `cp.verrou` | Finis le {nom} pour l'ouvrir | Finish {nom} to unlock |
+| `cp.record` | Ton record | Your best |
+| `cp.place` | Classement | Leaderboard |
+| `cp.place.vide` | finis-le pour être classé | finish it to rank |
+| `cp.voiture` | Prochaine voiture | Next car |
+| `cp.voiture.coupe` | Finis la coupe {n} · {fait}/{nombre} | Finish cup {n} · {fait}/{nombre} |
+| `cp.voiture.diamants` | {nombre} Diamants · {fait}/{nombre} | {nombre} Diamonds · {fait}/{nombre} |
+| `cp.voiture.fini` | Toutes les voitures sont gagnées | Every car is won |
+| `cp.finie.coupe` | Coupe {n} finie ! | Cup {n} finished! |
+| `cp.finie.voiture` | {nom} gagnée | {nom} unlocked |
+| `cp.finie.suite` | La coupe {n} est ouverte | Cup {n} is open |
+| `cp.finie.campagne` | Campagne finie ! | Campaign finished! |
+| `cp.finie.cap` | Cap sur les Diamants : {n} / 40 | Heading for the Diamonds: {n} / 40 |
 
 ### Erreurs (`erreur.*`, `apps/web/src/catalogue.base.*.ts`, `apps/web/src/catalogue.course.*.ts`)
 
