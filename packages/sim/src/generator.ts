@@ -1025,6 +1025,9 @@ export function composeFigures(day: number, attempt: number, themeAsked?: Theme 
             if (rules21) {
               const motif = motifsBoostSerre([...w.tokens, ...tokens]);
               if (motif > motifPermis || longestFreeStraight([...w.tokens, ...tokens], rules23) > maxDroite) continue;
+              // Lot TC1 (v24) : le motif qui apparaît avec cette figure garde une zone de freinage lisible, du boost au virage : route sans revêtement, sans bosses ni bord ouvert.
+              // Mesuré : une liaison à plaque suivie de l'étranglement sur terre (son revêtement vient de la figure, pas des retouches) un jour rapide de la Campagne (11/05/2028).
+              if (rules24 && motif > motifsBoostSerre(w.tokens) && !zoneMotifLisible([...w.tokens, ...tokens])) continue;
             }
             // Le premier relief d'un circuit fait au moins deux niveaux : c'est lui qui garantit le dénivelé minimal.
             if (figure.relief && !majorHill && hillRise(body) < MIN_RELIEF) continue;
@@ -1432,6 +1435,22 @@ export interface GeneratedCircuit {
   /** Lot R9 : la rediffusion du pilote retenu. */
   authorReplay: Replay;
   medals: Medals;
+}
+
+/** Lot TC1 (v24) : chaque motif « boost → longue ligne droite → virage serré » du circuit a sa zone de freinage (du dernier boost au virage) sur route, sans bosses ni bord ouvert. */
+function zoneMotifLisible(tokens: readonly string[]): boolean {
+  let avant = 0;
+  for (let i = 0; i < tokens.length; i++) {
+    const n = motifsBoostSerre(tokens.slice(0, i + 1));
+    if (n > avant) {
+      for (let j = i - 1; j >= 0 && !/^[PT](\/|@|$)/.test(tokens[j]!); j--) {
+        const a = parseTokenLu(tokens[j]!);
+        if (a.surface !== "road" || a.bumpy || a.open) return false;
+      }
+    }
+    avant = n;
+  }
+  return true;
 }
 
 /**
