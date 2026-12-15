@@ -22,7 +22,7 @@ Branche `claude/jump-campaign-leaderboard-ymgrsp`. Modèle : PCG2 (Track). Règl
 - CI de la PR : voir le dernier commentaire de la PR (non vérifiée dans ce README).
 
 ## À décider / à savoir (Nathan)
-- **Nom de la branche** : le brief la disait « plateforme » ; elle ne l'est pas. Le job `zones` classe donc la PR en PR de Jump et peut refuser les fichiers de la plateforme touchés (crazygames, mentions légales, `remiseAZero.ts`, `plans.ts`, `codesErreur.ts`, fiche). À trancher : renommer la branche avec `plateforme`, ou accepter.
+- **Nom de la branche** : le brief la disait « plateforme » mais elle ne l'était pas (le job `zones` refusait 17 fichiers partagés) ; Nathan a demandé de la renommer : `claude/plateforme-jump-campaign-leaderboard-ymgrsp` (PR de la plateforme, sans garde de zones).
 - Fichiers partagés touchés, sans affaiblir un test : `packages/core/test/fiches.test.ts` (la liste des tables de la fiche de Jump gagne `jump_campaign_runs`) et `scripts/unit-durees.json` (durées des trois nouveaux fichiers de tests : sans elles le budget « PR de Jump < 65 s » de `ciZones.test.ts` voyait 67 s).
 - Les écritures de l'aperçu (état `preview` d'un jeu) ne sont pas permises pour l'envoi de campagne (`ecrituresApercuPropres`) : la table n'a pas de colonne `apercu`.
 - `circuit_unavailable` dit « circuit » pour un niveau (texte commun) ; la campagne n'est pas en production (menu hors production).
