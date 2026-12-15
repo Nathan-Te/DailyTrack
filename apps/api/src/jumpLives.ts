@@ -1,5 +1,6 @@
 import { formatDay, mixSeed } from "@cdj/core";
 import {
+  DEATH_NAMES,
   JUMP_GENERATOR_VERSION,
   JUMP_SIM_VERSION,
   JumpReplayError,
@@ -204,8 +205,9 @@ export function buildDeathMap(rows: readonly { lives: readonly StoredLife[] }[],
       deaths++;
       const key = row * 65536 + col;
       let t = byTile.get(key);
-      if (!t) byTile.set(key, (t = { col, row, count: 0, causes: [0, 0, 0, 0, 0, 0] }));
+      if (!t) byTile.set(key, (t = { col, row, count: 0, causes: DEATH_NAMES.map(() => 0) }));
       t.count++;
+      // Lot JC1 : une case par cause de mort de la simulation (le boulet et l'ennemi comptent ; le laser, absent de l'ancienne table de six, aussi).
       if (cause >= 0 && cause < t.causes.length) t.causes[cause]!++;
     }
   }
