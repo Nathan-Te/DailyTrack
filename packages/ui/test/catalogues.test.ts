@@ -70,9 +70,12 @@ describe("catalogues de traduction", () => {
     // Lot PCG2 : `campaign_ghost_copy` est traduit dans le catalogue de la campagne de Track (à la demande, `apps/web`), pas dans le commun (budget de Track au plafond).
     const campagne = (await import(/* @vite-ignore */ join(ROOT, "apps/web/src/catalogue.course.campagne.fr.ts"))) as { fr: Catalogue };
     const campagneEn = (await import(/* @vite-ignore */ join(ROOT, "apps/web/src/catalogue.course.campagne.en.ts"))) as { en: Catalogue };
-    const traduits = [...Object.keys(campagne.fr).filter((k) => k.startsWith("erreur.")), ...Object.keys(CATALOGUE_COMMUN.fr), ...Object.keys(CATALOGUE_AMIS.fr), ...Object.keys(CATALOGUE_RETOURS.fr), ...Object.keys(CATALOGUE_CRAZYGAMES.fr)].filter((k) => k.startsWith("erreur.")).map((k) => k.slice("erreur.".length)).sort();
+    // Lot JCG7 : `invalid_look` et `look_locked` sont traduits dans le catalogue du look de Jump (à la demande, `apps/jump`), pas dans le commun (au plafond).
+    const look = (await import(/* @vite-ignore */ join(ROOT, "apps/jump/src/catalogue.look.fr.ts"))) as { fr: Catalogue };
+    const lookEn = (await import(/* @vite-ignore */ join(ROOT, "apps/jump/src/catalogue.look.en.ts"))) as { en: Catalogue };
+    const traduits = [...Object.keys(campagne.fr).filter((k) => k.startsWith("erreur.")), ...Object.keys(look.fr).filter((k) => k.startsWith("erreur.")), ...Object.keys(CATALOGUE_COMMUN.fr), ...Object.keys(CATALOGUE_AMIS.fr), ...Object.keys(CATALOGUE_RETOURS.fr), ...Object.keys(CATALOGUE_CRAZYGAMES.fr)].filter((k) => k.startsWith("erreur.")).map((k) => k.slice("erreur.".length)).sort();
     expect(traduits).toEqual(codes);
-    for (const code of codes) for (const l of ["fr", "en"] as const) expect(((CATALOGUE_COMMUN[l] as Catalogue)[`erreur.${code}`] ?? ((l === "fr" ? campagne.fr : campagneEn.en) as Catalogue)[`erreur.${code}`] ?? (CATALOGUE_AMIS[l] as Catalogue)[`erreur.${code}`] ?? (CATALOGUE_RETOURS[l] as Catalogue)[`erreur.${code}`] ?? (CATALOGUE_CRAZYGAMES[l] as Catalogue)[`erreur.${code}`]), `${l} ${code}`).toBeTruthy();
+    for (const code of codes) for (const l of ["fr", "en"] as const) expect(((CATALOGUE_COMMUN[l] as Catalogue)[`erreur.${code}`] ?? ((l === "fr" ? campagne.fr : campagneEn.en) as Catalogue)[`erreur.${code}`] ?? ((l === "fr" ? look.fr : lookEn.en) as Catalogue)[`erreur.${code}`] ?? (CATALOGUE_AMIS[l] as Catalogue)[`erreur.${code}`] ?? (CATALOGUE_RETOURS[l] as Catalogue)[`erreur.${code}`] ?? (CATALOGUE_CRAZYGAMES[l] as Catalogue)[`erreur.${code}`]), `${l} ${code}`).toBeTruthy();
     expect(readFileSync(chemin, "utf8")).toContain("erreur.<code>");
   });
 });

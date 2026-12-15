@@ -329,7 +329,9 @@
           "apps/jump/src/menuOption.ts",
           "apps/jump/src/catalogue.menu.*.ts",
           "apps/jump/src/campagne/**",
-          "apps/jump/src/catalogue.campagne.*.ts"
+          "apps/jump/src/catalogue.campagne.*.ts",
+          "apps/jump/src/apparence/**",
+          "apps/jump/src/catalogue.look.*.ts"
         ]
       }
     },
@@ -473,6 +475,11 @@
         "jump-sim"
       ],
       "campagne-classement.spec.ts": [
+        "jump-menu",
+        "jump-ui",
+        "jump-sim"
+      ],
+      "look.spec.ts": [
         "jump-menu",
         "jump-ui",
         "jump-sim"

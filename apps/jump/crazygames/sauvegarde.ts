@@ -4,8 +4,9 @@ import { gameStorage } from "../src/storage";
 
 // Lot JCG6 — **la sauvegarde du compte de Daily Jump** (le mécanisme est celui du kit, `@cdj/kit/crazygames` : `sauvegarde.ts`, comme Daily Track au lot TCG7). Ce qui suit le compte d'un appareil à l'autre :
 // **la progression de la campagne** (`jump:campagne` : niveaux finis, meilleur temps, médaille, fantômes montrés ou non). Le reste reste sur l'appareil (le classement du jour est au serveur). Un invité n'a
-// que l'appareil ; le jeu n'est pas modifié (la campagne écrit dans le stockage du jeu, ce module suit ses écritures).
-const RETENUES = [/^jump:campagne$/];
+// que l'appareil ; le jeu n'est pas modifié (la campagne écrit dans le stockage du jeu, ce module suit ses écritures). Lot JCG7 : **le look** (`jump:look` : le look équipé, les chutes de l'appareil, les objets
+// déjà vus) suit aussi le compte ; le serveur du service le garde et le vérifie comme sur Du Jour (`/api/jump/look`).
+const RETENUES = [/^jump:campagne$/, /^jump:look$/];
 export const retenue = (cle: string): boolean => RETENUES.some((r) => r.test(cle));
 const CLE_COMPTE = "jump:cg:compte";
 
@@ -26,6 +27,7 @@ const niveaux = (o: Enregistrement): Record<string, { t?: unknown }> => (typeof 
 
 /** Deux textes de la même clé : la campagne garde, pour chaque niveau, **le meilleur temps** des deux côtés (un niveau fini ici et pas là reste fini) ; le réglage des fantômes est celui du compte. */
 export function fusion(cle: string, local: string, compte: string): string {
+  if (cle === "jump:look") return fusionLook(local, compte);
   if (cle !== "jump:campagne") return compte;
   const l = json(local);
   const c = json(compte);
@@ -36,6 +38,22 @@ export function fusion(cle: string, local: string, compte: string): string {
     n[place] = rl && typeof rl.t === "number" && (typeof rc?.t !== "number" || rl.t < rc.t) ? rl : rc;
   }
   return JSON.stringify({ ...c, n });
+}
+
+interface LookEnregistre {
+  chutes?: unknown;
+  vus?: unknown;
+  attente?: unknown;
+}
+/** Lot JCG7 : le look est celui du compte (sauf un choix de l'appareil qui attend d'être envoyé), les chutes le plus grand des deux, les objets vus ceux des deux côtés. */
+function fusionLook(local: string, compte: string): string {
+  const l = json(local) as LookEnregistre | null;
+  const c = json(compte) as LookEnregistre | null;
+  if (!l || !c) return compte;
+  const nombre = (x: unknown): number => (typeof x === "number" && Number.isFinite(x) && x > 0 ? Math.floor(x) : 0);
+  const liste = (x: unknown): string[] => (Array.isArray(x) ? x.filter((v): v is string => typeof v === "string") : []);
+  const base = l.attente === true ? l : c;
+  return JSON.stringify({ ...base, chutes: Math.max(nombre(l.chutes), nombre(c.chutes)), vus: [...new Set([...liste(c.vus), ...liste(l.vus)])].slice(0, 64) });
 }
 
 /**

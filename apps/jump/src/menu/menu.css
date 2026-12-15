@@ -562,3 +562,29 @@ body:has(#help:not([hidden])) #menu-principal {
     transition: none;
   }
 }
+
+/* Lot JCG7 : la tuile Look (le liseré mauve de la maquette) et sa pastille « Nouveau ! ». */
+.menu-tuile--look {
+  position: relative;
+  border-color: rgba(199, 125, 255, 0.6);
+}
+.menu-tuile--look .menu-tuile__icone svg {
+  width: 80%;
+  height: 80%;
+  overflow: visible;
+}
+.menu-tuile__neuf {
+  position: absolute;
+  top: -0.7em;
+  right: 0.8em;
+  padding: 0.1em 0.6em;
+  border-radius: 99em;
+  background: var(--menu-mauve);
+  color: var(--jump-encre);
+  font-family: var(--jump-police);
+  font-size: max(11px, 1em);
+  transform: rotate(4deg);
+}
+.menu-tuile__neuf[hidden] {
+  display: none;
+}

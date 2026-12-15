@@ -49,6 +49,8 @@ export interface EtatLookJump {
   nombre: number;
   total: number;
   progres: ProgresLook;
+  /** Vrai sans joueur reconnu (aucun en-tête ; sur CrazyGames, aucun jeton) : le jeu garde alors son calcul local. */
+  invite: boolean;
 }
 
 export function createJumpLook(kit: JumpLookKit) {
@@ -106,14 +108,14 @@ export function createJumpLook(kit: JumpLookKit) {
     const g = new Set(gagnes);
     const vu = { ...look };
     for (const c of Object.keys(vu) as (keyof Look)[]) if (!g.has(vu[c])) vu[c] = LOOK_DEFAUT[c];
-    return { look: vu, gagnes, nombre: nombreGagnes(gagnes), total: OBJETS_A_GAGNER, progres };
+    return { look: vu, gagnes, nombre: nombreGagnes(gagnes), total: OBJETS_A_GAGNER, progres, invite: false };
   }
 
   /** `GET /api/jump/look`. */
   async function lire(req: Request, info: RequestInfo): Promise<EtatLookJump> {
     await platform.readHitAddress(info, "jlook", LOOK_JUMP_LECTURES_PAR_ADRESSE);
     const me = kit.joueurEntete(req, false);
-    if (me === null) return etat({ ...LOOK_DEFAUT }, progresLook({ niveaux: [], jours: [], chutes: 0 }));
+    if (me === null) return { ...etat({ ...LOOK_DEFAUT }, progresLook({ niveaux: [], jours: [], chutes: 0 })), invite: true };
     await players.assertActive(me);
     const { progres, ligne } = await avancement(me);
     return etat(lireLook(ligne?.look ? safeParse(ligne.look) : null), progres);

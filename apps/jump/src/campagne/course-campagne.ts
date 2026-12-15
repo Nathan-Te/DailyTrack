@@ -75,6 +75,8 @@ export interface HoteCampagne {
   actif: () => boolean;
   /** Lot PJ1 : le serveur du classement du niveau (adresse de l'API et identité), ou `null` (ni serveur ni démonstration : la campagne reste locale, rien n'est envoyé). */
   serveur: ServeurNiveaux | null;
+  /** Lot JCG7 : à l'arrivée, le jeu pose dans cette zone la carte d'un objet du look gagné (rien sinon). */
+  objetsGagnes?: (zone: HTMLElement) => void;
 }
 
 interface Cible {
@@ -224,13 +226,15 @@ export function monterCampagne(h: HoteCampagne): ControleCampagne {
       actions.append(classement);
     }
     carte.setAttribute("aria-label", fin ? t("campagne.arrivee.fin") : t("campagne.arrivee.titre"));
-    carte.replaceChildren(el("h2", { classe: "campagne-arrivee__titre", texte: fin ? t("campagne.arrivee.fin") : t("campagne.arrivee.titre") }), ...lignes, zonePlace, actions);
+    carte.replaceChildren(el("h2", { classe: "campagne-arrivee__titre", texte: fin ? t("campagne.arrivee.fin") : t("campagne.arrivee.titre") }), ...lignes, zoneLook, zonePlace, actions);
   }
   let dernierTemps: number | null = null;
   let dernieresMorts = 0;
   /** Lot PJ1 : la place au classement du niveau, dans la carte d'arrivée (le même élément d'un dessin à l'autre : l'envoi écrit dedans). */
   const zonePlace = el("div", { classe: "campagne-arrivee__place", attrs: { id: "campagne-arrivee-place", "aria-live": "polite", hidden: true } });
   let dernierReplay: string | null = null;
+  /** Lot JCG7 : la carte d'un objet du look gagné (le même élément d'un dessin à l'autre). */
+  const zoneLook = el("div", { classe: "campagne-arrivee__look", attrs: { id: "campagne-arrivee-look" } });
   let panneauClassement: Promise<ReturnType<typeof import("./course-campagneClassement")["monterClassement"]>> | null = null;
   /** Le panneau « Leaderboard » du niveau (les dix premiers, ta ligne, le podium), monté à la première ouverture. */
   async function ouvrirClassement(srv: ServeurNiveaux): Promise<void> {
@@ -303,10 +307,12 @@ export function monterCampagne(h: HoteCampagne): ControleCampagne {
       if (!dernierEssai) return;
       const m = medailleDeIndice(dernierEssai.medaille);
       if (m) h.medaille(m);
+      zoneLook.replaceChildren();
       dessinerArrivee();
       montrerArrivee = true;
       racine.hidden = false;
       principal?.focus({ preventScroll: true });
+      h.objetsGagnes?.(zoneLook);
       // Lot PJ1 : la partie part au serveur (qui la rejoue) quand le joueur a un compte ; le module du classement ne se charge que s'il y a un serveur et une partie à envoyer.
       const srv = h.serveur;
       const code = dernierReplay;

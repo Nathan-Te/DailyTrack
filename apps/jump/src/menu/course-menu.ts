@@ -5,12 +5,16 @@ import "./menu.css";
 import { SautDuHeros, etatDesTuiles, type VarianteMenu } from "./menuLogique";
 import { NIVEAUX_CAMPAGNE, chargerProgression, niveauCourant, totalMedailles, type PlaceCampagne } from "../campagne/campagneLogique";
 import type { ServeurNiveaux } from "../campagne/course-campagneClassement";
+import { LOOK_DEFAUT, estLookDefaut, type Look } from "@cdj/jump-sim/src/look";
+import { etatLocal, lireGarde, nouveaux, type HoteLook } from "../apparence/course-lookDonnees";
+import { jumpySvg } from "../apparence/course-lookDessin";
+import "../apparence/course-lookTextes";
 
 export { RENOMMES, TEXTES_MENU, type VarianteMenu } from "./menuLogique";
 
 // Lot JCG5 — **le menu principal de Daily Jump** (maquette `docs/jump/maquettes/menu-et-campagne.html`, écran 1) : le titre, les tuiles Campagne (lot JCG6 : ouverte ; son panneau est `campagne/course-campagneMenu.ts`, à la demande), Défi du jour (le niveau, le compte à rebours,
-// la série), Carnage (ouvert après l'arrivée du jour, comme l'accueil) et Réglages, et, au centre, le personnage sur son socle néon, **qu'un toucher fait sauter**. **Pas de tuile « Look »** : les accessoires
-// viendront dans un lot à eux. Il prend la place de l'accueil (`Home` : le jeu l'ouvre et le ferme comme lui — `homeOpen`, `goHome`, « Menu » de la pause et de l'arrivée, fin du tutoriel). Le décor est fixe
+// la série), Carnage (ouvert après l'arrivée du jour, comme l'accueil), Look (lot JCG7 : le compte des objets gagnés, l'écran `apparence/course-lookEcran.ts` à la demande) et Réglages, et, au centre, le
+// personnage sur son socle néon (avec son look), **qu'un toucher fait sauter**. Il prend la place de l'accueil (`Home` : le jeu l'ouvre et le ferme comme lui — `homeOpen`, `goHome`, « Menu » de la pause et de l'arrivée, fin du tutoriel). Le décor est fixe
 // (`menu.css`) : jamais le thème du jour. **Chargé à la demande** (`import()` de `main.ts`, seulement sous l'option `menuPrincipal` : `menuOption.ts`) ; il s'appelle `course-…` pour que son morceau soit dans la
 // liste « à la demande » de `mesureJump` (préfixe `course-`, `scripts/budgets.mjs`, comme `course-tutoriel`). Jamais Échap (CrazyGames la réserve au plein écran) : on revient au menu par « Menu » de la
 // pause et de l'arrivée. Les extras de Du Jour (la barre « ‹ DU JOUR », le profil, les jours passés, le classement, le partage, la communauté) sont dans `course-menuDuJour.ts`, **absent du build CrazyGames**.
@@ -25,6 +29,17 @@ export interface OptionsMenu extends HomeOptions {
   extras?: ((hotes: HotesExtras) => ExtrasMenu) | null;
   /** Lot JCG6 : la campagne ; absent : la tuile reste (sans panneau) et n'ouvre rien. */
   campagne?: OptionsCampagneMenu;
+  /** Lot JCG7 : le look ; absent (production) : pas de tuile Look. */
+  look?: OptionsLookMenu;
+}
+
+/** Lot JCG7 : ce que le jeu prête à la tuile et à l'écran Look. */
+export interface OptionsLookMenu {
+  hote: HoteLook;
+  /** « Réduire les effets ». */
+  reduit: () => boolean;
+  /** Le look a changé : le personnage en course le porte. */
+  onEquipe?: (look: Look) => void;
 }
 
 /** Lot JCG6 : ce que le jeu prête au panneau de la campagne. */
@@ -182,12 +197,61 @@ export function monterMenu(opts: OptionsMenu): Home {
   reglages.disabled = true;
   const hoteReglages = el("div", { classe: "menu__reglages" }, reglages);
 
+  // Look (lot JCG7) : « 12 / 34 objets », « Nouveau ! » quand un objet gagné n'a pas encore été vu ; l'écran est chargé à la demande.
+  const lookOpts = opts.look;
+  const lookEtat = ligne("menu-look-etat");
+  const lookNeuf = el("span", { classe: "menu-tuile__neuf", attrs: { id: "menu-look-neuf", hidden: true } });
+  const lookTuile = lookOpts
+    ? tuile({ id: "menu-look", classe: "menu-tuile--look", icone: jumpySvg({ ...LOOK_DEFAUT, chapeau: "haut" }, { contour: true }), nom: "look.menu", onClick: () => void ouvrirLook(), suite: true }, lookEtat, lookNeuf)
+    : null;
+  let ecranLook: import("../apparence/course-lookEcran").EcranLook | null = null;
+  async function ouvrirLook(): Promise<void> {
+    if (!lookOpts) return;
+    const m = await import("../apparence/course-lookEcran");
+    ecranLook ??= m.monterEcranLook({
+      hote: lookOpts.hote,
+      reduit: lookOpts.reduit,
+      onSaut: opts.onSaut,
+      fermer: () => {
+        majLook();
+        lookOpts.onEquipe?.(lireGarde(lookOpts.hote.store).look);
+        if (ouvert) lookTuile?.focus({ preventScroll: true });
+      },
+    });
+    await ecranLook.ouvrir();
+  }
+  const majLook = (): void => {
+    if (!lookOpts || !lookTuile) return;
+    const e = etatLocal(lookOpts.hote);
+    lookEtat.textContent = t("look.menu.etat", { n: e.nombre, total: e.total });
+    lookTuile.dataset.nombre = String(e.nombre);
+    lookNeuf.textContent = t("look.menu.nouveau");
+    lookNeuf.hidden = nouveaux(lookOpts.hote, e.gagnes).length === 0;
+    poserPerso(e.look);
+  };
+
   const gauche = el("div", { classe: "menu__gauche" }, campagne, jour);
-  const droite = el("div", { classe: "menu__droite" }, carnage);
+  const droite = el("div", { classe: "menu__droite" }, carnage, ...(lookTuile ? [lookTuile] : []));
 
   // ——— Le personnage au centre : un toucher le fait sauter (et jouer le son du saut) ———
   const saut = new SautDuHeros();
-  const perso = dessinerPerso();
+  let perso: SVGSVGElement = dessinerPerso();
+  let lookDuPerso = "";
+  /** Lot JCG7 : le personnage du menu porte le look équipé (le dessin d'avant pour le look de départ). */
+  function poserPerso(look: Look): void {
+    const cle = JSON.stringify(look);
+    if (cle === lookDuPerso) return;
+    lookDuPerso = cle;
+    let neuf: SVGSVGElement;
+    if (estLookDefaut(look)) neuf = dessinerPerso();
+    else {
+      neuf = jumpySvg(look, { contour: true, classe: "menu__perso" });
+      neuf.querySelector(".look-jumpy__corps")?.classList.add("menu__perso-corps");
+      neuf.querySelector(".look-jumpy__yeux")?.classList.add("menu__perso-yeux");
+    }
+    perso.replaceWith(neuf);
+    perso = neuf;
+  }
   const heros = el(
     "button",
     { classe: "menu__heros", attrs: { type: "button", id: "menu-heros", "data-sauts": "0" } },
@@ -260,6 +324,7 @@ export function monterMenu(opts: OptionsMenu): Home {
     jourCompte.textContent = pret ? e.jour.compte : t("page.preparation");
     jourStatut.textContent = e.jour.statut;
     majCampagne();
+    majLook();
     jour.dataset.etat = e.jour.etat;
     jourSerie.hidden = !e.jour.serie.visible;
     jourSerie.querySelector("#menu-jour-serie-valeur")!.textContent = e.jour.serie.valeur;

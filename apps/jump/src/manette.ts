@@ -11,6 +11,7 @@ export const ECRANS_MANETTE: readonly EcranManette[] = [
   { ecran: "#campagne-panneau", principal: "#campagne-jouer", retour: "#campagne-retour" }, // lot JCG6 : le panneau de la campagne (menu) : A joue le niveau choisi, B revient au menu
   { ecran: "#campagne-arrivee", principal: "#campagne-next", retour: "#campagne-menu" }, // lot JCG6 : l'arrivée d'un niveau de campagne : A mène au suivant, B au menu
   { ecran: "#campagne-classement", principal: ".dj-barre-jeu__retour", retour: ".dj-barre-jeu__retour" }, // lot PJ1 : le classement d'un niveau de la campagne ; B : revenir au panneau ou à l'arrivée
+  { ecran: "#look", principal: "#look-equiper", retour: "#look-retour" }, // lot JCG7 : l'écran Look : A équipe l'objet choisi, B revient au menu
   { ecran: '#help [role="dialog"]', principal: "#help-close", retour: "#help-close" }, // « Comment jouer »
   { ecran: '#menu [role="dialog"]', principal: "#menu-resume", retour: "#menu-resume" }, // la pause : REPRENDRE
   { ecran: "#tutoriel-fin", principal: "#tutoriel-fin-jour" }, // lot JCG4 : la fin du tutoriel : A mène au niveau du jour (le tutoriel lui-même se joue : B passe)

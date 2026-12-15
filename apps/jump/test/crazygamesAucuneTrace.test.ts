@@ -103,8 +103,8 @@ describe("le zip de Daily Jump (lot CG0)", () => {
     expect(js).toMatch(/"jeu\.jump\.titre":\s*[`"']DAILY JUMP[`"']/);
     expect(js).toMatch(/"jeu\.jump\.nom":\s*[`"']Daily Jump[`"']/);
     expect(js).toContain("accueil__titre-serie"); // la ligne du dessus de l'accueil
-    // Les mots d'action restent permis : le bouton de saut tactile et ses aides, par leur clé.
-    const ACTIONS = new Set(["tactile.saut", "tactile.saut.aria", "commandes.action.sauter", "commandes.tactile.saut"]);
+    // Les mots d'action restent permis : le bouton de saut tactile et ses aides, par leur clé ; lot JCG7 : « Jump » de l'écran Look (le bouton qui fait sauter Jumpy pour voir sa traînée).
+    const ACTIONS = new Set(["tactile.saut", "tactile.saut.aria", "commandes.action.sauter", "commandes.tactile.saut", "look.essai.saut"]);
     const MOT_SEUL = /(?<!DAILY )\bJUMP\b|(?<!Daily )\bJump\b/;
     const ENTREE = /"([\w.]+)":\s*([`"'])((?:\\.|(?!\2).)*)\2/g;
     const fautes: string[] = [];

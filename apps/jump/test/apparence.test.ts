@@ -1,0 +1,120 @@
+import { describe, expect, it } from "vitest";
+import { AURORE, COULEURS_CORPS, LOOK_DEFAUT, OBJETS_A_GAGNER, objetLook } from "@cdj/jump-sim/src/look";
+import { contrastRatio, hueDistance, hueOf } from "../src/contrast";
+import { HAZARD, PLAYER, THEMES, THEME_NAMES, backdropColors, solidColors } from "../src/themes";
+import { debloques, ecrireGarde, equiper, etatLocal, lireGarde, marquerVus, noterChute, nouveaux, progresLocal, type HoteLook, type JourJoue } from "../src/apparence/course-lookDonnees";
+
+// Lot JCG7 — le look de Jumpy côté jeu : les couleurs du corps se lisent sur chaque thème (et sur le Désert à venir), aucune n'est rouge (le rouge est aux dangers) ; ce que le jeu garde sous `jump:look`,
+// le calcul local des objets gagnés (campagne, défis du jour, chutes) et le déblocage de l'arrivée. La table et le calcul : `packages/jump-sim/test/look.test.ts` ; le serveur : `apps/api/test/jumpLook.test.ts`.
+
+/**
+ * **Le Désert n'a pas encore de palette** (thème à venir, hors de ce lot). Celle-ci est provisoire : un désert au crépuscule, posé sur la règle des cinq thèmes de Jump (fonds et sols sombres, où le jaune
+ * du personnage tient 3:1). Le lot du Désert remplacera ces chiffres par sa vraie palette (`backdropColors` et `solidColors` de son thème) : ce test lui dira alors si une couleur du look ne s'y lit pas.
+ */
+const DESERT_PROVISOIRE = { fonds: [0x231a33, 0x3a2340, 0x572e38, 0x6a3a2c, 0x7a4630], sols: [0x5e3820, 0x452715, 0x2c180c, 0x6e4326] };
+
+const couleurs = (): [string, number][] => [
+  ...Object.entries(COULEURS_CORPS)
+    .filter((e): e is [string, number] => typeof e[1] === "number")
+    .map(([k, v]) => [k, v] as [string, number]),
+  ...AURORE.map((c, i) => [`aurore ${i + 1}`, c] as [string, number]),
+];
+
+describe("couleurs du corps (contraste)", () => {
+  it("huit couleurs : le jaune de départ (celui du jeu) et sept autres", () => {
+    expect(Object.keys(COULEURS_CORPS)).toHaveLength(8);
+    expect(COULEURS_CORPS[LOOK_DEFAUT.corps]).toBe(PLAYER);
+  });
+  it("chaque couleur (et chaque teinte de l'Aurore) se lit à 3:1 sur chaque fond et chaque sol des cinq thèmes", () => {
+    for (const n of THEME_NAMES) {
+      const t = THEMES[n];
+      for (const [nom, c] of couleurs()) for (const x of [...backdropColors(t), ...solidColors(t)]) expect(contrastRatio(c, x), `${n} ${nom} sur ${x.toString(16)}`).toBeGreaterThanOrEqual(3);
+    }
+  });
+  it("… et sur le Désert à venir (palette provisoire, où le jaune tient lui aussi)", () => {
+    for (const x of [...DESERT_PROVISOIRE.fonds, ...DESERT_PROVISOIRE.sols]) expect(contrastRatio(PLAYER, x), `jaune sur ${x.toString(16)}`).toBeGreaterThanOrEqual(3);
+    for (const [nom, c] of couleurs()) for (const x of [...DESERT_PROVISOIRE.fonds, ...DESERT_PROVISOIRE.sols]) expect(contrastRatio(c, x), `désert ${nom} sur ${x.toString(16)}`).toBeGreaterThanOrEqual(3);
+  });
+  it("aucune couleur n'est rouge : loin de la teinte des dangers, ou peu saturée", () => {
+    for (const [nom, c] of couleurs()) expect(hueDistance(c, HAZARD) >= 30 || hueOf(c).chroma < 0.3, `${nom} ${c.toString(16)}`).toBe(true);
+  });
+});
+
+/** Un stockage en mémoire. */
+function memoire(init: Record<string, string> = {}): { getItem(k: string): string | null; setItem(k: string, v: string): void; data: Record<string, string> } {
+  const data = { ...init };
+  return { data, getItem: (k) => data[k] ?? null, setItem: (k, v) => void (data[k] = v) };
+}
+const campagne = (places: Record<string, number>): string => JSON.stringify({ v: 1, n: Object.fromEntries(Object.entries(places).map(([p, m]) => [p, { t: 2000, d: 0, m }])) });
+const hote = (store: ReturnType<typeof memoire>, jours: JourJoue[] = []): HoteLook => ({ store, jours: () => jours, serveur: null });
+
+describe("ce que le jeu garde (`jump:look`)", () => {
+  it("lu sans erreur, même illisible ; un look mal formé reprend celui de départ", () => {
+    expect(lireGarde(memoire({ "jump:look": "pas du json" }))).toEqual({ look: { ...LOOK_DEFAUT }, chutes: 0, vus: [], attente: false });
+    expect(lireGarde(null).look).toEqual(LOOK_DEFAUT);
+    expect(lireGarde(memoire({ "jump:look": JSON.stringify({ v: 1, look: { corps: "rouge", chapeau: "casquette" }, chutes: -4 }) }))).toMatchObject({ look: { corps: "jaune", chapeau: "casquette" }, chutes: 0 });
+  });
+  it("les chutes de l'appareil s'ajoutent", () => {
+    const s = memoire();
+    noterChute(s);
+    noterChute(s, 3);
+    expect(lireGarde(s).chutes).toBe(4);
+  });
+});
+
+describe("le calcul local des objets gagnés", () => {
+  it("la campagne, les défis du jour (une archive non finie ne compte pas) et les chutes", () => {
+    const s = memoire({ "jump:campagne": campagne({ "1-1": 1, "1-2": 0, "1-3": 3 }) });
+    const p = progresLocal(s, [
+      { date: "2026-11-01", medal: "gold", best: 3000 },
+      { date: "2026-11-02", medal: null, best: null },
+    ], 12);
+    expect(p).toMatchObject({ premierNiveau: true, niveaux: 3, or: 3, diamant: 1, jours: 1, chutes: 12 }); // « or » : or ou mieux (1-1, 1-2 et le jour)
+  });
+  it("un look gardé avec un objet non gagné est montré avec celui de départ à sa place", () => {
+    const s = memoire({ "jump:campagne": campagne({ "1-1": 4 }) });
+    ecrireGarde(s, { look: { ...LOOK_DEFAUT, chapeau: "casquette", corps: "ciel" }, chutes: 0, vus: [], attente: false });
+    const e = etatLocal(hote(s));
+    expect(e.look).toMatchObject({ chapeau: "casquette", corps: "jaune" });
+    expect(e.nombre).toBe(1);
+    expect(e.total).toBe(OBJETS_A_GAGNER);
+  });
+  it("équiper : refusé sans l'objet ; gardé sur l'appareil sinon", async () => {
+    const s = memoire({ "jump:campagne": campagne({ "1-1": 4 }) });
+    const h = hote(s);
+    const e = etatLocal(h);
+    expect(await equiper(h, e, { ...e.look, corps: "menthe" })).toMatchObject({ ok: false, code: "look_locked" });
+    expect(lireGarde(s).look.corps).toBe("jaune");
+    expect(await equiper(h, e, { ...e.look, chapeau: "casquette" })).toMatchObject({ ok: true });
+    expect(lireGarde(s).look.chapeau).toBe("casquette");
+  });
+  it("le déblocage de l'arrivée : les objets gagnés entre deux calculs, sans ceux de départ ; « Nouveau ! » jusqu'à ce que l'écran Look les montre", () => {
+    const s = memoire({ "jump:campagne": campagne({ "1-1": 4, "1-2": 4 }) });
+    const h = hote(s);
+    const avant = etatLocal(h).gagnes;
+    s.setItem("jump:campagne", campagne({ "1-1": 4, "1-2": 4, "1-3": 4 }));
+    const apres = etatLocal(h).gagnes;
+    expect(debloques(avant, apres)).toEqual(["ronds"]);
+    expect(objetLook("ronds")?.cat).toBe("yeux");
+    expect(nouveaux(h, apres).sort()).toEqual(["casquette", "ronds"]);
+    marquerVus(h, apres);
+    expect(nouveaux(h, apres)).toEqual([]);
+  });
+});
+
+describe("les textes du look", () => {
+  it("français et anglais : mêmes clés, aucune vide, mêmes paramètres ; un nom pour chacun des 40 objets", async () => {
+    const { fr } = await import("../src/catalogue.look.fr");
+    const { en } = await import("../src/catalogue.look.en");
+    expect(Object.keys(en).sort()).toEqual(Object.keys(fr).sort());
+    const params = (v: string): string[] => [...v.matchAll(/\{(\w+)\}/g)].map((m) => m[1]!).sort();
+    for (const [k, v] of Object.entries(fr)) {
+      const e = (en as Record<string, string>)[k]!;
+      expect(v.trim(), k).not.toBe("");
+      expect(e.trim(), k).not.toBe("");
+      expect(params(e), k).toEqual(params(v));
+    }
+    const { OBJETS_LOOK } = await import("@cdj/jump-sim/src/look");
+    for (const o of OBJETS_LOOK) expect((fr as Record<string, string>)[`look.objet.${o.id}`], o.id).toBeTruthy();
+  });
+});

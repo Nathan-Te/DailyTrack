@@ -42,7 +42,7 @@ import { viewHeightTiles, VIEW_TILES_DESKTOP, type Frame } from "./camera";
 import { SOLID_STENCIL } from "./actors";
 import { BurstMesh, type BurstPool } from "./fx";
 import type { Look } from "./look";
-import { artGeometry, creerPersonnage, creerPiques } from "@cdj/visuels/plateformes/three";
+import { PIEDS_ASSOMBRIS, artGeometry, creerPersonnage, creerPiques } from "@cdj/visuels/plateformes/three";
 import type { Art } from "./artKit";
 import { buildDecorArt, keepouts, placeDecor, type DecorChunk } from "./decor";
 import { buildParallax, layerOffset, visibleLayers } from "./parallax";
@@ -163,6 +163,10 @@ export interface JumpScene {
   readonly frame: Frame;
   setView(x: number, y: number): void;
   setPlayer(pose: PlayerPose): void;
+  /** Lot JCG7 — le look (affichage seul) : l'accroche d'un accessoire du personnage (chapeau, yeux dessinés), sa teinte (corps, pieds, traînée de vitesse) et ses yeux de base. Sans appel, rien ne change. */
+  readonly accessoireJoueur: Group;
+  teinterJoueur(couleur: number | null): void;
+  yeuxDeBase(visibles: boolean): void;
   /** Le niveau dans l'état de l'essai : scies (interpolées entre `prev` et `state`), blocs friables, ressorts. `clock` : secondes. */
   setWorld(prev: Readonly<AttemptState>, state: Readonly<AttemptState>, alpha: number, clock: number): void;
   /** Lot 8 : traînée à pleine vitesse (coins haut-gauche en tuiles, y vers le bas, et opacité). */
@@ -471,6 +475,21 @@ export function createScene(canvasParent: HTMLElement, level: Level, theme: Them
   const player = personnage.groupe;
   player.position.z = 0.2;
   world.add(player);
+  // Lot JCG7 : les matériaux du corps, des pieds et des yeux de base, relevés une fois (le look les reteinte ou cache les yeux ; sans look, rien ne change).
+  const matsCorps: MeshBasicMaterial[] = [];
+  const matsPieds: MeshBasicMaterial[] = [];
+  const yeuxBase: Mesh[] = [];
+  const piedsDe = (c: number): number => {
+    const m = (s: number) => Math.round(((c >> s) & 255) + (0 - ((c >> s) & 255)) * PIEDS_ASSOMBRIS) << s; // la formule de `@cdj/visuels` (pieds au bit près)
+    return m(16) | m(8) | m(0);
+  };
+  player.traverse((o) => {
+    if (!(o instanceof Mesh) || !(o.material instanceof MeshBasicMaterial)) return;
+    const c = o.material.color.getHex();
+    if (c === palette.player) matsCorps.push(o.material);
+    else if (c === 0xffffff || c === 0x101820) yeuxBase.push(o);
+    else matsPieds.push(o.material);
+  });
 
   // ——— Lot 8 : traînée à pleine vitesse, quelques carrés pâles (un matériau chacun pour son opacité ; pool fixe) ———
   const trailMeshes: Mesh[] = [];
@@ -691,6 +710,16 @@ export function createScene(canvasParent: HTMLElement, level: Level, theme: Them
       viewX = x;
       viewY = y;
       place();
+    },
+    accessoireJoueur: personnage.accessoire,
+    teinterJoueur(teinte) {
+      const couleur = teinte ?? palette.player; // null : la couleur de départ
+      for (const m of matsCorps) m.color.setHex(couleur);
+      for (const m of matsPieds) m.color.setHex(piedsDe(couleur));
+      for (const t of trailMeshes) (t.material as MeshBasicMaterial).color.setHex(couleur);
+    },
+    yeuxDeBase(visibles) {
+      for (const m of yeuxBase) m.visible = visibles;
     },
     setPlayer(pose) {
       player.visible = pose.visible !== false;

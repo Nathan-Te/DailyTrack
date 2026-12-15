@@ -1,0 +1,567 @@
+/* Lot JCG7 — l'écran Look et la carte du déblocage (maquette `docs/jump/maquettes/look.html`). Même famille que `menu.css` et `campagneMenu.css` (unité `--u`, jaune de Jump, plaques sombres) ; chargée avec
+   le module (à la demande). Marges de l'iPhone : `env(safe-area-inset-*)` ; petits textes jamais sous 11 px ; cibles de 44 px. */
+
+.lk {
+  --u: clamp(9px, min(1.1vw, 1.75vh), 17px);
+  --lk-nuit: #1e1838;
+  --lk-verre: rgba(26, 21, 48, 0.93);
+  --lk-doux: #cfc6e6;
+  --lk-pale: #8d86a8;
+  --lk-mauve: #c77dff;
+  --lk-cyan: #3fe0ff;
+  position: fixed;
+  inset: 0;
+  z-index: calc(var(--z-accueil) + 2);
+  display: grid;
+  grid-template-columns: minmax(0, 35fr) minmax(0, 62fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-areas:
+    "haut haut"
+    "scene panneau";
+  column-gap: calc(var(--u) * 1.4);
+  row-gap: calc(var(--u) * 1);
+  padding: max(calc(var(--u) * 0.9), env(safe-area-inset-top)) max(calc(var(--u) * 1.4), env(safe-area-inset-right)) max(calc(var(--u) * 0.9), env(safe-area-inset-bottom)) max(calc(var(--u) * 1.4), env(safe-area-inset-left));
+  box-sizing: border-box;
+  font-family: var(--dj-police-texte);
+  font-size: var(--u);
+  line-height: 1.25;
+  color: var(--dj-papier);
+  overflow: hidden;
+  background: #141026;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+.lk[hidden] {
+  display: none;
+}
+.lk__decor {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(ellipse 30% 40% at 20% 62%, rgba(255, 210, 63, 0.13), transparent 70%),
+    radial-gradient(ellipse 60% 70% at 50% 120%, rgba(199, 125, 255, 0.22), transparent 70%),
+    repeating-linear-gradient(135deg, transparent 0 14px, rgba(13, 11, 24, 0.2) 14px 28px),
+    #141026;
+}
+
+/* L'en-tête. */
+.lk__haut {
+  grid-area: haut;
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 1.2);
+  padding: calc(var(--u) * 0.6) calc(var(--u) * 1.1);
+  border-radius: calc(var(--u) * 0.7);
+  background: var(--lk-verre);
+  border: 2px solid rgba(255, 255, 255, 0.11);
+}
+.lk__retour {
+  flex: none;
+  min-width: 44px;
+  min-height: 44px;
+  border: 0;
+  border-radius: calc(var(--u) * 0.5);
+  background: var(--dj-papier);
+  color: var(--dj-encre);
+  font-family: var(--jump-police);
+  font-size: 1.8em;
+  line-height: 1;
+  cursor: pointer;
+}
+.lk__titre {
+  margin: 0;
+  font-family: var(--jump-police);
+  font-size: calc(var(--u) * 2.6);
+  font-weight: 400;
+  line-height: 1;
+  color: var(--jump-jaune);
+  text-transform: uppercase;
+  text-shadow: 0.05em 0.05em 0 var(--dj-encre);
+}
+.lk__compte {
+  margin-left: auto;
+  text-align: right;
+}
+.lk__chiffre {
+  font-family: var(--jump-police);
+  font-size: max(13px, calc(var(--u) * 1.8));
+  white-space: nowrap;
+}
+.lk__compte small {
+  font-size: max(11px, calc(var(--u) * 0.9));
+  font-weight: 700;
+  color: var(--lk-doux);
+}
+.lk__barre {
+  width: calc(var(--u) * 12);
+  height: calc(var(--u) * 0.5);
+  margin: calc(var(--u) * 0.3) 0 0 auto;
+  border-radius: 99em;
+  background: rgba(0, 0, 0, 0.4);
+  overflow: hidden;
+}
+.lk__barre i {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, var(--jump-jaune), var(--lk-mauve));
+}
+
+/* La scène : Jumpy, son nom, les essais. */
+.lk__scene {
+  grid-area: scene;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: calc(var(--u) * 0.3);
+}
+.lk__heros {
+  position: relative;
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.lk__zone {
+  position: absolute;
+  inset: 0;
+}
+.lk__socle {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 46%;
+  height: calc(var(--u) * 2);
+  transform: translateX(-50%);
+  border-radius: calc(var(--u) * 0.3);
+  background: linear-gradient(#3b2f6b, #251d48);
+  box-shadow:
+    0 0 0 0.2em rgba(199, 125, 255, 0.4),
+    0 0 2.4em rgba(199, 125, 255, 0.5),
+    inset 0 0.25em 0 #6d5bd0;
+}
+.lk__nom {
+  margin: calc(var(--u) * 0.5) 0 0;
+  font-family: var(--jump-police);
+  font-size: calc(var(--u) * 2.3);
+  line-height: 1;
+  text-align: center;
+  text-shadow: 0 0.08em 0 var(--dj-encre);
+}
+.lk__sous {
+  margin: 0 0 calc(var(--u) * 0.4);
+  font-size: max(11px, calc(var(--u) * 1.05));
+  font-weight: 700;
+  color: var(--lk-doux);
+  text-align: center;
+}
+.lk__essais {
+  display: flex;
+  gap: calc(var(--u) * 0.5);
+}
+.lk__essai {
+  min-height: 44px;
+  padding: 0.2em 0.9em;
+  border: 2px solid rgba(255, 255, 255, 0.18);
+  border-radius: 0.45em;
+  background: #2a2444;
+  color: var(--dj-papier);
+  font-family: var(--jump-police);
+  font-size: max(14px, calc(var(--u) * 1.3));
+  cursor: pointer;
+}
+.lk__essai:active {
+  transform: translateY(0.1em);
+}
+
+/* Le personnage hors course et sa toile d'effets. */
+.look-acteur {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 50% 95%;
+  pointer-events: none;
+  will-change: transform;
+  transition: opacity 0.12s;
+}
+.look-acteur svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.look-acteur__fx {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+}
+.look-jumpy {
+  overflow: visible;
+}
+
+/* Le panneau : les catégories, la grille, le détail. */
+.lk__panneau {
+  grid-area: panneau;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--u) * 0.7);
+  padding: calc(var(--u) * 0.8);
+  border-radius: calc(var(--u) * 0.7);
+  background: var(--lk-verre);
+  border: 2px solid rgba(255, 255, 255, 0.11);
+}
+.lk__onglets {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: calc(var(--u) * 0.45);
+}
+.lk-onglet {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.1em;
+  min-height: 44px;
+  padding: 0.35em 0.2em 0.3em;
+  border: 2px solid transparent;
+  border-radius: 0.5em;
+  background: rgba(0, 0, 0, 0.25);
+  color: var(--lk-doux);
+  font-family: var(--jump-police);
+  font-size: max(12px, calc(var(--u) * 1.2));
+  line-height: 1.05;
+  cursor: pointer;
+}
+.lk-onglet__icone {
+  display: grid;
+  place-items: center;
+  width: 2.2em;
+  height: 2.2em;
+}
+.lk-onglet__icone svg,
+.lk-onglet__icone canvas {
+  max-width: 100%;
+  max-height: 100%;
+}
+.lk-onglet small {
+  font-family: var(--dj-police-texte);
+  font-size: max(11px, 0.62em);
+  font-weight: 700;
+  color: var(--lk-pale);
+}
+.lk-onglet--choisi {
+  background: rgba(255, 210, 63, 0.12);
+  border-color: var(--jump-jaune);
+  color: var(--dj-papier);
+}
+.lk__grille {
+  flex: 1;
+  grid-auto-rows: max-content;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(calc(var(--u) * 8.6), 1fr));
+  gap: calc(var(--u) * 0.55);
+  align-content: start;
+  overflow-y: auto;
+  padding: 0.6em 0.2em 0.2em;
+}
+.lk-objet {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2em;
+  min-height: 44px;
+  padding: 0.35em 0.35em 0.45em;
+  border: 2px solid rgba(255, 255, 255, 0.1);
+  border-radius: 0.55em;
+  background: #261f45;
+  color: var(--dj-papier);
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+}
+.lk-objet__vig {
+  flex: none;
+  display: grid;
+  place-items: center;
+  height: calc(var(--u) * 5.2);
+  border-radius: 0.4em;
+  background: rgba(0, 0, 0, 0.2);
+  overflow: hidden;
+}
+.lk-objet__vig svg {
+  width: auto;
+  height: 88%;
+}
+.lk-objet__vig canvas {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.lk-objet__nom {
+  font-size: max(11px, calc(var(--u) * 1));
+  font-weight: 700;
+  line-height: 1.1;
+}
+.lk-objet__etat {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.3em;
+  font-size: max(11px, calc(var(--u) * 0.82));
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--lk-pale);
+}
+.lk-objet--equipe {
+  border-color: var(--jump-jaune);
+  background: #3a3320;
+}
+.lk-objet--equipe .lk-objet__etat {
+  color: var(--jump-jaune);
+}
+.lk-objet--verrou .lk-objet__vig {
+  filter: grayscale(0.9) brightness(0.55);
+}
+.lk-objet--verrou .lk-objet__nom {
+  color: var(--lk-pale);
+}
+.lk-objet--choisi {
+  outline: 3px solid var(--lk-cyan);
+  outline-offset: 2px;
+}
+.lk-objet__neuf {
+  position: absolute;
+  top: -0.5em;
+  right: -0.2em;
+  z-index: 2;
+  padding: 0.05em 0.45em;
+  border-radius: 99em;
+  background: var(--lk-mauve);
+  color: var(--dj-encre);
+  font-family: var(--jump-police);
+  font-size: max(11px, calc(var(--u) * 0.95));
+  transform: rotate(5deg);
+}
+.lk__detail {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 1);
+  padding: calc(var(--u) * 0.55) calc(var(--u) * 0.8);
+  border-radius: 0.55em;
+  background: rgba(0, 0, 0, 0.3);
+}
+.lk__detail-tx {
+  flex: 1;
+  min-width: 0;
+}
+.lk__detail-nom {
+  margin: 0;
+  font-family: var(--jump-police);
+  font-size: calc(var(--u) * 1.7);
+  font-weight: 400;
+  line-height: 1;
+}
+.lk__detail-texte {
+  margin: 0.15em 0 0;
+  font-size: max(11px, calc(var(--u) * 1.1));
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--lk-doux);
+}
+.lk__jauge {
+  max-width: 22em;
+  height: 0.5em;
+  margin-top: 0.4em;
+  border-radius: 99em;
+  background: rgba(0, 0, 0, 0.4);
+  overflow: hidden;
+}
+.lk__jauge[hidden] {
+  display: none;
+}
+.lk__jauge i {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, var(--jump-jaune), var(--lk-mauve));
+}
+.lk__message {
+  margin: 0.2em 0 0;
+  font-size: max(11px, calc(var(--u) * 1));
+  font-weight: 700;
+  color: var(--lk-cyan);
+}
+.lk__message:empty {
+  display: none;
+}
+.lk__equiper {
+  flex: none;
+  min-height: 44px;
+}
+
+/* Téléphone en paysage (844 × 390) : tout plus serré. */
+@media (max-height: 500px) and (orientation: landscape) {
+  .lk {
+    --u: clamp(8px, 2.3vh, 11px);
+    row-gap: calc(var(--u) * 0.6);
+  }
+  .lk__haut {
+    padding: 2px calc(var(--u) * 0.8);
+  }
+  .lk__titre {
+    font-size: calc(var(--u) * 2.2);
+  }
+  .lk__barre {
+    display: none;
+  }
+  .lk-onglet__icone {
+    width: 1.8em;
+    height: 1.8em;
+  }
+  .lk-onglet small {
+    display: none;
+  }
+  .lk__grille {
+    grid-template-columns: repeat(auto-fill, minmax(calc(var(--u) * 7.6), 1fr));
+  }
+  .lk-objet__vig {
+    height: calc(var(--u) * 4.2);
+  }
+  .lk__nom {
+    font-size: calc(var(--u) * 1.9);
+  }
+}
+
+/* Téléphone en portrait : la scène en haut, le panneau dessous. */
+@media (orientation: portrait) and (max-width: 700px) {
+  .lk {
+    --u: clamp(9px, 2.9vw, 14px);
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 32fr) minmax(0, 68fr);
+    grid-template-areas:
+      "haut"
+      "scene"
+      "panneau";
+  }
+  .lk__onglets {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .lk__detail {
+    flex-wrap: wrap;
+  }
+  .lk__equiper {
+    width: 100%;
+  }
+}
+
+/* ——— La carte du déblocage (à l'arrivée) ——— */
+.lkd {
+  --u: clamp(9px, min(1.1vw, 1.75vh), 15px);
+  position: relative;
+  display: flex;
+  gap: calc(var(--u) * 1.2);
+  align-items: center;
+  margin: calc(var(--u) * 0.6) 0;
+  padding: calc(var(--u) * 0.8) calc(var(--u) * 1);
+  border: 2px solid #c77dff;
+  border-radius: calc(var(--u) * 0.7);
+  background: linear-gradient(120deg, rgba(199, 125, 255, 0.2), rgba(63, 224, 255, 0.13)), #1a1530;
+  color: var(--dj-papier);
+  font-family: var(--dj-police-texte);
+  font-size: var(--u);
+  text-align: left;
+  box-shadow: 0 0 1.4em rgba(199, 125, 255, 0.45);
+}
+.lkd[hidden] {
+  display: none;
+}
+.lkd__vitrine {
+  position: relative;
+  flex: none;
+  width: calc(var(--u) * 9);
+  height: calc(var(--u) * 9);
+  border-radius: calc(var(--u) * 0.6);
+  background: rgba(0, 0, 0, 0.3);
+  overflow: hidden;
+}
+.lkd__tx {
+  flex: 1;
+  min-width: 0;
+}
+.lkd__puce {
+  display: inline-block;
+  padding: 0.05em 0.55em;
+  border-radius: 99em;
+  background: #c77dff;
+  color: var(--dj-encre);
+  font-size: max(11px, calc(var(--u) * 0.8));
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.lkd__nom {
+  margin: 0.2em 0 0;
+  font-family: var(--jump-police);
+  font-size: calc(var(--u) * 2.2);
+  font-weight: 400;
+  line-height: 1;
+}
+.lkd__raison {
+  margin: 0.25em 0 0;
+  font-size: max(11px, calc(var(--u) * 1.05));
+  font-weight: 700;
+  color: #cfc6e6;
+}
+.lkd__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--u) * 0.6);
+  margin-top: calc(var(--u) * 0.7);
+}
+.lkd__actions button {
+  min-height: 44px;
+}
+.lkd__aussi {
+  margin: calc(var(--u) * 0.5) 0 0;
+  font-size: max(11px, calc(var(--u) * 0.95));
+  font-weight: 700;
+  color: #cfc6e6;
+}
+.lkd__aussi:empty {
+  display: none;
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .lkd {
+    --u: clamp(8px, 2.3vh, 10px);
+  }
+  .lkd__vitrine {
+    width: calc(var(--u) * 7);
+    height: calc(var(--u) * 7);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lkd {
+    animation: lkd-entree 0.45s cubic-bezier(0.2, 0.9, 0.25, 1);
+  }
+}
+@keyframes lkd-entree {
+  from {
+    opacity: 0;
+    transform: translateY(0.6em) scale(0.96);
+  }
+}
+
+/* ——— Le look en course : la toile des effets, par-dessus le jeu, sans toucher. ——— */
+.look-jeu {
+  position: fixed;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}

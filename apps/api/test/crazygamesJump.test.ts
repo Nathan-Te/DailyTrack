@@ -84,7 +84,7 @@ describe(`la campagne de Jump sur le service CrazyGames (${TEST_DB})`, () => {
     const jt = auth(await jeton(p));
     const invite = await t.call("GET", "/api/jump/look");
     expect(invite.status).toBe(200);
-    expect(invite.body).toMatchObject({ nombre: 0, total: 34, look: { corps: "jaune", chapeau: "aucun" } });
+    expect(invite.body).toMatchObject({ nombre: 0, total: 34, invite: true, look: { corps: "jaune", chapeau: "aucun" } });
     // Avant le 1-1, la casquette est refusée ; après, le compte l'équipe.
     const avant = await t.call("PUT", "/api/jump/look", { look: { ...invite.body.look, chapeau: "casquette" } }, jt);
     expect([avant.status, avant.body.error]).toEqual([403, "look_locked"]);
@@ -92,7 +92,7 @@ describe(`la campagne de Jump sur le service CrazyGames (${TEST_DB})`, () => {
     const ok = await t.call("PUT", "/api/jump/look", { look: { ...invite.body.look, chapeau: "casquette" } }, jt);
     expect(ok.status, JSON.stringify(ok.body)).toBe(200);
     expect(ok.body.look.chapeau).toBe("casquette");
-    expect((await t.call("GET", "/api/jump/look", undefined, jt)).body.look.chapeau).toBe("casquette");
+    expect((await t.call("GET", "/api/jump/look", undefined, jt)).body).toMatchObject({ invite: false, look: { chapeau: "casquette" } });
     // Sans jeton, même avec un identifiant d'appareil : 401.
     for (const extra of [{}, { headers: { "X-Player-Id": playerId(1) } }]) {
       const r = await t.call("PUT", "/api/jump/look", { look: invite.body.look }, extra);
