@@ -1,11 +1,11 @@
-import { PRESS_HEIGHT_TILES, barCourse, laserCourse, TILE_CRUMBLE, TILE_SOLID, UNITS_PER_TILE, circleHitsBox, isSolidTile, isSpikeTile, sawCenter, stalactiteFloorRow, stalactiteZone, type BuiltModule, type Level } from "../src/index";
+import { PRESS_HEIGHT_TILES, barCourse, cannonLane, laserCourse, TILE_CRUMBLE, TILE_SOLID, UNITS_PER_TILE, circleHitsBox, isSolidTile, isSpikeTile, sawCenter, stalactiteFloorRow, stalactiteZone, type BuiltModule, type Level } from "../src/index";
 
 // La **règle des plats** (lot 7), hors de la simulation : dans un morceau, un plat de plus de `FLAT_MAX` tuiles **sans défi** est interdit,
 // sauf si l'élan est le défi lui-même (métadonnée `elan: oui`, `saut-long`) : alors `ELAN_FLAT_MAX` tuiles au plus.
 //
 // Un **plat sans défi** = des colonnes consécutives **du morceau** (sa grille, pas ses paliers) qui ont un sol à la même rangée — un bloc
 // plein ou friable (un ressort lance : ce n'est pas un plat), la tuile au-dessus vide — et **aucun danger** dans les `FLAT_CLEARANCE` rangées
-// au-dessus de ce sol : ni pic, ni scie (fixe ou mobile, sur tout son cycle), ni presse (lot 22 : toute sa course est un danger). Un plafond bas sans pics n'est pas un défi (un tunnel est un
+// au-dessus de ce sol : ni pic, ni scie (fixe ou mobile, sur tout son cycle), (lot JC1 : ni couloir de boulet, ni enclos de patrouilleur), ni presse (lot 22 : toute sa course est un danger). Un plafond bas sans pics n'est pas un défi (un tunnel est un
 // plat). Mesure géométrique, sur chaque variante construite (mutateurs compris), indépendante de la solution.
 
 export const FLAT_MAX = 6;
@@ -52,6 +52,16 @@ function dangerMap(level: Level): Uint8Array {
     const c = barCourse(b);
     for (let r = c.r0; r <= c.r1; r++) for (let col = c.c0; col <= c.c1; col++) d[r * W + col] = 1;
   }
+  // Lot JC1 : le couloir d'un boulet (de la bouche au premier bloc plein) et tout l'enclos d'un patrouilleur sont un danger.
+  for (const c of level.cannons) {
+    const lane = cannonLane(c);
+    const c0 = Math.max(0, Math.floor(lane.x / T));
+    const c1 = Math.min(W - 1, Math.floor((lane.x + lane.w - 1) / T));
+    const r0 = Math.max(0, Math.floor(lane.y / T));
+    const r1 = Math.min(level.height - 1, Math.floor((lane.y + lane.h - 1) / T));
+    for (let r = r0; r <= r1; r++) for (let col = c0; col <= c1; col++) d[r * W + col] = 1;
+  }
+  for (const p of level.patrollers) for (let col = p.c0; col <= p.c1; col++) d[p.row * W + col] = 1;
   // Lot 23 : un champignon est un défi (on rebondit en y entrant) : la tuile où il pousse n'est jamais un plat sans défi.
   for (const m of level.mushrooms) d[m.row * W + m.col] = 1;
   // Lot 24 : une stalactite est un défi sur toute sa colonne (de son corps jusqu'au bloc plein où elle se brise) et sur toute sa zone de déclenchement (le sol de

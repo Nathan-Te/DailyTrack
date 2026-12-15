@@ -1,0 +1,25 @@
+id: canon-couloir
+intention: Remonter un couloir bas où un canon tire au ras du sol : les boulets arrivent en file, il faut les sauter un à un, et enjamber le canon lui-même pour sortir.
+etiquettes: canon precision
+famille: canon-couloir
+format: 3
+paliers: 9 9
+variante: cy=240 s=0
+variante: cy=210 s=100
+variante: cy=270 s=40
+variante: cy=180 s=150
+grille:
+.#########################
+.#########################
+.#########################
+.#########################
+..........................
+..........................
+..........................
+..........................
+....#....................#
+##########################
+##########################
+##########################
+
+canon bas g 25,8 {cy} {s}

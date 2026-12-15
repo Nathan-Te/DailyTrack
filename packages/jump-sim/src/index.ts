@@ -31,6 +31,7 @@ export * from "./champignonsPieces";
 export * from "./stalactites";
 export * from "./stalactitesPieces";
 export * from "./lasers";
+export * from "./canons";
 export * from "./ponts";
 export * from "./pontsPieces";
 export * from "./usable";
