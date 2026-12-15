@@ -30,6 +30,7 @@ import { FICHES_SERVEUR } from "./fiches.generated";
 import type { GameDefinition, GameInstance, MedaillePortail, Platform, RequestInfo } from "./games";
 import { type AdaptateurTable, type ContratJeu, creerJeu, type LigneBrute, type LigneNiveau, type OutilsModule, RefusJeu } from "./jeux/index";
 import { JUMP_CAMPAGNE_SCHEMA, createJumpCampagne } from "./jumpCampagne";
+import { JUMP_LOOK_SCHEMA, createJumpLook } from "./jumpLook";
 import { JUMP_LIVES_SCHEMA, createJumpLives } from "./jumpLives";
 
 // **Lot K2b : le serveur de Jump = son contrat (`contratJump`), son adaptateur de table (`ADAPTATEUR_JUMP`) et ses routes propres** (vies, carte des morts, carnage, fantôme du premier, lecture regroupée) ; les
@@ -140,6 +141,8 @@ export const JUMP_SCHEMA: string[] = [
   ...JUMP_LIVES_SCHEMA,
   // Lot PJ1 : le meilleur temps de chaque joueur sur chaque niveau de la campagne (le temps seulement, jamais la rediffusion), `jumpCampagne.ts`.
   ...JUMP_CAMPAGNE_SCHEMA,
+  // Lot JCG7 : le look de chaque joueur (vérifié contre ses parties) et ses chutes, `jumpLook.ts`.
+  ...JUMP_LOOK_SCHEMA,
 ];
 
 export interface JumpOptions {
@@ -594,7 +597,14 @@ export function createJump(platform: Platform, options: JumpOptions): GameInstan
   /** Lot P3 : les vies de tout le monde (envoi, carte des morts, échantillon du carnage, oubli à la fin du jour). */
   let lives!: ReturnType<typeof createJumpLives>;
   /** Lot PJ1 : le classement de chaque niveau de la campagne (`jumpCampagne.ts`). */
-  const campagne = createJumpCampagne({ platform, joueurEntete: (req, requis) => o.joueurEntete(req, requis) });
+  /** Lot JCG7 : le look de Jumpy (`jumpLook.ts`) : gardé, vérifié contre les parties du joueur ; ses chutes viennent des vies et de la campagne. */
+  const lookJump = createJumpLook({
+    platform,
+    joueurEntete: (req, requis) => o.joueurEntete(req, requis),
+    avantLecture: () => lives.forget(),
+    joursDesVies: () => (o.ouvert(today() - 1) ? [today() - 1, today()] : [today()]),
+  });
+  const campagne = createJumpCampagne({ platform, joueurEntete: (req, requis) => o.joueurEntete(req, requis), apresPartie: (id, morts) => lookJump.chutes(id, morts) });
   platform.onGenerationChange(() => campagne.oublier()); // une remise à zéro du lancement : le nombre de classés gardé en mémoire est oublié
 
   /** Le niveau jouable d'un jour pour les vies (le même que pour le classement) ; son refus est celui du contrat. */
@@ -719,6 +729,8 @@ export function createJump(platform: Platform, options: JumpOptions): GameInstan
   const routesPropres = [
     // Lot PJ1 : le classement de chaque niveau de la campagne (`/api/jump/campagne/…`).
     async (path: string, req: Request, url: URL, info: RequestInfo): Promise<unknown> => (path.startsWith("/api/jump/campagne/") ? await campagne.route(path, req, url, info) : undefined),
+    // Lot JCG7 : le look de Jumpy (`/api/jump/look`).
+    async (path: string, req: Request, url: URL, info: RequestInfo): Promise<unknown> => await lookJump.route(path, req, url, info),
     async (path: string, req: Request, _url: URL, info: RequestInfo): Promise<unknown> => {
       if (path === "/api/jump/lives") {
         if (req.method !== "POST") throw new HttpError(405, "method_not_allowed", "POST attendu");
@@ -773,6 +785,7 @@ export function createJump(platform: Platform, options: JumpOptions): GameInstan
         lastClosed: () => (o.ouvert(today() - 1) ? today() - 2 : today() - 1),
         headerPlayer: o.joueurEntete,
         versionError: (detail) => new HttpError(409, "version", `Une nouvelle version du jeu est disponible : recharge la page (${detail})`),
+        oubli: (day) => lookJump.oubliDesVies(day), // lot JCG7 : les vies d'un jour oublié rejoignent les chutes du look
       });
     },
     // Lot P2 : un profil par jeu, sous son préfixe (`/api/me` de DailyTrack ne change pas).
@@ -812,20 +825,22 @@ export function createJump(platform: Platform, options: JumpOptions): GameInstan
       // « Changer mon code » : les essais classés suivent le joueur (les premiers gardés en mémoire sont oubliés : leur identifiant a changé), ses vies aussi.
       rotation: (ancien, nouveau, base) => {
         firstOfClosed.clear();
-        return [...base, ...lives.rotateStatements(ancien, nouveau), ...campagne.rotateStatements(ancien, nouveau)]; // lot PJ1 : ses temps de campagne aussi
+        return [...base, ...lives.rotateStatements(ancien, nouveau), ...campagne.rotateStatements(ancien, nouveau), ...lookJump.rotateStatements(ancien, nouveau)]; // lot PJ1 : ses temps de campagne aussi ; lot JCG7 : son look
       },
       // Lot R5 — effacement d'un joueur : ses essais classés (un premier effacé n'est plus servi : le suivant devient le premier) et ses vies du jour en cours.
       effacement: async (playerId, base) => {
         const l = await lives.erase(playerId);
         const c = await campagne.effacer(playerId); // lot PJ1 : ses temps de campagne
+        const k = await lookJump.effacer(playerId); // lot JCG7 : son look et ses chutes
         return {
-          counts: { ...base.counts, ...l.counts, ...(c.n > 0 ? { tempsCampagneJump: c.n } : {}) }, // seulement s'il y en a : la réponse d'un joueur sans temps de campagne reste celle d'avant (bancs inchangés)
+          counts: { ...base.counts, ...l.counts, ...(c.n > 0 ? { tempsCampagneJump: c.n } : {}), ...(k.n > 0 ? { lookJump: k.n } : {}) }, // seulement s'il y en a : la réponse d'un joueur sans temps de campagne reste celle d'avant (bancs inchangés)
           statements: [
             // Lot I2 : les places finales des jours concernés sont recalculées sans lui (à la prochaine lecture du profil commun des autres).
             { sql: "UPDATE jump_results SET final_rank = NULL, final_total = NULL WHERE day IN (SELECT day FROM jump_results WHERE player_id = ?)", params: [playerId] },
             ...base.statements,
             ...l.statements,
             ...c.statements,
+            ...k.statements,
           ],
         };
       },

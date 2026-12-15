@@ -285,6 +285,8 @@ export interface JumpLivesDeps {
   lastClosed(): number;
   headerPlayer(req: Request, required: boolean): string | null;
   versionError(detail: string): HttpError;
+  /** Lot JCG7 : ce que l'oubli d'un jour écrit en plus, dans sa transaction, avant d'effacer les vies (les chutes du look). */
+  oubli?(day: number): Statement[];
 }
 
 export function createJumpLives(deps: JumpLivesDeps) {
@@ -319,6 +321,7 @@ export function createJumpLives(deps: JumpLivesDeps) {
                   WHERE jump_deaths.frozen = 0`,
             params: [day, data.levelId ?? "", now(), data.players, data.deaths, JSON.stringify(data.tiles), JSON.stringify({ lives: data.sample, players: data.samplePlayers })],
           },
+          ...(deps.oubli?.(day) ?? []),
           { sql: "DELETE FROM jump_lives WHERE day = ?", params: [day] },
         ];
         if (db.batch) await db.batch(statements);

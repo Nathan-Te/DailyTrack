@@ -78,6 +78,30 @@ describe(`la campagne de Jump sur le service CrazyGames (${TEST_DB})`, () => {
     expect([r.status, r.body.error]).toEqual([409, "campaign_ghost_copy"]);
   });
 
+  it("lot JCG7 : le look sur le service — l'invité lit le départ, le compte équipe ce qu'il a gagné, sans jeton rien ne s'écrit", async () => {
+    const p = await paire("ingame-auth");
+    const t = await cgApi(p);
+    const jt = auth(await jeton(p));
+    const invite = await t.call("GET", "/api/jump/look");
+    expect(invite.status).toBe(200);
+    expect(invite.body).toMatchObject({ nombre: 0, total: 34, look: { corps: "jaune", chapeau: "aucun" } });
+    // Avant le 1-1, la casquette est refusée ; après, le compte l'équipe.
+    const avant = await t.call("PUT", "/api/jump/look", { look: { ...invite.body.look, chapeau: "casquette" } }, jt);
+    expect([avant.status, avant.body.error]).toEqual([403, "look_locked"]);
+    expect((await t.call("POST", "/api/jump/campagne/submit", { niveau: NIVEAU, replay: honnete.code }, jt)).status).toBe(200);
+    const ok = await t.call("PUT", "/api/jump/look", { look: { ...invite.body.look, chapeau: "casquette" } }, jt);
+    expect(ok.status, JSON.stringify(ok.body)).toBe(200);
+    expect(ok.body.look.chapeau).toBe("casquette");
+    expect((await t.call("GET", "/api/jump/look", undefined, jt)).body.look.chapeau).toBe("casquette");
+    // Sans jeton, même avec un identifiant d'appareil : 401.
+    for (const extra of [{}, { headers: { "X-Player-Id": playerId(1) } }]) {
+      const r = await t.call("PUT", "/api/jump/look", { look: invite.body.look }, extra);
+      expect([r.status, r.body.error]).toEqual([401, "cg_token_invalid"]);
+    }
+    expect(await t.db.first("SELECT COUNT(*) AS n FROM jump_looks WHERE look IS NOT NULL")).toEqual({ n: 1 });
+    expect(ROUTES_CRAZYGAMES.jump!.some((r) => r.test("/api/jump/look"))).toBe(true);
+  });
+
   it("seules les routes listées répondent : les autres chemins de la campagne et de Jump sont en 404, avant la lecture du jeton", async () => {
     const p = await paire("ingame-auth");
     const t = await cgApi(p);

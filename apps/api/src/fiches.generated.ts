@@ -179,6 +179,10 @@ export const FICHES_SERVEUR = [
         "sort": "videe"
       },
       {
+        "nom": "jump_looks",
+        "sort": "videe"
+      },
+      {
         "nom": "jump_levels",
         "sort": "gardee"
       }
