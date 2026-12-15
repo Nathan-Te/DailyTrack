@@ -15,7 +15,7 @@ Maquette : `docs/jump/maquettes/menu-et-campagne.html`, écran « menu » (READM
 
 ## Ce que le menu contient
 Tuiles : **Campaign** (grisée « Soon » : la seule, jusqu'à JCG6), **Daily Challenge** (niveau, compte à rebours, série, état du jour), **Carnage** (ouvert après l'arrivée du jour), **Settings**, « Comment jouer ». **Pas de tuile Look** et rien d'annoncé. Le personnage saute au toucher (`#menu-heros`, `data-sauts`). Identifiants : `#menu-principal` (dialogue), `#menu-jour`, `#menu-campagne`, `#menu-carnage`, `#menu-reglages`, `#menu-aide`.
-- **Décor fixe** (`.menu__decor`, dessiné en CSS, une nuit néon comme la maquette : fond bleu nuit à bandes, lueurs jaune et mauve, blocs rayés à arête néon, scie, fanion) : **jamais le thème du jour** (leçon de TCG9) ; textes sur tuiles pleines, contraste indépendant du décor.
+- **Décor fixe** (`.menu__decor`, une nuit néon comme la maquette : `src/menu/fond-neon.jpg`, une capture d'un niveau du thème Neon (25 Ko, personnage effacé) floutée et assombrie par la feuille, sous des bandes en biais et des lueurs jaune et mauve ; absente du build de production avec le reste du menu) : **jamais le thème du jour** (leçon de TCG9) ; textes sur tuiles pleines, contraste indépendant du décor.
 - **Jamais Échap** ; **manette** : action principale `#menu-jour` (`ECRANS_MANETTE`) ; **iPhone** : `env(safe-area-inset-*)` ; paysage de téléphone (≤ 520 px de haut) : titre sur une ligne, Réglages sous Carnage, le pied sur toute la largeur ; portrait : une colonne qui défile, intervalles et tuiles élargis. Campagne est la grande tuile jaune « endormie » (la seule jaune), Défi du jour a le trait cyan, Carnage le trait rouge. CrazyGames : `habillage.css` garde la place du bouton « Privacy ».
 
 ## Tests

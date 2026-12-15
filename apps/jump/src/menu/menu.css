@@ -1,5 +1,5 @@
 /* Lot JCG5 — le menu principal de Daily Jump (maquette `docs/jump/maquettes/menu-et-campagne.html`, écran 1) : le titre, de grandes tuiles à gauche et à droite, Réglages en bas à droite, le personnage au
-   centre (un toucher le fait sauter) sur un **décor fixe, dessiné ici** — jamais le thème du jour (la leçon de TCG9 : un thème sombre rend le menu illisible) ; les tuiles sont pleines et leurs textes d'un
+   centre (un toucher le fait sauter) sur un **décor fixe, une capture d'un niveau Neon posée ici** — jamais le thème du jour (la leçon de TCG9 : un thème sombre rend le menu illisible) ; les tuiles sont pleines et leurs textes d'un
    contraste qui ne dépend pas du décor. Feuille de ce module seulement (à la demande, avec `course-menu.ts`). L'unité `--u` suit la taille de la fenêtre (1 440 × 900 : 16 px) ; les petits textes
    ne descendent jamais sous 11 px. Marges de l'iPhone : `env(safe-area-inset-*)`. Ni Échap, ni lien vers autre chose que le jeu : aucune des classes ne nomme autre chose que le menu. */
 
@@ -42,72 +42,31 @@ body:has(#help:not([hidden])) #menu-principal {
   visibility: hidden;
 }
 
-/* ——— Le décor : fixe, une nuit néon comme la maquette — un fond bleu nuit à bandes, des blocs rayés à arête néon, une scie, un fanion. Il ne change jamais avec le thème du niveau. ——— */
+/* ——— Le décor : fixe, une nuit néon comme la maquette — une capture d'un niveau Neon (`fond-neon.jpg`, 25 Ko, floutée et assombrie) sous des bandes en biais et des lueurs. Il ne change jamais avec le thème du niveau. ——— */
 .menu__decor {
   position: absolute;
   inset: 0;
   z-index: -1;
   overflow: hidden;
-  background:
-    radial-gradient(ellipse 38% 46% at 50% 56%, rgba(255, 210, 63, 0.16), transparent 70%),
-    radial-gradient(ellipse 60% 70% at 50% 120%, rgba(199, 125, 255, 0.28), transparent 70%),
-    radial-gradient(ellipse 50% 40% at 0% 0%, rgba(63, 224, 255, 0.07), transparent 70%),
-    linear-gradient(180deg, #0d0a1c 0%, #15112e 45%, #1f1745 100%);
+  background: #0d0a1c; /* en attendant l'image, et si elle manque */
 }
+/* Le fond est une vraie capture d'un niveau du thème Neon (comme la maquette), floutée et assombrie : jamais le thème du jour. */
+.menu__decor::before {
+  content: "";
+  position: absolute;
+  inset: -2%;
+  background: url("./fond-neon.jpg") center / cover no-repeat;
+  filter: blur(2px) brightness(0.7) saturate(1.2);
+}
+/* Les bandes en biais et les lueurs (jaune au centre, mauve en bas) de la maquette. */
 .menu__decor::after {
   content: "";
   position: absolute;
   inset: 0;
-  background: repeating-linear-gradient(135deg, transparent 0 14px, rgba(13, 11, 24, 0.2) 14px 28px);
-}
-.menu__bloc {
-  position: absolute;
-  bottom: 0;
-  background: repeating-linear-gradient(135deg, #261c58 0 12px, #20174e 12px 24px);
-  box-shadow: inset 0 0.28em 0 rgba(199, 125, 255, 0.85), inset 0.2em 0 0 rgba(63, 224, 255, 0.3), 0 0 2em rgba(199, 125, 255, 0.28);
-  border-radius: 0.3em 0.3em 0 0;
-}
-.menu__bloc--1 { left: -2%; width: 17%; height: 34%; }
-.menu__bloc--2 { left: 14%; width: 9%; height: 22%; background: repeating-linear-gradient(135deg, #20174e 0 12px, #1a1342 12px 24px); }
-.menu__bloc--3 { left: 38%; width: 24%; height: 12%; }
-.menu__bloc--4 { right: 15%; width: 12%; height: 26%; }
-.menu__bloc--5 { right: -2%; width: 20%; height: 38%; }
-.menu__scie {
-  position: absolute;
-  left: 31%;
-  bottom: 24%;
-  width: 4.6em;
-  height: 4.6em;
-  border-radius: 50%;
-  background: radial-gradient(circle, #14102a 0 14%, transparent 15%), conic-gradient(from 0deg, #d7263d 0 12%, #8f1427 12% 25%, #d7263d 25% 37%, #8f1427 37% 50%, #d7263d 50% 62%, #8f1427 62% 75%, #d7263d 75% 87%, #8f1427 87% 100%);
-  box-shadow: 0 0 1.6em rgba(215, 38, 61, 0.6);
-  animation: menu-scie 2.6s linear infinite;
-}
-.menu__fanion {
-  position: absolute;
-  right: 27%;
-  bottom: 12%;
-  width: 0.35em;
-  height: 6.5em;
-  background: var(--dj-papier);
-  box-shadow: 0 0 1.2em rgba(255, 246, 224, 0.5);
-}
-.menu__fanion::after {
-  content: "";
-  position: absolute;
-  left: 100%;
-  top: 0;
-  border-top: 1.5em solid transparent;
-  border-bottom: 1.5em solid transparent;
-  border-left: 3em solid var(--jump-jaune);
-  animation: menu-fanion 2.2s ease-in-out infinite;
-  transform-origin: 0 50%;
-}
-@keyframes menu-scie {
-  to { transform: rotate(360deg); }
-}
-@keyframes menu-fanion {
-  50% { transform: skewY(-6deg); }
+  background:
+    radial-gradient(ellipse 38% 46% at 50% 56%, rgba(255, 210, 63, 0.14), transparent 70%),
+    radial-gradient(ellipse 60% 70% at 50% 120%, rgba(199, 125, 255, 0.2), transparent 70%),
+    repeating-linear-gradient(135deg, transparent 0 14px, rgba(13, 11, 24, 0.2) 14px 28px);
 }
 
 /* ——— La barre des jeux (Du Jour : « ‹ DU JOUR », la date, le plein écran), en plaque crème comme sur l'accueil ——— */
@@ -592,8 +551,6 @@ body:has(#help:not([hidden])) #menu-principal {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .menu__scie,
-  .menu__fanion::after,
   .menu__perso-corps,
   .menu__perso-yeux {
     animation: none;

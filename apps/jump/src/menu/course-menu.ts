@@ -75,9 +75,9 @@ function dessinerPerso(): SVGSVGElement {
   );
 }
 
-/** Le décor fixe : des blocs, une scie, un fanion (voir `menu.css`). Aucune image, aucune scène : du DOM. */
+/** Le décor fixe (voir `menu.css`) : un seul élément vide, l'image et les lueurs sont dans la feuille. */
 function dessinerDecor(): HTMLElement {
-  return el("div", { classe: "menu__decor", attrs: { "aria-hidden": "true" } }, ...[1, 2, 3, 4, 5].map((n) => el("div", { classe: `menu__bloc menu__bloc--${n}` })), el("div", { classe: "menu__scie" }), el("div", { classe: "menu__fanion" }));
+  return el("div", { classe: "menu__decor", attrs: { "aria-hidden": "true" } }); // tout le décor est dans la feuille : la capture d'un niveau Neon, floutée et assombrie, sous des bandes et des lueurs
 }
 
 /** Monte le menu (caché) et rend de quoi le piloter comme l'accueil. */

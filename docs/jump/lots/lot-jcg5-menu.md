@@ -4,7 +4,7 @@ Règles : [`docs/jump/menu-lot-jcg5.md`](../menu-lot-jcg5.md). **Simulation, gol
 
 ## Ce qui change
 - **Le menu** (maquette MQ1) : Campaign grisée « Soon », Daily Challenge (niveau, compte à rebours, série, état), Carnage (après l'arrivée du jour), Settings, « Comment jouer » ; le personnage au centre saute au toucher ; **pas de tuile Look**. Titre « Daily Jump » sur CrazyGames, « Du Jour / Jump » sur Du Jour, qui garde « ‹ DU JOUR », profil, jours passés, classement, partage. Français + anglais, marges iPhone, action principale à la manette, jamais Échap.
-- **Décor fixe** (CSS, nuit néon d'après la maquette, jamais le thème du jour ; retouche : couleurs et disposition resserrées sur la maquette, téléphone aéré). Après le tutoriel, la destination est le menu (le tutoriel remplace l'ouverture de « Comment jouer »).
+- **Décor fixe** (CSS, nuit néon : une capture d'un niveau Neon floutée, comme la maquette, jamais le thème du jour ; retouche : couleurs et disposition resserrées sur la maquette, téléphone aéré). Après le tutoriel, la destination est le menu (le tutoriel remplace l'ouverture de « Comment jouer »).
 - **Option `menuPrincipal`** : toujours au build CrazyGames ; **jamais en production** ; Du Jour hors production : page nue et `?menu`, `?menu=0` coupe.
 - **Barre blanche retirée** (code, CSS, panneau `?debug&fx`, fiche des sensations) ; le tic et les étincelles restent.
 - `/jump/admin/` : case « Menu principal » et préréglage.
