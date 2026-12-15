@@ -45,10 +45,12 @@ Sauts longs par thème : Rallye 0,54 → 0, Col 0,42 → 0,17, Ville 0,36 → 0,
 ## Vérifié
 - `packages/sim` : 61 fichiers, 889 tests verts (dont `figures.test.ts`, `techniques24*.test.ts`, `variete*.test.ts`, `golden-daily.test.ts` : seul le vecteur v24 est régénéré, ceux des versions publiées refusent toute réécriture ; `golden.test.ts`, `registreJours.test.ts`).
 - En cours de lot, trois défauts trouvés et corrigés : un point de contrôle juste avant une séquence ; la crête des virages en pente qui faisait décoller les pilotes fictifs ; une zone de freinage sur terre (`variete.test.ts`). Le pire jour d'un an (`variete365.test.ts`) passait 4,6 s de génération : séquences exigées jusqu'à 120 tentatives et repli à 130 (2,7 s).
+- Robots du Salon : sur un Col v24, les lacets à bords ouverts faisaient tomber les robots rapides à chaque reprise ; trois reprises plus prudentes après les quatre d'avant (`salonJobs.ts`, courses déjà trouvées inchangées). Démo régénérée (`npm run history:seed`).
 - Captures : `captures-lot-tc1.spec.ts` (outil, hors CI) ; 2 regardées.
 - `npm run verifier` et CI : voir la PR.
 
 ## Non vérifié, décisions pour Nathan
+- **Banc de réponses de Track** (`apps/api/test/fixtures/banc-track.json`, zone partagée) : `bancTrack.test.ts` échoue sur des différences voulues — `generatorVersion` 23 → 24 (jour, administration, médailles), circuit du Salon `g24` et ses temps ; les jours figés (`-g15`) sont identiques. La réécrire (`UPDATE_BANC=1 npx vitest run --project sqlite apps/api/test/bancTrack.test.ts`) sort des zones de Track : à décider par Nathan.
 - Le rythme ressenti : seul un humain le juge (scénario et quelques jours v24 sur l'aperçu).
 - Le temps à plein gaz ne baisse que d'un point et demi : la voiture accélère fort et les sorties de virage comptent ; la **pleine vitesse** (≥ 95 % de la pointe du plat) est la mesure qui baisse nettement. Aller plus loin = plus de serrés ou des circuits plus courts (au prix de la durée).
 - Le Canyon garde son saut long de signature (`paroi-long-saut`, sans variante courte) : 1 par circuit environ.

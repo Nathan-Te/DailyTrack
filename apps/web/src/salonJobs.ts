@@ -79,15 +79,18 @@ export function computePilotRun(session: number, sessionMs: number, pilot: numbe
 
 /**
  * Lot TCG6 : la course du robot `slot` sur le circuit de la session. Elle ne dépend que de la session et de la place du robot (niveau et graine fixes) : **le même résultat sur tout
- * navigateur**, sans un mot au serveur. Comme pour un pilote fictif, un échec (sorti de la route, repris) refait la course en plus sage ; la rediffusion est rejouée et c'est ce rejeu
+ * navigateur**, sans un mot au serveur. Comme pour un pilote fictif, un échec (sorti de la route, repris) refait la course en plus sage, puis plus lente ; la rediffusion est rejouée et c'est ce rejeu
  * qui donne le temps. `null` si le circuit n'existe pas (secours) ou si aucune tentative n'aboutit.
  */
 export function computeRobotRun(session: number, slot: number): RobotRunData | null {
   const def = ROBOTS.find((r) => r.slot === slot);
   const track = trackOf(session);
   if (!def || !track) return null;
-  for (let retry = 0; retry < 4; retry++) {
-    const style = styleFor(Math.min(1, def.niveau + retry * 0.12));
+  // Lot TC1 : après les quatre reprises d'avant (de plus en plus hardies, inchangées : une course déjà trouvée reste la même), trois reprises plus prudentes. Mesuré (générateur v24,
+  // session 2 970 011, Col) : les lacets à bords ouverts faisaient tomber les robots rapides à chaque reprise, et deux robots sur cinq manquaient à la session.
+  for (let retry = 0; retry < 7; retry++) {
+    const niveau = retry < 4 ? Math.min(1, def.niveau + retry * 0.12) : Math.max(0, def.niveau - (retry - 3) * 0.12);
+    const style = styleFor(niveau);
     const run = runFictional(track, { ...style, wobble: style.wobble / (1 + retry) }, mixSeed(graineRobot(session, slot), retry));
     if (!run) continue;
     const verdict = replayRace(track, decodeReplay(run.code));
