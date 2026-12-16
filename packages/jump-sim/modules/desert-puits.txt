@@ -1,0 +1,32 @@
+id: desert-puits
+intention: Au pied d'un rempart, attendre le tourbillon et se laisser hisser jusqu'au chemin de ronde, loin des pointes du mur.
+etiquettes: tourbillon vertical precision
+famille: desert-puits
+theme: desert
+format: 3
+paliers: 16 6
+variante: cy=360 s=90
+variante: cy=720 s=0
+variante: cy=480 s=120
+variante: cy=600 s=150
+grille:
+..........
+..........
+..........
+..........
+..........
+..........
+.......###
+.......###
+.......###
+......<###
+......<###
+......<###
+......<###
+......<###
+.......###
+.......###
+##########
+##########
+
+tourbillon colonne 0-5 2-15 {cy} {s}

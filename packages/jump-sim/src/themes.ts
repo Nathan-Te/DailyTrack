@@ -1,5 +1,6 @@
 import { Rng, mixSeed, parseDay, themeDuSac, type ReglesSac } from "@cdj/core";
-import { ALT_KEPT_VERSION, TICK_RATE } from "./constants";
+import { generateurDuJour } from "./bascules";
+import { ALT_KEPT_VERSION, DESERT_VERSION, TICK_RATE } from "./constants";
 import { JUMP_GENERATOR_SAC } from "./versionSac";
 
 export { JUMP_GENERATOR_SAC };
@@ -12,18 +13,24 @@ export { JUMP_GENERATOR_SAC };
 // **Tout changement de `jumpThemeForDay` ou des règles d'un thème impose `JUMP_GENERATOR_VERSION` +1** (le niveau d'une date change).
 // L'identité visuelle et sonore de chaque thème (palette, tuiles, décor) reste dans `apps/jump/src/themes.ts`, qui n'en lit que le nom.
 
-export const JUMP_THEME_NAMES = ["foret", "usine", "glace", "nuit", "neon"] as const;
+export const JUMP_THEME_NAMES = ["foret", "usine", "glace", "nuit", "neon", "desert"] as const;
 export type JumpThemeName = (typeof JUMP_THEME_NAMES)[number];
+
+/** Lot JC2 : les cinq thèmes d'avant le Désert. Les règles des jours déjà servis (ancienne règle, sac des générateurs g23 à g27) ne tirent **que** parmi eux : leurs thèmes ne bougent pas. */
+const CINQ_THEMES: readonly JumpThemeName[] = JUMP_THEME_NAMES.slice(0, 5);
+
+/** Lot JC2 : le premier générateur dont le sac tire parmi six thèmes (le Désert avec) : g28, celui de la version `DESERT_VERSION`. */
+export const DESERT_GENERATOR = 28;
 
 /**
  * Les mécaniques : un morceau porte l'étiquette de sa mécanique (`tapis`, `glace`) et le thème qui la porte. **Lot 22 : l'usine a deux éléments, les tapis et les
  * presses** : un morceau à presses (étiquette `presse`) est de l'usine et compte, comme un morceau à tapis, pour le quota de la mécanique de l'usine (`tapis`).
  */
-export type Mechanic = "tapis" | "glace" | "clignotant" | "alterne" | "vent";
+export type Mechanic = "tapis" | "glace" | "clignotant" | "alterne" | "vent" | "sable";
 
 /** Les thèmes qui ont une mécanique, et celle-ci (lot 12 : la nuit a ses blocs clignotants, le néon ses blocs alternés ; lot 13 : la forêt ses courants d'air). */
-export const THEME_MECHANIC: Readonly<Partial<Record<JumpThemeName, Mechanic>>> = { usine: "tapis", glace: "glace", nuit: "clignotant", neon: "alterne", foret: "vent" };
-export const MECHANIC_THEMES = ["usine", "glace", "nuit", "neon", "foret"] as const satisfies readonly JumpThemeName[];
+export const THEME_MECHANIC: Readonly<Partial<Record<JumpThemeName, Mechanic>>> = { usine: "tapis", glace: "glace", nuit: "clignotant", neon: "alterne", foret: "vent", desert: "sable" };
+export const MECHANIC_THEMES = ["usine", "glace", "nuit", "neon", "foret", "desert"] as const satisfies readonly JumpThemeName[];
 
 /** La mécanique d'un thème, ou null. */
 export function mechanicOf(theme: JumpThemeName): Mechanic | null {
@@ -54,10 +61,10 @@ const draw = (day: number, n: number): number => new Rng(mixSeed(day, THEME_SALT
  * d'avant la version 12 de la simulation.
  */
 export function jumpThemeAncien(day: number): JumpThemeName {
-  const even = (d: number) => JUMP_THEME_NAMES[draw(d, JUMP_THEME_NAMES.length)]!;
+  const even = (d: number) => CINQ_THEMES[draw(d, CINQ_THEMES.length)]!;
   if (((day % 2) + 2) % 2 === 0) return even(day);
   const banned = new Set([even(day - 1), even(day + 1)]);
-  const allowed = JUMP_THEME_NAMES.filter((n) => !banned.has(n));
+  const allowed = CINQ_THEMES.filter((n) => !banned.has(n));
   return allowed[draw(day, allowed.length)]!;
 }
 
@@ -99,27 +106,44 @@ export function declareFrozenGenerators(generators: Readonly<Record<string, numb
   declareOldFrozenDays(Object.entries(generators).filter(([, g]) => Number.isInteger(g) && g < JUMP_GENERATOR_SAC).map(([date]) => date));
 }
 
+/** Le sac des générateurs g23 à g27 (cinq thèmes). */
 const REGLES_SAC: ReglesSac = {
-  n: JUMP_THEME_NAMES.length,
+  n: CINQ_THEMES.length,
   sel: SEL_SAC,
-  ancien: (day) => JUMP_THEME_NAMES.indexOf(jumpThemeAncien(day)),
+  ancien: (day) => CINQ_THEMES.indexOf(jumpThemeAncien(day)),
   estAncien: (day) => joursAnciens.has(day),
 };
 
 /**
- * Le thème d'un jour (numéro de jour de `@cdj/core`), **pur** hors ce que `declareFrozenGenerators` a appris des jours figés : le sac de thèmes pour un jour du générateur
- * g23 ou plus, l'ancienne règle pour un jour figé d'un générateur d'avant.
+ * Lot JC2 (g28) — **le sac à six thèmes** : la même règle commune, à partir de la bascule du calendrier (`bascules.json`). Un jour d'avant la bascule (ou un jour figé d'un
+ * générateur d'avant le sac) garde le thème que lui donnait le sac à cinq : le premier jour du sac à six l'évite, comme toute jonction (jamais deux jours de suite, jamais A B A).
+ */
+const REGLES_SAC_SIX: ReglesSac = {
+  n: JUMP_THEME_NAMES.length,
+  sel: SEL_SAC,
+  ancien: (day) => themeDuSac(day, REGLES_SAC),
+  estAncien: (day) => joursAnciens.has(day) || generateurDuJour(day) < DESERT_GENERATOR,
+};
+
+const themeACinq = (day: number): JumpThemeName => JUMP_THEME_NAMES[themeDuSac(day, REGLES_SAC)]!;
+const themeASix = (day: number): JumpThemeName => JUMP_THEME_NAMES[themeDuSac(day, REGLES_SAC_SIX)]!;
+
+/**
+ * Le thème d'un jour (numéro de jour de `@cdj/core`), **pur** hors ce que `declareFrozenGenerators` a appris des jours figés et le calendrier des bascules : le sac à six
+ * thèmes pour un jour du générateur g28 ou plus, le sac à cinq pour g23 à g27, l'ancienne règle pour un jour figé d'un générateur d'avant.
  */
 export function jumpThemeForDay(day: number): JumpThemeName {
-  return JUMP_THEME_NAMES[themeDuSac(day, REGLES_SAC)]!;
+  return generateurDuJour(day) >= DESERT_GENERATOR ? themeASix(day) : themeACinq(day);
 }
 
-/** Le thème d'un jour pour une version de la simulation : l'ancienne règle avant la version 12 (les références g9 à g21 gardent leurs niveaux), le sac depuis. */
+/** Le thème d'un jour pour une version de la simulation : l'ancienne règle avant la version 12 (les références g9 à g21 gardent leurs niveaux), le sac à cinq jusqu'à la version 15, à six depuis. */
 export function jumpThemeOfSim(day: number, simVersion: number): JumpThemeName {
-  return simVersion >= ALT_KEPT_VERSION ? jumpThemeForDay(day) : jumpThemeAncien(day);
+  if (simVersion < ALT_KEPT_VERSION) return jumpThemeAncien(day);
+  return simVersion >= DESERT_VERSION ? themeASix(day) : themeACinq(day);
 }
 
-/** Le thème d'un jour figé par le générateur `generator` : l'ancienne règle avant le sac, le sac depuis. */
+/** Le thème d'un jour figé par le générateur `generator` : l'ancienne règle avant le sac, puis le sac de ce générateur. */
 export function jumpThemeOfGenerator(day: number, generator: number): JumpThemeName {
-  return generator < JUMP_GENERATOR_SAC ? jumpThemeAncien(day) : jumpThemeForDay(day);
+  if (generator < JUMP_GENERATOR_SAC) return jumpThemeAncien(day);
+  return generator >= DESERT_GENERATOR ? themeASix(day) : themeACinq(day);
 }

@@ -5512,6 +5512,1949 @@
     }
    ]
   },
+  "desert-arene": {
+   "variants": [
+    {
+     "grid": "c7265391",
+     "arret": {
+      "code": "AQMVbW9kdWxlOmRlc2VydC1hcmVuZTowAOoB5gQaPqoDVqoDzgdS",
+      "ticks": 362,
+      "entryTick": 0,
+      "exitTick": 355,
+      "fastest": 355,
+      "gigue": [
+       1000,
+       975,
+       935
+      ],
+      "raccord": null,
+      "exigence": 2,
+      "press": 7
+     },
+     "elan": {
+      "code": "AQMVbW9kdWxlOmRlc2VydC1hcmVuZTowBKIDngGSBGbyBJYHUg",
+      "ticks": 351,
+      "entryTick": 17,
+      "exitTick": 345,
+      "fastest": 328,
+      "gigue": [
+       1000,
+       1000,
+       980
+      ],
+      "raccord": 1000,
+      "exigence": 1,
+      "press": 12
+     }
+    },
+    {
+     "grid": "cbec2a99",
+     "arret": {
+      "code": "AQMVbW9kdWxlOmRlc2VydC1hcmVuZToxAOIBjgUaNpoDRrIDzgdS",
+      "ticks": 362,
+      "entryTick": 0,
+      "exitTick": 355,
+      "fastest": 355,
+      "gigue": [
+       975,
+       940,
+       910
+      ],
+      "raccord": null,
+      "exigence": 2,
+      "press": 6
+     },
+     "elan": {
+      "code": "AQMVbW9kdWxlOmRlc2VydC1hcmVuZToxBKoCrgcaRqIEpgGSBg",
+      "ticks": 351,
+      "entryTick": 17,
+      "exitTick": 345,
+      "fastest": 328,
+      "gigue": [
+       1000,
+       1000,
+       995
+      ],
+      "raccord": 1000,
+      "exigence": 1,
+      "press": 8
+     }
+    },
+    {
+     "grid": "00a8299c",
+     "arret": {
+      "code": "AQMVbW9kdWxlOmRlc2VydC1hcmVuZToyAKIB3gGqA3aiAzbKBJ4BkgY",
+      "ticks": 362,
+      "entryTick": 0,
+      "exitTick": 355,
+      "fastest": 355,
+      "gigue": [
+       965,
+       900,
+       875
+      ],
+      "raccord": null,
+      "exigence": 2,
+      "press": 6
+     },
+     "elan": {
+      "code": "AQMVbW9kdWxlOmRlc2VydC1hcmVuZToyBKIBjgHiAzaSAzbiBK4B-gU",
+      "ticks": 351,
+      "entryTick": 17,
+      "exitTick": 345,
+      "fastest": 328,
+      "gigue": [
+       1000,
+       980,
+       945
+      ],
+      "raccord": 1000,
+      "exigence": 2,
+      "press": 6
+     }
+    },
+    {
+     "grid": "20699220",
+     "arret": {
+      "code": "AQMVbW9kdWxlOmRlc2VydC1hcmVuZTozANIB_gQiNrIHjgGCBw",
+      "ticks": 362,
+      "entryTick": 0,
+      "exitTick": 355,
+      "fastest": 355,
+      "gigue": [
+       1000,
+       975,
+       985
+      ],
+      "raccord": null,
+      "exigence": 1,
+      "press": 6
+     },
+     "elan": {
+      "code": "AQMVbW9kdWxlOmRlc2VydC1hcmVuZTozBKoChgYaTvIElgHyBg",
+      "ticks": 351,
+      "entryTick": 17,
+      "exitTick": 345,
+      "fastest": 328,
+      "gigue": [
+       1000,
+       1000,
+       1000
+      ],
+      "raccord": 1000,
+      "exigence": 1,
+      "press": 9
+     }
+    }
+   ]
+  },
+  "desert-dunes": {
+   "variants": [
+    {
+     "grid": "ef1eb7c9",
+     "arret": {
+      "code": "AQMVbW9kdWxlOmRlc2VydC1kdW5lczowAKIEhgHiA0aiA0b6BQ",
+      "ticks": 307,
+      "entryTick": 0,
+      "exitTick": 300,
+      "fastest": 300,
+      "gigue": [
+       1000,
+       1000,
+       985
+      ],
+      "raccord": null,
+      "exigence": 1,
+      "press": 8
+     },
+     "elan": {
+      "code": "AQMVbW9kdWxlOmRlc2VydC1kdW5lczowBMoBPsoGNrIDNvIF",
+      "ticks": 297,
+      "entryTick": 17,
+      "exitTick": 290,
+      "fastest": 273,
+      "gigue": [
+       1000,
+       1000,
+       970
+      ],
+      "raccord": 1000,
+      "exigence": 1,
+      "press": 6
+     }
+    },
+    {
+     "grid": "67a02cb7",
+     "arret": {
+      "code": "AQMVbW9kdWxlOmRlc2VydC1kdW5lczoxAKICPvoFZuIDlgHiAzbSBQ",
+      "ticks": 384,
+      "entryTick": 0,
+      "exitTick": 377,
+      "fastest": 377,
+      "gigue": [
+       1000,
+       1000,
+       975
+      ],
+      "raccord": null,
+      "exigence": 1,
+      "press": 6
+     },
+     "elan": {
+      "code": "AQMVbW9kdWxlOmRlc2VydC1kdW5lczoxBMoBRrIGNpoENsoDNoIG",
+      "ticks": 373,
+      "entryTick": 17,
+      "exitTick": 366,
+      "fastest": 349,
+      "gigue": [
+       1000,
+       1000,
+       985
+      ],
+      "raccord": 1000,
+      "exigence": 1,
+      "press": 6
+     }
+    },
+    {
+     "grid": "d94bbff8",
+     "arret": {
+      "code": "AQMVbW9kdWxlOmRlc2VydC1kdW5lczoyAKoCNvoFZuIDlgHiA5YB4gM2wgU",
+      "ticks": 460,
+      "entryTick": 0,
+      "exitTick": 453,
+      "fastest": 453,
+      "gigue": [
+       1000,
+       1000,
+       1000
+      ],
+      "raccord": null,
+      "exigence": 1,
+      "press": 6
+     },
+     "elan": {
+      "code": "AQMVbW9kdWxlOmRlc2VydC1kdW5lczoyBMoBNsoGPoIEXrIDfrIDZooG",
+      "ticks": 450,
+      "entryTick": 17,
+      "exitTick": 443,
+      "fastest": 426,
+      "gigue": [
+       1000,
+       985,
+       895
+      ],
+      "raccord": 1000,
+      "exigence": 2,
+      "press": 6
+     }
+    },
+    {
+     "grid": "9ce3e489",
+     "arret": {
+      "code": "AQMVbW9kdWxlOmRlc2VydC1kdW5lczozAKoEfsIDZqIDRvoF",
+      "ticks": 307,
+      "entryTick": 0,
+      "exitTick": 300,
+      "fastest": 300,
+      "gigue": [
+       1000,
+       985,
+       950
+      ],
+      "raccord": null,
+      "exigence": 1,
+      "press": 8
+     },
+     "elan": {
+      "code": "AQMVbW9kdWxlOmRlc2VydC1kdW5lczozBIoBfsoGNrIDNvIF",
+      "ticks": 297,
+      "entryTick": 17,
+      "exitTick": 290,
+      "fastest": 273,
+      "gigue": [
+       1000,
+       1000,
+       980
+      ],
+      "raccord": 1000,
+      "exigence": 1,
+      "press": 6
+     }
+    }
+   ]
+  },
+  "desert-galerie": {
+   "variants": [
+    {
+     "grid": "cd811b1a",
+     "arret": {
+      "code": "AQMXbW9kdWxlOmRlc2VydC1nYWxlcmllOjAAggG-AcIDZpICdtIEjgdK",
+      "ticks": 351,
+      "entryTick": 0,
+      "exitTick": 344,
+      "fastest": 344,
+      "gigue": [
+       700,
+       720,
+       665
+      ],
+      "raccord": null,
+      "exigence": 4,
+      "press": 12
+     },
+     "elan": {
+      "code": "AQMXbW9kdWxlOmRlc2VydC1nYWxlcmllOjAE0gP2AzI28gOOAYoI",
+      "ticks": 340,
+      "entryTick": 17,
+      "exitTick": 334,
+      "fastest": 317,
+      "gigue": [
+       955,
+       890,
+       895
+      ],
+      "raccord": 1000,
+      "exigence": 2,
+      "press": 6
+     }
+    },
+    {
+     "grid": "c4ea344f",
+     "arret": {
+      "code": "AQMXbW9kdWxlOmRlc2VydC1nYWxlcmllOjEAqgJe4gMwZuoBYEIgzgpS",
+      "ticks": 358,
+      "entryTick": 0,
+      "exitTick": 351,
+      "fastest": 348,
+      "gigue": [
+       245,
+       230,
+       175
+      ],
+      "raccord": null,
+      "exigence": 0,
+      "press": 11
+     },
+     "elan": {
+      "code": "AQMXbW9kdWxlOmRlc2VydC1nYWxlcmllOjEEqgOOBEI28gOGAZII",
+      "ticks": 340,
+      "entryTick": 17,
+      "exitTick": 334,
+      "fastest": 317,
+      "gigue": [
+       900,
+       895,
+       830
+      ],
+      "raccord": 1000,
+      "exigence": 3,
+      "press": 6
+     }
+    },
+    {
+     "grid": "11060a04",
+     "arret": {
+      "code": "AQMXbW9kdWxlOmRlc2VydC1nYWxlcmllOjIAogGmAdoDVroCNvIDbtIH",
+      "ticks": 351,
+      "entryTick": 0,
+      "exitTick": 344,
+      "fastest": 344,
+      "gigue": [
+       385,
+       335,
+       285
+      ],
+      "raccord": null,
+      "exigence": 0,
+      "press": 6
+     },
+     "elan": {
+      "code": "AQMXbW9kdWxlOmRlc2VydC1nYWxlcmllOjIEwgOGBBo2igRuqgg",
+      "ticks": 340,
+      "entryTick": 17,
+      "exitTick": 334,
+      "fastest": 317,
+      "gigue": [
+       890,
+       865,
+       765
+      ],
+      "raccord": 1000,
+      "exigence": 3,
+      "press": 6
+     }
+    },
+    {
+     "grid": "8d3efb6d",
+     "arret": {
+      "code": "AQMXbW9kdWxlOmRlc2VydC1nYWxlcmllOjMAygF-ugNukgM2ggSWB0o",
+      "ticks": 351,
+      "entryTick": 0,
+      "exitTick": 344,
+      "fastest": 344,
+      "gigue": [
+       725,
+       680,
+       555
+      ],
+      "raccord": null,
+      "exigence": 5,
+      "press": 6
+     },
+     "elan": {
+      "code": "AQMXbW9kdWxlOmRlc2VydC1nYWxlcmllOjMEqgPeBRq2C1o",
+      "ticks": 340,
+      "entryTick": 17,
+      "exitTick": 334,
+      "fastest": 317,
+      "gigue": [
+       1000,
+       880,
+       850
+      ],
+      "raccord": 1000,
+      "exigence": 2,
+      "press": 91
+     }
+    }
+   ]
+  },
+  "desert-gue": {
+   "variants": [
+    {
+     "grid": "ad8a70f5",
+     "arret": {
+      "code": "AQMTbW9kdWxlOmRlc2VydC1ndWU6MADiA0bqBP4DmgY",
+      "ticks": 307,
+      "entryTick": 0,
+      "exitTick": 300,
+      "fastest": 300,
+      "gigue": [
+       1000,
+       1000,
+       980
+      ],
+      "raccord": null,
+      "exigence": 1,
+      "press": 8
+     },
+     "elan": {
+      "code": "AQMTbW9kdWxlOmRlc2VydC1ndWU6MATaBY4B2gQ24gY",
+      "ticks": 297,
+      "entryTick": 17,
+      "exitTick": 290,
+      "fastest": 273,
+      "gigue": [
+       1000,
+       1000,
+       985
+      ],
+      "raccord": 1000,
+      "exigence": 1,
+      "press": 6
+     }
+    },
+    {
+     "grid": "c87cce34",
+     "arret": {
+      "code": "AQMTbW9kdWxlOmRlc2VydC1ndWU6MQCqBUaiAzaqAzbiBg",
+      "ticks": 318,
+      "entryTick": 0,
+      "exitTick": 311,
+      "fastest": 311,
+      "gigue": [
+       1000,
+       1000,
+       995
+      ],
+      "raccord": null,
+      "exigence": 1,
+      "press": 6
+     },
+     "elan": {
+      "code": "AQMTbW9kdWxlOmRlc2VydC1ndWU6MQTCBDaSAzaaAzaqBw",
+      "ticks": 308,
+      "entryTick": 17,
+      "exitTick": 301,
+      "fastest": 284,
+      "gigue": [
+       1000,
+       1000,
+       985
+      ],
+      "raccord": 1000,
+      "exigence": 1,
+      "press": 6
+     }
+    },
+    {
+     "grid": "a3c02cea",
+     "arret": {
+      "code": "AQMTbW9kdWxlOmRlc2VydC1ndWU6MgCSBcYDggNmwgc",
+      "ticks": 318,
+      "entryTick": 0,
+      "exitTick": 311,
+      "fastest": 311,
+      "gigue": [
+       1000,
+       1000,
+       1000
+      ],
+      "raccord": null,
+      "exigence": 1,
+      "press": 12
+     },
+     "elan": {
+      "code": "AQMTbW9kdWxlOmRlc2VydC1ndWU6MgTaBY4B2gQ2ugc",
+      "ticks": 308,
+      "entryTick": 17,
+      "exitTick": 301,
+      "fastest": 284,
+      "gigue": [
+       1000,
+       1000,
+       990
+      ],
+      "raccord": 1000,
+      "exigence": 1,
+      "press": 6
+     }
+    },
+    {
+     "grid": "e2db5105",
+     "arret": {
+      "code": "AQMTbW9kdWxlOmRlc2VydC1ndWU6MwDKBZYE6gI22gc",
+      "ticks": 329,
+      "entryTick": 0,
+      "exitTick": 322,
+      "fastest": 322,
+      "gigue": [
+       1000,
+       1000,
+       1000
+      ],
+      "raccord": null,
+      "exigence": 1,
+      "press": 6
+     },
+     "elan": {
+      "code": "AQMTbW9kdWxlOmRlc2VydC1ndWU6MwTKBDaaAzaKAzaCCA",
+      "ticks": 319,
+      "entryTick": 17,
+      "exitTick": 312,
+      "fastest": 295,
+      "gigue": [
+       1000,
+       995,
+       975
+      ],
+      "raccord": 1000,
+      "exigence": 1,
+      "press": 6
+     }
+    }
+   ]
+  },
+  "desert-idole": {
+   "variants": [
+    {
+     "grid": "85d099e3",
+     "arret": {
+      "code": "AQMVbW9kdWxlOmRlc2VydC1pZG9sZTowAKIC1gUyhglK",
+      "ticks": 285,
+      "entryTick": 0,
+      "exitTick": 279,
+      "fastest": 279,
+      "gigue": [
+       1000,
+       1000,
+       1000
+      ],
+      "raccord": null,
+      "exigence": 1,
+      "press": 90
+     },
+     "elan": {
+      "code": "AQMVbW9kdWxlOmRlc2VydC1pZG9sZTowBIoBrgG6BdYIYg",
+      "ticks": 275,
+      "entryTick": 17,
+      "exitTick": 268,
+      "fastest": 251,
+      "gigue": [
+       1000,
+       1000,
+       1000
+      ],
+      "raccord": 1000,
+      "exigence": 1,
+      "press": 21
+     }
+    },
+    {
+     "grid": "bc61b567",
+     "arret": {
+      "code": "AQMVbW9kdWxlOmRlc2VydC1pZG9sZToxAKICtgYingHiBw",
+      "ticks": 285,
+      "entryTick": 0,
+      "exitTick": 279,
+      "fastest": 279,
+      "gigue": [
+       1000,
+       1000,
+       1000
+      ],
+      "raccord": null,
+      "exigence": 1,
+      "press": 19
+     },
+     "elan": {
+      "code": "AQMVbW9kdWxlOmRlc2VydC1pZG9sZToxBIoB1gGqAzayA94GYg",
+      "ticks": 275,
+      "entryTick": 17,
+      "exitTick": 268,
+      "fastest": 251,
+      "gigue": [
+       1000,
+       990,
+       950
+      ],
+      "raccord": 1000,
+      "exigence": 1,
+      "press": 6
+     }
+    },
+    {
+     "grid": "c6ebcd78",
+     "arret": {
+      "code": "AQMVbW9kdWxlOmRlc2VydC1pZG9sZToyAKICzgUizgGaCA",
+      "ticks": 285,
+      "entryTick": 0,
+      "exitTick": 279,
+      "fastest": 279,
+      "gigue": [
+       1000,
+       1000,
+       990
+      ],
+      "raccord": null,
+      "exigence": 1,
+      "press": 25
+     },
+     "elan": {
+      "code": "AQMVbW9kdWxlOmRlc2VydC1pZG9sZToyBIoBpgHCBDbSA9YFYg",
+      "ticks": 275,
+      "entryTick": 17,
+      "exitTick": 268,
+      "fastest": 251,
+      "gigue": [
+       1000,
+       1000,
+       990
+      ],
+      "raccord": 1000,
+      "exigence": 1,
+      "press": 6
+     }
+    },
+    {
+     "grid": "16251a19",
+     "arret": {
+      "code": "AQMVbW9kdWxlOmRlc2VydC1pZG9sZTozAMIB3gYatgFS9gZK",
+      "ticks": 285,
+      "entryTick": 0,
+      "exitTick": 279,
+      "fastest": 279,
+      "gigue": [
+       1000,
+       970,
+       940
+      ],
+      "raccord": null,
+      "exigence": 2,
+      "press": 22
+     },
+     "elan": {
+      "code": "AQMVbW9kdWxlOmRlc2VydC1pZG9sZTozBJIB5gGKAz7SA8YGWg",
+      "ticks": 275,
+      "entryTick": 17,
+      "exitTick": 268,
+      "fastest": 251,
+      "gigue": [
+       1000,
+       995,
+       990
+      ],
+      "raccord": 1000,
+      "exigence": 1,
+      "press": 7
+     }
+    }
+   ]
+  },
+  "desert-ilots": {
+   "variants": [
+    {
+     "grid": "c9940b81",
+     "arret": {
+      "code": "AQMVbW9kdWxlOmRlc2VydC1pbG90czowAMoBPqoDNrIDPqIE",
+      "ticks": 220,
+      "entryTick": 0,
+      "exitTick": 213,
+      "fastest": 213,
+      "gigue": [
+       1000,
+       1000,
+       995
+      ],
+      "raccord": null,
+      "exigence": 1,
+      "press": 6
+     },
+     "elan": {
+      "code": "AQMVbW9kdWxlOmRlc2VydC1pbG90czowBIoBNpoDPoIDRsIE",
+      "ticks": 209,
+      "entryTick": 17,
+      "exitTick": 203,
+      "fastest": 186,
+      "gigue": [
+       1000,
+       985,
+       945
+      ],
+      "raccord": 1000,
+      "exigence": 2,
+      "press": 6
+     }
+    },
+    {
+     "grid": "2f625432",
+     "arret": {
+      "code": "AQMVbW9kdWxlOmRlc2VydC1pbG90czoxAMIBdqIDNpIDNvoE",
+      "ticks": 231,
+      "entryTick": 0,
+      "exitTick": 224,
+      "fastest": 224,
+      "gigue": [
+       990,
+       945,
+       905
+      ],
+      "raccord": null,
+      "exigence": 2,
+      "press": 6
+     },
+     "elan": {
+      "code": "AQMVbW9kdWxlOmRlc2VydC1pbG90czoxBIoBZpIDNooDNoIF",
+      "ticks": 220,
+      "entryTick": 17,
+      "exitTick": 213,
+      "fastest": 196,
+      "gigue": [
+       895,
+       885,
+       820
+      ],
+      "raccord": 1000,
+      "exigence": 3,
+      "press": 6
+     }
+    },
+    {
+     "grid": "8e8ce6b2",
+     "arret": {
+      "code": "AQMVbW9kdWxlOmRlc2VydC1pbG90czoyAMIBNrIDNuIDNtoE",
+      "ticks": 231,
+      "entryTick": 0,
+      "exitTick": 224,
+      "fastest": 224,
+      "gigue": [
+       1000,
+       1000,
+       1000
+      ],
+      "raccord": null,
+      "exigence": 1,
+      "press": 6
+     },
+     "elan": {
+      "code": "AQMVbW9kdWxlOmRlc2VydC1pbG90czoyBKIBNqIDNpoDTuIE",
+      "ticks": 220,
+      "entryTick": 17,
+      "exitTick": 213,
+      "fastest": 196,
+      "gigue": [
+       985,
+       990,
+       955
+      ],
+      "raccord": 1000,
+      "exigence": 1,
+      "press": 6
+     }
+    },
+    {
+     "grid": "de1c5adb",
+     "arret": {
+      "code": "AQMVbW9kdWxlOmRlc2VydC1pbG90czozAMIBhgHqAz6SAzbyBA",
+      "ticks": 242,
+      "entryTick": 0,
+      "exitTick": 235,
+      "fastest": 235,
+      "gigue": [
+       1000,
+       995,
+       975
+      ],
+      "raccord": null,
+      "exigence": 1,
+      "press": 6
+     },
+     "elan": {
+      "code": "AQMVbW9kdWxlOmRlc2VydC1pbG90czozBIoBNuIDNuIDNuIE",
+      "ticks": 231,
+      "entryTick": 17,
+      "exitTick": 224,
+      "fastest": 207,
+      "gigue": [
+       1000,
+       1000,
+       1000
+      ],
+      "raccord": 1000,
+      "exigence": 1,
+      "press": 6
+     }
+    },
+    {
+     "grid": "1d388bdb",
+     "arret": {
+      "code": "AQMVbW9kdWxlOmRlc2VydC1pbG90czo0AMIBNsIENpIDNvIE",
+      "ticks": 242,
+      "entryTick": 0,
+      "exitTick": 235,
+      "fastest": 235,
+      "gigue": [
+       1000,
+       1000,
+       975
+      ],
+      "raccord": null,
+      "exigence": 1,
+      "press": 6
+     },
+     "elan": {
+      "code": "AQMVbW9kdWxlOmRlc2VydC1pbG90czo0BIoBlgHSAza6Aza6BA",
+      "ticks": 231,
+      "entryTick": 17,
+      "exitTick": 224,
+      "fastest": 207,
+      "gigue": [
+       1000,
+       1000,
+       1000
+      ],
+      "raccord": 1000,
+      "exigence": 1,
+      "press": 6
+     }
+    }
+   ]
+  },
+  "desert-nid": {
+   "variants": [
+    {
+     "grid": "ebfed84c",
+     "arret": {
+      "code": "AQMTbW9kdWxlOmRlc2VydC1uaWQ6MACKBTaSAzaKAzayCTbKBA",
+      "ticks": 427,
+      "entryTick": 0,
+      "exitTick": 421,
+      "fastest": 421,
+      "gigue": [
+       1000,
+       990,
+       970
+      ],
+      "raccord": null,
+      "exigence": 1,
+      "press": 6
+     },
+     "elan": {
+      "code": "AQMTbW9kdWxlOmRlc2VydC1uaWQ6MATyAvYBmgM2igN22gg24gQ",
+      "ticks": 417,
+      "entryTick": 17,
+      "exitTick": 410,
+      "fastest": 393,
+      "gigue": [
+       1000,
+       980,
+       940
+      ],
+      "raccord": 1000,
+      "exigence": 2,
+      "press": 6
+     }
+    },
+    {
+     "grid": "fa9d1676",
+     "arret": {
+      "code": "AQMTbW9kdWxlOmRlc2VydC1uaWQ6MQDaBN4BqgM-kgNu6gNGkgNG2gQ",
+      "ticks": 427,
+      "entryTick": 0,
+      "exitTick": 421,
+      "fastest": 421,
+      "gigue": [
+       1000,
+       990,
+       960
+      ],
+      "raccord": null,
+      "exigence": 1,
+      "press": 7
+     },
+     "elan": {
+      "code": "AQMTbW9kdWxlOmRlc2VydC1uaWQ6MQSKBM4BqgM2qgNm4gNO0gNGogQ",
+      "ticks": 417,
+      "entryTick": 17,
+      "exitTick": 410,
+      "fastest": 393,
+      "gigue": [
+       1000,
+       1000,
+       970
+      ],
+      "raccord": 1000,
+      "exigence": 1,
+      "press": 6
+     }
+    },
+    {
+     "grid": "a6f66c0e",
+     "arret": {
+      "code": "AQMTbW9kdWxlOmRlc2VydC1uaWQ6MgCSBJYBygM-ggNGggU2ogM2-gQ",
+      "ticks": 427,
+      "entryTick": 0,
+      "exitTick": 421,
+      "fastest": 421,
+      "gigue": [
+       990,
+       980,
+       900
+      ],
+      "raccord": null,
+      "exigence": 2,
+      "press": 6
+     },
+     "elan": {
+      "code": "AQMTbW9kdWxlOmRlc2VydC1uaWQ6MgSKAY4BigR2sgOGApoENpoDdoIF",
+      "ticks": 417,
+      "entryTick": 17,
+      "exitTick": 410,
+      "fastest": 393,
+      "gigue": [
+       775,
+       660,
+       685
+      ],
+      "raccord": 1000,
+      "exigence": 4,
+      "press": 6
+     }
+    },
+    {
+     "grid": "dca1f8ab",
+     "arret": {
+      "code": "AQMTbW9kdWxlOmRlc2VydC1uaWQ6MwD6Aja6Az6SA-4BigOuAaIFNsoE",
+      "ticks": 427,
+      "entryTick": 0,
+      "exitTick": 421,
+      "fastest": 421,
+      "gigue": [
+       985,
+       975,
+       925
+      ],
+      "raccord": null,
+      "exigence": 2,
+      "press": 6
+     },
+     "elan": {
+      "code": "AQMTbW9kdWxlOmRlc2VydC1uaWQ6MwSaAYYBigQ2mgPWAboDfooFNuoE",
+      "ticks": 417,
+      "entryTick": 17,
+      "exitTick": 410,
+      "fastest": 393,
+      "gigue": [
+       985,
+       930,
+       880
+      ],
+      "raccord": 1000,
+      "exigence": 2,
+      "press": 6
+     }
+    }
+   ]
+  },
+  "desert-puits": {
+   "variants": [
+    {
+     "grid": "2d11ab27",
+     "arret": {
+      "code": "AQMVbW9kdWxlOmRlc2VydC1wdWl0czowAJIBzgLRAbICxAG2Bno",
+      "ticks": 264,
+      "entryTick": 0,
+      "exitTick": 257,
+      "fastest": 257,
+      "rapide": 239,
+      "gigue": [
+       1000,
+       1000,
+       890
+      ],
+      "raccord": null,
+      "exigence": 2,
+      "press": 41
+     },
+     "elan": {
+      "code": "AQMVbW9kdWxlOmRlc2VydC1wdWl0czowBIoBzgI82QFI8gGWBCKeAaIG",
+      "ticks": 320,
+      "entryTick": 17,
+      "exitTick": 314,
+      "fastest": 299,
+      "gigue": [
+       1000,
+       1000,
+       945
+      ],
+      "raccord": 1000,
+      "exigence": 2,
+      "press": 19
+     }
+    },
+    {
+     "grid": "6c885310",
+     "arret": {
+      "code": "AQMVbW9kdWxlOmRlc2VydC1wdWl0czoxAK4BogGBAjAq0ALSA-4Gag",
+      "ticks": 306,
+      "entryTick": 0,
+      "exitTick": 299,
+      "fastest": 299,
+      "gigue": [
+       1000,
+       900,
+       780
+      ],
+      "raccord": null,
+      "exigence": 3,
+      "press": 21
+     },
+     "elan": {
+      "code": "AQMVbW9kdWxlOmRlc2VydC1wdWl0czoxBJIBFo0B1AEZqAPCAzAq1gJQKW4wNpgBMjGKAdYEQg",
+      "ticks": 398,
+      "entryTick": 17,
+      "exitTick": 391,
+      "fastest": 375,
+      "gigue": [
+       770,
+       705,
+       580
+      ],
+      "raccord": 1000,
+      "exigence": 5,
+      "press": 6
+     }
+    },
+    {
+     "grid": "2586b27e",
+     "arret": {
+      "code": "AQMVbW9kdWxlOmRlc2VydC1wdWl0czoyAIoB3gGwAbwBEVIY0gGuAZIG",
+      "ticks": 249,
+      "entryTick": 0,
+      "exitTick": 243,
+      "fastest": 243,
+      "rapide": 232,
+      "gigue": [
+       1000,
+       990,
+       975
+      ],
+      "raccord": null,
+      "exigence": 1,
+      "press": 21
+     },
+     "elan": {
+      "code": "AQMVbW9kdWxlOmRlc2VydC1wdWl0czoyBIoBVjQ1pAEykAGiAuYGYg",
+      "ticks": 239,
+      "entryTick": 17,
+      "exitTick": 232,
+      "fastest": 215,
+      "gigue": [
+       925,
+       740,
+       560
+      ],
+      "raccord": 1000,
+      "exigence": 5,
+      "press": 42
+     }
+    },
+    {
+     "grid": "0ec25cd3",
+     "arret": {
+      "code": "AQMVbW9kdWxlOmRlc2VydC1wdWl0czozAHqGAokB4AH6As4GigE",
+      "ticks": 261,
+      "entryTick": 0,
+      "exitTick": 254,
+      "fastest": 254,
+      "rapide": 235,
+      "gigue": [
+       1000,
+       1000,
+       1000
+      ],
+      "raccord": null,
+      "exigence": 1,
+      "press": 32
+     },
+     "elan": {
+      "code": "AQMVbW9kdWxlOmRlc2VydC1wdWl0czozBIoBZjw1iAEykAEyMKoBdjqGBkI",
+      "ticks": 241,
+      "entryTick": 17,
+      "exitTick": 234,
+      "fastest": 217,
+      "gigue": [
+       690,
+       590,
+       550
+      ],
+      "raccord": 1000,
+      "exigence": 5,
+      "press": 14
+     }
+    }
+   ]
+  },
+  "desert-relais": {
+   "variants": [
+    {
+     "grid": "2b10a8ed",
+     "arret": {
+      "code": "AQMWbW9kdWxlOmRlc2VydC1yZWxhaXM6MADqATQVCaoIpgHiBg",
+      "ticks": 299,
+      "entryTick": 0,
+      "exitTick": 292,
+      "fastest": 296,
+      "gigue": [
+       1000,
+       1000,
+       955
+      ],
+      "raccord": null,
+      "exigence": 1,
+      "press": 8
+     },
+     "elan": {
+      "code": "AQMWbW9kdWxlOmRlc2VydC1yZWxhaXM6MASKAUaCCL4B8gY",
+      "ticks": 286,
+      "entryTick": 17,
+      "exitTick": 279,
+      "fastest": 262,
+      "gigue": [
+       1000,
+       1000,
+       995
+      ],
+      "raccord": 1000,
+      "exigence": 1,
+      "press": 8
+     }
+    },
+    {
+     "grid": "10753eef",
+     "arret": {
+      "code": "AQMWbW9kdWxlOmRlc2VydC1yZWxhaXM6MQCyAj4lkgc2ggg",
+      "ticks": 297,
+      "entryTick": 0,
+      "exitTick": 290,
+      "fastest": 290,
+      "gigue": [
+       935,
+       940,
+       815
+      ],
+      "raccord": null,
+      "exigence": 3,
+      "press": 6
+     },
+     "elan": {
+      "code": "AQMWbW9kdWxlOmRlc2VydC1yZWxhaXM6MQTaAVaKB0aCCA",
+      "ticks": 286,
+      "entryTick": 17,
+      "exitTick": 279,
+      "fastest": 262,
+      "gigue": [
+       870,
+       860,
+       875
+      ],
+      "raccord": 1000,
+      "exigence": 2,
+      "press": 8
+     }
+    },
+    {
+     "grid": "abc534f3",
+     "arret": {
+      "code": "AQMWbW9kdWxlOmRlc2VydC1yZWxhaXM6MgCqAm6KBZ4B6gHYCMIBEGLuAeIEZmo",
+      "ticks": 486,
+      "entryTick": 0,
+      "exitTick": 479,
+      "fastest": 535,
+      "gigue": [
+       995,
+       935,
+       805
+      ],
+      "raccord": null,
+      "exigence": 3,
+      "press": 12
+     },
+     "elan": {
+      "code": "AQMWbW9kdWxlOmRlc2VydC1yZWxhaXM6MgTaAV6KBb4EiAiyAdYBmgQYpgGKAQ",
+      "ticks": 474,
+      "entryTick": 17,
+      "exitTick": 467,
+      "fastest": 502,
+      "gigue": [
+       965,
+       795,
+       775
+      ],
+      "raccord": 1000,
+      "exigence": 3,
+      "press": 11
+     }
+    },
+    {
+     "grid": "cf1fff16",
+     "arret": {
+      "code": "AQMWbW9kdWxlOmRlc2VydC1yZWxhaXM6MwCiAl6KBb4BogL4CXpYMo4B8gR-ogI",
+      "ticks": 524,
+      "entryTick": 0,
+      "exitTick": 517,
+      "fastest": 555,
+      "gigue": [
+       945,
+       880,
+       780
+      ],
+      "raccord": null,
+      "exigence": 3,
+      "press": 11
+     },
+     "elan": {
+      "code": "AQMWbW9kdWxlOmRlc2VydC1yZWxhaXM6MwTiAW7yBM4EgA6SAXbKBw",
+      "ticks": 569,
+      "entryTick": 17,
+      "exitTick": 562,
+      "fastest": 545,
+      "gigue": [
+       990,
+       890,
+       705
+      ],
+      "raccord": 1000,
+      "exigence": 4,
+      "press": 13
+     }
+    }
+   ]
+  },
+  "desert-sanctuaire": {
+   "variants": [
+    {
+     "grid": "afde837d",
+     "arret": {
+      "code": "AQMabW9kdWxlOmRlc2VydC1zYW5jdHVhaXJlOjAASqYBXM0BQmhB0gHuBhrmBVI",
+      "ticks": 334,
+      "entryTick": 0,
+      "exitTick": 327,
+      "fastest": 327,
+      "rapide": 305,
+      "gigue": [
+       1000,
+       970,
+       870
+      ],
+      "raccord": null,
+      "exigence": 2,
+      "press": 56
+     },
+     "elan": {
+      "code": "AQMabW9kdWxlOmRlc2VydC1zYW5jdHVhaXJlOjAEigGAA6IBIEIYQijOAdoFxgVK",
+      "ticks": 326,
+      "entryTick": 17,
+      "exitTick": 319,
+      "fastest": 302,
+      "gigue": [
+       910,
+       790,
+       670
+      ],
+      "raccord": 1000,
+      "exigence": 4,
+      "press": 25
+     }
+    },
+    {
+     "grid": "e12d545a",
+     "arret": {
+      "code": "AQMabW9kdWxlOmRlc2VydC1zYW5jdHVhaXJlOjEA0gLICkniAaYBkgjWBVI",
+      "ticks": 498,
+      "entryTick": 0,
+      "exitTick": 491,
+      "fastest": 491,
+      "rapide": 469,
+      "gigue": [
+       1000,
+       1000,
+       980
+      ],
+      "raccord": null,
+      "exigence": 1,
+      "press": 20
+     },
+     "elan": {
+      "code": "AQMabW9kdWxlOmRlc2VydC1zYW5jdHVhaXJlOjEEmgKWBxruAyLmBUI",
+      "ticks": 317,
+      "entryTick": 17,
+      "exitTick": 311,
+      "fastest": 294,
+      "gigue": [
+       1000,
+       1000,
+       1000
+      ],
+      "raccord": 1000,
+      "exigence": 1,
+      "press": 61
+     }
+    },
+    {
+     "grid": "05e7bdfd",
+     "arret": {
+      "code": "AQMabW9kdWxlOmRlc2VydC1zYW5jdHVhaXJlOjIAQkCKAsADMiiCAmbaBr4BqgQ",
+      "ticks": 359,
+      "entryTick": 0,
+      "exitTick": 352,
+      "fastest": 352,
+      "gigue": [
+       1000,
+       990,
+       915
+      ],
+      "raccord": null,
+      "exigence": 2,
+      "press": 12
+     },
+     "elan": {
+      "code": "AQMabW9kdWxlOmRlc2VydC1zYW5jdHVhaXJlOjIEkgH4A0JYqgJGwgbmBUI",
+      "ticks": 349,
+      "entryTick": 17,
+      "exitTick": 342,
+      "fastest": 327,
+      "gigue": [
+       1000,
+       995,
+       985
+      ],
+      "raccord": 1000,
+      "exigence": 1,
+      "press": 8
+     }
+    },
+    {
+     "grid": "6c38e98b",
+     "arret": {
+      "code": "AQMabW9kdWxlOmRlc2VydC1zYW5jdHVhaXJlOjMAkgFGKpYDIAkK-QGaAQmSBaYFSg",
+      "ticks": 313,
+      "entryTick": 0,
+      "exitTick": 306,
+      "fastest": 307,
+      "gigue": [
+       960,
+       880,
+       765
+      ],
+      "raccord": null,
+      "exigence": 3,
+      "press": 8
+     },
+     "elan": {
+      "code": "AQMabW9kdWxlOmRlc2VydC1zYW5jdHVhaXJlOjMEmgFesgJIGWCJARohajCCBbYFUg",
+      "ticks": 311,
+      "entryTick": 17,
+      "exitTick": 304,
+      "fastest": 288,
+      "gigue": [
+       830,
+       800,
+       710
+      ],
+      "raccord": 1000,
+      "exigence": 4,
+      "press": 11
+     }
+    }
+   ]
+  },
+  "desert-scorpion": {
+   "variants": [
+    {
+     "grid": "06db5a95",
+     "arret": {
+      "code": "AQMYbW9kdWxlOmRlc2VydC1zY29ycGlvbjowAIoFNuoINqIF",
+      "ticks": 318,
+      "entryTick": 0,
+      "exitTick": 311,
+      "fastest": 311,
+      "gigue": [
+       1000,
+       990,
+       965
+      ],
+      "raccord": null,
+      "exigence": 1,
+      "press": 6
+     },
+     "elan": {
+      "code": "AQMYbW9kdWxlOmRlc2VydC1zY29ycGlvbjowBJIBhgG6A266BzaKBQ",
+      "ticks": 308,
+      "entryTick": 17,
+      "exitTick": 301,
+      "fastest": 284,
+      "gigue": [
+       940,
+       880,
+       805
+      ],
+      "raccord": 1000,
+      "exigence": 3,
+      "press": 6
+     }
+    },
+    {
+     "grid": "48d6012f",
+     "arret": {
+      "code": "AQMYbW9kdWxlOmRlc2VydC1zY29ycGlvbjoxALIEjgHKBDbyAjaiBg",
+      "ticks": 318,
+      "entryTick": 0,
+      "exitTick": 311,
+      "fastest": 311,
+      "gigue": [
+       995,
+       990,
+       930
+      ],
+      "raccord": null,
+      "exigence": 2,
+      "press": 6
+     },
+     "elan": {
+      "code": "AQMYbW9kdWxlOmRlc2VydC1zY29ycGlvbjoxBLoBpgHKAzb6Ajb6AjaCBg",
+      "ticks": 308,
+      "entryTick": 17,
+      "exitTick": 301,
+      "fastest": 284,
+      "gigue": [
+       1000,
+       990,
+       920
+      ],
+      "raccord": 1000,
+      "exigence": 2,
+      "press": 6
+     }
+    },
+    {
+     "grid": "ef8c8c51",
+     "arret": {
+      "code": "AQMYbW9kdWxlOmRlc2VydC1zY29ycGlvbjoyALIEhgHKBDb6AjaiBg",
+      "ticks": 318,
+      "entryTick": 0,
+      "exitTick": 311,
+      "fastest": 311,
+      "gigue": [
+       1000,
+       995,
+       955
+      ],
+      "raccord": null,
+      "exigence": 1,
+      "press": 6
+     },
+     "elan": {
+      "code": "AQMYbW9kdWxlOmRlc2VydC1zY29ycGlvbjoyBMoDngHaBF66A2b6BA",
+      "ticks": 308,
+      "entryTick": 17,
+      "exitTick": 301,
+      "fastest": 284,
+      "gigue": [
+       1000,
+       1000,
+       1000
+      ],
+      "raccord": 1000,
+      "exigence": 1,
+      "press": 11
+     }
+    },
+    {
+     "grid": "eeb5298b",
+     "arret": {
+      "code": "AQMYbW9kdWxlOmRlc2VydC1zY29ycGlvbjozAJoEhgHyAz6aBI4BkgU",
+      "ticks": 318,
+      "entryTick": 0,
+      "exitTick": 311,
+      "fastest": 311,
+      "gigue": [
+       1000,
+       985,
+       955
+      ],
+      "raccord": null,
+      "exigence": 1,
+      "press": 7
+     },
+     "elan": {
+      "code": "AQMYbW9kdWxlOmRlc2VydC1zY29ycGlvbjozBOIBNqoDNvIHRooF",
+      "ticks": 308,
+      "entryTick": 17,
+      "exitTick": 301,
+      "fastest": 284,
+      "gigue": [
+       895,
+       865,
+       790
+      ],
+      "raccord": 1000,
+      "exigence": 3,
+      "press": 6
+     }
+    }
+   ]
+  },
+  "desert-temple": {
+   "variants": [
+    {
+     "grid": "67098278",
+     "arret": {
+      "code": "AQMWbW9kdWxlOmRlc2VydC10ZW1wbGU6MACaArYB0ga2AboDtgHyBA",
+      "ticks": 340,
+      "entryTick": 0,
+      "exitTick": 333,
+      "fastest": 333,
+      "gigue": [
+       1000,
+       970,
+       930
+      ],
+      "raccord": null,
+      "exigence": 2,
+      "press": 22
+     },
+     "elan": {
+      "code": "AQMWbW9kdWxlOmRlc2VydC10ZW1wbGU6MASaApYB0gX2BDKWAaoF",
+      "ticks": 330,
+      "entryTick": 17,
+      "exitTick": 323,
+      "fastest": 306,
+      "gigue": [
+       1000,
+       1000,
+       995
+      ],
+      "raccord": 1000,
+      "exigence": 1,
+      "press": 18
+     }
+    },
+    {
+     "grid": "306ef2d2",
+     "arret": {
+      "code": "AQMWbW9kdWxlOmRlc2VydC10ZW1wbGU6MQCKAsYBggZu6gO-BlI",
+      "ticks": 340,
+      "entryTick": 0,
+      "exitTick": 333,
+      "fastest": 333,
+      "gigue": [
+       1000,
+       995,
+       985
+      ],
+      "raccord": null,
+      "exigence": 1,
+      "press": 13
+     },
+     "elan": {
+      "code": "AQMWbW9kdWxlOmRlc2VydC10ZW1wbGU6MQSaApYBogVm4gPmBmo",
+      "ticks": 330,
+      "entryTick": 17,
+      "exitTick": 323,
+      "fastest": 306,
+      "gigue": [
+       1000,
+       1000,
+       1000
+      ],
+      "raccord": 1000,
+      "exigence": 1,
+      "press": 12
+     }
+    },
+    {
+     "grid": "e6eda855",
+     "arret": {
+      "code": "AQMWbW9kdWxlOmRlc2VydC10ZW1wbGU6MgCSArYBqgaGAeoDlgHCBQ",
+      "ticks": 340,
+      "entryTick": 0,
+      "exitTick": 333,
+      "fastest": 333,
+      "gigue": [
+       1000,
+       995,
+       995
+      ],
+      "raccord": null,
+      "exigence": 1,
+      "press": 16
+     },
+     "elan": {
+      "code": "AQMWbW9kdWxlOmRlc2VydC10ZW1wbGU6MgSaApYBogVm4gPmBmo",
+      "ticks": 330,
+      "entryTick": 17,
+      "exitTick": 323,
+      "fastest": 306,
+      "gigue": [
+       1000,
+       1000,
+       1000
+      ],
+      "raccord": 1000,
+      "exigence": 1,
+      "press": 12
+     }
+    },
+    {
+     "grid": "f9ba0593",
+     "arret": {
+      "code": "AQMWbW9kdWxlOmRlc2VydC10ZW1wbGU6MwDaAeYBwgY-ugPuBlI",
+      "ticks": 340,
+      "entryTick": 0,
+      "exitTick": 333,
+      "fastest": 333,
+      "gigue": [
+       1000,
+       1000,
+       975
+      ],
+      "raccord": null,
+      "exigence": 1,
+      "press": 7
+     },
+     "elan": {
+      "code": "AQMWbW9kdWxlOmRlc2VydC10ZW1wbGU6MwSaApYBogVm4gPmBmo",
+      "ticks": 330,
+      "entryTick": 17,
+      "exitTick": 323,
+      "fastest": 306,
+      "gigue": [
+       1000,
+       1000,
+       1000
+      ],
+      "raccord": 1000,
+      "exigence": 1,
+      "press": 12
+     }
+    }
+   ]
+  },
+  "desert-tombeau": {
+   "variants": [
+    {
+     "grid": "972a96bd",
+     "arret": {
+      "code": "AQMXbW9kdWxlOmRlc2VydC10b21iZWF1OjAAggH-AdIDRqoIZvIE1gIJaskDGrAMEboCjAGAAboJ",
+      "ticks": 875,
+      "entryTick": 0,
+      "exitTick": 868,
+      "fastest": 864,
+      "gigue": [
+       1000,
+       900,
+       875
+      ],
+      "raccord": null,
+      "exigence": 2,
+      "press": 8
+     },
+     "elan": {
+      "code": "AQMXbW9kdWxlOmRlc2VydC10b21iZWF1OjAEigGGAfoDXuoDngHqA27yBL4B2gHNAl61AW7kCiWuATKGAZoK",
+      "ticks": 858,
+      "entryTick": 17,
+      "exitTick": 852,
+      "fastest": 833,
+      "gigue": [
+       990,
+       925,
+       915
+      ],
+      "raccord": 1000,
+      "exigence": 2,
+      "press": 11
+     }
+    },
+    {
+     "grid": "4e9626e6",
+     "arret": {
+      "code": "AQMXbW9kdWxlOmRlc2VydC10b21iZWF1OjEAwgSWAeIDZvIEZpIFrgHKATjJARr4DgnqAV6iCg",
+      "ticks": 859,
+      "entryTick": 0,
+      "exitTick": 852,
+      "fastest": 862,
+      "gigue": [
+       1000,
+       990,
+       975
+      ],
+      "raccord": null,
+      "exigence": 1,
+      "press": 11
+     },
+     "elan": {
+      "code": "AQMXbW9kdWxlOmRlc2VydC10b21iZWF1OjEEigGGAcIDPpoDXpIEZtoFtgGiArUDZpQLdSZdggKmAvAB2gc",
+      "ticks": 879,
+      "entryTick": 17,
+      "exitTick": 872,
+      "fastest": 855,
+      "rapide": 831,
+      "gigue": [
+       1000,
+       980,
+       975
+      ],
+      "raccord": 1000,
+      "exigence": 1,
+      "press": 7
+     }
+    },
+    {
+     "grid": "68048310",
+     "arret": {
+      "code": "AQMXbW9kdWxlOmRlc2VydC10b21iZWF1OjIAogJm4gM2igNekgRmggW2AboBOJECIsAPSYICxgJQSinCAnbyAw",
+      "ticks": 891,
+      "entryTick": 0,
+      "exitTick": 885,
+      "fastest": 940,
+      "gigue": [
+       1000,
+       990,
+       970
+      ],
+      "raccord": null,
+      "exigence": 1,
+      "press": 6
+     },
+     "elan": {
+      "code": "AQMXbW9kdWxlOmRlc2VydC10b21iZWF1OjIEkgGGAcoDbqIDPoIEZuoFngGSArUDYtALSXpgqgGMAYIGRrIE",
+      "ticks": 885,
+      "entryTick": 17,
+      "exitTick": 878,
+      "fastest": 911,
+      "gigue": [
+       995,
+       970,
+       890
+      ],
+      "raccord": 1000,
+      "exigence": 2,
+      "press": 7
+     }
+    },
+    {
+     "grid": "5c1fe300",
+     "arret": {
+      "code": "AQMXbW9kdWxlOmRlc2VydC10b21iZWF1OjMAkgTeAaIJXpoF3gF6OOkBKoAPacoBxgeKBA",
+      "ticks": 881,
+      "entryTick": 0,
+      "exitTick": 875,
+      "fastest": 929,
+      "gigue": [
+       1000,
+       1000,
+       980
+      ],
+      "raccord": null,
+      "exigence": 1,
+      "press": 11
+     },
+     "elan": {
+      "code": "AQMXbW9kdWxlOmRlc2VydC10b21iZWF1OjMEigGGAbIDTqoDZpIEZqIFvgGSAVChAZAPOVpgigGOAYIFhgHyBA",
+      "ticks": 874,
+      "entryTick": 17,
+      "exitTick": 867,
+      "fastest": 892,
+      "gigue": [
+       990,
+       960,
+       855
+      ],
+      "raccord": 1000,
+      "exigence": 2,
+      "press": 9
+     }
+    }
+   ]
+  },
+  "desert-tornade": {
+   "variants": [
+    {
+     "grid": "1d35a0d7",
+     "arret": {
+      "code": "AQMXbW9kdWxlOmRlc2VydC10b3JuYWRlOjAAGvYEOBFYgQFwogFJINoH",
+      "ticks": 287,
+      "entryTick": 0,
+      "exitTick": 280,
+      "fastest": 290,
+      "gigue": [
+       985,
+       920,
+       900
+      ],
+      "raccord": null,
+      "exigence": 2,
+      "press": 78
+     },
+     "elan": {
+      "code": "AQMXbW9kdWxlOmRlc2VydC10b3JuYWRlOjAEugQoWWhNSCnCATliMUDaBg",
+      "ticks": 287,
+      "entryTick": 17,
+      "exitTick": 281,
+      "fastest": 269,
+      "gigue": [
+       1000,
+       1000,
+       940
+      ],
+      "raccord": 1000,
+      "exigence": 2,
+      "press": 9
+     }
+    },
+    {
+     "grid": "1f4ad640",
+     "arret": {
+      "code": "AQMXbW9kdWxlOmRlc2VydC10b3JuYWRlOjEAsgSGAYoJ",
+      "ticks": 231,
+      "entryTick": 0,
+      "exitTick": 224,
+      "fastest": 224,
+      "gigue": [
+       1000,
+       995,
+       980
+      ],
+      "raccord": null,
+      "exigence": 1,
+      "press": 16
+     },
+     "elan": {
+      "code": "AQMXbW9kdWxlOmRlc2VydC10b3JuYWRlOjEE0gOOAYoJ",
+      "ticks": 220,
+      "entryTick": 17,
+      "exitTick": 213,
+      "fastest": 196,
+      "gigue": [
+       1000,
+       1000,
+       1000
+      ],
+      "raccord": 1000,
+      "exigence": 1,
+      "press": 17
+     }
+    },
+    {
+     "grid": "c8524f6a",
+     "arret": {
+      "code": "AQMXbW9kdWxlOmRlc2VydC10b3JuYWRlOjIAkgTWAdoI",
+      "ticks": 231,
+      "entryTick": 0,
+      "exitTick": 224,
+      "fastest": 224,
+      "gigue": [
+       1000,
+       1000,
+       985
+      ],
+      "raccord": null,
+      "exigence": 1,
+      "press": 26
+     },
+     "elan": {
+      "code": "AQMXbW9kdWxlOmRlc2VydC10b3JuYWRlOjIEugPeAdII",
+      "ticks": 220,
+      "entryTick": 17,
+      "exitTick": 213,
+      "fastest": 196,
+      "gigue": [
+       1000,
+       1000,
+       995
+      ],
+      "raccord": 1000,
+      "exigence": 1,
+      "press": 27
+     }
+    },
+    {
+     "grid": "34b061ea",
+     "arret": {
+      "code": "AQMXbW9kdWxlOmRlc2VydC10b3JuYWRlOjMAmgE2ejFyKDKRAWJBQJEBYrABsgEgIcIH",
+      "ticks": 319,
+      "entryTick": 0,
+      "exitTick": 312,
+      "fastest": 330,
+      "gigue": [
+       940,
+       695,
+       505
+      ],
+      "raccord": null,
+      "exigence": 5,
+      "press": 6
+     },
+     "elan": {
+      "code": "AQMXbW9kdWxlOmRlc2VydC10b3JuYWRlOjMEigGAAckBqgQITooK",
+      "ticks": 298,
+      "entryTick": 17,
+      "exitTick": 291,
+      "fastest": 274,
+      "gigue": [
+       1000,
+       975,
+       885
+      ],
+      "raccord": 1000,
+      "exigence": 2,
+      "press": 9
+     }
+    }
+   ]
+  },
   "ennemi-ilots": {
    "variants": [
     {

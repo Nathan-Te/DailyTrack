@@ -22,6 +22,7 @@ import {
   TILE_BLINK_OFF,
   TILE_BLINK_ON,
   TILE_EMPTY,
+  TILE_QUICKSAND,
   TILE_SPIKE_DOWN,
   TILE_SPIKE_LEFT,
   TILE_SPIKE_RIGHT,
@@ -48,11 +49,20 @@ import {
   stalactiteOffset,
   windBlows,
   windZoneAt,
+  SINK_RECOVER,
+  SINK_STILL_SPEED,
+  SINK_TICKS,
+  WHIRL_FORCE,
+  WIND_UP,
+  dartAges,
+  dartBox,
+  scorpionStinging,
+  whirlBox,
   type Bridge,
   type Level,
   type Point,
 } from "./level";
-import { COUNTER_CAP, INPUT_ATTEMPT_MASK, INPUT_JUMP, INPUT_LEFT, INPUT_MASK, INPUT_RESPAWN, INPUT_RIGHT, MAX_SPEED, PLAYER_HEIGHT, PLAYER_WIDTH, initialPlayer, stepPlayerJump, type JumpFlags, type JumpParams, type PlayerState, type WindPush } from "./player";
+import { COUNTER_CAP, INPUT_ATTEMPT_MASK, INPUT_JUMP, INPUT_LEFT, INPUT_MASK, INPUT_RESPAWN, INPUT_RIGHT, MAX_SPEED, PLAYER_HEIGHT, PLAYER_WIDTH, groundTile, initialPlayer, stepPlayerJump, type JumpFlags, type JumpParams, type PlayerState, type WindPush } from "./player";
 
 // Un essai (lot 2) : le personnage plus tout l'état dynamique du niveau (scies, sections en marche, blocs friables, ressort), un chrono
 // en pas, la mort et l'arrivée. `stepAttempt` est pur et avance d'un pas ; tout l'état est entier. Règles :
@@ -144,8 +154,12 @@ export const DEATH_LASER = 6;
 export const DEATH_BALL = 7;
 /** Lot JC1 : touché par un patrouilleur (de côté ou par en dessous). */
 export const DEATH_ENEMY = 8;
+/** Lot JC2 : un dard de statue, un scorpion, l'enlisement dans les sables mouvants. */
+export const DEATH_DART = 9;
+export const DEATH_SCORPION = 10;
+export const DEATH_SAND = 11;
 /** Noms des causes de mort, pour l'affichage (indice = code). */
-export const DEATH_NAMES = ["aucune", "pic", "scie", "chute", "presse", "stalactite", "laser", "boulet", "ennemi"] as const;
+export const DEATH_NAMES = ["aucune", "pic", "scie", "chute", "presse", "stalactite", "laser", "boulet", "ennemi", "dard", "scorpion", "sable"] as const;
 
 /** Lot 24 : état d'une stalactite intacte (jamais déclenchée) et brisée ; un nombre > 0 = pas écoulés depuis son déclenchement. */
 export const STALACTITE_INTACT = 0;
@@ -264,6 +278,8 @@ export interface AttemptState {
    * `ENEMY_ALIVE` (0) ou `ENEMY_STOMPED` (1, écrasé : il ne tue plus et disparaît jusqu'à la reprise).
    */
   enemies?: readonly number[];
+  /** Lot JC2, **seulement dans un niveau qui a des sables mouvants** (absent sinon) : les crans d'enfoncement (0 : dégagé ; à `SINK_TICKS`, enlisé). */
+  sink?: number;
 }
 
 /** État au départ (et après chaque mort, et après « recommencer ») : rien n'a bougé. */
@@ -290,6 +306,7 @@ export function initialAttempt(level: Level): AttemptState {
     ...(level.stalactites.length > 0 ? { stalactites: level.stalactites.map(() => STALACTITE_INTACT) } : {}),
     ...(level.bridges.length > 0 ? { bridges: level.bridges.map(() => 0) } : {}),
     ...(level.patrollers.length > 0 ? { enemies: level.patrollers.map(() => ENEMY_ALIVE) } : {}),
+    ...(level.sand ? { sink: 0 } : {}),
   };
 }
 
@@ -548,6 +565,27 @@ export function ballBoxes(level: Level, state: Readonly<AttemptState>): Box[] {
 }
 
 /** Lot JC1 : la boîte du patrouilleur `index` (unités) au chrono `time` d'un état de sections `sections`, vivant ou non (la même lecture d'horloge que les scies). */
+/** Lot JC2 : les âges des dards en vol de la statue `index` au chrono `time` (la même lecture d'horloge que les scies). */
+export function statueDartAges(level: Level, sections: readonly number[], time: number, index: number): number[] {
+  const c = level.statues[index]!;
+  return dartAges(c, sectionClock(level, sections, time, c.section));
+}
+
+/** Lot JC2 : les boîtes mortelles de tous les dards en vol dans cet état (rendu, tests, solveur). */
+export function dartBoxes(level: Level, state: Readonly<AttemptState>): Box[] {
+  const out: Box[] = [];
+  level.statues.forEach((c, i) => {
+    for (const age of statueDartAges(level, state.sections, state.time, i)) out.push(dartBox(c, age));
+  });
+  return out;
+}
+
+/** Lot JC2 : la boîte du tourbillon `index` au chrono `time`. */
+export function whirlAt(level: Level, sections: readonly number[], time: number, index: number): Box {
+  const w = level.whirls[index]!;
+  return whirlBox(w, sectionClock(level, sections, time, w.section));
+}
+
 export function enemyAt(level: Level, sections: readonly number[], time: number, index: number): Box {
   const p = level.patrollers[index]!;
   return enemyBox(p, sectionClock(level, sections, time, p.section));
@@ -590,10 +628,23 @@ export function windZoneOf(level: Level, state: Readonly<AttemptState>): number 
 
 /** Lot 13 : la poussée que subit le personnage au pas qui suit cet état (null : hors d'une zone, ou zone qui ne souffle pas). */
 export function windPush(level: Level, state: Readonly<AttemptState>): WindPush | null {
+  // Lot JC2 : le centre du personnage dans un tourbillon de sable : il est porté vers le haut, comme par un vent montant.
+  if (level.whirls.length > 0 && inWhirl(level, state) >= 0) return { dir: WIND_UP, force: WHIRL_FORCE };
   const i = windZoneOf(level, state);
   if (i < 0 || !windActive(level, state, i)) return null;
   const w = level.winds[i]!;
   return { dir: w.dir, force: w.force };
+}
+
+/** Lot JC2 : l'indice du tourbillon qui contient le centre du personnage, −1 aucun. */
+export function inWhirl(level: Level, state: Readonly<AttemptState>): number {
+  const cx = state.player.x + idiv(PLAYER_WIDTH, 2);
+  const cy = state.player.y + idiv(PLAYER_HEIGHT, 2);
+  for (let i = 0; i < level.whirls.length; i++) {
+    const b = whirlAt(level, state.sections, state.time, i);
+    if (cx >= b.x && cx < b.x + b.w && cy >= b.y && cy < b.y + b.h) return i;
+  }
+  return -1;
 }
 
 /** Boîte du personnage. */
@@ -697,12 +748,20 @@ export function deathAt(level: Level, state: Readonly<AttemptState>): number {
     if (!boxesOverlap(box, cannonLane(c))) continue;
     for (const age of cannonBallAges(level, state.sections, state.time, i)) if (boxesOverlap(box, ballBox(c, age))) return DEATH_BALL;
   }
+  // Lot JC2 : un dard en vol tue au contact, comme un boulet.
+  for (let i = 0; i < level.statues.length; i++) {
+    const c = level.statues[i]!;
+    if (!boxesOverlap(box, c.lane)) continue;
+    for (const age of statueDartAges(level, state.sections, state.time, i)) if (boxesOverlap(box, dartBox(c, age))) return DEATH_DART;
+  }
   const enemies = state.enemies;
   if (enemies) {
     for (let i = 0; i < level.patrollers.length; i++) {
-      if (enemies[i] === ENEMY_ALIVE && boxesOverlap(box, enemyAt(level, state.sections, state.time, i))) return DEATH_ENEMY;
+      if (enemies[i] === ENEMY_ALIVE && boxesOverlap(box, enemyAt(level, state.sections, state.time, i))) return level.patrollers[i]!.scorpion ? DEATH_SCORPION : DEATH_ENEMY;
     }
   }
+  // Lot JC2 : enlisé.
+  if (state.sink !== undefined && state.sink >= SINK_TICKS) return DEATH_SAND;
   return DEATH_NONE;
 }
 
@@ -935,7 +994,7 @@ export function stepAttempt(state: Readonly<AttemptState>, input: number, level:
 
   // ——— Personnage ———
   const flags: JumpFlags | null = level.alts.length > 0 ? { jumped: 0, wall: 0 } : null;
-  let player = stepPlayerJump(from, input, gridOf(level, tiles), params, flags, level.winds.length > 0 ? windPush(level, state) : null, platformVx, params.jumpMinHold ?? level.minHold, params.jumpMicroMax ?? level.microMax);
+  let player = stepPlayerJump(from, input, gridOf(level, tiles), params, flags, level.winds.length > 0 || level.whirls.length > 0 ? windPush(level, state) : null, platformVx, params.jumpMinHold ?? level.minHold, params.jumpMicroMax ?? level.microMax);
   // Se poser sur une plateforme : la plus haute dont le personnage était au-dessus (son pied au plus au niveau de son dessus au pas précédent) et que
   // son pied atteint ou dépasse maintenant, en recouvrement horizontal ; sans y entrer dans un plein (alors on la traverse).
   let landedOn = -1;
@@ -1002,6 +1061,9 @@ export function stepAttempt(state: Readonly<AttemptState>, input: number, level:
   if (enemies) {
     for (let i = 0; i < level.patrollers.length; i++) {
       if (enemies[i] !== ENEMY_ALIVE) continue;
+      // Lot JC2 : le dard dressé d'un scorpion ne s'écrase pas (il tue).
+      const p = level.patrollers[i]!;
+      if (p.scorpion && scorpionStinging(p, sectionClock(level, state.sections, state.time + 1, p.section))) continue;
       if (!enemyStomped(state.player, player, enemyAt(level, state.sections, state.time, i), enemyAt(level, state.sections, state.time + 1, i))) continue;
       if (enemies === state.enemies) enemies = [...enemies];
       (enemies as number[])[i] = ENEMY_STOMPED;
@@ -1079,6 +1141,12 @@ export function stepAttempt(state: Readonly<AttemptState>, input: number, level:
   if (state.stalactites !== undefined) next.stalactites = state.stalactites;
   if (state.bridges !== undefined) next.bridges = state.bridges;
   if (enemies !== undefined) next.enemies = enemies;
+  // Lot JC2 : sables mouvants — posé sur le sable et presque immobile, on s'enfonce ; en courant on remonte ; en l'air (ou sur un autre sol) on est dégagé.
+  if (state.sink !== undefined) {
+    const onSand = player.ground === 1 && groundTile(gridOf(level, tiles), player.x, player.y) === TILE_QUICKSAND;
+    const still = player.vx < SINK_STILL_SPEED && player.vx > -SINK_STILL_SPEED;
+    next.sink = !onSand ? 0 : still ? state.sink + 1 : state.sink > SINK_RECOVER ? state.sink - SINK_RECOVER : 0;
+  }
   if (level.alts.length > 0) next.alt = alt;
   // Lot 24 : les stalactites avancent, puis se déclenchent si le centre du personnage est dans leur zone (sa tuile : `col`, rangée du centre).
   if (level.stalactites.length > 0) next.stalactites = stepStalactites(level, state.stalactites!, tiles, col, tileOf(player.y + idiv(PLAYER_HEIGHT, 2)), true, events);

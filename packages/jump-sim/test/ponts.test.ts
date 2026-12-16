@@ -124,7 +124,7 @@ describe("lot 26 — la version de la simulation", () => {
   it("la version 10 est celle des ponts (lot 25 : la version 9 garde les lasers)", () => {
     expect(BRIDGE_VERSION).toBe(10);
     expect(LASER_VERSION).toBe(9);
-    expect(JUMP_SIM_VERSION).toBe(15); // lot JC1 : la version 15 (canons et patrouilleurs) ; lot 32 : la version 14 (un point de passage ne se valide que sur son palier) ; lot 30 : la version 13 a le maintien minimal du saut ; lot 28 : la version 12 garde l'état des alternés à la reprise (lot 27 : la version 11 recommence l'essai à zéro avant le premier point de passage)
+    expect(JUMP_SIM_VERSION).toBe(16); // lot JC2 : la version 16 (le Désert) ; lot JC1 : la version 15 (canons et patrouilleurs) ; lot 32 : la version 14 (un point de passage ne se valide que sur son palier) ; lot 30 : la version 13 a le maintien minimal du saut ; lot 28 : la version 12 garde l'état des alternés à la reprise (lot 27 : la version 11 recommence l'essai à zéro avant le premier point de passage)
     expect(room().simVersion).toBe(10);
   });
 });
@@ -655,7 +655,7 @@ describe("lot 26 — les niveaux du jour de la nuit (g20, v10)", () => {
 
 describe("lot 26 — l'équilibre des mécaniques de chaque thème", () => {
   it("l'élément du lot de chaque thème", () => {
-    expect(ELEMENT_TAG).toEqual({ usine: "presse", foret: "champignon", glace: "stalactite", neon: "laser", nuit: "pont" });
+    expect(ELEMENT_TAG).toEqual({ usine: "presse", foret: "champignon", glace: "stalactite", neon: "laser", nuit: "pont", desert: "tourbillon" });
     expect(ELEMENT_MAX_PIECES).toBe(2);
   });
 

@@ -25,6 +25,70 @@
     null
    ]
   },
+  "canon-barrage": {
+   "variants": [
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  "canon-couloir": {
+   "variants": [
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  "canon-croises": {
+   "variants": [
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  "canon-ennemi-ilot": {
+   "variants": [
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  "canon-fosses": {
+   "variants": [
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  "canon-gouttiere": {
+   "variants": [
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  "canon-pluie": {
+   "variants": [
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  "canon-sol": {
+   "variants": [
+    null,
+    null,
+    null,
+    null
+   ]
+  },
   "chaland": {
    "variants": [
     null,
@@ -209,6 +273,143 @@
   "descente": {
    "variants": [
     null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  "desert-arene": {
+   "variants": [
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  "desert-dunes": {
+   "variants": [
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  "desert-galerie": {
+   "variants": [
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  "desert-gue": {
+   "variants": [
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  "desert-idole": {
+   "variants": [
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  "desert-ilots": {
+   "variants": [
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  "desert-nid": {
+   "variants": [
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  "desert-puits": {
+   "variants": [
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  "desert-relais": {
+   "variants": [
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  "desert-sanctuaire": {
+   "variants": [
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  "desert-scorpion": {
+   "variants": [
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  "desert-temple": {
+   "variants": [
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  "desert-tombeau": {
+   "variants": [
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  "desert-tornade": {
+   "variants": [
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  "ennemi-ilots": {
+   "variants": [
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  "ennemi-pont": {
+   "variants": [
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  "ennemi-promenade": {
+   "variants": [
     null,
     null,
     null,
