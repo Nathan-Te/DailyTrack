@@ -41,23 +41,23 @@ describe("les règles (décision du 23/10/2026)", () => {
 describe("progresGarage", () => {
   it("compte les jours joués, l'or (l'auteur compris) et l'auteur", () => {
     const p = progresGarage([resultat(AVANT - 5, "author"), resultat(AVANT - 4, "gold"), resultat(AVANT - 3, "silver"), resultat(AVANT - 2, null)]);
-    expect(p).toEqual({ jours: 4, or: 2, auteur: 1 });
+    expect(p).toEqual({ jours: 4, or: 2, auteur: 1, serie: 4 });
   });
 
   it("une médaille compte avec les seuils de SON jour (bascule du 28/10)", () => {
     // Le même temps (1,05 × pilote) : or avant la bascule (or = 1,08 × pilote), rien après (or = 0,84 × 1,045 × pilote ≈ 0,88 × pilote).
     const ms = Math.round(PILOTE * 1.05);
-    expect(progresGarage([{ day: BASCULE_LOT_35 - 1, ms, authorMs: PILOTE }])).toEqual({ jours: 1, or: 1, auteur: 0 });
-    expect(progresGarage([{ day: BASCULE_LOT_35, ms, authorMs: PILOTE }])).toEqual({ jours: 1, or: 0, auteur: 0 });
+    expect(progresGarage([{ day: BASCULE_LOT_35 - 1, ms, authorMs: PILOTE }])).toEqual({ jours: 1, or: 1, auteur: 0, serie: 1 });
+    expect(progresGarage([{ day: BASCULE_LOT_35, ms, authorMs: PILOTE }])).toEqual({ jours: 1, or: 0, auteur: 0, serie: 1 });
     // Après la bascule, l'auteur est à 0,84 × pilote : le temps du pilote n'a même plus l'or.
     expect(progresGarage([{ day: BASCULE_LOT_35 + 3, ms: PILOTE, authorMs: PILOTE }]).or).toBe(0);
-    expect(progresGarage([resultat(BASCULE_LOT_35 + 3, "author")])).toEqual({ jours: 1, or: 1, auteur: 1 });
+    expect(progresGarage([resultat(BASCULE_LOT_35 + 3, "author")])).toEqual({ jours: 1, or: 1, auteur: 1, serie: 1 });
   });
 
   it("un jour ne compte qu'une fois ; un circuit inconnu compte comme joué, sans médaille", () => {
-    expect(progresGarage([resultat(AVANT, "author"), resultat(AVANT, "author")])).toEqual({ jours: 1, or: 1, auteur: 1 });
-    expect(progresGarage([{ day: AVANT, ms: 1, authorMs: null }])).toEqual({ jours: 1, or: 0, auteur: 0 });
-    expect(progresGarage([])).toEqual({ jours: 0, or: 0, auteur: 0 });
+    expect(progresGarage([resultat(AVANT, "author"), resultat(AVANT, "author")])).toEqual({ jours: 1, or: 1, auteur: 1, serie: 1 });
+    expect(progresGarage([{ day: AVANT, ms: 1, authorMs: null }])).toEqual({ jours: 1, or: 0, auteur: 0, serie: 1 });
+    expect(progresGarage([])).toEqual({ jours: 0, or: 0, auteur: 0, serie: 0 });
   });
 });
 

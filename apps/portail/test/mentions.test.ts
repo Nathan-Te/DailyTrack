@@ -202,8 +202,8 @@ describe("page des mentions légales et de la confidentialité", () => {
     const qualite = cle("apps/web/src/qualite.ts", "QUALITE_KEY");
     expect([garage, qualite]).toEqual(["cdj:track:garage", "cdj:qualite"]);
     for (const [page, textes] of [
-      [PAGE, ["ta voiture de DailyTrack", "la couleur du motif", "les voitures débloquées", "le palier graphique", "la date de la dernière mesure"]],
-      [PAGE_EN, ["your DailyTrack car", "the pattern colour", "the cars you have unlocked", "the graphics tier", "the date of the last"]],
+      [PAGE, ["ta voiture de DailyTrack", "la couleur du motif", "les voitures débloquées", "les pièces que tu y as équipées", "les pièces gagnées", "le palier graphique", "la date de la dernière mesure"]],
+      [PAGE_EN, ["your DailyTrack car", "the pattern colour", "the cars you have unlocked", "the parts you have fitted there", "the parts you have earned", "the graphics tier", "the date of the last"]],
     ] as const) {
       expect(page).toContain(`<code>${garage}</code>`);
       expect(page).toContain(`<code>${qualite}</code>`);

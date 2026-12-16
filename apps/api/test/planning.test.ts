@@ -287,7 +287,7 @@ describe("Garage (lot 41) : GET /api/garage et le statut rendu par l'envoi", () 
     const t = await makeApi();
     const r = await garage(t);
     expect(r.status).toBe(200);
-    expect(r.body.progres).toEqual({ jours: 0, or: 0, auteur: 0 });
+    expect(r.body.progres).toMatchObject({ jours: 0, or: 0, auteur: 0 });
     expect(r.body.voitures.filter((v: { debloquee: boolean }) => v.debloquee).map((v: { id: string }) => v.id)).toEqual(["civile"]);
     expect(r.headers.get("Cache-Control")).toContain("no-store");
     expect(await t.db.first("SELECT 1 AS x FROM players WHERE id = ?", [ID])).toBeNull();
@@ -297,7 +297,7 @@ describe("Garage (lot 41) : GET /api/garage et le statut rendu par l'envoi", () 
     const t = await makeApi();
     for (let i = 1; i <= 9; i++) await jourPasse(t, DAY - i, i <= 3 ? "gold" : i === 4 ? "silver" : null);
     let r = await garage(t);
-    expect(r.body.progres).toEqual({ jours: 9, or: 3, auteur: 0 });
+    expect(r.body.progres).toMatchObject({ jours: 9, or: 3, auteur: 0 });
     expect(r.body.voitures).toEqual([
       { id: "civile", debloquee: true, progres: null },
       { id: "fourgon", debloquee: true, progres: { fait: 3, nombre: 3 } },
@@ -312,16 +312,16 @@ describe("Garage (lot 41) : GET /api/garage et le statut rendu par l'envoi", () 
     ]);
     await jourPasse(t, DAY - 10, "author");
     r = await garage(t);
-    expect(r.body.progres).toEqual({ jours: 10, or: 4, auteur: 1 });
+    expect(r.body.progres).toMatchObject({ jours: 10, or: 4, auteur: 1 });
     const debloquees = () => r.body.voitures.filter((v: { debloquee: boolean }) => v.debloquee).map((v: { id: string }) => v.id);
     expect(debloquees()).toEqual(["civile", "fourgon", "evolution", "rallye", "gt", "proto"]);
     // Les temps d'un autre joueur ne comptent pas pour moi.
     await jourPasse(t, DAY - 11, "author", playerId(4101));
-    expect((await garage(t)).body.progres).toEqual({ jours: 10, or: 4, auteur: 1 });
+    expect((await garage(t)).body.progres).toMatchObject({ jours: 10, or: 4, auteur: 1 });
     // Lot 42 : les voitures de prestige — 30 jours joués (muscle car), 3 médailles d'auteur (monoplace) ; 6 ors pour le pick-up, 14 jours pour le roadster.
     for (let i = 11; i <= 30; i++) await jourPasse(t, DAY - i, i <= 12 ? "author" : i <= 13 ? "gold" : null);
     r = await garage(t);
-    expect(r.body.progres).toEqual({ jours: 30, or: 7, auteur: 3 });
+    expect(r.body.progres).toMatchObject({ jours: 30, or: 7, auteur: 3 });
     expect(r.body.voitures.every((v: { debloquee: boolean }) => v.debloquee)).toBe(true);
   });
 
@@ -332,7 +332,7 @@ describe("Garage (lot 41) : GET /api/garage et le statut rendu par l'envoi", () 
       await t.db.run("INSERT INTO circuits (day, track_id, spec, author_ms, attempt, palette, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)", [day, `jour-${formatDay(day)}`, "S", PILOTE, 0, "stade", NOON]);
       await t.db.run("INSERT INTO results (day, player_id, ms, splits, replay, respawns, submitted_at) VALUES (?, ?, ?, ?, ?, ?, ?)", [day, ID, ms, "[]", "x", 0, NOON]);
     }
-    expect((await garage(t)).body.progres).toEqual({ jours: 2, or: 1, auteur: 0 });
+    expect((await garage(t)).body.progres).toMatchObject({ jours: 2, or: 1, auteur: 0 });
   });
 
   it("seuls les temps rejoués du circuit du jour comptent : ni le Salon, ni un temps annoncé, ni une rediffusion refusée", async () => {
@@ -342,7 +342,7 @@ describe("Garage (lot 41) : GET /api/garage et le statut rendu par l'envoi", () 
     // Un envoi refusé (rediffusion illisible, temps annoncé) n'écrit rien.
     const refuse = await t.call("POST", "/api/submit", { name: "Garage", date: formatDay(DAY), replay: "pas-une-rediffusion", ms: 1, medal: "author" }, moi);
     expect(refuse.status).toBeGreaterThanOrEqual(400);
-    expect((await garage(t)).body.progres).toEqual({ jours: 0, or: 0, auteur: 0 });
+    expect((await garage(t)).body.progres).toMatchObject({ jours: 0, or: 0, auteur: 0 });
   });
 
   it("l'envoi d'un temps rend le statut du Garage et les voitures qu'il débloque ; rien de neuf au second envoi", async () => {

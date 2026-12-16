@@ -1,5 +1,5 @@
 import type { Object3D } from "three";
-import { REGISTRE_CAMPAGNE, campagneTrackId, circuitCampagne, lirePlace, medalFor, nomCircuitCampagne, parseTrack, placeSuivante, themeByName, type CircuitCampagne, type Medal, type PaletteName, type PlaceCampagne, type ThemeName, type Track } from "@cdj/sim";
+import { REGISTRE_CAMPAGNE, nouvellesPieces, piecesCampagne, campagneTrackId, circuitCampagne, lirePlace, medalFor, nomCircuitCampagne, parseTrack, placeSuivante, themeByName, type CircuitCampagne, type Medal, type PaletteName, type PlaceCampagne, type ThemeName, type Track } from "@cdj/sim";
 import type { Cadre } from "../cadre";
 import type { CampagneData } from "../circuitCalc";
 import type { CircuitEngine } from "../circuitEngine";
@@ -125,6 +125,8 @@ export interface HoteCampagne {
   avant: HTMLElement | null;
   /** La pose et le modèle des fantômes, prêtés par le jeu (voir `OutilsFantomes`). */
   outils: Omit<OutilsFantomes, "etiquette">;
+  /** Lot TCG11b : les pièces du Garage (absent : pas de pièces sur ce parcours). `apres` : une pièce vient d'être équipée (« Essayer ») ; `voir` : ouvre le Garage sur la pièce. */
+  pieces?: import("../voiture/arriveePieces").HoteArrivee;
 }
 
 export interface ImageCampagne {
@@ -396,6 +398,14 @@ export function monterCampagne(h: HoteCampagne, course: CourseCampagne): Control
           essayer.disabled = true;
         });
         zones.resultat.append(el("div", { classe: "campagne-arrivee__voiture" }, el("p", { texte: t("menu.nouvelle", { nom: t(`voiture.${id}.nom`) }) }), essayer));
+      }
+      // Lot TCG11b : les pièces que ce circuit débloque (la règle de la campagne), « Essayer » les équipe.
+      if (r && compte && h.pieces) {
+        const cles = nouvellesPieces(piecesCampagne(r.depuis(avantCourse)), piecesCampagne(r.depuis(prog)));
+        const pieces = h.pieces;
+        if (cles.length) {
+          void import("../voiture/arriveePieces").then((m) => zones.resultat.append(m.ligneArrivee(cles, pieces)));
+        }
       }
       // Rejouer, Suivant (le circuit d'après, ou la première de la coupe suivante : s'il est ouvert ; lot TCG5 : « Coupe 2 » quand c'est une autre coupe), Menu.
       const ajouter = (o: { texte: string; id: string; principal?: boolean; classe?: string; onClick: () => void }) => {

@@ -46,6 +46,12 @@ interface Garde {
   envoye?: unknown;
   /** Lot 51 : vrai tant qu'un choix fait sur cet appareil n'est pas parti (plusieurs choix dans la même minute ne se distinguent pas par `minute` seule). */
   attente?: unknown;
+  /** Lot TCG11b : les pièces équipées (`PiecesEquipees`, lues champ par champ : `piecesLues`) ; absent : celles de départ. Jamais lues en production de Du Jour (derrière le parcours). */
+  pieces?: unknown;
+  /** Lot TCG11b : les pièces gagnées selon le dernier appel réussi au serveur (clés `flammes:violette`…). */
+  piecesGagnees?: unknown;
+  /** Lot TCG11b : les pièces déjà vues au Garage (la pastille « Nouveau »). */
+  piecesVues?: unknown;
 }
 
 export function lire(stockage: Lecture): Garde {

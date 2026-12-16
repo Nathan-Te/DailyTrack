@@ -43,7 +43,26 @@ import {
   voitureOfferte,
   progresCampagneDesTemps,
   voitureLue,
+  // Lot TCG11b : les pièces du Garage (règles pures de `@cdj/sim`).
+  CATEGORIES_PIECES,
+  PIECES,
+  PIECES_PAR_DEFAUT,
+  clePiece,
+  clesEquipees,
+  coderPieces,
+  decoderPieces,
+  etatGarageCrazyGames,
+  memesPieces,
+  nouvellesPieces,
+  piecesAutorisees,
+  piecesCampagne,
+  piecesDuJour,
+  piecesGagneesDuJour,
+  piecesLues,
+  voituresCrazyGames,
   type EtatVoiture,
+  type PiecesEquipees,
+  type ProgresCampagne,
   type Medal,
   type MedalRatios,
   type PaletteName,
@@ -511,6 +530,8 @@ export function createCdj(platform: Platform, options: CdjOptions): CdjInstance 
     const pAvant = progresGarage(avantRows);
     const pApres = progresGarage(apresRows);
     const ouvert = await garageOuvert(playerId);
+    // Lot TCG11b : les pièces que cette course débloque (la règle de Du Jour ; la campagne n'est lue que si une pièce vient d'en être gagnée, pour ne pas la montrer deux fois).
+    const nouvellesDesPieces = ouvert || options.crazygames ? [] : await piecesNouvelles(playerId, pAvant, pApres);
     // Lot 51 : la voiture de cette course — celle que le jeu annonce si elle est débloquée pour ce joueur, sinon la Sparrow en orange. Une donnée à part : jamais dans la rediffusion.
     const car = coderVoiture(options.crazygames ? await voitureCrazyGames(playerId, body.voiture) : await voitureDuJour(playerId, body.voiture, pApres, ouvert));
     if (improved) {
@@ -536,8 +557,8 @@ export function createCdj(platform: Platform, options: CdjOptions): CdjInstance 
       participants: await participants(day),
       medal: medalFor(result.finishMs, medals) as Medal | null,
       garage: ouvert
-        ? { progres: pApres, voitures: toutDebloque(etatGarage(pApres)), nouvelles: [] }
-        : { progres: pApres, voitures: etatGarage(pApres), nouvelles: nouvellesVoitures(pAvant, pApres) },
+        ? { progres: pApres, voitures: toutDebloque(etatGarage(pApres)), nouvelles: [], pieces: { nouvelles: [] } }
+        : { progres: pApres, voitures: etatGarage(pApres), nouvelles: nouvellesVoitures(pAvant, pApres), pieces: { nouvelles: nouvellesDesPieces } },
     };
   }
 
@@ -562,7 +583,7 @@ export function createCdj(platform: Platform, options: CdjOptions): CdjInstance 
       rank: await rankOf(day, ligne.ms, ligne.submitted_at),
       participants: await participants(day),
       medal: medalFor(ligne.ms, medalsFor(circuit.authorMs, day)) as Medal | null,
-      garage: ouvert ? { progres, voitures: toutDebloque(etatGarage(progres)), nouvelles: [] } : { progres, voitures: etatGarage(progres), nouvelles: [] },
+      garage: ouvert ? { progres, voitures: toutDebloque(etatGarage(progres)), nouvelles: [], pieces: { nouvelles: [] } } : { progres, voitures: etatGarage(progres), nouvelles: [], pieces: { nouvelles: [] } },
     };
   }
 
@@ -635,18 +656,47 @@ export function createCdj(platform: Platform, options: CdjOptions): CdjInstance 
     return v;
   }
 
-  /** Lot 51 : le choix de voiture gardé pour ce joueur (`voiture` + sa `minute`), ou `null` s'il n'en a jamais enregistré. */
-  async function choixGarde(id: string): Promise<{ voiture: VoitureDeCourse; minute: number } | null> {
-    const row = await db.first<{ car: string; minute: number }>("SELECT car, minute FROM garage_choices WHERE player_id = ?", [id]);
-    return row ? { voiture: decoderVoiture(row.car), minute: row.minute } : null;
+  // --- Les pièces du Garage (lot TCG11b) -------------------------------------------------------------------------------------------------------
+  /** Toutes les pièces à gagner (la recette : le joueur de démonstration les a toutes). */
+  const TOUTES_LES_PIECES: string[] = CATEGORIES_PIECES.flatMap((cat) => PIECES[cat].slice(1).map((id) => clePiece(cat, id)));
+
+  /** Les meilleurs temps de la campagne de ce joueur (`campaign_runs`, index `campaign_by_player`, au plus 40 lignes), refaits en progression comme le jeu (`progresCampagneDesTemps`). */
+  async function progresCampagneDe(id: string): Promise<ProgresCampagne> {
+    return progresCampagneDesTemps(await db.all<{ circuit: string; ms: number }>("SELECT circuit, ms FROM campaign_runs WHERE player_id = ?", [id]));
   }
 
   /**
-   * `GET /api/garage` (identifiant **obligatoire** dans l'en-tête `X-Player-Id`) : `{ progres { jours, or, auteur }, voitures [{ id, debloquee,
-   * progres { fait, nombre } | null }] }`. Un joueur jamais classé a tout à zéro (la civile seulement) ; code remplacé : 410. Lectures limitées en
-   * mémoire, aucune écriture.
+   * Les pièces **gagnées** : celles que **le serveur** calcule depuis les parties qu'il a rejouées, jamais ce que le jeu annonce. Du Jour : la règle de Du Jour (`results`) **ou** celle de la campagne
+   * (`campaign_runs`) ; le service CrazyGames : la campagne seule. `ouvert` : la recette, joueur de démonstration. Une requête indexée de plus que le Garage d'avant (la campagne), au plus 40 lignes.
    */
-  async function garage(req: Request, info: RequestInfo): Promise<{ progres: ProgresGarage; voitures: ReturnType<typeof etatGarage>; choix: Awaited<ReturnType<typeof choixGarde>> }> {
+  async function piecesGagnees(id: string, progres: ProgresGarage, ouvert: boolean): Promise<string[]> {
+    if (ouvert) return TOUTES_LES_PIECES;
+    const campagne = await progresCampagneDe(id);
+    return options.crazygames ? piecesCampagne(campagne) : piecesGagneesDuJour(progres, campagne);
+  }
+
+  /** Les pièces d'une course qui en débloque : celles de Du Jour que `apres` donne et pas `avant`, moins celles que la campagne donnait déjà (lue **seulement** s'il y en a). */
+  async function piecesNouvelles(id: string, avant: ProgresGarage, apres: ProgresGarage): Promise<string[]> {
+    const nouvelles = nouvellesPieces(piecesDuJour(avant), piecesDuJour(apres));
+    if (nouvelles.length === 0) return [];
+    const dejaParLaCampagne = new Set(piecesCampagne(await progresCampagneDe(id)));
+    return nouvelles.filter((c) => !dejaParLaCampagne.has(c));
+  }
+
+  /** Lot 51 : le choix gardé pour ce joueur (la voiture, ses pièces — **seulement s'il en a d'équipées** —, et la `minute` du choix), ou `null` s'il n'en a jamais enregistré. */
+  async function choixGarde(id: string): Promise<{ voiture: VoitureDeCourse; minute: number; pieces?: PiecesEquipees } | null> {
+    const row = await db.first<{ car: string; minute: number; pieces: string | null }>("SELECT car, minute, pieces FROM garage_choices WHERE player_id = ?", [id]);
+    if (!row) return null;
+    return { voiture: decoderVoiture(row.car), minute: row.minute, ...(row.pieces === null ? {} : { pieces: decoderPieces(row.pieces) }) };
+  }
+
+  /**
+   * `GET /api/garage` (identifiant **obligatoire** dans l'en-tête `X-Player-Id`) : `{ progres { jours, or, auteur, serie }, voitures [{ id, debloquee,
+   * progres { fait, nombre } | null }], choix, pieces { gagnees } }`. Un joueur jamais classé a tout à zéro (la civile seulement) ; code remplacé : 410. Lectures limitées en
+   * mémoire, aucune écriture. **Lot TCG11b : `pieces.gagnees`** (les clés `flammes:violette`…) est ce que le serveur a recalculé ; sur le service CrazyGames les voitures aussi
+   * suivent la campagne seule.
+   */
+  async function garage(req: Request, info: RequestInfo): Promise<{ progres: ProgresGarage; voitures: ReturnType<typeof etatGarage>; choix: Awaited<ReturnType<typeof choixGarde>>; pieces: { gagnees: string[] } }> {
     const header = req.headers.get("x-player-id");
     if (header === null) throw new HttpError(400, "invalid_player", "Identifiant de joueur manquant (en-tête X-Player-Id)");
     const id = playerIdOf(header);
@@ -654,19 +704,24 @@ export function createCdj(platform: Platform, options: CdjOptions): CdjInstance 
     platform.readHit(await hashKey("garp", id), GARAGE_READS_PER_PLAYER);
     await players.assertActive(id);
     const progres = progresGarage(await resultatsGarage(id));
-    const voitures = etatGarage(progres);
+    const ouvert = await garageOuvert(id);
     // Lot 51 : le choix de voiture gardé par le serveur (le Garage s'y recale à l'ouverture), `null` si le joueur n'en a pas enregistré.
-    return { progres, voitures: (await garageOuvert(id)) ? toutDebloque(voitures) : voitures, choix: await choixGarde(id) };
+    const [choix, campagne] = await Promise.all([choixGarde(id), ouvert && !options.crazygames ? Promise.resolve(null) : progresCampagneDe(id)]);
+    const voitures = options.crazygames && campagne ? etatGarageCrazyGames(campagne) : etatGarage(progres);
+    const gagnees = ouvert ? TOUTES_LES_PIECES : options.crazygames ? piecesCampagne(campagne!) : piecesGagneesDuJour(progres, campagne);
+    return { progres, voitures: ouvert ? toutDebloque(voitures) : voitures, choix, pieces: { gagnees } };
   }
 
   /**
-   * Lot 51 — `PUT /api/garage` : enregistre le choix de voiture du joueur (identifiant **obligatoire** en `X-Player-Id`), corps `{ voiture { id, couleur, motif, teinteMotif }, minute }`.
+   * Lot 51 — `PUT /api/garage` : enregistre le choix de voiture du joueur (identifiant **obligatoire** en `X-Player-Id`), corps `{ voiture { id, couleur, motif, teinteMotif }, pieces?, minute }`.
    * Le serveur le garde pour tous les appareils de ce profil (même identifiant). **Une voiture non débloquée est refusée** (rien n'est enregistré : `enregistre: false`) ;
    * un choix illisible donne la Sparrow en orange. Le dernier choix l'emporte, à la minute près : `minute` (l'instant du choix sur l'appareil, en minutes) plus ancienne que celle
    * déjà gardée = refusée aussi. La réponse rend toujours ce que le serveur garde (`voiture`, `minute`) : l'appareil s'y recale. Joueur jamais classé : 404 `unknown_player`
    * (l'appareil garde son choix et l'envoie après sa première course). Écrit une ligne (débit compté en base).
+   * **Lot TCG11b — `pieces`** (facultatif : un jeu d'avant n'en envoie pas, les pièces gardées ne changent pas) : **on ne garde que les pièces gagnées** (`piecesAutorisees` : chacune non gagnée retombe
+   * sur celle de départ de son emplacement) ; la réponse porte alors `pieces`, ce que le serveur garde, pour que l'appareil s'y recale. Sur le service CrazyGames, voitures et pièces suivent la campagne seule.
    */
-  async function enregistrerChoix(req: Request, info: RequestInfo): Promise<{ enregistre: boolean; voiture: VoitureDeCourse | null; minute: number | null }> {
+  async function enregistrerChoix(req: Request, info: RequestInfo): Promise<{ enregistre: boolean; voiture: VoitureDeCourse | null; minute: number | null; pieces?: PiecesEquipees }> {
     const body = await readJson(req);
     const header = req.headers.get("x-player-id");
     if (header === null) throw new HttpError(400, "invalid_player", "Identifiant de joueur manquant (en-tête X-Player-Id)");
@@ -679,15 +734,34 @@ export function createCdj(platform: Platform, options: CdjOptions): CdjInstance 
     // La minute annoncée : un entier d'aujourd'hui ou d'avant, jamais plus d'une minute dans le futur (une horloge fausse ne gèle pas le choix des autres appareils).
     const annoncee = typeof body.minute === "number" && Number.isInteger(body.minute) && body.minute >= 0 ? Math.min(body.minute, maintenant + 1) : maintenant;
     const demandee = voitureLue(body.voiture) ?? { ...VOITURE_PAR_DEFAUT };
+    const avecPieces = body.pieces !== undefined;
     const gardee = await choixGarde(id);
     const progres = progresGarage(await resultatsGarage(id));
-    const permise = (await garageOuvert(id)) || estDebloquee(DEBLOCAGES[demandee.id], progres) || (options.crazygames ? false : await campagneDonne(id, demandee.id));
-    if (!permise || (gardee && gardee.minute > annoncee)) return { enregistre: false, voiture: gardee?.voiture ?? null, minute: gardee?.minute ?? null };
-    await db.run(
-      "INSERT INTO garage_choices (player_id, car, minute) VALUES (?, ?, ?) ON CONFLICT (player_id) DO UPDATE SET car = excluded.car, minute = excluded.minute WHERE excluded.minute >= garage_choices.minute",
-      [id, coderVoiture(demandee), annoncee],
-    );
-    return { enregistre: true, voiture: demandee, minute: annoncee };
+    const ouvert = await garageOuvert(id);
+    const permise = ouvert || (options.crazygames ? voitureOfferte(demandee.id) || voituresCrazyGames(await progresCampagneDe(id)).includes(demandee.id) : estDebloquee(DEBLOCAGES[demandee.id], progres) || (await campagneDonne(id, demandee.id)));
+    // Les pièces : lues champ par champ, puis réduites à ce qui est gagné (la campagne n'est lue que si la règle de Du Jour ne suffit pas à couvrir ce qui est équipé).
+    let pieces: PiecesEquipees | null = null;
+    if (avecPieces) {
+      const lues = piecesLues(body.pieces);
+      const demandees = clesEquipees(lues);
+      let gagnees = new Set<string>(ouvert ? TOUTES_LES_PIECES : options.crazygames ? [] : piecesDuJour(progres));
+      if (!ouvert && demandees.some((c) => !gagnees.has(c))) gagnees = new Set(await piecesGagnees(id, progres, false));
+      pieces = piecesAutorisees(lues, gagnees, ouvert);
+    }
+    if (!permise || (gardee && gardee.minute > annoncee)) return { enregistre: false, voiture: gardee?.voiture ?? null, minute: gardee?.minute ?? null, ...(avecPieces ? { pieces: gardee?.pieces ?? { ...PIECES_PAR_DEFAUT } } : {}) };
+    if (pieces) {
+      await db.run(
+        `INSERT INTO garage_choices (player_id, car, minute, pieces) VALUES (?, ?, ?, ?)
+         ON CONFLICT (player_id) DO UPDATE SET car = excluded.car, minute = excluded.minute, pieces = excluded.pieces WHERE excluded.minute >= garage_choices.minute`,
+        [id, coderVoiture(demandee), annoncee, coderPieces(pieces)],
+      );
+    } else {
+      await db.run(
+        "INSERT INTO garage_choices (player_id, car, minute) VALUES (?, ?, ?) ON CONFLICT (player_id) DO UPDATE SET car = excluded.car, minute = excluded.minute WHERE excluded.minute >= garage_choices.minute",
+        [id, coderVoiture(demandee), annoncee],
+      );
+    }
+    return { enregistre: true, voiture: demandee, minute: annoncee, ...(pieces ? { pieces } : {}) };
   }
 
   /**

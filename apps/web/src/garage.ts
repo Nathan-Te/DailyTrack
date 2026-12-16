@@ -62,6 +62,14 @@ export interface GarageHost {
   statut(): Promise<ApiResult<GarageStatut>> | null;
   /** Lot 51 : un choix vient d'être fait (et noté localement) : le jeu l'envoie au serveur, qui le garde pour tous les appareils de ce profil (hors connexion, il repart plus tard). */
   envoyer(): void;
+  /** Lot TCG11b : les pièces (section « Pièces », klaxon, turbo) : actives avec le parcours de Du Jour (recette et aperçus) et dans le build CrazyGames, jamais en production de Du Jour. */
+  pieces?: boolean;
+  /** Lot TCG11b : une pièce vient d'être équipée (le jeu relit ses pièces ; l'envoi au serveur part par `envoyer`). */
+  piecesChangees?(): void;
+  /** Lot TCG11b : l'aperçu d'une pièce pas encore gagnée (`null` : fin) — la voiture la porte, rien n'est enregistré. */
+  essayerPieces?(pieces: import("@cdj/sim").PiecesEquipees | null): void;
+  /** Lot TCG11b : le niveau sonore du jeu (volume général × effets), pour « Écouter » un klaxon. */
+  volume?(): number;
   /** La caméra de la scène (le Garage la pose autour de la voiture) et la toile où l'on glisse le doigt. */
   camera: PerspectiveCamera;
   toile: HTMLElement;
@@ -93,6 +101,10 @@ export function monterGarage(host: GarageHost): GarageUi {
   let regardee = VOITURE_DEFAUT;
   let generation = 0;
   const images = new Map<string, string | null>();
+  /** Lot TCG11b : la section des pièces (module à la demande, `garagePieces.ts`) ; `null` tant qu'elle n'est pas arrivée (ou sans le parcours). */
+  let piecesUi: typeof import("./garagePieces") | null = null;
+  /** Lot TCG11b : le module des pièces (une promesse : l'ouverture ne l'attend pas, la réponse du serveur oui). */
+  let piecesPrete: Promise<typeof import("./garagePieces")> | null = null;
 
   const cadre = creerCadre({ id: "garage", titreAria: "garage.aria", retour: "jeu", onRetour: () => fermer(), haut: true });
   cadre.racine.classList.add("garage");
@@ -242,6 +254,7 @@ export function monterGarage(host: GarageHost): GarageUi {
       ...(horsLigne ? [el("p", { classe: "note note--erreur garage-hors-ligne", texte: t("garage.horsLigne") })] : []),
       el("ul", { classe: "garage-voitures", attrs: { "aria-label": t("garage.voitures") } }, ...VOITURES.map((f) => carte(f, choisie, nouvelles))),
       perso(),
+      ...(piecesUi ? [piecesUi.sectionPieces(hotePieces)] : []),
       el("p", { classe: "garage-note", texte: t("garage.equitable") }),
     );
     renderFiche(choisie);
@@ -253,7 +266,7 @@ export function monterGarage(host: GarageHost): GarageUi {
   /** Garde le focus sur l'élément équivalent après un redessin (le bouton touché). */
   function redessiner() {
     const actif = document.activeElement as HTMLElement | null;
-    const marque = actif && cadre.corps.contains(actif) ? (["data-voiture", "data-couleur", "data-motif", "data-teinte"].map((a) => (actif.hasAttribute(a) ? `[${a}="${actif.getAttribute(a)}"]` : "")).find(Boolean) ?? "") : "";
+    const marque = actif && cadre.corps.contains(actif) ? (["data-voiture", "data-couleur", "data-motif", "data-teinte", "data-piece", "data-cat", "data-emplacement"].map((a) => (actif.hasAttribute(a) ? `[${a}="${actif.getAttribute(a)}"]` : "")).find(Boolean) ?? "") : "";
     render();
     if (marque) cadre.corps.querySelector<HTMLElement>(marque)?.focus();
   }
@@ -282,6 +295,30 @@ export function monterGarage(host: GarageHost): GarageUi {
     } else host.voiture.apercu({ ...c, id }, debloquees().has(id) ? undefined : enSilhouette);
     redessiner();
   }
+
+  /** Lot TCG11b : ce que la section des pièces demande au Garage. */
+  const hotePieces: import("./garagePieces").HotePieces = {
+    el,
+    t,
+    icone: iconeDeTraces,
+    progres: () => statut?.progres ?? null,
+    equipe: () => {
+      if (!remplace()) {
+        noterChoixLocal(); // lot TCG5 : sous la règle du menu de CrazyGames, le choix reste sur l'appareil (la sauvegarde du compte le garde)
+        host.envoyer();
+      }
+      host.piecesChangees?.();
+      redessiner();
+    },
+    redessiner: () => redessiner(),
+    orienter: (lacet) => {
+      orbite.lacet = lacet;
+      toucheA = performance.now();
+    },
+    turbo: (on) => host.voiture.forcerTurbo(on),
+    essayer: (p) => host.essayerPieces?.(p),
+    volume: () => host.volume?.() ?? 0.55,
+  };
 
   /** Couleur, motif ou couleur du motif de ta voiture : enregistré, et la voiture repeinte sur la scène (on la regarde de nouveau). */
   function personnaliser(maj: { couleur?: number; motif?: MotifLivree; teinteMotif?: number }) {
@@ -399,6 +436,8 @@ export function monterGarage(host: GarageHost): GarageUi {
     ouvert = true;
     generation++;
     regardee = voir && ficheVoiture(voir) ? voir : voitureChoisie().id;
+    const cle = voir && host.pieces && !ficheVoiture(voir) ? voir : null; // lot TCG11b : « Voir au Garage » d'une pièce gagnée
+    if (cle) piecesUi?.voirPiece(cle);
     host.voiture.relire();
     host.voiture.apercu(null);
     if (regardee !== voitureChoisie().id) regarder(regardee, false);
@@ -406,8 +445,25 @@ export function monterGarage(host: GarageHost): GarageUi {
     render();
     cadre.racine.hidden = false;
     void chargerVignettes();
+    if (host.pieces) {
+      piecesPrete ??= import("./garagePieces").then(
+        (m) => {
+          host.outils.ajouterTextes(m.TEXTES);
+          return (piecesUi = m);
+        },
+        (e) => {
+          piecesPrete = null; // hors ligne : on retente à la prochaine ouverture
+          throw e;
+        },
+      );
+      void piecesPrete.then((m) => {
+        if (cle) m.voirPiece(cle);
+        if (ouvert) redessiner();
+      }, () => undefined);
+    }
     const g = generation;
-    void lireStatut().then((s) => {
+    void lireStatut().then(async (s) => {
+      if (s && piecesPrete) (await piecesPrete.catch(() => null))?.noterStatut(s, !!host.demo); // lot TCG11b : le serveur recalcule les pièces gagnées (la campagne s'y ajoute sur l'appareil)
       if (g !== generation) return;
       horsLigne = s === null;
       if (s) {
@@ -425,6 +481,7 @@ export function monterGarage(host: GarageHost): GarageUi {
     ouvert = false;
     generation++;
     marquerVues([...debloquees()]);
+    piecesUi?.reinitialiser(hotePieces);
     host.voiture.apercu(null);
     host.voiture.relire();
     host.camera.clearViewOffset();

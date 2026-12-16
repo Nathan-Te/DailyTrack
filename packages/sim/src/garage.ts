@@ -32,11 +32,16 @@ export const DEBLOCAGES: Readonly<Record<IdVoiture, Deblocage>> = {
   monoplace: { type: "medailles", medaille: "auteur", nombre: 3 },
 };
 
-/** Ce qui débloque les voitures : jours joués, circuits du jour avec l'or (ou mieux), avec la médaille d'auteur. */
+/**
+ * Ce qui débloque les voitures et les pièces : jours joués, circuits du jour avec l'or (ou mieux), avec la médaille d'auteur.
+ * **Lot TCG11b : `serie`** = la plus longue série de jours joués d'affilée (jamais la série en cours : une pièce gagnée ne se reverrouille pas quand la série casse).
+ */
 export interface ProgresGarage {
   jours: number;
   or: number;
   auteur: number;
+  /** Facultative dans le type (les progressions écrites à la main, côté jeu ou test, n'en ont pas : 0) ; `progresGarage` la remplit toujours. */
+  serie?: number;
 }
 
 /** Un résultat du circuit du jour, tel que le serveur l'a rejoué : le jour, le meilleur temps, le temps du pilote de ce jour (`null` : inconnu). */
@@ -51,7 +56,7 @@ export interface ResultatDuJour {
  * (`medalsFor(temps du pilote, jour)` : bascule du 28/10/2026 comprise) ; un jour dont le circuit est inconnu compte comme joué, sans médaille.
  */
 export function progresGarage(resultats: readonly ResultatDuJour[]): ProgresGarage {
-  const p: ProgresGarage = { jours: 0, or: 0, auteur: 0 };
+  const p: ProgresGarage = { jours: 0, or: 0, auteur: 0, serie: 0 };
   const vus = new Set<number>();
   for (const r of resultats) {
     if (vus.has(r.day)) continue; // un jour ne compte qu'une fois
@@ -61,7 +66,20 @@ export function progresGarage(resultats: readonly ResultatDuJour[]): ProgresGara
     if (m === "author" || m === "gold") p.or++;
     if (m === "author") p.auteur++;
   }
+  p.serie = plusLongueSerie(vus);
   return p;
+}
+
+/** La plus longue suite de jours consécutifs (numéros de jour qui se suivent) dans cet ensemble de jours joués. */
+export function plusLongueSerie(jours: ReadonlySet<number>): number {
+  let meilleure = 0;
+  for (const j of jours) {
+    if (jours.has(j - 1)) continue; // pas le début d'une série
+    let n = 1;
+    while (jours.has(j + n)) n++;
+    if (n > meilleure) meilleure = n;
+  }
+  return meilleure;
 }
 
 /** Où en est le joueur pour un déblocage : `fait` sur `nombre` (`null` : rien à compter — la civile, l'abonnement). */

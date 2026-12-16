@@ -1,5 +1,5 @@
 import { DELAI_ENVOI_MS, ProfileClient, apiFromAddress, call, type ApiResult, type MeProfile, type NameCheck } from "@cdj/profile";
-import type { EtatVoiture, ProgresGarage } from "@cdj/sim";
+import type { EtatVoiture, PiecesEquipees, ProgresGarage } from "@cdj/sim";
 import { isRestricted } from "./access";
 import type { ChoixVoiture } from "./voiture/choix";
 
@@ -38,13 +38,15 @@ export interface SubmitResult {
   participants: number;
   medal: BoardRow["medal"];
   /** Lot 41 : le Garage après cet envoi (absent d'un serveur plus ancien) ; `nouvelles` = les voitures que cette course débloque. */
-  garage?: GarageStatut & { nouvelles: string[] };
+  garage?: GarageStatut & { nouvelles: string[]; /** Lot TCG11b : les pièces que cette course débloque (absent d'un serveur plus ancien). */ pieces?: { nouvelles: string[] } };
 }
 
 /** Lot 51 : le choix de voiture gardé par le serveur (voiture, couleur, motif, teinte) et la minute où il a été fait. */
 export interface ChoixServeur {
   voiture: ChoixVoiture;
   minute: number;
+  /** Lot TCG11b : les pièces équipées que le serveur garde (absent : celles de départ ou un serveur plus ancien). */
+  pieces?: unknown;
 }
 
 /** Lot 51 : `PUT /api/garage` — `enregistre` faux : refusé (voiture verrouillée, ou un choix plus récent est gardé) ; `voiture` et `minute` : ce que le serveur garde. */
@@ -52,17 +54,21 @@ export interface ReponseChoix {
   enregistre: boolean;
   voiture: ChoixVoiture | null;
   minute: number | null;
+  /** Lot TCG11b : les pièces que le serveur garde — présent seulement si l'envoi en portait (les pièces non gagnées y sont retombées sur celles de départ). */
+  pieces?: unknown;
 }
 
 /** Lot 51 : le profil (`GET /api/me`) tel que DailyTrack le lit — le record porte la voiture de sa course, et le choix de voiture du serveur arrive avec lui. */
-export type MeTrack = MeProfile & { best: (NonNullable<MeProfile["best"]> & { voiture?: unknown }) | null; garage?: { voiture?: unknown; minute?: unknown } | null };
+export type MeTrack = MeProfile & { best: (NonNullable<MeProfile["best"]> & { voiture?: unknown }) | null; garage?: { voiture?: unknown; minute?: unknown; pieces?: unknown } | null };
 
 /** Lot 41 : `GET /api/garage` — la progression du joueur et l'état de chaque voiture, calculés par le serveur. */
 export interface GarageStatut {
   progres: ProgresGarage;
   voitures: EtatVoiture[];
   /** Lot 51 : le choix de voiture gardé par le serveur (`null` : jamais enregistré ; absent d'un serveur plus ancien). */
-  choix?: { voiture?: unknown; minute?: unknown } | null;
+  choix?: { voiture?: unknown; minute?: unknown; pieces?: unknown } | null;
+  /** Lot TCG11b : les pièces gagnées, recalculées par le serveur (clés `flammes:violette`…) ; absent d'un serveur plus ancien. */
+  pieces?: { gagnees: string[] };
 }
 
 export interface GhostData {
@@ -137,7 +143,7 @@ export interface LeaderboardSource {
   /** Lot 41 : les déblocages du Garage (calculés par le serveur ; l'identifiant dans l'en-tête). La démonstration n'en a pas : son joueur est dans le Garage. */
   garage?(playerId: string): Promise<ApiResult<GarageStatut>>;
   /** Lot 51 : enregistre le choix de voiture (gardé par le serveur pour tous les appareils de ce profil). */
-  choisirVoiture?(playerId: string, voiture: ChoixVoiture, minute: number): Promise<ApiResult<ReponseChoix>>;
+  choisirVoiture?(playerId: string, voiture: ChoixVoiture, minute: number, pieces?: PiecesEquipees): Promise<ApiResult<ReponseChoix>>;
 }
 
 /** `?api=demo` : le jeu lit le jeu de données statique de `public/demo/` au lieu d'une API (voir `demo.ts`). */
@@ -162,7 +168,7 @@ export class LeaderboardApi extends ProfileClient implements LeaderboardSource {
     return this.call<GarageStatut>("GET", "/api/garage", undefined, asPlayer(playerId));
   }
 
-  choisirVoiture(playerId: string, voiture: ChoixVoiture, minute: number) {
-    return this.call<ReponseChoix>("PUT", "/api/garage", { voiture, minute }, asPlayer(playerId));
+  choisirVoiture(playerId: string, voiture: ChoixVoiture, minute: number, pieces?: PiecesEquipees) {
+    return this.call<ReponseChoix>("PUT", "/api/garage", { voiture, minute, ...(pieces ? { pieces } : {}) }, asPlayer(playerId));
   }
 }

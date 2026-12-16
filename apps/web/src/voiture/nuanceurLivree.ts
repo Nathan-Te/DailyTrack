@@ -15,6 +15,8 @@ export interface LivreeNuanceur {
    * Compiler seulement ce qu'on dessine garde le premier chargement rapide (un nuanceur long coûte cher à compiler, surtout en rendu logiciel).
    */
   defines(): Record<string, string>;
+  /** Lot TCG11b : les autocollants (rangs 0 à 9 de la bande `uStickers`, `-1` : aucun) sur la portière et sur la malle ; `texture` : la bande dessinée (`autocollants.ts`, à la demande). */
+  autocollants(portiere: number, malle: number, texture?: Texture): void;
 }
 
 const NB_COUPES = 10; // segments de joints : flancs (z, y)
@@ -162,6 +164,8 @@ export function creerLivree(cadre: CadreLivree): LivreeNuanceur {
     uJR: { value: segs(j?.arriere, NB_COUPES_R) },
     uInt: { value: new Vector4(cadre.interieur?.[0] ?? 0, cadre.interieur?.[1] ?? 0, cadre.interieur?.[2] ?? 0, cadre.interieur ? 1 : 0) },
     uAtlas: { value: atlasChiffres() },
+    uStk: { value: new Vector2(-1, -1) },
+    uStickers: { value: null },
     uNuit: { value: 0 },
   };
   const val = <T>(k: string) => u[k]!.value as T;
@@ -170,6 +174,10 @@ export function creerLivree(cadre: CadreLivree): LivreeNuanceur {
   return {
     uniforms: u,
     defines: () => ({ MOTIF: String(motifCourant), NJC: compte(j?.flanc), NJT: compte(j?.dessus), NJR: compte(j?.arriere) }),
+    autocollants(portiere, malle, texture) {
+      val<Vector2>("uStk").set(texture ? portiere : -1, texture ? malle : -1);
+      if (texture) u.uStickers!.value = texture;
+    },
     peindre(caisse, numero, motif, rang = 0) {
       const c = couleursMotif(caisse, rang);
       val<Color>("uCaisse").set(lin(caisse));
@@ -190,7 +198,7 @@ export const GLSL_LIVREE_PARS = /* glsl */ `
 uniform vec3 uCaisse; uniform vec3 uC1; uniform vec3 uC2; uniform vec3 uPlaque; uniform vec3 uChiffres;
 uniform vec4 uNum; uniform vec4 uBandes; uniform vec4 uGeo; uniform vec3 uPortiere; uniform vec2 uArriere; uniform vec4 uFlancs;
 uniform vec3 uArches[2]; uniform vec4 uJC[${NB_COUPES}]; uniform vec4 uJT[${NB_COUPES_T}]; uniform vec4 uJR[${NB_COUPES_R}]; uniform vec4 uInt;
-uniform sampler2D uAtlas; uniform float uNuit;
+uniform sampler2D uAtlas; uniform float uNuit; uniform vec2 uStk; uniform sampler2D uStickers;
 varying vec3 vOP; varying vec3 vON; varying float vLivree;
 #if MOTIF == 7
 #define ROND 1
@@ -337,6 +345,7 @@ if (vLivree > 0.5) {
     }
 #endif
     // Les plaques de numéro : une sur chaque portière, une sur le hayon (sauf là où un disque porte déjà le numéro).
+    vec4 stk = vec4(0.0);
     float lp = max(hp * 0.9, hp * (0.35 + 0.42 * uNum.w));
     float hh = hp * 1.25;
     if (cote && ROND == 0) {
@@ -346,6 +355,12 @@ if (vLivree > 0.5) {
       mp = aaL(dp);
       md = chiffresL(p, hp) * mp;
       mo = aaL(dp - 0.012) - mp;
+      // Lot TCG11b : l'autocollant de la portière, devant la plaque (p.x : vers la droite du lecteur).
+      if (uStk.x > -0.5) {
+        float ss = hh * 1.15;
+        vec2 q = (p - vec2(-(lp * 0.5 + ss * 0.62), 0.0)) / ss + 0.5;
+        if (q.x > 0.0 && q.x < 1.0 && q.y > 0.0 && q.y < 1.0) stk = texture2D(uStickers, vec2((uStk.x + q.x) / 10.0, q.y));
+      }
     }
     if (arriere) {
       float ha = uArriere.y;
@@ -355,6 +370,12 @@ if (vLivree > 0.5) {
       mp = aaL(dp);
       md = chiffresL(p, ha) * mp;
       mo = aaL(dp - 0.012) - mp;
+      // Lot TCG11b : l'autocollant de la malle, à droite de la plaque.
+      if (uStk.y > -0.5) {
+        float ss = ha * 1.2 * 1.15;
+        vec2 q = (p - vec2(la * 0.5 + ss * 0.62, 0.0)) / ss + 0.5;
+        if (q.x > 0.0 && q.x < 1.0 && q.y > 0.0 && q.y < 1.0) stk = texture2D(uStickers, vec2((uStk.y + q.x) / 10.0, q.y));
+      }
     }
     vec3 col = uCaisse;
     col = mix(col, uC1, m1);
@@ -362,6 +383,7 @@ if (vLivree > 0.5) {
     col = mix(col, uChiffres, clamp(mo, 0.0, 1.0));
     col = mix(col, uPlaque, mp);
     col = mix(col, uChiffres, md);
+    col = mix(col, stk.rgb, stk.a);
     // Les joints : lignes de portes, de capot, de hayon (un trait sombre de 7 mm).
     float joint = 0.0;
     if (cote) { for (int i = 0; i < NJC; i++) { if (dot(uJC[i], uJC[i]) < 0.0001) break; joint = max(joint, aaL(segL(vec2(z, y), uJC[i]) - 0.0035)); } }
@@ -377,12 +399,12 @@ if (vLivree > 0.5) {
           float in_ = aaL(d);
           vec3 doublure = vec3(0.032, 0.034, 0.04) * (0.7 + 0.9 * smoothstep(-0.16, 0.0, d));
           col = mix(col, doublure, in_);
-          md *= 1.0 - in_; mp *= 1.0 - in_;
+          md *= 1.0 - in_; mp *= 1.0 - in_; stk.a *= 1.0 - in_;
         }
       }
     }
     diffuseColor.rgb *= col;
-    gLiv = clamp(max(max(m1, m2), max(mp, md)), 0.0, 1.0);
+    gLiv = clamp(max(max(m1, m2), max(max(mp, md), stk.a)), 0.0, 1.0);
   } else {
     // ---- Les vitres : teinte sombre, et à peine suggérée, la silhouette des sièges (opaques, aucune transparence) ----
     vec3 g = vec3(0.0);

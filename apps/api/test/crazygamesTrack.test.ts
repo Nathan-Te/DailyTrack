@@ -95,7 +95,7 @@ describe(`Track sur le service CrazyGames (${TEST_DB})`, () => {
     expect((await t.call("GET", `/api/day/${DATE}`)).status).toBe(200);
   });
 
-  it("Garage, planning, profil, portail et administration répondent 404, avec ou sans jeton (le jeton n'est pas lu) ; le Salon ne sert que ses quatre routes", async () => {
+  it("planning, profil, portail et administration répondent 404, avec ou sans jeton (le jeton n'est pas lu) ; le Salon ne sert que ses quatre routes ; le Garage (lot TCG11b) ne sert que `/api/garage`", async () => {
     const a = await paire("ingame-auth");
     const t = await cgApi(a);
     const jt = auth(await jeton(a));
@@ -103,8 +103,8 @@ describe(`Track sur le service CrazyGames (${TEST_DB})`, () => {
       ["GET", "/api/salon/123"],
       ["GET", "/api/salon/123/autre"],
       ["GET", "/api/salon/now/board/x"],
-      ["GET", "/api/garage"],
-      ["PUT", "/api/garage"],
+      ["GET", "/api/garage/autre"],
+      ["PUT", "/api/garage/autre"],
       ["GET", "/api/planning"],
       ["GET", "/api/admin/overview"],
       ["GET", "/api/admin/medailles"],

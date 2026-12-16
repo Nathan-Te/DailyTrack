@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { Mesh, type Object3D } from "three";
-import { COULEURS_VOITURE, MOTIFS_VOITURE, TEINTES_VOITURE, VOITURE_PAR_DEFAUT, VOITURES_GARAGE, dailyCircuit, daysFromCivil, encodeReplay, runPilot } from "@cdj/sim";
+import { PIECES_PAR_DEFAUT, COULEURS_VOITURE, MOTIFS_VOITURE, TEINTES_VOITURE, VOITURE_PAR_DEFAUT, VOITURES_GARAGE, dailyCircuit, daysFromCivil, encodeReplay, runPilot } from "@cdj/sim";
 import type { ApiResult } from "@cdj/profile";
 import type { ReponseChoix } from "../src/api";
 import { MATERIAUX_2 } from "../src/voiture/materiaux2";
@@ -227,7 +227,7 @@ describe("le choix de voiture sur tous les appareils (voiture/synchro)", () => {
   });
 
   it("le choix du serveur est lu avec méfiance : voiture inconnue, minute folle ou forme inattendue = pas de choix", () => {
-    expect(choixDuServeur({ voiture: GT, minute: 5 })).toEqual({ voiture: GT, minute: 5 });
+    expect(choixDuServeur({ voiture: GT, minute: 5 })).toEqual({ voiture: GT, minute: 5, pieces: PIECES_PAR_DEFAUT }); // lot TCG11b : sans pièces du serveur, celles de départ
     for (const mauvais of [null, {}, { voiture: GT }, { voiture: GT, minute: -1 }, { voiture: GT, minute: 1.5 }, { voiture: { ...GT, id: "tank" }, minute: 1 }, { voiture: "gt", minute: 1 }]) expect(choixDuServeur(mauvais), JSON.stringify(mauvais)).toBeNull();
     const m = new Memoire();
     expect(recaler({ voiture: { ...GT, couleur: 99 }, minute: 5 }, m, T0)).toBe("rien");

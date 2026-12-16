@@ -3,7 +3,7 @@
 // sur l'appareil à partir des records de la campagne (le build CrazyGames les branchera sur la sauvegarde du compte). Une ligne par voiture, comme `DEBLOCAGES`.
 // Fichier léger : il n'importe que des constantes et des types (la campagne, le Garage). Purement cosmétique : rien ici ne touche à la simulation.
 import { CIRCUITS_PAR_COUPE, COUPES, REGISTRE_CAMPAGNE } from "./campagne";
-import { VOITURES_GARAGE, VOITURE_PAR_DEFAUT, voitureLue, type EtatVoiture, type IdVoiture, type VoitureDeCourse } from "./garage";
+import { VOITURES_GARAGE, VOITURE_PAR_DEFAUT, voitureLue, type EtatVoiture, type IdVoiture, type ProgresGarage, type VoitureDeCourse } from "./garage";
 
 /** Comment une voiture se gagne sur CrazyGames : `defaut` (offerte), `coupe` (finir la coupe `n`, comptée à partir de 1), `diamants` (`nombre` Diamants dans la campagne). */
 export type DeblocageCrazyGames = { type: "defaut" } | { type: "coupe"; coupe: number } | { type: "diamants"; nombre: number };
