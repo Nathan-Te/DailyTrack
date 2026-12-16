@@ -95,7 +95,7 @@
   - Lot PJ1 : le seuil de copie 0,9 vient de bots qui suivent la preuve (pas d'humains) : le recaler sur les `ressemblance` du journal quand il y aura de vraies parties ; la branche du lot n'a pas `plateforme` dans son nom (job `zones`) ; mentions légales FR et EN mises à jour (`jump_campaign_runs`).
   - Lot JCG7 : casquette = finir le 1-1 (pas « finir le tutoriel ») ; palette du Désert provisoire dans le test de contraste ; une partie de campagne jouée sans compte donne un objet hors ligne que le serveur refuse ; ligne de budget `jump.look` (19,1 Ko gzip à la demande) à ajouter par la plateforme.
   - Lot JC1 : **la bascule du 18/12 est à décaler si la mise en production a lieu après le 17/12** ; les tests d'API de la zone partagée corrigés dans le lot (calendrier du code partout, dates de `niveauxFil`) sont à reprendre par la plateforme, et les trois bancs de réponses (`bancJump`, `bancTrack`, `bancTower`) attendent une décision (régénérer ou servir les jours figés) ; `chargement.spec.ts:161` passera avec un premier jour g27 figé ; `CANNON_DAY_PERMILLE` 500 (49 % des jours ont un canon ou un ennemi), `CANNON_SALT` choisi parmi 12, thèmes : les cinq ; avis `npm audit` sur `ws`.
-  - Lot JC2 : relever `jump.jsCss` de 406 à 414 Ko (dépassé d'environ 5 Ko) ; publier JC1 avant le 18/12 ou avec JC2 (les 18–20/12 restent alors en g26) ; bascule du 21/12 à décaler si la mise en production a lieu après le 20/12.
+  - Lot JC2 : publier JC1 avant le 18/12 ou avec JC2 (les 18–20/12 restent alors en g26) ; bascule du 21/12 à décaler si la mise en production a lieu après le 20/12.
   - à compléter par la conversation du jeu (les décisions du § 6 du lot 33 n'ont pas été reprises ici : à relire).
 
 ## Tower — arcade

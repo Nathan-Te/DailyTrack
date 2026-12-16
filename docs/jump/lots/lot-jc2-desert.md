@@ -41,8 +41,10 @@ Sur ce seul thème clair, Jumpy et les repères sont cernés de sombre, et la li
 | ![dards](img/lot-jc2-dards.png) | ![scorpion](img/lot-jc2-scorpion.png) |
 | Dards | Scorpion |
 
+## Budget
+`jump.jsCss` : 411,46 Ko (+7,86 Ko pour ce lot), plafond relevé de 406 à 414 Ko sur décision de Nathan (`docs/plateforme/budgets.md`).
+
 ## À trancher par Nathan
-- **Budget** : `jump.jsCss` fait 411,46 Ko pour 406 (+7,86 Ko, 5,46 de trop) ; CI « Budgets » et « Kit de bout en bout » rouges. Simulation et catalogue (≈ 4,5 Ko) restent forcément au premier chargement ; ce qui pourrait partir côté jeu (≈ 1,9 Ko) ne suffit pas, et n'a pas été tenté. Relèvement proposé à 414 Ko, **non fait**.
 - **Mise en production** : la production est encore en g26 (étiquette du 05/12). Publiés ensemble, JC1 et JC2 font figer les 18, 19 et 20/12 en g26 (canons à partir du 21) ; publier JC1 seul avant le 18/12 les fait commencer le 18. Après le 20/12, décaler la bascule.
 - **Jours du 18 au 20/12 non figés** (décision de Nathan) : sans mise en production d'ici là, les contrôles qui jouent « aujourd'hui » seront rouges ces trois jours.
 
