@@ -1,8 +1,8 @@
-# Les pièces du Garage de Track (lot TCG11b)
+# Les pièces du Garage de Track (lots TCG11b et TCG11c)
 
 Règle en vigueur. Maquette : `docs/track/maquettes/personnalisation.html` (lot MQ2) ; rapport du lot : `docs/plateforme/lots/lot-TCG11b-garage-pieces.md`. **Tout se gagne en jouant, aucun achat.** Voitures, couleurs et motifs ne changent pas ; rien n'est reverrouillé.
 
-## Les 34 pièces (hors celles de départ, offertes)
+## Les 34 premières pièces (lot TCG11b ; depuis TCG11c, 80 : voir la dernière section)
 | catégorie | pièces à gagner | départ |
 |---|---|---|
 | Flammes du turbo (6) | bleue, verte, violette, rose, blanche, arc-en-ciel | orange |
@@ -13,10 +13,10 @@ Règle en vigueur. Maquette : `docs/track/maquettes/personnalisation.html` (lot 
 | Klaxon (5, au plus 1,2 s) | fanfare, cloche, coucou, gamme, clown | duo |
 | Numéro | 0 à 99 sur la carrosserie (choix libre, sans condition) | aucun |
 
-Le compteur du Garage est « n / 34 pièces gagnées » (`TOTAL_PIECES`).
+Le compteur du Garage est « n / 80 gagnées » (`TOTAL_PIECES`).
 
 ## Deux règles de déblocage (pures, dans `packages/sim`, jamais dans la simulation ni dans le golden)
-- **Du Jour** (`pieces.ts`, `DEBLOCAGES_PIECES`) : jours joués, circuits à l'or, médailles d'auteur (Diamant), plus longue série (7, 14, 21 et 30 jours : `ProgresGarage.serie`, `plusLongueSerie` de `garage.ts`).
+- **Du Jour** (`piecesDuJour.ts`, `DEBLOCAGES_PIECES`) : jours joués, circuits à l'or, médailles d'auteur (Diamant), plus longue série (7, 14, 21 et 30 jours : `ProgresGarage.serie`, `plusLongueSerie` de `garage.ts`).
 - **Campagne** (`piecesCampagne.ts`, `DEBLOCAGES_PIECES_CAMPAGNE`) : circuits finis (1 à 37 sur 40), fin de coupe (les 5 circuits), Diamants.
 - **Sur Du Jour : l'une ou l'autre suffit** (`piecesGagneesDuJour`, comme PDJ1). **Sur CrazyGames : la campagne seule** (`garageCrazyGames.ts`, `piecesCampagne`). Une ligne de table à changer pour ajuster ; **jamais vers le haut pour une pièce déjà donnée**.
 - Fichiers séparés exprès : le premier chargement et le menu ne portent pas ces tables (budgets, `docs/plateforme/budgets.md`).
@@ -40,3 +40,30 @@ Le serveur n'a **pas de filtre de mots** : le pseudo d'un autre ne s'affiche jam
 
 ## Tests
 `packages/sim/test/garagePieces.test.ts` (règles, séries, CrazyGames), `apps/api/test/garagePieces.test.ts` (serveur), `apps/web/test/piecesTcg11b.test.ts`, e2e `garage-pieces.spec.ts` (équiper, courir, débloquer ; **Régression** : le budget Essentiel de la CI de PR est plein, voir `docs/tests.md`), outils `mesure-tcg11b.spec.ts` et `captures-tcg11b.spec.ts` (jamais en CI).
+
+## TCG11c — une personnalisation franche : peinture, livrées, kits, jantes
+Rapport et planche : `docs/plateforme/lots/lot-TCG11c-personnalisation.md`. Mêmes principes : tout se gagne en jouant, **rien n'est reverrouillé**, rendu seul (ni simulation, ni rediffusion, ni golden), derrière `parcoursDailyTrack`.
+- **Peinture** : finitions brillant, mat, métallisé, nacré, satiné chromé ; deux tons (toit, capot ou bas de caisse) avec sa seconde couleur ; les 8 couleurs de la voiture et 16 de plus (`COULEURS_PIECES`, `voiture/persoDonnees.ts`).
+- **Grandes livrées** (douze, en plus des 8 motifs) : flammes, damier, dégradé, larges bandes de rallye, camouflage, éclaboussures, tigre, circuit néon, pixels, vagues, éclairs, lignes de vitesse ; deux teintes réglables (ou automatiques) ; calculées par pixel (`voiture/persoNuanceur.ts`), bords nets à toute distance.
+- **Décor** : numéro 0 à 99 (plaques, ou en grand sur les portières, le capot, le toit, l'aileron ; trois tailles, trois polices) ; 18 autocollants sur cinq emplacements, trois tailles.
+- **Kits** (vraie géométrie, fondue dans la caisse : aucun appel de rendu de plus) : ailerons (aucun, becquet, GT, haut), lame avant, jupes, capot à prises d'air, deux ou quatre sorties d'échappement ; seulement sur les voitures qui s'y prêtent (`COMPATIBILITE` ; la monoplace n'en a pas). **La conduite ne change pas.**
+- **Jantes** : sept formes (plus celle d'origine), leur couleur et leur finition (mate, chromée, satinée).
+- **Matériaux** : au Garage et à l'arrivée, peinture à deux couches et reflets à tous les niveaux de qualité (`persoEnv.ts` au niveau 1) ; en course, comme avant (deux couches aux niveaux 2 et 3).
+- **Trois configurations gardées** (pièces, couleur, motif ; sur l'appareil seulement) et « Au hasard » (parmi ce qu'on a).
+
+### Lisibilité
+La règle reste : une voiture se distingue toujours de la piste (ΔE 2000 > 12 sur les huit thèmes, et assez claire la nuit). Douze peintures n'y suffisent pas seules (blanc, noir, rouge, cobalt, jaune, sapin, argent, graphite, bordeaux, turquoise, bleu nuit, or) : elles portent un **liseré clair** à la ceinture de caisse et un léger reflet de contour, comme toute peinture chromée (elle reflète son décor). `apps/web/test/persoLisibilite.test.ts` refait le calcul pour chaque couleur et chaque finition.
+
+### Déblocages (80 à gagner)
+Offerts dès la première minute : 14 couleurs et « celle de la voiture », finitions brillant et mat, les trois deux tons, livrées flammes, damier, dégradé et rallye, tous les emplacements et tailles, polices classique et carrée, jantes d'origine, cinq et à branches, fini mat, ailerons aucun, becquet et GT.
+| catégorie (à gagner) | Du Jour : jours, ors, Diamants, séries | campagne (CrazyGames) : circuits, coupes, Diamants |
+|---|---|---|
+| Peinture (10) | 7 à 40 jours · 6 ors · série de 7 · 3 Diamants | 8 à 36 circuits · coupes 2 et 4 · 12 Diamants |
+| Finitions (3) | 10 jours · 7 ors · 4 Diamants | 9 circuits · coupe 4 · 18 Diamants |
+| Livrées (8) | 9 à 36 jours · 9 ors · série de 14 | 11 à 33 circuits · coupes 5 et 6 |
+| Jantes (formes 5, finis 2) | 7, 19, 30 jours · 11 ors · séries de 14 et 30 · 10 Diamants | 8 à 28 circuits · 6, 22, 28 Diamants |
+| Kits et police (7) | 8 à 16 jours · 15 ors · série de 21 | 9 à 21 circuits · coupes 7 et 8 |
+| Flammes, autocollants, plaque, traînée, jantes, klaxon (45) | 34 pièces de TCG11b inchangées, 11 de plus : jusqu'à 55 jours, 12 ors, 8 Diamants | 34 inchangées, 11 de plus : jusqu'à 39 circuits, 30 Diamants |
+
+### Serveur
+Aucune table ni colonne nouvelle : les champs rejoignent le JSON de `garage_choices.pieces` (seuls ceux qui ne sont pas de départ). `piecesAutorisees` refuse toute pièce non gagnée ; une valeur inconnue retombe sur la pièce de départ.
