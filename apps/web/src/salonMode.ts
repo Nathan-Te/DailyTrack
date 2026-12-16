@@ -1,7 +1,8 @@
+import { isRestricted } from "./access";
 import { salonSessionAt, salonSessionEnd } from "@cdj/sim";
 import { DEMO_BASE, apiBase, type ApiResult } from "./api";
 import { lireChoix, type ChoixVoiture } from "./voiture/choix";
-import { messageErreur, nomTheme, onLangue, t } from "./i18n";
+import { ajouterTextes, messageErreur, nomTheme, onLangue, t } from "./i18n";
 import { getName, getPlayerId } from "./identity";
 import {
   BOARD_POLL_MS,
@@ -25,9 +26,14 @@ import {
 import { HttpSalonApi, type SalonApi, type SalonBoard, type SalonGhost, type SalonSubmitResult } from "./salonApi";
 import { DemoSalonApi } from "./salonDemo";
 import { createSalonEngine, type LoadedSalonCircuit, type SalonEngine } from "./salonEngine";
+import type { RobotRunData } from "./salonJobs";
+import { ROBOTS, avecRobots, refRobot, robotsActifs, robotsAMontrer, type CourseRobot, type DefRobot } from "./salonRobots";
+import { en as ROBOTS_EN } from "./catalogue.salon.robots.en";
+import { fr as ROBOTS_FR } from "./catalogue.salon.robots.fr";
+import "./salonRobots.css";
 import type { GhostEntry } from "./salonGhosts";
 import type { BoardPanel } from "./boardPanel";
-import { renderCountdown, renderPodium, renderSalonBoard, renderSalonBoardError } from "./salonUi";
+import { iconeRobot, renderCountdown, renderPodium, renderSalonBoard, renderSalonBoardError, type PeauLobby } from "./salonUi";
 import { watchHref } from "./watch";
 
 // Le Salon, côté jeu (lot 26) : tout ce qui vit autour de la course — horloge, déroulé d'une session (compte à rebours, dernier essai,
@@ -84,14 +90,15 @@ export interface SalonBootError {
 
 export interface SalonOptions {
   search: string;
-  /** Adresse de l'API (`demo` ou une URL). */
-  base: string;
+  /** Adresse de l'API (`demo` ou une URL) ; `null` : aucune — le Salon n'a alors que l'essai court (démonstration, `?salonMinutes=`). */
+  base: string | null;
   /** Heure de départ imposée (essais, avec `?debug&salonAt=`). */
   startAt?: number | null;
   /** Spectateur (`?watch=best`, lot 27b) : ne s'annonce pas au serveur, donc ne compte pas parmi les présents. */
   spectator?: boolean;
 }
 
+const ROBOT_REF = refRobot;
 const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 const withTimeout = <T>(p: Promise<T>, ms: number): Promise<T | null> => Promise.race([p, sleep(ms).then(() => null)]);
 
@@ -107,6 +114,14 @@ export class SalonController {
   session: number;
   circuit: LoadedSalonCircuit;
   board: SalonBoard | null = null;
+  /** Lot TCG6 : le dernier classement tel que le serveur l'a donné (sans robots) ; `board` en est tiré (`vue`). */
+  serverBoard: SalonBoard | null = null;
+  /** Lots TCG6 et T-SR : les robots complètent la piste (Du Jour et Live Lobby ; jamais pour un spectateur) ; l'habillage du Live Lobby est `peau`. */
+  robots = false;
+  /** Lot TCG6 : l'habillage du Live Lobby (`lobby.ts`), ou `null` : le Salon de Du Jour. */
+  peau: PeauLobby | null = null;
+  /** Lot TCG6 : les courses des robots de la session en cours (`salonJobs.ts`, calculées par le fil de travail), par place. */
+  readonly robotRuns = new Map<number, RobotRunData>();
   /** Ton meilleur tour de la session (en mémoire : le Salon ne touche pas aux records). */
   best: { ms: number; replay: string; splits: number[]; voiture?: ChoixVoiture } | null = null;
   ghostMode: SalonGhostMode = "all";
@@ -183,9 +198,15 @@ export class SalonController {
     return this.board?.me ? { rank: this.board.me.rank, participants: this.board.participants } : null;
   }
 
+  /** Ta place **parmi les vrais joueurs** (le classement du serveur : un robot n'est jamais un joueur) — celle qu'on partage ; `myRank` est celle de l'écran, robots compris. */
+  private get rangDesJoueurs(): { rank: number; participants: number } | null {
+    const b = this.serverBoard;
+    return b?.me ? { rank: b.me.rank, participants: b.participants } : null;
+  }
+
   shareLine(): string | null {
     if (!this.best) return null;
-    const r = this.myRank;
+    const r = this.robots ? this.rangDesJoueurs : this.myRank;
     return salonShareLine(this.label, this.best.ms, r?.rank, r?.participants);
   }
 
@@ -201,7 +222,7 @@ export class SalonController {
       // Finale : les 15 dernières secondes. Plus aucun départ, grand compte à rebours, classement d'office, rafraîchi plus souvent.
       if (c.finale && !this.finaleOn) this.enterFinale();
       else if (!c.finale && this.finaleOn) this.leaveFinale();
-      if (this.dom) this.lastCountdown = renderCountdown(this.dom.countdown, { remainingMs: c.remainingMs, finale: c.finale, players: this.players });
+      if (this.dom) this.lastCountdown = renderCountdown(this.dom.countdown, { remainingMs: c.remainingMs, finale: c.finale, players: this.players }, this.peau ?? undefined);
       if (this.finaleOn && this.dom) {
         const n = String(Math.max(0, Math.ceil(c.remainingMs / 1000)));
         if (this.dom.finale.textContent !== n) this.dom.finale.textContent = n;
@@ -272,7 +293,7 @@ export class SalonController {
     this.stats.boardPolls++;
     try {
       const session = this.session;
-      const r = await this.api.board(session, this.pid, this.board?.version);
+      const r = await this.api.board(session, this.pid, this.serverBoard?.version);
       if (session !== this.session) return;
       if (!r.ok) {
         this.lastError = r.code;
@@ -281,13 +302,15 @@ export class SalonController {
       }
       this.lastError = "";
       this.players = r.data.players;
-      if (r.data.unchanged && this.board) {
-        this.board = { ...this.board, players: r.data.players, participants: r.data.participants };
+      if (r.data.unchanged && this.serverBoard) {
+        this.serverBoard = { ...this.serverBoard, players: r.data.players, participants: r.data.participants };
+        this.board = this.vue(this.serverBoard);
         if (this.boardOpen) this.renderBoard();
         return;
       }
-      const before = this.board;
-      this.board = r.data;
+      const before = this.serverBoard; // lot TCG6 : « X t'a dépassé » ne parle que de vrais joueurs (un robot qui arrive ne dépasse personne)
+      this.serverBoard = r.data;
+      this.board = this.vue(r.data);
       const by = overtakenBy(before, r.data);
       if (by) {
         this.stats.overtaken++;
@@ -302,13 +325,15 @@ export class SalonController {
   }
 
   renderBoard(): void {
-    if (this.dom) renderSalonBoard(this.dom.board, this.board, this.label, this.spectator ? undefined : watchHref(location.search));
+    // Revoir le meilleur tour : celui du serveur, donc d'un vrai joueur — jamais proposé quand un robot est premier ou qu'aucun joueur n'a de temps (lot T-SR).
+    const unVrai = (this.serverBoard?.rows.length ?? 0) > 0 && !this.board?.rows[0]?.robot;
+    if (this.dom) renderSalonBoard(this.dom.board, this.board, this.label, this.spectator || !unVrai ? undefined : watchHref(location.search));
     if (this.dom && this.lastError && !this.board) renderSalonBoardError(this.dom.board, this.lastError);
   }
 
   /** Charge les fantômes utiles (trois premiers, devant, derrière) et prévient le jeu quand l'ensemble change. */
   async refreshGhosts(): Promise<void> {
-    const board = this.board;
+    const board = this.serverBoard; // lot TCG6 : les fantômes des joueurs se demandent au serveur d'après SON classement ; les robots n'y sont jamais
     if (!board || this.spectator) return; // un spectateur ne court pas : pas de fantômes à charger
     const session = this.session;
     const picks = pickGhostRefs(board);
@@ -324,9 +349,59 @@ export class SalonController {
     const entries: GhostEntry[] = [];
     for (const w of wanted) {
       const gh = this.ghostCache.get(w.key);
-      if (gh) entries.push({ key: w.key, rank: w.rank, name: w.rank === null ? t("commun.toi") : gh.name, ms: gh.ms, replay: gh.replay, voiture: lireChoix(gh.voiture) ?? undefined });
+      if (gh) entries.push({ key: w.key, rank: w.rank === null ? null : this.rangMontre(w.ref, w.rank), name: w.rank === null ? t("commun.toi") : gh.name, ms: gh.ms, replay: gh.replay, voiture: lireChoix(gh.voiture) ?? undefined });
+    }
+    if (this.robots) {
+      // Les robots complètent la piste jusqu'à 5 voitures ; ils prennent leur rang dans le classement montré, jamais un rang de joueur.
+      for (const def of this.robotsMontres(board)) {
+        const c = this.robotRuns.get(def.slot)!;
+        const ref = ROBOT_REF(def.slot);
+        entries.push({ key: `${ref}:${c.ms}`, rank: this.rangMontre(ref, 0), name: this.nomRobot(def), ms: c.ms, replay: c.replay, splits: c.splits, robot: true });
+      }
+      entries.sort((a, b) => (a.rank ?? 99) - (b.rank ?? 99));
     }
     this.pushGhosts(entries);
+  }
+
+  // --- Les robots du Salon : Du Jour et Live Lobby (lots TCG6 et T-SR) ------------------------------------------------------------------------------
+
+  /** Le prénom du robot dans la langue courante : « Robot Apex » / “Bot Apex”. */
+  private nomRobot(def: DefRobot): string {
+    return t("salon.robot.nom", { nom: def.nom });
+  }
+
+  /** Les robots à montrer avec ce classement de joueurs (leur course est prête) : de quoi remplir la piste jusqu'à 5 voitures. */
+  private robotsMontres(board: SalonBoard): DefRobot[] {
+    return ROBOTS.slice(0, robotsAMontrer(pickGhostRefs(board).length)).filter((r) => this.robotRuns.has(r.slot));
+  }
+
+  /** Le classement tel qu'on le montre : celui du serveur, plus les robots du Salon (lot T-SR : Du Jour aussi ; jamais pour un spectateur). */
+  private vue(b: SalonBoard): SalonBoard {
+    if (!this.robots) return b;
+    const courses = new Map<number, CourseRobot>([...this.robotRuns].map(([slot, c]) => [slot, c]));
+    return avecRobots(b, courses, robotsAMontrer(pickGhostRefs(b).length), (d) => this.nomRobot(d));
+  }
+
+  /** La place montrée d'une ligne (avec les robots) ; `repli` si elle n'y est pas. */
+  private rangMontre(ref: string, repli: number | null): number | null {
+    return this.board?.rows.find((r) => r.ref === ref)?.rank ?? repli;
+  }
+
+  /** Calcule, une course à la fois (fil de travail), les robots de la session ; chaque robot prêt entre au classement et à la piste. */
+  async loadRobots(session: number): Promise<void> {
+    if (!this.robots) return;
+    ajouterTextes({ fr: ROBOTS_FR, en: ROBOTS_EN }); // le nom « Robot Apex » / “Bot Apex” : avec le Salon, jamais au premier écran (lot T-SR)
+    for (const def of ROBOTS) {
+      const run = await this.engine.robotRun(session, def.slot).catch(() => null);
+      if (session !== this.session) return;
+      if (!run) continue;
+      this.robotRuns.set(def.slot, run);
+      if (this.serverBoard) {
+        this.board = this.vue(this.serverBoard);
+        this.renderBoard();
+        await this.refreshGhosts();
+      }
+    }
   }
 
   private pushGhosts(others: GhostEntry[]): void {
@@ -391,14 +466,18 @@ export class SalonController {
     this.stats.submits++;
     const p = this.api.submit(r.session, this.playerId, name, r.replay, r.voiture).then((res) => {
       if (res.ok && this.old && r.session === this.old.session) {
-        this.old.board = res.data.board; // course terminée juste avant la fin : elle monte au podium
+        this.old.board = this.vue(res.data.board); // course terminée juste avant la fin : elle monte au podium
         if (this.state === "podium") this.drawPodium(this.podiumLeft());
       } else if (res.ok && r.session === this.session) {
-        this.board = res.data.board;
+        this.serverBoard = res.data.board;
+        this.board = this.vue(res.data.board);
         this.players = res.data.board.players;
         this.renderBoard();
         if (res.data.improved) this.host?.flash();
         void this.refreshGhosts();
+        // Lot TCG6 : ta place à l'arrivée est celle du classement montré (les robots y sont) ; le serveur, lui, ne connaît que les joueurs.
+        const me = this.board.me;
+        if (this.robots && me) return { ...res, data: { ...res.data, rank: me.rank, participants: this.board.participants, board: this.board } };
       }
       return res;
     });
@@ -465,6 +544,9 @@ export class SalonController {
     this.next = null;
     this.best = null;
     this.board = null;
+    this.serverBoard = null;
+    this.robotRuns.clear();
+    void this.loadRobots(next.session); // lot TCG6
     this.ghostCache.clear();
     this.ghostSignature = "";
     this.lastCountdown = "";
@@ -484,7 +566,7 @@ export class SalonController {
     if (!old) return;
     const r = await withTimeout(this.api.board(old.session, this.pid), 2500);
     if (r?.ok && this.old === old && this.state === "podium") {
-      old.board = r.data;
+      old.board = this.vue(r.data);
       this.drawPodium(this.podiumLeft());
     }
   }
@@ -494,15 +576,18 @@ export class SalonController {
     if (!this.dom || !old) return;
     this.podiumShown = Math.max(0, Math.ceil(secondsLeft));
     const mine = old.board?.me && old.best ? { ms: old.board.me.ms, rank: old.board.me.rank, participants: old.board.participants } : null;
-    const line = mine ? salonShareLine(old.label, mine.ms, mine.rank, mine.participants) : null;
+    // La ligne à partager compte les vrais joueurs seulement (lot T-SR : un robot n'est pas un participant qu'on annonce à ses amis).
+    const reels = this.robots && old.board?.me ? old.board.rows.filter((r) => !r.robot) : null;
+    const rangReel = reels && old.board?.me ? reels.findIndex((r) => r.mine) + 1 : 0;
+    const line = mine ? salonShareLine(old.label, mine.ms, reels && rangReel > 0 ? rangReel : mine.rank, reels ? reels.length : mine.participants) : null;
     renderPodium(this.dom.podium, {
       label: old.label,
       board: old.board,
       mine,
-      shareLine: line,
+      shareLine: this.peau ? null : line, // lot TCG6 : pas de ligne à partager au Live Lobby (CrazyGames : aucun lien sortant)
       secondsLeft,
       shareUrl: `${location.origin}${location.pathname}?mode=salon`,
-    });
+    }, this.peau ?? undefined);
   }
 
   /** Fin de la session en cours (ms UTC). */
@@ -516,7 +601,19 @@ export class SalonController {
  * classement. Renvoie une erreur lisible si le Salon n'est pas joignable : le jeu retombe alors sur le circuit du jour.
  */
 export async function bootSalon(opts: SalonOptions): Promise<SalonController | SalonBootError> {
-  const demo = opts.base === DEMO_BASE;
+  // Lot TCG6 : le Live Lobby de CrazyGames — `VITE_SALON_ROBOTS=1` (le build CrazyGames) ou l'adresse d'essai `?robots` : l'écran prend l'habillage de Daily Track (`lobby.ts`, chargé avant tout
+  // texte du Salon : il le renomme). Lot T-SR : **les robots, eux, roulent aussi sur Du Jour** (`robotsActifs` : sauf spectateur et `?sansRobots`), avec l'habillage de Du Jour (`salonUi.ts`) ;
+  // l'habillage du Live Lobby reste à CrazyGames. Décidé ici, pas dans `main.ts` (premier chargement).
+  const params = new URLSearchParams(opts.search);
+  const lobby = ((import.meta.env.VITE_SALON_ROBOTS as string | undefined) === "1" || params.has("robots")) && !opts.spectator;
+  const robots = robotsActifs(opts.search, !!opts.spectator, lobby, isRestricted(opts.search));
+  // Un essai court (`?salonMinutes=N`, sans `?api=`, hors production) tourne sur la démonstration, sans joueurs fictifs (les robots tiennent ce rôle), **même sans serveur configuré** (un aperçu, un
+  // test) : avec un vrai serveur la durée d'une session vient du serveur. `?api=demo` garde ses joueurs fictifs sur Du Jour (les robots n'y complètent la piste que s'il en manque).
+  const essaiCourt = robots && params.has("salonMinutes") && !params.has("api") && !isRestricted(opts.search);
+  const base = essaiCourt ? DEMO_BASE : opts.base;
+  if (!base) return { error: t("salon.boot.sansServeur") }; // sans serveur : le circuit du jour, avant tout habillage
+  const peau = lobby ? (await import("./lobby")).monterLobby(iconeRobot) : null;
+  const demo = base === DEMO_BASE;
   const clock = new SalonClock();
   let sessionMs = sessionMsFromParams(opts.search);
   let controller: SalonController | null = null;
@@ -533,11 +630,12 @@ export async function bootSalon(opts: SalonOptions): Promise<SalonController | S
       clock,
       sessionMs,
       engine,
+      sansPilotes: peau !== null || essaiCourt, // lots TCG6 et T-SR : au Live Lobby et à l'essai court, ce sont les robots qui remplissent la piste, pas des joueurs fictifs
       // Le circuit d'une session se génère une seule fois ; le contrôleur et la démonstration partagent le même cache.
       circuit: (s) => (controller ? controller.circuitFor(s) : (cache.get(s) ?? cache.set(s, engine.circuit(s)).get(s)!)),
     });
   } else {
-    api = new HttpSalonApi(opts.base);
+    api = new HttpSalonApi(base);
     const t0 = Date.now();
     const r = await api.now(opts.spectator ? null : getPlayerId());
     if (!r.ok) return { error: r.status === 404 ? t("salon.boot.sansSalon") : t("salon.boot.injoignable", { raison: messageErreur(r.code) }) };
@@ -549,9 +647,11 @@ export async function bootSalon(opts: SalonOptions): Promise<SalonController | S
   if (!circuit) return { error: t("salon.boot.circuit") };
   controller = new SalonController(api, engine, clock, sessionMs, circuit, demo);
   controller.spectator = !!opts.spectator;
+  controller.robots = robots;
+  controller.peau = peau;
   controller.stats.mainThreadGenerations = bootGenerations;
-  // Premier classement et premiers fantômes avant le départ (2,5 s au plus : le Salon démarre même si le serveur traîne).
-  await withTimeout(controller.refreshBoard(), 2500);
+  // Premier classement et premiers fantômes avant le départ (2,5 s au plus : le Salon démarre même si le serveur traîne). Lot TCG6 : les robots se calculent en même temps.
+  await withTimeout(Promise.all([controller.refreshBoard(), controller.loadRobots(session)]), 2500);
   return controller;
 }
 

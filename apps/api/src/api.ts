@@ -2,6 +2,7 @@ import { GENERATOR_VERSION, SIM_VERSION, formatDay } from "@cdj/sim";
 import { msUntilNextParisDay, parisClockSource } from "@cdj/clock";
 import { createAdmin, type Admin, type AdminOptions } from "./admin";
 import { createAmis } from "./amis";
+import { creerCrazyGames, type ConfigCrazyGames } from "./crazygames";
 import type { CdjInstance, CdjOptions } from "./cdj";
 import type { JumpOptions } from "./jump";
 import { WithHeaders, mergeVary } from "./cache";
@@ -12,7 +13,7 @@ import { CODES_ERREUR, ERREUR_INTERNE, corpsErreur } from "./codesErreur";
 import { HttpError } from "./errors";
 import type { GameDefinition, GameInstance, RequestInfo } from "./games";
 import { createDiffusion } from "./diffusion";
-import { createJeux } from "./jeux";
+import { createJeux, joueursDuJourDe } from "./jeux";
 import { createIdentityRoutes } from "./identity";
 import { createRetours } from "./retours";
 import { createAvatars } from "./avatars";
@@ -23,7 +24,7 @@ import { DEFAULT_LIMITS, createPlatform } from "./platform";
 import { createPortailRoutes } from "./portail";
 import type { TowerOptions } from "./tower";
 import type { ExecuteurRejeu } from "./towerRejeu";
-import type { ExecuteurNiveaux } from "./niveauxFil";
+import type { ExecuteurKit, ExecuteurNiveaux } from "./niveauxFil";
 import { jeuxPourEnvironnement } from "./registry";
 import { salonSessionMs, type SalonLimits } from "./salon";
 
@@ -122,6 +123,11 @@ export interface ApiOptions {
    */
   niveauxExecuteur?: ExecuteurNiveaux;
   /**
+   * Lot D4 : ce qui calcule le niveau du jour des **jeux du kit** (`server.ts` : un second fil du même script `niveaux-fil.mjs`, à lui : le robot de seuils d'un jeu peut durer des dizaines de secondes et ne doit jamais faire
+   * attendre Jump ni Track). Absent : sur place, comme avant le lot D4 (tests, outils, développement).
+   */
+  niveauxKitExecuteur?: ExecuteurKit;
+  /**
    * Lot I2 : le registre des jeux (les jeux des fiches par défaut, `jeuxPourEnvironnement`). **Tests seulement** (un faux jeu n° 3 prouve que le portail ne change pas) : `server.ts`
    * ne le règle jamais. Un faux jeu n'a pas de tables (le schéma est celui de `GAMES`).
    */
@@ -137,6 +143,11 @@ export interface ApiOptions {
    * `fakeVerifier` (tests et CI) est refusé au démarrage en production et en recette (`config.ts`).
    */
   admin?: AdminOptions;
+  /**
+   * Lot CG0 : le **mode CrazyGames** (service à part : `CRAZYGAMES_JEUX`, `config.ts`). Le serveur ne sert alors que les routes des jeux listés et `POST /api/cg/session`, reconnaît le joueur par le jeton du SDK de
+   * CrazyGames et répond 404 à tout le reste (portail, amis, groupes, retours, avatars, nouveautés, administration ; de DailyTrack, listé `track=…`, le Daily Challenge seulement : lot PCG1). Absent : le serveur de Du Jour, inchangé. `crazygames.ts`.
+   */
+  crazygames?: ConfigCrazyGames;
 }
 
 export function createApi(options: ApiOptions) {
@@ -163,6 +174,8 @@ export function createApi(options: ApiOptions) {
     etape: mesures ? (e) => mesures.marquer(e) : undefined,
     allowCopies: options.allowCopies === true,
     rotateStatements: (oldId, newId) => instances.flatMap((g) => g.instance.rotateStatements?.(oldId, newId) ?? []),
+    niveauxKit: options.niveauxKitExecuteur,
+    revision: options.revision,
   });
   const ensureSchema = platform.ensureSchema;
   let adminRef: Admin | null = null;
@@ -175,6 +188,7 @@ export function createApi(options: ApiOptions) {
       salonLimits: options.salonLimits,
       demoPlayers: options.demoPlayers,
       niveaux: options.niveauxExecuteur,
+      crazygames: options.crazygames !== undefined && "track" in options.crazygames.jeux, // lot TCG9 : la voiture se vérifie selon la campagne, pas selon le Garage de Du Jour
     } satisfies CdjOptions,
     jump: { frozen: options.jumpFrozen, niveaux: options.niveauxExecuteur } satisfies JumpOptions,
     tower: { frozen: options.towerFrozen, executeur: options.towerExecuteur } satisfies TowerOptions,
@@ -184,7 +198,10 @@ export function createApi(options: ApiOptions) {
   // Lot K4e : le registre vient des fiches ; un jeu témoin n'est jamais dans celui d'un serveur de production.
   const jeux = options.games ?? jeuxPourEnvironnement(options.environment === "production" ? "production" : options.environment === "recette" ? "recette" : "local");
   for (const g of jeux) instances.push({ code: g.code, prefix: g.prefix, instance: g.create(platform, gameOptions[g.code] as never) });
-  const byPrefix = [...instances].sort((a, b) => b.prefix.length - a.prefix.length);
+  // Lot CG0 : le mode CrazyGames (jamais sur Du Jour) ; ses jeux sont les seuls qui répondent, ses jeux seuls se préparent.
+  const cg = options.crazygames ? creerCrazyGames(platform, options.crazygames, instances) : null;
+  const actives = cg ? instances.filter((g) => cg.sert(g.code)) : instances;
+  const byPrefix = [...actives].sort((a, b) => b.prefix.length - a.prefix.length);
   const cdj = instances.find((g) => g.code === "cdj")!.instance as CdjInstance; // DailyTrack est toujours au registre (admin, Salon)
   // Lot R5 : les routes d'admin de la plateforme (effacement d'un joueur) gardées par le jeton de l'admin de DailyTrack (`ADMIN_TOKEN`).
   // Lot I3 : l'effacement d'un joueur vide aussi la mémoire du portail (`portail.oublier`, défini juste après).
@@ -202,7 +219,7 @@ export function createApi(options: ApiOptions) {
   // Lot P : l'interrupteur des jeux (état de chaque jeu, clé d'aperçu). Un jeu sans crochet `portail` est nommé par son code ; le portail et la garde lisent le même état.
   const interrupteur = createJeux(
     platform,
-    instances.map((g) => ({ code: g.code, site: g.instance.portail?.site ?? g.code, nom: g.instance.portail?.nom ?? g.code, viderApercu: g.instance.viderApercu?.bind(g.instance) })),
+    instances.map((g) => ({ code: g.code, site: g.instance.portail?.site ?? g.code, nom: g.instance.portail?.nom ?? g.code, categorie: g.instance.portail?.categorie, premierJour: g.instance.portail?.premierJour, viderApercu: g.instance.viderApercu?.bind(g.instance), joueursDuJour: joueursDuJourDe(platform, g.instance.admin) })),
   );
   // Lot C1 : les retours des joueurs (`/api/retours…`), « Un bug ? Une idée ? ». Leur nombre de réponses non lues entre dans `GET /api/portail/jour` (`messagesNonLus`).
   const retours = createRetours(platform, { version: options.admin?.releaseTag ?? options.revision?.slice(0, 12) ?? "local" });
@@ -227,6 +244,7 @@ export function createApi(options: ApiOptions) {
   portailPartage = portail;
   // Lot R8 : la remise à zéro du lancement vide la base ; une instance qui voit la génération changer oublie sa mémoire (comme après un effacement).
   platform.onGenerationChange(() => {
+    cg?.oublier();
     for (const g of instances) g.instance.onErased?.();
     portail.oublier();
     groupes.oublier();
@@ -285,7 +303,12 @@ export function createApi(options: ApiOptions) {
     };
   };
   /** Le corps d'une route : tel quel, ou avec ses en-têtes (`WithHeaders`, lot P4). */
-  const answer = (reply: ReturnType<typeof replier>, body: unknown) => (body instanceof WithHeaders ? reply(200, body.body, body.headers) : reply(200, body));
+  // Lot CG0 : en mode CrazyGames l'identité n'est pas dans `X-Player-Id` (le serveur la pose lui-même d'après le jeton) : une réponse qui dépend du joueur varie selon `Authorization`.
+  const answer = (reply: ReturnType<typeof replier>, body: unknown) => {
+    if (!(body instanceof WithHeaders)) return reply(200, body);
+    const h = cg && body.headers.Vary ? { ...body.headers, Vary: body.headers.Vary.replace(/X-Player-Id/gi, "Authorization") } : body.headers;
+    return reply(200, body.body, h);
+  };
 
   /** Santé : version, base joignable, durée du Salon. Toujours en 200 si la base répond, en 503 sinon (la sonde de Cloud Run et la CI s'y fient). */
   async function health(reply: ReturnType<typeof replier>): Promise<Response> {
@@ -361,9 +384,9 @@ export function createApi(options: ApiOptions) {
         try {
           await interrupteur.charger();
           let echec = false;
-          for (const g of instances) {
+          for (const g of actives) {
             const site = interrupteur.siteDe(g.code);
-            if (!site || interrupteur.etat(site) === "off") continue; // un jeu éteint n'a rien à préparer
+            if (!cg && (!site || interrupteur.etat(site) === "off")) continue; // un jeu éteint n'a rien à préparer (en mode CrazyGames : pas d'interrupteur, les jeux servis sont ouverts)
             if (g.instance.portail && demain < g.instance.portail.premierJour) continue;
             const debut = performance.now();
             try {
@@ -386,6 +409,54 @@ export function createApi(options: ApiOptions) {
     return preparation.en;
   }
 
+  /**
+   * Lot D4 — **les niveaux d'aujourd'hui et de demain, préparés au démarrage de l'instance** pour les jeux dont le niveau se calcule dans le fil de calcul (`GameInstance.prepareAuDemarrage` : les jeux du kit sur le serveur).
+   * La première requête d'une instance lance, sans que sa réponse l'attende, `dailyLevel` d'aujourd'hui puis de demain de chaque jeu **non éteint** (un jeu `off` n'a rien à préparer), l'un après l'autre : le fil de calcul
+   * n'en fait qu'un à la fois, aujourd'hui avant demain. Le niveau se garde en base : une instance qui se réveille le relit au lieu de rejouer le robot de seuils. Un échec est retenté au plus toutes les 2 min ; il ne casse
+   * jamais une requête. La demi-heure d'avance de `preparerLeLendemain` prépare ensuite le jour suivant, comme pour Jump et Track.
+   */
+  let demarrage: { jour: number; en: Promise<void> | null; reussie: boolean; echecA: number } = { jour: -1, en: null, reussie: false, echecA: -Infinity };
+  function preparerAuDemarrage(): Promise<void> | null {
+    if (!actives.some((g) => g.instance.prepareAuDemarrage)) return null;
+    const aujourdhui = platform.today();
+    const t = now();
+    if (demarrage.jour === aujourdhui && (demarrage.en || demarrage.reussie || t - demarrage.echecA < REPRISE_PREPARATION_MS)) return demarrage.en;
+    demarrage = {
+      jour: aujourdhui,
+      reussie: false,
+      echecA: -Infinity,
+      en: (async () => {
+        try {
+          await interrupteur.charger();
+          let echec = false;
+          for (const jour of [aujourdhui, aujourdhui + 1]) {
+            for (const g of actives) {
+              if (!g.instance.prepareAuDemarrage) continue;
+              const site = interrupteur.siteDe(g.code);
+              if (!cg && (!site || interrupteur.etat(site) === "off")) continue;
+              if (g.instance.portail && jour < g.instance.portail.premierJour) continue;
+              const debut = performance.now();
+              try {
+                await g.instance.dailyLevel(jour);
+                log("INFO", "niveau préparé au démarrage", { jeu: g.code, jour: formatDay(jour), ms: Math.round(performance.now() - debut) });
+              } catch (e) {
+                echec = true;
+                log("WARNING", "niveau préparé au démarrage : calcul impossible, il se fera à la première demande", { jeu: g.code, jour: formatDay(jour), code: e instanceof HttpError ? e.code : "inconnu" });
+              }
+            }
+          }
+          if (echec) demarrage.echecA = now();
+          else demarrage.reussie = true;
+        } catch {
+          demarrage.echecA = now(); // la base ne répond pas : on réessaie dans 2 minutes
+        } finally {
+          demarrage.en = null;
+        }
+      })(),
+    };
+    return demarrage.en;
+  }
+
   /** Lot D3 : chaque requête est suivie (route, étapes, temps en SQL) quand l'instance est mesurée ; la réponse ne change pas. */
   const handle = (req: Request, info: RequestInfo = {}): Promise<Response> =>
     mesures && req.method !== "OPTIONS" ? mesures.suivre(routeDe(new URL(req.url).pathname.replace(/\/+$/, "")), () => traiter(req, info)) : traiter(req, info);
@@ -400,6 +471,7 @@ export function createApi(options: ApiOptions) {
       if (path === "/api/health" && req.method === "GET") return await health(reply);
       if (path === "/api/sonde/entetes" && req.method === "GET" && options.environment === "recette") return reply(200, probeHeaders(req, info));
       await ensureSchema();
+      void preparerAuDemarrage(); // lot D4 : aujourd'hui et demain des jeux dont le niveau se calcule dans le fil, sans que cette requête les attende
       void preparerLeLendemain(); // lot D3 : dans la demi-heure d'avant minuit, le niveau du lendemain se prépare sans que cette requête l'attende
       await platform.generation(); // lot R8 : une ligne par instance et par 30 s ; une génération changée vide la mémoire de l'instance
       // Lot N1 : les journaux et les rediffusions retirées passent leur durée (au plus une fois par heure et par instance). Jamais pendant une lecture : une lecture
@@ -407,27 +479,38 @@ export function createApi(options: ApiOptions) {
       if (req.method !== "GET" && req.method !== "HEAD") await admin.entretien();
 
       // Les routes communes (pseudo, profil, code), puis celles de chaque jeu du registre, du préfixe le plus long au plus court.
-      const common = (await admin.route(path, req, url, info)) ?? (await identity.route(path, req, url, info)) ?? (await diffusion.routePublique(path, req, url, info)) ?? (await interrupteur.routePublique(path, req, info)) ?? (await amis.route(path, req, url, info)) ?? (await retours.route(path, req, url, info)) ?? (await avatars.route(path, req, url, info)) ?? (await groupes.route(path, req, url, info)) ?? (await portail.route(path, req, url, info));
+      // Lot CG0 : en mode CrazyGames aucune route commune (portail, amis, groupes, retours, avatars, nouveautés, administration) : seule la session CrazyGames et les routes des jeux servis.
+      if (cg) {
+        const session = await cg.route(path, req, info);
+        if (session !== undefined) return answer(reply, session);
+      }
+      const common = cg ? undefined : (await admin.route(path, req, url, info)) ?? (await identity.route(path, req, url, info)) ?? (await diffusion.routePublique(path, req, url, info)) ?? (await interrupteur.routePublique(path, req, info)) ?? (await amis.route(path, req, url, info)) ?? (await retours.route(path, req, url, info)) ?? (await avatars.route(path, req, url, info)) ?? (await groupes.route(path, req, url, info)) ?? (await portail.route(path, req, url, info));
       if (common !== undefined) return answer(reply, common);
       for (const g of byPrefix) {
         if (path !== g.prefix && !path.startsWith(`${g.prefix}/`)) continue;
+        if (cg && !cg.cheminServi(g.code, path)) continue; // lot PCG1 : de Track, le Daily Challenge seulement ; le reste répond 404 sans lire de jeton
         // Lot P : l'interrupteur des jeux. Les outils d'administration de DailyTrack (`/api/admin/…`, leur propre porte) ne sont pas « le jeu » ; tout le reste l'est : un jeu `off` refuse
         // (404 `game_unavailable`), un jeu en `preview` n'accepte que la clé d'aperçu et ne laisse écrire que ce qu'il range à part (`ecrituresApercu`).
         let infoJeu = info;
-        if (!path.startsWith("/api/admin/")) {
+        if (cg) req = await cg.entrer(req, info, g.code); // lot CG0 : le jeton du SDK dit qui joue ; ni `X-Player-Id` ni pseudo du corps ne comptent
+        else if (!path.startsWith("/api/admin/")) {
           const site = interrupteur.siteDe(g.code)!;
-          if ((await interrupteur.garde(site, req)) === "preview") {
+          const mode = await interrupteur.garde(site, req);
+          // Lot PA1b : le tour de rôle des jeux Party, lu par le module des jeux (un envoi classé ne vaut que pour le jeu du jour). En aperçu tous les jeux Party du registre sont en lice.
+          const tout = mode === "preview" || interrupteur.apercuDePr(req);
+          infoJeu = { ...info, party: { duJour: (jour) => interrupteur.partyDuJour(jour, tout), prochain: (s) => interrupteur.partyProchain(s, platform.today(), tout) } };
+          if (mode === "preview") {
             const ecriture = req.method !== "GET" && req.method !== "HEAD";
             if (ecriture && !g.instance.ecrituresApercu?.includes(path)) throw new HttpError(404, "game_unavailable", "Ce jeu n'accepte pas cette écriture pendant l'aperçu");
-            infoJeu = { ...info, apercu: true };
+            infoJeu = { ...infoJeu, apercu: true };
           }
         }
         // Lot F2 : le classement du jeu filtré aux amis (`?filtre=amis`), après la garde de l'interrupteur ; sans `filtre`, le classement « Tous » du jeu, inchangé.
-        if (url.searchParams.has("filtre")) {
+        if (!cg && url.searchParams.has("filtre")) {
           const filtre = await amis.classementJeu(g.code, path, req, url, infoJeu);
           if (filtre !== undefined) return answer(reply, filtre);
         }
-        const body = await g.instance.route(path, req, url, infoJeu);
+        const body = await g.instance.route(path, req, cg ? new URL(req.url) : url, infoJeu); // lot PCG1 : en mode CrazyGames, l'adresse telle qu'`entrer` l'a rendue (sans `?player=`)
         if (body !== undefined) return answer(reply, body);
       }
       throw new HttpError(404, "not_found", "Route inconnue");
@@ -451,7 +534,7 @@ export function createApi(options: ApiOptions) {
   async function tick(): Promise<void> {
     try {
       await ensureSchema();
-      for (const g of instances) await g.instance.tick?.();
+      for (const g of actives) if (!cg || cg.tacheServie(g.code)) await g.instance.tick?.(); // lot TCG6 : en mode CrazyGames, la tâche tourne pour les jeux servis (le Salon de Track y est servi)
     } catch (e) {
       log("ERROR", "tâche périodique du Salon", { error: e instanceof Error ? e.message.slice(0, 200) : "inconnue" }); // réessayée au prochain passage ; ne doit jamais arrêter le serveur
     }
@@ -460,5 +543,5 @@ export function createApi(options: ApiOptions) {
   /** Le registre en marche : code et préfixe de chaque jeu (documentation, tests). */
   const games = instances.map((g) => ({ code: g.code, prefix: g.prefix }));
 
-  return { handle, tick, salon, games, preparerLeLendemain };
+  return { handle, tick, salon, games, preparerLeLendemain, preparerAuDemarrage };
 }

@@ -189,7 +189,7 @@ describe("spectateur du Salon : aucune présence, aucune session finie", () => {
     const pilot = bestPilotRun(circuit.track)!;
     const clock = new SalonClock(() => 0);
     clock.set(start + 300_000);
-    const engine: SalonEngine = { circuit: async () => circuit, pilotRun: async () => null };
+    const engine: SalonEngine = { circuit: async () => circuit, pilotRun: async () => null, robotRun: async () => null };
     const api = new DemoSalonApi({ clock, sessionMs: len, engine, circuit: async () => circuit });
     const sent = await api.submit(session, "p1", "Moi", encodeReplay(pilot.replay));
     expect(sent.ok).toBe(true);

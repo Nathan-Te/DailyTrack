@@ -23,3 +23,12 @@ site/
 # Lot « musique » : les sources des morceaux (souvent 25 Mo la boucle) restent sur l'ordinateur de Nathan ; seul le dossier préparé (`musique/servi/`, de l'AAC léger) est commité.
 musique/pistes/*
 !musique/pistes/LISEZMOI.md
+
+# Lot CG0 : le build CrazyGames (apps/jump/dist-crazygames) et son zip (crazygames/) se produisent par `npm run crazygames`
+dist-crazygames/
+# Lot CG2 : `crazygames/` ne garde que les sources des vidéos d'aperçu (`crazygames/<jeu>/` : couvertures, montage) ; les vidéos et la construction vidéo se produisent par `npm run crazygames:video`
+# Lot TCG8 : `crazygames/track/` les garde aussi (couvertures, plan des couvertures, montage)
+/crazygames/*
+!/crazygames/jump/
+!/crazygames/track/
+dist-video/

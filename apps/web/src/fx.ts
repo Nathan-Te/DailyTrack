@@ -479,28 +479,46 @@ export class Effects {
     }
   }
 
-  /** Point de contrôle : gerbe d'étincelles bleues et blanches autour de la voiture. */
-  checkpoint(x: number, y: number, z: number) {
+  /** Point de contrôle : gerbe d'étincelles autour de la voiture (lot TCG1 : `c`, la couleur du passage — vert en avance, rouge en retard ; bleue sans référence). */
+  checkpoint(x: number, y: number, z: number, c: readonly [number, number, number] = [0.5, 0.8, 1]) {
     if (!this.particlesOn) return;
     const n = Math.round(46 * QUALITY_RATE[this.quality]) + 8;
     for (let i = 0; i < n; i++) {
       const a = Math.random() * Math.PI * 2;
       const v = rnd(3, 9);
       this.emitted.flash++;
-      this.glow.spawn(x, y + rnd(0.6, 1.6), z, Math.cos(a) * v, rnd(2, 7), Math.sin(a) * v, rnd(0.5, 0.9), 0.35, -0.2, 0.5, 0.8, 1, 0.9, 9, 0.8);
+      this.glow.spawn(x, y + rnd(0.6, 1.6), z, Math.cos(a) * v, rnd(2, 7), Math.sin(a) * v, rnd(0.5, 0.9), 0.35, -0.2, c[0], c[1], c[2], 0.9, 9, 0.8);
     }
   }
 
-  /** Arrivée : une pluie de confettis autour de la voiture. */
-  confetti(x: number, y: number, z: number) {
-    if (!this.particlesOn) return;
-    const n = Math.round(150 * QUALITY_RATE[this.quality]) + 20;
+  /** Lot TCG1 : un fumigène du portique d'arrivée — une colonne de fumée colorée qui monte et s'étale (`k` : le dosage). */
+  fumigene(x: number, y: number, z: number, r: number, g: number, b: number, k: number) {
+    if (!this.particlesOn || k <= 0) return;
+    const n = Math.round(36 * k * QUALITY_RATE[this.quality]) + 4;
+    for (let i = 0; i < n; i++) {
+      this.emitted.smoke++;
+      this.smoke.spawn(x + rnd(-0.5, 0.5), y + rnd(0, 1.5), z + rnd(-0.5, 0.5), rnd(-1.2, 1.2), rnd(3, 8), rnd(-1.2, 1.2), rnd(1.6, 2.8), 1.2, 3.4, r, g, b, 0.75, -0.6, 1.1);
+    }
+  }
+
+  /**
+   * Arrivée : une pluie de confettis autour de la voiture. Lot TCG1 : `k`, le dosage ; `haut`, d'où elle part en plus ; `jet` : un jet qui monte de là (le portique
+   * « crache » ; vu de la caméra basse du ralenti) au lieu d'une pluie qui tombe de 5 à 9 m ; `vx`, `vz` : la vitesse de la voiture (la gerbe l'accompagne).
+   */
+  confetti(x: number, y: number, z: number, k = 1, haut = 0, jet = false, vx = 0, vz = 0) {
+    if (!this.particlesOn || k <= 0) return;
+    const n = Math.round(150 * k * QUALITY_RATE[this.quality]) + 20;
     for (let i = 0; i < n; i++) {
       const [r, g, b] = rgb(CONFETTI[i % CONFETTI.length]!);
       const a = Math.random() * Math.PI * 2;
-      const d = rnd(0, 5);
       this.emitted.confetti++;
-      this.smoke.spawn(x + Math.cos(a) * d, y + rnd(5, 9), z + Math.sin(a) * d, rnd(-1.5, 1.5), rnd(-2, 1), rnd(-1.5, 1.5), rnd(2.2, 3.2), 0.38, 0, r, g, b, 1, 4, 0.5);
+      if (jet) {
+        const v = rnd(1, 4);
+        this.smoke.spawn(x + Math.cos(a) * 0.6, y + haut + rnd(0, 1), z + Math.sin(a) * 0.6, vx + Math.cos(a) * v, rnd(5, 11), vz + Math.sin(a) * v, rnd(2.6, 3.6), 0.38, 0, r, g, b, 1, 4, 0.5);
+        continue;
+      }
+      const d = rnd(0, 5);
+      this.smoke.spawn(x + Math.cos(a) * d, y + haut + rnd(5, 9), z + Math.sin(a) * d, rnd(-1.5, 1.5), rnd(-2, 1), rnd(-1.5, 1.5), rnd(2.2, 3.2), 0.38, 0, r, g, b, 1, 4, 0.5);
     }
   }
 }

@@ -1,0 +1,8 @@
+{
+  "titre": ["DAILY", "TRACK"],
+  "scenes": {
+    "paysage": { "circuit": "2-1", "pas": 3820, "pose": { "lacet": 2.55, "distance": 6.5, "haut": 1.0, "devant": 0, "vise": -0.3, "fov": 60, "roulis": -5 } },
+    "portrait": { "circuit": "7-5", "pas": 5020, "pose": { "lacet": -2.5, "distance": 8, "haut": 0.9, "devant": 0, "vise": 0.2, "fov": 62, "roulis": 4 } },
+    "carre": { "circuit": "7-4", "pas": 5200, "pose": { "lacet": 2.5, "distance": 7, "haut": 1.0, "devant": 0, "vise": -0.2, "fov": 60, "roulis": -4 } }
+  }
+}

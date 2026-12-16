@@ -27,6 +27,8 @@ export interface GhostEntry {
   slot?: number;
   /** Lot 55 : ses temps intermédiaires, pour l'écart au fantôme le plus proche. */
   splits?: number[];
+  /** Lot TCG6 : un robot du Live Lobby (étiquette marquée d'une icône de robot, jamais prise pour un joueur). */
+  robot?: boolean;
 }
 
 interface Active {
@@ -84,22 +86,48 @@ function makeSlot(color: number, group: Group): Slot {
   return { model, carId: CHOIX_DEFAUT.id, carVoulu: CHOIX_DEFAUT.id, couleur: color, group, pose: new CarPose(), label, texture, canvas, wheel: { forward: 0, steerAngle: 0, braking: false, droop: [0, 0, 0, 0], dt: 0 }, shown: "", near: false };
 }
 
-/** Dessine le pseudo (et le rang) sur l'étiquette d'un fantôme. */
-function paintLabel(s: Pick<Slot, "canvas" | "texture" | "shown">, text: string, color: number) {
-  if (s.shown === text) return;
-  s.shown = text;
+/** Lot TCG6 : l'icône de robot des étiquettes (tête carrée, antenne, deux yeux), dans un carré de `n` pixels dont le coin haut gauche est (`x`, `y`). */
+function dessinerRobot(g: CanvasRenderingContext2D, x: number, y: number, n: number): void {
+  g.save();
+  g.lineWidth = 3;
+  g.lineJoin = "round";
+  g.lineCap = "round";
+  g.strokeStyle = "#fff";
+  g.fillStyle = "#fff";
+  g.beginPath();
+  g.roundRect(x + n * 0.12, y + n * 0.34, n * 0.76, n * 0.58, 4);
+  g.moveTo(x + n * 0.5, y + n * 0.34);
+  g.lineTo(x + n * 0.5, y + n * 0.1);
+  g.stroke();
+  g.beginPath();
+  g.arc(x + n * 0.5, y + n * 0.08, 2.5, 0, Math.PI * 2);
+  g.arc(x + n * 0.34, y + n * 0.6, 2.6, 0, Math.PI * 2);
+  g.arc(x + n * 0.66, y + n * 0.6, 2.6, 0, Math.PI * 2);
+  g.fill();
+  g.restore();
+}
+
+/** Dessine le pseudo (et le rang) sur l'étiquette d'un fantôme ; `robot` (lot TCG6) : l'icône de robot devant le nom. */
+function paintLabel(s: Pick<Slot, "canvas" | "texture" | "shown">, text: string, color: number, robot = false) {
+  const cle = robot ? `R:${text}` : text;
+  if (s.shown === cle) return;
+  s.shown = cle;
   const g = s.canvas.getContext("2d");
   if (!g) return;
   g.clearRect(0, 0, 256, 64);
   g.font = "700 30px system-ui, sans-serif";
-  g.textAlign = "center";
+  g.textAlign = robot ? "left" : "center";
   g.textBaseline = "middle";
   g.lineJoin = "round";
   g.lineWidth = 7;
   g.strokeStyle = "rgba(8,12,26,.85)";
-  g.strokeText(text, 128, 34);
+  const icone = 30;
+  const x = robot ? Math.max(2, 128 - (icone + 6 + g.measureText(text).width) / 2) : 128;
+  const xTexte = robot ? x + icone + 6 : x;
+  g.strokeText(text, xTexte, 34);
   g.fillStyle = "#fff";
-  g.fillText(text, 128, 34);
+  g.fillText(text, xTexte, 34);
+  if (robot) dessinerRobot(g, x, 34 - icone / 2, icone);
   g.fillStyle = css(color);
   g.fillRect(40, 56, 176, 5);
   s.texture.needsUpdate = true;
@@ -323,7 +351,7 @@ export class GhostField {
       s.wheel.dt = dt;
       s.model.update(s.wheel);
       // Étiquette : toujours à plat face à la caméra (un sprite), au-dessus de la caisse, sans suivre son roulis.
-      paintLabel(s, a.entry.rank === null ? t("salon.tonTour") : `${a.entry.rank}. ${a.entry.name}`, a.entry.rank === null ? MY_GHOST_COLOR : GHOST_COLORS[a.slot]!);
+      paintLabel(s, a.entry.rank === null ? t("salon.tonTour") : `${a.entry.rank}. ${a.entry.name}`, a.entry.rank === null ? MY_GHOST_COLOR : GHOST_COLORS[a.slot]!, !!a.entry.robot);
       const g = s.model.group.position;
       const dist = Math.hypot(g.x - eye.x, g.y - eye.y, g.z - eye.z);
       // Hauteur de la ligne de texte : LABEL_PX pixels à l'écran ; masquée tout près (elle cacherait la voiture) et très loin (illisible).

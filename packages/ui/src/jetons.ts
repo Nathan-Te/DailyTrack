@@ -50,6 +50,9 @@ export const COULEURS = {
   "track-livree": "#E8552D",
   "track-livree-texte": "#FF8A5C",
   "track-livree-ombre": "#8E2E14",
+  // Lot TCG9 : le vert « en avance » et le rouge « en retard » de Track (écart au passage, flash, éclat des portiques) : à lui, plus ceux de Tower (`tower-bonus`) ni de Jump (`jump-danger`, réservé aux dangers).
+  "track-avance": "#3FD46A",
+  "track-retard": "#FF5A4F",
   // 3.4 Étiquette Jump
   // Lot K1b : le jaune et la police de l'étiquette Jump sont les valeurs de sa fiche (`config/jeux/jump.json`, via `fiches.generated.ts`) ; leurs NOMS restent ceux de la charte.
   "jump-jaune": ETIQUETTE_JUMP_FOND,

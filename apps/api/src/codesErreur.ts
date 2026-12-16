@@ -40,16 +40,21 @@ export const CODES_ERREUR = {
   game_unavailable: { status: 404, sens: "Interrupteur des jeux (lot P) : ce jeu n'est pas ouvert au public (état `off`, ou `preview` sans la bonne clé d'aperçu dans l'en-tête X-Preview-Key) ; l'envoi ou la lecture est refusé." },
   invalid_cursor: { status: 400, sens: "Portail, nouveautés (lot N2) : `avant` n'est pas au format AAAA-MM-JJ.<n>." },
 
+  // --- Mode CrazyGames (lot CG0) ---------------------------------------------------------------------------
+  cg_token_invalid: { status: 401, sens: "Mode CrazyGames (lot CG0) : jeton du SDK absent (pour un envoi), mal formé, d'une autre signature que celle de CrazyGames ou expiré." },
+  cg_wrong_game: { status: 403, sens: "Mode CrazyGames (lot CG0) : le jeton est valide, mais son `gameId` n'est pas celui du jeu visé (un jeton d'un autre jeu ne donne aucun accès)." },
+
   // --- Jours, circuits et niveaux ----------------------------------------------------------------------------
   invalid_date: { status: 400, sens: "Date illisible (AAAA-MM-JJ attendue)." },
   invalid_view: { status: 400, sens: "Portail, classement du jour : `vue` n'est ni `cumul` ni le dossier d'un jeu qui existe ce jour-là (lot A1)." },
   unknown_day: { status: 404, sens: "Ce jour n'a pas (encore) de circuit ou de niveau : futur, ou avant le premier jour du jeu." },
   day_closed: { status: 409, sens: "Envoi pour un jour dont le classement est figé (jour passé, après la grâce de 10 minutes)." },
+  not_party_of_the_day: { status: 409, sens: "Jeu Party (lot PA1b) : ce jeu n'est pas le jeu Party du jour de la partie (tour de rôle des jeux Party) : seul le jeu du jour a un classement, les autres se jouent librement ; l'envoi est refusé." },
   day_started: { status: 409, sens: "Admin, planning : ce jour a déjà commencé, son circuit ne peut plus être remplacé." },
   too_far: { status: 400, sens: "Admin, planning : jour trop loin dans le futur (plus de PLANNING_HORIZON jours)." },
   invalid_variant: { status: 400, sens: "Admin, planning : variante hors de 0 à MAX_VARIANT." },
   invalid_theme: { status: 400, sens: "Admin, planning : thème inconnu." },
-  circuit_unavailable: { status: 503, sens: "DailyTrack : le générateur n'a pas produit de circuit valide pour ce jour ou cette session du Salon (réessayer plus tard)." },
+  circuit_unavailable: { status: 503, sens: "DailyTrack : le générateur n'a pas produit de circuit valide pour ce jour ou cette session du Salon (réessayer plus tard) ; DailyJump (lot PJ1) : un niveau de la campagne ne s'ouvre pas." },
 
   // --- Envois et rejeu -------------------------------------------------------------------------------------------
   invalid_replay: { status: 400, sens: "Rediffusion manquante ou illisible, d'un autre niveau, ou essai qui ne part pas du départ (DailyJump)." },
@@ -57,6 +62,9 @@ export const CODES_ERREUR = {
   track_mismatch: { status: 409, sens: "DailyTrack : la rediffusion n'est pas celle du circuit de ce jour ou de cette session du Salon." },
   not_finished: { status: 422, sens: "La rediffusion, rejouée par le serveur, n'arrive pas au bout (ligne d'arrivée, fin du niveau)." },
   replay_copy: { status: 409, sens: "DailyTrack et DailyJump, classement du jour (lot R9) : les entrées de la rediffusion sont identiques à celles de l'auteur du niveau ou d'une course déjà classée d'un autre joueur ce jour-là (une copie)." },
+  campaign_ghost_copy: { status: 409, sens: "Campagne de DailyTrack (lot PCG2) et de DailyJump (lot PJ1) : la course ou la partie envoyée a les mêmes commandes qu'un fantôme de médaille (ou, à Track, que la course du pilote du circuit), sur presque tous les pas (ces rediffusions sont publiques : une copie)." },
+  invalid_look: { status: 400, sens: "DailyJump, look (lot JCG7) : le look envoyé n'a pas ses six catégories, ou un objet n'est pas de sa catégorie." },
+  look_locked: { status: 403, sens: "DailyJump, look (lot JCG7) : un objet du look n'est pas gagné (le serveur recalcule ce qui l'est depuis les parties du joueur)." },
   no_ghost: { status: 404, sens: "Pas de fantôme à rendre : personne de classé, pas de temps pour ce joueur, ou personne devant lui." },
   invalid_kind: { status: 400, sens: "DailyTrack : fantôme demandé avec un `kind` autre que first ou ahead." },
 

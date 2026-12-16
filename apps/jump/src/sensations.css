@@ -1,0 +1,197 @@
+/* Lot JCG3 — les calques des sensations (`sensations.ts`, à la demande). Jamais de pointeur, jamais lus par un lecteur d'écran (`aria-hidden`) ; ils bougent sur le temps de l'image. Couleurs : les jetons
+   de la charte (`--dj-*`, `--jump-*`) ; une avance sur le record prend le bleu du Diamant, un retard la terre cuite (le rouge reste celui des dangers : la mort). En pause ou à l'accueil, tout est caché (`body.paused`, `body.home-open`). */
+.fx {
+  position: fixed;
+  z-index: calc(var(--z-hud) + 2);
+  pointer-events: none;
+  contain: layout paint style;
+}
+body.paused .fx,
+body.home-open .fx {
+  visibility: hidden;
+}
+
+/* Le flash du bord de l'écran : un liseré intérieur (jamais un voile plein : le personnage et les dangers restent lisibles). */
+#fx-flash {
+  inset: 0;
+  --fx-bord: 14px;
+  box-shadow: inset 0 0 var(--fx-bord) calc(var(--fx-bord) * 0.7) var(--fx-couleur, var(--dj-ambre));
+}
+#fx-flash.fx--ambre {
+  --fx-couleur: var(--dj-ambre);
+}
+#fx-flash.fx--avance {
+  --fx-couleur: var(--dj-diamant);
+}
+#fx-flash.fx--retard {
+  --fx-couleur: var(--dj-terre);
+}
+#fx-flash.fx--danger {
+  --fx-couleur: var(--jump-danger);
+}
+#fx-flash.fx--blanc {
+  --fx-couleur: var(--dj-papier);
+}
+
+/* Les grands mots : « NOUVEAU RECORD ! », « ARRIVÉE ! » (premier tiers de l'écran : le personnage, au milieu, n'est jamais couvert), l'écart et la série. */
+.fx--mot,
+.fx--ecart,
+#fx-serie {
+  left: 50%;
+  top: 24%;
+  transform: translate(-50%, -50%);
+  max-width: calc(100% - 24px);
+  text-align: center;
+  font-family: var(--jump-police);
+  font-weight: 400;
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--jump-encre);
+  background: var(--jump-jaune);
+  border-width: var(--dj-trait-fort);
+  box-shadow: 4px 4px 0 var(--dj-encre);
+  padding: 6px 22px 3px;
+}
+.fx--mot {
+  font-size: 54px;
+  letter-spacing: 0.5px;
+}
+.fx--mot::after {
+  content: attr(data-temps);
+  display: block;
+  margin-top: 4px;
+  font-size: 22px;
+  letter-spacing: 1px;
+}
+.fx--record {
+  background: var(--dj-ambre);
+}
+.fx--ecart {
+  top: 36%;
+  font-size: 40px;
+  padding: 4px 16px 2px;
+}
+.fx--ecart.fx--avance {
+  background: var(--dj-diamant);
+  color: var(--dj-diamant-texte);
+}
+.fx--ecart.fx--retard {
+  background: var(--dj-terre);
+  color: var(--dj-terre-texte);
+}
+.fx--ecart.fx--ambre {
+  background: var(--jump-papier);
+}
+#fx-serie {
+  top: 46%;
+  font-size: 26px;
+  background: var(--jump-papier);
+}
+
+/* La mort : l'anneau qui s'ouvre et le nom de la cause, posés à l'endroit où l'on est mort (leur position est écrite à chaque image). */
+#fx-anneau {
+  left: 0;
+  top: 0;
+  width: 90px;
+  height: 90px;
+  border: 5px solid var(--jump-danger);
+  border-radius: 50%;
+}
+#fx-marque {
+  left: 0;
+  top: 0;
+  font-family: var(--jump-police);
+  font-size: 30px;
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--dj-papier);
+  text-shadow: var(--jump-ombre-titre);
+}
+
+/* Le décompte, grossi par `sensations.ts` (l'élément du HUD) : le coin droit de la plaque reste sur l'axe. */
+#decompte {
+  transform-origin: 50% 60%;
+}
+
+@media (max-height: 460px) {
+  .fx--mot {
+    font-size: 38px;
+  }
+  .fx--mot::after {
+    font-size: 16px;
+  }
+  .fx--ecart {
+    font-size: 30px;
+  }
+  #fx-serie {
+    font-size: 20px;
+  }
+  #fx-marque {
+    font-size: 22px;
+  }
+}
+
+/* --- ?debug&fx : le panneau de dosage (outil interne de Nathan, monté à la demande par sensationsPanneau.ts) ------------------------------------------- */
+#fx-panneau {
+  position: fixed;
+  z-index: var(--z-outil);
+  right: 10px;
+  top: 10px;
+  width: 300px;
+  max-height: calc(100vh - 56px);
+  overflow: auto;
+  padding: 8px 10px;
+  background: var(--dj-encre);
+  color: var(--dj-papier);
+  border: var(--dj-trait) solid var(--dj-papier);
+  border-radius: var(--dj-rayon-tuile);
+  font-family: var(--dj-police-texte);
+  font-size: var(--dj-taille-12);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  user-select: text;
+  -webkit-user-select: text;
+}
+#fx-panneau .head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+#fx-panneau .head button,
+#fx-panneau .actions button {
+  padding: 5px 8px;
+  border: var(--dj-trait) solid var(--dj-papier);
+  border-radius: var(--dj-rayon-bouton);
+  background: var(--dj-encre);
+  color: var(--dj-papier);
+  font: inherit;
+  cursor: pointer;
+}
+#fx-panneau.folded .body {
+  display: none;
+}
+#fx-panneau .row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0 8px;
+  margin-top: 7px;
+}
+#fx-panneau .row input {
+  grid-column: 1 / 3;
+  width: 100%;
+  margin: 2px 0 0;
+  accent-color: var(--jump-jaune);
+}
+#fx-panneau .row.changed {
+  color: var(--jump-jaune);
+}
+#fx-panneau .status {
+  margin-top: 8px;
+  color: var(--dj-creme-2);
+}
+#fx-panneau .actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}

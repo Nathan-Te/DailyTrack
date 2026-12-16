@@ -25,8 +25,8 @@ import { creerCadre, definirJour } from "./cadre";
 import { actionArrivee, autocollantMedaille, badgeEtEcart, creerArrivee, ligneNouvelleVoiture, ligneRang, tempsEnGrand, typeDeMedaille, type Arrivee } from "./arriveeUi";
 import { buzzAllowed, buzzAmplitude, flatRatio, speedCamera, speedLevel, speedLinesOpacity } from "./speedFeel";
 import { SPEED_FEEL_FACTOR, formatSpeed, loadSettings, qualityPlan, saveSettings, type GameSettings } from "./settings";
-import { dailyTitle, homeHref, lookupSalon, medalWord, wantsHome, withoutHome } from "./homeLogic";
-import { mountHome, type HomeUi } from "./homeUi";
+import { campagneHref, dailyTitle, homeHref, jourHref, lookupSalon, medalWord, tutorielHref, wantsHome, wantsTutoriel, withoutHome } from "./homeLogic";
+import { mountHome, type HomeHost, type HomeUi } from "./homeUi";
 import { mountBoardScreen } from "./boardScreen";
 import { mountSettings, type SettingsTab } from "./settingsUi";
 import { profilHref } from "./profilLien";
@@ -85,6 +85,7 @@ import {
   type Track,
 } from "@cdj/sim";
 import { isRestricted, judgeAddress, sceneDemandee, trialKeysAllowed, withoutRefused } from "./access";
+import { parcoursDailyTrack } from "./parcours";
 import { msUntilNextParisDay, parisDay } from "@cdj/clock";
 import { sharedCircuitEngine, type DailyCircuit } from "./circuitEngine";
 import { archiveDays, disposeArchive, mountArchive, nextTheme, randomSeedHref, themeHref, type ArchiveArgs, type ThumbSource } from "./archive";
@@ -94,7 +95,7 @@ import { appliquerGeneration, lireSuite } from "@cdj/profile";
 import { elementsDeSuite } from "./jeuSuivant";
 import { annonceAutorisee, ecranAnnonce, type EcranAnnonce } from "./annonceEcran";
 import type { PiloteAnnonce } from "./annonceTrack";
-import { DEMO_TODAY } from "./demo";
+import { DEMO_TODAY } from "./demoJour";
 import { NO_PLAN, fetchDayPlan, fetchPlanning, loadDemoPlan, type PlanEntry } from "./planning";
 import { buildFlatArena } from "./arena";
 import { createThumbnailService, type ThumbJob } from "./thumbnails";
@@ -107,15 +108,20 @@ import { createShadow, placeShadow, type CarModel, type WheelPose } from "./carM
 import { VoitureEnJeu } from "./voiture/enJeu";
 import { CHOIX_DEFAUT, choixDeLAdresse, lireChoix, voitureChoisie, voituresNouvelles, type ChoixVoiture } from "./voiture/choix";
 import type { GarageUi } from "./garage";
+import type { ControleCampagne } from "./campagne/modeCampagne";
 import { chargerMateriaux2 } from "./voiture/modeles";
+import { construireFantome } from "./voiture/modele";
+import { PLAN_CIVILE } from "./voiture/modeleCivile";
 import { CarPose } from "./carPose";
 import { predictLanding } from "./landing";
 import { DetecteurBridage } from "@cdj/core/bridage";
 import { Effects, QualityGovernor, type Quality } from "./fx";
+import type { Sensations } from "./sensations";
+import { FOV_MAX, FX_COUPES, FX_DEFAUT, demiTonsCarillon, dosageJoueur, type ReglagesFx } from "./sensationsLogique";
 import { createTelemetry, readTelemetry } from "./telemetry";
 import { formatDelta, formatTime } from "./format";
 import type { Leaderboard } from "./api";
-import { isValidName, normalizeName, setName, getName } from "./identity";
+import { isValidName, normalizeName, setName, getName, getPlayerId } from "./identity";
 import { commandes } from "./commandes";
 import { Controls, isTyping } from "./input";
 import { IMPACT_COOLDOWN_MS, TouchPad, impactFelt, loadTouchSettings, vibrate, wantsTouch, type SteerMode } from "./touch";
@@ -133,6 +139,7 @@ import { listDayBests, loadBest, saveBest, type BestRun } from "./records";
 import { MEDAL_ICON, shareLine, shareUrl, type ShareResult } from "./share";
 import { RunSession } from "./session";
 import { LOOKS, type TrackScene } from "./trackMesh";
+import type { EtatBord } from "./scene/types";
 import { GROUPE_VIE_CIEL, PALIER_DEFAUT, PAS_DU_JEU, PAS_DU_PALIER, brancherComposeur, buildTrackScene, chargerPas, composer, creerReconstructeur, palierBranche, pasVoulus, type Palier } from "./scene/socle";
 import { NIVEAU_DU_CHOIX, QUALITE_KEY, chaineAuChargement, lireMemoire, niveauALAccueil, niveauDeScene, palierAuChargement, passesPermises, postVoulu, type Appareil, type ChoixGraphismes, type MemoireQualite, type NiveauQualite } from "./qualite";
 import type { SerieMesures } from "./qualiteMesure";
@@ -185,11 +192,43 @@ if ((params.has("banc") || params.has("galerie")) && !isRestricted(location.sear
 // `essai` (le circuit écrit à la main des lots 2-3), `pilotage` (le circuit de mise au point de la conduite, lot 7),
 // `surfaces` (lot 8), `largeurs` (lot 12 : les trois largeurs de route et leurs transitions), `vitesse` (lot 15 : portions à plus de 80 m/s), `glace` (lot 16 : ligne droite de glace, virages en roue libre, slalom), `relief` (lot 17 : montées, descentes, deux sauts au-dessus du vide, section surélevée sans rebords), `cuves` (lot 18 : cuve droite, mur latéral, virage en cuve à pleine vitesse puis abordé trop lentement), `air` (lot 19 : dos d'âne, tremplin, long saut, saut vers un virage relevé, chute de trois niveaux, mur latéral quitté en l'air), `figures` (lot 20 : onze figures marquantes de la bibliothèque), `figure` (lot 20 : une seule figure, `&f=<nom>` avec `&v=<variante>` et `&m=1` pour le miroir) et `plat` (le terrain d'essai du lot 1).
 const requested = params.get("scenario");
+// Lot TCG3 : le tutoriel d'arrivée (`?tutoriel`, ou au lancement quand l'option `tutorielAuLancement` est active — le futur build CrazyGames — et qu'il n'a jamais été fait).
+// Un petit circuit fixe, jamais classé, envoyé ni enregistré ; son module (consignes, textes, feuille) est chargé à la demande. Du Jour garde son accueil : l'option y est éteinte.
+// Lot PDJ1 : l'option `parcoursDailyTrack` (`parcours.ts` : recette et aperçus, jamais la production) allume aussi le tutoriel au premier passage d'un joueur nouveau, le menu et la campagne sur Du Jour.
+// (`VITE_PRODUCTION` écrit ici, en clair : l'empaqueteur le remplace par sa valeur et **supprime tout ce que `PARCOURS` commande** — sur le site de production, rien du parcours n'est même présent dans les fichiers.)
+const PARCOURS = (import.meta.env.VITE_PRODUCTION as string | undefined) !== "1" && (import.meta.env.VITE_MENU_PRINCIPAL as string | undefined) !== "1" && parcoursDailyTrack(location.search); // (le build CrazyGames a son menu : rien de celui de Du Jour n'y entre)
+const TUTORIEL_AU_LANCEMENT = (import.meta.env.VITE_TUTORIEL_AU_LANCEMENT as string | undefined) === "1" || PARCOURS;
+// Lot PDJ1 : sur Du Jour (`PARCOURS`) le tutoriel est pour un joueur nouveau seulement (aucune course de Track sur l'appareil) ; sur CrazyGames, comme avant, tant qu'il n'a pas été fait.
+const parcoursMod = PARCOURS ? await import("./menu/parcoursDuJour") : null; // (les textes, le joueur nouveau, la copie de la campagne : un module à part, jamais chargé hors de l'option)
+const tutorielMod = wantsTutoriel(params, TUTORIEL_AU_LANCEMENT, loadSettings().tutoriel || (!!parcoursMod && !parcoursMod.joueurNouveau(gameStorage()))) ? await import("./tutoriel/tutoriel") : null;
+if (tutorielMod) ajouterTextes(tutorielMod.TEXTES_TUTORIEL);
+// Lot TCG4 : la campagne (`?campagne` : son écran ; `?campagne=1-2` : un circuit ; `&debug&ouverte` hors production : tout ouvert). Ses 40 circuits figés, ses fantômes des
+// médailles et ses écrans sont chargés à la demande ; le circuit se calcule dans le fil de travail. Rien n'est envoyé au serveur. L'option `campagne` (le futur build
+// CrazyGames) montre son entrée à l'accueil ; sur Du Jour elle est éteinte et seule l'adresse y mène.
+const CAMPAGNE_OPTION = (import.meta.env.VITE_CAMPAGNE as string | undefined) === "1";
+// Lot TCG10 : le module de la campagne ne porte plus que **la course et l'arrivée** ; `?campagne=1-2` (un circuit) le charge, `?campagne` (sans circuit) ouvre le menu sur le panneau de la campagne.
+const campagneMod = !tutorielMod && /^[1-8]-[1-5]$/.test(params.get("campagne") ?? "") ? await import("./campagne/modeCampagne") : null;
+if (campagneMod) ajouterTextes(campagneMod.TEXTES_CAMPAGNE);
+const campagneOuverte = params.has("debug") && params.has("ouverte") && !isRestricted(location.search);
+// Lot PDJ1 : avec le parcours, la progression de la campagne suit le joueur (copie du serveur sur l'appareil) : relue avant de charger l'écran (court : 1,5 s au plus, hors ligne on garde les records).
+const outilsParcours = { ajouterTextes, base: apiBase, playerId: getPlayerId, stockage: gameStorage() }; // (ce que le module du parcours reçoit : il n'importe rien du premier chargement)
+if (parcoursMod && params.has("campagne")) await parcoursMod.relireCampagne(outilsParcours, 1500).catch(() => false);
+const campagne = campagneMod ? await campagneMod.chargerCampagne(params.get("campagne"), campagneOuverte, gameStorage(), sharedCircuitEngine()).catch(() => null) : null;
+let campagneCtl: ControleCampagne | null = null; // monté plus bas, quand la scène et la pause sont là
+// Lot TCG5 : le menu principal de CrazyGames (option `menuPrincipal`, `VITE_MENU_PRINCIPAL=1`, ou adresse d'essai `?menu`) prend la place de l'accueil ; chargé à la demande, il pose
+// en arrivant la règle des déblocages de CrazyGames (la campagne), avant que la voiture ne soit construite. Du Jour n'en charge rien.
+const menuMod = (import.meta.env.VITE_MENU_PRINCIPAL as string | undefined) === "1" || params.has("menu") || PARCOURS || (params.has("campagne") && !campagne) ? await import("./menu/menu") : null;
+// Lot PDJ1 : sur Du Jour (`PARCOURS`), le menu est celui de Track (textes « Track », Garage qui ajoute la campagne à ses règles) ; `?menu` et le build CrazyGames gardent celui de CrazyGames.
+if (menuMod) {
+  ajouterTextes(menuMod.TEXTES_MENU);
+  if (parcoursMod) parcoursMod.preparer(menuMod, outilsParcours);
+  else menuMod.preparerMenu("crazygames");
+}
 // Revoir le meilleur tour (lot 27b) : `?watch=best` (avec `?day=` ou `?mode=salon`). Mode spectateur, voir plus bas.
 const watchWanted = wantsWatch(params);
 // `?debug&spec=<blocs>` : un circuit écrit à la main (notation de `parseTrack`), pour les tests de navigateur.
 let customTrack: ReturnType<typeof parseTrack> | null = null;
-if (params.has("debug") && params.has("spec")) {
+if (params.has("debug") && params.has("spec") && !tutorielMod && !campagne) {
   try {
     customTrack = parseTrack("test", params.get("spec")!);
   } catch (e) {
@@ -200,26 +239,23 @@ if (params.has("debug") && params.has("spec")) {
 // `?api=demo`). Sans lui, un message clair et le circuit du jour. Un scénario demandé explicitement l'emporte (outils de test).
 let salon: SalonController | null = null;
 let salonNotice = "";
-const wantsSalon = params.get("mode") === "salon" && !customTrack && requested === null;
+const wantsSalon = params.get("mode") === "salon" && !customTrack && requested === null && !tutorielMod && !campagne;
 // Le Salon et le spectateur ne sont pas dans le premier chargement (lot 36) : chargés ici seulement si l'adresse les demande.
 const salonMod = wantsSalon || watchWanted ? await import("./salonBundle") : null;
 if (wantsSalon) {
-  const base = apiBase();
-  if (!base) salonNotice = t("salon.boot.repli", { raison: t("salon.boot.sansServeur") });
-  else {
-    // Lot R9 : `?salonAt=` (la session du Salon à une autre heure : un circuit à venir) est fermé en production.
-    const booted = await salonMod!.bootSalon({ search: location.search, base, startAt: params.has("debug") && !isRestricted(location.search) ? Number(params.get("salonAt")) || null : null, spectator: watchWanted });
-    if (salonMod!.isBootError(booted)) salonNotice = t("salon.boot.repli", { raison: booted.error });
-    else salon = booted;
-  }
+  // Lot R9 : `?salonAt=` (la session du Salon à une autre heure : un circuit à venir) est fermé en production. Lot T-SR : sans serveur (`base` nulle) `bootSalon` répond lui-même « a besoin du
+  // serveur », sauf à l'essai court (`?salonMinutes=`, hors production : la démonstration).
+  const booted = await salonMod!.bootSalon({ search: location.search, base: apiBase(), startAt: params.has("debug") && !isRestricted(location.search) ? Number(params.get("salonAt")) || null : null, spectator: watchWanted });
+  if (salonMod!.isBootError(booted)) salonNotice = t("salon.boot.repli", { raison: booted.error });
+  else salon = booted;
 }
 // Les circuits des scénarios d'essai (lot 36) : chargés seulement quand l'adresse en demande un (`?scenario=…`), pas dans le premier chargement.
-const scenarios = !customTrack && !salon && requested !== null ? await import("./scenarios") : null;
+const scenarios = !customTrack && !salon && !tutorielMod && !campagne && requested !== null ? await import("./scenarios") : null;
 // `?scenario=figure&f=<nom>` : une seule figure (lot 20) ; lot 49 : `?scenario=figure-<nom>`. Un nom inconnu, ou une variante impossible, ramène au circuit d'essai.
 const figureName = scenarios ? scenarios.figureDemandee(requested, params) : null;
 const figureTrack = scenarios && figureName !== null ? scenarios.scenarioTrack(requested!, params) : null;
 if (scenarios) ajouterTextes(scenarios.TEXTES_FIGURES); // lot 49 : la page des nouvelles figures et leurs titres (fr + en)
-const scenario: string = salon ? "salon" : customTrack ? "essai" : figureName !== null ? (figureTrack ? "figure" : "essai") : scenarios && (scenarios.SCENARIOS as readonly string[]).includes(requested!) ? requested! : "jour";
+const scenario: string = tutorielMod ? "tutoriel" : campagne ? "campagne" : salon ? "salon" : customTrack ? "essai" : figureName !== null ? (figureTrack ? "figure" : "essai") : scenarios && (scenarios.SCENARIOS as readonly string[]).includes(requested!) ? requested! : "jour";
 // `?today=AAAA-MM-JJ` (avec `?debug`) simule une autre date du jour : pour tester les archives.
 // Production (lot 31) : outils d'essai coupés, aucun circuit à venir (voir `access.ts`).
 const restricted = isRestricted(location.search);
@@ -291,7 +327,7 @@ definirJour(daily?.day ?? todayParis, daily?.number); // la date et le numéro d
 // Accueil (lot 29) : au chargement, sauf lien direct (`?seed=`, `?day=`, `?scenario=`, `?mode=`, `?watch=`, `?demo`, `?debug`…) ; `?home=1` le force.
 // Il ne s'affiche que sur le circuit d'aujourd'hui, jamais sur un scénario, un essai, le Salon ou une rediffusion.
 const homeAllowed = !!daily && daily.day === todayParis && (seedParam === null || seedDay === null) && !trial && !salon && !watchWanted && !customTrack && !params.has("demo");
-let homeOpen = homeAllowed && wantsHome(params);
+let homeOpen = homeAllowed && (wantsHome(params) || (!!menuMod && params.has("campagne") && !campagne)); // lot TCG10 : `?campagne` sans circuit (ou fermé) : le menu, ouvert sur le panneau de la campagne
 if (params.has("home")) {
   try {
     history.replaceState(null, "", withoutHome(location.search)); // l'accueil forcé une fois ne doit pas coller aux liens suivants
@@ -299,7 +335,7 @@ if (params.has("home")) {
     /* tant pis : l'adresse garde home= */
   }
 }
-let track: Track | null = salon ? salon.circuit.track : scenario === "plat" ? null : daily ? daily.track : customTrack ?? (scenario === "figure" ? figureTrack! : scenarios!.scenarioTrack(scenario, params)!);
+let track: Track | null = tutorielMod ? tutorielMod.createTutorielTrack() : campagne ? campagne.track : salon ? salon.circuit.track : scenario === "plat" ? null : daily ? daily.track : customTrack ?? (scenario === "figure" ? figureTrack! : scenarios!.scenarioTrack(scenario, params)!);
 // Réglages de la voiture : ceux du classement, sauf avec le panneau `?debug&tune` (courses alors jamais classées).
 const tuning = params.has("debug") && params.has("tune");
 // L'outil de réglage (`?debug&tune`, interne) n'est chargé que s'il est demandé : il ne pèse pas sur le premier chargement (lot I4, budget).
@@ -335,6 +371,7 @@ PAS_DU_JEU.finition = () => import("./scene/finitionJeu");
 PAS_DU_JEU.vie = () => import("./scene/vieJeu");
 PAS_DU_JEU.ciel = () => import("./scene/cielJeu");
 PAS_DU_JEU.ombres = () => import("./scene/ombres3");
+PAS_DU_JEU.bord = () => import("./scene/bordJeu"); // lot TCG2 : le bord de route vivant (paliers 2 et 3)
 // Lot 47 : le post-traitement du palier 3 (halo, étalonnage, FXAA ; ordinateur seulement, jamais sans demi-flottants) : un module à la demande, demandé avec le palier 3
 // là où les passes plein écran sont permises (`passesPermises`) et nulle part ailleurs ; `?reglages=3-post` (recette et aperçus) le coupe.
 let moduleCible: typeof import("./scene/postJeu") | null = null;
@@ -402,6 +439,7 @@ function lireMemoireQualite(): MemoireQualite | null {
 }
 // Lot 44 : au Salon, le décompte part dès le chargement (il n'y a pas d'accueil où le décor arriverait) : le décor de la session est attendu un instant (un
 // petit morceau, souvent déjà en cache), pour que la première scène l'ait ; trop lent, elle se construit sans lui et il s'ajoutera à la prochaine arrivée.
+if (campagne) await Promise.race([chargerDecor(campagne.palette).catch(() => undefined), new Promise((r) => setTimeout(r, 1500))]);
 if (salon) await Promise.race([chargerDecor(salon.circuit.palette).catch(() => undefined), new Promise((r) => setTimeout(r, 1500))]);
 /** Les textes peints sur la scène (bandeaux des portiques), dans la langue du joueur ; les parties coupées par l'adresse. */
 /** Lot 58 : les noms des blocs à effet (indice : le code `FX_…` de la simulation), sur leurs portiques et dans le HUD. */
@@ -416,8 +454,10 @@ const premierPalier: Palier = palierBranche(palierDepart) && pasDepartCharges ? 
 const premierPlus = premierPalier === palierDepart ? plusDepart : [];
 let constructionMs = 0;
 /** La palette d'un scénario d'essai : celle de la Campagne pour l'herbe de course (lot 48 : on la voit contre son décor), celle du thème d'une figure qui lui est propre (lot 49), le désert sinon. */
-const paletteEssai: PaletteName = scenario === "herbe" ? "campagne" : (scenarios?.figurePalette(figureName) ?? "desert"); // lot 49 : une figure propre à un thème, sur sa palette
-let view = track ? composerOuDefaut(track, salon?.circuit.palette ?? daily?.palette ?? paletteEssai, premierPalier, premierPlus) : buildFlatArena();
+const paletteEssai: PaletteName = campagne ? campagne.palette : scenario === "tutoriel" ? "stade" : scenario === "herbe" ? "campagne" : (scenarios?.figurePalette(figureName) ?? "desert"); // lot 49 : une figure propre à un thème, sur sa palette
+// Lot TCG9 : le menu de CrazyGames est posé sur un décor fixe, clair et de jour (le stade en plein soleil, aucun phare : la nuit, l'écran était presque noir et le cône des phares débordait), quel que soit le thème du circuit du jour ; la course reprend le décor de son circuit (`sceneDe`).
+const paletteDepart: PaletteName | null = menuMod && homeOpen && daily && track === daily.track ? "stade" : null;
+let view = track ? composerOuDefaut(track, paletteDepart ?? salon?.circuit.palette ?? daily?.palette ?? paletteEssai, premierPalier, premierPlus) : buildFlatArena();
 /** Compose la scène au palier voulu (et ses pas en plus) ; si ce palier ou un pas n'a pas pu se brancher (module pas chargé), au palier par défaut. */
 function composerOuDefaut(t0: Track, palette: PaletteName, palier: Palier, plus: readonly string[] = []) {
   const debut = performance.now();
@@ -524,7 +564,7 @@ const bridage = new DetecteurBridage();
 let travailImage: number | null = null;
 effects.particlesOn = settings.particles;
 effects.skidMarksOn = settings.skids;
-let shakeScale = params.get("shake") === "0" || !settings.shake ? 0 : 1;
+let shakeScale = params.get("shake") === "0" || !settings.shake || settings.reduire ? 0 : 1;
 /** Intensité de la sensation de vitesse (champ de vision, lignes, vibration) : 0 à 1,5. */
 let feel = SPEED_FEEL_FACTOR[settings.speedFeel];
 const demo = params.has("demo");
@@ -552,7 +592,11 @@ let shake = 0;
 let lastKerbBuzz = 0;
 let lastGround = 0;
 let fovKick = 0;
-let flash = 0;
+/** Lot TCG1 : le ralenti de l'arrivée — son âge en secondes (temps réel), `-1` sans ralenti ; `ralentiCap` : le cap de la caméra quand il commence. */
+let ralenti = -1;
+let ralentiCap = 0;
+/** Lot TCG1 : turbo (plaque ou super turbo) à l'image d'avant : un turbo qui commence donne un coup de champ de vision. */
+let turboVu = 0;
 /** Chute en cours (voile sombre qui monte, caméra qui ne suit plus la voiture vers le bas) et opacité du voile. */
 let wasFalling = false;
 let fallVeil = 0;
@@ -608,6 +652,51 @@ function syncCalqueHud(live: boolean) {
   document.body.classList.toggle("en-course", live);
 }
 const hudSplits = $("splits");
+// Lot TCG1 — les sensations de course (sensations.ts) : grand décompte, portiques qui s'allument et éclatent, écart en grand, série, flash coloré, coup de champ de
+// vision, flou du super turbo, ralenti de l'arrivée. Présentation seule. `?debug&fx` : le panneau de dosage (à la demande) ; `?fx=off` coupe les effets visibles.
+// Le dosage (`fx`) est ici, au premier chargement ; les effets visibles (`sensations`) arrivent par un seul `import()` au démarrage (budget `track.horsThree`) :
+// avant leur arrivée, rien ne se voit de plus (l'annonce du décompte reste l'ancienne), rien n'attend.
+let sensations: Sensations | undefined;
+let fxBase: ReglagesFx = params.get("fx") === "off" ? { ...FX_COUPES } : { ...FX_DEFAUT };
+let fx = dosageJoueur(fxBase, settings.reduire);
+const etatBord: EtatBord = { x: 0, y: 0, z: 0, auSol: true, intensite: 1, densite: 1, clignote: true };
+function doserFx(base: ReglagesFx) {
+  fxBase = base;
+  fx = dosageJoueur(base, settings.reduire);
+  sensations?.doser(base, settings.reduire);
+}
+void import("./sensations").then((m) => {
+  sensations = new m.Sensations(view.scene, hudFlash, hudSplits);
+  sensations.doser(fxBase, settings.reduire);
+});
+const panneauFx = params.has("debug") && params.has("fx") && params.get("fx") !== "off";
+if (panneauFx) void import("./sensationsPanneau").then((m) => m.monterPanneauFx($("tune-fx"), doserFx));
+/** Le ralenti de l'arrivée : jamais sous les outils de test (`?debug`, sauf avec le panneau), qui enchaînent les arrivées. */
+const ralentiPermis = !params.has("debug") || panneauFx;
+function finRalenti() {
+  if (ralenti < 0) return;
+  ralenti = -1;
+  document.body.classList.remove("ralenti");
+  // L'écran d'arrivée attendait, caché : son action principale reprend le focus (le clavier la retrouve).
+  if (!hudFinish.hidden && !hudFinish.contains(document.activeElement)) hudFinish.querySelector<HTMLElement>("button.restart, button")?.focus({ preventScroll: true });
+}
+// Toute touche ou tout toucher coupe le ralenti (la touche garde son effet : « Recommencer » reste instantané).
+for (const type of ["keydown", "pointerdown"]) window.addEventListener(type, finRalenti, { capture: true, passive: true });
+/** Arrivée : confettis, fumigènes du portique, la foule (`medaille` : 0 sans médaille, 1 bronze … 4 diamant). */
+function feuArrivee(medaille: number) {
+  const r = fx;
+  // La réserve de particules est un anneau de 420 (fx.ts) : au plus ≈ 360 ici (dosage par défaut), la gerbe de la voiture en dernier (elle ne se fait pas écraser).
+  const g = track?.gates[track.gates.length - 1];
+  if (g?.kind === "finish") {
+    const w = g.halfWidth + 2.2;
+    effects.fumigene(g.x - g.fz * w, g.y, g.z + g.fx * w, 0.91, 0.33, 0.18, r.fumigenes); // l'orange de la livrée d'un côté, l'ambre de l'autre
+    effects.fumigene(g.x + g.fz * w, g.y, g.z - g.fx * w, 0.95, 0.71, 0.27, r.fumigenes);
+    // Le portique crache : un jet de confettis du haut de chaque pilier.
+    for (const s of [-1, 1]) effects.confetti(g.x - s * g.fz * (w - 1.5), g.y, g.z + s * g.fx * (w - 1.5), r.confettis * 0.25, 6, true);
+  }
+  effects.confetti(car.x, car.y, car.z, r.confettis * 0.5, 0.5, true, car.vx * 0.6, car.vz * 0.6); // une gerbe qui accompagne la voiture (vue de la caméra basse du ralenti)
+  gameAudio.play("foule", medaille);
+}
 const hudBanner = $("banner");
 const hudFinish = $("finish");
 /** L'écran d'arrivée du circuit du jour : posé sur la scène (lot I4b), l'étiquette Track (arriveeUi.ts). */
@@ -642,6 +731,8 @@ function renderHudTitle() {
     const notices = metaNotices();
     const base = daily.number >= 1 ? t("course.meta.jour", { numero: fNumero(daily.number), date: fDateCourte(daily.day), theme: nomTheme(daily.theme) }) : t("course.meta.sansNumero", { date: fDateCourte(daily.day), theme: nomTheme(daily.theme) });
     text = notices.length ? `${base} (${notices.join(", ")})` : base;
+  } else if (campagne) {
+    text = t("campagne.meta", { circuit: campagne.nom, theme: nomTheme(campagne.theme) });
   } else if (track) {
     text = scenario === "figure" ? t("course.scenario.figure", { nom: scenarios!.figureLabel(figureName, t) }) : t(`course.scenario.${scenario === "bas-cotes" ? "basCotes" : scenario}`);
   }
@@ -696,7 +787,7 @@ function renderObjective() {
   // Lot I7 : la caméra (celle de la touche C et de la pause, même fonction) et le plein écran restent en vue, à droite de la pause.
   bouton("btn-camera", icone("camera", { taille: 20 }), "course.camera.proche", () => cycleCamera(), false);
   $("btn-camera").removeAttribute("data-t-aria-label"); // son nom lu porte la caméra courante : `syncCameraButton`
-  menu.append(boutonPleinEcran({ t, id: "btn-fullscreen", classe: ["plaque", "plaque--bouton"], avantAide: () => setPaused(true) })); // lot 53 : sur iPhone il ouvre l'aide : la course se met en pause
+  menu.append(boutonPleinEcran({ t, id: "btn-fullscreen", classe: ["plaque", "plaque--bouton"], avantAide: () => setPaused(true), orientation: "paysage" })); // lot 53 : sur iPhone il ouvre l'aide : la course se met en pause
   appliquerTextes(menu);
 })();
 onLangue(majPleinEcran);
@@ -871,7 +962,7 @@ function renderPause() {
   ghostBtn.hidden = !track;
   syncSoundButton();
 }
-let best: BestRun | null = track && !salon ? loadBest(track.id) : null;
+let best: BestRun | null = track && !salon && !tutorielMod ? loadBest(track.id) : null; // le tutoriel n'a jamais de record
 // Fantôme affiché : son record par défaut (`G` pour passer au premier, au joueur devant, ou à aucun).
 let ghostMode: GhostMode = params.get("ghost") === "off" || settings.ghost === "none" ? "off" : "mine";
 let ghostSource: BestRun | null = ghostMode === "mine" ? best : null;
@@ -905,9 +996,11 @@ let lastRespawns = 0;
 // --- Écrans : accueil, réglages, aide, pause (lot 29) --------------------------------------------------------------------------
 // Tout ce qui suit est de la présentation : rien ici ne touche à la simulation (les mêmes commandes, les mêmes rediffusions).
 let settingsPanel: ReturnType<typeof mountSettings> | null = null;
-const howto = mountHowto(document.body, touchMode ? "touch" : "keyboard", { onSeen: () => markHowtoSeen() });
+/** Lot TCG3 : « Essayer le tutoriel » (« Comment jouer ») et « Rejouer le tutoriel » (Réglages) ouvrent `?tutoriel` ; ni dans le Salon ni en spectateur. */
+const ouvrirTutoriel = !salon && !watchWanted ? () => location.assign(tutorielHref(location.search)) : undefined;
+const howto = mountHowto(document.body, touchMode ? "touch" : "keyboard", { onSeen: () => markHowtoSeen(), essayerTutoriel: ouvrirTutoriel });
 /** L'aide s'ouvre d'elle-même à la première visite ; pas pour les liens de test (`?debug`, sauf `?howto=1`). */
-const autoHowto = !howtoSeen() && (!params.has("debug") || params.get("howto") === "1");
+const autoHowto = !tutorielMod && !howtoSeen() && (!params.has("debug") || params.get("howto") === "1"); // lot PDJ1 : le tutoriel d'un joueur nouveau tient lieu d'aide : « Comment jouer » ne s'ouvre pas par-dessus
 const needsHowto = () => autoHowto && !howtoSeen();
 
 /** Applique un changement de réglage tout de suite (qualité, effets, secousses, sensation de vitesse, ombres, classement…), puis le mémorise. */
@@ -923,7 +1016,8 @@ function applySettings(patch: Partial<GameSettings> = {}) {
   syncSceneQuality();
   effects.particlesOn = settings.particles;
   effects.skidMarksOn = settings.skids;
-  shakeScale = params.get("shake") === "0" || !settings.shake ? 0 : 1;
+  shakeScale = params.get("shake") === "0" || !settings.shake || settings.reduire ? 0 : 1;
+  doserFx(fxBase);
   feel = SPEED_FEEL_FACTOR[settings.speedFeel];
   document.body.classList.toggle("no-splits", !settings.splits);
   syncBoardFold();
@@ -967,18 +1061,77 @@ settingsPanel = mountSettings(document.body, {
   touch: touchPad ? { pad: touchPad, changed: () => touchUi?.refresh() } : null,
   graphismes: () => ({ bride: bridage.bride, enAttente: graphismesEnAttente, niveau: ({ P1: 1, P2: 2, P3: 3 } as Record<string, NiveauQualite>)[reconstructeur.palier()] ?? null, trop: !!memoireQualite?.trop }),
   openHowto: () => howto.open(),
+  rejouerTutoriel: ouvrirTutoriel,
 });
+// Lot TCG3 : le tutoriel d'arrivée — ses consignes, posées sur la course (le module est déjà chargé : `tutorielMod`). Rien n'est classé ni enregistré ;
+// seul le réglage gardé `tutoriel` (fini ou passé) est écrit, pour ne pas le relancer au lancement.
+function tutorielFait(): void {
+  if (settings.tutoriel) return;
+  settings.tutoriel = true;
+  saveSettings(settings);
+}
+const tuto = tutorielMod
+  ? tutorielMod.monterTutoriel({
+      el: makeEl,
+      t,
+      onLangue,
+      langue: langueCourante,
+      commandes,
+      icone: (nom) => icone(nom),
+      tactile: touchMode,
+      ding: () => gameAudio.play("ding"),
+      passer: () => {
+        tutorielFait();
+        location.assign(homeHref(location.search)); // « Passer le tutoriel » : l'accueil de Track (dans le build CrazyGames : son menu, plus tard)
+      },
+      actif: () => !isFrozen() && phase !== "finished",
+    })
+  : null;
+// Lot TCG4 : la campagne — son écran, les fantômes des médailles, la liste des cibles, son arrivée (le module est déjà chargé : `campagneMod`).
+if (campagne && campagneMod) {
+  campagneCtl = campagneMod.monterCampagne(
+    {
+      el: elDuSocle,
+      t,
+      onLangue,
+      creerCadre,
+      fTemps,
+      fEcart,
+      // Lot PCG2 : le classement des circuits de la campagne passe par `online` (sans serveur ni démonstration, la course reste locale) ; le module en tire ce qu'il lui faut.
+      online,
+      langue: { fRang, fNombre, erreur: messageErreur, ajouterTextes, traducteur: traducteurDuSocle },
+      nomTheme,
+      nomMedaille: (m) => nomMedaille(traducteurDuSocle(), typeDeMedaille(m)),
+      stockage: gameStorage(),
+      toutOuvert: campagneOuverte,
+      aller: (place, carte) => location.assign(campagneHref(location.search, place, carte)),
+      son: () => gameAudio.play("depasse"),
+      fantomesVoulus: () => settings.fantomesMedailles,
+      basculerFantomes: () => applySettings({ fantomesMedailles: !settings.fantomesMedailles }),
+      cibles: $("medals"),
+      actionsPause: $("pause-sound").parentElement,
+      avant: $("pause-sound"),
+      outils: { pose: () => new CarPose(), modele: (c) => construireFantome(PLAN_CIVILE, c) },
+    },
+    campagne,
+  );
+  view.scene.add(campagneCtl.fantomes);
+  campagneCtl.depart(best?.ms ?? null);
+}
 // Lot 49 : la page des nouvelles figures (`?scenario=figures`), posée sur le tour des figures ; ouverte au chargement, le jeu est gelé tant qu'elle l'est.
 const pageFigures = (scenario === "figures" || scenario === "sauts" || scenario === "blocs") && scenarios ? scenarios.pageFigures({ el: elDuSocle, creerCadre, t, onLangue }, location.search, scenario) : null;
 // Lot 41 : le Garage, chargé à la demande (`import()` : son code, sa feuille, ses textes) ; ouvert depuis l'accueil, la pause ou l'arrivée.
 let garageUi: GarageUi | null = null;
+/** Les outils du jeu prêtés au Garage et au menu (lot TCG5), et ce qu'ils montrent : la voiture, la caméra, la toile, la scène. */
+const outilsJeu = { el: elDuSocle, creerCadre, t, onLangue, ajouterTextes, icone: iconeDeTraces, moteur: sharedRenderer, liberer: releaseThumbnailRenderer, fTemps, online };
+const plateau = { voiture: garage, camera, toile: renderer.domElement };
 const garageOuvert = () => !!garageUi?.estOuvert();
 async function ouvrirGarage(voir?: string) {
   try {
     garageUi ??= (await import("./garage")).monterGarage({
-      outils: { el: elDuSocle, creerCadre, t, onLangue, ajouterTextes, icone: iconeDeTraces, moteur: sharedRenderer, liberer: releaseThumbnailRenderer },
+      outils: outilsJeu,
+      ...plateau,
       demo: online.demo,
-      voiture: garage,
       // Lot 51 : le choix de voiture du serveur arrive avec les déblocages ; l'appareil s'y recale avant que le Garage ne relise sa voiture.
       statut: () => {
         const p = online.profileApi?.garage?.(online.playerId);
@@ -990,7 +1143,6 @@ async function ouvrirGarage(voir?: string) {
           : null;
       },
       envoyer: () => void import("./voiture/synchro").then((m) => m.envoyerChoix(online.profileApi, online.playerId)).then((change) => change && garage.relire()).catch(() => undefined),
-      camera, toile: renderer.domElement, scene: view.scene,
       ferme: () => homeUi.refresh(),
     });
     garageUi.ouvrir(voir);
@@ -1022,7 +1174,7 @@ $("pause-ghost").addEventListener("click", () => {
 });
 $("pause-sound").addEventListener("click", () => gameAudio.mute());
 // Lot I7 : le plein écran de la pause est le bouton du socle, en texte (même logique que celui du HUD et de l'accueil).
-$("pause-fullscreen").replaceWith(boutonPleinEcran({ t, id: "pause-fullscreen", classe: ["dj-bouton", "dj-bouton--secondaire"], texte: true }));
+$("pause-fullscreen").replaceWith(boutonPleinEcran({ t, id: "pause-fullscreen", classe: ["dj-bouton", "dj-bouton--secondaire"], texte: true, orientation: "paysage" }));
 $("pause-respawn").addEventListener("click", () => {
   setPaused(false);
   controls.requestRespawn();
@@ -1060,6 +1212,7 @@ function leaveToHome() {
   showPauseConfirm(false);
   startAttempt(); // la voiture revient au départ, le décompte attendra le bouton « Circuit du jour »
   homeOpen = true;
+  sceneDe("stade");
   syncMusique();
   garage.relire(); // le choix de voiture (Garage) est relu à l'accueil
   syncSceneQuality();
@@ -1069,6 +1222,7 @@ function leaveToHome() {
 
 function playDaily() {
   homeOpen = false;
+  sceneDe(daily?.palette);
   syncMusique();
   syncSceneQuality();
   homeUi.close();
@@ -1095,7 +1249,7 @@ async function fetchBoard(limit: number) {
 const homeLeaderboard = (limit: number) => fetchBoard(limit);
 const noBoardReason = apiBase() === null ? "sans_serveur" : "hors_ligne";
 
-const homeUi: HomeUi = mountHome($("home"), {
+const hoteAccueil: HomeHost = {
   daily: {
     get number() {
       return daily?.number ?? 0;
@@ -1128,6 +1282,7 @@ const homeUi: HomeUi = mountHome($("home"), {
   touch: touchMode,
   playDaily,
   playSalon,
+  playCampagne: CAMPAGNE_OPTION || menuMod ? (place) => location.assign(campagneHref(location.search, place ?? null)) : undefined,
   watchBest: () => location.assign(watchHref(location.search)),
   openArchive: () => openArchive(),
   openSettings: () => openSettings(),
@@ -1137,7 +1292,8 @@ const homeUi: HomeUi = mountHome($("home"), {
   garageNouveau: () => voituresNouvelles().length > 0,
   ghost: () => (track && daily ? { nom: ghostText(ghostTag) } : null),
   cycleGhost: () => cycleGhost(),
-});
+};
+const homeUi: HomeUi = menuMod ? menuMod.monterMenu(hoteAccueil, { outils: outilsJeu, ...plateau }) : mountHome($("home"), hoteAccueil);
 // Le classement du jour en pleine page (lot I4) : ouvert depuis l'accueil, fermé par « ‹ TRACK » ou Échap.
 const boardScreen = mountBoardScreen({
   daily: {
@@ -1331,6 +1487,7 @@ function startAttempt(force = false) {
   if (track) {
     session = new RunSession(track, ghostSource, carParams);
     ghostField?.restart(track); // Salon : les fantômes des autres repartent avec toi
+    campagneCtl?.depart(best?.ms ?? null); // lot TCG4 : les fantômes des médailles repartent (sans ceux des médailles déjà gagnées)
     voitureDuFantome(session.ghost && ghostSource ? ghostSource.voiture : undefined); // lot 51 : la voiture de sa course
     activeGhost = session.ghost && ghostSource ? { tag: ghostTag, ms: ghostSource.ms } : ghostMode === "selection" ? { tag: ghostTag, ms: null } : null; // lot 55 : « vs ma sélection · 3 »
     pendingGhost = null;
@@ -1362,6 +1519,9 @@ function startAttempt(force = false) {
   lastRespawns = 0;
   snapCamera = true;
   effects.reset();
+  sensations?.reset();
+  finRalenti(); // « Recommencer » coupe le ralenti : aucun ralenti quand on recommence
+  turboVu = 0;
   lastCountdown = 0;
   idleHintShown = false;
   shake = 0;
@@ -1781,7 +1941,7 @@ function finishSalonRun() {
   });
   document.body.classList.add("finished");
   showBanner(t("salon.arrivee.titre"), 2.5);
-  effects.confetti(car.x, car.y, car.z);
+  feuArrivee(0);
   view.arrivee?.(performance.now() / 1000); // lot 46 : les confettis du Stade (palier 3, pas « vie »), sur le temps d'affichage
   gameAudio.play("finish");
 }
@@ -1795,6 +1955,7 @@ function arrivalSubtitle(): string {
 function finishRun() {
   if (watch) return finishWatch();
   if (salon) return finishSalonRun();
+  if (tuto) return finirTutoriel();
   if (!race || !track || !session) return;
   phase = "finished";
   const ms = race.finishMs;
@@ -1802,54 +1963,113 @@ function finishRun() {
   const counted = !tunedRun && !demo && !voitureEssai; // la démo et la voiture d'essai (`?voiture=`) ne sont jamais enregistrées
   const isRecord = counted && (!best || ms < best.ms);
   const previousBest = best;
+  const seuils = daily?.medals ?? campagne?.entree.medailles; // lot TCG4 : les médailles figées d'un circuit de la campagne
   if (isRecord) {
     // Lot 51 : la voiture avec laquelle ce temps est fait (celle qu'on voit) part avec le record : au fantôme « ton record », à l'envoi et sur les autres appareils.
-    best = { ms, splits: [...race.splits], replay: encodeReplay(session.toReplay()), simVersion: SIM_VERSION, medal: daily ? medalFor(ms, daily.medals) : null, voiture: garage.affichee };
+    best = { ms, splits: [...race.splits], replay: encodeReplay(session.toReplay()), simVersion: SIM_VERSION, medal: seuils ? medalFor(ms, seuils) : null, voiture: garage.affichee };
     saveBest(track.id, best);
     if (ghostMode === "mine") ghostSource = best; // le prochain fantôme sera ce nouveau record
     renderObjective();
   }
-  const zones = arrivee.ouvrir({ sousTitre: arrivalSubtitle() });
+  const zones = arrivee.ouvrir({ sousTitre: campagneCtl?.titre() ?? arrivalSubtitle() });
   document.body.classList.add("finished");
   // Le résultat : le temps en grand, puis le badge de record et l'écart (réglages modifiés : rien n'est enregistré).
   zones.resultat.append(tempsEnGrand(ms));
   if (!counted) zones.resultat.append(badgeEtEcart({ texte: t(voitureEssai && !tunedRun ? "arrivee.voitureEssai" : "arrivee.reglagesModifies") }));
-  else if (isRecord) zones.resultat.append(badgeEtEcart(previousBest ? { badge: t("arrivee.recordNouveau"), ton: "ok", ecartMs: ms - previousBest.ms } : { badge: t("arrivee.premierTemps"), ton: "ok" }));
-  else zones.resultat.append(badgeEtEcart({ texte: t("arrivee.recordActuel", { temps: fTemps(best!.ms) }), ecartMs: ms - best!.ms }));
-  zones.resultat.append(makeEl("div", "note", race.respawns > 0 ? t("arrivee.reprises", { n: race.respawns }) : t("arrivee.sansReprise")));
-  if (daily) zones.medaille.append(autocollantMedaille({ medal: medalFor(ms, daily.medals), bronzeMs: daily.medals.bronze, authorMs: daily.medals.author, ms }));
-  else zones.medaille.hidden = true;
-  const onlineBox = zones.classement;
-  const showOnline = online.enabled && counted;
-  // Sans classement, on le dit : la course n'est pas perdue, elle n'est simplement pas envoyée.
-  if (counted && !online.enabled) onlineBox.append(Object.assign(document.createElement("div"), { className: "status", textContent: apiBase() === null ? t("arrivee.sansServeur") : t("arrivee.horsLigne") }));
-  else if (!counted) zones.classement.hidden = true;
-  // Ligne à partager (circuits du jour) et boutons : tout est cliquable, pour le tactile.
-  shareEl = daily ? zones.partage : null;
-  updateShareLine();
-  if (!(shareEl && best)) zones.partage.hidden = true;
-  // Les actions : Recourir (livrée), Revoir le tour, Partager / Copier, Accueil de Track (les archives sont à l'accueil et dans la pause).
-  actionArrivee(zones, { texte: t("arrivee.recourir"), principal: true, classe: "restart", onClick: () => startAttempt() });
-  actionArrivee(zones, { texte: t("arrivee.revoir"), ariaLabel: t("arrivee.revoir.aria"), id: "finish-watch", onClick: () => location.assign(watchHref(location.search)) });
-  if (daily) {
-    // Lot 33 : « Copier » (le message et le lien) partout ; la feuille de partage du système seulement sur téléphone.
-    if (canNativeShare()) actionArrivee(zones, { texte: t("partage.partager"), onClick: async () => void (currentShare() && (await nativeShare({ text: shareLine(currentShare()!), url: shareLink() }))) });
-    actionArrivee(zones, { texte: t("partage.copier"), id: "finish-copy", onClick: async (b) => void (currentShare() && (await copyShare(b, shareLine(currentShare()!), shareLink()))) });
+  // Lot TCG4 : l'arrivée de la campagne (la médaille qui tombe, « Nouveau record ! », Suivant / Rejouer / Menu), sans partage. Lot PCG2 : la course part au classement du circuit quand le joueur a un compte.
+  if (campagneCtl) {
+    campagneCtl.arrivee({ zones, ms, ancienMs: previousBest?.ms ?? null, compte: counted, rejouer: () => startAttempt(), replay: counted && best?.replay });
+  } else {
+    if (isRecord) zones.resultat.append(badgeEtEcart(previousBest ? { badge: t("arrivee.recordNouveau"), ton: "ok", ecartMs: ms - previousBest.ms } : { badge: t("arrivee.premierTemps"), ton: "ok" }));
+    else if (counted) zones.resultat.append(badgeEtEcart({ texte: t("arrivee.recordActuel", { temps: fTemps(best!.ms) }), ecartMs: ms - best!.ms }));
+    zones.resultat.append(makeEl("div", "note", race.respawns > 0 ? t("arrivee.reprises", { n: race.respawns }) : t("arrivee.sansReprise")));
+    if (daily) zones.medaille.append(autocollantMedaille({ medal: medalFor(ms, daily.medals), bronzeMs: daily.medals.bronze, authorMs: daily.medals.author, ms }));
+    else zones.medaille.hidden = true;
+    const onlineBox = zones.classement;
+    const showOnline = online.enabled && counted;
+    // Sans classement, on le dit : la course n'est pas perdue, elle n'est simplement pas envoyée.
+    if (counted && !online.enabled) onlineBox.append(Object.assign(document.createElement("div"), { className: "status", textContent: apiBase() === null ? t("arrivee.sansServeur") : t("arrivee.horsLigne") }));
+    else if (!counted) zones.classement.hidden = true;
+    // Ligne à partager (circuits du jour) et boutons : tout est cliquable, pour le tactile.
+    shareEl = daily ? zones.partage : null;
+    updateShareLine();
+    if (!(shareEl && best)) zones.partage.hidden = true;
+    // Les actions : Recourir (livrée), Revoir le tour, Partager / Copier, Accueil de Track (les archives sont à l'accueil et dans la pause).
+    actionArrivee(zones, { texte: t("arrivee.recourir"), principal: true, classe: "restart", onClick: () => startAttempt() });
+    actionArrivee(zones, { texte: t("arrivee.revoir"), ariaLabel: t("arrivee.revoir.aria"), id: "finish-watch", onClick: () => location.assign(watchHref(location.search)) });
+    if (daily) {
+      // Lot 33 : « Copier » (le message et le lien) partout ; la feuille de partage du système seulement sur téléphone.
+      if (canNativeShare()) actionArrivee(zones, { texte: t("partage.partager"), onClick: async () => void (currentShare() && (await nativeShare({ text: shareLine(currentShare()!), url: shareLink() }))) });
+      actionArrivee(zones, { texte: t("partage.copier"), id: "finish-copy", onClick: async (b) => void (currentShare() && (await copyShare(b, shareLine(currentShare()!), shareLink()))) });
+    }
+    actionArrivee(zones, { texte: t("arrivee.accueil"), id: "finish-home", onClick: () => goHome() });
+    // Lot I3 de la plateforme : « Jeu suivant du jour », sous l'étiquette (rempli quand le classement est connu).
+    finishNext = zones.suite;
+    if (showOnline) startOnlineFlow(onlineBox);
   }
-  actionArrivee(zones, { texte: t("arrivee.accueil"), id: "finish-home", onClick: () => goHome() });
   zones.indice.textContent = t("arrivee.indice");
-  // Lot I3 de la plateforme : « Jeu suivant du jour », sous l'étiquette (rempli quand le classement est connu).
-  finishNext = zones.suite;
-  if (showOnline) startOnlineFlow(onlineBox);
   showBanner(t("course.arrivee"), 2.5);
-  effects.confetti(car.x, car.y, car.z);
+  const medal = seuils && counted ? medalFor(ms, seuils) : null;
+  feuArrivee(medal ? { bronze: 1, silver: 2, gold: 3, author: 4 }[medal] : 0);
   view.arrivee?.(performance.now() / 1000); // lot 46 : les confettis du Stade (palier 3, pas « vie »), sur le temps d'affichage
   gameAudio.play("finish");
-  const medal = daily && counted ? medalFor(ms, daily.medals) : null;
   if (medal) gameAudio.play("medal", { bronze: 0, silver: 1, gold: 2, author: 3 }[medal]);
+  // Lot TCG1 : un court ralenti, la caméra qui tourne autour de la voiture, puis l'écran d'arrivée (toute touche ou tout toucher le coupe).
+  if (ralentiPermis && fx.ralenti > 0) {
+    ralenti = 0;
+    ralentiCap = camYaw;
+    document.body.classList.add("ralenti");
+  }
   demoTimer = 6;
 }
 
+/** Lot TCG3 : une image des consignes, sur l'état de la course (lecture seule). */
+function imageTutoriel(frozen: boolean, dt: number) {
+  if (!tuto || !race || !track) return;
+  tuto.image(
+    tutorielMod!.etatCourse({ track, x: car.x, z: car.z, enCourse: phase === "racing" && !frozen, points: race.splits.length, reprises: race.respawns, chute: race.fallTicks > 0, vitesse: carSpeed(car), gaz: lastInput.throttle > 0, volant: lastInput.steer / AXIS_MAX, frein: lastInput.brake > 0, turbo: car.boost > 0 || car.turbo > 0, fini: race.finishMs >= 0 }),
+    dt,
+  );
+}
+
+/**
+ * Lot TCG3 : la fin du tutoriel — « Prêt à courir ! », le temps, et les effets d'arrivée du lot TCG1 (feu d'arrivée, confettis, ralenti, son). Ni record, ni médaille,
+ * ni envoi : le bouton principal mène au circuit du jour (course directe) ; « Rejouer le tutoriel » repart sur place.
+ */
+function finirTutoriel() {
+  if (!race || !tuto) return;
+  imageTutoriel(false, 0); // « Finir » est faite (son « ding ») avant que la plaque ne s'efface
+  phase = "finished";
+  tuto.arrivee();
+  tutorielFait();
+  const zones = arrivee.ouvrir({ sousTitre: t("course.scenario.tutoriel") });
+  document.body.classList.add("finished");
+  const titre = hudFinish.querySelector("h1");
+  if (titre) titre.textContent = t("tutoriel.fin.titre");
+  zones.resultat.append(tempsEnGrand(race.finishMs), makeEl("div", "note", t("tutoriel.fin.texte")));
+  zones.medaille.hidden = true;
+  zones.classement.hidden = true;
+  zones.partage.hidden = true;
+  actionArrivee(zones, { texte: t("tutoriel.fin.jour"), principal: true, id: "tutoriel-fin-jour", onClick: () => location.assign((menuMod ? homeHref : jourHref)(location.search)) }); // lot TCG5 : avec le menu, « Aller au menu »
+  actionArrivee(zones, {
+    texte: t("tutoriel.fin.rejouer"),
+    id: "tutoriel-fin-rejouer",
+    onClick: () => {
+      startAttempt();
+      tuto.recommencer();
+    },
+  });
+  actionArrivee(zones, { texte: t("arrivee.accueil"), id: "finish-home", onClick: () => goHome() });
+  showBanner(t("course.arrivee"), 2.5);
+  feuArrivee(4); // le plus beau feu d'arrivée : le tutoriel fini est une fête
+  view.arrivee?.(performance.now() / 1000);
+  gameAudio.play("finish");
+  if (ralentiPermis && fx.ralenti > 0) {
+    ralenti = 0;
+    ralentiCap = camYaw;
+    document.body.classList.add("ralenti");
+  }
+}
 
 // --- Revoir le meilleur tour : lecture (lot 27b) -------------------------------------------------------------------------------
 /**
@@ -1877,8 +2097,8 @@ function restartWatch(tick: number) {
   fallVeil = 0;
   snapCamera = true;
   effects.reset();
+  sensations?.reset();
   shake = 0;
-  flash = 0;
   lastCountdown = 0;
   renderSplits();
   hudFinish.hidden = true;
@@ -2148,7 +2368,7 @@ function stepOnce(input: CarInput) {
       lastImpactAt = t;
       if (touchPad) vibrate(touchPad.settings, 40);
       const strength = Math.min(1, (carSpeed(previous) - carSpeed(car)) / 8);
-      shake = Math.max(shake, 0.35 + 0.5 * strength);
+      shake = Math.max(shake, (0.35 + 0.5 * strength) * fx.secousseMur); // lot TCG1 : dosée
       if (t - lastImpactSoundAt > 120) {
         lastImpactSoundAt = t;
         gameAudio.play("impact", strength);
@@ -2161,7 +2381,7 @@ function stepOnce(input: CarInput) {
       lastLanding = { strength, quality };
       effects.landing(car.x, car.y, car.z, strength);
       gameAudio.play("land", strength, quality);
-      shake = Math.max(shake, (0.2 + 0.7 * strength) * (1 + 0.6 * (1 - quality)));
+      shake = Math.max(shake, (0.2 + 0.7 * strength) * (1 + 0.6 * (1 - quality)) * fx.secousseSaut); // lot TCG1 : dosée
     }
   }
 }
@@ -2211,9 +2431,12 @@ function frame(now: number) {
   if (dayCardShown) hudDayCard.hidden = phase !== "countdown";
   const manualTicksNow = manual ? manualTicks : 0;
   manualTicks = 0;
-  const elapsed = manual ? manualTicksNow * DT : frozen ? 0 : Math.min((now - last) / 1000, 0.5) * timeScale * (watch ? watch.speed : 1); // borne : pas de spirale après un onglet en pause ; 0,5 s : la course reste à l'heure jusqu'à 2 images/s (téléphone lent, rendu logiciel)
+  const brut = manual ? manualTicksNow * DT : frozen ? 0 : Math.min((now - last) / 1000, 0.5) * timeScale * (watch ? watch.speed : 1); // borne : pas de spirale après un onglet en pause ; 0,5 s : la course reste à l'heure jusqu'à 2 images/s (téléphone lent, rendu logiciel)
   const frameMs = now - last;
   last = now;
+  // Lot TCG1 : le ralenti de l'arrivée ralentit tout ce qui bouge (la voiture qui freine après la ligne, les particules) ; il dure `ralenti` secondes de temps réel.
+  if (ralenti >= 0 && (ralenti += brut) >= fx.ralenti) finRalenti();
+  const elapsed = ralenti >= 0 ? brut * fx.ralentiVitesse : brut;
   if (homeOpen) homeSpin += Math.min(frameMs, 100) / 1000;
   suivreQualite(frameMs); // lot 45 : la mesure de l'accueil (règle automatique) et le réglage « Qualité graphique », hors course
   surveillerCourse(frameMs, frozen); // lot 50 : la règle surveille la course (rien n'y change : la descente attend l'arrêt)
@@ -2263,12 +2486,13 @@ function frame(now: number) {
       accumulator = 0;
       const hadNotice = !!salonNoticePending;
       touchPad?.go();
-      showBanner(salonNoticePending || t("course.depart"), salonNoticePending ? 5 : 0.9, hadNotice);
+      const grand = sensations?.go(t("course.depart")); // lot TCG1 : « GO! » en très grand
+      if (salonNoticePending || !grand) showBanner(salonNoticePending || t("course.depart"), salonNoticePending ? 5 : 0.9, hadNotice);
       salonNoticePending = "";
       if (touchPad && !watch && !hadNotice) showAide(hintText(touchPad.settings), 6); // l'aide de départ : une ligne sous la bande, jusqu'au premier appui sur le gaz
       gameAudio.play("go");
     } else {
-      showBanner(String(Math.ceil(countdown)), 0.2);
+      if (!sensations?.decompte(countdown)) showBanner(String(Math.ceil(countdown)), 0.2); // lot TCG1 : le grand décompte
       if (Math.ceil(countdown) !== lastCountdown) {
         lastCountdown = Math.ceil(countdown);
         if (!frozen) gameAudio.play("countdown", lastCountdown);
@@ -2306,9 +2530,13 @@ function frame(now: number) {
       const proche = !watch && fantomes ? fantomes.ecart(shownSplits, race.splits[shownSplits - 1]!) : null; // lot 55 : l'écart avec le fantôme choisi le plus proche, une ligne de 3 s
       if (proche) showBanner(proche, 3, true);
       if (touchPad) vibrate(touchPad.settings, 25);
-      effects.checkpoint(car.x, car.y, car.z);
-      gameAudio.play("checkpoint");
-      flash = 1;
+      // Lot TCG1 : vert en avance sur la référence (le fantôme suivi, sinon le record), rouge en retard ; l'écart en grand, la série, le carillon qui monte.
+      const pcMs = race.splits[shownSplits - 1]!;
+      const pcRef = watch ? undefined : (ghostSource ?? best)?.splits[shownSplits - 1];
+      const devant = pcRef === undefined ? null : pcMs <= pcRef;
+      const serie = sensations?.pointDeControle(track?.gates[shownSplits - 1], devant, watch ? null : pcRef === undefined ? fTemps(pcMs) : fEcart(pcMs - pcRef), (n) => t("course.serie", { n })) ?? 0;
+      effects.checkpoint(car.x, car.y, car.z, devant === null ? undefined : devant ? [0.35, 1, 0.45] : [1, 0.3, 0.25]);
+      gameAudio.play("checkpoint", devant ? demiTonsCarillon(serie, fx.carillonPas) : 0);
     }
     if (race.fallTicks > 0 && !wasFalling) {
       // Chute (lot 17) : la voiture a quitté la route par le bas ; la reprise suit après FALL_TICKS pas.
@@ -2335,6 +2563,8 @@ function frame(now: number) {
     setTimerText("");
     syncCalqueHud(false);
   }
+  // Lot TCG3 : les consignes du tutoriel lisent la course (lecture seule) ; gelé, rien n'avance.
+  if (tuto && phase !== "finished") imageTutoriel(frozen, frozen ? 0 : elapsed);
 
   if (bannerTimer > 0) {
     bannerTimer -= elapsed;
@@ -2422,7 +2652,20 @@ function frame(now: number) {
   }
 
   // Étiquettes des fantômes du Salon : taille constante à l'écran (la caméra de l'image précédente suffit).
-  ghostField?.place(alpha, elapsed, { x: camera.position.x, y: camera.position.y, z: camera.position.z, pixelAtOneMeter: Math.tan((camera.fov * Math.PI) / 360) / window.innerHeight, clearance: CAMERAS[cameraIndex]!.mount ? HOOD_GHOST_CLEARANCE : 0 });
+  const oeilFantomes = { x: camera.position.x, y: camera.position.y, z: camera.position.z, pixelAtOneMeter: Math.tan((camera.fov * Math.PI) / 360) / window.innerHeight, clearance: CAMERAS[cameraIndex]!.mount ? HOOD_GHOST_CLEARANCE : 0 };
+  ghostField?.place(alpha, elapsed, oeilFantomes);
+  // Lot TCG4 : les fantômes des médailles et le dépassement ; présentation seule. Lot TCG4b : de vraies courses, rejouées au même pas que la tienne et interpolées comme ta voiture.
+  campagneCtl?.image({
+    pas: race ? race.car.tick : 0,
+    alpha,
+    dt: elapsed,
+    x: car.x,
+    y: car.y,
+    z: car.z,
+    enCourse: phase === "racing" && !frozen,
+    caches: garageOuvert() || homeOpen,
+    oeil: oeilFantomes,
+  });
 
   // Démo : on change de caméra de temps en temps, et on repart après l'arrivée.
   if (demo) {
@@ -2497,6 +2740,14 @@ function frame(now: number) {
     camera.lookAt(x + Math.sin(camYaw) * rig.ahead + camUp.x * rig.lookHeight, camBaseY + camUp.y * rig.lookHeight, z + Math.cos(camYaw) * rig.ahead + camUp.z * rig.lookHeight);
   }
 
+  if (ralenti >= 0) {
+    // Lot TCG1 : le ralenti de l'arrivée — la caméra part de derrière la voiture et tourne autour d'elle en s'éloignant un peu.
+    const a = ralentiCap + ralenti * fx.orbite;
+    const d = 8 + 1.5 * ralenti;
+    camera.position.set(x - Math.sin(a) * d, y + 2.4 + 0.5 * ralenti, z - Math.cos(a) * d);
+    camera.up.set(0, 1, 0);
+    camera.lookAt(x, y + 1.6, z); // un peu au-dessus de la voiture : la gerbe de confettis est dans l'image
+  }
   if (freeActive) {
     // Caméra libre : sur une sphère autour de la voiture (lacet et hauteur au doigt, distance à la molette), le regard sur elle.
     const o = orbitOffset(orbit.yaw, orbit.pitch, orbit.dist);
@@ -2504,7 +2755,8 @@ function frame(now: number) {
     camera.up.set(0, 1, 0);
     camera.lookAt(x, y + 1, z);
   }
-  if (homeOpen) {
+  if (homeOpen && homeUi.cadrer) homeUi.cadrer(x, y, z, frameMs); // lot TCG5 : le menu de CrazyGames tourne autour de la voiture
+  else if (homeOpen) {
     // Accueil : la scène du jour est survolée lentement, la voiture au départ au centre. Présentation seule (la course est gelée).
     const o = orbitOffset(0.9 + homeSpin * (matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 0.14), 0.3, 15);
     camera.position.set(x + o.x, y + 1 + o.y, z + o.z);
@@ -2523,7 +2775,11 @@ function frame(now: number) {
   if (hood && ghostMesh.visible && ghostMesh.position.distanceToSquared(camera.position) < HOOD_GHOST_CLEARANCE * HOOD_GHOST_CLEARANCE) ghostMesh.visible = false;
   // Turbo : le champ de vision s'ouvre encore (coup de zoom arrière), puis revient.
   fovKick += ((car.turbo > 0 ? 7 : car.boost > 0 ? 4 : 0) - fovKick) * (1 - Math.exp(-5 * elapsed));
-  const fov = rig.fov + feel * (speedRatio * rig.fovAtSpeed + (hood ? fastCam.fov * 0.5 : fastCam.fov) + fovKick);
+  // Lot TCG1 : un turbo qui commence (plaque, ou super turbo qui prend le relais) donne un coup de champ de vision, qui retombe en ≈ 0,5 s.
+  const turboNow = car.turbo > 0 ? 2 : car.boost > 0 ? 1 : 0;
+  if (turboNow > turboVu && phase === "racing") sensations?.turbo();
+  turboVu = turboNow;
+  const fov = Math.min(FOV_MAX, rig.fov + feel * (speedRatio * rig.fovAtSpeed + (hood ? fastCam.fov * 0.5 : fastCam.fov) + fovKick) + Math.min(1, feel) * (sensations?.coup ?? 0));
   if (Math.abs(camera.fov - fov) > 0.01) {
     camera.fov = fov;
     camera.updateProjectionMatrix();
@@ -2534,6 +2790,17 @@ function frame(now: number) {
   view.setView(window.innerHeight * renderer.getPixelRatio(), camera.fov);
   effects.setViewport(window.innerHeight, camera.fov, renderer.getPixelRatio());
   effects.update({ dt: elapsed, x, y, z, yaw, tel, braking: wheelPose.braking, boost: car.boost > 0, turbo: car.turbo > 0, racing: phase !== "countdown" });
+  sensations?.frame(elapsed, x, z, race ? track?.gates[race.nextGate] : undefined, car.turbo > 0, phase === "racing" && !homeOpen);
+  // Lot TCG2 : le bord de route vivant lit la voiture (position, au sol ou non) et son dosage ; lecture seule, un objet réutilisé.
+  etatBord.x = x;
+  etatBord.y = y;
+  etatBord.z = z;
+  etatBord.auSol = tel.grounded;
+  etatBord.intensite = fx.bord;
+  etatBord.densite = fx.bordDensite;
+  etatBord.clignote = fx.clignotants > 0;
+  view.bord?.(etatBord);
+  gameAudio.ext?.doser(fx); // lot TCG1 : le dosage des bruitages (panneau `?debug&fx`)
   gameAudio.update({
     speed,
     // Lot 58 : sous le régulateur, le moteur tient la vitesse tout seul (on l'entend appuyer, quoi que fasse le pied).
@@ -2552,8 +2819,6 @@ function frame(now: number) {
   // Lignes de vitesse au-delà de 75 % de la pointe, éclair du point de contrôle.
   const lines = Math.min(0.6, speedLinesOpacity(speed, car.turbo > 0) * feel);
   hudLines.style.opacity = phase === "countdown" ? "0" : lines.toFixed(2);
-  flash = Math.max(0, flash - elapsed * 2.2);
-  hudFlash.style.opacity = flash.toFixed(2);
   // Voile de la chute : il monte pendant les FALL_TICKS pas de la chute, et s'efface vite à la reprise.
   const veilTarget = race && race.fallTicks > 0 ? Math.min(1, (race.fallTicks / FALL_TICKS) * 1.25) : 0;
   fallVeil += (veilTarget - fallVeil) * (1 - Math.exp(-(veilTarget > fallVeil ? 14 : 7) * elapsed));
@@ -2563,7 +2828,8 @@ function frame(now: number) {
   if (hudSpeed.dataset.level !== speedLevelNow) hudSpeed.dataset.level = speedLevelNow; // jaune, orange puis rouge au-delà de la pointe
   updateEffects();
   // Accueil ouvert : la scène tourne derrière, mais à 30 images par seconde (20 sur téléphone) : c'est un décor, pas une course.
-  const homeSkip = homeOpen && !mesureEnCours() && lastHomeRender > 0 && now - lastHomeRender < (touchMode ? 48 : 31); // lot 45 : pas pendant la mesure
+  // Lot TCG5 : le menu et le Garage tournent autour de la voiture, de près : 20 images par seconde s'y voient saccader, ils restent à 30.
+  const homeSkip = homeOpen && !mesureEnCours() && lastHomeRender > 0 && now - lastHomeRender < (touchMode && !homeUi.cadrer && !garageOuvert() ? 48 : 31); // lot 45 : pas pendant la mesure
   if (!manual && !homeSkip) {
     // pas à pas (outil de test) : pas de rendu, seulement la simulation et l'interface
     const t0 = performance.now();
@@ -2609,13 +2875,23 @@ if (demo && track) {
 // La scène se construit par `composer` (scene/socle.ts), au palier courant (aujourd'hui « existant », le seul branché). Un autre palier se demande
 // (`reconstructeur.demander`) : ses modules se chargent à la demande, puis la scène est reconstruite **hors course seulement** (accueil, pause, arrivée,
 // podium du Salon : `peutReconstruire`) ; la voiture, les fantômes et les effets passent dans la nouvelle (`adopterScene`), l'ancienne est libérée.
-let scenePalette = salon?.circuit.palette ?? daily?.palette ?? paletteEssai;
+let scenePalette = paletteDepart ?? salon?.circuit.palette ?? daily?.palette ?? paletteEssai;
+
+/** Lot TCG9 : avec le menu de CrazyGames, la scène suit l'écran — le décor fixe du menu à l'accueil, celui du circuit en course (refaite à l'arrêt, comme celle du Salon). */
+function sceneDe(palette: PaletteName | undefined) {
+  if (!menuMod || !daily || track !== daily.track || !palette || palette === scenePalette) return;
+  scenePalette = palette;
+  adopterScene(composerOuDefaut(daily.track, palette, reconstructeur.palier(), reconstructeur.plus()));
+  suivreDecor(palette);
+}
 
 function adopterScene(next: TrackScene) {
   const old = view;
   next.scene.add(carMesh, carShadow, ghostMesh);
   if (ghostField) next.scene.add(ghostField.group);
+  if (campagneCtl) next.scene.add(campagneCtl.fantomes);
   effects.attach(next.scene);
+  sensations?.attach(next.scene);
   next.setQuality(niveauScene(), settings.shadows);
   next.reflets?.(renderer, carMesh); // lot 45 : la carte d'environnement de la nouvelle scène sur la voiture (ou retirée, au palier 1), avant que l'ancienne soit libérée
   view = next;
@@ -2912,7 +3188,7 @@ const salonHost: SalonHost = {
   },
   banner: showBanner,
   flash() {
-    flash = 1;
+    sensations?.eclair("neutre", fx.flash);
   },
   ghostsChanged(entries: GhostEntry[]) {
     if (watch || watchWait) return; // un spectateur ne court pas : pas de fantômes autour de la voiture regardée
@@ -3002,6 +3278,18 @@ if (params.has("debug")) {
       advance(n: number) {
         manualTicks += n;
         return new Promise<void>((resolve) => manualWaiters.push(resolve));
+      },
+      /** Lot TCG4 : la campagne (place, écran ouvert, circuits finis et ouverts, fantômes des médailles, dépassements) ; `null` hors de la campagne. */
+      get campagne() {
+        return campagneCtl ? campagneCtl.etat() : null;
+      },
+      /** Lot TCG3 : le tutoriel d'arrivée (consigne en cours, état de chacune, appareil dessiné) ; `null` hors du tutoriel. */
+      get tutoriel() {
+        return tuto?.etat() ?? null;
+      },
+      /** Lot TCG1 : les sensations de course (série, coup de champ de vision, flou, portiques, dosage). */
+      get sensations() {
+        return { ...sensations?.etat(), ralenti };
       },
       /** Effets : particules émises, qualité, particules vivantes (tests de navigateur). */
       get fx() {

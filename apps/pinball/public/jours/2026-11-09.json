@@ -1,0 +1,27 @@
+{
+  "format": 1,
+  "jeu": "pinball",
+  "date": "2026-11-09",
+  "g": 8,
+  "sim": 9,
+  "bot": 8,
+  "seuils": {
+    "bronze": 489900,
+    "silver": 1143100,
+    "gold": 1959600,
+    "author": 3266000
+  },
+  "contenu": {
+    "theme": "espace",
+    "plan": "tremplin",
+    "modules": [
+      "trouNoir",
+      "trou",
+      "asteroide",
+      "portailB",
+      "portailA",
+      "bumpers"
+    ],
+    "empreinte": "da61e1cf"
+  }
+}

@@ -16,7 +16,7 @@
    "attempt": 0,
    "palette": "nuit",
    "simVersion": 14,
-   "generatorVersion": 23,
+   "generatorVersion": 24,
    "generation": 0
   }
  },
@@ -2723,7 +2723,13 @@
       }
      }
     }
-   ]
+   ],
+   "seuils": {
+    "author": 38507,
+    "gold": 41588,
+    "silver": 46208,
+    "bronze": 53910
+   }
   }
  },
  {
@@ -2840,6 +2846,12 @@
      }
     }
    ],
+   "seuils": {
+    "author": 38507,
+    "gold": 41588,
+    "silver": 46208,
+    "bronze": 53910
+   },
    "moi": {
     "rang": 3,
     "pseudo": "Joueur2",
@@ -3055,7 +3067,7 @@
    "attempt": 0,
    "palette": "nuit",
    "simVersion": 14,
-   "generatorVersion": 23,
+   "generatorVersion": 24,
    "generation": 0
   }
  },
@@ -3151,7 +3163,7 @@
   "corps": {
    "today": "2026-10-14",
    "simVersion": 14,
-   "generatorVersion": 23,
+   "generatorVersion": 24,
    "plan": [
     {
      "date": "2026-10-15",
@@ -3210,7 +3222,7 @@
   "corps": {
    "today": "2026-10-14",
    "simVersion": 14,
-   "generatorVersion": 23,
+   "generatorVersion": 24,
    "factors": {
     "gold": 1.08,
     "silver": 1.2,
@@ -3746,6 +3758,12 @@
      }
     },
     "classes": 2
+   },
+   "seuils": {
+    "author": 38507,
+    "gold": 41588,
+    "silver": 46208,
+    "bronze": 53910
    }
   }
  },
@@ -3814,7 +3832,7 @@
     "moi": true,
     "chef": true,
     "invitation": "<aléatoire>",
-    "arrivee": "2026-10-15",
+    "arrivee": "2026-10-14",
     "renommerDans": 0
    }
   }
@@ -3829,7 +3847,7 @@
   "corps": {
    "id": "<identifiant>",
    "nom": "Les Hauts",
-   "arrivee": "2026-10-15"
+   "arrivee": "2026-10-14"
   }
  },
  {
@@ -3842,7 +3860,7 @@
   "corps": {
    "id": "<identifiant>",
    "nom": "Les Hauts",
-   "arrivee": "2026-10-15"
+   "arrivee": "2026-10-14"
   }
  },
  {
@@ -3855,7 +3873,7 @@
   "corps": {
    "id": "<identifiant>",
    "nom": "Les Hauts",
-   "arrivee": "2026-10-15"
+   "arrivee": "2026-10-14"
   }
  },
  {
@@ -4010,7 +4028,21 @@
      "id": "<identifiant>",
      "nom": "Les Hauts",
      "score": 39546,
-     "classes": 4
+     "classes": 4,
+     "trio": [
+      {
+       "ref": "19d8d35c06ab",
+       "pseudo": "Joueur3"
+      },
+      {
+       "ref": "e0cca2965509",
+       "pseudo": "Joueur1"
+      },
+      {
+       "ref": "d2b1f1d83f0a",
+       "pseudo": "Joueur2"
+      }
+     ]
     }
    ],
    "moins": []
@@ -4039,7 +4071,21 @@
      "id": "<identifiant>",
      "nom": "Les Hauts",
      "score": 39546,
-     "classes": 4
+     "classes": 4,
+     "trio": [
+      {
+       "ref": "19d8d35c06ab",
+       "pseudo": "Joueur3"
+      },
+      {
+       "ref": "e0cca2965509",
+       "pseudo": "Joueur1"
+      },
+      {
+       "ref": "d2b1f1d83f0a",
+       "pseudo": "Joueur2"
+      }
+     ]
     }
    ],
    "moins": []
@@ -4566,7 +4612,13 @@
       }
      }
     }
-   ]
+   ],
+   "seuils": {
+    "author": 38507,
+    "gold": 41588,
+    "silver": 46208,
+    "bronze": 53910
+   }
   }
  },
  {
@@ -4950,7 +5002,7 @@
   "corps": {
    "today": "2026-10-14",
    "simVersion": 14,
-   "generatorVersion": 23,
+   "generatorVersion": 24,
    "plan": [
     {
      "date": "2026-10-15",
@@ -5226,7 +5278,7 @@
    "attempt": 3,
    "palette": "alpin",
    "simVersion": 14,
-   "generatorVersion": 23,
+   "generatorVersion": 24,
    "generation": 0
   }
  },
@@ -5242,6 +5294,7 @@
    "pseudo": "Nouveau",
    "tempsDailyTrack": 1,
    "coursesSalon": 0,
+   "tempsCampagne": 0,
    "essaisDailyJump": 0,
    "viesDailyJump": 0,
    "partiesDailyTower": 0
@@ -5259,6 +5312,7 @@
    "pseudo": "Nouveau",
    "tempsDailyTrack": 1,
    "coursesSalon": 0,
+   "tempsCampagne": 0,
    "essaisDailyJump": 0,
    "viesDailyJump": 0,
    "partiesDailyTower": 0
@@ -5659,7 +5713,7 @@
    "session": 2986632,
    "startMs": 1791979200000,
    "endMs": 1791979800000,
-   "trackId": "salon-2986632-g23",
+   "trackId": "salon-2986632-g24",
    "players": 1
   }
  },
@@ -5675,7 +5729,7 @@
    "session": 2986632,
    "startMs": 1791979200000,
    "endMs": 1791979800000,
-   "trackId": "salon-2986632-g23",
+   "trackId": "salon-2986632-g24",
    "players": 2
   }
  },
@@ -5691,7 +5745,7 @@
    "session": 2986632,
    "startMs": 1791979200000,
    "endMs": 1791979800000,
-   "trackId": "salon-2986632-g23",
+   "trackId": "salon-2986632-g24",
    "players": 2
   }
  },
@@ -5787,8 +5841,8 @@
   "corps": {
    "accepted": true,
    "improved": true,
-   "ms": 39317,
-   "bestMs": 39317,
+   "ms": 38470,
+   "bestMs": 38470,
    "rank": 1,
    "participants": 1,
    "board": {
@@ -5801,7 +5855,7 @@
       "rank": 1,
       "ref": "e81e916f8e90b7a5",
       "name": "Salon1",
-      "ms": 39317,
+      "ms": 38470,
       "gap": 0,
       "mine": true
      }
@@ -5810,7 +5864,7 @@
      "rank": 1,
      "ref": "e81e916f8e90b7a5",
      "name": "Salon1",
-     "ms": 39317,
+     "ms": 38470,
      "gap": 0,
      "mine": true
     }
@@ -5827,8 +5881,8 @@
   "corps": {
    "accepted": true,
    "improved": true,
-   "ms": 37169,
-   "bestMs": 37169,
+   "ms": 37195,
+   "bestMs": 37195,
    "rank": 1,
    "participants": 1,
    "board": {
@@ -5841,7 +5895,7 @@
       "rank": 1,
       "ref": "e81e916f8e90b7a5",
       "name": "Salon1",
-      "ms": 37169,
+      "ms": 37195,
       "gap": 0,
       "mine": true
      }
@@ -5850,7 +5904,7 @@
      "rank": 1,
      "ref": "e81e916f8e90b7a5",
      "name": "Salon1",
-     "ms": 37169,
+     "ms": 37195,
      "gap": 0,
      "mine": true
     }
@@ -5867,8 +5921,8 @@
   "corps": {
    "accepted": true,
    "improved": true,
-   "ms": 37822,
-   "bestMs": 37822,
+   "ms": 37609,
+   "bestMs": 37609,
    "rank": 2,
    "participants": 2,
    "board": {
@@ -5881,15 +5935,15 @@
       "rank": 1,
       "ref": "e81e916f8e90b7a5",
       "name": "Salon1",
-      "ms": 37169,
+      "ms": 37195,
       "gap": 0
      },
      {
       "rank": 2,
       "ref": "d75ccdfeba63c3f5",
       "name": "Salon2",
-      "ms": 37822,
-      "gap": 653,
+      "ms": 37609,
+      "gap": 414,
       "mine": true
      }
     ],
@@ -5897,8 +5951,8 @@
      "rank": 2,
      "ref": "d75ccdfeba63c3f5",
      "name": "Salon2",
-     "ms": 37822,
-     "gap": 653,
+     "ms": 37609,
+     "gap": 414,
      "mine": true
     }
    }
@@ -5914,8 +5968,8 @@
   "corps": {
    "accepted": true,
    "improved": true,
-   "ms": 37169,
-   "bestMs": 37169,
+   "ms": 37195,
+   "bestMs": 37195,
    "rank": 2,
    "participants": 3,
    "board": {
@@ -5928,14 +5982,14 @@
       "rank": 1,
       "ref": "e81e916f8e90b7a5",
       "name": "Salon1",
-      "ms": 37169,
+      "ms": 37195,
       "gap": 0
      },
      {
       "rank": 2,
       "ref": "c884706c86bb329c",
       "name": "Salon3",
-      "ms": 37169,
+      "ms": 37195,
       "gap": 0,
       "mine": true
      },
@@ -5943,15 +5997,15 @@
       "rank": 3,
       "ref": "d75ccdfeba63c3f5",
       "name": "Salon2",
-      "ms": 37822,
-      "gap": 653
+      "ms": 37609,
+      "gap": 414
      }
     ],
     "me": {
      "rank": 2,
      "ref": "c884706c86bb329c",
      "name": "Salon3",
-     "ms": 37169,
+     "ms": 37195,
      "gap": 0,
      "mine": true
     }
@@ -5975,22 +6029,22 @@
      "rank": 1,
      "ref": "e81e916f8e90b7a5",
      "name": "Salon1",
-     "ms": 37169,
+     "ms": 37195,
      "gap": 0
     },
     {
      "rank": 2,
      "ref": "c884706c86bb329c",
      "name": "Salon3",
-     "ms": 37169,
+     "ms": 37195,
      "gap": 0
     },
     {
      "rank": 3,
      "ref": "d75ccdfeba63c3f5",
      "name": "Salon2",
-     "ms": 37822,
-     "gap": 653,
+     "ms": 37609,
+     "gap": 414,
      "mine": true
     }
    ],
@@ -5998,8 +6052,8 @@
     "rank": 3,
     "ref": "d75ccdfeba63c3f5",
     "name": "Salon2",
-    "ms": 37822,
-    "gap": 653,
+    "ms": 37609,
+    "gap": 414,
     "mine": true
    }
   }
@@ -6021,7 +6075,7 @@
      "rank": 1,
      "ref": "e81e916f8e90b7a5",
      "name": "Salon1",
-     "ms": 37169,
+     "ms": 37195,
      "gap": 0,
      "mine": true
     },
@@ -6029,22 +6083,22 @@
      "rank": 2,
      "ref": "c884706c86bb329c",
      "name": "Salon3",
-     "ms": 37169,
+     "ms": 37195,
      "gap": 0
     },
     {
      "rank": 3,
      "ref": "d75ccdfeba63c3f5",
      "name": "Salon2",
-     "ms": 37822,
-     "gap": 653
+     "ms": 37609,
+     "gap": 414
     }
    ],
    "me": {
     "rank": 1,
     "ref": "e81e916f8e90b7a5",
     "name": "Salon1",
-    "ms": 37169,
+    "ms": 37195,
     "gap": 0,
     "mine": true
    }
@@ -6082,9 +6136,9 @@
     "player_id": "00000000000000000000000000000001",
     "ref": "e81e916f8e90b7a5",
     "name": "Salon1",
-    "ms": 37169,
-    "splits": "[14772,28665]",
-    "replay": "af0377e1cbd3a287",
+    "ms": 37195,
+    "splits": "[13325,28676]",
+    "replay": "b1c21dbd6cc0cda4",
     "submitted_at": 1791979212000,
     "car": "civile.0.course.0"
    },
@@ -6093,9 +6147,9 @@
     "player_id": "00000000000000000000000000000002",
     "ref": "d75ccdfeba63c3f5",
     "name": "Salon2",
-    "ms": 37822,
-    "splits": "[14945,29156]",
-    "replay": "02392b2fba59b37f",
+    "ms": 37609,
+    "splits": "[13476,28944]",
+    "replay": "c03dc257c2e1b039",
     "submitted_at": 1791979218000,
     "car": "civile.0.course.0"
    },
@@ -6104,9 +6158,9 @@
     "player_id": "00000000000000000000000000000003",
     "ref": "c884706c86bb329c",
     "name": "Salon3",
-    "ms": 37169,
-    "splits": "[14772,28665]",
-    "replay": "af0377e1cbd3a287",
+    "ms": 37195,
+    "splits": "[13325,28676]",
+    "replay": "b1c21dbd6cc0cda4",
     "submitted_at": 1791979218000,
     "car": "civile.0.course.0"
    }
@@ -6122,8 +6176,8 @@
   "corps": {
    "accepted": true,
    "improved": true,
-   "ms": 39317,
-   "bestMs": 39317,
+   "ms": 38470,
+   "bestMs": 38470,
    "rank": 4,
    "participants": 4,
    "board": {
@@ -6136,29 +6190,29 @@
       "rank": 1,
       "ref": "e81e916f8e90b7a5",
       "name": "Salon1",
-      "ms": 37169,
+      "ms": 37195,
       "gap": 0
      },
      {
       "rank": 2,
       "ref": "c884706c86bb329c",
       "name": "Salon3",
-      "ms": 37169,
+      "ms": 37195,
       "gap": 0
      },
      {
       "rank": 3,
       "ref": "d75ccdfeba63c3f5",
       "name": "Salon2",
-      "ms": 37822,
-      "gap": 653
+      "ms": 37609,
+      "gap": 414
      },
      {
       "rank": 4,
       "ref": "46182137108b6263",
       "name": "Salon4",
-      "ms": 39317,
-      "gap": 2148,
+      "ms": 38470,
+      "gap": 1275,
       "mine": true
      }
     ],
@@ -6166,8 +6220,8 @@
      "rank": 4,
      "ref": "46182137108b6263",
      "name": "Salon4",
-     "ms": 39317,
-     "gap": 2148,
+     "ms": 38470,
+     "gap": 1275,
      "mine": true
     }
    }
@@ -6201,29 +6255,29 @@
      "rank": 1,
      "ref": "e81e916f8e90b7a5",
      "name": "Salon1",
-     "ms": 37169,
+     "ms": 37195,
      "gap": 0
     },
     {
      "rank": 2,
      "ref": "c884706c86bb329c",
      "name": "Salon3",
-     "ms": 37169,
+     "ms": 37195,
      "gap": 0
     },
     {
      "rank": 3,
      "ref": "d75ccdfeba63c3f5",
      "name": "Salon2",
-     "ms": 37822,
-     "gap": 653
+     "ms": 37609,
+     "gap": 414
     },
     {
      "rank": 4,
      "ref": "46182137108b6263",
      "name": "Salon4",
-     "ms": 39317,
-     "gap": 2148
+     "ms": 38470,
+     "gap": 1275
     }
    ],
    "me": null
@@ -6773,7 +6827,7 @@
    "attempt": 0,
    "palette": "nuit",
    "simVersion": 14,
-   "generatorVersion": 23,
+   "generatorVersion": 24,
    "generation": 0
   }
  },
@@ -6791,6 +6845,8 @@
      "jeu": "track",
      "nom": "Track",
      "etat": "off",
+     "categorie": "jour",
+     "couleur": "#1E1B19",
      "liveFrom": "1970-01-01",
      "periodes": [
       {
@@ -6802,12 +6858,21 @@
       "presente": false,
       "creeeLe": null
      },
-     "modifieLe": "<horloge réelle>"
+     "modifieLe": "<horloge réelle>",
+     "etatDepuis": "2026-10-14T12:00:00.000Z",
+     "joueursAujourdhui": 0,
+     "bloque": {
+      "off": null,
+      "preview": null,
+      "on": null
+     }
     },
     {
      "jeu": "jump",
      "nom": "Jump",
      "etat": "on",
+     "categorie": "jour",
+     "couleur": "#FFD23F",
      "liveFrom": "1970-01-01",
      "periodes": [
       {
@@ -6819,19 +6884,35 @@
       "presente": false,
       "creeeLe": null
      },
-     "modifieLe": "<horloge réelle>"
+     "modifieLe": "<horloge réelle>",
+     "etatDepuis": "2026-10-15T22:00:00.000Z",
+     "joueursAujourdhui": 0,
+     "bloque": {
+      "off": null,
+      "preview": null,
+      "on": null
+     }
     },
     {
      "jeu": "tower",
      "nom": "Tower",
      "etat": "off",
+     "categorie": "arcade",
+     "couleur": "#9ED9BE",
      "liveFrom": null,
      "periodes": [],
      "cle": {
       "presente": false,
       "creeeLe": null
      },
-     "modifieLe": null
+     "modifieLe": null,
+     "etatDepuis": null,
+     "joueursAujourdhui": 0,
+     "bloque": {
+      "off": null,
+      "preview": null,
+      "on": null
+     }
     }
    ]
   }
@@ -6923,7 +7004,7 @@
    "attempt": 0,
    "palette": "nuit",
    "simVersion": 14,
-   "generatorVersion": 23,
+   "generatorVersion": 24,
    "generation": 0
   }
  },
@@ -7075,6 +7156,8 @@
      "jeu": "track",
      "nom": "Track",
      "etat": "preview",
+     "categorie": "jour",
+     "couleur": "#1E1B19",
      "liveFrom": "1970-01-01",
      "periodes": [
       {
@@ -7086,12 +7169,21 @@
       "presente": false,
       "creeeLe": null
      },
-     "modifieLe": "<horloge réelle>"
+     "modifieLe": "<horloge réelle>",
+     "etatDepuis": "2026-10-14T12:00:00.000Z",
+     "joueursAujourdhui": 0,
+     "bloque": {
+      "off": null,
+      "preview": null,
+      "on": null
+     }
     },
     {
      "jeu": "jump",
      "nom": "Jump",
      "etat": "on",
+     "categorie": "jour",
+     "couleur": "#FFD23F",
      "liveFrom": "1970-01-01",
      "periodes": [
       {
@@ -7103,19 +7195,35 @@
       "presente": false,
       "creeeLe": null
      },
-     "modifieLe": "<horloge réelle>"
+     "modifieLe": "<horloge réelle>",
+     "etatDepuis": "2026-10-15T22:00:00.000Z",
+     "joueursAujourdhui": 0,
+     "bloque": {
+      "off": null,
+      "preview": null,
+      "on": null
+     }
     },
     {
      "jeu": "tower",
      "nom": "Tower",
      "etat": "off",
+     "categorie": "arcade",
+     "couleur": "#9ED9BE",
      "liveFrom": null,
      "periodes": [],
      "cle": {
       "presente": false,
       "creeeLe": null
      },
-     "modifieLe": null
+     "modifieLe": null,
+     "etatDepuis": null,
+     "joueursAujourdhui": 0,
+     "bloque": {
+      "off": null,
+      "preview": null,
+      "on": null
+     }
     }
    ]
   }
@@ -7171,7 +7279,7 @@
    "attempt": 0,
    "palette": "nuit",
    "simVersion": 14,
-   "generatorVersion": 23,
+   "generatorVersion": 24,
    "generation": 0
   }
  },
@@ -7404,6 +7512,8 @@
      "jeu": "track",
      "nom": "Track",
      "etat": "preview",
+     "categorie": "jour",
+     "couleur": "#1E1B19",
      "liveFrom": "1970-01-01",
      "periodes": [
       {
@@ -7415,12 +7525,21 @@
       "presente": false,
       "creeeLe": null
      },
-     "modifieLe": "<horloge réelle>"
+     "modifieLe": "<horloge réelle>",
+     "etatDepuis": "2026-10-14T12:00:00.000Z",
+     "joueursAujourdhui": 0,
+     "bloque": {
+      "off": null,
+      "preview": null,
+      "on": null
+     }
     },
     {
      "jeu": "jump",
      "nom": "Jump",
      "etat": "on",
+     "categorie": "jour",
+     "couleur": "#FFD23F",
      "liveFrom": "1970-01-01",
      "periodes": [
       {
@@ -7432,19 +7551,35 @@
       "presente": false,
       "creeeLe": null
      },
-     "modifieLe": "<horloge réelle>"
+     "modifieLe": "<horloge réelle>",
+     "etatDepuis": "2026-10-15T22:00:00.000Z",
+     "joueursAujourdhui": 0,
+     "bloque": {
+      "off": null,
+      "preview": null,
+      "on": null
+     }
     },
     {
      "jeu": "tower",
      "nom": "Tower",
      "etat": "off",
+     "categorie": "arcade",
+     "couleur": "#9ED9BE",
      "liveFrom": null,
      "periodes": [],
      "cle": {
       "presente": false,
       "creeeLe": null
      },
-     "modifieLe": null
+     "modifieLe": null,
+     "etatDepuis": null,
+     "joueursAujourdhui": 0,
+     "bloque": {
+      "off": null,
+      "preview": null,
+      "on": null
+     }
     }
    ]
   }
@@ -7474,6 +7609,8 @@
      "jeu": "track",
      "nom": "Track",
      "etat": "on",
+     "categorie": "jour",
+     "couleur": "#1E1B19",
      "liveFrom": "1970-01-01",
      "periodes": [
       {
@@ -7485,12 +7622,21 @@
       "presente": false,
       "creeeLe": null
      },
-     "modifieLe": "<horloge réelle>"
+     "modifieLe": "<horloge réelle>",
+     "etatDepuis": "2026-10-14T12:00:00.000Z",
+     "joueursAujourdhui": 0,
+     "bloque": {
+      "off": null,
+      "preview": null,
+      "on": null
+     }
     },
     {
      "jeu": "jump",
      "nom": "Jump",
      "etat": "on",
+     "categorie": "jour",
+     "couleur": "#FFD23F",
      "liveFrom": "1970-01-01",
      "periodes": [
       {
@@ -7502,19 +7648,35 @@
       "presente": false,
       "creeeLe": null
      },
-     "modifieLe": "<horloge réelle>"
+     "modifieLe": "<horloge réelle>",
+     "etatDepuis": "2026-10-15T22:00:00.000Z",
+     "joueursAujourdhui": 0,
+     "bloque": {
+      "off": null,
+      "preview": null,
+      "on": null
+     }
     },
     {
      "jeu": "tower",
      "nom": "Tower",
      "etat": "off",
+     "categorie": "arcade",
+     "couleur": "#9ED9BE",
      "liveFrom": null,
      "periodes": [],
      "cle": {
       "presente": false,
       "creeeLe": null
      },
-     "modifieLe": null
+     "modifieLe": null,
+     "etatDepuis": null,
+     "joueursAujourdhui": 0,
+     "bloque": {
+      "off": null,
+      "preview": null,
+      "on": null
+     }
     }
    ]
   }
@@ -7536,7 +7698,7 @@
    "attempt": 0,
    "palette": "nuit",
    "simVersion": 14,
-   "generatorVersion": 23,
+   "generatorVersion": 24,
    "generation": 0
   }
  },
@@ -7621,7 +7783,7 @@
    "attempt": 0,
    "palette": "alpin",
    "simVersion": 14,
-   "generatorVersion": 23,
+   "generatorVersion": 24,
    "generation": 0
   }
  },
@@ -7963,7 +8125,7 @@
    "attempt": 2,
    "palette": "desert",
    "simVersion": 14,
-   "generatorVersion": 23,
+   "generatorVersion": 24,
    "generation": 0
   }
  },
@@ -8304,7 +8466,7 @@
    "attempt": 0,
    "palette": "ville",
    "simVersion": 14,
-   "generatorVersion": 23,
+   "generatorVersion": 24,
    "generation": 0
   }
  },

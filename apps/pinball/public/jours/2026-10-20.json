@@ -1,0 +1,27 @@
+{
+  "format": 1,
+  "jeu": "pinball",
+  "date": "2026-10-20",
+  "g": 8,
+  "sim": 9,
+  "bot": 8,
+  "seuils": {
+    "bronze": 281900,
+    "silver": 657900,
+    "gold": 1127800,
+    "author": 1879600
+  },
+  "contenu": {
+    "theme": "espace",
+    "plan": "doublette",
+    "modules": [
+      "trouNoir",
+      "trou",
+      "asteroide",
+      "portailB",
+      "portailA",
+      "mini"
+    ],
+    "empreinte": "ad71117f"
+  }
+}

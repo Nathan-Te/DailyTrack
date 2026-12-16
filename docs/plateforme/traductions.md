@@ -2,7 +2,7 @@
 
 Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts/traductions.ts`) : ne pas le modifier à la main, modifier les catalogues puis relancer la commande (le test `packages/ui/test/traductions.test.ts` échoue si ce fichier n'est pas à jour). Pour Nathan : toutes les chaînes anglaises, la clé et le français en face, rangées par application puis par écran (le premier mot de la clé). Commencer par les **choix discutables** listés dans `docs/plateforme/lots/lot-I6-finitions.md`.
 
-2604 clés. Les paramètres (`{n}`, `{temps}`…) sont remplacés à l'affichage ; un pluriel s'écrit `one : …` · `other : …`. Les outils internes (`?debug&tune`, administration, galerie des morceaux) restent en français et ne sont pas ici ; les mentions légales anglaises sont une page statique (`apps/portail/legal/`), la page 404 porte les deux langues (`apps/portail/404.html`).
+3470 clés. Les paramètres (`{n}`, `{temps}`…) sont remplacés à l'affichage ; un pluriel s'écrit `one : …` · `other : …`. Les outils internes (`?debug&tune`, administration, galerie des morceaux) restent en français et ne sont pas ici ; les mentions légales anglaises sont une page statique (`apps/portail/legal/`), la page 404 porte les deux langues (`apps/portail/404.html`).
 
 ## Catalogue commun (`@cdj/ui` : composants, noms des jeux, médailles, erreurs du serveur, répliques de Jump)
 
@@ -104,6 +104,16 @@ Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts
 | `bientot.texte` | {nom} n'est pas encore ouvert. Reviens bientôt ! | {nom} isn't open yet. Come back soon! |
 | `bientot.retour` | ‹ Du Jour | ‹ Du Jour |
 
+### Classement (`classement.*`, `packages/ui/src/catalogue.classement.ts`)
+
+| Clé | Français | Anglais |
+|---|---|---|
+| `classement.podium.aria` | Podium | Podium |
+| `classement.libre` | Place à prendre | Spot up for grabs |
+| `classement.avance` | {ecart} d'avance | {ecart} ahead |
+| `classement.monte` | one : {n} place gagnée depuis ta dernière visite · other : {n} places gagnées depuis ta dernière visite | one : {n} place gained since your last visit · other : {n} places gained since your last visit |
+| `classement.descend` | one : {n} place perdue depuis ta dernière visite · other : {n} places perdues depuis ta dernière visite | one : {n} place lost since your last visit · other : {n} places lost since your last visit |
+
 ### Commandes (`commandes.*`, `packages/ui/src/catalogue.commandes.ts`)
 
 | Clé | Français | Anglais |
@@ -194,6 +204,7 @@ Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts
 | `erreur.sim_version` | Une nouvelle version du jeu est disponible : recharge la page. | A new version of the game is out: reload the page. |
 | `erreur.version` | Une nouvelle version du jeu est disponible : recharge la page. | A new version of the game is out: reload the page. |
 | `erreur.no_ghost` | Pas de fantôme à montrer. | No ghost to show. |
+| `erreur.not_party_of_the_day` | Pas le jeu Party du jour. | Free play: not today's Party game. |
 | `erreur.not_ranked` | Ce fantôme se débloque quand tu es classé ce jour-là. | This ghost unlocks once you are ranked that day. |
 | `erreur.invalid_session` | Session du Salon invalide. | Invalid Room session. |
 | `erreur.unknown_session` | Cette session du Salon est terminée. | This Room session is over. |
@@ -300,6 +311,9 @@ Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts
 | `jeu.jump.titre` | JUMP | JUMP |
 | `jeu.tower.nom` | Tower | Tower |
 | `jeu.cibles.nom` | Cibles | Targets |
+| `jeu.pilepoil.nom` | Pile poil | Pile poil |
+| `jeu.pinball.nom` | Pinball | Pinball |
+| `jeu.gravity.nom` | Gravity | Gravity |
 | `jeu.vertige.nom` | Vertige | Vertige |
 | `jeu.rush.nom` | Rush | Rush |
 | `jeu.blocks.nom` | Blocks | Blocks |
@@ -368,6 +382,21 @@ Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts
 | `retrouver.annuler` | Ce n'est pas le mien | That's not mine |
 | `retrouver.echec` | Impossible d'enregistrer le profil sur cet appareil. | Couldn't save the profile on this device. |
 | `retrouver.passer` | Commencer sans profil | Start without a profile |
+
+### Ta course (barre des classements) (`tacourse.*`, `packages/ui/src/catalogue.tacourse.ts`)
+
+| Clé | Français | Anglais |
+|---|---|---|
+| `tacourse.titre` | Ta course | Your race |
+| `tacourse.passerPremier` | {ecart} pour passer 1er | {ecart} to take 1st |
+| `tacourse.doubler` | {ecart} pour doubler {nom} | {ecart} to pass {nom} |
+| `tacourse.avanceSur` | {ecart} d'avance sur {nom} | {ecart} ahead of {nom} |
+| `tacourse.perte` | {nom} te prend {ecart} sur {jeu} | {nom} beats you by {ecart} in {jeu} |
+| `tacourse.medaille` | Prochaine médaille : {medaille}, à {ecart} | Next medal: {medaille}, {ecart} away |
+| `tacourse.rejouer` | Rejouer {jeu} | Replay {jeu} |
+| `tacourse.jouer` | Jouer | Play |
+| `tacourse.groupeCompte` | Ton temps compte : tu es {rang} de ton groupe | Your time counts: you are {rang} in your group |
+| `tacourse.groupeNonCompte` | Ton temps ne compte pas encore : seuls les 3 meilleurs comptent | Your time doesn't count yet: only the 3 best do |
 
 ### Un bug ? Une idée ? (`retours.*`, `packages/ui/src/catalogue.retours.ts`)
 
@@ -475,6 +504,7 @@ Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts
 | `classement.egalitePoints` | Aux points. À égalité : le premier arrivé à ce score. | By points. Tie: whoever got there first. |
 | `classement.vues.aria` | Vues du classement | Leaderboard views |
 | `classement.vues.arcade` | Arcade | Arcade |
+| `classement.vues.party` | Party | Party |
 | `classement.vue.cumul` | Cumulé | Combined |
 | `classement.separation` | Un jeu sur deux | One game out of two |
 | `classement.veille` | ‹ Veille | ‹ Previous day |
@@ -493,11 +523,14 @@ Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts
 | `classement.mode.joueurs` | Joueurs | Players |
 | `classement.mode.groupes` | Groupes | Groups |
 | `classement.groupes.toi` | Ton groupe | Your group |
-| `classement.groupes.classes` | one : {n} classé · other : {n} classés | one : {n} ranked · other : {n} ranked |
+| `classement.groupes.detail` | one : {n} classé · les 3 meilleurs comptent · other : {n} classés · les 3 meilleurs comptent | one : {n} ranked · the 3 best count · other : {n} ranked · the 3 best count |
+| `classement.groupes.encore` | one : {n} classé · encore {reste} pour entrer · other : {n} classés · encore {reste} pour entrer | one : {n} ranked · {reste} more to get in · other : {n} ranked · {reste} more to get in |
+| `classement.groupes.pasClasse` | pas classé | not ranked |
 | `classement.groupes.regle` | Au chrono : la moyenne des 3 meilleurs de chaque groupe ({min} classés au moins). | Against the clock: the average of each group's 3 best ({min} ranked at least). |
 | `classement.groupes.compte` | one : {n} groupe classé · other : {n} groupes classés | one : {n} group ranked · other : {n} groups ranked |
 | `classement.groupes.vide` | Aucun groupe classé ce jour-là. | No group ranked that day. |
 | `classement.fronton` | Classements | Leaderboards |
+| `classement.compte.legende` | Il reste pour faire mieux | Time left to do better |
 | `classement.groupes.titre` | Groupes | Groups |
 | `classement.groupes.tous` | Tous les groupes › | All groups › |
 | `classement.colonne.joueur` | Joueur | Player |
@@ -527,8 +560,8 @@ Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts
 | `groupePage.membres.titre` | Membres | Members |
 | `groupePage.invite` | Tu es invité dans « {nom} » | You're invited to “{nom}” |
 | `groupePage.rejoindre` | Rejoindre le groupe | Join the group |
-| `groupePage.rejoindre.aide` | Tu compteras dans son classement dès demain. Tu ne peux être que dans un seul groupe. | You'll count in its ranking from tomorrow. You can only be in one group. |
-| `groupePage.rejoint` | Tu fais partie du groupe. Tu compteras dans son classement dès demain. | You're in the group. You'll count in its ranking from tomorrow. |
+| `groupePage.rejoindre.aide` | Tu comptes dans son classement dès ton arrivée. Tu ne peux être que dans un seul groupe. | You count in its ranking as soon as you join. You can only be in one group. |
+| `groupePage.rejoint` | Tu fais partie du groupe. Tu comptes dans son classement dès aujourd'hui. | You're in the group. You count in its ranking from today. |
 | `groupePage.plein` | Ce groupe est complet. | This group is full. |
 | `groupePage.dejaMembre` | Tu fais déjà partie d'un groupe : quitte-le d'abord (Profil › Mon groupe). | You're already in a group: leave it first (Profile › My group). |
 | `groupePage.sansProfil` | Finis un jeu pour ouvrir ton profil, puis rouvre ce lien. | Finish a game to open your profile, then open this link again. |
@@ -652,6 +685,9 @@ Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts
 | `portail.jump.accroche` | Un niveau de plateforme par jour, le même pour tous. | One platform level a day, the same for everyone. |
 | `portail.tower.accroche` | Une tour par jour, les mêmes pièces pour tous. | One tower a day, the same pieces for everyone. |
 | `portail.cibles.accroche` | Trente secondes, vingt cibles, les mêmes pour tous. | Thirty seconds, twenty targets, the same for everyone. |
+| `portail.pilepoil.accroche` | À remplacer : l'accroche de Pile poil. | To replace: the tagline of Pile poil. |
+| `portail.pinball.accroche` | À remplacer : l'accroche de Pinball. | To replace: the tagline of Pinball. |
+| `portail.gravity.accroche` | À remplacer : l'accroche de Gravity. | To replace: the tagline of Gravity. |
 | `portail.vertige.accroche` | À remplacer : l'accroche de Vertige. | To replace: the tagline of Vertige. |
 | `portail.rush.accroche` | Un chevalier, des gelées, un golem : bats le boss le plus vite possible. | A knight, some slimes, a golem: take the boss down as fast as you can. |
 | `portail.blocks.accroche` | À remplacer : l'accroche de Blocks. | To replace: the tagline of Blocks. |
@@ -683,38 +719,6 @@ Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts
 | `portail.accueil` | Bienvenue ! Un jeu par jour, le même pour tous : choisis ta première cartouche. | Welcome! One game a day, the same for everyone: pick your first cartridge. |
 | `portail.horsLigne` | Serveur injoignable : tes statuts reviendront dès qu'il répondra. | Can't reach the server: your progress will show up once it's back. |
 | `portail.delai` | Le serveur ne répond pas : tes statuts reviendront plus tard. | The server isn't answering: your progress will show up later. |
-| `portail.theme.cdj.stade` | Stade | Stadium |
-| `portail.theme.cdj.rallye` | Rallye | Rally |
-| `portail.theme.cdj.banquise` | Banquise | Ice floe |
-| `portail.theme.cdj.nuit` | Nuit | Night |
-| `portail.theme.cdj.campagne` | Campagne | Countryside |
-| `portail.theme.cdj.canyon` | Canyon | Canyon |
-| `portail.theme.cdj.col` | Col alpin | Mountain pass |
-| `portail.theme.cdj.ville` | Ville | City |
-| `portail.theme.jump.foret` | Forêt | Forest |
-| `portail.theme.jump.usine` | Usine | Factory |
-| `portail.theme.jump.glace` | Glace | Ice |
-| `portail.theme.jump.nuit` | Nuit | Night |
-| `portail.theme.jump.neon` | Néon | Neon |
-| `portail.theme.tower.port` | Port | Harbour |
-| `portail.theme.tower.chantier` | Chantier | Building site |
-| `portail.theme.tower.canyon` | Canyon | Canyon |
-| `portail.theme.tower.banquise` | Banquise | Ice floe |
-| `portail.theme.tower.jungle` | Jungle | Jungle |
-| `portail.theme.tower.nuit` | Nuit | Night |
-| `portail.theme.cibles.sable` | Sable | Sand |
-| `portail.theme.cibles.ardoise` | Ardoise | Slate |
-| `portail.theme.vertige.clair` | Clair (à remplacer) | Light (to replace) |
-| `portail.theme.vertige.sombre` | Sombre (à remplacer) | Dark (to replace) |
-| `portail.theme.rush.prairie` | Prairie | Meadow |
-| `portail.theme.rush.carriere` | Carrière | Quarry |
-| `portail.theme.rush.sousbois` | Sous-bois | Woods |
-| `portail.theme.blocks.port` | Port | Harbour |
-| `portail.theme.blocks.chantier` | Chantier | Building site |
-| `portail.theme.blocks.canyon` | Canyon | Canyon |
-| `portail.theme.blocks.banquise` | Banquise | Ice floe |
-| `portail.theme.blocks.jungle` | Jungle | Jungle |
-| `portail.theme.blocks.nuit` | Nuit | Night |
 | `portail.journee` | Journée {numero} | Day {numero} |
 | `portail.classement.legende` | Classement du jour | Today's leaderboard |
 | `portail.classement.cumul` | {temps} cumulés | {temps} combined |
@@ -776,6 +780,47 @@ Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts
 | `portail.groupe.ligne` | {membres} · {rang} | {membres} · {rang} |
 | `portail.groupe.voir` | Voir le groupe | View the group |
 | `portail.groupe.aucun` | Créer ou rejoindre un groupe › | Create or join a group › |
+| `portail.theme.cdj.stade` | Stade | Stadium |
+| `portail.theme.cdj.rallye` | Rallye | Rally |
+| `portail.theme.cdj.banquise` | Banquise | Ice floe |
+| `portail.theme.cdj.nuit` | Nuit | Night |
+| `portail.theme.cdj.campagne` | Campagne | Countryside |
+| `portail.theme.cdj.canyon` | Canyon | Canyon |
+| `portail.theme.cdj.col` | Col alpin | Mountain pass |
+| `portail.theme.cdj.ville` | Ville | City |
+| `portail.theme.jump.foret` | Forêt | Forest |
+| `portail.theme.jump.usine` | Usine | Factory |
+| `portail.theme.jump.glace` | Glace | Ice |
+| `portail.theme.jump.nuit` | Nuit | Night |
+| `portail.theme.jump.neon` | Néon | Neon |
+| `portail.theme.tower.port` | Port | Harbour |
+| `portail.theme.tower.chantier` | Chantier | Building site |
+| `portail.theme.tower.canyon` | Canyon | Canyon |
+| `portail.theme.tower.banquise` | Banquise | Ice floe |
+| `portail.theme.tower.jungle` | Jungle | Jungle |
+| `portail.theme.tower.nuit` | Nuit | Night |
+| `portail.theme.cibles.sable` | Sable | Sand |
+| `portail.theme.cibles.ardoise` | Ardoise | Slate |
+| `portail.theme.blocks.port` | Port | Harbour |
+| `portail.theme.blocks.chantier` | Chantier | Building site |
+| `portail.theme.blocks.canyon` | Canyon | Canyon |
+| `portail.theme.blocks.banquise` | Banquise | Ice floe |
+| `portail.theme.blocks.jungle` | Jungle | Jungle |
+| `portail.theme.blocks.nuit` | Nuit | Night |
+| `portail.theme.rush.prairie` | Prairie | Meadow |
+| `portail.theme.rush.carriere` | Carrière | Quarry |
+| `portail.theme.rush.sousbois` | Sous-bois | Woods |
+| `portail.theme.vertige.clair` | Clair (à remplacer) | Light (to replace) |
+| `portail.theme.vertige.sombre` | Sombre (à remplacer) | Dark (to replace) |
+| `portail.theme.gravity.foret` | Forêt | Forest |
+| `portail.theme.gravity.usine` | Usine | Factory |
+| `portail.theme.gravity.glace` | Glace | Ice |
+| `portail.theme.gravity.nuit` | Nuit | Night |
+| `portail.theme.gravity.neon` | Néon | Neon |
+| `portail.theme.pinball.foire` | Fête foraine | Funfair |
+| `portail.theme.pinball.ocean` | Océan | Ocean |
+| `portail.theme.pinball.espace` | Espace | Space |
+| `portail.theme.pinball.volcan` | Volcan | Volcano |
 
 ### Profil (`profil.*`, `apps/portail/src/cataloguePages.ts`)
 
@@ -889,6 +934,17 @@ Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts
 | `vitrine.contraste.ok` | passe | pass |
 | `vitrine.contraste.ko` | échoue | fail |
 | `vitrine.contraste.exemple` | Aa | Aa |
+| `vitrine.section.classement` | Classements (podium, liste, seuils, « Ta course ») | Leaderboards (podium, list, thresholds, “Your race”) |
+| `vitrine.classement.podium` | Le podium : plein, avec une marche libre (deux classés), vide ; sur crème et sur asphalte | The podium: full, with a free step (two ranked), empty; on cream and on asphalt |
+| `vitrine.classement.liste` | La liste : écart au premier, places gagnées et perdues, ta ligne, seuils des médailles ; sur crème et sur asphalte | The list: gap to first, places gained and lost, your row, medal thresholds; on cream and on asphalt |
+| `vitrine.classement.groupes` | Le podium des groupes : emblème carré, trois photos des membres qui comptent ; plein et avec une marche libre | The groups podium: square emblem, photos of the three members who count; full and with a free step |
+| `vitrine.classement.course` | « Ta course » : derrière un joueur, dans une vue par jeu, premier, un groupe ; sur crème et sur asphalte | “Your race”: behind a player, in a game view, first, a group; on cream and on asphalt |
+| `vitrine.classement.toi` | Toi | You |
+| `vitrine.classement.tonGroupe` | Ton groupe | Your group |
+| `vitrine.classement.pasFini` | pas fini | not finished |
+| `vitrine.classement.diamant` | Diamant | Diamond |
+| `vitrine.classement.or` | Or | Gold |
+| `vitrine.classement.argent` | Argent | Silver |
 | `vitrine.section.amis` | Les amis | Friends |
 | `vitrine.amis.selecteur` | Sélecteur Tous / Amis (portail, Track, Jump, Tower) | All / Friends selector (portal, Track, Jump, Tower) |
 | `vitrine.amis.feuille` | Feuille d'un joueur | Player sheet |
@@ -967,6 +1023,7 @@ Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts
 | `accueil.prochain` | Prochain circuit dans {temps} (minuit, heure de Paris) | Next track in {temps} (midnight, Paris time) |
 | `accueil.liens` | Autres pages | Other pages |
 | `accueil.archives` | Archives | Archives |
+| `accueil.campagne` | Campagne | Campaign |
 | `accueil.reglages` | Réglages | Settings |
 | `accueil.aide` | Comment jouer | How to play |
 | `accueil.profil` | Mon profil Du Jour | My Du Jour profile |
@@ -1071,6 +1128,97 @@ Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts
 |---|---|---|
 | `cadre.retourTrack` | Retour à l'accueil de Track | Back to Track home |
 
+### campagne (`campagne.*`, `apps/web/src/catalogue.course.*.ts`)
+
+| Clé | Français | Anglais |
+|---|---|---|
+| `campagne.meta` | Campagne · {circuit} · {theme} | Campaign · {circuit} · {theme} |
+| `campagne.coupe` | Coupe {n} | Cup {n} |
+| `campagne.coupe.verrou` | Finis la coupe {n} pour l'ouvrir | Finish cup {n} to open it |
+| `campagne.coupe.nom.1` | Premiers Sillons | First Furrows |
+| `campagne.coupe.nom.2` | Grands Gradins | Big Bleachers |
+| `campagne.coupe.nom.3` | Poussière Folle | Wild Dust |
+| `campagne.coupe.nom.4` | Néons Noirs | Black Neon |
+| `campagne.coupe.nom.5` | Rues Vives | Busy Streets |
+| `campagne.coupe.nom.6` | Plein Gel | Deep Freeze |
+| `campagne.coupe.nom.7` | Feu des Mesas | Mesa Fire |
+| `campagne.coupe.nom.8` | Toit du Monde | Roof of the World |
+| `campagne.circuit.nom.1_1` | Chemin des Blés | Wheat Lane |
+| `campagne.circuit.nom.1_2` | Pré Fleuri | Meadow Run |
+| `campagne.circuit.nom.1_3` | Moulin Vieux | Old Mill |
+| `campagne.circuit.nom.1_4` | Haie Vive | Hedgerow |
+| `campagne.circuit.nom.1_5` | Grand Verger | Orchard Loop |
+| `campagne.circuit.nom.2_1` | Tribune Sud | South Stand |
+| `campagne.circuit.nom.2_2` | Pelouse Folle | Turf Rush |
+| `campagne.circuit.nom.2_3` | Chicane Haute | High Chicane |
+| `campagne.circuit.nom.2_4` | Tour d'Honneur | Victory Lap |
+| `campagne.circuit.nom.2_5` | Grande Finale | Grand Final |
+| `campagne.circuit.nom.3_1` | Gravier Rouge | Red Gravel |
+| `campagne.circuit.nom.3_2` | Sous-Bois | Forest Cut |
+| `campagne.circuit.nom.3_3` | Pont de Bois | Timber Bridge |
+| `campagne.circuit.nom.3_4` | Épingle Sèche | Dry Hairpin |
+| `campagne.circuit.nom.3_5` | Étape Reine | Queen Stage |
+| `campagne.circuit.nom.4_1` | Phares Allumés | Headlights On |
+| `campagne.circuit.nom.4_2` | Néon Bleu | Blue Neon |
+| `campagne.circuit.nom.4_3` | Sillage Lunaire | Moon Trail |
+| `campagne.circuit.nom.4_4` | Minuit Pile | Midnight Mark |
+| `campagne.circuit.nom.4_5` | Aube Lointaine | Far Dawn |
+| `campagne.circuit.nom.5_1` | Place Centrale | Central Square |
+| `campagne.circuit.nom.5_2` | Rue des Toits | Rooftop Row |
+| `campagne.circuit.nom.5_3` | Grand Boulevard | Grand Avenue |
+| `campagne.circuit.nom.5_4` | Passerelle | Skybridge |
+| `campagne.circuit.nom.5_5` | Tour de Verre | Glass Tower |
+| `campagne.circuit.nom.6_1` | Blanc Total | Whiteout |
+| `campagne.circuit.nom.6_2` | Lac Gelé | Frozen Lake |
+| `campagne.circuit.nom.6_3` | Crête de Givre | Frost Ridge |
+| `campagne.circuit.nom.6_4` | Longue Glissade | Long Slide |
+| `campagne.circuit.nom.6_5` | Cap Polaire | Polar Cape |
+| `campagne.circuit.nom.7_1` | Piste des Cactus | Cactus Trail |
+| `campagne.circuit.nom.7_2` | Gorge Étroite | Narrow Gorge |
+| `campagne.circuit.nom.7_3` | Soleil Couchant | Sundown |
+| `campagne.circuit.nom.7_4` | Arche de Pierre | Stone Arch |
+| `campagne.circuit.nom.7_5` | Saut du Faucon | Falcon Leap |
+| `campagne.circuit.nom.8_1` | Premier Lacet | First Switchback |
+| `campagne.circuit.nom.8_2` | Neige Haute | High Snow |
+| `campagne.circuit.nom.8_3` | Mur de Roche | Rock Wall |
+| `campagne.circuit.nom.8_4` | Ciel Ouvert | Open Sky |
+| `campagne.circuit.nom.8_5` | Le Sommet | The Summit |
+| `campagne.circuit.sansMedaille` | fini, sans médaille | done, no medal |
+| `campagne.cibles.aria` | Les médailles à battre | Medals to beat |
+| `campagne.fantome` | Fantôme {medaille} | {medaille} ghost |
+| `campagne.depasse` | Dépassé ! | Overtake! |
+| `campagne.depasse.detail` | Fantôme {medaille} dépassé | {medaille} ghost passed |
+| `campagne.fantomes.oui` | Fantômes des médailles : oui | Medal ghosts: on |
+| `campagne.fantomes.non` | Fantômes des médailles : non | Medal ghosts: off |
+| `campagne.arrivee.medaille` | Médaille {medaille} | {medaille} medal |
+| `campagne.arrivee.diamant` | Médaille Diamant | Diamond medal |
+| `campagne.arrivee.aucune` | Pas encore de médaille | No medal yet |
+| `campagne.arrivee.record` | Nouveau record ! | New record! |
+| `campagne.arrivee.premier` | Circuit fini ! | Track done! |
+| `campagne.arrivee.recordActuel` | Ton record : {temps} | Your record: {temps} |
+| `campagne.arrivee.ouvert` | Le {nom} est ouvert | {nom} is open |
+| `campagne.arrivee.coupeOuverte` | La coupe {n} est ouverte | Cup {n} is open |
+| `campagne.arrivee.fin` | Toute la campagne est finie ! | The whole campaign is done! |
+| `campagne.arrivee.rejouer` | Rejouer | Retry |
+| `campagne.arrivee.coupeSuivante` | Suivant : coupe {n} | Next: Cup {n} |
+| `campagne.arrivee.suivant` | Suivant | Next |
+| `campagne.arrivee.menu` | Menu | Menu |
+| `campagne.place.legende` | Classement du circuit | Circuit leaderboard |
+| `campagne.place` | #{rang} / {total} | #{rang} / {total} |
+| `campagne.place.envoi` | Envoi du temps… | Sending your time… |
+| `campagne.place.local` | Hors ligne : ton temps reste sur cet appareil. | Offline: your time stays on this device. |
+| `campagne.place.pseudo` | Choisis un pseudo pour entrer au classement du circuit. | Pick a nickname to join the circuit leaderboard. |
+| `campagne.place.pseudo.ok` | Entrer au classement | Join the leaderboard |
+| `campagne.place.refuse` | Ce temps n'a pas été classé : {detail} | This time wasn't ranked: {detail} |
+| `campagne.classement` | Classement | Leaderboard |
+| `campagne.classement.titre` | Classement · {nom} | Leaderboard · {nom} |
+| `campagne.classement.aria` | Classement du circuit | Circuit leaderboard |
+| `campagne.classement.total` | Joueurs classés : {total} | Players ranked: {total} |
+| `campagne.classement.vide` | Personne n'est encore classé sur ce circuit. | Nobody is ranked on this circuit yet. |
+| `campagne.classement.toi` | Toi | You |
+| `campagne.classement.absent` | pas fini | not finished |
+| `campagne.classement.erreur` | Classement indisponible pour le moment. | The leaderboard isn't available right now. |
+
 ### Commandes (`commandes.*`, `apps/web/src/catalogue.reglages.*.ts`)
 
 | Clé | Français | Anglais |
@@ -1086,6 +1234,7 @@ Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts
 | `commandes.action.classement` | Classement | Leaderboard |
 | `commandes.action.fantome` | Changer de fantôme | Change ghost |
 | `commandes.action.son` | Couper le son | Mute |
+| `commandes.action.passer` | Passer le tutoriel | Skip tutorial |
 | `commandes.manette.tourner` | Tourner | Steer |
 | `commandes.fixe.stick` | Stick · croix | Stick · D-pad |
 
@@ -1163,6 +1312,7 @@ Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts
 |---|---|---|
 | `aide.titre` | Comment jouer | How to play |
 | `aide.parti` | C'est parti | Let's go |
+| `aide.tutoriel` | Essayer le tutoriel | Try the tutorial |
 | `aide.zone.libre` | Libre | Clear |
 | `aide.schema.legende` | En haut à gauche : pause, dernier point de contrôle, recommencer. Le centre reste libre. | Top left: pause, last checkpoint, restart. The centre stays clear. |
 | `aide.point.tourner.doigts` | Tourne avec ← → en bas à gauche. | Steer with ← → at the bottom left. |
@@ -1238,6 +1388,7 @@ Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts
 | `course.scenario.air` | Circuit de l'air | Air track |
 | `course.scenario.basCotes` | Bas-côtés et vibreurs | Shoulders and kerbs |
 | `course.scenario.herbe` | Circuit de l'herbe de course | Racing turf circuit |
+| `course.scenario.techniques` | Séquences techniques | Technical sequences |
 | `course.scenario.sauts` | Sauts et transitions | Jumps and transitions |
 | `course.scenario.blocs` | Blocs plus complexes | More complex blocks |
 | `course.scenario.figures` | Les figures | The figures |
@@ -1257,6 +1408,7 @@ Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts
 | `course.fantome.annonce` | Fantôme : {nom} | Ghost: {nom} |
 | `course.fantome.pasDePremier` | Pas encore de premier | No leader yet |
 | `course.depart` | PARTEZ ! | GO! |
+| `course.serie` | {n} d'affilée ! | {n} in a row! |
 | `course.arrivee` | ARRIVÉE | FINISH |
 | `course.portique.depart` | DÉPART | START |
 | `course.portique.arrivee` | ARRIVÉE | FINISH |
@@ -1295,8 +1447,42 @@ Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts
 | `course.sol.snow` | Neige poudreuse | Powder snow |
 | `course.sol.turf` | Herbe de course | Racing turf |
 | `course.sol.sled` | Glace de piste | Track ice |
+| `course.scenario.tutoriel` | Tutoriel | Tutorial |
+| `course.scenario.campagne` | Campagne | Campaign |
 
-### Erreurs (`erreur.*`, `apps/web/src/catalogue.base.*.ts`)
+### cp (`cp.*`, `apps/web/src/catalogue.accueil.*.ts`)
+
+| Clé | Français | Anglais |
+|---|---|---|
+| `cp.aria` | La campagne | The campaign |
+| `cp.titre` | Campagne | Campaign |
+| `cp.retour` | Retour au menu | Back to the menu |
+| `cp.compte` | {n} / {total} circuits | {n} / {total} tracks |
+| `cp.coupes.aria` | Les huit coupes | The eight cups |
+| `cp.circuits.aria` | Les cinq circuits de la coupe {n} | The five tracks of cup {n} |
+| `cp.coupe.finie.aria` | Coupe {n}, {nom} : finie | Cup {n}, {nom}: finished |
+| `cp.coupe.encours.aria` | Coupe {n}, {nom} : {faits} circuits sur 5 | Cup {n}, {nom}: {faits} of 5 tracks |
+| `cp.circuit.fini` | {nom} : {medaille} | {nom}: {medaille} |
+| `cp.circuit.afaire` | {nom} : à faire | {nom}: to do |
+| `cp.circuit.verrou` | {nom} : verrouillé | {nom}: locked |
+| `cp.jouer` | Jouer | Play |
+| `cp.verrouille` | Verrouillé | Locked |
+| `cp.visee` | à viser | next |
+| `cp.verrou` | Finis le {nom} pour l'ouvrir | Finish {nom} to unlock |
+| `cp.record` | Ton record | Your best |
+| `cp.place` | Classement | Leaderboard |
+| `cp.place.vide` | finis-le pour être classé | finish it to rank |
+| `cp.voiture` | Prochaine voiture | Next car |
+| `cp.voiture.coupe` | Finis la coupe {n} · {fait}/{nombre} | Finish cup {n} · {fait}/{nombre} |
+| `cp.voiture.diamants` | {nombre} Diamants · {fait}/{nombre} | {nombre} Diamonds · {fait}/{nombre} |
+| `cp.voiture.fini` | Toutes les voitures sont gagnées | Every car is won |
+| `cp.finie.coupe` | Coupe {n} finie ! | Cup {n} finished! |
+| `cp.finie.voiture` | {nom} gagnée | {nom} unlocked |
+| `cp.finie.suite` | La coupe {n} est ouverte | Cup {n} is open |
+| `cp.finie.campagne` | Campagne finie ! | Campaign finished! |
+| `cp.finie.cap` | Cap sur les Diamants : {n} / 40 | Heading for the Diamonds: {n} / 40 |
+
+### Erreurs (`erreur.*`, `apps/web/src/catalogue.base.*.ts`, `apps/web/src/catalogue.course.*.ts`)
 
 | Clé | Français | Anglais |
 |---|---|---|
@@ -1304,6 +1490,7 @@ Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts
 | `erreur.local.timeout` | Le serveur ne répond pas. | The server isn't answering. |
 | `erreur.local.http_error` | Le serveur a répondu par une erreur. | The server answered with an error. |
 | `erreur.local.inconnue` | Quelque chose n'a pas marché. | Something went wrong. |
+| `erreur.campaign_ghost_copy` | Cette course est la copie d'un fantôme de médaille. | This run is a copy of a medal ghost. |
 
 ### fantomes (`fantomes.*`, `apps/web/src/catalogue.course.*.ts`)
 
@@ -1401,6 +1588,20 @@ Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts
 | `figures.transitionRetrecissement.quoi` | La route se resserre en montant, et un virage serré attend derrière la crête. | The road narrows as it climbs, and a tight corner waits behind the crest. |
 | `figures.transitionAppui.titre` | Revêtement qui change en appui | Surface change mid-corner |
 | `figures.transitionAppui.quoi` | La seconde moitié d'un long virage est sur la glace (ou l'herbe de course) : lever le pied en appui. | The second half of a long corner is ice (or racing grass): lift off while loaded. |
+| `figures.chicaneSerree.titre` | Chicane serrée | Tight chicane |
+| `figures.chicaneSerree.quoi` | Deux ou trois virages serrés qui alternent : on freine avant le premier, on se place pour le suivant. | Two or three tight corners in alternation: brake before the first, set up for the next. |
+| `figures.epinglesEnchainees.titre` | Épingles enchaînées | Linked hairpins |
+| `figures.epinglesEnchainees.quoi` | Deux demi-tours en sens contraires : chaque épingle serrée se prend en deux virages, freiner tôt, relancer entre les deux. | Two U-turns in opposite directions: each tight hairpin is two corners, brake early, power out in between. |
+| `figures.deversContreVirage.titre` | Dévers, virage, contre-virage | Camber, corner, counter-corner |
+| `figures.deversContreVirage.quoi` | La route penche, se redresse, puis un virage large et un contre-virage serré : sortir du premier déjà placé pour le second. | The road leans, levels out, then a wide corner and a tight counter-corner: exit the first already lined up for the second. |
+| `figures.viragesEnPente.titre` | Descente et montée en virage | Dropping and climbing corners |
+| `figures.viragesEnPente.quoi` | Un virage qui descend, un virage qui remonte : la voiture s'écrase au creux, l'adhérence change en tournant. | One corner drops, the next one climbs: the car squats in the dip and grip changes mid-turn. |
+| `figures.retrecissementEnchaine.titre` | Rétrécissement entre deux virages | Narrowing between corners |
+| `figures.retrecissementEnchaine.quoi` | Après un virage large, la route se resserre à 14 m et un virage serré attend : moins de place pour corriger. | After a wide corner the road narrows to 14 m and a tight corner follows: less room to correct. |
+| `figures.revetementEnchaine.titre` | Revêtement qui change dans l'enchaînement | Surface change mid-sequence |
+| `figures.revetementEnchaine.quoi` | Au milieu des virages, la route passe sur la terre, la glace ou le sable puis revient : doser le gaz à chaque changement. | Halfway through the corners the road turns to dirt, ice or sand and back: adjust the throttle at each change. |
+| `figures.sautPlacement.titre` | Petit saut de placement | Placement hop |
+| `figures.sautPlacement.quoi` | Un petit saut à vitesse moyenne, juste après un virage : décoller droit et au milieu, un virage serré attend après la réception. | A small jump at medium speed, right after a corner: take off straight and centred, a tight corner waits after landing. |
 | `figures.blocDirection.titre` | Direction bloquée | Steering locked |
 | `figures.blocDirection.quoi` | Le portique violet bloque le volant 1,5 s : sois aligné avant la bande. Variante 2 : on saute volant bloqué. | The purple gantry locks the steering for 1.5 s: line up before the strip. Variant 2: a jump with the steering locked. |
 | `figures.blocFreins.titre` | Freins coupés | No brakes |
@@ -1448,6 +1649,12 @@ Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts
 | `garage.progres.or` | one : {fait}/{n} médaille d'or · other : {fait}/{n} médailles d'or | one : {fait}/{n} gold medal · other : {fait}/{n} gold medals |
 | `garage.progres.jours` | one : {fait}/{n} jour · other : {fait}/{n} jours | one : {fait}/{n} day · other : {fait}/{n} days |
 | `garage.progres.auteur` | one : {fait}/{n} médaille Diamant · other : {fait}/{n} médailles Diamant | one : {fait}/{n} Diamond medal · other : {fait}/{n} Diamond medals |
+| `garage.condition.coupe` | Finis les cinq circuits de la coupe {n} de la campagne. | Finish all five tracks of Cup {n} in the campaign. |
+| `garage.condition.diamants` | one : Décroche un Diamant dans la campagne. · other : Décroche {n} Diamants dans la campagne. | one : Get a Diamond in the campaign. · other : Get {n} Diamonds in the campaign. |
+| `garage.progres.coupe` | one : {fait}/{n} circuit fini · other : {fait}/{n} circuits finis | one : {fait}/{n} track finished · other : {fait}/{n} tracks finished |
+| `garage.progres.diamants` | one : {fait}/{n} Diamant · other : {fait}/{n} Diamants | one : {fait}/{n} Diamond · other : {fait}/{n} Diamonds |
+| `garage.carte.coupe` | Finir la coupe {n} · {fait}/{total} | Finish Cup {n} · {fait}/{total} |
+| `garage.carte.diamants` | {n} Diamants · {fait}/{total} | {n} Diamonds · {fait}/{total} |
 
 ### Ligne à partager (`lignePartage.*`, `apps/web/src/catalogue.course.*.ts`)
 
@@ -1455,6 +1662,56 @@ Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts
 |---|---|---|
 | `lignePartage.titre` | Du Jour · Track #{numero} | Du Jour · Track #{numero} |
 | `lignePartage.titreSansNumero` | Du Jour · Track {date} | Du Jour · Track {date} |
+
+### lobby (`lobby.*`, `apps/web/src/catalogue.salon.*.ts`)
+
+| Clé | Français | Anglais |
+|---|---|---|
+| `lobby.live` | LIVE | LIVE |
+| `lobby.compte` | Fin de session dans | Session ends in |
+| `lobby.joueurs` | one : {n} pilote · other : {n} pilotes | one : {n} racer · other : {n} racers |
+| `lobby.podium.titre` | Podium de la session | Session podium |
+| `lobby.nom` | Live Lobby | Live Lobby |
+| `lobby.circuit` | Live Lobby {heure} · {theme} | Live Lobby {heure} · {theme} |
+| `lobby.boot.sansServeur` | Le Live Lobby a besoin du serveur | The Live Lobby needs the server |
+| `lobby.boot.sansSalon` | Le Live Lobby a besoin du serveur (cette API n'a pas de Live Lobby) | The Live Lobby needs the server (this API has no Live Lobby) |
+| `lobby.boot.injoignable` | Live Lobby injoignable : {raison} | Live Lobby unreachable: {raison} |
+| `lobby.classement.chargement` | Live Lobby {heure} · classement en chargement… | Live Lobby {heure} · loading the leaderboard… |
+| `lobby.classement.vide` | Live Lobby {heure} · personne n'a encore de temps | Live Lobby {heure} · no time yet |
+| `lobby.classement.titre` | Live Lobby {heure} · {classes} · {presents} | Live Lobby {heure} · {classes} · {presents} |
+| `lobby.partage.titre` | Live Lobby {heure} | Live Lobby {heure} |
+| `lobby.arrivee.accueil` | Menu | Menu |
+| `lobby.arrivee.pseudo` | Choisis ton pseudo pour entrer au classement du Live Lobby | Pick a name to enter the Live Lobby leaderboard |
+| `lobby.podium.fin` | Live Lobby {heure} · terminé | Live Lobby {heure} · over |
+| `lobby.podium.aria` | Résultats du Live Lobby | Live Lobby results |
+
+### menu (`menu.*`, `apps/web/src/catalogue.accueil.*.ts`)
+
+| Clé | Français | Anglais |
+|---|---|---|
+| `menu.aria` | Menu de Daily Track | Daily Track menu |
+| `menu.titre.haut` | Daily | Daily |
+| `menu.titre.bas` | Track | Track |
+| `menu.campagne` | Campagne | Campaign |
+| `menu.campagne.etat` | Coupe {coupe} · {theme} — circuit {circuit}/5 | Cup {coupe} · {theme} — track {circuit}/5 |
+| `menu.campagne.fini` | Toutes les coupes sont finies | Every cup is finished |
+| `menu.jour` | Défi du jour | Daily Challenge |
+| `menu.jour.etat` | {theme} · nouveau circuit dans {temps} | {theme} · new track in {temps} |
+| `menu.salon` | Live Lobby | Live Lobby |
+| `menu.salon.vide` | Rejoins la session en cours | Join the session in progress |
+| `menu.salon.etat` | one : {n} pilote en ligne · other : {n} pilotes en ligne | one : {n} racer online · other : {n} racers online |
+| `menu.salon.horsligne` | Hors ligne | Offline |
+| `menu.garage` | Garage | Garage |
+| `menu.garage.etat` | one : {n} / {total} voiture · other : {n} / {total} voitures | one : {n} / {total} car · other : {n} / {total} cars |
+| `menu.reglages` | Réglages | Settings |
+| `menu.editeur` | Éditeur | Editor |
+| `menu.editeur.etat` | Bientôt disponible | Coming soon |
+| `menu.tourner` | Glisse pour la faire tourner | Drag to spin |
+| `menu.retour` | Menu | Menu |
+| `menu.pret` | Aller au menu | Go to menu |
+| `menu.nouvelle` | Nouvelle voiture : {nom} ! | New car: {nom}! |
+| `menu.essayer` | L'essayer | Try it |
+| `menu.essayee` | Équipée ! | Equipped! |
 
 ### Miniatures (`miniature.*`, `apps/web/src/catalogue.course.*.ts`)
 
@@ -1513,6 +1770,27 @@ Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts
 | `palmares.replier` | Replier le classement | Fold the leaderboard |
 | `palmares.deplier` | Déplier le classement | Unfold the leaderboard |
 | `palmares.ecran.aria` | Classement du jour | Today's leaderboard |
+
+### parcours (`parcours.*`, `apps/web/src/catalogue.accueil.*.ts`)
+
+| Clé | Français | Anglais |
+|---|---|---|
+| `parcours.aria` | Menu de Track | Track menu |
+| `parcours.titre.haut` | Du Jour | Du Jour |
+| `parcours.titre.bas` | Track | Track |
+| `parcours.jour` | Circuit du jour | Daily circuit |
+| `parcours.jour.etat` | {theme} · prochain circuit dans {temps} | {theme} · next circuit in {temps} |
+| `parcours.jour.pas` | Pas encore couru aujourd'hui | Not raced yet today |
+| `parcours.jour.temps` | Ton temps : {temps} | Your time: {temps} |
+| `parcours.salon` | Salon | Lobby |
+| `parcours.classement` | Classement | Leaderboard |
+| `parcours.archives` | Jours passés | Past days |
+| `parcours.aide` | Comment jouer | How to play |
+| `parcours.profil` | Profil | Profile |
+| `parcours.liens` | Autres écrans de Track | Other Track screens |
+| `parcours.retour` | Menu | Menu |
+| `parcours.garage.ou` | Ou : {condition} | Or: {condition} |
+| `parcours.fin` | Aller au menu | Go to the menu |
 
 ### Partage de la journée (`partage.*`, `apps/web/src/catalogue.course.*.ts`)
 
@@ -1588,6 +1866,8 @@ Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts
 | `reglages.traces.nom` | Traces de pneus | Tyre marks |
 | `reglages.secousses.nom` | Secousses de caméra | Camera shake |
 | `reglages.secousses.aide` | Chocs, réceptions et vibreurs. | Hits, landings and kerbs. |
+| `reglages.reduire.nom` | Réduire les effets | Reduce effects |
+| `reglages.reduire.aide` | Ni secousses, ni flash, ni flou de vitesse. | No shake, no flash, no speed blur. |
 | `reglages.sensation.nom` | Sensation de vitesse | Sense of speed |
 | `reglages.sensation.aide` | Champ de vision qui s'ouvre, lignes de vitesse, vibration à très haute vitesse. | Widening field of view, speed lines, shaking at very high speed. |
 | `reglages.sensation.off` | Aucune | None |
@@ -1620,6 +1900,7 @@ Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts
 | `reglages.temps.aide` | Ton temps à chaque point de contrôle, comparé au fantôme. | Your time at each checkpoint, against the ghost. |
 | `reglages.unite.nom` | Unité de vitesse | Speed unit |
 | `reglages.aide` | Comment jouer | How to play |
+| `reglages.tutoriel` | Rejouer le tutoriel | Replay the tutorial |
 | `reglages.langue.titre` | Langue | Language |
 | `reglages.profil` | Mon profil Du Jour | My Du Jour profile |
 | `reglages.mentions` | Mentions légales | Legal notice |
@@ -1704,6 +1985,7 @@ Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts
 | `salon.arrivee.aide` | {recommencer} : rejouer · Tab : classement | {recommencer}: race again · Tab: leaderboard |
 | `salon.arrivee.terminee` | Session terminée | Session over |
 | `salon.arrivee.nonCompte` | Session terminée : tour non compté | Session over: lap not counted |
+| `salon.robot.nom` | Robot {nom} | Bot {nom} |
 
 ### sauts (`sauts.*`, `apps/web/src/catalogue.course.*.ts`)
 
@@ -1757,6 +2039,40 @@ Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts
 | `theme.canyon` | Canyon | Canyon |
 | `theme.col` | Col alpin | Mountain pass |
 | `theme.ville` | Ville | City |
+
+### tutoriel (`tutoriel.*`, `apps/web/src/catalogue.course.*.ts`)
+
+| Clé | Français | Anglais |
+|---|---|---|
+| `tutoriel.titre` | Tutoriel | Tutorial |
+| `tutoriel.etapes.aria` | Consigne {n} sur {total} | Step {n} of {total} |
+| `tutoriel.passer` | Passer le tutoriel | Skip tutorial |
+| `tutoriel.accelerer.titre` | Maintiens pour accélérer | Hold to accelerate |
+| `tutoriel.accelerer.clavier` | Garde {accelerer} enfoncé. | Keep {accelerer} pressed. |
+| `tutoriel.accelerer.tactile` | Garde le pouce sur GAZ, en bas à droite. | Keep your thumb on GAS, bottom right. |
+| `tutoriel.accelerer.manette` | Garde {m_accelerer} enfoncé. | Keep {m_accelerer} pressed. |
+| `tutoriel.tourner.titre` | Tourne dans le virage | Steer into the turn |
+| `tutoriel.tourner.clavier` | {gauche} pour la gauche, {droite} pour la droite. | {gauche} for left, {droite} for right. |
+| `tutoriel.tourner.tactile` | Gauche et droite : les flèches du côté de la direction. | Left and right: the arrows on the steering side. |
+| `tutoriel.tourner.manette` | Le stick gauche pour tourner. | Use the left stick to steer. |
+| `tutoriel.pointDePassage.titre` | Passe le point de passage | Go through the checkpoint |
+| `tutoriel.pointDePassage.texte` | Ton temps y est comparé à ton record. | Your time there is compared to your best. |
+| `tutoriel.turbo.titre` | Prends la plaque turbo | Hit the boost pad |
+| `tutoriel.turbo.texte` | Roule dessus : elle te propulse. | Drive over it: it launches you. |
+| `tutoriel.freiner.titre` | Freine avant l'épingle | Brake before the hairpin |
+| `tutoriel.freiner.clavier` | {freiner} pour freiner, puis tourne. | {freiner} to brake, then steer. |
+| `tutoriel.freiner.tactile` | FREIN, en bas à droite, puis tourne. | BRAKE, bottom right, then steer. |
+| `tutoriel.freiner.manette` | {m_freiner} pour freiner, puis tourne. | {m_freiner} to brake, then steer. |
+| `tutoriel.revenir.titre` | Reviens au point de passage | Back to the checkpoint |
+| `tutoriel.revenir.clavier` | Sorti de piste ou coincé ? {point} te ramène au dernier. | Off the track or stuck? {point} takes you back to the last one. |
+| `tutoriel.revenir.tactile` | Sorti de piste ou coincé ? Le drapeau, en haut à gauche, te ramène au dernier. | Off the track or stuck? The flag, top left, takes you back to the last one. |
+| `tutoriel.revenir.manette` | Sorti de piste ou coincé ? {m_point} te ramène au dernier. | Off the track or stuck? {m_point} takes you back to the last one. |
+| `tutoriel.finir.titre` | Franchis l'arrivée | Cross the finish line |
+| `tutoriel.finir.texte` | Plus que la ligne : fonce ! | Just the line left: go for it! |
+| `tutoriel.fin.titre` | Prêt à courir ! | You're ready! |
+| `tutoriel.fin.texte` | Tu connais les commandes : le circuit du jour t'attend, le même pour tout le monde. | You know the controls: today's track is waiting, the same for everyone. |
+| `tutoriel.fin.jour` | Courir le circuit du jour | Race today's track |
+| `tutoriel.fin.rejouer` | Rejouer le tutoriel | Replay the tutorial |
 
 ### voiture (`voiture.*`, `apps/web/src/catalogue.base.*.ts`)
 
@@ -1975,6 +2291,7 @@ Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts
 | `commandes.action.recommencer` | Recommencer à zéro | Start over from zero |
 | `commandes.action.pause` | Pause | Pause |
 | `commandes.action.fantome` | Fantôme suivant | Next ghost |
+| `commandes.action.passer` | Passer le tutoriel | Skip tutorial |
 | `commandes.manette.sauter` | {m_sauter} : sauter | {m_sauter}: jump |
 | `commandes.manette.reprendre` | {m_reprendre} : dernier point de passage | {m_reprendre}: last checkpoint |
 | `commandes.manette.recommencer` | {m_recommencer} : recommencer à zéro | {m_recommencer}: start over from zero |
@@ -2005,6 +2322,7 @@ Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts
 | `aide.point2` | Tu vas mourir. C'est gratuit : on repart aussitôt, depuis le dernier fanion — ou de zéro avant le premier. | You'll die. It's free: you're back at once, at the last checkpoint flag — or from zero before the first one. |
 | `aide.point3` | Tiens le saut pour monter plus haut. Contre un mur, saute : tu rebondis. | Hold jump to go higher. Against a wall, jump: you bounce off. |
 | `aide.parti` | C'est parti | Let's go |
+| `aide.tutoriel` | Essayer le tutoriel | Try the tutorial |
 | `aide.schema.legende` | À gauche, la direction ; à droite, le saut. Le milieu de l'écran reste au jeu. | Left side: direction. Right side: jump. The middle of the screen belongs to the game. |
 | `aide.zone.libre` | le jeu | the game |
 | `aide.course` | {pause} : pause · Échap : quitter | {pause}: pause · Esc: quit |
@@ -2049,6 +2367,20 @@ Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts
 | `fantome.nom.aucun` | aucun | none |
 | `fantome.premier` | {nom} · {rang} | {nom} · {rang} |
 
+### fx (`fx.*`, `apps/jump/src/catalogue.partie.*.ts`)
+
+| Clé | Français | Anglais |
+|---|---|---|
+| `fx.record` | NOUVEAU RECORD ! | NEW RECORD! |
+| `fx.arrivee` | ARRIVÉE ! | FINISH! |
+| `fx.serie` | {n} d'affilée ! | {n} in a row! |
+| `fx.mort.pic` | Pics ! | Spikes! |
+| `fx.mort.scie` | Scie ! | Saw! |
+| `fx.mort.chute` | Chute ! | Fall! |
+| `fx.mort.presse` | Écrasé ! | Crushed! |
+| `fx.mort.stalactite` | Glace ! | Ice! |
+| `fx.mort.laser` | Laser ! | Laser! |
+
 ### Jour (`jour.*`, `apps/jump/src/catalogue.partie.*.ts`)
 
 | Clé | Français | Anglais |
@@ -2069,6 +2401,30 @@ Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts
 | `lignePartage.titreSansNumero` | Du Jour · Jump {date} | Du Jour · Jump {date} |
 | `lignePartage.archive` | (archive) | (archive) |
 | `lignePartage.futur` | (à venir) | (upcoming) |
+
+### menu (`menu.*`, `apps/jump/src/catalogue.accueil.*.ts`)
+
+| Clé | Français | Anglais |
+|---|---|---|
+| `menu.aria` | Menu principal de Daily Jump | Daily Jump main menu |
+| `menu.titre` | Daily Jump | Daily Jump |
+| `menu.heros.nom` | Jumpy | Jumpy |
+| `menu.heros.aide` | Touche-moi pour sauter | Tap me to jump |
+| `menu.heros.aria` | Jumpy : touche pour le faire sauter | Jumpy: tap to make it jump |
+| `menu.campagne` | Campagne | Campaign |
+| `menu.campagne.etat` | Monde {monde} · niveau {niveau}/8 | World {monde} · level {niveau}/8 |
+| `menu.campagne.fini` | Terminée · {n} / 40 | Complete · {n} / 40 |
+| `menu.campagne.debut` | 5 mondes · 40 niveaux | 5 worlds · 40 levels |
+| `menu.jour` | Défi du jour | Daily Challenge |
+| `menu.carnage` | Carnage | Carnage |
+| `menu.carnage.etat` | one : {total} mort aujourd'hui · other : {total} morts aujourd'hui | one : {total} death today · other : {total} deaths today |
+| `menu.carnage.verrou` | Après ton arrivée du jour | Unlocks after today's finish |
+| `menu.retour` | Menu | Menu |
+| `menu.pret` | Direction le menu ! | On to the menu! |
+| `menu.dujour.aria` | Menu de Jump | Jump menu |
+| `menu.dujour.titre.haut` | Du Jour | Du Jour |
+| `menu.dujour.titre.nom` | Jump | Jump |
+| `menu.dujour.classement` | Classement | Leaderboard |
 
 ### Messages courts (`toast.*`, `apps/jump/src/catalogue.partie.*.ts`)
 
@@ -2196,6 +2552,8 @@ Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts
 | `reglages.tremblement.aucun` | Aucune | None |
 | `reglages.mouvement` | Mouvement réduit | Reduced motion |
 | `reglages.mouvement.aide` | Ni secousse, ni particules, ni traînée ; le fond ne défile plus. | No shake, no particles, no trail; the background stops scrolling. |
+| `reglages.reduire` | Réduire les effets | Reduce effects |
+| `reglages.reduire.aide` | Moins d'éclats de lumière, ni coup de zoom ni image figée ; les grands mots et les sons restent. | Fewer flashes, no zoom punch and no freeze frame; the big words and the sounds stay. |
 | `reglages.effets` | Effets visuels | Visual effects |
 | `reglages.effets.normal` | Normal | Normal |
 | `reglages.effets.reduit` | Réduit | Reduced |
@@ -2207,6 +2565,7 @@ Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts
 | `reglages.taches` | Taches de tout le monde | Everyone's stains |
 | `reglages.taches.aide` | Les morts des autres joueurs du jour, plus pâles et plus petites que les tiennes : on voit où le niveau tue. | Other players' deaths today, paler and smaller than yours: you can see where the level kills. |
 | `reglages.commandes` | Commandes | Controls |
+| `reglages.tutoriel` | Rejouer le tutoriel | Replay the tutorial |
 | `reglages.taille` | Taille des boutons | Button size |
 | `reglages.taille.small` | Petits | Small |
 | `reglages.taille.medium` | Moyens | Medium |
@@ -2236,6 +2595,46 @@ Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts
 | `theme.glace` | Glace | Ice |
 | `theme.nuit` | Nuit | Night |
 | `theme.neon` | Néon | Neon |
+
+### tutoriel (`tutoriel.*`, `apps/jump/src/catalogue.partie.*.ts`)
+
+| Clé | Français | Anglais |
+|---|---|---|
+| `tutoriel.titre` | Tutoriel | Tutorial |
+| `tutoriel.etapes.aria` | Consigne {n} sur {total} | Hint {n} of {total} |
+| `tutoriel.passer` | Passer le tutoriel | Skip tutorial |
+| `tutoriel.courir.titre` | Cours | Run |
+| `tutoriel.courir.clavier` | Maintiens {droite} : tu cours vers la droite. | Hold {droite} to run to the right. |
+| `tutoriel.courir.manette` | Pousse le stick (ou la croix) vers la droite pour courir. | Push the stick (or the d-pad) to the right to run. |
+| `tutoriel.courir.tactile` | Garde un doigt sur la flèche de droite pour courir. | Keep a finger on the right arrow to run. |
+| `tutoriel.sauter.titre` | Saute | Leap |
+| `tutoriel.sauter.clavier` | Appuie sur {sauter} avant le bord du vide. | Press {sauter} before the edge of the gap. |
+| `tutoriel.sauter.manette` | Appuie sur {m_sauter} avant le bord du vide. | Press {m_sauter} before the edge of the gap. |
+| `tutoriel.sauter.tactile` | Touche SAUT avant le bord du vide. | Tap the jump button before the edge of the gap. |
+| `tutoriel.pointDePassage.titre` | Fanion | Flag |
+| `tutoriel.pointDePassage.texte` | Passe le fanion : si tu meurs, tu repars de là, sans perdre ton chrono. | Run through the flag: if you die, you restart from there with your clock kept. |
+| `tutoriel.maintenir.titre` | Plus haut | Higher |
+| `tutoriel.maintenir.clavier` | Tiens {sauter} pour monter plus haut ; un appui bref fait un petit saut. | Hold {sauter} to go higher; a quick tap makes a small hop. |
+| `tutoriel.maintenir.manette` | Tiens {m_sauter} pour monter plus haut ; un appui bref fait un petit saut. | Hold {m_sauter} to go higher; a quick tap makes a small hop. |
+| `tutoriel.maintenir.tactile` | Garde le doigt sur SAUT pour monter plus haut ; un appui bref fait un petit saut. | Keep your finger on the jump button to go higher; a quick tap makes a small hop. |
+| `tutoriel.mur.titre` | Rebondis | Bounce |
+| `tutoriel.mur.clavier` | Contre un mur, appuie sur {sauter} : tu rebondis. | Against a wall, press {sauter}: you bounce off it. |
+| `tutoriel.mur.manette` | Contre un mur, appuie sur {m_sauter} : tu rebondis. | Against a wall, press {m_sauter}: you bounce off it. |
+| `tutoriel.mur.tactile` | Contre un mur, touche SAUT : tu rebondis. | Against a wall, tap the jump button: you bounce off it. |
+| `tutoriel.danger.titre` | Danger | Danger |
+| `tutoriel.danger.texte` | Les scies tuent. Regarde leur va-et-vient et passe entre deux. | Saws kill. Watch them swing and slip through between two. |
+| `tutoriel.reprendre.titre` | Reprendre | Go back |
+| `tutoriel.reprendre.clavier` | {reprendre} te ramène au dernier fanion, chrono gardé. | {reprendre} takes you back to the last flag, clock kept. |
+| `tutoriel.reprendre.manette` | {m_reprendre} te ramène au dernier fanion, chrono gardé. | {m_reprendre} takes you back to the last flag, clock kept. |
+| `tutoriel.reprendre.tactile` | Touche le drapeau en haut : retour au dernier fanion, chrono gardé. | Tap the flag at the top: back to the last flag, clock kept. |
+| `tutoriel.voieLente.titre` | Seconde voie | Second route |
+| `tutoriel.voieLente.texte` | Une voie plus longue mais sans scie monte dans le mur. Facultatif : saute-y pour l'essayer. | A longer, saw-free route climbs inside the wall. Optional: jump in to try it. |
+| `tutoriel.finir.titre` | Fonce | Go go go |
+| `tutoriel.finir.texte` | Va jusqu'au drapeau ! | Reach the flag! |
+| `tutoriel.fin.titre` | Prêt à sauter ! | You're ready! |
+| `tutoriel.fin.texte` | Tu connais les commandes. Le niveau du jour t'attend. | You know the controls. Today's level is waiting. |
+| `tutoriel.fin.jour` | Niveau du jour | Today's level |
+| `tutoriel.fin.rejouer` | Rejouer le tutoriel | Replay the tutorial |
 
 ## Tower
 
@@ -2585,6 +2984,18 @@ Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts
 | `accueil.phrase.sable` | Vingt cibles, trente secondes : le sable ne pardonne pas la lenteur. | Twenty targets, thirty seconds: sand does not forgive slowness. |
 | `accueil.phrase.ardoise` | L'ardoise est sombre, tes réflexes doivent être clairs. | Slate is dark, your reflexes should be bright. |
 
+### bilan (`bilan.*`, `apps/cibles/src/catalogue.*.ts`)
+
+| Clé | Français | Anglais |
+|---|---|---|
+| `bilan.cause` | Le temps est écoulé | Time is up |
+| `bilan.touches` | Touches réussies | Hits landed |
+| `bilan.theme` | Thème | Theme |
+| `bilan.vide` | Ligne vide (ignorée) | Empty line (ignored) |
+| `bilan.duree` | Durée de la partie | Game length |
+| `bilan.dureeValeur` | 30 s | 30 s |
+| `bilan.cibles` | Total à viser | Total to aim for |
+
 ### Commandes (`commandes.*`, `apps/cibles/src/catalogue.*.ts`)
 
 | Clé | Français | Anglais |
@@ -2662,6 +3073,7 @@ Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts
 | `kit.fin.pseudo.suggestions` | Libres : | Available: |
 | `kit.fin.archive` | Archive : partie non classée. | Archive: game not ranked. |
 | `kit.fin.essai` | Partie d'essai : non classée. | Practice game: not ranked. |
+| `kit.fin.bilan` | Bilan | Recap |
 | `kit.envoi.enCours` | Envoi en cours… | Sending… |
 | `kit.envoi.attente` | Envoi en attente : ta partie sera prise en compte dès que possible. | Sending is pending: your game will count as soon as possible. |
 | `kit.envoi.deja` | Partie déjà enregistrée. | Game already recorded. |
@@ -2820,6 +3232,7 @@ Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts
 | `kit.fin.pseudo.suggestions` | Libres : | Available: |
 | `kit.fin.archive` | Archive : partie non classée. | Archive: game not ranked. |
 | `kit.fin.essai` | Partie d'essai : non classée. | Practice game: not ranked. |
+| `kit.fin.bilan` | Bilan | Recap |
 | `kit.envoi.enCours` | Envoi en cours… | Sending… |
 | `kit.envoi.attente` | Envoi en attente : ta partie sera prise en compte dès que possible. | Sending is pending: your game will count as soon as possible. |
 | `kit.envoi.deja` | Partie déjà enregistrée. | Game already recorded. |
@@ -3120,6 +3533,7 @@ Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts
 | `kit.fin.pseudo.suggestions` | Libres : | Available: |
 | `kit.fin.archive` | Archive : partie non classée. | Archive: game not ranked. |
 | `kit.fin.essai` | Partie d'essai : non classée. | Practice game: not ranked. |
+| `kit.fin.bilan` | Bilan | Recap |
 | `kit.envoi.enCours` | Envoi en cours… | Sending… |
 | `kit.envoi.attente` | Envoi en attente : ta partie sera prise en compte dès que possible. | Sending is pending: your game will count as soon as possible. |
 | `kit.envoi.deja` | Partie déjà enregistrée. | Game already recorded. |
@@ -3400,6 +3814,7 @@ Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts
 | `kit.fin.pseudo.suggestions` | Libres : | Available: |
 | `kit.fin.archive` | Archive : partie non classée. | Archive: game not ranked. |
 | `kit.fin.essai` | Partie d'essai : non classée. | Practice game: not ranked. |
+| `kit.fin.bilan` | Bilan | Recap |
 | `kit.envoi.enCours` | Envoi en cours… | Sending… |
 | `kit.envoi.attente` | Envoi en attente : ta partie sera prise en compte dès que possible. | Sending is pending: your game will count as soon as possible. |
 | `kit.envoi.deja` | Partie déjà enregistrée. | Game already recorded. |
@@ -3465,3 +3880,730 @@ Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts
 |---|---|---|
 | `theme.clair` | Clair (à remplacer) | Light (to replace) |
 | `theme.sombre` | Sombre (à remplacer) | Dark (to replace) |
+
+## Gravity
+
+### Accueil (`accueil.*`, `apps/gravity/src/catalogue.*.ts`)
+
+| Clé | Français | Anglais |
+|---|---|---|
+| `accueil.phrase.foret` | Le sol, le plafond : même combat. Tant que tu touches quelque chose. | Floor or ceiling, same deal. As long as you're touching something. |
+| `accueil.phrase.usine` | Sur les tapis, tout va plus vite. Toi aussi, que ça te plaise ou non. | On the belts, everything goes faster. So do you, like it or not. |
+| `accueil.phrase.glace` | Impossible de prendre appui sur la glace : inverse avant, ou après. | You can't push off ice: flip before it, or after. |
+| `accueil.phrase.nuit` | Les blocs s'allument et s'éteignent : traverse en rythme. | Blocks switch on and off: cross on the beat. |
+| `accueil.phrase.neon` | Deux couleurs, une seule solide à la fois : suis le battement. | Two colors, only one solid at a time: follow the beat. |
+
+### aujourdhui (`aujourdhui.*`, `apps/gravity/src/catalogue.*.ts`)
+
+| Clé | Français | Anglais |
+|---|---|---|
+| `aujourdhui.ordre` | L'ordre des thèmes, le même pour tous | Today's theme order, the same for everyone |
+| `aujourdhui.boucle` | Un thème tous les {m} m, puis la boucle reprend, plus vite. | A new theme every {m} m, then the loop starts over, faster. |
+| `aujourdhui.seuils` | Médailles du jour | Today's medals |
+| `aujourdhui.seuils.calcul` | Médailles du jour : calcul en cours… | Today's medals: working them out… |
+
+### bilan (`bilan.*`, `apps/gravity/src/catalogue.*.ts`)
+
+| Clé | Français | Anglais |
+|---|---|---|
+| `bilan.distance` | Distance | Distance |
+| `bilan.metres` | {m} m | {m} m |
+| `bilan.pieces` | Pièces × 10 | Coins × 10 |
+| `bilan.gemmes` | Gemmes × 100 | Gems × 100 |
+| `bilan.theme` | Thème atteint | Theme reached |
+| `bilan.mult` | Multiplicateur max | Max multiplier |
+
+### Commandes (`commandes.*`, `apps/gravity/src/catalogue.*.ts`)
+
+| Clé | Français | Anglais |
+|---|---|---|
+| `commandes.action.toucher` | Toucher (inverser, voler, bondir) | Press (flip, fly, bounce) |
+
+### Comment jouer (`aide.*`, `apps/gravity/src/catalogue.*.ts`)
+
+| Clé | Français | Anglais |
+|---|---|---|
+| `aide.point1` | Tu cours tout seul, vers la droite. Le chemin est le même pour tout le monde aujourd'hui. | You run on your own, to the right. Everyone gets the same path today. |
+| `aide.point2` | Touche l'écran, clique ou appuie sur Espace : la gravité s'inverse. Seulement quand tu touches une surface : sol, plafond ou plateforme. | Touch the screen, click or press Space: gravity flips. Only while you're touching a surface: floor, ceiling or platform. |
+| `aide.point3` | Le rouge tue, le vide aussi, et le bord gauche de l'écran. Ramasse les pièces (10 points) et les gemmes (100). | Red kills. So do the void and the left edge of the screen. Grab coins (10 points) and gems (100). |
+| `aide.bloc.usine` | Usine, tapis roulants : ils te poussent plus vite. | Factory: conveyor belts push you along faster. |
+| `aide.bloc.glace` | Glace : trop glissante pour prendre appui. Pas d'inversion dessus. | Ice: too slippery to push off. No flipping on it. |
+| `aide.bloc.nuit` | Nuit : des blocs s'allument et s'éteignent en rythme, et clignotent avant de s'éteindre. | Night: blocks switch on and off in rhythm, and blink before they go out. |
+| `aide.bloc.neon` | Néon : deux couleurs, une seule est solide à la fois. | Neon: two colors, and only one is solid at a time. |
+| `aide.bloc.foret` | Forêt, courants d'air : ils te portent vers le haut. | Forest: air currents lift you up. |
+| `aide.bloc.inverseur` | Partout, l'inverseur : il change ta gravité dès que tu le touches. | Any theme: the gravity switch flips your gravity the moment you touch it. |
+| `aide.mode.avion` | Portail avion : maintiens pour monter, relâche pour descendre. Le sol et le plafond ne tuent pas. | Plane gate: hold to climb, release to dive. The floor and ceiling don't kill you. |
+| `aide.mode.onde` | Portail onde : maintiens pour monter à 45°, relâche pour descendre à 45°. Les piques bordent le couloir. | Wave gate: hold to climb at 45°, release to drop at 45°. Spikes line the corridor. |
+| `aide.mode.ressort` | Portail ressort : chaque appui est un bond, même en l'air. | Spring gate: every press is a bounce, even in midair. |
+| `aide.danger.scies` | Les scies (rouge) vont et viennent sur leur rail : passe de l'autre côté. | Saws (red) slide back and forth on their rail: go around on the other side. |
+| `aide.danger.fragiles` | Les sols fragiles craquent quand tu t'y poses et tombent peu après : on peut s'y poser, pas y rester. | Fragile floors crack when you land on them and fall soon after: you can land, not stay. |
+| `aide.danger.lasers` | Les lasers s'annoncent par un trait pâle, puis brûlent : ne reste pas sur leur chemin. | Lasers show a pale line first, then burn: don't stay in their way. |
+| `aide.vitesse` | Portails ›, ›› et ››› : tu vas plus vite jusqu'au suivant ; deux tirets : plus lent. Des lignes filent quand ça va très vite. | Gates ›, ›› and ›››: you go faster until the next one; two dashes: slower. Lines streak by at top speed. |
+| `aide.bouclier` | Bouclier : il te sauve une fois (un pique, une chute, le bord de l'écran). Il est au même endroit pour tout le monde. | Shield: saves you once (a spike, a fall, the screen edge). It sits in the same spot for everyone. |
+| `aide.aimant` | Aimant : pendant 8 secondes, les pièces proches viennent à toi. | Magnet: for 8 seconds, nearby coins fly to you. |
+| `aide.mult` | Multiplicateur : +1 toutes les 10 pièces d'affilée, jusqu'à ×5. Une pièce ratée, et il retombe à ×1. | Multiplier: +1 every 10 coins in a row, up to ×5. Miss a coin and it drops back to ×1. |
+
+### danger (`danger.*`, `apps/gravity/src/catalogue.*.ts`)
+
+| Clé | Français | Anglais |
+|---|---|---|
+| `danger.scies` | les scies | saws |
+| `danger.fragiles` | les sols fragiles | fragile floors |
+| `danger.lasers` | les lasers | lasers |
+| `danger.nouveau` | Nouveau : {danger} | New: {danger} |
+| `danger.scies.consigne` | Des disques rouges sur un rail : passe de l'autre côté | Red discs on a rail: go around on the other side |
+| `danger.fragiles.consigne` | Ils tombent peu après ton passage : ne t'y attarde pas | They fall soon after you pass: don't linger |
+| `danger.lasers.consigne` | Un trait pâle prévient, puis le rayon brûle | A pale line warns you, then the beam burns |
+
+### essai (`essai.*`, `apps/gravity/src/catalogue.*.ts`)
+
+| Clé | Français | Anglais |
+|---|---|---|
+| `essai.robot` | Le robot joue | The robot is playing |
+| `essai.reglage` | Réglage d'essai · {liste} | Test setting · {liste} |
+| `essai.reglage.vitesse` | départ {v} m/s | start {v} m/s |
+| `essai.reglage.plafond` | plafond {v} m/s | cap {v} m/s |
+| `essai.reglage.pente` | +1 m/s tous les {v} m | +1 m/s every {v} m |
+| `essai.reglage.courbe` | courbe {v} | curve {v} |
+| `essai.reglage.gravite` | gravité {v} | gravity {v} |
+| `essai.reglage.longueur` | {v} morceaux par thème | {v} chunks per theme |
+| `essai.reglage.medailles` | médailles à {v} % | medals at {v}% |
+
+### kit (`kit.*`, `apps/gravity/src/catalogue.*.ts`)
+
+| Clé | Français | Anglais |
+|---|---|---|
+| `kit.accueil.aria` | Accueil du jeu | Game home |
+| `kit.accueil.jouer` | Jouer | Play |
+| `kit.accueil.aide` | Comment jouer | How to play |
+| `kit.accueil.reglages` | Réglages | Settings |
+| `kit.accueil.archives` | Archives | Archives |
+| `kit.accueil.bientot` | Bientôt | Soon |
+| `kit.accueil.aujourdhui` | Aujourd'hui | Today |
+| `kit.accueil.record` | Ton record | Your record |
+| `kit.accueil.record.aucun` | Pas encore joué aujourd'hui | Not played yet today |
+| `kit.accueil.record.sous` | {medaille} · {envoi} | {medaille} · {envoi} |
+| `kit.accueil.serie` | Ta série | Your streak |
+| `kit.accueil.classement` | Classement du jour | Today's ranking |
+| `kit.accueil.toutLeClassement` | Tout le classement › | Full ranking › |
+| `kit.accueil.prochaine` | Prochaine partie dans | Next game in |
+| `kit.accueil.profil` | Mon profil Du Jour › | My Du Jour profile › |
+| `kit.accueil.attente` | Chargement du jeu… | Loading the game… |
+| `kit.accueil.echec` | Le jeu n'a pas pu se charger. Réessaie. | The game could not load. Try again. |
+| `kit.accueil.numero` | Partie n° {numero} · {theme} | Game no. {numero} · {theme} |
+| `kit.accueil.sansNumero` | {theme} | {theme} |
+| `kit.accueil.pasEncore` | Cette partie n'est pas encore sortie : voici celle d'aujourd'hui. | That game is not out yet: here is today's. |
+| `kit.classement.titre` | Classement | Ranking |
+| `kit.classement.vide` | Personne n'est encore classé aujourd'hui. | Nobody is ranked yet today. |
+| `kit.classement.chargement` | Chargement du classement… | Loading the ranking… |
+| `kit.classement.indisponible` | Classement indisponible pour le moment. | Ranking unavailable for now. |
+| `kit.classement.fermer` | Fermer | Close |
+| `kit.pause.aria` | Pause | Pause |
+| `kit.pause.titre` | Pause | Pause |
+| `kit.pause.reprendre` | Reprendre | Resume |
+| `kit.pause.recommencer` | Recommencer | Restart |
+| `kit.pause.aide` | Comment jouer | How to play |
+| `kit.pause.reglages` | Réglages | Settings |
+| `kit.pause.accueil` | Accueil | Home |
+| `kit.pause.retours` | Un bug ? Une idée ? | A bug? An idea? |
+| `kit.pause.mentions` | Mentions légales | Legal notice |
+| `kit.pause.etat` | Score : {score} | Score: {score} |
+| `kit.fin.aria` | Fin de la partie | End of the game |
+| `kit.fin.titre` | Partie terminée | Game over |
+| `kit.fin.rang` | {rang}e sur {n} | {rang} of {n} |
+| `kit.fin.rang.attente` | Classement en cours… | Ranking in progress… |
+| `kit.fin.record.nouveau` | Nouveau record | New record |
+| `kit.fin.record.pasMieux` | Pas mieux que ton record du jour | Not better than today's record |
+| `kit.fin.horsLigne` | Hors ligne, non classé : ta partie sera envoyée. | Offline, not ranked: your game will be sent. |
+| `kit.fin.medailles` | Médailles du jour | Today's medals |
+| `kit.fin.medaille.encore` | {medaille} : encore {reste} | {medaille}: {reste} to go |
+| `kit.fin.partager` | Partager | Share |
+| `kit.fin.partage.copie` | Copié | Copied |
+| `kit.fin.partage.echec` | Copie impossible : sélectionne le texte. | Could not copy: select the text. |
+| `kit.fin.rejouer` | Rejouer | Play again |
+| `kit.fin.accueil` | Accueil | Home |
+| `kit.fin.classement` | Classement | Ranking |
+| `kit.fin.pseudo.label` | Choisis un pseudo pour être classé | Pick a nickname to be ranked |
+| `kit.fin.pseudo.valider` | Valider | Confirm |
+| `kit.fin.pseudo.suggestions` | Libres : | Available: |
+| `kit.fin.archive` | Archive : partie non classée. | Archive: game not ranked. |
+| `kit.fin.essai` | Partie d'essai : non classée. | Practice game: not ranked. |
+| `kit.fin.bilan` | Bilan | Recap |
+| `kit.envoi.enCours` | Envoi en cours… | Sending… |
+| `kit.envoi.attente` | Envoi en attente : ta partie sera prise en compte dès que possible. | Sending is pending: your game will count as soon as possible. |
+| `kit.envoi.deja` | Partie déjà enregistrée. | Game already recorded. |
+| `kit.envoi.version` | Nouvelle version en ligne : recharge la page. | A new version is online: reload the page. |
+| `kit.envoi.refuse` | Partie refusée par le serveur. | Game refused by the server. |
+| `kit.envoi.revoque` | Ce code n'est plus valide. | This code is no longer valid. |
+| `kit.reglages.aria` | Réglages | Settings |
+| `kit.reglages.titre` | Réglages | Settings |
+| `kit.reglages.son` | Son | Sound |
+| `kit.reglages.affichage` | Affichage | Display |
+| `kit.reglages.mouvement` | Animations | Animations |
+| `kit.reglages.mouvement.normal` | Normales | Normal |
+| `kit.reglages.mouvement.reduit` | Réduites | Reduced |
+| `kit.reglages.vibration` | Vibration | Vibration |
+| `kit.reglages.vibration.oui` | Activée | On |
+| `kit.reglages.vibration.non` | Coupée | Off |
+| `kit.reglages.effets` | Volume des effets | Effects volume |
+| `kit.reglages.fantome` | Fantôme au départ | Ghost at the start |
+| `kit.reglages.fantome.aucun` | Aucun | None |
+| `kit.reglages.fantome.meilleure` | Ma meilleure | My best |
+| `kit.reglages.commandes` | Commandes | Controls |
+| `kit.reglages.profil` | Mon profil Du Jour › | My Du Jour profile › |
+| `kit.reglages.mentions` | Mentions légales | Legal notice |
+| `kit.reglages.retours` | Un bug ? Une idée ? | A bug? An idea? |
+| `kit.aide.aria` | Comment jouer | How to play |
+| `kit.aide.titre` | Comment jouer | How to play |
+| `kit.aide.ok` | C'est parti | Let's go |
+| `kit.hud.pause` | Pause | Pause |
+| `kit.hud.fantome` | Fantôme : {nom} | Ghost: {nom} |
+| `kit.fantome.aucun` | aucun | none |
+| `kit.fantome.meilleure` | ma meilleure | my best |
+| `kit.fantome.diamant` | Diamant | Diamond |
+| `kit.commandes.action.pause` | Pause | Pause |
+| `kit.commandes.action.recommencer` | Recommencer | Restart |
+| `kit.commandes.action.fantome` | Fantôme | Ghost |
+| `kit.commandes.tactile` | Au toucher, touche directement l'écran. | On a touch screen, just tap the screen. |
+| `kit.suite.legende` | Jeu suivant du jour | Next game of the day |
+
+### mode (`mode.*`, `apps/gravity/src/catalogue.*.ts`)
+
+| Clé | Français | Anglais |
+|---|---|---|
+| `mode.gravite` | Gravité | Gravity |
+| `mode.gravite.consigne` | Touche pour inverser la gravité | Touch to flip gravity |
+| `mode.avion` | Avion | Plane |
+| `mode.avion.consigne` | Maintiens pour monter, relâche pour descendre | Hold to climb, release to dive |
+| `mode.onde` | Onde | Wave |
+| `mode.onde.consigne` | Maintiens pour monter, relâche pour descendre : toujours en diagonale | Hold to climb, release to drop: always diagonal |
+| `mode.ressort` | Ressort | Spring |
+| `mode.ressort.consigne` | Touche pour bondir, même en l'air | Touch to bounce, even in midair |
+
+### mort (`mort.*`, `apps/gravity/src/catalogue.*.ts`)
+
+| Clé | Français | Anglais |
+|---|---|---|
+| `mort.vide` | Tombé dans le vide | Fell into the void |
+| `mort.pique` | Touché par un pique | Hit a spike |
+| `mort.scie` | Découpé par une scie | Sliced by a saw |
+| `mort.laser` | Grillé par un laser | Fried by a laser |
+| `mort.bord` | Rattrapé par le bord de l'écran | Caught by the edge of the screen |
+| `mort.temps` | Temps écoulé : dix minutes ! | Time's up: ten minutes! |
+
+### Page (titre, chargement) (`page.*`, `apps/gravity/src/catalogue.*.ts`)
+
+| Clé | Français | Anglais |
+|---|---|---|
+| `page.titre` | Gravity — Du Jour | Gravity — Du Jour |
+
+### Partie (surimpressions) (`hud.*`, `apps/gravity/src/catalogue.*.ts`)
+
+| Clé | Français | Anglais |
+|---|---|---|
+| `hud.detail` | {m} m · ×{mult} | {m} m · ×{mult} |
+| `hud.pieces.une` | {n} pièce | {n} coin |
+| `hud.pieces.autres` | {n} pièces | {n} coins |
+| `hud.mult.aria` | Multiplicateur ×{mult} | Multiplier ×{mult} |
+| `hud.medaille` | {medaille} · {seuil} | {medaille} · {seuil} |
+| `hud.bouclier` | Bouclier | Shield |
+| `hud.aimant` | Aimant · {s} s | Magnet · {s} s |
+
+### Portail (`portail.*`, `apps/gravity/src/catalogue.*.ts`)
+
+| Clé | Français | Anglais |
+|---|---|---|
+| `portail.lent` | Plus lent | Slower |
+| `portail.v1` | Plus vite › | Faster › |
+| `portail.v2` | Plus vite ›› | Faster ›› |
+| `portail.v3` | Plus vite ››› | Faster ››› |
+
+### scene (`scene.*`, `apps/gravity/src/catalogue.*.ts`)
+
+| Clé | Français | Anglais |
+|---|---|---|
+| `scene.aria` | Le coureur et le niveau du jour : touche l'écran pour inverser la gravité, maintiens-le pour voler | The runner and today's level: touch the screen to flip gravity, hold it to fly |
+
+### Thèmes (`theme.*`, `apps/gravity/src/catalogue.*.ts`)
+
+| Clé | Français | Anglais |
+|---|---|---|
+| `theme.foret` | Forêt | Forest |
+| `theme.usine` | Usine | Factory |
+| `theme.glace` | Glace | Ice |
+| `theme.nuit` | Nuit | Night |
+| `theme.neon` | Néon | Neon |
+| `theme.foret.meca` | Courants d'air | Air currents |
+| `theme.usine.meca` | Tapis roulants | Conveyor belts |
+| `theme.glace.meca` | Sols de glace | Icy floors |
+| `theme.nuit.meca` | Blocs clignotants | Blinking blocks |
+| `theme.neon.meca` | Blocs alternés | Alternating blocks |
+
+## Pinball
+
+### Accueil (`accueil.*`, `apps/pinball/src/catalogue.*.ts`)
+
+| Clé | Français | Anglais |
+|---|---|---|
+| `accueil.phrase.foire` | Pommes d'amour et chamboule-tout : tout ce qui sonne rapporte. | Candy apples and tin cans: everything that rings scores. |
+| `accueil.phrase.ocean` | Les bulles rebondissent doucement : vise les coquillages. | Bubbles bounce softly: aim for the shells. |
+| `accueil.phrase.espace` | Entre planètes et satellites, la bille flotte presque. | Between planets and satellites, the ball almost floats. |
+| `accueil.phrase.volcan` | Les braises brûlent, les rochers tiennent bon : frappe fort. | Embers burn, rocks hold firm: hit hard. |
+
+### aujourdhui (`aujourdhui.*`, `apps/pinball/src/catalogue.*.ts`)
+
+| Clé | Français | Anglais |
+|---|---|---|
+| `aujourdhui.boucle` | La mission réussie allume le verrou ; deux billes verrouillées lancent la multibille et ses jackpots, puis la mission revient plus haut. | Completing the mission lights the lock; two locked balls start multiball and its jackpots, then the mission comes back higher. |
+| `aujourdhui.debloques` | Porte (cibles ou orbite), poteau sauveur (lampes des couloirs de retour) et aiguillage de la rampe : chacun se débloque en visant. | Gate (targets or orbit), kickback post (return lane lamps) and the ramp switch: each one unlocks when you aim for it. |
+| `aujourdhui.mission` | Mission | Mission |
+| `aujourdhui.mission.gain` | +{points} et un cran de multiplicateur, de plus en plus à chaque niveau | +{points} and one step of multiplier, more at every level |
+| `aujourdhui.table` | Sur la table | On the table |
+| `aujourdhui.plan` | Plan : {plan} | Layout: {plan} |
+| `aujourdhui.medailles` | Médailles du jour | Today's medals |
+| `aujourdhui.apercu` | Aperçu de la table du jour : {theme} | Preview of today's table: {theme} |
+| `aujourdhui.seuils.calcul` | Seuils en calcul… | Thresholds being calculated… |
+
+### Commandes (`commandes.*`, `apps/pinball/src/catalogue.*.ts`)
+
+| Clé | Français | Anglais |
+|---|---|---|
+| `commandes.action.gauche` | Batteur gauche | Left flipper |
+| `commandes.action.droite` | Batteur droit | Right flipper |
+| `commandes.action.lanceur` | Lanceur | Launcher |
+
+### Comment jouer (`aide.*`, `apps/pinball/src/catalogue.*.ts`)
+
+| Clé | Français | Anglais |
+|---|---|---|
+| `aide.point1` | Une table de flipper par jour, la même pour tous. Trois billes, quinze minutes au plus : fais le plus de points possible. | One pinball table a day, the same for everyone. Three balls, fifteen minutes at most: score as many points as you can. |
+| `aide.point2` | Batteur gauche : {gauche} ; batteur droit : {droite} (ou la moitié gauche ou droite de l'écran). Pour lancer, maintiens {lanceur} (ou touche l'écran) puis relâche : plus tu tiens, plus la bille part fort. | Left flipper: {gauche}; right flipper: {droite} (or touch the left or right half of the screen). To launch, hold {lanceur} (or touch the screen) then let go: the longer you hold, the harder the ball goes. |
+| `aide.point3` | Ton score du jour est celui de ta meilleure partie : rejoue autant que tu veux, seule la meilleure compte au classement. | Your score for the day is your best game: play as often as you like, only the best one counts on the leaderboard. |
+| `aide.point4` | La mission du jour change avec la table : tours de manège, plongées dans le tourbillon, passages par les portails ou geysers déclenchés. Réussis-la : elle rapporte des points et un cran de multiplicateur, et elle allume le verrou (point 8). | Today's mission changes with the table: carousel laps, whirlpool dives, trips through the portals or geysers set off. Complete it: it earns points and one step of multiplier, and it lights the lock (point 8). |
+| `aide.point5` | Le multiplicateur va de ×1 à ×6 et multiplie chaque point que tu marques. Il monte d'un cran quand tu réussis la mission et quand tu allumes les trois lampes du haut de la table. | The multiplier goes from ×1 to ×6 and multiplies every point you score. It goes up one step when you complete the mission and when you light the three lamps at the top of the table. |
+| `aide.point6` | Bille sauvée : une bille perdue juste après son lancer revient au lanceur, une fois par bille. Les batteurs, eux, ne pardonnent rien : à toi de viser. | Ball save: a ball lost just after launch comes back to the launcher, once per ball. The flippers forgive nothing, though: aim well. |
+| `aide.point7` | Les rampes et l'orbite se prennent en visant la flèche de leur entrée, assez vite : la bille roule au-dessus de la table et rapporte des points quand elle arrive au bout. Deux rails de suite avant que la jauge du combo ne se vide, et le combo monte : chaque rail rapporte plus. | Ramps and the orbit are taken by aiming at the arrow at their entrance, fast enough: the ball rolls above the table and scores when it reaches the end. Two rails in a row before the combo gauge runs out, and the combo goes up: each rail is worth more. |
+| `aide.point8` | La boucle en une phrase : réussis la mission pour allumer le verrou (le trou marqué « VERROU »), puis verrouille-y deux billes pour lancer la multibille. Dans le détail, la multibille, ce sont trois billes en jeu (elles partent toutes seules du lanceur, même celles qui y reviennent : rien à tenir), et chaque prise de l'élément du thème rapporte un jackpot de plus en plus gros. Quand il ne reste qu'une bille, la mission revient, plus haut et plus généreuse. | The loop in one sentence: complete the mission to light the lock (the hole marked “LOCK”), then lock two balls in it to start multiball. In detail, multiball means three balls in play (they launch by themselves, even any that come back to the plunger lane: nothing to hold), and every hit on the theme element earns a bigger and bigger jackpot. When one ball is left, the mission comes back, higher and more generous. |
+| `aide.point9` | Trois déblocages : la banque de cibles complète ouvre la porte (sans cibles, c'est l'orbite menée à son bout) — passe-la pour de gros points et un pas de mission ; allume les lampes des deux couloirs de retour, le poteau sort entre les batteurs et renvoie la bille — une seule fois par bille : une fois servi, il ne se réarme qu'à la bille suivante ; verrou allumé, la rampe à l'aiguillage mène la bille droit au verrou (en multibille : à l'élément du thème, pour un jackpot). | Three unlocks: completing the target bank opens the gate (with no targets, ride the orbit to its end) — go through it for big points and a mission step; light the lamps of both return lanes and the post pops up between the flippers and kicks the ball back — once per ball: once it has served, it only re-arms for the next ball; with the lock lit, the ramp switch sends the ball straight to the lock (in multiball: to the theme element, for a jackpot). |
+| `aide.point10` | Les flèches peintes au sol disent quoi viser maintenant : discrètes quand rien ne presse, elles s'allument et clignotent selon le moment — jaune : l'élément de la mission (et la porte ouverte) ; bleu : le verrou allumé, et la rampe dont l'aiguillage y mène ; rose : l'élément du thème pendant la multibille, pour le jackpot ; vert : le rail suivant quand un combo est en cours. Trois flèches vives au plus. Seuls l'élément de la mission, le verrou et la porte ouverte portent une plaque. | The arrows painted on the table tell you what to aim at right now: dim when nothing is pressing, they light up and blink according to the moment — yellow: the mission element (and the open gate); blue: the lit lock, and the ramp whose switch leads to it; pink: the theme element during multiball, for the jackpot; green: the next rail while a combo is running. Three bright arrows at most. Only the mission element, the lock and the open gate carry a plate. |
+
+### kit (`kit.*`, `apps/pinball/src/catalogue.*.ts`)
+
+| Clé | Français | Anglais |
+|---|---|---|
+| `kit.accueil.aria` | Accueil du jeu | Game home |
+| `kit.accueil.jouer` | Jouer | Play |
+| `kit.accueil.aide` | Comment jouer | How to play |
+| `kit.accueil.reglages` | Réglages | Settings |
+| `kit.accueil.archives` | Archives | Archives |
+| `kit.accueil.bientot` | Bientôt | Soon |
+| `kit.accueil.aujourdhui` | Aujourd'hui | Today |
+| `kit.accueil.record` | Ton record | Your record |
+| `kit.accueil.record.aucun` | Pas encore joué aujourd'hui | Not played yet today |
+| `kit.accueil.record.sous` | {medaille} · {envoi} | {medaille} · {envoi} |
+| `kit.accueil.serie` | Ta série | Your streak |
+| `kit.accueil.classement` | Classement du jour | Today's ranking |
+| `kit.accueil.toutLeClassement` | Tout le classement › | Full ranking › |
+| `kit.accueil.prochaine` | Prochaine partie dans | Next game in |
+| `kit.accueil.profil` | Mon profil Du Jour › | My Du Jour profile › |
+| `kit.accueil.attente` | Chargement du jeu… | Loading the game… |
+| `kit.accueil.echec` | Le jeu n'a pas pu se charger. Réessaie. | The game could not load. Try again. |
+| `kit.accueil.numero` | Partie n° {numero} · {theme} | Game no. {numero} · {theme} |
+| `kit.accueil.sansNumero` | {theme} | {theme} |
+| `kit.accueil.pasEncore` | Cette partie n'est pas encore sortie : voici celle d'aujourd'hui. | That game is not out yet: here is today's. |
+| `kit.classement.titre` | Classement | Ranking |
+| `kit.classement.vide` | Personne n'est encore classé aujourd'hui. | Nobody is ranked yet today. |
+| `kit.classement.chargement` | Chargement du classement… | Loading the ranking… |
+| `kit.classement.indisponible` | Classement indisponible pour le moment. | Ranking unavailable for now. |
+| `kit.classement.fermer` | Fermer | Close |
+| `kit.pause.aria` | Pause | Pause |
+| `kit.pause.titre` | Pause | Pause |
+| `kit.pause.reprendre` | Reprendre | Resume |
+| `kit.pause.recommencer` | Recommencer | Restart |
+| `kit.pause.aide` | Comment jouer | How to play |
+| `kit.pause.reglages` | Réglages | Settings |
+| `kit.pause.accueil` | Accueil | Home |
+| `kit.pause.retours` | Un bug ? Une idée ? | A bug? An idea? |
+| `kit.pause.mentions` | Mentions légales | Legal notice |
+| `kit.pause.etat` | Score : {score} | Score: {score} |
+| `kit.fin.aria` | Fin de la partie | End of the game |
+| `kit.fin.titre` | Partie terminée | Game over |
+| `kit.fin.rang` | {rang}e sur {n} | {rang} of {n} |
+| `kit.fin.rang.attente` | Classement en cours… | Ranking in progress… |
+| `kit.fin.record.nouveau` | Nouveau record | New record |
+| `kit.fin.record.pasMieux` | Pas mieux que ton record du jour | Not better than today's record |
+| `kit.fin.horsLigne` | Hors ligne, non classé : ta partie sera envoyée. | Offline, not ranked: your game will be sent. |
+| `kit.fin.medailles` | Médailles du jour | Today's medals |
+| `kit.fin.medaille.encore` | {medaille} : encore {reste} | {medaille}: {reste} to go |
+| `kit.fin.partager` | Partager | Share |
+| `kit.fin.partage.copie` | Copié | Copied |
+| `kit.fin.partage.echec` | Copie impossible : sélectionne le texte. | Could not copy: select the text. |
+| `kit.fin.rejouer` | Rejouer | Play again |
+| `kit.fin.accueil` | Accueil | Home |
+| `kit.fin.classement` | Classement | Ranking |
+| `kit.fin.pseudo.label` | Choisis un pseudo pour être classé | Pick a nickname to be ranked |
+| `kit.fin.pseudo.valider` | Valider | Confirm |
+| `kit.fin.pseudo.suggestions` | Libres : | Available: |
+| `kit.fin.archive` | Archive : partie non classée. | Archive: game not ranked. |
+| `kit.fin.essai` | Partie d'essai : non classée. | Practice game: not ranked. |
+| `kit.fin.bilan` | Bilan | Recap |
+| `kit.envoi.enCours` | Envoi en cours… | Sending… |
+| `kit.envoi.attente` | Envoi en attente : ta partie sera prise en compte dès que possible. | Sending is pending: your game will count as soon as possible. |
+| `kit.envoi.deja` | Partie déjà enregistrée. | Game already recorded. |
+| `kit.envoi.version` | Nouvelle version en ligne : recharge la page. | A new version is online: reload the page. |
+| `kit.envoi.refuse` | Partie refusée par le serveur. | Game refused by the server. |
+| `kit.envoi.revoque` | Ce code n'est plus valide. | This code is no longer valid. |
+| `kit.reglages.aria` | Réglages | Settings |
+| `kit.reglages.titre` | Réglages | Settings |
+| `kit.reglages.son` | Son | Sound |
+| `kit.reglages.affichage` | Affichage | Display |
+| `kit.reglages.mouvement` | Animations | Animations |
+| `kit.reglages.mouvement.normal` | Normales | Normal |
+| `kit.reglages.mouvement.reduit` | Réduites | Reduced |
+| `kit.reglages.vibration` | Vibration | Vibration |
+| `kit.reglages.vibration.oui` | Activée | On |
+| `kit.reglages.vibration.non` | Coupée | Off |
+| `kit.reglages.effets` | Volume des effets | Effects volume |
+| `kit.reglages.fantome` | Fantôme au départ | Ghost at the start |
+| `kit.reglages.fantome.aucun` | Aucun | None |
+| `kit.reglages.fantome.meilleure` | Ma meilleure | My best |
+| `kit.reglages.commandes` | Commandes | Controls |
+| `kit.reglages.profil` | Mon profil Du Jour › | My Du Jour profile › |
+| `kit.reglages.mentions` | Mentions légales | Legal notice |
+| `kit.reglages.retours` | Un bug ? Une idée ? | A bug? An idea? |
+| `kit.aide.aria` | Comment jouer | How to play |
+| `kit.aide.titre` | Comment jouer | How to play |
+| `kit.aide.ok` | C'est parti | Let's go |
+| `kit.hud.pause` | Pause | Pause |
+| `kit.hud.fantome` | Fantôme : {nom} | Ghost: {nom} |
+| `kit.fantome.aucun` | aucun | none |
+| `kit.fantome.meilleure` | ma meilleure | my best |
+| `kit.fantome.diamant` | Diamant | Diamond |
+| `kit.commandes.action.pause` | Pause | Pause |
+| `kit.commandes.action.recommencer` | Recommencer | Restart |
+| `kit.commandes.action.fantome` | Fantôme | Ghost |
+| `kit.commandes.tactile` | Au toucher, touche directement l'écran. | On a touch screen, just tap the screen. |
+| `kit.suite.legende` | Jeu suivant du jour | Next game of the day |
+
+### mission (`mission.*`, `apps/pinball/src/catalogue.*.ts`)
+
+| Clé | Français | Anglais |
+|---|---|---|
+| `mission.texte.manege` | Fais {but} tours de manège | Ride the carousel {but} times |
+| `mission.texte.tourbillon` | Plonge {but} fois dans le tourbillon | Dive into the whirlpool {but} times |
+| `mission.texte.portail` | Passe {but} fois par le portail | Go through the portal {but} times |
+| `mission.texte.geyser` | Déclenche {but} geysers | Set off {but} geysers |
+
+### module (`module.*`, `apps/pinball/src/catalogue.*.ts`)
+
+| Clé | Français | Anglais |
+|---|---|---|
+| `module.bumpers.foire` | Pommes d'amour | Candy apples |
+| `module.cibles.foire` | Chamboule-tout | Tin-can toss |
+| `module.spinner.foire` | Grande roue | Big wheel |
+| `module.trou.foire` | Stand de tir | Shooting gallery |
+| `module.bumpers.ocean` | Bulles | Bubbles |
+| `module.cibles.ocean` | Coquillages | Shells |
+| `module.spinner.ocean` | Hélice | Propeller |
+| `module.trou.ocean` | Pieuvre | Octopus |
+| `module.bumpers.espace` | Planètes | Planets |
+| `module.cibles.espace` | Satellites | Satellites |
+| `module.spinner.espace` | Radar | Radar |
+| `module.trou.espace` | Sonde | Probe |
+| `module.bumpers.volcan` | Braises | Embers |
+| `module.cibles.volcan` | Rochers | Rocks |
+| `module.spinner.volcan` | Moulin | Mill |
+| `module.trou.volcan` | Cratère | Crater |
+| `module.manege` | Manège | Carousel |
+| `module.tourbillon` | Tourbillon | Whirlpool |
+| `module.trouNoir` | Trou noir | Black hole |
+| `module.portailA` | Portail A | Portal A |
+| `module.portailB` | Portail B | Portal B |
+| `module.asteroide` | Astéroïde | Asteroid |
+| `module.porte` | Porte | Gate |
+| `module.geyser` | Geyser | Geyser |
+| `module.coulee` | Coulée | Lava flow |
+| `module.rampe.foire` | Montagnes russes | Roller coaster |
+| `module.rampe.ocean` | Toboggan | Water slide |
+| `module.rampe.espace` | Tube orbital | Orbital tube |
+| `module.rampe.volcan` | Wagonnet | Mine cart |
+| `module.orbite.foire` | Grand huit | Big dipper |
+| `module.orbite.ocean` | Courant | Current |
+| `module.orbite.espace` | Orbite | Orbit |
+| `module.orbite.volcan` | Galerie | Gallery |
+
+### Page (titre, chargement) (`page.*`, `apps/pinball/src/catalogue.*.ts`)
+
+| Clé | Français | Anglais |
+|---|---|---|
+| `page.titre` | Pinball — Du Jour | Pinball — Du Jour |
+
+### Partie (surimpressions) (`hud.*`, `apps/pinball/src/catalogue.*.ts`)
+
+| Clé | Français | Anglais |
+|---|---|---|
+| `hud.detail` | ×{mult} · Billes : {billes} | ×{mult} · Balls: {billes} |
+| `hud.aide.lancer` | Maintiens, puis relâche pour lancer | Hold, then release to launch |
+| `hud.clavier.lancer` | Maintiens, relâche : lancer | Hold, release: launch |
+| `hud.score.aria` | Score : {score} | Score: {score} |
+| `hud.mult.aria` | Multiplicateur ×{mult} | Multiplier ×{mult} |
+| `hud.billes.aria` | Billes : {n} sur {total} | Balls: {n} of {total} |
+| `hud.mission.nom.manege` | Manège | Carousel |
+| `hud.mission.nom.tourbillon` | Tourbillon | Whirlpool |
+| `hud.mission.nom.portail` | Portails | Portals |
+| `hud.mission.nom.geyser` | Geysers | Geysers |
+| `hud.mission.reussie` | Réussie | Complete |
+| `hud.mission.gain` | +{points} | +{points} |
+| `hud.rail.gain` | +{points} | +{points} |
+| `hud.combo` | Combo ×{n} | Combo ×{n} |
+| `hud.combo.aria` | Combo ×{n} | Combo ×{n} |
+| `hud.niveau` | Niveau {n} | Level {n} |
+| `hud.niveau.aria` | Mission, niveau {n} | Mission, level {n} |
+| `hud.verrou.aria` | Billes verrouillées : {n} sur {total} | Locked balls: {n} of {total} |
+| `hud.verrou.allume` | Verrou allumé | Lock is lit |
+| `hud.mission.suite` | → verrou | → lock |
+| `hud.mission.suite.aria` | Réussir la mission allume le verrou | Completing the mission lights the lock |
+| `hud.poteau` | Poteau | Post |
+| `hud.poteau.arme` | Poteau armé | Post armed |
+| `hud.poteau.aria` | Poteau sauveur : {n} lampe(s) allumée(s) sur 2 | Kickback post: {n} lamp(s) lit out of 2 |
+| `hud.poteau.arme.aria` | Poteau sauveur armé | Kickback post armed |
+| `hud.porte.gain` | PORTE +{points} | GATE +{points} |
+| `hud.multibille` | MULTIBILLE | MULTIBALL |
+| `hud.multibille.aria` | Multibille : prochain jackpot {points} | Multiball: next jackpot {points} |
+| `hud.jackpot.prochain` | Jackpot {points} | Jackpot {points} |
+| `hud.jackpot.gain` | JACKPOT +{points} | JACKPOT +{points} |
+
+### plan (`plan.*`, `apps/pinball/src/catalogue.*.ts`)
+
+| Clé | Français | Anglais |
+|---|---|---|
+| `plan.doublette` | Doublette | Double ramp |
+| `plan.tremplin` | Tremplin | Ramp-up |
+| `plan.bretelle` | Bretelle | Sliproad |
+| `plan.boucle` | Boucle | Loop |
+
+### plaque (`plaque.*`, `apps/pinball/src/catalogue.*.ts`)
+
+| Clé | Français | Anglais |
+|---|---|---|
+| `plaque.verrou` | VERROU | LOCK |
+| `plaque.jackpot` | JACKPOT | JACKPOT |
+| `plaque.portails` | PORTAILS | PORTALS |
+
+### robot (`robot.*`, `apps/pinball/src/catalogue.*.ts`)
+
+| Clé | Français | Anglais |
+|---|---|---|
+| `robot.joue` | Le robot joue | The robot plays |
+
+### scene (`scene.*`, `apps/pinball/src/catalogue.*.ts`)
+
+| Clé | Français | Anglais |
+|---|---|---|
+| `scene.aria` | La table de flipper du jour : deux batteurs en bas, trois billes | Today's pinball table: two flippers at the bottom, three balls |
+| `scene.sauvee` | Bille sauvée ! | Ball saved! |
+| `scene.multibille` | MULTIBILLE ! | MULTIBALL! |
+| `scene.porte.ouvre` | PORTE OUVERTE | GATE OPEN |
+| `scene.poteau.arme` | POTEAU ARMÉ | POST ARMED |
+| `scene.poteau.sauve` | BILLE RENVOYÉE ! | BALL KICKED BACK! |
+| `scene.verrou.allume` | VERROU ALLUMÉ ! | LOCK IS LIT! |
+| `scene.verrouillee` | BILLE VERROUILLÉE | BALL LOCKED |
+| `scene.niveau` | MISSION NIVEAU {n} | MISSION LEVEL {n} |
+| `scene.jackpot` | JACKPOT +{points} | JACKPOT +{points} |
+
+### Thèmes (`theme.*`, `apps/pinball/src/catalogue.*.ts`)
+
+| Clé | Français | Anglais |
+|---|---|---|
+| `theme.foire` | Fête foraine | Funfair |
+| `theme.ocean` | Océan | Ocean |
+| `theme.espace` | Espace | Space |
+| `theme.volcan` | Volcan | Volcano |
+
+## Pile poil
+
+### Accueil (`accueil.*`, `apps/pilepoil/src/catalogue.*.ts`)
+
+| Clé | Français | Anglais |
+|---|---|---|
+| `accueil.phrase.unique` | À remplacer (lot de la plateforme : mentions) : Arrête le curseur pile sur la cible. | To replace (platform lot: legal notice): Stop the cursor right on the target. |
+
+### bilan (`bilan.*`, `apps/pilepoil/src/catalogue.*.ts`)
+
+| Clé | Français | Anglais |
+|---|---|---|
+| `bilan.piles` | « Pile » | “Pile” |
+| `bilan.enchaine` | Plus long enchaînement | Longest chain |
+| `bilan.ratees` | Ratées | Missed |
+| `bilan.surDix` | {n} sur 10 | {n} out of 10 |
+
+### Commandes (`commandes.*`, `apps/pilepoil/src/catalogue.*.ts`)
+
+| Clé | Français | Anglais |
+|---|---|---|
+| `commandes.action.arreter` | Arrêter le curseur | Stop the cursor |
+
+### Comment jouer (`aide.*`, `apps/pilepoil/src/catalogue.*.ts`)
+
+| Clé | Français | Anglais |
+|---|---|---|
+| `aide.point1` | À remplacer (lot de la plateforme : mentions) : 10 jauges. Le curseur va et vient : touche l'écran (ou {arreter}) pour l'arrêter. | To replace (platform lot: legal notice): 10 gauges. The cursor sweeps back and forth: tap the screen (or {arreter}) to stop it. |
+| `aide.point2` | À remplacer (lot de la plateforme : mentions) : Au centre de la cible : 100 points. Pile au centre : bonus, qui grimpe si tu enchaînes. | To replace (platform lot: legal notice): Centre of the target: 100 points. Dead centre: a bonus, which grows if you chain them. |
+| `aide.point3` | À remplacer (lot de la plateforme : mentions) : De jauge en jauge, ça accélère et la cible rétrécit. Les trois dernières bougent. | To replace (platform lot: legal notice): Gauge after gauge, it speeds up and the target shrinks. The last three move. |
+
+### kit (`kit.*`, `apps/pilepoil/src/catalogue.*.ts`)
+
+| Clé | Français | Anglais |
+|---|---|---|
+| `kit.accueil.aria` | Accueil du jeu | Game home |
+| `kit.accueil.jouer` | Jouer | Play |
+| `kit.accueil.aide` | Comment jouer | How to play |
+| `kit.accueil.reglages` | Réglages | Settings |
+| `kit.accueil.archives` | Archives | Archives |
+| `kit.accueil.bientot` | Bientôt | Soon |
+| `kit.accueil.aujourdhui` | Aujourd'hui | Today |
+| `kit.accueil.record` | Ton record | Your record |
+| `kit.accueil.record.aucun` | Pas encore joué aujourd'hui | Not played yet today |
+| `kit.accueil.record.sous` | {medaille} · {envoi} | {medaille} · {envoi} |
+| `kit.accueil.serie` | Ta série | Your streak |
+| `kit.accueil.classement` | Classement du jour | Today's ranking |
+| `kit.accueil.toutLeClassement` | Tout le classement › | Full ranking › |
+| `kit.accueil.prochaine` | Prochaine partie dans | Next game in |
+| `kit.accueil.profil` | Mon profil Du Jour › | My Du Jour profile › |
+| `kit.accueil.attente` | Chargement du jeu… | Loading the game… |
+| `kit.accueil.echec` | Le jeu n'a pas pu se charger. Réessaie. | The game could not load. Try again. |
+| `kit.accueil.numero` | Partie n° {numero} · {theme} | Game no. {numero} · {theme} |
+| `kit.accueil.sansNumero` | {theme} | {theme} |
+| `kit.accueil.pasEncore` | Cette partie n'est pas encore sortie : voici celle d'aujourd'hui. | That game is not out yet: here is today's. |
+| `kit.classement.titre` | Classement | Ranking |
+| `kit.classement.vide` | Personne n'est encore classé aujourd'hui. | Nobody is ranked yet today. |
+| `kit.classement.chargement` | Chargement du classement… | Loading the ranking… |
+| `kit.classement.indisponible` | Classement indisponible pour le moment. | Ranking unavailable for now. |
+| `kit.classement.fermer` | Fermer | Close |
+| `kit.pause.aria` | Pause | Pause |
+| `kit.pause.titre` | Pause | Pause |
+| `kit.pause.reprendre` | Reprendre | Resume |
+| `kit.pause.recommencer` | Recommencer | Restart |
+| `kit.pause.aide` | Comment jouer | How to play |
+| `kit.pause.reglages` | Réglages | Settings |
+| `kit.pause.accueil` | Accueil | Home |
+| `kit.pause.retours` | Un bug ? Une idée ? | A bug? An idea? |
+| `kit.pause.mentions` | Mentions légales | Legal notice |
+| `kit.pause.etat` | Score : {score} | Score: {score} |
+| `kit.fin.aria` | Fin de la partie | End of the game |
+| `kit.fin.titre` | Partie terminée | Game over |
+| `kit.fin.rang` | {rang}e sur {n} | {rang} of {n} |
+| `kit.fin.rang.attente` | Classement en cours… | Ranking in progress… |
+| `kit.fin.record.nouveau` | Nouveau record | New record |
+| `kit.fin.record.pasMieux` | Pas mieux que ton record du jour | Not better than today's record |
+| `kit.fin.horsLigne` | Hors ligne, non classé : ta partie sera envoyée. | Offline, not ranked: your game will be sent. |
+| `kit.fin.medailles` | Médailles du jour | Today's medals |
+| `kit.fin.medaille.encore` | {medaille} : encore {reste} | {medaille}: {reste} to go |
+| `kit.fin.partager` | Partager | Share |
+| `kit.fin.partage.copie` | Copié | Copied |
+| `kit.fin.partage.echec` | Copie impossible : sélectionne le texte. | Could not copy: select the text. |
+| `kit.fin.rejouer` | Rejouer | Play again |
+| `kit.fin.accueil` | Accueil | Home |
+| `kit.fin.classement` | Classement | Ranking |
+| `kit.fin.pseudo.label` | Choisis un pseudo pour être classé | Pick a nickname to be ranked |
+| `kit.fin.pseudo.valider` | Valider | Confirm |
+| `kit.fin.pseudo.suggestions` | Libres : | Available: |
+| `kit.fin.archive` | Archive : partie non classée. | Archive: game not ranked. |
+| `kit.fin.essai` | Partie d'essai : non classée. | Practice game: not ranked. |
+| `kit.fin.bilan` | Bilan | Recap |
+| `kit.envoi.enCours` | Envoi en cours… | Sending… |
+| `kit.envoi.attente` | Envoi en attente : ta partie sera prise en compte dès que possible. | Sending is pending: your game will count as soon as possible. |
+| `kit.envoi.deja` | Partie déjà enregistrée. | Game already recorded. |
+| `kit.envoi.version` | Nouvelle version en ligne : recharge la page. | A new version is online: reload the page. |
+| `kit.envoi.refuse` | Partie refusée par le serveur. | Game refused by the server. |
+| `kit.envoi.revoque` | Ce code n'est plus valide. | This code is no longer valid. |
+| `kit.reglages.aria` | Réglages | Settings |
+| `kit.reglages.titre` | Réglages | Settings |
+| `kit.reglages.son` | Son | Sound |
+| `kit.reglages.affichage` | Affichage | Display |
+| `kit.reglages.mouvement` | Animations | Animations |
+| `kit.reglages.mouvement.normal` | Normales | Normal |
+| `kit.reglages.mouvement.reduit` | Réduites | Reduced |
+| `kit.reglages.vibration` | Vibration | Vibration |
+| `kit.reglages.vibration.oui` | Activée | On |
+| `kit.reglages.vibration.non` | Coupée | Off |
+| `kit.reglages.effets` | Volume des effets | Effects volume |
+| `kit.reglages.fantome` | Fantôme au départ | Ghost at the start |
+| `kit.reglages.fantome.aucun` | Aucun | None |
+| `kit.reglages.fantome.meilleure` | Ma meilleure | My best |
+| `kit.reglages.commandes` | Commandes | Controls |
+| `kit.reglages.profil` | Mon profil Du Jour › | My Du Jour profile › |
+| `kit.reglages.mentions` | Mentions légales | Legal notice |
+| `kit.reglages.retours` | Un bug ? Une idée ? | A bug? An idea? |
+| `kit.aide.aria` | Comment jouer | How to play |
+| `kit.aide.titre` | Comment jouer | How to play |
+| `kit.aide.ok` | C'est parti | Let's go |
+| `kit.hud.pause` | Pause | Pause |
+| `kit.hud.fantome` | Fantôme : {nom} | Ghost: {nom} |
+| `kit.fantome.aucun` | aucun | none |
+| `kit.fantome.meilleure` | ma meilleure | my best |
+| `kit.fantome.diamant` | Diamant | Diamond |
+| `kit.commandes.action.pause` | Pause | Pause |
+| `kit.commandes.action.recommencer` | Recommencer | Restart |
+| `kit.commandes.action.fantome` | Fantôme | Ghost |
+| `kit.commandes.tactile` | Au toucher, touche directement l'écran. | On a touch screen, just tap the screen. |
+| `kit.suite.legende` | Jeu suivant du jour | Next game of the day |
+
+### mot (`mot.*`, `apps/pilepoil/src/catalogue.*.ts`)
+
+| Clé | Français | Anglais |
+|---|---|---|
+| `mot.pile` | PILE ! | PILE! |
+| `mot.bien` | BIEN | GOOD |
+| `mot.touche` | OUF | PHEW |
+| `mot.rate` | RATÉ | MISS |
+
+### Page (titre, chargement) (`page.*`, `apps/pilepoil/src/catalogue.*.ts`)
+
+| Clé | Français | Anglais |
+|---|---|---|
+| `page.titre` | Pile poil — Du Jour | Pile poil — Du Jour |
+
+### Partage de la journée (`partage.*`, `apps/pilepoil/src/catalogue.*.ts`)
+
+| Clé | Français | Anglais |
+|---|---|---|
+| `partage.score` | {n} pts | {n} pts |
+| `partage.piles` | pile ×{n} | pile ×{n} |
+
+### partie (`partie.*`, `apps/pilepoil/src/catalogue.*.ts`)
+
+| Clé | Français | Anglais |
+|---|---|---|
+| `partie.bouge` | LA CIBLE BOUGE | THE TARGET MOVES |
+| `partie.points` | +{n} | +{n} |
+| `partie.pointsBonus` | +{n} +{b} | +{n} +{b} |
+| `partie.zero` | 0 | 0 |
+| `partie.consigne.toucher` | Touche l'écran pour arrêter le curseur | Tap the screen to stop the cursor |
+| `partie.consigne.touche` | Appuie pour arrêter le curseur | Press to stop the cursor |
+
+### Partie (surimpressions) (`hud.*`, `apps/pilepoil/src/catalogue.*.ts`)
+
+| Clé | Français | Anglais |
+|---|---|---|
+| `hud.valeur` | {n} | {n} |
+| `hud.score` | {n} points | {n} points |
+| `hud.enchaine` | PILE ×{n} | PILE ×{n} |
+
+### scene (`scene.*`, `apps/pilepoil/src/catalogue.*.ts`)
+
+| Clé | Français | Anglais |
+|---|---|---|
+| `scene.aria` | Pile poil : appuie pour arrêter le curseur sur la cible | Pile poil: press to stop the cursor on the target |
+
+### score (`score.*`, `apps/pilepoil/src/catalogue.*.ts`)
+
+| Clé | Français | Anglais |
+|---|---|---|
+| `score.valeur` | {n} | {n} |
+
+### Thèmes (`theme.*`, `apps/pilepoil/src/catalogue.*.ts`)
+
+| Clé | Français | Anglais |
+|---|---|---|
+| `theme.unique` | Dix jauges | Ten gauges |

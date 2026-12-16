@@ -182,7 +182,7 @@ describe("les specs e2e d'une PR", () => {
   });
 
   it("le budget : une PR large reste dans son budget de specs (fumée et specs modifiés en plus), les moins liés sont reportés et nommés", () => {
-    // Lot R13 : depuis le tri, l'Essentiel d'une PR large tient dans les 900 s (BUDGET_E2E_S) ; la règle se vérifie avec un budget plus petit.
+    // Lot R13 : depuis le tri, l'Essentiel d'une PR large tient dans les 1000 s (BUDGET_E2E_S ; lot PCG3 : 960 s mesurées) ; la règle se vérifie avec un budget plus petit.
     const budget = 300;
     const duree = (jeu: "web" | "jump", s: string) => dureeE2e(ROOT, jeu, s);
     const large = ["packages/sim/src/car.ts", "apps/web/src/scene/post.ts", "apps/web/src/hud.css", "apps/web/src/salonMode.ts", "apps/web/src/garage.ts", "packages/ui/src/index.ts", "packages/profile/src/index.ts", "apps/api/src/server.ts", "packages/core/src/index.ts"];
@@ -232,7 +232,9 @@ describe("les tests unitaires d'une PR (graphe des imports)", () => {
     expect(r.fichiers.length).toBeGreaterThan(0);
     expect(r.fichiers.some((f) => f.startsWith("packages/sim/") || f.startsWith("packages/jump-sim/") || f.startsWith("apps/web/test/g"))).toBe(false);
     const durees = dureesUnitaires(ROOT);
-    expect(r.fichiers.reduce((s, f) => s + (durees[f] ?? 5), 0)).toBeLessThanOrEqual(60);
+    // Lot TCG7 : 60 → 65 s, mesuré. Le zip de Daily Track a son test « aucune trace » (il construit le zip : 2,8 s mesurés en local, 1 s au barème), et il cite `apps/jump` par le script
+    // commun `scripts/crazygames.mjs` comme celui de Jump : une PR de Jump le lance donc aussi (61 s au barème, 5 s de marge pour un lot de Jump qui ajoute un test).
+    expect(r.fichiers.reduce((s, f) => s + (durees[f] ?? 5), 0)).toBeLessThanOrEqual(65);
   });
 
   it("la simulation de Track atteint ses tests, ceux du jeu et ceux du serveur (qui la rejoue), pas ceux de DailyJump", () => {
@@ -262,6 +264,27 @@ describe("les tests unitaires d'une PR (graphe des imports)", () => {
       expect(lus.get(doc), `${doc} lu par ${test}`).toContain(test);
       expect(testsPour([doc], g).fichiers, doc).toContain(test);
     }
+  });
+
+  // Lot K7 : le test des consignes découvre les CLAUDE.md tout seul ; c'est ci-zones qui sait qu'un CLAUDE.md changé le lance (règle explicite, plus une citation).
+  it("une PR qui ne change que le CLAUDE.md d'un jeu (ou celui d'un jeu neuf) lance le test des consignes", () => {
+    for (const f of ["apps/tower/CLAUDE.md", "packages/tower-sim/CLAUDE.md", "apps/jeu-neuf/CLAUDE.md", "packages/jeu-neuf-sim/CLAUDE.md", "CLAUDE.md"]) {
+      const r = testsPour([f], g);
+      expect(r.fichiers, f).toContain("apps/portail/test/consignes.test.ts");
+      expect(r.docsSeuls, f).toBe(true);
+    }
+    // et un document ordinaire ne le lance pas
+    expect(testsPour(["docs/plateforme/synthese.md"], g).fichiers).not.toContain("apps/portail/test/consignes.test.ts");
+  });
+
+  // Lot O1 : le test du tableau de bord lit toutes les passations et tous les README de lots : un seul d'entre eux changé le lance (règle explicite de ci-zones).
+  it("une PR qui ne change que la passation d'un jeu, un README de lot ou docs/tableau.md lance le test du tableau de bord", () => {
+    for (const f of ["docs/blocks/passation.md", "docs/plateforme/passation.md", "docs/rush/lots/lot-BR7-suite.md", "docs/lots/lot-R18.md", "docs/tableau.md", "docs/tableau-dates.json"]) {
+      const r = testsPour([f], g);
+      expect(r.fichiers, f).toContain("apps/portail/test/tableau.test.ts");
+      expect(r.docsSeuls, f).toBe(true);
+    }
+    expect(testsPour(["docs/plateforme/synthese.md"], g).fichiers).not.toContain("apps/portail/test/tableau.test.ts");
   });
 
   it("un workflow lance les tests qui le lisent", () => {
@@ -357,7 +380,7 @@ describe("le workflow (ci.yml)", () => {
   it("la PR lit la matrice du job de portée ; la CI complète garde sa matrice ; les statuts requis `test` et `e2e` sont toujours rapportés", () => {
     expect(code).toContain("fromJSON(needs.scope.outputs.unit_matrice)");
     expect(code).toContain("fromJSON(needs.scope.outputs.e2e_pr_matrice)");
-    expect(code).toMatch(/^  test:\n    needs: \[scope, unit, zones, budgets, jeu-fictif, kit-bout-en-bout\]\n    if: always\(\)/m); // lot K4g : le « Kit de bout en bout » aussi ; lot K4e : le jeu fictif bloque aussi la fusion, lot R17 : le verdict `test` dépend aussi du job « Budgets »
+    expect(code).toMatch(/^  test:\n    needs: \[scope, unit, zones, budgets, jeu-fictif, kit-bout-en-bout, crazygames\]\n    if: always\(\)/m); // lot K4g : le « Kit de bout en bout » aussi ; lot K4e : le jeu fictif bloque aussi la fusion, lot R17 : le verdict `test` dépend aussi du job « Budgets »
     expect(code).toMatch(/^  e2e:\n    needs: \[scope, e2e-parts, e2e-pr\]\n    if: always\(\)/m);
     // Pas de filtre de chemins au niveau du workflow : un statut requis qui ne se rapporte pas bloquerait la fusion d'une PR de documentation.
     expect(code).not.toMatch(/paths(-ignore)?:/);

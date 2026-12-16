@@ -33,6 +33,7 @@ on:
       - "package-lock.json"
       - "tsconfig.base.json"
       - ".github/workflows/deploy-api.yml"
+      - ".github/workflows/deploy-api-crazygames.yml"
       - ".github/workflows/recette.yml"
   workflow_dispatch:
     inputs:
@@ -167,6 +168,20 @@ jobs:
       salon_minutes: ${{ inputs.salon_minutes || '' }}
       test_clock_offset_ms: ${{ inputs.test_clock_offset_ms || '' }}
       extra_origins: ${{ needs.canal.outputs.origin || '' }}
+    secrets: inherit
+
+  # Lot CG0 : le service de Daily Jump sur CrazyGames (daily-games-api-recette), la même image, à son tour : seulement pour la révision par défaut (fusion dans main), comme le Salon
+  # de recette et les joueurs fictifs (lot R14). Sans ses variables (docs/crazygames/mise-en-place.md), il ne fait rien ; un échec ne bloque pas le reste de la recette.
+  crazygames:
+    needs: [plan, deploy]
+    if: ${{ !cancelled() && needs.plan.outputs.action == 'default' && needs.deploy.outputs.enabled == 'true' }}
+    permissions:
+      contents: read
+      id-token: write
+    uses: ./.github/workflows/deploy-api-crazygames.yml
+    with:
+      target: recette
+      image: ${{ needs.deploy.outputs.image }}
     secrets: inherit
 
   # Lot P2 : les joueurs fictifs de la recette (`recette:seed`), tout de suite après le déploiement d'une révision (recette-seed.yml : mêmes accès,

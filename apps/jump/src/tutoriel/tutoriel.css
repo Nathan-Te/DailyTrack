@@ -1,0 +1,305 @@
+/* Lot JCG4 — le tutoriel d'arrivée de Jump : la plaque « TUTORIEL » et ses pastilles en haut au centre (à la place de la bande du chrono), « Passer le tutoriel » en haut à droite, une consigne à la fois
+   sous la plaque (le dessin de la commande, un titre, une ligne), le bouton tactile qui pulse, puis l'écran de fin « Prêt à sauter ! ». Jetons seulement ; ni translucidité ni dégradé ; le mouvement
+   réduit coupe l'entrée et la pulsation (le contour allumé reste). Chargée avec le module (à la demande). */
+
+/* Le tutoriel n'a ni chrono, ni objectif de médaille, ni compteur, ni astuces : la plaque prend le haut du centre. */
+body.tutoriel #chrono,
+body.tutoriel #hud-droite,
+body.tutoriel #astuces,
+body.tutoriel #dayline,
+body.tutoriel #ghostbtn {
+  display: none !important;
+}
+
+.tuto[hidden],
+.tuto__consigne[hidden] {
+  display: none;
+}
+.tuto__barre {
+  position: fixed;
+  top: max(8px, env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: var(--z-hud);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 30px;
+  padding: 0 12px;
+  pointer-events: none;
+}
+.tuto__titre {
+  font-family: var(--jump-police);
+  font-size: var(--dj-taille-15);
+  font-weight: 400;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+.tuto__pips {
+  display: flex;
+  gap: 4px;
+}
+.tuto__pips i {
+  width: 14px;
+  height: 6px;
+  border: 1px solid var(--dj-encre);
+  border-radius: 3px;
+  background: var(--dj-papier);
+}
+.tuto__pips i.fait {
+  background: var(--dj-encre);
+}
+.tuto__pips i.ici {
+  background: var(--jump-jaune);
+}
+.tuto__pips i.passe {
+  background: transparent;
+  border-style: dashed;
+}
+
+.tuto__passer {
+  position: fixed;
+  top: max(8px, env(safe-area-inset-top));
+  right: max(10px, env(safe-area-inset-right));
+  z-index: var(--z-bandeau);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--dj-cible);
+  padding: 0 12px;
+  cursor: pointer;
+  touch-action: manipulation;
+  font-family: var(--jump-police);
+  font-size: var(--dj-taille-14);
+  font-weight: 400;
+  text-transform: uppercase;
+  box-shadow: 3px 3px 0 var(--dj-encre);
+}
+.tuto__passer:active {
+  transform: translate(var(--dj-enfonce), var(--dj-enfonce));
+  box-shadow: none;
+}
+
+.tuto__consigne {
+  position: fixed;
+  top: calc(max(8px, env(safe-area-inset-top)) + 46px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: var(--z-hud);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: min(520px, calc(100vw - 2 * max(10px, env(safe-area-inset-left), env(safe-area-inset-right)) - 2 * (var(--dj-cible) + 24px)));
+  box-sizing: border-box;
+  padding: 10px 16px 10px 10px;
+  box-shadow: 4px 4px 0 var(--dj-encre);
+  pointer-events: none;
+}
+.tuto__consigne--entre {
+  animation: tuto-entre var(--dj-duree-longue) cubic-bezier(0.2, 1.4, 0.5, 1);
+}
+@keyframes tuto-entre {
+  from {
+    transform: translate(-50%, -10px) scale(0.94);
+  }
+}
+.tuto__dessin {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 84px;
+  height: 60px;
+  padding: 0 8px;
+  box-sizing: border-box;
+  border-radius: var(--dj-rayon-bouton);
+  background: var(--dj-encre);
+  color: var(--jump-jaune);
+}
+.tuto__trace {
+  width: 44px;
+  height: 34px;
+}
+.tuto__touche {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 34px;
+  height: 34px;
+  padding: 0 8px;
+  box-sizing: border-box;
+  border: var(--dj-trait) solid var(--dj-papier);
+  border-radius: var(--dj-rayon-bouton);
+  background: var(--jump-jaune);
+  color: var(--jump-encre);
+  font-family: var(--jump-police);
+  font-size: var(--dj-taille-14);
+  font-weight: 400;
+  box-shadow: 0 3px 0 var(--dj-papier);
+  white-space: nowrap;
+}
+.tuto__passer .tuto__touche {
+  min-width: 28px;
+  height: 26px;
+  font-size: var(--dj-taille-12);
+  border-color: var(--dj-encre);
+  box-shadow: 0 2px 0 var(--dj-encre);
+}
+.tuto__bouton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 34px;
+  height: 44px;
+  padding: 0 6px;
+  box-sizing: border-box;
+  border: var(--dj-trait) solid var(--dj-papier);
+  border-radius: var(--dj-rayon-bouton);
+  background: var(--dj-encre);
+  color: var(--dj-papier);
+  font-family: var(--jump-police);
+  font-size: var(--dj-taille-14);
+  font-weight: 400;
+  text-transform: uppercase;
+}
+.tuto__bouton--saut {
+  background: var(--jump-jaune);
+  color: var(--jump-encre);
+}
+.tuto__bouton .tuto__trace,
+.tuto__bouton .dj-icone {
+  width: 20px;
+  height: 20px;
+}
+.tuto__texte {
+  min-width: 0;
+}
+.tuto__consigne-titre {
+  margin: 0;
+  font-family: var(--jump-police);
+  font-size: var(--dj-taille-22);
+  font-weight: 400;
+  line-height: 1;
+  text-transform: uppercase;
+}
+.tuto__texte p {
+  margin: 4px 0 0;
+  font-size: var(--dj-taille-14);
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+/* Sur un écran tactile, les boutons de commande sont dessinés dès le départ (le jeu ne les montre qu'au premier toucher : une consigne qui dit « touche le bouton qui pulse » doit l'avoir à l'écran). */
+body.tutoriel.touch:not(.touch-suspended, .home-open, .carnage) #tbuttons {
+  visibility: visible;
+}
+
+/* Le bouton tactile de la consigne : contour jaune et pulsation (les boutons de saut et de direction aux bords, la plaque « point de passage » de la pause en haut). */
+#tbuttons .tbtn.tuto-allume,
+#btn-respawn.tuto-allume {
+  outline: var(--dj-trait-fort) solid var(--jump-jaune);
+  outline-offset: 3px;
+  animation: tuto-pulse 1s ease-in-out infinite;
+}
+@keyframes tuto-pulse {
+  50% {
+    outline-offset: 9px;
+    scale: 1.06;
+  }
+}
+
+/* Téléphone en paysage (peu de hauteur) : la consigne se resserre et laisse voir le niveau. */
+@media (max-height: 480px) {
+  .tuto__consigne {
+    top: calc(max(6px, env(safe-area-inset-top)) + 38px);
+    width: min(430px, calc(100vw - 2 * max(10px, env(safe-area-inset-left), env(safe-area-inset-right)) - 2 * (var(--dj-cible) + 16px)));
+    padding: 6px 12px 6px 6px;
+    gap: 10px;
+  }
+  .tuto__dessin {
+    min-width: 64px;
+    height: 46px;
+  }
+  .tuto__consigne-titre {
+    font-size: var(--dj-taille-16);
+  }
+  .tuto__texte p {
+    font-size: var(--dj-taille-13);
+    margin-top: 2px;
+  }
+  .tuto__pips i {
+    width: 10px;
+  }
+  .tuto__passer {
+    font-size: var(--dj-taille-12);
+  }
+}
+
+/* L'écran de fin : « Prêt à sauter ! » — une étiquette posée sur le niveau, le bouton principal mène au niveau du jour. */
+.tuto-fin[hidden] {
+  display: none;
+}
+.tuto-fin {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-arrivee);
+  display: grid;
+  place-items: center;
+  padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+  box-sizing: border-box;
+}
+.tuto-fin__carte {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+  width: min(420px, 100%);
+  box-sizing: border-box;
+  padding: 20px 22px 22px;
+  text-align: center;
+  box-shadow: 5px 5px 0 var(--dj-encre);
+}
+.tuto-fin__titre {
+  margin: 0;
+  font-family: var(--jump-police);
+  font-size: var(--dj-taille-38);
+  font-weight: 400;
+  line-height: 1;
+  text-transform: uppercase;
+}
+.tuto-fin__texte {
+  margin: 0;
+  font-size: var(--dj-taille-16);
+  font-weight: 600;
+  line-height: 1.3;
+}
+.tuto-fin__actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+@media (max-height: 480px) {
+  .tuto-fin__carte {
+    gap: 8px;
+    padding: 12px 16px 14px;
+  }
+  .tuto-fin__titre {
+    font-size: var(--dj-taille-24);
+  }
+  .tuto-fin__texte {
+    font-size: var(--dj-taille-14);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tuto__consigne--entre,
+  #tbuttons .tbtn.tuto-allume,
+  #btn-respawn.tuto-allume {
+    animation: none;
+  }
+}
+
+/* L'écran de fin couvre la partie : les plaques et les boutons tactiles se taisent derrière lui. */
+body:has(#tutoriel-fin:not([hidden])) :is(#hud-gauche, #tbuttons, #toast, #astuces, #tutoriel, #tutoriel-consigne) {
+  visibility: hidden;
+}

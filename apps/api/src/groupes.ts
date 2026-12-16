@@ -19,13 +19,13 @@ import { parisDayStart } from "@cdj/clock";
 //   GET    /api/groupes/nom/<nom>                 la page publique d'un groupe : description, emblème, membres, son rang du jour dans chaque vue
 //   GET    /api/groupes/classement?date=&vue=     le classement des groupes d'un jour (Cumulé, ou un jeu) : les classés, puis « Moins de 3 classés »
 //   GET    /api/groupes/invitation/<jeton>        la carte d'invitation (sans identité)
-//   POST   /api/groupes/rejoindre { jeton }       rejoint le groupe ; il compte à partir du lendemain
+//   POST   /api/groupes/rejoindre { jeton }       rejoint le groupe ; il compte dès le jour de son arrivée
 //   POST   /api/groupes/quitter                   quitte le groupe (le plus ancien devient chef, ou le groupe est dissous)
 //   chef : POST renouveler · retirer { ref } · chef { ref } · renommer { nom } (une fois par semaine) · decrire { description } · dissoudre · emblem { image } · DELETE emblem
 //   Administration : GET /api/admin/groupes?q=&page=, GET …/<id>, POST …/<id>/renommer | emblem-retirer | retirer | chef | masquer | dissoudre
 //
-// **Le score d'un groupe** (`groupesScore.ts`) : la moyenne des 3 meilleurs résultats de ses membres ce jour-là dans la vue ; 3 classés au moins, sinon « Moins de 3 classés ». Un membre compte à partir du
-// **lendemain** de son arrivée ; un membre parti ne compte plus tout de suite ; un joueur masqué (N1) ne compte jamais (le classement du jour l'écarte déjà). Le calcul lit le classement du jour que le portail
+// **Le score d'un groupe** (`groupesScore.ts`) : la moyenne des 3 meilleurs résultats de ses membres ce jour-là dans la vue ; 3 classés au moins, sinon « Moins de 3 classés ». Un membre compte dès le
+// **jour** de son arrivée (lot C1d : le risque d'arriver en fin de journée, ses temps faits, est accepté) ; un membre parti ne compte plus tout de suite ; un joueur masqué (N1) ne compte jamais (le classement du jour l'écarte déjà). Le calcul lit le classement du jour que le portail
 // garde en mémoire et **les seuls joueurs classés ce jour-là** (une recherche par clé primaire chacun), jamais toute la table des membres.
 
 export const GROUPE_MEMBRES_MAX = 30;
@@ -86,13 +86,22 @@ interface LigneMembre {
   avatar: string | null;
   hidden: number;
 }
+/** Un membre qui compte pour son groupe (lot U6) : sa référence publique, son pseudo, l'empreinte de son image. */
+interface MembreDuTrio {
+  ref: string;
+  pseudo: string;
+  avatar: string | null;
+}
 /** Une vue du classement des groupes : `cumul` ou le dossier d'un jeu (`site`). */
 interface VueGroupes {
   vue: string;
   /** Lot A3 : la vue d'un jeu d'arcade (après le séparateur « Arcade » des onglets). */
   arcade?: true;
+  /** Lot PA1b : la vue du jeu Party du jour (après l'arcade, sous le séparateur « Party »). */
+  party?: true;
   sens: Sens;
-  classes: { id: string; nom: string; avatar: string | null; rang: number; score: number; classesN: number }[];
+  /** Lot U6 : `trio` — les trois membres dont le résultat compte (du meilleur au moins bon), de quoi dessiner leurs photos sur le podium ; lus dans la requête d'appartenance, aucune lecture de plus. */
+  classes: { id: string; nom: string; avatar: string | null; rang: number; score: number; classesN: number; trio: MembreDuTrio[] }[];
   moins: { id: string; nom: string; avatar: string | null; classesN: number }[];
 }
 
@@ -215,7 +224,7 @@ export function createGroupes(platform: Platform, vue: () => VuePartagee, avatar
     try {
       await ecrire([
         { sql: "INSERT INTO groupes (id, name, name_key, description, chef, avatar, invitation, renomme_le, classement_masque, cree_le) VALUES (?, ?, ?, ?, ?, NULL, ?, NULL, 0, ?)", params: [gid, nom, nameKey(nom), description, id, hasard(16), t] },
-        { sql: "INSERT INTO groupe_membres (player_id, groupe, rejoint_le, arrivee) VALUES (?, ?, ?, ?)", params: [id, gid, t, platform.today() + 1] },
+        { sql: "INSERT INTO groupe_membres (player_id, groupe, rejoint_le, arrivee) VALUES (?, ?, ?, ?)", params: [id, gid, t, platform.today()] },
       ]);
     } catch (e) {
       if (String((e as Error)?.message ?? e).includes("UNIQUE") || String((e as Error)?.message ?? e).includes("constraint")) throw new HttpError(409, "group_name_taken", "Ce nom de groupe est déjà pris");
@@ -245,10 +254,10 @@ export function createGroupes(platform: Platform, vue: () => VuePartagee, avatar
     if (await db.first("SELECT 1 AS x FROM groupe_membres WHERE player_id = ?", [id])) throw new HttpError(409, "already_in_group", "Tu es déjà dans un groupe");
     // Le plafond est vérifié **à l'écriture** : deux arrivées en même temps ne dépassent pas 30.
     const t = now();
-    await db.run("INSERT INTO groupe_membres (player_id, groupe, rejoint_le, arrivee) SELECT ?, ?, ?, ? WHERE (SELECT COUNT(*) FROM groupe_membres WHERE groupe = ?) < ?", [id, g.id, t, platform.today() + 1, g.id, GROUPE_MEMBRES_MAX]);
+    await db.run("INSERT INTO groupe_membres (player_id, groupe, rejoint_le, arrivee) SELECT ?, ?, ?, ? WHERE (SELECT COUNT(*) FROM groupe_membres WHERE groupe = ?) < ?", [id, g.id, t, platform.today(), g.id, GROUPE_MEMBRES_MAX]);
     if (!(await db.first("SELECT 1 AS x FROM groupe_membres WHERE player_id = ?", [id]))) throw new HttpError(409, "group_full", "Ce groupe est complet");
     cacheGroupes.clear();
-    return { id: g.id, nom: g.name, arrivee: formatDay(platform.today() + 1) };
+    return { id: g.id, nom: g.name, arrivee: formatDay(platform.today()) };
   }
   async function quitter(req: Request, info: RequestInfo): Promise<unknown> {
     const id = await exiger(req, info, true);
@@ -358,10 +367,19 @@ export function createGroupes(platform: Platform, vue: () => VuePartagee, avatar
     const classes = new Set<string>([...c.cumul.map((l) => l.id), ...(c.hauteurs ?? []).flatMap((h) => h.classes.map((x) => x.playerId))]);
     const ids = [...classes];
     const appartenance = new Map<string, string>(); // joueur → groupe, s'il compte ce jour-là
+    // Lot U6 : la même requête rend aussi le pseudo, l'image et la référence du joueur (une jointure sur la clé primaire de `players` : le trio du podium n'a besoin d'aucune lecture de plus).
+    const membres = new Map<string, MembreDuTrio>();
     for (let i = 0; i < ids.length; i += PAR_LOT) {
       const lot = ids.slice(i, i + PAR_LOT);
-      const rows = await db.all<{ player_id: string; groupe: string; arrivee: number }>(`SELECT player_id, groupe, arrivee FROM groupe_membres WHERE player_id IN (${lot.map(() => "?").join(",")})`, lot);
-      for (const r of rows) if (r.arrivee <= day) appartenance.set(r.player_id, r.groupe);
+      const rows = await db.all<{ player_id: string; groupe: string; arrivee: number; name: string; avatar: string | null; ref: string | null }>(
+        `SELECT m.player_id, m.groupe, m.arrivee, p.name, p.avatar, p.ref FROM groupe_membres m JOIN players p ON p.id = m.player_id WHERE m.player_id IN (${lot.map(() => "?").join(",")})`,
+        lot,
+      );
+      for (const r of rows) {
+        if (r.arrivee > day) continue;
+        appartenance.set(r.player_id, r.groupe);
+        membres.set(r.player_id, { ref: r.ref ?? (await refOfPlayer(r.player_id)), pseudo: r.name, avatar: r.avatar });
+      }
     }
     const groupesIds = [...new Set(appartenance.values())];
     const meta = new Map<string, { nom: string; avatar: string | null }>();
@@ -379,14 +397,14 @@ export function createGroupes(platform: Platform, vue: () => VuePartagee, avatar
       }
       return m;
     };
-    const vueDe = (nom: string, sens: Sens, resultats: Iterable<ResultatMembre>, arcade = false): VueGroupes => {
+    const vueDe = (nom: string, sens: Sens, resultats: Iterable<ResultatMembre>, categorie: "arcade" | "party" | false = false): VueGroupes => {
       const lignes = [...parGroupe(resultats)].map(([id, r]) => ({ id, score: scoreDuGroupe(r, sens) }));
       const { classes: cl, moins } = classerLesGroupes(lignes, sens);
       return {
         vue: nom,
-        ...(arcade ? { arcade: true as const } : {}),
+        ...(categorie === "arcade" ? { arcade: true as const } : categorie === "party" ? { party: true as const } : {}),
         sens,
-        classes: cl.map((g) => ({ id: g.id, nom: meta.get(g.id)!.nom, avatar: meta.get(g.id)!.avatar, rang: g.rang, score: g.score.score!, classesN: g.score.classes })),
+        classes: cl.map((g) => ({ id: g.id, nom: meta.get(g.id)!.nom, avatar: meta.get(g.id)!.avatar, rang: g.rang, score: g.score.score!, classesN: g.score.classes, trio: g.score.retenus.flatMap((m) => (membres.has(m) ? [membres.get(m)!] : [])) })),
         moins: moins.map((g) => ({ id: g.id, nom: meta.get(g.id)!.nom, avatar: meta.get(g.id)!.avatar, classesN: g.score.classes })),
       };
     };
@@ -396,7 +414,7 @@ export function createGroupes(platform: Platform, vue: () => VuePartagee, avatar
     for (const j of ouverts) {
       if (v.estHauteur(j)) {
         const h = c.hauteurs?.find((x) => x.jeu === j.code);
-        jours.push(vueDe(j.portail.site, "hauteur", (h?.classes ?? []).map((x) => ({ id: x.playerId, valeur: x.score?.valeur ?? 0, at: x.at })), v.estArcade(j, day)));
+        jours.push(vueDe(j.portail.site, "hauteur", (h?.classes ?? []).map((x) => ({ id: x.playerId, valeur: x.score?.valeur ?? 0, at: x.at })), v.estHorsJournee(j, day) ? (v.categorieEcrite(j, day).categorie ?? "arcade") : false));
       } else {
         const g = c.jeux.indexOf(j.code);
         jours.push(vueDe(j.portail.site, "temps", g < 0 ? [] : c.parJeu[g]!.map((l) => ({ id: l.id, valeur: l.resultats[g]!.tempsMs, at: l.resultats[g]!.at }))));
@@ -432,7 +450,7 @@ export function createGroupes(platform: Platform, vue: () => VuePartagee, avatar
     if (!un) throw new HttpError(400, "invalid_view", "Vue attendue : cumul ou le dossier d'un jeu de ce jour");
     const ouvert = vue().jourOuvert(day);
     return new WithHeaders(
-      { date: formatDay(day), ouvert, vue: un.vue, sens: un.sens, vues: jours.map((x) => x.vue), ...(jours.some((x) => x.arcade) ? { arcade: jours.filter((x) => x.arcade).map((x) => x.vue) } : {}), min: CLASSES_MIN, groupes: un.classes.map((g) => ({ rang: g.rang, id: g.id, nom: g.nom, ...(g.avatar ? { avatar: g.avatar } : {}), score: g.score, classes: g.classesN })), moins: un.moins.map((g) => ({ id: g.id, nom: g.nom, ...(g.avatar ? { avatar: g.avatar } : {}), classes: g.classesN })) },
+      { date: formatDay(day), ouvert, vue: un.vue, sens: un.sens, vues: jours.map((x) => x.vue), ...(jours.some((x) => x.arcade) ? { arcade: jours.filter((x) => x.arcade).map((x) => x.vue) } : {}), ...(jours.some((x) => x.party) ? { party: jours.filter((x) => x.party).map((x) => x.vue) } : {}), min: CLASSES_MIN, groupes: un.classes.map((g) => ({ rang: g.rang, id: g.id, nom: g.nom, ...(g.avatar ? { avatar: g.avatar } : {}), score: g.score, classes: g.classesN, trio: g.trio.map((m) => ({ ref: m.ref, pseudo: m.pseudo, ...(m.avatar ? { avatar: m.avatar } : {}) })) })), moins: un.moins.map((g) => ({ id: g.id, nom: g.nom, ...(g.avatar ? { avatar: g.avatar } : {}), classes: g.classesN })) },
       { "Cache-Control": "public, max-age=15, s-maxage=30" },
     );
   }

@@ -1,0 +1,55 @@
+/* Lot PJ1 : ta place au classement du niveau (« #87 / 4 102 »), le pseudo demandé à la première partie envoyée, et le panneau « Leaderboard » (podium et liste : classement.css du socle). */
+.campagne-arrivee__place[hidden] {
+  display: none;
+}
+.campagne-place {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.campagne-place__legende {
+  font-size: var(--dj-taille-13);
+  opacity: 0.75;
+}
+.campagne-place__valeur {
+  font-family: var(--jump-police);
+  font-size: var(--dj-taille-24);
+  font-variant-numeric: tabular-nums;
+}
+.campagne-pseudo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.campagne-pseudo .note {
+  flex-basis: 100%;
+  margin: 0;
+}
+.campagne-pseudo .champ {
+  flex: 1 1 140px;
+  min-height: 44px;
+}
+.campagne-pseudo .status {
+  flex-basis: 100%;
+}
+.campagne-pseudo .status:empty {
+  display: none;
+}
+.campagne-classement .classement-liste {
+  margin-top: 8px;
+}
+/* Le panneau de la campagne : ta place sur le niveau choisi et le bouton « Leaderboard ». */
+.cp__place {
+  margin: 0;
+  font-size: max(11px, calc(var(--u) * 0.95));
+  color: var(--cp-doux);
+}
+.cp__place b {
+  font-family: var(--jump-police);
+  font-weight: 400;
+  font-size: max(13px, calc(var(--u) * 1.4));
+  color: inherit;
+}

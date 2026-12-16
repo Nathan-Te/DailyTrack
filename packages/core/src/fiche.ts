@@ -49,8 +49,14 @@ import type { CategorieJeu } from "./jeux";
 export type { CategorieJeu };
 
 /** Lot K5 — les motifs d'étiquette de la charte (rév. 18, § 5) : dessinés en CSS net, en deux tons tirés de la teinte du jeu, jamais de dégradé. */
-export const MOTIFS = ["rayures", "lignes", "quadrillage", "losanges", "uni"] as const;
+export const MOTIFS = ["rayures", "lignes", "quadrillage", "losanges", "confettis", "uni"] as const;
 export type Motif = (typeof MOTIFS)[number];
+/**
+ * Lot PA1 — **l'identité de la catégorie Party** : la police et le motif sont ceux de la catégorie, pas ceux du jeu (la police est l'une de celles que le portail charge déjà : aucune face de plus). Un jeu
+ * Party ne choisit donc que sa **couleur d'étiquette** et son **illustration** ; la fiche d'un jeu Party porte ces deux valeurs et `validerFiche` refuse toute autre.
+ */
+export const POLICE_PARTY = "Lilita One";
+export const MOTIF_PARTY: Motif = "confettis"; // lot PA1b : Pinball porte déjà les losanges
 /** Lot K5 — la valeur que `npm run nouveau-jeu` écrit dans le bloc `identite` d'un jeu neuf : elle bloque `preview` et `on`. */
 export const A_CHOISIR = "à choisir";
 /** Lot K5 — l'illustration d'un jeu dont la carte est dessinée à la main dans `@cdj/ui` (Track et Jump) : pas de fichier SVG. */
@@ -116,11 +122,17 @@ export interface FicheJeu {
   };
   medailles: { methode: MethodeMedailles; bareme: number[]; plafondDiamant?: number };
   partage: { extras: ("morts" | "vies" | "rang")[] };
-  /** Les codes des thèmes ; les textes sont `portail.theme.<id>.<code>` dans le catalogue du portail. */
+  /** Les codes des thèmes. Lot PA1 : **vide** pour un jeu Party (qui n'a pas de thème : sa fiche le dit et la validation l'exige). */
   themes: string[];
+  /**
+   * Lot K7 : le nom de chaque thème, en français et en anglais (une entrée par code de `themes`, ni plus ni moins). `npm run fiches` les projette dans `portail.json` ; le portail en fait les clés
+   * `portail.theme.<code du jeu>.<thème>` de son catalogue. Un jeu qui ajoute, renomme ou retire un thème reste donc dans ses zones.
+   */
+  nomsThemes: { fr: Record<string, string>; en: Record<string, string> };
   /** `fichier:constante` des versions que la plateforme lit (lot K2) : un test vérifie que chacune existe. */
   versions: { sim: string; generateur: string; medailles?: string };
-  jours: {
+  /** Les jours figés du jeu. **Lot PA1 : absent pour un jeu Party** (son niveau est la graine du jour, il n'y a rien à figer) et obligatoire pour tout autre. */
+  jours?: {
     /** `registre` (un fichier de plages de jours protégés, Track) ou `fichier-par-jour` (Jump, Tower). */
     mode: ModeJours;
     /** Mode `fichier-par-jour` : le dossier des jours figés. */
@@ -182,6 +194,12 @@ export interface FicheJeu {
      * `scripts/budgets.mjs`) : ils ne comptent pas dans son premier chargement. Absent : seulement les briques du kit. Les trois jeux livrés ont leur mesure propre et ne le lisent pas.
      */
     aLaDemande?: string[];
+    /**
+     * Lot K8 : **des lignes « à la demande » mesurées** pour un jeu neuf — `{ nom, prefixes }` : la ligne `<id>.<nom>` (à déclarer aussi dans `lignes` et à poser dans `budgets.md`, famille `demande`) vaut
+     * la somme gzip des fichiers JS et CSS dont le nom commence par l'un des préfixes (`corps-` et `dessin-` pour le rendu three.js de Pinball). Les préfixes se déclarent aussi dans `aLaDemande` (ils ne
+     * comptent pas dans le premier chargement). Absent : aucune ligne de plus que `jsCss`, `anglais` et `polices`. Sans effet sur Track, Jump et Tower (mesure propre).
+     */
+    demande?: { nom: string; prefixes: string[] }[];
   };
   /**
    * Lot K4e : un **jeu témoin** n'est jamais mis en production. Il existe en local et sur la recette (registre du serveur, site de la recette, tests) ; il est absent de `site.mjs --production`, du registre
@@ -236,6 +254,7 @@ export const CHEMINS_HERITES: Readonly<Record<string, readonly string[]>> = {
     "apps/api/scripts/measure-budget.ts",
     "apps/api/scripts/history-seed.ts",
     "docs/lots/",
+    "docs/regles/web/", // lot PCG3 : les règles déplacées de `apps/web/CLAUDE.md` (docs/track/ est déjà permis par la règle `docs/<id>/`)
     "docs/orchestration.md",
     "docs/seed.md",
     "docs/guide-technique.md",
@@ -243,7 +262,7 @@ export const CHEMINS_HERITES: Readonly<Record<string, readonly string[]>> = {
 };
 /** Les tables d'un jeu qui ne commencent pas par `<id>_` : celles de Track, avant la règle (le serveur de DailyTrack est le plus ancien). */
 export const TABLES_HERITEES: Readonly<Record<string, readonly string[]>> = {
-  track: ["results", "circuits", "planning", "garage_choices", "salon_runs", "salon_sessions", "salon_circuits", "salon_presence", "salon_throttle"],
+  track: ["results", "circuits", "planning", "garage_choices", "campaign_runs", "salon_runs", "salon_sessions", "salon_circuits", "salon_presence", "salon_throttle"],
 };
 /** Le préfixe de stockage d'un jeu quand ce n'est pas `<id>:` : `cdj:` est celui de Track et de la plateforme (l'identité commune y vit). */
 export const PREFIXES_HERITES: Readonly<Record<string, string>> = { track: "cdj:" };
@@ -264,6 +283,7 @@ export function validerFiche(brut: unknown, idDuFichier?: string): string[] {
 
   if (!estTexte(f.id) || !ID.test(f.id)) ko("id", "minuscules, chiffres et tirets (2 à 24 caractères)");
   const id = typeof f.id === "string" ? f.id : "";
+  const party = f.categorie === "party"; // lot PA1 : l'identité, les thèmes et les jours d'un jeu Party sont ceux de la catégorie
   if (idDuFichier !== undefined && id !== idDuFichier) ko("id", `doit être « ${idDuFichier} » (le nom du fichier)`);
   if (!estTexte(f.code) || !ID.test(f.code)) ko("code", "le code du registre du serveur");
   if (!estEntier(f.ordre) || f.ordre < 1) ko("ordre", "entier ≥ 1");
@@ -289,6 +309,10 @@ export function validerFiche(brut: unknown, idDuFichier?: string): string[] {
   else {
     if (!estTexte(idt.police) || /[;{}<>"']/.test(idt.police as string)) ko("identite.police", "le nom d'une police hébergée sur le site (sans ; { } < > \" '), ou « à choisir »");
     if (idt.motif !== A_CHOISIR && !(MOTIFS as readonly string[]).includes(idt.motif as string)) ko("identite.motif", `${MOTIFS.join(", ")} ou « à choisir »`);
+    // Lot PA1 : la police et le motif d'un jeu Party sont ceux de la catégorie.
+    if (party && idt.police !== POLICE_PARTY) ko("identite.police", `un jeu Party a la police de la catégorie : « ${POLICE_PARTY} »`);
+    if (party && idt.motif !== MOTIF_PARTY) ko("identite.motif", `un jeu Party a le motif de la catégorie : « ${MOTIF_PARTY} »`);
+    if (party && idt.aujourdhui !== false) ko("identite.aujourdhui", "un jeu Party n'a pas de panneau « Aujourd'hui » (rien ne change d'un jour à l'autre) : false");
     const dessinAttendu = `apps/${dossiers?.app ?? id}/public/illustration.svg`;
     if (idt.illustration !== A_CHOISIR && idt.illustration !== ILLUSTRATION_PROPRE && idt.illustration !== dessinAttendu) ko("identite.illustration", `« ${dessinAttendu} » (le fichier SVG du jeu), « propre » (carte dessinée à la main) ou « à choisir »`);
     if (typeof idt.aujourdhui !== "boolean") ko("identite.aujourdhui", "booléen");
@@ -298,8 +322,9 @@ export function validerFiche(brut: unknown, idDuFichier?: string): string[] {
 
   if (f.etatDepart !== "off" && f.etatDepart !== "on") ko("etatDepart", "`off` ou `on`");
   if (typeof f.premierJour !== "string" || !JOUR.test(f.premierJour)) ko("premierJour", "AAAA-MM-JJ");
-  if (f.categorie !== "jour" && f.categorie !== "arcade") ko("categorie", "`jour` ou `arcade`");
+  if (f.categorie !== "jour" && f.categorie !== "arcade" && f.categorie !== "party") ko("categorie", "`jour`, `arcade` ou `party`");
   if (f.categorieDepuis !== undefined && (typeof f.categorieDepuis !== "string" || !JOUR.test(f.categorieDepuis))) ko("categorieDepuis", "AAAA-MM-JJ, ou absent");
+  if (f.categorie === "party" && f.categorieDepuis !== undefined) ko("categorieDepuis", "un jeu Party naît Party et le reste (seuls `jour` et `arcade` se changent), absent");
 
   const c = f.classement;
   if (!estObjet(c)) ko("classement", "objet attendu");
@@ -310,6 +335,7 @@ export function validerFiche(brut: unknown, idDuFichier?: string): string[] {
     if (!["temps", "hauteur", "entier"].includes(c.format as string)) ko("classement.format", "temps, hauteur ou entier");
     if (c.cumul === true && c.unite !== "ms" && c.unite !== "ticks") ko("classement.cumul", "seul un jeu au temps entre dans le cumul");
     if (f.categorie === "arcade" && c.cumul !== false) ko("classement.cumul", "un jeu d'arcade n'entre jamais dans le cumul (false)");
+    if (party && c.cumul !== false) ko("classement.cumul", "un jeu Party n'entre jamais dans le cumul (false)");
   }
 
   const m = f.medailles;
@@ -322,13 +348,29 @@ export function validerFiche(brut: unknown, idDuFichier?: string): string[] {
 
   if (!estObjet(f.partage) || !Array.isArray(f.partage.extras) || !f.partage.extras.every((x) => x === "morts" || x === "vies" || x === "rang")) ko("partage.extras", "une liste parmi morts, vies, rang");
 
-  if (!Array.isArray(f.themes) || f.themes.length === 0 || !f.themes.every((x) => typeof x === "string" && /^[a-z][a-z0-9-]*$/.test(x)) || new Set(f.themes).size !== f.themes.length) ko("themes", "des codes uniques (a-z, chiffres, tirets), au moins un");
+  if (party) {
+    if (!Array.isArray(f.themes) || f.themes.length !== 0) ko("themes", "un jeu Party n'a pas de thème : une liste vide");
+  } else if (!Array.isArray(f.themes) || f.themes.length === 0 || !f.themes.every((x) => typeof x === "string" && /^[a-z][a-z0-9-]*$/.test(x)) || new Set(f.themes).size !== f.themes.length) ko("themes", "des codes uniques (a-z, chiffres, tirets), au moins un");
+  // Lot K7 : un nom par thème, dans les deux langues, et aucun nom pour un thème qui n'existe pas.
+  if (!estObjet(f.nomsThemes)) ko("nomsThemes", "{ fr, en } : un nom par thème, dans chaque langue");
+  else
+    for (const langue of ["fr", "en"] as const) {
+      const noms = (f.nomsThemes as Record<string, unknown>)[langue];
+      if (!estObjet(noms)) ko(`nomsThemes.${langue}`, "objet { code du thème: nom }");
+      else {
+        const codes = Array.isArray(f.themes) ? (f.themes as string[]) : [];
+        for (const t of codes) if (typeof noms[t] !== "string" || (noms[t] as string).trim() === "") ko(`nomsThemes.${langue}.${t}`, "le nom du thème (texte non vide)");
+        for (const k of Object.keys(noms)) if (!codes.includes(k)) ko(`nomsThemes.${langue}.${k}`, "ce thème n'est pas dans `themes` : retirer son nom");
+      }
+    }
 
   const v = f.versions;
   if (!estObjet(v) || typeof v.sim !== "string" || !FICHIER_VERSION.test(v.sim) || typeof v.generateur !== "string" || !FICHIER_VERSION.test(v.generateur) || (v.medailles !== undefined && (typeof v.medailles !== "string" || !FICHIER_VERSION.test(v.medailles)))) ko("versions", "{ sim, generateur, medailles? } au format fichier.ts:CONSTANTE");
 
   const j = f.jours;
-  if (!estObjet(j)) ko("jours", "objet attendu");
+  if (party) {
+    if (j !== undefined) ko("jours", "un jeu Party n'a pas de jours à figer (son niveau est la graine du jour) : le bloc est absent");
+  } else if (!estObjet(j)) ko("jours", "objet attendu");
   else {
     if (j.mode !== "registre" && j.mode !== "fichier-par-jour") ko("jours.mode", "`registre` ou `fichier-par-jour`");
     if (j.dossier !== undefined && (typeof j.dossier !== "string" || !CHEMIN.test(j.dossier) || !globDuJeu(j.dossier, id, dossiers))) ko("jours.dossier", `un dossier du jeu (${prefixesDeZones(id, dossiers).slice(0, 2).join(" ou ")}…)`);
@@ -451,6 +493,16 @@ export function validerFiche(brut: unknown, idDuFichier?: string): string[] {
   const b = f.budget;
   if (!estObjet(b) || !listeDeTextes(b.lignes) || b.lignes.length === 0 || !b.lignes.every((l) => LIGNE_BUDGET.test(l) && l.startsWith(`${id}.`))) ko("budget.lignes", `des lignes de budgets.md qui commencent par « ${id}. »`);
   else if (b.aLaDemande !== undefined && (!listeDeTextes(b.aLaDemande) || !b.aLaDemande.every((p) => /^[A-Za-z0-9.]+-$/.test(p)))) ko("budget.aLaDemande", "des préfixes de fichiers qui finissent par un tiret (`essai-`), ou absent");
+  if (estObjet(b) && b.demande !== undefined) {
+    const d = b.demande;
+    const noms = Array.isArray(d) ? d.map((x) => (estObjet(x) ? x.nom : undefined)) : [];
+    if (!Array.isArray(d) || !d.every((x) => estObjet(x) && typeof x.nom === "string" && /^[A-Za-z][A-Za-z0-9]*$/.test(x.nom) && listeDeTextes(x.prefixes) && x.prefixes.length > 0 && x.prefixes.every((q) => /^[A-Za-z0-9.]+-$/.test(q)))) ko("budget.demande", "une liste de { nom, prefixes } : un nom simple (`rendu`) et des préfixes de fichiers qui finissent par un tiret (`corps-`), ou absent");
+    else {
+      if (new Set(noms).size !== noms.length) ko("budget.demande", "un nom de ligne par entrée (pas deux fois le même)");
+      if (!noms.every((n) => !["jsCss", "anglais", "polices"].includes(n as string))) ko("budget.demande", "un nom qui n'est pas celui d'une ligne d'office (`jsCss`, `anglais`, `polices`)");
+      if (Array.isArray(b.lignes) && !noms.every((n) => (b.lignes as string[]).includes(`${id}.${n}`))) ko("budget.demande", `chaque ligne déclarée ici s'écrit aussi dans budget.lignes (« ${id}.<nom> »)`);
+    }
+  }
 
   return p;
 }
@@ -490,14 +542,18 @@ export function validerEnsemble(fiches: readonly FicheJeu[]): string[] {
 // ---------------------------------------------------------------------------------------------------------------------------------------
 // Lot K5 — l'identité d'un jeu
 
-/** Les champs de l'identité qui valent encore « à choisir » (liste vide : l'identité est complète). */
-export function identiteAChoisir(f: Pick<FicheJeu, "identite">): string[] {
-  return (["police", "motif", "illustration"] as const).filter((k) => f.identite[k] === A_CHOISIR).map((k) => `identite.${k}`);
+/**
+ * Les champs de l'identité qui valent encore « à choisir » (liste vide : l'identité est complète). **Lot PA1 — l'identité allégée d'un jeu Party** : sa police et son motif sont ceux de la catégorie (`POLICE_PARTY`,
+ * `MOTIF_PARTY`), seule l'**illustration** reste à choisir (la couleur d'étiquette se lit sur la fiche, toujours posée) : c'est la seule chose qui puisse bloquer `preview` et `on`.
+ */
+export function identiteAChoisir(f: Pick<FicheJeu, "identite"> & { categorie?: CategorieJeu }): string[] {
+  const champs = f.categorie === "party" ? (["illustration"] as const) : (["police", "motif", "illustration"] as const);
+  return champs.filter((k) => f.identite[k] === A_CHOISIR).map((k) => `identite.${k}`);
 }
 /** L'identité est-elle complète ? (aucun champ « à choisir ».) */
-export const identiteComplete = (f: Pick<FicheJeu, "identite">): boolean => identiteAChoisir(f).length === 0;
+export const identiteComplete = (f: Pick<FicheJeu, "identite"> & { categorie?: CategorieJeu }): boolean => identiteAChoisir(f).length === 0;
 /** `preview` et `on` sont refusés à un jeu dont l'identité n'est pas complète ; `off` est toujours permis. Lu par le test des fiches et par le serveur (changement d'état par l'administration). */
-export const etatPermis = (f: Pick<FicheJeu, "identite">, etat: "off" | "preview" | "on"): boolean => etat === "off" || identiteComplete(f);
+export const etatPermis = (f: Pick<FicheJeu, "identite"> & { categorie?: CategorieJeu }, etat: "off" | "preview" | "on"): boolean => etat === "off" || identiteComplete(f);
 /** Le fichier SVG de l'illustration d'un jeu (chemin dans le dépôt), ou `null` (carte dessinée à la main, ou « à choisir »). */
 export const fichierIllustration = (f: Pick<FicheJeu, "identite">): string | null => (f.identite.illustration === A_CHOISIR || f.identite.illustration === ILLUSTRATION_PROPRE ? null : f.identite.illustration);
 
@@ -517,12 +573,14 @@ export interface ProjectionPortail {
     titre?: string;
     /** Lot K1b : le préfixe des clés d'accroche par thème (Jump), absent sinon. */
     accrocheTheme?: string;
+    /** Lot K7 : le nom de chaque thème (fr, en) : le portail en fait `portail.theme.<code>.<thème>`. */
+    nomsThemes: FicheJeu["nomsThemes"];
     /** Lot K1b : le premier jour (`AAAA-MM-JJ`) d'un jeu public d'emblée (`etatDepart: on`), dont la cartouche affiche un numéro sans attendre le serveur ; absent : le serveur seul donne le numéro (un jeu `off` à l'arrivée). */
     premierJour?: string;
     /** Absent : vrai (un jeu au temps entre dans le cumul) ; `false` pour un jeu hors du cumul. */
     cumul?: false;
-    /** Lot A3 : absent = `jour` ; `arcade` : hors journée et hors cumul. `categorieDepuis` : le premier jour de la catégorie (voir la fiche). */
-    categorie?: "arcade";
+    /** Lot A3 : absent = `jour` ; `arcade` : hors journée et hors cumul. Lot PA1 : `party`, de même. `categorieDepuis` : le premier jour de la catégorie (voir la fiche). */
+    categorie?: "arcade" | "party";
     categorieDepuis?: string;
     /** Absent : `temps`. */
     format?: FormatScore;
@@ -539,9 +597,10 @@ export function projectionPortail(fiches: readonly FicheJeu[]): ProjectionPortai
       accroche: f.accroche,
       ...(f.titre !== undefined ? { titre: f.titre } : {}),
       ...(f.accrocheTheme !== undefined ? { accrocheTheme: f.accrocheTheme } : {}),
+      nomsThemes: f.nomsThemes,
       ...(f.etatDepart === "on" ? { premierJour: f.premierJour } : {}),
       ...(f.classement.cumul ? {} : { cumul: false }),
-      ...(f.categorie === "arcade" ? { categorie: "arcade" as const } : {}),
+      ...(f.categorie === "arcade" || f.categorie === "party" ? { categorie: f.categorie } : {}),
       ...(f.categorieDepuis !== undefined ? { categorieDepuis: f.categorieDepuis } : {}),
       ...(f.classement.format !== "temps" ? { format: f.classement.format } : {}),
       ...(fichierIllustration(f) ? { illustration: true as const } : {}),
@@ -559,10 +618,13 @@ export interface ProjectionServeur {
     /** Lot A3 : la catégorie (`jour` ou `arcade`) et le premier jour où elle s'applique (absent : depuis toujours). */
     categorie: CategorieJeu;
     categorieDepuis?: string;
+    /** Lot N3 : la couleur du jeu (`etiquette.fond`), pour la vignette de sa ligne dans l'administration. */
+    fond: string;
     classement: FicheJeu["classement"];
     medailles: FicheJeu["medailles"];
     versions: FicheJeu["versions"];
-    jours: FicheJeu["jours"];
+    /** Lot PA1 : absent pour un jeu Party (rien à figer). */
+    jours?: FicheJeu["jours"];
     rejeu: FicheJeu["rejeu"];
     tables: FicheJeu["donnees"]["tables"];
     /** Lot K4d : le jeu se classe sur la table commune `resultats_jeu` (jeu neuf). */
@@ -586,10 +648,11 @@ export function projectionServeur(fiches: readonly FicheJeu[]): ProjectionServeu
       premierJour: f.premierJour,
       categorie: f.categorie,
       ...(f.categorieDepuis !== undefined ? { categorieDepuis: f.categorieDepuis } : {}),
+      fond: f.etiquette.fond,
       classement: f.classement,
       medailles: f.medailles,
       versions: f.versions,
-      jours: f.jours,
+      ...(f.jours ? { jours: f.jours } : {}),
       rejeu: f.rejeu,
       tables: f.donnees.tables,
       ...(f.donnees.tableCommune ? { tableCommune: f.donnees.tableCommune } : {}),
@@ -611,12 +674,15 @@ export interface ProjectionCI {
     e2e: FicheJeu["e2e"];
     /** Lot K1c : le dossier de l'application (`web` pour Track : `apps/web/dist`), celui des jours figés (`fichier-par-jour`) ou le fichier du registre (`registre`). */
     app: string;
-    jours: { dossier: string | null; registre: string | null; preuveInterditeEnProd: boolean; fabrication: FabricationJours };
+    /** Lot PA1 : absent pour un jeu Party (il n'a pas de jours à figer : la chaîne de production, le site et le garde-fou des jours l'ignorent). */
+    jours?: { dossier: string | null; registre: string | null; preuveInterditeEnProd: boolean; fabrication: FabricationJours };
     /** Lot K4b : le dossier de la simulation (`packages/<sim>`), où la chaîne de production voit si un code contient le jeu. */
     sim: string;
     budget: string[];
     /** Lot K4e : préfixes de fichiers chargés à la demande, en plus des briques du kit (absent : aucun). */
     budgetALaDemande?: string[];
+    /** Lot K8 : les lignes à la demande mesurées d'un jeu neuf (`{ nom, prefixes }`, absent : aucune). */
+    budgetDemande?: { nom: string; prefixes: string[] }[];
     outilsAdmin: boolean;
     /** Lot K4e : un jeu témoin (jamais en production). */
     temoin?: true;
@@ -624,7 +690,7 @@ export interface ProjectionCI {
 }
 export function projectionCI(fiches: readonly FicheJeu[]): ProjectionCI {
   return {
-    jeux: parOrdre(fiches).map((f) => ({ id: f.id, zones: f.zones, e2e: f.e2e, app: f.dossiers?.app ?? f.id, jours: { dossier: f.jours.dossier ?? null, registre: f.jours.registre ?? null, preuveInterditeEnProd: f.jours.preuveInterditeEnProd, fabrication: f.jours.fabrication }, sim: f.dossiers?.sim ?? `${f.id}-sim`, budget: f.budget.lignes, ...(f.budget.aLaDemande ? { budgetALaDemande: f.budget.aLaDemande } : {}), outilsAdmin: f.admin.outils, ...(f.temoin ? { temoin: true as const } : {}) })),
+    jeux: parOrdre(fiches).map((f) => ({ id: f.id, zones: f.zones, e2e: f.e2e, app: f.dossiers?.app ?? f.id, ...(f.jours ? { jours: { dossier: f.jours.dossier ?? null, registre: f.jours.registre ?? null, preuveInterditeEnProd: f.jours.preuveInterditeEnProd, fabrication: f.jours.fabrication } } : {}), sim: f.dossiers?.sim ?? `${f.id}-sim`, budget: f.budget.lignes, ...(f.budget.aLaDemande ? { budgetALaDemande: f.budget.aLaDemande } : {}), ...(f.budget.demande ? { budgetDemande: f.budget.demande } : {}), outilsAdmin: f.admin.outils, ...(f.temoin ? { temoin: true as const } : {}) })),
   };
 }
 
@@ -691,16 +757,13 @@ export function projectionJeu(fiches: readonly FicheJeu[]): ProjectionJeu {
 // ---------------------------------------------------------------------------------------------------------------------------------------
 // Lot K4e — les clés de catalogue qu'un jeu doit fournir
 
-/** Les jeux dont la cartouche du portail ne nomme pas les thèmes (exception nommée, avant la règle : Track n'a pas de `portail.theme.track.*`). */
-export const JEUX_SANS_NOM_DE_THEME: readonly string[] = ["track"];
-
 export interface CleDeCatalogue {
   /** Le catalogue qui la porte : le commun de `@cdj/ui`, celui du portail, ou l'un des deux (un titre de cartouche). */
   catalogue: "commun" | "portail" | "commun-ou-portail";
   cle: string;
 }
 /**
- * **Les clés de catalogue qu'une fiche exige** (fr ET en) : le nom du jeu (`jeu.<id>.nom`), son accroche, son titre s'il en a un, un nom par thème (`portail.theme.<id>.<code>`) et, pour une accroche par thème,
+ * **Les clés de catalogue qu'une fiche exige** (fr ET en) : le nom du jeu (`jeu.<id>.nom`), son accroche, son titre s'il en a un, et, pour une accroche par thème,
  * la réplique de chaque thème. Le générateur d'un jeu neuf les écrit ; `clesManquantes` les vérifie pour chaque fiche, en nommant la fiche et la clé.
  */
 export function clesDeCatalogue(f: Pick<FicheJeu, "id" | "accroche" | "titre" | "themes" | "accrocheTheme">): CleDeCatalogue[] {
@@ -708,7 +771,6 @@ export function clesDeCatalogue(f: Pick<FicheJeu, "id" | "accroche" | "titre" | 
     { catalogue: "commun", cle: `jeu.${f.id}.nom` },
     { catalogue: "portail", cle: f.accroche },
     ...(f.titre ? [{ catalogue: "commun-ou-portail" as const, cle: f.titre }] : []),
-    ...(JEUX_SANS_NOM_DE_THEME.includes(f.id) ? [] : f.themes.map((t) => ({ catalogue: "portail" as const, cle: `portail.theme.${f.id}.${t}` }))),
     ...(f.accrocheTheme ? f.themes.map((t) => ({ catalogue: "commun" as const, cle: `${f.accrocheTheme}${t}` })) : []),
   ];
 }

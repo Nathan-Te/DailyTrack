@@ -2,11 +2,14 @@ import "./ecrans.css"; // lot « écrans du kit » : la feuille des écrans à l
 import { readPlayerId, type OuAnnonce } from "@cdj/profile";
 import { barreJeu, bouton, boutonFantome, boutonPleinEcran, cheminMentions, creerCadre, el, medaille as medailleUi, type Jeu, type TraducteurCommun, type TypeMedaille } from "@cdj/ui";
 import { padPourLeJeu } from "@cdj/ui/src/manetteLien";
-import { liaisonTenue } from "@cdj/ui/src/commandes";
 import { suivantDisponible } from "../fantome";
 import { ligneParDefaut, textePartage, adresseDePartage } from "../partage";
 import { commandesDuJeu } from "./commandes";
+import { ecrireBilan, type BilanEcrit } from "./bilan";
 import { creerFondFin } from "./fondFin";
+import { creerSurimpression } from "./surimpression";
+import { etatParty, texteParty } from "./party";
+import { creerTenues } from "./tenues";
 import { creerVibreur, creerVolumeEffets, lireReglages } from "./reglagesJoueur";
 import type { CodeMedaille, ContextePartie, PartieDuJeu } from "./types";
 
@@ -25,6 +28,8 @@ export interface PorteDeTest {
   manuel(oui?: boolean): void;
   avancer(n: number): void;
   action(id: string): void;
+  /** Lot K8 : le relâchement d'une action tenue (comme `PartieDuJeu.actionRelachee`), s'il y en a une. */
+  relacher(id: string): void;
   phase(): "jeu" | "pause" | "fin";
   envoi(): { statut: string; code: string; rang: number | null };
   score(): number[] | null;
@@ -37,7 +42,8 @@ export async function demarrerPartie<C>(c: ContextePartie<C>): Promise<void> {
   const commandes = commandesDuJeu(fiche, def, c.i18n);
   const reglages = lireReglages(c, d.stockage);
   const reduit = reglages.mouvement === "reduit" || (typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches);
-  const classable = !c.archive && !c.essai;
+  const libre = etatParty.libre; // lot PA1b : un jeu Party que le serveur a dit hors de son jour (`party.ts`, toujours faux pour un autre jeu)
+  const classable = !c.archive && !c.essai && !libre; // lot PA1b : un jeu Party hors de son jour est libre, jamais envoyé
   const sansFantome = def.sansFantome === true; // lot « manques de Blocks » : ni bouton, ni commande, ni rediffusion du Diamant
   const volumeEffets = creerVolumeEffets(() => lireReglages(c, d.stockage));
   const vibrer = creerVibreur(() => lireReglages(c, d.stockage), typeof navigator === "undefined" ? null : navigator, d.tactile);
@@ -51,10 +57,14 @@ export async function demarrerPartie<C>(c: ContextePartie<C>): Promise<void> {
   const secondaire = el("span", { classe: "jeu-hud__secondaire", attrs: { id: "jeu-hud-temps" } });
   const nomFantome = (e: EtatFantome): string => t(`kit.fantome.${e}`);
   const fantomeBtn = sansFantome ? null : boutonFantome({ id: "jeu-hud-fantome", classe: "jeu-hud__bouton", onClick: () => changerFantome() });
+  // Lot K9 : le plein écran reste en vue en partie (charte § 9), en portrait comme en paysage, à droite avec le fantôme et la pause. Caché si le navigateur ne le permet pas (`boutonPleinEcran`) ; sur iPhone il ouvre
+  // l'astuce « Sur l'écran d'accueil » et la partie se met en pause. L'orientation est celle que le jeu choisit (défaut : celle du moment).
+  const pleinEcranBtn = boutonPleinEcran({ t: (cle) => c.i18n.socle().t(cle as never), id: "jeu-hud-plein-ecran", classe: "jeu-hud__bouton", avantAide: () => ouvrirPause(), ...(def.orientation ? { orientation: def.orientation } : {}) });
   const pauseBtn = el("button", { classe: "jeu-hud__bouton jeu-hud__pause", attrs: { type: "button", id: "jeu-hud-pause", "aria-label": t("kit.hud.pause") }, texte: "II" });
   pauseBtn.addEventListener("click", () => ouvrirPause());
   pauseBtn.addEventListener("pointerup", () => pauseBtn.blur());
-  const scene = el("div", { classe: "jeu-scene", attrs: { id: "jeu-scene" } }, el("div", { classe: "jeu-hud" }, el("div", { classe: "jeu-hud__gauche" }, principal), el("div", { classe: "jeu-hud__centre" }, secondaire), el("div", { classe: "jeu-hud__droite" }, ...(fantomeBtn ? [fantomeBtn] : []), pauseBtn)), plateau);
+  const surimpression = def.hud === "surimpression" || def.hud === "surimpression-claire" ? creerSurimpression(def.hud === "surimpression-claire") : null; // lot PG1 : le HUD sur le plateau ; le texte de la barre n'est plus visible (`ecrans.css`), il reste lu
+  const scene = el("div", { classe: surimpression ? "jeu-scene jeu-scene--surimpression" : "jeu-scene", attrs: { id: "jeu-scene" } }, el("div", { classe: "jeu-hud" }, el("div", { classe: "jeu-hud__gauche" }, principal), el("div", { classe: "jeu-hud__centre" }, secondaire), el("div", { classe: "jeu-hud__droite" }, pleinEcranBtn, ...(fantomeBtn ? [fantomeBtn] : []), pauseBtn)), plateau);
   c.o.racine.append(scene);
 
   // --- Le fantôme : Aucun → Ma meilleure → Diamant ---
@@ -79,12 +89,17 @@ export async function demarrerPartie<C>(c: ContextePartie<C>): Promise<void> {
   let partie: PartieDuJeu = nouvelle();
   function nouvelle(): PartieDuJeu {
     plateau.replaceChildren();
-    return def.nouvellePartie(c.contenu, plateau, { theme: c.theme, reduit, tactile: d.tactile, libelle: t("scene.aria"), fantome: rediffusionDe(fantome), langue: c.i18n.langue, t: (cle, params) => c.i18n.t(cle, params), vibrer, volumeEffets });
+    if (surimpression) {
+      surimpression.vider();
+      plateau.append(surimpression.racine); // avant la scène du jeu, qui s'ajoute après : les zones sont dessus (z-index), sans jamais attraper un toucher
+    }
+    return def.nouvellePartie(c.contenu, plateau, { theme: c.theme, ...(surimpression ? { zones: surimpression.zones } : {}), reduit, tactile: d.tactile, libelle: t("scene.aria"), fantome: rediffusionDe(fantome), langue: c.i18n.langue, t: (cle, params) => c.i18n.t(cle, params), vibrer, volumeEffets });
   }
   majFantomeBtn();
   let phase: "jeu" | "pause" | "fin" = "jeu";
   let manuel = c.options.manuel;
   let acc = 0;
+  let avancement = 0; // lot PA1c : la part du pas suivant déjà écoulée (0 à 1), donnée à `dessiner` : un jeu interpole sans horloge à lui
   let dernier = performance.now();
   let resultat: { score: number[]; rediffusion: string } | null = null;
   const pas = 1000 / def.ticksParSeconde;
@@ -93,6 +108,7 @@ export async function demarrerPartie<C>(c: ContextePartie<C>): Promise<void> {
     principal.textContent = h.principal;
     secondaire.textContent = h.secondaire;
   };
+  majHud(); // lot K9 : le texte de la barre est là dès la création de la partie, pas à la première image (un essai ou un lecteur d'écran ne lit jamais une barre vide)
   function image(now: number): void {
     requestAnimationFrame(image);
     lirePad();
@@ -102,9 +118,10 @@ export async function demarrerPartie<C>(c: ContextePartie<C>): Promise<void> {
         partie.avancer();
         acc -= pas;
       }
+      avancement = Math.min(1, acc / pas); // figé en pause, en fin de partie et en mode manuel : rien n'avance
     }
     dernier = now;
-    partie.dessiner();
+    partie.dessiner(avancement);
     majHud();
     if (phase === "jeu" && partie.finEnCours?.()) fondFin.retomber(); // la partie est jouée, sa fin se montre encore : la musique retombe
     if (phase === "jeu" && partie.finie()) terminer();
@@ -113,13 +130,19 @@ export async function demarrerPartie<C>(c: ContextePartie<C>): Promise<void> {
 
   // --- Les entrées : clavier et manette, par les actions (règle M2) ---
   const ids = new Set(def.actions.map((a) => a.id));
-  function declencher(id: string): void {
+  // Lot K8 : les actions TENUES. Le kit dit au jeu quand la touche (ou le bouton de manette) d'une action est relâchée — `partie.actionRelachee?.(id)`, facultatif —, avec les touches du joueur ; un jeu qui ne
+  // la définit pas ne change pas. Tout est relâché quand la partie s'arrête d'entendre le joueur : pause, fin, fenêtre qui perd le focus.
+  const enfonce = creerTenues((id) => partie.actionRelachee?.(id));
+  function declencher(id: string, source = "direct"): void {
     if (phase === "fin") return void (id === "recommencer" && recommencer());
     if (id === "pause") return phase === "pause" ? fermerPause() : ouvrirPause();
     if (phase === "pause") return;
     if (id === "recommencer") return recommencer();
     if (id === "fantome") return changerFantome();
-    if (ids.has(id)) partie.action(id);
+    if (ids.has(id)) {
+      partie.action(id);
+      enfonce.presser(id, source);
+    }
   }
   const surTouche = (e: KeyboardEvent): void => {
     if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
@@ -128,10 +151,13 @@ export async function demarrerPartie<C>(c: ContextePartie<C>): Promise<void> {
     const id = commandes.actionDeTouche(e.code);
     if (id) {
       e.preventDefault();
-      declencher(id);
+      declencher(id, `clavier:${e.code}`);
     }
   };
   addEventListener("keydown", surTouche);
+  // Le relâchement ne dépend ni des modificateurs ni de l'élément ciblé : il lève ce que cette touche a pressé (rien si elle n'a rien pressé).
+  addEventListener("keyup", (e: KeyboardEvent) => enfonce.relacherSource(`clavier:${e.code}`));
+  addEventListener("blur", () => enfonce.toutRelacher());
   let tenues = new Set<string>();
   let startTenu = false;
   function lirePad(): void {
@@ -142,14 +168,14 @@ export async function demarrerPartie<C>(c: ContextePartie<C>): Promise<void> {
     const maintenant = new Set<string>();
     if (pad) {
       for (const a of [...def.actions, ...(sansFantome ? [{ id: "recommencer" }] : [{ id: "recommencer" }, { id: "fantome" }])]) {
-        const l = commandes.liaison(a.id);
-        if (l && liaisonTenue(l, pad)) maintenant.add(a.id);
+        if (commandes.enfonceeManette(a.id, pad)) maintenant.add(a.id); // lot PA1c : n'importe laquelle des liaisons de l'action
       }
       // La croix et le stick déplacent (fixes), comme les flèches : les actions `gauche`, `droite`, `haut` et `bas` du jeu, si elles existent.
       const dirs: [string, boolean][] = [["gauche", (pad.axes[0] ?? 0) < -0.5 || !!pad.buttons[14]?.pressed], ["droite", (pad.axes[0] ?? 0) > 0.5 || !!pad.buttons[15]?.pressed], ["haut", (pad.axes[1] ?? 0) < -0.5 || !!pad.buttons[12]?.pressed], ["bas", (pad.axes[1] ?? 0) > 0.5 || !!pad.buttons[13]?.pressed]];
       for (const [id, tenue] of dirs) if (tenue && ids.has(id)) maintenant.add(id);
     }
-    for (const id of maintenant) if (!tenues.has(id)) declencher(id);
+    for (const id of maintenant) if (!tenues.has(id)) declencher(id, `manette:${id}`);
+    for (const id of tenues) if (!maintenant.has(id)) enfonce.relacherSource(`manette:${id}`);
     tenues = maintenant;
   }
   const surVisibilite = (): void => {
@@ -187,7 +213,7 @@ export async function demarrerPartie<C>(c: ContextePartie<C>): Promise<void> {
       bouton1("jeu-pause-recommencer", "kit.pause.recommencer", () => recommencer()),
       bouton1("jeu-pause-aide", "kit.pause.aide", () => void import("./aide").then((m) => (aideMontee ??= m.monterAide(c)).ouvrir())),
       bouton1("jeu-pause-reglages", "kit.pause.reglages", () => void import("./reglages").then((m) => m.monterReglages(c).ouvrir())),
-      boutonPleinEcran({ t: (cle) => c.i18n.socle().t(cle as never), id: "jeu-pause-plein-ecran", classe: ["dj-bouton", "dj-bouton--secondaire"], texte: true }),
+      boutonPleinEcran({ t: (cle) => c.i18n.socle().t(cle as never), id: "jeu-pause-plein-ecran", classe: ["dj-bouton", "dj-bouton--secondaire"], texte: true, ...(def.orientation ? { orientation: def.orientation } : {}) }),
       bouton1("jeu-pause-accueil", "kit.pause.accueil", () => c.retour()),
     ),
     placeMusique,
@@ -198,12 +224,14 @@ export async function demarrerPartie<C>(c: ContextePartie<C>): Promise<void> {
   void (d.base ? import("../message").then((m) => m.monterMessageEnDirect({ base: d.base!, stockage: d.stockage, ou: fiche.id as OuAnnonce, hotes: { accueil: el("div"), arrivee: el("div"), pause: hoteMessagePause }, langue: () => c.i18n.langue, traducteur: () => c.i18n.socle() }).montrer("pause")) : undefined);
   function ouvrirPause(): void {
     if (phase !== "jeu") return;
+    enfonce.toutRelacher(); // la simulation s'arrête : aucune action ne reste tenue
     phase = "pause";
     etatPause.textContent = t("kit.pause.etat", { score: partie.hud().principal });
     pauseCadre.majBarre();
     pauseCadre.racine.hidden = false;
     c.musique.baisser(1);
-    (document.getElementById("jeu-reprendre") as HTMLElement | null)?.focus();
+    document.getElementById("jeu-reprendre")?.focus({ preventScroll: true }); // lot PG2 : un écran s'ouvre toujours en haut
+    pauseCadre.defile.scrollTop = 0;
   }
   function fermerPause(): void {
     if (phase !== "pause") return;
@@ -224,9 +252,12 @@ export async function demarrerPartie<C>(c: ContextePartie<C>): Promise<void> {
   });
   finCadre.racine.hidden = true;
   let desabonner: (() => void) | null = null;
+  let bilanFin: BilanEcrit | null = null; // lot PG2 : le bilan du jeu, lu une fois quand la partie finit (la partie est détruite à « Rejouer »)
   function terminer(): void {
+    enfonce.toutRelacher();
     phase = "fin";
     resultat = partie.resultat();
+    bilanFin = ecrireBilan(partie.bilan?.(), (cle, params) => c.i18n.t(cle, params));
     fondFin.remonter();
     const med = def.sansMedaille ? null : def.medaille(resultat.score, def.seuils(c.contenu)); // lot B1 : un jeu sans médaille n'appelle ni l'un ni l'autre
     let nouveau = false;
@@ -234,12 +265,17 @@ export async function demarrerPartie<C>(c: ContextePartie<C>): Promise<void> {
       const r = d.records.proposer(d.stockage, c.date, { score: resultat.score, medaille: med, rediffusion: resultat.rediffusion });
       nouveau = r.nouveau;
       if (nouveau) d.envoi.offrir();
+    } else if (libre && !c.archive && !c.essai) {
+      // Lot PA1b : jeu libre — le record reste sur l'appareil (`<id>:records`), jamais envoyé : noté « envoyé » pour que la file ne le réclame pas.
+      nouveau = d.records.proposer(d.stockage, c.date, { score: resultat.score, medaille: null, rediffusion: resultat.rediffusion }).nouveau;
+      if (nouveau) d.records.noterEnvoye(d.stockage, c.date, resultat.score);
     }
     dessinerFin(med, nouveau);
     desabonner = d.envoi.surChangement(() => dessinerFin(med, nouveau));
     finCadre.majBarre();
     finCadre.racine.hidden = false;
-    (document.getElementById("jeu-rejouer") as HTMLElement | null)?.focus();
+    document.getElementById("jeu-rejouer")?.focus({ preventScroll: true }); // lot PG2 : l'écran de fin s'ouvre en haut (avec un bilan, il est plus long : le focus ne le fait plus défiler jusqu'à « Rejouer »)
+    finCadre.defile.scrollTop = 0;
     // Le classement après l'envoi : déjà dans la réponse du serveur ; à l'accueil de la partie suivante, `suite` se relit.
   }
   function messageEnvoi(): string {
@@ -275,7 +311,7 @@ export async function demarrerPartie<C>(c: ContextePartie<C>): Promise<void> {
     const premier = resultat.score[0] ?? 0;
     const suivante = s ? (["bronze", "silver", "gold", "author"] as const).find((m) => (sens === "desc" ? s[m] > premier : s[m] < premier)) : undefined;
     const encore = s && suivante ? el("p", { classe: "jeu-message", attrs: { id: "jeu-fin-encore" }, texte: t("kit.fin.medaille.encore", { medaille: c.i18n.t(`medaille.${TYPE[suivante]}`), reste: Math.abs(s[suivante] - premier) }) }) : null;
-    const rang = el("p", { classe: "jeu-fin__rang", attrs: { id: "jeu-fin-rang", role: "status" }, texte: lu ? t("kit.fin.rang", { rang: lu.rank, n: lu.participants }) + (lu.improved ? ` · ${t("kit.fin.record.nouveau")}` : lu.deja ? "" : ` · ${t("kit.fin.record.pasMieux")}`) : classable ? (messageEnvoi() || t("kit.fin.rang.attente")) : t(c.archive ? "kit.fin.archive" : "kit.fin.essai") });
+    const rang = el("p", { classe: "jeu-fin__rang", attrs: { id: "jeu-fin-rang", role: "status" }, texte: lu ? t("kit.fin.rang", { rang: lu.rank, n: lu.participants }) + (lu.improved ? ` · ${t("kit.fin.record.nouveau")}` : lu.deja ? "" : ` · ${t("kit.fin.record.pasMieux")}`) : classable ? (messageEnvoi() || t("kit.fin.rang.attente")) : c.archive ? t("kit.fin.archive") : libre && !c.essai ? texteParty("kit.party.finLibre", c.i18n.langue) : t("kit.fin.essai") });
     const pseudo = e.statut === "name" ? formulairePseudo(e.code, e.suggestions) : null;
     const partager = bouton1("jeu-partager", "kit.fin.partager", () => void partagerLigne(med, lu?.rank, lu?.participants));
     const etatPartage = el("p", { classe: "jeu-message", attrs: { id: "jeu-partage-etat", role: "status" } });
@@ -285,6 +321,7 @@ export async function demarrerPartie<C>(c: ContextePartie<C>): Promise<void> {
       el("h2", { classe: "jeu-ecran__titre", texte: t("kit.fin.titre") }),
       // Lot « écrans du kit » : le score, la médaille et le rang dans une tuile (papier bordé d'encre), puis le reste.
       el("section", { classe: "jeu-tuile jeu-resume" }, el("p", { classe: "jeu-fin__score", attrs: { id: "jeu-fin-score" }, texte: score }), ...(med ? [medailleUi(c.i18n.socle() as unknown as TraducteurCommun, { type: TYPE[med], obtenue: true, jeu: fiche.id as Jeu })] : []), rang),
+      ...(bilanFin ? [tuileBilan(bilanFin)] : []),
       ...(pseudo ? [pseudo] : []),
       ...(nouveau && !lu ? [el("p", { classe: "jeu-message", texte: t("kit.fin.record.nouveau") })] : []),
       ...(encore ? [encore] : []),
@@ -295,6 +332,16 @@ export async function demarrerPartie<C>(c: ContextePartie<C>): Promise<void> {
     );
     finCadre.pied.replaceChildren(hoteSuite);
     if (lu && readPlayerId(d.stockage ?? { getItem: () => null })) void chargerSuite(hoteSuite);
+  }
+  /** Lot PG2 — le bilan du jeu : une tuile sous le score (« Bilan », la cause en tête, puis une ligne libellé / valeur chacune), selon la charte (papier bordé d'encre). Textes en `textContent`, jamais `innerHTML`. */
+  function tuileBilan(b: BilanEcrit): HTMLElement {
+    return el(
+      "section",
+      { classe: "jeu-tuile jeu-bilan", attrs: { id: "jeu-fin-bilan", "aria-label": t("kit.fin.bilan") } },
+      el("h3", { classe: "jeu-tuile__legende", texte: t("kit.fin.bilan") }),
+      ...(b.cause ? [el("p", { classe: "jeu-bilan__cause", attrs: { id: "jeu-fin-cause" }, texte: b.cause })] : []),
+      ...(b.lignes.length > 0 ? [el("dl", { classe: "jeu-bilan__lignes" }, ...b.lignes.flatMap((l) => [el("dt", { texte: l.libelle }), el("dd", { texte: l.valeur })]))] : []),
+    );
   }
   let partagerEtat: HTMLElement | null = null;
   let suiteChargee = false;
@@ -344,6 +391,7 @@ export async function demarrerPartie<C>(c: ContextePartie<C>): Promise<void> {
   function recommencer(): void {
     desabonner?.();
     desabonner = null;
+    enfonce.vider(); // la partie va être détruite : rien à lui relâcher
     partie.detruire();
     finCadre.racine.hidden = true;
     pauseCadre.racine.hidden = true;
@@ -351,21 +399,28 @@ export async function demarrerPartie<C>(c: ContextePartie<C>): Promise<void> {
     partie = nouvelle();
     phase = "jeu";
     acc = 0;
+    avancement = 0;
     dernier = performance.now();
     fondFin.reinitialiser();
     c.musique.baisser(0.6);
   }
 
+  // Les essais : `action(id)` presse l'action sans condition de phase (comme avant) et la tient jusqu'à `relacher(id)`.
+  const declencherEssai = (id: string): void => {
+    partie.action(id);
+    enfonce.presser(id, `essai:${id}`);
+  };
   if (c.options.debug) {
     const porte: PorteDeTest = {
       manuel: (oui = true) => void (manuel = oui),
       avancer(n) {
         for (let i = 0; i < n && !partie.finie(); i++) partie.avancer();
-        partie.dessiner();
+        partie.dessiner(avancement); // lot PA1c : en mode manuel l’avancement reste figé
         majHud();
         if (phase === "jeu" && partie.finie()) terminer();
       },
-      action: (id) => partie.action(id),
+      action: (id) => declencherEssai(id),
+      relacher: (id) => enfonce.relacherSource(`essai:${id}`),
       phase: () => phase,
       envoi: () => ({ statut: d.envoi.state.statut, code: d.envoi.state.code, rang: d.envoi.resultats.get(c.date)?.rank ?? null }),
       score: () => resultat?.score ?? null,

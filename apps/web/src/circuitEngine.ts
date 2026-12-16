@@ -1,5 +1,5 @@
 import { parseTrack, type Medals, type PaletteName, type ThemeName, type Track } from "@cdj/sim";
-import type { CircuitData } from "./circuitCalc";
+import type { CampagneData, CircuitData, RecetteCampagne } from "./circuitCalc";
 import type { GenReply, GenRequest } from "./circuitWorker";
 
 // Le moteur des circuits du jour (lot 36). Le générateur (figures, règles de freinage, pilote de validation) n'est pas dans le paquet du premier chargement : un
@@ -32,6 +32,8 @@ export interface CircuitEngine {
   data(day: number, theme: ThemeName | null, variant: number): Promise<CircuitData>;
   /** Le circuit du jour prêt à jouer (le circuit d'essai de secours si le générateur n'a pas abouti). */
   daily(day: number, theme: ThemeName | null, variant: number): Promise<DailyCircuit>;
+  /** Lot TCG4 : un circuit de la campagne (sa recette figée) et la trajectoire de son pilote ; `null` si le générateur ne le refait pas. */
+  campagne(r: RecetteCampagne): Promise<CampagneData | null>;
 }
 
 const later = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
@@ -95,7 +97,25 @@ export function createCircuitEngine(): CircuitEngine {
     await later();
     return (await import("./circuitCalc")).computeDaily(day, theme, variant);
   };
-  const engine: CircuitEngine = { data, daily: async (day, theme, variant) => dailyFromData(await data(day, theme, variant)) };
+  const campagne = async (r: RecetteCampagne): Promise<CampagneData | null> => {
+    const w = start();
+    if (w) {
+      try {
+        const reply = await new Promise<GenReply>((resolve, reject) => {
+          const id = ++seq;
+          waiting.set(id, { resolve, reject });
+          w.postMessage({ seq: id, day: 0, theme: null, campagne: r } satisfies GenRequest);
+        });
+        if (reply.campagne !== undefined) return reply.campagne;
+      } catch {
+        // le fil de travail est tombé : on continue sur le fil principal
+      }
+    }
+    engine.onMainThread?.();
+    await later();
+    return (await import("./circuitCalc")).computeCampagne(r);
+  };
+  const engine: CircuitEngine = { data, daily: async (day, theme, variant) => dailyFromData(await data(day, theme, variant)), campagne };
   return engine;
 }
 

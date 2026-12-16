@@ -47,5 +47,5 @@ Les 4 variantes de chaque morceau sont prouvées jouables par le solveur (aucune
 - **Bascule `2026-12-18` à décaler** si la mise en production a lieu après le 17/12 (« Mettre en production » refuse une bascule à aujourd'hui ou avant). Jusque-là, les jours du 15 au 17/12 n'ont pas de fichier figé : l'aperçu reste sur « Préparation du niveau… » pour ces jours.
 - `npm audit --omit=dev` : 1 avis `ws` (sévérité haute) apparu dans le registre, aucune dépendance ajoutée par ce lot.
 - Firefox, WebKit et quelques specs hors liste (variété, voie lente…) non lancés.
-- **Fin de lot demandée : `npm run tableau` n'existe pas** (absent de `package.json`) et **Jump n'a pas de passation** : le générateur (`nouveau-jeu --passation`) produit un modèle de jeu du kit (graine « à écrire », `variante.ts`, identité « à choisir ») qui ne convient pas à Jump ; je ne l'ai pas versé.
+- Fin de lot : passation de Jump (`docs/jump/passation.md`) mise à jour et `npm run tableau` lancé (le script est arrivé avec `main` ; il manquait avant la fusion).
 - Choix proposés : les cinq thèmes ont canons et ennemis (peaux : bois, fonte, givre, lune, néon ; coccinelle, robot, givre, ombre, cube ; le Désert devra compléter les `Record<ThemeName,…>`) ; rouge réservé au danger, annonce neutre ; aucune secousse.

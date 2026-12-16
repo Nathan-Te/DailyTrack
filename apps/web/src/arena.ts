@@ -1,6 +1,7 @@
 import type { PerspectiveCamera } from "three";
 import type { EtatFeux } from "./feux";
 import type { Look, SceneStats } from "./trackMesh";
+import type { EtatBord } from "./scene/types";
 import {
   AmbientLight,
   BoxGeometry,
@@ -59,6 +60,7 @@ export interface Arena {
   /** Lot 46 : rien ne vit sur le sol plat (`TrackScene.animer`, `arrivee`). */
   animer?(t: number, camera: PerspectiveCamera, hauteurPx: number): void;
   arrivee?(t: number): void;
+  bord?(e: EtatBord): void;
 }
 
 /** Scénario `plat` : un grand sol à damier, quelques cônes de repère, aucune collision. */

@@ -25,6 +25,7 @@ interface J {
   events: Ev[];
   audio: { available: boolean; unlocked: boolean; state: string; requested: Record<string, number>; played: Record<string, number>; errors: number };
   settings: { volume: number; sfx: number; ambience: number; vibration: boolean; shake: string; effects: string; reducedMotion: boolean };
+  sensations: { temps: boolean; r: Record<string, number>; reduit: boolean; marque: unknown } | null;
   menu: { open: boolean };
   tuned: boolean;
   clearEvents(): void;
@@ -247,3 +248,33 @@ for (const [name, viewport] of [
     });
   });
 }
+
+// Lot JCG3 : les sensations (présentation seule). Le panneau `?debug&fx` (un curseur par effet, appliqué tout de suite), des calques éteints au chargement (rien ne couvre l'écran), la mort (image figée courte)
+// et le recommencer **instantané** (il éteint tout : jamais d'attente derrière un effet).
+test("lot JCG3 : le panneau ?debug&fx dose les effets ; au chargement aucun calque ne couvre l'écran", async ({ page }) => {
+  test.skip(!(await open(page, "&fx", false)), "WebGL indisponible dans ce navigateur : la scène ne peut pas se construire");
+  await page.waitForFunction(() => (window as unknown as { __jump: J }).__jump.sensations !== null);
+  await expect(page.locator("#fx-panneau")).toBeVisible();
+  expect(await page.locator("#fx-panneau input[type=range]").count()).toBeGreaterThan(20);
+  const opaques = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>(".fx")].filter((e) => Number(e.style.opacity) > 0).map((e) => e.id));
+  expect(opaques, "aucun calque visible au chargement").toEqual([]);
+  // Un curseur change le dosage tout de suite ; « Par défaut » le rend.
+  const avant = await get(page, (j) => j.sensations!.r.ralenti!);
+  await page.locator('#fx-panneau input[data-cle="ralenti"]').fill("0");
+  expect(await get(page, (j) => j.sensations!.r.ralenti!)).toBe(0);
+  await page.getByRole("button", { name: "Par défaut" }).click();
+  expect(await get(page, (j) => j.sensations!.r.ralenti!)).toBe(avant);
+});
+
+test("lot JCG3 : la mort fige l'image un instant, et recommencer éteint tout tout de suite", async ({ page }) => {
+  test.skip(!(await open(page, "&fx", true)), "WebGL indisponible dans ce navigateur : la scène ne peut pas se construire");
+  await page.waitForFunction(() => (window as unknown as { __jump: J }).__jump.sensations !== null);
+  expect(await run(page, RIGHT, 400, "dead")).toBeLessThan(400);
+  expect((await get(page, (j) => j.sensations))?.temps, "image figée à la mort").toBe(true);
+  expect(await get(page, (j) => j.sensations?.marque ?? null), "l'endroit de la mort est marqué").not.toBeNull();
+  await page.keyboard.press("Enter"); // recommencer : instantané
+  await page.waitForFunction(() => {
+    const j = (window as unknown as { __jump: J }).__jump;
+    return j.sensations !== null && j.sensations.temps === false;
+  }, null, { timeout: 2000 });
+});

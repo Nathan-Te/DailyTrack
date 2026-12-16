@@ -1,7 +1,8 @@
 // Lot K4g (plateforme) — **`npm run nouveau-jeu -- --id <id>`** : crée un jeu neuf à partir de « Cibles » (le modèle, `docs/cibles/consignes.md`) : il copie ses fichiers, les renomme, écrit la fiche, les entrées
 // mécaniques des fichiers partagés (lignes AJOUTÉES seulement), les trois documents du jeu (`docs/<id>/` : seed, consignes, passation), puis lance `npm run fiches`, le golden du jeu et `npm run traductions`.
 //
-//   npm run nouveau-jeu -- --id <id> [--nom "<Nom>"] [--classement score|temps] [--categorie jour|arcade] [--a-blanc]
+//   npm run nouveau-jeu -- --id <id> [--nom "<Nom>"] [--classement score|temps] [--categorie jour|arcade|party] [--a-blanc]
+//   (lot PA1 : `--categorie party` — un jeu sans générateur de niveaux, sans thèmes, sans robot et sans jours figés : `scripts/nouveau-jeu-party.mjs`)
 //   npm run nouveau-jeu -- --id <id> --passation          → réécrit seulement `docs/<id>/passation.md` d'un jeu qui existe (la tenir à jour depuis les CLAUDE.md)
 //   --detail             → avec --a-blanc, un fichier par ligne ; --racine <dossier> → un autre arbre de sources (la copie du dépôt du job « Kit de bout en bout ») ; --sans-commandes : n'écrit que les fichiers (tests).
 //
@@ -12,6 +13,8 @@ import { existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSyn
 import { tmpdir } from "node:os";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { MOTIF_PARTY, partyAjouts, partySupprime, partyTexte, POLICE_PARTY, SPECS_DU_KIT } from "./nouveau-jeu-party.mjs";
+import { A_COMPLETER, TITRES_PASSATION } from "./tableau.mjs";
 
 export const RACINE_DEPOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 /** Le jeu qui sert de modèle. */
@@ -28,6 +31,8 @@ export const ENTREES_MECANIQUES = [
   "packages/ui/src/catalogue.en.ts",
   "apps/portail/src/catalogue.ts",
   "docs/plateforme/budgets.md",
+  "apps/portail/mentions-legales/index.html", // lot PA1c : les clés du navigateur du jeu, dans les deux pages (règle de fidélité du lot R5)
+  "apps/portail/legal/index.html",
   "CLAUDE.md", // lot « manques de Blocks » : la ligne du jeu dans la carte du dépôt
 ];
 /** Les fichiers que `npm run fiches` et `npm run traductions` écrivent (générés : jamais à la main). */
@@ -48,10 +53,13 @@ export const TEINTES = [
 export const DEPENDANCES_COMMUNES = ["@cdj/visuels"];
 const IGNORES = new Set(["node_modules", "dist", "dist-types", "test-results", "playwright-report", "blob-report", ".cache"]);
 const THEMES_MODELE = { sable: "clair", ardoise: "sombre" };
-const THEMES_FR = { clair: "Clair", sombre: "Sombre" };
-const THEMES_EN = { clair: "Light", sombre: "Dark" };
+const THEMES_FR = { clair: "Clair", sombre: "Sombre", unique: "Du jour" };
+const THEMES_EN = { clair: "Light", sombre: "Dark", unique: "Daily" };
+/** Lot PA1 : le seul thème d'un jeu Party (`THEME_UNIQUE` de `@cdj/kit/jeu/types`) : ses clés `theme.unique` et `accueil.phrase.unique`, la fiche n'a aucun thème. */
+const THEMES_PARTY = ["unique"];
 
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+const echapperHtml = (s) => s.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
 const lire = (racine, chemin) => readFileSync(join(racine, chemin), "utf8");
 const json = (o) => JSON.stringify(o, null, 2) + "\n";
 const collateur = new Intl.Collator("en");
@@ -76,7 +84,9 @@ export function lireOptions(argv) {
   };
   if (!o.id) throw new Error("--id <id> est obligatoire (minuscules et chiffres, 3 à 20 caractères)");
   if (!["score", "temps"].includes(o.classement)) throw new Error(`--classement : « score » ou « temps » (reçu « ${o.classement} »)`);
-  if (!["jour", "arcade"].includes(o.categorie)) throw new Error(`--categorie : « jour » ou « arcade » (reçu « ${o.categorie} ») — lot A3 : un jeu d'arcade a son classement mais ne compte ni dans la journée ni dans le cumul`);
+  if (!["jour", "arcade", "party"].includes(o.categorie)) throw new Error(`--categorie : « jour », « arcade » ou « party » (reçu « ${o.categorie} ») — lot A3 : un jeu d'arcade a son classement mais ne compte ni dans la journée ni dans le cumul ; lot PA1 : un jeu Party n'a ni générateur de niveaux, ni thèmes, ni robot, ni jours figés`);
+  // Lot PA1c : le moule Party n'a plus `variante.ts` (un jeu Party se classe au score : ses colonnes sont dans `partie.ts`).
+  if (o.categorie === "party" && o.classement !== "score") throw new Error(`--categorie party se classe au score (reçu --classement « ${o.classement} ») : le moule Party n'a plus de variante (lot PA1c) — pour un classement au temps, écrire ses colonnes et sa fiche à la main`);
   o.nom = o.nom ?? cap(o.id);
   return o;
 }
@@ -176,8 +186,7 @@ export function renommer(texte, c) {
 const cheminRenomme = (chemin, c) => chemin.replaceAll("cibles", c.id);
 
 /** Les textes visibles du jeu de départ ne gardent rien de « Cibles » : nom, phrases, aide, plateau — « à remplacer ». */
-export function genericiserCatalogue(texte, c, langue) {
-  const themes = Object.values(THEMES_MODELE);
+export function genericiserCatalogue(texte, c, langue, themes = Object.values(THEMES_MODELE)) {
   const aide = langue === "fr" ? ["le but du jeu en une phrase", "ce que fait le joueur, en une phrase", "comment les égalités se départagent"] : ["the goal of the game in one sentence", "what the player does, in one sentence", "how ties are broken"];
   const valeurs = {
     "page.titre": `${c.nom} — Du Jour`,
@@ -255,12 +264,60 @@ export async function construireFiche(racine, c, classement, categorie = "jour")
   modele.medailles = { methode: modele.medailles.methode, bareme: [...v.bareme], ...(v.plafondDiamant !== undefined ? { plafondDiamant: v.plafondDiamant } : {}) };
   modele.temoin = false;
   modele.etatDepart = "off";
+  // Lot K7 : **les noms des thèmes sont dans la fiche** (`nomsThemes`, une entrée par code de `themes`, en français et en anglais) : le portail en fait ses clés `portail.theme.<code>.<thème>` à la construction, aucun
+  // catalogue partagé n'est à toucher. Exemple écrit ici : « Clair (à remplacer) » / « Light (to replace) » ; renommer ou ajouter un thème = changer `themes` et `nomsThemes` dans `config/jeux/<id>.json`, puis `npm run fiches`.
+  modele.nomsThemes = {
+    fr: Object.fromEntries(modele.themes.map((t) => [t, `${THEMES_FR[t]} (à remplacer)`])),
+    en: Object.fromEntries(modele.themes.map((t) => [t, `${THEMES_EN[t]} (to replace)`])),
+  };
   // Lot K5 : l'identité (police, motif, illustration) est à choisir d'après une maquette validée par Nathan ; tant qu'un champ vaut « à choisir », le jeu ne passe ni en `preview` ni en `on` (`etatPermis`, test des fiches, administration).
   modele.identite = { police: "à choisir", motif: "à choisir", illustration: "à choisir", aujourdhui: false };
   // Lot A3 : la catégorie se choisit à la création (`jour` par défaut) ; elle naît avec le jeu, sans `categorieDepuis`. Un jeu d'arcade a `classement.cumul: false` (déjà le cas de tout jeu neuf).
   modele.categorie = categorie;
   delete modele.categorieDepuis;
+  if (categorie === "party") {
+    // Lot PA1 — **un jeu Party** : ni thèmes (ni leurs noms, ni leurs scènes de musique : `menu` seulement), ni jours figés (pas de bloc `jours`), identité allégée — la police et le motif sont ceux de la catégorie, seule
+    // l'illustration reste « à choisir » (la couleur d'étiquette est déjà posée) ; pas de panneau « Aujourd'hui » (rien ne change d'un jour à l'autre). Les zones et les specs e2e du modèle n'ont rien à retirer.
+    modele.themes = [];
+    modele.nomsThemes = { fr: {}, en: {} };
+    modele.musique = { scenes: ["menu"] };
+    delete modele.jours;
+    modele.etiquette = { ...modele.etiquette, police: `"${POLICE_PARTY}", "Archivo", sans-serif` };
+    modele.identite = { police: POLICE_PARTY, motif: MOTIF_PARTY, illustration: "à choisir", aujourdhui: false };
+    modele.classement.cumul = false;
+    // Lot PA1c : les trois specs du kit ne sont pas copiés (ils tournent sur « Cibles ») : la fiche ne les déclare pas.
+    if (modele.e2e?.specs) for (const s of SPECS_DU_KIT) delete modele.e2e.specs[s];
+    if (modele.e2e?.regression) modele.e2e.regression = modele.e2e.regression.filter((s) => !SPECS_DU_KIT.includes(s));
+  }
   return { fiche: modele, teinte: [fond, coque] };
+}
+
+// --- Les mentions légales (lot PA1c) ----------------------------------------------------------------------------------------------------------------------------------------------------------------
+/** Le repère des deux pages de mentions où le générateur écrit une phrase par jeu du kit : il s'écrit AVANT le repère, qui reste. */
+export const REPERE_MENTIONS = "<!-- jeux-du-kit:fin -->";
+/** Les deux pages (la française fait foi, l'anglaise la traduit) et leur langue. */
+export const PAGES_MENTIONS = [
+  ["apps/portail/mentions-legales/index.html", "fr"],
+  ["apps/portail/legal/index.html", "en"],
+];
+/**
+ * Lot PA1c — **la phrase des mentions légales d'un jeu du kit** : ses quatre clés du navigateur (`<id>:records`, `:reglages`, `:aide:vu`, `:identite:vue`) et la famille `<id>:…`, que `apps/portail/test/mentions.test.ts` cherche dans les deux
+ * pages. Le générateur l'écrit : plus aucune retouche à la main au premier lot du jeu (règle de fidélité du lot R5). Pure ; le texte est celui des phrases des jeux déjà là (Blocks, Rush, Pinball, Gravity).
+ */
+export function phraseMentions(c, langue) {
+  const nom = echapperHtml(c.nom);
+  const k = (suffixe) => `<code>${c.id}:${suffixe}</code>`;
+  return langue === "fr"
+    ? `<p>Le jeu <strong>${nom}</strong> (<code>${c.id}:…</code>), construit comme les précédents sur le socle commun, garde de la même façon quatre clés : tes meilleures parties avec leur rediffusion et ce qui est déjà envoyé (${k("records")}), tes réglages de partie (${k("reglages")}), le fait d'avoir lu « Comment jouer » (${k("aide:vu")}) et la dernière version de ton profil que ce jeu a vue (${k("identite:vue")}).</p>`
+    : `<p>The game <strong>${nom}</strong> (<code>${c.id}:…</code>), built like the previous ones on the common foundation, keeps the same four keys: your best games with their replay and what is already sent (${k("records")}), your game settings (${k("reglages")}), whether you read “How to play” (${k("aide:vu")}) and the last version of your profile that this game saw (${k("identite:vue")}).</p>`;
+}
+/** Ajoute la phrase du jeu avant le repère de la page (une ligne de plus, à la même marge) ; lève une erreur claire si le repère n'est pas là exactement une fois (la page a changé : le générateur doit suivre). */
+export function ajouterAuxMentions(page, chemin, c, langue) {
+  const ligne = page.split("\n").filter((l) => l.trim() === REPERE_MENTIONS);
+  if (ligne.length !== 1) throw new Error(`${chemin} : le repère « ${REPERE_MENTIONS} » est écrit ${ligne.length} fois au lieu d'une — la page a changé, le générateur doit suivre (scripts/nouveau-jeu.mjs)`);
+  const marge = ligne[0].slice(0, ligne[0].indexOf("<"));
+  if (page.includes(`<code>${c.id}:…</code>`)) throw new Error(`${chemin} : le jeu « ${c.id} » y est déjà décrit`);
+  return page.replace(ligne[0], `${marge}${phraseMentions(c, langue)}\n${ligne[0]}`);
 }
 
 // --- Les entrées mécaniques ---------------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -270,17 +327,19 @@ function editerLignes(racine, chemin, c, fn) {
   if (ajouts === 0) throw new Error(`${chemin} : aucune ligne du modèle « ${MODELE} » à cloner (le modèle a changé ? le générateur doit suivre)`);
   return { chemin, avant, apres: texte, ajouts };
 }
-export function entreesMecaniques(racine, c) {
+export function entreesMecaniques(racine, c, party = false) {
   const est = (l) => /cibles/i.test(l);
   const ed = [];
   ed.push(
     editerLignes(racine, "apps/api/Dockerfile", c, (t) =>
       cloner(t, est, (run, rang) => [
-        rang === 0 ? `# ${c.nom} (généré par \`npm run nouveau-jeu\`) : le verrou liste l'espace de travail du jeu.` : `# ${c.nom} : sa simulation (le serveur rejoue ses parties) et ses jours figés.`,
-        ...run.filter((l) => !l.startsWith("#")).map((l) => renommer(l, c)),
+        rang === 0 ? `# ${c.nom} (généré par \`npm run nouveau-jeu\`) : le verrou liste l'espace de travail du jeu.` : `# ${c.nom} : sa simulation (le serveur rejoue ses parties)${party ? " ; un jeu Party n'a pas de jours figés (lot PA1c)." : " et ses jours figés."}`,
+        // Lot PA1c : un jeu Party n'a pas de dossier `public/jours` (le moule ne le crée pas) : la ligne `COPY apps/<id>/public/jours` du modèle ne se clone pas pour lui.
+        ...run.filter((l) => !l.startsWith("#") && !(party && l.includes("/public/jours"))).map((l) => renommer(l, c)),
       ]),
     ),
   );
+  for (const [chemin, langue] of PAGES_MENTIONS) ed.push(editerLignes(racine, chemin, c, (t) => ({ texte: ajouterAuxMentions(t, chemin, c, langue), ajouts: 1 })));
   ed.push(editerLignes(racine, "apps/api/package.json", c, (t) => cloner(t, (l) => l.includes('"@cdj/cibles-sim"'), (run) => run.map((l) => renommer(l, c)))));
   ed.push(editerLignes(racine, "apps/api/tsconfig.json", c, (t) => ({ texte: t.replace('{ "path": "../../packages/cibles-sim" }', `{ "path": "../../packages/cibles-sim" }, { "path": "../../packages/${c.id}-sim" }`), ajouts: 1 })));
   ed.push(
@@ -314,17 +373,16 @@ export function entreesMecaniques(racine, c) {
     editerLignes(racine, "packages/ui/src/catalogue.ts", c, (t) => cloner(t, (l) => l.includes('"jeu.cibles.nom"'), (run) => run.map(() => `  "jeu.${c.id}.nom": ${JSON.stringify(c.nom)},`))),
     editerLignes(racine, "packages/ui/src/catalogue.en.ts", c, (t) => cloner(t, (l) => l.includes('"jeu.cibles.nom"'), (run) => run.map(() => `  "jeu.${c.id}.nom": ${JSON.stringify(c.nom)},`))),
   );
-  // Le catalogue du portail réunit les deux langues dans un fichier : la 1ʳᵉ occurrence de chaque clé du modèle est le français, la 2ᵉ l'anglais.
+  // Le catalogue du portail réunit les deux langues dans un fichier : la 1ʳᵉ occurrence de chaque clé du modèle est le français, la 2ᵉ l'anglais. Lot K7 : seule l'accroche y est écrite (les noms des thèmes sont dans la fiche).
   const vus = {};
   ed.push(
     editerLignes(racine, "apps/portail/src/catalogue.ts", c, (t) =>
-      cloner(t, (l) => /"portail\.(cibles\.accroche|theme\.cibles\.[a-z]+)"/.test(l), (run) =>
+      cloner(t, (l) => /"portail\.cibles\.accroche"/.test(l), (run) =>
         run.map((l) => {
           const cle = /"(portail\.[^"]+)"/.exec(l)[1];
           const langue = (vus[cle] = (vus[cle] ?? 0) + 1) === 1 ? "fr" : "en";
           const nouvelle = renommer(cle, c);
-          const theme = cle.startsWith("portail.theme.") ? nouvelle.split(".").pop() : null;
-          const valeur = theme ? (langue === "fr" ? `${THEMES_FR[theme]} (à remplacer)` : `${THEMES_EN[theme]} (to replace)`) : langue === "fr" ? `À remplacer : l'accroche de ${c.nom}.` : `To replace: the tagline of ${c.nom}.`;
+          const valeur = langue === "fr" ? `À remplacer : l'accroche de ${c.nom}.` : `To replace: the tagline of ${c.nom}.`;
           return `  ${JSON.stringify(nouvelle)}: ${JSON.stringify(valeur)},`;
         }),
       ),
@@ -335,7 +393,7 @@ export function entreesMecaniques(racine, c) {
     editerLignes(racine, "CLAUDE.md", c, (t) => {
       const modele = t.split("\n").find((l) => l.startsWith(`| \`packages/${MODELE}-sim\` · \`apps/${MODELE}\``));
       if (!modele) throw new Error("CLAUDE.md : la ligne du jeu témoin n'est plus dans la carte du dépôt, le générateur doit suivre");
-      const ligne = `| \`packages/${c.id}-sim\` · \`apps/${c.id}\` | simulation ; le jeu — jeu neuf, branché sur la plateforme par le kit (\`brancherJeu\`), \`off\` jusqu'à ce que Nathan le publie | ${c.nom} | index \`docs/${c.id}/consignes.md\` |`;
+      const ligne = `| \`packages/${c.id}-sim\` · \`apps/${c.id}\` | kit | ${c.nom} | \`docs/${c.id}/consignes.md\` |`;
       return { texte: t.replace(modele, `${ligne}\n${modele}`), ajouts: 1 };
     }),
     editerLignes(racine, "docs/plateforme/budgets.md", c, (t) =>
@@ -403,7 +461,33 @@ export function etatDuJeu(racine, id) {
   return { squelette: catalogue === null || /À remplacer/.test(catalogue), seedVide: seed === null || /\*\*À écrire par Nathan\.\*\*/.test(seed) };
 }
 
-export function construirePassation(racine, fiche, { classement, teinte, aDefinir = true }) {
+/**
+ * Lot O1 : **les trois sections finales de toute passation** (`## Où on en est`, `## Prochain lot`, `## Décisions en attente` : titres fixes, lus par `npm run tableau`). Une passation neuve les écrit
+ * d'après ce que le dépôt sait (un squelette sans seed, une teinte à choisir) ; un jeu qui a dépassé son squelette écrit « à compléter par la conversation du jeu » plutôt que d'inventer.
+ * `--passation` ne les réécrit jamais : `sectionsFinales` lit celles du fichier existant, `construirePassation` les reprend telles quelles (option `conserver`).
+ */
+export function sectionsParDefaut(id, { squelette, seedVide }) {
+  const [ou, prochain, decisions] = TITRES_PASSATION;
+  if (!squelette) return [`## ${ou}`, `- ${A_COMPLETER}`, "", `## ${prochain}`, A_COMPLETER, "", `## ${decisions}`, `- ${A_COMPLETER}`].join("\n");
+  return [
+    `## ${ou}`,
+    `- Squelette de « Cibles », \`off\`${seedVide ? ", seed vide" : ""}.`,
+    "",
+    `## ${prochain}`,
+    seedVide ? "Le seed, puis les maquettes (§ 7)." : "Les maquettes de l'étiquette et du HUD (§ 7).",
+    "",
+    `## ${decisions}`,
+    `- Nathan : ${seedVide ? "le seed et " : ""}la teinte de l'étiquette.`,
+  ].join("\n");
+}
+
+/** Les trois sections finales d'une passation qui existe (du titre « Où on en est » à la fin du fichier), ou `null` si elle ne les a pas encore. */
+export function sectionsFinales(texte) {
+  const debut = texte.search(new RegExp(`^## ${TITRES_PASSATION[0]}\\s*$`, "m"));
+  return debut < 0 ? null : texte.slice(debut).replace(/\s+$/, "");
+}
+
+export function construirePassation(racine, fiche, { classement, teinte, aDefinir = true, conserver = null }) {
   // Lot T1 : la passation RENVOIE aux consignes au lieu de les résumer (elle faisait 22 Ko, et se périmait à chaque changement d'une règle). Elle ne garde
   // que ce qui est propre à ce jeu (état, fiche, zones) et la liste des intitulés des règles communes, lue dans le CLAUDE.md racine.
   const claude = lire(racine, "CLAUDE.md");
@@ -416,15 +500,15 @@ export function construirePassation(racine, fiche, { classement, teinte, aDefini
   const lignes = [
     `# Passation — ${nom} (\`${id}\`)`,
     "",
-    `> **À coller telle quelle** dans une nouvelle conversation d'orchestration du jeu, avec le seed (\`docs/${id}/seed.md\`). Générée par \`npm run nouveau-jeu\` à partir des \`CLAUDE.md\` du dépôt : **ne pas la retoucher à la main** ; pour la mettre à jour après un changement des règles de la plateforme : \`npm run nouveau-jeu -- --id ${id} --passation\`.`,
+    `> **À coller telle quelle** dans une nouvelle conversation d'orchestration du jeu, avec le seed (\`docs/${id}/seed.md\`). Sections 1 à 7 générées (ne pas retoucher ; \`npm run nouveau-jeu -- --id ${id} --passation\` les remet à jour) ; **les trois dernières sont tenues par la conversation**, puis \`npm run tableau\`.`,
     "",
     "## 1. Où en est ce jeu",
     `- **${nom}** (\`${id}\`) est un jeu de la plateforme **Du Jour** (un niveau par jour, identique pour tous, classement validé par rediffusion côté serveur). ${squelette ? "Il vient d'être créé par le générateur : l'état" : "L'état de départ"} est \`off\` (absent de l'accueil, la page dit « Bientôt »), **Nathan le publie depuis \`/admin/\` › Jeux : \`off\` → \`preview\` → \`on\`**.`,
     ...(squelette
       ? [`- **Le jeu de départ est un squelette** : « toucher des cibles » (${classement === "temps" ? "classé au temps croissant : toucher les 20 cibles le plus vite possible" : "classé au score décroissant : les cibles touchées en 30 secondes"}), copié du jeu témoin « Cibles ». Il est jouable, classé et rejoué par le serveur, avec tous les écrans de la plateforme ; **sa simulation, son rendu et ses textes sont à remplacer** par ceux du vrai jeu. Son vocabulaire (« ${id} » pour des cibles dans le code) n'est pas à garder.`]
       : [`- **Le jeu a dépassé son squelette** : sa simulation, son rendu et ses textes sont ceux de ${nom}. L'état exact (ce qui est fait, ce qui reste, les décisions à relire) est dans \`docs/${id}/consignes.md\`, \`apps/${id}/CLAUDE.md\` et les README de \`docs/${id}/lots/\` ; **cette passation ne le résume pas**.`]),
-    `- **Classement** : ${fiche.classement.colonnes.slice(0, -2).map((k) => `\`${k.nom}\` ${k.sens === "desc" ? "↓" : "↑"}`).join(", ")} (fiche \`config/jeux/${id}.json\`). Variante de départ : \`${classement}\` (\`packages/${id}-sim/src/variante.ts\` : tout ce qui dépend du sens du classement y est rangé).`,
-    `- **Catégorie** : \`${fiche.categorie}\` (fiche, lot A3)${fiche.categorie === "arcade" ? " — un jeu d'arcade a son niveau du jour et son classement, mais ne compte ni dans la journée (journée parfaite, série, ligne de partage), ni dans le classement cumulé ; il a sa section « Arcade » sur l'accueil et ses onglets après le séparateur « Arcade » de /classement/" : " — il compte dans la journée (journée parfaite, série, ligne de partage) ; son classement n'entre au cumul que si Nathan le décide"}.`,
+    `- **Classement** : ${fiche.classement.colonnes.slice(0, -2).map((k) => `\`${k.nom}\` ${k.sens === "desc" ? "↓" : "↑"}`).join(", ")} (fiche \`config/jeux/${id}.json\`). ${fiche.categorie === "party" ? `Un jeu Party se classe au score : ses colonnes, son score et le texte du score sont dans \`packages/${id}-sim/src/partie.ts\` (lot PA1c : pas de variante).` : `Variante de départ : \`${classement}\` (\`packages/${id}-sim/src/variante.ts\` : tout ce qui dépend du sens du classement y est rangé).`}`,
+    `- **Catégorie** : \`${fiche.categorie}\` (fiche, lot A3)${fiche.categorie === "party" ? " — un jeu Party (lot PA1) ne change pas d'un jour à l'autre : son « niveau » est la graine du jour, sans générateur de niveaux, sans thèmes, sans robot ni médailles, sans jours figés ; hors de la journée et du cumul comme l'arcade ; identité allégée (la police et le motif sont ceux de la catégorie : seules la couleur d'étiquette et l'illustration restent à choisir)" : fiche.categorie === "arcade" ? " — un jeu d'arcade a son niveau du jour et son classement, mais ne compte ni dans la journée (journée parfaite, série, ligne de partage), ni dans le classement cumulé ; il a sa section « Arcade » sur l'accueil et ses onglets après le séparateur « Arcade » de /classement/" : " — il compte dans la journée (journée parfaite, série, ligne de partage) ; son classement n'entre au cumul que si Nathan le décide"}.`,
     seedVide
       ? `- **Vision** : \`docs/${id}/seed.md\` — **à écrire par Nathan** (un gabarit vide avec ses titres). Tant qu'il est vide, le jeu de départ n'a pas de direction.`
       : `- **Vision** : \`docs/${id}/seed.md\` (**ne pas modifier**, c'est Nathan qui le fait).`,
@@ -459,6 +543,8 @@ export function construirePassation(racine, fiche, { classement, teinte, aDefini
     "- Avant de pousser : `npm run verifier` ; attendre la CI : `npm run attendre-ci` (une seule commande, silencieuse). Fusionner `main` une seule fois, juste avant de s'arrêter.",
     "- **Ordre conseillé** : (1) Nathan écrit le seed ; (2) maquettes de l'étiquette et du HUD ; (3) la simulation et son golden (`npm run golden:" + id + " -w @cdj/" + id + "-sim`, jamais sans monter la version) ; (4) le rendu et les sensations ; (5) le serveur (le contrat minimal suffit longtemps) ; (6) les textes fr + en ; (7) la publication, par Nathan.",
     "- **Ne pas modifier** les visions (`docs/seed.md`, `docs/*/seed*.md`, `docs/plateforme/seed-phase-*.md`) ni la charte : c'est Nathan qui le fait.",
+    "",
+    conserver ?? sectionsParDefaut(id, { squelette, seedVide }),
   ];
   void aDefinir;
   return lignes.join("\n") + "\n";
@@ -504,7 +590,7 @@ const SEED = (c) => `# ${c.nom} — seed (vision du jeu)
 
 *(l'ordre proposé)*
 `;
-const CONSIGNES = (c, classement) => `# ${c.nom} — consignes
+const CONSIGNES = (c, classement, categorie = "jour") => `# ${c.nom} — consignes
 
 Chargé par lecture des fichiers du jeu (zone \`docs/${c.id}/**\`). Réponses et docs en français. **Créé par \`npm run nouveau-jeu -- --id ${c.id} --classement ${classement}\`** (lot K4g) à partir du jeu témoin « Cibles » ; vision : \`docs/${c.id}/seed.md\` (**ne pas modifier**, c'est Nathan qui le fait) ; à coller dans une conversation d'orchestration : \`docs/${c.id}/passation.md\`.
 
@@ -514,9 +600,9 @@ Chargé par lecture des fichiers du jeu (zone \`docs/${c.id}/**\`). Réponses et
 - **Teinte de l'étiquette** : à choisir par Nathan (\`etiquette.fond\` et \`etiquette.coque\` de \`config/jeux/${c.id}.json\`) ; **premier jour** : \`premierJour\` de la fiche, à régler au lancement ; **plafond de budget** : la ligne \`${c.id}.jsCss\` de \`docs/plateforme/budgets.md\` est celle du modèle, à fixer avec la mesure du jeu.
 
 ## Où est quoi
-- \`packages/${c.id}-sim\` : la simulation (pure, entière), le générateur du jour (\`generateur.ts\`), la rediffusion, le bot de l'auteur, les médailles, les jours figés ; **\`src/variante.ts\` : le seul endroit qui sait si le jeu se classe au score ou au temps** (ne garder que la variante utilisée quand le jeu a pris sa forme). Golden : \`npm run golden:${c.id} -w @cdj/${c.id}-sim\`, **jamais sans monter la version concernée**.
+- \`packages/${c.id}-sim\` : la simulation (pure, entière), ${categorie === "party" ? "le tirage du jour (\`tirage.ts\` : le « niveau » d'un jour est la graine du jour, rien d'autre — ni générateur de niveaux, ni bot, ni médailles, ni jours figés, ni thèmes : jeu Party, lot PA1), la rediffusion" : "le générateur du jour (\`generateur.ts\`), la rediffusion, le bot de l'auteur, les médailles, les jours figés"} ; ${categorie === "party" ? "**`src/partie.ts` : la partie ET son classement** (colonnes, score, texte du score : un jeu Party se classe au score, sans variante)" : "**`src/variante.ts` : le seul endroit qui sait si le jeu se classe au score ou au temps** (ne garder que la variante utilisée quand le jeu a pris sa forme)"}. Golden : \`npm run golden:${c.id} -w @cdj/${c.id}-sim\`, **jamais sans monter la version concernée**.
 - \`apps/${c.id}\` : \`main.ts\` (\`brancherJeu\`), \`definition.ts\` (la glue), \`scene.ts\` (le rendu Canvas 2D et les entrées), catalogues, \`e2e/\` (Playwright, ports ${"{site}"} et ${"{serveur}"} dans \`playwright.config.ts\`).
-- \`apps/api/src/${c.id}.ts\` (le contrat minimal : \`definirJeuNeuf\`), \`apps/api/scripts/${c.id}-essais.ts\` (le module d'essais de \`smoke\` et \`recette:seed\`), \`apps/api/scripts/${c.id}-empreintes.ts\`, \`apps/api/test/${c.id}.test.ts\`.
+- \`apps/api/src/${c.id}.ts\` (${categorie === "party" ? "le contrat Party : \`definirJeuParty\`" : "le contrat minimal : \`definirJeuNeuf\`"}), \`apps/api/scripts/${c.id}-essais.ts\` (le module d'essais de \`smoke\` et \`recette:seed\`), ${categorie === "party" ? "" : `\`apps/api/scripts/${c.id}-empreintes.ts\`, `}\`apps/api/test/${c.id}.test.ts\`.
 
 ## Règles
 - Les zones, la méthode et les règles de la plateforme sont dans \`docs/${c.id}/passation.md\` (générée) et le \`CLAUDE.md\` racine. Un lot de ce jeu reste dans ses zones et déclare tout nouveau spec e2e dans sa fiche (\`e2e.specs\`) **et** dans \`apps/${c.id}/e2e/durees.json\`.
@@ -531,16 +617,20 @@ export async function planifier(opts) {
   if (opts.passation) {
     const fiche = JSON.parse(lire(racine, `config/jeux/${opts.id}.json`));
     const classement = fiche.classement.format === "temps" ? "temps" : "score";
-    const texte = construirePassation(racine, fiche, { classement, teinte: [fiche.etiquette.fond, fiche.etiquette.coque] });
+    const existante = existsSync(join(racine, `docs/${opts.id}/passation.md`)) ? sectionsFinales(lire(racine, `docs/${opts.id}/passation.md`)) : null;
+    const texte = construirePassation(racine, fiche, { classement, teinte: [fiche.etiquette.fond, fiche.etiquette.coque], conserver: existante });
     return { opts, creations: [{ chemin: `docs/${opts.id}/passation.md`, contenu: texte, ecraser: true }], editions: [], liens: [], commandes: [] };
   }
   const c = contexte(opts, racine);
   const creations = [];
-  for (const chemin of fichiersDuModele(racine)) {
-    let texte = renommer(lire(racine, chemin), c);
+  const party = opts.categorie === "party";
+  // Lot PA1 : un jeu Party retire de « Cibles » ce qu'il n'a pas (générateur, thèmes, robot, jours figés) et ajoute ses fichiers à lui (`nouveau-jeu-party.mjs`).
+  const fichiers = party ? [...fichiersDuModele(racine).filter((chemin) => !partySupprime(chemin)), ...partyAjouts(racine)].sort() : fichiersDuModele(racine);
+  for (const chemin of fichiers) {
+    let texte = renommer(party ? partyTexte(chemin, existsSync(join(racine, chemin)) ? lire(racine, chemin) : "") : lire(racine, chemin), c);
     const cible = cheminRenomme(chemin, c);
-    if (/\/src\/catalogue\.fr\.ts$/.test(chemin)) texte = genericiserCatalogue(texte, c, "fr");
-    if (/\/src\/catalogue\.en\.ts$/.test(chemin)) texte = genericiserCatalogue(texte, c, "en");
+    if (/\/src\/catalogue\.fr\.ts$/.test(chemin)) texte = genericiserCatalogue(texte, c, "fr", party ? THEMES_PARTY : undefined);
+    if (/\/src\/catalogue\.en\.ts$/.test(chemin)) texte = genericiserCatalogue(texte, c, "en", party ? THEMES_PARTY : undefined);
     if (opts.classement !== "score" && /packages\/cibles-sim\/src\/variante\.ts$/.test(chemin)) {
       const avant = 'export const VARIANTE_NOM: NomVariante = "score";';
       if (!texte.includes(avant)) throw new Error("variante.ts : la ligne VARIANTE_NOM a changé, le générateur doit suivre");
@@ -562,9 +652,9 @@ export async function planifier(opts) {
   const { fiche, teinte } = await construireFiche(racine, c, opts.classement, opts.categorie);
   creations.push({ chemin: `config/jeux/${c.id}.json`, contenu: json(fiche) });
   creations.push({ chemin: `docs/${c.id}/seed.md`, contenu: SEED(c) });
-  creations.push({ chemin: `docs/${c.id}/consignes.md`, contenu: CONSIGNES(c, opts.classement).replace("{site}", String(c.ports.site)).replace("{serveur}", String(c.ports.serveur)) });
+  creations.push({ chemin: `docs/${c.id}/consignes.md`, contenu: CONSIGNES(c, opts.classement, opts.categorie).replace("{site}", String(c.ports.site)).replace("{serveur}", String(c.ports.serveur)) });
   creations.push({ chemin: `docs/${c.id}/lots/.gitkeep`, contenu: "" });
-  const editions = entreesMecaniques(racine, c);
+  const editions = entreesMecaniques(racine, c, party);
   // La passation se lit sur le dépôt TEL QU'IL SERA (la fiche du jeu comprise) : elle est produite à l'écriture.
   creations.push({ chemin: `docs/${c.id}/passation.md`, contenu: null, passation: { fiche, classement: opts.classement, teinte } });
   const liens = existsSync(join(racine, "node_modules/@cdj")) ? [[`node_modules/@cdj/${c.id}`, `../../apps/${c.id}`], [`node_modules/@cdj/${c.id}-sim`, `../../packages/${c.id}-sim`]] : [];
@@ -629,7 +719,7 @@ export async function principal(argv) {
     ecrire(plan);
     for (const [cmd, args] of plan.commandes) {
       sortie.push(`$ ${cmd} ${args.join(" ")}`);
-      const r = spawnSync(cmd, args, { cwd: opts.racine, encoding: "utf8", maxBuffer: 1 << 28 });
+      const r = spawnSync(cmd, args, { cwd: opts.racine, encoding: "utf8", maxBuffer: 1 << 28, shell: process.platform === "win32" });
       if (r.status !== 0) throw new Error(`${cmd} ${args.join(" ")} a échoué :\n${(r.stdout + r.stderr).split("\n").slice(-20).join("\n")}`);
     }
     sortie.push(`${relative(process.cwd(), join(opts.racine, "docs", c.id)) || `docs/${c.id}`} : seed.md (vide), consignes.md, passation.md`);

@@ -1620,7 +1620,13 @@
      }
     }
    ],
-   "unite": "mm"
+   "unite": "mm",
+   "seuils": {
+    "author": 52800,
+    "gold": 26400,
+    "silver": 15840,
+    "bronze": 7920
+   }
   }
  },
  {
@@ -1785,6 +1791,12 @@
     }
    ],
    "unite": "mm",
+   "seuils": {
+    "author": 52800,
+    "gold": 26400,
+    "silver": 15840,
+    "bronze": 7920
+   },
    "moi": {
     "rang": 4,
     "pseudo": "Joueur2",
@@ -2196,7 +2208,13 @@
     },
     "classes": 2
    },
-   "unite": "mm"
+   "unite": "mm",
+   "seuils": {
+    "author": 52800,
+    "gold": 26400,
+    "silver": 15840,
+    "bronze": 7920
+   }
   }
  },
  {
@@ -2264,7 +2282,7 @@
     "moi": true,
     "chef": true,
     "invitation": "<aléatoire>",
-    "arrivee": "2026-11-11",
+    "arrivee": "2026-11-10",
     "renommerDans": 0
    }
   }
@@ -2279,7 +2297,7 @@
   "corps": {
    "id": "<identifiant>",
    "nom": "Les Hauts",
-   "arrivee": "2026-11-11"
+   "arrivee": "2026-11-10"
   }
  },
  {
@@ -2292,7 +2310,7 @@
   "corps": {
    "id": "<identifiant>",
    "nom": "Les Hauts",
-   "arrivee": "2026-11-11"
+   "arrivee": "2026-11-10"
   }
  },
  {
@@ -2305,7 +2323,7 @@
   "corps": {
    "id": "<identifiant>",
    "nom": "Les Hauts",
-   "arrivee": "2026-11-11"
+   "arrivee": "2026-11-10"
   }
  },
  {
@@ -2483,7 +2501,21 @@
      "id": "<identifiant>",
      "nom": "Les Hauts",
      "score": 16697,
-     "classes": 4
+     "classes": 4,
+     "trio": [
+      {
+       "ref": "19d8d35c06ab",
+       "pseudo": "Joueur3"
+      },
+      {
+       "ref": "a20248c7f641",
+       "pseudo": "Joueur4"
+      },
+      {
+       "ref": "d2b1f1d83f0a",
+       "pseudo": "Joueur2"
+      }
+     ]
     }
    ],
    "moins": []
@@ -2843,7 +2875,13 @@
      }
     }
    ],
-   "unite": "mm"
+   "unite": "mm",
+   "seuils": {
+    "author": 52800,
+    "gold": 26400,
+    "silver": 15840,
+    "bronze": 7920
+   }
   }
  },
  {
@@ -3345,6 +3383,7 @@
    "pseudo": "Nouveau",
    "tempsDailyTrack": 0,
    "coursesSalon": 0,
+   "tempsCampagne": 0,
    "essaisDailyJump": 0,
    "viesDailyJump": 0,
    "partiesDailyTower": 1
@@ -3362,6 +3401,7 @@
    "pseudo": "Nouveau",
    "tempsDailyTrack": 0,
    "coursesSalon": 0,
+   "tempsCampagne": 0,
    "essaisDailyJump": 0,
    "viesDailyJump": 0,
    "partiesDailyTower": 1
@@ -4223,6 +4263,8 @@
      "jeu": "track",
      "nom": "Track",
      "etat": "on",
+     "categorie": "jour",
+     "couleur": "#1E1B19",
      "liveFrom": "1970-01-01",
      "periodes": [
       {
@@ -4234,12 +4276,21 @@
       "presente": false,
       "creeeLe": null
      },
-     "modifieLe": "<horloge réelle>"
+     "modifieLe": "<horloge réelle>",
+     "etatDepuis": "2026-10-12T22:00:00.000Z",
+     "joueursAujourdhui": 0,
+     "bloque": {
+      "off": null,
+      "preview": null,
+      "on": null
+     }
     },
     {
      "jeu": "jump",
      "nom": "Jump",
      "etat": "on",
+     "categorie": "jour",
+     "couleur": "#FFD23F",
      "liveFrom": "1970-01-01",
      "periodes": [
       {
@@ -4251,19 +4302,35 @@
       "presente": false,
       "creeeLe": null
      },
-     "modifieLe": "<horloge réelle>"
+     "modifieLe": "<horloge réelle>",
+     "etatDepuis": "2026-10-15T22:00:00.000Z",
+     "joueursAujourdhui": 0,
+     "bloque": {
+      "off": null,
+      "preview": null,
+      "on": null
+     }
     },
     {
      "jeu": "tower",
      "nom": "Tower",
      "etat": "preview",
+     "categorie": "arcade",
+     "couleur": "#9ED9BE",
      "liveFrom": null,
      "periodes": [],
      "cle": {
       "presente": false,
       "creeeLe": null
      },
-     "modifieLe": "<horloge réelle>"
+     "modifieLe": "<horloge réelle>",
+     "etatDepuis": "2026-11-10T12:00:00.000Z",
+     "joueursAujourdhui": 1,
+     "bloque": {
+      "off": null,
+      "preview": null,
+      "on": null
+     }
     }
    ]
   }
@@ -4518,6 +4585,8 @@
      "jeu": "track",
      "nom": "Track",
      "etat": "on",
+     "categorie": "jour",
+     "couleur": "#1E1B19",
      "liveFrom": "1970-01-01",
      "periodes": [
       {
@@ -4529,12 +4598,21 @@
       "presente": false,
       "creeeLe": null
      },
-     "modifieLe": "<horloge réelle>"
+     "modifieLe": "<horloge réelle>",
+     "etatDepuis": "2026-10-12T22:00:00.000Z",
+     "joueursAujourdhui": 0,
+     "bloque": {
+      "off": null,
+      "preview": null,
+      "on": null
+     }
     },
     {
      "jeu": "jump",
      "nom": "Jump",
      "etat": "on",
+     "categorie": "jour",
+     "couleur": "#FFD23F",
      "liveFrom": "1970-01-01",
      "periodes": [
       {
@@ -4546,19 +4624,35 @@
       "presente": false,
       "creeeLe": null
      },
-     "modifieLe": "<horloge réelle>"
+     "modifieLe": "<horloge réelle>",
+     "etatDepuis": "2026-10-15T22:00:00.000Z",
+     "joueursAujourdhui": 0,
+     "bloque": {
+      "off": null,
+      "preview": null,
+      "on": null
+     }
     },
     {
      "jeu": "tower",
      "nom": "Tower",
      "etat": "preview",
+     "categorie": "arcade",
+     "couleur": "#9ED9BE",
      "liveFrom": null,
      "periodes": [],
      "cle": {
       "presente": false,
       "creeeLe": null
      },
-     "modifieLe": "<horloge réelle>"
+     "modifieLe": "<horloge réelle>",
+     "etatDepuis": "2026-11-10T12:00:00.000Z",
+     "joueursAujourdhui": 1,
+     "bloque": {
+      "off": null,
+      "preview": null,
+      "on": null
+     }
     }
    ]
   }
@@ -4588,6 +4682,8 @@
      "jeu": "track",
      "nom": "Track",
      "etat": "on",
+     "categorie": "jour",
+     "couleur": "#1E1B19",
      "liveFrom": "1970-01-01",
      "periodes": [
       {
@@ -4599,12 +4695,21 @@
       "presente": false,
       "creeeLe": null
      },
-     "modifieLe": "<horloge réelle>"
+     "modifieLe": "<horloge réelle>",
+     "etatDepuis": "2026-10-12T22:00:00.000Z",
+     "joueursAujourdhui": 0,
+     "bloque": {
+      "off": null,
+      "preview": null,
+      "on": null
+     }
     },
     {
      "jeu": "jump",
      "nom": "Jump",
      "etat": "on",
+     "categorie": "jour",
+     "couleur": "#FFD23F",
      "liveFrom": "1970-01-01",
      "periodes": [
       {
@@ -4616,12 +4721,21 @@
       "presente": false,
       "creeeLe": null
      },
-     "modifieLe": "<horloge réelle>"
+     "modifieLe": "<horloge réelle>",
+     "etatDepuis": "2026-10-15T22:00:00.000Z",
+     "joueursAujourdhui": 0,
+     "bloque": {
+      "off": null,
+      "preview": null,
+      "on": null
+     }
     },
     {
      "jeu": "tower",
      "nom": "Tower",
      "etat": "on",
+     "categorie": "arcade",
+     "couleur": "#9ED9BE",
      "liveFrom": "2026-11-11",
      "periodes": [
       {
@@ -4633,7 +4747,14 @@
       "presente": false,
       "creeeLe": null
      },
-     "modifieLe": "<horloge réelle>"
+     "modifieLe": "<horloge réelle>",
+     "etatDepuis": "2026-11-10T12:00:00.000Z",
+     "joueursAujourdhui": 1,
+     "bloque": {
+      "off": null,
+      "preview": null,
+      "on": null
+     }
     }
    ]
   }

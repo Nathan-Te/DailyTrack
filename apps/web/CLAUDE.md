@@ -18,6 +18,12 @@ Chargé quand on lit un fichier de `apps/web`. Le jeu affiche ce que calcule `pa
 ## Rendu, effets et sons (lot 9)
 **Règle : le rendu ne modifie jamais un résultat de sim ; la télémétrie est en lecture seule.** Tout est dans `apps/web` ; `packages/sim` n'a pas bougé (golden inchangés). **Lot Q1 : le choix de « Qualité graphique » fait foi ; le régulateur (`QualityGovernor`) ne décide de la scène qu'en Auto, et sur le travail de rendu par image, jamais sur l'intervalle seul (un appareil bridé à 30 images/s n'est pas lent).** → « Scène » ci-dessous et `docs/plateforme/bridage-30-images.md`. **→ Détail : [docs/regles/web/rendu-effets-et-sons-lot-9.md](../../docs/regles/web/rendu-effets-et-sons-lot-9.md)**
 
+## Sensations de course (lot TCG1)
+**Présentation seule** (décompte, portiques, écart, série, ralenti, champ de vision, flou, foule) ; dosage `?debug&fx`, réglage « Réduire les effets ». **→ Détail : [docs/regles/web/sensations-de-course-lot-tcg1.md](../../docs/regles/web/sensations-de-course-lot-tcg1.md)**
+
+## Tutoriel, campagne, menu (TCG3 à TCG5)
+`?tutoriel` : ni classé ni envoyé ni enregistré. `?campagne` : classée par circuit si compte (PCG2). **Lot TCG10 : la campagne s'ouvre dans le menu (panneau en cartes, vignettes de chaque circuit, aucun chargement) ; `modeCampagne.ts` ne garde que la course et l'arrivée.** **→ [tutoriel](../../docs/track/tutoriel-lot-tcg3.md), [campagne](../../docs/track/campagne-lot-tcg4.md), [menu](../../docs/track/menu-lot-tcg5.md), [Du Jour](../../docs/track/parcours-du-jour-lot-pdj1.md)**
+
 ## Graphismes, ambiance et caméras (lot 23)
 **Règle : rendu seul, `packages/sim` n'a pas bougé** (golden et versions inchangés). **→ Détail : [docs/regles/web/graphismes-ambiance-et-cameras-lot-23.md](../../docs/regles/web/graphismes-ambiance-et-cameras-lot-23.md)**
 
@@ -74,7 +80,7 @@ La surface (`turf`, `S/z`) est décrite dans `packages/sim/CLAUDE.md`, « Herbe 
 règle : `packages/sim/CLAUDE.md`, « Sac de thèmes ». Depuis le générateur 20, **jamais deux jours de suite le même thème** : `themeForDay(jour)` (sim) est le sac de thèmes, et le jeu n'a rien à faire d'autre que de l'appeler. **Le thème de la veille figée vient du registre des jours** (`jours-track.json`, déjà dans la construction du jeu et dans l'image du serveur, `generatorVersionOf`) : un jour que le registre nomme avec une version d'avant garde son ancien thème (archives, miniatures, planning, palette), le premier jour du sac évite celui de la veille. Le planning de l'administration (`adminPlanning.ts`), les archives (`archive.ts`) et le serveur (`cdj.ts`) lisent le même `themeForDay` : l'aperçu d'une PR montre les jours à venir de la **recette**, la production montre les siens après « Mettre en production » (le registre de la production commence à son jour de bascule). Aucun appel de plus, aucun fichier de plus ; un test qui choisit un jour par son thème et impose une ancienne version choisit par `themeForDay(jour, version)`.
 
 ## Galerie des circuits à venir (lot V2)
-**`/track/?debug&galerie=30`** (30 jours par défaut, 60 au plus) : la page devient la galerie (le jeu ne démarre pas) — pour chaque jour à partir d'aujourd'hui (jour de Paris), le plan du circuit vu de dessus (cellules colorées par élément, le motif « boost → longue ligne droite → virage serré » encadré), le biome, le rythme, le temps du pilote et de l'auteur, les motifs repérés et les suites partagées avec la veille ; un interrupteur **« Version actuelle (v<N−1>) / Nouvelle version (v<N>) »** (la version est imposée : `dailyCircuit(jour, 0, null, v)`). Calcul sur le fil principal, un circuit entre deux images ; `window.__galerie` (versions prêtes, cartes). **Absente de la production** : comme le banc, `main.ts` ne la charge que si `!isRestricted(location.search)` (règle R9 : elle montre des circuits à venir) ; elle passe par le morceau du banc (`banc.ts` réexporte `lancerGalerie`) et sa feuille par son adresse (`galerie.css?url`) : **+54 o au premier chargement** (mesuré). Code : `src/galerie/` (logique pure `galerieLogique.ts`, testée : `test/galerie.test.ts` ; pas d'e2e, outil interne), exempté du test des chaînes en dur (outil en français).
+**`/track/?debug&galerie=30`** : la page devient la galerie des circuits à venir (outil interne, **absente de la production**, règle R9). **→ Détail : [docs/regles/web/galerie-des-circuits-a-venir-lot-v2.md](../../docs/regles/web/galerie-des-circuits-a-venir-lot-v2.md)**
 
 ## Miniatures (lot 13)
 **`renderThumbnail(circuit, options)`** (`apps/web/src/thumbnail.ts`) : un canvas 16:9 (320 × 180, ×2 sur écran haute densité) d'une **vue aérienne inclinée à 58°** d'une portion de `FOCUS_BLOCKS` = 8 blocs. **→ Détail : [docs/regles/web/miniatures-lot-13.md](../../docs/regles/web/miniatures-lot-13.md)**
@@ -98,6 +104,8 @@ L'identité, le code `CDJ2`, le client du profil (`/api/me`, `/api/name`, `/api/
 
 ## Salon (lots 26 et 27)
 **Le Salon** = deuxième mode : un circuit qui change **toutes les 10 minutes à heure fixe**, le même pour tous, avec les fantômes des autres joueurs et le classement de la session. **→ Détail : [docs/regles/web/salon-lots-26-et-27.md](../../docs/regles/web/salon-lots-26-et-27.md)**
+
+**Live Lobby (TCG6) et robots (T-SR)** : les robots roulent aussi sur Du Jour (coupés par `?sansRobots`, essai seulement) ; l'habillage `?robots` / `VITE_SALON_ROBOTS=1` reste à CrazyGames ; robots jamais envoyés au serveur. **→ [docs/regles/web/salon-lots-26-et-27.md](../../docs/regles/web/salon-lots-26-et-27.md)**
 
 ## Finale du Salon (lot 31)
 **À `fin − 15 s` (`FINALE_MS`)** : plus aucun départ (`startOpen`/`startLocked` ; boutons « Recommencer » et « Rejouer » grisés, message « Dernière chance : plus de départ », la tentative […] **→ Détail : [docs/regles/web/finale-du-salon-lot-31.md](../../docs/regles/web/finale-du-salon-lot-31.md)**
@@ -124,7 +132,7 @@ L'identité, le code `CDJ2`, le client du profil (`/api/me`, `/api/name`, `/api/
 **Chemins** : DailyTrack est servi sous **`/track/`** (`https://playdujour.com/track/`, la recette `https://recette.playdujour.com/track/`, un aperçu […] **→ Détail : [docs/regles/web/playdujour-com-lot-r4-de-la-plateforme.md](../../docs/regles/web/playdujour-com-lot-r4-de-la-plateforme.md)**
 
 ## Retour au portail (lot I2 de la plateforme)
-- Un lien discret **« ‹ Du Jour »** vers `../` (le portail, racine du site) : en haut à gauche de l'**accueil** (`#home-portail`, `homeUi.ts`) et dans le **menu ⏸** (`#pause-portail`, `index.html`), cibles de 44 px. Texte en français tant que le jeu l'est ; clés prêtes à traduire : `barre.retour` (attribut `data-t`) et `barre.retour.aria` du catalogue commun de `@cdj/ui`. **À garder quand l'interface passera au socle (lot I4)** : la barre `barreJeu` de `@cdj/ui` porte ce retour. e2e : `domaine.spec.ts` (portail → jeu → « ‹ Du Jour » → portail, au doigt en portrait).
+- Un lien discret **« ‹ Du Jour »** vers `../` (le portail, racine du site) : en haut à gauche de l'**accueil** (`#home-portail`, `homeUi.ts`) et dans le **menu ⏸** (`#pause-portail`, `index.html`), cibles de 44 px. Clés `barre.retour` et `barre.retour.aria` du catalogue commun de `@cdj/ui` ; la barre `barreJeu` porte ce retour. e2e : `domaine.spec.ts` (portail → jeu → « ‹ Du Jour » → portail, au doigt en portrait).
 
 ## « Jeu suivant du jour » à l'arrivée (lot I3 de la plateforme)
 À l'arrivée du circuit du jour **classé**, sous la ligne à partager et avant les actions (`#finish-next`, `jeuSuivant.ts`) : s'il reste un jeu du jour non fini, **un lien « Jeu suivant du […] **→ Détail : [docs/regles/web/jeu-suivant-du-jour-a-l-arrivee-lot-i3-de-la-plateforme.md](../../docs/regles/web/jeu-suivant-du-jour-a-l-arrivee-lot-i3-de-la-plateforme.md)**
@@ -166,3 +174,6 @@ Track se branche par `@cdj/kit` (`packages/kit/CLAUDE.md`) et **ne recopie plus*
 règles communes : `packages/kit/CLAUDE.md`, « Des envois sans faux « serveur indisponible » ».
 - **Délai commun** : l'envoi d'une partie a **20 s** pour répondre (`DELAI_ENVOI_MS` de `@cdj/profile`, une seule constante pour les trois jeux), pas 8 s. **Trois messages** (catalogue commun `envoi.*`, fr + en) : « Envoi en cours… » après 3 s ; « Envoi en attente : ton temps sera pris en compte dès que possible » quand le délai passe (la course reste « non envoyée » : elle repart au retour sur l'accueil, au réseau revenu, ou par « Réessayer ») ; « indisponible » seulement si la file abandonne pour de bon. **Jamais « indisponible » tant que la partie est en file.** Le serveur répond tout de suite à un renvoi déjà accepté (`deja: true`, sans rejeu : `apps/api/CLAUDE.md`).
 - **Onglet périmé** : `versionJeu.ts` (à la demande) monte `@cdj/kit/version` : la version du jeu comparée à celle du serveur (`/api/health`) au chargement et au retour sur l'onglet, un refus `sim_version` ou `track_mismatch` (ou `version`) allume « Nouvelle version en ligne — recharger » avec son bouton. **Jamais pendant une course (décompte compris).** `?debug&simuler=lent|perime` (hors production, option de l'adresse) montre les messages sans vrai incident.
+
+## Build CrazyGames (lot TCG7)
+Build à part (`npm run crazygames -- track`, `apps/web/crazygames/`) : **aucun fichier du jeu n'est modifié pour lui** → `docs/regles/racine/crazygames.md`.

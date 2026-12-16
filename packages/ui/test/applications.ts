@@ -40,6 +40,10 @@ export const CATALOGUES: [nom: string, fichier: string, exporte: string][] = [
   ["packages/ui (communauté)", "packages/ui/src/catalogue.communaute.ts", "CATALOGUE_COMMUNAUTE"],
   // Lot F2 : le vocabulaire des amis (sélecteur, feuille d'un joueur, liste, invitation), commun au portail et aux trois jeux (chargé à la demande avec les composants).
   ["packages/ui (amis)", "packages/ui/src/catalogue.amis.ts", "CATALOGUE_AMIS"],
+  // Lot U6 : le podium, la liste et « Ta course » des classements, communs au portail et (lot U7) aux jeux (chargés à la demande avec le composant).
+  ["packages/ui (classement)", "packages/ui/src/catalogue.classement.ts", "CATALOGUE_CLASSEMENT"],
+  // Lot U6 : « Ta course » (la barre des classements), chargée à la demande avec sa feuille.
+  ["packages/ui (ta course)", "packages/ui/src/catalogue.tacourse.ts", "CATALOGUE_TACOURSE"],
   // Lot C1 : « Un bug ? Une idée ? » et « Mes messages » (dialogue d'envoi, page du portail), communs au portail et aux trois jeux (chargés à la demande avec le dialogue).
   ["packages/ui (retours)", "packages/ui/src/catalogue.retours.ts", "CATALOGUE_RETOURS"],
   ["packages/ui (version)", "packages/ui/src/catalogue.version.ts", "CATALOGUE_VERSION"],
@@ -87,6 +91,7 @@ export const EXCLUSIONS: Record<string, string> = {
   "apps/portail/partage": "lot I6 : la source des images de partage (outil de construction, jamais servie) : seulement les noms de la marque",
   // Lot I4 : les outils internes de Nathan restent en français (hors du périmètre de l'anglais, charte et lot I4 § 1).
   "apps/web/src/tune.ts": "outil de réglage de la conduite (`?debug&tune`) : outil interne, en français",
+  "apps/web/src/sensationsPanneau.ts": "dosage des sensations de course (`?debug&fx`, lot TCG1) : outil interne de Nathan, en français",
   "apps/web/src/admin.ts": "page d'administration (`/admin/`) : outil interne, en français",
   "apps/web/src/adminAcces.ts": "porte de la page d'administration de Track (`/track/admin/`, connexion du panneau) : outil interne de l'éditeur, en français",
   "apps/web/src/adminBackend.ts": "page d'administration (`/admin/`) : outil interne, en français",
@@ -106,6 +111,7 @@ export const EXCLUSIONS: Record<string, string> = {
   "apps/web/src/scene/sponsors.ts": "sponsors fictifs de la scène (lot 43) : des noms propres inventés peints dans le décor 3D (une texture), pas du texte d'interface ; ils ne se traduisent pas",
   // Lot I5 : les outils internes de Jump restent en français (lot I5 § 2 : `?debug&tune` tel quel ; seul son habillage suit les jetons, outils.css).
   "apps/jump/src/tune.ts": "outil de réglage du personnage (`?debug&tune`) : outil interne de Nathan, en français",
+  "apps/jump/src/sensationsPanneau.ts": "dosage des sensations de Jump (`?debug&fx`, lot JCG3) : outil interne de Nathan, en français",
   "apps/jump/src/touchDebug.ts": "ligne de vérification des commandes tactiles (`?debug`, lot 29) : outil interne de Nathan, en français",
   "apps/jump/src/gallery.ts": "galerie des morceaux (`?modules`, lot 4) : outil interne de conception des niveaux, en français",
   "apps/jump/src/verify.ts": "page de vérification des rediffusions (`verify.html`, tests de navigateur) : aucun texte d'interface",
@@ -118,6 +124,9 @@ export const EXCLUSIONS: Record<string, string> = {
   "apps/jump/src/adminLogic.ts": "page d'outils de Jump (`/jump/admin/`) : outil interne, en français",
   // Lot T1 : les outils de Nathan de Tower restent en français (`?debug&tune`, démonstration de la physique du lot T0).
   "apps/tower/src/tune.ts": "outil de réglage de la sensation (`?debug&tune`, lot T1) : outil interne de Nathan, en français",
+  // Lot PB2 : le panneau d'essai de Pinball (`?debug&tune`) : outil interne de Nathan, fermé en production ; ses textes sont écrits en français et en anglais dans le panneau (à la demande, rien dans les catalogues).
+  "apps/pinball/src/tune.ts": "outil de réglage de la sensation et de la vue (`?debug&tune`, lot PB2) : outil interne de Nathan, fermé en production, textes fr + en dans le panneau",
+  "apps/pinball/src/tune-sons.ts": "table des sons (`?debug&sons`, lot PBS1) : outil interne de Nathan, fermé en production, textes fr + en dans le panneau ; déclarée au lot PBG1 (le lot PBS1 l'avait oubliée : le test échouait sur `main`)",
   "apps/tower/src/curseurs.ts": "les curseurs de `?debug&tune` (lot T5) : noms, unités et bloc JSON de l'outil de Nathan, en français, fermé en production",
   "apps/tower/src/debug.ts": "ligne d'état de `?debug` (lot T1) : outil interne de Nathan, en français, fermé en production",
   "apps/tower/src/verify.ts": "page de vérification des moteurs de physique (`verify.html`, tests de navigateur) : aucun texte d'interface",

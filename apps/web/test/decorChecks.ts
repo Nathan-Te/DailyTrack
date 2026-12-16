@@ -37,6 +37,7 @@ import { DECOR as campagne } from "../src/scene/decor/campagne";
 import { DECOR as canyon } from "../src/scene/decor/canyon";
 import { DECOR as col } from "../src/scene/decor/col";
 import { DECOR as ville } from "../src/scene/decor/ville";
+import { BORD } from "../src/scene/bordJeu";
 import type { ModuleDecor } from "../src/scene/types";
 
 /** Lot 44 : le décor de chaque palette (dans le jeu, chargé à la demande : `scene/decor.ts`). */
@@ -135,10 +136,13 @@ function auBord(world: World, b: Block, x: number, z: number): { dehors: number;
   return { dehors: Math.abs(lat) - e, bord: roulant(world, pt.x, pt.z) };
 }
 
-/** Rejoue la construction d'un circuit au palier 1 (la scène du jeu : éléments, éclairage de piste ; lot 44 : le décor du thème et son sol relevé) avec un relevé de pose. */
+/**
+ * Rejoue la construction d'un circuit au palier 1 (la scène du jeu : éléments, éclairage de piste ; lot 44 : le décor du thème et son sol relevé) avec un relevé de pose ;
+ * lot TCG2 : avec le bord de route vivant (pas « bord » des paliers 2 et 3 : chevrons, bandes, gradins, canons), qui suit les mêmes règles.
+ */
 export function releverP1(track: Track, palette: PaletteName): Pose[] {
   const log = new PoseLog();
-  geometrieP1(track, palette, { log, headless: true, decor: DECORS_TEST[palette] });
+  geometrieP1(track, palette, { log, headless: true, decor: DECORS_TEST[palette], pas: [BORD] });
   return log.poses;
 }
 

@@ -38,6 +38,7 @@ const CIBLES_TEXTE: Record<Cible, string> = {
   galerie: "Galerie des morceaux",
   "bac-canons": "Canons et ennemis (bac d'essai)",
   semaine: "Variété de la semaine",
+  tutoriel: "Tutoriel d'arrivée",
 };
 
 const ctx = (): ContexteAdmin => ({ restreint: BUILD_RESTRICTED, aujourdhui: formatDay(parisDay(Date.now())) });
@@ -99,7 +100,7 @@ $<HTMLSelectElement>("generateur").addEventListener("change", (e) => set({ gener
 $<HTMLInputElement>("date").addEventListener("change", (e) => set({ date: (e.target as HTMLInputElement).value }));
 $("today").addEventListener("click", () => set({ date: "" }));
 
-const coches = ["solution", "debug", "tune", "sprint", "hitbox", "piecesOff", "fxOff", "metronomeOff", "zones", "carnageDemo", "archives"] as const;
+const coches = ["solution", "debug", "tune", "sprint", "hitbox", "piecesOff", "fxOff", "fxPanneau", "metronomeOff", "zones", "carnageDemo", "archives", "menu"] as const;
 for (const id of coches) $<HTMLInputElement>(id).addEventListener("change", (e) => set({ [id]: (e.target as HTMLInputElement).checked }));
 $<HTMLSelectElement>("touch").addEventListener("change", (e) => set({ touch: (e.target as HTMLSelectElement).value as AdminJumpState["touch"] }));
 $<HTMLSelectElement>("ghost").addEventListener("change", (e) => set({ ghost: (e.target as HTMLSelectElement).value as AdminJumpState["ghost"] }));
@@ -166,7 +167,7 @@ function render() {
   }
   const jour = cible === "jour";
   const semaine = cible === "semaine";
-  const ouvreUnNiveau = cible !== "galerie" && !semaine;
+  const ouvreUnNiveau = cible !== "galerie" && !semaine && cible !== "tutoriel";
   $("dayrow").hidden = !(jour || semaine);
   $("date-nom").textContent = semaine ? "Premier jour" : "Date";
   $("date-aide").textContent = semaine ? "les sept niveaux du jour à partir de cette date" : "une date passée s'ouvre en archive ; un jour à venir est refusé sur le site publié";
@@ -176,6 +177,7 @@ function render() {
   $("solutionrow").hidden = c.restreint || !(jour || cible === "morceau");
   $("carnagerow").hidden = c.restreint || !ouvreUnNiveau;
   $("archivesrow").hidden = !jour;
+  $("menurow").hidden = !jour || c.restreint;
   $("watchrow").hidden = !ouvreUnNiveau;
   $("accueilrow").hidden = !jour;
   $<HTMLInputElement>("date").value = state.date;

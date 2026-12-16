@@ -1,0 +1,421 @@
+/* Lot JCG6 — le panneau de la campagne du menu (maquette `docs/jump/maquettes/menu-et-campagne.html`, partie « campagne ») : l'en-tête (retour, titre, niveaux finis, médailles), les cinq mondes, le chemin du monde
+   choisi (huit niveaux en zigzag, chacun avec la capture de son propre niveau), le détail du niveau choisi, le grand « Jouer ». Le grand décor est la capture du niveau choisi, floutée et assombrie, en fondu
+   (deux couches). Même famille que `menu.css` (unité `--u`, jaune de Jump, plaques sombres et lisibles sur n'importe quel décor) ; chargée avec le module (à la demande). Marges de l'iPhone : `env(safe-area-inset-*)` ;
+   petits textes jamais sous 11 px ; jamais Échap. */
+
+.cp {
+  --u: clamp(9px, min(1.1vw, 1.75vh), 17px);
+  --cp-nuit: #1e1838;
+  --cp-doux: #cfc6e6;
+  --cp-mauve: #c77dff;
+  --cp-cyan: #3fe0ff;
+  position: fixed;
+  inset: 0;
+  z-index: calc(var(--z-accueil) + 2);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 26em);
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    "haut haut"
+    "mondes mondes"
+    "chemin detail"
+    "chemin jouer";
+  column-gap: calc(var(--u) * 1.2);
+  row-gap: calc(var(--u) * 0.8);
+  padding: max(calc(var(--u) * 0.9), env(safe-area-inset-top)) max(calc(var(--u) * 1.4), env(safe-area-inset-right)) max(calc(var(--u) * 0.9), env(safe-area-inset-bottom)) max(calc(var(--u) * 1.4), env(safe-area-inset-left));
+  box-sizing: border-box;
+  font-family: var(--dj-police-texte);
+  font-size: var(--u);
+  line-height: 1.25;
+  color: var(--dj-papier);
+  overflow: hidden;
+  background: #0d0a1c;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+.cp[hidden] {
+  display: none;
+}
+
+/* Le décor : deux couches qui se relaient (le fondu) ; sans capture, le dégradé du thème du monde. */
+.cp__decor {
+  position: absolute;
+  inset: -2%;
+  z-index: -1;
+  background-size: cover;
+  background-position: center;
+  filter: blur(3px) brightness(0.55) saturate(1.15);
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+.cp__decor--vu {
+  opacity: 1;
+}
+.cp__decor[data-monde="1"] {
+  background-color: #2f6b3a;
+}
+.cp__decor[data-monde="2"] {
+  background-color: #3b6f95;
+}
+.cp__decor[data-monde="3"] {
+  background-color: #7a4a22;
+}
+.cp__decor[data-monde="4"] {
+  background-color: #1d2250;
+}
+.cp__decor[data-monde="5"] {
+  background-color: #5a1f7a;
+}
+
+/* L'en-tête. */
+.cp__haut {
+  grid-area: haut;
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 1.2);
+}
+.cp__retour {
+  flex: none;
+  min-width: 44px;
+  min-height: 44px;
+  font-size: 1.8em;
+}
+.cp__titre {
+  margin: 0;
+  font-family: var(--jump-police);
+  font-size: calc(var(--u) * 2.6);
+  font-weight: 400;
+  line-height: 1;
+  text-transform: uppercase;
+  text-shadow: 0 0.08em 0 rgba(0, 0, 0, 0.55);
+}
+.cp__compte {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 1);
+  padding: calc(var(--u) * 0.4) calc(var(--u) * 0.9);
+  border-radius: calc(var(--u) * 0.7);
+  background: var(--cp-nuit);
+}
+.cp__chiffre {
+  font-family: var(--jump-police);
+  font-size: max(13px, calc(var(--u) * 1.3));
+  white-space: nowrap;
+}
+.cp__barre {
+  width: calc(var(--u) * 8);
+  height: calc(var(--u) * 0.7);
+  border-radius: 99em;
+  background: rgba(255, 255, 255, 0.18);
+  overflow: hidden;
+}
+.cp__barre i {
+  display: block;
+  height: 100%;
+  background: var(--jump-jaune);
+}
+.cp__meds {
+  display: flex;
+  gap: calc(var(--u) * 0.7);
+}
+.cp__med {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25em;
+  font-size: max(11px, calc(var(--u) * 1.05));
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Les cinq mondes. */
+.cp__mondes {
+  grid-area: mondes;
+  display: flex;
+  gap: calc(var(--u) * 0.7);
+  overflow-x: auto;
+  padding-bottom: 2px;
+}
+.cp__monde {
+  flex: 1 0 auto;
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 0.7);
+  min-height: 44px;
+  padding: calc(var(--u) * 0.5) calc(var(--u) * 1);
+  border: 0.18em solid rgba(255, 255, 255, 0.25);
+  border-radius: calc(var(--u) * 0.8);
+  background: var(--cp-nuit);
+  color: var(--dj-papier);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.cp__monde--choisi {
+  border-color: var(--jump-jaune);
+  box-shadow: 0 0.2em 0 #b8901c;
+}
+.cp__monde--ferme {
+  opacity: 0.55;
+  cursor: default;
+}
+.cp__monde-n {
+  font-family: var(--jump-police);
+  font-size: max(13px, calc(var(--u) * 1.4));
+  min-width: 2.4em;
+}
+.cp__monde-noms {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.1;
+}
+.cp__monde-noms small {
+  font-size: max(11px, calc(var(--u) * 0.95));
+  color: var(--cp-doux);
+}
+.cp__monde-noms b {
+  font-family: var(--jump-police);
+  font-size: max(13px, calc(var(--u) * 1.25));
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+/* Le chemin : huit niveaux qui montent en zigzag, la capture de chacun dans sa carte. */
+.cp__chemin {
+  grid-area: chemin;
+  position: relative;
+  min-height: 0;
+}
+.cp__niv {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: calc(var(--u) * 9.5);
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2em;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--dj-papier);
+  font: inherit;
+  cursor: pointer;
+}
+.cp__vignette {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border: 0.2em solid var(--dj-papier);
+  border-radius: calc(var(--u) * 0.6);
+  background: var(--cp-nuit) center / cover no-repeat;
+  box-shadow: 0 0.25em 0 rgba(0, 0, 0, 0.55);
+}
+.cp__niv--fini .cp__vignette {
+  border-color: var(--jump-jaune);
+}
+.cp__niv--courant .cp__vignette {
+  border-color: var(--cp-cyan);
+}
+.cp__niv--verrouille .cp__vignette {
+  filter: grayscale(1) brightness(0.55);
+}
+.cp__niv--choisi .cp__vignette {
+  border-color: var(--cp-mauve);
+  box-shadow: 0 0.25em 0 rgba(0, 0, 0, 0.55), 0 0 1.2em var(--cp-mauve);
+}
+.cp__bloc {
+  position: absolute;
+  top: 0.3em;
+  left: 0.3em;
+  min-width: 1.7em;
+  padding: 0 0.3em;
+  border-radius: 0.4em;
+  background: var(--cp-nuit);
+  font-family: var(--jump-police);
+  font-size: max(11px, calc(var(--u) * 1.2));
+  line-height: 1.5;
+  text-align: center;
+}
+.cp__niv .dj-medaille,
+.cp__cadenas {
+  position: absolute;
+  top: 0.3em;
+  right: 0.3em;
+}
+.cp__cadenas {
+  font-size: max(11px, calc(var(--u) * 1.2));
+}
+.cp__nom {
+  max-width: 100%;
+  padding: 0 0.4em;
+  border-radius: 0.4em;
+  background: var(--cp-nuit);
+  font-size: max(11px, calc(var(--u) * 1));
+  font-weight: 700;
+  line-height: 1.3;
+  text-align: center;
+}
+.cp__perso {
+  position: absolute;
+  top: -1.4em;
+  right: -0.4em;
+  width: 1.8em;
+  height: 1.8em;
+  border-radius: 0.4em;
+  background: var(--jump-jaune);
+  border: 0.15em solid var(--cp-nuit);
+}
+
+/* Le détail du niveau choisi. */
+.cp__detail {
+  grid-area: detail;
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--u) * 0.6);
+  padding: calc(var(--u) * 1) calc(var(--u) * 1.1);
+  border-radius: calc(var(--u) * 0.9);
+  background: var(--cp-nuit);
+  overflow: auto;
+  min-height: 0;
+}
+.cp__detail h4 {
+  margin: 0;
+  font-size: max(11px, calc(var(--u) * 1));
+  font-weight: 700;
+  color: var(--cp-doux);
+}
+.cp__detail h3 {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  margin: 0;
+  font-family: var(--jump-police);
+  font-size: max(16px, calc(var(--u) * 1.9));
+  font-weight: 400;
+  line-height: 1.1;
+}
+.cp__num {
+  padding: 0 0.4em;
+  border-radius: 0.4em;
+  background: var(--jump-jaune);
+  color: var(--jump-encre);
+}
+.cp__lignes {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--u) * 0.35);
+}
+.cp__ligne {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  grid-template-areas:
+    "p nom t"
+    "p qui t";
+  align-items: center;
+  column-gap: 0.6em;
+  padding: 0.3em 0.6em;
+  border-radius: 0.6em;
+  background: rgba(255, 255, 255, 0.07);
+  font-size: max(12px, calc(var(--u) * 1.1));
+}
+.cp__ligne .dj-medaille {
+  grid-area: p;
+}
+.cp__ligne-nom {
+  grid-area: nom;
+  font-weight: 800;
+}
+.cp__qui {
+  grid-area: qui;
+  font-size: max(11px, calc(var(--u) * 0.9));
+  color: var(--cp-doux);
+}
+.cp__t {
+  grid-area: t;
+  font-family: var(--jump-police);
+  font-variant-numeric: tabular-nums;
+}
+.cp__ligne--visee {
+  outline: 0.15em solid var(--jump-jaune);
+}
+.cp__ligne--gagnee .cp__ligne-nom::after {
+  content: " ✓";
+}
+.cp__moi {
+  display: flex;
+  gap: calc(var(--u) * 1.5);
+}
+.cp__moi small {
+  display: block;
+  font-size: max(11px, calc(var(--u) * 0.9));
+  color: var(--cp-doux);
+}
+.cp__moi b {
+  font-family: var(--jump-police);
+  font-size: max(13px, calc(var(--u) * 1.4));
+  font-weight: 400;
+}
+.cp__verrou,
+.cp__note {
+  margin: 0;
+  font-size: max(11px, calc(var(--u) * 0.95));
+  color: var(--cp-doux);
+}
+.cp__jouer-bloc {
+  grid-area: jouer;
+}
+.cp__jouer {
+  min-height: 48px;
+  font-size: max(16px, calc(var(--u) * 1.8));
+}
+.cp__jouer small {
+  margin-left: 0.6em;
+  opacity: 0.7;
+}
+.cp__jouer[aria-disabled="true"] {
+  opacity: 0.5;
+}
+
+/* Petit écran : un téléphone en paysage (844 × 390) garde le chemin et le détail côte à côte, plus serrés ; en portrait tout s'empile. */
+@media (max-height: 480px) {
+  .cp__titre {
+    font-size: calc(var(--u) * 2);
+  }
+  .cp__barre,
+  .cp__note {
+    display: none;
+  }
+  .cp__niv {
+    width: calc(var(--u) * 7.5);
+  }
+}
+@media (max-width: 700px) and (orientation: portrait) {
+  .cp {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto minmax(0, 1fr) auto auto;
+    grid-template-areas:
+      "haut"
+      "mondes"
+      "chemin"
+      "detail"
+      "jouer";
+  }
+  .cp__detail {
+    max-height: 32vh;
+  }
+  .cp__compte {
+    padding: 0.2em 0.5em;
+  }
+  .cp__barre {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cp__decor {
+    transition: none;
+  }
+}

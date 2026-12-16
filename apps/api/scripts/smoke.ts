@@ -27,6 +27,7 @@ import { FICHES_SERVEUR } from "../src/fiches.generated";
 import { ESSAIS_DES_JEUX_NEUFS } from "./essais.generated";
 import { chargerRapier } from "@cdj/tower-sim/rapier";
 import { jumpDailyOf } from "../src/jump";
+import { GRAINES_MORTS_MAX, GRAINE_MORTS, mortsFictives } from "./mortsFictives";
 import { jouerScripte } from "./tower-aide";
 import { DEMO_JOUEUR_ID } from "../src/portailDemo";
 import { readOnlySmoke, smokeRefusal, smokeSummary, varyParHosting, verifierVide } from "./smokeRead";
@@ -281,10 +282,10 @@ check(
 );
 
 // --- DailyJump (lot P3) : les morts de tout le monde --------------------------------------------------------------------------------
-const deathLives: string[] = [];
-for (const a of demoAttempts(level.level, level.replay, 0x5e0e, { attempts: 6, maxLives: 6 })) {
-  for (const life of replayAttempt(level.level, a.replay, level.id).lives) if (life.end === "mort" && deathLives.length < 6) deathLives.push(encodeJump(lifeReplay(a.replay, life)));
-}
+// Lot D5 : tous les niveaux n'ont pas de mort dans les six essais de la première graine (2026-12-04 : `api-image` rouge) : on cherche une graine utile (au plus `GRAINES_MORTS_MAX`).
+const morts = mortsFictives(level);
+if (!morts) throw new Error(`aucune mort fictive de DailyJump sur ${level.id} en ${GRAINES_MORTS_MAX} graines (à partir de 0x${GRAINE_MORTS.toString(16)}) : le smoke n'a aucune vie à envoyer`);
+const deathLives: string[] = morts.vies;
 const fromCheckpoint = deathLives.map((c) => decodeReplay(c)).find((r) => r.start.checkpoint >= 0);
 // La vie forgée reprend sur un point de passage que le niveau n'a pas : refusée par l'en-tête en v3 comme en v4. (Avant : ses sections remises à
 // l'arrêt ; un niveau v4 n'en a aucune, la vie forgée était alors la vraie, comptée « duplicate ».)

@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { formatDay } from "@cdj/core";
-import { dailyTower, empreinteContenu, estimationGeometrique, lireJour, TOWER_GENERATOR_VERSION } from "@cdj/tower-sim";
+import { dailyTower, empreinteContenu, lireJour, seuilsDuJour, TOWER_GENERATOR_VERSION } from "@cdj/tower-sim";
 import { sha, type EmpreinteJour } from "./empreintes";
 
 // Lot TP : l'empreinte de ce que Tower SERT pour un jour. Lot K4b : le module de Tower (`jours.fabrication.empreinte` de sa fiche), lancé seulement si le code visé contient le jeu
@@ -20,7 +20,7 @@ export function empreinteJour(day: number, dossier: string | null): EmpreinteJou
       if (typeof lu !== "string") {
         const c = lu.contenu;
         const id = `tower-${date}-g${c.g}-t${c.tirage ?? 0}`;
-        const m = lu.medailles ?? estimationGeometrique(c);
+        const m = seuilsDuJour(lu);
         const intact = empreinteContenu(dailyTower(day, c.g, c.tirage ?? 0)) === empreinteContenu(c);
         return { id, h: sha([id, empreinteContenu(c), m, lu.medailles ? "prepare" : "genere"]), ok: intact };
       }
@@ -30,5 +30,5 @@ export function empreinteJour(day: number, dossier: string | null): EmpreinteJou
   }
   const c = dailyTower(day, TOWER_GENERATOR_VERSION, 0);
   const id = `tower-${date}-g${c.g}-t0`;
-  return { id, h: sha([id, empreinteContenu(c), estimationGeometrique(c), "genere"]), ok: true };
+  return { id, h: sha([id, empreinteContenu(c), seuilsDuJour({ contenu: c, medailles: null }), "genere"]), ok: true };
 }

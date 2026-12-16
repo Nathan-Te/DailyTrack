@@ -20,6 +20,7 @@ export const en: Catalogues<typeof fr>["en"] = {
   "accueil.prochain": "Next track in {temps} (midnight, Paris time)",
   "accueil.liens": "Other pages",
   "accueil.archives": "Archives",
+  "accueil.campagne": "Campaign",
   "accueil.reglages": "Settings",
   "accueil.aide": "How to play",
   "accueil.profil": "My Du Jour profile",

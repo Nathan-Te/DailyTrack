@@ -1,0 +1,294 @@
+{
+  "_": "Golden de Pinball (lots PB1 à PBG3). Régénérer : npm run golden:pinball -w @cdj/pinball-sim, seulement en montant la version concernée.",
+  "sim": 9,
+  "generateur": 8,
+  "bot": 8,
+  "jours": [
+    {
+      "date": "2026-11-02",
+      "theme": "espace",
+      "plan": "boucle",
+      "modules": [
+        "trouNoir",
+        "trou",
+        "asteroide",
+        "portailB",
+        "portailA",
+        "mini"
+      ],
+      "empreinte": "c2000963",
+      "seuils": {
+        "bronze": 367200,
+        "silver": 856700,
+        "gold": 1468700,
+        "author": 2447800
+      }
+    },
+    {
+      "date": "2026-11-05",
+      "theme": "foire",
+      "plan": "boucle",
+      "modules": [
+        "manege",
+        "trou",
+        "bumpers",
+        "mini",
+        "mini",
+        "mini"
+      ],
+      "empreinte": "caedc029",
+      "seuils": {
+        "bronze": 658500,
+        "silver": 1536600,
+        "gold": 2634200,
+        "author": 4390300
+      }
+    },
+    {
+      "date": "2026-11-08",
+      "theme": "ocean",
+      "plan": "bretelle",
+      "modules": [
+        "tourbillon",
+        "trou",
+        "cibles",
+        "mini",
+        "bumpers",
+        "mini"
+      ],
+      "empreinte": "eb07da64",
+      "seuils": {
+        "bronze": 769600,
+        "silver": 1795700,
+        "gold": 3078400,
+        "author": 5130600
+      }
+    },
+    {
+      "date": "2026-11-11",
+      "theme": "foire",
+      "plan": "bretelle",
+      "modules": [
+        "manege",
+        "trou",
+        "cibles",
+        "mini",
+        "spinner",
+        "mini"
+      ],
+      "empreinte": "5d6e44ec"
+    },
+    {
+      "date": "2026-11-14",
+      "theme": "ocean",
+      "plan": "boucle",
+      "modules": [
+        "tourbillon",
+        "trou",
+        "bumpers",
+        "mini",
+        "bumpers",
+        "mini"
+      ],
+      "empreinte": "49e3a31b"
+    },
+    {
+      "date": "2026-11-17",
+      "theme": "espace",
+      "plan": "bretelle",
+      "modules": [
+        "trouNoir",
+        "trou",
+        "asteroide",
+        "portailB",
+        "portailA",
+        "mini"
+      ],
+      "empreinte": "d90e3c7d"
+    },
+    {
+      "date": "2026-11-20",
+      "theme": "volcan",
+      "plan": "doublette",
+      "modules": [
+        "geyser",
+        "trou",
+        "bumpers",
+        "mini",
+        "coulee",
+        "mini"
+      ],
+      "empreinte": "96c438af",
+      "seuils": {
+        "bronze": 818400,
+        "silver": 1909600,
+        "gold": 3273600,
+        "author": 5456000
+      }
+    },
+    {
+      "date": "2026-11-23",
+      "theme": "espace",
+      "plan": "bretelle",
+      "modules": [
+        "trouNoir",
+        "trou",
+        "asteroide",
+        "portailB",
+        "portailA",
+        "mini"
+      ],
+      "empreinte": "9f8ae40b"
+    },
+    {
+      "date": "2026-11-26",
+      "theme": "volcan",
+      "plan": "doublette",
+      "modules": [
+        "geyser",
+        "trou",
+        "bumpers",
+        "mini",
+        "coulee",
+        "mini"
+      ],
+      "empreinte": "f3a48f75"
+    },
+    {
+      "date": "2026-11-29",
+      "theme": "volcan",
+      "plan": "doublette",
+      "modules": [
+        "geyser",
+        "trou",
+        "bumpers",
+        "mini",
+        "coulee",
+        "mini"
+      ],
+      "empreinte": "8521502c"
+    }
+  ],
+  "rediffusions": [
+    {
+      "nom": "vide",
+      "date": "2026-11-02",
+      "g": 8,
+      "code": "AQkIAJeiAQ",
+      "resultat": {
+        "score": 0,
+        "ticks": 540000,
+        "billes": 3,
+        "multMax": 1
+      }
+    },
+    {
+      "nom": "batteurs-tenus",
+      "date": "2026-11-02",
+      "g": 8,
+      "code": "AQkIAJeiAUDRDZAcPu1FAw",
+      "resultat": {
+        "score": 110,
+        "ticks": 540000,
+        "billes": 3,
+        "multMax": 1
+      }
+    },
+    {
+      "nom": "robot-30-secondes",
+      "date": "2026-11-20",
+      "g": 8,
+      "code": "AQkIAKmiAZIFjRSGM7kCzH-hC9oEowveCPMBsB_bAdpe5wGIGKMCxg3LAuoZoQKicaML4g7rAepI6xX0L7kC1AytAogWvw0KCwoLCgsKCwoLCgsKCwoLCgsKCwoLCgsKCwoLCgsKCwoLCgsKCwoLCgsKCwoLCgsKC6AG2wGUFaML",
+      "resultat": {
+        "score": 35770,
+        "ticks": 540000,
+        "billes": 2,
+        "multMax": 2
+      }
+    },
+    {
+      "nom": "robot-volcan",
+      "date": "2026-11-10",
+      "g": 8,
+      "code": "AQkIAJ-iAZIFjRSGM7kCpifhAaJBqwSiKZECug7bAfBQwQW0Ee0B_BzBB7IPowuwBK8FwiSzApYX6wKYQ-EBxgqPAuQxoQvUD6cC0JAB5wG2MeMDlkOhC4oH3wHMF4sCxBTZAcgYhwaQN-UBwkKPAtwa5QHmYfkB4hXbAdhc5wGYI5UW7DDfAbg_owuWDOMT4DOzAsZc_wGYJ98BxH3rAZBG2QGsPqELoAmjC_QJ8wHCILMQCgsKCwoLCgsKCwoLCgsKCwoLCgsKCwoLCgsKCwoLCguUBtsBmhWjC8YahQLKGNsBjhShC_oGnQiGDPEBpA2jC7AEowu-CaMLzATrAdIciQL2K98BoAi7BJgS-wK2I_AB6wGKB5kDnwIKCwoLCgsKCwoLCgsKCwoLCgsKCwoLCgsKCwoLCgsKCwoLCgsKCwoLCgsKCwoLCgsKCwoLCgsKCwoLCgsKCwoLCgsKCwoLCgsKCwoLCgsKCwoLCgsKC6oJ6wGSH6cDqhPnAf4fowuoBwKhCwPsBpUC0CyhC7IP8wHKGvcB4g6JApATgwL2BaML8h-jC-4MkQLmQqEL9AWVAvIf2wHAI-cB2A75AZQq4QG8Iv8Bqh6DAqIKAuUBA5gQywOsHcEEngXjEAoLCgsKCwoLCgsKCwoLCgsKCwoLCgsKCwoLCgsKCwoLnESjC5QFoQuQB5UC",
+      "resultat": {
+        "score": 1478060,
+        "ticks": 540000,
+        "billes": 2,
+        "multMax": 3
+      }
+    },
+    {
+      "nom": "robot-espace",
+      "date": "2026-11-04",
+      "g": 8,
+      "code": "AQkIAJmiAZIFjRSgYNsB5CPhAeYu2wG-JOEBzBqLAvIZ4QGUG9sB1hivBYopowKKHOUBihrzAaIs5wGuGuEB4B7fAcoYqQLmK80CvpgBuweUDtkB7hipApYs7QG6GuEB7h3lAaYf4xbIM9kB7BH1EAoLCgsKCwoLCgsKCwoLCgsKCwoLCgsKCwoLCgsKCwoLCgsKCwoLCgsKCwoLCgsKCwoLCgsKCwoLCgsKCwoLCguIBtsBzBSjC74Y7QHAHdsBhhbXBs4cowu-BaEL9An_AdIO4QHUEqELkhKhC6IIowuCBqMLnAiLApgl2wHgIqMLggmjC94EiQLMEZcC8geFAvwLnQKMGN8BjA_fAbI-At8BA_QJiwKEJdUD2BDfAdoNowv6BvkBiheLAqIphQLmENsBrhn3AbwhjwLQKaELugf3Ac4WnQKkIoUC0iOLAow2qwOKB7MCiiWhC6AJhQLQI6EL5gzZAdIFhQL4IaELqATrAYYZhQL4IaELtAShC-YEowvCEZUT9jSzAroloQu6BN8BgiTRA4AinQLmKOEBmhuvCKQboQuKB48C2C7jAsgh6wHqHccC8j8C5QED3laFAvohowKmKsECilmDA5w-8wGEGrsC2hj3AQ",
+      "resultat": {
+        "score": 712870,
+        "ticks": 540000,
+        "billes": 1,
+        "multMax": 4
+      }
+    },
+    {
+      "nom": "robot-foire",
+      "date": "2026-11-07",
+      "g": 8,
+      "code": "AQkIAJyiAZIFjRSGM7kC4EjfAdYXmwKgM-EBpD-hC9gI4QHYHdsB8j2jC84H4QG-GOEB8haFAtpn7QGyvQHhAYYeAusBA_Qa3wHmOY8CziHfAdAtiwLMQ6EL3gjbAYxopxb2LtsGthPtAeAZlwLeE6ELzAShC6YIgwL6Ko8D0DztAawV_wG8Z6ML7gaRApglxwLYWKELuAvfAZoW2wsKCwoLCgsKCwoLCgsKCwoLCgsKCwoLCgsKCwoLCgsKCwoLCgsKCwoLCgsKCwoLCgsKCwoLCgsKCwoLCgsKCwoLCgsKCwoLCgsKCwoLCgsKCwoLCgsKCwoLmgbbAfwUowvGGvMB5hajC-oIowuqDwKhCwPgBKML6A-jC64I_wGQEwLZBAPwBecBkB_9Ad4L4QGuQ6EL-gzZAuYc4QGMFQL_BgPOE-EBkiKjC7AJrQLAJqMLvgbhAfon5wHubOcB2CKbAoYotQKeE4UCkCCLAsBP2QH6F9kB0DbbAaBU4QHwbesBlkbZAapD-QHyNuUB9BWRAoILiQL-RaEL3AjlAQ",
+      "resultat": {
+        "score": 212080,
+        "ticks": 540000,
+        "billes": 2,
+        "multMax": 3
+      }
+    },
+    {
+      "nom": "robot-ocean",
+      "date": "2026-11-06",
+      "g": 8,
+      "code": "AQkIAJuiAZIFjRTyM-sBzI0CkQKYEJ0CgBPzAYQc6wHmJ98BznCRAowVlQLgKuUB5hbtAfQu-xbkLq0C1lqdArAtrQKCHacC2CXrAf4f4QHoGpsCnhXfAe4ajwLuDOEBshqbAtRGnQKM_gLbAagaowvUB6MC1DChC5AHmwLGN_cB7jXZAdKSAZcC3jGhC9QE2wGgDO0B_IIBoQvaBIsCiirBFexD7QHIcJcC8B3tAeI39xKMNrkCnBrbAbYbjwLOQqELkgbZAfz4AusB4iftAdwoiRO2M98Byjs",
+      "resultat": {
+        "score": 54660,
+        "ticks": 540000,
+        "billes": 2,
+        "multMax": 2
+      }
+    },
+    {
+      "nom": "robot-multibilles",
+      "date": "2026-11-13",
+      "g": 8,
+      "code": "AQkIAKKiAZIFjRTEYNsB9CGXAuZGowuyCfMB5BDZAchLoQvoCOUB6DadApoL_QHkTNkBphijApgciwL0CNkB0hejAuQm5wH4GYsCohTbAYwW7waOGKkChjHnAd4XnQLaJeEB3hzxAZQe-QHWDM0C-FjtAf4ZhQLgJ9cC_CXrAdgcoQvIBI8DgjIC5QEDrjT9AcY77QGMG_0BxiLfAeQXowK2QOcB2izvFoQxmwKsgQGFAo4piQLQJOEB9hedAr4v3wGSGfMB1ibZAd4XlwKOGrkCjBL1ArwUiRP-VP0BiiPtAYAhoQu2BM8HngitE9J6owuqCQLlAQPcFYsC7B_5AbwXiwwKCwoLCgsKCwoLCgsKCwoLCgsKCwoLCgsKCwoLCgsKCwoLCgsKCwoLCgsKCwoLCgsKCwoLCgsKCwoLCgsKCwoLCgsKCwoLCgsKC44G2wGmFaMLqBrzAZAfoQuMCqMLjAbrAdoN5wGOKqMLngSjC6gEoQvaBKMLxAe8AdsBvQ4KCwoCCwoLCgsKCwoLCgsKCwoLCgsKCwoLCgsKCwoLCgsKCwoLCgsJBAu0C6ML4AelBJwavwbgFaELjgihC6wMowvyB5ECtBqXApAHoQuiBPsC3CflAsAI2wHoBeUB5BqLAtoW8wGkB_MBwhmpCMAHoQvcIecBqBejAqQl2wGyPtkB2BejAo5L2wHQKpcC9h8C5QED1CHfAfYZlQK-YqEL1gXZAdQZkQLeCu8CrD4C6wEDwEm_AtAg_QHmL-cU0jGTA-Qm5wGUC-sB8BmzArIv2QG2GKEC2ioC6wED5GLbAZgihQLmH-EBxhedAuIk7QH2GfsCsBznAawXoQLMJrsC2kbbAYAinQLaKMcCkgkCgwID-BnnBLoWoQuOCIkChCLfAfQXoQLgKNsB7BmRAvIrowuGB50CyiftAc4e5QH4ggHbAaQilwKeJeEBwBepAv4f5wHwF5cCnD_jFtguswLYDY8C1CLNAog1gwL8HK0CyiSFArgpgwK-IeEB3hedAqIW5QHOPqUXiogBhwOsIPcBgk2hC_4J5QHSEt0W0kHhAYIb4QGYHusBok-hApg6owu2B5cC5CbzAdIs5wG2HuUB6DHzDgoLCgsKCwoLCgsKCwoLCgsKCwoLCgsKCwoLCgsKCwoLCgsKCwoLCgsKCwoLCgsKCwoLCgsKCwoLCgsKCwoLCgsKCwoLCgsKCwoLCgsKCwoLCgsKCwoLCgsKCwoLCgsKCwoLjgbbAYgVowvqGsEC4h3ZAYAZ4QGiItkBohP3AcQt7QH4D60C5gyBA-wl7QGiDbcDiAWhC9YIlQLUD8kGyA-VApoP2wGuGaELpBOjC7YJiQKYCuEBxBj_B9wbowvYBKELng67FfQ12QHKPOEB-AzZAcQ5owv6BvkB7BzhAegq7QGeDaMLsgXxAaAbpwPWF98BsCPRFrousQa0GoUCiiWhC6AI2QGUHesB2BPlAdBHrQjuC98B4h3fAeQXnQKkUtsB1CKFAs4flwLUK_kBgButAvAskQKSEt8B3jmNFPQyuQKISJcC7kflAfA-rwKSNNsBhiKFArAf7QHaGf8B_EChC8QG2wGiRNsB4iGdAvgl8wGeGZ0CwmfbAfQhlwLUJecB8iy5FpAxgwLKFNkBvCWLAroU2wG-Y6MLxgSPAsob5wGWZscVtjC5AoItowu-Bp0CrCftAeAe5QG8OqMC6ijlAcIZ2wHqIgLrAQPEOZcC-A3hAbRfowLkHPcB8hufA-or3wHeOt8ByBS_E940pwL6GIsC9EfxAfQj3wH2Eu0OCgsKCwoLCgsKCwoLCgsKCwoLCgsKCwoLCgsKCwoLCgsKCwoLCgsKCwoLCgsKCwoLCgsKCwoLCgsKCwoLCgsKCwoLCgsKCwoLCgsKCwoLCgsKCwoLCgsKCwoLCgsKC44G2wGOFaMLzBr_AYANowviD6ML3AjfAZwTjQPOHokCqB2jC6gE5QHeCO0BkBqvAtYm2QHGKdsB5BrbBK5SoQvYCt8BjBvxAYQ7owKiNNkBtjTnAfQXmwLUGL8CpjDbAcIi_wGIHu0BsB79AdRPowvsB4UCjiG1AuAe8QHqGoUC4CrxAeoroQuICN8Bql2zAt41iwKWKN8B2IUB5QGIHeUB0g67AqQi_wH4HLUCviahC-QHoQucB4kCvCLhAYgV0wKQJQLrAQPWLskUrDKzAs4hAuUBA_hDzQLIJdsBuheFBYI58wGuGacChiiLAqYOoQuoBwLlAQOMGecBojDRFt4uswLGDeUB0BffAaYktQLCCdkB2ETbAfQY4QHWGOEB6hedApov5QHwGuEB6hedAvZboQukCd0CyDHbAaoiiwL8IPMBtg-hC6QEows",
+      "resultat": {
+        "score": 1488130,
+        "ticks": 296315,
+        "billes": 0,
+        "multMax": 6
+      }
+    },
+    {
+      "nom": "robot-deblocages",
+      "date": "2026-11-11",
+      "g": 8,
+      "code": "AQkIAKCiAYQGlxWkQ9sBgBmvAsgr2QKQMqMLtAjzAcobgwboNucBmjKhC-wJAuUBA_JgoQuqDPcBxijRBdw_owvaBNsB6FwC5QEDvhi1ArhT3wHQWd8BghoC5QEDjlHhAbZCAuUBA_gu2wHSJoUCqkOpAshI5QGOMIsCsi2jC5IHkQKUJM0C7hTfAbYz1wKMOuEBqBrzAcBJ2QHEKucBjBmvAvxQ8wH0IeEByiGjC8AEoQuQCpUCvn7bAYIf4xOkM4sHqhCjC5QGhQK6J_MOCgsKCwoLCgsKCwoLCgsKCwoLCgsKCwoLCgv8BdsB0hSjC-gY_wH0FdsByhShC54E4QHoBtsBuCHZAqAa-wKQBeEB1hvzAbIVowuoB7MCoh2jC4AN_wGgFYUC9imFAugV5wGgLAKHBgOAH6ML0A-FAsxB5wHKGK8CsDnZAbIYtQKOIaMLsgrLE_Q19wHMOqELgAnlAZwZvwKyKQLrAQOePZcCzi6DA_4b6wGkG98BuCS7AtBWlQKUINkBzBqFAvop8QGoHbsC7BKhC6oNkQLQJ9sB3hqRAuQ47wO2IosC3iPhAb4w9wK6VesBhBntA5oh-QHyIPMUxjGtAuwt3wGqL9kV0jHfAaQ23wGa9QGhC5gN-QH4D6EL2gSRAoJs0wXsE-0B6iSNCwoLCgsKCwoLCgsKCwoLCgsKCwoLCgsKCwoLCgsKCwoLCgsKCwoLCgsKCwoLCgsKCwoLCgsKCwoLCgsKCwoLCgsKCwoLCgsKCwoLCgsKCwoLCgsKCwoLCgs",
+      "resultat": {
+        "score": 332990,
+        "ticks": 540000,
+        "billes": 1,
+        "multMax": 4
+      }
+    },
+    {
+      "nom": "robot-multibilles-court",
+      "date": "2026-11-11",
+      "g": 8,
+      "code": "AQkIAKCiAZIFjRSGM7kCjCiLAtAU5QH4Oa0CjhLhAfo2owvgBO0BvhuLAtAPowvkBZcC4k2hC54MjwKiPvMB7BmvAsws6wKwHJcCqCnZArYnoQvWBucBoDihC64EoQuwBOEB8CnrAuQW_QHcKuEBzDjbAcAm_wHyQ5cC4G_fAbYb5QG8Ip0CwiijC9IE6QK6MtsBoh2jC_wI7QGMHP8BiD_ZAo4w2wHAHaML7ATfAq495QGCR4kC0hnZAcRcyQO8LeUB9CKNF8JDnQKyLoMNCgsKCwoLCgsKCwoLCgsKCwoLCgsKCwoLCgsKCwoLCgsKCwoLCgsKCwoLCgsKCwoLCgsKCwoLCgsKCwoLCgsKC4IG2wGCFaMLmhv3BcAUowvMBN8BzA7hAZYToQvSBJMGvgyjC4QLwQKcEI8C5hOjC5wEvwXMCNsBqCCRAq4L2wHwF6ML_grhAaQN2wGoHRaRC4EFCgsKCwoLCgsKCwoLCgsKCwoLCgsKCwoLCgsKCwoLCgsKCwoLCgsKCwoLCgsKCwoLCgsKCwoLCgsKCwoLCgsKCwoLCgsKCwoLCgsCCgsKCwoL_QL-QOcE6CThAbgX3wGgJ50C0hDZAYorAusBA54VlQLcJKMLigoC6wEDokGVBp4lzQj-HKMLvgajAuwMAusBA7wf4QHKJqELggnnAegSkQKgJgLrAQOKF40E4gnbAcYZoQukBOUI-iPZAaA43wGUSuUB2mijFfIwrQKSLoUC1EOXApAurwTKJpUCyB7rAcwO4QHcGKkChkvrAZ4n3wG-HakE6EKjC-YE4QGoEbsCzhmjC7wHnQKQKdMCiiajC4YHlwL-SaMLnAuLAvAj4QHMGosCrBvnAewZ4QG-GJ0FsDahC7oE3wGQGfEBohrnAa4a-QGOO6ELsgsC6wED4FHDA7Y5gwKiN6ELmAbfAbQU2wGSGakC6CrhAb4YowXWR4kCzDijC8oG-QHGHcECzhnnAaga-QHcG-EBqDqhC8IMAuUBA9oQ4QHcJOEB_B3nAZoOpwKOKaELjgXfAa5AAusBA74t_wGkQ68C0A6zApAR4QHGIOcB5iCbE-o0vwKMHOcB0A7ZAfIgoRAKCwoLCgsKCwoLCgsKCwoLCgsKCwoLCgsKCwoLCgsKCwoLCgsKCwoLCgsKCwoLpgbbAboUowvUFokD6hrbAZYmowuoBKELwiWdAqYkowvuCKUD3h_1Aqwd8QHuHYMChCKhC4IqowukBKMLggmLAoww2QGKF9sBkB2jC-oI8wGCG7UCgPkB3wHEdALrAQO4GokC2BkC6wEDgjuhC-4L9wGCP-EBxBipAuosxwKOJ6MLygbbAfRxnwP-K-cByhi1Augg8QGkGYsCgjnvA_Ii-QGaG48DujLhAagdowvCB4UC1jWhC-QL7QGCS6ML9gXbAYImoQuuDpcC0lWhC8AKAusBA7ZO3wHwGfcB-hiXAt4QmwKcE4kC9ijrAcJy5QGyD6MLqASnApIV3wGuFtkBqkWhC6AI3wH2I_MBgBihC5IG3QKOHvMB3hSjC8QG2wH-Y-8C5iXzAeIV2wHiGK8CoCqXAv4l5wHoGKkCokejArRKkQKmHd8BxDyjC-AKkQKERK8C0hbxAaIgowv0BucBjg6VAuwe3wHEG_kBkC-jC8wFiwK4JK8C1CWjC6wG4QGQW6EL8gbZAQ",
+      "resultat": {
+        "score": 1315690,
+        "ticks": 540000,
+        "billes": 2,
+        "multMax": 6
+      }
+    }
+  ]
+}

@@ -22,6 +22,18 @@ export function wantsHome(o: Pick<UrlChoices, "daily" | "seed" | "solution" | "w
   return o.archives || o.home !== false;
 }
 
+/**
+ * Lot JCG4 : le tutoriel d'arrivée s'ouvre-t-il ? Toujours avec `?tutoriel` (l'adresse d'essai, « Rejouer le tutoriel », « Essayer le tutoriel ») ; sinon **seulement sur la page nue du niveau du jour**
+ * (ni lien direct, ni `?accueil=`, ni `?debug`, ni `?api=` : les tests et les outils ne sont jamais détournés), tant qu'il n'a pas été fait (`dejaFait` : le réglage gardé `tutoriel`), et
+ * — au build CrazyGames (`auLancement` : l'option `tutorielAuLancement`) : toujours ; sur Du Jour : seulement pour un joueur qui n'a encore joué à aucun niveau de Jump (`aJoue` faux).
+ */
+export function wantsTutoriel(o: Pick<UrlChoices, "tutoriel" | "daily" | "seed" | "solution" | "watchBest" | "watchFirst" | "carnageDemo" | "home" | "archives" | "debug" | "api" | "theme">, auLancement: boolean, dejaFait: boolean, aJoue: boolean): boolean {
+  if (o.tutoriel) return true;
+  if (dejaFait) return false;
+  const nue = o.daily && o.seed === null && !o.solution && !o.watchBest && !o.watchFirst && !o.carnageDemo && !o.archives && !o.debug && o.home === null && o.api === null && o.theme === null;
+  return nue && (auLancement || !aJoue);
+}
+
 /** « Prochain niveau dans 07:42:09 » à l'instant `nowMs` (minuit de Paris, heure d'été comprise ; format du socle `formatDecompte`). */
 export function countdownText(nowMs: number): string {
   return t("accueil.prochain", { temps: fDecompte(msUntilNextParisDay(nowMs)) });

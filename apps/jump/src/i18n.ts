@@ -23,11 +23,20 @@ let langue: Langue = langueInitiale();
 let anglais: Catalogue | null = null;
 /** Lot I6 : l'anglais du catalogue commun, chargé avec celui du jeu (le même `import()`). */
 let communAnglais: Catalogue | null = null;
+/** Lot JCG4 : les textes d'un écran chargé à la demande (le tutoriel), dans les deux langues (`ajouterTextes`). */
+const enPlus: { fr: Catalogue; en: Catalogue } = { fr: {}, en: {} };
 function creerTraducteur(l: Langue): Traducteur {
   // Le français est toujours là ; l'anglais seulement une fois chargé (sans lui, une clé s'écrit telle quelle : `chargerLangue` doit précéder le premier écran).
-  return traducteur(l, { fr: CATALOGUE_FR, en: anglais ?? {} } as never, { fr: CATALOGUE_COMMUN_FR, en: communAnglais ?? {} } as never);
+  return traducteur(l, { fr: { ...CATALOGUE_FR, ...enPlus.fr }, en: { ...anglais, ...enPlus.en } } as never, { fr: CATALOGUE_COMMUN_FR, en: communAnglais ?? {} } as never);
 }
 let traducteurCourant: Traducteur = creerTraducteur(langue);
+
+/** Lot JCG4 : ajoute les textes d'un écran chargé à la demande (son module les apporte, dans les deux langues) ; la langue courante les voit tout de suite. */
+export function ajouterTextes(textes: { fr: Catalogue; en: Catalogue }): void {
+  Object.assign(enPlus.fr, textes.fr);
+  Object.assign(enPlus.en, textes.en);
+  traducteurCourant = creerTraducteur(langue);
+}
 
 /** Charge ce que la langue demande (l'anglais : son catalogue, un fichier à part) ; au démarrage et avant tout changement de langue. Ne lève jamais. */
 export async function chargerLangue(l: Langue = langue): Promise<boolean> {
@@ -58,7 +67,7 @@ export const langueCourante = (): Langue => langue;
 /** Le texte d'une clé dans la langue courante, paramètres remplacés (`{n}` choisit aussi la forme plurielle). Une clé absente rend la clé. */
 export function t(cle: string, params?: Parametres): string {
   // Lot M2 : les aides citent les touches CHOISIES (`{sauter}`) : le jeu fournit leurs noms (`definirParametresCommuns`), lus à chaque appel.
-  return traducteurCourant.t(cle, paramsCommuns && /^(commandes\.|aide\.|hud\.astuces|bandeau\.aide|arrivee\.aideClavier)/.test(cle) ? { ...paramsCommuns(), ...params } : params);
+  return traducteurCourant.t(cle, paramsCommuns && /^(commandes\.|aide\.|hud\.astuces|bandeau\.aide|arrivee\.aideClavier|tutoriel\.)/.test(cle) ? { ...paramsCommuns(), ...params } : params);
 }
 
 let paramsCommuns: (() => Parametres) | null = null;

@@ -205,6 +205,7 @@ describe("Salon de démonstration (DemoSalonApi)", () => {
       engine: {
         circuit: async () => circuit,
         pilotRun: async (_s, _l, pi, attempt) => (attempt === 0 ? (runs.find((r) => r.ref === plan.find((p) => p.index === pi)!.ref) ?? null) : null),
+        robotRun: async () => null,
       },
     };
   };

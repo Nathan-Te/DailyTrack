@@ -3,9 +3,12 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { validerFiche } from "@cdj/core/fiche";
 // @ts-expect-error — module JavaScript du dépôt (scripts/), sans déclarations
-import { ENTREES_MECANIQUES, TEINTES, choisirTeinte, cloner, construirePassation, etatDuJeu, fichesExistantes, fichiersDuModele, lireOptions, planifier, portsLibres, principal, renommer, resume, verifierId } from "../../../scripts/nouveau-jeu.mjs";
+import { ENTREES_MECANIQUES, PAGES_MENTIONS, REPERE_MENTIONS, TEINTES, ajouterAuxMentions, choisirTeinte, cloner, construirePassation, etatDuJeu, fichesExistantes, fichiersDuModele, lireOptions, planifier, portsLibres, principal, renommer, resume, verifierId } from "../../../scripts/nouveau-jeu.mjs";
 // @ts-expect-error — module JavaScript du dépôt (scripts/), sans déclarations
 import { classer, contient } from "../../../scripts/kit-bout-en-bout.mjs";
+// @ts-expect-error — module JavaScript du dépôt (scripts/), sans déclarations
+import { MOTIF_PARTY, PARTY_CHEMINS_RETOUCHES, PARTY_MODELES, PARTY_SUPPRIMES, partyTexte, POLICE_PARTY } from "../../../scripts/nouveau-jeu-party.mjs";
+import { MOTIF_PARTY as MOTIF_FICHE, POLICE_PARTY as POLICE_FICHE } from "@cdj/core/fiche";
 
 // Lot K4g — (l'identifiant `banctest` : `scripts/jeu-fictif.mjs` pose lui-même un jeu `essai` dans sa copie) le générateur `npm run nouveau-jeu` (scripts/nouveau-jeu.mjs) : ses règles pures, son plan à blanc sur le dépôt réel (rien n'est écrit) et la preuve que ce qu'il ferait reste dans les zones du jeu.
 // Le vrai passage (génération, typage, tests, construction, e2e) est celui du job « Kit de bout en bout » (scripts/kit-bout-en-bout.mjs), sur une copie du dépôt.
@@ -25,9 +28,10 @@ describe("l'identifiant et les options", () => {
     expect(() => lireOptions([])).toThrow(/--id/);
     expect(() => lireOptions(["--id", "banctest", "--classement", "hauteur"])).toThrow(/score|temps/);
   });
-  it("lot A3 : `--categorie jour|arcade` (défaut : jour), tout autre mot est refusé", () => {
+  it("lot A3 : `--categorie jour|arcade|party` (défaut : jour), tout autre mot est refusé", () => {
     expect(lireOptions(["--id", "banctest"]).categorie).toBe("jour");
     expect(lireOptions(["--id", "banctest", "--categorie", "arcade"]).categorie).toBe("arcade");
+    expect(lireOptions(["--id", "banctest", "--categorie", "party"]).categorie).toBe("party"); // lot PA1
     expect(() => lireOptions(["--id", "banctest", "--categorie", "tournoi"])).toThrow(/jour|arcade/);
   });
 });
@@ -116,6 +120,88 @@ describe("le plan à blanc, sur le dépôt réel", () => {
     expect(plan.fiche.categorie).toBe("arcade");
     expect(validerFiche(plan.fiche, "banctest")).toEqual([]);
   });
+  for (const classement of ["score"] as const) {
+    it(`lot PA1 : \`--categorie party\` (« ${classement} », le seul classement d'un jeu Party depuis le lot PA1c) : une fiche Party valide sans thèmes ni jours figés, un jeu sans générateur de niveaux, sans robot et sans médailles`, async () => {
+      const plan = await planifier(lireOptions(["--id", "banctest", "--categorie", "party", "--classement", classement, "--a-blanc", "--sans-commandes"]));
+      expect(validerFiche(plan.fiche, "banctest")).toEqual([]);
+      expect(plan.fiche).toMatchObject({ categorie: "party", themes: [], identite: { police: POLICE_PARTY, motif: MOTIF_PARTY, illustration: "à choisir", aujourdhui: false }, musique: { scenes: ["menu"] } });
+      expect("jours" in plan.fiche).toBe(false);
+      expect(plan.fiche.classement.cumul).toBe(false);
+      const chemins: string[] = plan.creations.map((f: { chemin: string }) => f.chemin);
+      // Rien de ce que la catégorie n'a pas : ni générateur de niveaux, ni bot, ni médailles, ni thèmes, ni jours figés, ni script d'empreinte ou de figement.
+      expect(chemins.filter((f) => /generateur|\/bot\.ts|medailles|themes\.ts|\/jours\.ts|figer|empreintes|public\/jours/.test(f))).toEqual([]);
+      // Lot PA1c : ni `variante.ts` (le classement au score est dans `partie.ts`), ni les trois specs du kit, ni les essais du témoin (`?debug&chargement|hud|bilan|dessins`, les clés `bilan.*`, la surimpression de la scène).
+      expect(chemins.filter((f) => /variante|chargement-partie|surimpression\.spec|fin-et-aide/.test(f))).toEqual([]);
+      expect(chemins).toContain("packages/banctest-sim/src/partie.ts");
+      expect(plan.fiche.e2e.specs).not.toHaveProperty("fin-et-aide.spec.ts");
+      expect(plan.fiche.e2e.regression).toEqual(["ecrans-kit.spec.ts"]);
+      for (const spec of ["chargement-partie.spec.ts", "surimpression.spec.ts", "fin-et-aide.spec.ts"]) expect(plan.fiche.e2e.specs, spec).not.toHaveProperty(spec);
+      const durees = JSON.parse(plan.creations.find((f: { chemin: string }) => f.chemin === "apps/banctest/e2e/durees.json").contenu);
+      expect(Object.keys(durees.secondes).sort()).toEqual(["classement.spec.ts", "determinisme.spec.ts", "ecrans-kit.spec.ts", "partie.spec.ts", "poids.spec.ts"]);
+      const contenu = (chemin: string): string => plan.creations.find((f: { chemin: string }) => f.chemin === chemin).contenu;
+      expect(contenu("apps/banctest/src/definition.ts")).not.toMatch(/essai\(|VARIANTE|chargerPartie|dessinsAide|hud:/);
+      expect(contenu("apps/banctest/src/scene.ts")).not.toMatch(/VARIANTE|zones|surimpression|majZones/);
+      expect(contenu("apps/banctest/src/catalogue.fr.ts")).not.toContain('"bilan.');
+      expect(contenu("apps/banctest/src/catalogue.en.ts")).not.toContain('"bilan.');
+      for (const f of chemins.filter((x) => /\.(ts|json)$/.test(x))) expect(contenu(f) ?? "", f).not.toMatch(/VARIANTE|\.\/variante/);
+      expect(chemins).toEqual(expect.arrayContaining(["packages/banctest-sim/src/tirage.ts", "apps/api/src/banctest.ts"]));
+      const texte = (chemin: string): string => plan.creations.find((f: { chemin: string }) => f.chemin === chemin).contenu;
+      expect(texte("apps/api/src/banctest.ts")).toContain("definirJeuParty");
+      expect(texte("apps/banctest/src/fiche.ts")).toContain('categorie: "party"');
+      expect(texte("apps/banctest/src/catalogue.fr.ts")).toContain('"theme.unique"');
+      expect(texte("apps/banctest/src/catalogue.fr.ts")).not.toMatch(/theme\.(clair|sombre)/);
+      expect(JSON.parse(texte("packages/banctest-sim/package.json")).scripts).not.toHaveProperty("figer:banctest");
+      // Aucun nom de « Cibles » ne reste, et tout reste dans les zones du jeu.
+      for (const f of plan.creations.filter((x: { chemin: string }) => !x.chemin.startsWith("docs/"))) expect(f.contenu ?? "", f.chemin).not.toMatch(/Cibles|CIBLES|cibles/);
+      const zones = (plan.fiche.zones.jeu as string[]).map(globVersRegExp);
+      expect(chemins.filter((ch) => !zones.some((z) => z.test(ch)) && ch !== "config/jeux/banctest.json")).toEqual([]);
+    });
+  }
+  it("lot PA1c : un jeu Party n'a pas de variante de classement : `--categorie party --classement temps` est refusé", () => {
+    expect(() => lireOptions(["--id", "banctest", "--categorie", "party", "--classement", "temps"])).toThrow(/se classe au score/);
+    expect(() => lireOptions(["--id", "banctest", "--categorie", "party"])).not.toThrow();
+    expect(() => lireOptions(["--id", "banctest", "--categorie", "jour", "--classement", "temps"])).not.toThrow();
+  });
+  it("lot PA1c : le Dockerfile d'un jeu Party ne copie pas `public/jours` (il n'a pas de jours figés) ; celui d'un jeu du jour le copie", async () => {
+    const copie = async (categorie: string): Promise<string[]> => {
+      const plan = await planifier(lireOptions(["--id", "banctest", "--categorie", categorie, "--a-blanc", "--sans-commandes"]));
+      const e = plan.editions.find((x: { chemin: string }) => x.chemin === "apps/api/Dockerfile");
+      return (e.apres as string).split("\n").filter((l) => /banctest/.test(l) && !l.startsWith("#"));
+    };
+    const party = await copie("party");
+    expect(party).toEqual(["COPY apps/banctest/package.json apps/banctest/", "COPY packages/banctest-sim/package.json packages/banctest-sim/", "COPY packages/banctest-sim packages/banctest-sim"]);
+    expect(await copie("jour")).toContain("COPY apps/banctest/public/jours apps/banctest/public/jours");
+  });
+  it("lot PA1c : le générateur écrit les clés du navigateur du jeu dans les deux pages des mentions légales, avant leur repère, sans rien retirer — pour tout jeu, Party compris", async () => {
+    for (const categorie of ["jour", "party"]) {
+      const plan = await planifier(lireOptions(["--id", "banctest", "--categorie", categorie, "--a-blanc", "--sans-commandes"]));
+      for (const [chemin] of PAGES_MENTIONS as [string, string][]) {
+        const e = plan.editions.find((x: { chemin: string }) => x.chemin === chemin);
+        expect(e, chemin).toBeDefined();
+        const lignes = (e.apres as string).split("\n");
+        const avant = new Set((e.avant as string).split("\n"));
+        expect((e.avant as string).split("\n").filter((l) => !lignes.includes(l)), `${chemin} : une ligne retirée`).toEqual([]);
+        expect(lignes.filter((l) => !avant.has(l))).toHaveLength(1);
+        for (const k of ["…", "records", "reglages", "aide:vu", "identite:vue"]) expect(e.apres, `${chemin} : banctest:${k}`).toContain(`<code>banctest:${k}</code>`.replace("banctest:…</code>", "banctest:…</code>"));
+        const i = lignes.findIndex((l) => l.includes("<code>banctest:records</code>"));
+        expect(lignes[i + 1].trim(), "la phrase est écrite juste avant le repère").toBe(REPERE_MENTIONS);
+      }
+    }
+    // Les deux pages du dépôt ont leur repère (une fois) ; sans lui, le générateur le dit au lieu d'écrire au hasard.
+    for (const [chemin, langue] of PAGES_MENTIONS as [string, string][]) {
+      const page = readFileSync(join(RACINE, chemin), "utf8");
+      expect(page.split(REPERE_MENTIONS).length - 1, chemin).toBe(1);
+      expect(() => ajouterAuxMentions(page.replace(REPERE_MENTIONS, ""), chemin, c, langue)).toThrow(/le générateur doit suivre/);
+      expect(() => ajouterAuxMentions(ajouterAuxMentions(page, chemin, c, langue), chemin, c, langue), "un jeu déjà décrit n'est pas écrit deux fois").toThrow(/déjà décrit/);
+    }
+  });
+  it("lot PA1 : l'identité de la catégorie du générateur est celle de `@cdj/core/fiche`, et chaque retouche Party trouve son texte dans le modèle", () => {
+    expect({ POLICE_PARTY, MOTIF_PARTY }).toEqual({ POLICE_PARTY: POLICE_FICHE, MOTIF_PARTY: MOTIF_FICHE });
+    // `partyTexte` lève si une retouche ne trouve pas son texte : tous les fichiers retouchés passent.
+    for (const f of PARTY_CHEMINS_RETOUCHES as string[]) expect(() => partyTexte(f, readFileSync(join(RACINE, f), "utf8")), f).not.toThrow();
+    for (const f of PARTY_MODELES as string[]) expect(existsSync(join(RACINE, "scripts/modele-party", `${f}.modele`)), f).toBe(true);
+    for (const f of PARTY_SUPPRIMES as Set<string>) expect(existsSync(join(RACINE, f)), f).toBe(true); // ce qu'on retire existe bien dans le modèle
+  });
   it("`principal --a-blanc` liste ce qu'il créerait, affiche les 5 étapes et n'écrit rien", async () => {
     const lignes: string[] = await principal(["--id", "banctest", "--a-blanc"]);
     const texte = lignes.join("\n");
@@ -183,5 +269,23 @@ describe("le contrôle des fichiers hors zones du job de bout en bout", () => {
     const apres = new Map([["README.md", "2"], ["apps/api/Dockerfile", "2"], ["apps/banctest/src/main.ts", "1"], ["config/jeux/banctest.json", "1"], ["packages/ui/src/fiches.generated.ts", "2"], ["scripts/fiches.ts", "9"]]);
     const r = classer(avant, apres, RACINE, RACINE, [["apps/banctest/**"]]);
     expect(r.horsDesZones.sort()).toEqual(["README.md", "scripts/fiches.ts"].sort());
+  });
+});
+
+describe("lot K8 : l'ordre du jeu fictif est calculé, comme celui d'un jeu créé par `nouveau-jeu`", () => {
+  it("`ordreSuivant` = le plus grand ordre des fiches + 1 : aucun jeu du dépôt ne le porte, et `nouveau-jeu` prendrait le même", async () => {
+    // @ts-expect-error — module JavaScript du dépôt (scripts/), sans déclarations
+    const { FICHE_ESSAI, ordreSuivant } = (await import("../../../scripts/jeu-fictif.mjs")) as { FICHE_ESSAI: { ordre: number }; ordreSuivant: (racine: string) => number };
+    const ordres = fichesExistantes(RACINE).map((f: { ordre: number }) => f.ordre);
+    expect(ordres.length).toBeGreaterThan(8);
+    expect(ordreSuivant(RACINE)).toBe(Math.max(...ordres) + 1);
+    expect(ordres).not.toContain(ordreSuivant(RACINE));
+    expect(FICHE_ESSAI.ordre).toBe(ordreSuivant(RACINE)); // le banc lit la copie du dépôt courant (`--source` absent)
+    expect(readFileSync(join(RACINE, "scripts/jeu-fictif.mjs"), "utf8")).not.toMatch(/^\s*ordre: \d+,/m); // plus de nombre écrit en dur
+  });
+  it("sans dossier de fiches (un arbre ancien passé à `--source`), l'ordre reste 9", async () => {
+    // @ts-expect-error — module JavaScript du dépôt (scripts/), sans déclarations
+    const { ordreSuivant } = (await import("../../../scripts/jeu-fictif.mjs")) as { ordreSuivant: (racine: string) => number };
+    expect(ordreSuivant(join(RACINE, "docs/inexistant"))).toBe(9);
   });
 });

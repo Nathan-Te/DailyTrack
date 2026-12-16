@@ -6,7 +6,7 @@ import { ConfigError, adminTokenWarning, readConfig } from "./config";
 import { openLibsql } from "./libsql-open";
 import { consoleLog } from "./log";
 import { creerMesures } from "./mesures";
-import { DELAI_NIVEAU_MS, type DemandeNiveau, type ReponseNiveau } from "./niveauxFil";
+import { DELAI_NIVEAU_KIT_MS, DELAI_NIVEAU_MS, type DemandeKit, type DemandeNiveau, FILE_NIVEAU_KIT, type ReponseKit, type ReponseNiveau } from "./niveauxFil";
 import { createNodeServer } from "./node-server";
 import { openSqlite } from "./node-sqlite";
 import { REPLAYS_PER_MINUTE } from "./platform";
@@ -37,6 +37,8 @@ if (tokenWarning) consoleLog("WARNING", tokenWarning, { longueur: config.adminTo
 for (const a of config.admin.avertissements) consoleLog("WARNING", a);
 if (config.admin.fakeVerifier) consoleLog("WARNING", "ADMIN_FAKE_VERIFIER : vérificateur factice du panneau d'administration (tests et CI seulement, jamais en ligne)");
 
+// Lot CG0 : le mode CrazyGames ; jamais un identifiant de jeu ni une clé dans le journal, seulement les jeux servis.
+if (config.crazygames) consoleLog("INFO", "mode CrazyGames : seules les routes des jeux listés répondent, le joueur est celui du jeton du SDK", { jeux: Object.keys(config.crazygames.jeux).join(",") });
 if (config.salonMinutes !== undefined) {
   consoleLog("WARNING", "SALON_MINUTES : sessions du Salon raccourcies (tests et essais locaux seulement, jamais en production)", { salonMinutes: config.salonMinutes });
 }
@@ -92,12 +94,15 @@ mesures.demarrer();
 const niveauxFilFichier = new URL("./niveaux-fil.mjs", import.meta.url);
 const niveauxFil = existsSync(niveauxFilFichier);
 const niveauxExecuteur = niveauxFil ? executeurFil<DemandeNiveau, ReponseNiveau>(niveauxFilFichier, { delaiMs: DELAI_NIVEAU_MS }) : undefined;
-consoleLog("INFO", niveauxFil ? "Niveaux du jour : le calcul passe par le fil de calcul" : "Niveaux du jour : le calcul se fait dans le fil principal (repli, pas de niveaux-fil.mjs)", { fil: niveauxFil });
+// Lot D4 : les jeux du kit ont **leur** fil de calcul (le même script, un second fil) : le robot de seuils d'un jeu dure des dizaines de secondes (Pinball) et ne doit jamais faire attendre Jump ni Track.
+const niveauxKitExecuteur = niveauxFil ? executeurFil<DemandeKit, ReponseKit>(niveauxFilFichier, { delaiMs: DELAI_NIVEAU_KIT_MS, fileMax: FILE_NIVEAU_KIT }) : undefined;
+consoleLog("INFO", niveauxFil ? "Niveaux du jour : le calcul passe par le fil de calcul (Jump et Track), et par un second fil pour les jeux du kit" : "Niveaux du jour : le calcul se fait dans le fil principal (repli, pas de niveaux-fil.mjs)", { fil: niveauxFil });
 
 const api = createApi({
   db,
   mesures,
   niveauxExecuteur,
+  niveauxKitExecuteur,
   environment: config.environment,
   jumpFrozen,
   towerFrozen,
@@ -115,6 +120,7 @@ const api = createApi({
   testClock: now !== undefined,
   revision: config.revision,
   admin: config.admin,
+  crazygames: config.crazygames && { jeux: config.crazygames.jeux, jwksUrl: config.crazygames.jwksUrl, jwksFixe: config.crazygames.jwksFixe }, // lot CG0 : le mode CrazyGames (service à part)
   log: consoleLog,
 });
 

@@ -44,6 +44,8 @@ export interface HomeHost {
   touch: boolean;
   playDaily(): void;
   playSalon(): void;
+  /** Lot TCG4 : la campagne (`?campagne`) — seulement avec l'option `campagne` (le futur build CrazyGames) ; absente sur Du Jour. Lot TCG10 : avec `place` (« 3-3 »), la course de ce circuit (une page) ; sans elle, l'adresse du panneau de la campagne dans le menu. */
+  playCampagne?: (place?: string) => void;
   watchBest(): void;
   openArchive(): void;
   openSettings(): void;
@@ -68,6 +70,8 @@ export interface HomeUi {
   open(): void;
   close(): void;
   isOpen(): boolean;
+  /** Lot TCG5 : le menu de CrazyGames, qui prend la place de l'accueil, pose la caméra autour de la voiture (l'accueil de Du Jour n'en a pas : le jeu survole la scène). */
+  cadrer?(x: number, y: number, z: number, ms: number): void;
 }
 
 const MEDALS: readonly Medal[] = ["author", "gold", "silver", "bronze"];
@@ -165,7 +169,9 @@ export function mountHome(root: HTMLElement, host: HomeHost): HomeUi {
   howto.id = "home-howto";
   const profileLink = bouton({ texte: "", variante: "secondaire", href: "#" }) as HTMLAnchorElement;
   profileLink.id = "home-profile";
-  links.append(archive, settings, howto, profileLink);
+  const campagne = host.playCampagne ? button("", "", () => host.playCampagne!()) : null;
+  if (campagne) campagne.id = "home-campagne";
+  links.append(...(campagne ? [campagne] : []), archive, settings, howto, profileLink);
 
   // --- Actions (collées en bas : « Courir » se voit toujours sans défiler) ---
   const playDaily = bouton({ texte: "", variante: "track", pleineLargeur: true, onClick: () => host.playDaily() }) as HTMLButtonElement;
@@ -228,6 +234,7 @@ export function mountHome(root: HTMLElement, host: HomeHost): HomeUi {
     salonLead.textContent = t("accueil.salon.lead");
     playSalon.textContent = t("accueil.salon.rejoindre");
     archive.textContent = t("accueil.archives");
+    if (campagne) campagne.textContent = t("accueil.campagne");
     settings.textContent = t("accueil.reglages");
     howto.textContent = t("accueil.aide");
     garageTexte.textContent = t("garage.ouvrir");

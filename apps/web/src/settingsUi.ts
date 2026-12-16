@@ -43,6 +43,8 @@ export interface SettingsHost {
   /** Lot 45 : la « Qualité graphique » — un choix qui attend la fin de la course, le palier de la scène en ce moment (1 à 3). */
   graphismes(): { bride?: boolean; enAttente: boolean; niveau: NiveauQualite | null; trop?: boolean };
   openHowto(): void;
+  /** Lot TCG3 : « Rejouer le tutoriel » (absent dans le Salon et en spectateur). */
+  rejouerTutoriel?: () => void;
 }
 
 export interface SettingsUi {
@@ -88,7 +90,7 @@ export function mountSettings(root: HTMLElement, host: SettingsHost): SettingsUi
   };
   const s = host.settings;
   const yesNo = (): readonly (readonly [boolean, string])[] => [[true, t("reglages.oui")], [false, t("reglages.non")]];
-  const bool = (key: "particles" | "skids" | "shake" | "shadows" | "board" | "splits", label: string) => reg(segmented<boolean>(yesNo(), () => s[key], (v) => host.apply({ [key]: v }), label));
+  const bool = (key: "particles" | "skids" | "shake" | "reduire" | "shadows" | "board" | "splits", label: string) => reg(segmented<boolean>(yesNo(), () => s[key], (v) => host.apply({ [key]: v }), label));
 
   /** Bâtit tout l'écran dans la langue courante (à l'ouverture et à chaque changement de langue). */
   function build(): void {
@@ -108,6 +110,7 @@ export function mountSettings(root: HTMLElement, host: SettingsHost): SettingsUi
       row(t("reglages.particules.nom"), bool("particles", t("reglages.particules.nom")).box, t("reglages.particules.aide")),
       row(t("reglages.traces.nom"), bool("skids", t("reglages.traces.nom")).box),
       row(t("reglages.secousses.nom"), bool("shake", t("reglages.secousses.nom")).box, t("reglages.secousses.aide")),
+      row(t("reglages.reduire.nom"), bool("reduire", t("reglages.reduire.nom")).box, t("reglages.reduire.aide")),
       row(t("reglages.sensation.nom"), speedFeel.box, t("reglages.sensation.aide")),
       row(t("reglages.ombres.nom"), bool("shadows", t("reglages.ombres.nom")).box, t("reglages.ombres.aide")),
     );
@@ -196,6 +199,11 @@ export function mountSettings(root: HTMLElement, host: SettingsHost): SettingsUi
     const howto = bouton({ texte: t("reglages.aide"), variante: "secondaire", onClick: () => host.openHowto() });
     howto.id = "settings-howto";
     commands.append(howto);
+    if (host.rejouerTutoriel) {
+      const tuto = bouton({ texte: t("reglages.tutoriel"), variante: "secondaire", onClick: host.rejouerTutoriel });
+      tuto.id = "settings-tutoriel";
+      commands.append(tuto);
+    }
 
     pages = { graphics, sound, game, controls: commands };
     const tabs = el("div", "segment reglages__onglets");

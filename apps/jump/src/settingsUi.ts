@@ -28,6 +28,8 @@ export interface SettingsUiOptions {
   bridage?(): boolean;
   /** Lot C1 : « Un bug ? Une idée ? » (le dialogue de la plateforme, à la demande). */
   onRetours(): void;
+  /** Lot JCG4 : « Rejouer le tutoriel » (le petit niveau guidé, jamais classé) ; absent : pas de ligne. */
+  rejouerTutoriel?(): void;
   /** L'écran est ouvert ou fermé (la pause du jeu suit). */
   onToggle?(open: boolean): void;
 }
@@ -96,12 +98,17 @@ export function mountSettings(opts: SettingsUiOptions): SettingsUi {
     shows.push(() => boutons.forEach((b, i) => b.setAttribute("aria-pressed", s[key] === choix[i]!.valeur ? "true" : "false")));
     return groupe;
   };
-  const ouiNon = (key: "vibration" | "reducedMotion", cle: string) =>
+  const ouiNon = (key: "vibration" | "reducedMotion" | "reduceFx", cle: string) =>
     el("div", { classe: "reglages__ligne" }, lier(el("span", { classe: "reglages__nom" }), cle), segment(key, cle, [{ valeur: true, cle: "commun.oui" }, { valeur: false, cle: "commun.non" }]));
 
   // Lot C1 : « Un bug ? Une idée ? » — un bouton qui a l'allure des autres liens du bas.
   const retours = el("button", { classe: "reglages__lien reglages__lien--bouton", attrs: { id: "settings-retours", type: "button" } }, lier(el("span"), "reglages.retours"), icone("chevron", { taille: 16 }));
   retours.addEventListener("click", () => opts.onRetours());
+  // Lot JCG4 : « Rejouer le tutoriel », la même allure.
+  const tutoriel = opts.rejouerTutoriel
+    ? el("button", { classe: "reglages__lien reglages__lien--bouton", attrs: { id: "settings-tutoriel", type: "button" } }, lier(el("span"), "reglages.tutoriel"), icone("chevron", { taille: 16 }))
+    : null;
+  tutoriel?.addEventListener("click", () => opts.rejouerTutoriel!());
   const lienFleche = (id: string, cle: string, href: string, classe: string) => el("a", { classe: ["reglages__lien", classe], attrs: { id, href } }, lier(el("span"), cle), icone("chevron", { taille: 16 }));
 
   // Lot « musique » : le bloc commun (volume, couper, morceau suivant, en écoute), chargé à la première ouverture des Réglages avec le lecteur.
@@ -152,6 +159,8 @@ export function mountSettings(opts: SettingsUiOptions): SettingsUi {
       el("div", { classe: "reglages__ligne" }, lier(el("span", { classe: "reglages__nom" }), "reglages.tremblement"), segment("shake", "reglages.tremblement", EFFECTS.map((e) => ({ valeur: e, cle: `reglages.tremblement.${e}` })))),
       ouiNon("reducedMotion", "reglages.mouvement"),
       aide("reglages.mouvement.aide"),
+      ouiNon("reduceFx", "reglages.reduire"),
+      aide("reglages.reduire.aide"),
       el("div", { classe: "reglages__ligne" }, lier(el("span", { classe: "reglages__nom" }), "reglages.effets"), segment("effects", "reglages.effets", EFFECTS.map((e) => ({ valeur: e, cle: `reglages.effets.${e}` })))),
       aide("reglages.effets.aide"),
       bridageNote,
@@ -165,7 +174,7 @@ export function mountSettings(opts: SettingsUiOptions): SettingsUi {
     ),
     el("section", { classe: "reglages__section reglages__section--ligne" }, lier(el("h2", { classe: "reglages__titre" }), "reglages.langue"), langue),
     // Lot I5 : plus de profil dans le jeu — le profil commun du portail ; lot R5 : les mentions légales du site.
-    el("div", { classe: "reglages__liens" }, lienFleche("settings-profil", "reglages.profil", opts.profilHref, "reglages__lien--profil"), lierMentions(lienFleche("settings-mentions", "reglages.mentions", "../mentions-legales/", "reglages__lien--mentions")), retours),
+    el("div", { classe: "reglages__liens" }, lienFleche("settings-profil", "reglages.profil", opts.profilHref, "reglages__lien--profil"), lierMentions(lienFleche("settings-mentions", "reglages.mentions", "../mentions-legales/", "reglages__lien--mentions")), tutoriel, retours),
   );
   shows.forEach((f) => f());
   onLangue(() => shows.forEach((f) => f()));

@@ -67,16 +67,26 @@ export function mesureTrack(dist = join(ROOT, "apps/web/dist/assets")) {
   };
 }
 
+/** Lot PCG5 : la somme gzip des JS et feuilles de `assets/` dont le nom suit le motif (les morceaux à la demande de Jump qui ont leur ligne). */
+const jumpMorceaux = (dist, motif) => readdirSync(dist).filter((f) => motif.test(f) && (f.endsWith(".js") || f.endsWith(".css"))).reduce((n, f) => n + gz(join(dist, f)), 0);
+/** Lot PCG5 : la somme gzip de tous les fichiers d'un dossier de `dist/` (les fantômes de la campagne de Jump : `dist/campagne/`, s'il existe ; 0 sinon). */
+const jumpDossier = (dossier) => (existsSync(dossier) ? readdirSync(dossier, { recursive: true, withFileTypes: true }).filter((e) => e.isFile()).reduce((n, e) => n + gz(join(e.parentPath, e.name)), 0) : 0);
+
 /** Jump : JS du premier chargement (hors catalogue anglais, `tune`, `verify`, le menu à la manette `manette-*` (lot M1 : à la première manette), l'écran des commandes `commandesEcran-*` et sa feuille `commandes-*.css` (lot M2 : à la première ouverture de Réglages › Commandes) et la page d'outils `admin-*` : jamais chargée par un joueur) + CSS (feuilles et style écrit dans la page). */
 export function mesureJump(dist = join(ROOT, "apps/jump/dist/assets")) {
   const js = readdirSync(dist).filter((f) => f.endsWith(".js"));
   // Lot « musique » : le lecteur (`demarrage-`) et le panneau des réglages (`panneauMusique-`) sont chargés à la demande, au premier geste : ligne `musique.lecteur`. Lot M1 : `manette-` aussi ; lot M2 : `commandesEcran-` (l'écran Commandes).
-  const aLaDemande = (f) => ["catalogue.en-", "tune-", "verify-", "admin-", "interrupteur-", "manette-", "commandesEcran-", "demarrage-", "panneauMusique-", "liensCommunauteJeu-", "classementAmis-", "course-", "retoursJeu-", "message-", "suite-", "versionJeu-", "simuler-"].some((p) => f.startsWith(p)); // lot K3 : message- et suite- = les briques du kit (message en direct, jeu suivant) chargées par `import()` ; lot D2 : versionJeu- et simuler- = le bandeau « Nouvelle version en ligne » (brique du kit) et les essais `?debug&simuler=`, chargés par `import()` ; lot F2 : classementAmis- = les amis du classement, course- = la barre de la course du n° 1 (à la demande ; mesure alignée sur `apps/jump/e2e/poids.spec.ts`, qui exclut aussi interrupteur-)
+  const aLaDemande = (f) => ["catalogue.en-", "tune-", "verify-", "admin-", "interrupteur-", "manette-", "commandesEcran-", "demarrage-", "panneauMusique-", "liensCommunauteJeu-", "classementAmis-", "course-", "retoursJeu-", "message-", "suite-", "versionJeu-", "simuler-", "sensations", "tutoriel-", "campagne"].some((p) => f.startsWith(p)); // lot PDJ1 : "sensations" = les morceaux à la demande du lot JCG3 (`sensations-`, `sensationsLogique-`, `sensationsPanneau-`) : ligne `jump.sensations` ; lot K3 : message- et suite- = les briques du kit (message en direct, jeu suivant) chargées par `import()` ; lot D2 : versionJeu- et simuler- = le bandeau « Nouvelle version en ligne » (brique du kit) et les essais `?debug&simuler=`, chargés par `import()` ; lot F2 : classementAmis- = les amis du classement, course- = la barre de la course du n° 1 (à la demande ; mesure alignée sur `apps/jump/e2e/poids.spec.ts`, qui exclut aussi interrupteur-)
   const total = js.filter((f) => !aLaDemande(f)).reduce((n, f) => n + gz(join(dist, f)), 0);
   const html = readFileSync(join(dist, "../index.html"), "utf8");
   const style = [...html.matchAll(/<style>([\s\S]*?)<\/style>/g)].reduce((n, m) => n + gzipSync(m[1]).length, 0);
-  const css = readdirSync(dist).filter((f) => f.endsWith(".css") && !f.startsWith("admin-") && !f.startsWith("interrupteur-") && !f.startsWith("manette-") && !f.startsWith("commandes-") && !f.startsWith("panneauMusique-") && !f.startsWith("liensCommunauteJeu-") && !f.startsWith("classementAmis-") && !f.startsWith("course-") && !f.startsWith("retoursJeu-") && !f.startsWith("versionJeu-")).reduce((n, f) => n + gz(join(dist, f)), 0) + style;
-  return { js: total, css, jsCss: total + css, anglais: js.filter((f) => f.startsWith("catalogue.en-")).reduce((n, f) => n + gz(join(dist, f)), 0), polices: polices(dist) };
+  const css = readdirSync(dist).filter((f) => f.endsWith(".css") && !f.startsWith("admin-") && !f.startsWith("interrupteur-") && !f.startsWith("manette-") && !f.startsWith("commandes-") && !f.startsWith("panneauMusique-") && !f.startsWith("liensCommunauteJeu-") && !f.startsWith("classementAmis-") && !f.startsWith("course-") && !f.startsWith("retoursJeu-") && !f.startsWith("versionJeu-") && !f.startsWith("sensations") && !f.startsWith("tutoriel-") && !f.startsWith("campagne")).reduce((n, f) => n + gz(join(dist, f)), 0) + style;
+  // Lot PDJ1 (reste du lot JCG3) : les sensations de Jump (départ, saut, morceau, arrivée, mort ; panneau `?debug&fx`) sont chargées par `import()` : elles ont leur ligne, `jump.sensations` (JS + feuille), et ne comptent plus dans `jump.jsCss`.
+  const sensations = readdirSync(dist).filter((f) => f.startsWith("sensations") && (f.endsWith(".js") || f.endsWith(".css"))).reduce((n, f) => n + gz(join(dist, f)), 0);
+  // Lot PCG5 : le tutoriel (JCG4) et la campagne (JCG6) de Jump sont des morceaux à la demande avec leur ligne, `jump.tutoriel` et `jump.campagne`, hors de `jump.jsCss`. JCG4 a nommé son morceau `course-tutoriel` (le préfixe `course-` l'excluait déjà de `jump.jsCss` : il y reste exclu) ; `tutoriel-` et `campagne` sont les noms sans ce détour.
+  const tutoriel = jumpMorceaux(dist, /^(course-)?tutoriel-/);
+  const campagne = jumpMorceaux(dist, /^(course-)?campagne/) + jumpDossier(join(dist, "../campagne"));
+  return { js: total, css, jsCss: total + css, sensations, tutoriel, campagne, anglais: js.filter((f) => f.startsWith("catalogue.en-")).reduce((n, f) => n + gz(join(dist, f)), 0), polices: polices(dist) };
 }
 
 /**
@@ -115,9 +125,15 @@ export function mesureTower(dist = join(ROOT, "apps/tower/dist/assets")) {
  * préfixes de fichiers, `essai-` pour `essai-<empreinte>.js`) — c'est le champ de fiche « sa façon de mesurer son chargement ».
  */
 export const JEUX_A_MESURE_PROPRE = ["track", "jump", "tower"];
-export const A_LA_DEMANDE_PAR_DEFAUT = ["catalogue.en-", "interrupteur-", "manette-", "commandesEcran-", "demarrage-", "panneauMusique-", "liensCommunauteJeu-", "classementAmis-", "amisClassement-", "retoursJeu-", "message-", "suite-", "tune-", "verify-", "admin-"];
-/** Les lignes de budget qu'un jeu neuf obtient d'office (les autres demandent leur propre mesure). */
-export const LIGNES_DE_JEU_NEUF = ["jsCss", "anglais", "polices"];
+export const A_LA_DEMANDE_PAR_DEFAUT = ["catalogue.en-", "interrupteur-", "manette-", "commandesEcran-", "demarrage-", "panneauMusique-", "liensCommunauteJeu-", "classementAmis-", "amisClassement-", "retoursJeu-", "message-", "suite-", "party-", "tune-", "verify-", "admin-"];
+/**
+ * Les lignes de budget qu'un jeu neuf obtient d'office (les autres demandent leur propre mesure). Lot K8 : **sa fiche peut en déclarer d'autres, « à la demande »** (`budget.demande` : `{ nom, prefixes }`,
+ * la ligne `<id>.<nom>` = la somme gzip des fichiers JS et CSS dont le nom commence par l'un des préfixes) : aucune retouche de ce script pour un jeu qui charge un gros morceau à la demande.
+ * Lot PG1 : **`<id>.demande`**, la ligne « à la demande » de tout jeu du kit, se mesure d'elle-même : la somme gzip de **tout ce que sa fiche liste dans `budget.aLaDemande`** (la partie, le classement, les
+ * Réglages, la scène, le niveau…, l'exact complément du premier chargement) ; elle ne grossit pas quand un jeu déplace du code du premier chargement vers la demande, et elle dit ce qu'un joueur télécharge en jouant.
+ * Un jeu la déclare en l'écrivant dans `budget.lignes` de sa fiche (`<id>.demande`) et dans `budgets.md` (famille `demande`).
+ */
+export const LIGNES_DE_JEU_NEUF = ["jsCss", "anglais", "polices", "demande"];
 export function mesureJeuNeuf(fiche, dist = join(ROOT, "apps", fiche.app, "dist/assets")) {
   if (!existsSync(join(dist, "../index.html"))) return null; // pas construit : aucune mesure
   const aLaDemande = (f) => [...A_LA_DEMANDE_PAR_DEFAUT, ...(fiche.budgetALaDemande ?? [])].some((p) => f.startsWith(p));
@@ -126,7 +142,9 @@ export function mesureJeuNeuf(fiche, dist = join(ROOT, "apps", fiche.app, "dist/
   const html = readFileSync(join(dist, "../index.html"), "utf8");
   const style = [...html.matchAll(/<style>([\s\S]*?)<\/style>/g)].reduce((n, m) => n + gzipSync(m[1]).length, 0);
   const css = readdirSync(dist).filter((f) => f.endsWith(".css") && !aLaDemande(f)).reduce((n, f) => n + gz(join(dist, f)), 0) + style;
-  return { jsCss: total + css, anglais: js.filter((f) => f.startsWith("catalogue.en-")).reduce((n, f) => n + gz(join(dist, f)), 0), polices: polices(dist) };
+  const tout = readdirSync(dist).filter((f) => /\.(js|css)$/.test(f) && (fiche.budgetALaDemande ?? []).some((p) => f.startsWith(p))).reduce((n, f) => n + gz(join(dist, f)), 0);
+  const demande = Object.fromEntries((fiche.budgetDemande ?? []).map(({ nom, prefixes }) => [nom, readdirSync(dist).filter((f) => /\.(js|css)$/.test(f) && prefixes.some((p) => f.startsWith(p))).reduce((n, f) => n + gz(join(dist, f)), 0)]));
+  return { jsCss: total + css, anglais: js.filter((f) => f.startsWith("catalogue.en-")).reduce((n, f) => n + gz(join(dist, f)), 0), polices: polices(dist), demande: tout, ...demande };
 }
 /** Les jeux des fiches qui se mesurent par `mesureJeuNeuf`. */
 export const jeuxNeufs = () => FICHES_CI.filter((f) => !JEUX_A_MESURE_PROPRE.includes(f.id));
@@ -135,7 +153,8 @@ export function lignesDesJeuxNeufs() {
   return jeuxNeufs().flatMap((f) =>
     f.budget.map((ligne) => {
       const nom = ligne.slice(f.id.length + 1);
-      if (!LIGNES_DE_JEU_NEUF.includes(nom)) throw new Error(`fiche « ${f.id} » : la ligne de budget « ${ligne} » n'a pas de mesure (un jeu neuf obtient d'office ${LIGNES_DE_JEU_NEUF.map((n) => `${f.id}.${n}`).join(", ")}) : ajoute sa mesure à scripts/budgets.mjs`);
+      const declarees = (f.budgetDemande ?? []).map((d) => d.nom);
+      if (!LIGNES_DE_JEU_NEUF.includes(nom) && !declarees.includes(nom)) throw new Error(`fiche « ${f.id} » : la ligne de budget « ${ligne} » n'a pas de mesure (un jeu neuf obtient d'office ${LIGNES_DE_JEU_NEUF.map((n) => `${f.id}.${n}`).join(", ")} ; une ligne à la demande se déclare dans \`budget.demande\` de sa fiche : { nom, prefixes })`);
       return ligne;
     }),
   );
@@ -238,6 +257,9 @@ export const ENTREES_TRACK_A_LA_DEMANDE = {
   "track.steerWheel": /^steerWheel-.*\.js$/,
   "track.steerGyro": /^steerGyro-.*\.js$/,
   "track.touchReglages": /^touchReglages-.*\.js$/,
+  "track.bord": /^bordJeu-.*\.js$/, // lot PCG1 (proposée par TCG2) : le bord de route vivant, paliers 2 et 3
+  "track.menu": /^menu-.*\.js$/, // lot PCG3 (proposée par TCG5) : le menu principal de CrazyGames (JS ; sa feuille est comptée avec le CSS du premier chargement)
+  "track.campagne": /^panneauCampagne-.*\.js$/, // lot PCG5 (proposée par TCG10) : le panneau de la campagne dans le menu, à la demande (JS, son catalogue et ce qu'il importe hors du premier chargement ; sa feuille part dans `menu-*.css`)
 };
 
 /**
@@ -248,8 +270,8 @@ export const ENTREES_TRACK_A_LA_DEMANDE = {
 export const CLES_MESUREES = [
   "portail.premier", "portail.polices", "portail.classement",
   "track.jsCss", "track.js", "track.horsThree", "track.anglais", "track.miniatures", "track.salon", "track.admin", "track.decor", "track.palier2", "track.vieCiel", "track.post", "track.qualiteMesure", "track.garage", "track.polices",
-  "track.ombres", "track.fantomes", "track.son", "track.sonBoucles", "track.steerSlider", "track.steerWheel", "track.steerGyro", "track.touchReglages",
-  "jump.jsCss", "jump.anglais", "jump.polices",
+  "track.ombres", "track.fantomes", "track.son", "track.sonBoucles", "track.steerSlider", "track.steerWheel", "track.steerGyro", "track.touchReglages", "track.bord", "track.menu", "track.campagne",
+  "jump.jsCss", "jump.anglais", "jump.polices", "jump.sensations", "jump.tutoriel", "jump.campagne",
   "tower.jsCss", "tower.jeu", "tower.physique", "tower.anglais", "tower.polices", "tower.decors", "tower.habits",
   "musique.lecteur", "retours.dialogue",
   // Lot K4e : les lignes des jeux neufs, lues dans leurs fiches (vide tant qu'aucun jeu neuf n'existe).
@@ -276,6 +298,9 @@ export function mesuresParLigne({ portail = mesurePortail } = {}) {
     "jump.jsCss": jump.jsCss,
     "jump.anglais": jump.anglais,
     "jump.polices": jump.polices,
+    "jump.sensations": jump.sensations,
+    "jump.tutoriel": jump.tutoriel,
+    "jump.campagne": jump.campagne,
     "tower.jsCss": tower.jsCss,
     "tower.jeu": tower.jeu,
     "tower.physique": tower.physique,

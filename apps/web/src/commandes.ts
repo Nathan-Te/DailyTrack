@@ -17,6 +17,8 @@ export const ACTIONS_TRACK: readonly ActionCommande[] = [
   { id: "classement", clavier: ["KeyL"], manette: null },
   { id: "fantome", clavier: ["KeyG"], manette: null },
   { id: "son", clavier: ["KeyM"], manette: null },
+  // Lot TCG3 : « Passer le tutoriel » — jamais Échap (CrazyGames la réserve à la sortie du plein écran) ; B à la manette (libre en course).
+  { id: "passer", clavier: ["KeyK"], manette: "b1" },
 ];
 
 /** La clé de catalogue qui nomme une action (Réglages › Commandes). */

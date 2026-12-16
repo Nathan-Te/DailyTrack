@@ -32,6 +32,12 @@ export interface AutopilotOptions {
    * défaut). Le profil de vitesse tient compte du revêtement du bas-côté là où la voiture y passe. Le pilote d'auteur ne coupe pas.
    */
   cut?: number;
+  /**
+   * Gaz bridé (lot TCG9, **outil hors ligne seulement** : la recherche des Bronze de la campagne, `scripts/fantomesCampagne.ts`) : la part de l'accélérateur que le pilote
+   * appuie quand il accélère (1 = à fond, le défaut : aucune course d'avant ne change ; 0,7 = un pilote qui ménage sa voiture). Le générateur et le pilote d'auteur ne
+   * l'utilisent jamais.
+   */
+  gaz?: number;
 }
 
 /** Trajectoire de course : points tous les ~2 m, distance cumulée et vitesse visée en chaque point. */
@@ -486,6 +492,7 @@ export function createAutopilot(track: Track, opts: AutopilotOptions = {}) {
   const params = opts.params ?? DEFAULT_CAR_PARAMS;
   const grip = opts.grip ?? 0.9;
   const look = opts.look ?? 0.3;
+  const gaz = opts.gaz ?? 1;
   const lateral = ((params.gripFront + params.gripRear) / 2) * 0.85 * grip;
   const line = racingLine(track, lateral, params.brake * 0.8, params.turboMaxSpeed, params.gravity, params.iceCoastGrip, params.slopeGravity, opts.wall ?? false, opts.cut ?? 0);
   const n = line.x.length;
@@ -544,7 +551,7 @@ export function createAutopilot(track: Track, opts: AutopilotOptions = {}) {
     // Sur glace, l'accélérateur ôte l'adhérence : on le lâche pour tourner (roue libre), on le rend en ligne droite.
     const turning = line.slick[idx]! > 0 && (steer > 0.12 || steer < -0.12);
     const throttle = !tooFast && speed < target && !turning;
-    return makeInput(steer, throttle ? 1 : 0, brake ? 1 : 0);
+    return makeInput(steer, throttle ? gaz : 0, brake ? 1 : 0);
   };
 }
 

@@ -21,6 +21,7 @@ Chaque ligne : où la règle était, son titre, sa nouvelle place. Le texte est 
 | `apps/web/CLAUDE.md` | Les amis dans le classement (lot F2) | `docs/regles/web/les-amis-dans-le-classement-lot-f2.md` |
 | `apps/web/CLAUDE.md` | Les jours passés de Track (lots R6 et R11 de la plateforme) | `docs/regles/web/les-jours-passes-de-track-lots-r6-et-r11-de-la-plateform.md` |
 | `apps/web/CLAUDE.md` | Miniatures (lot 13) | `docs/regles/web/miniatures-lot-13.md` |
+| `apps/web/CLAUDE.md` | Galerie des circuits à venir (lot V2) | `docs/regles/web/galerie-des-circuits-a-venir-lot-v2.md` |
 | `apps/web/CLAUDE.md` | Profil commun (lot P0 de la plateforme) | `docs/regles/web/profil-commun-lot-p0-de-la-plateforme.md` |
 | `apps/web/CLAUDE.md` | Admin et planning (lot 14) | `docs/regles/web/admin-et-planning-lot-14.md` |
 | `apps/web/CLAUDE.md` | La porte de la page d'outils (`/track/admin/`) | `docs/regles/web/la-porte-de-la-page-d-outils-track-admin.md` |
@@ -75,6 +76,7 @@ Chaque ligne : où la règle était, son titre, sa nouvelle place. Le texte est 
 | `apps/jump/CLAUDE.md` | Lasers (lot 25) | `docs/regles/jump/lasers-lot-25.md` |
 | `apps/jump/CLAUDE.md` | Ponts à interrupteur (lot 26) | `docs/regles/jump/ponts-a-interrupteur-lot-26.md` |
 | `apps/jump/CLAUDE.md` | Ajustements (lot 27) | `docs/regles/jump/ajustements-lot-27.md` |
+| `apps/jump/CLAUDE.md` | Commandes tactiles fiables (lot 29) | `docs/regles/jump/commandes-tactiles-fiables-lot-29.md` |
 | `apps/jump/CLAUDE.md` | Message en direct (lot N2) | `docs/regles/jump/message-en-direct-lot-n2.md` |
 | `apps/jump/CLAUDE.md` | Blocs alternés lisibles (lot 28) | `docs/regles/jump/blocs-alternes-lisibles-lot-28.md` |
 | `apps/jump/CLAUDE.md` | Saut moins sensible (lot 30) | `docs/regles/jump/saut-moins-sensible-lot-30.md` |
@@ -224,3 +226,7 @@ Chaque ligne : où la règle était, son titre, sa nouvelle place. Le texte est 
 | `CLAUDE.md` + 5 `CLAUDE.md` de zone | préambule d'avant, deux puces des zones partagées, blockquote « Renvois » | `docs/regles/racine/textes-remplaces.md` |
 | `apps/web`, `apps/jump`, `apps/tower` | « Mon groupe » dans le classement (3 copies identiques) | `packages/kit/CLAUDE.md` (une seule copie) |
 | `docs/tower/consignes.md` | devenu un index | `docs/tower/consignes.md` |
+| `packages/kit/CLAUDE.md` | le bilan de la partie, les dessins de « Comment jouer » et l'ouverture en haut (lot PG2) | `docs/regles/kit/bilan-et-aide-lot-pg2.md` |
+| `CLAUDE.md` | « Commandes » : Relecture du site (lot QA1), lot O1 | `docs/regles/racine/relecture-du-site.md` |
+| `CLAUDE.md` | « Commandes » : Mise en ligne (lot 28) et Scénario du lot 21 (lot CG0) | `docs/regles/racine/commandes-mise-en-ligne-et-scenario.md` |
+| `CLAUDE.md` | « Mentions légales et confidentialité » : règle de fidélité (détail) (lot CG0) | `docs/regles/racine/mentions-legales-fidelite.md` |

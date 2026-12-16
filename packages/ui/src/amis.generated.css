@@ -19,3 +19,18 @@
   --sel-actif-fond: var(--dj-encre);
   --sel-actif-texte: #F7C59F;
 }
+.dj-amis-selecteur.dj-amis-selecteur--gravity {
+  --sel-fond: #FFB892;
+  --sel-actif-fond: var(--dj-encre);
+  --sel-actif-texte: #FFB892;
+}
+.dj-amis-selecteur.dj-amis-selecteur--pinball {
+  --sel-fond: #F6A2D8;
+  --sel-actif-fond: var(--dj-encre);
+  --sel-actif-texte: #F6A2D8;
+}
+.dj-amis-selecteur.dj-amis-selecteur--pilepoil {
+  --sel-fond: #F6B3A4;
+  --sel-actif-fond: var(--dj-encre);
+  --sel-actif-texte: #F6B3A4;
+}

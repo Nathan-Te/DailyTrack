@@ -1,4 +1,4 @@
-import { PREMIER_JOUR, SIM_VERSION, GENERATOR_VERSION } from "@cdj/sim";
+import { SIM_VERSION, GENERATOR_VERSION } from "@cdj/sim";
 import type { ApiResult, BoardRow, GhostData, Leaderboard, LeaderboardSource, MeProfile, NameCheck, SubmitResult } from "./api";
 import { getName } from "./identity";
 
@@ -6,10 +6,7 @@ import { getName } from "./identity";
 // lieu d'API : classements figés de quatorze jours passés et fantôme du premier de chaque jour. Il est en lecture seule :
 // rien n'est jamais envoyé, donc rien ne peut polluer un vrai classement. Le jeu marche sans lui.
 
-/** Nombre de jours d'historique du jeu de données (le script en fabrique autant). */
-export const DEMO_DAYS = 14;
-/** « Aujourd'hui » du mode démo : le lendemain du dernier jour de l'historique (figé, pour des archives stables). */
-export const DEMO_TODAY = PREMIER_JOUR + DEMO_DAYS;
+export { DEMO_DAYS, DEMO_TODAY } from "./demoJour";
 
 export interface DemoDayData {
   date: string;

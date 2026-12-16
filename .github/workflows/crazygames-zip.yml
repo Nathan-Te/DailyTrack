@@ -1,0 +1,99 @@
+name: Zip CrazyGames
+# Lot CG1 (plateforme) — le jeu à téléverser sur CrazyGames, construit **avec l'adresse du serveur que tu lui donnes** (celle du service de production `daily-games-api-….run.app`, lue dans le résumé du run
+# « Mettre en production »). Le zip de la CI de chaque PR parle au service de **recette** : il ne part jamais en production. Ce workflow ne déploie rien, ne crée ni ressource ni secret : il construit, vérifie et
+# met à disposition. Le portail CrazyGames n'accepte pas un zip : l'artefact contient **les fichiers** (`index.html` à la racine, `assets/`, `levels/`, `musique/`), à décompresser puis à téléverser tels quels.
+# Pas à pas : docs/crazygames/mise-en-place.md, étape 6. Lancé à la main, sur `main` seulement (le jeu publié est celui de `main`).
+on:
+  workflow_dispatch:
+    inputs:
+      cible:
+        description: "recette : l'essai (Preview, QA) · production : le jeu à publier. L'adresse du service vient de la variable du dépôt `CG_API_URL` (recette) ou `CG_PRODUCTION_API_URL` (production)."
+        type: choice
+        options: [recette, production]
+        default: recette
+      jeu:
+        description: "Le jeu (un jeu de plus sur CrazyGames : son option ici et sa ligne dans scripts/crazygames.mjs)."
+        type: choice
+        options: [jump, track]
+        default: jump
+      api_url:
+        description: "Facultatif : une autre adresse que celle de la variable (https://daily-games-api-….run.app, sans barre finale)."
+        type: string
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  zip:
+    if: github.ref == 'refs/heads/main'
+    name: Zip CrazyGames
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: L'adresse du service du jeu
+        env:
+          CIBLE: ${{ inputs.cible }}
+          ADRESSE: ${{ inputs.api_url }}
+          VARIABLE_RECETTE: ${{ vars.CG_API_URL }}
+          VARIABLE_PRODUCTION: ${{ vars.CG_PRODUCTION_API_URL }}
+        run: |
+          api="$ADRESSE"
+          if [ -z "$api" ]; then
+            if [ "$CIBLE" = "production" ]; then api="$VARIABLE_PRODUCTION"; nom="CG_PRODUCTION_API_URL"; else api="$VARIABLE_RECETTE"; nom="CG_API_URL"; fi
+            if [ -z "$api" ]; then
+              echo "::error::Pas d'adresse : renseigne la variable du dépôt $nom (Settings → Secrets and variables → Actions → Variables ; l'adresse du service, lue dans le résumé du run « Recette » ou « Mettre en production »), ou donne-la dans « api_url »."
+              exit 1
+            fi
+          fi
+          if ! printf '%s' "$api" | grep -Eq '^https://[a-z0-9-]+(\.[a-z0-9-]+)*\.run\.app$'; then
+            echo "::error::L'adresse doit être de la forme https://daily-games-api-….run.app ou …-ew.a.run.app (sans chemin, sans barre finale)."
+            exit 1
+          fi
+          if [ "$CIBLE" = "production" ]; then
+            case "$api" in *recette*) echo "::error::Cible « production » avec l'adresse de la RECETTE : le jeu publié sur CrazyGames doit parler au service de production."; exit 1 ;; esac
+          fi
+          echo "API_URL=$api" >> "$GITHUB_ENV"
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Le dossier du jeu (d'après scripts/crazygames.mjs)
+        id: sortie
+        env:
+          JEU: ${{ inputs.jeu }}
+        run: |
+          nom="$(node -e "import('./scripts/crazygames.mjs').then((m) => console.log(m.JEUX[process.env.JEU].zip.replace(/\\.zip\$/, '')))")"
+          echo "dossier=$nom" >> "$GITHUB_OUTPUT"
+      - name: Construire
+        env:
+          JEU: ${{ inputs.jeu }}
+          CIBLE: ${{ inputs.cible }}
+          DOSSIER: ${{ steps.sortie.outputs.dossier }}
+        run: |
+          npm run crazygames -- "$JEU" --api "$API_URL" | tee "$RUNNER_TEMP/zip.txt"
+          {
+            echo "### Zip CrazyGames ($CIBLE) : $(cat "$RUNNER_TEMP/zip.txt")"
+            echo
+            echo "- Serveur du jeu : \`$API_URL\`"
+            echo "- Commit : \`$GITHUB_SHA\`"
+            echo "- À téléverser sur CrazyGames : **les fichiers de l'artefact** \`$DOSSIER-fichiers\` (à décompresser ; le portail n'accepte pas un zip)."
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Aucune trace de Du Jour, adaptateur du SDK
+        env:
+          CRAZYGAMES_ZIP: ${{ github.workspace }}/crazygames/${{ steps.sortie.outputs.dossier }}.zip
+          CRAZYGAMES_API: ${{ env.API_URL }}
+          JEU: ${{ inputs.jeu }}
+        # (chaque jeu a son test « aucune trace » : un jeu de plus ajoute le sien ici)
+        run: |
+          if [ "$JEU" = track ]; then test=apps/web/test/crazygamesAucuneTrace.test.ts; else test=apps/jump/test/crazygamesAucuneTrace.test.ts; fi
+          npx vitest run --project sqlite "$test" packages/kit/test/crazygames.test.ts
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: ${{ steps.sortie.outputs.dossier }}-fichiers
+          path: crazygames/${{ steps.sortie.outputs.dossier }}/
+          if-no-files-found: error
+          retention-days: 14

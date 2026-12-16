@@ -6,10 +6,10 @@ import { MODULE_INDEX } from "./moduleIndex";
 // `readUrlOptions`). Le module n'importe ni `urlOptions.ts` ni `themes.ts` (la palette de chaque thème) : la page d'outils ne tire pas le jeu avec elle.
 
 /** Ce que la page ouvre : le niveau du jour, un niveau écrit à la main (`?scenario=`), un morceau, la galerie des morceaux, le bac des canons (lot JC1) ou l'outil de la variété. */
-export type Cible = "jour" | "essai" | "dangers" | "bac-a-sable" | "vent" | "morceau" | "galerie" | "bac-canons" | "semaine";
+export type Cible = "jour" | "essai" | "dangers" | "bac-a-sable" | "vent" | "morceau" | "galerie" | "bac-canons" | "semaine" | "tutoriel";
 /** Les niveaux écrits à la main (`SCENARIOS` de `urlOptions.ts` : un test vérifie que ce sont les mêmes). */
 export const SCENARIOS_ADMIN = ["essai", "dangers", "bac-a-sable", "vent"] as const;
-export const CIBLES: readonly Cible[] = ["jour", "essai", "dangers", "bac-a-sable", "vent", "morceau", "galerie", "bac-canons", "semaine"];
+export const CIBLES: readonly Cible[] = ["jour", "essai", "dangers", "bac-a-sable", "vent", "morceau", "galerie", "bac-canons", "semaine", "tutoriel"];
 
 /** Le nom de chaque thème (le jeu lit `theme.<code>` de son catalogue ; la page d'outils, en français seulement, a le sien : un test vérifie la liste). */
 export const NOMS_THEMES: Readonly<Record<JumpThemeName, string>> = { foret: "Forêt", usine: "Usine", glace: "Glace", nuit: "Nuit", neon: "Néon" };
@@ -35,6 +35,8 @@ export interface AdminJumpState {
   /** `?pieces=off` : cache les limites des morceaux dessinées sur le niveau du jour (avec `debug`). */
   piecesOff: boolean;
   fxOff: boolean;
+  /** `?debug&fx` : le panneau de dosage des sensations (lot JCG3). */
+  fxPanneau: boolean;
   metronomeOff: boolean;
   touch: "" | "1" | "0";
   zones: boolean;
@@ -44,6 +46,8 @@ export interface AdminJumpState {
   carnageDemo: boolean;
   accueil: "" | "0" | "1";
   archives: boolean;
+  /** `?menu` : le menu principal à la place de l'accueil (lot JCG5 ; sans effet sur la production de Du Jour). */
+  menu: boolean;
   /** Adresse de l'API de classement ("" : celle de la construction ; `demo` : le classement de démonstration). */
   api: string;
 }
@@ -63,6 +67,7 @@ export const DEFAULT_ADMIN: Readonly<AdminJumpState> = Object.freeze({
   hitbox: false,
   piecesOff: false,
   fxOff: false,
+  fxPanneau: false,
   metronomeOff: false,
   touch: "",
   zones: false,
@@ -71,6 +76,7 @@ export const DEFAULT_ADMIN: Readonly<AdminJumpState> = Object.freeze({
   carnageDemo: false,
   accueil: "",
   archives: false,
+  menu: false,
   api: "",
 });
 
@@ -114,6 +120,8 @@ export function buildQuery(s: Readonly<AdminJumpState>, c: ContexteAdmin): strin
   if (cible === "semaine") {
     p.set("semaine", s.date || c.aujourdhui);
     if (s.generateur) p.set("generateur", s.generateur);
+  } else if (cible === "tutoriel") {
+    p.set("tutoriel", ""); // lot JCG4 : le petit niveau guidé (ni classé, ni envoyé)
   } else if (cible === "galerie" || (cible === "morceau" && !morceau)) {
     p.set("modules", ""); // un morceau absent ouvre la galerie (comme le jeu)
   } else if (morceau) {
@@ -133,12 +141,12 @@ export function buildQuery(s: Readonly<AdminJumpState>, c: ContexteAdmin): strin
     if (s.archives) p.set("archives", "");
   }
   // Le thème imposé : le niveau du jour devient un essai ; sur un morceau ou un scénario il ne change que le décor (le jeu le lit partout).
-  if (s.theme && cible !== "semaine" && cible !== "galerie") p.set("theme", s.theme);
-  if (!jour && s.watch === "best" && cible !== "semaine" && cible !== "galerie") p.set("watch", "best");
-  if (s.carnageDemo && !c.restreint && cible !== "semaine" && cible !== "galerie") p.set("carnage", "demo");
+  if (s.theme && cible !== "semaine" && cible !== "galerie" && cible !== "tutoriel") p.set("theme", s.theme);
+  if (!jour && s.watch === "best" && cible !== "semaine" && cible !== "galerie" && cible !== "tutoriel") p.set("watch", "best");
+  if (s.carnageDemo && !c.restreint && cible !== "semaine" && cible !== "galerie" && cible !== "tutoriel") p.set("carnage", "demo");
 
   // `tune`, `sprint`, `hitbox` et `pieces` ne marchent qu'avec `debug` : on le sous-entend.
-  const debug = s.debug || s.tune || s.hitbox || s.piecesOff || s.sprint;
+  const debug = s.debug || s.tune || s.hitbox || s.piecesOff || s.sprint || s.fxPanneau;
   if (debug) p.set("debug", "");
   const tune = s.tune || s.sprint;
   if (tune) p.set("tune", "");
@@ -146,11 +154,13 @@ export function buildQuery(s: Readonly<AdminJumpState>, c: ContexteAdmin): strin
   if (s.hitbox) p.set("hitbox", "");
   if (s.piecesOff) p.set("pieces", "off");
   if (s.fxOff) p.set("fx", "off");
+  else if (s.fxPanneau) p.set("fx", "");
   if (s.metronomeOff) p.set("metronome", "off");
   if (s.touch !== "") p.set("touch", s.touch);
   if (s.zones) p.set("zones", "");
   if (s.ghost !== "") p.set("ghost", s.ghost);
-  if (jour && s.accueil !== "" && !s.archives) p.set("accueil", s.accueil);
+  if (jour && s.menu && !s.archives && !c.restreint) p.set("menu", ""); // lot JCG5 : le menu principal (hors production)
+  else if (jour && s.accueil !== "" && !s.archives) p.set("accueil", s.accueil);
   if (s.api.trim() !== "") p.set("api", s.api.trim());
   return p.toString();
 }
@@ -177,7 +187,7 @@ export function parseAdmin(raw: string | null): AdminJumpState {
     if (typeof o.variante === "string" && /^\d{0,2}$/.test(o.variante)) s.variante = o.variante;
     if (dans(o.entree, ["", "elan"] as const)) s.entree = o.entree;
     if (dans(o.generateur, ["", "13", "14"] as const)) s.generateur = o.generateur;
-    for (const k of ["solution", "debug", "tune", "sprint", "hitbox", "piecesOff", "fxOff", "metronomeOff", "zones", "carnageDemo", "archives"] as const) if (typeof o[k] === "boolean") s[k] = o[k] as boolean;
+    for (const k of ["solution", "debug", "tune", "sprint", "hitbox", "piecesOff", "fxOff", "fxPanneau", "metronomeOff", "zones", "carnageDemo", "archives", "menu"] as const) if (typeof o[k] === "boolean") s[k] = o[k] as boolean;
     if (dans(o.touch, ["", "1", "0"] as const)) s.touch = o.touch;
     if (dans(o.ghost, ["", "off", "best", "first"] as const)) s.ghost = o.ghost;
     if (dans(o.watch, ["", "best", "first"] as const)) s.watch = o.watch;
@@ -209,6 +219,8 @@ export const PRESETS: { label: string; hint: string; state: Partial<AdminJumpSta
   { label: "Boîtes de collision", hint: "l'essai avec les boîtes justes, les surfaces et les blocs (?debug&hitbox)", state: { cible: "essai", hitbox: true } },
   { label: "Dangers un à un", hint: "la galerie : chaque danger seul (?scenario=dangers)", state: { cible: "dangers" } },
   { label: "Courants d'air", hint: "la galerie du vent dans le thème forêt (?scenario=vent&debug&hitbox)", state: { cible: "vent", hitbox: true } },
+  { label: "Tutoriel d'arrivée", hint: "le petit niveau guidé de CrazyGames et des nouveaux joueurs (?tutoriel) : ni classé, ni envoyé", state: { cible: "tutoriel" } },
+  { label: "Menu principal", hint: "le menu de Daily Jump à la place de l'accueil (?menu) : hors production de Du Jour ; le build CrazyGames l'a toujours", state: { menu: true } },
   { label: "Galerie des morceaux", hint: "intention, étiquettes, exigence et durée de chaque variante (?modules)", state: { cible: "galerie" } },
   { label: "Canons et ennemis", hint: "les onze morceaux à canons et à ennemis, du plus simple au plus retors (?bac=canons)", state: { cible: "bac-canons" } },
   { label: "Niveau du jour, outils de test", hint: "le niveau du jour avec window.__jump (?debug)", state: { debug: true } },

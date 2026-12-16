@@ -1,0 +1,22 @@
+/* « Pinball » : seulement ce qui est propre au jeu au premier chargement — la table en Canvas. Les écrans sont ceux du kit (`@cdj/kit/jeu.css`) ; **le HUD de la partie est dans `hud.css`** (lot PB5b, chargé avec la scène) et le
+   panneau « Aujourd'hui » dans `panneau.css` (à la demande). */
+.pinball-plateau {
+  display: block;
+  touch-action: none;
+}
+
+/* Lot PB4 : la mention de l'essai `?robot` (hors production) — le robot joue, le toucher ne change rien. Sous la bande du haut du HUD, aux couleurs de la charte (encre et moutarde). */
+.pinball-robot {
+  position: absolute;
+  top: calc(max(env(safe-area-inset-top, 0px), 0px) + 72px);
+  right: max(env(safe-area-inset-right, 0px), 12px);
+  z-index: 5;
+  padding: 2px 10px;
+  border: 2px solid var(--dj-encre);
+  border-radius: 999px;
+  background: var(--dj-moutarde);
+  color: var(--dj-encre);
+  font: 700 12px/1.2 var(--jeu-police, sans-serif);
+  white-space: nowrap;
+  pointer-events: none;
+}

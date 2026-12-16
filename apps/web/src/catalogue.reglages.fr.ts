@@ -34,6 +34,8 @@ export const fr = {
   "reglages.traces.nom": "Traces de pneus",
   "reglages.secousses.nom": "Secousses de caméra",
   "reglages.secousses.aide": "Chocs, réceptions et vibreurs.",
+  "reglages.reduire.nom": "Réduire les effets",
+  "reglages.reduire.aide": "Ni secousses, ni flash, ni flou de vitesse.",
   "reglages.sensation.nom": "Sensation de vitesse",
   "reglages.sensation.aide": "Champ de vision qui s'ouvre, lignes de vitesse, vibration à très haute vitesse.",
   "reglages.sensation.off": "Aucune",
@@ -69,6 +71,7 @@ export const fr = {
   "reglages.unite.nom": "Unité de vitesse",
   // Commandes
   "reglages.aide": "Comment jouer",
+  "reglages.tutoriel": "Rejouer le tutoriel",
   // Langue, profil, bas de page
   "reglages.langue.titre": "Langue",
   "reglages.profil": "Mon profil Du Jour",
@@ -113,6 +116,7 @@ export const fr = {
   // --- Aide « Comment jouer » ------------------------------------------------------------------------------------------------------------------
   "aide.titre": "Comment jouer",
   "aide.parti": "C'est parti",
+  "aide.tutoriel": "Essayer le tutoriel",
   "aide.zone.libre": "Libre",
   "aide.schema.legende": "En haut à gauche : pause, dernier point de contrôle, recommencer. Le centre reste libre.",
   "aide.point.tourner.doigts": "Tourne avec ← → en bas à gauche.",

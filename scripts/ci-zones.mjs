@@ -38,11 +38,11 @@ export const CIBLE_PART_UNITAIRE_S = 150;
 export const DEFAUT_UNITAIRE_S = 5;
 export const MAX_IMPORTEURS = 12;
 /**
- * Budget de la CI de PR : somme des durées (durees.json) des specs choisis, hors fumée et specs modifiés par la PR (toujours lancés). 900 s en
- * 4 parts ≈ 4 min de tests + 45 s de préparation. Au-delà, les specs les moins liés aux fichiers modifiés sont reportés à la CI complète de `main`
+ * Budget de la CI de PR : somme des durées (durees.json) des specs choisis, hors fumée et specs modifiés par la PR (toujours lancés). 1000 s en
+ * 4 parts ≈ 4 min de tests + 45 s de préparation (lot PCG3 : 900 → 1000 s, la PR large mesure 960 s avec `campagne-classement` et `lobby` dans l'Essentiel). Au-delà, les specs les moins liés aux fichiers modifiés sont reportés à la CI complète de `main`
  * (et nommés dans le résumé du run) : une PR large reste courte, et rien n'est perdu — c'est reporté.
  */
-export const BUDGET_E2E_S = 900;
+export const BUDGET_E2E_S = 1000;
 
 const norm = (p) => String(p).trim().replace(/\\/g, "/").replace(/^(\.\/)+/, "");
 const estOutil = (fichier) => /^(captures|mesure)[-.]/.test(posix.basename(fichier));
@@ -275,7 +275,7 @@ const PROJECTION_CI = "config/jeux/projections/ci.json";
 /** Les dossiers de jours figés que déclarent les fiches (`jours.dossier` de la projection `ci` de ce dépôt). */
 function dossiersDeJours(racine) {
   const f = join(racine, PROJECTION_CI);
-  return existsSync(f) ? JSON.parse(readFileSync(f, "utf8")).jeux.flatMap((j) => (j.jours.dossier ? [j.jours.dossier] : [])) : [];
+  return existsSync(f) ? JSON.parse(readFileSync(f, "utf8")).jeux.flatMap((j) => (j.jours?.dossier ? [j.jours.dossier] : [])) : [];
 }
 
 /**
@@ -348,6 +348,16 @@ export function docsLusParLesTests(g) {
   return out;
 }
 
+// Lot K7 : le test des consignes (taille, imports, liens) se découvre tous les `CLAUDE.md` du dépôt : il ne les cite plus un par un, donc le graphe ne le relie plus à eux. Règle explicite :
+// un `CLAUDE.md` changé (n'importe lequel, y compris celui d'un jeu neuf) lance ce test.
+export const TEST_DES_CONSIGNES = "apps/portail/test/consignes.test.ts";
+export const estClaudeMd = (f) => /(^|\/)CLAUDE\.md$/.test(f);
+
+// Lot O1 : le test du tableau de bord (passations à la forme commune, `docs/tableau.md` à jour) lit des fichiers qu'il ne cite pas un par un (toutes les passations, tous les README de lots,
+// les fiches) : règle explicite, comme pour les `CLAUDE.md`. Une PR de jeu qui ne change que sa passation et un README de lot le lance donc (et voit un tableau périmé avant la CI complète).
+export const TEST_DU_TABLEAU = "apps/portail/test/tableau.test.ts";
+export const estSourceDuTableau = (f) => /^docs\/(.+\/)?passation\.md$/.test(f) || /^docs\/(.+\/)?lots\/lot-[^/]+\.md$/.test(f) || /^docs\/tableau(-dates\.json|\.md)$/.test(f);
+
 const RACINE_TOUT = /^(package(-lock)?\.json|tsconfig(\.[\w-]+)?\.json|vitest\.config\.ts)$/;
 
 /**
@@ -364,7 +374,7 @@ export function testsPour(files, g, { complet = false, regression = [] } = {}) {
   const raisons = new Set();
   for (const f of f2) {
     if (RACINE_TOUT.test(f)) return { fichiers: [...g.tests], tous: true, docsSeuls: false, raisons: [`${f} : configuration racine, tout tourne`] };
-    const touches = g.tests.filter((t) => touche(g, t, f));
+    const touches = g.tests.filter((t) => touche(g, t, f) || (estClaudeMd(f) && t === TEST_DES_CONSIGNES) || (estSourceDuTableau(f) && t === TEST_DU_TABLEAU));
     touches.forEach((t) => choix.add(t));
     if (touches.length) raisons.add(`${f} → ${touches.length} fichier(s) de tests`);
   }

@@ -1,0 +1,800 @@
+/* Lot TCG10 — le panneau de la campagne dans le menu (variante B de la maquette `docs/track/maquettes/campagne-dans-le-menu.html`) : en haut la barre (retour, prochaine voiture, ton compte),
+   les huit coupes en bandeau ; en bas les cinq circuits de la coupe choisie en cartes et le panneau du circuit (quatre temps, record, place, « Jouer »). Le décor est la vignette du circuit
+   choisi (deux images en fondu). Plaques opaques comme le menu ; jetons seulement ; marges de l'iPhone (`env(safe-area-inset-*)`) ; chargée avec le panneau (à la demande). */
+
+.cp[hidden] {
+  display: none;
+}
+.cp {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-hud); /* posé après le menu (même couche) : au-dessus de lui, sous la rangée d'outils (`#menu`, couche 2 : le plein écran reste en vue) */
+  color: var(--track-texte);
+  font-family: var(--track-police);
+}
+
+/* --- Le décor : la vignette du circuit choisi ---------------------------------------------------------------------------------------------------------- */
+.cp-decor {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--track-asphalte);
+}
+.cp-fond {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+.cp-fond--visible {
+  opacity: 1;
+}
+/* À l'ouverture, le décor n'apparaît qu'après la caméra qui glisse (menu.ts retire la classe au bout d'une seconde). */
+.cp--entree .cp-fond {
+  transition: opacity 0.5s ease 0.35s;
+}
+
+/* --- La mise en page : barre · coupes · place libre (la GT) · cartes et panneau ------------------------------------------------------------------------- */
+.cp-contenu {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: auto auto 1fr auto;
+  gap: 12px;
+  padding: max(14px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
+  pointer-events: none;
+  animation: cp-entree 0.45s cubic-bezier(0.2, 0.9, 0.25, 1) both;
+}
+.cp-contenu > :not(.cp-milieu) {
+  pointer-events: auto;
+}
+@keyframes cp-entree {
+  from {
+    transform: translateY(-28px);
+  }
+}
+.cp-plaque {
+  border: var(--dj-trait) solid var(--track-route);
+  border-radius: var(--dj-rayon-tuile);
+  background: var(--track-piste);
+  box-shadow: 0 4px 0 var(--track-asphalte);
+}
+.cp button {
+  font-family: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+.cp button:focus-visible {
+  outline: 3px solid var(--dj-focus);
+  outline-offset: 2px;
+}
+.cp-chiffres {
+  font-variant-numeric: tabular-nums;
+}
+
+/* --- Les médailles (des disques aux couleurs des jetons) ---------------------------------------------------------------------------------------------- */
+.cp-med {
+  display: inline-block;
+  flex: none;
+  width: 1em;
+  height: 1em;
+  font-size: 18px;
+  border-radius: 50%;
+  border: 2px solid var(--track-asphalte);
+  background: var(--cp-med, transparent);
+}
+.cp-med--bronze {
+  --cp-med: var(--dj-bronze);
+}
+.cp-med--argent {
+  --cp-med: var(--dj-argent);
+}
+.cp-med--or {
+  --cp-med: var(--dj-or);
+}
+.cp-med--diamant {
+  --cp-med: var(--dj-diamant);
+  border-radius: 20%;
+  transform: rotate(45deg) scale(0.8);
+}
+.cp-med--vide {
+  border: 2px solid var(--track-route);
+}
+
+/* --- La barre du haut ---------------------------------------------------------------------------------------------------------------------------------- */
+.cp-entete {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 8px 14px;
+  margin-right: 56px; /* la place du bouton plein écran (`#menu`, en haut à droite) */
+}
+.cp-retour {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 0;
+  border-radius: var(--dj-rayon-tuile);
+  background: var(--track-coque);
+}
+.cp-titre {
+  margin: 0;
+  font-size: 40px;
+  font-style: italic;
+  font-weight: 800;
+  line-height: 1;
+  text-transform: uppercase;
+}
+.cp-voiture {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-areas: "q q" "n c" "b b";
+  gap: 0 10px;
+  align-items: baseline;
+  max-width: 340px;
+  margin: 0 auto;
+}
+.cp-voiture small {
+  grid-area: q;
+  color: var(--track-texte-doux);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.cp-voiture b {
+  grid-area: n;
+  font-size: 24px;
+  font-style: italic;
+  font-weight: 800;
+  line-height: 1.1;
+  text-transform: uppercase;
+}
+.cp-voiture span:not(.cp-voiture__barre) {
+  grid-area: c;
+  font-size: 16px;
+  font-weight: 600;
+}
+.cp-voiture__barre {
+  grid-area: b;
+  height: 6px;
+  margin-top: 4px;
+  border-radius: 99px;
+  background: var(--track-asphalte);
+  overflow: hidden;
+}
+.cp-voiture__barre span,
+.cp-barre span {
+  display: block;
+  height: 100%;
+  background: var(--track-livree);
+  border-radius: inherit;
+}
+.cp-voiture--fini b {
+  grid-area: n / n / n / c;
+  font-size: 18px;
+}
+.cp-compte {
+  flex: none;
+  margin-left: auto;
+  text-align: right;
+}
+.cp-compte__n {
+  display: block;
+  font-size: 24px;
+  font-style: italic;
+  font-weight: 800;
+  line-height: 1;
+}
+.cp-barre {
+  display: block;
+  width: 200px;
+  height: 7px;
+  margin: 5px 0 5px auto;
+  border-radius: 99px;
+  background: var(--track-asphalte);
+  overflow: hidden;
+}
+.cp-compte__meds {
+  display: flex;
+  gap: 12px;
+  justify-content: flex-end;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--track-texte-doux);
+}
+.cp-compte__meds span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+/* --- Les huit coupes ----------------------------------------------------------------------------------------------------------------------------------- */
+.cp-coupes {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 10px;
+  padding-top: 4px;
+}
+.cp-coupe {
+  position: relative;
+  height: 112px;
+  padding: 0;
+  overflow: hidden;
+  border: var(--dj-trait) solid var(--track-route);
+  border-radius: var(--dj-rayon-tuile);
+  background: var(--track-piste);
+  box-shadow: 0 4px 0 var(--track-asphalte);
+  text-align: left;
+}
+.cp-coupe__image,
+.cp-carte__image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.cp-coupe__texte {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 5px 8px 6px;
+  background: var(--track-asphalte);
+}
+.cp-coupe__texte small {
+  overflow: hidden;
+  color: var(--track-texte-doux);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.cp-coupe__texte b {
+  overflow: hidden;
+  font-size: 18px;
+  font-style: italic;
+  font-weight: 800;
+  line-height: 1.05;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.cp-coupe__meds {
+  display: flex;
+  gap: 4px;
+}
+.cp-coupe__meds .cp-med {
+  font-size: 11px;
+}
+.cp-coupe__verrou {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--track-asphalte);
+}
+.cp-coupe--vue {
+  border-color: var(--track-texte);
+  transform: translateY(-4px);
+}
+.cp-coupe--fermee {
+  cursor: default;
+}
+.cp-coupe--fermee .cp-coupe__image,
+.cp-carte--verrouille .cp-carte__image {
+  filter: grayscale(1) brightness(0.45);
+}
+.cp-coupe--finie {
+  border-color: var(--dj-or);
+}
+
+/* --- La place libre : la GT (dans la vignette) et l'annonce d'une coupe ou de la campagne finie ----------------------------------------------------------- */
+.cp-milieu {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  min-height: 0;
+}
+.cp-annonce {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  padding: 8px 16px;
+  border: var(--dj-trait) solid var(--track-asphalte);
+  border-radius: var(--dj-rayon-tuile);
+  background: var(--dj-or);
+  box-shadow: 0 4px 0 var(--track-asphalte);
+  color: var(--track-asphalte);
+  pointer-events: auto;
+  animation: cp-annonce 0.55s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+.cp-annonce b {
+  font-size: 28px;
+  font-style: italic;
+  font-weight: 800;
+  line-height: 1;
+  text-transform: uppercase;
+}
+.cp-annonce span {
+  font-size: 18px;
+  font-weight: 700;
+}
+.cp-annonce__bouton {
+  padding: 6px 16px;
+  min-height: 44px;
+  border: 0;
+  border-radius: var(--dj-rayon-tuile);
+  background: var(--track-asphalte);
+  color: var(--track-texte);
+  font-size: 20px;
+  font-style: italic;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+.cp-annonce__bouton:disabled {
+  cursor: default;
+  color: var(--track-texte-doux);
+}
+@keyframes cp-annonce {
+  from {
+    transform: translateY(-14px) scale(0.92);
+  }
+}
+
+/* --- Les cinq circuits (cartes) et le panneau du circuit ---------------------------------------------------------------------------------------------- */
+.cp-bas {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 34%);
+  gap: 14px;
+  align-items: end;
+}
+.cp-cartes {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+}
+.cp-carte {
+  position: relative;
+  height: 168px;
+  padding: 0;
+  overflow: hidden;
+  border: var(--dj-trait) solid var(--track-route);
+  border-radius: var(--dj-rayon-tuile);
+  background: var(--track-piste);
+  box-shadow: 0 4px 0 var(--track-asphalte);
+}
+.cp-carte__texte {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  text-shadow: 0 2px 0 var(--track-asphalte);
+}
+.cp-carte__id {
+  font-size: 34px;
+  font-style: italic;
+  font-weight: 800;
+  line-height: 1;
+}
+.cp-carte__texte .cp-med {
+  font-size: 28px;
+}
+.cp-carte__etat {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+}
+.cp-carte__etat--rond {
+  border: 3px solid var(--track-texte);
+  border-radius: 50%;
+}
+.cp-carte small {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 5px 6px;
+  background: var(--track-asphalte);
+  font-size: 14px;
+  font-weight: 700;
+  text-shadow: none;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  line-height: 1.1;
+}
+.cp-carte--vue {
+  border-color: var(--track-texte);
+  transform: translateY(-4px);
+}
+.cp-carte--en-cours {
+  border-color: var(--track-livree);
+}
+.cp-carte--en-cours.cp-carte--vue {
+  border-color: var(--track-texte);
+  box-shadow: 0 0 0 3px var(--track-livree), 0 4px 0 var(--track-asphalte);
+}
+.cp-carte--verrouille .cp-carte__id {
+  color: var(--track-texte-doux);
+}
+
+.cp-detail {
+  display: grid;
+  gap: 8px;
+  padding: 12px 14px;
+}
+.cp-detail__coupe {
+  margin: 0;
+  overflow: hidden;
+  color: var(--track-texte-doux);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.cp-detail__titre {
+  margin: 0;
+  font-size: 36px;
+  font-style: italic;
+  font-weight: 800;
+  line-height: 1;
+  text-transform: uppercase;
+}
+.cp-detail__id {
+  color: var(--track-livree-texte);
+}
+.cp-temps {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cp-temps__ligne {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: var(--dj-rayon-tuile);
+  background: var(--track-asphalte);
+  font-size: 19px;
+  font-weight: 700;
+}
+.cp-temps__ligne .cp-chiffres {
+  margin-left: auto;
+}
+.cp-temps__ligne--gagnee {
+  color: var(--track-texte-doux);
+}
+.cp-temps__ligne--gagnee .cp-chiffres {
+  text-decoration: line-through;
+}
+.cp-temps__ligne--visee {
+  box-shadow: inset 0 0 0 3px var(--track-livree);
+}
+.cp-temps__ligne em {
+  color: var(--track-livree-texte);
+  font-size: 12px;
+  font-style: normal;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.cp-moi {
+  display: flex;
+  gap: 8px;
+}
+.cp-moi > span {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 6px 8px;
+  border-radius: var(--dj-rayon-tuile);
+  background: var(--track-asphalte);
+}
+.cp-moi small {
+  color: var(--track-texte-doux);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.cp-moi b {
+  font-size: 26px;
+  font-style: italic;
+  font-weight: 800;
+  line-height: 1.1;
+}
+.cp-moi i {
+  color: var(--track-texte-doux);
+  font-size: 12px;
+  font-style: normal;
+}
+.cp-verrou {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: var(--dj-rayon-tuile);
+  background: var(--track-asphalte);
+  color: var(--track-texte-doux);
+  font-size: 19px;
+  font-weight: 700;
+}
+.cp-jouer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 62px;
+  border: 0;
+  border-radius: var(--dj-rayon-tuile);
+  background: var(--track-livree);
+  box-shadow: var(--track-epaisseur-courir);
+  color: var(--track-texte);
+  font-size: 40px;
+  font-style: italic;
+  font-weight: 800;
+  line-height: 1;
+  text-transform: uppercase;
+}
+.cp-jouer small {
+  padding: 3px 8px;
+  border-radius: var(--dj-rayon-tuile);
+  background: var(--track-livree-ombre);
+  font-size: 18px;
+  font-style: normal;
+}
+.cp-jouer:active:not(:disabled) {
+  transform: translateY(2px);
+}
+.cp-jouer:disabled {
+  background: var(--track-coque);
+  box-shadow: 0 4px 0 var(--track-asphalte);
+  color: var(--track-texte-doux);
+  cursor: default;
+}
+/* --- Téléphone en paysage (844 × 390) : tout se resserre ---------------------------------------------------------------------------------------------- */
+@media (max-height: 520px) {
+  .cp-contenu {
+    gap: 6px;
+    padding-top: max(8px, env(safe-area-inset-top));
+    padding-bottom: max(8px, env(safe-area-inset-bottom));
+  }
+  .cp-entete {
+    gap: 10px;
+    padding: 4px 8px;
+    margin-right: 52px;
+  }
+  .cp-retour {
+    width: 44px;
+    height: 44px;
+  }
+  .cp-titre {
+    font-size: 26px;
+  }
+  .cp-voiture b {
+    font-size: 18px;
+  }
+  .cp-voiture small {
+    font-size: 11px;
+  }
+  .cp-voiture span:not(.cp-voiture__barre) {
+    font-size: 13px;
+  }
+  .cp-compte__n {
+    font-size: 18px;
+  }
+  .cp-barre {
+    width: 130px;
+    height: 5px;
+    margin: 3px 0 3px auto;
+  }
+  .cp-compte__meds {
+    font-size: 13px;
+    gap: 8px;
+  }
+  .cp-compte__meds .cp-med {
+    font-size: 13px;
+  }
+  .cp-coupes {
+    gap: 6px;
+  }
+  .cp-coupe {
+    height: 66px;
+  }
+  .cp-coupe__texte {
+    padding: 2px 5px 3px;
+  }
+  .cp-coupe__texte small {
+    font-size: 9px;
+  }
+  .cp-coupe__texte b {
+    font-size: 12px;
+  }
+  .cp-coupe__meds {
+    display: none;
+  }
+  .cp-coupe__verrou {
+    top: 3px;
+    right: 3px;
+    width: 20px;
+    height: 20px;
+  }
+  .cp-annonce {
+    padding: 4px 10px;
+  }
+  .cp-annonce b {
+    font-size: 20px;
+  }
+  .cp-annonce span {
+    font-size: 14px;
+  }
+  .cp-annonce__bouton {
+    font-size: 16px;
+  }
+  .cp-bas {
+    gap: 8px;
+    grid-template-columns: minmax(0, 1fr) minmax(250px, 38%);
+  }
+  .cp-cartes {
+    gap: 5px;
+  }
+  .cp-carte {
+    height: 104px;
+  }
+  .cp-carte__id {
+    font-size: 22px;
+  }
+  .cp-carte__texte .cp-med {
+    font-size: 18px;
+  }
+  .cp-carte small {
+    padding: 2px 3px;
+    font-size: 10px;
+  }
+  .cp-detail {
+    gap: 4px;
+    padding: 6px 10px;
+  }
+  .cp-detail__coupe {
+    display: none;
+  }
+  .cp-detail__titre {
+    font-size: 24px;
+  }
+  .cp-temps {
+    gap: 3px;
+  }
+  .cp-temps__ligne {
+    padding: 2px 6px;
+    font-size: 14px;
+  }
+  .cp-temps__ligne .cp-med {
+    font-size: 12px;
+  }
+  .cp-moi > span {
+    flex-direction: row;
+    align-items: baseline;
+    gap: 6px;
+    padding: 2px 6px;
+  }
+  .cp-moi b {
+    font-size: 17px;
+  }
+  .cp-moi i {
+    display: none;
+  }
+  .cp-verrou {
+    padding: 4px 8px;
+    font-size: 14px;
+  }
+  .cp-jouer {
+    min-height: 46px;
+    font-size: 28px;
+  }
+  .cp-jouer small {
+    font-size: 13px;
+  }
+}
+
+/* --- Portrait : les coupes défilent, les cartes sont plus petites, le panneau dessous ------------------------------------------------------------------- */
+@media (orientation: portrait) and (max-width: 700px) {
+  .cp-contenu {
+    gap: 8px;
+    padding-left: max(10px, env(safe-area-inset-left));
+    padding-right: max(10px, env(safe-area-inset-right));
+    overflow-y: auto;
+  }
+  .cp-entete {
+    flex-wrap: wrap;
+    gap: 6px 10px;
+    margin-right: 52px;
+  }
+  .cp-titre {
+    font-size: 30px;
+  }
+  .cp-voiture {
+    order: 3;
+    flex-basis: 100%;
+    max-width: none;
+    margin: 0;
+  }
+  .cp-compte__n {
+    font-size: 18px;
+  }
+  .cp-barre {
+    width: 110px;
+  }
+  .cp-compte__meds {
+    font-size: 12px;
+    gap: 6px;
+  }
+  .cp-coupes {
+    display: flex;
+    overflow-x: auto;
+    padding-bottom: 6px;
+    scrollbar-width: none;
+  }
+  .cp-coupe {
+    flex: 0 0 118px;
+    height: 84px;
+  }
+  .cp-bas {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    align-items: stretch;
+  }
+  .cp-cartes {
+    gap: 5px;
+  }
+  .cp-carte {
+    height: 98px;
+  }
+  .cp-carte__id {
+    font-size: 22px;
+  }
+  .cp-carte__texte .cp-med {
+    font-size: 18px;
+  }
+  .cp-carte small {
+    padding: 2px 3px;
+    font-size: 10px;
+  }
+  .cp-detail__titre {
+    font-size: 30px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cp-contenu,
+  .cp-annonce,
+  .cp-fond {
+    transition: none;
+  }
+}

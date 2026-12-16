@@ -57,6 +57,18 @@
     "carriere",
     "sousbois"
   ],
+  "nomsThemes": {
+    "fr": {
+      "prairie": "Prairie",
+      "carriere": "Carrière",
+      "sousbois": "Sous-bois"
+    },
+    "en": {
+      "prairie": "Meadow",
+      "carriere": "Quarry",
+      "sousbois": "Woods"
+    }
+  },
   "versions": {
     "sim": "packages/rush-sim/src/constantes.ts:RUSH_SIM_VERSION",
     "generateur": "packages/rush-sim/src/constantes.ts:RUSH_GENERATOR_VERSION"
@@ -195,7 +207,9 @@
   },
   "budget": {
     "lignes": [
-      "rush.jsCss"
+      "rush.jsCss",
+      "rush.rendu",
+      "rush.demande"
     ],
     "aLaDemande": [
       "corps-",
@@ -205,6 +219,14 @@
       "reglages-",
       "retours-",
       "version-"
+    ],
+    "demande": [
+      {
+        "nom": "rendu",
+        "prefixes": [
+          "corps-"
+        ]
+      }
     ]
   },
   "temoin": false

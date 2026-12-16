@@ -7,6 +7,7 @@ export const FICHES_SERVEUR = [
     "etatDepart": "on",
     "premierJour": "2026-10-13",
     "categorie": "jour",
+    "fond": "#1E1B19",
     "classement": {
       "colonnes": [
         {
@@ -63,6 +64,10 @@ export const FICHES_SERVEUR = [
         "sort": "videe"
       },
       {
+        "nom": "campaign_runs",
+        "sort": "videe"
+      },
+      {
         "nom": "salon_runs",
         "sort": "videe"
       },
@@ -102,6 +107,7 @@ export const FICHES_SERVEUR = [
     "etatDepart": "on",
     "premierJour": "2026-10-16",
     "categorie": "jour",
+    "fond": "#FFD23F",
     "classement": {
       "colonnes": [
         {
@@ -169,6 +175,14 @@ export const FICHES_SERVEUR = [
         "sort": "videe"
       },
       {
+        "nom": "jump_campaign_runs",
+        "sort": "videe"
+      },
+      {
+        "nom": "jump_looks",
+        "sort": "videe"
+      },
+      {
         "nom": "jump_levels",
         "sort": "gardee"
       }
@@ -184,6 +198,7 @@ export const FICHES_SERVEUR = [
     "etatDepart": "off",
     "premierJour": "2026-11-02",
     "categorie": "arcade",
+    "fond": "#9ED9BE",
     "classement": {
       "colonnes": [
         {
@@ -270,6 +285,7 @@ export const FICHES_SERVEUR = [
     "etatDepart": "off",
     "premierJour": "2026-11-02",
     "categorie": "jour",
+    "fond": "#F4A6B8",
     "classement": {
       "colonnes": [
         {
@@ -337,6 +353,7 @@ export const FICHES_SERVEUR = [
     "etatDepart": "off",
     "premierJour": "2026-11-02",
     "categorie": "arcade",
+    "fond": "#B8D8F4",
     "classement": {
       "colonnes": [
         {
@@ -409,6 +426,7 @@ export const FICHES_SERVEUR = [
     "etatDepart": "off",
     "premierJour": "2026-11-02",
     "categorie": "arcade",
+    "fond": "#D9C4F0",
     "classement": {
       "colonnes": [
         {
@@ -471,6 +489,7 @@ export const FICHES_SERVEUR = [
     "etatDepart": "off",
     "premierJour": "2026-11-02",
     "categorie": "arcade",
+    "fond": "#F7C59F",
     "classement": {
       "colonnes": [
         {
@@ -528,5 +547,199 @@ export const FICHES_SERVEUR = [
     ],
     "messageOu": "vertige",
     "zoneNouveautes": "vertige"
+  },
+  {
+    "id": "gravity",
+    "code": "gravity",
+    "etatDepart": "off",
+    "premierJour": "2026-11-02",
+    "categorie": "arcade",
+    "fond": "#FFB892",
+    "classement": {
+      "colonnes": [
+        {
+          "nom": "score",
+          "sens": "desc"
+        },
+        {
+          "nom": "ticks",
+          "sens": "asc"
+        },
+        {
+          "nom": "submitted_at",
+          "sens": "asc"
+        },
+        {
+          "nom": "player_id",
+          "sens": "asc"
+        }
+      ],
+      "cumul": false,
+      "unite": "points",
+      "format": "entier"
+    },
+    "medailles": {
+      "methode": "figees-niveau",
+      "bareme": []
+    },
+    "versions": {
+      "sim": "packages/gravity-sim/src/constantes.ts:GRAVITY_SIM_VERSION",
+      "generateur": "packages/gravity-sim/src/constantes.ts:GRAVITY_GENERATOR_VERSION",
+      "medailles": "packages/gravity-sim/src/constantes.ts:GRAVITY_BOT_VERSION"
+    },
+    "jours": {
+      "mode": "fichier-par-jour",
+      "dossier": "apps/gravity/public/jours",
+      "preuveInterditeEnProd": true,
+      "fabrication": {
+        "empreinte": "apps/api/scripts/gravity-empreintes.ts",
+        "figer": {
+          "paquet": "@cdj/gravity-sim",
+          "script": "figer:gravity",
+          "forme": "jours-proteges"
+        },
+        "preparer": {
+          "paquet": "@cdj/gravity-sim",
+          "script": "preparer:gravity",
+          "joursApresBascule": 14,
+          "garde": "packages/gravity-sim/test/jours.test.ts"
+        }
+      }
+    },
+    "rejeu": {
+      "unitesServeur": 1,
+      "maxTicks": 72000,
+      "ticksParUnite": 5000
+    },
+    "tables": [],
+    "tableCommune": "resultats_jeu",
+    "prefixe": "gravity:",
+    "reglagesGardes": [],
+    "messageOu": "gravity",
+    "zoneNouveautes": "gravity"
+  },
+  {
+    "id": "pinball",
+    "code": "pinball",
+    "etatDepart": "off",
+    "premierJour": "2026-11-02",
+    "categorie": "arcade",
+    "fond": "#F6A2D8",
+    "classement": {
+      "colonnes": [
+        {
+          "nom": "score",
+          "sens": "desc"
+        },
+        {
+          "nom": "ticks",
+          "sens": "asc"
+        },
+        {
+          "nom": "submitted_at",
+          "sens": "asc"
+        },
+        {
+          "nom": "player_id",
+          "sens": "asc"
+        }
+      ],
+      "cumul": false,
+      "unite": "points",
+      "format": "entier"
+    },
+    "medailles": {
+      "methode": "figees-niveau",
+      "bareme": []
+    },
+    "versions": {
+      "sim": "packages/pinball-sim/src/constantes.ts:PINBALL_SIM_VERSION",
+      "generateur": "packages/pinball-sim/src/constantes.ts:PINBALL_GENERATOR_VERSION",
+      "medailles": "packages/pinball-sim/src/constantes.ts:PINBALL_BOT_VERSION"
+    },
+    "jours": {
+      "mode": "fichier-par-jour",
+      "dossier": "apps/pinball/public/jours",
+      "preuveInterditeEnProd": true,
+      "fabrication": {
+        "empreinte": "apps/api/scripts/pinball-empreintes.ts",
+        "figer": {
+          "paquet": "@cdj/pinball-sim",
+          "script": "figer:pinball",
+          "forme": "jours-proteges"
+        },
+        "preparer": {
+          "paquet": "@cdj/pinball-sim",
+          "script": "preparer:pinball",
+          "joursApresBascule": 14,
+          "garde": "packages/pinball-sim/test/jours.test.ts"
+        }
+      }
+    },
+    "rejeu": {
+      "unitesServeur": 1,
+      "maxTicks": 540000,
+      "ticksParUnite": 9000
+    },
+    "tables": [],
+    "tableCommune": "resultats_jeu",
+    "prefixe": "pinball:",
+    "reglagesGardes": [],
+    "messageOu": "pinball",
+    "zoneNouveautes": "pinball"
+  },
+  {
+    "id": "pilepoil",
+    "code": "pilepoil",
+    "etatDepart": "off",
+    "premierJour": "2026-11-02",
+    "categorie": "party",
+    "fond": "#F6B3A4",
+    "classement": {
+      "colonnes": [
+        {
+          "nom": "score",
+          "sens": "desc"
+        },
+        {
+          "nom": "piles",
+          "sens": "desc"
+        },
+        {
+          "nom": "submitted_at",
+          "sens": "asc"
+        },
+        {
+          "nom": "player_id",
+          "sens": "asc"
+        }
+      ],
+      "cumul": false,
+      "unite": "points",
+      "format": "entier"
+    },
+    "medailles": {
+      "methode": "pourcentage-diamant",
+      "bareme": [
+        50,
+        30,
+        15
+      ],
+      "plafondDiamant": 20
+    },
+    "versions": {
+      "sim": "packages/pilepoil-sim/src/constantes.ts:PILEPOIL_SIM_VERSION",
+      "generateur": "packages/pilepoil-sim/src/constantes.ts:PILEPOIL_GENERATOR_VERSION"
+    },
+    "rejeu": {
+      "unitesServeur": 1,
+      "maxTicks": 18660
+    },
+    "tables": [],
+    "tableCommune": "resultats_jeu",
+    "prefixe": "pilepoil:",
+    "reglagesGardes": [],
+    "messageOu": "pilepoil",
+    "zoneNouveautes": "pilepoil"
   }
 ] as const;

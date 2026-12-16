@@ -18,7 +18,9 @@
           "apps/api/scripts/history-seed.ts",
           "docs/lots/**",
           "docs/orchestration.md",
-          "apps/api/scripts/track-*.ts"
+          "apps/api/scripts/track-*.ts",
+          "docs/track/**",
+          "docs/regles/web/**"
         ],
         "serveur": [
           "apps/api/src/cdj.ts",
@@ -152,6 +154,9 @@
             "globs": [
               "apps/web/src/salon*.ts",
               "apps/web/src/salon.css",
+              "apps/web/src/lobby.ts",
+              "apps/web/src/lobby.css",
+              "apps/web/src/catalogue.salon.lobby.*.ts",
               "apps/web/src/watch*.ts"
             ]
           },
@@ -226,6 +231,32 @@
               "apps/api/src/salon.ts",
               "apps/api/scripts/measure-salon.ts",
               "apps/api/scripts/history-seed.ts"
+            ]
+          },
+          "track-tutoriel": {
+            "_": "Lot TCG3 : le tutoriel d'arrivée (son circuit, ses consignes, ses textes).",
+            "globs": [
+              "apps/web/src/tutoriel/**",
+              "apps/web/src/catalogue.course.tutoriel.*.ts",
+              "packages/sim/src/tutoriel.ts"
+            ]
+          },
+          "track-campagne": {
+            "_": "Lot TCG4 : la campagne (registre figé, écran, fantômes des médailles, textes).",
+            "globs": [
+              "apps/web/src/campagne/**",
+              "apps/web/src/catalogue.course.campagne.*.ts",
+              "packages/sim/src/campagne.ts",
+              "packages/sim/src/campagne-track.json",
+              "packages/sim/src/campagneCircuit.ts"
+            ]
+          },
+          "track-menu": {
+            "_": "Lot TCG5 : le menu principal de CrazyGames (`?menu`), la règle des déblocages par la campagne, ses textes.",
+            "globs": [
+              "apps/web/src/menu/**",
+              "apps/web/src/catalogue.accueil.menu.*.ts",
+              "packages/sim/src/garageCrazyGames.ts"
             ]
           }
         },
@@ -469,6 +500,40 @@
           "watch.spec.ts": [
             "track-salon",
             "track-sim"
+          ],
+          "tutoriel.spec.ts": [
+            "track-tutoriel",
+            "track-coeur"
+          ],
+          "campagne.spec.ts": [
+            "track-campagne",
+            "track-coeur"
+          ],
+          "campagne-classement.spec.ts": [
+            "track-campagne",
+            "api-track",
+            "api-coeur"
+          ],
+          "campagne-menu.spec.ts": [
+            "track-menu",
+            "track-campagne"
+          ],
+          "lobby.spec.ts": [
+            "track-salon",
+            "track-menu"
+          ],
+          "menu.spec.ts": [
+            "track-menu",
+            "track-campagne",
+            "track-tutoriel",
+            "track-coeur"
+          ],
+          "parcours.spec.ts": [
+            "track-menu",
+            "track-campagne",
+            "track-tutoriel",
+            "track-coeur",
+            "track-voiture"
           ]
         },
         "regression": [
@@ -538,6 +603,9 @@
         "track.steerWheel",
         "track.steerGyro",
         "track.touchReglages",
+        "track.bord",
+        "track.menu",
+        "track.campagne",
         "track.polices"
       ],
       "outilsAdmin": true
@@ -706,6 +774,23 @@
               "apps/api/src/jump*.ts",
               "apps/api/scripts/jump-*.ts"
             ]
+          },
+          "jump-tutoriel": {
+            "globs": [
+              "apps/jump/src/tutoriel/**",
+              "apps/jump/src/catalogue.tutoriel.*.ts"
+            ]
+          },
+          "jump-menu": {
+            "globs": [
+              "apps/jump/src/menu/**",
+              "apps/jump/src/menuOption.ts",
+              "apps/jump/src/catalogue.menu.*.ts",
+              "apps/jump/src/campagne/**",
+              "apps/jump/src/catalogue.campagne.*.ts",
+              "apps/jump/src/apparence/**",
+              "apps/jump/src/catalogue.look.*.ts"
+            ]
           }
         },
         "specs": {
@@ -834,6 +919,32 @@
           "voie-lente.spec.ts": [
             "jump-jour",
             "jump-sim"
+          ],
+          "tutoriel.spec.ts": [
+            "jump-tutoriel",
+            "jump-jour",
+            "jump-ui",
+            "jump-sim"
+          ],
+          "menu.spec.ts": [
+            "jump-menu",
+            "jump-tutoriel",
+            "jump-ui"
+          ],
+          "campagne.spec.ts": [
+            "jump-menu",
+            "jump-ui",
+            "jump-sim"
+          ],
+          "campagne-classement.spec.ts": [
+            "jump-menu",
+            "jump-ui",
+            "jump-sim"
+          ],
+          "look.spec.ts": [
+            "jump-menu",
+            "jump-ui",
+            "jump-sim"
           ]
         },
         "regression": [
@@ -884,7 +995,10 @@
       "budget": [
         "jump.jsCss",
         "jump.anglais",
-        "jump.polices"
+        "jump.polices",
+        "jump.sensations",
+        "jump.tutoriel",
+        "jump.campagne"
       ],
       "outilsAdmin": true
     },
@@ -1078,6 +1192,18 @@
           "ecrans-kit.spec.ts": [
             "cibles-jeu",
             "ui"
+          ],
+          "chargement-partie.spec.ts": [
+            "cibles-jeu",
+            "ui"
+          ],
+          "surimpression.spec.ts": [
+            "cibles-jeu",
+            "ui"
+          ],
+          "fin-et-aide.spec.ts": [
+            "cibles-jeu",
+            "ui"
           ]
         },
         "parts": {
@@ -1086,7 +1212,10 @@
           "nuit": 1
         },
         "regression": [
-          "ecrans-kit.spec.ts"
+          "ecrans-kit.spec.ts",
+          "chargement-partie.spec.ts",
+          "surimpression.spec.ts",
+          "fin-et-aide.spec.ts"
         ]
       },
       "app": "cibles",
@@ -1221,8 +1350,15 @@
           ],
           "musique.spec.ts": [
             "blocks-jeu"
+          ],
+          "plein-ecran.spec.ts": [
+            "blocks-jeu",
+            "ui"
           ]
         },
+        "regression": [
+          "plein-ecran.spec.ts"
+        ],
         "parts": {
           "main": 1,
           "complet": 1,
@@ -1245,7 +1381,8 @@
       },
       "sim": "blocks-sim",
       "budget": [
-        "blocks.jsCss"
+        "blocks.jsCss",
+        "blocks.demande"
       ],
       "budgetALaDemande": [
         "partie-",
@@ -1367,7 +1504,9 @@
       },
       "sim": "rush-sim",
       "budget": [
-        "rush.jsCss"
+        "rush.jsCss",
+        "rush.rendu",
+        "rush.demande"
       ],
       "budgetALaDemande": [
         "corps-",
@@ -1377,6 +1516,14 @@
         "reglages-",
         "retours-",
         "version-"
+      ],
+      "budgetDemande": [
+        {
+          "nom": "rendu",
+          "prefixes": [
+            "corps-"
+          ]
+        }
       ],
       "outilsAdmin": false
     },
@@ -1485,7 +1632,8 @@
       },
       "sim": "vertige-sim",
       "budget": [
-        "vertige.jsCss"
+        "vertige.jsCss",
+        "vertige.demande"
       ],
       "budgetALaDemande": [
         "corps-",
@@ -1502,6 +1650,381 @@
         "galerieJours-",
         "modulesIndex-",
         "essaiTextes-"
+      ],
+      "outilsAdmin": false
+    },
+    {
+      "id": "gravity",
+      "zones": {
+        "jeu": [
+          "apps/gravity/**",
+          "packages/gravity-sim/**",
+          "apps/api/src/gravity*.ts",
+          "apps/api/test/gravity*.test.ts",
+          "apps/api/scripts/gravity-*.ts",
+          "docs/gravity/**"
+        ],
+        "serveur": [
+          "apps/api/src/gravity*.ts",
+          "apps/api/test/gravity*.test.ts",
+          "apps/api/scripts/gravity-*.ts"
+        ]
+      },
+      "e2e": {
+        "dossier": "apps/gravity/e2e",
+        "suite": "gravity",
+        "fumee": [
+          "determinisme.spec.ts",
+          "partie.spec.ts",
+          "poids.spec.ts"
+        ],
+        "zones": {
+          "gravity-sim": {
+            "globs": [
+              "packages/gravity-sim/**"
+            ]
+          },
+          "gravity-jeu": {
+            "globs": [
+              "apps/gravity/index.html",
+              "apps/gravity/vite.config.ts",
+              "apps/gravity/verify.html",
+              "apps/gravity/src/*"
+            ]
+          },
+          "api-gravity": {
+            "globs": [
+              "apps/api/src/gravity*.ts",
+              "apps/api/scripts/gravity-*.ts"
+            ]
+          }
+        },
+        "specs": {
+          "determinisme.spec.ts": [
+            "gravity-sim",
+            "gravity-jeu",
+            "core-clock"
+          ],
+          "partie.spec.ts": [
+            "gravity-sim",
+            "gravity-jeu",
+            "ui"
+          ],
+          "classement.spec.ts": [
+            "gravity-sim",
+            "gravity-jeu",
+            "api-gravity",
+            "api-jeux"
+          ],
+          "poids.spec.ts": [
+            "gravity-jeu",
+            "ui"
+          ],
+          "ecrans-kit.spec.ts": [
+            "gravity-jeu",
+            "ui"
+          ],
+          "essais.spec.ts": [
+            "gravity-sim",
+            "gravity-jeu"
+          ]
+        },
+        "parts": {
+          "main": 1,
+          "complet": 1,
+          "nuit": 1
+        },
+        "regression": [
+          "ecrans-kit.spec.ts"
+        ]
+      },
+      "app": "gravity",
+      "jours": {
+        "dossier": "apps/gravity/public/jours",
+        "registre": null,
+        "preuveInterditeEnProd": true,
+        "fabrication": {
+          "empreinte": "apps/api/scripts/gravity-empreintes.ts",
+          "figer": {
+            "paquet": "@cdj/gravity-sim",
+            "script": "figer:gravity",
+            "forme": "jours-proteges"
+          },
+          "preparer": {
+            "paquet": "@cdj/gravity-sim",
+            "script": "preparer:gravity",
+            "joursApresBascule": 14,
+            "garde": "packages/gravity-sim/test/jours.test.ts"
+          }
+        }
+      },
+      "sim": "gravity-sim",
+      "budget": [
+        "gravity.jsCss",
+        "gravity.demande"
+      ],
+      "budgetALaDemande": [
+        "partie-",
+        "scene-",
+        "panneau-",
+        "couleurs-",
+        "generateur-",
+        "classement-",
+        "reglages-",
+        "retours-",
+        "version-",
+        "niveau-",
+        "rediffusion-"
+      ],
+      "outilsAdmin": false
+    },
+    {
+      "id": "pinball",
+      "zones": {
+        "jeu": [
+          "apps/pinball/**",
+          "packages/pinball-sim/**",
+          "apps/api/src/pinball*.ts",
+          "apps/api/test/pinball*.test.ts",
+          "apps/api/scripts/pinball-*.ts",
+          "docs/pinball/**"
+        ],
+        "serveur": [
+          "apps/api/src/pinball*.ts",
+          "apps/api/test/pinball*.test.ts",
+          "apps/api/scripts/pinball-*.ts"
+        ]
+      },
+      "e2e": {
+        "dossier": "apps/pinball/e2e",
+        "suite": "pinball",
+        "fumee": [
+          "determinisme.spec.ts",
+          "partie.spec.ts",
+          "poids.spec.ts"
+        ],
+        "zones": {
+          "pinball-sim": {
+            "globs": [
+              "packages/pinball-sim/**"
+            ]
+          },
+          "pinball-jeu": {
+            "globs": [
+              "apps/pinball/index.html",
+              "apps/pinball/vite.config.ts",
+              "apps/pinball/verify.html",
+              "apps/pinball/src/*"
+            ]
+          },
+          "api-pinball": {
+            "globs": [
+              "apps/api/src/pinball*.ts",
+              "apps/api/scripts/pinball-*.ts"
+            ]
+          }
+        },
+        "specs": {
+          "determinisme.spec.ts": [
+            "pinball-sim",
+            "pinball-jeu",
+            "core-clock"
+          ],
+          "partie.spec.ts": [
+            "pinball-sim",
+            "pinball-jeu",
+            "ui"
+          ],
+          "classement.spec.ts": [
+            "pinball-sim",
+            "pinball-jeu",
+            "api-pinball",
+            "api-jeux"
+          ],
+          "poids.spec.ts": [
+            "pinball-jeu",
+            "ui"
+          ],
+          "ecrans-kit.spec.ts": [
+            "pinball-jeu",
+            "ui"
+          ],
+          "rendu.spec.ts": [
+            "pinball-sim",
+            "pinball-jeu"
+          ],
+          "themes.spec.ts": [
+            "pinball-sim",
+            "pinball-jeu"
+          ],
+          "essais.spec.ts": [
+            "pinball-sim",
+            "pinball-jeu"
+          ],
+          "hud.spec.ts": [
+            "pinball-sim",
+            "pinball-jeu"
+          ],
+          "hud-cadrage.spec.ts": [
+            "pinball-sim",
+            "pinball-jeu"
+          ]
+        },
+        "parts": {
+          "main": 1,
+          "complet": 1,
+          "nuit": 1
+        },
+        "regression": [
+          "ecrans-kit.spec.ts",
+          "hud-cadrage.spec.ts"
+        ]
+      },
+      "app": "pinball",
+      "jours": {
+        "dossier": "apps/pinball/public/jours",
+        "registre": null,
+        "preuveInterditeEnProd": true,
+        "fabrication": {
+          "empreinte": "apps/api/scripts/pinball-empreintes.ts",
+          "figer": {
+            "paquet": "@cdj/pinball-sim",
+            "script": "figer:pinball",
+            "forme": "jours-proteges"
+          },
+          "preparer": {
+            "paquet": "@cdj/pinball-sim",
+            "script": "preparer:pinball",
+            "joursApresBascule": 14,
+            "garde": "packages/pinball-sim/test/jours.test.ts"
+          }
+        }
+      },
+      "sim": "pinball-sim",
+      "budget": [
+        "pinball.jsCss",
+        "pinball.rendu",
+        "pinball.demande"
+      ],
+      "budgetALaDemande": [
+        "partie-",
+        "classement-",
+        "reglages-",
+        "retours-",
+        "version-",
+        "niveau-",
+        "scene-",
+        "corps-",
+        "dessin-",
+        "panneau-",
+        "rediffusion-"
+      ],
+      "budgetDemande": [
+        {
+          "nom": "rendu",
+          "prefixes": [
+            "corps-",
+            "dessin-"
+          ]
+        }
+      ],
+      "outilsAdmin": false
+    },
+    {
+      "id": "pilepoil",
+      "zones": {
+        "jeu": [
+          "apps/pilepoil/**",
+          "packages/pilepoil-sim/**",
+          "apps/api/src/pilepoil*.ts",
+          "apps/api/test/pilepoil*.test.ts",
+          "apps/api/scripts/pilepoil-*.ts",
+          "docs/pilepoil/**"
+        ],
+        "serveur": [
+          "apps/api/src/pilepoil*.ts",
+          "apps/api/test/pilepoil*.test.ts",
+          "apps/api/scripts/pilepoil-*.ts"
+        ]
+      },
+      "e2e": {
+        "dossier": "apps/pilepoil/e2e",
+        "suite": "pilepoil",
+        "fumee": [
+          "determinisme.spec.ts",
+          "partie.spec.ts",
+          "poids.spec.ts"
+        ],
+        "zones": {
+          "pilepoil-sim": {
+            "globs": [
+              "packages/pilepoil-sim/**"
+            ]
+          },
+          "pilepoil-jeu": {
+            "globs": [
+              "apps/pilepoil/index.html",
+              "apps/pilepoil/vite.config.ts",
+              "apps/pilepoil/verify.html",
+              "apps/pilepoil/src/*"
+            ]
+          },
+          "api-pilepoil": {
+            "globs": [
+              "apps/api/src/pilepoil*.ts",
+              "apps/api/scripts/pilepoil-*.ts"
+            ]
+          }
+        },
+        "specs": {
+          "determinisme.spec.ts": [
+            "pilepoil-sim",
+            "pilepoil-jeu",
+            "core-clock"
+          ],
+          "partie.spec.ts": [
+            "pilepoil-sim",
+            "pilepoil-jeu",
+            "ui"
+          ],
+          "classement.spec.ts": [
+            "pilepoil-sim",
+            "pilepoil-jeu",
+            "api-pilepoil",
+            "api-jeux"
+          ],
+          "poids.spec.ts": [
+            "pilepoil-jeu",
+            "ui"
+          ],
+          "ecrans-kit.spec.ts": [
+            "pilepoil-jeu",
+            "ui"
+          ]
+        },
+        "parts": {
+          "main": 1,
+          "complet": 1,
+          "nuit": 1
+        },
+        "regression": [
+          "ecrans-kit.spec.ts"
+        ]
+      },
+      "app": "pilepoil",
+      "sim": "pilepoil-sim",
+      "budget": [
+        "pilepoil.jsCss",
+        "pilepoil.demande"
+      ],
+      "budgetALaDemande": [
+        "partie-",
+        "classement-",
+        "reglages-",
+        "retours-",
+        "version-",
+        "scene-",
+        "tune-"
       ],
       "outilsAdmin": false
     }

@@ -1,5 +1,4 @@
 import { apiBase, DEMO_BASE, LeaderboardApi, type LeaderboardSource } from "./api";
-import { DemoApi, rankAmong } from "./demo";
 import { getPlayerId } from "./identity";
 import type { ArchiveDay, ArchiveExtras } from "./archive";
 
@@ -15,6 +14,7 @@ export async function loadArchiveExtras(days: ArchiveDay[], base = apiBase()): P
   const extras: ArchiveExtras = { meta: new Map(), ranks: new Map() };
   const played = days.filter((d) => d.best);
   if (base === DEMO_BASE) {
+    const { DemoApi, rankAmong } = await import("./demo"); // le client de démonstration, à la demande (hors du premier chargement)
     const demo = new DemoApi();
     const index = await demo.loadIndex();
     if (!index.ok) return null;

@@ -41,7 +41,7 @@ test("le spectateur n'envoie aucun identifiant et n'est pas compté ; un joueur 
   // Contrôle : le même chargement sans `watch` est un joueur, et le compte monte.
   const base = await players();
   const player = await (await newClockedContext(browser)).newPage();
-  await player.goto(`/?mode=salon&api=${encodeURIComponent(API)}&debug`);
+  await player.goto(`/?mode=salon&api=${encodeURIComponent(API)}&sansRobots&debug`);
   await player.waitForFunction(() => window.__cdj?.salon?.trackId, undefined, { timeout: 60_000 });
   await expect.poll(players, { timeout: 30_000 }).toBeGreaterThanOrEqual(base + 1); // le joueur ordinaire est compté (un état, plus 1,5 s d'attente)
 });

@@ -3,7 +3,7 @@ import { FIGURE_NAMES, THEME_NAMES } from "@cdj/sim";
 // Page /admin : construit l'adresse du jeu à partir de choix de test. Logique pure (testée par Vitest) ; le DOM est dans
 // `admin.ts`. Rien de tout cela ne touche à la simulation : ce ne sont que les paramètres d'adresse que le jeu connaît déjà.
 
-export type Scenario = "jour" | "essai" | "pilotage" | "surfaces" | "largeurs" | "vitesse" | "glace" | "relief" | "cuves" | "air" | "bas-cotes" | "herbe" | "figures" | "sauts" | "blocs" | "figure" | "plat";
+export type Scenario = "jour" | "essai" | "pilotage" | "surfaces" | "largeurs" | "vitesse" | "glace" | "relief" | "cuves" | "air" | "bas-cotes" | "herbe" | "techniques" | "figures" | "sauts" | "blocs" | "figure" | "plat" | "tutoriel" | "campagne";
 
 /** Lot 46 : les scènes que la page d'admin propose (`?reglages=`) : le palier 3 (ordinateur), le palier 2 et le groupe « vie et ciel » (téléphone récent) ; lot 45 : les paliers 1 et 2 seuls. */
 export const SCENES_ADMIN = ["3", "2+vie+ciel", "3-ombres", "3-post", "1", "2"] as const;
@@ -29,6 +29,8 @@ export interface AdminState {
   tune: boolean;
   /** Outils de test (`debug`). */
   debug: boolean;
+  /** Lot TCG1 : le panneau de dosage des sensations de course (`debug` + `fx`). */
+  fxPanneau: boolean;
   demo: boolean;
   fxOff: boolean;
   quality: "" | "0" | "1" | "2";
@@ -57,6 +59,12 @@ export interface AdminState {
   home: boolean;
   /** Montre l'aide « Comment jouer » même avec `debug` (`?howto=1`, lot 29). */
   howto: boolean;
+  /** Lot TCG5 : le menu principal de CrazyGames (`?menu`) à la place de l'accueil, et ses déblocages par la campagne. */
+  menu: boolean;
+  /** Lot TCG6 : le Live Lobby de CrazyGames (`?robots`) : des robots complètent la piste du Salon et l'écran prend l'habillage de Daily Track. */
+  robots: boolean;
+  /** Lot T-SR : `?sansRobots` coupe les robots du Salon (sur Du Jour ils roulent toujours) : les essais qui comptent les vrais joueurs. Hors production seulement. */
+  sansRobots: boolean;
   /** Le Salon (`?mode=salon`, lot 26) : un circuit toutes les 10 minutes ; avec `api=demo` ou une API. Remplace le circuit du jour. */
   salon: boolean;
   /** Revoir le meilleur tour (`?watch=best`, lot 27b) : mode spectateur sur le circuit du jour ou, avec le Salon, la session en cours. */
@@ -92,6 +100,7 @@ export const DEFAULT_ADMIN: Readonly<AdminState> = Object.freeze({
   figureMirror: false,
   tune: false,
   debug: false,
+  fxPanneau: false,
   demo: false,
   fxOff: false,
   quality: "",
@@ -109,6 +118,9 @@ export const DEFAULT_ADMIN: Readonly<AdminState> = Object.freeze({
   zones: false,
   home: false,
   howto: false,
+  menu: false,
+  robots: false,
+  sansRobots: false,
   salon: false,
   watch: false,
   salonMinutes: "",
@@ -124,7 +136,9 @@ export const DEFAULT_ADMIN: Readonly<AdminState> = Object.freeze({
 export function buildQuery(s: Readonly<AdminState>): string {
   if (s.banc) return "banc"; // lot 50 : le banc prend la page (le jeu ne démarre pas)
   const p = new URLSearchParams();
-  if (s.scenario !== "jour") p.set("scenario", s.scenario);
+  if (s.scenario === "tutoriel") p.set("tutoriel", ""); // lot TCG3 : le tutoriel d'arrivée (`?tutoriel`)
+  else if (s.scenario === "campagne") p.set("campagne", ""); // lot TCG4 : la campagne (`?campagne`), cachée sur Du Jour
+  else if (s.scenario !== "jour") p.set("scenario", s.scenario);
   if (s.watch) p.set("watch", "best");
   if (s.salon) {
     // Le Salon remplace le circuit du jour : ni date, ni thème, ni variante.
@@ -141,9 +155,10 @@ export function buildQuery(s: Readonly<AdminState>): string {
     if (s.figureMirror) p.set("m", "1");
   }
   // `tune` et `timescale` ne marchent qu'avec `debug` : on le sous-entend.
-  const debug = s.debug || s.tune || s.timescale !== "";
+  const debug = s.debug || s.tune || s.fxPanneau || s.timescale !== "";
   if (debug) p.set("debug", "");
   if (s.tune) p.set("tune", "");
+  if (s.fxPanneau && !s.fxOff) p.set("fx", "");
   if (s.timescale !== "") p.set("timescale", s.timescale);
   if (s.demo) p.set("demo", "");
   if (s.fxOff) p.set("fx", "off");
@@ -163,6 +178,9 @@ export function buildQuery(s: Readonly<AdminState>): string {
   if (s.zones) p.set("zones", "1");
   if (s.home) p.set("home", "1");
   if (s.howto) p.set("howto", "1");
+  if (s.menu) p.set("menu", ""); // lot TCG5
+  if (s.robots) p.set("robots", ""); // lot TCG6
+  if (s.sansRobots) p.set("sansRobots", ""); // lot T-SR
   if (s.voiture !== "") {
     p.set("voiture", s.voiture);
     if (s.couleur !== "") p.set("couleur", s.couleur);
@@ -185,10 +203,10 @@ export function parseAdmin(raw: string | null): AdminState {
   if (!raw) return s;
   try {
     const o = JSON.parse(raw) as Partial<Record<keyof AdminState, unknown>>;
-    if (o.scenario === "jour" || o.scenario === "essai" || o.scenario === "pilotage" || o.scenario === "surfaces" || o.scenario === "largeurs" || o.scenario === "vitesse" || o.scenario === "glace" || o.scenario === "relief" || o.scenario === "cuves" || o.scenario === "air" || o.scenario === "bas-cotes" || o.scenario === "herbe" || o.scenario === "figures" || o.scenario === "sauts" || o.scenario === "blocs" || o.scenario === "figure" || o.scenario === "plat") s.scenario = o.scenario;
+    if (o.scenario === "jour" || o.scenario === "essai" || o.scenario === "pilotage" || o.scenario === "surfaces" || o.scenario === "largeurs" || o.scenario === "vitesse" || o.scenario === "glace" || o.scenario === "relief" || o.scenario === "cuves" || o.scenario === "air" || o.scenario === "bas-cotes" || o.scenario === "herbe" || o.scenario === "techniques" || o.scenario === "figures" || o.scenario === "sauts" || o.scenario === "blocs" || o.scenario === "figure" || o.scenario === "plat" || o.scenario === "tutoriel" || o.scenario === "campagne") s.scenario = o.scenario;
     if (typeof o.date === "string" && /^(\d{4}-\d{2}-\d{2})?$/.test(o.date)) s.date = o.date;
     if (typeof o.theme === "string" && (["", ...THEME_NAMES] as readonly string[]).includes(o.theme)) s.theme = o.theme;
-    for (const k of ["tune", "debug", "demo", "fxOff", "shakeOff", "ghostOff", "palierExistant", "banc", "zones", "home", "howto", "salon", "watch"] as const) if (typeof o[k] === "boolean") s[k] = o[k] as boolean;
+    for (const k of ["tune", "debug", "fxPanneau", "demo", "fxOff", "shakeOff", "ghostOff", "palierExistant", "banc", "zones", "home", "howto", "menu", "robots", "sansRobots", "salon", "watch"] as const) if (typeof o[k] === "boolean") s[k] = o[k] as boolean;
     if (o.quality === "" || o.quality === "0" || o.quality === "1" || o.quality === "2") s.quality = o.quality;
     if (o.scene === "" || (SCENES_ADMIN as readonly unknown[]).includes(o.scene)) s.scene = o.scene as AdminState["scene"];
     if (typeof o.essaiQualite === "string" && (o.essaiQualite === "" || o.essaiQualite in ESSAIS_QUALITE)) s.essaiQualite = o.essaiQualite;
@@ -220,6 +238,10 @@ export function gameKeys(keys: string[]): string[] {
 }
 
 export const PRESETS: { label: string; hint: string; state: Partial<AdminState> }[] = [
+  { label: "Live Lobby de CrazyGames, sessions de 2 minutes", hint: "lot TCG6 : le Salon avec robots et l'habillage de Daily Track (?robots) ; la démonstration joue le serveur, sans joueur fictif (?mode=salon&robots&salonMinutes=2)", state: { salon: true, robots: true, salonMinutes: "2", menu: true } },
+  { label: "Menu de CrazyGames", hint: "lot TCG5 : le menu à grandes tuiles (?menu) à la place de l'accueil, la GT au départ, les voitures gagnées dans la campagne ; ajoute « tutoriel » pour le parcours complet", state: { scenario: "jour", menu: true, home: true } },
+  { label: "Campagne", hint: "lot TCG4 : 8 coupes de 5 circuits figés (?campagne), fantômes des médailles, « Dépassé ! » ; rien n'est envoyé ; ajoute debug et « ouverte » à la main pour tout ouvrir", state: { scenario: "campagne" } },
+  { label: "Tutoriel d'arrivée", hint: "lot TCG3 : le petit circuit guidé (?tutoriel), une consigne à la fois, jamais classé ; « Passer le tutoriel » (touche K, bouton B) ; ajoute le téléphone avec ?touch=1", state: { scenario: "tutoriel" } },
   { label: "Réglage de la voiture", hint: "circuit de pilotage + panneau de réglages", state: { scenario: "pilotage", tune: true } },
   { label: "Revêtements et blocs", hint: "terre, glace, herbe, turbo, relevés, plaque", state: { scenario: "surfaces" } },
   { label: "Largeurs de route", hint: "14, 20 et 26 m, transitions, courbe ample, S large, rétrécissement avant un virage", state: { scenario: "largeurs" } },
@@ -232,12 +254,14 @@ export const PRESETS: { label: string; hint: string; state: Partial<AdminState> 
   { label: "Blocs plus complexes", hint: "lot 58 : blocs à effet, route bombée, virage relevé à 45°, gué (chacun seul : ?scenario=bloc-<nom>)", state: { scenario: "blocs" } },
   { label: "Une figure en boucle", hint: "la figure choisie, cinq droites de lancement, point de contrôle juste avant (touche R pour recommencer)", state: { scenario: "figure" } },
   { label: "Bas-côtés et vibreurs", hint: "un virage par bas-côté (herbe, terre et gravier, neige poudreuse, vide), des vibreurs, une portion bosselée, un serré à couper", state: { scenario: "bas-cotes" } },
+  { label: "Séquences techniques", hint: "lot TC1 : chicane serrée, épingles enchaînées, dévers et contre-virage, virages en pente, rétrécissement, revêtement qui change, petit saut de placement", state: { scenario: "techniques" } },
   { label: "Herbe de course", hint: "lot 48 : ligne droite d'herbe, virages amples et serrés en herbe, transitions herbe-route (décor de la Campagne)", state: { scenario: "herbe" } },
   { label: "Cuves et murs", hint: "cuve droite, mur latéral, virage en cuve à pleine vitesse, puis le même virage abordé trop lentement", state: { scenario: "cuves" } },
   { label: "Démo automatique", hint: "le pilote roule seul, tous les effets", state: { scenario: "surfaces", demo: true } },
   { label: "Tremplin et sauts", hint: "circuit d'essai", state: { scenario: "essai" } },
   { label: "Le Salon (démonstration)", hint: "un circuit toutes les 10 minutes, joueurs fictifs, fantômes, classement de session, podium (?mode=salon&api=demo)", state: { api: "demo", salon: true } },
   { label: "Le Salon, sessions de 2 minutes", hint: "pour voir une bascule de circuit en deux minutes (?salonMinutes=2)", state: { api: "demo", salon: true, salonMinutes: "2" } },
+  { label: "Le Salon avec robots, sessions de 2 minutes", hint: "lot T-SR : sans joueur fictif, quatre ou cinq robots marqués roulent avec toi (?mode=salon&salonMinutes=2, la démonstration sert le serveur)", state: { salon: true, salonMinutes: "2" } },
   { label: "Revoir le meilleur tour (démonstration)", hint: "un jour passé du jeu de données de démonstration, en spectateur (?api=demo&day=2026-09-30&watch=best)", state: { api: "demo", date: "2026-09-30", watch: true } },
   { label: "Accueil (démonstration)", hint: "l'écran d'accueil du jeu, classement et Salon de démonstration (?api=demo) ; ajoute le téléphone avec ?touch=1", state: { api: "demo" } },
   { label: "Accueil avec les outils de test", hint: "l'accueil forcé (?home=1) malgré debug : pour tester le parcours accueil → course", state: { api: "demo", home: true, debug: true } },

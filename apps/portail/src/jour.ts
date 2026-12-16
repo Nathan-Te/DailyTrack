@@ -37,7 +37,7 @@ export interface JeuDuJour {
    */
   compte?: boolean;
   /** Lot A3 : `arcade` quand le jeu est d'arcade aujourd'hui (niveau du jour et classement, hors journée et hors cumul) ; absent : un jeu du jour. */
-  categorie?: "arcade";
+  categorie?: "arcade" | "party";
   /** Lot P : présent seulement sur un aperçu de PR, pour un jeu pas encore `on` : le badge « Brouillon ». */
   brouillon?: boolean;
   /** Lot F1 : présent (et vrai) pendant les 7 jours qui suivent l'ouverture du jeu : la pastille « Nouveau ». */
@@ -143,6 +143,8 @@ export interface Jour {
   maintenant: string;
   prochainJour: string;
   jeux: JeuDuJour[];
+  /** Lot PA1b : le tour de rôle des jeux Party — le dossier du jeu Party du jour (`null` : aucun) et la prochaine date (`AAAA-MM-JJ`) de chaque jeu Party en lice. Absent tant que le serveur n'a aucun jeu Party. */
+  party?: { jeu: string | null; prochains: Record<string, string> };
   joueur?: JoueurDuJour;
   /** Lot N2 : la dernière nouveauté publiée (`null` : aucune, la ligne n'apparaît pas) et le message en direct (`null` : aucun) — dans la même réponse, jamais une requête de plus. */
   nouveaute?: NouveauteAccueil | null;

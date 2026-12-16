@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Daily Jump — le menu et la campagne (maquettes, lot MQ1)</title>
+<style>
+@font-face { font-family: "Lilita"; font-weight: 400; src: url(@@police:lilita-one-latin-400-normal@@) format("woff2"); }
+@font-face { font-family: "Archivo"; font-weight: 400; src: url(@@police:archivo-latin-400-normal@@) format("woff2"); }
+@font-face { font-family: "Archivo"; font-weight: 700; src: url(@@police:archivo-latin-700-normal@@) format("woff2"); }
+:root {
+  --jaune: #FFD23F; --jaune-ombre: #B8901C; --encre: #2A1E16; --papier: #FFF6E0; --moutarde: #E8B23A; --terre: #7A4E1E;
+  --nuit: #141026; --nuit2: #1E1838; --neon-cyan: #3FE0FF; --neon-mauve: #C77DFF; --neon-rose: #FF4FA3; --doux: #CFC6E6; --pale: #8D86A8;
+  --diamant: #4FC3DC; --or: #D9A21B; --argent: #A7A9AC; --bronze: #C07A42; --danger: #D7263D;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: #0D0B18; color: var(--papier); font-family: "Archivo", system-ui, sans-serif; }
+
+/* ---------- La barre de la maquette ---------- */
+.barre { position: sticky; top: 0; z-index: 50; display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; padding: 10px 16px; background: #0B0A14ee; border-bottom: 2px solid var(--jaune); }
+.barre h1 { margin: 0 10px 0 0; font: 400 22px/1 "Lilita"; color: var(--jaune); }
+.barre h1 small { display: block; font: 700 11px/1.3 "Archivo"; color: var(--doux); letter-spacing: .04em; text-transform: uppercase; }
+.groupe { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; }
+.groupe > span { font: 700 11px "Archivo"; color: var(--doux); text-transform: uppercase; margin-right: 4px; }
+.barre button { border: 0; color: var(--papier); background: #2A2444; padding: 6px 10px; border-radius: 6px; font: 400 15px "Lilita"; cursor: pointer; }
+.barre button[aria-pressed="true"] { background: var(--jaune); color: var(--encre); }
+main { padding: 18px 16px 60px; }
+.ecran-bloc { margin: 0 auto 40px; max-width: 1500px; }
+.ecran-bloc > h2 { font: 400 26px/1.15 "Lilita"; margin: 0 0 6px; }
+.ecran-bloc > h2 b { color: var(--jaune); margin-right: 8px; font-weight: 400; }
+.cadres { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start; }
+.cadre-legende { font: 700 12px "Archivo"; color: var(--doux); margin: 0 0 4px; text-transform: uppercase; letter-spacing: .05em; }
+.boite { overflow: hidden; border-radius: 14px; box-shadow: 0 0 0 3px #27213f, 0 10px 30px #0008; }
+.notes { margin: 12px 0 0; padding: 12px 16px; background: #17142a; border-left: 4px solid var(--jaune); border-radius: 8px; font: 400 14.5px/1.5 "Archivo"; color: var(--doux); max-width: 1440px; }
+.notes b { color: var(--papier); } .notes ul { margin: 4px 0 0; padding-left: 18px; } .notes .neuf { color: var(--jaune); } .notes .existe { color: #7BE38F; }
+.notes table { border-collapse: collapse; margin: 6px 0; font-size: 13.5px; } .notes td, .notes th { border: 1px solid #2f2950; padding: 3px 8px; text-align: right; } .notes th { color: var(--papier); } .notes td:first-child, .notes th:first-child { text-align: left; }
+body.capture .barre, body.capture .notes, body.capture .cadre-legende, body.capture .ecran-bloc > h2 { display: none; }
+body.capture main { padding: 0; } body.capture .boite { border-radius: 0; box-shadow: none; }
+
+/* ---------- Le cadre d'un écran ---------- */
+.frame { position: relative; overflow: hidden; width: 1440px; height: 900px; font-size: 16px; background: var(--nuit); user-select: none; transform-origin: 0 0; }
+.frame.tel { width: 844px; height: 390px; font-size: 8.4px; }
+.fond { position: absolute; inset: -2%; background: center / cover no-repeat; transition: transform .7s cubic-bezier(.45,0,.2,1), filter .6s; }
+.fond-neon { background-image: url(@@img:niveau-neon@@); } .fond-foret { background-image: url(@@img:niveau-foret@@); } .fond-usine { background-image: url(@@img:niveau-usine@@); }
+.fond-glace { background-image: url(@@img:niveau-glace@@); } .fond-nuit { background-image: url(@@img:niveau-nuit@@); }
+.frame .fond.flou { filter: blur(2px) brightness(.55) saturate(1.2); }
+.rayures { position: absolute; inset: 0; background: repeating-linear-gradient(135deg, #0d0b1800 0 14px, #0d0b1833 14px 28px); pointer-events: none; }
+.lueur { position: absolute; inset: 0; background: radial-gradient(ellipse 38% 46% at 50% 56%, #FFD23F22, transparent 70%), radial-gradient(ellipse 60% 70% at 50% 120%, #C77DFF33, transparent 70%); pointer-events: none; }
+
+/* Le personnage (dessiné comme celui du jeu : bloc jaune, deux yeux, deux pieds) */
+.perso { position: absolute; width: 11em; height: 11em; transition: left .7s cubic-bezier(.45,0,.2,1), top .7s cubic-bezier(.45,0,.2,1), width .7s, height .7s, opacity .2s .65s; }
+.perso svg { width: 100%; height: 100%; overflow: visible; }
+.perso .corps { animation: respire 2.4s ease-in-out infinite; transform-origin: 50% 100%; }
+@keyframes respire { 50% { transform: scaleY(.96) scaleX(1.03); } }
+.perso .yeux { animation: cligne 4.2s infinite; transform-origin: 50% 40%; }
+@keyframes cligne { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(.1); } }
+.perso.saute .corps { animation: saut .8s cubic-bezier(.3,0,.3,1); }
+@keyframes saut { 0% { transform: translateY(0) scaleY(.85); } 30% { transform: translateY(-55%) scaleY(1.1); } 60% { transform: translateY(-62%); } 100% { transform: translateY(0); } }
+.socle { position: absolute; height: 2.2em; border-radius: .3em; background: linear-gradient(#3b2f6b, #251d48); box-shadow: 0 0 0 .2em #C77DFF66, 0 0 2.4em #C77DFF88, inset 0 .25em 0 #6d5bd0; transition: left .7s cubic-bezier(.45,0,.2,1), top .7s, width .7s; }
+.perso-aide { position: absolute; transform: translateX(-50%); text-align: center; font: 400 2.2em/1 "Lilita"; color: var(--papier); text-shadow: 0 .08em 0 var(--encre); transition: opacity .3s; white-space: nowrap; }
+.perso-aide small { display: block; font: 700 .42em "Archivo"; color: var(--doux); text-shadow: none; letter-spacing: .04em; }
+
+/* Médailles */
+.med { --c: var(--or); display: inline-block; flex: 0 0 auto; width: 1.3em; height: 1.3em; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff9 0 14%, transparent 15%), var(--c); box-shadow: inset 0 -.12em 0 #0004, 0 0 0 .1em var(--encre); vertical-align: -.25em; }
+.med.b { --c: var(--bronze); } .med.a { --c: var(--argent); } .med.o { --c: var(--or); }
+.med.x { border-radius: .15em; transform: rotate(45deg) scale(.86); --c: var(--diamant); background: linear-gradient(135deg, #fff 0 18%, transparent 19%), var(--c); }
+.med.vide { background: #0003; box-shadow: inset 0 0 0 .12em #fff4; }
+.cadenas { display: inline-block; width: 1.1em; height: 1.1em; vertical-align: -.15em; }
+
+/* ---------- Le menu de Jump ---------- */
+.titre { position: absolute; left: 2.2%; top: 3%; font: 400 6.6em/.82 "Lilita"; color: var(--jaune); text-shadow: .045em .045em 0 var(--encre), .09em .09em 0 #C77DFF99; transition: transform .45s cubic-bezier(.5,0,.2,1), opacity .35s; }
+.titre small { display: block; font-size: .45em; color: var(--papier); letter-spacing: .04em; }
+.tuile { position: absolute; display: flex; align-items: center; gap: 1em; padding: .9em 1.1em; border-radius: .6em; background: #1E1838e8; border: .16em solid #ffffff22; box-shadow: 0 .3em 0 #0008; transition: transform .45s cubic-bezier(.5,0,.2,1), opacity .35s; }
+.tuile .ic { flex: 0 0 3.1em; height: 3.1em; border-radius: .5em; display: grid; place-items: center; background: #ffffff14; font-size: 1.05em; }
+.tuile h3 { margin: 0; font: 400 2em/1 "Lilita"; }
+.tuile p { margin: .25em 0 0; font: 700 1em "Archivo"; color: var(--doux); }
+.tuile .fl { margin-left: auto; font: 400 1.8em "Lilita"; opacity: .7; }
+.tuile.grande { background: var(--jaune); color: var(--encre); border-color: var(--encre); box-shadow: 0 .35em 0 var(--jaune-ombre), 0 0 2.2em #FFD23F55; }
+.tuile.grande p { color: var(--encre); } .tuile.grande .ic { background: #2A1E1618; } .tuile.grande h3 { font-size: 2.6em; }
+.tuile .prog { height: .45em; border-radius: 99em; background: #2A1E1633; margin-top: .45em; width: 24em; overflow: hidden; } .tuile .prog i { display: block; height: 100%; width: 32%; background: var(--encre); }
+.tuile.t-campagne { left: 2.2%; top: 38%; width: 34%; } .tuile.t-jour { left: 2.2%; top: 53%; width: 34%; }
+.tuile.t-jour { border-color: var(--neon-cyan); box-shadow: 0 .3em 0 #0008, 0 0 1.2em #3FE0FF44; }
+.tuile.t-carnage { right: 2.2%; top: 38%; width: 27%; border-color: #D7263D88; } .tuile.t-perso { right: 2.2%; top: 51%; width: 27%; border-color: #C77DFF99; }
+.tuile.t-reglages { right: 2.2%; bottom: 3%; width: 15%; padding: .7em 1em; } .tuile.t-reglages h3 { font-size: 1.5em; } .tuile.t-reglages .ic { flex-basis: 2.3em; height: 2.3em; }
+.serie { display: inline-flex; align-items: center; gap: .3em; padding: .1em .5em; border-radius: 99em; background: #3FE0FF22; color: var(--neon-cyan); font: 700 .9em "Archivo"; margin-left: .4em; }
+.puce-neuf { position: absolute; top: -.7em; right: .8em; padding: .15em .6em; border-radius: 99em; background: var(--neon-mauve); color: var(--encre); font: 400 1em "Lilita"; transform: rotate(4deg); }
+.frame[data-vue="campagne"] .titre, .frame[data-vue="campagne"] .t-campagne, .frame[data-vue="campagne"] .t-jour { transform: translateX(-120%); opacity: 0; }
+.frame[data-vue="campagne"] .t-carnage, .frame[data-vue="campagne"] .t-perso, .frame[data-vue="campagne"] .t-reglages { transform: translateX(130%); opacity: 0; }
+.frame[data-vue="campagne"] .perso-aide { opacity: 0; }
+.clic { position: absolute; width: 4em; height: 4em; margin: -2em 0 0 -2em; border-radius: 50%; border: .3em solid var(--encre); opacity: 0; pointer-events: none; z-index: 4; }
+.clic.vu { animation: clic .7s ease-out; }
+@keyframes clic { from { opacity: 1; transform: scale(.3); } to { opacity: 0; transform: scale(1.6); } }
+
+/* ---------- La campagne ---------- */
+.pan { position: absolute; transition: transform .5s cubic-bezier(.2,.9,.25,1) .08s, opacity .35s .08s; }
+.frame[data-vue="menu"] .pan.g { transform: translateX(-110%); opacity: 0; }
+.frame[data-vue="menu"] .pan.d { transform: translateX(110%); opacity: 0; }
+.frame[data-vue="menu"] .pan.h { transform: translateY(-130%); opacity: 0; }
+.verre { background: #1A1530ee; border: .14em solid #ffffff1c; border-radius: .7em; box-shadow: 0 .3em 0 #0008; }
+.entete { display: flex; align-items: center; gap: 1em; }
+.retour { flex: 0 0 auto; width: 2.8em; height: 2.8em; border-radius: .5em; display: grid; place-items: center; background: var(--papier); color: var(--encre); font: 400 2em/1 "Lilita"; box-shadow: 0 .15em 0 var(--terre); }
+.entete h2 { margin: 0; font: 400 2.7em/1 "Lilita"; color: var(--jaune); text-shadow: .05em .05em 0 var(--encre); }
+.compte { margin-left: auto; text-align: right; }
+.compte .chiffre { font: 400 2em/1 "Lilita"; } .compte .chiffre small { font: 700 .5em "Archivo"; color: var(--doux); }
+.compte .barre-p { width: 13em; height: .5em; border-radius: 99em; background: #0006; margin: .35em 0 .3em auto; overflow: hidden; } .compte .barre-p i { display: block; height: 100%; background: linear-gradient(90deg, var(--jaune), var(--neon-cyan)); }
+.compte .meds { display: flex; gap: .7em; justify-content: flex-end; font: 700 1em "Archivo"; color: var(--doux); } .compte .meds span { display: inline-flex; gap: .3em; align-items: center; } .compte .meds .med { font-size: .85em; }
+.mondes { display: grid; grid-template-columns: repeat(5, 1fr); gap: .6em; }
+.monde { position: relative; height: 6.6em; border-radius: .5em; background-position: center; background-size: cover; overflow: hidden; border: .16em solid #0000; }
+.monde::after { content: ""; position: absolute; inset: 0; background: linear-gradient(#0000 20%, #0d0b18ee); }
+.monde > div { position: absolute; left: .6em; right: .6em; bottom: .45em; z-index: 1; }
+.monde small { font: 700 .8em "Archivo"; color: var(--doux); text-transform: uppercase; letter-spacing: .05em; }
+.monde b { display: block; font: 400 1.4em/1 "Lilita"; }
+.monde .n { position: absolute; z-index: 1; top: .35em; right: .5em; font: 700 .9em "Archivo"; }
+.monde.choisi { border-color: var(--jaune); box-shadow: 0 0 1.2em #FFD23F66; }
+.monde.ferme { filter: grayscale(.85) brightness(.5); }
+/* Le chemin d'un monde : huit niveaux posés sur des blocs, le personnage sur le niveau en cours */
+.chemin { position: relative; flex: 1; border-radius: .6em; background: #0d0b1899; overflow: hidden; }
+.chemin svg.trace { position: absolute; inset: 0; width: 100%; height: 100%; }
+.niv { position: absolute; width: 6.4em; margin-left: -3.2em; text-align: center; }
+.niv .bloc { height: 4.6em; border-radius: .45em; display: grid; place-items: center; background: #2b2450; border: .18em solid #ffffff26; box-shadow: 0 .35em 0 #0009; font: 400 2em/1 "Lilita"; color: var(--papier); }
+.niv.fini .bloc { background: #3a2f6e; border-color: #C77DFF88; }
+.niv.cours .bloc { background: var(--jaune); color: var(--encre); border-color: var(--encre); box-shadow: 0 .35em 0 var(--jaune-ombre), 0 0 1.6em #FFD23F88; }
+.niv.ferme .bloc { background: #1b1733; color: var(--pale); }
+.niv.choisi .bloc { outline: .2em solid var(--neon-cyan); outline-offset: .2em; }
+.niv .med, .niv .cadenas { position: absolute; top: -.55em; right: -.2em; font-size: 1.3em; }
+.niv .nm { margin-top: .5em; font: 700 .95em/1.1 "Archivo"; color: var(--doux); }
+.niv .perso-mini { position: absolute; left: 50%; top: -4.6em; width: 3.6em; height: 3.6em; margin-left: -1.8em; animation: hop 1.6s ease-in-out infinite; }
+@keyframes hop { 0%, 60%, 100% { transform: translateY(0); } 30% { transform: translateY(-.9em); } }
+/* Le détail du niveau */
+.detail h4 { margin: 0; font: 700 .9em "Archivo"; color: var(--doux); text-transform: uppercase; letter-spacing: .06em; }
+.detail h3 { margin: .15em 0; font: 400 2.4em/1 "Lilita"; } .detail h3 .num { color: var(--jaune); margin-right: .25em; }
+.detail .lignes { display: grid; gap: .3em; margin: .6em 0; }
+.ligne { display: flex; align-items: center; gap: .6em; padding: .35em .6em; border-radius: .4em; background: #0004; font: 700 1.15em "Archivo"; }
+.ligne .t { margin-left: auto; font-family: "Lilita"; font-weight: 400; font-size: 1.15em; }
+.ligne.gagnee { color: var(--pale); } .ligne.gagnee .t { text-decoration: line-through; }
+.ligne.visee { box-shadow: inset 0 0 0 .12em var(--jaune); background: #FFD23F22; }
+.ligne .qui { font: 400 .8em "Archivo"; color: var(--pale); }
+.moi { display: flex; gap: .6em; } .moi > div { flex: 1; padding: .4em .6em; border-radius: .4em; background: #0004; }
+.moi small { display: block; font: 700 .8em "Archivo"; color: var(--doux); text-transform: uppercase; letter-spacing: .05em; } .moi b { font: 400 1.6em/1.1 "Lilita"; }
+.jouer { display: flex; align-items: center; justify-content: center; gap: .5em; padding: .35em 1em; border-radius: .45em; background: var(--jaune); color: var(--encre); border: .14em solid var(--encre); box-shadow: 0 .22em 0 var(--terre); font: 400 2.8em/1 "Lilita"; }
+.jouer small { font: 700 .4em "Archivo"; background: #2A1E1622; padding: .2em .5em; border-radius: .3em; }
+.jouer.vivant { animation: souffle 1.6s ease-in-out infinite; } @keyframes souffle { 50% { box-shadow: 0 .22em 0 var(--terre), 0 0 1.4em #FFD23Fcc; } }
+.recompense { display: flex; align-items: center; gap: .8em; padding: .5em .8em; }
+.recompense .vis { flex: 0 0 4.4em; height: 4.4em; border-radius: .5em; background: #0004; display: grid; place-items: center; }
+.recompense small { display: block; font: 700 .85em "Archivo"; color: var(--doux); text-transform: uppercase; letter-spacing: .05em; } .recompense b { display: block; font: 400 1.6em/1 "Lilita"; } .recompense span { font: 700 1em "Archivo"; color: var(--neon-cyan); }
+.c-haut { left: 2.2%; right: 2.2%; top: 3%; padding: .8em 1.1em; display: grid; gap: .8em; }
+.c-chemin { left: 2.2%; top: 31%; bottom: 3%; width: 62%; display: flex; flex-direction: column; }
+.c-detail { right: 2.2%; top: 31%; width: 32%; padding: .9em 1.1em; }
+.c-jouer { right: 2.2%; bottom: 3%; width: 32%; display: grid; gap: .6em; }
+.frame[data-vue="campagne"] .fond { transform: scale(1.08) translateX(-3%); }
+.tel .c-haut { padding: .5em .8em; gap: .5em; } .tel .monde { height: 5.6em; } .tel .c-chemin, .tel .c-detail { top: 33%; } .tel .c-detail { width: 34%; padding: .6em .8em; } .tel .c-jouer { width: 34%; }
+.tel .c-chemin { width: 61%; } .tel .ligne { padding: .2em .5em; font-size: 1.05em; } .tel .detail .lignes { gap: .2em; margin: .35em 0; } .tel .detail h3 { font-size: 2em; } .tel .recompense { display: none; } .tel .moi { display: none; }
+
+/* ---------- Un niveau de la campagne : les fantômes des médailles ---------- */
+.fantome { position: absolute; width: 3.1em; height: 3.1em; opacity: .62; }
+.fantome .et { position: absolute; left: 50%; bottom: 112%; transform: translateX(-50%); white-space: nowrap; padding: .1em .45em; border-radius: .3em; background: #0d0b18cc; font: 700 .95em "Archivo"; color: var(--c); }
+.cibles { position: absolute; right: 2.2%; top: 3%; padding: .6em .8em; display: grid; gap: .25em; min-width: 15em; }
+.cibles .ligne { font-size: 1.05em; } .cibles .ligne.depasse { opacity: .5; } .cibles .ligne.depasse .t { text-decoration: line-through; }
+.chrono { position: absolute; left: 50%; top: 2.2%; transform: translateX(-50%); padding: .25em 1em; border-radius: .4em; background: var(--papier); color: var(--encre); font: 400 2.2em/1 "Lilita"; border: .12em solid var(--encre); }
+.chrono small { font: 700 .45em "Archivo"; margin-left: .5em; }
+.annonce { position: absolute; left: 46%; top: 12%; transform: translateX(-50%) rotate(-3deg); font: 400 5em/1 "Lilita"; color: var(--jaune); text-shadow: .05em .05em 0 var(--encre), 0 0 .4em #FFD23F88; white-space: nowrap; animation: pop 2.6s ease-out infinite; }
+@keyframes pop { 0% { transform: translateX(-50%) rotate(-3deg) scale(.4); opacity: 0; } 12% { transform: translateX(-50%) rotate(-3deg) scale(1.1); opacity: 1; } 22%, 70% { transform: translateX(-50%) rotate(-3deg) scale(1); opacity: 1; } 90%, 100% { opacity: 0; } }
+.titre-niv { position: absolute; left: 2.2%; top: 3%; padding: .45em .8em; } .titre-niv small { display: block; font: 700 .85em "Archivo"; color: var(--doux); text-transform: uppercase; } .titre-niv b { font: 400 1.8em/1 "Lilita"; }
+
+/* ---------- Fin du tutoriel ---------- */
+.carte-fin { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 40em; padding: 1.6em 2em; border-radius: .8em; background: var(--jaune); color: var(--encre); border: .2em solid var(--encre); box-shadow: 0 .45em 0 var(--jaune-ombre), 0 0 3em #FFD23F66; text-align: center; }
+.carte-fin h2 { margin: 0; font: 400 3.6em/1 "Lilita"; }
+.carte-fin p { margin: .5em 0 1em; font: 700 1.2em/1.35 "Archivo"; }
+.carte-fin .btn { display: inline-flex; padding: .45em 1.4em; border-radius: .45em; background: var(--encre); color: var(--jaune); font: 400 2.2em/1 "Lilita"; box-shadow: 0 .18em 0 #000; animation: souffle2 1.5s ease-in-out infinite; }
+@keyframes souffle2 { 50% { transform: scale(1.04); } }
+.carte-fin .sec { display: block; margin-top: .9em; font: 700 1em "Archivo"; text-decoration: underline; }
+.carte-fin .etapes { display: flex; justify-content: center; gap: .5em; margin-bottom: .8em; } .carte-fin .etapes i { width: 2.2em; height: .45em; border-radius: 99em; background: var(--encre); }
+.tel .carte-fin { width: 46em; padding: 1.1em 1.5em; }
+.legende-anim { position: absolute; left: 50%; top: 1em; transform: translateX(-50%); padding: .4em 1em; border-radius: 99em; background: #0d0b18d8; font: 700 1.15em "Archivo"; color: var(--papier); white-space: nowrap; z-index: 6; }
+.capture .legende-anim { display: none; }
+.geste { position: absolute; left: 2.2%; top: 52%; display: flex; align-items: center; gap: .5em; font: 400 1.6em "Lilita"; color: #fff; opacity: 0; pointer-events: none; z-index: 5; }
+.geste i { width: 3em; height: 3em; border-radius: 50%; background: #fff3; border: .15em solid #fff; }
+.geste.vu { animation: balaye 1s ease-in-out; } @keyframes balaye { 0% { opacity: 0; } 20% { opacity: 1; } 100% { opacity: 0; transform: translateX(10em); } }
+.pc .geste .doigt, .tel .geste .clavier { display: none; }
+</style>
+</head>
+<body>
+<header class="barre">
+  <h1>Daily Jump <small>Le menu et la campagne — maquettes du lot MQ1</small></h1>
+  <div class="groupe" id="onglets"><span>Écran</span></div>
+  <div class="groupe" id="appareils"><span>Vue</span><button data-app="pc tel" aria-pressed="true">Les deux</button><button data-app="pc">Ordinateur</button><button data-app="tel">Téléphone</button></div>
+  <div class="groupe" id="langues"><span>Langue du jeu</span><button data-l="en" aria-pressed="true">EN</button><button data-l="fr">FR</button></div>
+  <div class="groupe"><button id="rejouer">↻ Rejouer les animations</button></div>
+</header>
+<main id="scene"></main>
+
+<template id="e1" data-titre="Le menu principal de Daily Jump" data-sorte="menu"></template>
+<template id="e2" data-titre="Du menu à la campagne, d'un toucher (et retour d'un geste)" data-sorte="transition"></template>
+<template id="e3" data-titre="La campagne : 5 mondes (un par thème) × 8 niveaux" data-sorte="campagne"></template>
+<template id="e4" data-titre="Un niveau de la campagne : les fantômes des médailles" data-sorte="niveau"></template>
+<template id="e5" data-titre="Le tutoriel (lot JCG4) mène au menu" data-sorte="tuto"></template>
+
+<template id="n1">
+  <b class="neuf">Le menu de Jump</b>, de la même famille que celui de Daily Track : le titre en haut à gauche, <b>la grande tuile Campaign</b> (action principale, à la manette aussi), les tuiles à gauche et à droite, Settings en bas à droite, <b>le héros au centre</b> — ici le personnage, posé sur un bloc néon, qui respire et cligne des yeux ; <b>le toucher le fait sauter</b> (le « glisse pour la tourner » de la GT). Fond : un vrai niveau (thème Néon), flouté sous le voile à rayures de Jump. Identité de Jump : Lilita One, le jaune du personnage et l'encre, les éclats cyan et mauve du néon.
+  <ul>
+    <li><b>Campaign</b> (neuf) : le monde et le niveau où reprendre, la progression.</li>
+    <li><b>Daily Challenge</b> <span class="existe">(existe : le niveau du jour)</span> : numéro, thème, compte à rebours, ton record et ta série. C'est là que vivent <b>les fantômes</b> (le tien, celui du n° 1, « Voir la course du n° 1 ») : <b>pas de tuile à part</b>, ce sont des choix de la partie (touche G, Réglages).</li>
+    <li><b>Carnage</b> <span class="existe">(existe, lot P3)</span> : les morts de tout le monde sur le niveau du jour, la vitrine la plus drôle de Jump. Tuile <b>ouverte après ton arrivée du jour</b> (avant : « Finis le niveau du jour pour voir le carnage », pour ne rien gâcher).</li>
+    <li><b>Look</b> (neuf, proposé) : l'apparence du personnage, <b>gagnée dans la campagne</b> comme les voitures de Track (un monde fini = une récompense). <b>Contrainte</b> : le jaune du personnage et le rouge des dangers sont réservés (lot 9) — on change <b>un accessoire</b> (chapeau, lunettes, traînée), jamais la couleur du corps.</li>
+    <li><b>Pas de tuile Thèmes</b> : les cinq thèmes deviennent <b>les cinq mondes</b> de la campagne. <b>Pas de Live Lobby ni d'Éditeur</b> : Jump n'en a pas.</li>
+    <li>Échap n'est jamais une touche (règle de CrazyGames, lot JCG3) ; le retour se fait par ‹, B, Retour arrière ou le glisser.</li>
+  </ul>
+</template>
+<template id="n2">
+  Même geste que pour Track : <b>un toucher sur Campaign</b>, les tuiles sortent par les côtés, <b>le personnage saute de son bloc dans le chemin du monde</b> et attend sur le niveau où reprendre, le panneau entre ; le fond reste (même scène, aucun écran noir, aucun chargement : le panneau ne demande que la liste des niveaux et tes records, et le premier niveau se prépare derrière). <b>Retour d'un geste</b> : ‹, glisser vers la droite depuis le bord, B, Retour arrière.
+</template>
+<template id="n3">
+  <b class="neuf">La campagne</b> : en haut, <b>les cinq mondes</b> (un thème chacun, l'image du vrai thème, les niveaux finis) et <b>la progression totale</b> ; à gauche, <b>le chemin du monde</b> — huit niveaux posés sur des blocs, de plus en plus haut, le personnage sautille sur le niveau en cours ; à droite, <b>le niveau choisi</b> (les quatre fantômes et leurs temps, ton record, tes morts, ta place) puis <b>la prochaine récompense</b> et « Play ».
+  <ul>
+    <li><b>Format proposé : 5 mondes × 8 niveaux = 40</b> (le même nombre que Track). Mesure du catalogue (<code>docs/jump/maquettes/outil/mesure-morceaux.ts</code>) :
+      <table><tr><th>thème</th><th>morceaux</th><th>variantes jouables</th><th>exigence 4–5</th><th>exigence moyenne</th></tr>
+      <tr><td>communs</td><td>56</td><td>278</td><td>33</td><td>1,92</td></tr><tr><td>Forêt</td><td>25</td><td>95</td><td>15</td><td>1,85</td></tr><tr><td>Glace</td><td>30</td><td>69</td><td>10</td><td>1,84</td></tr><tr><td>Usine</td><td>16</td><td>70</td><td>10</td><td>2,04</td></tr><tr><td>Nuit</td><td>18</td><td>90</td><td>18</td><td>2,14</td></tr><tr><td>Néon</td><td>15</td><td>86</td><td>14</td><td>2,16</td></tr></table>
+      Une variante dure ≈ 3 s. Un niveau de la campagne irait de <b>4 morceaux (≈ 15 s)</b> au niveau 1 à <b>10 morceaux (≈ 35 s)</b> au niveau 8, moitié du thème, moitié communs : ≈ 28 variantes du thème par monde (il y en a 69 au moins) et ≈ 140 communes en tout (278) — <b>aucune variante ne sert deux fois</b> ; les niveaux 6 à 8 prennent les variantes notées 4–5 (au moins 10 par thème).</li>
+    <li><b>Ordre proposé</b> : Forêt → Glace → Usine → Nuit → Néon (exigence moyenne ; la glace, que l'exigence mesure mal — synthèse § 10 —, vient après la forêt pour apprendre la glissade). Le lot le remesure sur les niveaux faits, comme Track.</li>
+    <li><b>Les fantômes des médailles sont de vraies parties</b> (comme Track, lot TCG4b) : <b>Diamant = la preuve de l'auteur</b> (le solveur, la plus rapide) ; <b>Or, Argent, Bronze = des parties des joueurs fictifs</b> (le bot de la démonstration, avec ses hésitations et ses reprises) les plus proches de Diamant × 1,10, × 1,30, × 1,60 (les facteurs du jour) ; leurs temps <b>sont</b> les seuils, figés avec le niveau. Les temps affichés ici sont illustratifs ; noms des mondes et des niveaux provisoires.</li>
+    <li>Déblocage comme Track : finir un niveau ouvre le suivant, finir un monde ouvre le suivant. Le niveau est figé (registre + empreinte, la règle des jours figés).</li>
+  </ul>
+</template>
+<template id="n4">
+  En course (capture réelle du niveau, thème Usine) : <b>les quatre fantômes</b> sont le personnage en translucide, teint de la couleur de sa médaille et nommé ; <b>la liste des cibles</b> en haut à droite (barrée quand tu dépasses un fantôme) et le grand « Dépassé ! », comme Track. Le fantôme Bronze du bot <b>meurt parfois</b> (une vraie partie) : il montre aussi le piège. Le fantôme d'une médaille déjà gagnée ne court plus ; « Fantômes des médailles : oui / non » dans la pause. Le bouton fantôme (G) garde son cycle (le tien → aucun).
+</template>
+<template id="n5">
+  La fin du tutoriel (lot JCG4) : « Prêt ! » et <b>un seul bouton, « Aller au menu »</b> (comme Track, lot TCG5) ; en dessous, « Rejouer le tutoriel ». Au premier lancement : tutoriel → menu, la tuile Campaign pulse sur le niveau 1-1. Le tutoriel se rejoue depuis Settings.
+</template>
+
+<script>
+"use strict";
+const params = new URLSearchParams(location.search);
+const etat = { ecran: Number(params.get("ecran") || 1), apps: (params.get("vue") || "pc tel").split(" "), langue: params.get("langue") || "en", vueFixe: params.get("v") };
+if (params.has("capture")) document.body.classList.add("capture");
+const ECRANS = 5;
+const minuteurs = [];
+const scene = document.getElementById("scene");
+
+function h(tag, cls, ...enfants) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  for (const k of enfants.flat()) if (k !== null && k !== undefined && k !== false) e.append(k);
+  return e;
+}
+function T(en, fr) { const s = h("span"); s.dataset.en = en; s.dataset.fr = fr; s.textContent = etat.langue === "fr" ? fr : en; return s; }
+const NS = "http://www.w3.org/2000/svg";
+function svg(tag, attrs, ...enfants) { const e = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); e.append(...enfants); return e; }
+/** Le personnage : le bloc jaune du jeu, deux yeux, deux pieds (`teinte` : la couleur d'un fantôme). */
+function dessinPerso(teinte, accessoire) {
+  const corps = teinte ?? "#FFD23F", pied = teinte ?? "#B8901C";
+  const g = svg("g", { class: "corps" },
+    svg("rect", { x: 6, y: 36, width: 11, height: 5, rx: 1, fill: pied }), svg("rect", { x: 23, y: 36, width: 11, height: 5, rx: 1, fill: pied }),
+    svg("rect", { x: 3, y: 6, width: 34, height: 31, rx: 3, fill: corps, stroke: "#2A1E16", "stroke-width": teinte ? 0 : 1.6 }),
+    svg("rect", { x: 3, y: 31, width: 34, height: 6, rx: 2, fill: "#0002" }),
+    svg("g", { class: "yeux" }, svg("rect", { x: 11, y: 13, width: 7, height: 10, fill: "#fff" }), svg("rect", { x: 23, y: 13, width: 7, height: 10, fill: "#fff" }), svg("rect", { x: 14, y: 15, width: 3, height: 7, fill: "#14121c" }), svg("rect", { x: 26, y: 15, width: 3, height: 7, fill: "#14121c" })));
+  if (accessoire === "couronne") g.append(svg("path", { d: "M8 6 L11 -3 L16 3 L20 -5 L24 3 L29 -3 L32 6 Z", fill: "#C77DFF", stroke: "#2A1E16", "stroke-width": 1.4 }));
+  return svg("svg", { viewBox: "0 0 40 42" }, g);
+}
+function med(k) { return h("span", `med ${k ?? "vide"}`); }
+function cadenas() { return svg("svg", { viewBox: "0 0 24 24", class: "cadenas" }, svg("path", { fill: "currentColor", d: "M7 10V7a5 5 0 0 1 10 0v3h1.5v11h-13V10zm2 0h6V7a3 3 0 0 0-6 0z" })); }
+const fT = (s) => (etat.langue === "fr" ? s.toFixed(2).replace(".", ",") : s.toFixed(2));
+
+/* ---------- Données de la campagne proposée (noms provisoires, temps illustratifs) ---------- */
+const MONDES = [
+  { theme: "foret", nom: ["Green Hollow", "Bois Vert"], th: ["Forest", "Forêt"], niv: [["Mossy Steps", "Marches de Mousse"], ["Fern Gap", "Trou des Fougères"], ["Windy Hollow", "Creux du Vent"], ["Mushroom Hop", "Saut-Champignon"], ["Canopy Run", "Course des Cimes"], ["Rootway", "Voie des Racines"], ["Gale Ridge", "Crête des Rafales"], ["Old Oak", "Vieux Chêne"]] },
+  { theme: "glace", nom: ["Frost Line", "Ligne de Givre"], th: ["Ice", "Glace"], niv: [["First Frost", "Premier Givre"], ["Slip Lane", "Allée Glissante"], ["Icicle Hall", "Salle des Stalactites"], ["Frozen Falls", "Chutes Gelées"], ["Glide Path", "Glissade"], ["Snow Cap", "Bonnet de Neige"], ["Crystal Cave", "Grotte de Cristal"], ["Polar Peak", "Pic Polaire"]] },
+  { theme: "usine", nom: ["Iron Works", "Les Forges"], th: ["Factory", "Usine"], niv: [["Conveyor One", "Tapis Un"], ["Gear Loop", "Boucle d'Engrenages"], ["Press Row", "Rangée des Presses"], ["Steam Vent", "Bouche de Vapeur"], ["Belt Rush", "Ruée des Tapis"], ["Boiler Room", "Chaufferie"], ["Assembly", "Chaîne de Montage"], ["Foundry", "Fonderie"]] },
+  { theme: "nuit", nom: ["Dark Hours", "Heures Noires"], th: ["Night", "Nuit"], niv: [["Dusk", "Crépuscule"], ["Blink Street", "Rue Clignotante"], ["Lantern Lane", "Allée des Lanternes"], ["Switch Bridge", "Pont à Bascule"], ["Moonwalk", "Pas de Lune"], ["Night Shift", "Équipe de Nuit"], ["Owl Tower", "Tour du Hibou"], ["Midnight", "Minuit"]] },
+  { theme: "neon", nom: ["Neon City", "Ville Néon"], th: ["Neon", "Néon"], niv: [["Glow Start", "Départ Lumineux"], ["A / B", "A / B"], ["Laser Hall", "Salle des Lasers"], ["Flip Flop", "Bascule"], ["Pulse", "Pulsation"], ["Grid Runner", "Coureur de Grille"], ["Synthwave", "Synthwave"], ["Neon Crown", "Couronne Néon"]] },
+];
+const FACTEURS = [1, 1.1, 1.3, 1.6];
+const temps = (m, n) => FACTEURS.map((f) => (13.2 + n * 2.9 + m * 1.7 + ((m * 7 + n * 3) % 5) * 0.37) * f);
+// Progression fictive : la Forêt finie, la Glace au niveau 2-4.
+const MEDS = { "1-1": "x", "1-2": "o", "1-3": "o", "1-4": "a", "1-5": "o", "1-6": "b", "1-7": "a", "1-8": "o", "2-1": "o", "2-2": "a", "2-3": "b" };
+const COURANT = "2-4";
+const ouvert = (id) => Boolean(MEDS[id]) || id === COURANT;
+
+/* ---------- Le menu ---------- */
+function menu(f, avecPanneau) {
+  const ic = (t) => h("div", "ic", t);
+  const prog = h("div", "prog", h("i"));
+  f.append(h("div", "fond fond-neon flou"), h("div", "rayures"), h("div", "lueur"));
+  const socle = h("div", "socle"); socle.style.cssText = "left:43%;top:calc(42% + 10.4em);width:14%";
+  const perso = h("div", "perso", dessinPerso()); perso.style.cssText = "left:50%;top:42%;margin-left:-5.5em";
+  const aide = h("div", "perso-aide", T("Jumpy", "Jumpy"), h("small", null, T("Tap me to jump", "Touche-moi pour sauter"))); aide.style.cssText = "left:50%;top:76%";
+  f.append(socle, perso, aide,
+    h("div", "titre", h("small", null, "Daily"), "Jump"),
+    h("div", "tuile grande t-campagne", ic("🏆"), h("div", null, h("h3", null, T("Campaign", "Campagne")), h("p", null, T("World 2 · Frost Line — level 4/8", "Monde 2 · Ligne de Givre — niveau 4/8")), prog), h("span", "fl", "›")),
+    h("div", "tuile t-jour", ic("📅"), h("div", null, h("h3", null, T("Daily Challenge", "Défi du jour")), h("p", null, T("Level #60 · Night · new in 03:13:22", "Niveau n° 60 · Nuit · nouveau dans 03:13:22"), h("span", "serie", "🔥 ", T("4 days", "4 jours")))), h("span", "fl", "›")),
+    h("div", "tuile t-carnage", ic("💀"), h("div", null, h("h3", null, T("Carnage", "Carnage")), h("p", null, T("1,284 deaths today", "1 284 morts aujourd'hui"))), h("span", "fl", "›")),
+    h("div", "tuile t-perso", ic("🎩"), h("div", null, h("h3", null, T("Look", "Look")), h("p", null, T("3 / 12 items", "3 / 12 objets"))), h("span", "fl", "›"), h("span", "puce-neuf", T("New!", "Nouveau !"))),
+    h("div", "tuile t-reglages", ic("⚙"), h("h3", null, T("Settings", "Réglages"))));
+  return { socle, perso, aide };
+}
+
+/* ---------- La campagne ---------- */
+function campagne(f) {
+  const finis = Object.keys(MEDS).length;
+  const nb = (k) => Object.values(MEDS).filter((m) => m === k).length;
+  const barre = h("div", "barre-p", h("i")); barre.firstChild.style.width = `${(finis / 40) * 100}%`;
+  const haut = h("div", "pan h verre c-haut",
+    h("div", "entete", h("div", "retour", "‹"), h("h2", null, T("Campaign", "Campagne")),
+      h("div", "compte", h("div", "chiffre", String(finis), h("small", null, " / 40 ", T("levels", "niveaux"))), barre, h("div", "meds", ...["x", "o", "a", "b"].map((k) => h("span", null, med(k), String(nb(k))))))),
+    h("div", "mondes", ...MONDES.map((m, i) => {
+      const n = m.niv.filter((_, j) => MEDS[`${i + 1}-${j + 1}`]).length;
+      const ferme = i > 1;
+      return h("div", `monde fond-${m.theme}${i === 1 ? " choisi" : ""}${ferme ? " ferme" : ""}`, h("span", "n", ferme ? cadenas() : `${n}/8`), h("div", null, h("small", null, T(`World ${i + 1} · ${m.th[0]}`, `Monde ${i + 1} · ${m.th[1]}`)), h("b", null, T(m.nom[0], m.nom[1]))));
+    })));
+  // Le chemin du monde 2 : huit blocs qui montent en zigzag.
+  const chemin = h("div", "chemin");
+  const pos = [[8, 78], [20, 62], [32, 74], [44, 52], [56, 64], [68, 40], [80, 54], [92, 30]];
+  const trace = svg("svg", { class: "trace", viewBox: "0 0 100 100", preserveAspectRatio: "none" }, svg("polyline", { points: pos.map(([x, y]) => `${x},${y + 4}`).join(" "), fill: "none", stroke: "#C77DFF66", "stroke-width": ".5", "stroke-dasharray": "1.5 1.2" }));
+  chemin.append(trace);
+  const m = MONDES[1];
+  pos.forEach(([x, y], j) => {
+    const id = `2-${j + 1}`, ouv = ouvert(id);
+    const n = h("div", `niv${MEDS[id] ? " fini" : ""}${id === COURANT ? " cours choisi" : ""}${!ouv ? " ferme" : ""}`, h("div", "bloc", String(j + 1)), ouv ? (MEDS[id] ? med(MEDS[id]) : null) : cadenas(), h("div", "nm", T(m.niv[j][0], m.niv[j][1])));
+    if (id === COURANT) { const p = h("div", "perso-mini", dessinPerso()); n.append(p); }
+    n.style.left = `${x}%`; n.style.top = `${y - 22}%`;
+    chemin.append(n);
+  });
+  const cChemin = h("div", "pan g verre c-chemin", chemin);
+  // Le niveau choisi.
+  const t = temps(1, 3);
+  const qui = [["author's proof", "preuve de l'auteur"], ["bot run", "partie du bot"], ["bot run", "partie du bot"], ["bot run", "partie du bot"]];
+  const detail = h("div", "pan d verre c-detail detail",
+    h("h4", null, T("World 2 · Frost Line · Ice", "Monde 2 · Ligne de Givre · Glace")),
+    h("h3", null, h("span", "num", "2-4"), T(m.niv[3][0], m.niv[3][1])),
+    h("div", "lignes", ...["x", "o", "a", "b"].map((k, i) => h("div", `ligne${i === 3 ? " visee" : ""}`, med(k), T(["Diamond", "Gold", "Silver", "Bronze"][i], ["Diamant", "Or", "Argent", "Bronze"][i]), h("span", "qui", T(qui[i][0], qui[i][1])), h("span", "t", fT(t[i]))))),
+    h("div", "moi", h("div", null, h("small", null, T("Your best", "Ton record")), h("b", null, "—")), h("div", null, h("small", null, T("Deaths", "Morts")), h("b", null, "7 💀")), h("div", null, h("small", null, T("Rank", "Place")), h("b", null, "—"))));
+  const jouer = h("div", "pan d c-jouer",
+    h("div", "recompense verre", h("div", "vis", (() => { const s = dessinPerso(null, "couronne"); s.style.width = "3.4em"; return s; })()), h("div", null, h("small", null, T("Next reward", "Prochaine récompense")), h("b", null, T("Neon crown", "Couronne néon")), h("span", null, T("Finish world 2 · 3/8", "Finir le monde 2 · 3/8")))),
+    h("div", "jouer vivant", T("Play", "Jouer"), h("small", null, "2-4")));
+  f.append(haut, cChemin, detail, jouer);
+}
+
+/* ---------- Un niveau : les fantômes ---------- */
+function niveau(f) {
+  f.append(h("div", "fond fond-usine"));
+  const t = temps(2, 2);
+  const g = [["x", "#4FC3DC", 72, ["Diamond ghost", "Fantôme Diamant"]], ["o", "#D9A21B", 63, ["Gold ghost", "Fantôme Or"]], ["a", "#C9CBCE", 54, ["Silver ghost", "Fantôme Argent"]], ["b", "#C07A42", 12, ["Bronze ghost", "Fantôme Bronze"]]];
+  g.forEach(([k, c, x, nom], i) => {
+    const fa = h("div", "fantome", dessinPerso(c), h("span", "et", T(nom[0], nom[1])));
+    fa.style.cssText = `left:${x}%;top:${[18, 24, 30, 6][i]}%;--c:${c}`;
+    if (i === 3) fa.style.cssText = `left:${x}%;top:calc(64% - 3.1em);--c:${c}`;
+    f.append(fa);
+  });
+  f.append(
+    h("div", "chrono", "23.71", h("small", null, "2/4 🚩")),
+    h("div", "titre-niv verre", h("small", null, T("World 3 · Iron Works", "Monde 3 · Les Forges")), h("b", null, T("3-3 · Press Row", "3-3 · Rangée des Presses"))),
+    h("div", "cibles verre", ...["x", "o", "a", "b"].map((k, i) => h("div", `ligne${i === 3 ? " depasse" : ""}`, med(k), T(["Diamond", "Gold", "Silver", "Bronze"][i], ["Diamant", "Or", "Argent", "Bronze"][i]), h("span", "t", fT(t[i]))))),
+    h("div", "annonce", T("Overtake!", "Dépassé !")));
+}
+
+/* ---------- Fin du tutoriel ---------- */
+function tuto(f) {
+  f.append(h("div", "fond fond-foret flou"), h("div", "rayures"));
+  const p = h("div", "perso", dessinPerso()); p.style.cssText = "left:50%;top:9%;margin-left:-3.5em;width:7em;height:7em";
+  f.append(p, h("div", "carte-fin",
+    h("div", "etapes", h("i"), h("i"), h("i"), h("i"), h("i")),
+    h("h2", null, T("You're ready!", "Prêt !")),
+    h("p", null, T("Run, jump, wall-jump, checkpoints: you know it all. The campaign starts in the Green Hollow.", "Courir, sauter, rebondir au mur, reprendre au drapeau : tu sais tout. La campagne commence au Bois Vert.")),
+    h("span", "btn", T("Go to menu", "Aller au menu")),
+    h("span", "sec", T("Replay the tutorial", "Rejouer le tutoriel"))));
+}
+
+/* ---------- Un écran ---------- */
+function monter(f, t) {
+  f.replaceChildren();
+  f.className = `frame ${f.dataset.app}`;
+  const sorte = t.dataset.sorte;
+  if (sorte === "menu") { menu(f); f.dataset.vue = "menu"; }
+  if (sorte === "campagne") { const m = menu(f); campagne(f); f.dataset.vue = "campagne"; placerPerso(m, "campagne"); }
+  if (sorte === "transition") { const m = menu(f); campagne(f); f.append(h("div", "clic"), h("div", "geste", h("i"), h("span", "doigt", T("Swipe back", "Glisse pour revenir")), h("span", "clavier", T("‹ Back · B · Backspace", "‹ Retour · B · Retour arrière")))); return m; }
+  if (sorte === "niveau") niveau(f);
+  if (sorte === "tuto") tuto(f);
+  return null;
+}
+function placerPerso(m, vue) {
+  if (vue === "campagne") { m.perso.style.cssText = "left:29.5%;top:42%;width:3.6em;height:3.6em;margin-left:-1.8em;opacity:0"; m.socle.style.cssText = "left:24%;top:52%;width:11%;opacity:0"; }
+  else { m.perso.style.cssText = "left:50%;top:42%;margin-left:-5.5em"; m.socle.style.cssText = "left:43%;top:calc(42% + 10.4em);width:14%"; }
+}
+function vivant(f, t, m) {
+  if (t.dataset.sorte === "menu") {
+    const p = f.querySelector(".perso");
+    minuteurs.push(setInterval(() => { p.classList.remove("saute"); void p.offsetWidth; p.classList.add("saute"); }, 3000));
+  }
+  if (t.dataset.sorte !== "transition") return;
+  if (etat.vueFixe) { f.dataset.vue = etat.vueFixe; placerPerso(m, etat.vueFixe); return; }
+  const leg = h("div", "legende-anim"); f.append(leg);
+  const etapes = [
+    { vue: "menu", d: 2000, en: "The menu: the hero on its neon block", fr: "Le menu : le héros sur son bloc néon" },
+    { vue: "menu", d: 700, en: "One tap on Campaign", fr: "Un toucher sur Campagne", clic: true },
+    { vue: "campagne", d: 3800, en: "The hero jumps into the world path, the campaign slides in: Play is one tap away", fr: "Le héros saute dans le chemin du monde, la campagne entre : Jouer est à un toucher" },
+    { vue: "campagne", d: 1100, en: "Back in one gesture", fr: "Le retour, d'un geste", geste: true },
+  ];
+  let k = 0;
+  const jouer = () => {
+    const s = etapes[k];
+    f.dataset.vue = s.vue;
+    placerPerso(m, s.vue);
+    if (s.vue === "campagne") { m.perso.classList.remove("saute"); void m.perso.offsetWidth; m.perso.classList.add("saute"); }
+    leg.textContent = etat.langue === "fr" ? s.fr : s.en;
+    if (s.clic) { const c = f.querySelector(".clic"); c.style.left = "14%"; c.style.top = "44%"; c.classList.remove("vu"); void c.offsetWidth; c.classList.add("vu"); }
+    if (s.geste) { const g = f.querySelector(".geste"); g.classList.remove("vu"); void g.offsetWidth; g.classList.add("vu"); }
+    minuteurs.push(setTimeout(() => { k = (k + 1) % etapes.length; jouer(); }, s.d));
+  };
+  jouer();
+}
+
+/* ---------- La page ---------- */
+const onglets = document.getElementById("onglets");
+for (let i = 1; i <= ECRANS; i++) {
+  const b = document.createElement("button");
+  b.textContent = String(i);
+  b.title = document.getElementById(`e${i}`).dataset.titre;
+  b.addEventListener("click", () => { etat.ecran = i; dessiner(); });
+  onglets.append(b);
+}
+document.querySelectorAll("#appareils button").forEach((b) => b.addEventListener("click", () => { etat.apps = b.dataset.app.split(" "); dessiner(); }));
+document.querySelectorAll("#langues button").forEach((b) => b.addEventListener("click", () => { etat.langue = b.dataset.l; dessiner(); }));
+document.getElementById("rejouer").addEventListener("click", () => dessiner());
+document.addEventListener("keydown", (ev) => {
+  if (ev.key === "ArrowRight" && etat.ecran < ECRANS) { etat.ecran++; dessiner(); }
+  if (ev.key === "ArrowLeft" && etat.ecran > 1) { etat.ecran--; dessiner(); }
+});
+function echelle() {
+  const dispo = Math.min(window.innerWidth - 40, 1500);
+  document.querySelectorAll(".boite").forEach((b) => {
+    const f = b.firstElementChild;
+    const w = f.offsetWidth, hh = f.offsetHeight;
+    const deux = etat.apps.length === 2 && window.innerWidth > 900;
+    const cible = f.classList.contains("tel") ? (deux ? dispo * 0.4 : dispo) : (deux ? dispo * 0.58 : dispo);
+    const s = document.body.classList.contains("capture") ? 1 : Math.min(1, cible / w);
+    f.style.transform = `scale(${s})`;
+    b.style.width = `${w * s}px`;
+    b.style.height = `${hh * s}px`;
+  });
+}
+function dessiner() {
+  minuteurs.splice(0).forEach((m) => { clearTimeout(m); clearInterval(m); });
+  scene.replaceChildren();
+  const id = etat.ecran, t = document.getElementById(`e${id}`);
+  const bloc = h("section", "ecran-bloc", h("h2", null, h("b", null, `${id}.`), t.dataset.titre));
+  const cadres = h("div", "cadres");
+  const montes = [];
+  for (const app of etat.apps) {
+    const f = h("div", `frame ${app}`); f.dataset.app = app;
+    montes.push([f, monter(f, t)]);
+    cadres.append(h("div", null, h("p", "cadre-legende", app === "pc" ? "Ordinateur · 1440 × 900" : "Téléphone paysage · 844 × 390"), h("div", "boite", f)));
+  }
+  bloc.append(cadres, h("div", "notes", document.getElementById(`n${id}`).content.cloneNode(true)));
+  scene.append(bloc);
+  for (const [f, m] of montes) vivant(f, t, m);
+  onglets.querySelectorAll("button").forEach((b, i) => b.setAttribute("aria-pressed", String(i + 1 === etat.ecran)));
+  document.querySelectorAll("#appareils button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.app === etat.apps.join(" "))));
+  document.querySelectorAll("#langues button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.l === etat.langue)));
+  echelle();
+}
+window.addEventListener("resize", echelle);
+document.fonts.ready.then(dessiner);
+dessiner();
+</script>
+</body>
+</html>

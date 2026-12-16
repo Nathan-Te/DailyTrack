@@ -38,6 +38,10 @@ import {
   thresholdsOf,
   themeForDay,
   voitureAutorisee,
+  voitureAutoriseeCrazyGames,
+  gagneeParLaCampagne,
+  voitureOfferte,
+  progresCampagneDesTemps,
   voitureLue,
   type EtatVoiture,
   type Medal,
@@ -56,6 +60,7 @@ import { HttpError } from "./errors";
 import type { AdminDuJeu, GameDefinition, GameInstance, Platform, PortailDuJeu, RequestInfo, Statement } from "./games";
 import { DEFAULT_SALON_LIMITS, createSalon, salonSessionMs, type SalonLimits } from "./salon";
 import { REF_LENGTH } from "./players";
+import { CAMPAGNE_SCHEMA, createCampagne } from "./cdjCampagne";
 
 // DailyTrack (`cdj`) au registre des jeux (lot P0 de la plateforme) : le classement du jour (lot 5), le planning et l'admin (lot 14), le Salon
 // (lot 27, `salon.ts`) et le contenu du profil (lot 30). **Aucune route ne change** : les chemins historiques (`/api/day`, `/api/submit`,
@@ -133,6 +138,8 @@ export const CDJ_SCHEMA: string[] = [
      car TEXT NOT NULL,
      minute INTEGER NOT NULL
    )`,
+  // Lot PCG2 : le classement de chaque circuit de la campagne (`campaign_runs` : le meilleur temps de chaque joueur par circuit, sans rediffusion), `cdjCampagne.ts`.
+  ...CAMPAGNE_SCHEMA,
   // --- Le Salon (lot 27) ---
   // Meilleur temps de chaque joueur pour chaque session, avec la rediffusion qui l'a produit (sert de fantôme). `ref` : référence
   // publique du joueur pour cette session (empreinte salée : l'identifiant secret ne sort jamais du serveur). Effacé à la fin de la session (+ minute de grâce : lot 27b).
@@ -191,6 +198,8 @@ export interface CdjOptions {
   demoPlayers?: boolean;
   /** Lot D3 : ce qui calcule le circuit d'un jour (le fil de calcul `niveaux-fil.mjs`, ou le fil principal en repli) ; absent : le calcul se fait sur place, comme avant. */
   niveaux?: ExecuteurNiveaux;
+  /** Lot TCG9 : le service CrazyGames sert Track (`CRAZYGAMES_JEUX` liste `track`) : la voiture d'une course se vérifie selon `DEBLOCAGES_CRAZYGAMES` (la campagne), pas selon le Garage de Du Jour. */
+  crazygames?: boolean;
 }
 
 interface Circuit {
@@ -381,6 +390,9 @@ export function createCdj(platform: Platform, options: CdjOptions): CdjInstance 
     return playerIdOf(legacy);
   }
 
+  // --- Lot PCG2 : le classement des circuits de la campagne (`cdjCampagne.ts`) ---------------------------------------------
+  const campagne = createCampagne({ db, now, log, platform, niveaux, playerOf });
+
   // --- Le Salon (lot 27) : voir salon.ts ------------------------------------------------------------------------------
   const salon = createSalon({
     db,
@@ -500,7 +512,7 @@ export function createCdj(platform: Platform, options: CdjOptions): CdjInstance 
     const pApres = progresGarage(apresRows);
     const ouvert = await garageOuvert(playerId);
     // Lot 51 : la voiture de cette course — celle que le jeu annonce si elle est débloquée pour ce joueur, sinon la Sparrow en orange. Une donnée à part : jamais dans la rediffusion.
-    const car = coderVoiture(voitureAutorisee(body.voiture, pApres, ouvert));
+    const car = coderVoiture(options.crazygames ? await voitureCrazyGames(playerId, body.voiture) : await voitureDuJour(playerId, body.voiture, pApres, ouvert));
     if (improved) {
       await db.run(
         `INSERT INTO results (day, player_id, ms, splits, replay, respawns, submitted_at, inputs_hash, car, hidden, apercu) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
@@ -587,7 +599,40 @@ export function createCdj(platform: Platform, options: CdjOptions): CdjInstance 
     const v = voitureLue(annoncee);
     if (!v) return { ...VOITURE_PAR_DEFAUT };
     if (v.id === VOITURE_PAR_DEFAUT.id) return v;
-    return voitureAutorisee(v, progresGarage(await resultatsGarage(id)), await garageOuvert(id));
+    if (options.crazygames) return voitureCrazyGames(id, v);
+    return voitureDuJour(id, v, progresGarage(await resultatsGarage(id)), await garageOuvert(id));
+  }
+
+  /**
+   * Lot TCG9 — **sur le service CrazyGames** : la GT (et la civile) sont permises d'office, sans lecture ; les autres voitures se gagnent dans la campagne (`DEBLOCAGES_CRAZYGAMES`) : le serveur
+   * lit les meilleurs temps du joueur (`campaign_runs`, index `campaign_by_player`, au plus 40 lignes) et refait le calcul du jeu (`progresCampagneDesTemps`). Sans cela, un fantôme sur une GT
+   * apparaissait aux autres en Sparrow orange (le Garage de Du Jour ne la donne qu'après des jours joués).
+   */
+  async function voitureCrazyGames(id: string, annoncee: unknown): Promise<VoitureDeCourse> {
+    const v = voitureLue(annoncee);
+    if (!v) return { ...VOITURE_PAR_DEFAUT };
+    if (voitureOfferte(v.id)) return v;
+    const temps = await db.all<{ circuit: string; ms: number }>("SELECT circuit, ms FROM campaign_runs WHERE player_id = ?", [id]);
+    return voitureAutoriseeCrazyGames(v, progresCampagneDesTemps(temps));
+  }
+
+  /**
+   * Lot PDJ1 — **la campagne débloque aussi des voitures sur Du Jour** (`gagneeParLaCampagne`, `packages/sim/src/garageCrazyGames.ts` : une coupe finie, des Diamants ; la GT offerte d'office
+   * à CrazyGames n'en est pas une). La voiture est permise si le Garage de Du Jour la donne **ou** si la campagne la donne. **Lecture paresseuse** : les meilleurs temps de la campagne
+   * (`campaign_runs`, index `campaign_by_player`, au plus 40 lignes) ne sont lus que pour une voiture que le Garage de Du Jour ne donne pas : un joueur qui n'utilise pas ce chemin ne coûte rien de plus.
+   */
+  async function campagneDonne(id: string, voiture: VoitureDeCourse["id"]): Promise<boolean> {
+    const temps = await db.all<{ circuit: string; ms: number }>("SELECT circuit, ms FROM campaign_runs WHERE player_id = ?", [id]);
+    return gagneeParLaCampagne(voiture, progresCampagneDesTemps(temps));
+  }
+
+  /** La voiture d'une course de Du Jour : celle que le Garage de Du Jour permet, ou que la campagne a gagnée ; sinon la Sparrow en orange. */
+  async function voitureDuJour(id: string, annoncee: unknown, progres: ProgresGarage, ouvert: boolean): Promise<VoitureDeCourse> {
+    const v = voitureLue(annoncee);
+    if (!v) return { ...VOITURE_PAR_DEFAUT };
+    const permise = voitureAutorisee(v, progres, ouvert);
+    if (permise.id === v.id || (await campagneDonne(id, v.id)) === false) return permise;
+    return v;
   }
 
   /** Lot 51 : le choix de voiture gardé pour ce joueur (`voiture` + sa `minute`), ou `null` s'il n'en a jamais enregistré. */
@@ -636,7 +681,7 @@ export function createCdj(platform: Platform, options: CdjOptions): CdjInstance 
     const demandee = voitureLue(body.voiture) ?? { ...VOITURE_PAR_DEFAUT };
     const gardee = await choixGarde(id);
     const progres = progresGarage(await resultatsGarage(id));
-    const permise = (await garageOuvert(id)) || estDebloquee(DEBLOCAGES[demandee.id], progres);
+    const permise = (await garageOuvert(id)) || estDebloquee(DEBLOCAGES[demandee.id], progres) || (options.crazygames ? false : await campagneDonne(id, demandee.id));
     if (!permise || (gardee && gardee.minute > annoncee)) return { enregistre: false, voiture: gardee?.voiture ?? null, minute: gardee?.minute ?? null };
     await db.run(
       "INSERT INTO garage_choices (player_id, car, minute) VALUES (?, ?, ?) ON CONFLICT (player_id) DO UPDATE SET car = excluded.car, minute = excluded.minute WHERE excluded.minute >= garage_choices.minute",
@@ -1018,6 +1063,7 @@ export function createCdj(platform: Platform, options: CdjOptions): CdjInstance 
       if (req.method !== "GET") throw new HttpError(405, "method_not_allowed", "GET attendu");
       return await publicPlanning();
     }
+    if (path.startsWith("/api/campagne/")) return await campagne.route(path, req, url, info); // lot PCG2 : `undefined` pour un chemin inconnu → 404
     if (path === "/api/garage") {
       if (req.method === "PUT") return await enregistrerChoix(req, info);
       if (req.method !== "GET") throw new HttpError(405, "method_not_allowed", "GET ou PUT attendu");
@@ -1189,6 +1235,7 @@ export function createCdj(platform: Platform, options: CdjOptions): CdjInstance 
       // La version des sessions où il a couru avance : le Salon recharge son classement (la ligne de la session est créée si elle manque).
       { sql: "INSERT INTO salon_sessions (session, version) SELECT DISTINCT session, 1 FROM salon_runs WHERE player_id = ? ON CONFLICT (session) DO UPDATE SET version = version + 1", params: [id] },
       { sql: "UPDATE salon_runs SET hidden = ? WHERE player_id = ?", params: [masque ? 1 : 0, id] },
+      ...campagne.masquer(id, masque), // lot PCG2 : ses temps de campagne suivent la marque
     ],
     lienRediffusion: () => null, // DailyTrack n'a de lecteur que pour son propre meilleur tour (`?watch=best`) : pas de lien vers la rediffusion d'un autre joueur
   };
@@ -1213,22 +1260,25 @@ export function createCdj(platform: Platform, options: CdjOptions): CdjInstance 
       { sql: "UPDATE results SET player_id = ? WHERE player_id = ?", params: [newId, oldId] },
       { sql: "DELETE FROM salon_runs WHERE player_id = ?", params: [oldId] },
       { sql: "UPDATE garage_choices SET player_id = ? WHERE player_id = ?", params: [newId, oldId] }, // lot 51 : le choix de voiture suit le joueur
+      ...campagne.rotateStatements(oldId, newId), // lot PCG2 : ses temps de campagne aussi
     ],
     // Lot R5 — effacement d'un joueur : ses temps (le classement d'un jour passé est recalculé sans lui : places finales oubliées, recalculées à
     // la prochaine lecture du profil des autres), ses courses du Salon (version de la session avancée : le classement se recharge), sa présence
     // et son délai d'envoi du Salon (des empreintes). Le fantôme du premier est relu en base : un premier effacé n'est plus servi.
     erase: async (playerId) => {
-      const [results, salonRuns] = await Promise.all([
+      const [results, salonRuns, courses] = await Promise.all([
         db.first<{ n: number }>("SELECT COUNT(*) AS n FROM results WHERE player_id = ?", [playerId]),
         db.first<{ n: number }>("SELECT COUNT(*) AS n FROM salon_runs WHERE player_id = ?", [playerId]),
+        campagne.effacer(playerId), // lot PCG2 : ses temps de campagne
       ]);
       const [presence, throttle] = await Promise.all([hashKey("pr", playerId), hashKey("sgp", playerId)]);
       return {
-        counts: { tempsDailyTrack: results?.n ?? 0, coursesSalon: salonRuns?.n ?? 0 },
+        counts: { tempsDailyTrack: results?.n ?? 0, coursesSalon: salonRuns?.n ?? 0, tempsCampagne: courses.n },
         statements: [
           { sql: "UPDATE results SET final_rank = NULL, final_total = NULL WHERE day IN (SELECT day FROM results WHERE player_id = ?)", params: [playerId] },
           { sql: "DELETE FROM results WHERE player_id = ?", params: [playerId] },
           { sql: "DELETE FROM garage_choices WHERE player_id = ?", params: [playerId] }, // lot 51 : son choix de voiture
+          ...courses.statements, // lot PCG2 : ses temps de campagne
           { sql: "UPDATE salon_sessions SET version = version + 1 WHERE session IN (SELECT session FROM salon_runs WHERE player_id = ?)", params: [playerId] },
           { sql: "DELETE FROM salon_runs WHERE player_id = ?", params: [playerId] },
           { sql: "DELETE FROM salon_presence WHERE key = ?", params: [presence] },
@@ -1246,7 +1296,7 @@ export const CDJ_GAME: GameDefinition<CdjOptions> = {
   code: "cdj",
   name: "DailyTrack",
   prefix: "/api",
-  tables: ["circuits", "planning", "results", "garage_choices", "salon_runs", "salon_sessions", "salon_circuits", "salon_presence", "salon_throttle"],
+  tables: ["circuits", "planning", "results", "garage_choices", "campaign_runs", "salon_runs", "salon_sessions", "salon_circuits", "salon_presence", "salon_throttle"],
   schema: CDJ_SCHEMA,
   versions: () => ({ simVersion: SIM_VERSION, generatorVersion: GENERATOR_VERSION }),
   create: createCdj,

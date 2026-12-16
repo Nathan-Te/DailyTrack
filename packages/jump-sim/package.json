@@ -10,6 +10,9 @@
     "@cdj/core": "*"
   },
   "scripts": {
+    "campagne:choisir": "esbuild tools/campagne-choisir.ts --bundle --platform=node --format=esm --target=node22 --outfile=dist/campagne-choisir.mjs --log-level=warning && node dist/campagne-choisir.mjs",
+    "campagne:fantomes": "esbuild tools/campagne-fantomes.ts --bundle --platform=node --format=esm --target=node22 --outfile=dist/campagne-fantomes.mjs --log-level=warning && node dist/campagne-fantomes.mjs",
+    "tutoriel:jump": "esbuild tools/tutoriel.ts --bundle --platform=node --format=esm --target=node22 --outfile=dist/tutoriel.mjs --log-level=warning && node dist/tutoriel.mjs",
     "solve:modules": "esbuild tools/solve-modules.ts --bundle --platform=node --format=esm --target=node22 --outfile=dist/solve-modules.mjs --log-level=warning && node dist/solve-modules.mjs",
     "measure:modules": "esbuild tools/measure-modules.ts --bundle --platform=node --format=esm --target=node22 --outfile=dist/measure-modules.mjs --log-level=warning && esbuild tools/solve-modules.ts --bundle --platform=node --format=esm --target=node22 --outfile=dist/solve-modules.mjs --log-level=warning && node dist/measure-modules.mjs",
     "measure:jump": "esbuild tools/measure-jump.ts --bundle --platform=node --format=esm --target=node22 --outfile=dist/measure-jump.mjs --log-level=warning && node dist/measure-jump.mjs",

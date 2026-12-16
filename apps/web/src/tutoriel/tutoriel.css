@@ -1,0 +1,220 @@
+/* Lot TCG3 — le tutoriel d'arrivée (maquette `docs/crazygames/track/maquettes/`, écran 1) : la plaque « TUTORIEL » et ses barrettes en haut au centre, « Passer le tutoriel »
+   en haut à droite, une consigne à la fois sous la plaque (le dessin de la commande, un titre, une ligne), le bouton tactile qui pulse. Jetons seulement ; ni translucidité ni
+   dégradé ; le mouvement réduit coupe l'entrée et la pulsation (le contour allumé reste). Chargée avec le module (à la demande). */
+
+/* Le tutoriel n'a ni chrono, ni objectif de médaille, ni classement, ni fantôme : sa plaque prend le haut du centre. */
+body.tutoriel #hud-centre,
+body.tutoriel #intro,
+body.tutoriel #hud-droite,
+body.tutoriel #board {
+  display: none !important;
+}
+
+.tuto[hidden],
+.tuto__consigne[hidden] {
+  display: none;
+}
+.tuto__barre {
+  position: fixed;
+  top: max(8px, var(--sure-haut));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: var(--z-hud);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: var(--dj-cible);
+  padding: 0 14px;
+  pointer-events: none;
+}
+.tuto__titre {
+  font-family: var(--track-police);
+  font-size: var(--dj-taille-22);
+  font-style: italic;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: var(--track-livree);
+}
+.tuto__pips {
+  display: flex;
+  gap: 4px;
+}
+.tuto__pips i {
+  width: 18px;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--track-route);
+}
+.tuto__pips i.fait {
+  background: var(--track-texte);
+}
+.tuto__pips i.ici {
+  background: var(--track-livree);
+}
+.tuto__pips i.passe {
+  background: var(--track-coque);
+}
+
+.tuto__passer {
+  position: fixed;
+  top: max(8px, var(--sure-haut));
+  right: max(10px, var(--sure-droite));
+  z-index: var(--z-menu);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--dj-cible);
+  padding: 0 12px;
+  cursor: pointer;
+  touch-action: manipulation;
+  font-family: var(--track-police);
+  font-size: var(--dj-taille-16);
+  font-style: italic;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+.tuto__passer:active {
+  transform: translate(var(--dj-enfonce), var(--dj-enfonce));
+  box-shadow: none;
+}
+
+.tuto__consigne {
+  position: fixed;
+  top: calc(max(8px, var(--sure-haut)) + var(--dj-cible) + 18px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: var(--z-hud);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: min(560px, calc(100vw - 2 * max(10px, var(--sure-gauche), var(--sure-droite))));
+  box-sizing: border-box;
+  padding: 12px 18px 12px 12px;
+  box-shadow: 4px 4px 0 var(--dj-encre);
+  pointer-events: none;
+}
+.tuto__consigne--entre {
+  animation: tuto-entre var(--dj-duree-longue) cubic-bezier(0.2, 1.4, 0.5, 1);
+}
+@keyframes tuto-entre {
+  from {
+    transform: translate(-50%, -12px) scale(0.94);
+  }
+}
+.tuto__dessin {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 92px;
+  height: 68px;
+  padding: 0 8px;
+  box-sizing: border-box;
+  border-radius: var(--dj-rayon-bouton);
+  background: var(--track-piste);
+  color: var(--track-texte);
+}
+.tuto__trace {
+  width: 44px;
+  height: 34px;
+}
+.tuto__touche {
+  min-width: 34px;
+  height: 34px;
+  justify-content: center;
+  font-size: var(--dj-taille-16);
+}
+.tuto__bouton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 34px;
+  height: 44px;
+  padding: 0 6px;
+  box-sizing: border-box;
+  border: var(--dj-trait) solid var(--track-livree);
+  border-radius: var(--dj-rayon-bouton);
+  background: var(--track-asphalte);
+  font-size: var(--dj-taille-12);
+  font-weight: 800;
+  text-transform: uppercase;
+}
+.tuto__bouton--gaz {
+  background: var(--track-livree);
+  color: var(--track-asphalte);
+}
+.tuto__bouton .tuto__trace {
+  width: 20px;
+  height: 20px;
+}
+.tuto__texte {
+  min-width: 0;
+}
+.tuto__consigne-titre {
+  margin: 0;
+  font-family: var(--track-police);
+  font-size: var(--dj-taille-32);
+  font-style: italic;
+  font-weight: 800;
+  line-height: 1;
+  text-transform: uppercase;
+  color: var(--track-texte);
+}
+.tuto__texte p {
+  margin: 4px 0 0;
+  font-size: var(--dj-taille-16);
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--track-texte-doux);
+}
+
+/* Le bouton tactile de la consigne : contour de la livrée et pulsation (la même forme que la maquette). */
+#touch .tbtn.tuto-allume,
+#menu .tuto-allume {
+  outline: var(--dj-trait-fort) solid var(--track-livree);
+  outline-offset: 3px;
+  animation: tuto-pulse 1s ease-in-out infinite;
+}
+@keyframes tuto-pulse {
+  50% {
+    outline-offset: 9px;
+    scale: 1.06;
+  }
+}
+
+/* Téléphone en paysage (peu de hauteur) : la consigne se resserre et laisse voir la route. */
+@media (max-height: 480px) {
+  .tuto__consigne {
+    top: calc(max(6px, var(--sure-haut)) + var(--dj-cible) + 10px);
+    width: min(440px, calc(100vw - 2 * max(10px, var(--sure-gauche), var(--sure-droite)) - 120px));
+    padding: 8px 12px 8px 8px;
+    gap: 10px;
+  }
+  .tuto__dessin {
+    min-width: 72px;
+    height: 52px;
+  }
+  .tuto__consigne-titre {
+    font-size: var(--dj-taille-22);
+  }
+  .tuto__texte p {
+    font-size: var(--dj-taille-14);
+  }
+  .tuto__titre {
+    font-size: var(--dj-taille-16);
+  }
+  .tuto__pips i {
+    width: 12px;
+  }
+  .tuto__passer {
+    font-size: var(--dj-taille-14);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tuto__consigne--entre,
+  #touch .tbtn.tuto-allume,
+  #menu .tuto-allume {
+    animation: none;
+  }
+}

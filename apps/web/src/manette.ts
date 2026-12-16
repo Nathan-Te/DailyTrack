@@ -9,11 +9,15 @@ export const ECRANS_MANETTE: readonly EcranManette[] = [
   { ecran: "#home", principal: "#home-daily" }, // l'accueil : « Courir » ; B ne quitte pas le jeu
   { ecran: "#howto", principal: "#howto-done", retour: "#howto-done" }, // « Comment jouer »
   { ecran: '#pause [role="dialog"]', principal: "#pause-stay, #pause-resume", retour: "#pause-stay, #pause-resume" }, // la pause : « Reprendre » (ou « Rester » à la confirmation)
-  { ecran: "#finish", principal: ".dj-bouton--track", retour: "#finish-home" }, // l'arrivée (jour, Salon, rediffusion) : « Recourir » ; B : l'accueil de Track
+  { ecran: "#finish", principal: ".dj-bouton--track", retour: "#finish-home" },
   { ecran: "#board-screen", principal: "#board-screen-watch, .dj-barre-jeu__retour" }, // le classement du jour
   { ecran: "#settings", principal: '[role="tab"][aria-selected="true"]' }, // les réglages : l'onglet ouvert
   { ecran: "#archive", principal: ".etiquette a[href], .etiquette button" }, // les archives : le premier jour
   { ecran: "#podium", principal: ".etiquette .dj-bouton, .etiquette button" }, // le classement final du Salon
+  { ecran: "#campagne-classement", principal: ".dj-barre-jeu__retour", retour: ".dj-barre-jeu__retour" }, // lot PCG2 : le classement d'un circuit de la campagne ; B : revenir à l'arrivée
+  { ecran: "#campagne-panneau", principal: "#campagne-courir", retour: "#campagne-retour" }, // lot TCG10 : la campagne dans le menu : « Jouer » ; B : revenir au menu (avant les lignes du menu : le premier qui correspond l'emporte)
+  { ecran: "#menu-principal.menu--dujour", principal: "#menu-jour" }, // lot PDJ1 : le menu de Du Jour : le circuit du jour (avant celui de CrazyGames : le premier qui correspond l'emporte)
+  { ecran: "#menu-principal", principal: "#menu-campagne" }, // lot TCG5 : le menu de CrazyGames : la campagne ; B ne quitte pas le jeu
   { ecran: "#garage", principal: '.garage-voiture[aria-current="true"], .garage-voiture' }, // le Garage : la voiture regardée
   // Lot F2 : la feuille d'un joueur (toucher une ligne du classement) : A valide « Ajouter en ami » / « Retirer », B ferme. C'est `ECRAN_MANETTE_FEUILLE` de `@cdj/ui/src/amis`, écrit ici tel quel
   // (l'importer ferait entrer les composants des amis dans le morceau de la manette) ; `test/manette.test.ts` vérifie qu'il en est l'égal.

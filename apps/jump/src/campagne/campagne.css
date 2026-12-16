@@ -1,0 +1,233 @@
+/* Lot JCG6 — un niveau de la campagne en partie : le titre « Monde 3 · Les Forges — 3-3 · Rangée des Presses » sous la bande du chrono, les cibles (les quatre fantômes des médailles : leur nom et leur temps,
+   barrés quand on les a dépassés ou que la médaille est déjà gagnée) sous les morts en haut à droite, le grand « Dépassé ! », puis l'écran d'arrivée. Jetons du socle seulement (les médailles :
+   `--dj-diamant`, `--dj-or`, `--dj-argent`, `--dj-bronze`), ni dégradé ni translucidité dans les plaques ; le mouvement réduit coupe l'animation du « Dépassé ! » (le texte reste lisible). Marges de sécurité
+   de l'iPhone sur tout ce qui touche un bord. Chargée avec le module (à la demande). */
+
+.campagne-titre[hidden],
+.campagne-cibles[hidden],
+.campagne-arrivee[hidden] {
+  display: none;
+}
+.campagne-titre {
+  position: fixed;
+  z-index: var(--z-hud);
+  top: calc(max(8px, env(safe-area-inset-top)) + 36px);
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: min(92vw, 520px);
+  padding: 2px 10px;
+  font-size: var(--dj-taille-legende);
+  font-weight: 700;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+}
+.campagne-cibles {
+  position: fixed;
+  z-index: var(--z-hud);
+  right: max(12px, env(safe-area-inset-right));
+  top: calc(max(8px, env(safe-area-inset-top)) + 38px);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 4px 8px;
+  list-style: none;
+  font-size: var(--dj-taille-legende);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+.campagne-cible {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.campagne-cible::before {
+  content: "";
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--dj-encre);
+  border-radius: 50%;
+  background: var(--medaille-cible);
+}
+.campagne-cible--diamant {
+  --medaille-cible: var(--dj-diamant);
+}
+.campagne-cible--or {
+  --medaille-cible: var(--dj-or);
+}
+.campagne-cible--argent {
+  --medaille-cible: var(--dj-argent);
+}
+.campagne-cible--bronze {
+  --medaille-cible: var(--dj-bronze);
+}
+.campagne-cible--barree {
+  text-decoration: line-through;
+  text-decoration-thickness: 2px;
+  opacity: 0.6;
+}
+.campagne-cible--gagnee::before {
+  background: transparent;
+}
+
+/* « Dépassé ! » : un grand mot au centre, qui monte et s'efface (une seconde et demie). */
+.campagne-depasse {
+  position: fixed;
+  z-index: var(--z-hud);
+  left: 50%;
+  top: 28%;
+  transform: translate(-50%, 0);
+  padding: 4px 18px;
+  border: 3px solid var(--dj-encre);
+  background: var(--dj-papier);
+  color: var(--dj-encre);
+  font-family: var(--jump-police);
+  font-size: var(--dj-taille-38);
+  line-height: 1;
+  text-transform: uppercase;
+  box-shadow: 4px 4px 0 var(--dj-encre);
+  pointer-events: none;
+  opacity: 0;
+}
+.campagne-depasse[data-medaille="author"] {
+  border-color: var(--dj-diamant);
+}
+.campagne-depasse[data-medaille="gold"] {
+  border-color: var(--dj-or);
+}
+.campagne-depasse[data-medaille="silver"] {
+  border-color: var(--dj-argent);
+}
+.campagne-depasse[data-medaille="bronze"] {
+  border-color: var(--dj-bronze);
+}
+.campagne-depasse--vue {
+  animation: campagne-depasse 1.4s ease-out both;
+}
+@keyframes campagne-depasse {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 12px) scale(0.9);
+  }
+  12% {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1.06);
+  }
+  70% {
+    opacity: 1;
+    transform: translate(-50%, -6px) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -14px) scale(1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .campagne-depasse--vue {
+    animation: campagne-depasse-fixe 1.4s linear both;
+  }
+  @keyframes campagne-depasse-fixe {
+    0%,
+    80% {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+    100% {
+      opacity: 0;
+      transform: translate(-50%, 0);
+    }
+  }
+}
+
+/* L'arrivée. */
+.campagne-arrivee {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-arrivee);
+  display: grid;
+  place-items: center;
+  padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+  box-sizing: border-box;
+}
+.campagne-arrivee__carte {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  width: min(420px, 100%);
+  max-height: 100%;
+  overflow: auto;
+  box-sizing: border-box;
+  padding: 18px 22px 20px;
+  text-align: center;
+  box-shadow: 5px 5px 0 var(--dj-encre);
+}
+.campagne-arrivee__titre {
+  margin: 0;
+  font-family: var(--jump-police);
+  font-size: var(--dj-taille-38);
+  font-weight: 400;
+  line-height: 1;
+  text-transform: uppercase;
+}
+.campagne-arrivee__temps {
+  margin: 0;
+  font-family: var(--jump-police);
+  font-size: var(--dj-taille-38);
+  font-variant-numeric: tabular-nums;
+}
+.campagne-arrivee__medaille {
+  display: flex;
+  justify-content: center;
+  font-size: var(--dj-taille-16);
+  font-weight: 700;
+}
+.campagne-arrivee__ligne {
+  margin: 0;
+  font-size: var(--dj-taille-16);
+  font-weight: 600;
+  line-height: 1.3;
+}
+.campagne-arrivee__record {
+  font-family: var(--jump-police);
+  font-size: var(--dj-taille-24);
+  font-weight: 400;
+  text-transform: uppercase;
+}
+.campagne-arrivee__actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 6px;
+}
+@media (max-height: 480px) {
+  .campagne-arrivee__carte {
+    gap: 4px;
+    padding: 10px 16px 12px;
+  }
+  .campagne-arrivee__titre,
+  .campagne-arrivee__temps {
+    font-size: var(--dj-taille-24);
+  }
+  .campagne-arrivee__actions {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+  .campagne-arrivee__actions > * {
+    flex: 1 1 30%;
+  }
+  .campagne-depasse {
+    font-size: var(--dj-taille-24);
+    top: 24%;
+  }
+}
+
+/* L'arrivée couvre la partie : les plaques et les boutons tactiles se taisent derrière elle. */
+body:has(#campagne-arrivee:not([hidden])) :is(#hud-gauche, #tbuttons, #toast, #astuces, #campagne-cibles, #campagne-titre, #campagne-depasse) {
+  visibility: hidden;
+}

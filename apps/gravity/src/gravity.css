@@ -1,0 +1,5 @@
+/* « Gravity » : seulement ce qui est propre au jeu — le plateau (un canvas WebGL plein cadre : `scene.ts`) ; le HUD de la partie est `hud.css`, chargé avec la partie. Les écrans sont ceux du kit (`@cdj/kit/jeu.css`). */
+.gravity-plateau {
+  display: block;
+  touch-action: none;
+}

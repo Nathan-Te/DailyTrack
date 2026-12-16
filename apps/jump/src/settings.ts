@@ -26,18 +26,22 @@ export interface PlayerSettings {
   effects: EffectsLevel;
   /** Mouvement réduit : ni secousse, ni particules, ni traînée, écrasement discret. Par défaut : ce que demande le système. */
   reducedMotion: boolean;
+  /** Lot JCG3 : « Réduire les effets » : ni éclat de lumière (départ, points de passage, mort), ni coup de zoom, ni image figée ; les grands mots et les sons restent. Non par défaut. */
+  reduceFx: boolean;
   /** Lot P2 (plateforme) : le fantôme du premier du classement (oui par défaut). `?ghost=` l'emporte sans toucher au réglage. */
   firstGhost: boolean;
   /** Lot P3 (plateforme) : les taches de tout le monde (les morts des autres joueurs du jour, plus pâles que les tiennes ; oui par défaut). */
   othersStains: boolean;
   /** Lot I5 : « Son : oui / non » de la pause (coupe tout le son sans toucher aux volumes ; oui par défaut). */
   sound: boolean;
+  /** Lot JCG4 : le tutoriel d'arrivée a été fait (fini ou passé) : il ne se relance plus tout seul. Un réglage gardé (`jump:settings`, `CLES_GARDEES`) : le « Nouveau départ » ne le remet pas à zéro. */
+  tutoriel: boolean;
   /** Taille des boutons tactiles dessinés (petits, moyens, grands ; moyens par défaut) : seul le visuel change, les zones de toucher suivent les flèches. */
   buttonSize: ButtonSize;
 }
 
 export function defaultSettings(systemReducedMotion = false): PlayerSettings {
-  return { volume: 0.8, sfx: 1, ambience: 0.7, vibration: true, shake: systemReducedMotion ? "reduit" : "normal", effects: "normal", reducedMotion: systemReducedMotion, firstGhost: true, othersStains: true, sound: true, buttonSize: "medium" };
+  return { volume: 0.8, sfx: 1, ambience: 0.7, vibration: true, shake: systemReducedMotion ? "reduit" : "normal", effects: "normal", reducedMotion: systemReducedMotion, reduceFx: false, firstGhost: true, othersStains: true, sound: true, tutoriel: false, buttonSize: "medium" };
 }
 
 const unit = (v: unknown, d: number): number => (typeof v === "number" && Number.isFinite(v) ? Math.max(0, Math.min(1, v)) : d);
@@ -65,9 +69,11 @@ export function parseSettings(raw: string | null, systemReducedMotion = false): 
     shake: EFFECTS_LEVELS.includes(o.shake as ShakeLevel) ? (o.shake as ShakeLevel) : o.shake === false ? "aucun" : d.shake,
     effects: EFFECTS_LEVELS.includes(o.effects as EffectsLevel) ? (o.effects as EffectsLevel) : d.effects,
     reducedMotion: bool(o.reducedMotion, d.reducedMotion),
+    reduceFx: bool(o.reduceFx, d.reduceFx),
     firstGhost: bool(o.firstGhost, d.firstGhost),
     othersStains: bool(o.othersStains, d.othersStains),
     sound: bool(o.sound, d.sound),
+    tutoriel: bool(o.tutoriel, d.tutoriel),
     buttonSize: BUTTON_SIZES.includes(o.buttonSize as ButtonSize) ? (o.buttonSize as ButtonSize) : d.buttonSize,
   };
 }

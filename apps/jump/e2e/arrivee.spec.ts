@@ -1,6 +1,7 @@
 import { expect, test, type BrowserContext, type Locator, type Page } from "@playwright/test";
 import { FIXED_NOW, TODAY, atInstant } from "./clock";
 import { Fingers, hasWebGL } from "./phone";
+import { tutorielFait } from "./tutorielFait";
 import { dayId } from "./jours";
 
 // Lot 10 : la boucle quotidienne. Accueil → Jouer → arrivée (la preuve de l'auteur jouée comme les commandes du joueur, en pas à pas) →
@@ -208,7 +209,8 @@ test("accueil → Jouer → arrivée → écran d'arrivée → Partager (presse-
 
 test("« Comment jouer » s'ouvre de lui-même à la première visite seulement, puis depuis l'accueil", { tag: "@regression" }, async ({ browser }) => {
   await atInstant(browser, FIXED_NOW, async (page) => {
-    await page.goto("/");
+    await tutorielFait(page); // lot JCG4 : sinon la page nue d'un joueur neuf lance le tutoriel
+    await page.goto("/?menu=0"); // lot JCG5 : l'accueil d'avant (la page nue ouvre le menu principal hors production) ; le menu n'ouvre pas « Comment jouer » de lui-même
     await expect(page.locator("#help")).toBeVisible();
     // Lot I5 (charte § 9) : trois points courts et les commandes de l'appareil (ici le clavier).
     await expect(page.locator("#help .dialogue__titre")).toHaveText("COMMENT JOUER");

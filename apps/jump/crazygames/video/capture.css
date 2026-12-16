@@ -1,0 +1,10 @@
+/* Lot CG2 (plateforme) — `?capture` (construction vidéo seulement, `vite.video.config.ts`) : l'image ne garde que le rendu du jeu (décor, personnage, dangers, effets).
+   Toute surimpression (chrono, boutons, astuces, plein écran, bandeaux, messages) est cachée ; aucun pointeur. Le canevas du jeu est un enfant direct de `body` (`createScene(document.body, …)`). */
+html.capture body > :not(canvas) {
+  visibility: hidden !important;
+  opacity: 0 !important;
+}
+html.capture,
+html.capture * {
+  cursor: none !important;
+}

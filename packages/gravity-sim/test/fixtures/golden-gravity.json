@@ -1,0 +1,201 @@
+{
+  "_": "Golden de Gravity (lots GR1, GR2, GR6 et GR7). Régénérer : npm run golden:gravity -w @cdj/gravity-sim, seulement en montant la version concernée.",
+  "sim": 4,
+  "generateur": 5,
+  "bot": 4,
+  "jours": [
+    {
+      "date": "2026-11-02",
+      "ordre": [
+        "foret",
+        "glace",
+        "usine",
+        "nuit",
+        "neon"
+      ],
+      "empreinte": "d076544f",
+      "seuils": {
+        "bronze": 1900,
+        "silver": 3000,
+        "gold": 5030,
+        "author": 9490
+      }
+    },
+    {
+      "date": "2026-11-05",
+      "ordre": [
+        "foret",
+        "usine",
+        "glace",
+        "neon",
+        "nuit"
+      ],
+      "empreinte": "a5b2dfe5"
+    },
+    {
+      "date": "2026-11-08",
+      "ordre": [
+        "glace",
+        "usine",
+        "nuit",
+        "neon",
+        "foret"
+      ],
+      "empreinte": "2bdb6e32"
+    },
+    {
+      "date": "2026-11-11",
+      "ordre": [
+        "neon",
+        "usine",
+        "foret",
+        "nuit",
+        "glace"
+      ],
+      "empreinte": "e5efecdd",
+      "seuils": {
+        "bronze": 1650,
+        "silver": 3050,
+        "gold": 4750,
+        "author": 8930
+      }
+    },
+    {
+      "date": "2026-11-14",
+      "ordre": [
+        "foret",
+        "neon",
+        "glace",
+        "usine",
+        "nuit"
+      ],
+      "empreinte": "f030feae"
+    },
+    {
+      "date": "2026-11-17",
+      "ordre": [
+        "foret",
+        "usine",
+        "glace",
+        "neon",
+        "nuit"
+      ],
+      "empreinte": "aafdd488"
+    },
+    {
+      "date": "2026-11-20",
+      "ordre": [
+        "glace",
+        "foret",
+        "nuit",
+        "neon",
+        "usine"
+      ],
+      "empreinte": "cd6898f5",
+      "seuils": {
+        "bronze": 1600,
+        "silver": 4140,
+        "gold": 6400,
+        "author": 9990
+      }
+    },
+    {
+      "date": "2026-11-23",
+      "ordre": [
+        "usine",
+        "foret",
+        "glace",
+        "nuit",
+        "neon"
+      ],
+      "empreinte": "2b77a803"
+    },
+    {
+      "date": "2026-11-26",
+      "ordre": [
+        "foret",
+        "nuit",
+        "usine",
+        "neon",
+        "glace"
+      ],
+      "empreinte": "394e4c16"
+    },
+    {
+      "date": "2026-11-29",
+      "ordre": [
+        "foret",
+        "glace",
+        "neon",
+        "usine",
+        "nuit"
+      ],
+      "empreinte": "1c677eb8",
+      "seuils": {
+        "bronze": 1220,
+        "silver": 3700,
+        "gold": 6700,
+        "author": 11380
+      }
+    }
+  ],
+  "rediffusions": [
+    {
+      "nom": "vide",
+      "date": "2026-11-02",
+      "g": 5,
+      "code": "AQQFAJeiAQ",
+      "resultat": {
+        "score": 284,
+        "distance": 54,
+        "pieces": 17,
+        "gemmes": 0,
+        "multMax": 2,
+        "ticks": 754,
+        "cause": 1,
+        "appuis": 0,
+        "inversions": 0,
+        "changements": 0,
+        "modeLoin": 0
+      }
+    },
+    {
+      "nom": "reguliere",
+      "date": "2026-11-02",
+      "g": 5,
+      "code": "AQQFAJeiATxaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpa",
+      "resultat": {
+        "score": 124,
+        "distance": 54,
+        "pieces": 7,
+        "gemmes": 0,
+        "multMax": 1,
+        "ticks": 754,
+        "cause": 1,
+        "appuis": 4,
+        "inversions": 4,
+        "changements": 8,
+        "modeLoin": 0
+      }
+    },
+    {
+      "nom": "robot",
+      "date": "2026-11-08",
+      "g": 5,
+      "code": "AQQFAJ2iAdAFAUsBwwIBwwIB6wEB6wEBmwEUBgYGBgYGBgYWBhsGCgYHBgYGBgcGDAYHBgcGBwYGBgYGBgcGCgYKBgoGCAYGBukBAVsBxwEBiwEB0wIB0wEBfwGjAQGHAQF3AZsBAZcBAW0hBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgZxAacBAVMBlwIBpwEB_wEBdwG7AQGzAQG7AgFHAacBAY0CAWYBcQFsAWsBfwHPAQF_AXcBdwHDAQF3AXsBhQIUBgYGBgYGBgYQBg0GBwYGBgYGBgYJBhIGDwYJBggGCAYIBgYGBgYGBgYGBgZjAZMBAVMB1wMBZgFxAXEBrAEBcwGrAQGJAxQGBgYGBgYGBhIGDAYKBgYGCAYIBgoGCgYHBggGBwYIBgcGBwYKBgsGCQYGBgYGBgYGBgYBrQEBTwGjAgGjAwFmAXEBbwGyAQHfAQGDAQHvAgHbAQHPAQGbAx8GBgYGBgYGBgYGBggGCAYMBgoGCAYGBgYHBggGCAYIBggGBwYIBggGBgYGEFUBewFvAWMBhAIBZgFxAXEB_wEBTwF_Af8BAVkUBgYGBgYGBgYQBg8GBwYGBgYGCAYOBgsGCgYJBgcGCAYHBggGBgYHBgYGBgYHBgYCdAGDAQFoIQYGBgYGBgYGBgYGBwYIBgkGCQYHBgcGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBwYIBgcGCAYHBgcGBwYHBgYGaQGTAQHPAQGHAQH3AgGTAQGrAQGDAgFHAUcBlwIBZgFxAfIBAYsBAa8BAdsBAVgUBgYGBgYGBgYQBgwGCAYGBgYGBgYGBhMGDAYJBggGBwYHBgcGDQYIBg0GBg95AUcBtwEBZwF3AWYBcQFxAXQBmwEBcBQGBgYGBgYGBg8GDgYHBgYGBgYGBgYGEwYMBggGCQYHBgcGBwYRBgYGCQYGDmABnwEBbCEGBgYGBgYGBgYGBgcGCwYKBgoGCAYGBgYGBggGCAYIBgcGCAYIBggGBwYHBgYGiwEBhwEBvQIBZgFxAdABAfECFAYGBgYGBgYGDwYMBggGBgcGBgYGDwYOBgkGCAYIBgcGBwYHBgYGBwYHBgcGBwYHBgcGCAYMBg4GDQYGBgYGBgoGCQYGdQGHAgGKAQFmAXEBcQFwAcwBAasBAZcBAVcBiQEUBgYGBgYGBgYpBgwGBwYHBgYIBg4GFQYGBgYKBg0GBgYRBgoGgAEBowEBaR8GBgYGBgYGBgYGBggGCAYMBgoGCAYGBgYGBgYGBwYHBgcGBwYGBgcGBwYHBgYGBwYGBggGBwYHBggGBgYGBq0BAZcCAWYBcQFxAXABiwEBnwEB",
+      "resultat": {
+        "score": 27134,
+        "distance": 3444,
+        "pieces": 995,
+        "gemmes": 16,
+        "multMax": 5,
+        "ticks": 30978,
+        "cause": 6,
+        "appuis": 466,
+        "inversions": 101,
+        "changements": 932,
+        "modeLoin": 1
+      }
+    }
+  ]
+}

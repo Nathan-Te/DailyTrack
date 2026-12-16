@@ -1,0 +1,29 @@
+{
+  "name": "@cdj/gravity",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview",
+    "e2e": "playwright test",
+    "analyser": "esbuild ../api/scripts/gravity-analyse.ts --bundle --platform=node --format=esm --target=node22 --outfile=dist/analyse.mjs --log-level=warning \"--banner:js=import { createRequire as __cdjRequire } from 'node:module'; const require = __cdjRequire(import.meta.url);\" && node dist/analyse.mjs"
+  },
+  "dependencies": {
+    "@cdj/clock": "*",
+    "@cdj/core": "*",
+    "@cdj/gravity-sim": "*",
+    "@cdj/kit": "*",
+    "@cdj/musique": "*",
+    "@cdj/profile": "*",
+    "@cdj/ui": "*",
+    "@cdj/visuels": "*",
+    "three": "^0.186.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.63.0",
+    "@types/three": "^0.186.0",
+    "vite": "^8.3.3"
+  }
+}

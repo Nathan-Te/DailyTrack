@@ -24,6 +24,7 @@ export const SERVER_PATHS = [
   "package-lock.json",
   "tsconfig.base.json",
   ".github/workflows/deploy-api.yml",
+  ".github/workflows/deploy-api-crazygames.yml", // lot CG0 : le service CrazyGames, même image
   ".github/workflows/recette.yml",
 ];
 

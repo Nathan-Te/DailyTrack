@@ -5,6 +5,7 @@ import { defineConfig, type Plugin } from "vite";
 import { JUMP_GENERATOR_SAC } from "../../packages/jump-sim/src/versionSac";
 import { CATALOGUE_COMMUN } from "../../packages/ui/src/catalogue";
 import { musiqueServie } from "../../packages/musique/outils/vite";
+import { nomDeMorceauCampagne } from "./src/campagne/campagneChunks.ts";
 import { pagesDuSocle } from "../../packages/ui/outils/vite";
 import { CATALOGUE_APERCU } from "./src/catalogue.apercu";
 import { CATALOGUE_FR } from "./src/catalogue.fr";
@@ -139,6 +140,8 @@ export default defineConfig({
           if (id.includes("node_modules/three/")) return "three";
           return undefined;
         },
+        // Lot JCG6 : les morceaux de la campagne s'appellent `course-campagne-…` (à la demande : `mesureJump`).
+        chunkFileNames: (c: { name: string; facadeModuleId?: string | null }) => `assets/${nomDeMorceauCampagne(c) ?? "[name]"}-[hash].js`,
       },
     },
     chunkSizeWarningLimit: 600,

@@ -1,0 +1,24 @@
+{
+  "format": 1,
+  "jeu": "gravity",
+  "date": "2026-10-23",
+  "g": 5,
+  "sim": 4,
+  "bot": 4,
+  "seuils": {
+    "bronze": 2170,
+    "silver": 4400,
+    "gold": 6450,
+    "author": 10670
+  },
+  "contenu": {
+    "ordre": [
+      "usine",
+      "neon",
+      "foret",
+      "nuit",
+      "glace"
+    ],
+    "empreinte": "d5b7d527"
+  }
+}

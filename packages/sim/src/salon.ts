@@ -18,6 +18,8 @@ export const SALON_SESSION_MS = 600_000;
  * session ne retombe jamais sur celle d'un circuit du jour.
  */
 export const SALON_SEED_BASE = 0x40000000;
+/** Lot TCG4 : graines de la campagne (`campagne.ts`), entre les jours et le Salon — ici pour que le générateur la lise sans tirer le registre de la campagne. */
+export const CAMPAGNE_SEED_BASE = 0x30000000;
 
 /** Numéro de la session qui contient l'instant `ms` (ms depuis 1970, UTC). */
 export const salonSessionAt = (ms: number, lengthMs: number = SALON_SESSION_MS): number => Math.floor(ms / lengthMs);

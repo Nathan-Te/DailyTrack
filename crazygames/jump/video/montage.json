@@ -1,0 +1,44 @@
+{
+  "couverture": {
+    "fixe": 0.7,
+    "fondu": 0.3
+  },
+  "transition": 0,
+  "passages": [
+    {
+      "theme": "foret",
+      "jour": "2026-10-16",
+      "debut": 300,
+      "duree": 3.5,
+      "note": "4 sauts, 2 sauts muraux, 0 mécaniques, 1,6 s près d'un danger"
+    },
+    {
+      "theme": "usine",
+      "jour": "2026-10-21",
+      "debut": 2910,
+      "duree": 3.5,
+      "note": "7 sauts, 0 sauts muraux, 4 mécaniques, 1,1 s près d'un danger"
+    },
+    {
+      "theme": "glace",
+      "jour": "2026-10-19",
+      "debut": 1200,
+      "duree": 3.5,
+      "note": "3 sauts, 0 sauts muraux, 7 mécaniques, 0,7 s près d'un danger"
+    },
+    {
+      "theme": "nuit",
+      "jour": "2026-10-25",
+      "debut": 990,
+      "duree": 3.4,
+      "note": "2 sauts, 0 sauts muraux, 20 mécaniques, 1,9 s près d'un danger"
+    },
+    {
+      "theme": "neon",
+      "jour": "2026-11-30",
+      "debut": 1380,
+      "duree": 3.4,
+      "note": "4 sauts, 9 sauts muraux, 13 mécaniques, 0,4 s près d'un danger"
+    }
+  ]
+}

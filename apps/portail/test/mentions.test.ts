@@ -174,6 +174,16 @@ describe("page des mentions légales et de la confidentialité", () => {
     expect(readFileSync(join(ROOT, "packages/profile/src/generation.ts"), "utf8")).toContain(`"${cle}"`);
   });
 
+  it("lot U6 : cdj:classement:rangs (les places gagnées ou perdues depuis la dernière visite) est nommé dans les deux langues et effacé par le nouveau départ", () => {
+    const cle = /export const CLE_RANGS = "([^"]+)"/.exec(readFileSync(join(ROOT, "packages/ui/src/classementRangs.ts"), "utf8"))?.[1];
+    expect(cle).toBe("cdj:classement:rangs");
+    for (const page of [PAGE, PAGE_EN]) expect(page).toContain(`<code>${cle}</code>`);
+    expect(PAGE).toContain("places gagnées ou perdues");
+    expect(PAGE_EN).toContain("places gained or lost");
+    // Une donnée de jeu : pas dans les réglages gardés.
+    expect(readFileSync(join(ROOT, "packages/profile/src/generation.ts"), "utf8")).not.toContain(`"${cle}"`);
+  });
+
   // La copie de la dernière réponse de l'accueil (`cdj:portail:jour`) : nommée dans les deux langues, lue dans le source du module, et effacée au « Nouveau départ ».
   it("la copie de l'accueil (cdj:portail:jour) est nommée dans les deux langues et n'est pas un réglage gardé", () => {
     const cle = /export const CLE_CACHE_JOUR = "([^"]+)"/.exec(readFileSync(join(ROOT, "apps/portail/src/cacheJour.ts"), "utf8"))?.[1];
@@ -197,6 +207,19 @@ describe("page des mentions légales et de la confidentialité", () => {
     ] as const) {
       expect(page).toContain(`<code>${garage}</code>`);
       expect(page).toContain(`<code>${qualite}</code>`);
+      for (const t of textes) expect(page, t).toContain(t);
+    }
+  });
+
+  // Lot PDJ1 : la campagne de Track sur Du Jour — la copie de ses temps gardée sur l'appareil (nouvelle clé) et ce que le serveur en fait (le Garage) sont dits dans les deux langues.
+  it("la copie des temps de la campagne (cdj:campagne:serveur) et l'usage au Garage sont nommés, dans les deux langues", () => {
+    const cle = /export const CLE_COPIE_SERVEUR = "([^"]+)"/.exec(readFileSync(join(ROOT, "apps/web/src/campagne/campagneLogique.ts"), "utf8"))?.[1];
+    expect(cle).toBe("cdj:campagne:serveur");
+    for (const [page, textes] of [
+      [PAGE, ["tes meilleurs temps de la campagne de DailyTrack", "d'un appareil à l'autre", "les voitures du Garage que tes coupes finies débloquent", "Du Jour"]],
+      [PAGE_EN, ["your best DailyTrack campaign times", "from one device to another", "the Garage cars that your finished cups unlock", "Du Jour"]],
+    ] as const) {
+      expect(page).toContain(`<code>${cle}</code>`);
       for (const t of textes) expect(page, t).toContain(t);
     }
   });

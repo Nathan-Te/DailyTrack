@@ -1,0 +1,27 @@
+{
+  "format": 1,
+  "jeu": "pinball",
+  "date": "2026-10-18",
+  "g": 8,
+  "sim": 9,
+  "bot": 8,
+  "seuils": {
+    "bronze": 306200,
+    "silver": 714400,
+    "gold": 1224700,
+    "author": 2041100
+  },
+  "contenu": {
+    "theme": "foire",
+    "plan": "tremplin",
+    "modules": [
+      "manege",
+      "trou",
+      "bumpers",
+      "spinner",
+      "cibles",
+      "mini"
+    ],
+    "empreinte": "e6c45e6c"
+  }
+}

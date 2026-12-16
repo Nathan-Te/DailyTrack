@@ -27,6 +27,16 @@ export const fr = {
   // Messages courts (sous la bande)
   "toast.pointDePassage": "Point de passage",
   "decompte.partez": "Partez !",
+  // Lot JCG3 : les grands mots des sensations (l'arrivée, la mort, les séries de points de passage)
+  "fx.record": "NOUVEAU RECORD !",
+  "fx.arrivee": "ARRIVÉE !",
+  "fx.serie": "{n} d'affilée !",
+  "fx.mort.pic": "Pics !",
+  "fx.mort.scie": "Scie !",
+  "fx.mort.chute": "Chute !",
+  "fx.mort.presse": "Écrasé !",
+  "fx.mort.stalactite": "Glace !",
+  "fx.mort.laser": "Laser !",
   "toast.finDemo": "Fin de la démonstration",
   "toast.demoEssai": "Démonstration : seulement sur ?scenario=essai ou sur un niveau du jour",
   "toast.rediffAuteur": "Rediffusion de l'auteur",
@@ -88,6 +98,7 @@ export const fr = {
   "aide.point2": "Tu vas mourir. C'est gratuit : on repart aussitôt, depuis le dernier fanion — ou de zéro avant le premier.",
   "aide.point3": "Tiens le saut pour monter plus haut. Contre un mur, saute : tu rebondis.",
   "aide.parti": "C'est parti",
+  "aide.tutoriel": "Essayer le tutoriel",
   "aide.schema.legende": "À gauche, la direction ; à droite, le saut. Le milieu de l'écran reste au jeu.",
   "aide.zone.libre": "le jeu",
   // Le carnage (maquette jump-carnage.html)

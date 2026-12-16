@@ -60,6 +60,22 @@
     "nuit",
     "neon"
   ],
+  "nomsThemes": {
+    "fr": {
+      "foret": "Forêt",
+      "usine": "Usine",
+      "glace": "Glace",
+      "nuit": "Nuit",
+      "neon": "Néon"
+    },
+    "en": {
+      "foret": "Forest",
+      "usine": "Factory",
+      "glace": "Ice",
+      "nuit": "Night",
+      "neon": "Neon"
+    }
+  },
   "versions": {
     "sim": "packages/jump-sim/src/constants.ts:JUMP_SIM_VERSION",
     "generateur": "packages/jump-sim/src/constants.ts:JUMP_GENERATOR_VERSION",
@@ -102,6 +118,14 @@
       },
       {
         "nom": "jump_deaths",
+        "sort": "videe"
+      },
+      {
+        "nom": "jump_campaign_runs",
+        "sort": "videe"
+      },
+      {
+        "nom": "jump_looks",
         "sort": "videe"
       },
       {
@@ -293,6 +317,23 @@
           "apps/api/src/jump*.ts",
           "apps/api/scripts/jump-*.ts"
         ]
+      },
+      "jump-tutoriel": {
+        "globs": [
+          "apps/jump/src/tutoriel/**",
+          "apps/jump/src/catalogue.tutoriel.*.ts"
+        ]
+      },
+      "jump-menu": {
+        "globs": [
+          "apps/jump/src/menu/**",
+          "apps/jump/src/menuOption.ts",
+          "apps/jump/src/catalogue.menu.*.ts",
+          "apps/jump/src/campagne/**",
+          "apps/jump/src/catalogue.campagne.*.ts",
+          "apps/jump/src/apparence/**",
+          "apps/jump/src/catalogue.look.*.ts"
+        ]
       }
     },
     "specs": {
@@ -421,6 +462,32 @@
       "voie-lente.spec.ts": [
         "jump-jour",
         "jump-sim"
+      ],
+      "tutoriel.spec.ts": [
+        "jump-tutoriel",
+        "jump-jour",
+        "jump-ui",
+        "jump-sim"
+      ],
+      "menu.spec.ts": [
+        "jump-menu",
+        "jump-tutoriel",
+        "jump-ui"
+      ],
+      "campagne.spec.ts": [
+        "jump-menu",
+        "jump-ui",
+        "jump-sim"
+      ],
+      "campagne-classement.spec.ts": [
+        "jump-menu",
+        "jump-ui",
+        "jump-sim"
+      ],
+      "look.spec.ts": [
+        "jump-menu",
+        "jump-ui",
+        "jump-sim"
       ]
     },
     "regression": [
@@ -450,7 +517,10 @@
     "lignes": [
       "jump.jsCss",
       "jump.anglais",
-      "jump.polices"
+      "jump.polices",
+      "jump.sensations",
+      "jump.tutoriel",
+      "jump.campagne"
     ]
   }
 }

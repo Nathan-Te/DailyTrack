@@ -39,11 +39,14 @@ const SCENARIOS: [Scenario, string][] = [
   ["air", "Air"],
   ["bas-cotes", "Bas-côtés"],
   ["herbe", "Herbe de course"],
+  ["techniques", "Séquences techniques (lot TC1)"],
   ["figures", "Figures (tour)"],
   ["sauts", "Sauts et transitions (lot 57)"],
   ["blocs", "Blocs plus complexes (lot 58)"],
   ["figure", "Une figure"],
   ["plat", "Terrain plat"],
+  ["tutoriel", "Tutoriel d'arrivée (lot TCG3)"],
+  ["campagne", "Campagne (lot TCG4)"],
 ];
 
 function save() {
@@ -93,7 +96,7 @@ $<HTMLInputElement>("date").addEventListener("change", (e) => set({ date: (e.tar
 $("today").addEventListener("click", () => set({ date: "" }));
 $("random").addEventListener("click", () => set({ date: formatDay(PREMIER_JOUR + Math.floor(Math.random() * RANDOM_SPAN)) }));
 
-const checks = ["tune", "debug", "demo", "fxOff", "shakeOff", "ghostOff", "palierExistant", "banc", "zones", "home", "howto", "salon", "watch"] as const;
+const checks = ["tune", "debug", "fxPanneau", "demo", "fxOff", "shakeOff", "ghostOff", "palierExistant", "banc", "zones", "home", "howto", "menu", "robots", "sansRobots", "salon", "watch"] as const;
 for (const id of checks) $<HTMLInputElement>(id).addEventListener("change", (e) => set({ [id]: (e.target as HTMLInputElement).checked }));
 $<HTMLSelectElement>("camera").addEventListener("change", (e) => set({ camera: (e.target as HTMLSelectElement).value as AdminState["camera"] }));
 $<HTMLSelectElement>("quality").addEventListener("change", (e) => set({ quality: (e.target as HTMLSelectElement).value as AdminState["quality"] }));

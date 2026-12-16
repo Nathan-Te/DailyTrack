@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { SALON_SESSION_MS, salonTheme } from "@cdj/sim";
-import { DIRECT_KEYS, dailyTitle, demoSalonStatus, homeHref, lookupSalon, medalWord, remainingMs, salonStatusFromNow, wantsHome, withoutHome } from "../src/homeLogic";
+import { DIRECT_KEYS, dailyTitle, demoSalonStatus, homeHref, jourHref, lookupSalon, medalWord, remainingMs, salonStatusFromNow, tutorielHref, wantsHome, wantsTutoriel, withoutHome } from "../src/homeLogic";
 import { chargerLangue, setLangue } from "../src/i18n";
 import { modeHref } from "../src/salon";
 
@@ -94,5 +94,22 @@ describe("le Salon vu depuis l'accueil", () => {
     const no404 = await lookupSalon("http://x", SALON_SESSION_MS, { now: async () => ({ ok: false as const, status: 404, code: "x", message: "x" }) });
     expect(no404).toEqual({ ok: false, reason: "sans_serveur" });
     expect(none).toEqual({ ok: false, reason: "sans_serveur" });
+  });
+});
+
+describe("le tutoriel d'arrivée (lot TCG3)", () => {
+  it("`?tutoriel` l'ouvre toujours ; l'option seule, une fois, sur une adresse qui ne choisit rien", () => {
+    expect(wantsTutoriel(params("?tutoriel"), false, true)).toBe(true);
+    expect(wantsTutoriel(params(""), false, false)).toBe(false); // Du Jour : l'accueil reste le premier écran
+    expect(wantsTutoriel(params(""), true, false)).toBe(true); // option active, jamais fait
+    expect(wantsTutoriel(params("?api=demo&touch=1"), true, false)).toBe(true);
+    expect(wantsTutoriel(params(""), true, true)).toBe(false); // déjà fait : plus au lancement
+    expect(wantsTutoriel(params("?home=1"), true, false)).toBe(false);
+    for (const k of DIRECT_KEYS.filter((k) => k !== "tutoriel")) expect(wantsTutoriel(params(`?${k}=1`), true, false), k).toBe(false);
+  });
+  it("la fin mène au circuit du jour en course directe ; le tutoriel garde les réglages d'affichage", () => {
+    expect(jourHref("?tutoriel&api=demo&touch=1")).toBe("?api=demo&touch=1&home=0");
+    expect(tutorielHref("?seed=2026-10-13&api=demo&home=1")).toBe("?api=demo&tutoriel");
+    expect(homeHref("?tutoriel&touch=1")).toBe("?touch=1&home=1");
   });
 });

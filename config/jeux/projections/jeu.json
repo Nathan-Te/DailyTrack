@@ -246,6 +246,101 @@
         "theme:clair",
         "theme:sombre"
       ]
+    },
+    {
+      "id": "gravity",
+      "code": "gravity",
+      "ordre": 8,
+      "nom": {
+        "fr": "Gravity",
+        "en": "Gravity"
+      },
+      "etiquette": {
+        "fond": "#FFB892",
+        "coque": "#C9622E",
+        "police": "\"Lilita One\", \"Archivo\", sans-serif",
+        "dessin": "generique"
+      },
+      "etatDepart": "off",
+      "format": "entier",
+      "unite": "points",
+      "prefixe": "gravity:",
+      "messageOu": "gravity",
+      "zoneNouveautes": "gravity",
+      "themes": [
+        "foret",
+        "usine",
+        "glace",
+        "nuit",
+        "neon"
+      ],
+      "scenes": [
+        "menu",
+        "theme:foret",
+        "theme:usine",
+        "theme:glace",
+        "theme:nuit",
+        "theme:neon"
+      ]
+    },
+    {
+      "id": "pinball",
+      "code": "pinball",
+      "ordre": 10,
+      "nom": {
+        "fr": "Pinball",
+        "en": "Pinball"
+      },
+      "etiquette": {
+        "fond": "#F6A2D8",
+        "coque": "#962170",
+        "police": "\"Barlow Condensed\", \"Archivo\", sans-serif",
+        "dessin": "generique"
+      },
+      "etatDepart": "off",
+      "format": "entier",
+      "unite": "points",
+      "prefixe": "pinball:",
+      "messageOu": "pinball",
+      "zoneNouveautes": "pinball",
+      "themes": [
+        "foire",
+        "ocean",
+        "espace",
+        "volcan"
+      ],
+      "scenes": [
+        "menu",
+        "theme:foire",
+        "theme:ocean",
+        "theme:espace",
+        "theme:volcan"
+      ]
+    },
+    {
+      "id": "pilepoil",
+      "code": "pilepoil",
+      "ordre": 11,
+      "nom": {
+        "fr": "Pile poil",
+        "en": "Pile poil"
+      },
+      "etiquette": {
+        "fond": "#F6B3A4",
+        "coque": "#B8473A",
+        "police": "\"Lilita One\", \"Archivo\", sans-serif",
+        "dessin": "generique"
+      },
+      "etatDepart": "off",
+      "format": "entier",
+      "unite": "points",
+      "prefixe": "pilepoil:",
+      "messageOu": "pilepoil",
+      "zoneNouveautes": "pilepoil",
+      "themes": [],
+      "scenes": [
+        "menu"
+      ]
     }
   ],
   "publics": [
@@ -259,7 +354,10 @@
     "cibles:",
     "blocks:",
     "rush:",
-    "vertige:"
+    "vertige:",
+    "gravity:",
+    "pinball:",
+    "pilepoil:"
   ],
   "ou": [
     "portail",
@@ -269,7 +367,10 @@
     "cibles",
     "blocks",
     "rush",
-    "vertige"
+    "vertige",
+    "gravity",
+    "pinball",
+    "pilepoil"
   ],
   "zones": [
     "dujour",
@@ -279,7 +380,10 @@
     "cibles",
     "blocks",
     "rush",
-    "vertige"
+    "vertige",
+    "gravity",
+    "pinball",
+    "pilepoil"
   ],
   "nomsDeZones": {
     "dujour": "Du Jour",
@@ -289,6 +393,9 @@
     "cibles": "Cibles",
     "blocks": "Blocks",
     "rush": "Rush",
-    "vertige": "Vertige"
+    "vertige": "Vertige",
+    "gravity": "Gravity",
+    "pinball": "Pinball",
+    "pilepoil": "Pile poil"
   }
 }

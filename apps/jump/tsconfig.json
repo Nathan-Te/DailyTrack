@@ -8,6 +8,7 @@
     "noEmit": false,
     "emitDeclarationOnly": true
   },
-  "include": ["src", "test"],
+  "include": ["src", "test", "crazygames"],
+  "exclude": ["crazygames/e2e", "crazygames/playwright.config.ts"],
   "references": [{ "path": "../../packages/core" }, { "path": "../../packages/jump-sim" }, { "path": "../../packages/clock" }, { "path": "../../packages/profile" }, { "path": "../../packages/kit" }, { "path": "../../packages/musique" }, { "path": "../../packages/ui" }, { "path": "../../packages/visuels" }]
 }

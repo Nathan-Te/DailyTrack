@@ -11,7 +11,7 @@
 //     les drapeaux ne projettent pas d'ombre (elle onduleraient sur la route), les particules s'effacent dans le couloir de la piste devant la caméra et
 //     près de l'objectif (jamais une particule plein écran).
 // Présentation seule : rien ne lit ni n'écrit la simulation.
-import type { BufferGeometry, Material, Mesh, Points, ShaderMaterial } from "three";
+import { Vector4, type BufferGeometry, type Material, type Mesh, type Points, type ShaderMaterial } from "three";
 import type { Block } from "@cdj/sim";
 import { brancherPas } from "./socle";
 import { Drapeaux } from "./drapeaux";
@@ -70,7 +70,7 @@ export const VIE: PasScene = {
     }
   },
   poser({ scene, calques: c, x, coupes, sansDom }) {
-    const temps: Temps = { uTemps: { value: 0 } };
+    const temps: Temps = { uTemps: { value: 0 }, uVoit: { value: new Vector4(0, -1e5, 0, 0) } };
     // Une famille, un maillage : drapeaux et écrans sont refaits quand le décor apporte ceux de sa tribune (lot 44 : il arrive à la demande).
     const remplacer = <M extends Mesh>(ancien: M | null, neuf: M | null): M | null => {
       if (ancien) {
@@ -131,6 +131,10 @@ export const VIE: PasScene = {
         const m = gens && !coupes.has("foule") ? fouleAnimee(gens, temps, ECHELLE_FOULE) : null;
         if (m) m.userData.heavy = true; // comme le décor : masquée à la qualité 0 (QualityGovernor, lot 9)
         foule = remplacer(foule, m);
+      },
+      // Lot TCG2 : la foule de la tribune et les drapeaux des portiques s'agitent quand la voiture passe (lecture seule de sa position).
+      voiture(e) {
+        temps.uVoit!.value.set(e.x, e.y, e.z, e.intensite);
       },
       animer(t, camera, hauteurPx) {
         temps.uTemps.value = t;

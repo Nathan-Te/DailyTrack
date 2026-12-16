@@ -52,8 +52,10 @@ export interface Classement {
   vue: string;
   /** Lot TP : `"mm"` dans la vue d'un jeu classé à la hauteur. */
   unite?: "mm" | "points";
+  /** Lot PCG4 : les seuils des médailles de ce jour dans la vue d'un jeu (`author`, `gold`, `silver`, `bronze`, dans l'unité de la vue) ; absents : le cumul, un jeu sans médailles ou dont le niveau n'est pas prêt. */
+  seuils?: Record<string, number>;
   /** `unite` : le jeu est classé à la hauteur (absent : au temps) ; il a son onglet mais n'est jamais dans le cumul. */
-  jeux: { jeu: string; site: string; nom: string; unite?: "mm" | "points"; categorie?: "arcade" }[];
+  jeux: { jeu: string; site: string; nom: string; unite?: "mm" | "points"; categorie?: "arcade" | "party" }[];
   classes: number;
   top: LigneClassement[];
   /** Ta ligne (avec ton identifiant), même hors du haut ; `null` : tu n'as fini aucun jeu ce jour-là. */
@@ -63,6 +65,16 @@ export interface Classement {
   /** Lot F2, filtre « Amis » : combien d'amis tu as, et ceux qui n'ont rien fini ce jour-là. */
   amis?: number;
   absents?: AmiAbsent[];
+}
+
+/**
+ * Lot PCG4 — les seuils (bruts, `{ author, gold, silver, bronze }`) à montrer dans la vue d'un jeu : **ceux du classement que le serveur a rendu** (aujourd'hui comme un jour passé) ; à défaut — un serveur qui
+ * ne les donne pas, un niveau pas prêt — la copie de l'accueil, **seulement si c'est le même jour** (un secours, aussi hors ligne). Le cumul n'en a pas. Rend `undefined` quand il n'y en a nulle part.
+ */
+export function seuilsBrutsDeLaVue(c: Pick<Classement, "date" | "vue" | "seuils">, copie: { date: string; jeux: readonly { site?: string; seuils?: unknown }[] } | null | undefined): unknown {
+  if (c.vue === "cumul") return undefined;
+  if (c.seuils) return c.seuils;
+  return copie && copie.date === c.date ? copie.jeux.find((j) => j.site === c.vue)?.seuils : undefined;
 }
 
 export interface LectureClassement {

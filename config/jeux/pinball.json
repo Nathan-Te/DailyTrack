@@ -1,0 +1,258 @@
+{
+  "id": "pinball",
+  "code": "pinball",
+  "ordre": 10,
+  "nom": {
+    "fr": "Pinball",
+    "en": "Pinball"
+  },
+  "accroche": "portail.pinball.accroche",
+  "etiquette": {
+    "fond": "#F6A2D8",
+    "coque": "#962170",
+    "police": "\"Barlow Condensed\", \"Archivo\", sans-serif",
+    "dessin": "generique"
+  },
+  "identite": {
+    "police": "Barlow Condensed",
+    "motif": "rayures",
+    "illustration": "apps/pinball/public/illustration.svg",
+    "aujourdhui": true
+  },
+  "etatDepart": "off",
+  "premierJour": "2026-11-02",
+  "categorie": "arcade",
+  "classement": {
+    "colonnes": [
+      {
+        "nom": "score",
+        "sens": "desc"
+      },
+      {
+        "nom": "ticks",
+        "sens": "asc"
+      },
+      {
+        "nom": "submitted_at",
+        "sens": "asc"
+      },
+      {
+        "nom": "player_id",
+        "sens": "asc"
+      }
+    ],
+    "cumul": false,
+    "unite": "points",
+    "format": "entier"
+  },
+  "medailles": {
+    "methode": "figees-niveau",
+    "bareme": []
+  },
+  "partage": {
+    "extras": []
+  },
+  "themes": [
+    "foire",
+    "ocean",
+    "espace",
+    "volcan"
+  ],
+  "nomsThemes": {
+    "fr": {
+      "foire": "Fête foraine",
+      "ocean": "Océan",
+      "espace": "Espace",
+      "volcan": "Volcan"
+    },
+    "en": {
+      "foire": "Funfair",
+      "ocean": "Ocean",
+      "espace": "Space",
+      "volcan": "Volcano"
+    }
+  },
+  "versions": {
+    "sim": "packages/pinball-sim/src/constantes.ts:PINBALL_SIM_VERSION",
+    "generateur": "packages/pinball-sim/src/constantes.ts:PINBALL_GENERATOR_VERSION",
+    "medailles": "packages/pinball-sim/src/constantes.ts:PINBALL_BOT_VERSION"
+  },
+  "jours": {
+    "mode": "fichier-par-jour",
+    "dossier": "apps/pinball/public/jours",
+    "preuveInterditeEnProd": true,
+    "fabrication": {
+      "empreinte": "apps/api/scripts/pinball-empreintes.ts",
+      "figer": {
+        "paquet": "@cdj/pinball-sim",
+        "script": "figer:pinball",
+        "forme": "jours-proteges"
+      },
+      "preparer": {
+        "paquet": "@cdj/pinball-sim",
+        "script": "preparer:pinball",
+        "joursApresBascule": 14,
+        "garde": "packages/pinball-sim/test/jours.test.ts"
+      }
+    }
+  },
+  "rejeu": {
+    "unitesServeur": 1,
+    "maxTicks": 540000,
+    "ticksParUnite": 9000
+  },
+  "donnees": {
+    "tables": [],
+    "tableCommune": "resultats_jeu",
+    "stockage": {
+      "prefixe": "pinball:",
+      "reglagesGardes": []
+    }
+  },
+  "message": {
+    "ou": "pinball"
+  },
+  "zoneNouveautes": "pinball",
+  "musique": {
+    "scenes": [
+      "menu",
+      "theme:foire",
+      "theme:ocean",
+      "theme:espace",
+      "theme:volcan"
+    ]
+  },
+  "admin": {
+    "outils": false
+  },
+  "zones": {
+    "jeu": [
+      "apps/pinball/**",
+      "packages/pinball-sim/**",
+      "apps/api/src/pinball*.ts",
+      "apps/api/test/pinball*.test.ts",
+      "apps/api/scripts/pinball-*.ts",
+      "docs/pinball/**"
+    ],
+    "serveur": [
+      "apps/api/src/pinball*.ts",
+      "apps/api/test/pinball*.test.ts",
+      "apps/api/scripts/pinball-*.ts"
+    ]
+  },
+  "e2e": {
+    "dossier": "apps/pinball/e2e",
+    "suite": "pinball",
+    "fumee": [
+      "determinisme.spec.ts",
+      "partie.spec.ts",
+      "poids.spec.ts"
+    ],
+    "zones": {
+      "pinball-sim": {
+        "globs": [
+          "packages/pinball-sim/**"
+        ]
+      },
+      "pinball-jeu": {
+        "globs": [
+          "apps/pinball/index.html",
+          "apps/pinball/vite.config.ts",
+          "apps/pinball/verify.html",
+          "apps/pinball/src/*"
+        ]
+      },
+      "api-pinball": {
+        "globs": [
+          "apps/api/src/pinball*.ts",
+          "apps/api/scripts/pinball-*.ts"
+        ]
+      }
+    },
+    "specs": {
+      "determinisme.spec.ts": [
+        "pinball-sim",
+        "pinball-jeu",
+        "core-clock"
+      ],
+      "partie.spec.ts": [
+        "pinball-sim",
+        "pinball-jeu",
+        "ui"
+      ],
+      "classement.spec.ts": [
+        "pinball-sim",
+        "pinball-jeu",
+        "api-pinball",
+        "api-jeux"
+      ],
+      "poids.spec.ts": [
+        "pinball-jeu",
+        "ui"
+      ],
+      "ecrans-kit.spec.ts": [
+        "pinball-jeu",
+        "ui"
+      ],
+      "rendu.spec.ts": [
+        "pinball-sim",
+        "pinball-jeu"
+      ],
+      "themes.spec.ts": [
+        "pinball-sim",
+        "pinball-jeu"
+      ],
+      "essais.spec.ts": [
+        "pinball-sim",
+        "pinball-jeu"
+      ],
+      "hud.spec.ts": [
+        "pinball-sim",
+        "pinball-jeu"
+      ],
+      "hud-cadrage.spec.ts": [
+        "pinball-sim",
+        "pinball-jeu"
+      ]
+    },
+    "parts": {
+      "main": 1,
+      "complet": 1,
+      "nuit": 1
+    },
+    "regression": [
+      "ecrans-kit.spec.ts",
+      "hud-cadrage.spec.ts"
+    ]
+  },
+  "budget": {
+    "lignes": [
+      "pinball.jsCss",
+      "pinball.rendu",
+      "pinball.demande"
+    ],
+    "aLaDemande": [
+      "partie-",
+      "classement-",
+      "reglages-",
+      "retours-",
+      "version-",
+      "niveau-",
+      "scene-",
+      "corps-",
+      "dessin-",
+      "panneau-",
+      "rediffusion-"
+    ],
+    "demande": [
+      {
+        "nom": "rendu",
+        "prefixes": [
+          "corps-",
+          "dessin-"
+        ]
+      }
+    ]
+  },
+  "temoin": false
+}

@@ -1,0 +1,563 @@
+/* Lot JCG5 — le menu principal de Daily Jump (maquette `docs/jump/maquettes/menu-et-campagne.html`, écran 1) : le titre, de grandes tuiles à gauche et à droite, Réglages en bas à droite, le personnage au
+   centre (un toucher le fait sauter) sur un **décor fixe, une capture d'un niveau Neon posée ici** — jamais le thème du jour (la leçon de TCG9 : un thème sombre rend le menu illisible) ; les tuiles sont pleines et leurs textes d'un
+   contraste qui ne dépend pas du décor. Feuille de ce module seulement (à la demande, avec `course-menu.ts`). L'unité `--u` suit la taille de la fenêtre (1 440 × 900 : 16 px) ; les petits textes
+   ne descendent jamais sous 11 px. Marges de l'iPhone : `env(safe-area-inset-*)`. Ni Échap, ni lien vers autre chose que le jeu : aucune des classes ne nomme autre chose que le menu. */
+
+.menu {
+  --u: clamp(9px, min(1.1vw, 1.75vh), 17px);
+  --menu-cyan: #3fe0ff;
+  --menu-mauve: #c77dff;
+  --menu-nuit: #1e1838;
+  --menu-nuit-2: #2b2450;
+  --menu-doux: #cfc6e6;
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-accueil);
+  display: grid;
+  grid-template-columns: minmax(0, 36fr) minmax(0, 28fr) minmax(0, 36fr);
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    "barre barre barre"
+    "titre . notes"
+    "gauche centre droite"
+    "pied pied reglages";
+  column-gap: calc(var(--u) * 1.4);
+  row-gap: calc(var(--u) * 0.8);
+  padding: max(calc(var(--u) * 0.9), env(safe-area-inset-top)) max(calc(var(--u) * 1.4), env(safe-area-inset-right)) max(calc(var(--u) * 0.9), env(safe-area-inset-bottom)) max(calc(var(--u) * 1.4), env(safe-area-inset-left));
+  font-family: var(--dj-police-texte);
+  font-size: var(--u);
+  line-height: 1.25;
+  color: var(--dj-papier);
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+.menu[hidden] {
+  display: none;
+}
+/* Un écran du jeu ouvert par-dessus (réglages, archives, classement, comment jouer) : le menu s'efface, comme l'accueil. */
+body:has(.cadre:not([hidden])) #menu-principal,
+body:has(#help:not([hidden])) #menu-principal {
+  visibility: hidden;
+}
+
+/* ——— Le décor : fixe, une nuit néon comme la maquette — une capture d'un niveau Neon (`fond-neon.jpg`, 25 Ko, floutée et assombrie) sous des bandes en biais et des lueurs. Il ne change jamais avec le thème du niveau. ——— */
+.menu__decor {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  background: #0d0a1c; /* en attendant l'image, et si elle manque */
+}
+/* Le fond est une vraie capture d'un niveau du thème Neon (comme la maquette), floutée et assombrie : jamais le thème du jour. */
+.menu__decor::before {
+  content: "";
+  position: absolute;
+  inset: -2%;
+  background: url("./fond-neon.jpg") center / cover no-repeat;
+  filter: blur(2px) brightness(0.7) saturate(1.2);
+}
+/* Les bandes en biais et les lueurs (jaune au centre, mauve en bas) de la maquette. */
+.menu__decor::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 38% 46% at 50% 56%, rgba(255, 210, 63, 0.14), transparent 70%),
+    radial-gradient(ellipse 60% 70% at 50% 120%, rgba(199, 125, 255, 0.2), transparent 70%),
+    repeating-linear-gradient(135deg, transparent 0 14px, rgba(13, 11, 24, 0.2) 14px 28px);
+}
+
+/* ——— La barre des jeux (Du Jour : « ‹ DU JOUR », la date, le plein écran), en plaque crème comme sur l'accueil ——— */
+.menu__barre {
+  grid-area: barre;
+  max-width: 900px;
+  width: 100%;
+  margin: 0 auto;
+  font-size: var(--dj-taille-15);
+}
+.menu__barre:empty {
+  display: none;
+}
+.menu__barre .dj-barre-jeu {
+  background: var(--dj-creme);
+  border: var(--dj-trait) solid var(--dj-encre);
+  border-radius: var(--dj-rayon-bouton);
+  box-shadow: 3px 3px 0 var(--dj-encre);
+  padding: 0 12px;
+  color: var(--dj-encre); /* la date et le numéro du jour : de l'encre sur la plaque crème (le menu écrit en clair sur son décor) */
+}
+
+/* ——— Le titre ——— */
+.menu__titre {
+  grid-area: titre;
+  align-self: start;
+  margin: 0;
+  font-size: 1em; /* le h1 du navigateur vaut 2em : sans ça chaque taille de dessous est doublée */
+  font-family: var(--jump-police);
+  font-weight: 400;
+  line-height: 0.82;
+  color: var(--jump-jaune);
+  text-shadow: 0.045em 0.045em 0 var(--jump-encre), 0.09em 0.09em 0 rgba(199, 125, 255, 0.6);
+}
+.menu__titre-serie {
+  display: block;
+  font-size: 3em;
+  margin-bottom: 0.08em;
+  color: var(--jump-papier);
+  letter-spacing: 0.02em;
+}
+.menu__titre-nom {
+  display: block;
+  font-size: 8em;
+}
+
+/* ——— Les notes sous le titre : le message en direct, le rappel du bridage, « Nouveau départ… » (Du Jour) ——— */
+.menu__notes {
+  grid-area: notes;
+  align-self: start;
+  justify-self: end;
+  display: grid;
+  gap: calc(var(--u) * 0.5);
+  max-width: 100%;
+  font-size: max(12px, var(--u));
+}
+.menu__notes:empty {
+  display: none;
+}
+.menu__bridage {
+  margin: 0;
+  padding: 0.4em 0.8em;
+  border-radius: 0.5em;
+  background: var(--menu-nuit);
+  color: var(--menu-doux);
+  font-weight: 600;
+}
+.menu__bridage[hidden] {
+  display: none;
+}
+
+/* ——— Les colonnes de tuiles et le personnage ——— */
+.menu__gauche,
+.menu__droite {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: calc(var(--u) * 1.2);
+  min-width: 0;
+}
+.menu__gauche { grid-area: gauche; }
+.menu__droite { grid-area: droite; }
+.menu__centre {
+  grid-area: centre;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 0;
+}
+.menu__reglages {
+  grid-area: reglages;
+  justify-self: end;
+  align-self: end;
+  width: min(15em, 100%);
+}
+.menu__pied {
+  grid-area: pied;
+  align-self: end;
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--u) * 0.6);
+  align-items: center;
+  min-width: 0;
+}
+.menu--dujour .menu__pied {
+  margin-left: calc(var(--dj-cible, 44px) * 2 + 28px); /* la place des deux plaques de la communauté, en bas à gauche de l'écran */
+}
+
+/* ——— Une tuile ——— */
+.menu-tuile {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 1em;
+  width: 100%;
+  min-height: 44px;
+  padding: 1em 1.2em;
+  border: 0.16em solid rgba(255, 255, 255, 0.16);
+  border-radius: 0.6em;
+  background: rgba(30, 24, 56, 0.93);
+  color: var(--jump-papier);
+  box-shadow: 0 0.3em 0 rgba(0, 0, 0, 0.55);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 120ms ease-out, box-shadow 120ms ease-out;
+}
+.menu-tuile:hover {
+  transform: translateY(-0.12em);
+}
+.menu-tuile:active {
+  transform: translateY(0.1em);
+  box-shadow: 0 0.12em 0 rgba(0, 0, 0, 0.55);
+}
+.menu-tuile:focus-visible,
+.menu__heros:focus-visible,
+.menu__petit:focus-visible {
+  outline: var(--dj-focus) solid var(--jump-papier);
+  outline-offset: var(--dj-focus-ecart);
+}
+.menu-tuile__icone {
+  flex: 0 0 3.1em;
+  height: 3.1em;
+  display: grid;
+  place-items: center;
+  border-radius: 0.5em;
+  background: rgba(255, 255, 255, 0.09);
+}
+.menu-tuile__icone svg {
+  width: 1.9em;
+  height: 1.9em;
+}
+.menu-tuile__texte {
+  display: grid;
+  gap: 0.2em;
+  min-width: 0;
+}
+.menu-tuile__nom {
+  font-family: var(--jump-police);
+  font-weight: 400;
+  font-size: max(15px, 2em);
+  line-height: 1;
+}
+.menu-tuile__etat {
+  font-size: max(11px, 1em);
+  font-weight: 700;
+  color: var(--menu-doux);
+  overflow-wrap: anywhere;
+}
+.menu-tuile__suite {
+  margin-left: auto;
+  flex: 0 0 auto;
+  opacity: 0.7;
+}
+.menu-tuile__serie {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
+  padding: 0.1em 0.55em;
+  border-radius: 99em;
+  background: rgba(63, 224, 255, 0.16);
+  color: var(--menu-cyan);
+  font-size: max(11px, 0.95em);
+  font-weight: 700;
+  justify-self: start;
+}
+.menu-tuile__serie[hidden] {
+  display: none;
+}
+.menu-tuile__serie svg {
+  width: 1.1em;
+  height: 1.1em;
+}
+/* Campagne : la grande tuile jaune — grisée, « Bientôt », tant que la campagne n'existe pas. */
+.menu-tuile--principale {
+  background: var(--jump-jaune);
+  color: var(--jump-encre);
+  border-color: var(--jump-encre);
+  box-shadow: 0 0.35em 0 #b8901c, 0 0 2.2em rgba(255, 210, 63, 0.35);
+}
+.menu-tuile--principale .menu-tuile__nom {
+  font-size: max(18px, 2.6em);
+}
+.menu-tuile--principale .menu-tuile__etat {
+  color: var(--jump-encre);
+}
+.menu-tuile--principale .menu-tuile__icone {
+  background: rgba(42, 30, 22, 0.1);
+}
+.menu-tuile--grisee,
+.menu-tuile:disabled {
+  cursor: default;
+}
+.menu-tuile--grisee {
+  background: rgba(30, 24, 56, 0.72);
+  color: var(--menu-doux);
+}
+.menu-tuile--grisee .menu-tuile__etat {
+  color: var(--menu-doux);
+}
+.menu-tuile--grisee .menu-tuile__icone {
+  background: rgba(255, 255, 255, 0.07);
+}
+/* Campagne endormie : le jaune de la maquette, éteint — la seule tuile jaune de l'écran. */
+.menu-tuile--principale.menu-tuile--grisee {
+  background: linear-gradient(180deg, #7a6f45, #5f5636);
+  color: #f6efd2;
+  border-color: rgba(20, 16, 38, 0.7);
+}
+.menu-tuile--principale.menu-tuile--grisee .menu-tuile__etat {
+  color: #f6efd2;
+}
+.menu-tuile--principale.menu-tuile--grisee .menu-tuile__icone {
+  background: rgba(20, 16, 38, 0.28);
+}
+.menu-tuile--grisee:hover,
+.menu-tuile:disabled:hover {
+  transform: none;
+}
+.menu-tuile__bientot {
+  margin-left: auto;
+  padding: 0.2em 0.8em;
+  border-radius: 99em;
+  background: var(--jump-jaune);
+  color: var(--jump-encre);
+  box-shadow: 0 0.12em 0 #b8901c;
+  font-family: var(--jump-police);
+  font-size: max(13px, 1.3em);
+  line-height: 1.1;
+}
+/* Défi du jour : le trait cyan — c'est l'action principale (la manette y pose le focus). */
+.menu-tuile--jour {
+  border-color: var(--menu-cyan);
+  box-shadow: 0 0.3em 0 rgba(0, 0, 0, 0.55), 0 0 1.6em rgba(63, 224, 255, 0.3);
+}
+.menu-tuile--carnage {
+  border-color: rgba(215, 38, 61, 0.55);
+}
+.menu-tuile--carnage:disabled {
+  opacity: 0.92;
+}
+.menu-tuile--reglages {
+  padding: 0.7em 1em;
+}
+.menu-tuile--reglages .menu-tuile__nom {
+  font-size: max(14px, 1.5em);
+}
+.menu-tuile--reglages .menu-tuile__icone {
+  flex-basis: 2.3em;
+  height: 2.3em;
+}
+.menu-tuile--reglages:disabled {
+  opacity: 0.7;
+}
+
+/* ——— Le personnage ——— */
+.menu__heros {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 0.4em;
+  padding: 0.4em 1em 0.2em;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.menu__heros-scene {
+  position: relative;
+  width: min(11em, 28vh);
+  height: min(14em, 34vh);
+  display: grid;
+  align-items: end;
+  justify-items: center;
+}
+/* Lot JCG7 : le personnage du jeu (`Acteur` : sa toile WebGL), debout sur le socle ; l'hôte déborde au-dessus pour le saut. */
+.menu__acteur {
+  position: absolute;
+  left: -45%;
+  right: -45%;
+  top: -80%;
+  bottom: -1.4em;
+  z-index: 1;
+  pointer-events: none;
+}
+.menu__socle {
+  position: absolute;
+  left: 4%;
+  right: 4%;
+  bottom: -0.9em;
+  height: 2.2em;
+  border-radius: 0.3em;
+  background: linear-gradient(#3b2f6b, #251d48);
+  box-shadow: 0 0 0 0.2em rgba(199, 125, 255, 0.5), 0 0 2.6em rgba(199, 125, 255, 0.55), inset 0 0.25em 0 #6d5bd0;
+}
+.menu__heros-nom {
+  margin-top: 1.3em;
+  font-family: var(--jump-police);
+  font-size: max(16px, 2.2em);
+  line-height: 1;
+  color: var(--jump-papier);
+  text-shadow: 0 0.08em 0 var(--jump-encre);
+}
+.menu__heros-aide {
+  font-size: max(12px, 0.95em);
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: var(--menu-doux);
+  text-shadow: 0 0.1em 0 var(--jump-encre);
+}
+/* ——— Le pied : « Comment jouer » et, sur Du Jour, les jours passés, le classement, le partage, le profil ——— */
+.menu__petit {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  min-height: 44px;
+  padding: 0 1em;
+  border: var(--dj-trait) solid var(--jump-encre);
+  border-radius: var(--dj-rayon-bouton);
+  background: var(--jump-papier);
+  color: var(--jump-encre);
+  box-shadow: var(--dj-ombre-bouton);
+  font: 700 max(13px, 1em) / 1 var(--dj-police-texte);
+  text-decoration: none;
+  cursor: pointer;
+}
+.menu__petit:active {
+  transform: translate(var(--dj-enfonce), var(--dj-enfonce));
+  box-shadow: none;
+}
+.menu__petit:disabled,
+.menu__petit[hidden] {
+  display: none;
+}
+.menu__petit svg {
+  width: 1.4em;
+  height: 1.4em;
+}
+.menu__retour {
+  flex-basis: 100%;
+  margin: 0;
+  padding: 0.3em 0.8em;
+  border-radius: 0.5em;
+  background: var(--menu-nuit);
+  color: var(--menu-doux);
+  font-weight: 700;
+}
+.menu__retour {
+  white-space: pre-line;
+  user-select: text;
+  -webkit-user-select: text;
+}
+.menu__retour:empty {
+  display: none;
+}
+.menu__alerte {
+  display: block;
+  padding: 0.5em 0.9em;
+  border-radius: 0.5em;
+  background: var(--jump-danger);
+  color: var(--jump-papier);
+  font-weight: 700;
+  text-decoration: underline;
+}
+.menu__alerte[hidden] {
+  display: none;
+}
+
+/* ——— Téléphone en paysage (≈ 844 × 390) : la hauteur est rare. Le titre tient sur une ligne à côté des notes, Réglages passe sous Carnage (colonne de droite) et le pied a toute la largeur : une rangée de moins, donc de l'air entre les tuiles. ——— */
+@media (max-height: 520px) {
+  .menu {
+    --u: clamp(10px, 2.7vh, 13px);
+    grid-template-columns: minmax(0, 38fr) minmax(0, 24fr) minmax(0, 38fr);
+    grid-template-rows: auto auto minmax(0, 1fr) auto auto;
+    grid-template-areas:
+      "barre barre barre"
+      "titre . notes"
+      "gauche centre droite"
+      "gauche centre reglages"
+      "pied pied pied";
+    column-gap: calc(var(--u) * 1.6);
+    row-gap: calc(var(--u) * 0.9);
+  }
+  .menu__titre { white-space: nowrap; }
+  .menu__titre-serie,
+  .menu__titre-nom { display: inline; }
+  .menu__titre-serie { font-size: 1.7em; margin: 0 0.25em 0 0; }
+  .menu__titre-nom { font-size: 3.4em; }
+  .menu__gauche,
+  .menu__droite { gap: calc(var(--u) * 1.1); }
+  .menu-tuile { padding: 0.8em 1em; gap: 0.85em; }
+  .menu-tuile__icone { flex-basis: 2.7em; height: 2.7em; }
+  .menu-tuile--principale .menu-tuile__nom { font-size: max(17px, 2.3em); }
+  .menu__heros-scene { width: min(9em, 28vh); height: min(11em, 32vh); }
+  .menu__heros-nom { margin-top: 1.1em; }
+  .menu__reglages { justify-self: stretch; width: auto; align-self: start; }
+  .menu--dujour .menu__pied { margin-left: calc(var(--dj-cible, 44px) * 2 + 20px); }
+}
+
+/* ——— Téléphone en portrait (≈ 390 × 844) : une seule colonne qui défile si elle dépasse ; des intervalles larges entre les blocs, des tuiles plus hautes. ——— */
+@media (max-aspect-ratio: 4/5) {
+  .menu {
+    --u: clamp(11px, min(3.5vw, 1.9vh), 17px);
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: repeat(8, max-content);
+    grid-template-areas:
+      "barre"
+      "titre"
+      "notes"
+      "centre"
+      "gauche"
+      "droite"
+      "reglages"
+      "pied";
+    row-gap: calc(var(--u) * 1.3);
+    padding-left: max(calc(var(--u) * 1.6), env(safe-area-inset-left));
+    padding-right: max(calc(var(--u) * 1.6), env(safe-area-inset-right));
+    padding-top: max(calc(var(--u) * 1.1), env(safe-area-inset-top));
+    padding-bottom: max(calc(var(--u) * 1.6), env(safe-area-inset-bottom));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-y;
+    align-content: start;
+  }
+  .menu__titre { justify-self: center; text-align: center; margin-top: calc(var(--u) * 0.6); }
+  .menu__titre-serie { font-size: 1.9em; }
+  .menu__titre-nom { font-size: 4.6em; }
+  .menu__centre { min-height: max-content; padding: calc(var(--u) * 0.6) 0 calc(var(--u) * 0.4); }
+  .menu__notes { justify-self: stretch; }
+  .menu__heros-scene { width: min(6em, 15vh); height: min(7.2em, 18vh); }
+  .menu__gauche,
+  .menu__droite { gap: calc(var(--u) * 1.3); }
+  .menu-tuile { padding: 1.1em 1.2em; }
+  .menu__reglages { justify-self: stretch; width: auto; }
+  .menu--dujour .menu__pied { margin-left: 0; }
+  .menu .dj-communaute { position: static; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menu-tuile {
+    transition: none;
+  }
+}
+
+/* Lot JCG7 : la tuile Look (le liseré mauve de la maquette) et sa pastille « Nouveau ! ». */
+.menu-tuile--look {
+  position: relative;
+  border-color: rgba(199, 125, 255, 0.6);
+}
+.menu-tuile--look .menu-tuile__icone svg {
+  width: 80%;
+  height: 80%;
+  overflow: visible;
+}
+.menu-tuile__neuf {
+  position: absolute;
+  top: -0.7em;
+  right: 0.8em;
+  padding: 0.1em 0.6em;
+  border-radius: 99em;
+  background: var(--menu-mauve);
+  color: var(--jump-encre);
+  font-family: var(--jump-police);
+  font-size: max(11px, 1em);
+  transform: rotate(4deg);
+}
+.menu-tuile__neuf[hidden] {
+  display: none;
+}

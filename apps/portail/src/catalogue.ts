@@ -1,4 +1,6 @@
 import type { Catalogues } from "@cdj/ui";
+// Lot K7 : la projection JSON seule (pas `jeuxFiches`, qui importe `@cdj/core` : `vite.config.ts` charge ce fichier sans le résoudre).
+import projection from "../../../config/jeux/projections/portail.json";
 
 // Le catalogue du portail (lot I1 ; lot I2 : l'accueil riche et le profil commun) : français et anglais, clés `portail.*`. Les textes des
 // composants (barre, langue, médailles) et les noms des jeux sont dans le catalogue commun de `@cdj/ui`. Ton (charte § 7) : Du Jour est
@@ -24,6 +26,9 @@ const fr = {
   "portail.jump.accroche": "Un niveau de plateforme par jour, le même pour tous.",
   "portail.tower.accroche": "Une tour par jour, les mêmes pièces pour tous.",
   "portail.cibles.accroche": "Trente secondes, vingt cibles, les mêmes pour tous.",
+  "portail.pilepoil.accroche": "À remplacer : l'accroche de Pile poil.",
+  "portail.pinball.accroche": "À remplacer : l'accroche de Pinball.",
+  "portail.gravity.accroche": "À remplacer : l'accroche de Gravity.",
   "portail.vertige.accroche": "À remplacer : l'accroche de Vertige.",
   "portail.rush.accroche": "Un chevalier, des gelées, un golem : bats le boss le plus vite possible.",
   "portail.blocks.accroche": "À remplacer : l'accroche de Blocks.",
@@ -56,39 +61,6 @@ const fr = {
   "portail.accueil": "Bienvenue ! Un jeu par jour, le même pour tous : choisis ta première cartouche.",
   "portail.horsLigne": "Serveur injoignable : tes statuts reviendront dès qu'il répondra.",
   "portail.delai": "Le serveur ne répond pas : tes statuts reviendront plus tard.",
-  // Thèmes du jour (codes des jeux)
-  "portail.theme.cdj.stade": "Stade",
-  "portail.theme.cdj.rallye": "Rallye",
-  "portail.theme.cdj.banquise": "Banquise",
-  "portail.theme.cdj.nuit": "Nuit",
-  "portail.theme.cdj.campagne": "Campagne",
-  "portail.theme.cdj.canyon": "Canyon",
-  "portail.theme.cdj.col": "Col alpin",
-  "portail.theme.cdj.ville": "Ville",
-  "portail.theme.jump.foret": "Forêt",
-  "portail.theme.jump.usine": "Usine",
-  "portail.theme.jump.glace": "Glace",
-  "portail.theme.jump.nuit": "Nuit",
-  "portail.theme.jump.neon": "Néon",
-  "portail.theme.tower.port": "Port",
-  "portail.theme.tower.chantier": "Chantier",
-  "portail.theme.tower.canyon": "Canyon",
-  "portail.theme.tower.banquise": "Banquise",
-  "portail.theme.tower.jungle": "Jungle",
-  "portail.theme.tower.nuit": "Nuit",
-  "portail.theme.cibles.sable": "Sable",
-  "portail.theme.cibles.ardoise": "Ardoise",
-  "portail.theme.vertige.clair": "Clair (à remplacer)",
-  "portail.theme.vertige.sombre": "Sombre (à remplacer)",
-  "portail.theme.rush.prairie": "Prairie",
-  "portail.theme.rush.carriere": "Carrière",
-  "portail.theme.rush.sousbois": "Sous-bois",
-  "portail.theme.blocks.port": "Port",
-  "portail.theme.blocks.chantier": "Chantier",
-  "portail.theme.blocks.canyon": "Canyon",
-  "portail.theme.blocks.banquise": "Banquise",
-  "portail.theme.blocks.jungle": "Jungle",
-  "portail.theme.blocks.nuit": "Nuit",
   // Les répliques de Jump, une par thème (la mécanique du jour)
   // Lot I3 : la journée partagée — le numéro de journée, le classement du jour, la ligne de partage
   "portail.journee": "Journée {numero}",
@@ -175,6 +147,9 @@ const en: Catalogues<typeof fr>["en"] = {
   "portail.jump.accroche": "One platform level a day, the same for everyone.",
   "portail.tower.accroche": "One tower a day, the same pieces for everyone.",
   "portail.cibles.accroche": "Thirty seconds, twenty targets, the same for everyone.",
+  "portail.pilepoil.accroche": "To replace: the tagline of Pile poil.",
+  "portail.pinball.accroche": "To replace: the tagline of Pinball.",
+  "portail.gravity.accroche": "To replace: the tagline of Gravity.",
   "portail.vertige.accroche": "To replace: the tagline of Vertige.",
   "portail.rush.accroche": "A knight, some slimes, a golem: take the boss down as fast as you can.",
   "portail.blocks.accroche": "To replace: the tagline of Blocks.",
@@ -206,38 +181,6 @@ const en: Catalogues<typeof fr>["en"] = {
   "portail.accueil": "Welcome! One game a day, the same for everyone: pick your first cartridge.",
   "portail.horsLigne": "Can't reach the server: your progress will show up once it's back.",
   "portail.delai": "The server isn't answering: your progress will show up later.",
-  "portail.theme.cdj.stade": "Stadium",
-  "portail.theme.cdj.rallye": "Rally",
-  "portail.theme.cdj.banquise": "Ice floe",
-  "portail.theme.cdj.nuit": "Night",
-  "portail.theme.cdj.campagne": "Countryside",
-  "portail.theme.cdj.canyon": "Canyon",
-  "portail.theme.cdj.col": "Mountain pass",
-  "portail.theme.cdj.ville": "City",
-  "portail.theme.jump.foret": "Forest",
-  "portail.theme.jump.usine": "Factory",
-  "portail.theme.jump.glace": "Ice",
-  "portail.theme.jump.nuit": "Night",
-  "portail.theme.jump.neon": "Neon",
-  "portail.theme.tower.port": "Harbour",
-  "portail.theme.tower.chantier": "Building site",
-  "portail.theme.tower.canyon": "Canyon",
-  "portail.theme.tower.banquise": "Ice floe",
-  "portail.theme.tower.jungle": "Jungle",
-  "portail.theme.tower.nuit": "Night",
-  "portail.theme.cibles.sable": "Sand",
-  "portail.theme.cibles.ardoise": "Slate",
-  "portail.theme.vertige.clair": "Light (to replace)",
-  "portail.theme.vertige.sombre": "Dark (to replace)",
-  "portail.theme.rush.prairie": "Meadow",
-  "portail.theme.rush.carriere": "Quarry",
-  "portail.theme.rush.sousbois": "Woods",
-  "portail.theme.blocks.port": "Harbour",
-  "portail.theme.blocks.chantier": "Building site",
-  "portail.theme.blocks.canyon": "Canyon",
-  "portail.theme.blocks.banquise": "Ice floe",
-  "portail.theme.blocks.jungle": "Jungle",
-  "portail.theme.blocks.nuit": "Night",
   "portail.journee": "Day {numero}",
   "portail.classement.legende": "Today's leaderboard",
   "portail.classement.cumul": "{temps} combined",
@@ -306,4 +249,12 @@ const en: Catalogues<typeof fr>["en"] = {
   "portail.groupe.aucun": "Create or join a group ›",
 } as const;
 
-export const CATALOGUE_PORTAIL = { fr, en } as const;
+/**
+ * Lot K7 : les noms des thèmes ne sont plus écrits ici. Chaque jeu les déclare dans sa fiche (`nomsThemes`, `config/jeux/<id>.json`) ; `npm run fiches` les projette dans `portail.json` et ce catalogue en fait
+ * les clés `portail.theme.<code du jeu>.<thème>` (en production, la projection est écrite sans les jeux témoins). Un jeu qui change ses thèmes ne touche donc pas ce fichier.
+ */
+const JEUX = (projection as unknown as { jeux: { id: string; code?: string; nomsThemes: { fr: Record<string, string>; en: Record<string, string> } }[] }).jeux;
+const nomsDesThemes = (langue: "fr" | "en"): Record<string, string> =>
+  Object.fromEntries(JEUX.flatMap((j) => Object.entries(j.nomsThemes[langue]).map(([theme, nom]) => [`portail.theme.${j.code ?? j.id}.${theme}`, nom])));
+
+export const CATALOGUE_PORTAIL = { fr: { ...fr, ...nomsDesThemes("fr") }, en: { ...en, ...nomsDesThemes("en") } } as unknown as { readonly fr: typeof fr; readonly en: typeof en };

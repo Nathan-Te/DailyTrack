@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { A_CHOISIR, MOTIFS, etatPermis, fichierIllustration, identiteAChoisir, identiteComplete, lireFiche, projectionServeur, validerFiche, type FicheJeu } from "../src/fiche";
@@ -76,6 +76,7 @@ describe("l'identité de chaque jeu", () => {
   it("`aujourdhui: false` n'est permis qu'aux jeux de la liste d'exemptions (chacun avec sa raison), et la liste n'en garde aucun qui fournit son panneau", () => {
     for (const f of fiches()) {
       if (f.temoin) continue; // le jeu témoin est le modèle du kit : il n'a pas de panneau propre
+      if (f.categorie === "party") continue; // lot PA1c : la fiche impose `aujourdhui: false` à un jeu Party (rien ne change d'un jour à l'autre, `validerFiche`) : ce n'est pas une exemption à justifier
       if (!identiteComplete(f)) continue; // un jeu de départ (identité « à choisir ») ne peut pas être publié : l'exemption se décide avec son identité
       if (f.identite.aujourdhui === false) expect(AUJOURDHUI_EXEMPTES, `${f.id} : fournir le panneau « Aujourd'hui », ou s'inscrire à la liste d'exemptions`).toHaveProperty(f.id);
     }
@@ -107,7 +108,9 @@ describe("l'identité de chaque jeu", () => {
     for (const f of fiches()) {
       if (f.identite.police === A_CHOISIR) continue;
       const slug = slugDePolice(f.identite.police);
-      if (f.etiquette.dessin === "generique") expect(existsSync(join(RACINE, `packages/ui/src/polices/${slug}-400.css`)), `${f.id} : packages/ui/src/polices/${slug}-400.css`).toBe(true);
+      // Lot PB5b : la feuille complète du kit est `<police>-400.css` — ou, pour une famille dont la face n'est pas la 400 (Barlow Condensed : 800 italique, déjà servie par `barlow-condensed-800-italique.css` ; `polices.test.ts` veut chaque woff2 déclaré une seule fois), la feuille qui déclare cette famille.
+      const feuilles = readdirSync(join(RACINE, "packages/ui/src/polices")).filter((n) => n.endsWith(".css") && readFileSync(join(RACINE, "packages/ui/src/polices", n), "utf8").includes(`font-family: "${f.identite.police}";`));
+      if (f.etiquette.dessin === "generique") expect(existsSync(join(RACINE, `packages/ui/src/polices/${slug}-400.css`)) || feuilles.length > 0, `${f.id} : packages/ui/src/polices/${slug}-400.css (ou une feuille de la famille « ${f.identite.police} »)`).toBe(true);
       if (fichierIllustration(f)) {
         expect(existsSync(join(RACINE, `packages/ui/src/polices-profil/${slug}-400.css`)), `${f.id} : packages/ui/src/polices-profil/${slug}-400.css (découpe « profil », node scripts/polices/decouper.mjs)`).toBe(true);
         expect(profil, `${f.id} : profil.ts importe la découpe « profil »`).toContain(`@cdj/ui/src/polices-profil/${slug}-400.css`);
@@ -129,6 +132,8 @@ describe("l'identité de chaque jeu", () => {
       const fond = fondDuMotif(motif, ["#B8D8F4", "#AEC9E2"]);
       expect(fond, motif).toContain("#b8d8f4");
       if (motif === "uni") expect(fond).toBe("#b8d8f4");
+      // Lot PA1b : les confettis sont des pastilles (`radial-gradient`) à arrêt franc (`#ton 0 3px,transparent 3px` : le même rayon des deux côtés) — jamais un dégradé qui s'estompe.
+      else if (motif === "confettis") expect(fond, motif).toMatch(/^(radial-gradient\(circle at \d+% \d+%,#aec9e2 0 (\d+)px,transparent \2px\) 0 0\/\d+px \d+px,){3}#b8d8f4$/);
       else expect(fond, motif).toMatch(/repeating-linear-gradient|linear-gradient\(45deg,#aec9e2 25%,transparent 25% 75%/);
     }
   });

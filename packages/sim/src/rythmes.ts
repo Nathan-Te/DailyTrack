@@ -17,6 +17,12 @@ export type Rythme = (typeof RYTHMES)[number];
 /** Première version du générateur qui a des rythmes, des fiches de biomes et la règle du motif (lot V2). */
 export const GENERATOR_RYTHMES = 21;
 
+/**
+ * Lot TC1 : la première version du générateur des séquences techniques (`figuresTechniques.ts`) — et de la règle des rythmes qui sort l'aérien moins souvent et le technique plus
+ * souvent (`rythmeDuJour`). Ici et non dans themesVersion.ts : les figures la lisent, et themesVersion.ts lit ce fichier.
+ */
+export const GENERATOR_TECHNIQUES = 24;
+
 /** Le rythme dominant de chaque biome (sa fiche, `docs/track/biomes.md`). */
 export const RYTHME_DOMINANT: Readonly<Record<ThemeName, Rythme>> = {
   stade: "rapide",
@@ -39,6 +45,24 @@ const REGLES: ReglesSac = { n: RYTHMES.length, sel: 0x7e7a, ancien: () => RAPIDE
  */
 export function rythmeDuJour(day: number, generator = generatorVersionOf(day), theme?: ThemeName): Rythme | null {
   if (generator < GENERATOR_RYTHMES) return null;
+  const r = rythme21(day, generator, theme);
+  if (generator < GENERATOR_TECHNIQUES) return r;
+  // Lot TC1 (v24) : un cycle de cinq jours sur deux (le cycle impair du sac), le jour aérien devient technique — sauf si la veille ou le lendemain l'est déjà (deux jours qui se
+  // suivent n'ont jamais le même rythme) — et un biome dont le rythme dominant est l'aérien (Rallye, Nuit) ne le prend pas à la place du jour mixte. L'aérien sort donc deux fois
+  // moins, le technique une fois et demie plus. Un jour aérien n'a jamais un voisin aérien (le sac ne répète pas, et le dominant ne prend pas la place d'un voisin du sac) : le
+  // rythme des voisins est celui de la v21, sauf l'aérien qui ne touche pas cette règle.
+  const impair = (Math.floor(day / RYTHMES.length) & 1) === 1;
+  if (!impair) return r;
+  if (r === "aerien" && themeDuSac(day, REGLES) !== MIXTE) {
+    const voisin = (d: number) => rythme21(d, generator);
+    return voisin(day - 1) === "technique" || voisin(day + 1) === "technique" ? r : "technique";
+  }
+  if (r === "aerien") return "mixte";
+  return r;
+}
+
+/** Le rythme d'un jour selon la règle de la v21 (lot V2). */
+function rythme21(day: number, generator: number, theme?: ThemeName): Rythme {
   const sac = (d: number) => themeDuSac(d, REGLES);
   const r = sac(day);
   if (r !== MIXTE) return RYTHMES[r]!;

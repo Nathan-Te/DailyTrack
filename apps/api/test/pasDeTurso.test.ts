@@ -15,6 +15,7 @@ const TEXTE_SEULEMENT = new Map([
   ["apps/api/test/jumpBoard.test.ts", "`readConfig` : `demoPlayers` n'est pas une option de la production"],
   ["apps/api/test/production.test.ts", "`readConfig` : règles d'une configuration de production"],
   ["apps/api/test/recette.test.ts", "`databaseName`, `assertDatabaseMatches`, `readConfig` : règle des noms de base"],
+  ["apps/api/test/crazygames.test.ts", "`readConfig` : les règles de `CRAZYGAMES_JEUX` (aucune ouverture)"],
   ["apps/api/test/distant.test.ts", "le contrôle lui-même : adresses d'exemple"],
   ["apps/api/test/pasDeTurso.test.ts", "ce fichier"],
   ["apps/portail/test/lancement.test.ts", "essais du script bash de garde du workflow (variables d'environnement d'exemple)"],

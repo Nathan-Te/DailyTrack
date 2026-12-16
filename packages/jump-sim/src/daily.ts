@@ -1393,46 +1393,55 @@ export function exigenceOfPieces(pieces: readonly PlacedExigence[], total: numbe
  * Les règles du niveau du jour, vérifiées sur le niveau **après rejeu** (durées réelles) : rend la liste de ce qui ne va pas (vide : valide).
  * Les tests du lot 5 l'appliquent à chaque date.
  */
-export function dailyProblems(d: Pick<DailyLevel, "pieces" | "authorTicks" | "level" | "exigence" | "palierTicks" | "longestRun"> & { theme?: JumpThemeName }): string[] {
+/**
+ * Lot JCG6 : les règles que l'on juge. `jour` (défaut) : celles du niveau du jour, **inchangées** ; `campagne` : seules les règles de **construction** (hauteur, doublons, élan, course à vide, mécanique
+ * du thème, géométrie des éléments) — ni la fenêtre de durée (un niveau de la campagne va de 15 à 40 s), ni le nombre de morceaux, ni les quotas (mural, scie, respiration, pointe, enchaînement long),
+ * ni la part de la mécanique, ni la pente d'exigence : l'outil de choix (`campagne:choisir`) les compose lui-même.
+ */
+export type ReglesNiveau = "jour" | "campagne";
+
+export function dailyProblems(d: Pick<DailyLevel, "pieces" | "authorTicks" | "level" | "exigence" | "palierTicks" | "longestRun"> & { theme?: JumpThemeName }, regles: ReglesNiveau = "jour"): string[] {
   const out: string[] = [];
   const { pieces, authorTicks: total } = d;
-  if (total < AUTHOR_MIN_TICKS || total > AUTHOR_MAX_TICKS) out.push(`temps de l'auteur ${total} pas hors de [${AUTHOR_MIN_TICKS}, ${AUTHOR_MAX_TICKS}]`);
-  if (pieces.length < MIN_PIECES || pieces.length > MAX_PIECES) out.push(`${pieces.length} morceaux (de ${MIN_PIECES} à ${MAX_PIECES})`);
+  const jour = regles === "jour";
+  if (jour && (total < AUTHOR_MIN_TICKS || total > AUTHOR_MAX_TICKS)) out.push(`temps de l'auteur ${total} pas hors de [${AUTHOR_MIN_TICKS}, ${AUTHOR_MAX_TICKS}]`);
+  if (jour && (pieces.length < MIN_PIECES || pieces.length > MAX_PIECES)) out.push(`${pieces.length} morceaux (de ${MIN_PIECES} à ${MAX_PIECES})`);
   if (d.level.height > maxDailyHeight(d.level.simVersion)) out.push(`hauteur ${d.level.height} (au plus ${maxDailyHeight(d.level.simVersion)})`);
   if (new Set(pieces.map((p) => p.id)).size !== pieces.length) out.push("morceau en double");
   if (new Set(pieces.map((p) => p.family)).size !== pieces.length) out.push("famille en double");
   const longs = pieces.filter((p) => p.long).length;
-  if (longs < MIN_LONG || longs > MAX_LONG) out.push(`${longs} enchaînements longs (de ${MIN_LONG} à ${MAX_LONG})`);
+  if (jour && (longs < MIN_LONG || longs > MAX_LONG)) out.push(`${longs} enchaînements longs (de ${MIN_LONG} à ${MAX_LONG})`);
   if (d.longestRun > LONGEST_RUN_MAX) out.push(`course au sol sans saut de ${d.longestRun} pas (au plus ${LONGEST_RUN_MAX})`);
-  if (!pieces.some((p) => p.tags.includes("mural"))) out.push("aucun morceau mural");
-  if (!pieces.some((p) => p.tags.includes("scie"))) out.push("aucun morceau scie");
+  if (jour && !pieces.some((p) => p.tags.includes("mural"))) out.push("aucun morceau mural");
+  if (jour && !pieces.some((p) => p.tags.includes("scie"))) out.push("aucun morceau scie");
   let run = 0;
   for (const p of pieces) {
     run = p.tags.includes("precision") ? run + 1 : 0;
     if (run > MAX_PRECISION_RUN) out.push(`plus de ${MAX_PRECISION_RUN} morceaux precision d'affilée`);
   }
   const rest = pieces.filter((p) => p.tags.includes("respiration"));
-  if (rest.length !== 1) out.push(`${rest.length} morceaux respiration (un seul, au milieu)`);
-  for (const p of rest) {
-    const mid = per(p.start + p.end, 2 * total);
-    if (mid < RESPIRATION_FROM || mid > RESPIRATION_TO) out.push(`respiration à ${mid} ‰ (entre ${RESPIRATION_FROM} et ${RESPIRATION_TO})`);
-  }
+  if (jour && rest.length !== 1) out.push(`${rest.length} morceaux respiration (un seul, au milieu)`);
+  if (jour)
+    for (const p of rest) {
+      const mid = per(p.start + p.end, 2 * total);
+      if (mid < RESPIRATION_FROM || mid > RESPIRATION_TO) out.push(`respiration à ${mid} ‰ (entre ${RESPIRATION_FROM} et ${RESPIRATION_TO})`);
+    }
   if (pieces[0]?.entry !== "arret" || pieces.slice(1).some((p) => p.entry !== "elan")) out.push("entrées : le premier à l'arrêt, les autres en élan");
-  if (!pieces.some((p) => p.exigence >= EXIGENCE_PEAK)) out.push(`aucun morceau d'exigence ${EXIGENCE_PEAK} ou plus`);
+  if (jour && !pieces.some((p) => p.exigence >= EXIGENCE_PEAK)) out.push(`aucun morceau d'exigence ${EXIGENCE_PEAK} ou plus`);
   const e = d.exigence;
-  if (e.rate < EXIGENCE_RATE_MIN || e.rate > EXIGENCE_RATE_MAX) out.push(`exigence ${e.rate} hors de [${EXIGENCE_RATE_MIN}, ${EXIGENCE_RATE_MAX}]`);
-  if (e.thirds[2] < e.thirds[0]) out.push(`le dernier tiers (${e.thirds[2]}) est moins exigeant que le premier (${e.thirds[0]})`);
-  if (TENSION_RISES && e.thirds[2] < e.thirds[1]) out.push(`le dernier tiers (${e.thirds[2]}) est moins exigeant que le deuxième (${e.thirds[1]})`);
+  if (jour && (e.rate < EXIGENCE_RATE_MIN || e.rate > EXIGENCE_RATE_MAX)) out.push(`exigence ${e.rate} hors de [${EXIGENCE_RATE_MIN}, ${EXIGENCE_RATE_MAX}]`);
+  if (jour && e.thirds[2] < e.thirds[0]) out.push(`le dernier tiers (${e.thirds[2]}) est moins exigeant que le premier (${e.thirds[0]})`);
+  if (jour && TENSION_RISES && e.thirds[2] < e.thirds[1]) out.push(`le dernier tiers (${e.thirds[2]}) est moins exigeant que le deuxième (${e.thirds[1]})`);
   // Lot 11 : le quota de signature d'un thème à mécanique, sur le temps réel de l'auteur. Lot 13 : seuls comptent les morceaux de **la**
   // mécanique du thème ; un morceau d'une autre mécanique est hors de son thème (le générateur n'en pose jamais : rien ne change pour les autres).
   if (d.theme !== undefined && pieces.some((p) => p.mechanic !== null && p.mechanic !== mechanicOf(d.theme!))) out.push("un morceau de mécanique hors de son thème");
-  if (d.theme !== undefined && mechanicOf(d.theme) !== null) {
+  if (d.theme !== undefined && mechanicOf(d.theme) !== null && jour) {
     const mech = pieces.filter((p) => p.mechanic === mechanicOf(d.theme!));
     const t = mech.reduce((n, p) => n + (p.end - p.start), 0);
     if (mech.length < SIGNATURE_MIN_PIECES) out.push(`${mech.length} morceaux de la mécanique ${mechanicOf(d.theme)} (au moins ${SIGNATURE_MIN_PIECES})`);
     if (mech.some((p) => p.end - p.start < SIGNATURE_MIN_TICKS)) out.push("un morceau de la mécanique dure moins d'une seconde");
     if (t * 1000 < SIGNATURE_SHARE_MIN * total || t * 1000 > SIGNATURE_SHARE_MAX * total) out.push(`la mécanique prend ${per(t, total)} ‰ du temps (de ${SIGNATURE_SHARE_MIN} à ${SIGNATURE_SHARE_MAX})`);
-  } else if (d.theme !== undefined && pieces.some((p) => p.mechanic !== null)) out.push("un morceau de mécanique hors de son thème");
+  } else if (d.theme !== undefined && pieces.some((p) => p.mechanic !== null && (jour || mechanicOf(d.theme!) === null))) out.push("un morceau de mécanique hors de son thème");
   const idle = d.palierTicks.reduce((a, b) => a + b, 0);
   if (idle * 1000 >= EMPTY_RUN_MAX * total) out.push(`course à vide sur les paliers ${per(idle, total)} ‰ (moins de ${EMPTY_RUN_MAX} ‰)`);
   // Lot 15 : une seule horloge, rien ne s'arrête à la mort : chaque point de reprise doit être sûr à toute phase.
@@ -1462,7 +1471,7 @@ export function dailyProblems(d: Pick<DailyLevel, "pieces" | "authorTicks" | "le
   if (d.theme !== undefined && d.level.simVersion >= BRIDGE_VERSION && mechanicOf(d.theme) !== null) {
     const els = pieces.filter((p) => isElementPiece(p.tags, d.theme!)).length;
     if (els > ELEMENT_MAX_PIECES) out.push(`${els} morceaux à ${ELEMENT_TAG[d.theme]} (au plus ${ELEMENT_MAX_PIECES})`);
-    if (!pieces.some((p) => isOriginPiece(p, d.theme!))) out.push("aucun morceau de la mécanique d'origine sans l'élément du thème");
+    if (jour && !pieces.some((p) => isOriginPiece(p, d.theme!))) out.push("aucun morceau de la mécanique d'origine sans l'élément du thème");
   }
   return out;
 }
@@ -1686,10 +1695,10 @@ type Built = Omit<DailyLevel, "attempts" | "chosen" | "fallback" | "day" | "date
  * des entrées de la preuve dans chaque section) et la même preuve y est rejouée : même temps, sans mort. Lot 16 : en version 4, chaque
  * portion dure reçoit sa voie lente ; si l'une ne coûte pas assez, sa cage monte de `SLOW_STEP_ROWS` rangées et tout est refait.
  */
-function prove(picks: readonly { id: string; variant: number }[], id: string, theme: JumpThemeName, simVersion: number): { built: Built; problems: string[] } | string {
+function prove(picks: readonly { id: string; variant: number }[], id: string, theme: JumpThemeName, simVersion: number, regles: ReglesNiveau = "jour"): { built: Built; problems: string[] } | string {
   const extras = picks.map(() => 0);
   for (;;) {
-    const r = proveOnce(picks, id, theme, simVersion, extras);
+    const r = proveOnce(picks, id, theme, simVersion, extras, regles);
     if (typeof r === "string" || r.cheap.length === 0) return typeof r === "string" ? r : { built: r.built, problems: r.problems };
     for (const k of r.cheap) {
       if (extras[k]! >= SLOW_MAX_EXTRA) return `voie lente du morceau ${k + 1} : coût minimal impossible à tenir`;
@@ -1779,7 +1788,7 @@ function oddAltEntry(picks: readonly { id: string; variant: number }[]): number 
   return 0;
 }
 
-function proveOnce(picks: readonly { id: string; variant: number }[], id: string, theme: JumpThemeName, simVersion: number, extras: readonly number[]): { built: Built; problems: string[]; cheap: number[] } | string {
+function proveOnce(picks: readonly { id: string; variant: number }[], id: string, theme: JumpThemeName, simVersion: number, extras: readonly number[], regles: ReglesNiveau = "jour"): { built: Built; problems: string[]; cheap: number[] } | string {
   if (simVersion >= CHECKPOINT_ZONE_VERSION) {
     const odd = oddAltEntry(picks);
     if (odd > 0) return `alternés : le morceau ${odd} entre en B (parité des sauts d'avant, sans remise à A au point de passage)`;
@@ -1853,7 +1862,7 @@ function proveOnce(picks: readonly { id: string; variant: number }[], id: string
     slowTicks: total,
   };
   // Un tirage que les règles refusent déjà n'a pas besoin de ses voies lentes (elles ne changent aucune de ces règles) : on s'arrête là.
-  const early = dailyProblems({ ...base, theme });
+  const early = dailyProblems({ ...base, theme }, regles);
   if (early.length > 0) return { built: base, problems: early, cheap: [] };
   // Lot 32 (version 14) : la reprise sur le point de passage de chaque morceau se juge avant les voies lentes (un rejeu de sa solution « arrêt » par morceau : moins cher qu'un script de voie lente).
   if (simVersion >= CHECKPOINT_ZONE_VERSION) {
@@ -2326,4 +2335,63 @@ export function fallbackLevel(day: number, forced: JumpThemeName | null = null, 
   if (typeof proof === "string") return proof;
   if (proof.problems.length > 0) return proof.problems.join(" ; ");
   return { ...proof.built, medals: medalsWithSlow(proof.built.authorTicks, proof.built.slowRoutes, simVersion), theme, forcedTheme: theme !== natural, day, date: formatDay(day), number: levelNumber(day), attempts: [], chosen: -1, fallback: true };
+}
+
+// ——— Lot JCG6 : les niveaux de la campagne ———
+// La campagne assemble des morceaux du même catalogue que le niveau du jour, avec **les mêmes preuves** (solutions mises bout à bout puis rejouées, horloge unique, voies lentes des portions dures,
+// géométrie des points de passage), mais sous les règles de construction seules (`ReglesNiveau` « campagne ») : l'outil `campagne:choisir` compose et mesure, puis **fige** (`campagne.ts` : le
+// registre garde la grille jouée, jamais une recette à refaire). Ces deux fonctions ne servent qu'à l'outil et aux tests ; le jeu ne les appelle pas.
+
+/** Une variante utilisable d'un morceau, telle que la voit l'outil de choix de la campagne. */
+export interface CampagneVariante {
+  id: string;
+  variant: number;
+  tags: readonly ModuleTag[];
+  theme: JumpThemeName | null;
+  mechanic: Mechanic | null;
+  family: string;
+  long: boolean;
+  exigence: number;
+  /** Durée de sa solution entre son entrée et sa sortie, à l'arrêt (le premier morceau) et en élan (les suivants), en pas. */
+  arret: number;
+  elan: number;
+  height: number;
+  /** Rangées du sol de ses paliers d'entrée et de sortie dans sa grille (elles décident de la hauteur de la pile). */
+  entryRow: number;
+  exitRow: number;
+  /** Portion dure : elle reçoit une voie lente (jamais en premier morceau). */
+  hard: boolean;
+}
+
+/** Les variantes que le niveau d'un thème peut poser (celles du thème et les communes), regroupées par morceau, dans l'ordre du catalogue. */
+export function campagnePool(theme: JumpThemeName, simVersion = CHECKPOINT_ZONE_VERSION): CampagneVariante[][] {
+  return choices(simVersion)
+    .map((list) => list.filter((c) => c.theme === null || c.theme === theme))
+    .filter((list) => list.length > 0)
+    .map((list) => list.map((c) => ({ id: c.id, variant: c.variant, tags: c.tags, theme: c.theme, mechanic: c.mechanic, family: c.family, long: c.long, exigence: c.exigence, arret: c.arret, elan: c.elan, height: c.height, entryRow: c.entryRow, exitRow: c.exitRow, hard: c.hard })));
+}
+
+/** Un niveau de la campagne tel que l'assemble et le prouve le générateur (ni date, ni numéro, ni tirage : `campagne.ts` le fige). */
+export type NiveauCampagne = Omit<DailyLevel, "attempts" | "chosen" | "fallback" | "day" | "date" | "number" | "forcedTheme">;
+
+/**
+ * Assemble et prouve une suite de morceaux sous les règles de la campagne : la raison du refus (texte), ou le niveau. `id` : l'identifiant de la rediffusion (`campagne-1-1`). Les médailles rendues
+ * sont celles de la formule du jour, **provisoires** : les seuils de la campagne sont les temps des fantômes (`campagne:fantomes`).
+ */
+export function campagneProuver(picks: readonly { id: string; variant: number }[], id: string, theme: JumpThemeName, simVersion = CHECKPOINT_ZONE_VERSION): NiveauCampagne | string {
+  const proof = prove(picks, id, theme, simVersion, "campagne");
+  if (typeof proof === "string") return proof;
+  if (proof.problems.length > 0) return proof.problems.join(" ; ");
+  const { built } = proof;
+  return { ...built, medals: medalsWithSlow(built.authorTicks, built.slowRoutes, simVersion), theme };
+}
+
+/** La hauteur du niveau que feraient ces variantes mises bout à bout (rangée du haut comprise, voies lentes des portions dures comprises) : la composition la garde sous `maxDailyHeight`. */
+export function campagneHauteur(suite: readonly CampagneVariante[]): number {
+  return stack(suite.map((c, k) => ({ choice: { ...c, hard: c.hard && k > 0 } as unknown as Choice, entry: (k === 0 ? "arret" : "elan") as ModuleEntry }))).height;
+}
+
+/** Les blocs alternés d'une suite de morceaux entrent-ils tous en A (la parité des sauts d'avant est paire) ? Le test du générateur, pour que la composition de la campagne l'évite au lieu de la subir. */
+export function campagneAlternesOk(picks: readonly { id: string; variant: number }[]): boolean {
+  return oddAltEntry(picks) === 0;
 }

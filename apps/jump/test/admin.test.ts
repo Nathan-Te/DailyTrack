@@ -19,7 +19,7 @@ describe("les listes recopiées sont celles du jeu", () => {
   });
   it("chaque paramètre que la page écrit existe dans URL_OPTIONS", () => {
     const connus = new Set(URL_OPTIONS.map((o) => o.name));
-    const tout = etat({ cible: "semaine", date: "2026-10-20", generateur: "13", theme: "neon", solution: true, debug: true, tune: true, sprint: true, hitbox: true, piecesOff: true, fxOff: true, metronomeOff: true, touch: "1", zones: true, ghost: "first", watch: "best", carnageDemo: true, archives: true, accueil: "0", api: "demo" });
+    const tout = etat({ cible: "semaine", date: "2026-10-20", generateur: "13", theme: "neon", solution: true, debug: true, tune: true, sprint: true, hitbox: true, piecesOff: true, fxOff: true, metronomeOff: true, touch: "1", zones: true, ghost: "first", watch: "best", carnageDemo: true, archives: true, menu: true, accueil: "0", api: "demo" });
     for (const c of CIBLES) {
       const q = new URLSearchParams(buildQuery({ ...tout, cible: c, morceau: MORCEAUX[0]![0], variante: "1", entree: "elan" }, hors));
       for (const nom of q.keys()) expect(connus.has(nom), `${c}: ${nom}`).toBe(true);
@@ -40,6 +40,7 @@ describe("l'adresse construite est celle que le jeu lit", () => {
     expect(o.theme).toBe("usine");
     expect(o.watchFirst).toBe(true);
     expect(lire({ archives: true }).archives).toBe(true);
+    expect(lire({ menu: true }).menu).toBe(true);
     expect(lire({ accueil: "0" }).home).toBe(false);
     expect(lire({ accueil: "1" }).home).toBe(true);
   });
@@ -69,6 +70,8 @@ describe("l'adresse construite est celle que le jeu lit", () => {
   });
   it("effets, métronome, tactile, zones, fantômes, API", () => {
     expect(lire({ fxOff: true }).fx).toBe(false);
+    expect(lire({ fxPanneau: true })).toMatchObject({ debug: true, fxPanneau: true, fx: true }); // lot JCG3 : `?debug&fx`
+    expect(lire({ fxPanneau: true, fxOff: true })).toMatchObject({ fxPanneau: false, fx: false });
     expect(lire({ metronomeOff: true }).metronome).toBe(false);
     expect(lire({ touch: "0" }).touch).toBe("0");
     expect(lire({ touch: "1", zones: true })).toMatchObject({ touch: "1", zones: true });

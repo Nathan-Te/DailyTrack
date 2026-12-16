@@ -1,5 +1,7 @@
 import type { FigureCategory } from "./figures";
-import { RYTHME_DOMINANT, type Rythme } from "./rythmes";
+import { GENERATOR_TECHNIQUES, RYTHME_DOMINANT, type Rythme } from "./rythmes";
+
+export { GENERATOR_TECHNIQUES };
 import { THEMES, type Theme, type ThemeName } from "./themes";
 
 // Les thèmes tels que chaque version du générateur les connaît (lots 48 et 49) : à part de `themes.ts` (lot 49), qui est dans le premier chargement du jeu
@@ -45,7 +47,7 @@ const THEMES_49: Partial<Record<ThemeName, { zones?: Theme["zones"]; figures: { 
  * Lot V2 (générateur v21) — ce que le poids d'une figure regarde : sa catégorie et ses drapeaux (`braking` : un freinage franc, `tight` : au moins un virage serré, `jump`,
  * `relief`, `banked`, `turbo`). Le poids d'une figure est multiplié par celui de chaque étiquette qu'elle porte (rythme du jour, puis fiche du biome).
  */
-export type Etiquette = FigureCategory | "braking" | "tight" | "jump" | "relief" | "banked" | "turbo";
+export type Etiquette = FigureCategory | "braking" | "tight" | "jump" | "relief" | "banked" | "turbo" | "enchainement" | "sautLong";
 export type Poids = Partial<Record<Etiquette, number>>;
 
 /**
@@ -60,6 +62,21 @@ export const POIDS_RYTHME: Readonly<Record<Rythme, Poids>> = {
   vertical: { relief: 3, saut: 0.6, rapide: 0.6 },
   aerien: { saut: 3, combo: 1.5, technique: 0.7 },
 };
+
+/**
+ * Lot TC1 (générateur v24) — **les rythmes de la v24** : ceux de la v21 (lot V2), plus deux étiquettes — `enchainement` (une séquence technique, figuresTechniques.ts) et `sautLong`
+ * (une figure qui peut poser un saut long : `sautsLongsDeLaFigure`, technicite.ts). Le technique devient vraiment technique (séquences ×3, techniques ×3, sauts longs ×0,2, boosts
+ * plus rares) ; l'aérien garde ses sauts mais moins forts (×2 au lieu de ×3) et ses sauts longs moins encore. `POIDS_V24` vaut pour tous les jours, après le rythme et le biome.
+ */
+export const POIDS_RYTHME_V24: Readonly<Record<Rythme, Poids>> = {
+  technique: { technique: 3, tight: 1.5, enchainement: 3, rapide: 0.3, braking: 0.5, saut: 0.5, turbo: 0.4, sautLong: 0.2 },
+  rapide: { braking: 2, turbo: 1.5, rapide: 1.5, banked: 1.3, technique: 0.8 },
+  mixte: { enchainement: 1.5 },
+  vertical: { relief: 3, saut: 0.6, rapide: 0.6, enchainement: 1.2 },
+  aerien: { saut: 2, combo: 1.3, technique: 0.8, sautLong: 0.6 },
+};
+/** Lot TC1 (v24) : les poids communs à tous les jours — les séquences techniques ×1,5, les sauts longs ×0,5. */
+export const POIDS_V24: Poids = { enchainement: 1.5, sautLong: 0.5 };
 
 /**
  * Lot V2 (générateur v21) — **la fiche de chaque biome** (`docs/track/biomes.md`, la même en mots) : les poids de ses figures, son rythme dominant (`RYTHME_DOMINANT`,

@@ -12,6 +12,7 @@ export const fr = {
   "commandes.action.classement": "Classement",
   "commandes.action.fantome": "Changer de fantôme",
   "commandes.action.son": "Couper le son",
+  "commandes.action.passer": "Passer le tutoriel",
   "commandes.manette.tourner": "Tourner",
   "commandes.fixe.stick": "Stick · croix",
 };
@@ -27,6 +28,7 @@ export const en = {
   "commandes.action.classement": "Leaderboard",
   "commandes.action.fantome": "Change ghost",
   "commandes.action.son": "Mute",
+  "commandes.action.passer": "Skip tutorial",
   "commandes.manette.tourner": "Steer",
   "commandes.fixe.stick": "Stick · D-pad",
 };
