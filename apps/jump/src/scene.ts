@@ -58,7 +58,7 @@ import { createMushroomArt, type MushroomStats } from "./mushroomArt";
 import { createPressArt, type PressStats } from "./pressArt";
 import { createStalactiteArt, type StalactiteStats } from "./stalactiteArt";
 import { createLaserArt, type LaserStats } from "./laserArt";
-import { createCannonArt, type CannonStats } from "./cannonArt";
+import type { createCannonArt, CannonStats } from "./course-canons";
 import { createBridgeArt, type BridgeStats } from "./bridgeArt";
 import { SLOW_DEBUG, SLOW_MARK, slowMarkQuads, type SlowDebugPath } from "./slowRoute";
 
@@ -79,6 +79,8 @@ export interface PlayerPose {
 }
 
 export interface SceneOptions {
+  /** Lot JC1 : le dessin des canons et des ennemis (`course-canons.ts`), chargé à la demande par `main.ts` seulement pour un niveau qui en a (hors du premier chargement). */
+  cannonArt?: typeof createCannonArt;
   /** `?debug&hitbox` : boîtes de collision et sections dessinées. */
   hitbox?: boolean;
   /** Éclats de la mort (absent avec `?fx=off`). */
@@ -402,7 +404,7 @@ export function createScene(canvasParent: HTMLElement, level: Level, theme: Them
   // ——— Lot 25 : lasers (rayon rouge à cœur clair, visée neutre 0,5 s avant l'allumage, émetteurs du néon, barres coulissantes et leur trajet ; estompés dans le carnage) ———
   const laserArt = createLaserArt(world, level, { hazard: palette.hazard });
   // ——— Lot JC1 : canons (tube qui se charge, lueur de la bouche), boulets, patrouilleurs ; une peau par thème (`cannonSkins.ts`) ; estompés dans le carnage ———
-  const cannonArt = createCannonArt(world, level, theme.name, !!options.hitbox);
+  const cannonArt = options.cannonArt ? options.cannonArt(world, level, theme.name, !!options.hitbox) : null;
   // ——— Lot 26 : ponts à interrupteur (contour pointillé éteint, face lumineuse allumée qui se vide en jauge avant de s'éteindre, plaque qui s'enfonce ; allumés et estompés dans le carnage) ———
   const bridgeArt = createBridgeArt(world, level);
 

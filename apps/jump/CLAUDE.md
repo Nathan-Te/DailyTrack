@@ -270,4 +270,4 @@ Build à part (`npm run crazygames -- jump`) : **aucun fichier du jeu n'est modi
 - Vidéos (CG2) : `?capture`, construction hors production seulement.
 
 ## Canons et ennemis (lot JC1)
-Rendu, annonce, sons, Carnage et `?bac=canons` (`cannon*.ts`). **→ Détail : [docs/jump/canons-et-ennemis-lot-jc1.md](../../docs/jump/canons-et-ennemis-lot-jc1.md)**
+Rendu, annonce, sons, Carnage et `?bac=canons` (`cannon.ts`, `course-canons.ts`). **→ Détail : [docs/jump/canons-et-ennemis-lot-jc1.md](../../docs/jump/canons-et-ennemis-lot-jc1.md)**

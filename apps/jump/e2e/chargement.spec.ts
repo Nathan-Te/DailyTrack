@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { parseDay } from "@cdj/core";
-import { JUMP_GENERATOR_VERSION, dailyLevel } from "@cdj/jump-sim";
+import { JUMP_GENERATOR_VERSION, dailyLevel, generateurDuJour } from "@cdj/jump-sim";
 import { atInstant } from "./clock";
 import { FROZEN_DATES, generatedDay, noonOf } from "./jours";
 import { hasWebGL } from "./phone";
@@ -158,13 +158,24 @@ test("sans worker : le générateur est chargé à la demande sur le fil princip
   });
 });
 
+/** Lot JC1 : la dernière date figée par le générateur **en vigueur** (aucune tant que « Mettre en production » n'a pas figé un jour g27), sinon la dernière date figée. */
+const FIGE_EN_VIGUEUR = FROZEN_DATES.filter((d) => generateurDuJour(parseDay(d)!) === JUMP_GENERATOR_VERSION).at(-1) ?? null;
+
 test("le fichier figé n'arrive pas : le jeu génère le niveau (repli fiable), celui du générateur en vigueur", { tag: "@navigateurs" }, async ({ browser }) => {
-  const frozen = FROZEN_DATES.at(-1)!;
+  // Lot JC1 : un jour d'un générateur d'avant (g26 jusqu'au 17/12) ne se génère plus avec le code (`GenerateurDuJourError`) : sans son fichier il n'a pas de niveau, et la page n'en sert pas un autre
+  // (règle du lot 33). Dès qu'un jour g27 est figé, ce test retrouve son sens d'origine : le repli par le générateur.
+  const frozen = FIGE_EN_VIGUEUR ?? FROZEN_DATES.at(-1)!;
   await atInstant(browser, noonOf(frozen), async (page) => {
     await page.route(/\/levels\/\d{4}-\d{2}-\d{2}\.json/, (route) => route.abort());
     await page.goto("/?debug&accueil=0");
     if (!(await hasWebGL(page))) {
       test.skip(true, SKIP);
+      return;
+    }
+    if (FIGE_EN_VIGUEUR === null) {
+      // Le niveau du jour ne se charge pas : jamais un niveau d'un autre générateur à la place.
+      await page.waitForTimeout(3000);
+      expect(await page.evaluate(() => (window as unknown as { __jump?: { phase?: string } }).__jump?.phase)).not.toBe("ready");
       return;
     }
     await ready(page);

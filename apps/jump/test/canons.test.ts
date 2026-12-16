@@ -47,7 +47,7 @@ import {
   squashShape,
   warnAt,
 } from "../src/cannon";
-import { createCannonArt } from "../src/cannonArt";
+import { createCannonArt } from "../src/course-canons";
 import { BALL_RADIUS, CANNON_SKINS, ENEMY_SKINS, buildBallArt, buildBarrelArt, buildCannonBaseArt, buildEnemyArt } from "../src/cannonSkins";
 import { EVENT_KINDS, causeName, eventsBetween, type GameEvent } from "../src/events";
 import { Particles, feelColors, feelEvent } from "../src/feel";
