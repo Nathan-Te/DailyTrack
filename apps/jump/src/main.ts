@@ -1173,7 +1173,9 @@ try {
   const slowDebug = options.pieces && daily && daily.replay ? slowDebugPaths({ level: daily.level, replay: daily.replay, slowRoutes: daily.slowRoutes, pieces: daily.pieces }) : undefined; // lot R9 : sans preuve (fichier publié), pas de trajets de débogage
   // Lot JC1 : le dessin des canons et des ennemis n'est chargé que pour un niveau qui en a (`course-` : à la demande, hors de la mesure du premier chargement).
   const cannonArt = level.cannons.length > 0 || level.patrollers.length > 0 ? (await import("./course-canons")).createCannonArt : undefined;
-  scene = createScene(document.body, level, theme, { hitbox: options.hitbox, burst, pieces, levelId, detail: sceneDetail(levels), slowRoutes, slowDebug, cannonArt });
+  // Lot JC2 : de même pour les sables mouvants, les tourbillons et les statues.
+  const desertArt = level.sand || level.whirls.length > 0 || level.statues.length > 0 ? (await import("./course-desert")).createDesertArt : undefined;
+  scene = createScene(document.body, level, theme, { hitbox: options.hitbox, burst, pieces, levelId, detail: sceneDetail(levels), slowRoutes, slowDebug, cannonArt, desertArt });
   scene.animate = levels.animate;
   scene.windParticles = levels.particles;
 } catch {

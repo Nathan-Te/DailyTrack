@@ -40,6 +40,12 @@ export type SoundId =
   | "canonAmorce"
   | "canonTir"
   | "ennemiEcrase"
+  | "dardAmorce"
+  | "dardTir"
+  | "scorpionDard"
+  | "sableDebut"
+  | "sableSort"
+  | "tourbillonEntre"
   | "friableCraque"
   | "friableTombe"
   | "pointDePassage"
@@ -154,6 +160,10 @@ export function soundFor(e: GameEvent, variation = 0.5): SoundSpec | null {
       else if (e.cause === "laser") base.push(tone("sawtooth", 140, 0.16, 0.06, 0, 70), noise(5200, 0.07, 0.07, 0.01, 3000, "highpass", 1.2));
       // Lot JC1 : un boulet : le « splat » et un choc sourd de métal (un coup de masse, puis un « clang » bref) ; un ennemi : le « splat » et un grognement mou qui retombe.
       else if (e.cause === "boulet") base.push(tone("sine", 95, 0.2, 0.2, 0, 48), noise(2200, 0.07, 0.09, 0, 1200, "bandpass", 2));
+      // Lot JC2 : un dard : un « tchac » ; le scorpion : un claquement et un grésillement ; le sable : un engloutissement sourd et grave.
+      else if (e.cause === "dard") base.push(noise(4200, 0.04, 0.14, 0, 2600, "highpass", 1.5), tone("triangle", 700, 0.1, 0.07, 0.01, 300));
+      else if (e.cause === "scorpion") base.push(noise(2600, 0.04, 0.13, 0, 1800, "bandpass", 5), tone("sawtooth", 260, 0.16, 0.05, 0.02, 130));
+      else if (e.cause === "sable") base.push(noise(700, 0.45, 0.12, 0, 140, "lowpass", 0.8), tone("sine", 110, 0.35, 0.16, 0, 45));
       else if (e.cause === "ennemi") base.push(tone("triangle", 230, 0.18, 0.09, 0, 110), noise(700, 0.12, 0.07, 0.01, 300, "bandpass", 1.4));
       else base.push(noise(4200, 0.05, 0.07, 0, 2500, "highpass", 0.8));
       return spec("mort", 3, base);
@@ -188,6 +198,27 @@ export function soundFor(e: GameEvent, variation = 0.5): SoundSpec | null {
       const k = cannonGain(e.vol);
       return spec("canonTir", 1, scaled([noise(650 + 120 * v, 0.2, 0.2, 0, 140, "lowpass", 0.8), tone("sine", 150, 0.18, 0.2, 0, 50), noise(2600, 0.05, 0.08, 0, 1400, "highpass", 0.7)], k));
     }
+    case "dardAmorce":
+      // Lot JC2 : la statue s'arme : un frottement de pierre, grave et bref, qui monte (jamais le timbre du canon).
+      if (e.vol <= 0) return null;
+      return spec("dardAmorce", 0, scaled([noise(420, 0.22, 0.06, 0, 900, "bandpass", 3), tone("triangle", 150, 0.2, 0.03, 0.02, 210)], cannonGain(e.vol)));
+    case "dardTir":
+      // Lot JC2 : la salve : trois sifflements secs, au rythme des trois dards.
+      if (e.vol <= 0) return null;
+      return spec("dardTir", 1, scaled([noise(5200, 0.06, 0.09, 0, 2400, "bandpass", 3), noise(4800, 0.06, 0.07, 0.25, 2200, "bandpass", 3), noise(4500, 0.06, 0.06, 0.5, 2000, "bandpass", 3)], cannonGain(e.vol)));
+    case "scorpionDard":
+      // Lot JC2 : la queue se dresse : une crécelle sèche.
+      if (e.vol <= 0) return null;
+      return spec("scorpionDard", 1, scaled([noise(3200, 0.03, 0.08, 0, 2800, "bandpass", 8), noise(3400, 0.03, 0.08, 0.06, 3000, "bandpass", 8), noise(3600, 0.03, 0.08, 0.12, 3200, "bandpass", 8)], cannonGain(e.vol)));
+    case "sableDebut":
+      // Lot JC2 : le sable qui cède sous les pieds : un grain doux qui descend.
+      return spec("sableDebut", 0, [noise(1600, 0.3, 0.05, 0, 500, "bandpass", 0.9)]);
+    case "sableSort":
+      // Lot JC2 : on s'arrache du sable : une gerbe claire puis un « pop » mou.
+      return spec("sableSort", 1, [noise(900, 0.16, 0.09, 0, 2600, "bandpass", 1), tone("sine", 180, 0.08, 0.09, 0, 360)]);
+    case "tourbillonEntre":
+      // Lot JC2 : le tourbillon emporte : un souffle tournant qui monte.
+      return spec("tourbillonEntre", 1, [noise(500, 0.45, 0.07, 0, 1900, "bandpass", 1.4), tone("sine", 260, 0.3, 0.03, 0.02, 720)]);
     case "ennemiEcrase":
       // Lot JC1 : l'écrasement : un « splat » mou qui s'aplatit, puis un « boing » qui renvoie le personnage, plus haut quand le saut est tenu.
       return spec("ennemiEcrase", 2, [noise(1400, 0.1, 0.12, 0, 500, "bandpass", 1.2), tone("sine", 220, 0.12, 0.14, 0, 90), tone("triangle", 300, e.boost ? 0.2 : 0.14, 0.09, 0.05, e.boost ? 760 : 560)]);
@@ -417,7 +448,7 @@ export function sliderGain(v: number): number {
 /** Ce que joue le son pour un événement, compte tenu de sa source : le carnage n'en garde que les morts et l'arrivée, atténuées. */
 export function soundGainFor(e: GameEvent): number {
   // Lot JC1 : les canons d'un carnage (le héros rejoué) sont deux fois plus bas : on y lit les morts avant les dangers.
-  if (e.source === "heros" && (e.kind === "canonAmorce" || e.kind === "canonTir")) return 0.5;
+  if (e.source === "heros" && (e.kind === "canonAmorce" || e.kind === "canonTir" || e.kind === "dardAmorce" || e.kind === "dardTir" || e.kind === "scorpionDard")) return 0.5;
   return e.source === "vie" ? CARNAGE_SOUND_GAIN : 1;
 }
 

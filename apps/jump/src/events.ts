@@ -2,6 +2,7 @@ import { STRIDE_TILES } from "@cdj/visuels/plateformes";
 import { blockEvents } from "./blocks";
 import { CANNON_SIGHT, CANNON_WARN, cannonQ, cannonVolume, mouth } from "./cannon";
 import { windEvents } from "./wind";
+import { desertEvents, hasDesertEvents } from "./desertEvents";
 import {
   ATTEMPT_DEAD,
   ATTEMPT_FINISHED,
@@ -9,6 +10,9 @@ import {
   CRUMBLE_GONE,
   CRUMBLE_INTACT,
   DEATH_BALL,
+  DEATH_DART,
+  DEATH_SAND,
+  DEATH_SCORPION,
   DEATH_ENEMY,
   DEATH_FALL,
   DEATH_LASER,
@@ -83,7 +87,7 @@ import {
 //     met à souffler, et l'inverse ; la mort et l'arrivée ferment l'état), `rafale` (une rafale de la section courante part, position : le
 //     centre de la zone). Jamais gardés pour les autres vies du carnage.
 
-export type DeathCauseName = "pic" | "scie" | "chute" | "presse" | "stalactite" | "laser" | "boulet" | "ennemi";
+export type DeathCauseName = "pic" | "scie" | "chute" | "presse" | "stalactite" | "laser" | "boulet" | "ennemi" | "dard" | "scorpion" | "sable";
 
 /** D'où vient un événement : la partie (ou une lecture), le héros du carnage, une autre vie du carnage (filtrée). */
 export type EventSource = "jeu" | "heros" | "vie";
@@ -122,6 +126,15 @@ export type GameEvent =
   | (Base & { kind: "canonTir"; index: number; dir: CannonDir; vol: number })
   /** Lot JC1 : un patrouilleur est écrasé. `index` : dans `Level.patrollers` ; `boost` : le saut était tenu (rebond renforcé). Position : le haut de sa boîte. */
   | (Base & { kind: "ennemiEcrase"; index: number; boost: boolean })
+  /** Lot JC2 : une statue commence son avertissement / crache sa salve. `index` : dans `Level.statues`. */
+  | (Base & { kind: "dardAmorce"; index: number; dir: "g" | "d"; vol: number })
+  | (Base & { kind: "dardTir"; index: number; dir: "g" | "d"; vol: number })
+  /** Lot JC2 : un scorpion s'arrête et dresse sa queue. `index` : dans `Level.patrollers`. */
+  | (Base & { kind: "scorpionDard"; index: number; vol: number })
+  /** Lot JC2 : le personnage commence à s'enfoncer / s'arrache des sables mouvants en sautant ; il entre dans un tourbillon. */
+  | (Base & { kind: "sableDebut" })
+  | (Base & { kind: "sableSort" })
+  | (Base & { kind: "tourbillonEntre" })
   /** Lot 26 : un pont s'allume (ou se rallume) : le personnage vient de se poser sur son interrupteur. `index` : dans `Level.bridges`. Position : le haut de l'interrupteur. */
   | (Base & { kind: "pontAllume"; index: number })
   /**
@@ -180,6 +193,12 @@ export const EVENT_KINDS: readonly GameEventKind[] = [
   "canonAmorce",
   "canonTir",
   "ennemiEcrase",
+  "dardAmorce",
+  "dardTir",
+  "scorpionDard",
+  "sableDebut",
+  "sableSort",
+  "tourbillonEntre",
   "friableCraque",
   "friableTombe",
   "medaille",
@@ -223,7 +242,7 @@ export interface EventInputs {
 const dirOf = (bits: number) => (bits & INPUT_RIGHT ? 1 : 0) - (bits & INPUT_LEFT ? 1 : 0);
 
 const T = UNITS_PER_TILE;
-const CAUSES: Record<number, DeathCauseName> = { [DEATH_SPIKE]: "pic", [DEATH_SAW]: "scie", [DEATH_FALL]: "chute", [DEATH_PRESS]: "presse", [DEATH_STALACTITE]: "stalactite", [DEATH_LASER]: "laser", [DEATH_BALL]: "boulet", [DEATH_ENEMY]: "ennemi" };
+const CAUSES: Record<number, DeathCauseName> = { [DEATH_SPIKE]: "pic", [DEATH_SAW]: "scie", [DEATH_FALL]: "chute", [DEATH_PRESS]: "presse", [DEATH_STALACTITE]: "stalactite", [DEATH_LASER]: "laser", [DEATH_BALL]: "boulet", [DEATH_ENEMY]: "ennemi", [DEATH_DART]: "dard", [DEATH_SCORPION]: "scorpion", [DEATH_SAND]: "sable" };
 
 export function causeName(cause: number): DeathCauseName {
   return CAUSES[cause] ?? "pic";
@@ -354,6 +373,8 @@ export function eventsBetween(
   out.push(...bridgeEvents(level, prev, cur, tick, source));
   // Lot JC1 : canons (amorce, tir) et patrouilleurs écrasés (rien pour un niveau sans eux).
   if (level.cannons.length > 0 || level.patrollers.length > 0) out.push(...cannonEvents(level, prev, cur, tick, source, c));
+  // Lot JC2 : salves, queue du scorpion, sables, tourbillons (rien pour un niveau sans eux).
+  if (hasDesertEvents(level)) out.push(...desertEvents(level, prev, cur, tick, source, c));
   if (p.ground === 0 && c.ground === 1) {
     const fall = Math.max(0, p.vy);
     const intensity = Math.min(1, params.fallSpeed > 0 ? fall / params.fallSpeed : 0);

@@ -59,6 +59,7 @@ import { createPressArt, type PressStats } from "./pressArt";
 import { createStalactiteArt, type StalactiteStats } from "./stalactiteArt";
 import { createLaserArt, type LaserStats } from "./laserArt";
 import type { createCannonArt, CannonStats } from "./course-canons";
+import type { createDesertArt, DesertStats } from "./course-desert";
 import { createBridgeArt, type BridgeStats } from "./bridgeArt";
 import { SLOW_DEBUG, SLOW_MARK, slowMarkQuads, type SlowDebugPath } from "./slowRoute";
 
@@ -81,6 +82,8 @@ export interface PlayerPose {
 export interface SceneOptions {
   /** Lot JC1 : le dessin des canons et des ennemis (`course-canons.ts`), chargé à la demande par `main.ts` seulement pour un niveau qui en a (hors du premier chargement). */
   cannonArt?: typeof createCannonArt;
+  /** Lot JC2 : le dessin des sables mouvants, des tourbillons et des statues, chargé à la demande. */
+  desertArt?: typeof createDesertArt;
   /** `?debug&hitbox` : boîtes de collision et sections dessinées. */
   hitbox?: boolean;
   /** Éclats de la mort (absent avec `?fx=off`). */
@@ -191,6 +194,8 @@ export interface JumpScene {
   readonly lasers: LaserStats | null;
   /** Lot JC1 : les canons, boulets et patrouilleurs à la dernière image (avertissement, éclair, recul, boulets dessinés, ennemis : position, sens, aplatissement, opacité) ; null : le niveau n'en a pas. */
   readonly cannons: CannonStats | null;
+  /** Lot JC2 : les sables, les tourbillons, les statues et les dards à la dernière image ; null : le niveau n'en a pas. */
+  readonly desert: DesertStats | null;
   /** Lot JC1 : un patrouilleur vient d'être écrasé (indice dans `Level.patrollers`) : il s'aplatit puis disparaît jusqu'à la reprise. Aucune secousse de caméra. */
   stompEnemy(index: number): void;
   /** Lot 26 : les ponts à interrupteur à la dernière image (tuiles allumées ou pointillées, jauges, plaques d'interrupteur, opacité) ; null : le niveau n'en a pas. */
@@ -405,6 +410,8 @@ export function createScene(canvasParent: HTMLElement, level: Level, theme: Them
   const laserArt = createLaserArt(world, level, { hazard: palette.hazard });
   // ——— Lot JC1 : canons (tube qui se charge, lueur de la bouche), boulets, patrouilleurs ; une peau par thème (`cannonSkins.ts`) ; estompés dans le carnage ———
   const cannonArt = options.cannonArt ? options.cannonArt(world, level, theme.name, !!options.hitbox) : null;
+  // ——— Lot JC2 : sables mouvants, tourbillons, statues et dards ; estompés dans le carnage ———
+  const desertArt = options.desertArt ? options.desertArt(world, level, !!options.hitbox) : null;
   // ——— Lot 26 : ponts à interrupteur (contour pointillé éteint, face lumineuse allumée qui se vide en jauge avant de s'éteindre, plaque qui s'enfonce ; allumés et estompés dans le carnage) ———
   const bridgeArt = createBridgeArt(world, level);
 
@@ -679,6 +686,9 @@ export function createScene(canvasParent: HTMLElement, level: Level, theme: Them
     get cannons() {
       return cannonArt ? cannonArt.stats : null;
     },
+    get desert() {
+      return desertArt ? desertArt.stats : null;
+    },
     get bridges() {
       return bridgeArt ? bridgeArt.stats : null;
     },
@@ -782,6 +792,8 @@ export function createScene(canvasParent: HTMLElement, level: Level, theme: Them
       laserArt?.update(prev, state, alpha, fade);
       // Lot JC1 : canons, boulets et patrouilleurs (horloge de la simulation ; estompés dans le carnage).
       cannonArt?.update(prev, state, alpha, fade, clock, animate);
+      // Lot JC2 : sables mouvants, tourbillons, statues et dards (horloge de la simulation ; estompés dans le carnage).
+      desertArt?.update(prev, state, alpha, fade, clock, animate);
       // Lot 26 : ponts à interrupteur (état de la simulation ; allumés et estompés dans le carnage).
       bridgeArt?.update(state, fade, clock, animate);
       // Lot 12 : blocs clignotants et alternés.
