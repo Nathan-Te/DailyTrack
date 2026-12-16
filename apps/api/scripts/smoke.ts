@@ -193,7 +193,9 @@ check(
 );
 const jagain = await call("GET", `/api/jump/day/${date}`);
 check("DailyJump : deuxième lecture servie du cache", jagain.status === 200 && jagain.body.hash === jday.body.hash, `${jagain.ms} ms`);
-for (const d of frozenDays) {
+// Lot JC1 : les 5 derniers jours figés passés seulement (et ceux à venir). Le contrôle de tous les jours figés est celui de `scripts/image-jours-figes.mjs` (étape suivante du job) ; les deux ensemble dépassaient les 120 lectures par adresse de DailyJump (429) dès 60 jours figés.
+const jourPasses = frozenDays.filter((d) => d <= date);
+for (const d of frozenDays.filter((j) => j > date || jourPasses.slice(-5).includes(j))) {
   const r = await call("GET", `/api/jump/day/${d}`);
   // « Mettre en production » fige aussi demain (freeze:days -- demain) : un jour figé à venir n'est pas encore servi (404), comme tout futur.
   if (d > date) check(`DailyJump : jour figé à venir ${d} pas encore servi`, r.status === 404, String(r.status));
