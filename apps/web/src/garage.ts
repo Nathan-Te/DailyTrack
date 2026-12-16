@@ -158,8 +158,11 @@ export function monterGarage(host: GarageHost): GarageUi {
 
   function perso(): HTMLElement {
     const c = voitureChoisie();
-    // Lot TCG11c : une peinture choisie dans les pièces remplace la couleur de la voiture ; choisir une couleur ici la lui rend.
-    const peinture = (host.pieces && piecesUi?.peintureDuGarage()) || null;
+    // Lot TCG11c : avec les pièces, la couleur, le motif et sa teinte sont dans leurs onglets « Peinture » et « Livrées » (plus de sections à part). Une peinture ou une grande livrée des
+    // pièces les remplace ; choisir une couleur ou un motif le lui rend.
+    const onglets = host.pieces ? piecesUi : null;
+    const peinture = onglets?.peintureDuGarage() || null;
+    const grande = !!onglets?.grandeLivreeDuGarage();
     const pastilles = PALETTE.map((p, i) => {
       const b = el(
         "button",
@@ -168,13 +171,16 @@ export function monterGarage(host: GarageHost): GarageUi {
       );
       b.addEventListener("click", () => {
         personnaliser({ couleur: i });
-        if (peinture && piecesUi?.reprendrePeintureVoiture()) hotePieces.equipe();
+        if (peinture && onglets?.reprendrePeintureVoiture()) hotePieces.equipe();
       });
       return b;
     });
     const motifs = MOTIFS.map((m) => {
-      const b = el("button", { classe: "garage-motif", attrs: { type: "button", role: "radio", "aria-checked": String(m === c.motif), "data-motif": m } }, vignetteMotif(m), el("span", { classe: "garage-motif__nom", texte: t(`motif.${m}`) }));
-      b.addEventListener("click", () => personnaliser({ motif: m }));
+      const b = el("button", { classe: "garage-motif", attrs: { type: "button", role: "radio", "aria-checked": String(!grande && m === c.motif), "data-motif": m } }, vignetteMotif(m), el("span", { classe: "garage-motif__nom", texte: t(`motif.${m}`) }));
+      b.addEventListener("click", () => {
+        personnaliser({ motif: m });
+        if (grande && onglets?.quitterGrandeLivree()) hotePieces.equipe();
+      });
       return b;
     });
     // Lot 42 : la couleur du motif (décision de Nathan, 23/10/2026 : l'automatique, crème, asphalte, lagon). Une teinte trop proche de la caisse choisie
@@ -203,25 +209,27 @@ export function monterGarage(host: GarageHost): GarageUi {
       return b;
     });
     const nomCouleur = el("span", { classe: "note", texte: peinture ? t(`piece.peinture.${peinture}`) : t(`couleur.${PALETTE[c.couleur]!.id}`) });
-    return el(
-      "section",
-      { classe: "garage-perso" },
-      el("div", { classe: "garage-perso__titre" }, el("h2", { classe: "home-section", attrs: { id: "garage-couleur" }, texte: t("garage.couleur") }), nomCouleur),
-      el("div", { classe: "garage-couleurs", attrs: { role: "radiogroup", "aria-labelledby": "garage-couleur" } }, ...pastilles),
-      el(
-        "div",
-        { classe: "garage-perso__motif" },
-        el("h2", { classe: "home-section", attrs: { id: "garage-motif" }, texte: t("garage.motif") }),
-        el("div", { classe: "garage-motifs", attrs: { role: "radiogroup", "aria-labelledby": "garage-motif" } }, ...motifs),
-      ),
+    const titre = (id: string, texte: string) => el(onglets ? "h3" : "h2", { classe: onglets ? "garage-pieces__sous" : "home-section", attrs: { id }, texte });
+    const titreCouleurs = el("div", { classe: "garage-perso__titre" }, titre("garage-couleur", t("garage.couleur")), nomCouleur);
+    const blocMotif = el(
+      "div",
+      { classe: "garage-perso__motif" },
+      titre("garage-motif", t("garage.motif")),
+      el("div", { classe: "garage-motifs", attrs: { role: "radiogroup", "aria-labelledby": "garage-motif" } }, ...motifs),
+    );
+    const couleurMotif = [
       el(
         "div",
         { classe: "garage-perso__teinte" },
-        el("h2", { classe: "home-section", attrs: { id: "garage-teinte" }, texte: t("garage.teinte") }),
+        titre("garage-teinte", t("garage.teinte")),
         el("div", { classe: "garage-teintes", attrs: { role: "radiogroup", "aria-labelledby": "garage-teinte" } }, ...teintes),
       ),
       ...(grisees ? [el("p", { classe: "note garage-teinte-grisee", attrs: { id: "garage-teinte-grisee" }, texte: t("garage.teinte.grisee") })] : []),
-    );
+    ];
+    // La couleur du motif ne se propose que là où un motif se voit (une voiture unie ou sous une grande livrée n'en montre aucun).
+    if (onglets) return onglets.sectionPieces(hotePieces, { titreCouleurs, couleurs: pastilles, motifs: [blocMotif, ...(!grande && c.motif !== "unie" ? couleurMotif : [])] });
+    const couleurs = el("div", { classe: "garage-couleurs", attrs: { role: "radiogroup", "aria-labelledby": "garage-couleur" } }, ...pastilles);
+    return el("section", { classe: "garage-perso" }, titreCouleurs, couleurs, blocMotif, ...couleurMotif);
   }
 
   function renderFiche(choisie: string) {
@@ -259,7 +267,6 @@ export function monterGarage(host: GarageHost): GarageUi {
       ...(horsLigne ? [el("p", { classe: "note note--erreur garage-hors-ligne", texte: t("garage.horsLigne") })] : []),
       el("ul", { classe: "garage-voitures", attrs: { "aria-label": t("garage.voitures") } }, ...VOITURES.map((f) => carte(f, choisie, nouvelles))),
       perso(),
-      ...(piecesUi ? [piecesUi.sectionPieces(hotePieces)] : []),
       el("p", { classe: "garage-note", texte: t("garage.equitable") }),
     );
     renderFiche(choisie);

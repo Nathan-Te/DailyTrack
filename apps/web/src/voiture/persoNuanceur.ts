@@ -1,6 +1,6 @@
 // Lot TCG11c — **l'extension du nuanceur de la livrée** : finitions (mat, métallisé, nacré, satiné chromé), deux tons, douze grandes livrées qui couvrent la caisse, grands numéros (trois
 // polices, trois tailles, quatre emplacements) et grands autocollants, liseré de lisibilité. Tout est calculé par pixel en coordonnées de la voiture, comme la livrée (`nuanceurLivree.ts`) :
-// bords nets à toute distance. Le texte est branché dans le nuanceur de la caisse par `greffer`, aux marqueurs `//PERSO_C` et `//PERSO_D` ; **sans extension, le nuanceur est celui d'avant**.
+// bords nets à toute distance. Le texte est branché dans le nuanceur de la caisse par `greffer`, à des points pris sur le code (`GREFFES`) ; **sans extension, le nuanceur est celui d'avant**.
 // Chargé à la demande (avec les pièces). Rendu seul : rien ici ne touche à la simulation.
 import { CanvasTexture, Color, DataTexture, LinearFilter, LinearMipmapLinearFilter, RedFormat, SRGBColorSpace, UnsignedByteType, Vector2, Vector3, Vector4, type Texture } from "three";
 import { atlasChiffres, champDeDistance, ECART } from "./nuanceurLivree";
@@ -414,15 +414,20 @@ if (vLivree > 0.5 && vLivree < 1.5) {
 const zone = (z: Zone) => new Vector4(...(z ?? [0, 99, 0, 0]));
 
 /** L'extension pour ces réglages (uniformes neufs à chaque voiture). */
-/** Les points de greffe : avant `main` (déclarations), les deux marqueurs de la livrée, après l'émission, la matière et le vernis (ces deux derniers : matériaux PBR seulement). */
-const greffer = (f: string): string =>
-  f
-    .replace("void main() {", (m) => `#ifdef USE_LIVREE\n${PARS}\n#endif\n${m}`)
-    .replace("//PERSO_C", () => COULEUR)
-    .replace("//PERSO_D", () => DECOR)
-    .replace("#include <emissivemap_fragment>", (m) => m + EMISSION)
-    .replace("metalnessFactor = vPbr.y;", (m) => m + MATIERE)
-    .replace("material.clearcoat *= vPbr.z;\n#endif", (m) => m + VERNIS);
+/**
+ * Les points de greffe, **tous sur du code** : un commentaire repère disparaît à la construction (`outils/glsl.ts`). `[ancre, texte ajouté, avant l'ancre]` ; les deux derniers ne
+ * comptent que pour les matériaux PBR. `test/persoGreffe.test.ts` vérifie que chaque ancre est présente, une seule fois, dans le nuanceur composé puis resserré.
+ */
+export const GREFFES: readonly (readonly [string, string, boolean?])[] = [
+  ["void main() {", `#ifdef USE_LIVREE\n${PARS}\n#endif\n`, true],
+  ["vec3 col = uCaisse;", COULEUR],
+  ["col = mix(col, stk.rgb, stk.a);", DECOR],
+  ["#include <emissivemap_fragment>", EMISSION],
+  ["metalnessFactor = vPbr.y;", MATIERE],
+  ["material.clearcoat *= vPbr.z;\n#endif", VERNIS],
+];
+
+const greffer = (f: string): string => GREFFES.reduce((t, [ancre, ajout, avant]) => t.replace(ancre, () => (avant ? `${ajout}${ancre}` : `${ancre}\n${ajout}`)), f);
 
 export function extensionLivree(r: ReglagesNuanceur): ExtensionLivree {
   const a = r.autocollants;

@@ -80,6 +80,17 @@ test("équiper, courir, débloquer : une pièce verrouillée ne s'équipe pas ; 
 // Lot TCG11c — le scénario de Nathan, avec des choix offerts dès la première minute : GT mate deux tons, livrée flammes, numéro 72 en grand sur les portières, aileron GT, jantes à branches ;
 // garder la configuration, puis le circuit (ici le 1-1 de la campagne) : la voiture qui court les porte toutes.
 test("personnaliser franchement : mat, deux tons, flammes, 72 sur les portières, aileron GT, jantes à branches ; garder, courir", async ({ page }) => {
+  // Ce qui est enregistré ne suffit pas : le nuanceur réellement compilé doit contenir le dessin (une greffe manquée laisse la voiture nue, sans aucune erreur).
+  await page.addInitScript(() => {
+    const w = window as unknown as { __nuanceurs: string[] };
+    w.__nuanceurs = [];
+    const compiler = WebGL2RenderingContext.prototype.shaderSource;
+    WebGL2RenderingContext.prototype.shaderSource = function (nuanceur, texte) {
+      if (texte.includes("#define USE_LIVREE") && texte.includes("gl_FragColor")) w.__nuanceurs.push(texte);
+      compiler.call(this, nuanceur, texte);
+    };
+  });
+  const compile = (...morceaux: string[]) => () => page.evaluate((m) => (window as unknown as { __nuanceurs: string[] }).__nuanceurs.some((n) => m.every((x) => n.includes(x))), morceaux);
   await page.goto(`/?home=1&debug&api=${encodeURIComponent(API)}`);
   await page.waitForFunction(() => window.__cdj?.ui.home === true, undefined, { timeout: 60_000 });
   await page.locator("#menu-garage").click();
@@ -104,6 +115,24 @@ test("personnaliser franchement : mat, deux tons, flammes, 72 sur les portières
 
   const voulu = { finition: "mat", deuxTons: "capot", livree: "flammes", numero: 72, numeroZone: "portieres", numeroTaille: "grand", aileron: "gt", roue: "branches" };
   expect(await page.evaluate(() => window.__cdj.voiture.pieces)).toMatchObject(voulu);
+  // La livrée (flammes, rang 1) et le grand décor sont dans le nuanceur de la voiture, pas seulement dans le choix.
+  await expect.poll(compile("#define P_LIV 1", "col = mix(col, uPT1, l1);"), { timeout: 30_000 }).toBe(true);
+  // Sur le capot : une étoile pas encore gagnée se regarde, et se dessine sur la voiture.
+  await garage.locator("#garage-onglet-sticker").click();
+  await garage.locator('[data-emplacement="stickerC"]').click();
+  await garage.locator('[data-champ="stickerC"][data-piece="sticker:etoile"]').click({ force: true }); // verrouillée (`aria-disabled`) : l'aperçu seulement
+  await expect.poll(compile("#define P_STK", "uniform vec4 uPSt;", "vec2 pPorte"), { timeout: 30_000 }).toBe(true);
+
+  // La couleur et le motif sont dans les onglets : un motif retire la grande livrée.
+  await garage.locator("#garage-onglet-peinture").click();
+  await garage.locator('[data-couleur="4"]').click();
+  await expect(garage.locator('[data-couleur="4"]')).toHaveAttribute("aria-checked", "true");
+  await garage.locator("#garage-onglet-livree").click();
+  await garage.locator('[data-motif="flancs"]').click();
+  await expect(garage.locator('[data-motif="flancs"]')).toHaveAttribute("aria-checked", "true");
+  expect(await page.evaluate(() => [window.__cdj.voiture.choix.couleur, window.__cdj.voiture.choix.motif, window.__cdj.voiture.pieces?.livree])).toEqual([4, "flancs", "aucune"]);
+  await garage.locator('[data-champ="livree"][data-piece="livree:flammes"]').click();
+  await expect(garage.locator('[data-motif][aria-checked="true"]')).toHaveCount(0);
 
   // Garder, changer, reprendre.
   await garage.locator("#garage-config-garder-0").click();

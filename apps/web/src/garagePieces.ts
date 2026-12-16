@@ -1,4 +1,4 @@
-// Lots TCG11b et TCG11c — **la personnalisation dans le Garage** (chaque choix se voit aussitôt sur la voiture choisie, qui tourne). Une section sous la couleur, le motif et sa teinte : le compteur
+// Lots TCG11b et TCG11c — **la personnalisation dans le Garage** (chaque choix se voit aussitôt sur la voiture choisie, qui tourne). Une section, qui reçoit de `garage.ts` la couleur (onglet « Peinture »), le motif et sa teinte (onglet « Livrées ») : le compteur
 // « 34 / 80 gagnées », « Au hasard », trois configurations gardées, neuf onglets (Peinture, Livrées, Décor, Jantes, Kits, Flammes, Plaque, Traînée, Klaxon), leurs choix, le détail de celui qu'on
 // regarde (sa condition et ta progression, avec « Ou : la campagne » comme les voitures de PDJ1), et un bouton « Turbo » qui allume les flammes sur la voiture. **Rien ne s'achète** : tout se gagne
 // en jouant ; une pièce verrouillée se regarde, elle ne s'équipe pas. Les règles sont dans `@cdj/sim` (`pieces.ts`, `piecesCampagne.ts`), le serveur les vérifie. Chargé **à la demande** par
@@ -84,8 +84,17 @@ const etat: { groupe: Groupe; vue: { champ: Champ; id: string } | null; emplacem
 const hex = (n: number) => `#${n.toString(16).padStart(6, "0")}`;
 const NUMERO_MAX = 99;
 
-/** Les couleurs offertes par la section « Couleurs du Garage » : les huit de la voiture sont déjà au-dessus. */
-const COULEURS_GARAGE = PIECES.peinture.filter((id) => !PALETTE.some((c) => c.id === id));
+/** Les couleurs de l'onglet « Peinture » en plus des huit de la voiture, qui viennent d'abord (`CommandesVoiture`) : la pièce « couleur de la voiture » n'y a plus de pastille. */
+const COULEURS_GARAGE = PIECES.peinture.filter((id) => id !== "voiture" && !PALETTE.some((c) => c.id === id));
+/** Les grandes livrées ; « aucune » n'a pas de case : on la quitte en choisissant un motif. */
+const GRANDES_LIVREES = PIECES.livree.filter((id) => id !== "aucune");
+
+/** La couleur, le motif et sa teinte, construits par `garage.ts` et rangés dans les onglets « Peinture » et « Livrées ». */
+export interface CommandesVoiture {
+  titreCouleurs: HTMLElement;
+  couleurs: readonly HTMLElement[];
+  motifs: readonly HTMLElement[];
+}
 const COULEURS: ReadonlySet<Champ> = new Set<Champ>(["peinture", "couleur2", "teinte1", "teinte2"]);
 
 const lacets = { dos: Math.PI + 0.4, flanc: Math.PI / 2 + 0.25, face: 0.75 };
@@ -127,6 +136,12 @@ export const peintureDuGarage = (): string | null => {
 };
 /** Une couleur de la voiture vient d'être choisie : la peinture du Garage la lui rend. */
 export const reprendrePeintureVoiture = (): boolean => equiperPieces({ peinture: PIECES_PAR_DEFAUT.peinture });
+/** La grande livrée qui cache le motif de la voiture (`null` : aucune) ; choisir un motif la retire. */
+export const grandeLivreeDuGarage = (): string | null => {
+  const l = piecesEquipees().livree;
+  return l === PIECES_PAR_DEFAUT.livree ? null : l;
+};
+export const quitterGrandeLivree = (): boolean => equiperPieces({ livree: PIECES_PAR_DEFAUT.livree });
 
 /** Les textes des pièces (le Garage les ajoute à son catalogue à l'ouverture). */
 export const TEXTES = { fr: textesFr, en: textesEn };
@@ -143,7 +158,7 @@ export function voirPiece(cle: string): boolean {
   return true;
 }
 
-export function sectionPieces(h: HotePieces): HTMLElement {
+export function sectionPieces(h: HotePieces, voitureCommandes: CommandesVoiture): HTMLElement {
   const { el, t, icone } = h;
   const gagnees = piecesGagnees();
   const equipees = piecesEquipees();
@@ -300,7 +315,8 @@ export function sectionPieces(h: HotePieces): HTMLElement {
   });
 
   // --- Les choix de l'onglet ------------------------------------------------------------------------------------------------------------
-  function grille(champ: Champ, ids: readonly string[]): HTMLElement {
+  /** `enTete` : des cases posées avant les pièces (les couleurs de la voiture, dans la grille des peintures). */
+  function grille(champ: Champ, ids: readonly string[], enTete: readonly HTMLElement[] = []): HTMLElement {
     const cat = EMPLACEMENTS_PIECES[champ];
     const pastilles = COULEURS.has(champ);
     const textes = !pastilles && echantillon(champ, ids[0]!) === null;
@@ -321,7 +337,7 @@ export function sectionPieces(h: HotePieces): HTMLElement {
       b.addEventListener("click", () => choisir(champ, id));
       return el("li", {}, b);
     });
-    return el("ul", { classe: ["garage-pieces__grille", pastilles && "garage-pieces__grille--couleurs", textes && "garage-pieces__grille--textes"], attrs: { "aria-label": titreChamp(champ) } }, ...cases);
+    return el("ul", { classe: ["garage-pieces__grille", pastilles && "garage-pieces__grille--couleurs", textes && "garage-pieces__grille--textes"], attrs: { "aria-label": titreChamp(champ) } }, ...enTete.map((c) => el("li", {}, c)), ...cases);
   }
   const bloc = (champ: Champ, ids: readonly string[] = PIECES[EMPLACEMENTS_PIECES[champ]]) => [el("h3", { classe: "garage-pieces__sous", texte: titreChamp(champ) }), grille(champ, ids)];
 
@@ -350,10 +366,10 @@ export function sectionPieces(h: HotePieces): HTMLElement {
 
   function contenu(): HTMLElement[] {
     const g = etat.groupe;
-    if (g === "peinture") return [...bloc("peinture", COULEURS_GARAGE), ...bloc("finition"), ...bloc("deuxTons"), ...(equipees.deuxTons !== "aucun" ? bloc("couleur2") : [])];
-    if (g === "livree") return [...bloc("livree"), ...(equipees.livree !== "aucune" ? [...bloc("teinte1"), ...bloc("teinte2")] : [])];
+    if (g === "peinture") return [voitureCommandes.titreCouleurs, grille("peinture", COULEURS_GARAGE, voitureCommandes.couleurs), ...bloc("finition"), ...bloc("deuxTons"), ...(equipees.deuxTons !== "aucun" ? bloc("couleur2") : [])];
+    if (g === "livree") return [...voitureCommandes.motifs, ...bloc("livree", GRANDES_LIVREES), ...(equipees.livree !== "aucune" ? [...bloc("teinte1"), ...bloc("teinte2")] : [])];
     if (g === "sticker") {
-      const places = EMPLACEMENTS.filter(([e]) => e !== "stickerT" || compat.toit);
+      const places = EMPLACEMENTS.filter(([e]) => (e !== "stickerT" || compat.toit) && (e !== "stickerA" || compat.aileron));
       if (!places.some(([e]) => e === etat.emplacement)) etat.emplacement = "stickerP";
       const radios = places.map(([e, cle]) => {
         const b = el("button", { classe: ["garage-emplacement", etat.emplacement === e && "garage-emplacement--actif"], attrs: { type: "button", role: "radio", "aria-checked": String(etat.emplacement === e), "data-emplacement": e }, texte: t(`garage.sticker.${cle}`) });
@@ -391,6 +407,8 @@ export function sectionPieces(h: HotePieces): HTMLElement {
   const vue = etat.vue && groupeDe(etat.vue.champ) === etat.groupe ? etat.vue : { champ: defaut, id: equipees[defaut] };
   const catVue = EMPLACEMENTS_PIECES[vue.champ];
   const detail = el("div", { classe: "garage-pieces__detail", attrs: { "aria-live": "polite" } });
+  /* Rien à décrire quand le choix est celui de la voiture (sa couleur, son motif) : ces cases-là sont au-dessus. */
+  const sansDetail = (vue.champ === "peinture" && vue.id === "voiture") || (vue.champ === "livree" && vue.id === "aucune");
   detail.append(el("h3", { classe: "garage-pieces__nom", texte: `${titreChamp(vue.champ)} — ${nomPiece(vue.champ, vue.id)}` }));
   const ecoute = () => {
     const b = el("button", { classe: ["dj-bouton", "dj-bouton--secondaire"], attrs: { type: "button", "aria-label": t("garage.klaxon.ecouter.aria", { nom: nomPiece(vue.champ, vue.id) }), id: "garage-klaxon-ecouter" } }, icone("klaxon", ICONES.klaxon, 18), el("span", { texte: t("garage.klaxon.ecouter") }));
@@ -416,6 +434,6 @@ export function sectionPieces(h: HotePieces): HTMLElement {
     configs,
     el("div", { classe: "garage-onglets", attrs: { role: "tablist", "aria-label": t("garage.pieces.aria") } }, ...onglets),
     ...blocs,
-    detail,
+    ...(sansDetail ? [] : [detail]),
   );
 }

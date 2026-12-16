@@ -50,6 +50,8 @@ Rapport et planche : `docs/plateforme/lots/lot-TCG11c-personnalisation.md`. Mêm
 - **Jantes** : sept formes (plus celle d'origine), leur couleur et leur finition (mate, chromée, satinée).
 - **Matériaux** : au Garage, peinture à deux couches et reflets à tous les niveaux de qualité (`persoEnv.ts` au niveau 1) ; en course et à l'arrivée, deux couches aux niveaux 2 et 3 seulement (au niveau 1, reconstruire la voiture au passage de la ligne figeait l'image).
 - **Trois configurations gardées** (pièces, couleur, motif ; sur l'appareil seulement) et « Au hasard » (parmi ce qu'on a).
+- **Au Garage**, plus de sections « Couleur » et « Motif » à part : les 8 couleurs de la voiture ouvrent « Peinture », les 8 motifs et leur couleur ouvrent « Livrées » ; un motif et une grande livrée s'excluent. Elles gardent leur enregistrement (`ChoixVoiture`), que portent le record et le fantôme. Sans les pièces (production), le Garage est inchangé.
+- **Greffe du nuanceur** (`GREFFES`, `persoNuanceur.ts`) : **toujours sur du code, jamais sur un commentaire** (`outils/glsl.ts` les retire à la construction).
 
 ### Lisibilité
 La règle reste : une voiture se distingue toujours de la piste (ΔE 2000 > 12 sur les huit thèmes, et assez claire la nuit). Douze peintures n'y suffisent pas seules (blanc, noir, rouge, cobalt, jaune, sapin, argent, graphite, bordeaux, turquoise, bleu nuit, or) : elles portent un **liseré clair** à la ceinture de caisse et un léger reflet de contour, comme toute peinture chromée (elle reflète son décor). `apps/web/test/persoLisibilite.test.ts` refait le calcul pour chaque couleur et chaque finition.

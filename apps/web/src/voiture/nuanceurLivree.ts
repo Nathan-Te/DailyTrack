@@ -381,14 +381,12 @@ if (vLivree > 0.5) {
       }
     }
     vec3 col = uCaisse;
-    //PERSO_C
     col = mix(col, uC1, m1);
     col = mix(col, uC2, m2);
     col = mix(col, uChiffres, clamp(mo, 0.0, 1.0));
     col = mix(col, uPlaque, mp);
     col = mix(col, uChiffres, md);
     col = mix(col, stk.rgb, stk.a);
-    //PERSO_D
     // Les joints : lignes de portes, de capot, de hayon (un trait sombre de 7 mm).
     float joint = 0.0;
     if (cote) { for (int i = 0; i < NJC; i++) { if (dot(uJC[i], uJC[i]) < 0.0001) break; joint = max(joint, aaL(segL(vec2(z, y), uJC[i]) - 0.0035)); } }

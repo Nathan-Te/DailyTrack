@@ -10,7 +10,7 @@ import type { Plugin } from "vite";
 export function resserrerGlsl(source: string): string {
   return `\n${source
     .replace(/\/\*[\s\S]*?\*\//g, "")
-    .split("\n")
+    .split(/\r?\n/) // un fichier en CRLF (Windows) se resserre comme en LF (CI, mise en ligne) : sans cela le build local garde les commentaires
     .map((l) => l.replace(/\/\/.*$/, "").replace(/\s+/g, " ").trim())
     .filter((l) => l !== "")
     .join("\n")}\n`;

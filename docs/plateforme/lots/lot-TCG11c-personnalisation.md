@@ -5,6 +5,11 @@ Branche `claude/plateforme-track-perso-tcg11c`. Règle : `docs/track/garage-piec
 ## La planche : la GT, le rallye et la muscle, quatre configurations chacune
 ![Douze voitures au Garage](img/tcg11c-planche.jpg)
 
+## Après l'essai de Nathan (16/12)
+- **Sur l'aperçu, les livrées, les décors (hors portière et malle), les finitions et le deux tons ne se dessinaient pas.** Le nuanceur était greffé sur deux commentaires repères, que la construction retire sous Linux (CI, aperçu) mais gardait sous Windows (fins de ligne CRLF) : tout marchait en local. La greffe se fait désormais sur du code, `outils/glsl.ts` resserre CRLF comme LF, et deux tests le gardent (`persoGreffe.test.ts` ; le parcours `garage-pieces` lit le nuanceur réellement compilé).
+- **Les trois sections « Couleur », « Motif » et « Couleur du motif » ont disparu** (avec les pièces seulement) : les huit couleurs de la voiture sont les premières cases de « Peinture » ; les huit motifs et leur couleur sont en tête de « Livrées ». Un motif et une grande livrée s'excluent.
+- **Aucun autocollant n'est offert au départ** : verrouillé, il se regarde sur la voiture sans s'enregistrer.
+
 ## Ce qui est fait
 - **Peinture** : cinq finitions, deux tons, 24 couleurs. Douze couleurs trop proches d'une piste portent un liseré clair (test sur les huit thèmes et la nuit).
 - **Douze grandes livrées** dans le nuanceur, en plus des huit motifs, deux teintes réglables.
@@ -45,7 +50,7 @@ Offert dès la première minute : 14 couleurs, mat, les trois deux tons, les liv
 5. **CI : `jeu fictif (3/3)` rouge**, hors du lot. `packages/sim/test/variete365.test.ts` mesure le temps de génération (moyenne permise : 800 ms) : 822 ms puis 869 ms sur la PR (runs 49822577180 et 49827584196), les autres jobs verts. **Même échec sur `main`** au commit de départ (run 49797839887 : 815 ms ; run 49797356373 : 828 ms). Relancé une fois, non corrigé (règle d'arrêt).
 
 ## Vérifié / pas vérifié
-- Tests : règles et déblocages, serveur (SQLite et libSQL), lisibilité (chaque couleur et finition), kits (triangles, silhouette, vue capot, dix voitures), e2e `garage-pieces.spec.ts` dont le scénario demandé, avec la GT (serveur local).
+- Tests : règles et déblocages, serveur (SQLite et libSQL), lisibilité (chaque couleur et finition), kits (triangles, silhouette, vue capot, dix voitures), e2e `garage-pieces.spec.ts` dont le scénario demandé, avec la GT (serveur local). La planche et les mesures viennent d'un build Windows, qui dessinait ces pièces : elles restent valables.
 - Sous Windows, des tests du dépôt échouent aussi sur `main` (chemins, fins de ligne) : la CI Linux fait foi.
 - Non vérifié : un vrai téléphone, le service CrazyGames réel. Les effets (néons, fumée, flammes plus fortes) sont le lot suivant.
 
