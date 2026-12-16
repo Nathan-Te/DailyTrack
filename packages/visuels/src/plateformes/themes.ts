@@ -6,7 +6,7 @@ import { mix } from "./couleurs";
 // Couleurs réservées, identiques dans tous les thèmes : les **dangers** (`HAZARD`, cernés de `HAZARD_OUTLINE`) et le **personnage** (`PLAYER`,
 // ses taches comprises). Les seuils de contraste sont vérifiés par les tests du jeu qui lit ces palettes.
 
-export const THEME_NAMES = ["foret", "usine", "glace", "nuit", "neon"] as const;
+export const THEME_NAMES = ["foret", "usine", "glace", "nuit", "neon", "desert"] as const;
 export type ThemeName = (typeof THEME_NAMES)[number];
 
 export interface Palette {
@@ -60,7 +60,7 @@ export const BELT_STYLE: BeltStyle = { base: 0x0b0e13, rail: 0x2c323b, chevron: 
 export const ICE_STYLE: IceStyle = { base: 0x0a2238, sheen: 0x123f60, edge: 0xdff8ff, glint: 0xf4fdff };
 
 /** Garniture des faces du dessus. */
-export type TrimKind = "herbe" | "rivets" | "givre" | "etoiles" | "neon";
+export type TrimKind = "herbe" | "rivets" | "givre" | "etoiles" | "neon" | "sable";
 /** Motif du plein intérieur. */
 export type PatternKind = "pierres" | "plaques" | "cristaux" | "briques" | "grille";
 
@@ -253,6 +253,26 @@ const NEON_TILES: TileStyle = {
   ice: ICE_STYLE,
 };
 
+// ——— Désert (lot JC2) : sable qui coule sur des blocs de ruine, soleil bas, pyramides et dunes. Un désert au soir : les fonds et les sols restent sombres, le personnage et les dangers s'y lisent ———
+const DESERT_TILES: TileStyle = {
+  corner: "chanfrein",
+  radius: 0.2,
+  face: 0x58341c,
+  fill: 0x452715,
+  deep: 0x2c180c,
+  rimTop: 0xe8c27a,
+  rimSide: 0x96673a,
+  rimBottom: 0x6e4326,
+  trim: "sable",
+  trimA: 0xc4904a,
+  trimB: 0xf0d090,
+  pattern: "briques",
+  speck: 0x341d0f,
+  crack: 0x2c180c,
+  belt: BELT_STYLE,
+  ice: ICE_STYLE,
+};
+
 export const THEMES: Record<ThemeName, Theme> = {
   foret: {
     name: "foret",
@@ -345,6 +365,27 @@ export const THEMES: Record<ThemeName, Theme> = {
       { kind: "grille", color: 0x160c2c, accent: 0x24123f, factor: 0.4, horizon: 4, height: 6 },
     ],
     ambience: "neon",
+  },
+  desert: {
+    name: "desert",
+    label: "désert",
+    palette: palette("désert", 0x1b1228, DESERT_TILES.face, 0xa89a62, 0x39c6ff, 0xf4efe2),
+    tiles: DESERT_TILES,
+    decor: [
+      { id: "colonne-brisee", label: "colonne brisée", anchor: "dessus", weight: 3, parts: [rect(-0.14, 0, 0.28, 0.07, 0x8a6a44), rect(-0.09, 0.07, 0.18, 0.3, 0x9c7a50), rect(-0.09, 0.37, 0.1, 0.08, 0x9c7a50)] },
+      { id: "jarre", label: "jarre", anchor: "dessus", weight: 3, parts: [disc(0, 0.13, 0.13, 0x8a7034), rect(-0.05, 0.22, 0.1, 0.09, 0x8a7034), rect(-0.08, 0.3, 0.16, 0.04, 0xa08a48)] },
+      { id: "cactus", label: "cactus", anchor: "dessus", weight: 3, parts: [rect(-0.06, 0, 0.12, 0.42, 0x3f6b48), half(0, 0.42, 0.06, 0x3f6b48), rect(0.06, 0.16, 0.12, 0.06, 0x3f6b48), rect(0.12, 0.16, 0.06, 0.18, 0x3f6b48), half(0.15, 0.34, 0.03, 0x3f6b48)] },
+      { id: "galets", label: "galets", anchor: "dessus", weight: 4, parts: [half(-0.14, 0, 0.11, 0xa88660), half(0.08, 0, 0.16, 0x8e6c46)] },
+      { id: "glyphes", label: "glyphes gravés", anchor: "mur", weight: 3, parts: [rect(0.05, 0.2, 0.14, 0.05, 0x96704a), disc(0.12, 0.02, 0.06, 0x96704a), rect(0.05, -0.2, 0.05, 0.12, 0x96704a), rect(0.15, -0.2, 0.05, 0.12, 0x96704a)] },
+      { id: "racine-seche", label: "herbe sèche", anchor: "mur", weight: 2, parts: [rect(0, -0.04, 0.18, 0.035, 0x7a6434), rect(0.1, -0.02, 0.035, 0.14, 0x7a6434), disc(0.17, 0, 0.035, 0x8a7440)] },
+      { id: "colonne", label: "colonne (fond)", anchor: "fond", weight: 3, parts: [rect(-0.3, 0, 0.6, 0.2, 0x3c2436), rect(-0.2, 0.2, 0.4, 2.4, 0x37213a), rect(-0.32, 2.6, 0.64, 0.24, 0x3c2436)] },
+    ],
+    parallax: [
+      { kind: "lune", color: 0x54302e, accent: 0x54302e, factor: 0.05, horizon: -5, height: 3 },
+      { kind: "montagnes", color: 0x2b1a32, accent: 0x2e1c34, factor: 0.16, horizon: 0, height: 6 },
+      { kind: "collines", color: 0x301b2a, accent: 0x321c2b, factor: 0.34, horizon: 3, height: 3.5 },
+    ],
+    ambience: "desert",
   },
 };
 

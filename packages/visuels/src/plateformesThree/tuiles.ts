@@ -358,6 +358,15 @@ function trim(art: Art, s: TileStyle, col: number, row: number, cl: number, cr: 
       if (n2 < 0.3) art.rect(col + 0.6 - n * 0.4, yTop - 0.3, col + 0.64 - n * 0.4, yTop - 0.26, z, mix(s.trimB, s.face, 0.4));
       break;
     }
+    case "sable": {
+      // Sable posé sur la pierre : une couche claire, des coulures rondes sur la face, de petits monticules au-dessus.
+      art.rect(x0, yTop - 0.07, x1, yTop, z, s.trimA);
+      art.rect(x0, yTop - 0.025, x1, yTop, z + 0.0005, s.trimB);
+      art.disc(col + 0.2 + n * 0.6, yTop - 0.07, 0.035 + n2 * 0.02, z, s.trimA, 8);
+      if (n2 > 0.55) art.rect(col + 0.15 + n * 0.6, yTop - 0.2, col + 0.18 + n * 0.6, yTop - 0.07, z, s.trimA);
+      if (bumps && n > 0.35) art.half(col + 0.3 + n2 * 0.4, yTop, 0.05 + n * 0.03, z, s.trimA, 6);
+      break;
+    }
     case "neon": {
       // Liseré lumineux : un trait vif, un halo sombre dessous, un second trait d'accent plus fin.
       art.rect(x0, yTop - 0.14, x1, yTop, z, mix(s.trimA, s.face, 0.72));

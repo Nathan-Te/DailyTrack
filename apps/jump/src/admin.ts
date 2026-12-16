@@ -37,6 +37,7 @@ const CIBLES_TEXTE: Record<Cible, string> = {
   morceau: "Un morceau",
   galerie: "Galerie des morceaux",
   "bac-canons": "Canons et ennemis (bac d'essai)",
+  "bac-desert": "Désert (bac d'essai)",
   semaine: "Variété de la semaine",
   tutoriel: "Tutoriel d'arrivée",
 };

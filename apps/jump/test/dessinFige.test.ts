@@ -7,7 +7,7 @@ import { describe, expect, it } from "vitest";
 import { mixColor } from "../src/feel";
 import { buildParallax } from "../src/parallax";
 import { buildBeltArt } from "../src/surfaceArt";
-import { THEMES, THEME_NAMES } from "../src/themes";
+import { THEMES } from "../src/themes";
 import { buildTileArt, sensDuPic } from "../src/tileArt";
 import { PIQUE, trianglesDePiques } from "@cdj/visuels/plateformes";
 
@@ -15,6 +15,8 @@ import { PIQUE, trianglesDePiques } from "@cdj/visuels/plateformes";
 // pixels de référence : la preuve est l'empreinte de la **géométrie** dessinée (positions, couleurs par sommet, indices) des tuiles, de la parallaxe et des
 // chevrons des tapis, sur quatre niveaux fixes × cinq thèmes. Elle ne change que si l'apparence de Jump change : c'est alors une décision de Nathan, qui se
 // voit dans tous les jeux qui lisent le module (l'empreinte se remesure alors ici ; la valeur actuelle est celle du code d'avant l'extraction).
+/** Les cinq thèmes d'avant l'extraction : l'empreinte prouve qu'ils n'ont pas bougé. Un thème ajouté depuis (le Désert, lot JC2) n'a pas de dessin « d'avant ». */
+const THEMES_DA2 = ["foret", "usine", "glace", "nuit", "neon"] as const;
 const h = (x: unknown) => createHash("sha1").update(JSON.stringify(x)).digest("hex");
 const art = (a: { pos: number[]; col: number[]; idx: number[]; triangles: number }) => [a.pos, a.col, a.idx, a.triangles];
 
@@ -25,7 +27,7 @@ describe("le dessin de Jump n'a pas bougé", () => {
   it("tuiles, parallaxe et chevrons : même géométrie, au bit près (4 niveaux × 5 thèmes)", () => {
     const tout: unknown[] = [];
     for (const [id, level] of NIVEAUX) {
-      for (const n of THEME_NAMES) {
+      for (const n of THEMES_DA2) {
         const t = buildTileArt(level, THEMES[n].tiles);
         tout.push([id, n, t.tiles, t.interior, t.hazardFaces, t.chunks.map((c) => [c.col0, c.col1, art(c.art)])]);
         tout.push(buildParallax(THEMES[n], level.width, id).map((l) => art(l.art)));

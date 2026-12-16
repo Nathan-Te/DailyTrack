@@ -496,7 +496,20 @@ export const AMBIENCE_HEADROOM = 0.6;
 
 const chirp = (f: number, delay: number, g: number): Layer => ({ type: "tone", wave: "sine", freq: f, to: f * 1.25, dur: 0.07, gain: g, delay });
 
-export const AMBIENCES: Record<"foret" | "usine" | "glace" | "nuit" | "neon", AmbienceSpec> = {
+export const AMBIENCES: Record<"foret" | "usine" | "glace" | "nuit" | "neon" | "desert", AmbienceSpec> = {
+  // Lot JC2 : un vent sec et grave qui enfle, du sable qui file, une note de métal très lointaine (les ruines).
+  desert: {
+    id: "desert",
+    label: "vent de sable",
+    beds: [
+      { type: "noise", freq: 340, filter: "lowpass", q: 0.7, sweep: 160, gain: 0.015, lfoRate: 0.05, lfoDepth: 0.65 },
+      { type: "noise", freq: 2600, filter: "bandpass", q: 1.6, sweep: 700, gain: 0.003, lfoRate: 0.11, lfoDepth: 0.8 },
+    ],
+    events: [
+      { id: "grains", every: [3, 7], layers: [{ type: "noise", freq: 3800, to: 2200, dur: 0.6, gain: 0.004, filter: "bandpass", q: 2 }] },
+      { id: "ruine", every: [9, 17], layers: [{ type: "tone", wave: "triangle", freq: noteFreq(2), dur: 1.1, gain: 0.004 }, { type: "tone", wave: "triangle", freq: noteFreq(9), dur: 1.3, gain: 0.0025, delay: 0.3 }] },
+    ],
+  },
   foret: {
     id: "foret",
     label: "vent et oiseaux",

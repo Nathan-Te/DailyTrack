@@ -56,6 +56,10 @@ export const TAG_LABELS: Record<ModuleTag, string> = {
   stalactite: "stalactite",
   canon: "canon",
   ennemi: "ennemi",
+  sable: "sables mouvants",
+  tourbillon: "tourbillon",
+  dard: "statue à dards",
+  scorpion: "scorpion",
 };
 
 /**
@@ -210,14 +214,38 @@ export const BAC_CANONS: readonly { id: string; variant: number }[] = [
   { id: "canon-croises", variant: 3 },
 ];
 
+/**
+ * Lot JC2 : les quatorze morceaux du Désert, **du plus simple au plus retors** (exigences mesurées de 1 à 5) : sables, tourbillons, statues à dards, scorpion, puis leurs mélanges.
+ * Même règle que `BAC_CANONS` : l'exigence ne baisse jamais, et ce sont exactement les morceaux du thème `desert` du catalogue (un test le vérifie).
+ */
+export const BAC_DESERT: readonly { id: string; variant: number }[] = [
+  { id: "desert-gue", variant: 0 },
+  { id: "desert-dunes", variant: 0 },
+  { id: "desert-idole", variant: 0 },
+  { id: "desert-temple", variant: 0 },
+  { id: "desert-arene", variant: 0 },
+  { id: "desert-tombeau", variant: 0 },
+  { id: "desert-nid", variant: 3 },
+  { id: "desert-ilots", variant: 1 },
+  { id: "desert-scorpion", variant: 0 },
+  { id: "desert-relais", variant: 1 },
+  { id: "desert-sanctuaire", variant: 0 },
+  { id: "desert-galerie", variant: 0 },
+  { id: "desert-tornade", variant: 3 },
+  { id: "desert-puits", variant: 1 },
+];
+
 /** Les bacs d'essai connus, par nom (`?bac=`). */
-export const BACS: Readonly<Record<"canons", readonly { id: string; variant: number }[]>> = { canons: BAC_CANONS };
+export type BacName = "canons" | "desert";
+export const BACS: Readonly<Record<BacName, readonly { id: string; variant: number }[]>> = { canons: BAC_CANONS, desert: BAC_DESERT };
 
 /** Un bac assemblé : son niveau (points de passage entre les morceaux), son identifiant (clé de la mémoire) et ses morceaux (colonnes, exigence). */
 export interface BuiltBac {
   level: Level;
   levelId: string;
   pieces: DailyPiece[];
+  /** Le thème du bac quand `?theme=` n'en donne pas (lot JC2 : celui du Désert est le Désert). */
+  theme: "desert" | null;
 }
 
 /**
@@ -225,8 +253,8 @@ export interface BuiltBac {
  * entre deux morceaux, l'arrivée au bout. **Une seule horloge** (`withSingleClock`, la version courante) et la phase 0 pour chaque section : les cycles partent avec le chrono, sans attendre le joueur
  * (chaque morceau se passe à toute phase, en attendant au plus 12 s : c'est la preuve du solveur). Aucun thème : la peau est celle de `?theme=` ou du jour.
  */
-export function buildBac(name: "canons"): BuiltBac {
+export function buildBac(name: BacName): BuiltBac {
   const a = assemble(BACS[name], { simVersion: JUMP_SIM_VERSION });
   const level = parseLevel(withSingleClock(a.ascii, a.level.sections.map(() => 0), JUMP_SIM_VERSION));
-  return { level, levelId: `bac-${name}`, pieces: a.pieces };
+  return { level, levelId: `bac-${name}`, pieces: a.pieces, theme: name === "desert" ? "desert" : null };
 }

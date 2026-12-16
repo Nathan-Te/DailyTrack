@@ -30,6 +30,7 @@ export const en: Catalogues<typeof CATALOGUE_COMMUN_FR>["en"] = {
   "jump.replique.glace": "It's slippery. The spikes, sadly, aren't.",
   "jump.replique.nuit": "The platforms blink. You won't see it coming.",
   "jump.replique.neon": "Every other platform is there. Guess which.",
+  "jump.replique.desert": "Don't linger. The sand has all the time in the world.",
   "langue.groupe": "Language",
   "langue.fr.court": "FR",
   "langue.en.court": "EN",

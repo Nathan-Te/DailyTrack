@@ -28,7 +28,9 @@ import {
   MIN_HOLD_VERSION,
   CHECKPOINT_ZONE_VERSION,
   CHECKPOINT_ZONE_GENERATOR,
+  CANNON_GENERATOR,
   CANNON_VERSION,
+  DESERT_VERSION,
   JUMP_SIM_VERSION,
   calendrierDuCodePartout,
   generatorOfSim,
@@ -122,7 +124,7 @@ describe("lot 15 — lecture d'un niveau v4 (bloc annexe)", () => {
 
   it("une phase n'existe qu'en version 4 ; une version inconnue est refusée", () => {
     expect(() => parseLevel(V4_ASCII.replace("version 4\n", ""))).toThrow(LevelError);
-    expect(() => parseLevel(V4_ASCII.replace("version 4", "version 16"))).toThrow(/version/);
+    expect(() => parseLevel(V4_ASCII.replace("version 4", "version 17"))).toThrow(/version/);
     expect(() => parseLevel(V4_ASCII.replace("version 4", "version 2"))).toThrow(/version/);
     expect(() => parseLevel(V4_ASCII.replace("version 4", "version 4\nversion 4"))).toThrow(/déjà/);
   });
@@ -212,7 +214,8 @@ const GENERATORS = [
   { version: ALT_KEPT_VERSION, generator: THEME_BAG_GENERATOR },
   { version: MIN_HOLD_VERSION, generator: LAME_GENERATOR },
   { version: CHECKPOINT_ZONE_VERSION, generator: CHECKPOINT_ZONE_GENERATOR },
-  { version: CANNON_VERSION, generator: JUMP_GENERATOR_VERSION },
+  { version: CANNON_VERSION, generator: CANNON_GENERATOR },
+  { version: DESERT_VERSION, generator: JUMP_GENERATOR_VERSION },
 ] as const;
 
 /** Les jours régénérés du générateur en vigueur (g24, version 13). */
@@ -360,6 +363,7 @@ const GOLDEN_FILES = {
   [MIN_HOLD_VERSION]: join(import.meta.dirname, "fixtures/replay-golden-v13.json"),
   [CHECKPOINT_ZONE_VERSION]: join(import.meta.dirname, "fixtures/replay-golden-v14.json"),
   [CANNON_VERSION]: join(import.meta.dirname, "fixtures/replay-golden-v15.json"),
+  [DESERT_VERSION]: join(import.meta.dirname, "fixtures/replay-golden-v16.json"),
 } as const;
 // Lot 18 (g13) : le 25/10 n'a plus de mort avant le premier point de passage parmi les 24 essais fictifs (la couverture « reprise au départ » du test
 // manquerait) ; le 31/10, une nuit aussi, en a 28. La couverture exigée ci-dessous ne change pas. Lot 19 (g14) : le 31/10 n'en a plus aucune ; le 09/11,
@@ -375,7 +379,10 @@ const GOLDEN_FILES = {
 // Lot 26 : la journée de référence v10 est le 17/12 (une nuit à deux morceaux à ponts et clignotants : `pont-clignotant-escalier` et `pont-clignotant-relais`).
 // Lot 25 : la journée de référence v9 est le 14/11 (un néon à trois morceaux à lasers : `laser-alterne-portes` et ses portails sur des blocs alternés, `laser-barre-sol` et `laser-balayage`, deux barres coulissantes).
 // Lot 23 : la journée de référence v7 est le 28/11 (une forêt à champignons de sol et de mur, un courant d'air et un puits en zigzag : 19 reprises au départ et 10 sur un point parmi les 24 essais fictifs). La v6 (g16, 03/12) est intacte.
-const GOLDEN_DAYS = { [SINGLE_CLOCK_VERSION]: parseDay("2026-11-09")!, [PLATFORM_VERSION]: parseDay("2026-11-08")!, [PRESS_VERSION]: parseDay("2026-12-03")!, [MUSHROOM_VERSION]: parseDay("2026-11-28")!, [STALACTITE_VERSION]: parseDay("2026-12-08")!, [LASER_VERSION]: parseDay("2026-11-14")!, [BRIDGE_VERSION]: parseDay("2026-12-17")!, [RESTART_VERSION]: parseDay("2026-12-19")!, [ALT_KEPT_VERSION]: parseDay("2026-12-19")!, [MIN_HOLD_VERSION]: parseDay("2026-12-06")!, [CHECKPOINT_ZONE_VERSION]: parseDay("2026-12-13")!, [CANNON_VERSION]: parseDay("2026-12-19")! } as const;
+const GOLDEN_DAYS = { [SINGLE_CLOCK_VERSION]: parseDay("2026-11-09")!, [PLATFORM_VERSION]: parseDay("2026-11-08")!, [PRESS_VERSION]: parseDay("2026-12-03")!, [MUSHROOM_VERSION]: parseDay("2026-11-28")!, [STALACTITE_VERSION]: parseDay("2026-12-08")!, [LASER_VERSION]: parseDay("2026-11-14")!, [BRIDGE_VERSION]: parseDay("2026-12-17")!, [RESTART_VERSION]: parseDay("2026-12-19")!, [ALT_KEPT_VERSION]: parseDay("2026-12-19")!, [MIN_HOLD_VERSION]: parseDay("2026-12-06")!, [CHECKPOINT_ZONE_VERSION]: parseDay("2026-12-13")!, [CANNON_VERSION]: parseDay("2026-12-19")!, [DESERT_VERSION]: parseDay("2026-12-30")! } as const; // lot JC2 : un néon à canons (les reprises « en B » demandent des blocs alternés ; le Désert a sa référence à part, plus bas)
+/** Lot JC2 : la référence d'un jour de Désert (tourbillon, statue à dards, scorpion, canon), pour figer les nouvelles mécaniques au bit près. */
+const FILE_DESERT = join(import.meta.dirname, "fixtures/replay-golden-desert-v16.json");
+const DESERT_DAY = parseDay("2026-12-22")!;
 
 interface GoldenV4 {
   jumpSimVersion: number;
@@ -386,8 +393,8 @@ interface GoldenV4 {
   replays: { name: string; code: string; hash: string; finished: boolean; ticks: number; time: number; deaths: number }[];
 }
 
-function goldenReplays(version: 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15): GoldenV4["replays"] {
-  const L = dl(GOLDEN_DAYS[version], null, version);
+function goldenReplays(version: 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16, day: number = GOLDEN_DAYS[version]): GoldenV4["replays"] {
+  const L = dl(day, null, version);
   const codes: { name: string; code: string }[] = [{ name: "preuve de l'auteur", code: L.code }];
   const essais = demoAttempts(L.level, L.replay, 15, { attempts: 24, maxLives: 8 });
   essais.forEach((r, i) => codes.push({ name: `essai fictif ${i} (${r.end})`, code: encodeReplay(r.replay) }));
@@ -426,12 +433,15 @@ function withVoluntaryResume(level: Level, inputs: readonly number[]): number[] 
 }
 
 if (process.env.UPDATE_GOLDEN) {
-  const L = dl(GOLDEN_DAYS[CANNON_VERSION], null, CANNON_VERSION);
-  const golden: GoldenV4 = { jumpSimVersion: CANNON_VERSION, jumpGeneratorVersion: JUMP_GENERATOR_VERSION, level: L.hash, ascii: L.ascii, replays: goldenReplays(CANNON_VERSION) };
-  writeFileSync(GOLDEN_FILES[CANNON_VERSION], JSON.stringify(golden, null, 2) + "\n");
+  const L = dl(GOLDEN_DAYS[DESERT_VERSION], null, DESERT_VERSION);
+  const golden: GoldenV4 = { jumpSimVersion: DESERT_VERSION, jumpGeneratorVersion: JUMP_GENERATOR_VERSION, level: L.hash, ascii: L.ascii, replays: goldenReplays(DESERT_VERSION) };
+  writeFileSync(GOLDEN_FILES[DESERT_VERSION], JSON.stringify(golden, null, 2) + "\n");
+  const D = dl(DESERT_DAY, null, DESERT_VERSION);
+  const desert: GoldenV4 = { jumpSimVersion: DESERT_VERSION, jumpGeneratorVersion: JUMP_GENERATOR_VERSION, level: D.hash, ascii: D.ascii, replays: goldenReplays(DESERT_VERSION, DESERT_DAY) };
+  writeFileSync(FILE_DESERT, JSON.stringify(desert, null, 2) + "\n");
 }
 
-for (const [version, generator] of [[SINGLE_CLOCK_VERSION, SINGLE_CLOCK_GENERATOR], [PLATFORM_VERSION, PLATFORM_GENERATOR], [PRESS_VERSION, PRESS_GENERATOR], [MUSHROOM_VERSION, MUSHROOM_GENERATOR], [STALACTITE_VERSION, STALACTITE_GENERATOR], [LASER_VERSION, LASER_GENERATOR], [BRIDGE_VERSION, BRIDGE_GENERATOR], [RESTART_VERSION, RESTART_GENERATOR], [ALT_KEPT_VERSION, THEME_BAG_GENERATOR], [MIN_HOLD_VERSION, LAME_GENERATOR], [CHECKPOINT_ZONE_VERSION, CHECKPOINT_ZONE_GENERATOR], [CANNON_VERSION, JUMP_GENERATOR_VERSION]] as const) {
+for (const [version, generator] of [[SINGLE_CLOCK_VERSION, SINGLE_CLOCK_GENERATOR], [PLATFORM_VERSION, PLATFORM_GENERATOR], [PRESS_VERSION, PRESS_GENERATOR], [MUSHROOM_VERSION, MUSHROOM_GENERATOR], [STALACTITE_VERSION, STALACTITE_GENERATOR], [LASER_VERSION, LASER_GENERATOR], [BRIDGE_VERSION, BRIDGE_GENERATOR], [RESTART_VERSION, RESTART_GENERATOR], [ALT_KEPT_VERSION, THEME_BAG_GENERATOR], [MIN_HOLD_VERSION, LAME_GENERATOR], [CHECKPOINT_ZONE_VERSION, CHECKPOINT_ZONE_GENERATOR], [CANNON_VERSION, CANNON_GENERATOR], [DESERT_VERSION, JUMP_GENERATOR_VERSION]] as const) {
   describe(`lot 15/20/22/23/24/25/26/27 — déterminisme v${version} (fixtures/replay-golden-v${version}.json)`, () => {
     const golden = JSON.parse(readFileSync(GOLDEN_FILES[version], "utf8")) as GoldenV4;
     const day = GOLDEN_DAYS[version];
@@ -464,3 +474,18 @@ for (const [version, generator] of [[SINGLE_CLOCK_VERSION, SINGLE_CLOCK_GENERATO
     });
   });
 }
+
+describe("lot JC2 — déterminisme d'un jour de Désert (fixtures/replay-golden-desert-v16.json)", () => {
+  it(`le niveau du ${formatDay(DESERT_DAY)} et ses rediffusions rejouent les mêmes états`, () => {
+    const golden = JSON.parse(readFileSync(FILE_DESERT, "utf8")) as GoldenV4;
+    const L = dl(DESERT_DAY, null, DESERT_VERSION);
+    expect(L.theme).toBe("desert");
+    expect(L.hash).toBe(golden.level);
+    expect(L.ascii).toBe(golden.ascii);
+    expect(goldenReplays(DESERT_VERSION, DESERT_DAY)).toEqual(golden.replays);
+    // La journée exerce bien les nouveautés.
+    expect(L.level.whirls.length).toBeGreaterThan(0);
+    expect(L.level.statues.length).toBeGreaterThan(0);
+    expect(golden.replays.some((r) => r.deaths >= 2)).toBe(true);
+  }, 60_000);
+});

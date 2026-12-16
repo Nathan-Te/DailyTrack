@@ -277,7 +277,7 @@ describe("les événements", () => {
     expect(causeName(DEATH_BALL)).toBe("boulet");
     expect(causeName(DEATH_ENEMY)).toBe("ennemi");
     for (const k of ["canonAmorce", "canonTir", "ennemiEcrase"]) expect(EVENT_KINDS).toContain(k);
-    expect(EVENT_KINDS).toHaveLength(35);
+    expect(EVENT_KINDS).toHaveLength(41); // lot JC2 : six évènements du Désert
   });
 });
 

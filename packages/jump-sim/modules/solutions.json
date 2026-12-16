@@ -5923,32 +5923,65 @@
   "desert-gue": {
    "variants": [
     {
-     "grid": "ad8a70f5",
+     "grid": "4aaadff6",
      "arret": {
-      "code": "AQMTbW9kdWxlOmRlc2VydC1ndWU6MADiA0bqBP4DmgY",
+      "code": "AQMTbW9kdWxlOmRlc2VydC1ndWU6MACCAtYBwgM2ygI-2gg",
       "ticks": 307,
       "entryTick": 0,
       "exitTick": 300,
       "fastest": 300,
       "gigue": [
        1000,
-       1000,
-       980
+       995,
+       965
       ],
       "raccord": null,
       "exigence": 1,
-      "press": 8
+      "press": 6
      },
      "elan": {
-      "code": "AQMTbW9kdWxlOmRlc2VydC1ndWU6MATaBY4B2gQ24gY",
+      "code": "AQMTbW9kdWxlOmRlc2VydC1ndWU6MASKAT6SBI4B2gQ-4gY",
       "ticks": 297,
       "entryTick": 17,
       "exitTick": 290,
       "fastest": 273,
       "gigue": [
        1000,
+       995,
+       950
+      ],
+      "raccord": 1000,
+      "exigence": 1,
+      "press": 7
+     }
+    },
+    {
+     "grid": "8667674b",
+     "arret": {
+      "code": "AQMTbW9kdWxlOmRlc2VydC1ndWU6MQCyAUbCA0aSAzaaAzb6Bg",
+      "ticks": 318,
+      "entryTick": 0,
+      "exitTick": 311,
+      "fastest": 311,
+      "gigue": [
        1000,
-       985
+       990,
+       990
+      ],
+      "raccord": null,
+      "exigence": 1,
+      "press": 6
+     },
+     "elan": {
+      "code": "AQMTbW9kdWxlOmRlc2VydC1ndWU6MQSaATaCAzaCAz7aA0baBg",
+      "ticks": 308,
+      "entryTick": 17,
+      "exitTick": 301,
+      "fastest": 284,
+      "gigue": [
+       1000,
+       960,
+       960
       ],
       "raccord": 1000,
       "exigence": 1,
@@ -5956,13 +5989,46 @@
      }
     },
     {
-     "grid": "c87cce34",
+     "grid": "f3a32e1d",
      "arret": {
-      "code": "AQMTbW9kdWxlOmRlc2VydC1ndWU6MQCqBUaiAzaqAzbiBg",
+      "code": "AQMTbW9kdWxlOmRlc2VydC1ndWU6MgD6ATbKA8YB2gQ-sgc",
       "ticks": 318,
       "entryTick": 0,
       "exitTick": 311,
       "fastest": 311,
+      "gigue": [
+       1000,
+       990,
+       980
+      ],
+      "raccord": null,
+      "exigence": 1,
+      "press": 6
+     },
+     "elan": {
+      "code": "AQMTbW9kdWxlOmRlc2VydC1ndWU6MgSaATaSBJYB0gQ2ugc",
+      "ticks": 308,
+      "entryTick": 17,
+      "exitTick": 301,
+      "fastest": 284,
+      "gigue": [
+       1000,
+       1000,
+       995
+      ],
+      "raccord": 1000,
+      "exigence": 1,
+      "press": 6
+     }
+    },
+    {
+     "grid": "9967548a",
+     "arret": {
+      "code": "AQMTbW9kdWxlOmRlc2VydC1ndWU6MwDiATayA6YE0gI26gc",
+      "ticks": 329,
+      "entryTick": 0,
+      "exitTick": 322,
+      "fastest": 322,
       "gigue": [
        1000,
        1000,
@@ -5973,84 +6039,18 @@
       "press": 6
      },
      "elan": {
-      "code": "AQMTbW9kdWxlOmRlc2VydC1ndWU6MQTCBDaSAzaaAzaqBw",
-      "ticks": 308,
-      "entryTick": 17,
-      "exitTick": 301,
-      "fastest": 284,
-      "gigue": [
-       1000,
-       1000,
-       985
-      ],
-      "raccord": 1000,
-      "exigence": 1,
-      "press": 6
-     }
-    },
-    {
-     "grid": "a3c02cea",
-     "arret": {
-      "code": "AQMTbW9kdWxlOmRlc2VydC1ndWU6MgCSBcYDggNmwgc",
-      "ticks": 318,
-      "entryTick": 0,
-      "exitTick": 311,
-      "fastest": 311,
-      "gigue": [
-       1000,
-       1000,
-       1000
-      ],
-      "raccord": null,
-      "exigence": 1,
-      "press": 12
-     },
-     "elan": {
-      "code": "AQMTbW9kdWxlOmRlc2VydC1ndWU6MgTaBY4B2gQ2ugc",
-      "ticks": 308,
-      "entryTick": 17,
-      "exitTick": 301,
-      "fastest": 284,
-      "gigue": [
-       1000,
-       1000,
-       990
-      ],
-      "raccord": 1000,
-      "exigence": 1,
-      "press": 6
-     }
-    },
-    {
-     "grid": "e2db5105",
-     "arret": {
-      "code": "AQMTbW9kdWxlOmRlc2VydC1ndWU6MwDKBZYE6gI22gc",
-      "ticks": 329,
-      "entryTick": 0,
-      "exitTick": 322,
-      "fastest": 322,
-      "gigue": [
-       1000,
-       1000,
-       1000
-      ],
-      "raccord": null,
-      "exigence": 1,
-      "press": 6
-     },
-     "elan": {
-      "code": "AQMTbW9kdWxlOmRlc2VydC1ndWU6MwTKBDaaAzaKAzaCCA",
+      "code": "AQMTbW9kdWxlOmRlc2VydC1ndWU6MwSqATaCAzaKAz7CA0ayBw",
       "ticks": 319,
       "entryTick": 17,
       "exitTick": 312,
       "fastest": 295,
       "gigue": [
        1000,
-       995,
-       975
+       985,
+       920
       ],
       "raccord": 1000,
-      "exigence": 1,
+      "exigence": 2,
       "press": 6
      }
     }

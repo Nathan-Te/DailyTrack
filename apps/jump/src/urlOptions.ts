@@ -30,8 +30,8 @@ export const URL_OPTIONS: readonly UrlOption[] = [
   {
     name: "bac",
     description:
-      "Lot JC1 : `?bac=canons` enchaîne les onze morceaux à canons et à ennemis (étiquettes `canon` et `ennemi`), du plus simple au plus retors (exigences mesurées de 1 à 5), jouable de bout en bout avec ses points de passage : de quoi essayer les boulets (avertissement, tir, vol), les patrouilleurs (sens de marche, écrasement) et leurs peaux dans chaque thème (`&theme=usine`, `glace`, `nuit`, `neon`, `foret`). Ni classement ni niveau du jour : aucun temps n'est envoyé. Avec `debug` : `__jump.bac`, `__jump.cannons`.",
-    values: ["canons"],
+      "Lot JC1 : `?bac=canons` enchaîne les onze morceaux à canons et à ennemis (étiquettes `canon` et `ennemi`), du plus simple au plus retors (exigences mesurées de 1 à 5), jouable de bout en bout avec ses points de passage : de quoi essayer les boulets (avertissement, tir, vol), les patrouilleurs (sens de marche, écrasement) et leurs peaux dans chaque thème (`&theme=usine`, `glace`, `nuit`, `neon`, `foret`). Ni classement ni niveau du jour : aucun temps n'est envoyé. Avec `debug` : `__jump.bac`, `__jump.cannons`. Lot JC2 : `?bac=desert` enchaîne les quatorze morceaux du Désert (sables mouvants, tourbillons, statues à dards, scorpion), dans le thème désert.",
+    values: ["canons", "desert"],
   },
   {
     name: "tutoriel",
@@ -212,8 +212,8 @@ export const URL_OPTIONS: readonly UrlOption[] = [
 export interface UrlChoices {
   /** Un niveau écrit à la main (`?scenario=`), ou null : le niveau du jour. */
   scenario: Scenario | null;
-  /** Lot JC1 : le bac d'essai à ouvrir (`?bac=canons`), null sinon. */
-  bac: "canons" | null;
+  /** Lot JC1 et JC2 : le bac d'essai à ouvrir (`?bac=canons`, `?bac=desert`), null sinon. */
+  bac: "canons" | "desert" | null;
   /** Lot JCG4 : le tutoriel d'arrivée (`?tutoriel`, ou ouvert au lancement : `readUrlOptions(…, true)`) ; il remplace le niveau du jour. */
   tutoriel: boolean;
   /** Lot JCG6 : le niveau de campagne joué (`?campagne=2-4` : monde 1 à 5, niveau 1 à 8), ou `null`. Il remplace le niveau du jour. */
@@ -304,8 +304,9 @@ export function readUrlOptions(search: string, restricted = false, tutorielAuLan
   const semaine = restricted || tutoriel || campagne ? null : parseDay(params.get("semaine") ?? "");
   const gallery = !tutoriel && !campagne && semaine === null && (params.has("modules") || (params.has("module") && mod === null));
   const chosen = scenario === null || campagne ? null : (SCENARIOS as readonly string[]).includes(scenario) ? (scenario as Scenario) : "essai";
-  // Lot JC1 : le bac d'essai des canons ; un tutoriel, une campagne, un scénario, un morceau, la galerie ou l'outil de la variété, s'ils sont demandés, l'emportent.
-  const bac = params.get("bac") === "canons" && !tutoriel && !campagne && chosen === null && mod === null && !gallery && semaine === null ? "canons" : null;
+  // Lot JC1 : les bacs d'essai (canons ; désert, lot JC2) ; un tutoriel, une campagne, un scénario, un morceau, la galerie ou l'outil de la variété, s'ils sont demandés, l'emportent.
+  const demande = params.get("bac");
+  const bac = (demande === "canons" || demande === "desert") && !tutoriel && !campagne && chosen === null && mod === null && !gallery && semaine === null ? demande : null;
   const daily = !tutoriel && !campagne && chosen === null && mod === null && !gallery && semaine === null && bac === null;
   const g = params.get("ghost");
   const ghost = g === "off" || g === "best" || g === "first" ? g : null;

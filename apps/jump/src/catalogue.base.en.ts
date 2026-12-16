@@ -12,6 +12,7 @@ export const en: Catalogues<typeof fr>["en"] = {
   "theme.glace": "Ice",
   "theme.nuit": "Night",
   "theme.neon": "Neon",
+  "theme.desert": "Desert",
   "cadre.retourJump": "Back to Jump's home",
   "commun.morts": { one: "{n} death", other: "{n} deaths" },
   "commun.essais": { one: "{n} attempt", other: "{n} attempts" },

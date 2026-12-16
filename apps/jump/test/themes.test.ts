@@ -35,10 +35,11 @@ describe("themeForDay", () => {
     }
   });
 
-  it("se répartit sur les cinq thèmes (120 dates : chacun entre 12 et 36 fois)", () => {
+  it("se répartit sur les six thèmes du sac de g28 (lot JC2 ; 120 dates : chacun entre 12 et 36 fois)", () => {
     const count = new Map<string, number>();
-    for (let d = first; d < first + 120; d++) count.set(themeForDay(d).name, (count.get(themeForDay(d).name) ?? 0) + 1);
-    expect(count.size).toBe(5);
+    const g28 = first + 120; // après la bascule du 21/12
+    for (let d = g28; d < g28 + 120; d++) count.set(themeForDay(d).name, (count.get(themeForDay(d).name) ?? 0) + 1);
+    expect(count.size).toBe(6);
     for (const [name, n] of count) {
       expect(n, name).toBeGreaterThanOrEqual(12);
       expect(n, name).toBeLessThanOrEqual(36);
@@ -47,7 +48,7 @@ describe("themeForDay", () => {
 
   it("la palette du jour est celle du thème du jour ; ?theme= lit les noms avec ou sans accent", () => {
     for (let d = first; d < first + 30; d++) expect(paletteForDay(d)).toBe(themeForDay(d).palette);
-    expect(PALETTES).toHaveLength(5);
+    expect(PALETTES).toHaveLength(6);
     expect(themeByName("foret")!.name).toBe("foret");
     expect(themeByName("forêt")!.name).toBe("foret");
     expect(themeByName("Néon")!.name).toBe("neon");
@@ -408,7 +409,7 @@ describe("ambiances sonores", () => {
       expect(ambiencePeak(spec), t.name).toBeLessThanOrEqual(AMBIENCE_HEADROOM * quiet);
       for (const e of spec.events) expect(e.every[0]).toBeGreaterThan(0.5);
     }
-    expect(new Set(ALL.map((t) => AMBIENCES[t.ambience].label)).size).toBe(5);
+    expect(new Set(ALL.map((t) => AMBIENCES[t.ambience].label)).size).toBe(6);
   });
 
   it("le volume suit le curseur « ambiance » (au carré) et se coupe onglet caché", () => {

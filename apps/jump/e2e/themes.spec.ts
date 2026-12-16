@@ -8,7 +8,7 @@ import { dayId, generatedDay } from "./jours";
 // de celui de la date) est un essai, dont l'identifiant porte le suffixe `-t<thème>` ; le thème de la date donne le niveau ordinaire.
 // Captures du README : `CAPTURES=1 npx playwright test themes --project=chromium` (dans `apps/jump`) → `docs/jump/lots/img/lot-9-<thème>.png`.
 
-const THEMES = ["foret", "usine", "glace", "nuit", "neon"] as const;
+const THEMES = ["foret", "usine", "glace", "nuit", "neon", "desert"] as const;
 const DATE = generatedDay(); // lot JC1 : un jour du générateur en vigueur (un thème imposé sur un jour d'avant la bascule ne se génère plus)
 /** Version du générateur des niveaux du jour (identifiants `…-g<N>`), lue dans la référence de `jump-sim`. */
 

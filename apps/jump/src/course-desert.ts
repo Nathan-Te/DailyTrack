@@ -1,8 +1,8 @@
 import { AdditiveBlending, BufferGeometry, Float32BufferAttribute, Group, LineBasicMaterial, LineLoop, Mesh, MeshBasicMaterial, Vector3 } from "three";
-import { ATTEMPT_DEAD, DART_COUNT, DART_SIZE, PLAYER_HEIGHT, PLAYER_WIDTH, TILE_QUICKSAND, UNITS_PER_TILE, dartBox, sectionClock, statueDartAges, whirlBox, type AttemptState, type Level } from "@cdj/jump-sim";
+import { ATTEMPT_DEAD, DART_COUNT, DART_SIZE, PLAYER_HEIGHT, PLAYER_WIDTH, TILE_QUICKSAND, UNITS_PER_TILE, sectionClock, statueDartAges, whirlBox, type AttemptState, type Level } from "@cdj/jump-sim";
 import { Art } from "./artKit";
 import { cannonQ, warnAt } from "./cannon";
-import { dartAngle, sinkHeight } from "./desert";
+import { dartAngle, dartCenter, sinkHeight } from "./desert";
 import { HAZARD, HAZARD_OUTLINE } from "./themes";
 
 // Les sables mouvants, les tourbillons, les statues et leurs dards (lot JC2), **affichage seul** : l'état vient de la simulation (`AttemptState.sink`, `whirlBox`, `statueDartAges`),
@@ -18,7 +18,8 @@ const Z_WHIRL = 0.1;
 const Z_DART = 0.15;
 const Z_SINK = 0.25;
 
-const SAND = { top: 0xd9a95a, deep: 0x9c6a2e, ripple: 0xf6dca0, mound: 0xc4904a };
+// Un ocre orangé, franchement à part du grès des blocs, où le jaune du personnage se lit encore (3:1) : des vagues claires et une surface bosselée disent que ce sol n'est pas de la pierre.
+const SAND = { top: 0x9c6620, deep: 0x5a3610, ripple: 0xf0c878, mound: 0x9c6620 };
 const STONE = { face: 0xc9a472, rim: 0x4a2e18, shade: 0x8a6a44, mouth: 0x2a180c };
 const WIND = 0xfbe9bd;
 /** L'annonce d'une statue : une lueur neutre et croissante, jamais rouge. */
@@ -60,14 +61,18 @@ export function buildQuicksandArt(level: Pick<Level, "width" | "height" | "tiles
       if (level.tiles[row * level.width + col] !== TILE_QUICKSAND) continue;
       const x = col;
       const y = -row;
-      // Deux rides par tuile, décalées une tuile sur deux : la matière se lit sans rien animer.
-      const k = (col % 2) * 0.22;
-      for (const [dx, dy] of [[0.12 + k, -0.12], [0.5 - k, -0.34]] as const) {
-        a.rect(x + dx, y + dy - 0.035, x + dx + 0.3, y + dy, 0.002, SAND.ripple);
-        a.rect(x + dx + 0.06, y + dy - 0.07, x + dx + 0.24, y + dy - 0.035, 0.002, SAND.deep);
+      // Deux vagues par tuile, en zigzag continu d'une tuile à l'autre, et deux bosses en surface : la matière se lit sans rien animer.
+      for (const [dy, t] of [[-0.14, 0.06], [-0.42, 0.045]] as const) {
+        for (let k = 0; k < 4; k++) {
+          const x0 = x + k / 4;
+          const y0 = y + dy + (k % 2 === 0 ? 0 : 0.07);
+          const y1 = y + dy + (k % 2 === 0 ? 0.07 : 0);
+          a.quad([x0, y0, x0 + 0.25, y1, x0 + 0.25, y1 + t, x0, y0 + t], 0.002, SAND.ripple);
+        }
       }
-      a.rect(x, y - 0.5, x + 1, y, 0.001, [SAND.deep, SAND.deep, SAND.top, SAND.top]);
-      a.rect(x, y - 1, x + 1, y - 0.5, 0.001, SAND.deep);
+      a.rect(x, y - 0.6, x + 1, y, 0.001, [SAND.deep, SAND.deep, SAND.top, SAND.top]);
+      a.rect(x, y - 1, x + 1, y - 0.6, 0.001, SAND.deep);
+      for (const dx of [0.25, 0.75]) a.half(x + dx, y, 0.1, 0.001, SAND.top, 8);
     }
   }
   return a;
@@ -266,9 +271,7 @@ export function createDesertArt(world: Group, level: Level, hitbox = false): Des
           const hit = hits[i]?.[k];
           if (hit) hit.visible = mesh.visible;
           if (age === undefined) return;
-          const b = dartBox(c, age);
-          const x = (b.x + b.w / 2) / T;
-          const y = (b.y + b.h / 2) / T;
+          const { x, y } = dartCenter(c, age);
           mesh.position.set(x, -y, Z_DART);
           mesh.rotation.z = dartAngle(c.dir, age);
           hit?.position.set(x, -y, 0.5);

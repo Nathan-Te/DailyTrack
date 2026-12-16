@@ -21,9 +21,9 @@ describe("la description ne dépend d'aucun moteur de rendu ni d'aucun jeu", () 
   });
 });
 
-describe("les cinq thèmes", () => {
-  it("forêt, usine, glace, nuit, néon, chacun complet", () => {
-    expect([...THEME_NAMES]).toEqual(["foret", "usine", "glace", "nuit", "neon"]);
+describe("les six thèmes", () => {
+  it("forêt, usine, glace, nuit, néon, désert (lot JC2), chacun complet", () => {
+    expect([...THEME_NAMES]).toEqual(["foret", "usine", "glace", "nuit", "neon", "desert"]);
     for (const n of THEME_NAMES) {
       const t = THEMES[n];
       expect(t.name).toBe(n);

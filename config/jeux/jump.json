@@ -58,7 +58,8 @@
     "usine",
     "glace",
     "nuit",
-    "neon"
+    "neon",
+    "desert"
   ],
   "nomsThemes": {
     "fr": {
@@ -66,14 +67,16 @@
       "usine": "Usine",
       "glace": "Glace",
       "nuit": "Nuit",
-      "neon": "Néon"
+      "neon": "Néon",
+      "desert": "Désert"
     },
     "en": {
       "foret": "Forest",
       "usine": "Factory",
       "glace": "Ice",
       "nuit": "Night",
-      "neon": "Neon"
+      "neon": "Neon",
+      "desert": "Desert"
     }
   },
   "versions": {
@@ -149,7 +152,8 @@
       "theme:usine",
       "theme:glace",
       "theme:nuit",
-      "theme:neon"
+      "theme:neon",
+      "theme:desert"
     ]
   },
   "admin": {

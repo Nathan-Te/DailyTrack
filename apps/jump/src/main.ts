@@ -1,3 +1,4 @@
+import type { DesertStats } from "./course-desert";
 import "./generationInit";
 import "./interrupteurInit";
 import { activerManette } from "@cdj/ui/src/manetteLien"; // lot M1 : les menus à la manette (chargés à la première manette)
@@ -50,6 +51,8 @@ import {
   laserBarAt,
   laserBox,
   ballBoxes,
+  dartBoxes,
+  whirlAt,
   cannonBallAges,
   enemyAt,
   ENEMY_ALIVE,
@@ -393,7 +396,9 @@ export interface JumpDebug {
   readonly lasers: LasersDebug | null;
   /** Lot JC1 : les canons, les boulets et les patrouilleurs (null : le niveau n'en a pas). */
   readonly cannons: CannonsDebug | null;
-  /** Lot JC1 : `?bac=canons` : les morceaux enchaînés (null hors du bac). */
+  /** Lot JC2 : les sables, les tourbillons et les statues : le dessin et la simulation côte à côte (null : le niveau n'en a pas). */
+  readonly desert: (Partial<DesertStats> & { simSink: number; simWhirls: { x: number; y: number; w: number; h: number }[]; simDarts: { x: number; y: number; w: number; h: number }[] }) | null;
+  /** Lot JC1 et JC2 : `?bac=canons`, `?bac=desert` : les morceaux enchaînés (null hors du bac). */
   readonly bac: { id: string; pieces: { id: string; variant: number; col0: number; col1: number }[] } | null;
   /** Lot 26 : les ponts à interrupteur (null : le niveau n'en a pas). */
   readonly bridges: BridgesDebug | null;
@@ -1021,7 +1026,7 @@ const dayText = formatDay(today);
 // donne un (cosmétique, ils n'ont pas de mécanique de thème). La palette en vient.
 const modTheme = mod && modApi ? modApi.moduleTheme(mod.id, mod.variant) : null;
 // Lot 13 : la galerie des courants d'air (`?scenario=vent`) s'ouvre dans son thème (la forêt).
-const theme = daily ? THEMES[daily.theme] : campagneNiveau ? THEMES[campagneNiveau.niveau.theme] : (themeByName(options.theme) ?? (modTheme ? THEMES[modTheme] : options.scenario === "vent" || tutorielMod ? THEMES.foret : themeForDay(today)));
+const theme = daily ? THEMES[daily.theme] : campagneNiveau ? THEMES[campagneNiveau.niveau.theme] : (themeByName(options.theme) ?? (modTheme ? THEMES[modTheme] : bac?.theme ? THEMES[bac.theme] : options.scenario === "vent" || tutorielMod ? THEMES.foret : themeForDay(today)));
 /** Lot 11 : essai (thème forcé) : rien n'est enregistré, comme avec des réglages modifiés. */
 const isTrial = daily !== null && daily.forcedTheme;
 const palette = theme.palette;
@@ -2885,6 +2890,16 @@ const info: JumpDebug = {
     };
   },
   /** Lot JC1 : les canons, boulets et patrouilleurs (null sans eux) : ce que le dessin a posé, et l'état de la simulation. */
+  get desert() {
+    if (!level.sand && level.whirls.length === 0 && level.statues.length === 0) return null;
+    const state = session.state;
+    return {
+      ...(scene?.desert ?? {}),
+      simSink: state.sink ?? 0,
+      simWhirls: level.whirls.map((_, i) => whirlAt(level, state.sections, state.time, i)),
+      simDarts: dartBoxes(level, state),
+    };
+  },
   get cannons() {
     if (level.cannons.length === 0 && level.patrollers.length === 0) return null;
     const state = session.state;
