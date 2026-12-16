@@ -38,7 +38,7 @@ Profil téléphone (844 × 390 @2, processeur ×4), Chromium en rendu **logiciel
 Offert dès la première minute : 14 couleurs, mat, les trois deux tons, les livrées flammes, damier, dégradé et rallye, l'aileron GT, les jantes à branches. **Rien n'est reverrouillé.**
 
 ## Décisions pour Nathan
-1. **Budget à valider** : `track.pieces` passe de 17 à **35 Ko** (30,9 Ko mesurés, à la demande ; `main` : 15,0). Détail dans `budgets.md`. Le premier chargement ne grossit que de 0,4 Ko et passe juste (161 975 o pour 162 000 : le prochain lot qui y ajoute du code devra en retirer ou relever).
+1. **Budget à valider** : `track.pieces` passe de 17 à **34 Ko** (30,9 Ko mesurés en CI, à la demande ; `main` : 15,0). Détail dans `budgets.md`. Le premier chargement grossit de 0,4 Ko (161,2 Ko pour 162).
 2. **Arrivée au niveau 1** : pas de reflets soignés (à-coup mesuré, voir plus haut). Le brief les demandait à l'arrivée : ils y sont aux niveaux 2 et 3.
 3. Les couleurs à liseré restent offertes ou gagnables comme les autres ; le liseré ne s'enlève pas.
 4. Chez les autres joueurs (Salon, fantômes) : toujours la voiture, la couleur et le motif (lot PE1).
@@ -49,4 +49,4 @@ Offert dès la première minute : 14 couleurs, mat, les trois deux tons, les liv
 - Non vérifié : un vrai téléphone, le service CrazyGames réel. Les effets (néons, fumée, flammes plus fortes) sont le lot suivant.
 
 ## Scénario de test
-Aperçu de la PR, `/track/?menu`, puis Garage (tout est offert dès le départ) : GT mate, deux tons, livrée flammes, 72 en grand sur les portières, aileron GT, jantes à branches ; « Garder » ; faire le circuit du jour.
+Aperçu de la PR, `/track/?menu` (passer le tutoriel), puis Garage. **La GT (« Moray ») se gagne à 10 jours joués : sur un aperçu neuf elle est verrouillée** (le joueur « Démo » n'y existe pas). Faire le scénario sur la **Sparrow**, qui accepte tous les kits : mat, deux tons, livrée flammes, 72 en grand sur les portières, aileron GT, jantes à branches (offerts dès le départ) ; « Garder » ; faire le circuit du jour.
