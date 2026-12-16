@@ -32,7 +32,7 @@ test("équiper, courir, débloquer : une pièce verrouillée ne s'équipe pas ; 
   await page.locator("#menu-garage").click();
   const garage = page.locator("#garage");
   await expect(garage).toBeVisible({ timeout: 30_000 });
-  await expect(garage.locator("#garage-pieces-compteur")).toHaveText(/0 \/ 80/);
+  await expect(garage.locator("#garage-pieces-compteur")).toHaveText(/0 \/ 80/, { timeout: 30_000 }); // la section des pièces est à la demande : une machine lente la fait attendre
   await garage.locator("#garage-onglet-flammes").click();
   await garage.locator('[data-piece="flammes:violette"]').click({ force: true }); // `aria-disabled` : le clic ne l'équipe pas… mais la voiture la porte pour l'œil (aperçu)
   expect(await page.evaluate(() => window.__cdj.voiture.pieces?.flammes)).toBe("orange");
@@ -64,7 +64,7 @@ test("équiper, courir, débloquer : une pièce verrouillée ne s'équipe pas ; 
   // « Voir au Garage » : la section s'ouvre sur la pièce, le compteur passe à 1 / 80.
   await page.locator("#finish-piece-garage").click();
   await expect(garage).toBeVisible({ timeout: 30_000 });
-  await expect(garage.locator("#garage-pieces-compteur")).toHaveText(/1 \/ 80/);
+  await expect(garage.locator("#garage-pieces-compteur")).toHaveText(/1 \/ 80/, { timeout: 30_000 });
   await expect(garage.locator('[data-piece="sticker:etoile"]')).toHaveClass(/garage-piece--equipee/);
   await page.keyboard.press("Escape");
 
