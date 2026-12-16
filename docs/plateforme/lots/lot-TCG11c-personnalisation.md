@@ -44,7 +44,7 @@ Offert dès la première minute : 14 couleurs, mat, les trois deux tons, les liv
 4. Chez les autres joueurs (Salon, fantômes) : toujours la voiture, la couleur et le motif (lot PE1).
 
 ## Vérifié / pas vérifié
-- Tests : règles et déblocages, serveur (SQLite et libSQL), lisibilité (chaque couleur et finition), kits (triangles, silhouette, vue capot, dix voitures), e2e `garage-pieces.spec.ts` dont le scénario ci-dessous.
+- Tests : règles et déblocages, serveur (SQLite et libSQL), lisibilité (chaque couleur et finition), kits (triangles, silhouette, vue capot, dix voitures), e2e `garage-pieces.spec.ts` dont le scénario demandé, avec la GT (serveur local).
 - Sous Windows, des tests du dépôt échouent aussi sur `main` (chemins, fins de ligne) : la CI Linux fait foi.
 - Non vérifié : un vrai téléphone, le service CrazyGames réel. Les effets (néons, fumée, flammes plus fortes) sont le lot suivant.
 
