@@ -20,6 +20,7 @@ import {
   type AttemptState,
   type Level,
 } from "@cdj/jump-sim";
+import { readFileSync, readdirSync } from "node:fs";
 import { Group } from "three";
 import { describe, expect, it } from "vitest";
 import { BACS, BAC_DESERT, buildBac, galleryOrder } from "../src/modulesInfo";
@@ -204,5 +205,24 @@ describe("les événements et les sons", () => {
       expect(CAUSES_MORT).toContain(n);
     }
     expect(new Set(names.map(mort)).size).toBe(3);
+  });
+});
+
+describe("le Désert clair : les mécaniques que ses contrastes ne couvrent pas n'y entrent jamais", () => {
+  it("aucun morceau du Désert (ni sans thème) n'a de vent, de laser, de bloc clignotant ou alterné : `blocks`, `lasers` et `vent` ne jugent que les thèmes sombres", () => {
+    const dossier = new URL("../../../packages/jump-sim/modules/", import.meta.url);
+    let vus = 0;
+    for (const f of readdirSync(dossier).filter((x) => x.endsWith(".txt"))) {
+      const lignes = readFileSync(new URL(f, dossier), "utf8").split(/\r?\n/);
+      const theme = lignes.find((l) => l.startsWith("theme:"))?.slice(6).trim();
+      if (theme !== undefined && theme !== "desert") continue;
+      vus++;
+      for (const l of lignes) {
+        expect(/^(vent|laser|clignote|alterne)\b/.test(l), `${f} : ${l}`).toBe(false);
+        // Les rangées de la grille : ni bloc clignotant (b, d) ni alterné (A, B).
+        if (/^[.#]/.test(l)) expect(/[bdAB]/.test(l), `${f} : ${l}`).toBe(false);
+      }
+    }
+    expect(vus).toBeGreaterThanOrEqual(14);
   });
 });

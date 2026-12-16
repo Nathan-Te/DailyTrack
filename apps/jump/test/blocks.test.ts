@@ -68,7 +68,8 @@ describe("couleurs réservées (lot 12)", () => {
   });
 
   it("contrastes : face ≥ 3:1 et liseré ≥ 3:1 avec le ciel et chaque plan de chaque thème ; face ≥ 1,8:1 avec les tuiles du thème ; le danger et le personnage restent lisibles sur les deux", () => {
-    for (const name of THEME_NAMES) {
+    // Lot JC2 : sur les thèmes sombres seulement. Le Désert (clair) n'a aucun morceau avec cette mécanique (gardé par `test/desert.test.ts`).
+    for (const name of THEME_NAMES.filter((n) => THEMES[n].contour === undefined)) {
       const t = THEMES[name];
       for (const s of styles) {
         for (const b of backdropColors(t)) {
