@@ -34,10 +34,19 @@ test("équiper, courir, débloquer : une pièce verrouillée ne s'équipe pas ; 
   await expect(garage).toBeVisible({ timeout: 30_000 });
   await expect(garage.locator("#garage-pieces-compteur")).toHaveText(/0 \/ 34/);
   await garage.locator("#garage-onglet-flammes").click();
-  await garage.locator('[data-piece="flammes:violette"]').click({ force: true }); // `aria-disabled` : le clic ne l'équipe pas
+  await garage.locator('[data-piece="flammes:violette"]').click({ force: true }); // `aria-disabled` : le clic ne l'équipe pas… mais la voiture la porte pour l'œil (aperçu)
   expect(await page.evaluate(() => window.__cdj.voiture.pieces?.flammes)).toBe("orange");
+  expect(await page.evaluate(() => window.__cdj.voiture.piecesEssai?.flammes)).toBe("violette");
+  await expect(garage.locator(".garage-piece__apercu")).toBeVisible();
+  await expect(garage.locator("#garage-turbo")).toHaveAttribute("aria-pressed", "true"); // le turbo s'allume pour montrer les flammes
+  await garage.locator("#garage-onglet-plaque").click(); // changer de catégorie met fin à l'aperçu
+  expect(await page.evaluate(() => window.__cdj.voiture.piecesEssai)).toBeNull();
+  await garage.locator('[data-piece="plaque:damier"]').click({ force: true });
+  expect(await page.evaluate(() => window.__cdj.voiture.piecesEssai?.plaque)).toBe("damier");
+  await garage.locator("#garage-onglet-flammes").click();
   await expect(garage.locator('[data-piece="flammes:violette"]')).toHaveAttribute("aria-disabled", "true");
   await page.keyboard.press("Escape");
+  expect(await page.evaluate(() => window.__cdj.voiture.piecesEssai)).toBeNull(); // fermer le Garage met fin à l'aperçu
 
   // Débloquer : le 1-1 de la campagne.
   await page.locator("#menu-campagne").click();

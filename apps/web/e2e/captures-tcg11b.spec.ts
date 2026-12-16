@@ -16,7 +16,7 @@ mkdirSync(OUT, { recursive: true });
 const API = "https://api.pieces.test";
 const TOUTES = CATEGORIES_PIECES.flatMap((cat) => PIECES[cat].slice(1).map((id) => clePiece(cat, id)));
 
-async function serveur(page: Page, nouvelles: string[] = []) {
+async function serveur(page: Page, nouvelles: string[] = [], gagnees: string[] = TOUTES) {
   const circuit = dailyCircuit(TODAY);
   const run = runPilot(circuit.track, { grip: 0.9 });
   const date = formatDay(TODAY);
@@ -29,7 +29,7 @@ async function serveur(page: Page, nouvelles: string[] = []) {
     if (url.pathname === "/api/submit")
       return json({ accepted: true, improved: true, ms: run.finishMs, splits: [], respawns: 0, bestMs: run.finishMs, rank: 1, participants: 1, medal: "gold", garage: { progres, voitures: etatGarage(progres), nouvelles: [], pieces: { nouvelles } } });
     if (url.pathname.endsWith("/leaderboard")) return json({ date, participants: 1, top: [], me: null });
-    if (url.pathname === "/api/garage") return json({ progres, voitures: etatGarage(progres), choix: null, pieces: { gagnees: TOUTES } });
+    if (url.pathname === "/api/garage") return json({ progres, voitures: etatGarage(progres), choix: null, pieces: { gagnees } });
     return json({ error: "not_found" }, 404);
   });
   return run;
@@ -40,7 +40,7 @@ async function ouvrirGarage(page: Page) {
   await page.waitForFunction(() => window.__cdj?.ui.home === true, undefined, { timeout: 60_000 });
   await page.locator("#menu-garage").click();
   await expect(page.locator("#garage")).toBeVisible({ timeout: 30_000 });
-  await expect(page.locator("#garage-pieces-compteur")).toHaveText(/34 \/ 34/, { timeout: 30_000 });
+  await expect(page.locator("#garage-pieces-compteur")).toHaveText(/\d+ \/ 34/, { timeout: 30_000 });
 }
 
 const choisir = async (page: Page, onglet: string, cle: string) => {
@@ -87,5 +87,19 @@ test("captures : l'arrivée « Nouvelle pièce »", async ({ browser }) => {
   await expect(page.locator(".arrivee__piece")).toBeVisible({ timeout: 20_000 });
   await page.waitForTimeout(800);
   await page.screenshot({ path: join(OUT, "tcg11b-4-arrivee.png") });
+  await context.close();
+});
+
+test("captures : l'aperçu d'une pièce pas encore gagnée", async ({ browser }) => {
+  const context = await newClockedContext(browser, { viewport: { width: 844, height: 390 }, deviceScaleFactor: 2, locale: "fr-FR", isMobile: true, hasTouch: true });
+  const page = await context.newPage();
+  await page.addInitScript(() => localStorage.setItem("cdj:howto", "1"));
+  await serveur(page, [], []);
+  await ouvrirGarage(page);
+  await page.waitForTimeout(1500);
+  await page.locator('#garage-onglet-flammes').click();
+  await page.locator('[data-piece="flammes:violette"]').click({ force: true });
+  await page.waitForTimeout(1500);
+  await page.screenshot({ path: join(OUT, "tcg11b-5-apercu-verrouillee.png") });
   await context.close();
 });

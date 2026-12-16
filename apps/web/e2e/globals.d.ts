@@ -128,6 +128,8 @@ interface CdjDebug {
     garage: { regardee: string; debloquees: string[]; horsLigne: boolean; statut: unknown } | null;
     /** Lot TCG11b : les pièces équipées en vigueur (`null` : le parcours sans pièces) et leur rendu (flammes, plaque, traînée) est-il chargé ? */
     pieces: { flammes: string; plaque: string; trainee: string; jantes: string; klaxon: string; stickerP: string; stickerM: string; numero: number | null } | null;
+    /** Lot TCG11b : l'aperçu d'une pièce pas encore gagnée (Garage) ; `null` : aucun. */
+    piecesEssai: { flammes: string; plaque: string; trainee: string; jantes: string; klaxon: string; stickerP: string; stickerM: string; numero: number | null } | null;
     piecesChargees: boolean;
     /** Le fantôme du record est-il dessiné (dernière image) ? */
     fantome: boolean;

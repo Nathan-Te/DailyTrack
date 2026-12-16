@@ -40,8 +40,10 @@ export interface HotePieces {
   redessiner(): void;
   /** Tourne la caméra vers l'arrière (flammes, plaque, traînée) ou le flanc (autocollants, jantes). */
   orienter(lacet: number): void;
-  /** Le turbo est montré sur la voiture à l'arrêt. */
+  /** Le turbo est montré sur la voiture à l'arrêt (flammes, et la traînée comme en roulant). */
   turbo(on: boolean): void;
+  /** L'aperçu d'une pièce pas encore gagnée : la voiture la porte le temps du regard, rien n'est enregistré ni envoyé (`null` : fin de l'aperçu). */
+  essayer(pieces: PiecesEquipees | null): void;
   /** Le niveau sonore du jeu (volume général × effets) pour « Écouter ». */
   volume(): number;
 }
@@ -65,9 +67,10 @@ const champ = (cat: CategoriePiece): keyof Omit<PiecesEquipees, "numero"> => (ca
 const NUMERO_MAX = 99;
 
 /** Le Garage se ferme : le turbo montré s'éteint et les pièces gagnées sont « vues » (la pastille « Nouveau » s'éteint). */
-export function reinitialiser(h?: Pick<HotePieces, "turbo">): void {
+export function reinitialiser(h?: Pick<HotePieces, "turbo" | "essayer">): void {
   etat.turbo = false;
   h?.turbo(false);
+  h?.essayer(null);
   marquerPiecesVues([...piecesGagnees()]);
 }
 
@@ -145,7 +148,22 @@ export function sectionPieces(h: HotePieces): HTMLElement {
     void import("./voiture/klaxon").then((m) => m.jouerKlaxon(id, h.volume()));
   }
 
+  const lacetDe = (c: CategoriePiece) => (c === "flammes" || c === "plaque" || c === "trainee" ? Math.PI + 0.4 : c === "sticker" || c === "jantes" ? Math.PI / 2 + 0.25 : 2.4);
+
+  /** Une pièce pas encore gagnée : la voiture la porte pour le regard (flammes et traînée : le turbo s'allume ; klaxon : on l'entend), sans rien enregistrer. */
+  function apercu(cat: CategoriePiece, id: string) {
+    h.essayer({ ...equipees, [champ(cat)]: id });
+    if (cat === "flammes" || cat === "trainee") {
+      etat.turbo = true;
+      h.turbo(true);
+    }
+    if (cat === "klaxon") ecouter(id);
+    h.orienter(cat === "sticker" && etat.emplacement === "stickerM" ? Math.PI + 0.4 : lacetDe(cat));
+    h.redessiner();
+  }
+
   function equiper(cat: CategoriePiece, id: string) {
+    h.essayer(null);
     if (equiperPieces({ [champ(cat)]: id })) h.equipe();
     else h.redessiner();
   }
@@ -172,7 +190,8 @@ export function sectionPieces(h: HotePieces): HTMLElement {
     b.addEventListener("click", () => {
       etat.cat = cat;
       etat.vue = null;
-      h.orienter(cat === "flammes" || cat === "plaque" || cat === "trainee" ? Math.PI + 0.4 : cat === "sticker" || cat === "jantes" ? Math.PI / 2 + 0.25 : 2.4);
+      h.essayer(null);
+      h.orienter(lacetDe(cat));
       h.redessiner();
     });
     return b;
@@ -196,7 +215,7 @@ export function sectionPieces(h: HotePieces): HTMLElement {
     b.addEventListener("click", () => {
       etat.vue = id;
       if (ok) equiper(cat, id);
-      else h.redessiner();
+      else apercu(cat, id);
     });
     return el("li", {}, b);
   });
@@ -214,6 +233,12 @@ export function sectionPieces(h: HotePieces): HTMLElement {
       detail.append(b, el("p", { classe: "note", texte: t("garage.klaxon.note") }));
     }
   } else {
+    detail.append(el("p", { classe: "note garage-piece__apercu", texte: t("garage.piece.apercu") }));
+    if (cat === "klaxon") {
+      const b = el("button", { classe: ["dj-bouton", "dj-bouton--secondaire"], attrs: { type: "button", "aria-label": t("garage.klaxon.ecouter.aria", { nom: t(`piece.klaxon.${vue}`) }), id: "garage-klaxon-ecouter" } }, icone("klaxon", ICONES.klaxon, 18), el("span", { texte: t("garage.klaxon.ecouter") }));
+      b.addEventListener("click", () => ecouter(vue));
+      detail.append(b);
+    }
     const lignes = conditions(cat, vue);
     lignes.forEach((l, i) => detail.append(el("p", { classe: ["garage-fiche__condition", l.campagne && i > 0 && "garage-fiche__condition--campagne"], texte: i > 0 ? t("garage.piece.ou", { condition: l.texte }) : l.texte }), ...(l.progres ? [el("p", { classe: "note chiffres", texte: l.progres })] : [])));
   }
@@ -226,6 +251,7 @@ export function sectionPieces(h: HotePieces): HTMLElement {
       const b = el("button", { classe: ["garage-emplacement", etat.emplacement === e && "garage-emplacement--actif"], attrs: { type: "button", role: "radio", "aria-checked": String(etat.emplacement === e), "data-emplacement": e }, texte: t(cle) });
       b.addEventListener("click", () => {
         etat.emplacement = e;
+        h.essayer(null);
         h.orienter(e === "stickerP" ? Math.PI / 2 + 0.25 : Math.PI + 0.4);
         h.redessiner();
       });

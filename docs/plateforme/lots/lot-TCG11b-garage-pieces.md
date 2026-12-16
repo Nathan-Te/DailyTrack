@@ -6,6 +6,7 @@ Branche `claude/plateforme-track-garage-tcg11b` (le nom contient `plateforme` : 
 - **34 pièces à gagner**, aucun achat ; voitures, couleurs, motifs inchangés, rien de reverrouillé. Table et conditions ci-dessous ; règles pures et testées (`packages/sim` : `pieces.ts` Du Jour, `piecesCampagne.ts`, `garageCrazyGames.ts` ; séries 7/14/21/30 jours).
 - **En course et au Garage 3D** : flammes (turbo), traînée, plaque (pseudo sur sa propre voiture seulement) ; numéro, autocollants (deux emplacements) et jantes dans le nuanceur de livrée. Garage : catégories, compteur « 20 / 34 parts earned » (testé), bouton « Turbo ».
 - **Serveur** : colonne `garage_choices.pieces` (donc `TABLES_VIDEES`, effacement d'un joueur, changement de code), `GET`/`PUT /api/garage` (le serveur **recalcule** les pièces gagnées et refuse les autres), `garage.pieces.nouvelles` dans la réponse d'un envoi, `/api/garage` dans `ROUTES_CRAZYGAMES.track`, mentions légales FR et EN.
+- **Aperçu des pièces verrouillées** (retour de Nathan sur l'aperçu de la PR) : un clic sur une pièce pas gagnée la montre sur la voiture (flammes et traînée : le Turbo s'allume ; klaxon : on l'entend), sans l'équiper ni l'enregistrer ; la fiche indique la condition. Capture : `img/tcg11b-5-apercu-verrouillee.png`.
 - **Arrivée** : « Nouvelle pièce » + « Essayer » (équipe) + « Voir au Garage » ; **klaxon** (≤ 1,2 s) seulement à l'arrivée, seulement pour soi, jamais au Salon, coupé par `muteAudio` sur CrazyGames.
 - Textes FR et EN (`catalogue.base.pieces.*`, à la demande). Chez les autres (Salon, fantômes) : PE1.
 

@@ -190,7 +190,8 @@ export class VoitureEnJeu {
 
   /** À chaque image (le jeu l'appelle avec l'état de la voiture) : anime les flammes et la traînée. Sans pièces, ne fait rien. */
   animerPieces(dt: number, etat: { vitesse: number; boost: boolean; turbo: boolean; echelle: number }): void {
-    this.pieces?.animer(dt, { ...etat, force: this.turboForce });
+    // Au Garage, « Turbo » montre aussi la traînée : la voiture à l'arrêt est vue comme en roulant.
+    this.pieces?.animer(dt, { ...etat, vitesse: this.turboForce ? Math.max(etat.vitesse, 15) : etat.vitesse, force: this.turboForce });
   }
 
   /** Le Garage montre le turbo (bouton « Turbo ») : les flammes s'allument sur la voiture à l'arrêt. */

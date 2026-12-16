@@ -13,6 +13,7 @@ export const fr = {
   "garage.cat.jantes": "Jantes",
   "garage.cat.klaxon": "Klaxon",
   "garage.piece.equipee": "Équipée",
+  "garage.piece.apercu": "Aperçu sur ta voiture : pas encore gagnée.",
   "garage.piece.depart": "De départ",
   "garage.piece.condition.jours": { one: "Termine un circuit du jour.", other: "Termine {n} circuits du jour." },
   "garage.piece.condition.or": { one: "Décroche l'or (ou le Diamant) sur un circuit du jour.", other: "Décroche l'or (ou le Diamant) sur {n} circuits du jour." },

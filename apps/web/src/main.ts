@@ -487,6 +487,8 @@ const voitureEssai = restricted ? null : choixDeLAdresse(params);
 const PIECES_ACTIVES = (import.meta.env.VITE_PRODUCTION as string | undefined) !== "1" && (PARCOURS || (import.meta.env.VITE_MENU_PRINCIPAL as string | undefined) === "1");
 let piecesMod: typeof import("./voiture/piecesChoix") | null = null;
 let piecesCourantes: PiecesEquipees | null = null;
+/** L'aperçu d'une pièce pas encore gagnée, au Garage seulement : ta voiture la porte, rien n'est enregistré ni envoyé. */
+let piecesEssai: PiecesEquipees | null = null;
 const relirePieces = () => {
   piecesCourantes = piecesMod && !voitureEssai ? piecesMod.piecesEquipees() : null;
 };
@@ -502,7 +504,7 @@ const envoyerChoixAuServeur = (): Promise<void> => import("./voiture/synchro").t
 /** Lot TCG11b : ce que l'arrivée (Du Jour, campagne) prête aux pièces gagnées : relire, équiper puis envoyer (« Essayer »), ouvrir le Garage sur la pièce. */
 const hotePieces = PIECES_ACTIVES ? { relire: relirePieces, apres: () => { relirePieces(); garage.relire(); void envoyerChoixAuServeur(); }, voir: (cle: string) => void ouvrirGarage(cle) } : undefined;
 const garage = new VoitureEnJeu({
-  pieces: () => (salon ? null : piecesCourantes), // lot TCG11b : au Salon, ta voiture n'a pas de pièces (ni plaque : le pseudo n'est jamais montré ; lot PE1 pour la suite)
+  pieces: () => (salon ? null : (piecesEssai ?? piecesCourantes)), // lot TCG11b : au Salon, ta voiture n'a pas de pièces (ni plaque : le pseudo n'est jamais montré ; lot PE1 pour la suite)
   pseudo: () => online.name ?? "",
   // Lot TCG11b : au niveau de qualité le plus bas (P1) la traînée est coupée (mesure : README du lot) ; « Réduire les effets » coupe flammes et traînée.
   effets: () => ({ traine: reconstructeur.palier() !== "P1" && !settings.reduire, actif: !settings.reduire }),
@@ -1171,7 +1173,8 @@ async function ouvrirGarage(voir?: string) {
           : null;
       },
       envoyer: () => void envoyerChoixAuServeur(),
-      piecesChangees: relirePieces, // lot TCG11b : une pièce équipée au Garage
+      piecesChangees: relirePieces,
+      essayerPieces: (p) => { piecesEssai = p; }, // lot TCG11b : une pièce équipée au Garage
       pieces: PIECES_ACTIVES,
       volume: () => gameAudio.settings.volume * gameAudio.settings.effects,
       ferme: () => homeUi.refresh(),
@@ -3354,7 +3357,7 @@ if (params.has("debug")) {
       /** Le socle par paliers (lot 39) : essais seulement (`e2e/socle.spec.ts` : un pas factice, un palier demandé en course puis à la pause). */
       /** La voiture (retouche 40b) : le choix en vigueur, la voiture d'essai, ce qui est construit, et si la voiture vue est celle voulue. */
       get voiture() {
-        return { choix: { ...garage.choix }, essai: voitureEssai, aJour: garage.aJour, stats: { ...garage.stats }, maillages: carMesh.children.length, triangles: (carModel as { triangles?: number }).triangles ?? 0, counted: !tunedRun && !demo && !voitureEssai, garage: garageUi?.etat() ?? null, pieces: piecesCourantes ? { ...piecesCourantes } : null, piecesChargees: garage.piecesChargees, fantome: ghostMesh.visible, fantomeVoiture: fantomeId, affichee: garage.affichee };
+        return { choix: { ...garage.choix }, essai: voitureEssai, aJour: garage.aJour, stats: { ...garage.stats }, maillages: carMesh.children.length, triangles: (carModel as { triangles?: number }).triangles ?? 0, counted: !tunedRun && !demo && !voitureEssai, garage: garageUi?.etat() ?? null, pieces: piecesCourantes ? { ...piecesCourantes } : null, piecesEssai: piecesEssai ? { ...piecesEssai } : null, piecesChargees: garage.piecesChargees, fantome: ghostMesh.visible, fantomeVoiture: fantomeId, affichee: garage.affichee };
       },
       /**
        * Lot 51 : la résolution — le tampon du canevas, la densité (celle de l’appareil, plafonnée à 2), la taille des cibles de la chaîne (la scène est à la

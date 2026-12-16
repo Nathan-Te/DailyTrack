@@ -13,6 +13,7 @@ export const en: Catalogues<typeof fr>["en"] = {
   "garage.cat.jantes": "Rims",
   "garage.cat.klaxon": "Horn",
   "garage.piece.equipee": "Fitted",
+  "garage.piece.apercu": "Preview on your car: not earned yet.",
   "garage.piece.depart": "Starter",
   "garage.piece.condition.jours": { one: "Finish a daily circuit.", other: "Finish {n} daily circuits." },
   "garage.piece.condition.or": { one: "Win gold (or Diamond) on a daily circuit.", other: "Win gold (or Diamond) on {n} daily circuits." },
