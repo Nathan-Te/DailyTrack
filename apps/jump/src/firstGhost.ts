@@ -17,6 +17,9 @@ import { fRang, t } from "./i18n";
 export const OWN_GHOST_COLOR = 0x7fdcff;
 /** Le fantôme du premier, et son pseudo : mauve, teinte ≈ 292°. */
 export const FIRST_GHOST_COLOR = 0xf08cff;
+/** Lot JC2 : les mêmes teintes, foncées, pour un thème clair (le cyan et le mauve pâles se perdraient dans le sable). */
+export const OWN_GHOST_COLOR_CLAIR = 0x0a5478;
+export const FIRST_GHOST_COLOR_CLAIR = 0x7a1a8e;
 
 /** Ce que rend `GET /api/jump/day/<date>/ghost/first` (et la démonstration). */
 export interface FirstGhostData {

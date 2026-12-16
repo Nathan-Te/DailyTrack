@@ -114,7 +114,7 @@ import { mountTouchUi, type TouchUi } from "./touchUi";
 import { loadCameraTune, loadTuned, mountTunePanel } from "./tune";
 import { accueilHref, archiveHref, campagneHref, campagneMenuHref, dailyHref, homeHref, jourHref, menuHref, moduleHref, readUrlOptions, tutorielHref, watchFirstHref, type Scenario } from "./urlOptions";
 import { menuPrincipalJump } from "./menuOption";
-import { FIRST_GHOST_COLOR, OWN_GHOST_COLOR, checkFirstGhost, firstGhostLabel, showFirstGhost, type FirstGhost } from "./firstGhost";
+import { FIRST_GHOST_COLOR, FIRST_GHOST_COLOR_CLAIR, OWN_GHOST_COLOR, OWN_GHOST_COLOR_CLAIR, checkFirstGhost, firstGhostLabel, showFirstGhost, type FirstGhost } from "./firstGhost";
 import { browserFrozen, loadDaily, progressMessage, yieldToPaint, type DailyLoad } from "./dailyLoader";
 import { browserWorker } from "./workerNavigateur";
 import { chooseDay, dayLine, finishMedalText, isPreview, originLine, medalWord, newDayText, nextMedal, refusedText, shortDate, type DayChoice } from "./dailyInfo";
@@ -1312,9 +1312,10 @@ function objective(): Objective {
 }
 refreshGhost();
 // Lot P2 : ton fantôme a sa couleur (cyan clair), plus le jaune du personnage ; celui du premier est mauve, avec son pseudo.
-const ghostMesh = scene ? new GhostMesh(scene.world, OWN_GHOST_COLOR) : null;
+const ghostMesh = scene ? new GhostMesh(scene.world, theme.contour === undefined ? OWN_GHOST_COLOR : OWN_GHOST_COLOR_CLAIR) : null;
 let firstGhost: Ghost | null = null;
-const firstGhostMesh = scene ? new GhostMesh(scene.world, FIRST_GHOST_COLOR) : null;
+const firstGhostColor = theme.contour === undefined ? FIRST_GHOST_COLOR : FIRST_GHOST_COLOR_CLAIR;
+const firstGhostMesh = scene ? new GhostMesh(scene.world, firstGhostColor) : null;
 // ——— Lot JCG7 : le look de Jumpy (`apparence/course-look*.ts`, docs/jump/look-lot-jcg7.md) : **affichage seul** (rien n'entre dans la simulation ni les rediffusions), **à la demande** et **jamais en production**
 // (comme la campagne). Le look de départ n'ajoute rien. « Réduire les effets » et `?fx=off` coupent ses effets. À l'arrivée (jour, campagne), un objet gagné s'affiche avec « L'essayer ».
 type LookJeuMod = typeof import("./apparence/course-lookJeu");
@@ -1371,7 +1372,7 @@ function refreshFirstGhost(): void {
       try {
         firstGhost = new Ghost(level, f.replay);
         firstGhost.sync(session.state.time);
-        firstGhostMesh?.setLabel(firstGhostLabel(f.name), FIRST_GHOST_COLOR);
+        firstGhostMesh?.setLabel(firstGhostLabel(f.name), firstGhostColor);
         firstLabelName = f.name;
       } catch {
         firstGhost = null;
@@ -1379,13 +1380,13 @@ function refreshFirstGhost(): void {
     }
   } else if (firstGhost) {
     firstGhost = null;
-    firstGhostMesh?.setLabel(null, FIRST_GHOST_COLOR);
+    firstGhostMesh?.setLabel(null, firstGhostColor);
   }
 }
 /** Lot I5 : l'étiquette du fantôme du premier (« Nom · 1er ») suit la langue. */
 let firstLabelName: string | null = null;
 onLangue(() => {
-  if (firstGhost && firstLabelName) firstGhostMesh?.setLabel(firstGhostLabel(firstLabelName), FIRST_GHOST_COLOR);
+  if (firstGhost && firstLabelName) firstGhostMesh?.setLabel(firstGhostLabel(firstLabelName), firstGhostColor);
 });
 /** Lot P2 : le fantôme du premier tel qu'on le connaît (dans le niveau, et « Regarder le premier » à l'arrivée). Lot P4 : sans requête. */
 function showFirst(): void {

@@ -143,6 +143,8 @@ export interface Theme {
   /** Du plus lointain au plus proche. */
   parallax: readonly ParallaxLayer[];
   ambience: AmbienceId;
+  /** Thème clair seulement : la couleur du cerne posé autour du personnage et des repères (absent : un thème sombre, rien n'est cerné en plus). */
+  contour?: number;
 }
 
 const rect = (x: number, y: number, w: number, h: number, color: number): DecorPart => ({ shape: "rect", x, y, w, h, color });
@@ -257,18 +259,18 @@ const NEON_TILES: TileStyle = {
 const DESERT_TILES: TileStyle = {
   corner: "chanfrein",
   radius: 0.2,
-  face: 0x58341c,
-  fill: 0x452715,
-  deep: 0x2c180c,
-  rimTop: 0xe8c27a,
-  rimSide: 0x96673a,
-  rimBottom: 0x6e4326,
+  face: 0xa4622a,
+  fill: 0x8e5224,
+  deep: 0x8a5022,
+  rimTop: 0xfff0b8,
+  rimSide: 0x5e3414,
+  rimBottom: 0x4a2a10,
   trim: "sable",
-  trimA: 0xc4904a,
-  trimB: 0xf0d090,
+  trimA: 0xf0c068,
+  trimB: 0xfff4c8,
   pattern: "briques",
-  speck: 0x341d0f,
-  crack: 0x2c180c,
+  speck: 0x96582a,
+  crack: 0x5e3414,
   belt: BELT_STYLE,
   ice: ICE_STYLE,
 };
@@ -369,7 +371,9 @@ export const THEMES: Record<ThemeName, Theme> = {
   desert: {
     name: "desert",
     label: "désert",
-    palette: palette("désert", 0x1b1228, DESERT_TILES.face, 0xa89a62, 0x39c6ff, 0xf4efe2),
+    palette: palette("désert", 0xf2c98a, DESERT_TILES.face, 0xeecf86, 0x0d5fae, 0xf4efe2),
+    // Thème clair (lot JC2, choix de Nathan) : ce qui doit se lire est cerné de sombre, faute de contraste direct avec le sable.
+    contour: HAZARD_OUTLINE,
     tiles: DESERT_TILES,
     decor: [
       { id: "colonne-brisee", label: "colonne brisée", anchor: "dessus", weight: 3, parts: [rect(-0.14, 0, 0.28, 0.07, 0x8a6a44), rect(-0.09, 0.07, 0.18, 0.3, 0x9c7a50), rect(-0.09, 0.37, 0.1, 0.08, 0x9c7a50)] },
@@ -378,12 +382,12 @@ export const THEMES: Record<ThemeName, Theme> = {
       { id: "galets", label: "galets", anchor: "dessus", weight: 4, parts: [half(-0.14, 0, 0.11, 0xa88660), half(0.08, 0, 0.16, 0x8e6c46)] },
       { id: "glyphes", label: "glyphes gravés", anchor: "mur", weight: 3, parts: [rect(0.05, 0.2, 0.14, 0.05, 0x96704a), disc(0.12, 0.02, 0.06, 0x96704a), rect(0.05, -0.2, 0.05, 0.12, 0x96704a), rect(0.15, -0.2, 0.05, 0.12, 0x96704a)] },
       { id: "racine-seche", label: "herbe sèche", anchor: "mur", weight: 2, parts: [rect(0, -0.04, 0.18, 0.035, 0x7a6434), rect(0.1, -0.02, 0.035, 0.14, 0x7a6434), disc(0.17, 0, 0.035, 0x8a7440)] },
-      { id: "colonne", label: "colonne (fond)", anchor: "fond", weight: 3, parts: [rect(-0.3, 0, 0.6, 0.2, 0x3c2436), rect(-0.2, 0.2, 0.4, 2.4, 0x37213a), rect(-0.32, 2.6, 0.64, 0.24, 0x3c2436)] },
+      { id: "colonne", label: "colonne (fond)", anchor: "fond", weight: 3, parts: [rect(-0.3, 0, 0.6, 0.2, 0xceaa5e), rect(-0.2, 0.2, 0.4, 2.4, 0xc8a458), rect(-0.32, 2.6, 0.64, 0.24, 0xceaa5e)] },
     ],
     parallax: [
-      { kind: "lune", color: 0x54302e, accent: 0x54302e, factor: 0.05, horizon: -5, height: 3 },
-      { kind: "montagnes", color: 0x2b1a32, accent: 0x2e1c34, factor: 0.16, horizon: 0, height: 6 },
-      { kind: "collines", color: 0x301b2a, accent: 0x321c2b, factor: 0.34, horizon: 3, height: 3.5 },
+      { kind: "lune", color: 0xfff0c4, accent: 0xfff0c4, factor: 0.05, horizon: -5, height: 3 },
+      { kind: "montagnes", color: 0xe0a862, accent: 0xe8b672, factor: 0.16, horizon: 0, height: 6 },
+      { kind: "collines", color: 0xd89852, accent: 0xdca15c, factor: 0.34, horizon: 3, height: 3.5 },
     ],
     ambience: "desert",
   },

@@ -19,7 +19,12 @@ export interface OptionsPersonnage {
   /** Boîte de collision du personnage (tuiles). */
   largeur: number;
   hauteur: number;
+  /** Cerne sombre autour du corps et des pieds, pour les fonds clairs (absent : aucun maillage de plus). */
+  contour?: number;
 }
+
+/** Épaisseur du cerne du personnage (tuiles). */
+export const CERNE_PERSONNAGE = 0.08;
 
 export interface PosePersonnage {
   look: Look;
@@ -80,6 +85,23 @@ export function creerPersonnage(options: OptionsPersonnage): Personnage {
     feet.add(f);
   }
   groupe.add(feet);
+  // Le cerne passe derrière le corps (les pieds gardent leur place devant lui) ; `userData.cerne` : une tenue ne le reteinte pas.
+  const cernes: Mesh[] = [];
+  if (options.contour !== undefined) {
+    const mat = new MeshBasicMaterial({ color: options.contour });
+    const c = 2 * CERNE_PERSONNAGE;
+    const tour = new Mesh(new PlaneGeometry(PW + c, bodyH + c), mat);
+    tour.position.set(0, bodyH / 2, -0.004);
+    tour.userData.cerne = true;
+    torso.add(tour);
+    const geo = new PlaneGeometry(STEP.footW + c, STEP.footH + c);
+    for (let i = 0; i < 2; i++) {
+      const m = new Mesh(geo, mat);
+      m.userData.cerne = true;
+      cernes.push(m);
+      feet.add(m);
+    }
+  }
 
   return {
     groupe,
@@ -93,6 +115,7 @@ export function creerPersonnage(options: OptionsPersonnage): Personnage {
       torso.rotation.z = -look.lean;
       torso.scale.y = look.breath;
       for (let i = 0; i < 2; i++) footMeshes[i]!.position.set(look.feet[i * 2]!, look.feet[i * 2 + 1]! + STEP.footH / 2, 0.02);
+      for (let i = 0; i < cernes.length; i++) cernes[i]!.position.set(look.feet[i * 2]!, look.feet[i * 2 + 1]! + STEP.footH / 2, -0.006);
       eyes.scale.y = 1 - 0.88 * (pose.blink ?? 0);
       const lookX = look.eyeX;
       eyes.position.x = lookX * 0.07;

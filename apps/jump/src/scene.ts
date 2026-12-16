@@ -342,8 +342,13 @@ export function createScene(canvasParent: HTMLElement, level: Level, theme: Them
   const crumbleGeo = new PlaneGeometry(0.92, 0.92);
   const crackGeo = new PlaneGeometry(0.08, 0.62);
   const chipGeo = new PlaneGeometry(0.16, 0.16);
+  // Lot JC2 : un friable clair se perdrait dans le ciel d'un thème clair : un cerne derrière lui.
+  const contourGeo = theme.contour === undefined ? null : new PlaneGeometry(1.04, 1.04);
+  const contourMat = theme.contour === undefined ? null : new MeshBasicMaterial({ color: theme.contour });
+  const cerneFriable = contourGeo && contourMat ? () => Object.assign(new Mesh(contourGeo, contourMat), { renderOrder: -1 }) : null;
   const crumbles = level.crumbles.map((cell) => {
     const g = new Group();
+    if (cerneFriable) g.add(cerneFriable());
     g.add(new Mesh(crumbleGeo, crumbleMat));
     const crack1 = new Mesh(crackGeo, crackMat);
     crack1.rotation.z = 0.6;
@@ -422,8 +427,8 @@ export function createScene(canvasParent: HTMLElement, level: Level, theme: Them
   const finish = new Group();
   const glow = new Mesh(new PlaneGeometry(1, 1), new MeshBasicMaterial({ color: palette.finish, transparent: true, opacity: 0.25 }));
   glow.position.set(fx + 0.5, fy - 0.5, 0.01);
-  const ring = new LineLoop(new BufferGeometry().setFromPoints([new Vector3(fx, fy, 0.02), new Vector3(fx + 1, fy, 0.02), new Vector3(fx + 1, fy - 1, 0.02), new Vector3(fx, fy - 1, 0.02)]), new LineBasicMaterial({ color: palette.finish }));
-  const pole = new Mesh(new PlaneGeometry(0.1, 2.2), new MeshBasicMaterial({ color: palette.player }));
+  const ring = new LineLoop(new BufferGeometry().setFromPoints([new Vector3(fx, fy, 0.02), new Vector3(fx + 1, fy, 0.02), new Vector3(fx + 1, fy - 1, 0.02), new Vector3(fx, fy - 1, 0.02)]), new LineBasicMaterial({ color: theme.contour ?? palette.finish }));
+  const pole = new Mesh(new PlaneGeometry(0.1, 2.2), new MeshBasicMaterial({ color: theme.contour ?? palette.player }));
   pole.position.set(fx + 0.2, fy + 0.1, 0.05);
   const flag = new Group();
   flag.position.set(fx + 0.25, fy + 1.2, 0.06);
@@ -445,12 +450,14 @@ export function createScene(canvasParent: HTMLElement, level: Level, theme: Them
   // Lot 4 : un point se prend en franchissant sa colonne, à n'importe quelle hauteur ; il se dessine donc aussi comme une **porte discrète** :
   // une bande translucide sur toute la hauteur libre de sa colonne, et un trait pointillé sur le seuil (le bord gauche de la colonne, que le
   // centre du personnage doit passer).
-  const cpIdle = new MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.45 });
+  // Lot JC2 : sur un thème clair, les repères blancs ou jaunes (points de passage, mât d'arrivée) passent à la couleur du cerne.
+  const ink = theme.contour;
+  const cpIdle = new MeshBasicMaterial({ color: ink ?? 0xffffff, transparent: true, opacity: 0.45 });
   const cpOn = new MeshBasicMaterial({ color: palette.spring });
-  const cpPole = new MeshBasicMaterial({ color: palette.player, transparent: true, opacity: 0.8 });
-  const doorIdle = new MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.05, depthWrite: false });
+  const cpPole = new MeshBasicMaterial({ color: ink ?? palette.player, transparent: true, opacity: 0.8 });
+  const doorIdle = new MeshBasicMaterial({ color: ink ?? 0xffffff, transparent: true, opacity: 0.05, depthWrite: false });
   const doorOn = new MeshBasicMaterial({ color: palette.spring, transparent: true, opacity: 0.1, depthWrite: false });
-  const doorLine = new LineDashedMaterial({ color: 0xffffff, dashSize: 0.3, gapSize: 0.3, transparent: true, opacity: 0.35 });
+  const doorLine = new LineDashedMaterial({ color: ink ?? 0xffffff, dashSize: 0.3, gapSize: 0.3, transparent: true, opacity: 0.35 });
   const solidAt = (col: number, row: number) => row >= 0 && row < level.height && isSolidTile(level.tiles[row * level.width + col]!);
   const doors: Mesh[] = [];
   const checkpoints = level.checkpoints.map((cell) => {
@@ -488,7 +495,7 @@ export function createScene(canvasParent: HTMLElement, level: Level, theme: Them
 
   // ——— Personnage : un carré et deux yeux ; lot 8b : deux pieds sous le corps (corps + pieds remplissent exactement la boîte au repos) ———
   // Lot DA2 : dessiné par `@cdj/visuels/plateformes/three` ; `player` = bas-milieu de la boîte, posé ici.
-  const personnage = creerPersonnage({ couleur: palette.player, largeur: PW, hauteur: PH });
+  const personnage = creerPersonnage({ couleur: palette.player, largeur: PW, hauteur: PH, contour: theme.contour });
   const player = personnage.groupe;
   player.position.z = 0.2;
   world.add(player);

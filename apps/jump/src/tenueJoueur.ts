@@ -23,7 +23,7 @@ export function tenueDuJoueur(groupe: Object3D, couleurDeBase: number): TenueJou
   const pieds: MeshBasicMaterial[] = [];
   const yeux: Mesh[] = [];
   groupe.traverse((o) => {
-    if (!(o instanceof Mesh) || !(o.material instanceof MeshBasicMaterial)) return;
+    if (!(o instanceof Mesh) || !(o.material instanceof MeshBasicMaterial) || o.userData.cerne) return;
     const c = o.material.color.getHex();
     if (c === couleurDeBase) corps.push(o.material);
     else if (c === 0xffffff || c === 0x101820) yeux.push(o);

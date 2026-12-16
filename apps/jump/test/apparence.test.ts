@@ -2,11 +2,12 @@ import { describe, expect, it } from "vitest";
 import { AURORE, COULEURS_CORPS, LOOK_DEFAUT, OBJETS_A_GAGNER, objetLook } from "@cdj/jump-sim/src/look";
 import { contrastRatio, hueDistance, hueOf } from "../src/contrast";
 import { HAZARD, PLAYER, THEMES, THEME_NAMES, backdropColors, solidColors } from "../src/themes";
-import { Box3, Mesh } from "three";
+import { Box3, Mesh, MeshBasicMaterial } from "three";
 import { PLAYER_HEIGHT, PLAYER_WIDTH, UNITS_PER_TILE } from "@cdj/jump-sim";
 import { creerPersonnage } from "@cdj/visuels/plateformes/three";
 import { STEP, restLook } from "../src/look";
-import { piedsDe } from "../src/tenueJoueur";
+import { piedsDe, tenueDuJoueur } from "../src/tenueJoueur";
+import { lisible } from "./lisible";
 import { PERSO_REPOS, YEUX, corpsDuPerso, piedsDuPerso, type Forme } from "../src/apparence/course-lookDessin";
 import { debloques, ecrireGarde, equiper, etatLocal, lireGarde, marquerVus, noterChute, nouveaux, progresLocal, type HoteLook, type JourJoue } from "../src/apparence/course-lookDonnees";
 
@@ -25,12 +26,28 @@ describe("couleurs du corps (contraste)", () => {
     expect(Object.keys(COULEURS_CORPS)).toHaveLength(8);
     expect(COULEURS_CORPS[LOOK_DEFAUT.corps]).toBe(PLAYER);
   });
-  it("chaque couleur (et chaque teinte de l'Aurore) se lit à 3:1 sur chaque fond et chaque sol des six thèmes (le Désert compris, lot JC2)", () => {
+  it("chaque couleur (et chaque teinte de l'Aurore) se lit à 3:1 sur chaque fond et chaque sol des six thèmes (le Désert compris : par son cerne sur ce thème clair, lot JC2)", () => {
     expect([...THEME_NAMES]).toContain("desert");
     for (const n of THEME_NAMES) {
       const t = THEMES[n];
-      for (const [nom, c] of couleurs()) for (const x of [...backdropColors(t), ...solidColors(t)]) expect(contrastRatio(c, x), `${n} ${nom} sur ${x.toString(16)}`).toBeGreaterThanOrEqual(3);
+      for (const [nom, c] of couleurs()) for (const x of [...backdropColors(t), ...solidColors(t)]) expect(lisible(t, c, x), `${n} ${nom} sur ${x.toString(16)}`).toBe(true);
     }
+  });
+  it("lot JC2 : le cerne du Désert entoure le corps et les pieds, et la tenue ne le reteinte pas ; sans cerne demandé, aucun maillage de plus", () => {
+    const taille = { couleur: PLAYER, largeur: PLAYER_WIDTH / UNITS_PER_TILE, hauteur: PLAYER_HEIGHT / UNITS_PER_TILE };
+    const mailles = (p: ReturnType<typeof creerPersonnage>): Mesh[] => {
+      const out: Mesh[] = [];
+      p.groupe.traverse((o) => void (o instanceof Mesh && out.push(o)));
+      return out;
+    };
+    const nu = mailles(creerPersonnage(taille));
+    const cerne = creerPersonnage({ ...taille, contour: THEMES.desert.contour });
+    const cernes = mailles(cerne).filter((m) => m.userData.cerne);
+    expect(nu.filter((m) => m.userData.cerne)).toEqual([]);
+    expect(cernes).toHaveLength(3);
+    expect(mailles(cerne)).toHaveLength(nu.length + 3);
+    tenueDuJoueur(cerne.groupe, PLAYER).teinter(0xc3a0ff);
+    for (const m of cernes) expect((m.material as MeshBasicMaterial).color.getHex()).toBe(THEMES.desert.contour);
   });
   it("aucune couleur n'est rouge : loin de la teinte des dangers, ou peu saturée", () => {
     for (const [nom, c] of couleurs()) expect(hueDistance(c, HAZARD) >= 30 || hueOf(c).chroma < 0.3, `${nom} ${c.toString(16)}`).toBe(true);

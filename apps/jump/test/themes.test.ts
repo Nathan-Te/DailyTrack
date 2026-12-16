@@ -23,6 +23,8 @@ import { PALETTES, paletteForDay } from "../src/palette";
 import { PARALLAX_Z0, buildParallax, layerOffset, visibleLayers } from "../src/parallax";
 import { TILE_Z, TRIM_BUMP, buildTileArt, insideTiles } from "../src/tileArt";
 import { HAZARD, HAZARD_OUTLINE, PLAYER, THEMES, THEME_NAMES, backdropColors, fillsBelow, solidColors, themeByName, themeForDay, type Theme } from "../src/themes";
+import { FIRST_GHOST_COLOR_CLAIR, OWN_GHOST_COLOR_CLAIR } from "../src/firstGhost";
+import { lisible } from "./lisible";
 
 const ALL: Theme[] = THEME_NAMES.map((n) => THEMES[n]);
 const first = PREMIER_JOUR_JUMP;
@@ -93,13 +95,23 @@ describe("couleurs réservées et contrastes", () => {
 
   it("les dangers contrastent ≥ 3:1 avec tout fond possible (ciel, plans, tuiles) et leur cerne", () => {
     for (const t of ALL) {
-      for (const c of [...backdropColors(t), ...solidColors(t)]) expect(contrastRatio(HAZARD, c), `${t.name} ${c.toString(16)}`).toBeGreaterThanOrEqual(3);
+      for (const c of [...backdropColors(t), ...solidColors(t)]) expect(lisible(t, HAZARD, c), `${t.name} ${c.toString(16)}`).toBe(true);
     }
     expect(contrastRatio(HAZARD, HAZARD_OUTLINE)).toBeGreaterThanOrEqual(3);
   });
 
+  it("lot JC2 : un seul thème clair, le Désert, avec le cerne des dangers ; ailleurs la règle reste le contraste direct", () => {
+    expect(ALL.filter((t) => t.contour !== undefined).map((t) => t.name)).toEqual(["desert"]);
+    const d = THEMES.desert;
+    expect(d.contour).toBe(HAZARD_OUTLINE);
+    // Le cerne sert aussi d'encre (points de passage, mât et cercle d'arrivée) : il se lit sur chaque fond et chaque sol.
+    for (const c of [...backdropColors(d), d.tiles.face, d.tiles.fill, d.tiles.deep, d.tiles.speck]) expect(contrastRatio(d.contour!, c), c.toString(16)).toBeGreaterThanOrEqual(3);
+    // Le ressort et les fantômes n'ont pas de cerne : foncés, ils se détachent du ciel.
+    for (const c of [d.palette.spring, OWN_GHOST_COLOR_CLAIR, FIRST_GHOST_COLOR_CLAIR]) expect(contrastRatio(c, d.palette.background), c.toString(16)).toBeGreaterThanOrEqual(3);
+  });
+
   it("le personnage contraste ≥ 3:1 avec le fond (ciel et plans) et avec les tuiles", () => {
-    for (const t of ALL) for (const c of [...backdropColors(t), ...solidColors(t)]) expect(contrastRatio(PLAYER, c), `${t.name} ${c.toString(16)}`).toBeGreaterThanOrEqual(3);
+    for (const t of ALL) for (const c of [...backdropColors(t), ...solidColors(t)]) expect(lisible(t, PLAYER, c), `${t.name} ${c.toString(16)}`).toBe(true);
   });
 
   it("les friables se distinguent des pleins (≥ 2,5:1) et ne ressemblent ni à un danger ni au personnage", () => {
@@ -121,13 +133,14 @@ describe("couleurs réservées et contrastes", () => {
     }
   });
 
-  it("les plans du fond restent sombres et peu contrastés avec le ciel (≤ 1,6:1) ; leur plein se distingue des tuiles (≥ 1,45:1)", () => {
+  it("les plans du fond restent du côté du ciel et peu contrastés avec le ciel (≤ 1,6:1) ; leur plein se distingue des tuiles (≥ 1,45:1)", () => {
     for (const t of ALL) {
       for (const c of backdropColors(t)) expect(contrastRatio(c, t.palette.background), `${t.name} ${c.toString(16)}`).toBeLessThanOrEqual(1.6);
-      // Le plein d'un plan couvre le bas de l'écran (là où l'on tombe) : jamais de la valeur des tuiles, toujours plus sombre qu'elles.
+      // Le plein d'un plan couvre le bas de l'écran (là où l'on tombe) : jamais de la valeur des tuiles, toujours du côté du ciel (plus sombre qu'elles, plus clair sur un thème clair).
       for (const l of t.parallax.filter((x) => fillsBelow(x.kind))) {
         expect(contrastRatio(t.tiles.face, l.color), `${t.name} ${l.kind}`).toBeGreaterThanOrEqual(1.45);
-        expect(luminance(l.color)).toBeLessThan(luminance(t.tiles.face));
+        if (t.contour === undefined) expect(luminance(l.color)).toBeLessThan(luminance(t.tiles.face));
+        else expect(luminance(l.color)).toBeGreaterThan(luminance(t.tiles.face));
       }
       expect(contrastRatio(t.tiles.face, t.palette.background), t.name).toBeGreaterThanOrEqual(1.6);
     }
@@ -146,9 +159,10 @@ describe("surfaces : tapis roulants et glace (lot 11)", () => {
     for (const t of ALL) {
       const { belt, ice } = t.tiles;
       for (const c of [belt.base, belt.rail, ice.base, ice.sheen]) {
-        expect(contrastRatio(HAZARD, c), `${t.name} danger ${c.toString(16)}`).toBeGreaterThanOrEqual(3);
-        expect(contrastRatio(PLAYER, c), `${t.name} personnage ${c.toString(16)}`).toBeGreaterThanOrEqual(3);
-        for (const b of backdropColors(t)) expect(contrastRatio(c, b), `${t.name} fond ${c.toString(16)} ${b.toString(16)}`).toBeLessThanOrEqual(2.4);
+        expect(lisible(t, HAZARD, c), `${t.name} danger ${c.toString(16)}`).toBe(true);
+        expect(lisible(t, PLAYER, c), `${t.name} personnage ${c.toString(16)}`).toBe(true);
+        // Sur un thème clair, une bande sombre tranche avec le ciel : c'est voulu.
+        if (t.contour === undefined) for (const b of backdropColors(t)) expect(contrastRatio(c, b), `${t.name} fond ${c.toString(16)} ${b.toString(16)}`).toBeLessThanOrEqual(2.4);
       }
       // Les couleurs de surface sont comptées parmi les pleins (les seuils des dangers et du personnage les couvrent aussi).
       for (const c of [belt.base, belt.rail, ice.base, ice.sheen]) expect(solidColors(t)).toContain(c);
@@ -161,10 +175,11 @@ describe("surfaces : tapis roulants et glace (lot 11)", () => {
       expect(contrastRatio(belt.chevron, belt.base), t.name).toBeGreaterThanOrEqual(4.5);
       expect(contrastRatio(belt.chevron, t.tiles.face), t.name).toBeGreaterThanOrEqual(3);
       expect(contrastRatio(belt.chevron, t.tiles.fill), t.name).toBeGreaterThanOrEqual(3);
-      expect(contrastRatio(belt.chevron, t.palette.background), t.name).toBeGreaterThanOrEqual(3);
+      // Sur un thème clair, les chevrons clairs se lisent sur leur bande, et c'est la bande qui se détache du ciel.
+      expect(contrastRatio(t.contour === undefined ? belt.chevron : belt.base, t.palette.background), t.name).toBeGreaterThanOrEqual(3);
       expect(contrastRatio(belt.base, t.tiles.face), t.name).toBeGreaterThanOrEqual(1.5);
       expect(luminance(belt.base)).toBeLessThan(luminance(t.tiles.face));
-      for (const c of backdropColors(t)) expect(contrastRatio(belt.chevron, c), `${t.name} ${c.toString(16)}`).toBeGreaterThanOrEqual(3);
+      for (const c of backdropColors(t)) expect(contrastRatio(t.contour === undefined ? belt.chevron : belt.base, c), `${t.name} ${c.toString(16)}`).toBeGreaterThanOrEqual(3);
     }
   });
 
@@ -175,7 +190,7 @@ describe("surfaces : tapis roulants et glace (lot 11)", () => {
         expect(contrastRatio(c, ice.base), `${t.name} ${c.toString(16)}`).toBeGreaterThanOrEqual(4.5);
         expect(contrastRatio(c, ice.sheen), `${t.name} ${c.toString(16)}`).toBeGreaterThanOrEqual(4.5);
         expect(contrastRatio(c, t.tiles.face), `${t.name} ${c.toString(16)}`).toBeGreaterThanOrEqual(3);
-        for (const b of backdropColors(t)) expect(contrastRatio(c, b), `${t.name} ${c.toString(16)}`).toBeGreaterThanOrEqual(3);
+        for (const b of backdropColors(t)) expect(contrastRatio(t.contour === undefined ? c : ice.base, b), `${t.name} ${c.toString(16)}`).toBeGreaterThanOrEqual(3);
       }
       expect(contrastRatio(ice.base, t.tiles.face), t.name).toBeGreaterThanOrEqual(1.3);
       expect(luminance(ice.base)).toBeLessThan(luminance(t.tiles.face));

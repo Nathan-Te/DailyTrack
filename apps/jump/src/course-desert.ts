@@ -1,4 +1,4 @@
-import { AdditiveBlending, BufferGeometry, Float32BufferAttribute, Group, LineBasicMaterial, LineLoop, Mesh, MeshBasicMaterial, Vector3 } from "three";
+import { BufferGeometry, Float32BufferAttribute, Group, LineBasicMaterial, LineLoop, Mesh, MeshBasicMaterial, Vector3 } from "three";
 import { ATTEMPT_DEAD, DART_COUNT, DART_SIZE, PLAYER_HEIGHT, PLAYER_WIDTH, TILE_QUICKSAND, UNITS_PER_TILE, sectionClock, statueDartAges, whirlBox, type AttemptState, type Level } from "@cdj/jump-sim";
 import { Art } from "./artKit";
 import { cannonQ, warnAt } from "./cannon";
@@ -21,9 +21,9 @@ const Z_SINK = 0.25;
 // Un ocre orangé, franchement à part du grès des blocs, où le jaune du personnage se lit encore (3:1) : des vagues claires et une surface bosselée disent que ce sol n'est pas de la pierre.
 const SAND = { top: 0x9c6620, deep: 0x5a3610, ripple: 0xf0c878, mound: 0x9c6620 };
 const STONE = { face: 0xc9a472, rim: 0x4a2e18, shade: 0x8a6a44, mouth: 0x2a180c };
-const WIND = 0xfbe9bd;
+const WIND = 0x7a4318;
 /** L'annonce d'une statue : une lueur neutre et croissante, jamais rouge. */
-const GLOW = 0xfff6e0;
+const GLOW = HAZARD;
 /** Les bandes d'un tourbillon et leur vitesse de montée (tuiles par seconde). */
 const BANDS_PER_TILE = 1;
 const BAND_SPEED = 2.4;
@@ -172,7 +172,7 @@ export function createDesertArt(world: Group, level: Level, hitbox = false): Des
     const face = new Mesh(statueGeometry, solid);
     face.position.set(c.col + 0.5, -(c.row + 0.5), Z_STATUE);
     if (c.dir === "g") face.scale.x = -1;
-    const mat = new MeshBasicMaterial({ color: GLOW, transparent: true, depthWrite: false, blending: AdditiveBlending, opacity: 0 });
+    const mat = new MeshBasicMaterial({ color: GLOW, transparent: true, depthWrite: false, opacity: 0 });
     const glow = new Mesh(glowGeometry, mat);
     glow.position.set(c.col + 0.5 + (c.dir === "d" ? 0.46 : -0.46), -(c.row + 0.5), Z_GLOW);
     glow.visible = false;
