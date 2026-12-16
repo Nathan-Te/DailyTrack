@@ -105,6 +105,14 @@ describe(`les pièces du Garage de Du Jour (${TEST_DB})`, () => {
     expect(r.body).toMatchObject({ enregistre: false, pieces: { flammes: "bleue", jantes: "argent" } });
   });
 
+  it("TCG11c — peinture, finition, livrée, kit, jantes : les pièces offertes passent, celles à gagner retombent sur le départ, les valeurs inconnues aussi", async () => {
+    const { t, id } = await joueur(8120);
+    const envoi = { peinture: "cobalt", finition: "mat", deuxTons: "toit", couleur2: "or", livree: "flammes", teinte1: "jaune", teinte2: "violet", numero: 72, numeroZone: "portieres", numeroTaille: "grand", police: "pochoir", roue: "branches", janteFini: "chrome", aileron: "gt", lame: "lame", jupes: "jupes", capot: "prises", echappement: "quad", stickerT: "couronne", autocollantTaille: "enorme" };
+    const r = await equiper(t, id, envoi);
+    expect(r.body.pieces).toEqual({ ...PIECES_PAR_DEFAUT, peinture: "cobalt", finition: "mat", deuxTons: "toit", livree: "flammes", teinte1: "jaune", numero: 72, numeroZone: "portieres", numeroTaille: "grand", roue: "branches", aileron: "gt" });
+    expect((await lire(t, id)).body.choix.pieces).toEqual(r.body.pieces);
+  });
+
   it("la campagne donne des pièces sur Du Jour (l'une ou l'autre règle suffit) ; l'union n'en retire aucune", async () => {
     const { t, id } = await joueur(8107);
     expect((await equiper(t, id, { trainee: "ruban" })).body.pieces.trainee, "ni série, ni coupe 4").toBe("aucune");

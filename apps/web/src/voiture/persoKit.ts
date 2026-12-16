@@ -117,7 +117,7 @@ function jupes(p: Pieces, c: Contexte, plan: PlanVoiture) {
 /** Deux prises d'air sur le capot, ouvertes vers l'avant. */
 function prises(p: Pieces, c: Contexte, plan: PlanVoiture) {
   const { m } = c;
-  const zc = (piedPareBrise(plan) + plan.cadre.z[1]) / 2 - 0.08;
+  const zc = (piedPareBrise(plan) + plan.cadre.z[1]) / 2 - 0.04; // pas plus près de la vue capot (le roadster)
   for (const s of [-1, 1]) {
     const y = hauteur(p, s * 0.34, zc, 0.7) - 0.015;
     extruder(p, [[zc - 0.3, y], [zc + 0.16, y - 0.01], [zc + 0.16, y + 0.062], [zc - 0.02, y + 0.064]], ...cote(s, 0.24, 0.45), m.peinture);
