@@ -127,9 +127,9 @@ interface CdjDebug {
     /** Lot 41 : le Garage, une fois chargé (sinon `null`) : la voiture regardée, les voitures débloquées, hors connexion, la réponse du serveur. */
     garage: { regardee: string; debloquees: string[]; horsLigne: boolean; statut: unknown } | null;
     /** Lot TCG11b : les pièces équipées en vigueur (`null` : le parcours sans pièces) et leur rendu (flammes, plaque, traînée) est-il chargé ? */
-    pieces: { flammes: string; plaque: string; trainee: string; jantes: string; klaxon: string; stickerP: string; stickerM: string; numero: number | null } | null;
+    pieces: { flammes: string; plaque: string; trainee: string; jantes: string; klaxon: string; stickerP: string; stickerM: string; numero: number | null; finition: string; deuxTons: string; livree: string; numeroZone: string; numeroTaille: string; aileron: string; roue: string } | null;
     /** Lot TCG11b : l'aperçu d'une pièce pas encore gagnée (Garage) ; `null` : aucun. */
-    piecesEssai: { flammes: string; plaque: string; trainee: string; jantes: string; klaxon: string; stickerP: string; stickerM: string; numero: number | null } | null;
+    piecesEssai: { flammes: string; plaque: string; trainee: string; jantes: string; klaxon: string; stickerP: string; stickerM: string; numero: number | null; finition: string; deuxTons: string; livree: string; numeroZone: string; numeroTaille: string; aileron: string; roue: string } | null;
     piecesChargees: boolean;
     /** Le fantôme du record est-il dessiné (dernière image) ? */
     fantome: boolean;

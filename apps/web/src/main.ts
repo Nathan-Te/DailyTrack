@@ -505,7 +505,6 @@ const envoyerChoixAuServeur = (): Promise<void> => import("./voiture/synchro").t
 const hotePieces = PIECES_ACTIVES ? { relire: relirePieces, apres: () => { relirePieces(); garage.relire(); void envoyerChoixAuServeur(); }, voir: (cle: string) => void ouvrirGarage(cle) } : undefined;
 /** Lot TCG11c : la voiture se regarde (Garage, arrivée) : matériaux soignés. */
 const voitureSoignee = () => PIECES_ACTIVES && !salon && (garageOuvert() || phase === "finished");
-let persoEnv: typeof import("./voiture/persoEnv") | null | undefined;
 const garage = new VoitureEnJeu({
   pieces: () => (salon ? null : (piecesEssai ?? piecesCourantes)), // lot TCG11b : au Salon, ta voiture n'a pas de pièces (ni plaque : le pseudo n'est jamais montré ; lot PE1 pour la suite)
   pseudo: () => online.name ?? "",
@@ -2835,11 +2834,7 @@ function frame(now: number) {
   effects.update({ dt: elapsed, x, y, z, yaw, tel, braking: wheelPose.braking, boost: car.boost > 0, turbo: car.turbo > 0, racing: phase !== "countdown" });
   // Lot TCG11b : flammes du turbo, traînée (rien sans pièces ; jamais pendant le décompte).
   // Au Garage, la course est figée (`elapsed` = 0) mais les flammes du bouton « Turbo » doivent vivre : le temps réel de l'image.
-  if (piecesCourantes) garage.animerPieces(garageOuvert() ? Math.min(frameMs, 100) / 1000 : elapsed, { vitesse: phase === "countdown" ? 0 : carSpeed(car), boost: car.boost > 0, turbo: car.turbo > 0, echelle: (window.innerHeight * renderer.getPixelRatio()) / (2 * Math.tan((camera.fov * Math.PI) / 360)) });
-  if (voitureSoignee() && !/^P[23]$/.test(reconstructeur.palier())) {
-    if (persoEnv) persoEnv.refletsSurVoiture(renderer, carMesh, scenePalette);
-    else if (persoEnv === undefined) ((persoEnv = null), void import("./voiture/persoEnv").then((m) => (persoEnv = m), () => (persoEnv = undefined)));
-  }
+  if (piecesCourantes) garage.animerPieces(garageOuvert() ? Math.min(frameMs, 100) / 1000 : elapsed, { vitesse: phase === "countdown" ? 0 : carSpeed(car), boost: car.boost > 0, turbo: car.turbo > 0, echelle: (window.innerHeight * renderer.getPixelRatio()) / (2 * Math.tan((camera.fov * Math.PI) / 360)), reflets: voitureSoignee() && [renderer, scenePalette, reconstructeur.palier()] });
   sensations?.frame(elapsed, x, z, race ? track?.gates[race.nextGate] : undefined, car.turbo > 0, phase === "racing" && !homeOpen);
   // Lot TCG2 : le bord de route vivant lit la voiture (position, au sol ou non) et son dosage ; lecture seule, un objet réutilisé.
   etatBord.x = x;

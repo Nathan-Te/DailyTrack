@@ -6,7 +6,7 @@
 // simulation (mêmes `CarParams`, même boîte, mêmes points de contact pour toutes les voitures).
 import type { PiecesEquipees } from "@cdj/sim";
 import type { CarModel } from "../carMesh";
-import type { PiecesEnJeu } from "./piecesEnJeu";
+import type { EtatAnimation, PiecesEnJeu } from "./piecesEnJeu";
 import { VOITURE_DEFAUT, ficheVoiture } from "./catalogue";
 import type { ChoixVoiture } from "./choix";
 import { PALETTE } from "./livree";
@@ -192,7 +192,7 @@ export class VoitureEnJeu {
   }
 
   /** À chaque image (le jeu l'appelle avec l'état de la voiture) : anime les flammes et la traînée. Sans pièces, ne fait rien. */
-  animerPieces(dt: number, etat: { vitesse: number; boost: boolean; turbo: boolean; echelle: number }): void {
+  animerPieces(dt: number, etat: Omit<EtatAnimation, "force">): void {
     // Au Garage, « Turbo » montre aussi la traînée : la voiture à l'arrêt est vue comme en roulant.
     this.pieces?.animer(dt, { ...etat, vitesse: this.turboForce ? Math.max(etat.vitesse, 15) : etat.vitesse, force: this.turboForce });
   }
@@ -210,7 +210,7 @@ export class VoitureEnJeu {
   private construire(plan: PlanVoiture, c: ChoixVoiture, palier: PalierVoiture, materiaux?: FabriqueMateriaux, retouche?: (v: Voiture) => void, pieces: PiecesEquipees | null = null): Voiture {
     this.stats.construites++;
     const couleur = this.couleurDe(c, pieces);
-    const v = construireVoiture(plan, { palier, couleur, numero: this.numeroPeint, motif: c.motif, teinteMotif: c.teinteMotif, materiaux, ...(pieces && this.pieces?.habiller(pieces, couleur, PALETTE[c.couleur]?.id ?? PALETTE[0]!.id)) });
+    const v = construireVoiture(plan, { palier, couleur, numero: this.numeroPeint, motif: c.motif, teinteMotif: c.teinteMotif, materiaux, ...(pieces && this.pieces?.habiller(pieces, couleur, c.couleur)) });
     v.nuit(this.nuitPeinte);
     retouche?.(v);
     return v;

@@ -1,6 +1,6 @@
 // Lot TCG11c — **l'extension du nuanceur de la livrée** : finitions (mat, métallisé, nacré, satiné chromé), deux tons, douze grandes livrées qui couvrent la caisse, grands numéros (trois
 // polices, trois tailles, quatre emplacements) et grands autocollants, liseré de lisibilité. Tout est calculé par pixel en coordonnées de la voiture, comme la livrée (`nuanceurLivree.ts`) :
-// bords nets à toute distance. Le texte est branché dans le nuanceur de la caisse aux marqueurs `_PERSO_COULEUR_` et `_PERSO_DECOR_` ; **sans extension, le nuanceur est celui d'avant**.
+// bords nets à toute distance. Le texte est branché dans le nuanceur de la caisse par `greffer`, aux marqueurs `//PERSO_C` et `//PERSO_D` ; **sans extension, le nuanceur est celui d'avant**.
 // Chargé à la demande (avec les pièces). Rendu seul : rien ici ne touche à la simulation.
 import { CanvasTexture, Color, DataTexture, LinearFilter, LinearMipmapLinearFilter, RedFormat, SRGBColorSpace, UnsignedByteType, Vector2, Vector3, Vector4, type Texture } from "three";
 import { atlasChiffres, champDeDistance, ECART } from "./nuanceurLivree";
@@ -11,12 +11,10 @@ export interface ExtensionLivree {
   cle: string;
   defines: Record<string, string>;
   uniforms: Record<string, { value: unknown }>;
-  pars: string;
-  couleur: string;
-  decor: string;
-  matiere: string;
-  vernis: string;
-  emission: string;
+  /** Greffe le texte de la personnalisation dans le nuanceur de fragment déjà composé (rien de ce texte dans le premier chargement). */
+  greffer(fragment: string): string;
+  /** Libère ce que l'extension a créé (la bande des grands autocollants). */
+  liberer(): void;
 }
 
 /** Une zone (capot, toit, aileron) : centre en z, hauteur minimale, demi-longueur, demi-largeur ; `null` : absente (rien n'est dessiné). */
@@ -416,6 +414,16 @@ if (vLivree > 0.5 && vLivree < 1.5) {
 const zone = (z: Zone) => new Vector4(...(z ?? [0, 99, 0, 0]));
 
 /** L'extension pour ces réglages (uniformes neufs à chaque voiture). */
+/** Les points de greffe : avant `main` (déclarations), les deux marqueurs de la livrée, après l'émission, la matière et le vernis (ces deux derniers : matériaux PBR seulement). */
+const greffer = (f: string): string =>
+  f
+    .replace("void main() {", (m) => `#ifdef USE_LIVREE\n${PARS}\n#endif\n${m}`)
+    .replace("//PERSO_C", () => COULEUR)
+    .replace("//PERSO_D", () => DECOR)
+    .replace("#include <emissivemap_fragment>", (m) => m + EMISSION)
+    .replace("metalnessFactor = vPbr.y;", (m) => m + MATIERE)
+    .replace("material.clearcoat *= vPbr.z;\n#endif", (m) => m + VERNIS);
+
 export function extensionLivree(r: ReglagesNuanceur): ExtensionLivree {
   const a = r.autocollants;
   const defines: Record<string, string> = {
@@ -458,11 +466,7 @@ export function extensionLivree(r: ReglagesNuanceur): ExtensionLivree {
       uPStSA: { value: a?.tailles[4] ?? 1 },
       uPStk: { value: a?.bande ?? null },
     },
-    pars: PARS,
-    couleur: COULEUR,
-    decor: DECOR,
-    matiere: MATIERE,
-    vernis: VERNIS,
-    emission: EMISSION,
+    greffer,
+    liberer: () => r.autocollants?.bande.dispose(),
   };
 }

@@ -76,8 +76,10 @@ export function habillage(o: OptionsHabillage): Habillage | undefined {
     kit: (pieces, plan, c) => {
       aile = poserKit(pieces, plan, c, p, compat(plan));
     },
-    ...(forme ? { jante: { branches: forme.branches, dessiner: forme.dessin } } : {}),
-    ...(finiJante ? { finiJante } : {}),
+    roue: (r) => {
+      if (finiJante) r.metal = { ...r.metal, ...finiJante };
+      if (forme) Object.assign(r, { branches: forme.branches, dessiner: forme.dessin });
+    },
     ...(peint
       ? {
           nuanceur: (plan, pieces, palier) => {

@@ -56,9 +56,8 @@ export interface Habillage {
   sans?(plan: PlanVoiture): NonNullable<Contexte["sans"]>;
   /** La géométrie ajoutée à la caisse, après les pièces du plan (dans le même maillage). */
   kit?(p: Pieces, plan: PlanVoiture, c: Contexte): void;
-  /** La forme des jantes, à la place du dessin du modèle, et leur finition. */
-  jante?: { branches: number; dessiner: NonNullable<PlanRoue["dessiner"]> };
-  finiJante?: { rugosite: number; metal: number };
+  /** Les roues : la forme des jantes à la place du dessin du modèle, et leur finition. */
+  roue?(r: PlanRoue): void;
   /** L'extension du nuanceur de la caisse (finition, deux tons, grandes livrées, numéro, autocollants). */
   nuanceur?(plan: PlanVoiture, caisse: Pieces, palier: PalierVoiture): ExtensionLivree;
 }
@@ -267,8 +266,7 @@ export function construireVoiture(plan: PlanVoiture, o: OptionsVoiture): Voiture
   const angle: AngleRoues = { value: 0 };
   const plRoue: PlanRoue = { ...mat.roueFinis(), ...plan.roue, rayon: WHEEL_RADIUS, largeur: 0.3, segments: palier === 1 ? 12 : 30 };
   if (o.jantes) plRoue.metal = { ...plRoue.metal, couleur: srgb(o.jantes.hex), rugosite: o.jantes.rugosite, metal: o.jantes.metal };
-  if (o.habillage?.finiJante) plRoue.metal = { ...plRoue.metal, ...o.habillage.finiJante };
-  if (o.habillage?.jante) Object.assign(plRoue, o.habillage.jante);
+  o.habillage?.roue?.(plRoue);
   if (mat.lisse > 0) for (const k of ["pneu", "flanc", "metal"] as const) plRoue[k] = { ...plRoue[k], lisse: true };
   const geoRoue = (cote: number) => {
     const q = new Pieces();
@@ -324,7 +322,7 @@ export function construireVoiture(plan: PlanVoiture, o: OptionsVoiture): Voiture
     dispose() {
       for (const g of [corps.geometry, feuxGeo, roues2[0]!.geo, roues2[1]!.geo]) g.dispose();
       for (const x of [caisseMat, feuxMat, roueMat, roueOmbre, feuxMesh.customDepthMaterial!]) x.dispose();
-      (livree.extension?.uniforms.uPStk?.value as Texture | null | undefined)?.dispose();
+      livree.extension?.liberer();
     },
   };
 }

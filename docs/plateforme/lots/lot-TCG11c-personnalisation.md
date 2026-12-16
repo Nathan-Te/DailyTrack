@@ -37,7 +37,7 @@ Profil téléphone (844 × 390 @2, processeur ×4), Chromium en rendu **logiciel
 Offert dès la première minute : 14 couleurs, mat, les trois deux tons, les livrées flammes, damier, dégradé et rallye, l'aileron GT, les jantes à branches. **Rien n'est reverrouillé.**
 
 ## Décisions pour Nathan
-1. **Budget à valider** : `track.pieces` passe de 17 à **33 Ko** (29,7 Ko mesurés, à la demande ; `main` : 15,0). Détail dans `budgets.md`. Le premier chargement ne grossit que de 0,4 Ko.
+1. **Budget à valider** : `track.pieces` passe de 17 à **33 Ko** (30,9 Ko mesurés, à la demande ; `main` : 15,0). Détail dans `budgets.md`. Le premier chargement ne grossit que de 0,4 Ko et passe juste (161 975 o pour 162 000 : le prochain lot qui y ajoute du code devra en retirer ou relever).
 2. **Arrivée au niveau 1** : la voiture est reconstruite avec la peinture à deux couches au passage de la ligne ; un à-coup est possible sur un petit téléphone (non mesuré).
 3. Les couleurs à liseré restent offertes ou gagnables comme les autres ; le liseré ne s'enlève pas.
 4. Chez les autres joueurs (Salon, fantômes) : toujours la voiture, la couleur et le motif (lot PE1).

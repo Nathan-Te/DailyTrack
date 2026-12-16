@@ -1,15 +1,28 @@
 // Lot TCG11b — **les pièces sur la voiture du jeu** (le pilote de `VoitureEnJeu`, chargé à la demande dès qu'une pièce est montrée) : jantes, autocollants (uniformes du nuancier de
 // livrée) et accessoires (flammes, traînée, plaque posées sur la voiture qu'on voit). Tout ce que `enJeu.ts` (premier chargement) n'a pas à porter : il ne garde qu'un chargement
 // et trois appels. `piecesAspect.ts` dit à quoi ressemble chaque pièce, `accessoires.ts` les dessine.
-import type { PiecesEquipees } from "@cdj/sim";
+import type { PaletteName, PiecesEquipees } from "@cdj/sim";
+import type { Object3D, WebGLRenderer } from "three";
 import { creerAccessoires, type Accessoires } from "./accessoires";
+import { PALETTE } from "./livree";
 import type { OptionsVoiture, Voiture } from "./modele";
+import { refletsSurVoiture } from "./persoEnv";
 import { cleHabillage, habillage, peintureDe } from "./persoHabillage";
 import { bandeAutocollants, dessinerAutocollant, jantesFini, rangAutocollant } from "./piecesAspect";
 
 export interface EffetsPermis {
   traine: boolean;
   actif: boolean;
+}
+
+/** L'état de la voiture à chaque image ; `reflets` : la voiture se regarde sans que la scène lui donne des reflets (lot TCG11c). */
+export interface EtatAnimation {
+  vitesse: number;
+  boost: boolean;
+  turbo: boolean;
+  echelle: number;
+  force: boolean;
+  reflets?: false | [WebGLRenderer, PaletteName, string];
 }
 
 export class PiecesEnJeu {
@@ -25,8 +38,8 @@ export class PiecesEnJeu {
   couleur = peintureDe;
 
   /** Ce que les pièces ajoutent à la construction : la couleur des jantes, le kit, la forme des jantes, le nuanceur. */
-  habiller(p: PiecesEquipees, couleur: number, idCouleur: string): Pick<OptionsVoiture, "jantes" | "habillage"> {
-    const id = p.peinture === "voiture" ? idCouleur : p.peinture;
+  habiller(p: PiecesEquipees, couleur: number, rang: number): Pick<OptionsVoiture, "jantes" | "habillage"> {
+    const id = p.peinture === "voiture" ? (PALETTE[rang] ?? PALETTE[0]!).id : p.peinture;
     return { jantes: jantesFini(p.jantes, couleur), habillage: habillage({ pieces: p, couleur, idCouleur: id, dessiner: dessinerAutocollant }) };
   }
 
@@ -62,7 +75,9 @@ export class PiecesEnJeu {
     }
   }
 
-  animer(dt: number, etat: { vitesse: number; boost: boolean; turbo: boolean; echelle: number; force: boolean }) {
+  animer(dt: number, etat: EtatAnimation) {
     this.accessoires.frame(dt, etat);
+    /* Aux niveaux 2 et 3, la scène donne déjà ses reflets à la voiture. */
+    if (etat.reflets && this.sur && !/^P[23]$/.test(etat.reflets[2])) refletsSurVoiture(etat.reflets[0], this.sur as Object3D, etat.reflets[1]);
   }
 }
