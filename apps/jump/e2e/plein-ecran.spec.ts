@@ -5,6 +5,7 @@ import { jumpThemeForDay } from "@cdj/jump-sim";
 import { verifierAccueilTelephone, verifierFocusTactile } from "./accueilTelephone";
 import { FIXED_NOW, TODAY, shiftDate } from "./clock";
 import { boxes, expectCentreLibre, expectNoOverlap, SURIMPRESSIONS } from "./layout";
+import { generatedDay } from "./jours";
 import { hasWebGL } from "./phone";
 
 // Lot G1 (charte rév. 12) : le fantôme reste en vue, comme le plein écran — un bouton de 44 px juste après lui, qui passe au fantôme suivant (Aucun compris).
@@ -123,7 +124,7 @@ for (const viewport of [
 ]) {
   test(`accueil ${viewport.width}×${viewport.height}, thème Glace : le plein écran est dans la barre des jeux, à côté de la date ; il bascule ; l'étiquette est complète, Discord et Ko-fi ne la recouvrent pas, aucun anneau au toucher`, async ({ browser }) => {
     const context = await telephone(browser, viewport);
-    const depart = parseDay(TODAY)! + 30; // au-delà des niveaux déjà figés : leur thème est celui de leur version, pas celui du sac d'aujourd'hui
+    const depart = parseDay(generatedDay())!; // au-delà des niveaux déjà figés (leur thème est celui de leur version, pas celui du sac) et d'un jour du générateur en vigueur (lot JC1)
     const glace = [...Array(30).keys()].map((d) => depart + d).find((jour) => jumpThemeForDay(jour) === "glace")!;
     await shiftDate(context, Date.now() + (Date.parse(`${formatDay(glace)}T12:00:00Z`) - FIXED_NOW)); // « aujourd'hui » est un jour Glace (s'ajoute au décalage de `telephone`)
     await noterLesVerrous(context);

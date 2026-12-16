@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { FIXED_NOW, atInstant } from "./clock";
 import { JUMP_GENERATOR_VERSION } from "@cdj/jump-sim";
-import { dayId } from "./jours";
+import { dayId, generatedDay } from "./jours";
 
 // Lot 9 — les thèmes visuels : chaque thème s'affiche sans erreur, en portrait et en paysage ; `?theme=` impose le thème ; les effets réduits
 // allègent le décor et la parallaxe, le mouvement réduit la fige. Lot 11 : le thème est une donnée du générateur — un thème **forcé** (différent
@@ -9,7 +9,7 @@ import { dayId } from "./jours";
 // Captures du README : `CAPTURES=1 npx playwright test themes --project=chromium` (dans `apps/jump`) → `docs/jump/lots/img/lot-9-<thème>.png`.
 
 const THEMES = ["foret", "usine", "glace", "nuit", "neon"] as const;
-const DATE = "2026-10-20";
+const DATE = generatedDay(); // lot JC1 : un jour du générateur en vigueur (un thème imposé sur un jour d'avant la bascule ne se génère plus)
 /** Version du générateur des niveaux du jour (identifiants `…-g<N>`), lue dans la référence de `jump-sim`. */
 
 interface ThemeView {

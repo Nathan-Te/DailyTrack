@@ -1,3 +1,4 @@
+import "./calendrier";
 import { describe, expect, it } from "vitest";
 import {
   DEFAULT_JUMP_PARAMS,

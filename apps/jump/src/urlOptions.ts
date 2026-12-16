@@ -28,6 +28,12 @@ export const URL_OPTIONS: readonly UrlOption[] = [
     values: SCENARIOS,
   },
   {
+    name: "bac",
+    description:
+      "Lot JC1 : `?bac=canons` enchaîne les onze morceaux à canons et à ennemis (étiquettes `canon` et `ennemi`), du plus simple au plus retors (exigences mesurées de 1 à 5), jouable de bout en bout avec ses points de passage : de quoi essayer les boulets (avertissement, tir, vol), les patrouilleurs (sens de marche, écrasement) et leurs peaux dans chaque thème (`&theme=usine`, `glace`, `nuit`, `neon`, `foret`). Ni classement ni niveau du jour : aucun temps n'est envoyé. Avec `debug` : `__jump.bac`, `__jump.cannons`.",
+    values: ["canons"],
+  },
+  {
     name: "seed",
     description:
       "Le niveau du jour d'une date (AAAA-MM-JJ) : `?seed=2026-10-20`. Une date passée se joue en archive. Sur le site publié, une date future est refusée (le niveau d'aujourd'hui s'ouvre, « Ce niveau n'est pas encore sorti ») ; sur un aperçu de branche ou en local, toutes les dates sont ouvertes. Une date illisible ouvre le niveau du jour.",
@@ -183,7 +189,9 @@ export const URL_OPTIONS: readonly UrlOption[] = [
 export interface UrlChoices {
   /** Un niveau écrit à la main (`?scenario=`), ou null : le niveau du jour. */
   scenario: Scenario | null;
-  /** Le niveau du jour (lot 5) : ni `scenario`, ni morceau, ni galerie. */
+  /** Lot JC1 : le bac d'essai à ouvrir (`?bac=canons`), null sinon. */
+  bac: "canons" | null;
+  /** Le niveau du jour (lot 5) : ni `scenario`, ni morceau, ni galerie, ni bac. */
   daily: boolean;
   /** `?seed=AAAA-MM-JJ` lu (numéro de jour), null s'il est absent ou illisible. */
   seed: number | null;
@@ -258,11 +266,14 @@ export function readUrlOptions(search: string, restricted = false): UrlChoices {
   const semaine = restricted ? null : parseDay(params.get("semaine") ?? "");
   const gallery = semaine === null && (params.has("modules") || (params.has("module") && mod === null));
   const chosen = scenario === null ? null : (SCENARIOS as readonly string[]).includes(scenario) ? (scenario as Scenario) : "essai";
-  const daily = chosen === null && mod === null && !gallery && semaine === null;
+  // Lot JC1 : le bac d'essai des canons ; un scénario, un morceau, la galerie ou l'outil de la variété, s'ils sont demandés, l'emportent.
+  const bac = params.get("bac") === "canons" && chosen === null && mod === null && !gallery && semaine === null ? "canons" : null;
+  const daily = chosen === null && mod === null && !gallery && semaine === null && bac === null;
   const g = params.get("ghost");
   const ghost = g === "off" || g === "best" || g === "first" ? g : null;
   return {
     scenario: chosen,
+    bac,
     daily,
     seed: daily ? parseDay(params.get("seed") ?? "") : null,
     solution: !restricted && daily && params.has("solution"),

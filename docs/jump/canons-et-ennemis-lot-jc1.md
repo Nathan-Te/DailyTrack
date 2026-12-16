@@ -37,3 +37,27 @@ Onze morceaux, tous sans thème (« dans tous les thèmes », chacun a son habil
 
 ## Carnage et API
 `apps/api/src/jumpLives.ts` compte une case par cause de la simulation (`DEATH_NAMES.length`) : boulet et ennemi comptent, et le laser (cause 6), absent de l'ancienne table de six cases, aussi.
+
+## Le côté jeu (`apps/jump`) : rendu, sons, Carnage, `?bac=canons`
+
+Règles de `apps/jump` pour les canons, les boulets et les patrouilleurs de la simulation v15. Les règles de la simulation (format, constantes, écrasement, générateur g27, bascule) sont dans [docs/jump/canons-et-ennemis-lot-jc1.md](canons-et-ennemis-lot-jc1.md) ; ici, ce que le jeu en fait. Le renvoi est dans [`apps/jump/CLAUDE.md`](../../apps/jump/CLAUDE.md).
+
+### Les fichiers
+- `src/cannon.ts` — **logique pure, sans Three.js** : position dans le cycle (`cannonQ`), annonce (`warnAt`, `cannonLook` : `warn` 0 puis montée stricte, **1 au dernier pas avant le tir, 0 au tir**), éclair (`CANNON_FLASH_TICKS`), recul du tube, centre d'un boulet (`ballCenter` : celui de `ballBox` pour un âge entier), âges dessinés entre deux pas (`drawnAges`), volume d'écoute (`cannonVolume`), sens et démarche d'un patrouilleur, écrasement (`squashShape`).
+- `src/cannonSkins.ts` — les peaux : `CANNON_SKINS` et `ENEMY_SKINS` sont des `Record<ThemeName, …>` : **ajouter un thème (le Désert) fait échouer la compilation tant qu'il n'a pas sa peau** (bois, fonte, givre, lune, néon ; coccinelle, robot, givre, ombre, cube). Les dessinateurs `Art` (`buildCannonBaseArt`, `buildBarrelArt`, `buildBallArt`, `buildEnemyArt`…) n'utilisent que les kits existants (aucune ressource extérieure, aucun style en ligne). Pièces écrites de l'avant vers l'arrière (z décroissant) : le carnage estompe à 35 % sans que rien transparaisse.
+- `src/cannonArt.ts` — `createCannonArt` : le canon (platine, tube qui recule, lueur à la bouche), une réserve de boulets par canon, les patrouilleurs ; `update` lit l'état de la simulation (jamais l'inverse) et expose `stats` (relues par `__jump.cannons`). `?hitbox` dessine les boîtes de la simulation.
+- `src/events.ts` — trois événements : `canonAmorce` (au pas où la position du cycle devient `cycle − CANNON_WARN_TICKS`), `canonTir` (au pas où elle passe à 0), `ennemiEcrase` (`enemies[i]` de 0 à 1 ; `boost` = saut tenu) ; causes de mort `boulet` et `ennemi`. **La liste `EVENT_KINDS` compte 35 noms** (deux tests le disent). Un canon à plus de `CANNON_SIGHT` (26 tuiles) du personnage ne produit rien ; son volume baisse jusqu'à `CANNON_EAR` (14 tuiles).
+- `src/audioLogic.ts`, `src/feel.ts` — sons (Web Audio synthétisé, jamais `<audio>`) et particules ; **jamais de secousse** pour l'amorce, le tir ni l'écrasement (règle du lot 14) ; la mort par boulet ou par ennemi garde celle de toute mort. Dans un carnage les canons du héros sont deux fois plus bas.
+
+### Règles
+- **Le rouge dit le danger** : le boulet et le corps des ennemis sont `HAZARD` (cerne `HAZARD_OUTLINE`) dans tous les thèmes ; **l'annonce est neutre** (lueur blanche, jamais rouge, jamais jaune : le jaune est celui du personnage). Le rythme se lit sans le son (lueur et recul du tube) ; avec « moins d'effets » les particules baissent, pas l'annonce.
+- **Le dessin ne décide de rien** : avertissement, éclair et boulets dessinés sont des fonctions pures de l'état de la simulation (tests au pas près dans `test/canons.test.ts` et `e2e/canons.spec.ts`).
+- **Carnage** : les morts par boulet et par ennemi passent par `causeName` (`DEATH_NAMES` de la simulation) et sont comptées comme les autres ; l'interface du carnage n'affiche pas de légende de causes (rien à compléter).
+- **Un écrasé disparaît jusqu'au prochain essai** : il s'aplatit `SQUASH_SECONDS` (0,22 s) puis disparaît ; sans animation (réglage « moins d'effets »), tout de suite.
+
+### `?bac=canons` — l'adresse d'essai
+Enchaîne les onze morceaux à canons et à ennemis (`BAC_CANONS`, `src/modulesInfo.ts`), **du plus simple au plus retors** : chaque morceau dans la variante dont l'exigence mesurée (1 à 5) ne baisse jamais (canon-sol 1, canon-gouttiere 1, ennemi-pont v1 2, canon-ennemi-ilot 2, ennemi-promenade 3, canon-barrage v1 3, canon-pluie v1 4, ennemi-ilots v3 4, canon-couloir v3 4, canon-fosses v3 5, canon-croises v3 5). `assemble` puis `withSingleClock` en version courante : une seule horloge, phase 0 par section, un point de passage entre deux morceaux. **Jamais de classement ni de niveau du jour** : aucun temps n'est envoyé. Le thème est celui de `?theme=` (sinon celui du jour). Déclaré dans `urlOptions.ts` et dans la page d'outils (cible « Canons et ennemis », raccourci du même nom). Un test vérifie que ce sont exactement les morceaux étiquetés `canon` ou `ennemi` : un morceau de plus s'y ajoute (ou le test le dit). Avec `?debug` : `__jump.bac` et `__jump.cannons` (dessin et simulation côte à côte, liste des canons).
+
+### Tests
+- `test/canons.test.ts` (logique pure, événements, sons, particules, peaux, dessin dans la scène, bac) ; `e2e/canons.spec.ts` (Essentiel : le bac, l'avertissement et les boulets dessinés aux pas de la simulation, les patrouilleurs, dans les deux sens).
+- **`test/calendrier.ts`** : depuis la bascule g27, les jours d'avant elle ne se génèrent plus avec le code courant ; les tests du jeu qui génèrent à froid des dates passées l'importent en première ligne (même procédé que `packages/jump-sim/test/calendrier.ts`).

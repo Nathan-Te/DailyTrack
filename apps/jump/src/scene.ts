@@ -57,6 +57,7 @@ import { createMushroomArt, type MushroomStats } from "./mushroomArt";
 import { createPressArt, type PressStats } from "./pressArt";
 import { createStalactiteArt, type StalactiteStats } from "./stalactiteArt";
 import { createLaserArt, type LaserStats } from "./laserArt";
+import { createCannonArt, type CannonStats } from "./cannonArt";
 import { createBridgeArt, type BridgeStats } from "./bridgeArt";
 import { SLOW_DEBUG, SLOW_MARK, slowMarkQuads, type SlowDebugPath } from "./slowRoute";
 
@@ -181,6 +182,10 @@ export interface JumpScene {
   readonly stalactites: StalactiteStats | null;
   /** Lot 25 : les lasers à la dernière image (rayon allumé, annonce, opacités, barres : position, vitesse, lueur) ; null : le niveau n'en a pas. */
   readonly lasers: LaserStats | null;
+  /** Lot JC1 : les canons, boulets et patrouilleurs à la dernière image (avertissement, éclair, recul, boulets dessinés, ennemis : position, sens, aplatissement, opacité) ; null : le niveau n'en a pas. */
+  readonly cannons: CannonStats | null;
+  /** Lot JC1 : un patrouilleur vient d'être écrasé (indice dans `Level.patrollers`) : il s'aplatit puis disparaît jusqu'à la reprise. Aucune secousse de caméra. */
+  stompEnemy(index: number): void;
   /** Lot 26 : les ponts à interrupteur à la dernière image (tuiles allumées ou pointillées, jauges, plaques d'interrupteur, opacité) ; null : le niveau n'en a pas. */
   readonly bridges: BridgeStats | null;
   /** Lot 23 : un champignon vient de rebondir (indice dans `Level.mushrooms`, rebond renforcé ?) : il s'écrase puis revient. Aucune secousse de caméra. */
@@ -434,6 +439,8 @@ export function createScene(canvasParent: HTMLElement, level: Level, theme: Them
   const stalactiteArt = createStalactiteArt(world, level, { hazard: palette.hazard });
   // ——— Lot 25 : lasers (rayon rouge à cœur clair, visée neutre 0,5 s avant l'allumage, émetteurs du néon, barres coulissantes et leur trajet ; estompés dans le carnage) ———
   const laserArt = createLaserArt(world, level, { hazard: palette.hazard });
+  // ——— Lot JC1 : canons (tube qui se charge, lueur de la bouche), boulets, patrouilleurs ; une peau par thème (`cannonSkins.ts`) ; estompés dans le carnage ———
+  const cannonArt = createCannonArt(world, level, theme.name, !!options.hitbox);
   // ——— Lot 26 : ponts à interrupteur (contour pointillé éteint, face lumineuse allumée qui se vide en jauge avant de s'éteindre, plaque qui s'enfonce ; allumés et estompés dans le carnage) ———
   const bridgeArt = createBridgeArt(world, level);
 
@@ -703,8 +710,14 @@ export function createScene(canvasParent: HTMLElement, level: Level, theme: Them
     get lasers() {
       return laserArt ? laserArt.stats : null;
     },
+    get cannons() {
+      return cannonArt ? cannonArt.stats : null;
+    },
     get bridges() {
       return bridgeArt ? bridgeArt.stats : null;
+    },
+    stompEnemy(index) {
+      cannonArt?.squash(index, lastClock);
     },
     bounceMushroom(index, boost) {
       mushroomArt?.bounce(index, boost, lastClock);
@@ -793,6 +806,8 @@ export function createScene(canvasParent: HTMLElement, level: Level, theme: Them
       stalactiteArt?.update(prev, state, alpha, fade, clock);
       // Lot 25 : lasers (horloge de la simulation ; estompés dans le carnage comme les autres éléments à horloge).
       laserArt?.update(prev, state, alpha, fade);
+      // Lot JC1 : canons, boulets et patrouilleurs (horloge de la simulation ; estompés dans le carnage).
+      cannonArt?.update(prev, state, alpha, fade, clock, animate);
       // Lot 26 : ponts à interrupteur (état de la simulation ; allumés et estompés dans le carnage).
       bridgeArt?.update(state, fade, clock, animate);
       // Lot 12 : blocs clignotants et alternés.

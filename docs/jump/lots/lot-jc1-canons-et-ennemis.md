@@ -1,0 +1,51 @@
+# Lot JC1 (Jump) — Des canons et des ennemis
+
+Simulation **v15**, générateur **g27**, bascule du calendrier au **18/12/2026**. Règles : `docs/jump/canons-et-ennemis-lot-jc1.md`, `packages/jump-sim/CLAUDE.md` et `apps/jump/CLAUDE.md` (sections « Canons et ennemis »).
+
+## Pour les joueurs
+- [Jump] Des canons et des ennemis à écraser apparaissent dans les niveaux. // Cannons and stompable enemies now show up in levels.
+
+## Scénario pour Nathan (2 clics)
+1. Sur le lien d'aperçu de la PR : **`/jump/?bac=canons`** (+ `&theme=usine|glace|nuit|neon|foret` pour voir chaque habillage).
+   Onze morceaux enchaînés, du plus simple au plus retors : esquiver les boulets (éclat et recul du tube avant le tir), écraser un patrouilleur, mourir de côté contre un autre (Carnage : cause « boulet » / « ennemi »).
+2. Puis un jour de la nouvelle version : à partir du **18/12** (`/jump/`).
+
+## Les 11 morceaux (exigence mesurée : mini–maxi des 4 variantes ; attente = pire phase ; jours = sur les 365 jours g27 depuis le 18/12)
+| morceau | étiquettes | exigence | attente | jours |
+|---|---|---|---|---|
+| canon-gouttiere | canon | 1 | 2,3 s | 20 |
+| canon-sol | canon | 1 | 4,8 s | 5 |
+| ennemi-pont | ennemi, précision | 1–2 | 2,3 s | 24 |
+| canon-ennemi-ilot | canon, ennemi, précision | 1–2 | 6,6 s | 19 |
+| ennemi-promenade | ennemi | 1–3 | 4,4 s | 28 |
+| canon-barrage | canon, ennemi, précision | 1–3 | 4,4 s | 24 |
+| canon-pluie | canon | 1–4 | 4,8 s | 28 |
+| ennemi-ilots | ennemi | 2–4 | 4,4 s | 34 |
+| canon-couloir | canon, précision | 1–4 | 2,0 s | 35 |
+| canon-fosses | canon, précision | 1–5 | 3,1 s | 21 |
+| canon-croises | canon, précision | 2–5 | 4,8 s | 28 |
+
+Les 4 variantes de chaque morceau sont prouvées jouables par le solveur (aucune dans `PHASE_REFUSED`, 8 phases essayées). `canon-barrage` v3 est une voie fermée.
+
+## Part des jours qui en contiennent (365 jours g27 depuis le 18/12)
+**180 jours sur 365 (49 %)** ont au moins un morceau à canon ou à ennemi ; 146 (40 %) un canon, 114 (31 %) un patrouilleur ; 266 morceaux au total. Par thème (jours / avec) : nuit 73/44, néon 73/38, glace 73/33, usine 73/34, forêt 73/31. `CANNON_DAY_PERMILLE` 500, au plus 2 morceaux par jour.
+
+## Captures
+![canon et son avertissement](img/lot-jc1-a-canon-avertissement.png) ![boulets en vol](img/lot-jc1-b-boulet-couloir.png)
+![patrouilleur écrasé](img/lot-jc1-c-ennemi-ecrase.png) ![mort de côté contre un patrouilleur](img/lot-jc1-d-mort-contre-ennemi.png)
+
+## Vérifié
+- Références v3 à v14, jours figés et rediffusions **inchangés** (un jour g26 se génère à l'identique par la version 14) ; nouvelles références v15 (jour du 19/12 : un néon avec `ennemi-ilots` et `canon-ennemi-ilot`, morts par ennemi, aucune mort par boulet dans les essais fictifs).
+- `packages/core`, `packages/jump-sim`, `apps/jump` : 111 fichiers de tests verts ; `typecheck`, `fiches`, `traductions`, `consignes` à jour ; budget Jump 394 549 o sur 402 Ko.
+- Mesures (120 jours) : 0 secours, auteur 28–32 s, course à vide max 1,98 s ; variété sur 365 jours : 0 secours, W = 4 tenu. Sur 1 095 jours, 3 secours contre 4 en g26 (sel `CANNON_SALT` choisi parmi 12 pour cela).
+- e2e Chromium des specs Jump listés (dont le nouveau `canons.spec.ts`).
+
+## Non vérifié / à trancher par Nathan
+- **Zone partagée (à décider)** : la bascule g27 casse des tests d'`apps/api` qui servent des jours passés. Corrigés ici, **hors des zones de Jump** (le job `zones` le dit) : `apps/api/test/calendrier.ts` + son import dans `helpers.ts`, `niveauxFil.test.ts` (dates en décembre ; l'assertion « sans la déclaration, un autre niveau » n'est plus observable pour un jour g27), `jumpJourServiImmuable.test.ts` (dans la zone : compare maintenant aux niveaux g26 de la version 14). Commit à part : à garder en renvoyant la PR à la plateforme, ou à reprendre dans un lot de plateforme.
+- **Trois « bancs de réponses » restent rouges** (`bancJump`, `bancTrack`, `bancTower`) : leurs références contiennent les seuils de médailles de jours d'octobre générés en g26 (`/api/portail/jour`). Deux issues : régénérer (`UPDATE_BANC=1`, différence voulue : seuils de Jump seuls) ou servir les jours figés du dépôt dans `makeApi`, comme la production. Je n'ai pas régénéré.
+- `chargement.spec.ts:161` (« le fichier figé n'arrive pas ») suppose un jour figé du générateur en vigueur : il n'y en a pas avant la bascule ; il passera quand un jour g27 sera figé.
+- **Bascule `2026-12-18` à décaler** si la mise en production a lieu après le 17/12 (« Mettre en production » refuse une bascule à aujourd'hui ou avant). Jusque-là, les jours du 15 au 17/12 n'ont pas de fichier figé : l'aperçu reste sur « Préparation du niveau… » pour ces jours.
+- `npm audit --omit=dev` : 1 avis `ws` (sévérité haute) apparu dans le registre, aucune dépendance ajoutée par ce lot.
+- Firefox, WebKit et quelques specs hors liste (variété, voie lente…) non lancés.
+- **Fin de lot demandée : `npm run tableau` n'existe pas** (absent de `package.json`) et **Jump n'a pas de passation** : le générateur (`nouveau-jeu --passation`) produit un modèle de jeu du kit (graine « à écrire », `variante.ts`, identité « à choisir ») qui ne convient pas à Jump ; je ne l'ai pas versé.
+- Choix proposés : les cinq thèmes ont canons et ennemis (peaux : bois, fonte, givre, lune, néon ; coccinelle, robot, givre, ombre, cube ; le Désert devra compléter les `Record<ThemeName,…>`) ; rouge réservé au danger, annonce neutre ; aucune secousse.

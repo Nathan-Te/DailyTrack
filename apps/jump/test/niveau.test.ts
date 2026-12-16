@@ -1,3 +1,4 @@
+import "./calendrier";
 import { daysFromCivil } from "@cdj/core";
 import { JUMP_GENERATOR_VERSION, JUMP_SIM_VERSION, JUMP_THEME_NAMES, dailyLevel, dailyLevelId, jumpThemeForDay, replayAttempt } from "@cdj/jump-sim";
 import { describe, expect, it } from "vitest";

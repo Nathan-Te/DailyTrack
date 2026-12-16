@@ -1,3 +1,4 @@
+import "./calendrier";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { daysFromCivil } from "@cdj/core";

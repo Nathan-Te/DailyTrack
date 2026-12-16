@@ -4,7 +4,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { verifierAccueilTelephone, verifierFocusTactile } from "./accueilTelephone";
 import { FIXED_NOW, PUBLISHED, TODAY, atInstant, servePublished, shiftDate } from "./clock";
 import { Fingers, hasWebGL } from "./phone";
-import { dayId } from "./jours";
+import { dayId, generatedDay } from "./jours";
 
 // Lot 5 : le niveau du jour. Horloge maîtrisée par décalage de `Date` (`clock.ts`, jamais `page.clock.install`) ; tout résultat qui dépend
 // du nombre de pas se lit en pas à pas (`manual` + `advance`).
@@ -230,7 +230,7 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 360, height: 640 }
     try {
       await shiftDate(context, FIXED_NOW);
       await context.addInitScript(() => localStorage.setItem("jump:aide", "1")); // « Comment jouer » ne s'ouvre pas tout seul
-      const depart = parseDay(TODAY)! + 30; // au-delà des niveaux déjà figés : leur thème est celui de leur version, pas celui du sac d'aujourd'hui
+      const depart = parseDay(generatedDay())!; // au-delà des niveaux déjà figés (leur thème est celui de leur version, pas celui du sac) et d'un jour du générateur en vigueur (lot JC1)
       const glace = [...Array(30).keys()].map((d) => depart + d).find((jour) => jumpThemeForDay(jour) === "glace")!;
       await shiftDate(context, Date.now() + (Date.parse(`${formatDay(glace)}T12:00:00Z`) - FIXED_NOW)); // « aujourd'hui » est un jour Glace (s'ajoute au décalage précédent)
       const page = await context.newPage();

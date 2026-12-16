@@ -5,11 +5,11 @@ import { MODULE_INDEX } from "./moduleIndex";
 // simulation : ce ne sont que les paramètres d'adresse que le jeu connaît déjà (`urlOptions.ts`, seul lecteur de l'adresse ; un test relit chaque adresse construite ici avec
 // `readUrlOptions`). Le module n'importe ni `urlOptions.ts` ni `themes.ts` (la palette de chaque thème) : la page d'outils ne tire pas le jeu avec elle.
 
-/** Ce que la page ouvre : le niveau du jour, un niveau écrit à la main (`?scenario=`), un morceau, la galerie des morceaux ou l'outil de la variété. */
-export type Cible = "jour" | "essai" | "dangers" | "bac-a-sable" | "vent" | "morceau" | "galerie" | "semaine";
+/** Ce que la page ouvre : le niveau du jour, un niveau écrit à la main (`?scenario=`), un morceau, la galerie des morceaux, le bac des canons (lot JC1) ou l'outil de la variété. */
+export type Cible = "jour" | "essai" | "dangers" | "bac-a-sable" | "vent" | "morceau" | "galerie" | "bac-canons" | "semaine";
 /** Les niveaux écrits à la main (`SCENARIOS` de `urlOptions.ts` : un test vérifie que ce sont les mêmes). */
 export const SCENARIOS_ADMIN = ["essai", "dangers", "bac-a-sable", "vent"] as const;
-export const CIBLES: readonly Cible[] = ["jour", "essai", "dangers", "bac-a-sable", "vent", "morceau", "galerie", "semaine"];
+export const CIBLES: readonly Cible[] = ["jour", "essai", "dangers", "bac-a-sable", "vent", "morceau", "galerie", "bac-canons", "semaine"];
 
 /** Le nom de chaque thème (le jeu lit `theme.<code>` de son catalogue ; la page d'outils, en français seulement, a le sien : un test vérifie la liste). */
 export const NOMS_THEMES: Readonly<Record<JumpThemeName, string>> = { foret: "Forêt", usine: "Usine", glace: "Glace", nuit: "Nuit", neon: "Néon" };
@@ -122,6 +122,8 @@ export function buildQuery(s: Readonly<AdminJumpState>, c: ContexteAdmin): strin
     if (s.variante !== "" && Number(s.variante) > 0 && Number(s.variante) < n) p.set("variante", String(Number(s.variante)));
     if (s.entree === "elan") p.set("entree", "elan");
     if (s.solution && !c.restreint) p.set("solution", "");
+  } else if (cible === "bac-canons") {
+    p.set("bac", "canons"); // lot JC1 : les onze morceaux à canons et à ennemis, de bout en bout
   } else if (cible !== "jour") {
     p.set("scenario", cible);
   } else {
@@ -208,6 +210,7 @@ export const PRESETS: { label: string; hint: string; state: Partial<AdminJumpSta
   { label: "Dangers un à un", hint: "la galerie : chaque danger seul (?scenario=dangers)", state: { cible: "dangers" } },
   { label: "Courants d'air", hint: "la galerie du vent dans le thème forêt (?scenario=vent&debug&hitbox)", state: { cible: "vent", hitbox: true } },
   { label: "Galerie des morceaux", hint: "intention, étiquettes, exigence et durée de chaque variante (?modules)", state: { cible: "galerie" } },
+  { label: "Canons et ennemis", hint: "les onze morceaux à canons et à ennemis, du plus simple au plus retors (?bac=canons)", state: { cible: "bac-canons" } },
   { label: "Niveau du jour, outils de test", hint: "le niveau du jour avec window.__jump (?debug)", state: { debug: true } },
   { label: "Classement de démonstration", hint: "des joueurs fictifs sur 14 jours, rien n'est envoyé (?api=demo)", state: { api: "demo" } },
   { label: "Archives de démonstration", hint: "l'accueil ouvert sur la liste des archives (?api=demo&archives)", state: { api: "demo", archives: true } },
