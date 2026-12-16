@@ -23,7 +23,6 @@ import { PALETTES, paletteForDay } from "../src/palette";
 import { PARALLAX_Z0, buildParallax, layerOffset, visibleLayers } from "../src/parallax";
 import { TILE_Z, TRIM_BUMP, buildTileArt, insideTiles } from "../src/tileArt";
 import { HAZARD, HAZARD_OUTLINE, PLAYER, THEMES, THEME_NAMES, backdropColors, fillsBelow, solidColors, themeByName, themeForDay, type Theme } from "../src/themes";
-import { FIRST_GHOST_COLOR_CLAIR, OWN_GHOST_COLOR_CLAIR } from "../src/firstGhost";
 import { lisible } from "./lisible";
 
 const ALL: Theme[] = THEME_NAMES.map((n) => THEMES[n]);
@@ -106,8 +105,8 @@ describe("couleurs réservées et contrastes", () => {
     expect(d.contour).toBe(HAZARD_OUTLINE);
     // Le cerne sert aussi d'encre (points de passage, mât et cercle d'arrivée) : il se lit sur chaque fond et chaque sol.
     for (const c of [...backdropColors(d), d.tiles.face, d.tiles.fill, d.tiles.deep, d.tiles.speck]) expect(contrastRatio(d.contour!, c), c.toString(16)).toBeGreaterThanOrEqual(3);
-    // Le ressort et les fantômes n'ont pas de cerne : foncés, ils se détachent du ciel.
-    for (const c of [d.palette.spring, OWN_GHOST_COLOR_CLAIR, FIRST_GHOST_COLOR_CLAIR]) expect(contrastRatio(c, d.palette.background), c.toString(16)).toBeGreaterThanOrEqual(3);
+    // Le ressort n'a pas de cerne : foncé, il se détache du ciel. Les fantômes (sans cerne non plus) sont jugés sur chaque fond par `fantomes.test.ts`.
+    for (const c of [d.palette.spring]) expect(contrastRatio(c, d.palette.background), c.toString(16)).toBeGreaterThanOrEqual(3);
   });
 
   it("le personnage contraste ≥ 3:1 avec le fond (ciel et plans) et avec les tuiles", () => {

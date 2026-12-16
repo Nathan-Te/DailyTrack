@@ -32,7 +32,7 @@ Mesuré (générateur g28) : sur 120 jours dès la bascule, 20 jours de Désert 
 
 ## Le thème
 Plein jour couleur sable (choix de Nathan), grès à briques, dunes, grand soleil, ambiance « vent de sable », musique « Caravane » (générée par le code).
-Sur ce seul thème clair, Jumpy et les repères sont cernés de sombre, et la lisibilité se juge au plein **ou** au cerne (3:1). Les tests des blocs clignotants, des lasers et du vent (absents du Désert, gardé par un test) restent sur les cinq thèmes sombres.
+Sur ce seul thème clair, Jumpy et les repères sont cernés de sombre, et la lisibilité se juge au plein **ou** au cerne (3:1). Deux autres règles changent pour lui seul : les plans du fond sont plus clairs que les tuiles (et non plus sombres), et l'écart du tapis et de la glace avec le ciel se mesure sur leur bande sombre (la limite de 2,4 ne vaut que pour les thèmes sombres). Les contrastes des blocs clignotants et alternés, des lasers et du vent ne jugent que les cinq thèmes sombres : aucun niveau de Désert généré n'en contient (gardé par un test) ; seul l'aperçu développeur `?module=…&theme=desert` peut en rhabiller un sur fond clair.
 
 ## Captures
 | Sables | Tourbillon |
@@ -42,12 +42,12 @@ Sur ce seul thème clair, Jumpy et les repères sont cernés de sombre, et la li
 | Dards | Scorpion |
 
 ## À trancher par Nathan
-- **Budget** : `jump.jsCss` dépasse 406 Ko d'environ 5 Ko (CI « Budgets » et « Kit de bout en bout » rouges). Rien à sortir du premier chargement pour cette taille (14 morceaux, simulation, thème) ; relèvement proposé à 414 Ko, **non fait**.
+- **Budget** : `jump.jsCss` fait 411,46 Ko pour 406 (+7,86 Ko, 5,46 de trop) ; CI « Budgets » et « Kit de bout en bout » rouges. Simulation et catalogue (≈ 4,5 Ko) restent forcément au premier chargement ; ce qui pourrait partir côté jeu (≈ 1,9 Ko) ne suffit pas, et n'a pas été tenté. Relèvement proposé à 414 Ko, **non fait**.
 - **Mise en production** : la production est encore en g26 (étiquette du 05/12). Publiés ensemble, JC1 et JC2 font figer les 18, 19 et 20/12 en g26 (canons à partir du 21) ; publier JC1 seul avant le 18/12 les fait commencer le 18. Après le 20/12, décaler la bascule.
 - **Jours du 18 au 20/12 non figés** (décision de Nathan) : sans mise en production d'ici là, les contrôles qui jouent « aujourd'hui » seront rouges ces trois jours.
 
 ## Aussi changé (zone de plateforme)
-`packages/visuels` (thème, cerne optionnel du personnage), `packages/ui` (une réplique), `musique/`, les deux pages de mentions (crédit), références des bancs de l'API (thème et seuils de Jump seulement), outil des vignettes (mondes lus du registre ; `--morceaux=` pour la relecture). Vidéo CrazyGames : un thème sans jour figé passé est sauté. Correctif : `desert-gue` a une seconde borne (trois de ses variantes étaient refusées).
+`packages/visuels` (thème, cerne optionnel du personnage), `packages/ui` (une réplique), `musique/`, les deux pages de mentions (crédit), références des bancs de l'API (thème et seuils de Jump seulement), deux tests de l'API (`niveauxFil` : jours décalés après la bascule et vrai calendrier ; `smokeMortsJump`), outil de variété, outil des vignettes (mondes lus du registre ; `--morceaux=` pour la relecture). Vidéo CrazyGames : un thème sans jour figé passé est sauté. Correctif : `desert-gue` a une seconde borne (trois de ses variantes étaient refusées).
 
 ## Vérifié / non vérifié
-Tests de `jump-sim`, de Jump et navigateur en local (Windows) ; les échecs restants se reproduisent sur `main`. Non vérifié : téléphone réel, écoute de la musique et des sons, jouabilité ressentie. La campagne et son 6ᵉ monde restent à la relecture (le compositeur ne tire pas encore les morceaux du Désert).
+CI de la PR ; en local (Windows), les échecs restants se reproduisent sur `main`, et `npm run verifier` n'a pas été lancé tel quel (suites Vitest et navigateur lancées à part). Non vérifié : téléphone réel, écoute de la musique et des sons, jouabilité ressentie. La campagne et son 6ᵉ monde restent à la relecture (le compositeur ne tire pas encore les morceaux du Désert).
