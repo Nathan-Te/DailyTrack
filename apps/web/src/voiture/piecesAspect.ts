@@ -34,6 +34,9 @@ export const FLAMMES: Readonly<Record<string, { coeur: number; bord: number } | 
   rose: { coeur: 0xffe8f4, bord: 0xff4fa8 },
   blanche: { coeur: 0xffffff, bord: 0xbcd8ff },
   arc: null,
+  doree: { coeur: 0xfffbe0, bord: 0xd9a514 },
+  cyan: { coeur: 0xeafffd, bord: 0x10d8c8 },
+  lime: { coeur: 0xfbffe0, bord: 0xa6e61e },
 };
 
 /** Les plaques : fond, encre, liseré (damier : deux tons). */
@@ -46,7 +49,7 @@ export const PLAQUES: Readonly<Record<string, { fond: [number, number] | number;
 
 // --- Les autocollants -----------------------------------------------------------------------------------------------------------------------
 
-/** Les dix autocollants dans l'ordre du catalogue (le rang est celui de la bande, `uStickers`). */
+/** Les autocollants dans l'ordre du catalogue (le rang est celui de la bande, `uStickers`). */
 export const AUTOCOLLANTS: readonly string[] = PIECES.sticker.slice(1);
 export const rangAutocollant = (id: string): number => AUTOCOLLANTS.indexOf(id);
 
@@ -184,6 +187,128 @@ const DESSINS: Readonly<Record<string, Dessin>> = {
     x.arc(18, 28, 1.5, 0, Math.PI * 2);
     x.fill();
   },
+  coeur: (x) => {
+    x.beginPath();
+    x.moveTo(32, 56);
+    x.bezierCurveTo(2, 36, 4, 8, 19, 8);
+    x.bezierCurveTo(27, 8, 31, 14, 32, 20);
+    x.bezierCurveTo(33, 14, 37, 8, 45, 8);
+    x.bezierCurveTo(60, 8, 62, 36, 32, 56);
+    x.closePath();
+    x.fillStyle = "#e8233f";
+    x.fill();
+    x.stroke();
+  },
+  crane: (x) => {
+    x.beginPath();
+    x.arc(32, 27, 22, 0.8 * Math.PI, 0.2 * Math.PI);
+    x.lineTo(44, 56);
+    x.lineTo(20, 56);
+    x.closePath();
+    x.fillStyle = "#f4f2ec";
+    x.fill();
+    x.stroke();
+    x.fillStyle = ENCRE;
+    for (const a of [23, 41]) {
+      x.beginPath();
+      x.arc(a, 29, 6, 0, Math.PI * 2);
+      x.fill();
+    }
+    polygone(x, [[32, 36], [28, 44], [36, 44]]);
+    x.fill();
+    for (const a of [26, 32, 38]) x.fillRect(a - 1, 48, 2, 8);
+  },
+  trefle: (x) => {
+    x.fillStyle = "#2fb35a";
+    polygone(x, [[30, 34], [34, 34], [40, 60], [24, 60]]);
+    x.fill();
+    x.stroke();
+    for (const [a, b] of [[32, 17], [18, 35], [46, 35]] as const) {
+      x.beginPath();
+      x.arc(a, b, 13, 0, Math.PI * 2);
+      x.fill();
+      x.stroke();
+    }
+  },
+  diamant: (x) => {
+    polygone(x, [[18, 10], [46, 10], [60, 26], [32, 58], [4, 26]]);
+    x.fillStyle = "#59d8ff";
+    x.fill();
+    x.stroke();
+    polygone(x, [[4, 26], [60, 26], [46, 10], [32, 26], [18, 10]]);
+    x.stroke();
+  },
+  fusee: (x) => {
+    x.fillStyle = "#e8233f";
+    polygone(x, [[22, 34], [10, 52], [24, 46]]);
+    x.fill();
+    x.stroke();
+    polygone(x, [[42, 34], [54, 52], [40, 46]]);
+    x.fill();
+    x.stroke();
+    x.beginPath();
+    x.moveTo(32, 4);
+    x.bezierCurveTo(46, 16, 46, 34, 40, 48);
+    x.lineTo(24, 48);
+    x.bezierCurveTo(18, 34, 18, 16, 32, 4);
+    x.closePath();
+    x.fillStyle = "#f4f2ec";
+    x.fill();
+    x.stroke();
+    x.beginPath();
+    x.arc(32, 24, 6, 0, Math.PI * 2);
+    x.fillStyle = "#3aa7ff";
+    x.fill();
+    x.stroke();
+    polygone(x, [[26, 50], [38, 50], [32, 62]]);
+    x.fillStyle = "#ff9f1a";
+    x.fill();
+  },
+  cible: (x) => {
+    for (const [r, c] of [[28, "#e8233f"], [20, "#f4f2ec"], [12, "#e8233f"], [4, "#f4f2ec"]] as const) {
+      x.beginPath();
+      x.arc(32, 32, r, 0, Math.PI * 2);
+      x.fillStyle = c;
+      x.fill();
+      x.stroke();
+    }
+  },
+  ancre: (x) => {
+    const trait = () => {
+      x.beginPath();
+      x.arc(32, 12, 6, 0, Math.PI * 2);
+      x.moveTo(32, 18);
+      x.lineTo(32, 54);
+      x.moveTo(20, 26);
+      x.lineTo(44, 26);
+      x.moveTo(10, 36);
+      x.bezierCurveTo(12, 50, 22, 54, 32, 54);
+      x.bezierCurveTo(42, 54, 52, 50, 54, 36);
+    };
+    x.lineCap = "round";
+    trait();
+    x.lineWidth = 10;
+    x.stroke();
+    trait();
+    x.lineWidth = 4;
+    x.strokeStyle = "#f4f2ec";
+    x.stroke();
+  },
+  piment: (x) => {
+    x.beginPath();
+    x.moveTo(44, 16);
+    x.bezierCurveTo(58, 26, 46, 56, 8, 56);
+    x.bezierCurveTo(26, 46, 26, 34, 30, 20);
+    x.bezierCurveTo(32, 14, 40, 12, 44, 16);
+    x.closePath();
+    x.fillStyle = "#e8233f";
+    x.fill();
+    x.stroke();
+    polygone(x, [[30, 20], [38, 16], [40, 6], [46, 8], [44, 16], [48, 20], [38, 22]]);
+    x.fillStyle = "#2fb35a";
+    x.fill();
+    x.stroke();
+  },
   couronne: (x) => {
     polygone(x, [[8, 50], [6, 18], [20, 32], [32, 10], [44, 32], [58, 18], [56, 50]]);
     x.fillStyle = "#ffcf2e";
@@ -200,7 +325,7 @@ const DESSINS: Readonly<Record<string, Dessin>> = {
 
 let bande: CanvasTexture | null = null;
 
-/** La bande des dix autocollants (640 × 64, couleurs cuites) ; faite une fois. `null` sans DOM (tests). */
+/** La bande des autocollants (une case de 64 px chacun, couleurs cuites) ; faite une fois. `null` sans DOM (tests). */
 export function bandeAutocollants(): Texture | null {
   if (bande) return bande;
   if (typeof document === "undefined") return null;

@@ -2,7 +2,8 @@
 // voitures de la campagne, pas les pièces ; ce fichier est chargé à la demande (Garage, arrivée, synchronisation) et n'alourdit ni le premier chargement ni le menu (budgets).
 import type { ProgresCampagne } from "./garageCrazyGames";
 import type { ProgresGarage } from "./garage";
-import { CATEGORIES_PIECES, PIECES, clePiece, piecesDuJour, type CategoriePiece } from "./pieces";
+import { CATEGORIES_PIECES, PIECES, clePiece, estDeDepart, type CategoriePiece } from "./pieces";
+import { piecesDuJour } from "./piecesDuJour";
 
 /**
  * Les circuits d'une coupe (la valeur de `CIRCUITS_PAR_COUPE`, `campagne.ts`, qu'un test compare) : écrite ici pour que ce fichier, chargé à la demande, n'importe pas le module de la campagne
@@ -11,7 +12,7 @@ import { CATEGORIES_PIECES, PIECES, clePiece, piecesDuJour, type CategoriePiece 
 const CIRCUITS_PAR_COUPE = 5;
 
 // --- Les pièces du Garage, règle de la campagne (lot TCG11b) -------------------------------------------------------------------------------------------
-// Les 34 pièces (`PIECES`, garage.ts) se gagnent **sur CrazyGames par la campagne seule** (circuits finis, coupes, Diamants) ; **sur Du Jour, la règle de Du Jour (`DEBLOCAGES_PIECES`) ou celle de la
+// Les pièces (`PIECES`, pieces.ts) se gagnent **sur CrazyGames par la campagne seule** (circuits finis, coupes, Diamants) ; **sur Du Jour, la règle de Du Jour (`DEBLOCAGES_PIECES`, piecesDuJour.ts) ou celle de la
 // campagne : l'une ou l'autre suffit**, comme pour les voitures (lot PDJ1). Rien ne se reverrouille : la progression de la campagne ne recule jamais et la plus longue série non plus.
 
 /** Comment une pièce se gagne dans la campagne : `defaut` (celle de départ), `circuits` (`nombre` circuits finis, toutes coupes confondues), `coupe` (finir la coupe `n`), `diamants` (`nombre` Diamants). */
@@ -21,15 +22,30 @@ const dep: DeblocagePieceCampagne = { type: "defaut" };
 const circuits = (nombre: number): DeblocagePieceCampagne => ({ type: "circuits", nombre });
 const coupe = (n: number): DeblocagePieceCampagne => ({ type: "coupe", coupe: n });
 const diamants = (nombre: number): DeblocagePieceCampagne => ({ type: "diamants", nombre });
+const offertes = (ids: readonly string[]): Record<string, DeblocagePieceCampagne> => Object.fromEntries(ids.map((id) => [id, dep]));
 
 /** **La table de la campagne (décision de Nathan, lot TCG11b, d'après la maquette MQ2)** : une ligne par pièce. Les circuits donnent le quotidien (1 à 37 sur 40), les coupes les pièces de fin de coupe, les Diamants (5 à 25) les pièces de ceux qui ont tout fini. */
 export const DEBLOCAGES_PIECES_CAMPAGNE: Readonly<Record<CategoriePiece, Readonly<Record<string, DeblocagePieceCampagne>>>> = {
-  flammes: { orange: dep, bleue: circuits(5), verte: circuits(14), violette: circuits(22), rose: circuits(27), blanche: diamants(15), arc: diamants(25) },
+  flammes: { orange: dep, bleue: circuits(5), verte: circuits(14), violette: circuits(22), rose: circuits(27), blanche: diamants(15), arc: diamants(25), doree: diamants(8), cyan: circuits(15), lime: circuits(26) },
   plaque: { blanche: dep, noire: circuits(11), degrade: coupe(7), damier: coupe(8) },
   trainee: { aucune: dep, etincelles: circuits(7), ruban: coupe(4), fumee: circuits(29), filantes: diamants(5) },
-  sticker: { aucun: dep, etoile: circuits(1), eclair: circuits(6), flamme: circuits(10), nuage: circuits(17), visage: circuits(19), soleil: circuits(21), lune: circuits(24), fleur: circuits(31), poisson: circuits(34), couronne: diamants(20) },
+  sticker: { aucun: dep, etoile: circuits(1), eclair: circuits(6), flamme: circuits(10), nuage: circuits(17), visage: circuits(19), soleil: circuits(21), lune: circuits(24), fleur: circuits(31), poisson: circuits(34), couronne: diamants(20), coeur: circuits(8), crane: diamants(9), trefle: circuits(14), diamant: diamants(30), fusee: circuits(30), cible: circuits(35), ancre: coupe(4), piment: circuits(39) },
   jantes: { argent: dep, noir: circuits(3), bronze: circuits(12), blanc: circuits(16), assortie: circuits(20), lagon: coupe(5), or: diamants(10) },
   klaxon: { duo: dep, fanfare: circuits(9), cloche: coupe(2), coucou: circuits(23), gamme: coupe(6), clown: circuits(37) },
+  peinture: { ...offertes(["voiture", "orange", "grenat", "fuchsia", "glycine", "petrole", "lagon", "olive", "poudre", "blanc", "noir", "rouge", "cobalt", "jaune", "sapin"]), argent: circuits(8), graphite: circuits(13), bordeaux: circuits(18), violet: circuits(25), turquoise: circuits(28), rose: circuits(32), citron: coupe(2), corail: coupe(4), bleunuit: circuits(36), or: diamants(12) },
+  finition: { ...offertes(["brillant", "mat"]), metal: circuits(9), nacre: coupe(4), chrome: diamants(18) },
+  deuxTons: offertes(PIECES.deuxTons),
+  livree: { ...offertes(["aucune", "flammes", "damier", "degrade", "rallye"]), camouflage: circuits(11), eclaboussures: circuits(19), tigre: circuits(24), circuit: coupe(5), pixels: circuits(29), vagues: circuits(15), eclairs: circuits(33), vitesse: coupe(6) },
+  zone: offertes(PIECES.zone),
+  taille: offertes(PIECES.taille),
+  police: { ...offertes(["classique", "carree"]), pochoir: circuits(12) },
+  roue: { ...offertes(["origine", "cinq", "branches"]), multi: circuits(8), turbine: circuits(20), disque: diamants(6), etoile: circuits(28), nervures: diamants(22) },
+  janteFini: { ...offertes(["origine", "mat"]), chrome: diamants(28), satine: circuits(27) },
+  aileron: { ...offertes(["origine", "aucun", "becquet", "gt"]), haut: coupe(7) },
+  lame: { ...offertes(["origine"]), lame: circuits(10) },
+  jupes: { ...offertes(["origine"]), jupes: circuits(17) },
+  capot: { ...offertes(["origine"]), prises: circuits(21) },
+  echappement: { ...offertes(["origine"]), double: circuits(9), quad: coupe(8) },
 };
 
 /** Le nombre de circuits finis dans la campagne, toutes coupes confondues (une coupe compte au plus ses 5 circuits). */
@@ -52,7 +68,7 @@ export function pieceGagneeParLaCampagne(d: DeblocagePieceCampagne, p: ProgresCa
 /** Les pièces **à gagner** que la campagne donne (CrazyGames : toutes celles que le joueur a), dans l'ordre du Garage. */
 export function piecesCampagne(p: ProgresCampagne): string[] {
   const gagnees: string[] = [];
-  for (const cat of CATEGORIES_PIECES) for (const id of PIECES[cat].slice(1)) if (pieceGagneeParLaCampagne(DEBLOCAGES_PIECES_CAMPAGNE[cat][id]!, p)) gagnees.push(clePiece(cat, id));
+  for (const cat of CATEGORIES_PIECES) for (const id of PIECES[cat]) if (!estDeDepart(cat, id) && pieceGagneeParLaCampagne(DEBLOCAGES_PIECES_CAMPAGNE[cat][id]!, p)) gagnees.push(clePiece(cat, id));
   return gagnees;
 }
 
@@ -62,5 +78,5 @@ export function piecesCampagne(p: ProgresCampagne): string[] {
 export function piecesGagneesDuJour(p: ProgresGarage, campagne: ProgresCampagne | null): string[] {
   const duJour = new Set(piecesDuJour(p));
   const cg = new Set(campagne ? piecesCampagne(campagne) : []);
-  return CATEGORIES_PIECES.flatMap((cat) => PIECES[cat].slice(1).map((id) => clePiece(cat, id))).filter((c) => duJour.has(c) || cg.has(c));
+  return CATEGORIES_PIECES.flatMap((cat) => PIECES[cat].map((id) => clePiece(cat, id))).filter((c) => duJour.has(c) || cg.has(c));
 }

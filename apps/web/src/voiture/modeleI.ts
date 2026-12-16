@@ -135,7 +135,7 @@ function piecesI(p: Pieces, c: Contexte) {
   const pied = coque.bout(-1, 0.5).z;
   pave(p, -0.7, 0.7, 0.33, 0.43, pied - 0.07, pied + 0.1, m.metal);
   plaque(p, c, 0.52, pied - 0.01, -1);
-  echappement(p, 0.5, 0.34, pied + 0.2, 0.04, 0.22, c.palier === 1 ? 7 : 12, m.metal, m.noir, -1);
+  if (!c.sans?.echappement) echappement(p, 0.5, 0.34, pied + 0.2, 0.04, 0.22, c.palier === 1 ? 7 : 12, m.metal, m.noir, -1);
 
   // --- Les côtés : rétroviseurs sur pied à la portière, poignées (portière et porte coulissante). ---
   for (const s of [-1, 1]) {

@@ -2,7 +2,7 @@
 
 Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts/traductions.ts`) : ne pas le modifier à la main, modifier les catalogues puis relancer la commande (le test `packages/ui/test/traductions.test.ts` échoue si ce fichier n'est pas à jour). Pour Nathan : toutes les chaînes anglaises, la clé et le français en face, rangées par application puis par écran (le premier mot de la clé). Commencer par les **choix discutables** listés dans `docs/plateforme/lots/lot-I6-finitions.md`.
 
-3553 clés. Les paramètres (`{n}`, `{temps}`…) sont remplacés à l'affichage ; un pluriel s'écrit `one : …` · `other : …`. Les outils internes (`?debug&tune`, administration, galerie des morceaux) restent en français et ne sont pas ici ; les mentions légales anglaises sont une page statique (`apps/portail/legal/`), la page 404 porte les deux langues (`apps/portail/404.html`).
+3692 clés. Les paramètres (`{n}`, `{temps}`…) sont remplacés à l'affichage ; un pluriel s'écrit `one : …` · `other : …`. Les outils internes (`?debug&tune`, administration, galerie des morceaux) restent en français et ne sont pas ici ; les mentions légales anglaises sont une page statique (`apps/portail/legal/`), la page 404 porte les deux langues (`apps/portail/404.html`).
 
 ## Catalogue commun (`@cdj/ui` : composants, noms des jeux, médailles, erreurs du serveur, répliques de Jump)
 
@@ -1658,11 +1658,55 @@ Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts
 | `garage.pieces.titre` | Pièces | Parts |
 | `garage.pieces.compteur` | one : {n} / {total} pièce gagnée · other : {n} / {total} pièces gagnées | one : {n} / {total} part earned · other : {n} / {total} parts earned |
 | `garage.pieces.aria` | Les pièces | The parts |
+| `garage.hasard` | Au hasard | Random |
+| `garage.config` | Configuration {n} | Setup {n} |
+| `garage.config.garder` | Garder | Keep |
+| `garage.config.gardee` | Gardée | Kept |
+| `garage.config.reprendre` | Reprendre | Load |
+| `garage.config.garder.aria` | Garder ta voiture dans la configuration {n} | Keep your car as setup {n} |
+| `garage.config.reprendre.aria` | Reprendre la configuration {n} | Load setup {n} |
+| `garage.groupe.peinture` | Peinture | Paint |
+| `garage.groupe.livree` | Livrées | Liveries |
+| `garage.groupe.sticker` | Décor | Decals |
+| `garage.groupe.jantes` | Jantes | Rims |
+| `garage.groupe.kit` | Kits | Kits |
+| `garage.groupe.flammes` | Flammes | Flames |
+| `garage.groupe.plaque` | Plaque | Plate |
+| `garage.groupe.trainee` | Traînée | Trail |
+| `garage.groupe.klaxon` | Klaxon | Horn |
+| `garage.cat.peinture` | Couleurs du Garage | Garage colours |
+| `garage.cat.finition` | Finition | Finish |
+| `garage.cat.deuxTons` | Deux tons | Two-tone |
+| `garage.cat.livree` | Grande livrée | Full livery |
+| `garage.cat.zone` | Emplacement du numéro | Number placement |
+| `garage.cat.taille` | Taille | Size |
+| `garage.cat.police` | Police du numéro | Number font |
+| `garage.cat.roue` | Forme | Shape |
+| `garage.cat.janteFini` | Finition des jantes | Rim finish |
+| `garage.cat.aileron` | Aileron | Wing |
+| `garage.cat.lame` | Lame avant | Front splitter |
+| `garage.cat.jupes` | Jupes | Side skirts |
+| `garage.cat.capot` | Capot | Hood |
+| `garage.cat.echappement` | Échappement | Exhaust |
+| `garage.champ.couleur2` | Seconde couleur | Second colour |
+| `garage.champ.teinte1` | Première teinte | First shade |
+| `garage.champ.teinte2` | Seconde teinte | Second shade |
+| `garage.champ.autocollantTaille` | Taille des autocollants | Sticker size |
+| `garage.champ.numeroZone` | Emplacement du numéro | Number placement |
+| `garage.champ.numeroTaille` | Taille du numéro | Number size |
+| `garage.peinture.auto` | Automatique | Automatic |
+| `garage.lisere.note` | Un liseré clair garde ta voiture visible sur la piste. | A light pinstripe keeps your car visible on the track. |
+| `garage.zone.aileron.note` | Il faut un aileron : choisis-en un dans Kits. | You need a wing: pick one in Kits. |
+| `garage.kit.aucun` | Cette voiture ne prend pas de kit. | This car takes no kit. |
+| `garage.numero.dizaine` | Dix de plus | Ten more |
+| `garage.sticker.capot` | Capot | Hood |
+| `garage.sticker.toit` | Toit | Roof |
+| `garage.sticker.aileron` | Aileron | Wing |
 | `garage.cat.flammes` | Flammes | Flames |
 | `garage.cat.plaque` | Plaque | Plate |
 | `garage.cat.trainee` | Traînée | Trail |
 | `garage.cat.sticker` | Autocollants | Stickers |
-| `garage.cat.jantes` | Jantes | Rims |
+| `garage.cat.jantes` | Couleur des jantes | Rim colour |
 | `garage.cat.klaxon` | Klaxon | Horn |
 | `garage.piece.equipee` | Équipée | Fitted |
 | `garage.piece.apercu` | Aperçu sur ta voiture : pas encore gagnée. | Preview on your car: not earned yet. |
@@ -1911,6 +1955,101 @@ Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts
 | `piece.plaque.noire` | Noire | Black |
 | `piece.plaque.degrade` | Dégradée | Sunset |
 | `piece.plaque.damier` | Damier | Checkered |
+| `piece.flammes.doree` | Dorée | Golden |
+| `piece.flammes.cyan` | Cyan | Cyan |
+| `piece.flammes.lime` | Citron vert | Lime |
+| `piece.sticker.coeur` | Cœur | Heart |
+| `piece.sticker.crane` | Crâne | Skull |
+| `piece.sticker.trefle` | Trèfle | Clover |
+| `piece.sticker.diamant` | Diamant | Gem |
+| `piece.sticker.fusee` | Fusée | Rocket |
+| `piece.sticker.cible` | Cible | Target |
+| `piece.sticker.ancre` | Ancre | Anchor |
+| `piece.sticker.piment` | Piment | Chili |
+| `piece.peinture.voiture` | Celle de la voiture | Car colour |
+| `piece.peinture.orange` | Orange | Orange |
+| `piece.peinture.grenat` | Grenat | Garnet |
+| `piece.peinture.fuchsia` | Fuchsia | Fuchsia |
+| `piece.peinture.glycine` | Glycine | Wisteria |
+| `piece.peinture.petrole` | Bleu pétrole | Petrol blue |
+| `piece.peinture.lagon` | Lagon | Lagoon |
+| `piece.peinture.olive` | Olive | Olive |
+| `piece.peinture.poudre` | Bleu poudré | Powder blue |
+| `piece.peinture.blanc` | Blanc | White |
+| `piece.peinture.noir` | Noir | Black |
+| `piece.peinture.rouge` | Rouge | Red |
+| `piece.peinture.cobalt` | Cobalt | Cobalt |
+| `piece.peinture.jaune` | Jaune | Yellow |
+| `piece.peinture.sapin` | Vert sapin | Pine green |
+| `piece.peinture.argent` | Argent | Silver |
+| `piece.peinture.graphite` | Graphite | Graphite |
+| `piece.peinture.bordeaux` | Bordeaux | Burgundy |
+| `piece.peinture.violet` | Violet | Violet |
+| `piece.peinture.turquoise` | Turquoise | Turquoise |
+| `piece.peinture.rose` | Rose | Pink |
+| `piece.peinture.citron` | Citron vert | Lime |
+| `piece.peinture.corail` | Corail | Coral |
+| `piece.peinture.bleunuit` | Bleu nuit | Midnight blue |
+| `piece.peinture.or` | Or | Gold |
+| `piece.finition.brillant` | Brillant | Gloss |
+| `piece.finition.mat` | Mat | Matte |
+| `piece.finition.metal` | Métallisé | Metallic |
+| `piece.finition.nacre` | Nacré | Pearl |
+| `piece.finition.chrome` | Satiné chromé | Satin chrome |
+| `piece.deuxTons.aucun` | Une couleur | Single colour |
+| `piece.deuxTons.toit` | Toit | Roof |
+| `piece.deuxTons.capot` | Capot | Hood |
+| `piece.deuxTons.bas` | Bas de caisse | Lower body |
+| `piece.livree.aucune` | Aucune | None |
+| `piece.livree.flammes` | Flammes | Flames |
+| `piece.livree.damier` | Damier | Checkered |
+| `piece.livree.degrade` | Dégradé | Gradient |
+| `piece.livree.rallye` | Rallye | Rally |
+| `piece.livree.camouflage` | Camouflage | Camouflage |
+| `piece.livree.eclaboussures` | Éclaboussures | Splatter |
+| `piece.livree.tigre` | Tigre | Tiger |
+| `piece.livree.circuit` | Circuit néon | Neon circuit |
+| `piece.livree.pixels` | Pixels | Pixels |
+| `piece.livree.vagues` | Vagues | Waves |
+| `piece.livree.eclairs` | Éclairs | Lightning |
+| `piece.livree.vitesse` | Lignes de vitesse | Speed lines |
+| `piece.zone.plaques` | Plaques | Plates |
+| `piece.zone.portieres` | Portières | Doors |
+| `piece.zone.capot` | Capot | Hood |
+| `piece.zone.toit` | Toit | Roof |
+| `piece.zone.aileron` | Aileron | Wing |
+| `piece.taille.petit` | Petit | Small |
+| `piece.taille.moyen` | Moyen | Medium |
+| `piece.taille.grand` | Grand | Large |
+| `piece.police.classique` | Classique | Classic |
+| `piece.police.carree` | Carrée | Square |
+| `piece.police.pochoir` | Pochoir | Stencil |
+| `piece.roue.origine` | D'origine | Stock |
+| `piece.roue.cinq` | Cinq branches | Five spoke |
+| `piece.roue.branches` | À branches | Split spoke |
+| `piece.roue.multi` | Multibranches | Multi spoke |
+| `piece.roue.turbine` | Turbine | Turbine |
+| `piece.roue.disque` | Flasque | Dish |
+| `piece.roue.etoile` | Étoile | Star |
+| `piece.roue.nervures` | Nervurées | Ribbed |
+| `piece.janteFini.origine` | Brillante | Gloss |
+| `piece.janteFini.mat` | Mate | Matte |
+| `piece.janteFini.chrome` | Chromée | Chrome |
+| `piece.janteFini.satine` | Satinée | Satin |
+| `piece.aileron.origine` | D'origine | Stock |
+| `piece.aileron.aucun` | Aucun | None |
+| `piece.aileron.becquet` | Becquet | Lip spoiler |
+| `piece.aileron.gt` | Aileron GT | GT wing |
+| `piece.aileron.haut` | Aileron haut | High wing |
+| `piece.lame.origine` | D'origine | Stock |
+| `piece.lame.lame` | Lame avant | Front splitter |
+| `piece.jupes.origine` | D'origine | Stock |
+| `piece.jupes.jupes` | Jupes latérales | Side skirts |
+| `piece.capot.origine` | D'origine | Stock |
+| `piece.capot.prises` | Prises d'air | Hood scoops |
+| `piece.echappement.origine` | D'origine | Stock |
+| `piece.echappement.double` | Deux grosses sorties | Twin big pipes |
+| `piece.echappement.quad` | Quatre sorties | Quad pipes |
 
 ### Podium du Salon (`podium.*`, `apps/web/src/catalogue.salon.*.ts`)
 

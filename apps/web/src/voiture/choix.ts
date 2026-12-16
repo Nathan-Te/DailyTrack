@@ -52,6 +52,8 @@ interface Garde {
   piecesGagnees?: unknown;
   /** Lot TCG11b : les pièces déjà vues au Garage (la pastille « Nouveau »). */
   piecesVues?: unknown;
+  /** Lot TCG11c : les trois configurations gardées (sur l'appareil seulement ; relues à travers les droits). */
+  configs?: unknown;
 }
 
 export function lire(stockage: Lecture): Garde {

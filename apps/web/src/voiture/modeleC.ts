@@ -121,22 +121,24 @@ function piecesC(p: Pieces, c: Contexte) {
     0.025,
     m.peinture,
   );
-  // Aileron large, bas et plat, porté par la dérive et deux dérives latérales ; bord d'attaque crème.
-  const aile: [number, number][] = [
-    [ZR - 0.1, 1.06],
-    [ZR + 0.3, 1.1],
-    [ZR + 0.36, 1.125],
-    [ZR + 0.04, 1.135],
-    [ZR - 0.12, 1.1],
-  ];
-  extruder(p, aile, -0.98, 0.98, m.cadre);
-  extruder(p, [[ZR + 0.32, 1.115], [ZR + 0.37, 1.122], [ZR + 0.36, 1.136], [ZR + 0.29, 1.13]], -0.985, 0.985, m.creme);
-  for (const s of [-1, 1]) pave(p, s * 0.99 - 0.022, s * 0.99 + 0.022, 0.78, 1.2, ZR - 0.16, ZR + 0.4, m.peinture);
+  if (!c.sans?.aileron) {
+    // Aileron large, bas et plat, porté par la dérive et deux dérives latérales ; bord d'attaque crème.
+    const aile: [number, number][] = [
+      [ZR - 0.1, 1.06],
+      [ZR + 0.3, 1.1],
+      [ZR + 0.36, 1.125],
+      [ZR + 0.04, 1.135],
+      [ZR - 0.12, 1.1],
+    ];
+    extruder(p, aile, -0.98, 0.98, m.cadre);
+    extruder(p, [[ZR + 0.32, 1.115], [ZR + 0.37, 1.122], [ZR + 0.36, 1.136], [ZR + 0.29, 1.13]], -0.985, 0.985, m.creme);
+    for (const s of [-1, 1]) pave(p, s * 0.99 - 0.022, s * 0.99 + 0.022, 0.78, 1.2, ZR - 0.16, ZR + 0.4, m.peinture);
+  }
   // Poupe : diffuseur haut et large, deux sorties d'échappement creuses de part et d'autre du numéro.
   const queue = coque.bout(-1, 0.4).z;
   pave(p, -0.86, 0.86, 0.16, 0.38, queue - 0.02, queue + 0.55, m.plastique);
   for (const x of [-0.6, -0.3, 0.3, 0.6]) pave(p, x - 0.02, x + 0.02, 0.16, 0.42, queue - 0.03, queue + 0.4, m.noir);
-  for (const s of [-1, 1]) echappement(p, s * 0.48, 0.47, queue + 0.06, 0.055, 0.13, c.palier === 1 ? 7 : 12, m.metal, m.noir, -1);
+  if (!c.sans?.echappement) for (const s of [-1, 1]) echappement(p, s * 0.48, 0.47, queue + 0.06, 0.055, 0.13, c.palier === 1 ? 7 : 12, m.metal, m.noir, -1);
   plaque(p, c, 0.5, queue - 0.01, -1);
   // Écopes latérales à ailettes devant les roues arrière, rétroviseurs sur pied au bord des ailes avant.
   for (const s of [-1, 1]) {

@@ -132,24 +132,26 @@ function piecesCivile(p: Pieces, c: Contexte) {
   // --- L'arrière : le bouclier, l'insert sombre, deux échappements creux, la plaque. ---
   const queue = coque.bout(-1, 0.5).z;
   pave(p, -0.64, 0.64, 0.275, 0.36, queue - 0.01, queue + 0.12, m.plastique);
-  for (const s of [-1, 1]) echappement(p, s * 0.46, 0.31, queue + 0.04, 0.036, 0.1, c.palier === 1 ? 7 : 12, m.metal, m.noir, -1);
+  if (!c.sans?.echappement) for (const s of [-1, 1]) echappement(p, s * 0.46, 0.31, queue + 0.04, 0.036, 0.1, c.palier === 1 ? 7 : 12, m.metal, m.noir, -1);
   plaque(p, c, 0.45, queue - 0.01, -1);
 
-  // --- Le becquet de toit au-dessus de la lunette (le seul appendice), ses jambes ; le troisième feu sous lui (feux). ---
-  extruder(
-    p,
-    [
-      [ZR + 0.1, 1.3],
-      [ZR + 0.42, 1.325],
-      [ZR + 0.4, 1.355],
-      [ZR + 0.08, 1.33],
-    ],
-    -0.68,
-    0.68,
-    m.peinture,
-    m.garniture,
-  );
-  for (const s of [-1, 1]) pave(p, s * 0.5 - 0.02, s * 0.5 + 0.02, 1.25, 1.31, ZR + 0.14, ZR + 0.2, m.cadre);
+  if (!c.sans?.aileron) {
+    // --- Le becquet de toit au-dessus de la lunette (le seul appendice), ses jambes ; le troisième feu sous lui (feux). ---
+    extruder(
+      p,
+      [
+        [ZR + 0.1, 1.3],
+        [ZR + 0.42, 1.325],
+        [ZR + 0.4, 1.355],
+        [ZR + 0.08, 1.33],
+      ],
+      -0.68,
+      0.68,
+      m.peinture,
+      m.garniture,
+    );
+    for (const s of [-1, 1]) pave(p, s * 0.5 - 0.02, s * 0.5 + 0.02, 1.25, 1.31, ZR + 0.14, ZR + 0.2, m.cadre);
+  }
 
   // --- Les côtés : rétroviseurs sur leur pied, montant central noir, poignées. ---
   for (const s of [-1, 1]) {

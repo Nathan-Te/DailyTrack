@@ -254,8 +254,11 @@ export function finiParSommet<M extends Material>(
 ): M {
   const pbr = "metalness" in mat;
   const { angle, recto, livree, nuit, reflets } = o;
+  // Lot TCG11c : ce que la personnalisation ajoute à la livrée (à la demande) ; sans elle, le texte et la clé du programme sont ceux d'avant.
+  const ext = livree?.extension;
   mat.defines = {
     ...(mat.defines ?? {}),
+    ...(ext?.defines ?? {}),
     ...(angle ? { USE_SPIN: "" } : {}),
     ...(recto
       ? {
@@ -268,7 +271,7 @@ export function finiParSommet<M extends Material>(
   };
   mat.onBeforeCompile = (s) => {
     if (angle) s.uniforms.uSpin = angle;
-    if (livree) Object.assign(s.uniforms, livree.uniforms);
+    if (livree) Object.assign(s.uniforms, livree.uniforms, ext?.uniforms);
     if (livree) s.uniforms.uNuit = nuit ?? { value: 0 };
     if (reflets) s.uniforms.uRefletsP1 = { value: reflets };
     const livreeV =
@@ -290,17 +293,18 @@ export function finiParSommet<M extends Material>(
     s.vertexShader = v;
     let f = s.fragmentShader.replace(
       "#include <common>",
-      `#include <common>\n${pbr ? "varying vec3 vPbr;\n" : ""}#ifdef USE_RECTO\nvarying float vRecto;\n#endif\n#ifdef USE_LIVREE\n${GLSL_LIVREE_PARS}\n#endif\n${reflets ? "uniform float uRefletsP1;\n" : ""}`,
+      `#include <common>\n${pbr ? "varying vec3 vPbr;\n" : ""}#ifdef USE_RECTO\nvarying float vRecto;\n#endif\n#ifdef USE_LIVREE\n${GLSL_LIVREE_PARS}${ext?.pars ?? ""}\n#endif\n${reflets ? "uniform float uRefletsP1;\n" : ""}`,
     );
     f = f.replace(
       "#include <clipping_planes_fragment>",
       "#include <clipping_planes_fragment>\n#ifdef USE_RECTO\nif (vRecto > 0.5 && RECTO_ECARTE) discard;\n#endif",
     );
-    f = f.replace("#include <color_fragment>", `#include <color_fragment>\n${GLSL_LIVREE_COULEUR}`);
+    const couleur = GLSL_LIVREE_COULEUR.replace("_PERSO_COULEUR_", ext?.couleur ?? "").replace("_PERSO_DECOR_", ext?.decor ?? "");
+    f = f.replace("#include <color_fragment>", `#include <color_fragment>\n${couleur}`);
     // La Nuit : ce que la livrée dessine (rayures, plaque, numéro) brille un peu, de sa propre couleur (la voiture se lit dans le noir).
     f = f.replace(
       "#include <emissivemap_fragment>",
-      "#include <emissivemap_fragment>\n#ifdef USE_LIVREE\ntotalEmissiveRadiance += diffuseColor.rgb * gLiv * uNuit * 0.55;\n#endif",
+      "#include <emissivemap_fragment>\n#ifdef USE_LIVREE\ntotalEmissiveRadiance += diffuseColor.rgb * gLiv * uNuit * 0.55;\n#endif" + (ext?.emission ?? ""),
     );
     if (pbr) {
       f = f.replace(
@@ -330,10 +334,11 @@ export function finiParSommet<M extends Material>(
 #endif`,
         );
     }
+    if (ext && pbr) f = f.replace("#include <metalnessmap_fragment>\nroughnessFactor = vPbr.x;\nmetalnessFactor = vPbr.y;", (m) => m + ext.matiere).replace("#include <lights_physical_fragment>", (m) => m + ext.vernis);
     s.fragmentShader = f;
   };
   mat.customProgramCacheKey = () =>
-    `${cle}:${angle ? "roue" : "fixe"}:${recto ? `recto-${recto}` : ""}:${livree ? `livree${livree.defines().MOTIF}-${livree.defines().NJC}${livree.defines().NJT}${livree.defines().NJR}` : ""}:${pbr ? "pbr" : "base"}:${reflets ? "refl" : ""}`;
+    `${cle}:${angle ? "roue" : "fixe"}:${recto ? `recto-${recto}` : ""}:${livree ? `livree${livree.defines().MOTIF}-${livree.defines().NJC}${livree.defines().NJT}${livree.defines().NJR}` : ""}:${pbr ? "pbr" : "base"}:${reflets ? "refl" : ""}${ext ? `:${ext.cle}` : ""}`;
   return mat;
 }
 

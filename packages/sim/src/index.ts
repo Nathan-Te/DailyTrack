@@ -29,6 +29,7 @@ export * from "./braking";
 export * from "./medalStats";
 export * from "./garage";
 export * from "./pieces";
+export * from "./piecesDuJour";
 export * from "./garageCrazyGames";
 export * from "./piecesCampagne";
 export * from "./ressemblance";

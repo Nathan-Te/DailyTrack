@@ -147,7 +147,7 @@ function piecesF(p: Pieces, c: Contexte) {
   pave(p, -0.86, 0.86, 0.44, 0.54, queue - 0.08, queue + 0.1, m.plastique);
   pave(p, -0.3, 0.3, 0.54, 0.56, queue - 0.08, queue + 0.02, m.metal);
   plaque(p, c, 0.66, queue - 0.01, -1);
-  echappement(p, -0.62, 0.42, queue + 0.2, 0.045, 0.2, c.palier === 1 ? 7 : 12, m.metal, m.noir, -1);
+  if (!c.sans?.echappement) echappement(p, -0.62, 0.42, queue + 0.2, 0.045, 0.2, c.palier === 1 ? 7 : 12, m.metal, m.noir, -1);
 
   // --- Les côtés : rétroviseurs sur pied, poignée ; la prise d'air de plongée le long du montant droit. ---
   for (const s of [-1, 1]) {

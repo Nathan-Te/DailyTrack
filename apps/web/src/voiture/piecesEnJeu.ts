@@ -3,8 +3,9 @@
 // et trois appels. `piecesAspect.ts` dit à quoi ressemble chaque pièce, `accessoires.ts` les dessine.
 import type { PiecesEquipees } from "@cdj/sim";
 import { creerAccessoires, type Accessoires } from "./accessoires";
-import type { Voiture } from "./modele";
-import { bandeAutocollants, jantesFini, rangAutocollant } from "./piecesAspect";
+import type { OptionsVoiture, Voiture } from "./modele";
+import { cleHabillage, habillage, peintureDe } from "./persoHabillage";
+import { bandeAutocollants, dessinerAutocollant, jantesFini, rangAutocollant } from "./piecesAspect";
 
 export interface EffetsPermis {
   traine: boolean;
@@ -14,11 +15,20 @@ export interface EffetsPermis {
 export class PiecesEnJeu {
   private readonly accessoires: Accessoires = creerAccessoires();
   private sur: object | null = null;
-  private cle = "";
+  private accessoiresRegles = "";
   private stickers = "";
 
-  /** La finition de jantes de cette pièce, sur cette couleur de caisse (`undefined` : l'argent d'origine). */
-  jantes = jantesFini;
+  /** La part des pièces qui change la construction de la voiture (`persoHabillage.ts`). */
+  cle = cleHabillage;
+
+  /** La couleur de la peinture choisie ; `null` : celle de la voiture. */
+  couleur = peintureDe;
+
+  /** Ce que les pièces ajoutent à la construction : la couleur des jantes, le kit, la forme des jantes, le nuanceur. */
+  habiller(p: PiecesEquipees, couleur: number, idCouleur: string): Pick<OptionsVoiture, "jantes" | "habillage"> {
+    const id = p.peinture === "voiture" ? idCouleur : p.peinture;
+    return { jantes: jantesFini(p.jantes, couleur), habillage: habillage({ pieces: p, couleur, idCouleur: id, dessiner: dessinerAutocollant }) };
+  }
 
   /** Les autocollants de la voiture (uniformes du nuancier) ; `force` : repeindre même si rien n'a changé (la voiture vient d'être repeinte). */
   peindre(v: Voiture, p: PiecesEquipees | null, force = false) {
@@ -43,11 +53,11 @@ export class PiecesEnJeu {
     if (this.sur !== v.group) {
       this.accessoires.attacher(v.group);
       this.sur = v.group;
-      this.cle = "";
+      this.accessoiresRegles = "";
     }
     const cle = `${p.flammes}|${p.plaque}|${p.trainee}|${pseudo}|${e.traine}|${e.actif}`;
-    if (cle !== this.cle) {
-      this.cle = cle;
+    if (cle !== this.accessoiresRegles) {
+      this.accessoiresRegles = cle;
       this.accessoires.regler({ flammes: p.flammes, plaque: p.plaque, trainee: p.trainee, pseudo, traineePermise: e.traine, actif: e.actif });
     }
   }

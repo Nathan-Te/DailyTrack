@@ -158,13 +158,18 @@ export function monterGarage(host: GarageHost): GarageUi {
 
   function perso(): HTMLElement {
     const c = voitureChoisie();
+    // Lot TCG11c : une peinture choisie dans les pièces remplace la couleur de la voiture ; choisir une couleur ici la lui rend.
+    const peinture = (host.pieces && piecesUi?.peintureDuGarage()) || null;
     const pastilles = PALETTE.map((p, i) => {
       const b = el(
         "button",
-        { classe: ["garage-couleur", sombre(p.hex) && "garage-couleur--sombre"], attrs: { type: "button", role: "radio", "aria-checked": String(i === c.couleur), "aria-label": t(`couleur.${p.id}`), "data-couleur": i }, style: { "--teinte": `#${p.hex.toString(16).padStart(6, "0")}` } },
+        { classe: ["garage-couleur", sombre(p.hex) && "garage-couleur--sombre"], attrs: { type: "button", role: "radio", "aria-checked": String(!peinture && i === c.couleur), "aria-label": t(`couleur.${p.id}`), "data-couleur": i }, style: { "--teinte": `#${p.hex.toString(16).padStart(6, "0")}` } },
         iconeDeTraces("coche", ICONES.coche, 22),
       );
-      b.addEventListener("click", () => personnaliser({ couleur: i }));
+      b.addEventListener("click", () => {
+        personnaliser({ couleur: i });
+        if (peinture && piecesUi?.reprendrePeintureVoiture()) hotePieces.equipe();
+      });
       return b;
     });
     const motifs = MOTIFS.map((m) => {
@@ -197,7 +202,7 @@ export function monterGarage(host: GarageHost): GarageUi {
       if (lisible) b.addEventListener("click", () => personnaliser({ teinteMotif: i }));
       return b;
     });
-    const nomCouleur = el("span", { classe: "note", texte: t(`couleur.${PALETTE[c.couleur]!.id}`) });
+    const nomCouleur = el("span", { classe: "note", texte: peinture ? t(`piece.peinture.${peinture}`) : t(`couleur.${PALETTE[c.couleur]!.id}`) });
     return el(
       "section",
       { classe: "garage-perso" },
@@ -266,7 +271,9 @@ export function monterGarage(host: GarageHost): GarageUi {
   /** Garde le focus sur l'élément équivalent après un redessin (le bouton touché). */
   function redessiner() {
     const actif = document.activeElement as HTMLElement | null;
-    const marque = actif && cadre.corps.contains(actif) ? (["data-voiture", "data-couleur", "data-motif", "data-teinte", "data-piece", "data-cat", "data-emplacement"].map((a) => (actif.hasAttribute(a) ? `[${a}="${actif.getAttribute(a)}"]` : "")).find(Boolean) ?? "") : "";
+    // Tous les repères de l'élément (une même pièce peut être dans deux grilles : la couleur, la taille) ; à défaut, son identifiant.
+    const reperes = actif && cadre.corps.contains(actif) ? ["data-voiture", "data-couleur", "data-motif", "data-teinte", "data-champ", "data-piece", "data-cat", "data-emplacement"].map((a) => (actif.hasAttribute(a) ? `[${a}="${actif.getAttribute(a)}"]` : "")).join("") : "";
+    const marque = reperes || (actif?.id && cadre.corps.contains(actif) ? `#${actif.id}` : "");
     render();
     if (marque) cadre.corps.querySelector<HTMLElement>(marque)?.focus();
   }
@@ -303,6 +310,9 @@ export function monterGarage(host: GarageHost): GarageUi {
     icone: iconeDeTraces,
     progres: () => statut?.progres ?? null,
     equipe: () => {
+      host.voiture.relire(); // une configuration reprise change aussi la couleur et le motif
+      host.voiture.apercu(null);
+      regardee = voitureChoisie().id;
       if (!remplace()) {
         noterChoixLocal(); // lot TCG5 : sous la règle du menu de CrazyGames, le choix reste sur l'appareil (la sauvegarde du compte le garde)
         host.envoyer();
@@ -311,8 +321,9 @@ export function monterGarage(host: GarageHost): GarageUi {
       redessiner();
     },
     redessiner: () => redessiner(),
-    orienter: (lacet) => {
+    orienter: (lacet, hauteur = 0.28) => {
       orbite.lacet = lacet;
+      orbite.hauteur = hauteur;
       toucheA = performance.now();
     },
     turbo: (on) => host.voiture.forcerTurbo(on),

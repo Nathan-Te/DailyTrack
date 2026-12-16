@@ -111,25 +111,27 @@ function piecesA(p: Pieces, c: Contexte) {
     pave(p, ...cote(s, 0.9, 0.97), 0.22, 0.33, -0.78, 0.78, m.plastique);
     if (c.palier > 1) pave(p, ...cote(s, 0.93, 0.965), 0.33, 0.345, -0.78, 0.78, m.cadre);
   }
-  // Aileron sur deux jambes, bord d'attaque crème, dérives sombres.
-  const aile: [number, number][] = [
-    [ZR - 0.04, 1.14],
-    [ZR + 0.34, 1.18],
-    [ZR + 0.4, 1.205],
-    [ZR + 0.1, 1.215],
-    [ZR - 0.06, 1.18],
-  ];
-  extruder(p, aile, -0.93, 0.93, m.peinture, m.garniture);
-  extruder(p, [[ZR + 0.36, 1.2], [ZR + 0.42, 1.208], [ZR + 0.41, 1.222], [ZR + 0.33, 1.215]], -0.935, 0.935, m.creme);
-  for (const s of [-1, 1]) {
-    pave(p, s * 0.93 - 0.025, s * 0.93 + 0.025, 1.08, 1.27, ZR - 0.1, ZR + 0.44, m.cadre);
-    pave(p, s * 0.52 - 0.035, s * 0.52 + 0.035, 0.88, 1.15, ZR + 0.06, ZR + 0.22, m.cadre);
+  if (!c.sans?.aileron) {
+    // Aileron sur deux jambes, bord d'attaque crème, dérives sombres.
+    const aile: [number, number][] = [
+      [ZR - 0.04, 1.14],
+      [ZR + 0.34, 1.18],
+      [ZR + 0.4, 1.205],
+      [ZR + 0.1, 1.215],
+      [ZR - 0.06, 1.18],
+    ];
+    extruder(p, aile, -0.93, 0.93, m.peinture, m.garniture);
+    extruder(p, [[ZR + 0.36, 1.2], [ZR + 0.42, 1.208], [ZR + 0.41, 1.222], [ZR + 0.33, 1.215]], -0.935, 0.935, m.creme);
+    for (const s of [-1, 1]) {
+      pave(p, s * 0.93 - 0.025, s * 0.93 + 0.025, 1.08, 1.27, ZR - 0.1, ZR + 0.44, m.cadre);
+      pave(p, s * 0.52 - 0.035, s * 0.52 + 0.035, 0.88, 1.15, ZR + 0.06, ZR + 0.22, m.cadre);
+    }
   }
   // Diffuseur à ailettes, deux échappements creux, plaque.
   const queue = coque.bout(-1, 0.5).z;
   pave(p, -0.7, 0.7, 0.2, 0.34, queue - 0.01, queue + 0.4, m.plastique);
   for (const x of [-0.42, -0.14, 0.14, 0.42]) pave(p, x - 0.02, x + 0.02, 0.2, 0.36, queue - 0.02, queue + 0.3, m.noir);
-  for (const s of [-1, 1]) echappement(p, s * 0.58, 0.31, queue + 0.05, 0.055, 0.13, c.palier === 1 ? 7 : 12, m.metal, m.noir, -1);
+  if (!c.sans?.echappement) for (const s of [-1, 1]) echappement(p, s * 0.58, 0.31, queue + 0.05, 0.055, 0.13, c.palier === 1 ? 7 : 12, m.metal, m.noir, -1);
   plaque(p, c, 0.48, queue - 0.01, -1);
   // Le nez : calandre basse à ailettes, plaque, lame avant ; le capot porte une prise d'air.
   const nez = coque.bout(1, 0.5).z;

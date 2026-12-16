@@ -190,6 +190,8 @@ export interface PlanRoue {
    * `y` (une lame du moyeu qui se fend en deux vers le cerclage), `larges` (des branches pleines et larges, de petites fenêtres : une jante de série).
    */
   dessin?: "lames" | "doubles" | "y" | "larges";
+  /** Lot TCG11c : une forme de jante choisie au Garage (`persoRoues.ts`), dessinée à la place des branches du modèle (`lame` : une branche, `rj` : le rayon de la jante, `k` : l'échelle). */
+  dessiner?: (lame: (a: number, l0: number, l1: number, t0: number, t1: number, d0?: number, d1?: number) => void, rj: number, k: number) => void;
 }
 
 /**
@@ -277,7 +279,8 @@ export function roue(p: Pieces, cote: number, r: PlanRoue): void {
     m(D, C, C2, D2, tourne(r.metal));
   };
   const k = R / 0.38;
-  for (let i = 0; i < r.branches; i++) {
+  if (r.dessiner) r.dessiner(lame, rj, k);
+  else for (let i = 0; i < r.branches; i++) {
     const a = (i / r.branches) * Math.PI * 2;
     if (dessin === "doubles") for (const d of [-0.11, 0.11]) lame(a + d, rj * 0.2, rj * 0.88, 0.05 * k, 0.04 * k);
     else if (dessin === "y") {

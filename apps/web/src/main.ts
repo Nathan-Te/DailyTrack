@@ -503,6 +503,9 @@ if (PIECES_ACTIVES)
 const envoyerChoixAuServeur = (): Promise<void> => import("./voiture/synchro").then((m) => m.envoyerChoix(online.profileApi, online.playerId)).then((change) => { if (change) { garage.relire(); relirePieces(); } }).catch(() => undefined);
 /** Lot TCG11b : ce que l'arrivée (Du Jour, campagne) prête aux pièces gagnées : relire, équiper puis envoyer (« Essayer »), ouvrir le Garage sur la pièce. */
 const hotePieces = PIECES_ACTIVES ? { relire: relirePieces, apres: () => { relirePieces(); garage.relire(); void envoyerChoixAuServeur(); }, voir: (cle: string) => void ouvrirGarage(cle) } : undefined;
+/** Lot TCG11c : la voiture se regarde (Garage, arrivée) : matériaux soignés. */
+const voitureSoignee = () => PIECES_ACTIVES && !salon && (garageOuvert() || phase === "finished");
+let persoEnv: typeof import("./voiture/persoEnv") | null | undefined;
 const garage = new VoitureEnJeu({
   pieces: () => (salon ? null : (piecesEssai ?? piecesCourantes)), // lot TCG11b : au Salon, ta voiture n'a pas de pièces (ni plaque : le pseudo n'est jamais montré ; lot PE1 pour la suite)
   pseudo: () => online.name ?? "",
@@ -512,7 +515,8 @@ const garage = new VoitureEnJeu({
   // Le numéro : celui du circuit du jour ; au Salon, celui de la session dans la journée (1 à 144 pour des sessions de 10 minutes).
   numero: () => (salon ? String((salon.session % Math.max(1, Math.round(86_400_000 / salon.sessionMs))) + 1) : daily && daily.number >= 1 ? String(daily.number) : ""),
   // Lot 45 : la peinture à deux couches suit le palier de la scène (2 et 3), que choisissent la règle de qualité et le réglage « Qualité graphique ».
-  palier: () => (/^P[23]$/.test(reconstructeur.palier()) ? 2 : 1),
+  // Lot TCG11c : au Garage et à l'arrivée, la voiture ne roule pas : deux couches quel que soit le niveau (les reflets du niveau 1 : `persoEnv.ts`).
+  palier: () => (/^P[23]$/.test(reconstructeur.palier()) || voitureSoignee() ? 2 : 1),
   nuit: () => LOOKS[scenePalette].headlights > 0,
   // Lot 51 : une rediffusion regardée peut aussi changer de voiture (celle de la course regardée), son pseudo la suit.
   peutChanger: () => isFrozen() || phase !== "racing" || !!watch,
@@ -2832,6 +2836,10 @@ function frame(now: number) {
   // Lot TCG11b : flammes du turbo, traînée (rien sans pièces ; jamais pendant le décompte).
   // Au Garage, la course est figée (`elapsed` = 0) mais les flammes du bouton « Turbo » doivent vivre : le temps réel de l'image.
   if (piecesCourantes) garage.animerPieces(garageOuvert() ? Math.min(frameMs, 100) / 1000 : elapsed, { vitesse: phase === "countdown" ? 0 : carSpeed(car), boost: car.boost > 0, turbo: car.turbo > 0, echelle: (window.innerHeight * renderer.getPixelRatio()) / (2 * Math.tan((camera.fov * Math.PI) / 360)) });
+  if (voitureSoignee() && !/^P[23]$/.test(reconstructeur.palier())) {
+    if (persoEnv) persoEnv.refletsSurVoiture(renderer, carMesh, scenePalette);
+    else if (persoEnv === undefined) ((persoEnv = null), void import("./voiture/persoEnv").then((m) => (persoEnv = m), () => (persoEnv = undefined)));
+  }
   sensations?.frame(elapsed, x, z, race ? track?.gates[race.nextGate] : undefined, car.turbo > 0, phase === "racing" && !homeOpen);
   // Lot TCG2 : le bord de route vivant lit la voiture (position, au sol ou non) et son dosage ; lecture seule, un objet réutilisé.
   etatBord.x = x;

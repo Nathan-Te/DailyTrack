@@ -143,7 +143,7 @@ describe(`les pièces du Garage de Du Jour (${TEST_DB})`, () => {
     await t.call("POST", "/api/submit", { playerId: id, name: "Démo", date: DATE, replay: fast.code }, as(id));
     await t.db.run("UPDATE players SET demo = 1 WHERE id = ?", [id]);
     const g = await lire(t, id);
-    expect(g.body.pieces.gagnees).toHaveLength(34);
+    expect(g.body.pieces.gagnees).toHaveLength(80);
     expect((await equiper(t, id, { flammes: "arc", klaxon: "clown", plaque: "damier" })).body.pieces).toMatchObject({ flammes: "arc", klaxon: "clown", plaque: "damier" });
   });
 
