@@ -2,7 +2,7 @@
 
 Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts/traductions.ts`) : ne pas le modifier à la main, modifier les catalogues puis relancer la commande (le test `packages/ui/test/traductions.test.ts` échoue si ce fichier n'est pas à jour). Pour Nathan : toutes les chaînes anglaises, la clé et le français en face, rangées par application puis par écran (le premier mot de la clé). Commencer par les **choix discutables** listés dans `docs/plateforme/lots/lot-I6-finitions.md`.
 
-3553 clés. Les paramètres (`{n}`, `{temps}`…) sont remplacés à l'affichage ; un pluriel s'écrit `one : …` · `other : …`. Les outils internes (`?debug&tune`, administration, galerie des morceaux) restent en français et ne sont pas ici ; les mentions légales anglaises sont une page statique (`apps/portail/legal/`), la page 404 porte les deux langues (`apps/portail/404.html`).
+3561 clés. Les paramètres (`{n}`, `{temps}`…) sont remplacés à l'affichage ; un pluriel s'écrit `one : …` · `other : …`. Les outils internes (`?debug&tune`, administration, galerie des morceaux) restent en français et ne sont pas ici ; les mentions légales anglaises sont une page statique (`apps/portail/legal/`), la page 404 porte les deux langues (`apps/portail/404.html`).
 
 ## Catalogue commun (`@cdj/ui` : composants, noms des jeux, médailles, erreurs du serveur, répliques de Jump)
 
@@ -361,6 +361,7 @@ Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts
 | `jump.replique.glace` | Ça glisse. Les pics, eux, ne bougent pas. | It's slippery. The spikes, sadly, aren't. |
 | `jump.replique.nuit` | Les plateformes clignotent. Toi, tu ne verras rien venir. | The platforms blink. You won't see it coming. |
 | `jump.replique.neon` | Une plateforme sur deux. Devine laquelle. | Every other platform is there. Guess which. |
+| `jump.replique.desert` | Ne traîne pas. Le sable, lui, a tout son temps. | Don't linger. The sand has all the time in the world. |
 
 ### retrouver (`retrouver.*`, `packages/ui/src/catalogue.iphone.ts`)
 
@@ -793,6 +794,7 @@ Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts
 | `portail.theme.jump.glace` | Glace | Ice |
 | `portail.theme.jump.nuit` | Nuit | Night |
 | `portail.theme.jump.neon` | Néon | Neon |
+| `portail.theme.jump.desert` | Désert | Desert |
 | `portail.theme.tower.port` | Port | Harbour |
 | `portail.theme.tower.chantier` | Chantier | Building site |
 | `portail.theme.tower.canyon` | Canyon | Canyon |
@@ -2468,6 +2470,11 @@ Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts
 | `fx.mort.presse` | Écrasé ! | Crushed! |
 | `fx.mort.stalactite` | Glace ! | Ice! |
 | `fx.mort.laser` | Laser ! | Laser! |
+| `fx.mort.boulet` | Boulet ! | Cannonball! |
+| `fx.mort.ennemi` | Aïe ! | Ouch! |
+| `fx.mort.dard` | Dard ! | Dart! |
+| `fx.mort.scorpion` | Piqué ! | Stung! |
+| `fx.mort.sable` | Englouti ! | Swallowed! |
 
 ### Jour (`jour.*`, `apps/jump/src/catalogue.partie.*.ts`)
 
@@ -2683,6 +2690,7 @@ Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts
 | `theme.glace` | Glace | Ice |
 | `theme.nuit` | Nuit | Night |
 | `theme.neon` | Néon | Neon |
+| `theme.desert` | Désert | Desert |
 
 ### tutoriel (`tutoriel.*`, `apps/jump/src/catalogue.partie.*.ts`)
 

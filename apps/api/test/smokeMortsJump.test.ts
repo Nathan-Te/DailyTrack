@@ -4,6 +4,8 @@ import { daysFromCivil, formatDay } from "@cdj/core";
 import { declareFrozenGenerators, decodeReplay, replayAttempt } from "@cdj/jump-sim";
 import { jumpDailyOf } from "../src/jump";
 import { GRAINES_MORTS_MAX, GRAINE_MORTS, mortsFictives } from "../scripts/mortsFictives";
+// Lot JC2 : les jours entre le dernier figé et la bascule vers g28 ne se génèrent pas avec ce code (la mise en production les figera) : le code courant partout, comme les autres tests d'API.
+import "./calendrier";
 
 // Lot D5 (Régression : une soixantaine de niveaux générés, plusieurs dizaines de secondes) : le choix des vies mortes du smoke de DailyJump.
 // Le 04/12/2026 `api-image` est rouge : sur le niveau de ce jour, les six essais fictifs de la première graine ne meurent pas une fois, le smoke n'avait

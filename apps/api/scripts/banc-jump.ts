@@ -55,7 +55,7 @@ function preparer(niveau: DailyLevel, graine: number): Preparation {
   const vus = new Set<number>();
   const vues = new Set<string>();
   // Les essais qui arrivent : les joueurs fictifs qui reprennent bien (recette de `jumpBoard.test.ts`).
-  for (const a of demoAttempts(niveau.level, niveau.replay, graine, { attempts: 40, reprise: repriseParPhase(niveau) })) {
+  for (const a of demoAttempts(niveau.level, niveau.replay, graine, { attempts: 200, reprise: repriseParPhase(niveau) })) {
     const r = replayAttempt(niveau.level, a.replay, niveau.id);
     if (a.end === "arrivée" && r.finished && !vus.has(r.time) && r.time > niveau.authorTicks) {
       vus.add(r.time);

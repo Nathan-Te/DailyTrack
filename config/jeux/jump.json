@@ -360,6 +360,10 @@
         "jump-sim",
         "jump-rendu"
       ],
+      "desert.spec.ts": [
+        "jump-sim",
+        "jump-rendu"
+      ],
       "carnage-lisible.spec.ts": [
         "jump-rendu"
       ],

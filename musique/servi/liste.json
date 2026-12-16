@@ -258,6 +258,23 @@
       "duree": 51.2
     },
     {
+      "id": "jump-desert",
+      "titre": "Caravane",
+      "artiste": "Du Jour (généré par le code)",
+      "credit": "« Caravane » — Du Jour (généré par le code)",
+      "fichier": "jump-desert-02a2ce8a.m4a",
+      "jeux": [
+        "jump"
+      ],
+      "scenes": [
+        "theme:desert"
+      ],
+      "sha": "6c3174a161bdbd16b8b9116a3dd2db1e0db6198cf79bbaa0b008771250d8dc34",
+      "poids": 1,
+      "volumeDb": 0,
+      "duree": 58.2
+    },
+    {
       "id": "tower-menu",
       "titre": "Premier étage",
       "artiste": "Du Jour (généré par le code)",
