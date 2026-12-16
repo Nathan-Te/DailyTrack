@@ -503,8 +503,8 @@ if (PIECES_ACTIVES)
 const envoyerChoixAuServeur = (): Promise<void> => import("./voiture/synchro").then((m) => m.envoyerChoix(online.profileApi, online.playerId)).then((change) => { if (change) { garage.relire(); relirePieces(); } }).catch(() => undefined);
 /** Lot TCG11b : ce que l'arrivée (Du Jour, campagne) prête aux pièces gagnées : relire, équiper puis envoyer (« Essayer »), ouvrir le Garage sur la pièce. */
 const hotePieces = PIECES_ACTIVES ? { relire: relirePieces, apres: () => { relirePieces(); garage.relire(); void envoyerChoixAuServeur(); }, voir: (cle: string) => void ouvrirGarage(cle) } : undefined;
-/** Lot TCG11c : la voiture se regarde (Garage, arrivée) : matériaux soignés. */
-const voitureSoignee = () => PIECES_ACTIVES && !salon && (garageOuvert() || phase === "finished");
+/** Lot TCG11c : la voiture se regarde au Garage : matériaux soignés. Pas à l'arrivée : au niveau 1, la reconstruire au passage de la ligne fige l'image (mesuré). */
+const voitureSoignee = () => PIECES_ACTIVES && !salon && garageOuvert();
 const garage = new VoitureEnJeu({
   pieces: () => (salon ? null : (piecesEssai ?? piecesCourantes)), // lot TCG11b : au Salon, ta voiture n'a pas de pièces (ni plaque : le pseudo n'est jamais montré ; lot PE1 pour la suite)
   pseudo: () => online.name ?? "",
@@ -514,7 +514,7 @@ const garage = new VoitureEnJeu({
   // Le numéro : celui du circuit du jour ; au Salon, celui de la session dans la journée (1 à 144 pour des sessions de 10 minutes).
   numero: () => (salon ? String((salon.session % Math.max(1, Math.round(86_400_000 / salon.sessionMs))) + 1) : daily && daily.number >= 1 ? String(daily.number) : ""),
   // Lot 45 : la peinture à deux couches suit le palier de la scène (2 et 3), que choisissent la règle de qualité et le réglage « Qualité graphique ».
-  // Lot TCG11c : au Garage et à l'arrivée, la voiture ne roule pas : deux couches quel que soit le niveau (les reflets du niveau 1 : `persoEnv.ts`).
+  // Lot TCG11c : au Garage, la voiture ne roule pas : deux couches quel que soit le niveau (les reflets du niveau 1 : `persoEnv.ts`).
   palier: () => (/^P[23]$/.test(reconstructeur.palier()) || voitureSoignee() ? 2 : 1),
   nuit: () => LOOKS[scenePalette].headlights > 0,
   // Lot 51 : une rediffusion regardée peut aussi changer de voiture (celle de la course regardée), son pseudo la suit.

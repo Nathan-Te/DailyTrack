@@ -48,7 +48,7 @@ Rapport et planche : `docs/plateforme/lots/lot-TCG11c-personnalisation.md`. Mêm
 - **Décor** : numéro 0 à 99 (plaques, ou en grand sur les portières, le capot, le toit, l'aileron ; trois tailles, trois polices) ; 18 autocollants sur cinq emplacements, trois tailles.
 - **Kits** (vraie géométrie, fondue dans la caisse : aucun appel de rendu de plus) : ailerons (aucun, becquet, GT, haut), lame avant, jupes, capot à prises d'air, deux ou quatre sorties d'échappement ; seulement sur les voitures qui s'y prêtent (`COMPATIBILITE` ; la monoplace n'en a pas). **La conduite ne change pas.**
 - **Jantes** : sept formes (plus celle d'origine), leur couleur et leur finition (mate, chromée, satinée).
-- **Matériaux** : au Garage et à l'arrivée, peinture à deux couches et reflets à tous les niveaux de qualité (`persoEnv.ts` au niveau 1) ; en course, comme avant (deux couches aux niveaux 2 et 3).
+- **Matériaux** : au Garage, peinture à deux couches et reflets à tous les niveaux de qualité (`persoEnv.ts` au niveau 1) ; en course et à l'arrivée, deux couches aux niveaux 2 et 3 seulement (au niveau 1, reconstruire la voiture au passage de la ligne figeait l'image).
 - **Trois configurations gardées** (pièces, couleur, motif ; sur l'appareil seulement) et « Au hasard » (parmi ce qu'on a).
 
 ### Lisibilité

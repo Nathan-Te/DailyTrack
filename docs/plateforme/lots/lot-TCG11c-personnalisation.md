@@ -1,6 +1,6 @@
 # Lot TCG11c (plateforme et Track) — Une personnalisation franche : peinture, livrées, kits, jantes
 
-Branche `claude/plateforme-track-perso-tcg11c`. Règle : `docs/track/garage-pieces-lot-tcg11b.md`, section TCG11c. **Pour les joueurs : rien** (tout est derrière `parcoursDailyTrack`, donc en recette ; la production de Du Jour est identique).
+Branche `claude/plateforme-track-perso-tcg11c`. Règle : `docs/track/garage-pieces-lot-tcg11b.md`, section TCG11c. **Pour les joueurs : rien** (tout est derrière `parcoursDailyTrack`, donc en recette ; la production de Du Jour se comporte comme avant, pour 0,4 Ko de plus).
 
 ## La planche : la GT, le rallye et la muscle, quatre configurations chacune
 ![Douze voitures au Garage](img/tcg11c-planche.jpg)
@@ -10,7 +10,7 @@ Branche `claude/plateforme-track-perso-tcg11c`. Règle : `docs/track/garage-piec
 - **Douze grandes livrées** dans le nuanceur, en plus des huit motifs, deux teintes réglables.
 - **Numéro** 0 à 99 en grand (quatre emplacements, trois tailles, trois polices) ; 18 autocollants sur cinq emplacements.
 - **Kits** en vraie géométrie (aileron, lame, jupes, prises d'air, échappements) et **sept formes de jantes**, avec leur finition.
-- **Matériaux** : peinture à deux couches et reflets au Garage et à l'arrivée, à tous les niveaux.
+- **Matériaux** : peinture à deux couches et reflets au Garage à tous les niveaux ; en course et à l'arrivée, aux niveaux 2 et 3.
 - **Trois configurations gardées** et « Au hasard ». Aperçu immédiat : la voiture tourne, bouton « Turbo ».
 - **Serveur** : les nouveaux champs rejoignent `garage_choices.pieces` (ni table ni colonne nouvelle) ; une pièce non gagnée est refusée. Mentions FR et EN mises à jour.
 
@@ -21,7 +21,8 @@ Profil téléphone (844 × 390 @2, processeur ×4), Chromium en rendu **logiciel
 | 1 (la plus basse) | 7,8 · 8,2 | 8,0 · 7,6 | 7,7 · 7,7 |
 | 3 | 13,0 · 13,1 | 11,1 · 11,0 | 12,6 · 10,3 |
 - **Au niveau le plus bas, l'écart est dans le bruit** : rien n'est coupé. Au niveau 3, 1 à 3 images/s de moins en rendu logiciel. **Non mesuré sur un vrai téléphone.**
-- Appels de rendu : aucun de plus. **Salon** : ta voiture n'y a pas de pièces, il est inchangé.
+- Appels de rendu : aucun de plus. **Salon avec ses cinq robots**, niveau 1 : 4,8 · 4,6 images/s sans pièce, 5,2 · 5,0 avec (ta voiture n'y porte pas ses pièces : même rendu).
+- **Coupé au niveau 1** : les matériaux soignés à l'arrivée. Ils figeaient l'image 930 à 1 000 ms au passage de la ligne (rendu logiciel, trois passes), contre 230 à 270 ms sans (une passe à 900).
 - **Triangles par voiture**, kit complet (test) : niveau 1, 4 056 à 4 592 (3 650 à 3 972 sans kit) ; niveau 2, 9 240 à 10 740.
 - Sans pièce, les dix voitures ont **la même géométrie que sur `main`** (comparaison sommet par sommet, hors CI).
 
@@ -38,7 +39,7 @@ Offert dès la première minute : 14 couleurs, mat, les trois deux tons, les liv
 
 ## Décisions pour Nathan
 1. **Budget à valider** : `track.pieces` passe de 17 à **35 Ko** (30,9 Ko mesurés, à la demande ; `main` : 15,0). Détail dans `budgets.md`. Le premier chargement ne grossit que de 0,4 Ko et passe juste (161 975 o pour 162 000 : le prochain lot qui y ajoute du code devra en retirer ou relever).
-2. **Arrivée au niveau 1** : la voiture est reconstruite avec la peinture à deux couches au passage de la ligne ; un à-coup est possible sur un petit téléphone (non mesuré).
+2. **Arrivée au niveau 1** : pas de reflets soignés (à-coup mesuré, voir plus haut). Le brief les demandait à l'arrivée : ils y sont aux niveaux 2 et 3.
 3. Les couleurs à liseré restent offertes ou gagnables comme les autres ; le liseré ne s'enlève pas.
 4. Chez les autres joueurs (Salon, fantômes) : toujours la voiture, la couleur et le motif (lot PE1).
 

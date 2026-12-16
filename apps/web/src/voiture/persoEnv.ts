@@ -1,4 +1,4 @@
-// Lot TCG11c — **les reflets de la voiture au Garage et à l'arrivée** quand la scène n'en donne pas (niveau de qualité le plus bas) : la carte d'environnement du thème, comme au palier 2, posée sur
+// Lot TCG11c — **les reflets de la voiture au Garage** quand la scène n'en donne pas (niveau de qualité le plus bas) : la carte d'environnement du thème, comme au palier 2, posée sur
 // la voiture seulement (jamais sur `scene.environment`) ; le sol reflété est la piste, sur laquelle elle est posée. La voiture n'y roule pas : la peinture à deux couches et ses reflets n'y coûtent rien à la conduite. Chargé à la demande. Rendu seul.
 import type { PaletteName } from "@cdj/sim";
 import type { Object3D, WebGLRenderer } from "three";
