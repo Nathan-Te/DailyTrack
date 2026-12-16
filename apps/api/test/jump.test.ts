@@ -27,6 +27,8 @@ const noonOf = (day: number) => day * DAY_MS + 12 * 3_600_000;
 /** 60 dates à partir du premier niveau : « aujourd'hui » est le lendemain de la dernière. */
 const DATES = Array.from({ length: 60 }, (_, i) => PREMIER_JOUR_JUMP + i);
 const AFTER = noonOf(PREMIER_JOUR_JUMP + 60);
+/** Les jours figés que ces tests peuvent lire : ceux d'avant « aujourd'hui » (lot JC1 : l'image porte aussi les jours du lendemain, figés d'avance pour l'aperçu et la recette, qui répondent 404 tant qu'ils ne sont pas venus). */
+const FROZEN_LUS = FROZEN_DAYS.filter((d) => d < formatDay(PREMIER_JOUR_JUMP + 60));
 
 async function jumpApi(at = AFTER, extra: { log?: Logger; db?: Awaited<ReturnType<typeof openTestDb>>; jumpFrozen?: Record<string, unknown> } = {}) {
   const t = await makeApi({ seed: false, jumpFrozen: FROZEN, environment: "recette", ...extra });
@@ -55,7 +57,7 @@ describe(`/api/jump/info (${TEST_DB})`, () => {
 describe(`/api/jump/day (${TEST_DB})`, () => {
   it("un jour figé : le fichier de l'image (preuve rejouée), avec son empreinte, son identifiant, son temps de l'auteur ; jamais la grille", async () => {
     const t = await jumpApi();
-    for (const date of FROZEN_DAYS) {
+    for (const date of FROZEN_LUS) {
       const f = FROZEN[date] as { id: string; hash: string; auteur: number; medailles: Record<string, number> };
       const r = await t.call("GET", `/api/jump/day/${date}`);
       expect(r.status, date).toBe(200);
@@ -130,7 +132,7 @@ describe(`le serveur calcule le même niveau que le jeu (${TEST_DB})`, () => {
     const t = await jumpApi();
     // Les 60 dates commencent au premier niveau : elles contiennent tous les jours figés (sinon, les ajouter ici).
     const days = [...DATES];
-    for (const date of FROZEN_DAYS) expect(days.map(formatDay), date).toContain(date);
+    for (const date of FROZEN_LUS) expect(days.map(formatDay), date).toContain(date);
     let frozenSeen = 0;
     for (const day of days) {
       const date = formatDay(day);
@@ -147,7 +149,7 @@ describe(`le serveur calcule le même niveau que le jeu (${TEST_DB})`, () => {
       });
       if (r.body.source === "fige") frozenSeen++;
     }
-    expect(frozenSeen).toBe(FROZEN_DAYS.length);
+    expect(frozenSeen).toBe(FROZEN_LUS.length);
   });
 
   it("un fichier figé abîmé est refusé des deux côtés, pour la même raison, et les deux génèrent le même niveau", async () => {

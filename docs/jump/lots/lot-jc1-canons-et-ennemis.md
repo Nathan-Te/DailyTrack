@@ -36,15 +36,17 @@ Les 4 variantes de chaque morceau sont prouvées jouables par le solveur (aucune
 
 ## Vérifié
 - Références v3 à v14, jours figés et rediffusions **inchangés** (un jour g26 se génère à l'identique par la version 14) ; nouvelles références v15 (jour du 19/12 : un néon avec `ennemi-ilots` et `canon-ennemi-ilot`, morts par ennemi, aucune mort par boulet dans les essais fictifs).
-- `packages/core`, `packages/jump-sim`, `apps/jump` : 111 fichiers de tests verts ; `typecheck`, `fiches`, `traductions`, `consignes` à jour ; budget Jump 394 549 o sur 402 Ko.
+- `packages/core`, `packages/jump-sim`, `apps/jump` : 111 fichiers de tests verts ; `typecheck`, `fiches`, `traductions`, `consignes` à jour ; budget Jump : **403 588 o ; plafond `jump.jsCss` relevé de 402 à 406 Ko — proposé par le lot, à confirmer par Nathan** (refusé : retirer la ligne de `budgets.md`, et le lot retire ~1,6 Ko). Le dessin des canons (`course-canons`, 9,4 Ko) est à la demande.
 - Mesures (120 jours) : 0 secours, auteur 28–32 s, course à vide max 1,98 s ; variété sur 365 jours : 0 secours, W = 4 tenu. Sur 1 095 jours, 3 secours contre 4 en g26 (sel `CANNON_SALT` choisi parmi 12 pour cela).
 - e2e Chromium des specs Jump listés (dont le nouveau `canons.spec.ts`).
+
+- CI : `apps/api/test/jump.test.ts` ne lit que les jours figés d'avant « aujourd'hui » (l'image porte aussi ceux du lendemain) ; `smoke.ts` refuse la version `+ 1` (avec `- 1`, c'était la version du jour figé en g26) ; `banc-jump.ts` : 120 essais pour garder ≥ 45 morts.
 
 ## Non vérifié / à trancher par Nathan
 - **Zone partagée (à décider)** : outre `scripts/unit-durees.json` (une ligne par nouveau test), la bascule g27 casse des tests d'`apps/api` qui servent des jours passés. Corrigés ici, **hors des zones de Jump** (le job `zones` le dit) : `apps/api/test/calendrier.ts` + son import dans `helpers.ts`, `niveauxFil.test.ts` (dates en décembre ; l'assertion « sans la déclaration, un autre niveau » n'est plus observable pour un jour g27), `jumpJourServiImmuable.test.ts` (dans la zone : compare maintenant aux niveaux g26 de la version 14). Commit à part : à garder en renvoyant la PR à la plateforme, ou à reprendre dans un lot de plateforme.
 - **Trois « bancs de réponses » restent rouges** (`bancJump`, `bancTrack`, `bancTower`) : leurs références contiennent les seuils de médailles de jours d'octobre générés en g26 (`/api/portail/jour`). Deux issues : régénérer (`UPDATE_BANC=1`, différence voulue : seuils de Jump seuls) ou servir les jours figés du dépôt dans `makeApi`, comme la production. Je n'ai pas régénéré.
-- `chargement.spec.ts:161` (« le fichier figé n'arrive pas ») suppose un jour figé du générateur en vigueur : il n'y en a pas avant la bascule ; il passera quand un jour g27 sera figé.
-- **Bascule `2026-12-18` à décaler** si la mise en production a lieu après le 17/12 (« Mettre en production » refuse une bascule à aujourd'hui ou avant). Jusque-là, les jours du 15 au 17/12 n'ont pas de fichier figé : l'aperçu reste sur « Préparation du niveau… » pour ces jours.
+- `chargement.spec.ts` (« le fichier figé n'arrive pas ») : sans jour figé du générateur en vigueur (avant le 18/12), il vérifie qu'aucun niveau d'un autre générateur n'est servi (le jeu reste hors « prêt ») ; la version d'origine reprend dès qu'un jour g27 est figé.
+- **Bascule `2026-12-18` à décaler** si la mise en production a lieu après le 17/12 (« Mettre en production » refuse une bascule à aujourd'hui ou avant). **Jours g26 du 07 au 17/12 figés ici** (`freeze:days` lancé sur le code de `main`, générateur 26) : sans eux, le code g27 refuse de générer un jour g26 et l'aperçu répondait 503 (`level_unavailable`) ; `servi-verifier` les compare à ce que sert la production.
 - `npm audit --omit=dev` : 1 avis `ws` (sévérité haute) apparu dans le registre, aucune dépendance ajoutée par ce lot.
 - Firefox, WebKit et quelques specs hors liste (variété, voie lente…) non lancés.
 - Fin de lot : passation de Jump (`docs/jump/passation.md`) mise à jour et `npm run tableau` lancé (le script est arrivé avec `main` ; il manquait avant la fusion).

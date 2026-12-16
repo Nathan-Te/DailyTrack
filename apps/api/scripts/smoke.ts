@@ -243,7 +243,7 @@ check(
   jboard.status === 200 && jboard.body.me?.name === NAME && jboard.body.me?.ticks === monEssai.ticks && jboard.body.me?.rank === jsub.body.rank && jboard.body.top.length >= 1,
   `${jboard.body.participants} classé(s), ${jboard.ms} ms`,
 );
-const jold = await jcall("POST", "/api/jump/submit", { ...jbody, generatorVersion: JUMP_GENERATOR_VERSION - 1 });
+const jold = await jcall("POST", "/api/jump/submit", { ...jbody, generatorVersion: JUMP_GENERATOR_VERSION + 1 });
 check("DailyJump : une autre version est refusée (409, « nouvelle version »)", jold.status === 409 && jold.body.error === "version");
 // Avant-hier, pas hier : pendant les 10 minutes de grâce après minuit de Paris (`JUMP_GRACE_MS`), hier est encore ouvert — le smoke prenait hier et échouait
 // chaque nuit à 00 h 00-00 h 10 (CI de la PR 133, `api-image` et `deploy`). Avant-hier est fermé à toute heure : `day_closed`.
