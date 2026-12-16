@@ -5517,10 +5517,10 @@
      "numero": 23,
      "theme": "glace",
      "seuils": {
-      "author": 32117,
-      "gold": 33700,
-      "silver": 41900,
-      "bronze": 51992
+      "author": 31625,
+      "gold": 34008,
+      "silver": 41267,
+      "bronze": 51200
      },
      "etat": {
       "statut": "pas_joue"
