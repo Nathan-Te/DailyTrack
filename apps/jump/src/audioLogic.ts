@@ -37,6 +37,9 @@ export type SoundId =
   | "stalactiteTremble"
   | "stalactiteCasse"
   | "pontAllume"
+  | "canonAmorce"
+  | "canonTir"
+  | "ennemiEcrase"
   | "friableCraque"
   | "friableTombe"
   | "pointDePassage"
@@ -149,6 +152,9 @@ export function soundFor(e: GameEvent, variation = 0.5): SoundSpec | null {
       else if (e.cause === "stalactite") base.push(noise(3600, 0.12, 0.09, 0, 2200, "bandpass", 2), tone("sine", 3100, 0.1, 0.04, 0.01, 2400));
       // Lot 25 : un rayon laser : le même « splat », avec un court bourdonnement qui retombe et une étincelle (le seul son des lasers : pas de son continu).
       else if (e.cause === "laser") base.push(tone("sawtooth", 140, 0.16, 0.06, 0, 70), noise(5200, 0.07, 0.07, 0.01, 3000, "highpass", 1.2));
+      // Lot JC1 : un boulet : le « splat » et un choc sourd de métal (un coup de masse, puis un « clang » bref) ; un ennemi : le « splat » et un grognement mou qui retombe.
+      else if (e.cause === "boulet") base.push(tone("sine", 95, 0.2, 0.2, 0, 48), noise(2200, 0.07, 0.09, 0, 1200, "bandpass", 2));
+      else if (e.cause === "ennemi") base.push(tone("triangle", 230, 0.18, 0.09, 0, 110), noise(700, 0.12, 0.07, 0.01, 300, "bandpass", 1.4));
       else base.push(noise(4200, 0.05, 0.07, 0, 2500, "highpass", 0.8));
       return spec("mort", 3, base);
     }
@@ -170,6 +176,21 @@ export function soundFor(e: GameEvent, variation = 0.5): SoundSpec | null {
     case "pontAllume":
       // Lot 26 : un « clic » net suivi d'un petit arpège clair et montant (la lumière qui court le long du pont) ; discret, aucun son continu.
       return spec("pontAllume", 2, [tone("square", 520, 0.03, 0.05, 0, 400), tone("sine", 880, 0.16, 0.07, 0.02, 1180), tone("sine", 1320, 0.2, 0.05, 0.07, 1760), tone("triangle", 1980, 0.18, 0.025, 0.12, 2400)]);
+    case "canonAmorce": {
+      // Lot JC1 : l'amorce, très légère : un fil clair qui monte pendant 0,18 s (le tube se charge) et un tic ; plus ou moins fort selon la distance (rien au-delà de la portée).
+      if (e.vol <= 0) return null;
+      const k = cannonGain(e.vol);
+      return spec("canonAmorce", 0, scaled([tone("sine", 520, 0.18, 0.04, 0, 980), noise(3600, 0.02, 0.025, 0, 2400, "highpass", 1)], k));
+    }
+    case "canonTir": {
+      // Lot JC1 : le tir : un « boum » rond qui retombe (un souffle grave filtré, une note qui plonge) et un claquement sec à la bouche ; le seul son du boulet (aucun son continu).
+      if (e.vol <= 0) return null;
+      const k = cannonGain(e.vol);
+      return spec("canonTir", 1, scaled([noise(650 + 120 * v, 0.2, 0.2, 0, 140, "lowpass", 0.8), tone("sine", 150, 0.18, 0.2, 0, 50), noise(2600, 0.05, 0.08, 0, 1400, "highpass", 0.7)], k));
+    }
+    case "ennemiEcrase":
+      // Lot JC1 : l'écrasement : un « splat » mou qui s'aplatit, puis un « boing » qui renvoie le personnage, plus haut quand le saut est tenu.
+      return spec("ennemiEcrase", 2, [noise(1400, 0.1, 0.12, 0, 500, "bandpass", 1.2), tone("sine", 220, 0.12, 0.14, 0, 90), tone("triangle", 300, e.boost ? 0.2 : 0.14, 0.09, 0.05, e.boost ? 760 : 560)]);
     case "friableCraque":
       // Craquement : deux grains secs.
       return spec("friableCraque", 1, [noise(2400, 0.04, 0.12, 0, 1500, "bandpass", 4), noise(1700, 0.05, 0.1, 0.05, 1100, "bandpass", 4)]);
@@ -230,6 +251,12 @@ export function soundFor(e: GameEvent, variation = 0.5): SoundSpec | null {
       return null;
   }
 }
+
+/** Lot JC1 : le gain d'un canon selon son volume d'écoute (0 à 1) : jamais muet tant qu'il est à portée, jamais plus fort qu'un saut quand on le touche presque. */
+export const cannonGain = (vol: number): number => 0.2 + 0.8 * Math.max(0, Math.min(1, vol));
+
+/** Les couches d'un son, toutes ses crêtes multipliées par `k`. */
+export const scaled = (layers: readonly Layer[], k: number): Layer[] => layers.map((l) => ({ ...l, gain: l.gain * k }));
 
 /** Lot 11 : le crissement d'un freinage sur la glace (un bruit étroit qui descend, un fil aigu) ; `k` ∈ [0, 1] : vitesse ; `v` : variation ; `weight` : force. */
 function iceScreech(k: number, v: number, weight: number): Layer[] {
@@ -389,6 +416,8 @@ export function sliderGain(v: number): number {
 
 /** Ce que joue le son pour un événement, compte tenu de sa source : le carnage n'en garde que les morts et l'arrivée, atténuées. */
 export function soundGainFor(e: GameEvent): number {
+  // Lot JC1 : les canons d'un carnage (le héros rejoué) sont deux fois plus bas : on y lit les morts avant les dangers.
+  if (e.source === "heros" && (e.kind === "canonAmorce" || e.kind === "canonTir")) return 0.5;
   return e.source === "vie" ? CARNAGE_SOUND_GAIN : 1;
 }
 

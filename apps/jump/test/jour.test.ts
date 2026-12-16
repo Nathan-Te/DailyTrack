@@ -1,3 +1,4 @@
+import "./calendrier";
 import { parisDay } from "@cdj/clock";
 import { parseDay } from "@cdj/core";
 import { PREMIER_JOUR_JUMP, dailyLevel, jumpMedalsFor } from "@cdj/jump-sim";

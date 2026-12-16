@@ -1,3 +1,4 @@
+import "./calendrier";
 import { msUntilNextParisDay, parisDay } from "@cdj/clock";
 import { daysFromCivil, formatDay, parseDay } from "@cdj/core";
 import { premierJourDuJour } from "@cdj/core/lancement";

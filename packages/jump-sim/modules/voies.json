@@ -1,6 +1,6 @@
 {
  "rule": 1,
- "catalog": "b93b53e9",
+ "catalog": "510569da",
  "modules": {
   "balancier": {
    "4": {
@@ -46,6 +46,220 @@
      {
       "c0": 14,
       "c1": 16,
+      "r0": 5,
+      "r1": 9
+     }
+    ],
+    "detour": null,
+    "verdict": "sans-detour"
+   }
+  },
+  "canon-barrage": {
+   "3": {
+    "grid": "3c811551",
+    "fast": 349,
+    "costMin": 360,
+    "precise": [
+     185
+    ],
+    "boxes": [
+     {
+      "c0": 17,
+      "c1": 19,
+      "r0": 6,
+      "r1": 10
+     }
+    ],
+    "detour": {
+     "ticks": 356,
+     "note": 2,
+     "code": "AQMWbW9kdWxlOmNhbm9uLWJhcnJhZ2U6MwT6BG7iAmFWJK4B-gNOsgM2igQ"
+    },
+    "verdict": "fermee"
+   }
+  },
+  "canon-couloir": {
+   "3": {
+    "grid": "448c5e4f",
+    "fast": 306,
+    "costMin": 360,
+    "precise": [
+     17,
+     23,
+     144,
+     150,
+     204
+    ],
+    "boxes": [
+     {
+      "c0": 2,
+      "c1": 4,
+      "r0": 6,
+      "r1": 10
+     },
+     {
+      "c0": 2,
+      "c1": 4,
+      "r0": 5,
+      "r1": 9
+     },
+     {
+      "c0": 13,
+      "c1": 15,
+      "r0": 5,
+      "r1": 9
+     },
+     {
+      "c0": 14,
+      "c1": 16,
+      "r0": 6,
+      "r1": 10
+     },
+     {
+      "c0": 19,
+      "c1": 21,
+      "r0": 6,
+      "r1": 10
+     }
+    ],
+    "detour": null,
+    "verdict": "sans-detour"
+   }
+  },
+  "canon-croises": {
+   "1": {
+    "grid": "8c319c22",
+    "fast": 306,
+    "costMin": 360,
+    "precise": [
+     76
+    ],
+    "boxes": [
+     {
+      "c0": 7,
+      "c1": 9,
+      "r0": 6,
+      "r1": 10
+     }
+    ],
+    "detour": null,
+    "verdict": "sans-detour"
+   },
+   "2": {
+    "grid": "53eefdb6",
+    "fast": 306,
+    "costMin": 360,
+    "precise": [
+     17,
+     76
+    ],
+    "boxes": [
+     {
+      "c0": 2,
+      "c1": 4,
+      "r0": 6,
+      "r1": 10
+     },
+     {
+      "c0": 7,
+      "c1": 9,
+      "r0": 6,
+      "r1": 10
+     }
+    ],
+    "detour": null,
+    "verdict": "sans-detour"
+   },
+   "3": {
+    "grid": "67954e42",
+    "fast": 306,
+    "costMin": 360,
+    "precise": [
+     117,
+     187
+    ],
+    "boxes": [
+     {
+      "c0": 11,
+      "c1": 13,
+      "r0": 6,
+      "r1": 10
+     },
+     {
+      "c0": 17,
+      "c1": 19,
+      "r0": 3,
+      "r1": 7
+     }
+    ],
+    "detour": null,
+    "verdict": "sans-detour"
+   }
+  },
+  "canon-fosses": {
+   "1": {
+    "grid": "85709972",
+    "fast": 306,
+    "costMin": 360,
+    "precise": [
+     93
+    ],
+    "boxes": [
+     {
+      "c0": 9,
+      "c1": 11,
+      "r0": 6,
+      "r1": 10
+     }
+    ],
+    "detour": null,
+    "verdict": "sans-detour"
+   },
+   "3": {
+    "grid": "bc85e2c7",
+    "fast": 306,
+    "costMin": 360,
+    "precise": [
+     80,
+     173
+    ],
+    "boxes": [
+     {
+      "c0": 7,
+      "c1": 9,
+      "r0": 5,
+      "r1": 9
+     },
+     {
+      "c0": 16,
+      "c1": 18,
+      "r0": 6,
+      "r1": 10
+     }
+    ],
+    "detour": null,
+    "verdict": "sans-detour"
+   }
+  },
+  "canon-pluie": {
+   "1": {
+    "grid": "07788a83",
+    "fast": 306,
+    "costMin": 360,
+    "precise": [
+     89,
+     95
+    ],
+    "boxes": [
+     {
+      "c0": 8,
+      "c1": 10,
+      "r0": 6,
+      "r1": 10
+     },
+     {
+      "c0": 9,
+      "c1": 11,
       "r0": 5,
       "r1": 9
      }
@@ -875,6 +1089,26 @@
      "code": "AQMXbW9kdWxlOmRlc2NlbnRlLXNjaWVzOjEE6g426gymAcIM"
     },
     "verdict": "fermee"
+   }
+  },
+  "ennemi-ilots": {
+   "2": {
+    "grid": "0537073b",
+    "fast": 350,
+    "costMin": 360,
+    "precise": [],
+    "boxes": [],
+    "detour": null,
+    "verdict": "sans-detour"
+   },
+   "3": {
+    "grid": "df92f364",
+    "fast": 353,
+    "costMin": 360,
+    "precise": [],
+    "boxes": [],
+    "detour": null,
+    "verdict": "sans-detour"
    }
   },
   "escalier": {

@@ -8,8 +8,8 @@
   },
   "corps": {
    "game": "jump",
-   "simVersion": 14,
-   "generatorVersion": 26,
+   "simVersion": 15,
+   "generatorVersion": 27,
    "today": "2026-10-30",
    "frozenDays": [],
    "environment": "recette"
@@ -25,19 +25,19 @@
   "corps": {
    "date": "2026-10-30",
    "number": 15,
-   "id": "jour-2026-10-30-g26",
-   "hash": "9aaa2602",
-   "authorTicks": 3362,
+   "id": "jour-2026-10-30-g27",
+   "hash": "51549722",
+   "authorTicks": 3812,
    "medals": {
-    "author": 3531,
-    "gold": 3838,
-    "silver": 4606,
-    "bronze": 6026
+    "author": 4003,
+    "gold": 4277,
+    "silver": 5223,
+    "bronze": 6481
    },
    "theme": "usine",
    "source": "genere",
-   "simVersion": 14,
-   "generatorVersion": 26
+   "simVersion": 15,
+   "generatorVersion": 27
   }
  },
  {
@@ -94,19 +94,19 @@
   "corps": {
    "date": "2026-10-29",
    "number": 14,
-   "id": "jour-2026-10-29-g26",
-   "hash": "897f653c",
-   "authorTicks": 3475,
+   "id": "jour-2026-10-29-g27",
+   "hash": "3ac197be",
+   "authorTicks": 3664,
    "medals": {
-    "author": 3649,
-    "gold": 3915,
-    "silver": 4761,
-    "bronze": 5908
+    "author": 3848,
+    "gold": 4048,
+    "silver": 5020,
+    "bronze": 6229
    },
    "theme": "foret",
    "source": "genere",
-   "simVersion": 14,
-   "generatorVersion": 26
+   "simVersion": 15,
+   "generatorVersion": 27
   }
  },
  {
@@ -258,8 +258,8 @@
    "date": "2026-10-30",
    "levelId": null,
    "open": true,
-   "simVersion": 14,
-   "generatorVersion": 26,
+   "simVersion": 15,
+   "generatorVersion": 27,
    "players": 0,
    "dayPlayers": 0,
    "lives": []
@@ -617,29 +617,29 @@
   "corps": [
    {
     "day": 20755,
-    "rule": "s14-g26--",
-    "level_id": "jour-2026-10-29-g26",
-    "hash": "897f653c",
-    "author_ticks": 3475,
-    "medals": "{\"author\":3649,\"gold\":3915,\"silver\":4761,\"bronze\":5908}",
+    "rule": "s15-g27--",
+    "level_id": "jour-2026-10-29-g27",
+    "hash": "3ac197be",
+    "author_ticks": 3664,
+    "medals": "{\"author\":3848,\"gold\":4048,\"silver\":5020,\"bronze\":6229}",
     "theme": "foret",
     "source": "genere",
-    "ascii": "328056d2264821b1",
+    "ascii": "fb9455094ba2c387",
     "created_at": 1793358000000,
-    "author_hash": "43621238df4c9f11e898b22a6140717f1f43a81d8b5e5e227c94449cfcf7cfbf"
+    "author_hash": "9845683b29bd9e38b741d994cc847d155fd46d39797dc06d509f6dc2f6a9e68a"
    },
    {
     "day": 20756,
-    "rule": "s14-g26--",
-    "level_id": "jour-2026-10-30-g26",
-    "hash": "9aaa2602",
-    "author_ticks": 3362,
-    "medals": "{\"author\":3531,\"gold\":3838,\"silver\":4606,\"bronze\":6026}",
+    "rule": "s15-g27--",
+    "level_id": "jour-2026-10-30-g27",
+    "hash": "51549722",
+    "author_ticks": 3812,
+    "medals": "{\"author\":4003,\"gold\":4277,\"silver\":5223,\"bronze\":6481}",
     "theme": "usine",
     "source": "genere",
-    "ascii": "679700c09fcf6138",
+    "ascii": "75c586d69660bd88",
     "created_at": 1793358000000,
-    "author_hash": "beb7d612e62e300dc64bf9a08463fe6490c0c859239b23370328d9e577f8c725"
+    "author_hash": "dabccfc6bcb5e983f1d23723e5f9409ced8d6a2f696530663ca74972ce8c688a"
    }
   ]
  },
@@ -665,11 +665,11 @@
   "corps": {
    "accepted": true,
    "date": "2026-10-30",
-   "levelId": "jour-2026-10-30-g26",
-   "ticks": 7441,
+   "levelId": "jour-2026-10-30-g27",
+   "ticks": 8612,
    "deaths": 4,
    "improved": true,
-   "bestTicks": 7441,
+   "bestTicks": 8612,
    "bestDeaths": 4,
    "medal": null,
    "rank": 1,
@@ -678,12 +678,12 @@
     "date": "2026-10-30",
     "open": true,
     "participants": 1,
-    "levelId": "jour-2026-10-30-g26",
+    "levelId": "jour-2026-10-30-g27",
     "top": [
      {
       "rank": 1,
       "name": "Joueur1",
-      "ticks": 7441,
+      "ticks": 8612,
       "deaths": 4,
       "medal": null,
       "ref": "e0cca2965509"
@@ -692,7 +692,7 @@
     "me": {
      "rank": 1,
      "name": "Joueur1",
-     "ticks": 7441,
+     "ticks": 8612,
      "deaths": 4,
      "medal": null,
      "ref": "e0cca2965509"
@@ -710,11 +710,11 @@
   "corps": {
    "accepted": true,
    "date": "2026-10-30",
-   "levelId": "jour-2026-10-30-g26",
-   "ticks": 7441,
+   "levelId": "jour-2026-10-30-g27",
+   "ticks": 8612,
    "deaths": 4,
    "improved": false,
-   "bestTicks": 7441,
+   "bestTicks": 8612,
    "bestDeaths": 4,
    "medal": null,
    "rank": 1,
@@ -723,12 +723,12 @@
     "date": "2026-10-30",
     "open": true,
     "participants": 1,
-    "levelId": "jour-2026-10-30-g26",
+    "levelId": "jour-2026-10-30-g27",
     "top": [
      {
       "rank": 1,
       "name": "Joueur1",
-      "ticks": 7441,
+      "ticks": 8612,
       "deaths": 4,
       "medal": null,
       "ref": "e0cca2965509"
@@ -737,7 +737,7 @@
     "me": {
      "rank": 1,
      "name": "Joueur1",
-     "ticks": 7441,
+     "ticks": 8612,
      "deaths": 4,
      "medal": null,
      "ref": "e0cca2965509"
@@ -756,12 +756,12 @@
   "corps": {
    "accepted": true,
    "date": "2026-10-30",
-   "levelId": "jour-2026-10-30-g26",
-   "ticks": 7205,
-   "deaths": 2,
+   "levelId": "jour-2026-10-30-g27",
+   "ticks": 7413,
+   "deaths": 3,
    "improved": true,
-   "bestTicks": 7205,
-   "bestDeaths": 2,
+   "bestTicks": 7413,
+   "bestDeaths": 3,
    "medal": null,
    "rank": 1,
    "participants": 2,
@@ -769,20 +769,20 @@
     "date": "2026-10-30",
     "open": true,
     "participants": 2,
-    "levelId": "jour-2026-10-30-g26",
+    "levelId": "jour-2026-10-30-g27",
     "top": [
      {
       "rank": 1,
       "name": "Joueur2",
-      "ticks": 7205,
-      "deaths": 2,
+      "ticks": 7413,
+      "deaths": 3,
       "medal": null,
       "ref": "d2b1f1d83f0a"
      },
      {
       "rank": 2,
       "name": "Joueur1",
-      "ticks": 7441,
+      "ticks": 8612,
       "deaths": 4,
       "medal": null,
       "ref": "e0cca2965509"
@@ -791,8 +791,8 @@
     "me": {
      "rank": 1,
      "name": "Joueur2",
-     "ticks": 7205,
-     "deaths": 2,
+     "ticks": 7413,
+     "deaths": 3,
      "medal": null,
      "ref": "d2b1f1d83f0a"
     }
@@ -809,12 +809,12 @@
   "corps": {
    "accepted": true,
    "date": "2026-10-30",
-   "levelId": "jour-2026-10-30-g26",
-   "ticks": 6964,
-   "deaths": 2,
+   "levelId": "jour-2026-10-30-g27",
+   "ticks": 7412,
+   "deaths": 3,
    "improved": true,
-   "bestTicks": 6964,
-   "bestDeaths": 2,
+   "bestTicks": 7412,
+   "bestDeaths": 3,
    "medal": null,
    "rank": 1,
    "participants": 3,
@@ -822,28 +822,28 @@
     "date": "2026-10-30",
     "open": true,
     "participants": 3,
-    "levelId": "jour-2026-10-30-g26",
+    "levelId": "jour-2026-10-30-g27",
     "top": [
      {
       "rank": 1,
       "name": "Joueur3",
-      "ticks": 6964,
-      "deaths": 2,
+      "ticks": 7412,
+      "deaths": 3,
       "medal": null,
       "ref": "19d8d35c06ab"
      },
      {
       "rank": 2,
       "name": "Joueur2",
-      "ticks": 7205,
-      "deaths": 2,
+      "ticks": 7413,
+      "deaths": 3,
       "medal": null,
       "ref": "d2b1f1d83f0a"
      },
      {
       "rank": 3,
       "name": "Joueur1",
-      "ticks": 7441,
+      "ticks": 8612,
       "deaths": 4,
       "medal": null,
       "ref": "e0cca2965509"
@@ -852,8 +852,8 @@
     "me": {
      "rank": 1,
      "name": "Joueur3",
-     "ticks": 6964,
-     "deaths": 2,
+     "ticks": 7412,
+     "deaths": 3,
      "medal": null,
      "ref": "19d8d35c06ab"
     }
@@ -870,49 +870,49 @@
   "corps": {
    "accepted": true,
    "date": "2026-10-30",
-   "levelId": "jour-2026-10-30-g26",
-   "ticks": 6962,
-   "deaths": 2,
+   "levelId": "jour-2026-10-30-g27",
+   "ticks": 6212,
+   "deaths": 4,
    "improved": true,
-   "bestTicks": 6962,
-   "bestDeaths": 2,
-   "medal": null,
+   "bestTicks": 6212,
+   "bestDeaths": 4,
+   "medal": "bronze",
    "rank": 1,
    "participants": 4,
    "board": {
     "date": "2026-10-30",
     "open": true,
     "participants": 4,
-    "levelId": "jour-2026-10-30-g26",
+    "levelId": "jour-2026-10-30-g27",
     "top": [
      {
       "rank": 1,
       "name": "Joueur4",
-      "ticks": 6962,
-      "deaths": 2,
-      "medal": null,
+      "ticks": 6212,
+      "deaths": 4,
+      "medal": "bronze",
       "ref": "a20248c7f641"
      },
      {
       "rank": 2,
       "name": "Joueur3",
-      "ticks": 6964,
-      "deaths": 2,
+      "ticks": 7412,
+      "deaths": 3,
       "medal": null,
       "ref": "19d8d35c06ab"
      },
      {
       "rank": 3,
       "name": "Joueur2",
-      "ticks": 7205,
-      "deaths": 2,
+      "ticks": 7413,
+      "deaths": 3,
       "medal": null,
       "ref": "d2b1f1d83f0a"
      },
      {
       "rank": 4,
       "name": "Joueur1",
-      "ticks": 7441,
+      "ticks": 8612,
       "deaths": 4,
       "medal": null,
       "ref": "e0cca2965509"
@@ -921,9 +921,9 @@
     "me": {
      "rank": 1,
      "name": "Joueur4",
-     "ticks": 6962,
-     "deaths": 2,
-     "medal": null,
+     "ticks": 6212,
+     "deaths": 4,
+     "medal": "bronze",
      "ref": "a20248c7f641"
     }
    }
@@ -977,57 +977,57 @@
   "corps": {
    "accepted": true,
    "date": "2026-10-30",
-   "levelId": "jour-2026-10-30-g26",
-   "ticks": 6721,
-   "deaths": 4,
+   "levelId": "jour-2026-10-30-g27",
+   "ticks": 5012,
+   "deaths": 2,
    "improved": true,
-   "bestTicks": 6721,
-   "bestDeaths": 4,
-   "medal": null,
+   "bestTicks": 5012,
+   "bestDeaths": 2,
+   "medal": "silver",
    "rank": 1,
    "participants": 5,
    "board": {
     "date": "2026-10-30",
     "open": true,
     "participants": 5,
-    "levelId": "jour-2026-10-30-g26",
+    "levelId": "jour-2026-10-30-g27",
     "top": [
      {
       "rank": 1,
       "name": "Joueur5",
-      "ticks": 6721,
-      "deaths": 4,
-      "medal": null,
+      "ticks": 5012,
+      "deaths": 2,
+      "medal": "silver",
       "ref": "2dc3b97b1e90"
      },
      {
       "rank": 2,
       "name": "Joueur4",
-      "ticks": 6962,
-      "deaths": 2,
-      "medal": null,
+      "ticks": 6212,
+      "deaths": 4,
+      "medal": "bronze",
       "ref": "a20248c7f641"
      },
      {
       "rank": 3,
       "name": "Joueur3",
-      "ticks": 6964,
-      "deaths": 2,
+      "ticks": 7412,
+      "deaths": 3,
       "medal": null,
       "ref": "19d8d35c06ab"
      },
      {
       "rank": 4,
       "name": "Joueur2",
-      "ticks": 7205,
-      "deaths": 2,
+      "ticks": 7413,
+      "deaths": 3,
       "medal": null,
       "ref": "d2b1f1d83f0a"
      },
      {
       "rank": 5,
       "name": "Joueur1",
-      "ticks": 7441,
+      "ticks": 8612,
       "deaths": 4,
       "medal": null,
       "ref": "e0cca2965509"
@@ -1036,9 +1036,9 @@
     "me": {
      "rank": 1,
      "name": "Joueur5",
-     "ticks": 6721,
-     "deaths": 4,
-     "medal": null,
+     "ticks": 5012,
+     "deaths": 2,
+     "medal": "silver",
      "ref": "2dc3b97b1e90"
     }
    }
@@ -1046,79 +1046,13 @@
  },
  {
   "nom": "le joueur 1 améliore son essai — POST /api/jump/submit",
-  "status": 200,
+  "status": 409,
   "entetes": {
    "cache-control": "no-store",
    "content-type": "application/json; charset=utf-8"
   },
   "corps": {
-   "accepted": true,
-   "date": "2026-10-30",
-   "levelId": "jour-2026-10-30-g26",
-   "ticks": 5521,
-   "deaths": 3,
-   "improved": true,
-   "bestTicks": 5521,
-   "bestDeaths": 3,
-   "medal": "bronze",
-   "rank": 1,
-   "participants": 5,
-   "board": {
-    "date": "2026-10-30",
-    "open": true,
-    "participants": 5,
-    "levelId": "jour-2026-10-30-g26",
-    "top": [
-     {
-      "rank": 1,
-      "name": "Joueur1",
-      "ticks": 5521,
-      "deaths": 3,
-      "medal": "bronze",
-      "ref": "e0cca2965509"
-     },
-     {
-      "rank": 2,
-      "name": "Joueur5",
-      "ticks": 6721,
-      "deaths": 4,
-      "medal": null,
-      "ref": "2dc3b97b1e90"
-     },
-     {
-      "rank": 3,
-      "name": "Joueur4",
-      "ticks": 6962,
-      "deaths": 2,
-      "medal": null,
-      "ref": "a20248c7f641"
-     },
-     {
-      "rank": 4,
-      "name": "Joueur3",
-      "ticks": 6964,
-      "deaths": 2,
-      "medal": null,
-      "ref": "19d8d35c06ab"
-     },
-     {
-      "rank": 5,
-      "name": "Joueur2",
-      "ticks": 7205,
-      "deaths": 2,
-      "medal": null,
-      "ref": "d2b1f1d83f0a"
-     }
-    ],
-    "me": {
-     "rank": 1,
-     "name": "Joueur1",
-     "ticks": 5521,
-     "deaths": 3,
-     "medal": "bronze",
-     "ref": "e0cca2965509"
-    }
-   }
+   "error": "replay_copy"
   }
  },
  {
@@ -1133,47 +1067,47 @@
    "date": "2026-10-30",
    "open": true,
    "participants": 5,
-   "levelId": "jour-2026-10-30-g26",
+   "levelId": "jour-2026-10-30-g27",
    "top": [
     {
      "rank": 1,
-     "name": "Joueur1",
-     "ticks": 5521,
-     "deaths": 3,
-     "medal": "bronze",
-     "ref": "e0cca2965509"
-    },
-    {
-     "rank": 2,
      "name": "Joueur5",
-     "ticks": 6721,
-     "deaths": 4,
-     "medal": null,
+     "ticks": 5012,
+     "deaths": 2,
+     "medal": "silver",
      "ref": "2dc3b97b1e90"
     },
     {
-     "rank": 3,
+     "rank": 2,
      "name": "Joueur4",
-     "ticks": 6962,
-     "deaths": 2,
-     "medal": null,
+     "ticks": 6212,
+     "deaths": 4,
+     "medal": "bronze",
      "ref": "a20248c7f641"
     },
     {
-     "rank": 4,
+     "rank": 3,
      "name": "Joueur3",
-     "ticks": 6964,
-     "deaths": 2,
+     "ticks": 7412,
+     "deaths": 3,
      "medal": null,
      "ref": "19d8d35c06ab"
     },
     {
-     "rank": 5,
+     "rank": 4,
      "name": "Joueur2",
-     "ticks": 7205,
-     "deaths": 2,
+     "ticks": 7413,
+     "deaths": 3,
      "medal": null,
      "ref": "d2b1f1d83f0a"
+    },
+    {
+     "rank": 5,
+     "name": "Joueur1",
+     "ticks": 8612,
+     "deaths": 4,
+     "medal": null,
+     "ref": "e0cca2965509"
     }
    ],
    "me": null
@@ -1191,55 +1125,55 @@
    "date": "2026-10-30",
    "open": true,
    "participants": 5,
-   "levelId": "jour-2026-10-30-g26",
+   "levelId": "jour-2026-10-30-g27",
    "top": [
     {
      "rank": 1,
-     "name": "Joueur1",
-     "ticks": 5521,
-     "deaths": 3,
-     "medal": "bronze",
-     "ref": "e0cca2965509"
-    },
-    {
-     "rank": 2,
      "name": "Joueur5",
-     "ticks": 6721,
-     "deaths": 4,
-     "medal": null,
+     "ticks": 5012,
+     "deaths": 2,
+     "medal": "silver",
      "ref": "2dc3b97b1e90"
     },
     {
-     "rank": 3,
+     "rank": 2,
      "name": "Joueur4",
-     "ticks": 6962,
-     "deaths": 2,
-     "medal": null,
+     "ticks": 6212,
+     "deaths": 4,
+     "medal": "bronze",
      "ref": "a20248c7f641"
     },
     {
-     "rank": 4,
+     "rank": 3,
      "name": "Joueur3",
-     "ticks": 6964,
-     "deaths": 2,
+     "ticks": 7412,
+     "deaths": 3,
      "medal": null,
      "ref": "19d8d35c06ab"
     },
     {
-     "rank": 5,
+     "rank": 4,
      "name": "Joueur2",
-     "ticks": 7205,
-     "deaths": 2,
+     "ticks": 7413,
+     "deaths": 3,
      "medal": null,
      "ref": "d2b1f1d83f0a"
+    },
+    {
+     "rank": 5,
+     "name": "Joueur1",
+     "ticks": 8612,
+     "deaths": 4,
+     "medal": null,
+     "ref": "e0cca2965509"
     }
    ],
    "me": {
-    "rank": 1,
+    "rank": 5,
     "name": "Joueur1",
-    "ticks": 5521,
-    "deaths": 3,
-    "medal": "bronze",
+    "ticks": 8612,
+    "deaths": 4,
+    "medal": null,
     "ref": "e0cca2965509"
    }
   }
@@ -1256,54 +1190,54 @@
    "date": "2026-10-30",
    "open": true,
    "participants": 5,
-   "levelId": "jour-2026-10-30-g26",
+   "levelId": "jour-2026-10-30-g27",
    "top": [
     {
      "rank": 1,
-     "name": "Joueur1",
-     "ticks": 5521,
-     "deaths": 3,
-     "medal": "bronze",
-     "ref": "e0cca2965509"
-    },
-    {
-     "rank": 2,
      "name": "Joueur5",
-     "ticks": 6721,
-     "deaths": 4,
-     "medal": null,
+     "ticks": 5012,
+     "deaths": 2,
+     "medal": "silver",
      "ref": "2dc3b97b1e90"
     },
     {
-     "rank": 3,
+     "rank": 2,
      "name": "Joueur4",
-     "ticks": 6962,
-     "deaths": 2,
-     "medal": null,
+     "ticks": 6212,
+     "deaths": 4,
+     "medal": "bronze",
      "ref": "a20248c7f641"
     },
     {
-     "rank": 4,
+     "rank": 3,
      "name": "Joueur3",
-     "ticks": 6964,
-     "deaths": 2,
+     "ticks": 7412,
+     "deaths": 3,
      "medal": null,
      "ref": "19d8d35c06ab"
     },
     {
-     "rank": 5,
+     "rank": 4,
      "name": "Joueur2",
-     "ticks": 7205,
-     "deaths": 2,
+     "ticks": 7413,
+     "deaths": 3,
      "medal": null,
      "ref": "d2b1f1d83f0a"
+    },
+    {
+     "rank": 5,
+     "name": "Joueur1",
+     "ticks": 8612,
+     "deaths": 4,
+     "medal": null,
+     "ref": "e0cca2965509"
     }
    ],
    "me": {
-    "rank": 4,
+    "rank": 3,
     "name": "Joueur3",
-    "ticks": 6964,
-    "deaths": 2,
+    "ticks": 7412,
+    "deaths": 3,
     "medal": null,
     "ref": "19d8d35c06ab"
    }
@@ -1321,47 +1255,47 @@
    "date": "2026-10-30",
    "open": true,
    "participants": 5,
-   "levelId": "jour-2026-10-30-g26",
+   "levelId": "jour-2026-10-30-g27",
    "top": [
     {
      "rank": 1,
-     "name": "Joueur1",
-     "ticks": 5521,
-     "deaths": 3,
-     "medal": "bronze",
-     "ref": "e0cca2965509"
-    },
-    {
-     "rank": 2,
      "name": "Joueur5",
-     "ticks": 6721,
-     "deaths": 4,
-     "medal": null,
+     "ticks": 5012,
+     "deaths": 2,
+     "medal": "silver",
      "ref": "2dc3b97b1e90"
     },
     {
-     "rank": 3,
+     "rank": 2,
      "name": "Joueur4",
-     "ticks": 6962,
-     "deaths": 2,
-     "medal": null,
+     "ticks": 6212,
+     "deaths": 4,
+     "medal": "bronze",
      "ref": "a20248c7f641"
     },
     {
-     "rank": 4,
+     "rank": 3,
      "name": "Joueur3",
-     "ticks": 6964,
-     "deaths": 2,
+     "ticks": 7412,
+     "deaths": 3,
      "medal": null,
      "ref": "19d8d35c06ab"
     },
     {
-     "rank": 5,
+     "rank": 4,
      "name": "Joueur2",
-     "ticks": 7205,
-     "deaths": 2,
+     "ticks": 7413,
+     "deaths": 3,
      "medal": null,
      "ref": "d2b1f1d83f0a"
+    },
+    {
+     "rank": 5,
+     "name": "Joueur1",
+     "ticks": 8612,
+     "deaths": 4,
+     "medal": null,
+     "ref": "e0cca2965509"
     }
    ],
    "me": null
@@ -1377,13 +1311,13 @@
   },
   "corps": {
    "date": "2026-10-30",
-   "levelId": "jour-2026-10-30-g26",
-   "name": "Joueur1",
-   "ticks": 5521,
-   "deaths": 3,
-   "replay": "AQ4Tam91ci0yMDI2LTEwLTMwLWcyNgCCA2byCIYC8g-GAtIU5gKiB8YBggaAAfYP8g528gbGBzKGBkKGCELWB0KGAYIHxgJiZkCUAVCWATKmAkDEAUKEAkCGAULEAUGGCpIJpgPyCsYdQtYC4gylAfIBkCaCA4YeQsYIUqYEogG2AjKWD8IIlgHyBWbiBYYBwgU28DnSC5YB8gVm4gWGAcIFhgGCFeYJYnbXAoYWsgJmggaWA4IJpgLyBmaiCaAcsg_mCWLGGbICZoIGlgOCCaYC8gZmkgk",
-   "simVersion": 14,
-   "generatorVersion": 26,
+   "levelId": "jour-2026-10-30-g27",
+   "name": "Joueur5",
+   "ticks": 5012,
+   "deaths": 2,
+   "replay": "AQ8Tam91ci0yMDI2LTEwLTMwLWcyNwDiD2TiA8EBggHGBEKGBkKGBkLGBkKGCRFihg9idpIGdvIJduILhgGyDYYB4gfWArIPlgLSEaYCogfGAeIGpgLyCGayBWHiBeUEkgXWA_IC8BPSCuYBogeGCdIIZqIKZoICpQHCELYCkgdmgg92whHmBFJmUuYDogFmggGGBUKmAqIH5gGQPtIL5gRSZlLmA6IBZoIBhgVCpgKiB4YJwgSmAzLEAnG2A0KWAoIFlhOyDOYJYuYZUoYC8gX2A-IGZoIFlgKCDQ",
+   "simVersion": 15,
+   "generatorVersion": 27,
    "mine": false
   }
  },
@@ -1397,13 +1331,13 @@
   },
   "corps": {
    "date": "2026-10-30",
-   "levelId": "jour-2026-10-30-g26",
-   "name": "Joueur1",
-   "ticks": 5521,
-   "deaths": 3,
-   "replay": "AQ4Tam91ci0yMDI2LTEwLTMwLWcyNgCCA2byCIYC8g-GAtIU5gKiB8YBggaAAfYP8g528gbGBzKGBkKGCELWB0KGAYIHxgJiZkCUAVCWATKmAkDEAUKEAkCGAULEAUGGCpIJpgPyCsYdQtYC4gylAfIBkCaCA4YeQsYIUqYEogG2AjKWD8IIlgHyBWbiBYYBwgU28DnSC5YB8gVm4gWGAcIFhgGCFeYJYnbXAoYWsgJmggaWA4IJpgLyBmaiCaAcsg_mCWLGGbICZoIGlgOCCaYC8gZmkgk",
-   "simVersion": 14,
-   "generatorVersion": 26,
+   "levelId": "jour-2026-10-30-g27",
+   "name": "Joueur5",
+   "ticks": 5012,
+   "deaths": 2,
+   "replay": "AQ8Tam91ci0yMDI2LTEwLTMwLWcyNwDiD2TiA8EBggHGBEKGBkKGBkLGBkKGCRFihg9idpIGdvIJduILhgGyDYYB4gfWArIPlgLSEaYCogfGAeIGpgLyCGayBWHiBeUEkgXWA_IC8BPSCuYBogeGCdIIZqIKZoICpQHCELYCkgdmgg92whHmBFJmUuYDogFmggGGBUKmAqIH5gGQPtIL5gRSZlLmA6IBZoIBhgVCpgKiB4YJwgSmAzLEAnG2A0KWAoIFlhOyDOYJYuYZUoYC8gX2A-IGZoIFlgKCDQ",
+   "simVersion": 15,
+   "generatorVersion": 27,
    "mine": false
   }
  },
@@ -1422,60 +1356,60 @@
     "date": "2026-10-30",
     "open": true,
     "participants": 5,
-    "levelId": "jour-2026-10-30-g26",
+    "levelId": "jour-2026-10-30-g27",
     "top": [
      {
       "rank": 1,
-      "name": "Joueur1",
-      "ticks": 5521,
-      "deaths": 3,
-      "medal": "bronze",
-      "ref": "e0cca2965509"
-     },
-     {
-      "rank": 2,
       "name": "Joueur5",
-      "ticks": 6721,
-      "deaths": 4,
-      "medal": null,
+      "ticks": 5012,
+      "deaths": 2,
+      "medal": "silver",
       "ref": "2dc3b97b1e90"
      },
      {
-      "rank": 3,
+      "rank": 2,
       "name": "Joueur4",
-      "ticks": 6962,
-      "deaths": 2,
-      "medal": null,
+      "ticks": 6212,
+      "deaths": 4,
+      "medal": "bronze",
       "ref": "a20248c7f641"
      },
      {
-      "rank": 4,
+      "rank": 3,
       "name": "Joueur3",
-      "ticks": 6964,
-      "deaths": 2,
+      "ticks": 7412,
+      "deaths": 3,
       "medal": null,
       "ref": "19d8d35c06ab"
      },
      {
-      "rank": 5,
+      "rank": 4,
       "name": "Joueur2",
-      "ticks": 7205,
-      "deaths": 2,
+      "ticks": 7413,
+      "deaths": 3,
       "medal": null,
       "ref": "d2b1f1d83f0a"
+     },
+     {
+      "rank": 5,
+      "name": "Joueur1",
+      "ticks": 8612,
+      "deaths": 4,
+      "medal": null,
+      "ref": "e0cca2965509"
      }
     ],
     "me": null
    },
    "ghost": {
     "date": "2026-10-30",
-    "levelId": "jour-2026-10-30-g26",
-    "name": "Joueur1",
-    "ticks": 5521,
-    "deaths": 3,
-    "replay": "AQ4Tam91ci0yMDI2LTEwLTMwLWcyNgCCA2byCIYC8g-GAtIU5gKiB8YBggaAAfYP8g528gbGBzKGBkKGCELWB0KGAYIHxgJiZkCUAVCWATKmAkDEAUKEAkCGAULEAUGGCpIJpgPyCsYdQtYC4gylAfIBkCaCA4YeQsYIUqYEogG2AjKWD8IIlgHyBWbiBYYBwgU28DnSC5YB8gVm4gWGAcIFhgGCFeYJYnbXAoYWsgJmggaWA4IJpgLyBmaiCaAcsg_mCWLGGbICZoIGlgOCCaYC8gZmkgk",
-    "simVersion": 14,
-    "generatorVersion": 26,
+    "levelId": "jour-2026-10-30-g27",
+    "name": "Joueur5",
+    "ticks": 5012,
+    "deaths": 2,
+    "replay": "AQ8Tam91ci0yMDI2LTEwLTMwLWcyNwDiD2TiA8EBggHGBEKGBkKGBkLGBkKGCRFihg9idpIGdvIJduILhgGyDYYB4gfWArIPlgLSEaYCogfGAeIGpgLyCGayBWHiBeUEkgXWA_IC8BPSCuYBogeGCdIIZqIKZoICpQHCELYCkgdmgg92whHmBFJmUuYDogFmggGGBUKmAqIH5gGQPtIL5gRSZlLmA6IBZoIBhgVCpgKiB4YJwgSmAzLEAnG2A0KWAoIFlhOyDOYJYuYZUoYC8gX2A-IGZoIFlgKCDQ",
+    "simVersion": 15,
+    "generatorVersion": 27,
     "mine": false
    },
    "deaths": {
@@ -1504,68 +1438,68 @@
     "date": "2026-10-30",
     "open": true,
     "participants": 5,
-    "levelId": "jour-2026-10-30-g26",
+    "levelId": "jour-2026-10-30-g27",
     "top": [
      {
       "rank": 1,
-      "name": "Joueur1",
-      "ticks": 5521,
-      "deaths": 3,
-      "medal": "bronze",
-      "ref": "e0cca2965509"
-     },
-     {
-      "rank": 2,
       "name": "Joueur5",
-      "ticks": 6721,
-      "deaths": 4,
-      "medal": null,
+      "ticks": 5012,
+      "deaths": 2,
+      "medal": "silver",
       "ref": "2dc3b97b1e90"
      },
      {
-      "rank": 3,
+      "rank": 2,
       "name": "Joueur4",
-      "ticks": 6962,
-      "deaths": 2,
-      "medal": null,
+      "ticks": 6212,
+      "deaths": 4,
+      "medal": "bronze",
       "ref": "a20248c7f641"
      },
      {
-      "rank": 4,
+      "rank": 3,
       "name": "Joueur3",
-      "ticks": 6964,
-      "deaths": 2,
+      "ticks": 7412,
+      "deaths": 3,
       "medal": null,
       "ref": "19d8d35c06ab"
      },
      {
-      "rank": 5,
+      "rank": 4,
       "name": "Joueur2",
-      "ticks": 7205,
-      "deaths": 2,
+      "ticks": 7413,
+      "deaths": 3,
       "medal": null,
       "ref": "d2b1f1d83f0a"
+     },
+     {
+      "rank": 5,
+      "name": "Joueur1",
+      "ticks": 8612,
+      "deaths": 4,
+      "medal": null,
+      "ref": "e0cca2965509"
      }
     ],
     "me": {
-     "rank": 1,
+     "rank": 5,
      "name": "Joueur1",
-     "ticks": 5521,
-     "deaths": 3,
-     "medal": "bronze",
+     "ticks": 8612,
+     "deaths": 4,
+     "medal": null,
      "ref": "e0cca2965509"
     }
    },
    "ghost": {
     "date": "2026-10-30",
-    "levelId": "jour-2026-10-30-g26",
-    "name": "Joueur1",
-    "ticks": 5521,
-    "deaths": 3,
-    "replay": "AQ4Tam91ci0yMDI2LTEwLTMwLWcyNgCCA2byCIYC8g-GAtIU5gKiB8YBggaAAfYP8g528gbGBzKGBkKGCELWB0KGAYIHxgJiZkCUAVCWATKmAkDEAUKEAkCGAULEAUGGCpIJpgPyCsYdQtYC4gylAfIBkCaCA4YeQsYIUqYEogG2AjKWD8IIlgHyBWbiBYYBwgU28DnSC5YB8gVm4gWGAcIFhgGCFeYJYnbXAoYWsgJmggaWA4IJpgLyBmaiCaAcsg_mCWLGGbICZoIGlgOCCaYC8gZmkgk",
-    "simVersion": 14,
-    "generatorVersion": 26,
-    "mine": true
+    "levelId": "jour-2026-10-30-g27",
+    "name": "Joueur5",
+    "ticks": 5012,
+    "deaths": 2,
+    "replay": "AQ8Tam91ci0yMDI2LTEwLTMwLWcyNwDiD2TiA8EBggHGBEKGBkKGBkLGBkKGCRFihg9idpIGdvIJduILhgGyDYYB4gfWArIPlgLSEaYCogfGAeIGpgLyCGayBWHiBeUEkgXWA_IC8BPSCuYBogeGCdIIZqIKZoICpQHCELYCkgdmgg92whHmBFJmUuYDogFmggGGBUKmAqIH5gGQPtIL5gRSZlLmA6IBZoIBhgVCpgKiB4YJwgSmAzLEAnG2A0KWAoIFlhOyDOYJYuYZUoYC8gX2A-IGZoIFlgKCDQ",
+    "simVersion": 15,
+    "generatorVersion": 27,
+    "mine": false
    },
    "deaths": {
     "date": "2026-10-30",
@@ -1580,15 +1514,15 @@
     "name": "Joueur1",
     "renameRequired": false,
     "today": "2026-10-30",
-    "simVersion": 14,
-    "generatorVersion": 26,
+    "simVersion": 15,
+    "generatorVersion": 27,
     "days": [
      {
       "date": "2026-10-30",
-      "levelId": "jour-2026-10-30-g26",
-      "ticks": 5521,
-      "deaths": 3,
-      "medal": "bronze"
+      "levelId": "jour-2026-10-30-g27",
+      "ticks": 8612,
+      "deaths": 4,
+      "medal": null
      }
     ],
     "stats": {
@@ -1597,7 +1531,7 @@
       "author": 0,
       "gold": 0,
       "silver": 0,
-      "bronze": 1
+      "bronze": 0
      },
      "streak": 1
     }
@@ -1619,60 +1553,60 @@
     "date": "2026-10-30",
     "open": true,
     "participants": 5,
-    "levelId": "jour-2026-10-30-g26",
+    "levelId": "jour-2026-10-30-g27",
     "top": [
      {
       "rank": 1,
-      "name": "Joueur1",
-      "ticks": 5521,
-      "deaths": 3,
-      "medal": "bronze",
-      "ref": "e0cca2965509"
-     },
-     {
-      "rank": 2,
       "name": "Joueur5",
-      "ticks": 6721,
-      "deaths": 4,
-      "medal": null,
+      "ticks": 5012,
+      "deaths": 2,
+      "medal": "silver",
       "ref": "2dc3b97b1e90"
      },
      {
-      "rank": 3,
+      "rank": 2,
       "name": "Joueur4",
-      "ticks": 6962,
-      "deaths": 2,
-      "medal": null,
+      "ticks": 6212,
+      "deaths": 4,
+      "medal": "bronze",
       "ref": "a20248c7f641"
      },
      {
-      "rank": 4,
+      "rank": 3,
       "name": "Joueur3",
-      "ticks": 6964,
-      "deaths": 2,
+      "ticks": 7412,
+      "deaths": 3,
       "medal": null,
       "ref": "19d8d35c06ab"
      },
      {
-      "rank": 5,
+      "rank": 4,
       "name": "Joueur2",
-      "ticks": 7205,
-      "deaths": 2,
+      "ticks": 7413,
+      "deaths": 3,
       "medal": null,
       "ref": "d2b1f1d83f0a"
+     },
+     {
+      "rank": 5,
+      "name": "Joueur1",
+      "ticks": 8612,
+      "deaths": 4,
+      "medal": null,
+      "ref": "e0cca2965509"
      }
     ],
     "me": null
    },
    "ghost": {
     "date": "2026-10-30",
-    "levelId": "jour-2026-10-30-g26",
-    "name": "Joueur1",
-    "ticks": 5521,
-    "deaths": 3,
-    "replay": "AQ4Tam91ci0yMDI2LTEwLTMwLWcyNgCCA2byCIYC8g-GAtIU5gKiB8YBggaAAfYP8g528gbGBzKGBkKGCELWB0KGAYIHxgJiZkCUAVCWATKmAkDEAUKEAkCGAULEAUGGCpIJpgPyCsYdQtYC4gylAfIBkCaCA4YeQsYIUqYEogG2AjKWD8IIlgHyBWbiBYYBwgU28DnSC5YB8gVm4gWGAcIFhgGCFeYJYnbXAoYWsgJmggaWA4IJpgLyBmaiCaAcsg_mCWLGGbICZoIGlgOCCaYC8gZmkgk",
-    "simVersion": 14,
-    "generatorVersion": 26,
+    "levelId": "jour-2026-10-30-g27",
+    "name": "Joueur5",
+    "ticks": 5012,
+    "deaths": 2,
+    "replay": "AQ8Tam91ci0yMDI2LTEwLTMwLWcyNwDiD2TiA8EBggHGBEKGBkKGBkLGBkKGCRFihg9idpIGdvIJduILhgGyDYYB4gfWArIPlgLSEaYCogfGAeIGpgLyCGayBWHiBeUEkgXWA_IC8BPSCuYBogeGCdIIZqIKZoICpQHCELYCkgdmgg92whHmBFJmUuYDogFmggGGBUKmAqIH5gGQPtIL5gRSZlLmA6IBZoIBhgVCpgKiB4YJwgSmAzLEAnG2A0KWAoIFlhOyDOYJYuYZUoYC8gX2A-IGZoIFlgKCDQ",
+    "simVersion": 15,
+    "generatorVersion": 27,
     "mine": false
    },
    "deaths": {
@@ -1730,15 +1664,15 @@
    "name": "Joueur1",
    "renameRequired": false,
    "today": "2026-10-30",
-   "simVersion": 14,
-   "generatorVersion": 26,
+   "simVersion": 15,
+   "generatorVersion": 27,
    "days": [
     {
      "date": "2026-10-30",
-     "levelId": "jour-2026-10-30-g26",
-     "ticks": 5521,
-     "deaths": 3,
-     "medal": "bronze"
+     "levelId": "jour-2026-10-30-g27",
+     "ticks": 8612,
+     "deaths": 4,
+     "medal": null
     }
    ],
    "stats": {
@@ -1747,7 +1681,7 @@
      "author": 0,
      "gold": 0,
      "silver": 0,
-     "bronze": 1
+     "bronze": 0
     },
     "streak": 1
    }
@@ -1793,10 +1727,10 @@
      "numero": 15,
      "theme": "usine",
      "seuils": {
-      "author": 29425,
-      "gold": 31983,
-      "silver": 38383,
-      "bronze": 50217
+      "author": 33358,
+      "gold": 35642,
+      "silver": 43525,
+      "bronze": 54008
      }
     }
    ],
@@ -1847,16 +1781,16 @@
      "numero": 15,
      "theme": "usine",
      "seuils": {
-      "author": 29425,
-      "gold": 31983,
-      "silver": 38383,
-      "bronze": 50217
+      "author": 33358,
+      "gold": 35642,
+      "silver": 43525,
+      "bronze": 54008
      },
      "etat": {
       "statut": "fini",
-      "tempsMs": 46008,
-      "medaille": "bronze",
-      "rang": 1,
+      "tempsMs": 71767,
+      "medaille": null,
+      "rang": 5,
       "classes": 5
      }
     }
@@ -1870,7 +1804,7 @@
     "journeesParfaites": 0,
     "aujourdhuiParfaite": false,
     "cumulMs": null,
-    "rangDuJour": 1,
+    "rangDuJour": 5,
     "classesDuJour": 5,
     "rangEntreAmis": null,
     "messagesNonLus": 0,
@@ -1910,29 +1844,28 @@
      "top": [
       {
        "rang": 1,
-       "pseudo": "Joueur1",
-       "ref": "e0cca2965509",
-       "tempsMs": null,
-       "faits": 1,
-       "moi": true
-      },
-      {
-       "rang": 2,
        "pseudo": "Joueur5",
        "ref": "2dc3b97b1e90",
        "tempsMs": null,
        "faits": 1
       },
       {
-       "rang": 3,
+       "rang": 2,
        "pseudo": "Joueur4",
        "ref": "a20248c7f641",
+       "tempsMs": null,
+       "faits": 1
+      },
+      {
+       "rang": 3,
+       "pseudo": "Joueur3",
+       "ref": "19d8d35c06ab",
        "tempsMs": null,
        "faits": 1
       }
      ],
      "moi": {
-      "rang": 1,
+      "rang": 5,
       "pseudo": "Joueur1",
       "ref": "e0cca2965509",
       "tempsMs": null,
@@ -1980,90 +1913,90 @@
    "top": [
     {
      "rang": 1,
-     "pseudo": "Joueur1",
-     "ref": "e0cca2965509",
+     "pseudo": "Joueur5",
+     "ref": "2dc3b97b1e90",
      "groupe": null,
-     "tempsMs": 46008,
+     "tempsMs": 41767,
      "complet": true,
      "resultats": {
       "cdj": null,
       "jump": {
        "rang": 1,
-       "tempsMs": 46008,
-       "medaille": "bronze"
+       "tempsMs": 41767,
+       "medaille": "silver"
       }
      }
     },
     {
      "rang": 2,
-     "pseudo": "Joueur5",
-     "ref": "2dc3b97b1e90",
+     "pseudo": "Joueur4",
+     "ref": "a20248c7f641",
      "groupe": null,
-     "tempsMs": 56008,
+     "tempsMs": 51767,
      "complet": true,
      "resultats": {
       "cdj": null,
       "jump": {
        "rang": 2,
-       "tempsMs": 56008,
-       "medaille": null
+       "tempsMs": 51767,
+       "medaille": "bronze"
       }
      }
     },
     {
      "rang": 3,
-     "pseudo": "Joueur4",
-     "ref": "a20248c7f641",
+     "pseudo": "Joueur3",
+     "ref": "19d8d35c06ab",
      "groupe": null,
-     "tempsMs": 58017,
+     "tempsMs": 61767,
      "complet": true,
      "resultats": {
       "cdj": null,
       "jump": {
        "rang": 3,
-       "tempsMs": 58017,
+       "tempsMs": 61767,
        "medaille": null
       }
      }
     },
     {
      "rang": 4,
-     "pseudo": "Joueur3",
-     "ref": "19d8d35c06ab",
+     "pseudo": "Joueur2",
+     "ref": "d2b1f1d83f0a",
      "groupe": null,
-     "tempsMs": 58033,
+     "tempsMs": 61775,
      "complet": true,
      "resultats": {
       "cdj": null,
       "jump": {
        "rang": 4,
-       "tempsMs": 58033,
+       "tempsMs": 61775,
        "medaille": null
       }
      }
     },
     {
      "rang": 5,
-     "pseudo": "Joueur2",
-     "ref": "d2b1f1d83f0a",
+     "pseudo": "Joueur1",
+     "ref": "e0cca2965509",
      "groupe": null,
-     "tempsMs": 60042,
+     "tempsMs": 71767,
      "complet": true,
      "resultats": {
       "cdj": null,
       "jump": {
        "rang": 5,
-       "tempsMs": 60042,
+       "tempsMs": 71767,
        "medaille": null
       }
      }
     }
    ],
    "seuils": {
-    "author": 29425,
-    "gold": 31983,
-    "silver": 38383,
-    "bronze": 50217
+    "author": 33358,
+    "gold": 35642,
+    "silver": 43525,
+    "bronze": 54008
    }
   }
  },
@@ -2096,104 +2029,104 @@
    "top": [
     {
      "rang": 1,
-     "pseudo": "Joueur1",
-     "ref": "e0cca2965509",
+     "pseudo": "Joueur5",
+     "ref": "2dc3b97b1e90",
      "groupe": null,
-     "tempsMs": 46008,
+     "tempsMs": 41767,
      "complet": true,
      "resultats": {
       "cdj": null,
       "jump": {
        "rang": 1,
-       "tempsMs": 46008,
-       "medaille": "bronze"
+       "tempsMs": 41767,
+       "medaille": "silver"
       }
      }
     },
     {
      "rang": 2,
-     "pseudo": "Joueur5",
-     "ref": "2dc3b97b1e90",
+     "pseudo": "Joueur4",
+     "ref": "a20248c7f641",
      "groupe": null,
-     "tempsMs": 56008,
+     "tempsMs": 51767,
      "complet": true,
      "resultats": {
       "cdj": null,
       "jump": {
        "rang": 2,
-       "tempsMs": 56008,
-       "medaille": null
+       "tempsMs": 51767,
+       "medaille": "bronze"
       }
      }
     },
     {
      "rang": 3,
-     "pseudo": "Joueur4",
-     "ref": "a20248c7f641",
+     "pseudo": "Joueur3",
+     "ref": "19d8d35c06ab",
      "groupe": null,
-     "tempsMs": 58017,
+     "tempsMs": 61767,
      "complet": true,
      "resultats": {
       "cdj": null,
       "jump": {
        "rang": 3,
-       "tempsMs": 58017,
+       "tempsMs": 61767,
        "medaille": null
       }
      }
     },
     {
      "rang": 4,
-     "pseudo": "Joueur3",
-     "ref": "19d8d35c06ab",
+     "pseudo": "Joueur2",
+     "ref": "d2b1f1d83f0a",
      "groupe": null,
-     "tempsMs": 58033,
+     "tempsMs": 61775,
      "complet": true,
      "resultats": {
       "cdj": null,
       "jump": {
        "rang": 4,
-       "tempsMs": 58033,
+       "tempsMs": 61775,
        "medaille": null
       }
-     }
+     },
+     "moi": true
     },
     {
      "rang": 5,
-     "pseudo": "Joueur2",
-     "ref": "d2b1f1d83f0a",
+     "pseudo": "Joueur1",
+     "ref": "e0cca2965509",
      "groupe": null,
-     "tempsMs": 60042,
+     "tempsMs": 71767,
      "complet": true,
      "resultats": {
       "cdj": null,
       "jump": {
        "rang": 5,
-       "tempsMs": 60042,
+       "tempsMs": 71767,
        "medaille": null
       }
-     },
-     "moi": true
+     }
     }
    ],
    "seuils": {
-    "author": 29425,
-    "gold": 31983,
-    "silver": 38383,
-    "bronze": 50217
+    "author": 33358,
+    "gold": 35642,
+    "silver": 43525,
+    "bronze": 54008
    },
    "moi": {
-    "rang": 5,
+    "rang": 4,
     "pseudo": "Joueur2",
     "ref": "d2b1f1d83f0a",
     "groupe": null,
-    "tempsMs": 60042,
+    "tempsMs": 61775,
     "complet": true,
     "resultats": {
      "cdj": null,
      "jump": {
-      "rang": 5,
-      "tempsMs": 60042,
+      "rang": 4,
+      "tempsMs": 61775,
       "medaille": null
      }
     },
@@ -2230,23 +2163,6 @@
    "top": [
     {
      "rang": 1,
-     "pseudo": "Joueur1",
-     "ref": "e0cca2965509",
-     "groupe": null,
-     "tempsMs": null,
-     "complet": false,
-     "resultats": {
-      "cdj": null,
-      "jump": {
-       "rang": 1,
-       "tempsMs": 46008,
-       "medaille": "bronze"
-      }
-     },
-     "moi": true
-    },
-    {
-     "rang": 2,
      "pseudo": "Joueur5",
      "ref": "2dc3b97b1e90",
      "groupe": null,
@@ -2255,14 +2171,14 @@
      "resultats": {
       "cdj": null,
       "jump": {
-       "rang": 2,
-       "tempsMs": 56008,
-       "medaille": null
+       "rang": 1,
+       "tempsMs": 41767,
+       "medaille": "silver"
       }
      }
     },
     {
-     "rang": 3,
+     "rang": 2,
      "pseudo": "Joueur4",
      "ref": "a20248c7f641",
      "groupe": null,
@@ -2271,14 +2187,14 @@
      "resultats": {
       "cdj": null,
       "jump": {
-       "rang": 3,
-       "tempsMs": 58017,
-       "medaille": null
+       "rang": 2,
+       "tempsMs": 51767,
+       "medaille": "bronze"
       }
      }
     },
     {
-     "rang": 4,
+     "rang": 3,
      "pseudo": "Joueur3",
      "ref": "19d8d35c06ab",
      "groupe": null,
@@ -2287,14 +2203,14 @@
      "resultats": {
       "cdj": null,
       "jump": {
-       "rang": 4,
-       "tempsMs": 58033,
+       "rang": 3,
+       "tempsMs": 61767,
        "medaille": null
       }
      }
     },
     {
-     "rang": 5,
+     "rang": 4,
      "pseudo": "Joueur2",
      "ref": "d2b1f1d83f0a",
      "groupe": null,
@@ -2303,15 +2219,32 @@
      "resultats": {
       "cdj": null,
       "jump": {
-       "rang": 5,
-       "tempsMs": 60042,
+       "rang": 4,
+       "tempsMs": 61775,
        "medaille": null
       }
      }
+    },
+    {
+     "rang": 5,
+     "pseudo": "Joueur1",
+     "ref": "e0cca2965509",
+     "groupe": null,
+     "tempsMs": null,
+     "complet": false,
+     "resultats": {
+      "cdj": null,
+      "jump": {
+       "rang": 5,
+       "tempsMs": 71767,
+       "medaille": null
+      }
+     },
+     "moi": true
     }
    ],
    "moi": {
-    "rang": 1,
+    "rang": 5,
     "pseudo": "Joueur1",
     "ref": "e0cca2965509",
     "groupe": null,
@@ -2320,9 +2253,9 @@
     "resultats": {
      "cdj": null,
      "jump": {
-      "rang": 1,
-      "tempsMs": 46008,
-      "medaille": "bronze"
+      "rang": 5,
+      "tempsMs": 71767,
+      "medaille": null
      }
     },
     "classes": 5
@@ -2366,11 +2299,11 @@
       "author": 0,
       "gold": 0,
       "silver": 0,
-      "bronze": 1
+      "bronze": 0
      },
      "meilleurRang": {
       "date": "2026-10-30",
-      "rang": 1,
+      "rang": 5,
       "classes": 5
      }
     }
@@ -2387,19 +2320,19 @@
   "corps": {
    "date": "2026-10-30",
    "number": 15,
-   "id": "jour-2026-10-30-g26",
-   "hash": "9aaa2602",
-   "authorTicks": 3362,
+   "id": "jour-2026-10-30-g27",
+   "hash": "51549722",
+   "authorTicks": 3812,
    "medals": {
-    "author": 3531,
-    "gold": 3838,
-    "silver": 4606,
-    "bronze": 6026
+    "author": 4003,
+    "gold": 4277,
+    "silver": 5223,
+    "bronze": 6481
    },
    "theme": "usine",
    "source": "genere",
-   "simVersion": 14,
-   "generatorVersion": 26
+   "simVersion": 15,
+   "generatorVersion": 27
   }
  },
  {
@@ -2599,85 +2532,85 @@
    {
     "day": 20756,
     "player_id": "00000000000000000000000000000001",
-    "level_id": "jour-2026-10-30-g26",
-    "ticks": 5521,
-    "deaths": 3,
-    "replay": "464fdb178f769369",
-    "sim_version": 14,
-    "generator_version": 26,
+    "level_id": "jour-2026-10-30-g27",
+    "ticks": 8612,
+    "deaths": 4,
+    "replay": "62d39cd8a9d80fbc",
+    "sim_version": 15,
+    "generator_version": 27,
     "first_at": 1793358000000,
-    "submitted_at": 1793358005000,
+    "submitted_at": 1793358000000,
     "final_rank": null,
     "final_total": null,
-    "inputs_hash": "2f5a919e80507414d9ac9e3cf2642d55bedcedc93152b6dd1bf2e3d25c8210cb",
+    "inputs_hash": "f138cb5604f4f085e7bfb19e089eb82da712dd8e96d7af1d80246bcff74f6368",
     "hidden": 0,
     "apercu": 0
    },
    {
     "day": 20756,
     "player_id": "00000000000000000000000000000002",
-    "level_id": "jour-2026-10-30-g26",
-    "ticks": 7205,
-    "deaths": 2,
-    "replay": "40e921cebd1d4f7f",
-    "sim_version": 14,
-    "generator_version": 26,
+    "level_id": "jour-2026-10-30-g27",
+    "ticks": 7413,
+    "deaths": 3,
+    "replay": "74b39a6e3c47f9b3",
+    "sim_version": 15,
+    "generator_version": 27,
     "first_at": 1793358002000,
     "submitted_at": 1793358002000,
     "final_rank": null,
     "final_total": null,
-    "inputs_hash": "88b190d9cfb13b1bd9a06370aa2d649596e41fe0d61741115bc62eaf3ce6c11a",
+    "inputs_hash": "9cc8365f59c27505db6204d9c9e11505a2dc9660dd4a48ec667f01ed2caec8f0",
     "hidden": 0,
     "apercu": 0
    },
    {
     "day": 20756,
     "player_id": "00000000000000000000000000000003",
-    "level_id": "jour-2026-10-30-g26",
-    "ticks": 6964,
-    "deaths": 2,
-    "replay": "7a026ce530c5af42",
-    "sim_version": 14,
-    "generator_version": 26,
+    "level_id": "jour-2026-10-30-g27",
+    "ticks": 7412,
+    "deaths": 3,
+    "replay": "0a0354798b3317b6",
+    "sim_version": 15,
+    "generator_version": 27,
     "first_at": 1793358003000,
     "submitted_at": 1793358003000,
     "final_rank": null,
     "final_total": null,
-    "inputs_hash": "bd622bf8338cb143a458f5e66340be05ad502cf765522e480e7cc4c31d5059fc",
+    "inputs_hash": "5883290cdd11908f3e3130ec071c4950622996dcc25d201ec41eb7690093a792",
     "hidden": 0,
     "apercu": 0
    },
    {
     "day": 20756,
     "player_id": "00000000000000000000000000000004",
-    "level_id": "jour-2026-10-30-g26",
-    "ticks": 6962,
-    "deaths": 2,
-    "replay": "6d910dfe5377edfa",
-    "sim_version": 14,
-    "generator_version": 26,
+    "level_id": "jour-2026-10-30-g27",
+    "ticks": 6212,
+    "deaths": 4,
+    "replay": "f9e6f9d1ca2779f7",
+    "sim_version": 15,
+    "generator_version": 27,
     "first_at": 1793358004000,
     "submitted_at": 1793358004000,
     "final_rank": null,
     "final_total": null,
-    "inputs_hash": "d8276bdc43bd47d77ddebdf490cc708bf2d148cdc91bf17a31ecbdc94ddb1b35",
+    "inputs_hash": "db114d74aee73da95acb66270a506efc39bad6e6d6002973fea6a3d02bc3ea6d",
     "hidden": 0,
     "apercu": 0
    },
    {
     "day": 20756,
     "player_id": "00000000000000000000000000000005",
-    "level_id": "jour-2026-10-30-g26",
-    "ticks": 6721,
-    "deaths": 4,
-    "replay": "370a03581c6e30ed",
-    "sim_version": 14,
-    "generator_version": 26,
+    "level_id": "jour-2026-10-30-g27",
+    "ticks": 5012,
+    "deaths": 2,
+    "replay": "0ac9e20a6dcfb6a0",
+    "sim_version": 15,
+    "generator_version": 27,
     "first_at": 1793358005000,
     "submitted_at": 1793358005000,
     "final_rank": null,
     "final_total": null,
-    "inputs_hash": "bcf995ff8da8727c6ed2ec628e1313583ba61dc5b0070714b2421cc60ba34d6d",
+    "inputs_hash": "b7052d8594e35ce8450e66a8310958de84d89d57c3a9ed40b319beba1b93f322",
     "hidden": 0,
     "apercu": 0
    }
@@ -2690,29 +2623,29 @@
   "corps": [
    {
     "day": 20755,
-    "rule": "s14-g26--",
-    "level_id": "jour-2026-10-29-g26",
-    "hash": "897f653c",
-    "author_ticks": 3475,
-    "medals": "{\"author\":3649,\"gold\":3915,\"silver\":4761,\"bronze\":5908}",
+    "rule": "s15-g27--",
+    "level_id": "jour-2026-10-29-g27",
+    "hash": "3ac197be",
+    "author_ticks": 3664,
+    "medals": "{\"author\":3848,\"gold\":4048,\"silver\":5020,\"bronze\":6229}",
     "theme": "foret",
     "source": "genere",
-    "ascii": "328056d2264821b1",
+    "ascii": "fb9455094ba2c387",
     "created_at": 1793358000000,
-    "author_hash": "43621238df4c9f11e898b22a6140717f1f43a81d8b5e5e227c94449cfcf7cfbf"
+    "author_hash": "9845683b29bd9e38b741d994cc847d155fd46d39797dc06d509f6dc2f6a9e68a"
    },
    {
     "day": 20756,
-    "rule": "s14-g26--",
-    "level_id": "jour-2026-10-30-g26",
-    "hash": "9aaa2602",
-    "author_ticks": 3362,
-    "medals": "{\"author\":3531,\"gold\":3838,\"silver\":4606,\"bronze\":6026}",
+    "rule": "s15-g27--",
+    "level_id": "jour-2026-10-30-g27",
+    "hash": "51549722",
+    "author_ticks": 3812,
+    "medals": "{\"author\":4003,\"gold\":4277,\"silver\":5223,\"bronze\":6481}",
     "theme": "usine",
     "source": "genere",
-    "ascii": "679700c09fcf6138",
+    "ascii": "75c586d69660bd88",
     "created_at": 1793358000000,
-    "author_hash": "beb7d612e62e300dc64bf9a08463fe6490c0c859239b23370328d9e577f8c725"
+    "author_hash": "dabccfc6bcb5e983f1d23723e5f9409ced8d6a2f696530663ca74972ce8c688a"
    }
   ]
  },
@@ -2724,27 +2657,27 @@
    {
     "day": 20756,
     "player_id": "00000000000000000000000000000001",
-    "level_id": "jour-2026-10-30-g26",
+    "level_id": "jour-2026-10-30-g27",
     "count": 5,
-    "lives": "1ca5d0392a670004",
+    "lives": "d5a5780dacab2c9e",
     "rev": 1,
     "updated_at": 1793358005000
    },
    {
     "day": 20756,
     "player_id": "00000000000000000000000000000002",
-    "level_id": "jour-2026-10-30-g26",
+    "level_id": "jour-2026-10-30-g27",
     "count": 10,
-    "lives": "e32546eb0a125120",
+    "lives": "161207e804375f29",
     "rev": 1,
     "updated_at": 1793358005000
    },
    {
     "day": 20756,
     "player_id": "00000000000000000000000000000003",
-    "level_id": "jour-2026-10-30-g26",
+    "level_id": "jour-2026-10-30-g27",
     "count": 10,
-    "lives": "944739d43fded341",
+    "lives": "4029b3541125733d",
     "rev": 1,
     "updated_at": 1793358005000
    }
@@ -2757,7 +2690,7 @@
   "corps": [
    {
     "day": 20756,
-    "level_id": "jour-2026-10-30-g26",
+    "level_id": "jour-2026-10-30-g27",
     "version": 3,
     "built": -1,
     "built_at": 0,
@@ -2796,8 +2729,8 @@
    "date": "2026-10-30",
    "levelId": null,
    "open": true,
-   "simVersion": 14,
-   "generatorVersion": 26,
+   "simVersion": 15,
+   "generatorVersion": 27,
    "players": 0,
    "dayPlayers": 0,
    "lives": []
@@ -2818,67 +2751,67 @@
     "date": "2026-10-30",
     "open": true,
     "participants": 5,
-    "levelId": "jour-2026-10-30-g26",
+    "levelId": "jour-2026-10-30-g27",
     "top": [
      {
       "rank": 1,
-      "name": "Joueur1",
-      "ticks": 5521,
-      "deaths": 3,
-      "medal": "bronze",
-      "ref": "e0cca2965509"
-     },
-     {
-      "rank": 2,
       "name": "Joueur5",
-      "ticks": 6721,
-      "deaths": 4,
-      "medal": null,
+      "ticks": 5012,
+      "deaths": 2,
+      "medal": "silver",
       "ref": "2dc3b97b1e90"
      },
      {
-      "rank": 3,
+      "rank": 2,
       "name": "Joueur4",
-      "ticks": 6962,
-      "deaths": 2,
-      "medal": null,
+      "ticks": 6212,
+      "deaths": 4,
+      "medal": "bronze",
       "ref": "a20248c7f641"
      },
      {
-      "rank": 4,
+      "rank": 3,
       "name": "Joueur3",
-      "ticks": 6964,
-      "deaths": 2,
+      "ticks": 7412,
+      "deaths": 3,
       "medal": null,
       "ref": "19d8d35c06ab"
      },
      {
-      "rank": 5,
+      "rank": 4,
       "name": "Joueur2",
-      "ticks": 7205,
-      "deaths": 2,
+      "ticks": 7413,
+      "deaths": 3,
       "medal": null,
       "ref": "d2b1f1d83f0a"
+     },
+     {
+      "rank": 5,
+      "name": "Joueur1",
+      "ticks": 8612,
+      "deaths": 4,
+      "medal": null,
+      "ref": "e0cca2965509"
      }
     ],
     "me": {
-     "rank": 5,
+     "rank": 4,
      "name": "Joueur2",
-     "ticks": 7205,
-     "deaths": 2,
+     "ticks": 7413,
+     "deaths": 3,
      "medal": null,
      "ref": "d2b1f1d83f0a"
     }
    },
    "ghost": {
     "date": "2026-10-30",
-    "levelId": "jour-2026-10-30-g26",
-    "name": "Joueur1",
-    "ticks": 5521,
-    "deaths": 3,
-    "replay": "AQ4Tam91ci0yMDI2LTEwLTMwLWcyNgCCA2byCIYC8g-GAtIU5gKiB8YBggaAAfYP8g528gbGBzKGBkKGCELWB0KGAYIHxgJiZkCUAVCWATKmAkDEAUKEAkCGAULEAUGGCpIJpgPyCsYdQtYC4gylAfIBkCaCA4YeQsYIUqYEogG2AjKWD8IIlgHyBWbiBYYBwgU28DnSC5YB8gVm4gWGAcIFhgGCFeYJYnbXAoYWsgJmggaWA4IJpgLyBmaiCaAcsg_mCWLGGbICZoIGlgOCCaYC8gZmkgk",
-    "simVersion": 14,
-    "generatorVersion": 26,
+    "levelId": "jour-2026-10-30-g27",
+    "name": "Joueur5",
+    "ticks": 5012,
+    "deaths": 2,
+    "replay": "AQ8Tam91ci0yMDI2LTEwLTMwLWcyNwDiD2TiA8EBggHGBEKGBkKGBkLGBkKGCRFihg9idpIGdvIJduILhgGyDYYB4gfWArIPlgLSEaYCogfGAeIGpgLyCGayBWHiBeUEkgXWA_IC8BPSCuYBogeGCdIIZqIKZoICpQHCELYCkgdmgg92whHmBFJmUuYDogFmggGGBUKmAqIH5gGQPtIL5gRSZlLmA6IBZoIBhgVCpgKiB4YJwgSmAzLEAnG2A0KWAoIFlhOyDOYJYuYZUoYC8gX2A-IGZoIFlgKCDQ",
+    "simVersion": 15,
+    "generatorVersion": 27,
     "mine": false
    },
    "deaths": {
@@ -2894,14 +2827,14 @@
     "name": "Joueur2",
     "renameRequired": false,
     "today": "2026-10-30",
-    "simVersion": 14,
-    "generatorVersion": 26,
+    "simVersion": 15,
+    "generatorVersion": 27,
     "days": [
      {
       "date": "2026-10-30",
-      "levelId": "jour-2026-10-30-g26",
-      "ticks": 7205,
-      "deaths": 2,
+      "levelId": "jour-2026-10-30-g27",
+      "ticks": 7413,
+      "deaths": 3,
       "medal": null
      }
     ],
@@ -3002,94 +2935,94 @@
   },
   "corps": {
    "date": "2026-10-30",
-   "levelId": "jour-2026-10-30-g26",
+   "levelId": "jour-2026-10-30-g27",
    "open": true,
    "players": 4,
    "deaths": 55,
    "tiles": [
     [
-     88,
-     30,
+     223,
+     27,
      10,
-     2
+     7
     ],
     [
-     77,
-     29,
-     9,
-     2
+     218,
+     26,
+     8,
+     7
     ],
     [
-     45,
-     30,
+     219,
+     27,
      7,
-     4
+     7
     ],
     [
-     256,
-     36,
+     234,
+     26,
      6,
+     7
+    ],
+    [
+     55,
+     44,
+     5,
      3
     ],
     [
-     97,
-     29,
-     4,
-     2
-    ],
-    [
-     98,
-     29,
-     4,
-     2
-    ],
-    [
-     82,
-     30,
-     4,
-     2
-    ],
-    [
-     96,
-     30,
+     143,
+     25,
      3,
      2
     ],
     [
-     103,
-     30,
+     40,
+     44,
+     3,
+     3
+    ],
+    [
+     48,
+     44,
+     3,
+     3
+    ],
+    [
+     144,
+     25,
      2,
      2
     ],
     [
-     12,
-     34,
+     233,
+     27,
+     2,
+     7
+    ],
+    [
+     86,
+     31,
      2,
      1
     ],
     [
-     78,
-     29,
+     58,
+     44,
+     2,
+     3
+    ],
+    [
+     145,
+     25,
      1,
      2
     ],
     [
-     90,
-     29,
+     39,
+     44,
      1,
-     2
-    ],
-    [
-     97,
-     30,
-     1,
-     2
-    ],
-    [
-     98,
-     30,
-     1,
-     2
+     3
     ]
    ]
   }
@@ -3137,16 +3070,16 @@
      "numero": 15,
      "theme": "usine",
      "seuils": {
-      "author": 29425,
-      "gold": 31983,
-      "silver": 38383,
-      "bronze": 50217
+      "author": 33358,
+      "gold": 35642,
+      "silver": 43525,
+      "bronze": 54008
      },
      "etat": {
       "statut": "fini",
-      "tempsMs": 58017,
-      "medaille": null,
-      "rang": 3,
+      "tempsMs": 51767,
+      "medaille": "bronze",
+      "rang": 2,
       "classes": 5
      }
     }
@@ -3160,7 +3093,7 @@
     "journeesParfaites": 0,
     "aujourdhuiParfaite": false,
     "cumulMs": null,
-    "rangDuJour": 3,
+    "rangDuJour": 2,
     "classesDuJour": 5,
     "rangEntreAmis": null,
     "messagesNonLus": 0,
@@ -3200,29 +3133,29 @@
      "top": [
       {
        "rang": 1,
-       "pseudo": "Joueur1",
-       "ref": "e0cca2965509",
-       "tempsMs": null,
-       "faits": 1
-      },
-      {
-       "rang": 2,
        "pseudo": "Joueur5",
        "ref": "2dc3b97b1e90",
        "tempsMs": null,
        "faits": 1
       },
       {
-       "rang": 3,
+       "rang": 2,
        "pseudo": "Joueur4",
        "ref": "a20248c7f641",
        "tempsMs": null,
        "faits": 1,
        "moi": true
+      },
+      {
+       "rang": 3,
+       "pseudo": "Joueur3",
+       "ref": "19d8d35c06ab",
+       "tempsMs": null,
+       "faits": 1
       }
      ],
      "moi": {
-      "rang": 3,
+      "rang": 2,
       "pseudo": "Joueur4",
       "ref": "a20248c7f641",
       "tempsMs": null,
@@ -3293,37 +3226,37 @@
     {
      "rank": 1,
      "rang": 1,
-     "rangGeneral": 1,
-     "ref": "e0cca2965509",
-     "moi": true,
-     "name": "Joueur1",
-     "ticks": 5521,
+     "rangGeneral": 4,
+     "ref": "d2b1f1d83f0a",
+     "name": "Joueur2",
+     "ticks": 7413,
      "deaths": 3,
-     "medal": "bronze"
+     "medal": null
     },
     {
      "rank": 2,
      "rang": 2,
      "rangGeneral": 5,
-     "ref": "d2b1f1d83f0a",
-     "name": "Joueur2",
-     "ticks": 7205,
-     "deaths": 2,
+     "ref": "e0cca2965509",
+     "moi": true,
+     "name": "Joueur1",
+     "ticks": 8612,
+     "deaths": 4,
      "medal": null
     }
    ],
    "open": true,
    "participants": 5,
    "me": {
-    "rank": 1,
-    "rang": 1,
-    "rangGeneral": 1,
+    "rank": 2,
+    "rang": 2,
+    "rangGeneral": 5,
     "ref": "e0cca2965509",
     "moi": true,
     "name": "Joueur1",
-    "ticks": 5521,
-    "deaths": 3,
-    "medal": "bronze"
+    "ticks": 8612,
+    "deaths": 4,
+    "medal": null
    }
   }
  },
@@ -3345,36 +3278,36 @@
     {
      "rank": 1,
      "rang": 1,
-     "rangGeneral": 1,
-     "ref": "e0cca2965509",
-     "name": "Joueur1",
-     "ticks": 5521,
+     "rangGeneral": 3,
+     "ref": "19d8d35c06ab",
+     "moi": true,
+     "name": "Joueur3",
+     "ticks": 7412,
      "deaths": 3,
-     "medal": "bronze"
+     "medal": null
     },
     {
      "rank": 2,
      "rang": 2,
-     "rangGeneral": 4,
-     "ref": "19d8d35c06ab",
-     "moi": true,
-     "name": "Joueur3",
-     "ticks": 6964,
-     "deaths": 2,
+     "rangGeneral": 5,
+     "ref": "e0cca2965509",
+     "name": "Joueur1",
+     "ticks": 8612,
+     "deaths": 4,
      "medal": null
     }
    ],
    "open": true,
    "participants": 5,
    "me": {
-    "rank": 2,
-    "rang": 2,
-    "rangGeneral": 4,
+    "rank": 1,
+    "rang": 1,
+    "rangGeneral": 3,
     "ref": "19d8d35c06ab",
     "moi": true,
     "name": "Joueur3",
-    "ticks": 6964,
-    "deaths": 2,
+    "ticks": 7412,
+    "deaths": 3,
     "medal": null
    }
   }
@@ -3432,35 +3365,35 @@
    "top": [
     {
      "rang": 1,
-     "rangGeneral": 1,
-     "ref": "e0cca2965509",
-     "moi": true,
+     "rangGeneral": 4,
+     "ref": "d2b1f1d83f0a",
      "groupe": null,
-     "pseudo": "Joueur1",
-     "tempsMs": 46008,
+     "pseudo": "Joueur2",
+     "tempsMs": 61775,
      "complet": true,
      "resultats": {
       "cdj": null,
       "jump": {
-       "rang": 1,
-       "tempsMs": 46008,
-       "medaille": "bronze"
+       "rang": 4,
+       "tempsMs": 61775,
+       "medaille": null
       }
      }
     },
     {
      "rang": 2,
      "rangGeneral": 5,
-     "ref": "d2b1f1d83f0a",
+     "ref": "e0cca2965509",
+     "moi": true,
      "groupe": null,
-     "pseudo": "Joueur2",
-     "tempsMs": 60042,
+     "pseudo": "Joueur1",
+     "tempsMs": 71767,
      "complet": true,
      "resultats": {
       "cdj": null,
       "jump": {
        "rang": 5,
-       "tempsMs": 60042,
+       "tempsMs": 71767,
        "medaille": null
       }
      }
@@ -3468,29 +3401,29 @@
    ],
    "absents": [],
    "moi": {
-    "rang": 1,
-    "rangGeneral": 1,
+    "rang": 2,
+    "rangGeneral": 5,
     "ref": "e0cca2965509",
     "moi": true,
     "groupe": null,
     "pseudo": "Joueur1",
-    "tempsMs": 46008,
+    "tempsMs": 71767,
     "complet": true,
     "resultats": {
      "cdj": null,
      "jump": {
-      "rang": 1,
-      "tempsMs": 46008,
-      "medaille": "bronze"
+      "rang": 5,
+      "tempsMs": 71767,
+      "medaille": null
      }
     },
     "classes": 2
    },
    "seuils": {
-    "author": 29425,
-    "gold": 31983,
-    "silver": 38383,
-    "bronze": 50217
+    "author": 33358,
+    "gold": 35642,
+    "silver": 43525,
+    "bronze": 54008
    }
   }
  },
@@ -3507,7 +3440,7 @@
    "pseudo": "Joueur2",
    "ami": true,
    "reciproque": false,
-   "rang": 5,
+   "rang": 4,
    "classes": 5,
    "jeux": [
     {
@@ -3515,9 +3448,9 @@
      "site": "jump",
      "nom": "Jump",
      "unite": "temps",
-     "valeur": 60042,
+     "valeur": 61775,
      "medaille": null,
-     "rang": 5
+     "rang": 4
     }
    ]
   }
@@ -3621,57 +3554,57 @@
     {
      "rank": 1,
      "rang": 1,
-     "rangGeneral": 1,
-     "ref": "e0cca2965509",
-     "moi": true,
-     "name": "Joueur1",
-     "ticks": 5521,
-     "deaths": 3,
+     "rangGeneral": 2,
+     "ref": "a20248c7f641",
+     "name": "Joueur4",
+     "ticks": 6212,
+     "deaths": 4,
      "medal": "bronze"
     },
     {
      "rank": 2,
      "rang": 2,
      "rangGeneral": 3,
-     "ref": "a20248c7f641",
-     "name": "Joueur4",
-     "ticks": 6962,
-     "deaths": 2,
+     "ref": "19d8d35c06ab",
+     "name": "Joueur3",
+     "ticks": 7412,
+     "deaths": 3,
      "medal": null
     },
     {
      "rank": 3,
      "rang": 3,
      "rangGeneral": 4,
-     "ref": "19d8d35c06ab",
-     "name": "Joueur3",
-     "ticks": 6964,
-     "deaths": 2,
+     "ref": "d2b1f1d83f0a",
+     "name": "Joueur2",
+     "ticks": 7413,
+     "deaths": 3,
      "medal": null
     },
     {
      "rank": 4,
      "rang": 4,
      "rangGeneral": 5,
-     "ref": "d2b1f1d83f0a",
-     "name": "Joueur2",
-     "ticks": 7205,
-     "deaths": 2,
+     "ref": "e0cca2965509",
+     "moi": true,
+     "name": "Joueur1",
+     "ticks": 8612,
+     "deaths": 4,
      "medal": null
     }
    ],
    "open": true,
    "participants": 5,
    "me": {
-    "rank": 1,
-    "rang": 1,
-    "rangGeneral": 1,
+    "rank": 4,
+    "rang": 4,
+    "rangGeneral": 5,
     "ref": "e0cca2965509",
     "moi": true,
     "name": "Joueur1",
-    "ticks": 5521,
-    "deaths": 3,
-    "medal": "bronze"
+    "ticks": 8612,
+    "deaths": 4,
+    "medal": null
    }
   }
  },
@@ -3693,13 +3626,13 @@
     {
      "rank": 1,
      "rang": 1,
-     "rangGeneral": 2,
+     "rangGeneral": 1,
      "ref": "2dc3b97b1e90",
      "moi": true,
      "name": "Joueur5",
-     "ticks": 6721,
-     "deaths": 4,
-     "medal": null
+     "ticks": 5012,
+     "deaths": 2,
+     "medal": "silver"
     }
    ],
    "open": true,
@@ -3707,13 +3640,13 @@
    "me": {
     "rank": 1,
     "rang": 1,
-    "rangGeneral": 2,
+    "rangGeneral": 1,
     "ref": "2dc3b97b1e90",
     "moi": true,
     "name": "Joueur5",
-    "ticks": 6721,
-    "deaths": 4,
-    "medal": null
+    "ticks": 5012,
+    "deaths": 2,
+    "medal": "silver"
    }
   }
  },
@@ -3764,13 +3697,9 @@
      "rang": 1,
      "id": "<identifiant>",
      "nom": "Les Hauts",
-     "score": 54019,
+     "score": 58436,
      "classes": 4,
      "trio": [
-      {
-       "ref": "e0cca2965509",
-       "pseudo": "Joueur1"
-      },
       {
        "ref": "a20248c7f641",
        "pseudo": "Joueur4"
@@ -3778,6 +3707,10 @@
       {
        "ref": "19d8d35c06ab",
        "pseudo": "Joueur3"
+      },
+      {
+       "ref": "d2b1f1d83f0a",
+       "pseudo": "Joueur2"
       }
      ]
     }
@@ -3876,7 +3809,7 @@
    "pseudo": "Joueur1",
    "masque": false,
    "creeLe": "2026-10-30T11:00:00.000Z",
-   "dernierePartie": "2026-10-30T11:00:05.000Z",
+   "dernierePartie": "2026-10-30T11:00:00.000Z",
    "joursJoues": 1,
    "resultats": [
     {
@@ -3892,13 +3825,13 @@
      "resultats": [
       {
        "date": "2026-10-30",
-       "tempsMs": 46008,
-       "morts": 3,
-       "medaille": "bronze",
-       "rang": 1,
+       "tempsMs": 71767,
+       "morts": 4,
+       "medaille": null,
+       "rang": 5,
        "classes": 5,
-       "envoyeA": "2026-10-30T11:00:05.000Z",
-       "rediffusion": "/jump/?watch=first&seed=2026-10-30"
+       "envoyeA": "2026-10-30T11:00:00.000Z",
+       "rediffusion": null
       }
      ]
     },
@@ -4031,7 +3964,7 @@
     ],
     "erreurs24h": {
      "serveur": 0,
-     "rediffusions": 15,
+     "rediffusions": 16,
      "perimes": 5,
      "limites": 0
     },
@@ -4039,7 +3972,7 @@
      "h24": {
       "total": {
        "perime": 5,
-       "invalide": 11,
+       "invalide": 12,
        "limites": 0,
        "jour": 4,
        "serveur": 0,
@@ -4049,7 +3982,7 @@
         "invalid_replay": 6,
         "not_daily": 3,
         "not_finished": 1,
-        "replay_copy": 2,
+        "replay_copy": 3,
         "version": 5
        }
       },
@@ -4058,7 +3991,7 @@
         "jeu": "jump",
         "nom": "DailyJump",
         "perime": 5,
-        "invalide": 11,
+        "invalide": 12,
         "limites": 0,
         "jour": 4,
         "serveur": 0,
@@ -4068,7 +4001,7 @@
          "invalid_replay": 6,
          "not_daily": 3,
          "not_finished": 1,
-         "replay_copy": 2,
+         "replay_copy": 3,
          "version": 5
         }
        }
@@ -4077,7 +4010,7 @@
      "j7": {
       "total": {
        "perime": 5,
-       "invalide": 11,
+       "invalide": 12,
        "limites": 0,
        "jour": 4,
        "serveur": 0,
@@ -4087,7 +4020,7 @@
         "invalid_replay": 6,
         "not_daily": 3,
         "not_finished": 1,
-        "replay_copy": 2,
+        "replay_copy": 3,
         "version": 5
        }
       },
@@ -4096,7 +4029,7 @@
         "jeu": "jump",
         "nom": "DailyJump",
         "perime": 5,
-        "invalide": 11,
+        "invalide": 12,
         "limites": 0,
         "jour": 4,
         "serveur": 0,
@@ -4106,7 +4039,7 @@
          "invalid_replay": 6,
          "not_daily": 3,
          "not_finished": 1,
-         "replay_copy": 2,
+         "replay_copy": 3,
          "version": 5
         }
        }
@@ -4141,46 +4074,46 @@
    "date": "2026-10-30",
    "open": true,
    "participants": 4,
-   "levelId": "jour-2026-10-30-g26",
+   "levelId": "jour-2026-10-30-g27",
    "top": [
     {
      "rank": 1,
-     "name": "Joueur1",
-     "ticks": 5521,
-     "deaths": 3,
-     "medal": "bronze",
-     "ref": "e0cca2965509"
-    },
-    {
-     "rank": 2,
      "name": "Joueur5",
-     "ticks": 6721,
-     "deaths": 4,
-     "medal": null,
+     "ticks": 5012,
+     "deaths": 2,
+     "medal": "silver",
      "ref": "2dc3b97b1e90"
     },
     {
-     "rank": 3,
+     "rank": 2,
      "name": "Joueur4",
-     "ticks": 6962,
-     "deaths": 2,
-     "medal": null,
+     "ticks": 6212,
+     "deaths": 4,
+     "medal": "bronze",
      "ref": "a20248c7f641"
     },
     {
-     "rank": 4,
+     "rank": 3,
      "name": "Joueur3",
-     "ticks": 6964,
-     "deaths": 2,
+     "ticks": 7412,
+     "deaths": 3,
      "medal": null,
      "ref": "19d8d35c06ab"
+    },
+    {
+     "rank": 4,
+     "name": "Joueur1",
+     "ticks": 8612,
+     "deaths": 4,
+     "medal": null,
+     "ref": "e0cca2965509"
     }
    ],
    "me": {
-    "rank": 4,
+    "rank": 3,
     "name": "Joueur3",
-    "ticks": 6964,
-    "deaths": 2,
+    "ticks": 7412,
+    "deaths": 3,
     "medal": null,
     "ref": "19d8d35c06ab"
    }
@@ -4196,13 +4129,13 @@
   },
   "corps": {
    "date": "2026-10-30",
-   "levelId": "jour-2026-10-30-g26",
-   "name": "Joueur1",
-   "ticks": 5521,
-   "deaths": 3,
-   "replay": "AQ4Tam91ci0yMDI2LTEwLTMwLWcyNgCCA2byCIYC8g-GAtIU5gKiB8YBggaAAfYP8g528gbGBzKGBkKGCELWB0KGAYIHxgJiZkCUAVCWATKmAkDEAUKEAkCGAULEAUGGCpIJpgPyCsYdQtYC4gylAfIBkCaCA4YeQsYIUqYEogG2AjKWD8IIlgHyBWbiBYYBwgU28DnSC5YB8gVm4gWGAcIFhgGCFeYJYnbXAoYWsgJmggaWA4IJpgLyBmaiCaAcsg_mCWLGGbICZoIGlgOCCaYC8gZmkgk",
-   "simVersion": 14,
-   "generatorVersion": 26,
+   "levelId": "jour-2026-10-30-g27",
+   "name": "Joueur5",
+   "ticks": 5012,
+   "deaths": 2,
+   "replay": "AQ8Tam91ci0yMDI2LTEwLTMwLWcyNwDiD2TiA8EBggHGBEKGBkKGBkLGBkKGCRFihg9idpIGdvIJduILhgGyDYYB4gfWArIPlgLSEaYCogfGAeIGpgLyCGayBWHiBeUEkgXWA_IC8BPSCuYBogeGCdIIZqIKZoICpQHCELYCkgdmgg92whHmBFJmUuYDogFmggGGBUKmAqIH5gGQPtIL5gRSZlLmA6IBZoIBhgVCpgKiB4YJwgSmAzLEAnG2A0KWAoIFlhOyDOYJYuYZUoYC8gX2A-IGZoIFlgKCDQ",
+   "simVersion": 15,
+   "generatorVersion": 27,
    "mine": false
   }
  },
@@ -4235,83 +4168,83 @@
    "top": [
     {
      "rang": 1,
-     "pseudo": "Joueur1",
-     "ref": "e0cca2965509",
-     "groupe": {
-      "id": "<identifiant>",
-      "nom": "Les Hauts"
-     },
-     "tempsMs": 46008,
+     "pseudo": "Joueur5",
+     "ref": "2dc3b97b1e90",
+     "groupe": null,
+     "tempsMs": 41767,
      "complet": true,
      "resultats": {
       "cdj": null,
       "jump": {
        "rang": 1,
-       "tempsMs": 46008,
-       "medaille": "bronze"
+       "tempsMs": 41767,
+       "medaille": "silver"
       }
      }
     },
     {
      "rang": 2,
-     "pseudo": "Joueur5",
-     "ref": "2dc3b97b1e90",
-     "groupe": null,
-     "tempsMs": 56008,
-     "complet": true,
-     "resultats": {
-      "cdj": null,
-      "jump": {
-       "rang": 2,
-       "tempsMs": 56008,
-       "medaille": null
-      }
-     }
-    },
-    {
-     "rang": 3,
      "pseudo": "Joueur4",
      "ref": "a20248c7f641",
      "groupe": {
       "id": "<identifiant>",
       "nom": "Les Hauts"
      },
-     "tempsMs": 58017,
+     "tempsMs": 51767,
      "complet": true,
      "resultats": {
       "cdj": null,
       "jump": {
-       "rang": 3,
-       "tempsMs": 58017,
-       "medaille": null
+       "rang": 2,
+       "tempsMs": 51767,
+       "medaille": "bronze"
       }
      }
     },
     {
-     "rang": 4,
+     "rang": 3,
      "pseudo": "Joueur3",
      "ref": "19d8d35c06ab",
      "groupe": {
       "id": "<identifiant>",
       "nom": "Les Hauts"
      },
-     "tempsMs": 58033,
+     "tempsMs": 61767,
+     "complet": true,
+     "resultats": {
+      "cdj": null,
+      "jump": {
+       "rang": 3,
+       "tempsMs": 61767,
+       "medaille": null
+      }
+     }
+    },
+    {
+     "rang": 4,
+     "pseudo": "Joueur1",
+     "ref": "e0cca2965509",
+     "groupe": {
+      "id": "<identifiant>",
+      "nom": "Les Hauts"
+     },
+     "tempsMs": 71767,
      "complet": true,
      "resultats": {
       "cdj": null,
       "jump": {
        "rang": 4,
-       "tempsMs": 58033,
+       "tempsMs": 71767,
        "medaille": null
       }
      }
     }
    ],
    "seuils": {
-    "author": 29425,
-    "gold": 31983,
-    "silver": 38383,
-    "bronze": 50217
+    "author": 33358,
+    "gold": 35642,
+    "silver": 43525,
+    "bronze": 54008
    }
   }
  },
@@ -4327,46 +4260,46 @@
    "date": "2026-10-30",
    "open": true,
    "participants": 4,
-   "levelId": "jour-2026-10-30-g26",
+   "levelId": "jour-2026-10-30-g27",
    "top": [
     {
      "rank": 1,
-     "name": "Joueur1",
-     "ticks": 5521,
-     "deaths": 3,
-     "medal": "bronze",
-     "ref": "e0cca2965509"
-    },
-    {
-     "rank": 2,
      "name": "Joueur5",
-     "ticks": 6721,
-     "deaths": 4,
-     "medal": null,
+     "ticks": 5012,
+     "deaths": 2,
+     "medal": "silver",
      "ref": "2dc3b97b1e90"
     },
     {
-     "rank": 3,
+     "rank": 2,
      "name": "Joueur4",
-     "ticks": 6962,
-     "deaths": 2,
-     "medal": null,
+     "ticks": 6212,
+     "deaths": 4,
+     "medal": "bronze",
      "ref": "a20248c7f641"
     },
     {
-     "rank": 4,
+     "rank": 3,
      "name": "Joueur3",
-     "ticks": 6964,
-     "deaths": 2,
+     "ticks": 7412,
+     "deaths": 3,
      "medal": null,
      "ref": "19d8d35c06ab"
+    },
+    {
+     "rank": 4,
+     "name": "Joueur1",
+     "ticks": 8612,
+     "deaths": 4,
+     "medal": null,
+     "ref": "e0cca2965509"
     }
    ],
    "me": {
-    "rank": 5,
+    "rank": 4,
     "name": "Joueur2",
-    "ticks": 7205,
-    "deaths": 2,
+    "ticks": 7413,
+    "deaths": 3,
     "medal": null,
     "ref": "d2b1f1d83f0a"
    }
@@ -4418,39 +4351,39 @@
    "date": "2026-10-30",
    "open": true,
    "participants": 4,
-   "levelId": "jour-2026-10-30-g26",
+   "levelId": "jour-2026-10-30-g27",
    "top": [
     {
      "rank": 1,
-     "name": "Joueur1",
-     "ticks": 5521,
-     "deaths": 3,
-     "medal": "bronze",
-     "ref": "e0cca2965509"
-    },
-    {
-     "rank": 2,
      "name": "Joueur5",
-     "ticks": 6721,
-     "deaths": 4,
-     "medal": null,
+     "ticks": 5012,
+     "deaths": 2,
+     "medal": "silver",
      "ref": "2dc3b97b1e90"
     },
     {
-     "rank": 3,
+     "rank": 2,
      "name": "Joueur3",
-     "ticks": 6964,
-     "deaths": 2,
+     "ticks": 7412,
+     "deaths": 3,
      "medal": null,
      "ref": "19d8d35c06ab"
     },
     {
-     "rank": 4,
+     "rank": 3,
      "name": "Joueur2",
-     "ticks": 7205,
-     "deaths": 2,
+     "ticks": 7413,
+     "deaths": 3,
      "medal": null,
      "ref": "d2b1f1d83f0a"
+    },
+    {
+     "rank": 4,
+     "name": "Joueur1",
+     "ticks": 8612,
+     "deaths": 4,
+     "medal": null,
+     "ref": "e0cca2965509"
     }
    ],
    "me": null
@@ -4479,39 +4412,39 @@
    "date": "2026-10-30",
    "open": true,
    "participants": 4,
-   "levelId": "jour-2026-10-30-g26",
+   "levelId": "jour-2026-10-30-g27",
    "top": [
     {
      "rank": 1,
-     "name": "Joueur1",
-     "ticks": 5521,
-     "deaths": 3,
-     "medal": "bronze",
-     "ref": "e0cca2965509"
-    },
-    {
-     "rank": 2,
      "name": "Joueur5",
-     "ticks": 6721,
-     "deaths": 4,
-     "medal": null,
+     "ticks": 5012,
+     "deaths": 2,
+     "medal": "silver",
      "ref": "2dc3b97b1e90"
     },
     {
-     "rank": 3,
+     "rank": 2,
      "name": "Troisieme",
-     "ticks": 6964,
-     "deaths": 2,
+     "ticks": 7412,
+     "deaths": 3,
      "medal": null,
      "ref": "19d8d35c06ab"
     },
     {
-     "rank": 4,
+     "rank": 3,
      "name": "Joueur2",
-     "ticks": 7205,
-     "deaths": 2,
+     "ticks": 7413,
+     "deaths": 3,
      "medal": null,
      "ref": "d2b1f1d83f0a"
+    },
+    {
+     "rank": 4,
+     "name": "Joueur1",
+     "ticks": 8612,
+     "deaths": 4,
+     "medal": null,
+     "ref": "e0cca2965509"
     }
    ],
    "me": null
@@ -4540,39 +4473,39 @@
    "date": "2026-10-30",
    "open": true,
    "participants": 4,
-   "levelId": "jour-2026-10-30-g26",
+   "levelId": "jour-2026-10-30-g27",
    "top": [
     {
      "rank": 1,
-     "name": "Nouveau",
-     "ticks": 5521,
-     "deaths": 3,
-     "medal": "bronze",
-     "ref": "e0cca2965509"
-    },
-    {
-     "rank": 2,
      "name": "Joueur5",
-     "ticks": 6721,
-     "deaths": 4,
-     "medal": null,
+     "ticks": 5012,
+     "deaths": 2,
+     "medal": "silver",
      "ref": "2dc3b97b1e90"
     },
     {
-     "rank": 3,
+     "rank": 2,
      "name": "Troisieme",
-     "ticks": 6964,
-     "deaths": 2,
+     "ticks": 7412,
+     "deaths": 3,
      "medal": null,
      "ref": "19d8d35c06ab"
     },
     {
-     "rank": 4,
+     "rank": 3,
      "name": "Joueur2",
-     "ticks": 7205,
-     "deaths": 2,
+     "ticks": 7413,
+     "deaths": 3,
      "medal": null,
      "ref": "d2b1f1d83f0a"
+    },
+    {
+     "rank": 4,
+     "name": "Nouveau",
+     "ticks": 8612,
+     "deaths": 4,
+     "medal": null,
+     "ref": "e0cca2965509"
     }
    ],
    "me": null
@@ -4623,46 +4556,46 @@
    "date": "2026-10-30",
    "open": true,
    "participants": 4,
-   "levelId": "jour-2026-10-30-g26",
+   "levelId": "jour-2026-10-30-g27",
    "top": [
     {
      "rank": 1,
-     "name": "Nouveau",
-     "ticks": 5521,
-     "deaths": 3,
-     "medal": "bronze",
-     "ref": "e0cca2965509"
-    },
-    {
-     "rank": 2,
      "name": "Joueur5",
-     "ticks": 6721,
-     "deaths": 4,
-     "medal": null,
+     "ticks": 5012,
+     "deaths": 2,
+     "medal": "silver",
      "ref": "2dc3b97b1e90"
     },
     {
-     "rank": 3,
+     "rank": 2,
      "name": "Troisieme",
-     "ticks": 6964,
-     "deaths": 2,
+     "ticks": 7412,
+     "deaths": 3,
      "medal": null,
      "ref": "19d8d35c06ab"
     },
     {
-     "rank": 4,
+     "rank": 3,
      "name": "Joueur2",
-     "ticks": 7205,
-     "deaths": 2,
+     "ticks": 7413,
+     "deaths": 3,
      "medal": null,
      "ref": "b7e3ee2c7b73"
+    },
+    {
+     "rank": 4,
+     "name": "Nouveau",
+     "ticks": 8612,
+     "deaths": 4,
+     "medal": null,
+     "ref": "e0cca2965509"
     }
    ],
    "me": {
-    "rank": 4,
+    "rank": 3,
     "name": "Joueur2",
-    "ticks": 7205,
-    "deaths": 2,
+    "ticks": 7413,
+    "deaths": 3,
     "medal": null,
     "ref": "b7e3ee2c7b73"
    }
@@ -4694,144 +4627,144 @@
     "date": "2026-10-30",
     "open": true,
     "participants": 4,
-    "levelId": "jour-2026-10-30-g26",
+    "levelId": "jour-2026-10-30-g27",
     "top": [
      {
       "rank": 1,
-      "name": "Nouveau",
-      "ticks": 5521,
-      "deaths": 3,
-      "medal": "bronze",
-      "ref": "e0cca2965509"
-     },
-     {
-      "rank": 2,
       "name": "Joueur5",
-      "ticks": 6721,
-      "deaths": 4,
-      "medal": null,
+      "ticks": 5012,
+      "deaths": 2,
+      "medal": "silver",
       "ref": "2dc3b97b1e90"
      },
      {
-      "rank": 3,
+      "rank": 2,
       "name": "Troisieme",
-      "ticks": 6964,
-      "deaths": 2,
+      "ticks": 7412,
+      "deaths": 3,
       "medal": null,
       "ref": "19d8d35c06ab"
      },
      {
-      "rank": 4,
+      "rank": 3,
       "name": "Joueur2",
-      "ticks": 7205,
-      "deaths": 2,
+      "ticks": 7413,
+      "deaths": 3,
       "medal": null,
       "ref": "b7e3ee2c7b73"
+     },
+     {
+      "rank": 4,
+      "name": "Nouveau",
+      "ticks": 8612,
+      "deaths": 4,
+      "medal": null,
+      "ref": "e0cca2965509"
      }
     ],
     "me": null
    },
    "ghost": {
     "date": "2026-10-30",
-    "levelId": "jour-2026-10-30-g26",
-    "name": "Nouveau",
-    "ticks": 5521,
-    "deaths": 3,
-    "replay": "AQ4Tam91ci0yMDI2LTEwLTMwLWcyNgCCA2byCIYC8g-GAtIU5gKiB8YBggaAAfYP8g528gbGBzKGBkKGCELWB0KGAYIHxgJiZkCUAVCWATKmAkDEAUKEAkCGAULEAUGGCpIJpgPyCsYdQtYC4gylAfIBkCaCA4YeQsYIUqYEogG2AjKWD8IIlgHyBWbiBYYBwgU28DnSC5YB8gVm4gWGAcIFhgGCFeYJYnbXAoYWsgJmggaWA4IJpgLyBmaiCaAcsg_mCWLGGbICZoIGlgOCCaYC8gZmkgk",
-    "simVersion": 14,
-    "generatorVersion": 26,
+    "levelId": "jour-2026-10-30-g27",
+    "name": "Joueur5",
+    "ticks": 5012,
+    "deaths": 2,
+    "replay": "AQ8Tam91ci0yMDI2LTEwLTMwLWcyNwDiD2TiA8EBggHGBEKGBkKGBkLGBkKGCRFihg9idpIGdvIJduILhgGyDYYB4gfWArIPlgLSEaYCogfGAeIGpgLyCGayBWHiBeUEkgXWA_IC8BPSCuYBogeGCdIIZqIKZoICpQHCELYCkgdmgg92whHmBFJmUuYDogFmggGGBUKmAqIH5gGQPtIL5gRSZlLmA6IBZoIBhgVCpgKiB4YJwgSmAzLEAnG2A0KWAoIFlhOyDOYJYuYZUoYC8gX2A-IGZoIFlgKCDQ",
+    "simVersion": 15,
+    "generatorVersion": 27,
     "mine": false
    },
    "deaths": {
     "date": "2026-10-30",
-    "levelId": "jour-2026-10-30-g26",
+    "levelId": "jour-2026-10-30-g27",
     "open": true,
     "players": 4,
     "deaths": 55,
     "tiles": [
      [
-      88,
-      30,
+      223,
+      27,
       10,
-      2
+      7
      ],
      [
-      77,
-      29,
-      9,
-      2
+      218,
+      26,
+      8,
+      7
      ],
      [
-      45,
-      30,
+      219,
+      27,
       7,
-      4
+      7
      ],
      [
-      256,
-      36,
+      234,
+      26,
       6,
+      7
+     ],
+     [
+      55,
+      44,
+      5,
       3
      ],
      [
-      97,
-      29,
-      4,
-      2
-     ],
-     [
-      98,
-      29,
-      4,
-      2
-     ],
-     [
-      82,
-      30,
-      4,
-      2
-     ],
-     [
-      96,
-      30,
+      143,
+      25,
       3,
       2
      ],
      [
-      103,
-      30,
+      40,
+      44,
+      3,
+      3
+     ],
+     [
+      48,
+      44,
+      3,
+      3
+     ],
+     [
+      144,
+      25,
       2,
       2
      ],
      [
-      12,
-      34,
+      233,
+      27,
+      2,
+      7
+     ],
+     [
+      86,
+      31,
       2,
       1
      ],
      [
-      78,
-      29,
+      58,
+      44,
+      2,
+      3
+     ],
+     [
+      145,
+      25,
       1,
       2
      ],
      [
-      90,
-      29,
+      39,
+      44,
       1,
-      2
-     ],
-     [
-      97,
-      30,
-      1,
-      2
-     ],
-     [
-      98,
-      30,
-      1,
-      2
+      3
      ]
     ]
    },
@@ -4848,68 +4781,68 @@
    {
     "day": 20756,
     "player_id": "00000000000000000000000000000001",
-    "level_id": "jour-2026-10-30-g26",
-    "ticks": 5521,
-    "deaths": 3,
-    "replay": "464fdb178f769369",
-    "sim_version": 14,
-    "generator_version": 26,
+    "level_id": "jour-2026-10-30-g27",
+    "ticks": 8612,
+    "deaths": 4,
+    "replay": "62d39cd8a9d80fbc",
+    "sim_version": 15,
+    "generator_version": 27,
     "first_at": 1793358000000,
-    "submitted_at": 1793358005000,
+    "submitted_at": 1793358000000,
     "final_rank": null,
     "final_total": null,
-    "inputs_hash": "2f5a919e80507414d9ac9e3cf2642d55bedcedc93152b6dd1bf2e3d25c8210cb",
+    "inputs_hash": "f138cb5604f4f085e7bfb19e089eb82da712dd8e96d7af1d80246bcff74f6368",
     "hidden": 0,
     "apercu": 0
    },
    {
     "day": 20756,
     "player_id": "00000000000000000000000000000003",
-    "level_id": "jour-2026-10-30-g26",
-    "ticks": 6964,
-    "deaths": 2,
-    "replay": "7a026ce530c5af42",
-    "sim_version": 14,
-    "generator_version": 26,
+    "level_id": "jour-2026-10-30-g27",
+    "ticks": 7412,
+    "deaths": 3,
+    "replay": "0a0354798b3317b6",
+    "sim_version": 15,
+    "generator_version": 27,
     "first_at": 1793358003000,
     "submitted_at": 1793358003000,
     "final_rank": null,
     "final_total": null,
-    "inputs_hash": "bd622bf8338cb143a458f5e66340be05ad502cf765522e480e7cc4c31d5059fc",
+    "inputs_hash": "5883290cdd11908f3e3130ec071c4950622996dcc25d201ec41eb7690093a792",
     "hidden": 0,
     "apercu": 0
    },
    {
     "day": 20756,
     "player_id": "00000000000000000000000000000005",
-    "level_id": "jour-2026-10-30-g26",
-    "ticks": 6721,
-    "deaths": 4,
-    "replay": "370a03581c6e30ed",
-    "sim_version": 14,
-    "generator_version": 26,
+    "level_id": "jour-2026-10-30-g27",
+    "ticks": 5012,
+    "deaths": 2,
+    "replay": "0ac9e20a6dcfb6a0",
+    "sim_version": 15,
+    "generator_version": 27,
     "first_at": 1793358005000,
     "submitted_at": 1793358005000,
     "final_rank": null,
     "final_total": null,
-    "inputs_hash": "bcf995ff8da8727c6ed2ec628e1313583ba61dc5b0070714b2421cc60ba34d6d",
+    "inputs_hash": "b7052d8594e35ce8450e66a8310958de84d89d57c3a9ed40b319beba1b93f322",
     "hidden": 0,
     "apercu": 0
    },
    {
     "day": 20756,
     "player_id": "00000000000000000000000000000063",
-    "level_id": "jour-2026-10-30-g26",
-    "ticks": 7205,
-    "deaths": 2,
-    "replay": "40e921cebd1d4f7f",
-    "sim_version": 14,
-    "generator_version": 26,
+    "level_id": "jour-2026-10-30-g27",
+    "ticks": 7413,
+    "deaths": 3,
+    "replay": "74b39a6e3c47f9b3",
+    "sim_version": 15,
+    "generator_version": 27,
     "first_at": 1793358002000,
     "submitted_at": 1793358002000,
     "final_rank": null,
     "final_total": null,
-    "inputs_hash": "88b190d9cfb13b1bd9a06370aa2d649596e41fe0d61741115bc62eaf3ce6c11a",
+    "inputs_hash": "9cc8365f59c27505db6204d9c9e11505a2dc9660dd4a48ec667f01ed2caec8f0",
     "hidden": 0,
     "apercu": 0
    }
@@ -4922,29 +4855,29 @@
   "corps": [
    {
     "day": 20755,
-    "rule": "s14-g26--",
-    "level_id": "jour-2026-10-29-g26",
-    "hash": "897f653c",
-    "author_ticks": 3475,
-    "medals": "{\"author\":3649,\"gold\":3915,\"silver\":4761,\"bronze\":5908}",
+    "rule": "s15-g27--",
+    "level_id": "jour-2026-10-29-g27",
+    "hash": "3ac197be",
+    "author_ticks": 3664,
+    "medals": "{\"author\":3848,\"gold\":4048,\"silver\":5020,\"bronze\":6229}",
     "theme": "foret",
     "source": "genere",
-    "ascii": "328056d2264821b1",
+    "ascii": "fb9455094ba2c387",
     "created_at": 1793358000000,
-    "author_hash": "43621238df4c9f11e898b22a6140717f1f43a81d8b5e5e227c94449cfcf7cfbf"
+    "author_hash": "9845683b29bd9e38b741d994cc847d155fd46d39797dc06d509f6dc2f6a9e68a"
    },
    {
     "day": 20756,
-    "rule": "s14-g26--",
-    "level_id": "jour-2026-10-30-g26",
-    "hash": "9aaa2602",
-    "author_ticks": 3362,
-    "medals": "{\"author\":3531,\"gold\":3838,\"silver\":4606,\"bronze\":6026}",
+    "rule": "s15-g27--",
+    "level_id": "jour-2026-10-30-g27",
+    "hash": "51549722",
+    "author_ticks": 3812,
+    "medals": "{\"author\":4003,\"gold\":4277,\"silver\":5223,\"bronze\":6481}",
     "theme": "usine",
     "source": "genere",
-    "ascii": "679700c09fcf6138",
+    "ascii": "75c586d69660bd88",
     "created_at": 1793358000000,
-    "author_hash": "beb7d612e62e300dc64bf9a08463fe6490c0c859239b23370328d9e577f8c725"
+    "author_hash": "dabccfc6bcb5e983f1d23723e5f9409ced8d6a2f696530663ca74972ce8c688a"
    }
   ]
  },
@@ -4956,36 +4889,36 @@
    {
     "day": 20756,
     "player_id": "00000000000000000000000000000001",
-    "level_id": "jour-2026-10-30-g26",
+    "level_id": "jour-2026-10-30-g27",
     "count": 5,
-    "lives": "1ca5d0392a670004",
+    "lives": "d5a5780dacab2c9e",
     "rev": 1,
     "updated_at": 1793358005000
    },
    {
     "day": 20756,
     "player_id": "00000000000000000000000000000003",
-    "level_id": "jour-2026-10-30-g26",
+    "level_id": "jour-2026-10-30-g27",
     "count": 10,
-    "lives": "944739d43fded341",
+    "lives": "4029b3541125733d",
     "rev": 1,
     "updated_at": 1793358005000
    },
    {
     "day": 20756,
     "player_id": "00000000000000000000000000000004",
-    "level_id": "jour-2026-10-30-g26",
+    "level_id": "jour-2026-10-30-g27",
     "count": 30,
-    "lives": "09981785d414b3ca",
+    "lives": "37888f0d1d6db30f",
     "rev": 1,
     "updated_at": 1793358246000
    },
    {
     "day": 20756,
     "player_id": "00000000000000000000000000000063",
-    "level_id": "jour-2026-10-30-g26",
+    "level_id": "jour-2026-10-30-g27",
     "count": 10,
-    "lives": "e32546eb0a125120",
+    "lives": "161207e804375f29",
     "rev": 1,
     "updated_at": 1793358005000
    }
@@ -4998,15 +4931,15 @@
   "corps": [
    {
     "day": 20756,
-    "level_id": "jour-2026-10-30-g26",
+    "level_id": "jour-2026-10-30-g27",
     "version": 4,
     "built": 4,
     "built_at": 1793358246000,
     "frozen": 0,
     "players": 4,
     "deaths": 55,
-    "map": "63c512f27f63b2bc",
-    "sample": "0bd01ced54d8d921"
+    "map": "924007c5aa1bd800",
+    "sample": "be083512493051cb"
    }
   ]
  },
@@ -5019,94 +4952,94 @@
   },
   "corps": {
    "date": "2026-10-30",
-   "levelId": "jour-2026-10-30-g26",
+   "levelId": "jour-2026-10-30-g27",
    "open": false,
    "players": 4,
    "deaths": 55,
    "tiles": [
     [
-     88,
-     30,
+     223,
+     27,
      10,
-     2
+     7
     ],
     [
-     77,
-     29,
-     9,
-     2
+     218,
+     26,
+     8,
+     7
     ],
     [
-     45,
-     30,
+     219,
+     27,
      7,
-     4
+     7
     ],
     [
-     256,
-     36,
+     234,
+     26,
      6,
+     7
+    ],
+    [
+     55,
+     44,
+     5,
      3
     ],
     [
-     97,
-     29,
-     4,
-     2
-    ],
-    [
-     98,
-     29,
-     4,
-     2
-    ],
-    [
-     82,
-     30,
-     4,
-     2
-    ],
-    [
-     96,
-     30,
+     143,
+     25,
      3,
      2
     ],
     [
-     103,
-     30,
+     40,
+     44,
+     3,
+     3
+    ],
+    [
+     48,
+     44,
+     3,
+     3
+    ],
+    [
+     144,
+     25,
      2,
      2
     ],
     [
-     12,
-     34,
+     233,
+     27,
+     2,
+     7
+    ],
+    [
+     86,
+     31,
      2,
      1
     ],
     [
-     78,
-     29,
+     58,
+     44,
+     2,
+     3
+    ],
+    [
+     145,
+     25,
      1,
      2
     ],
     [
-     90,
-     29,
+     39,
+     44,
      1,
-     2
-    ],
-    [
-     97,
-     30,
-     1,
-     2
-    ],
-    [
-     98,
-     30,
-     1,
-     2
+     3
     ]
    ]
   }
@@ -5120,72 +5053,72 @@
   },
   "corps": {
    "date": "2026-10-30",
-   "levelId": "jour-2026-10-30-g26",
+   "levelId": "jour-2026-10-30-g27",
    "open": false,
-   "simVersion": 14,
-   "generatorVersion": 26,
+   "simVersion": 15,
+   "generatorVersion": 27,
    "players": 4,
    "dayPlayers": 4,
    "lives": [
     {
-     "replay": "AQ4Tam91ci0yMDI2LTEwLTMwLWcyNgCCA2biBfAEJoII",
-     "section": 0,
-     "p": 0
-    },
-    {
-     "replay": "AQ4Tam91ci0yMDI2LTEwLTMwLWcyNgCCA2byCIYCcrEE0gqGAtIU5gKiB8YBggZA",
-     "section": 1,
-     "p": 1
-    },
-    {
-     "replay": "AQ4Tam91ci0yMDI2LTEwLTMwLWcyNgMAywQAwAuiDeYCogfGAYIFtQFQ9g_yDnbyBsYHMoYGQoYIQtYHQg",
-     "section": 2,
-     "p": 1
-    },
-    {
-     "replay": "AQ4Tam91ci0yMDI2LTEwLTMwLWcyNgIHjRsA0A3yA9EDkgnmCWLGGbICZvIDtQFilgOCCaYC8gZm8gg",
-     "section": 8,
-     "p": 2
-    },
-    {
-     "replay": "AQ4Tam91ci0yMDI2LTEwLTMwLWcyNgCCA2biBfAEJoII",
-     "section": 0,
-     "p": 3
-    },
-    {
-     "replay": "AQ4Tam91ci0yMDI2LTEwLTMwLWcyNgMAywQAwAvCAcECsgjlA5IHxgGCBiA",
-     "section": 1,
-     "p": 2
-    },
-    {
-     "replay": "AQ4Tam91ci0yMDI2LTEwLTMwLWcyNgMAsQcA4AvCAcECkgThAcIC5QOSB8YBggaAAfYP8g528gb2Bg",
-     "section": 2,
-     "p": 2
-    },
-    {
-     "replay": "AQ4Tam91ci0yMDI2LTEwLTMwLWcyNgIHjRsA0A3yA9EDkgnmCWLGGbICZvIDtQFilgOCCaYC8gZm8gg",
-     "section": 8,
-     "p": 0
-    },
-    {
-     "replay": "AQ4Tam91ci0yMDI2LTEwLTMwLWcyNgCCA2byCIYCcrEE0gqGAtIU5gKiB8YBggZA",
+     "replay": "AQ8Tam91ci0yMDI2LTEwLTMwLWcyNwDiD2TiA8EBggHGBEKGBkKGBkLGBkKGCRFihg9idsICsQQW8gl24guGAbIH",
      "section": 1,
      "p": 0
     },
     {
-     "replay": "AQ4Tam91ci0yMDI2LTEwLTMwLWcyNgMBjBsA8EkW8g52ggG0A2LnBJYD",
-     "section": 2,
-     "p": 3
-    },
-    {
-     "replay": "AQ4Tam91ci0yMDI2LTEwLTMwLWcyNgCCA2byCIYC8g-GAvIIwQKiCeYCogfGAYIGQA",
-     "section": 1,
-     "p": 3
-    },
-    {
-     "replay": "AQ4Tam91ci0yMDI2LTEwLTMwLWcyNgIB4wsAgAQW8g52ggG0A8ICxgcyhgZChghC9gY",
+     "replay": "AQ8Tam91ci0yMDI2LTEwLTMwLWcyNwDiD2TiA8EBggHGBEKGBkKGBkLGBkKGCRFihg9idpIGdvIJduILhgGyDYYB4gfWAqIMwQPmAbIJ",
      "section": 2,
      "p": 1
+    },
+    {
+     "replay": "AQ8Tam91ci0yMDI2LTEwLTMwLWcyNwDiD2TiA8EBggHGBEKGBkKGBkLGBkKGCRFihg9idpIGdvIJduILhgGyDYYB4gfWArIPlgLSEaYCogfGAeIGpgLyCGayBWGiBqUCogU",
+     "section": 4,
+     "p": 2
+    },
+    {
+     "replay": "AQ8Tam91ci0yMDI2LTEwLTMwLWcyNwMGmBUAoGzCCyb0A1ZSZlLmA6IBZoIBhgHUAzZCpgKSBw",
+     "section": 7,
+     "p": 0
+    },
+    {
+     "replay": "AQ8Tam91ci0yMDI2LTEwLTMwLWcyNwDiD2TiA8EBggHGBEKGBkKGBkLGBkKGCRFihg9idpIGdrIFgAU24guGAbINhgGSAg",
+     "section": 1,
+     "p": 2
+    },
+    {
+     "replay": "AQ8Tam91ci0yMDI2LTEwLTMwLWcyNwDiD2TiA8EBggHGBEKGBkKGBkLGBkKGCRFihg9idpIGdvIJduILhgGyDYYB4gfWAqIMwQPmAbIJ",
+     "section": 2,
+     "p": 3
+    },
+    {
+     "replay": "AQ8Tam91ci0yMDI2LTEwLTMwLWcyNwDiD2TiA8EBggHGBEKGBkKGBkLGBkKGCRFihg9idpIGdvIJduILhgGyDYYBogLRA_IB1gKyD5YC0hGmAqIHxgHiBqYC8ghmsgVhogaWApIF",
+     "section": 4,
+     "p": 1
+    },
+    {
+     "replay": "AQ8Tam91ci0yMDI2LTEwLTMwLWcyNwMGmBUAoGzCC-YEMtUB5gOiAWaCAYYFQqYC0gKQBA",
+     "section": 7,
+     "p": 2
+    },
+    {
+     "replay": "AQ8Tam91ci0yMDI2LTEwLTMwLWcyNwDiD2TiA8EBggHGBEKGBkKGBkLGBkKGCRFihg9idsICsQQW8gl24guGAbIH",
+     "section": 1,
+     "p": 1
+    },
+    {
+     "replay": "AQ8Tam91ci0yMDI2LTEwLTMwLWcyNwDiD2TiA8EBggHGBEKGBkKGBkLGBkKGCRFihg9idpIGdvIJduILhgGyDYYBogLRA_IB1gKyD5YC0hGmAqIHxgHiBqYC8ghmsgVhogaWApIF",
+     "section": 4,
+     "p": 3
+    },
+    {
+     "replay": "AQ8Tam91ci0yMDI2LTEwLTMwLWcyNwMG1TAA0HaiBcUE4gEm9ANWUmZS5gOiAWaCAYYBlAM",
+     "section": 7,
+     "p": 3
+    },
+    {
+     "replay": "AQ8Tam91ci0yMDI2LTEwLTMwLWcyNwDiD2TiA8EBggHGBEKGBkKGBkLGBkKGCRFihg9idpIGdvIJdvIEtAPCA4YBsg2GAeIH1gKyD5YC8g8",
+     "section": 1,
+     "p": 0
     }
    ]
   }
@@ -5202,46 +5135,46 @@
    "date": "2026-10-30",
    "open": false,
    "participants": 4,
-   "levelId": "jour-2026-10-30-g26",
+   "levelId": "jour-2026-10-30-g27",
    "top": [
     {
      "rank": 1,
-     "name": "Nouveau",
-     "ticks": 5521,
-     "deaths": 3,
-     "medal": "bronze",
-     "ref": "e0cca2965509"
-    },
-    {
-     "rank": 2,
      "name": "Joueur5",
-     "ticks": 6721,
-     "deaths": 4,
-     "medal": null,
+     "ticks": 5012,
+     "deaths": 2,
+     "medal": "silver",
      "ref": "2dc3b97b1e90"
     },
     {
-     "rank": 3,
+     "rank": 2,
      "name": "Troisieme",
-     "ticks": 6964,
-     "deaths": 2,
+     "ticks": 7412,
+     "deaths": 3,
      "medal": null,
      "ref": "19d8d35c06ab"
     },
     {
-     "rank": 4,
+     "rank": 3,
      "name": "Joueur2",
-     "ticks": 7205,
-     "deaths": 2,
+     "ticks": 7413,
+     "deaths": 3,
      "medal": null,
      "ref": "b7e3ee2c7b73"
+    },
+    {
+     "rank": 4,
+     "name": "Nouveau",
+     "ticks": 8612,
+     "deaths": 4,
+     "medal": null,
+     "ref": "e0cca2965509"
     }
    ],
    "me": {
-    "rank": 3,
+    "rank": 2,
     "name": "Troisieme",
-    "ticks": 6964,
-    "deaths": 2,
+    "ticks": 7412,
+    "deaths": 3,
     "medal": null,
     "ref": "19d8d35c06ab"
    }
@@ -5257,13 +5190,13 @@
   },
   "corps": {
    "date": "2026-10-30",
-   "levelId": "jour-2026-10-30-g26",
-   "name": "Nouveau",
-   "ticks": 5521,
-   "deaths": 3,
-   "replay": "AQ4Tam91ci0yMDI2LTEwLTMwLWcyNgCCA2byCIYC8g-GAtIU5gKiB8YBggaAAfYP8g528gbGBzKGBkKGCELWB0KGAYIHxgJiZkCUAVCWATKmAkDEAUKEAkCGAULEAUGGCpIJpgPyCsYdQtYC4gylAfIBkCaCA4YeQsYIUqYEogG2AjKWD8IIlgHyBWbiBYYBwgU28DnSC5YB8gVm4gWGAcIFhgGCFeYJYnbXAoYWsgJmggaWA4IJpgLyBmaiCaAcsg_mCWLGGbICZoIGlgOCCaYC8gZmkgk",
-   "simVersion": 14,
-   "generatorVersion": 26,
+   "levelId": "jour-2026-10-30-g27",
+   "name": "Joueur5",
+   "ticks": 5012,
+   "deaths": 2,
+   "replay": "AQ8Tam91ci0yMDI2LTEwLTMwLWcyNwDiD2TiA8EBggHGBEKGBkKGBkLGBkKGCRFihg9idpIGdvIJduILhgGyDYYB4gfWArIPlgLSEaYCogfGAeIGpgLyCGayBWHiBeUEkgXWA_IC8BPSCuYBogeGCdIIZqIKZoICpQHCELYCkgdmgg92whHmBFJmUuYDogFmggGGBUKmAqIH5gGQPtIL5gRSZlLmA6IBZoIBhgVCpgKiB4YJwgSmAzLEAnG2A0KWAoIFlhOyDOYJYuYZUoYC8gX2A-IGZoIFlgKCDQ",
+   "simVersion": 15,
+   "generatorVersion": 27,
    "mine": false
   }
  },
@@ -5275,68 +5208,68 @@
    {
     "day": 20756,
     "player_id": "00000000000000000000000000000001",
-    "level_id": "jour-2026-10-30-g26",
-    "ticks": 5521,
-    "deaths": 3,
-    "replay": "464fdb178f769369",
-    "sim_version": 14,
-    "generator_version": 26,
+    "level_id": "jour-2026-10-30-g27",
+    "ticks": 8612,
+    "deaths": 4,
+    "replay": "62d39cd8a9d80fbc",
+    "sim_version": 15,
+    "generator_version": 27,
     "first_at": 1793358000000,
-    "submitted_at": 1793358005000,
+    "submitted_at": 1793358000000,
     "final_rank": null,
     "final_total": null,
-    "inputs_hash": "2f5a919e80507414d9ac9e3cf2642d55bedcedc93152b6dd1bf2e3d25c8210cb",
+    "inputs_hash": "f138cb5604f4f085e7bfb19e089eb82da712dd8e96d7af1d80246bcff74f6368",
     "hidden": 0,
     "apercu": 0
    },
    {
     "day": 20756,
     "player_id": "00000000000000000000000000000003",
-    "level_id": "jour-2026-10-30-g26",
-    "ticks": 6964,
-    "deaths": 2,
-    "replay": "7a026ce530c5af42",
-    "sim_version": 14,
-    "generator_version": 26,
+    "level_id": "jour-2026-10-30-g27",
+    "ticks": 7412,
+    "deaths": 3,
+    "replay": "0a0354798b3317b6",
+    "sim_version": 15,
+    "generator_version": 27,
     "first_at": 1793358003000,
     "submitted_at": 1793358003000,
     "final_rank": null,
     "final_total": null,
-    "inputs_hash": "bd622bf8338cb143a458f5e66340be05ad502cf765522e480e7cc4c31d5059fc",
+    "inputs_hash": "5883290cdd11908f3e3130ec071c4950622996dcc25d201ec41eb7690093a792",
     "hidden": 0,
     "apercu": 0
    },
    {
     "day": 20756,
     "player_id": "00000000000000000000000000000005",
-    "level_id": "jour-2026-10-30-g26",
-    "ticks": 6721,
-    "deaths": 4,
-    "replay": "370a03581c6e30ed",
-    "sim_version": 14,
-    "generator_version": 26,
+    "level_id": "jour-2026-10-30-g27",
+    "ticks": 5012,
+    "deaths": 2,
+    "replay": "0ac9e20a6dcfb6a0",
+    "sim_version": 15,
+    "generator_version": 27,
     "first_at": 1793358005000,
     "submitted_at": 1793358005000,
     "final_rank": null,
     "final_total": null,
-    "inputs_hash": "bcf995ff8da8727c6ed2ec628e1313583ba61dc5b0070714b2421cc60ba34d6d",
+    "inputs_hash": "b7052d8594e35ce8450e66a8310958de84d89d57c3a9ed40b319beba1b93f322",
     "hidden": 0,
     "apercu": 0
    },
    {
     "day": 20756,
     "player_id": "00000000000000000000000000000063",
-    "level_id": "jour-2026-10-30-g26",
-    "ticks": 7205,
-    "deaths": 2,
-    "replay": "40e921cebd1d4f7f",
-    "sim_version": 14,
-    "generator_version": 26,
+    "level_id": "jour-2026-10-30-g27",
+    "ticks": 7413,
+    "deaths": 3,
+    "replay": "74b39a6e3c47f9b3",
+    "sim_version": 15,
+    "generator_version": 27,
     "first_at": 1793358002000,
     "submitted_at": 1793358002000,
     "final_rank": null,
     "final_total": null,
-    "inputs_hash": "88b190d9cfb13b1bd9a06370aa2d649596e41fe0d61741115bc62eaf3ce6c11a",
+    "inputs_hash": "9cc8365f59c27505db6204d9c9e11505a2dc9660dd4a48ec667f01ed2caec8f0",
     "hidden": 0,
     "apercu": 0
    }
@@ -5349,29 +5282,29 @@
   "corps": [
    {
     "day": 20755,
-    "rule": "s14-g26--",
-    "level_id": "jour-2026-10-29-g26",
-    "hash": "897f653c",
-    "author_ticks": 3475,
-    "medals": "{\"author\":3649,\"gold\":3915,\"silver\":4761,\"bronze\":5908}",
+    "rule": "s15-g27--",
+    "level_id": "jour-2026-10-29-g27",
+    "hash": "3ac197be",
+    "author_ticks": 3664,
+    "medals": "{\"author\":3848,\"gold\":4048,\"silver\":5020,\"bronze\":6229}",
     "theme": "foret",
     "source": "genere",
-    "ascii": "328056d2264821b1",
+    "ascii": "fb9455094ba2c387",
     "created_at": 1793358000000,
-    "author_hash": "43621238df4c9f11e898b22a6140717f1f43a81d8b5e5e227c94449cfcf7cfbf"
+    "author_hash": "9845683b29bd9e38b741d994cc847d155fd46d39797dc06d509f6dc2f6a9e68a"
    },
    {
     "day": 20756,
-    "rule": "s14-g26--",
-    "level_id": "jour-2026-10-30-g26",
-    "hash": "9aaa2602",
-    "author_ticks": 3362,
-    "medals": "{\"author\":3531,\"gold\":3838,\"silver\":4606,\"bronze\":6026}",
+    "rule": "s15-g27--",
+    "level_id": "jour-2026-10-30-g27",
+    "hash": "51549722",
+    "author_ticks": 3812,
+    "medals": "{\"author\":4003,\"gold\":4277,\"silver\":5223,\"bronze\":6481}",
     "theme": "usine",
     "source": "genere",
-    "ascii": "679700c09fcf6138",
+    "ascii": "75c586d69660bd88",
     "created_at": 1793358000000,
-    "author_hash": "beb7d612e62e300dc64bf9a08463fe6490c0c859239b23370328d9e577f8c725"
+    "author_hash": "dabccfc6bcb5e983f1d23723e5f9409ced8d6a2f696530663ca74972ce8c688a"
    }
   ]
  },
@@ -5388,15 +5321,15 @@
   "corps": [
    {
     "day": 20756,
-    "level_id": "jour-2026-10-30-g26",
+    "level_id": "jour-2026-10-30-g27",
     "version": 4,
     "built": 4,
     "built_at": 1793401860000,
     "frozen": 1,
     "players": 4,
     "deaths": 55,
-    "map": "63c512f27f63b2bc",
-    "sample": "b71ef569cbbd1ec9"
+    "map": "924007c5aa1bd800",
+    "sample": "9bb7655485cb0fd3"
    }
   ]
  },
@@ -5448,29 +5381,29 @@
    "date": "2026-10-30",
    "open": true,
    "participants": 3,
-   "levelId": "jour-2026-10-30-g26",
+   "levelId": "jour-2026-10-30-g27",
    "top": [
     {
      "rank": 1,
      "name": "Joueur5",
-     "ticks": 6721,
-     "deaths": 4,
-     "medal": null,
+     "ticks": 5012,
+     "deaths": 2,
+     "medal": "silver",
      "ref": "2dc3b97b1e90"
     },
     {
      "rank": 2,
      "name": "Troisieme",
-     "ticks": 6964,
-     "deaths": 2,
+     "ticks": 7412,
+     "deaths": 3,
      "medal": null,
      "ref": "19d8d35c06ab"
     },
     {
      "rank": 3,
      "name": "Joueur2",
-     "ticks": 7205,
-     "deaths": 2,
+     "ticks": 7413,
+     "deaths": 3,
      "medal": null,
      "ref": "b7e3ee2c7b73"
     }
@@ -5478,8 +5411,8 @@
    "me": {
     "rank": 2,
     "name": "Troisieme",
-    "ticks": 6964,
-    "deaths": 2,
+    "ticks": 7412,
+    "deaths": 3,
     "medal": null,
     "ref": "19d8d35c06ab"
    }
@@ -5539,14 +5472,14 @@
      "numero": 15,
      "theme": "usine",
      "seuils": {
-      "author": 29425,
-      "gold": 31983,
-      "silver": 38383,
-      "bronze": 50217
+      "author": 33358,
+      "gold": 35642,
+      "silver": 43525,
+      "bronze": 54008
      },
      "etat": {
       "statut": "fini",
-      "tempsMs": 58033,
+      "tempsMs": 61767,
       "medaille": null,
       "rang": 2,
       "classes": 3
@@ -5656,51 +5589,51 @@
    {
     "day": 20756,
     "player_id": "00000000000000000000000000000003",
-    "level_id": "jour-2026-10-30-g26",
-    "ticks": 6964,
-    "deaths": 2,
-    "replay": "7a026ce530c5af42",
-    "sim_version": 14,
-    "generator_version": 26,
+    "level_id": "jour-2026-10-30-g27",
+    "ticks": 7412,
+    "deaths": 3,
+    "replay": "0a0354798b3317b6",
+    "sim_version": 15,
+    "generator_version": 27,
     "first_at": 1793358003000,
     "submitted_at": 1793358003000,
     "final_rank": null,
     "final_total": null,
-    "inputs_hash": "bd622bf8338cb143a458f5e66340be05ad502cf765522e480e7cc4c31d5059fc",
+    "inputs_hash": "5883290cdd11908f3e3130ec071c4950622996dcc25d201ec41eb7690093a792",
     "hidden": 0,
     "apercu": 0
    },
    {
     "day": 20756,
     "player_id": "00000000000000000000000000000005",
-    "level_id": "jour-2026-10-30-g26",
-    "ticks": 6721,
-    "deaths": 4,
-    "replay": "370a03581c6e30ed",
-    "sim_version": 14,
-    "generator_version": 26,
+    "level_id": "jour-2026-10-30-g27",
+    "ticks": 5012,
+    "deaths": 2,
+    "replay": "0ac9e20a6dcfb6a0",
+    "sim_version": 15,
+    "generator_version": 27,
     "first_at": 1793358005000,
     "submitted_at": 1793358005000,
     "final_rank": null,
     "final_total": null,
-    "inputs_hash": "bcf995ff8da8727c6ed2ec628e1313583ba61dc5b0070714b2421cc60ba34d6d",
+    "inputs_hash": "b7052d8594e35ce8450e66a8310958de84d89d57c3a9ed40b319beba1b93f322",
     "hidden": 0,
     "apercu": 0
    },
    {
     "day": 20756,
     "player_id": "00000000000000000000000000000063",
-    "level_id": "jour-2026-10-30-g26",
-    "ticks": 7205,
-    "deaths": 2,
-    "replay": "40e921cebd1d4f7f",
-    "sim_version": 14,
-    "generator_version": 26,
+    "level_id": "jour-2026-10-30-g27",
+    "ticks": 7413,
+    "deaths": 3,
+    "replay": "74b39a6e3c47f9b3",
+    "sim_version": 15,
+    "generator_version": 27,
     "first_at": 1793358002000,
     "submitted_at": 1793358002000,
     "final_rank": null,
     "final_total": null,
-    "inputs_hash": "88b190d9cfb13b1bd9a06370aa2d649596e41fe0d61741115bc62eaf3ce6c11a",
+    "inputs_hash": "9cc8365f59c27505db6204d9c9e11505a2dc9660dd4a48ec667f01ed2caec8f0",
     "hidden": 0,
     "apercu": 0
    }
@@ -5713,29 +5646,29 @@
   "corps": [
    {
     "day": 20755,
-    "rule": "s14-g26--",
-    "level_id": "jour-2026-10-29-g26",
-    "hash": "897f653c",
-    "author_ticks": 3475,
-    "medals": "{\"author\":3649,\"gold\":3915,\"silver\":4761,\"bronze\":5908}",
+    "rule": "s15-g27--",
+    "level_id": "jour-2026-10-29-g27",
+    "hash": "3ac197be",
+    "author_ticks": 3664,
+    "medals": "{\"author\":3848,\"gold\":4048,\"silver\":5020,\"bronze\":6229}",
     "theme": "foret",
     "source": "genere",
-    "ascii": "328056d2264821b1",
+    "ascii": "fb9455094ba2c387",
     "created_at": 1793358000000,
-    "author_hash": "43621238df4c9f11e898b22a6140717f1f43a81d8b5e5e227c94449cfcf7cfbf"
+    "author_hash": "9845683b29bd9e38b741d994cc847d155fd46d39797dc06d509f6dc2f6a9e68a"
    },
    {
     "day": 20756,
-    "rule": "s14-g26--",
-    "level_id": "jour-2026-10-30-g26",
-    "hash": "9aaa2602",
-    "author_ticks": 3362,
-    "medals": "{\"author\":3531,\"gold\":3838,\"silver\":4606,\"bronze\":6026}",
+    "rule": "s15-g27--",
+    "level_id": "jour-2026-10-30-g27",
+    "hash": "51549722",
+    "author_ticks": 3812,
+    "medals": "{\"author\":4003,\"gold\":4277,\"silver\":5223,\"bronze\":6481}",
     "theme": "usine",
     "source": "genere",
-    "ascii": "679700c09fcf6138",
+    "ascii": "75c586d69660bd88",
     "created_at": 1793358000000,
-    "author_hash": "beb7d612e62e300dc64bf9a08463fe6490c0c859239b23370328d9e577f8c725"
+    "author_hash": "dabccfc6bcb5e983f1d23723e5f9409ced8d6a2f696530663ca74972ce8c688a"
    }
   ]
  },
@@ -5752,15 +5685,15 @@
   "corps": [
    {
     "day": 20756,
-    "level_id": "jour-2026-10-30-g26",
+    "level_id": "jour-2026-10-30-g27",
     "version": 4,
     "built": 4,
     "built_at": 1793401860000,
     "frozen": 1,
     "players": 4,
     "deaths": 55,
-    "map": "63c512f27f63b2bc",
-    "sample": "b71ef569cbbd1ec9"
+    "map": "924007c5aa1bd800",
+    "sample": "9bb7655485cb0fd3"
    }
   ]
  },
@@ -5774,11 +5707,11 @@
   "corps": {
    "accepted": true,
    "date": "2026-10-30",
-   "levelId": "jour-2026-10-30-g26",
-   "ticks": 7441,
+   "levelId": "jour-2026-10-30-g27",
+   "ticks": 8612,
    "deaths": 4,
    "improved": true,
-   "bestTicks": 7441,
+   "bestTicks": 8612,
    "bestDeaths": 4,
    "medal": null,
    "rank": 1,
@@ -5787,12 +5720,12 @@
     "date": "2026-10-30",
     "open": true,
     "participants": 1,
-    "levelId": "jour-2026-10-30-g26",
+    "levelId": "jour-2026-10-30-g27",
     "top": [
      {
       "rank": 1,
       "name": "Joueur1",
-      "ticks": 7441,
+      "ticks": 8612,
       "deaths": 4,
       "medal": null,
       "ref": "e0cca2965509"
@@ -5801,7 +5734,7 @@
     "me": {
      "rank": 1,
      "name": "Joueur1",
-     "ticks": 7441,
+     "ticks": 8612,
      "deaths": 4,
      "medal": null,
      "ref": "e0cca2965509"
@@ -5831,12 +5764,12 @@
   "corps": {
    "accepted": true,
    "date": "2026-10-30",
-   "levelId": "jour-2026-10-30-g26",
-   "ticks": 7205,
-   "deaths": 2,
+   "levelId": "jour-2026-10-30-g27",
+   "ticks": 7413,
+   "deaths": 3,
    "improved": true,
-   "bestTicks": 7205,
-   "bestDeaths": 2,
+   "bestTicks": 7413,
+   "bestDeaths": 3,
    "medal": null,
    "rank": 1,
    "participants": 2,
@@ -5844,20 +5777,20 @@
     "date": "2026-10-30",
     "open": true,
     "participants": 2,
-    "levelId": "jour-2026-10-30-g26",
+    "levelId": "jour-2026-10-30-g27",
     "top": [
      {
       "rank": 1,
       "name": "Joueur2",
-      "ticks": 7205,
-      "deaths": 2,
+      "ticks": 7413,
+      "deaths": 3,
       "medal": null,
       "ref": "d2b1f1d83f0a"
      },
      {
       "rank": 2,
       "name": "Joueur1",
-      "ticks": 7441,
+      "ticks": 8612,
       "deaths": 4,
       "medal": null,
       "ref": "e0cca2965509"
@@ -5866,8 +5799,8 @@
     "me": {
      "rank": 1,
      "name": "Joueur2",
-     "ticks": 7205,
-     "deaths": 2,
+     "ticks": 7413,
+     "deaths": 3,
      "medal": null,
      "ref": "d2b1f1d83f0a"
     }
@@ -5997,11 +5930,11 @@
   "corps": {
    "accepted": true,
    "date": "2026-10-29",
-   "levelId": "jour-2026-10-29-g26",
-   "ticks": 3475,
+   "levelId": "jour-2026-10-29-g27",
+   "ticks": 3664,
    "deaths": 0,
    "improved": true,
-   "bestTicks": 3475,
+   "bestTicks": 3664,
    "bestDeaths": 0,
    "medal": "author",
    "rank": 1,
@@ -6010,12 +5943,12 @@
     "date": "2026-10-29",
     "open": true,
     "participants": 1,
-    "levelId": "jour-2026-10-29-g26",
+    "levelId": "jour-2026-10-29-g27",
     "top": [
      {
       "rank": 1,
       "name": "Joueur1",
-      "ticks": 3475,
+      "ticks": 3664,
       "deaths": 0,
       "medal": "author",
       "ref": "e0cca2965509"
@@ -6024,7 +5957,7 @@
     "me": {
      "rank": 1,
      "name": "Joueur1",
-     "ticks": 3475,
+     "ticks": 3664,
      "deaths": 0,
      "medal": "author",
      "ref": "e0cca2965509"
@@ -6044,12 +5977,12 @@
    "date": "2026-10-29",
    "open": true,
    "participants": 1,
-   "levelId": "jour-2026-10-29-g26",
+   "levelId": "jour-2026-10-29-g27",
    "top": [
     {
      "rank": 1,
      "name": "Joueur1",
-     "ticks": 3475,
+     "ticks": 3664,
      "deaths": 0,
      "medal": "author",
      "ref": "e0cca2965509"
@@ -6058,7 +5991,7 @@
    "me": {
     "rank": 1,
     "name": "Joueur1",
-    "ticks": 3475,
+    "ticks": 3664,
     "deaths": 0,
     "medal": "author",
     "ref": "e0cca2965509"
@@ -6088,12 +6021,12 @@
    "date": "2026-10-29",
    "open": false,
    "participants": 1,
-   "levelId": "jour-2026-10-29-g26",
+   "levelId": "jour-2026-10-29-g27",
    "top": [
     {
      "rank": 1,
      "name": "Joueur1",
-     "ticks": 3475,
+     "ticks": 3664,
      "deaths": 0,
      "medal": "author",
      "ref": "e0cca2965509"
@@ -6102,7 +6035,7 @@
    "me": {
     "rank": 1,
     "name": "Joueur1",
-    "ticks": 3475,
+    "ticks": 3664,
     "deaths": 0,
     "medal": "author",
     "ref": "e0cca2965509"
@@ -6119,13 +6052,13 @@
   },
   "corps": {
    "date": "2026-10-29",
-   "levelId": "jour-2026-10-29-g26",
+   "levelId": "jour-2026-10-29-g27",
    "name": "Joueur1",
-   "ticks": 3475,
+   "ticks": 3664,
    "deaths": 0,
-   "replay": "AQ4Tam91ci0yMDI2LTEwLTI5LWcyNgDiAfYHggZmsgZmghJmkhe2A9I3dtIGZtIGxgZCxg5ChghihgRClgJixAElQoYBQoQBVTKGAUDEAUDGAkGGCtICZpIE4AHCAcYCkhH2AbIG9griBaYLYoYPwgrmA7IHxg-CCcYDMJYGUrYCggXWAzLGDaIBxgGyEfYMggGWAeIQ1gKyEA",
-   "simVersion": 14,
-   "generatorVersion": 26,
+   "replay": "AQ8Tam91ci0yMDI2LTEwLTI5LWcyNwCCA-YGYuYGYqYFYoYGYuYPgjpmghqwAdQB1QIypgNSxgGEAeEBZLIbZsIHZvISlghipgKCBqYCwgbWAqIS1gJCZrIMlgeSNtYJQrYCsgb2AbIFhgOiBoYCsgWGA6IGhgKiBaYJQvYB4hWQAfIEhgHyBXZCxgNS1gGSBvYB4gs",
+   "simVersion": 15,
+   "generatorVersion": 27,
    "mine": true
   }
  },
@@ -6139,19 +6072,19 @@
   "corps": {
    "date": "2026-10-30",
    "number": 15,
-   "id": "jour-2026-10-30-g26",
-   "hash": "9aaa2602",
-   "authorTicks": 3362,
+   "id": "jour-2026-10-30-g27",
+   "hash": "51549722",
+   "authorTicks": 3812,
    "medals": {
-    "author": 3531,
-    "gold": 3838,
-    "silver": 4606,
-    "bronze": 6026
+    "author": 4003,
+    "gold": 4277,
+    "silver": 5223,
+    "bronze": 6481
    },
    "theme": "usine",
    "source": "genere",
-   "simVersion": 14,
-   "generatorVersion": 26
+   "simVersion": 15,
+   "generatorVersion": 27
   }
  },
  {
@@ -6178,16 +6111,16 @@
   "corps": [
    {
     "day": 20756,
-    "rule": "s14-g26--",
-    "level_id": "jour-2026-10-30-g26",
-    "hash": "9aaa2602",
-    "author_ticks": 3362,
-    "medals": "{\"author\":3531,\"gold\":3838,\"silver\":4606,\"bronze\":6026}",
+    "rule": "s15-g27--",
+    "level_id": "jour-2026-10-30-g27",
+    "hash": "51549722",
+    "author_ticks": 3812,
+    "medals": "{\"author\":4003,\"gold\":4277,\"silver\":5223,\"bronze\":6481}",
     "theme": "usine",
     "source": "genere",
     "ascii": "df746af0e2c24061",
     "created_at": 1793358000000,
-    "author_hash": "beb7d612e62e300dc64bf9a08463fe6490c0c859239b23370328d9e577f8c725"
+    "author_hash": "dabccfc6bcb5e983f1d23723e5f9409ced8d6a2f696530663ca74972ce8c688a"
    }
   ]
  },
@@ -6224,8 +6157,8 @@
   },
   "corps": {
    "game": "jump",
-   "simVersion": 14,
-   "generatorVersion": 26,
+   "simVersion": 15,
+   "generatorVersion": 27,
    "today": "2026-10-30",
    "frozenDays": [],
    "environment": "recette"
@@ -6397,19 +6330,19 @@
   "corps": {
    "date": "2026-10-30",
    "number": 15,
-   "id": "jour-2026-10-30-g26",
-   "hash": "9aaa2602",
-   "authorTicks": 3362,
+   "id": "jour-2026-10-30-g27",
+   "hash": "51549722",
+   "authorTicks": 3812,
    "medals": {
-    "author": 3531,
-    "gold": 3838,
-    "silver": 4606,
-    "bronze": 6026
+    "author": 4003,
+    "gold": 4277,
+    "silver": 5223,
+    "bronze": 6481
    },
    "theme": "usine",
    "source": "genere",
-   "simVersion": 14,
-   "generatorVersion": 26
+   "simVersion": 15,
+   "generatorVersion": 27
   }
  },
  {
@@ -6422,11 +6355,11 @@
   "corps": {
    "accepted": true,
    "date": "2026-10-30",
-   "levelId": "jour-2026-10-30-g26",
-   "ticks": 7441,
+   "levelId": "jour-2026-10-30-g27",
+   "ticks": 8612,
    "deaths": 4,
    "improved": true,
-   "bestTicks": 7441,
+   "bestTicks": 8612,
    "bestDeaths": 4,
    "medal": null,
    "rank": 1,
@@ -6435,12 +6368,12 @@
     "date": "2026-10-30",
     "open": true,
     "participants": 0,
-    "levelId": "jour-2026-10-30-g26",
+    "levelId": "jour-2026-10-30-g27",
     "top": [],
     "me": {
      "rank": 1,
      "name": "Joueur1",
-     "ticks": 7441,
+     "ticks": 8612,
      "deaths": 4,
      "medal": null,
      "ref": "e0cca2965509"
@@ -6616,8 +6549,8 @@
   },
   "corps": {
    "game": "jump",
-   "simVersion": 14,
-   "generatorVersion": 26,
+   "simVersion": 15,
+   "generatorVersion": 27,
    "today": "2026-10-30",
    "frozenDays": [],
    "environment": "recette"
@@ -6633,19 +6566,19 @@
   "corps": {
    "date": "2026-10-30",
    "number": 15,
-   "id": "jour-2026-10-30-g26",
-   "hash": "9aaa2602",
-   "authorTicks": 3362,
+   "id": "jour-2026-10-30-g27",
+   "hash": "51549722",
+   "authorTicks": 3812,
    "medals": {
-    "author": 3531,
-    "gold": 3838,
-    "silver": 4606,
-    "bronze": 6026
+    "author": 4003,
+    "gold": 4277,
+    "silver": 5223,
+    "bronze": 6481
    },
    "theme": "usine",
    "source": "genere",
-   "simVersion": 14,
-   "generatorVersion": 26
+   "simVersion": 15,
+   "generatorVersion": 27
   }
  },
  {
@@ -6658,12 +6591,12 @@
   "corps": {
    "accepted": true,
    "date": "2026-10-30",
-   "levelId": "jour-2026-10-30-g26",
-   "ticks": 7205,
-   "deaths": 2,
+   "levelId": "jour-2026-10-30-g27",
+   "ticks": 7413,
+   "deaths": 3,
    "improved": true,
-   "bestTicks": 7205,
-   "bestDeaths": 2,
+   "bestTicks": 7413,
+   "bestDeaths": 3,
    "medal": null,
    "rank": 1,
    "participants": 0,
@@ -6671,13 +6604,13 @@
     "date": "2026-10-30",
     "open": true,
     "participants": 0,
-    "levelId": "jour-2026-10-30-g26",
+    "levelId": "jour-2026-10-30-g27",
     "top": [],
     "me": {
      "rank": 1,
      "name": "Joueur2",
-     "ticks": 7205,
-     "deaths": 2,
+     "ticks": 7413,
+     "deaths": 3,
      "medal": null,
      "ref": "d2b1f1d83f0a"
     }
@@ -6735,34 +6668,34 @@
    {
     "day": 20756,
     "player_id": "00000000000000000000000000000001",
-    "level_id": "jour-2026-10-30-g26",
-    "ticks": 7441,
+    "level_id": "jour-2026-10-30-g27",
+    "ticks": 8612,
     "deaths": 4,
-    "replay": "ccb7c123786b9161",
-    "sim_version": 14,
-    "generator_version": 26,
+    "replay": "62d39cd8a9d80fbc",
+    "sim_version": 15,
+    "generator_version": 27,
     "first_at": 1793358000000,
     "submitted_at": 1793358000000,
     "final_rank": null,
     "final_total": null,
-    "inputs_hash": "afb910cd89918b30908616df225d4c9aa8473eb5fec854ddca6d50d810fef25c",
+    "inputs_hash": "f138cb5604f4f085e7bfb19e089eb82da712dd8e96d7af1d80246bcff74f6368",
     "hidden": 1,
     "apercu": 1
    },
    {
     "day": 20756,
     "player_id": "00000000000000000000000000000002",
-    "level_id": "jour-2026-10-30-g26",
-    "ticks": 7205,
-    "deaths": 2,
-    "replay": "40e921cebd1d4f7f",
-    "sim_version": 14,
-    "generator_version": 26,
+    "level_id": "jour-2026-10-30-g27",
+    "ticks": 7413,
+    "deaths": 3,
+    "replay": "74b39a6e3c47f9b3",
+    "sim_version": 15,
+    "generator_version": 27,
     "first_at": 1793358000000,
     "submitted_at": 1793358000000,
     "final_rank": null,
     "final_total": null,
-    "inputs_hash": "88b190d9cfb13b1bd9a06370aa2d649596e41fe0d61741115bc62eaf3ce6c11a",
+    "inputs_hash": "9cc8365f59c27505db6204d9c9e11505a2dc9660dd4a48ec667f01ed2caec8f0",
     "hidden": 1,
     "apercu": 1
    }
@@ -6775,16 +6708,16 @@
   "corps": [
    {
     "day": 20756,
-    "rule": "s14-g26--",
-    "level_id": "jour-2026-10-30-g26",
-    "hash": "9aaa2602",
-    "author_ticks": 3362,
-    "medals": "{\"author\":3531,\"gold\":3838,\"silver\":4606,\"bronze\":6026}",
+    "rule": "s15-g27--",
+    "level_id": "jour-2026-10-30-g27",
+    "hash": "51549722",
+    "author_ticks": 3812,
+    "medals": "{\"author\":4003,\"gold\":4277,\"silver\":5223,\"bronze\":6481}",
     "theme": "usine",
     "source": "genere",
-    "ascii": "679700c09fcf6138",
+    "ascii": "75c586d69660bd88",
     "created_at": 1793358000000,
-    "author_hash": "beb7d612e62e300dc64bf9a08463fe6490c0c859239b23370328d9e577f8c725"
+    "author_hash": "dabccfc6bcb5e983f1d23723e5f9409ced8d6a2f696530663ca74972ce8c688a"
    }
   ]
  },
@@ -6992,8 +6925,8 @@
   },
   "corps": {
    "game": "jump",
-   "simVersion": 14,
-   "generatorVersion": 26,
+   "simVersion": 15,
+   "generatorVersion": 27,
    "today": "2026-10-30",
    "frozenDays": [],
    "environment": "recette"
@@ -7044,16 +6977,16 @@
   "corps": [
    {
     "day": 20756,
-    "rule": "s14-g26--",
-    "level_id": "jour-2026-10-30-g26",
-    "hash": "9aaa2602",
-    "author_ticks": 3362,
-    "medals": "{\"author\":3531,\"gold\":3838,\"silver\":4606,\"bronze\":6026}",
+    "rule": "s15-g27--",
+    "level_id": "jour-2026-10-30-g27",
+    "hash": "51549722",
+    "author_ticks": 3812,
+    "medals": "{\"author\":4003,\"gold\":4277,\"silver\":5223,\"bronze\":6481}",
     "theme": "usine",
     "source": "genere",
-    "ascii": "679700c09fcf6138",
+    "ascii": "75c586d69660bd88",
     "created_at": 1793358000000,
-    "author_hash": "beb7d612e62e300dc64bf9a08463fe6490c0c859239b23370328d9e577f8c725"
+    "author_hash": "dabccfc6bcb5e983f1d23723e5f9409ced8d6a2f696530663ca74972ce8c688a"
    }
   ]
  },
@@ -7078,8 +7011,8 @@
   },
   "corps": {
    "game": "jump",
-   "simVersion": 14,
-   "generatorVersion": 26,
+   "simVersion": 15,
+   "generatorVersion": 27,
    "today": "2026-10-17",
    "frozenDays": [
     "2026-10-17"
@@ -7227,8 +7160,8 @@
    "ticks": 4746,
    "deaths": 4,
    "replay": "AQMSam91ci0yMDI2LTEwLTE3LWc0ANoDDuIEDlK_AroChgIiRCUKXgo-JCGGBcIDXrIDRpIHhgIiRCUKXgo-JCFOjQK2AsIDXrIDRvIJNuIERvoElgGSCzbiBEb6BJYBogjOAdoDpgKKAku-AdoDPsICzgGaATmKAqYICqYCMoYDMrYDCv4CMq4DIn7qBEayBEayBD6KBEaCCVaaBTbiBFaCBTb6CKYDCt4CGka6Cg6SGw66ESAyGDoZOggJOhEQCiE6MCogCjAiGRIhQCEQEhkaMVIhggEwGlAqKAohKDIJGBowGjAaMBoZGDLOAboF",
-   "simVersion": 14,
-   "generatorVersion": 26,
+   "simVersion": 15,
+   "generatorVersion": 27,
    "mine": true
   }
  },
@@ -7377,8 +7310,8 @@
     "ticks": 4746,
     "deaths": 4,
     "replay": "f6653e94fa443231",
-    "sim_version": 14,
-    "generator_version": 26,
+    "sim_version": 15,
+    "generator_version": 27,
     "first_at": 1792231200000,
     "submitted_at": 1792231200000,
     "final_rank": null,
@@ -7396,7 +7329,7 @@
   "corps": [
    {
     "day": 20743,
-    "rule": "s14-g26-fedc3ed65",
+    "rule": "s15-g27-fedc3ed65",
     "level_id": "jour-2026-10-17-g4",
     "hash": "edc3ed65",
     "author_ticks": 3691,
@@ -7431,19 +7364,19 @@
   "corps": {
    "date": "2026-10-17",
    "number": 2,
-   "id": "jour-2026-10-17-g26",
-   "hash": "ae6f2591",
-   "authorTicks": 3405,
+   "id": "jour-2026-10-17-g27",
+   "hash": "5b69e40b",
+   "authorTicks": 3686,
    "medals": {
-    "author": 3576,
-    "gold": 3893,
-    "silver": 4665,
-    "bronze": 5789
+    "author": 3871,
+    "gold": 4127,
+    "silver": 5050,
+    "bronze": 6267
    },
    "theme": "glace",
    "source": "genere",
-   "simVersion": 14,
-   "generatorVersion": 26
+   "simVersion": 15,
+   "generatorVersion": 27
   }
  },
  {
@@ -7459,16 +7392,16 @@
   "corps": [
    {
     "day": 20743,
-    "rule": "s14-g26-f0000000000000000",
-    "level_id": "jour-2026-10-17-g26",
-    "hash": "ae6f2591",
-    "author_ticks": 3405,
-    "medals": "{\"author\":3576,\"gold\":3893,\"silver\":4665,\"bronze\":5789}",
+    "rule": "s15-g27-f0000000000000000",
+    "level_id": "jour-2026-10-17-g27",
+    "hash": "5b69e40b",
+    "author_ticks": 3686,
+    "medals": "{\"author\":3871,\"gold\":4127,\"silver\":5050,\"bronze\":6267}",
     "theme": "glace",
     "source": "genere",
-    "ascii": "4faccf909f795615",
+    "ascii": "2e02981ea2943229",
     "created_at": 1792231200000,
-    "author_hash": "93cba67ffebd7a6a50b62d9c3ecff6ff693492c42d01098fccce91aff1c7ff42"
+    "author_hash": "70b7184f708b5b3ab02c4c3cd43e41312649da96209f6cdad4ffe851ed06cfc2"
    }
   ]
  },
@@ -7494,8 +7427,8 @@
   "corps": {
    "date": "2026-11-20",
    "number": 36,
-   "id": "jour-2026-11-20-g26",
-   "hash": "d021a920",
+   "id": "jour-2026-11-20-g27",
+   "hash": "6b212a0b",
    "authorTicks": 3571,
    "medals": {
     "author": 3750,
@@ -7505,8 +7438,8 @@
    },
    "theme": "glace",
    "source": "genere",
-   "simVersion": 14,
-   "generatorVersion": 26
+   "simVersion": 15,
+   "generatorVersion": 27
   }
  }
 ]

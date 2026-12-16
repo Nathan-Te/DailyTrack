@@ -1,3 +1,4 @@
+import "./calendrier";
 import "./legacy";
 import { readFileSync } from "node:fs";
 import { formatDay } from "@cdj/core";

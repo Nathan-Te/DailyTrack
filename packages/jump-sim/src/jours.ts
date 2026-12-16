@@ -1,5 +1,5 @@
 import { daysFromCivil, formatDay } from "@cdj/core";
-import { ALT_KEPT_VERSION, BRIDGE_VERSION, CHECKPOINT_ZONE_VERSION, JUMP_GENERATOR_VERSION, LASER_VERSION, MIN_HOLD_VERSION, MUSHROOM_VERSION, PLATFORM_VERSION, PRESS_VERSION, RESTART_VERSION, SINGLE_CLOCK_VERSION, STALACTITE_VERSION } from "./constants";
+import { ALT_KEPT_VERSION, BRIDGE_VERSION, CANNON_VERSION, CHECKPOINT_ZONE_VERSION, JUMP_GENERATOR_VERSION, JUMP_SIM_VERSION, LASER_VERSION, MIN_HOLD_VERSION, MUSHROOM_VERSION, PLATFORM_VERSION, PRESS_VERSION, RESTART_VERSION, SINGLE_CLOCK_VERSION, STALACTITE_VERSION } from "./constants";
 import { idiv } from "./idiv";
 import { jumpThemeOfSim, type JumpThemeName } from "./themes";
 import type { SlowRoute } from "./voies";
@@ -15,13 +15,18 @@ export function levelNumber(day: number): number {
   return day - PREMIER_JOUR_JUMP + 1;
 }
 
+/** Lot JC1 : le générateur des niveaux d'une version de simulation (g27 pour la 15, g26 pour la 14, etc.) : celui dont `dailyLevelId` écrit le numéro. */
+export function generatorOfSim(simVersion: number): number {
+  return simVersion >= CANNON_VERSION ? JUMP_GENERATOR_VERSION : simVersion >= CHECKPOINT_ZONE_VERSION ? CHECKPOINT_ZONE_GENERATOR : simVersion >= MIN_HOLD_VERSION ? LAME_GENERATOR : simVersion >= ALT_KEPT_VERSION ? THEME_BAG_GENERATOR : simVersion >= RESTART_VERSION ? RESTART_GENERATOR : simVersion >= BRIDGE_VERSION ? BRIDGE_GENERATOR : simVersion >= LASER_VERSION ? LASER_GENERATOR : simVersion >= STALACTITE_VERSION ? STALACTITE_GENERATOR : simVersion >= MUSHROOM_VERSION ? MUSHROOM_GENERATOR : simVersion >= PRESS_VERSION ? PRESS_GENERATOR : simVersion >= PLATFORM_VERSION ? PLATFORM_GENERATOR : simVersion >= SINGLE_CLOCK_VERSION ? SINGLE_CLOCK_GENERATOR : SECTION_CLOCK_GENERATOR;
+}
+
 /**
  * Identifiant du niveau d'une date : `jour-AAAA-MM-JJ-g<JUMP_GENERATOR_VERSION>` (identifiant des rediffusions et de la mémoire). Un thème
  * **forcé** (lot 11 : un autre que celui de la date) y ajoute `-t<thème>` : c'est un essai (`forcedTheme`), jamais enregistré.
  */
-export function dailyLevelId(day: number, forced: JumpThemeName | null = null, simVersion = CHECKPOINT_ZONE_VERSION): string {
+export function dailyLevelId(day: number, forced: JumpThemeName | null = null, simVersion = JUMP_SIM_VERSION): string {
   const natural = jumpThemeOfSim(day, simVersion);
-  const g = simVersion >= CHECKPOINT_ZONE_VERSION ? JUMP_GENERATOR_VERSION : simVersion >= MIN_HOLD_VERSION ? LAME_GENERATOR : simVersion >= ALT_KEPT_VERSION ? THEME_BAG_GENERATOR : simVersion >= RESTART_VERSION ? RESTART_GENERATOR : simVersion >= BRIDGE_VERSION ? BRIDGE_GENERATOR : simVersion >= LASER_VERSION ? LASER_GENERATOR : simVersion >= STALACTITE_VERSION ? STALACTITE_GENERATOR : simVersion >= MUSHROOM_VERSION ? MUSHROOM_GENERATOR : simVersion >= PRESS_VERSION ? PRESS_GENERATOR : simVersion >= PLATFORM_VERSION ? PLATFORM_GENERATOR : simVersion >= SINGLE_CLOCK_VERSION ? SINGLE_CLOCK_GENERATOR : SECTION_CLOCK_GENERATOR;
+  const g = generatorOfSim(simVersion);
   return `jour-${formatDay(day)}-g${g}${forced !== null && forced !== natural ? `-t${forced}` : ""}`;
 }
 
@@ -88,6 +93,11 @@ export const LAME_GENERATOR = 25;
  * un générateur ≥ 26 et réciproquement (`frozen.ts`).
  */
 export const CHECKPOINT_ZONE_GENERATOR = 26;
+/**
+ * Lot JC1 : le premier générateur des niveaux en version 15 (canons, boulets et patrouilleurs : les nouveaux morceaux et la règle des jours à canons ou ennemis) : g27. Un jour figé de la version 15 exige
+ * un générateur ≥ 27 et réciproquement (`frozen.ts`) ; g26 reste celui des niveaux en version 14.
+ */
+export const CANNON_GENERATOR = 27;
 
 /** Médailles : facteurs (en pour cent) du temps de l'auteur, arrondis au pas supérieur. À calibrer sur de vraies parties (seed § 5). */
 export const MEDAL_PERCENT = { gold: 110, silver: 130, bronze: 160 } as const;
@@ -118,7 +128,7 @@ export const MEDAL_PERCENT_G1 = { author: 105, gold: 115, silver: 137, bronze: 1
 export const MEDAILLES_ASSOUPLIES_VERSION = ALT_KEPT_VERSION;
 
 /** Les médailles d'un niveau à partir du temps de l'auteur et de la version du niveau (les références des versions d'avant gardent leurs seuils). */
-export function jumpMedalsFor(authorTicks: number, simVersion = CHECKPOINT_ZONE_VERSION): JumpMedals {
+export function jumpMedalsFor(authorTicks: number, simVersion = JUMP_SIM_VERSION): JumpMedals {
   const p = simVersion >= MEDAILLES_ASSOUPLIES_VERSION ? MEDAL_PERCENT_G1 : { author: 100, ...MEDAL_PERCENT };
   return {
     author: p.author === 100 ? authorTicks : ceilPercent(authorTicks, p.author),
@@ -145,7 +155,7 @@ export const SLOW_BRONZE_MARGIN = 110;
  * de n'importe quelle voie lente** (auteur + le plus petit surcoût − 1 pas) et **le bronze au-dessus du temps « toutes voies lentes »** avec
  * `SLOW_BRONZE_MARGIN` ; l'argent reste entre les deux. La calibration complète est pour le lot 17.
  */
-export function medalsWithSlow(author: number, slow: readonly Pick<SlowRoute, "fastTicks" | "slowTicks">[], simVersion = CHECKPOINT_ZONE_VERSION): JumpMedals {
+export function medalsWithSlow(author: number, slow: readonly Pick<SlowRoute, "fastTicks" | "slowTicks">[], simVersion = JUMP_SIM_VERSION): JumpMedals {
   const m = jumpMedalsFor(author, simVersion);
   if (slow.length === 0) return m;
   const minExtra = slow.reduce((n, r) => (r.slowTicks - r.fastTicks < n ? r.slowTicks - r.fastTicks : n), slow[0]!.slowTicks - slow[0]!.fastTicks);

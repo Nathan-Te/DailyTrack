@@ -1,0 +1,27 @@
+id: canon-sol
+intention: Courir sous un plafond bas dont le sol crache des boulets vers le haut : trois canons enterrés, annoncés par un éclat, qu'on franchit entre deux tirs.
+etiquettes: canon
+famille: canon-sol
+format: 3
+paliers: 9 9
+variante: cy1=300 cy2=600 cy3=200 s1=0 s2=100 s3=100
+variante: cy1=200 cy2=300 cy3=600 s1=120 s2=0 s3=60
+variante: cy1=300 cy2=200 cy3=300 s1=60 s2=150 s3=0
+variante: cy1=600 cy2=300 cy3=200 s1=30 s2=170 s3=90
+grille:
+.#######################..
+.#######################..
+.#######################..
+.#######################..
+.#######################..
+..........................
+..........................
+..........................
+..........................
+##########################
+##########################
+##########################
+
+canon un h 6,9 {cy1} {s1}
+canon deux h 13,9 {cy2} {s2}
+canon trois h 20,9 {cy3} {s3}

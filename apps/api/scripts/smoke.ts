@@ -193,7 +193,9 @@ check(
 );
 const jagain = await call("GET", `/api/jump/day/${date}`);
 check("DailyJump : deuxième lecture servie du cache", jagain.status === 200 && jagain.body.hash === jday.body.hash, `${jagain.ms} ms`);
-for (const d of frozenDays) {
+// Lot JC1 : les 5 derniers jours figés passés seulement (et ceux à venir). Le contrôle de tous les jours figés est celui de `scripts/image-jours-figes.mjs` (étape suivante du job) ; les deux ensemble dépassaient les 120 lectures par adresse de DailyJump (429) dès 60 jours figés.
+const jourPasses = frozenDays.filter((d) => d <= date);
+for (const d of frozenDays.filter((j) => j > date || jourPasses.slice(-5).includes(j))) {
   const r = await call("GET", `/api/jump/day/${d}`);
   // « Mettre en production » fige aussi demain (freeze:days -- demain) : un jour figé à venir n'est pas encore servi (404), comme tout futur.
   if (d > date) check(`DailyJump : jour figé à venir ${d} pas encore servi`, r.status === 404, String(r.status));
@@ -243,7 +245,7 @@ check(
   jboard.status === 200 && jboard.body.me?.name === NAME && jboard.body.me?.ticks === monEssai.ticks && jboard.body.me?.rank === jsub.body.rank && jboard.body.top.length >= 1,
   `${jboard.body.participants} classé(s), ${jboard.ms} ms`,
 );
-const jold = await jcall("POST", "/api/jump/submit", { ...jbody, generatorVersion: JUMP_GENERATOR_VERSION - 1 });
+const jold = await jcall("POST", "/api/jump/submit", { ...jbody, generatorVersion: JUMP_GENERATOR_VERSION + 1 });
 check("DailyJump : une autre version est refusée (409, « nouvelle version »)", jold.status === 409 && jold.body.error === "version");
 // Avant-hier, pas hier : pendant les 10 minutes de grâce après minuit de Paris (`JUMP_GRACE_MS`), hier est encore ouvert — le smoke prenait hier et échouait
 // chaque nuit à 00 h 00-00 h 10 (CI de la PR 133, `api-image` et `deploy`). Avant-hier est fermé à toute heure : `day_closed`.

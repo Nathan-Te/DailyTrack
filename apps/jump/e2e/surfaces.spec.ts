@@ -3,7 +3,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { decodeReplay, fromRuns, jumpThemeForDay, moduleSolutions } from "@cdj/jump-sim";
 import { FIXED_NOW, PUBLISHED, TODAY, atInstant, servePublished } from "./clock";
 import { Fingers, hasWebGL, withPhone } from "./phone";
-import { dayId } from "./jours";
+import { dayId, generatedDay } from "./jours";
 
 // Lot 11 (partie jeu) : tapis roulants et glace. (a) un niveau du jour **usine** et un niveau **glace**, joués par leur rediffusion d'auteur
 // (`&solution`), finissent au temps de l'auteur, avec les événements de surface, les chevrons construits et aucune erreur de shader ;
@@ -17,7 +17,7 @@ const SKIP = "WebGL indisponible dans ce navigateur : la scène ne peut pas se c
 /** Les jours figés (`public/levels/`) : leur niveau est celui d'un générateur d'avant, jamais celui de cette version. */
 const FROZEN = new Set(readdirSync(new URL("../public/levels", import.meta.url)).map((f) => f.slice(0, 10)));
 /** La première date (AAAA-MM-JJ) à partir du 18/10/2026 dont le thème naturel est `theme`, hors des jours figés (lot V1 : le thème du sac ; `./jours` déclare les niveaux figés d'avant, comme la page le fait). */
-function dayWith(theme: string, from = "2026-10-18"): string {
+function dayWith(theme: string, from = generatedDay()): string { // lot JC1 : un jour du générateur en vigueur (la page ne génère plus un jour d'avant la bascule)
   for (let d = Date.parse(from) / 86_400_000; d < Date.parse(from) / 86_400_000 + 400; d++) {
     const date = new Date(d * 86_400_000).toISOString().slice(0, 10);
     if (jumpThemeForDay(d) === theme && !FROZEN.has(date)) return date;

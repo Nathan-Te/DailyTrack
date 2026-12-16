@@ -28,6 +28,16 @@ export function calendrierPourLesTests(bascules: readonly Bascule[] | null): voi
   calendrier = bascules ?? BASCULES_GENERATEUR;
 }
 
+/**
+ * Pour les tests et les outils de mesure seulement (lot JC1) : le calendrier où le générateur `generateur` (celui du code par défaut) vaut dès la première entrée. Depuis qu'une seconde entrée existe
+ * (g27, lot JC1), les jours d'avant sa bascule ne se génèrent plus avec le code courant (`verifierGenerateurDuJour`) : en production ils viennent de leurs fichiers figés. Un test ou un outil qui
+ * génère à froid des jours passés (60 ou 365 dates depuis le premier jour) le déclare ainsi — jamais le serveur ni le jeu. Une référence d'une version plus ancienne (g26 en version 14) passe son
+ * générateur.
+ */
+export function calendrierDuCodePartout(generateur = JUMP_GENERATOR_VERSION): void {
+  calendrierPourLesTests([{ depuis: BASCULES_GENERATEUR[0]!.depuis, generateur }]);
+}
+
 /** Le générateur en vigueur le jour `jour` (numéro de jour de `@cdj/core`) : celui de la dernière entrée qui a commencé ; avant la première entrée, celui de la première. */
 export function generateurDuJour(jour: number, bascules: readonly Bascule[] = calendrier): number {
   let g = bascules[0]?.generateur ?? JUMP_GENERATOR_VERSION;

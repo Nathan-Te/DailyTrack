@@ -3,6 +3,7 @@ import { BLOCK_STYLE } from "./blocks";
 import { BRIDGE_LOOK } from "./bridge";
 import { SHAKES } from "./camera";
 import { MUSHROOM_DOWN, MUSHROOM_RIGHT, MUSHROOM_UP } from "@cdj/jump-sim";
+import { DIRS } from "./cannon";
 import { LASER_LOOK } from "./laser";
 import { MUSHROOM_LOOK } from "./mushroom";
 import { WIND_STYLE } from "./wind";
@@ -188,6 +189,8 @@ export interface FeelColors {
   arc: readonly number[];
   /** Lot 26 : les étincelles claires d'un pont qui s'allume. */
   bridge: readonly number[];
+  /** Lot JC1 : l'étincelle et l'éclat d'une bouche de canon (blanc, crème, rose pâle du rouge des dangers) : jamais le rouge plein, jamais le jaune du personnage. */
+  muzzle: readonly number[];
 }
 
 export function feelColors(p: Palette): FeelColors {
@@ -206,6 +209,7 @@ export function feelColors(p: Palette): FeelColors {
     spore: [MUSHROOM_LOOK.cap, MUSHROOM_LOOK.capLight, MUSHROOM_LOOK.spot],
     arc: [LASER_LOOK.lens, 0xffffff, mixColor(p.hazard, 0xffffff, 0.7)],
     bridge: [BRIDGE_LOOK.fill, BRIDGE_LOOK.edge, 0xffffff],
+    muzzle: [0xffffff, 0xfff6e0, mixColor(p.hazard, 0xffffff, 0.7)],
   };
 }
 
@@ -331,12 +335,34 @@ export function feelEvent(e: GameEvent, pool: Particles, colors: FeelColors, lev
       // Lot 26 : des étincelles claires jaillissent de l'interrupteur et courent le long du pont ; **aucune secousse de caméra** ni vibration (règle du lot 14).
       pool.emit({ x, y, count: 10, angle: UP, spread: 1.4, vmin: 2, vmax: 6, life: 0.5, size: 0.1, gravity: -6, drag: 2.5, colors: colors.bridge, jitter: 0.5 });
       break;
+    case "canonAmorce": {
+      // Lot JC1 : trois étincelles fines à la bouche, dans le sens du tir : l'amorce se lit aussi sans le son (la lueur et le recul du tube sont dans le dessin) ; aucune secousse ni vibration.
+      pool.emit({ x, y, count: 3, angle: DIRS[e.dir].angle, spread: 0.5, vmin: 0.8, vmax: 2, life: 0.25, size: 0.06, gravity: 0, drag: 3, colors: colors.muzzle, jitter: 0.08 });
+      break;
+    }
+    case "canonTir": {
+      // Lot JC1 : l'éclat du tir : une gerbe d'étincelles dans le sens du tir et une bouffée de fumée claire ; **aucune secousse de caméra** (règle du lot 14) ni vibration.
+      const a = DIRS[e.dir].angle;
+      pool.emit({ x, y, count: 10, angle: a, spread: 0.45, vmin: 4, vmax: 9, life: 0.3, size: 0.09, gravity: 0, drag: 2.5, colors: colors.muzzle, jitter: 0.1 });
+      pool.emit({ ...dust, x, y, count: 6, angle: a, spread: 0.7, vmin: 1, vmax: 3, life: 0.5, size: 0.2, gravity: 2, drag: 3, jitter: 0.15 });
+      break;
+    }
+    case "ennemiEcrase":
+      // Lot JC1 : des étoiles (le blanc et le jaune clair du personnage) et un nuage de poussière à l'écrasement, plus fournis quand le rebond est renforcé ; **aucune secousse de caméra** (règle du lot 14).
+      pool.emit({ x, y, count: e.boost ? 14 : 9, angle: UP, spread: 1.2, vmin: 3, vmax: e.boost ? 8 : 6, life: 0.45, size: 0.11, gravity: -10, drag: 2, colors: colors.spark, jitter: 0.4 });
+      pool.emit({ ...dust, x, y, count: 6, angle: UP, spread: 1.5, vmin: 1, vmax: 3.5, life: 0.4, size: 0.16, gravity: 2, drag: 4, jitter: 0.4 });
+      break;
     case "arrivee":
       pool.emit({ x, y: y + 1, count: 46, angle: UP, spread: 1.1, vmin: 6, vmax: 14, life: 1.7, size: 0.2, gravity: -16, drag: 1.6, colors: colors.confetti, jitter: 0.6 });
       break;
     case "mort":
       // Lot 25 : touché par un rayon laser, quelques étincelles du néon jaillissent (le rouge, lui, est celui des éclats de la mort) ; la secousse reste celle de la mort, rien de plus.
       if (e.cause === "laser") pool.emit({ x, y, count: 10, angle: UP, spread: Math.PI, vmin: 2, vmax: 7, life: 0.4, size: 0.08, gravity: -6, drag: 2.5, colors: colors.arc, jitter: 0.6 });
+      // Lot JC1 : un boulet : des étincelles de bouche et de la fumée ; un ennemi : un nuage de poussière (la secousse reste celle de la mort).
+      else if (e.cause === "boulet") {
+        pool.emit({ x, y, count: 8, angle: UP, spread: Math.PI, vmin: 2, vmax: 6, life: 0.35, size: 0.08, gravity: -6, drag: 2.5, colors: colors.muzzle, jitter: 0.5 });
+        pool.emit({ ...dust, x, y, count: 5, angle: UP, spread: Math.PI, vmin: 1, vmax: 3, life: 0.45, size: 0.18, gravity: 2, drag: 3, jitter: 0.4 });
+      } else if (e.cause === "ennemi") pool.emit({ ...dust, x, y, count: 8, angle: UP, spread: Math.PI, vmin: 1.5, vmax: 4, life: 0.45, size: 0.17, gravity: 2, drag: 3, jitter: 0.5 });
       if (e.source === "jeu") (out.shake = SHAKES.mortAmp), (out.shakeDuration = SHAKES.mortDur);
       break;
     default:

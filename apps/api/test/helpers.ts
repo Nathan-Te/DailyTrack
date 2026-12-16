@@ -22,6 +22,7 @@ import type { SqlDb } from "../src/db";
 import { openLibsql } from "../src/libsql-open";
 import { openSqlite } from "../src/node-sqlite";
 import { surveiller } from "./enregistreur";
+import "./calendrier";
 
 export const DAY_MS = 86_400_000;
 

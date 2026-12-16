@@ -88,6 +88,18 @@ import { idiv } from "./idiv";
 //       (`BRIDGE_MIN_DELAY` : 1 s au moins), elles s'éteignent **une à une** : la tuile de rang `k` reste pleine `délai + k × BRIDGE_STEP` pas depuis l'allumage. Se poser de nouveau
 //       sur l'interrupteur rallume tout le pont et relance le délai. Une tuile qui s'éteint sous le personnage le laisse tomber. Pas sur l'horloge : son état (`AttemptState.bridges`)
 //       revient à éteint à la reprise, comme les blocs friables.
+//   canon <id> <g|d|h|b> <col,rangée> <cycle> <décalage>
+//       (lot JC1, version 15, tous les thèmes) un **canon** : un bloc plein `#` en `col,rangée` qui tire, vers la gauche (`g`), la droite (`d`), le haut (`h`) ou le bas (`b`), un **boulet**
+//       à rythme fixe. La tuile qui suit le canon dans le sens du tir est sa bouche (vide) ; le boulet part de là, **en ligne droite à vitesse fixe** (`BALL_SPEED`), et **disparaît sur le premier bloc
+//       plein** (ou au bord de la grille) : de la bouche à ce bloc, au moins `CANNON_MIN_REACH` et au plus `CANNON_MAX_REACH` tuiles libres. Horloge de sa section (`f(t + phase)`, entière) :
+//       `q = (phase + décalage) mod cycle`, un boulet part au pas où `q = 0` (`cycle` de `CANNON_MIN_CYCLE` à `CANNON_MAX_CYCLE`) ; plusieurs boulets peuvent voler ensemble. **Un boulet tue au contact**
+//       (`DEATH_BALL`, une boîte de `BALL_SIZE`) ; le canon, lui, est un plein inoffensif. Dans le trajet : ni bloc friable, clignotant, alterné ni pont (rien qui change la longueur du vol).
+//   patrouilleur <id> <col,rangée> <décalage>
+//       (lot JC1, version 15, tous les thèmes) un **patrouilleur** : un ennemi qui se tient dans la tuile vide `col,rangée`, **sur un sol plein** (la tuile d'en dessous), et va et vient
+//       **à vitesse fixe** (`ENEMY_SPEED`) sur ce sol, jusqu'au bord (une tuile sans sol) ou contre un mur (une tuile qui n'est pas vide), où il **fait demi-tour** : son aller-retour est lu
+//       dans la grille (`patrolRange`, au moins `ENEMY_MIN_TILES` tuiles). Position = `f(phase)` entière : triangle de période `cycle` (`enemyCycle`), `décalage` pas d'avance sur la phase de sa
+//       section. **Le toucher de côté ou par en dessous tue** (`DEATH_ENEMY`, une boîte de `ENEMY_SIZE`) ; **lui sauter dessus l'écrase** (`enemyStomped`) : le personnage rebondit, le patrouilleur
+//       disparaît jusqu'à la reprise (`AttemptState.enemies`). Il n'est pas dans la grille et ne porte pas : on le traverse une fois écrasé.
 //   vent <col0>-<col1> <rang0>-<rang1> <haut|gauche|droite> <force> [rafale <cycle> <actif> <décalage>]
 //       (lot 13, thème forêt) une **zone de vent** : un rectangle de tuiles (bornes comprises), **traversable** (ce n'est pas un bloc), qui
 //       pousse le personnage tant que **le centre** de sa boîte y est, au sol comme en l'air. `haut` : une accélération verticale qui compense
@@ -480,6 +492,66 @@ export interface LaserBar {
 }
 
 /**
+ * Lot JC1 : canons et boulets. Le boulet vole à `BALL_SPEED` unités par pas (128 : 3,75 tuiles/s, un tiers de la course : de quoi le voir venir et l'esquiver au saut), sa boîte
+ * mortelle est un carré de `BALL_SIZE` (la moitié d'une tuile), le cycle d'un canon va de 1,25 s à 10 s ; le vol libre de la bouche au premier plein est de 3 à 24 tuiles. Annonce du tir :
+ * `CANNON_WARN_TICKS` pas (0,4 s) avant que le boulet ne parte, le canon s'allume (affichage et son : la simulation ne s'en sert pas).
+ */
+export const BALL_SPEED = 128;
+export const BALL_SIZE = 2048;
+export const CANNON_MIN_CYCLE = 150;
+export const CANNON_MAX_CYCLE = 1200;
+export const CANNON_MIN_REACH = 3;
+export const CANNON_MAX_REACH = 24;
+export const CANNON_WARN_TICKS = 48;
+/** Lot JC1 : les quatre sens de tir, `g` gauche, `d` droite, `h` haut, `b` bas. */
+export const CANNON_DIRS = ["g", "d", "h", "b"] as const;
+export type CannonDir = (typeof CANNON_DIRS)[number];
+
+/** Lot JC1 : un canon (voir l'en-tête). `col`, `row` : sa tuile ; `reach` : tuiles libres de sa bouche au premier plein ; `flight` : pas de vol d'un boulet (de 0 à `flight − 1` il vole, au pas `flight` il s'écrase) ; `shift` : position dans le cycle à la phase 0. */
+export interface Cannon {
+  id: string;
+  dir: CannonDir;
+  col: number;
+  row: number;
+  cycle: number;
+  shift: number;
+  reach: number;
+  flight: number;
+  /** Section dont il suit l'horloge (indice dans `Level.sections`). */
+  section: number;
+}
+
+/**
+ * Lot JC1 : patrouilleurs. La boîte mortelle (et écrasable) est un carré de `ENEMY_SIZE` (0,625 tuile) posé sur le sol de sa tuile ; il avance de `ENEMY_SPEED` unités par pas (64 : 1,9 tuile/s,
+ * moins du cinquième de la course). Une patrouille fait au moins `ENEMY_MIN_TILES` tuiles et au plus `ENEMY_MAX_TILES`. **On l'écrase** quand le personnage, qui descend (`vy ≥ 0`), le touche
+ * en ayant les pieds à au plus `ENEMY_STOMP_REACH` sous sa tête au pas d'avant ; il rebondit alors de `ENEMY_BOUNCE_SPEED` (2,6 tuiles) ou de `ENEMY_BOUNCE_BOOST` (4,1 tuiles : un saut) si le
+ * saut est **tenu** à ce pas. Tous restent sous `MAX_SPEED`.
+ */
+export const ENEMY_SPEED = 64;
+export const ENEMY_SIZE = 2560;
+export const ENEMY_MIN_TILES = 2;
+export const ENEMY_MAX_TILES = 12;
+export const ENEMY_STOMP_REACH = 1024;
+export const ENEMY_BOUNCE_SPEED = 640;
+export const ENEMY_BOUNCE_BOOST = 800;
+/** Lot JC1 : état d'un patrouilleur dans `AttemptState.enemies` : vivant, ou écrasé (disparu jusqu'à la reprise). */
+export const ENEMY_ALIVE = 0;
+export const ENEMY_STOMPED = 1;
+
+/** Lot JC1 : un patrouilleur (voir l'en-tête). `col`, `row` : sa tuile de départ ; `c0`, `c1` : les tuiles de sa patrouille (bornes comprises, même rangée) ; `cycle` : période de l'aller-retour. */
+export interface Patroller {
+  id: string;
+  col: number;
+  row: number;
+  c0: number;
+  c1: number;
+  shift: number;
+  cycle: number;
+  /** Section dont il suit l'horloge (indice dans `Level.sections`). */
+  section: number;
+}
+
+/**
  * Lot 26 : ponts à interrupteur. Délai minimal avant la première extinction (pas : 1 s), pas entre deux extinctions (pas par tuile : 16 pas = 7,5 tuiles/s, soit 68 % de la
  * vitesse de course de 11 tuiles/s — « environ 70 % », point de départ du lot, une constante de la simulation), longueur et délai maximaux.
  */
@@ -587,6 +659,10 @@ export interface Level {
   laserBars: readonly LaserBar[];
   /** Lot 26 : ponts à interrupteur (ordre du bloc annexe) ; vide sans pont. Leurs tuiles sont vides dans `tiles` ; leur interrupteur est un bloc plein. */
   bridges: readonly Bridge[];
+  /** Lot JC1 : canons (ordre du bloc annexe) ; vide sans canon. Leur tuile est un bloc plein dans `tiles`. */
+  cannons: readonly Cannon[];
+  /** Lot JC1 : patrouilleurs (ordre du bloc annexe) ; vide sans patrouilleur. Ils ne sont pas dans la grille. */
+  patrollers: readonly Patroller[];
 }
 
 export class LevelError extends Error {
@@ -729,6 +805,8 @@ export function parseLevel(text: string): Level {
   const laserLines: { line: number; words: string[] }[] = [];
   const barLines: { line: number; words: string[] }[] = [];
   const bridgeLines: { line: number; words: string[] }[] = [];
+  const cannonLines: { line: number; words: string[] }[] = [];
+  const patrolLines: { line: number; words: string[] }[] = [];
   for (let i = 0; i < annex.length; i++) {
     const raw = annex[i]!.trim();
     if (raw === "" || raw.startsWith("//")) continue;
@@ -766,7 +844,9 @@ export function parseLevel(text: string): Level {
     else if (words[0] === "laser") laserLines.push({ line: end + i + 1, words });
     else if (words[0] === "barre") barLines.push({ line: end + i + 1, words });
     else if (words[0] === "pont") bridgeLines.push({ line: end + i + 1, words });
-    else throw new LevelError(`${where} : déclaration « ${words[0]} » inconnue (version, maintien, section, scie, clignote, vent, plateforme, presse, stalactite, laser, barre, pont)`);
+    else if (words[0] === "canon") cannonLines.push({ line: end + i + 1, words });
+    else if (words[0] === "patrouilleur") patrolLines.push({ line: end + i + 1, words });
+    else throw new LevelError(`${where} : déclaration « ${words[0]} » inconnue (version, maintien, section, scie, clignote, vent, plateforme, presse, stalactite, laser, barre, pont, canon, patrouilleur)`);
   }
   if (simVersion < SINGLE_CLOCK_VERSION && sections.some((s) => s.phase !== 0)) throw new LevelError("Une phase de section n'existe qu'en version 4 (une seule horloge)");
   // ——— Lot 12 : les cycles des blocs clignotants, par section ———
@@ -1057,9 +1137,71 @@ export function parseLevel(text: string): Level {
     if (bridges.some((q) => q.switchCol === switchCol && q.switchRow === switchRow)) throw new LevelError(`${where} : l'interrupteur (${switchCol},${switchRow}) a déjà un pont`);
     bridges.push({ id, switchCol, switchRow, delay, tiles: cells });
   }
+  // ——— Lot JC1 : les canons ———
+  const cannons: Cannon[] = [];
+  for (const { line, words } of cannonLines) {
+    const where = `Annexe, ligne ${line}`;
+    const usage = "« canon <id> <g|d|h|b> <col,rangée> <cycle> <décalage> » attendu";
+    if (words.length !== 6) throw new LevelError(`${where} : ${usage}`);
+    const [, id, dirText, at, cycleText, shiftText] = words as [string, string, string, string, string, string];
+    if (cannons.some((q) => q.id === id)) throw new LevelError(`${where} : canon « ${id} » déjà déclaré`);
+    if (!(CANNON_DIRS as readonly string[]).includes(dirText)) throw new LevelError(`${where} : sens « ${dirText} » inconnu (g, d, h, b)`);
+    const dir = dirText as CannonDir;
+    const m = /^(\d+),(\d+)$/.exec(at);
+    if (!m || !/^\d+$/.test(cycleText) || !/^\d+$/.test(shiftText)) throw new LevelError(`${where} : ${usage}`);
+    const col = Number(m[1]);
+    const row = Number(m[2]);
+    const cycle = Number(cycleText);
+    const shift = Number(shiftText);
+    if (cycle < CANNON_MIN_CYCLE || cycle > CANNON_MAX_CYCLE) throw new LevelError(`${where} : cycle de ${CANNON_MIN_CYCLE} à ${CANNON_MAX_CYCLE} pas`);
+    if (shift >= cycle) throw new LevelError(`${where} : « décalage » vaut de 0 à cycle − 1 (${cycle - 1})`);
+    if (col >= width || row >= height) throw new LevelError(`${where} : le canon (${col},${row}) sort de la grille`);
+    if (tiles[row * width + col] !== TILE_SOLID) throw new LevelError(`${where} : le canon (${col},${row}) doit être posé sur un bloc plein « # »`);
+    if (cannons.some((q) => q.col === col && q.row === row)) throw new LevelError(`${where} : un autre canon occupe déjà (${col},${row})`);
+    const dc = dir === "d" ? 1 : dir === "g" ? -1 : 0;
+    const dr = dir === "b" ? 1 : dir === "h" ? -1 : 0;
+    // Le vol libre : les tuiles de la bouche au premier bloc plein (ou au bord de la grille). Rien de changeant dans le trajet ni sur le bloc d'arrivée.
+    let reach = 0;
+    for (let c = col + dc, r = row + dr; ; c += dc, r += dr) {
+      if (c < 0 || r < 0 || c >= width || r >= height) break;
+      const t = tiles[r * width + c]!;
+      if (t === TILE_CRUMBLE || isDynamicTile(t)) throw new LevelError(`${where} : le trajet du boulet traverse un bloc qui change (${c},${r})`);
+      if (isSolidTile(t)) break;
+      if (bridgeCells.has(r * width + c)) throw new LevelError(`${where} : le trajet du boulet traverse un pont (${c},${r})`);
+      reach++;
+    }
+    if (reach < CANNON_MIN_REACH || reach > CANNON_MAX_REACH) throw new LevelError(`${where} : le boulet vole sur ${reach} tuiles libres (de ${CANNON_MIN_REACH} à ${CANNON_MAX_REACH})`);
+    const section = sections.findIndex((q) => col >= q.c0 && col <= q.c1);
+    if (section < 0) throw new LevelError(`${where} : le canon (colonne ${col}) n'est dans aucune section`);
+    cannons.push({ id, dir, col, row, cycle, shift, reach, flight: cannonFlight(reach), section });
+  }
+  // ——— Lot JC1 : les patrouilleurs ———
+  const patrollers: Patroller[] = [];
+  for (const { line, words } of patrolLines) {
+    const where = `Annexe, ligne ${line}`;
+    const usage = "« patrouilleur <id> <col,rangée> <décalage> » attendu";
+    if (words.length !== 4) throw new LevelError(`${where} : ${usage}`);
+    const [, id, at, shiftText] = words as [string, string, string, string];
+    if (patrollers.some((q) => q.id === id)) throw new LevelError(`${where} : patrouilleur « ${id} » déjà déclaré`);
+    const m = /^(\d+),(\d+)$/.exec(at);
+    if (!m || !/^\d+$/.test(shiftText)) throw new LevelError(`${where} : ${usage}`);
+    const col = Number(m[1]);
+    const row = Number(m[2]);
+    const shift = Number(shiftText);
+    if (col >= width || row + 1 >= height) throw new LevelError(`${where} : le patrouilleur (${col},${row}) sort de la grille`);
+    const range = patrolRange({ width, height, tiles }, col, row);
+    if (typeof range === "string") throw new LevelError(`${where} : ${range}`);
+    const n = range.c1 - range.c0 + 1;
+    if (n < ENEMY_MIN_TILES || n > ENEMY_MAX_TILES) throw new LevelError(`${where} : une patrouille de ${n} tuiles (de ${ENEMY_MIN_TILES} à ${ENEMY_MAX_TILES})`);
+    const cycle = enemyCycle(n);
+    if (shift >= cycle) throw new LevelError(`${where} : « décalage » vaut de 0 à cycle − 1 (${cycle - 1})`);
+    const section = sections.findIndex((q) => range.c0 >= q.c0 && range.c1 <= q.c1);
+    if (section < 0) throw new LevelError(`${where} : la patrouille (colonnes ${range.c0}-${range.c1}) n'est pas dans une seule section`);
+    patrollers.push({ id, col, row, c0: range.c0, c1: range.c1, shift, cycle, section });
+  }
   const minHold = holdDeclared >= 0 ? holdDeclared : simVersion >= MIN_HOLD_VERSION ? JUMP_MIN_HOLD : 0;
   const microMax = minHold > 0 ? JUMP_MICRO_MAX : 0;
-  return { simVersion, minHold, microMax, width, height, tiles, start: starts[0]!, finish: finishes[0]!, sections, saws, crumbles, crumbleIndex, checkpoints, blinks, blinkCycles, alts, winds, platforms, presses, mushrooms, stalactites, lasers, laserBars, bridges };
+  return { simVersion, minHold, microMax, width, height, tiles, start: starts[0]!, finish: finishes[0]!, sections, saws, crumbles, crumbleIndex, checkpoints, blinks, blinkCycles, alts, winds, platforms, presses, mushrooms, stalactites, lasers, laserBars, bridges, cannons, patrollers };
 }
 
 /**
@@ -1246,6 +1388,97 @@ export function laserBarBox(p: Pick<LaserBar, "cycle" | "a" | "b" | "axis" | "le
   return p.axis === "h" ? { x: at.x, y: at.y + gap, w: p.length * T, h: LASER_THICKNESS } : { x: at.x + gap, y: at.y, w: LASER_THICKNESS, h: p.length * T };
 }
 
+/** Lot JC1 : les pas de vol d'un boulet qui a `reach` tuiles libres devant lui : il disparaît quand sa face avant touche le plein (`reach × tuile − BALL_SIZE` d'unités à parcourir, arrondi au pas supérieur). */
+export function cannonFlight(reach: number): number {
+  return idiv(reach * UNITS_PER_TILE - BALL_SIZE + BALL_SPEED - 1, BALL_SPEED);
+}
+
+/**
+ * Lot JC1 : la position (pas écoulés depuis le tir) de **chaque boulet en vol** d'un canon à la phase `phase` de sa section, du plus récent au plus ancien : `q = (phase + décalage) mod cycle`,
+ * un boulet d'âge `q`, un autre d'âge `q + cycle`, … tant que l'âge est sous `flight`. Pure, entière ; une phase négative (l'affichage avant le départ) se lit dans le cycle.
+ */
+export function cannonAges(c: Pick<Cannon, "cycle" | "shift" | "flight">, phase: number): number[] {
+  const out: number[] = [];
+  for (let age = cycleMod(phase + c.shift, c.cycle); age < c.flight; age += c.cycle) out.push(age);
+  return out;
+}
+
+/** Lot JC1 : la boîte mortelle d'un boulet d'âge `age` (unités) : un carré de `BALL_SIZE`, au milieu de la ligne de tir, à `age × BALL_SPEED` de sa bouche. */
+export function ballBox(c: Pick<Cannon, "dir" | "col" | "row">, age: number): { x: number; y: number; w: number; h: number } {
+  const T = UNITS_PER_TILE;
+  const half = idiv(BALL_SIZE, 2);
+  const run = half + age * BALL_SPEED;
+  const mid = idiv(T, 2);
+  switch (c.dir) {
+    case "d":
+      return { x: (c.col + 1) * T + run - half, y: c.row * T + mid - half, w: BALL_SIZE, h: BALL_SIZE };
+    case "g":
+      return { x: c.col * T - run - half, y: c.row * T + mid - half, w: BALL_SIZE, h: BALL_SIZE };
+    case "b":
+      return { x: c.col * T + mid - half, y: (c.row + 1) * T + run - half, w: BALL_SIZE, h: BALL_SIZE };
+    default:
+      return { x: c.col * T + mid - half, y: c.row * T - run - half, w: BALL_SIZE, h: BALL_SIZE };
+  }
+}
+
+/** Lot JC1 : le rectangle que balaient tous les boulets d'un canon (de sa bouche au plein d'arrivée), pour écarter d'un coup d'œil ce qui ne peut pas les toucher. */
+export function cannonLane(c: Pick<Cannon, "dir" | "col" | "row" | "reach">): { x: number; y: number; w: number; h: number } {
+  const T = UNITS_PER_TILE;
+  const mid = idiv(T, 2);
+  const half = idiv(BALL_SIZE, 2);
+  const len = c.reach * T;
+  switch (c.dir) {
+    case "d":
+      return { x: (c.col + 1) * T, y: c.row * T + mid - half, w: len, h: BALL_SIZE };
+    case "g":
+      return { x: c.col * T - len, y: c.row * T + mid - half, w: len, h: BALL_SIZE };
+    case "b":
+      return { x: c.col * T + mid - half, y: (c.row + 1) * T, w: BALL_SIZE, h: len };
+    default:
+      return { x: c.col * T + mid - half, y: c.row * T - len, w: BALL_SIZE, h: len };
+  }
+}
+
+/** Lot JC1 : la tuile (bloc plein, sans changer) qui arrête les patrouilleurs en bas : le sol d'une patrouille. */
+function isPatrolFloor(t: number): boolean {
+  return t === TILE_SOLID || t === TILE_BELT_LEFT || t === TILE_BELT_RIGHT || t === TILE_ICE;
+}
+
+/**
+ * Lot JC1 : l'aller-retour d'un patrouilleur posé dans la tuile `col,row` : de proche en proche, tant que la tuile voisine est **vide** et que le sol dessous est plein, la patrouille
+ * s'étend ; elle s'arrête au bord (le sol manque) ou contre un mur (la tuile n'est pas vide). La tuile de départ elle-même doit être vide, sur un sol plein. Rend les colonnes extrêmes ou la raison du refus.
+ */
+export function patrolRange(grid: Pick<Level, "width" | "height" | "tiles">, col: number, row: number): { c0: number; c1: number } | string {
+  const at = (c: number, r: number): number => (c < 0 || c >= grid.width || r < 0 || r >= grid.height ? TILE_SOLID : grid.tiles[r * grid.width + c]!);
+  if (at(col, row) !== TILE_EMPTY) return `la tuile (${col},${row}) du patrouilleur n'est pas vide`;
+  if (!isPatrolFloor(at(col, row + 1))) return `le patrouilleur (${col},${row}) n'a pas de sol plein sous lui`;
+  let c0 = col;
+  while (at(c0 - 1, row) === TILE_EMPTY && isPatrolFloor(at(c0 - 1, row + 1))) c0--;
+  let c1 = col;
+  while (at(c1 + 1, row) === TILE_EMPTY && isPatrolFloor(at(c1 + 1, row + 1))) c1++;
+  return { c0, c1 };
+}
+
+/** Lot JC1 : la période (pas) de l'aller-retour d'un patrouilleur dont la patrouille fait `tiles` tuiles : deux fois le trajet de sa boîte (`tiles × tuile − ENEMY_SIZE`) à `ENEMY_SPEED`. Entière. */
+export function enemyCycle(tiles: number): number {
+  return idiv(2 * (tiles * UNITS_PER_TILE - ENEMY_SIZE), ENEMY_SPEED);
+}
+
+/** Lot JC1 : le coin haut-gauche d'un patrouilleur à la phase `phase` de sa section (unités) : triangle entre ses deux extrémités, `ENEMY_SPEED` par pas, retour exact à chaque période. Pure, entière. */
+export function enemyPos(p: Pick<Patroller, "c0" | "c1" | "row" | "cycle" | "shift">, phase: number): Point {
+  const T = UNITS_PER_TILE;
+  const travel = (p.c1 - p.c0 + 1) * T - ENEMY_SIZE;
+  const s = cycleMod(phase + p.shift, p.cycle) * ENEMY_SPEED;
+  const off = s <= travel ? s : 2 * travel - s;
+  return { x: p.c0 * T + off, y: (p.row + 1) * T - ENEMY_SIZE };
+}
+
+/** Lot JC1 : la boîte d'un patrouilleur à la phase `phase` (unités) : un carré de `ENEMY_SIZE` posé sur son sol. Elle tue de côté et se laisse écraser par le dessus. */
+export function enemyBox(p: Pick<Patroller, "c0" | "c1" | "row" | "cycle" | "shift">, phase: number): { x: number; y: number; w: number; h: number } {
+  const at = enemyPos(p, phase);
+  return { x: at.x, y: at.y, w: ENEMY_SIZE, h: ENEMY_SIZE };
+}
+
 /** Lot 15 : plus grand commun diviseur (entiers positifs). */
 function gcd(a: number, b: number): number {
   while (b !== 0) {
@@ -1270,6 +1503,8 @@ export function sectionPeriod(level: Level, i: number): number {
   for (const q of level.presses) if (q.section === i) cycles.push(q.cycle);
   for (const q of level.lasers) if (q.section === i) cycles.push(q.cycle);
   for (const q of level.laserBars) if (q.section === i) cycles.push(q.cycle);
+  for (const q of level.cannons) if (q.section === i) cycles.push(q.cycle);
+  for (const q of level.patrollers) if (q.section === i) cycles.push(q.cycle);
   let l = 0;
   for (const c of cycles) {
     l = l === 0 ? c : idiv(l * c, gcd(l, c));

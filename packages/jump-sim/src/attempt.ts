@@ -2,6 +2,11 @@ import { ALT_KEPT_VERSION, CHECKPOINT_ZONE_VERSION, PASSAGE_ZONE_COLS, PASSAGE_Z
 import { boxHits, sweep, tileOf, type Grid } from "./collide";
 import { idiv } from "./idiv";
 import {
+  ENEMY_ALIVE,
+  ENEMY_BOUNCE_BOOST,
+  ENEMY_BOUNCE_SPEED,
+  ENEMY_STOMP_REACH,
+  ENEMY_STOMPED,
   MUSHROOM_BOOST_PERCENT,
   MUSHROOM_DOWN,
   MUSHROOM_DOWN_SPEED,
@@ -25,6 +30,10 @@ import {
   blinkIsSolid,
   bridgeLastLit,
   bridgeTileLit,
+  ballBox,
+  cannonAges,
+  cannonLane,
+  enemyBox,
   isSolidTile,
   isSpikeTile,
   mushroomPad,
@@ -107,6 +116,11 @@ import { COUNTER_CAP, INPUT_ATTEMPT_MASK, INPUT_JUMP, INPUT_LEFT, INPUT_MASK, IN
 // puis le pont est éteint (âge 0). Les tuiles pleines sont dans `tiles` (`TILE_BRIDGE_ON`, `settleBridges`, avec la même règle de sortie que les blocs clignotants : une tuile qui
 // devrait s'allumer pendant que la boîte du personnage la chevauche reste traversable jusqu'à ce qu'elle n'y soit plus). Hors horloge ; la reprise remet tout éteint (`initialAttempt`).
 //
+// **Canons et patrouilleurs (lot JC1, niveaux de version 15 et morceaux seuls)** : un canon (`Level.cannons`) tire à rythme fixe un boulet qui vole en ligne droite jusqu'au premier plein ;
+// il suit l'horloge de sa section (`sectionClock`) et n'a pas d'état (`cannonAges` : des boulets d'âge `q`, `q + cycle`, … selon la phase). Un boulet tue au contact (`DEATH_BALL`). Un patrouilleur
+// (`Level.patrollers`) va et vient sur son sol selon l'horloge de sa section (`enemyBox`) ; **vivant, il tue** de côté ou par en dessous (`DEATH_ENEMY`), mais le personnage qui **descend** sur sa
+// tête (`enemyStomped`) l'écrase : il rebondit (`enemyBounce`) et le patrouilleur disparaît (`AttemptState.enemies`, absent sans patrouilleur) jusqu'à la reprise. Sans canon ni patrouilleur, ces lignes ne calculent rien.
+//
 // Ordre d'un pas en course : minuteries des blocs friables (ceux qui arrivent à 0 tombent) → personnage (`stepPlayer`, sur la grille de
 // l'essai) → ressort → contacts avec les blocs friables → chrono et sections → arrivée → morts (bas, pics, scies) → points de passage ;
 // puis l'état des blocs clignotants et alternés pour le pas suivant (lot 12).
@@ -126,8 +140,12 @@ export const DEATH_PRESS = 4;
 export const DEATH_STALACTITE = 5;
 /** Lot 25 : touché par un rayon laser allumé (laser fixe allumé, ou barre coulissante). */
 export const DEATH_LASER = 6;
+/** Lot JC1 : touché par le boulet d'un canon. */
+export const DEATH_BALL = 7;
+/** Lot JC1 : touché par un patrouilleur (de côté ou par en dessous). */
+export const DEATH_ENEMY = 8;
 /** Noms des causes de mort, pour l'affichage (indice = code). */
-export const DEATH_NAMES = ["aucune", "pic", "scie", "chute", "presse", "stalactite", "laser"] as const;
+export const DEATH_NAMES = ["aucune", "pic", "scie", "chute", "presse", "stalactite", "laser", "boulet", "ennemi"] as const;
 
 /** Lot 24 : état d'une stalactite intacte (jamais déclenchée) et brisée ; un nombre > 0 = pas écoulés depuis son déclenchement. */
 export const STALACTITE_INTACT = 0;
@@ -241,6 +259,11 @@ export interface AttemptState {
    * 0 éteint, sinon les pas écoulés depuis son allumage (1 au pas où le personnage s'est posé sur l'interrupteur ; voir `bridgeTileLit`).
    */
   bridges?: readonly number[];
+  /**
+   * Lot JC1, **seulement dans un niveau qui a des patrouilleurs** (absent sinon : les empreintes des autres niveaux ne changent pas) : une valeur par patrouilleur (`Level.patrollers`) —
+   * `ENEMY_ALIVE` (0) ou `ENEMY_STOMPED` (1, écrasé : il ne tue plus et disparaît jusqu'à la reprise).
+   */
+  enemies?: readonly number[];
 }
 
 /** État au départ (et après chaque mort, et après « recommencer ») : rien n'a bougé. */
@@ -266,6 +289,7 @@ export function initialAttempt(level: Level): AttemptState {
     ...(level.platforms.length > 0 ? { ride: -1 } : {}),
     ...(level.stalactites.length > 0 ? { stalactites: level.stalactites.map(() => STALACTITE_INTACT) } : {}),
     ...(level.bridges.length > 0 ? { bridges: level.bridges.map(() => 0) } : {}),
+    ...(level.patrollers.length > 0 ? { enemies: level.patrollers.map(() => ENEMY_ALIVE) } : {}),
   };
 }
 
@@ -508,6 +532,43 @@ export function laserBoxes(level: Level, state: Readonly<AttemptState>): Box[] {
   return out;
 }
 
+/** Lot JC1 : les âges (pas depuis le tir) des boulets en vol du canon `index` au chrono `time` d'un état de sections `sections`. */
+export function cannonBallAges(level: Level, sections: readonly number[], time: number, index: number): number[] {
+  const c = level.cannons[index]!;
+  return cannonAges(c, sectionClock(level, sections, time, c.section));
+}
+
+/** Lot JC1 : les boîtes mortelles des boulets en vol dans cet état (unités), canon après canon (rendu, tests, solveur). */
+export function ballBoxes(level: Level, state: Readonly<AttemptState>): Box[] {
+  const out: Box[] = [];
+  level.cannons.forEach((c, i) => {
+    for (const age of cannonBallAges(level, state.sections, state.time, i)) out.push(ballBox(c, age));
+  });
+  return out;
+}
+
+/** Lot JC1 : la boîte du patrouilleur `index` (unités) au chrono `time` d'un état de sections `sections`, vivant ou non (la même lecture d'horloge que les scies). */
+export function enemyAt(level: Level, sections: readonly number[], time: number, index: number): Box {
+  const p = level.patrollers[index]!;
+  return enemyBox(p, sectionClock(level, sections, time, p.section));
+}
+
+/**
+ * Lot JC1 : le personnage **écrase-t-il** le patrouilleur dont la boîte, avant et après le pas, est `enemyBefore` et `enemyAfter` ? Il faut qu'il le touche à la fin du pas (`after`), qu'il
+ * **descende** (`vy ≥ 0`) et que ses pieds étaient, au pas d'avant (`before`), à au plus `ENEMY_STOMP_REACH` sous la tête du patrouilleur : il tombe dessus. De côté, ou en montant, ce n'est
+ * pas un écrasement : c'est la mort. Pure, entière.
+ */
+export function enemyStomped(before: Readonly<PlayerState>, after: Readonly<PlayerState>, enemyBefore: Box, enemyAfter: Box): boolean {
+  if (after.vy < 0) return false;
+  if (!boxesOverlap(playerBox(after), enemyAfter)) return false;
+  return before.y + PLAYER_HEIGHT <= enemyBefore.y + ENEMY_STOMP_REACH;
+}
+
+/** Lot JC1 : le rebond d'un personnage qui vient d'écraser un patrouilleur : vers le haut, `ENEMY_BOUNCE_SPEED` (`ENEMY_BOUNCE_BOOST` si le saut est tenu à ce pas) ; plus de sol, de mur ni de tampon, le saut ne se coupe pas. */
+export function enemyBounce(p: Readonly<PlayerState>, boost: boolean): PlayerState {
+  return { ...p, ground: 0, air: COUNTER_CAP, jumping: 0, buffer: 0, wallSide: 0, wallAir: COUNTER_CAP, slide: 0, vy: -(boost ? ENEMY_BOUNCE_BOOST : ENEMY_BOUNCE_SPEED) };
+}
+
 /** Lot 13 : phase de la section de la zone de vent `index` dans cet état (0 avant l'entrée, et pour une zone hors section). */
 export function windPhase(level: Level, state: Readonly<AttemptState>, index: number): number {
   const w = level.winds[index]!;
@@ -628,6 +689,19 @@ export function deathAt(level: Level, state: Readonly<AttemptState>): number {
       if (box.y >= y0 + b.length * UNITS_PER_TILE || box.y + box.h <= y0) continue;
     }
     if (boxesOverlap(box, laserBarAt(level, state.sections, state.time, i))) return DEATH_LASER;
+  }
+  // Lot JC1 : un boulet en vol tue au contact (se toucher par un bord ne compte pas) ; un patrouilleur vivant aussi (l'écraser, c'est `stepAttempt`, avant ce contrôle).
+  for (let i = 0; i < level.cannons.length; i++) {
+    const c = level.cannons[i]!;
+    // Hors de la ligne que balaient ses boulets, rien ne peut les toucher : on n'en calcule pas la position (le même verdict, moins cher).
+    if (!boxesOverlap(box, cannonLane(c))) continue;
+    for (const age of cannonBallAges(level, state.sections, state.time, i)) if (boxesOverlap(box, ballBox(c, age))) return DEATH_BALL;
+  }
+  const enemies = state.enemies;
+  if (enemies) {
+    for (let i = 0; i < level.patrollers.length; i++) {
+      if (enemies[i] === ENEMY_ALIVE && boxesOverlap(box, enemyAt(level, state.sections, state.time, i))) return DEATH_ENEMY;
+    }
   }
   return DEATH_NONE;
 }
@@ -758,6 +832,9 @@ export interface AttemptEvents {
   shatter: number;
   /** Lot 26 : l'indice dans `Level.bridges` du pont allumé (ou rallumé) à ce pas (−1 : aucun). */
   bridge: number;
+  /** Lot JC1 : l'indice dans `Level.patrollers` du premier patrouilleur écrasé à ce pas (−1 : aucun) et 1 si le rebond est renforcé (saut tenu). */
+  stomp: number;
+  stompBoost: number;
 }
 
 /**
@@ -777,6 +854,8 @@ export function stepAttempt(state: Readonly<AttemptState>, input: number, level:
     events.shake = -1;
     events.shatter = -1;
     events.bridge = -1;
+    events.stomp = -1;
+    events.stompBoost = 0;
   }
   if (state.status === ATTEMPT_FINISHED) return state as AttemptState;
   const single = level.simVersion >= SINGLE_CLOCK_VERSION;
@@ -918,6 +997,22 @@ export function stepAttempt(state: Readonly<AttemptState>, input: number, level:
     }
   }
 
+  // ——— Lot JC1 : patrouilleurs — celui qu'on écrase (en descendant sur sa tête) disparaît, et le personnage rebondit ; les autres, vivants, tuent plus bas (`deathAt`) ———
+  let enemies = state.enemies;
+  if (enemies) {
+    for (let i = 0; i < level.patrollers.length; i++) {
+      if (enemies[i] !== ENEMY_ALIVE) continue;
+      if (!enemyStomped(state.player, player, enemyAt(level, state.sections, state.time, i), enemyAt(level, state.sections, state.time + 1, i))) continue;
+      if (enemies === state.enemies) enemies = [...enemies];
+      (enemies as number[])[i] = ENEMY_STOMPED;
+      player = enemyBounce(player, jump === 1);
+      if (events && events.stomp < 0) {
+        events.stomp = i;
+        events.stompBoost = jump;
+      }
+    }
+  }
+
   // (Optimisation du lot 25 : sans bloc friable ce passage ne fait rien ; on ne crée alors ni la fonction `touch` ni ses variables, à chaque pas de chaque rejeu.)
   if (level.crumbles.length > 0) {
     // ——— Contacts avec les blocs friables : posé dessus, ou poussé contre lui en l'air (glisse murale) ———
@@ -983,6 +1078,7 @@ export function stepAttempt(state: Readonly<AttemptState>, input: number, level:
   if (state.ride !== undefined) next.ride = state.ride;
   if (state.stalactites !== undefined) next.stalactites = state.stalactites;
   if (state.bridges !== undefined) next.bridges = state.bridges;
+  if (enemies !== undefined) next.enemies = enemies;
   if (level.alts.length > 0) next.alt = alt;
   // Lot 24 : les stalactites avancent, puis se déclenchent si le centre du personnage est dans leur zone (sa tuile : `col`, rangée du centre).
   if (level.stalactites.length > 0) next.stalactites = stepStalactites(level, state.stalactites!, tiles, col, tileOf(player.y + idiv(PLAYER_HEIGHT, 2)), true, events);

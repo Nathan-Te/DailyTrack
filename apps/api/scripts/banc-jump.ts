@@ -63,7 +63,7 @@ function preparer(niveau: DailyLevel, graine: number): Preparation {
     } else if (!r.finished && a.replay.start.checkpoint === -1 && inacheves.length < 2) inacheves.push(encodeReplay(a.replay));
   }
   // Les vies (recette de `jumpLives.test.ts`) : ni reprise, huit vies au plus par essai ; les vies longues sont écartées.
-  for (const a of demoAttempts(niveau.level, niveau.replay, 0x11fe, { attempts: 70, maxLives: 8 })) {
+  for (const a of demoAttempts(niveau.level, niveau.replay, 0x11fe, { attempts: 120, maxLives: 8 })) {
     const r = replayAttempt(niveau.level, a.replay, niveau.id);
     if (!r.finished && a.replay.start.checkpoint === -1 && inacheves.length < 2) inacheves.push(encodeReplay(a.replay));
     for (const life of r.lives) {

@@ -1,3 +1,4 @@
+import "./calendrier";
 import "./figesDepot";
 import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";

@@ -1,0 +1,27 @@
+id: canon-barrage
+intention: Le grand passage : un canon du plafond à l'entrée, un enclos à patrouilleur, puis un couloir bas sous le feu d'un dernier canon dont il faut enjamber la culasse pour sortir.
+etiquettes: canon ennemi precision
+famille: canon-barrage
+format: 3
+paliers: 9 9
+variante: cy1=560 s1=0 p=0 cy2=560 s2=0
+variante: cy1=280 s1=100 p=280 cy2=560 s2=200
+variante: cy1=560 s1=300 p=100 cy2=280 s2=50
+variante: cy1=280 s1=50 p=400 cy2=280 s2=170
+grille:
+.###########################..
+.###########################..
+.###########################..
+.###########################..
+..............................
+..............................
+..............................
+..............................
+.......#.....#..............#.
+##############################
+##############################
+##############################
+
+canon plafond b 3,3 {cy1} {s1}
+patrouilleur garde 12,8 {p}
+canon culasse g 28,8 {cy2} {s2}

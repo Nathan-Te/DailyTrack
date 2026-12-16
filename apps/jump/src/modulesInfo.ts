@@ -11,11 +11,17 @@ import {
   stepAttempt,
   UNITS_PER_TILE,
   JUMP_THEME_NAMES,
+  JUMP_SIM_VERSION,
   MECHANIC_THEMES,
+  assemble,
+  parseLevel,
   variantExigence,
+  withSingleClock,
   variantTheme,
+  type DailyPiece,
   type JumpReplay,
   type JumpThemeName,
+  type Level,
   type ModuleEntry,
   type ModuleTag,
 } from "@cdj/jump-sim";
@@ -48,6 +54,8 @@ export const TAG_LABELS: Record<ModuleTag, string> = {
   pont: "pont",
   champignon: "champignon",
   stalactite: "stalactite",
+  canon: "canon",
+  ennemi: "ennemi",
 };
 
 /**
@@ -179,4 +187,46 @@ export function referenceTicks(id: string, variant: number, entry: ModuleEntry, 
   const s = moduleSolutions(id, variant)?.[entry];
   if (!s) return null;
   return corridor ? s.ticks + launchTicks(id, variant) : s.ticks;
+}
+
+// ——— Lot JC1 : le bac d'essai des canons (`?bac=canons`) ———
+
+/**
+ * Les onze morceaux à canons et à ennemis, **du plus simple au plus retors** : chacun dans la variante dont l'exigence mesurée (de 1 à 5) fait monter la courbe — deux à 1 (canon-sol, canon-gouttiere), deux
+ * à 2 (ennemi-pont v1, canon-ennemi-ilot), deux à 3 (ennemi-promenade, canon-barrage v1), trois à 4 (canon-pluie v1, ennemi-ilots v3, canon-couloir v3), deux à 5 (canon-fosses v3, canon-croises v3).
+ * Un test vérifie que l'exigence ne baisse jamais et que ce sont exactement les morceaux étiquetés `canon` ou `ennemi` du catalogue : un morceau de plus s'y ajoute (ou le test le dit).
+ */
+export const BAC_CANONS: readonly { id: string; variant: number }[] = [
+  { id: "canon-sol", variant: 0 },
+  { id: "canon-gouttiere", variant: 0 },
+  { id: "ennemi-pont", variant: 1 },
+  { id: "canon-ennemi-ilot", variant: 0 },
+  { id: "ennemi-promenade", variant: 0 },
+  { id: "canon-barrage", variant: 1 },
+  { id: "canon-pluie", variant: 1 },
+  { id: "ennemi-ilots", variant: 3 },
+  { id: "canon-couloir", variant: 3 },
+  { id: "canon-fosses", variant: 3 },
+  { id: "canon-croises", variant: 3 },
+];
+
+/** Les bacs d'essai connus, par nom (`?bac=`). */
+export const BACS: Readonly<Record<"canons", readonly { id: string; variant: number }[]>> = { canons: BAC_CANONS };
+
+/** Un bac assemblé : son niveau (points de passage entre les morceaux), son identifiant (clé de la mémoire) et ses morceaux (colonnes, exigence). */
+export interface BuiltBac {
+  level: Level;
+  levelId: string;
+  pieces: DailyPiece[];
+}
+
+/**
+ * Le bac `name` : les morceaux de `BACS[name]` assemblés comme ceux du niveau du jour (`assemble`, version courante de la simulation, sans voie lente) : un départ, un point de passage
+ * entre deux morceaux, l'arrivée au bout. **Une seule horloge** (`withSingleClock`, la version courante) et la phase 0 pour chaque section : les cycles partent avec le chrono, sans attendre le joueur
+ * (chaque morceau se passe à toute phase, en attendant au plus 12 s : c'est la preuve du solveur). Aucun thème : la peau est celle de `?theme=` ou du jour.
+ */
+export function buildBac(name: "canons"): BuiltBac {
+  const a = assemble(BACS[name], { simVersion: JUMP_SIM_VERSION });
+  const level = parseLevel(withSingleClock(a.ascii, a.level.sections.map(() => 0), JUMP_SIM_VERSION));
+  return { level, levelId: `bac-${name}`, pieces: a.pieces };
 }

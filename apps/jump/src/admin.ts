@@ -36,6 +36,7 @@ const CIBLES_TEXTE: Record<Cible, string> = {
   vent: "Courants d'air (forêt)",
   morceau: "Un morceau",
   galerie: "Galerie des morceaux",
+  "bac-canons": "Canons et ennemis (bac d'essai)",
   semaine: "Variété de la semaine",
   tutoriel: "Tutoriel d'arrivée",
 };

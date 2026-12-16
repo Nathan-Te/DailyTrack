@@ -5,7 +5,7 @@ export const TICK_RATE = 120;
  * Version de la simulation du saut. À incrémenter dès que la physique, un élément de niveau ou un niveau d'essai change le résultat d'un essai
  * (même règle que `SIM_VERSION` de DailyTrack) : les rediffusions d'une autre version ne sont plus rejouables.
  */
-export const JUMP_SIM_VERSION = 14;
+export const JUMP_SIM_VERSION = 15;
 
 /**
  * Lot 15 : **la version de la simulation est inscrite dans chaque niveau** (`Level.simVersion`, ligne `version 4` du bloc annexe ; absente : 3).
@@ -100,6 +100,15 @@ export const MIN_HOLD_VERSION = 13;
  * haut du puits, si. Les versions d'avant gardent exactement leur règle. Les niveaux du jour depuis le générateur g26 sont en v14.
  */
 export const CHECKPOINT_ZONE_VERSION = 14;
+/**
+ * Lot JC1 : **version 15 = version 14 + canons et patrouilleurs** (`Level.cannons`, `Level.patrollers`, annexes `canon` et `patrouilleur`, tous les thèmes). Un **canon** est un plein qui tire,
+ * à rythme fixe calé sur l'horloge de sa section (`f(t + phase)`, entière), un **boulet** en ligne droite (à l'horizontale ou à la verticale, dans les quatre sens) qui s'arrête sur le premier
+ * bloc plein et **tue au contact**. Un **patrouilleur** va et vient à vitesse fixe sur son sol (position = `f(phase)` entière : triangle entre ses deux extrémités, demi-tour au bord ou contre un
+ * mur) ; le toucher de côté ou par-dessous tue, lui **sauter dessus l'écrase** : Jumpy rebondit et le patrouilleur disparaît jusqu'à la reprise. Son état (`AttemptState.enemies`, absent sans
+ * patrouilleur) revient à vivant à la reprise, comme les blocs friables. Un niveau sans canon ni patrouilleur se joue **exactement** comme en v3 à v14 : les golden n'ont pas bougé. Les niveaux
+ * du jour depuis le générateur g27 sont en v15 ; les morceaux joués seuls restent en v3 (`MODULE_SIM_VERSION`).
+ */
+export const CANNON_VERSION = 15;
 /** Lot 32 : largeur de la zone d'un point de passage (colonnes, à partir de la colonne du fanion) : le palier standard, `PALIER_LENGTH`. */
 export const PASSAGE_ZONE_COLS = 2;
 /** Lot 32 (g26) : rangées libres au-dessus du sol d'un palier de raccord dans l'assemblage de la version 14 (un saut complet monte de 4,1 tuiles, tête comprise 4,9 ; 6 laisse de la marge) : au-dessus, du plein. */
@@ -146,9 +155,10 @@ export const JUMP_MICRO_MAX = 4;
  * 25 depuis le lot 31 (la place autour de la lame : 2 tuiles libres entre une scie mobile et la paroi d'une cheminée ; portion dure selon la pire phase ; la simulation ne change pas :
  * `JUMP_SIM_VERSION` reste 13, un niveau g24 se rejoue tel quel) ;
  * 26 depuis le lot 32 (niveaux en sim v14 : un point de passage ne se valide que sur son palier ; règle « aucun raccourci par point de passage » : le puits d'un palier est fermé à
- * `PALIER_HEADROOM_ROWS` rangées, une zone ne s'atteint que par la portion qui la précède ou par sa voie lente ; un niveau g25 se rejoue tel quel en v13).
+ * `PALIER_HEADROOM_ROWS` rangées, une zone ne s'atteint que par la portion qui la précède ou par sa voie lente ; un niveau g25 se rejoue tel quel en v13) ;
+ * 27 depuis le lot JC1 (niveaux en sim v15 : canons, boulets et patrouilleurs écrasables ; morceaux qui les utilisent, jours « à canons ou ennemis », règles du générateur ; un niveau g26 se rejoue tel quel en v14).
  */
-export const JUMP_GENERATOR_VERSION = 26;
+export const JUMP_GENERATOR_VERSION = 27;
 
 /** Unités entières par tuile : 16 px × 256 sous-pixels. Tout l'état de la simulation (positions, vitesses par tick) est en unités. */
 export const UNITS_PER_TILE = 4096;

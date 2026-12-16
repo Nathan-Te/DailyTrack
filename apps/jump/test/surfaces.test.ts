@@ -1,3 +1,4 @@
+import "./calendrier";
 import { daysFromCivil } from "@cdj/core";
 import {
   ATTEMPT_FINISHED,

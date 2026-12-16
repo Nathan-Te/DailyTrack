@@ -1,5 +1,6 @@
 import { STRIDE_TILES } from "@cdj/visuels/plateformes";
 import { blockEvents } from "./blocks";
+import { CANNON_SIGHT, CANNON_WARN, cannonQ, cannonVolume, mouth } from "./cannon";
 import { windEvents } from "./wind";
 import {
   ATTEMPT_DEAD,
@@ -7,6 +8,8 @@ import {
   ATTEMPT_READY,
   CRUMBLE_GONE,
   CRUMBLE_INTACT,
+  DEATH_BALL,
+  DEATH_ENEMY,
   DEATH_FALL,
   DEATH_LASER,
   DEATH_PRESS,
@@ -22,12 +25,17 @@ import {
   TILE_BELT_RIGHT,
   TILE_ICE,
   UNITS_PER_TILE,
+  ENEMY_ALIVE,
+  ENEMY_STOMPED,
+  enemyAt,
   groundTile,
   isResume,
   mushroomHit,
   mushroomPad,
+  sectionClock,
   stalactiteFloorRow,
   type AttemptState,
+  type CannonDir,
   type JumpMedal,
   type JumpParams,
   type Level,
@@ -55,6 +63,10 @@ import {
 //     lus sur deux états successifs (`AttemptState.stalactites`), sans état de plus. Aucune secousse de caméra (règle du lot 14), aucun n'est gardé pour les autres vies du carnage.
 //   - pont (lot 26) : `pontAllume` quand l'âge d'un pont (`AttemptState.bridges`) passe à 1 (le personnage vient de se poser sur son interrupteur : allumage, ou rallumage), lu sur deux états
 //     successifs ; position : le haut de l'interrupteur. Aucune secousse de caméra (règle du lot 14), jamais gardé pour les autres vies du carnage.
+//   - canons et patrouilleurs (lot JC1) : `canonAmorce` quand la position d'un canon dans son cycle (`cannonQ`) devient `cycle − CANNON_WARN` (le premier pas de l'avertissement), `canonTir` quand elle
+//     devient 0 (le pas où le boulet part), lus sur deux pas qui se suivent (le chrono avance de 1) ; position : la bouche. **Ils portent `vol`** (0 à 1, la distance du personnage à la bouche :
+//     `cannonVolume`) : le son ne joue que les canons proches ; un canon à plus de `CANNON_SIGHT` tuiles n'a pas d'événement. `ennemiEcrase` quand l'état d'un patrouilleur (`AttemptState.enemies`)
+//     passe de vivant à écrasé (`boost` : le saut était tenu, rebond renforcé) ; position : le haut de sa boîte. Aucune secousse de caméra (règle du lot 14), jamais gardés pour les autres vies du carnage.
 //   - blocs (lot 12) : voir `blocks.ts` — `blocApparait` / `blocDisparait` (un par section et par sens, comparaison des grilles), `blocVacille` (le
 //     groupe plein d'une section passe sous 0,25 s avant de s'éteindre), `bascule` (la parité des alternés change, ou remise à A au point de
 //     passage), `metronome` (un des quatre temps du cycle de la section courante). Aucun n'est gardé pour les autres vies du carnage.
@@ -71,7 +83,7 @@ import {
 //     met à souffler, et l'inverse ; la mort et l'arrivée ferment l'état), `rafale` (une rafale de la section courante part, position : le
 //     centre de la zone). Jamais gardés pour les autres vies du carnage.
 
-export type DeathCauseName = "pic" | "scie" | "chute" | "presse" | "stalactite" | "laser";
+export type DeathCauseName = "pic" | "scie" | "chute" | "presse" | "stalactite" | "laser" | "boulet" | "ennemi";
 
 /** D'où vient un événement : la partie (ou une lecture), le héros du carnage, une autre vie du carnage (filtrée). */
 export type EventSource = "jeu" | "heros" | "vie";
@@ -105,6 +117,11 @@ export type GameEvent =
   | (Base & { kind: "stalactiteTremble"; index: number })
   /** Lot 24 : une stalactite se brise sur un plein. `index` : dans `Level.stalactites`. Position : le point d'impact, au sol. */
   | (Base & { kind: "stalactiteCasse"; index: number })
+  /** Lot JC1 : un canon commence son avertissement / tire. `index` : dans `Level.cannons` ; `dir` : son sens ; `vol` : le volume à l'écoute (0 à 1, la distance du personnage). Position : la bouche. */
+  | (Base & { kind: "canonAmorce"; index: number; dir: CannonDir; vol: number })
+  | (Base & { kind: "canonTir"; index: number; dir: CannonDir; vol: number })
+  /** Lot JC1 : un patrouilleur est écrasé. `index` : dans `Level.patrollers` ; `boost` : le saut était tenu (rebond renforcé). Position : le haut de sa boîte. */
+  | (Base & { kind: "ennemiEcrase"; index: number; boost: boolean })
   /** Lot 26 : un pont s'allume (ou se rallume) : le personnage vient de se poser sur son interrupteur. `index` : dans `Level.bridges`. Position : le haut de l'interrupteur. */
   | (Base & { kind: "pontAllume"; index: number })
   /**
@@ -160,6 +177,9 @@ export const EVENT_KINDS: readonly GameEventKind[] = [
   "stalactiteTremble",
   "stalactiteCasse",
   "pontAllume",
+  "canonAmorce",
+  "canonTir",
+  "ennemiEcrase",
   "friableCraque",
   "friableTombe",
   "medaille",
@@ -203,7 +223,7 @@ export interface EventInputs {
 const dirOf = (bits: number) => (bits & INPUT_RIGHT ? 1 : 0) - (bits & INPUT_LEFT ? 1 : 0);
 
 const T = UNITS_PER_TILE;
-const CAUSES: Record<number, DeathCauseName> = { [DEATH_SPIKE]: "pic", [DEATH_SAW]: "scie", [DEATH_FALL]: "chute", [DEATH_PRESS]: "presse", [DEATH_STALACTITE]: "stalactite", [DEATH_LASER]: "laser" };
+const CAUSES: Record<number, DeathCauseName> = { [DEATH_SPIKE]: "pic", [DEATH_SAW]: "scie", [DEATH_FALL]: "chute", [DEATH_PRESS]: "presse", [DEATH_STALACTITE]: "stalactite", [DEATH_LASER]: "laser", [DEATH_BALL]: "boulet", [DEATH_ENEMY]: "ennemi" };
 
 export function causeName(cause: number): DeathCauseName {
   return CAUSES[cause] ?? "pic";
@@ -238,6 +258,35 @@ function bridgeEvents(level: Level, prev: Readonly<AttemptState>, cur: Readonly<
     if (cur.bridges[i] === 1 && prev.bridges?.[i] !== 1) {
       const b = level.bridges[i]!;
       out.push({ tick, source, kind: "pontAllume", index: i, x: b.switchCol + 0.5, y: b.switchRow });
+    }
+  }
+  return out;
+}
+
+/**
+ * Lot JC1 : les canons qui commencent leur avertissement ou qui tirent, et les patrouilleurs écrasés, entre deux états successifs (vide pour un niveau sans eux). Le chrono doit avoir avancé de 1
+ * (sinon : reprise, saut du chrono, rien à comparer).
+ */
+function cannonEvents(level: Level, prev: Readonly<AttemptState>, cur: Readonly<AttemptState>, tick: number, source: EventSource, player: Readonly<PlayerState>): GameEvent[] {
+  const out: GameEvent[] = [];
+  if (level.cannons.length > 0 && cur.time - prev.time === 1) {
+    for (let i = 0; i < level.cannons.length; i++) {
+      const c = level.cannons[i]!;
+      const before = cannonQ(c, sectionClock(level, prev.sections, prev.time, c.section));
+      const after = cannonQ(c, sectionClock(level, cur.sections, cur.time, c.section));
+      const kind = after === 0 && before !== 0 ? "canonTir" : after === c.cycle - CANNON_WARN && before !== after ? "canonAmorce" : null;
+      if (kind === null) continue;
+      const at = mouth(c);
+      const distance = Math.hypot(at.x - centerX(player), at.y - centerY(player));
+      if (distance > CANNON_SIGHT) continue;
+      out.push({ tick, source, kind, index: i, dir: c.dir, vol: cannonVolume(distance), x: at.x, y: at.y });
+    }
+  }
+  if (prev.enemies && cur.enemies) {
+    for (let i = 0; i < level.patrollers.length; i++) {
+      if (prev.enemies[i] !== ENEMY_ALIVE || cur.enemies[i] !== ENEMY_STOMPED) continue;
+      const b = enemyAt(level, cur.sections, cur.time, i);
+      out.push({ tick, source, kind: "ennemiEcrase", index: i, boost: player.held === 1, x: (b.x + b.w / 2) / T, y: b.y / T });
     }
   }
   return out;
@@ -303,6 +352,8 @@ export function eventsBetween(
   }
   out.push(...stalactiteEvents(level, prev, cur, tick, source));
   out.push(...bridgeEvents(level, prev, cur, tick, source));
+  // Lot JC1 : canons (amorce, tir) et patrouilleurs écrasés (rien pour un niveau sans eux).
+  if (level.cannons.length > 0 || level.patrollers.length > 0) out.push(...cannonEvents(level, prev, cur, tick, source, c));
   if (p.ground === 0 && c.ground === 1) {
     const fall = Math.max(0, p.vy);
     const intensity = Math.min(1, params.fallSpeed > 0 ? fall / params.fallSpeed : 0);

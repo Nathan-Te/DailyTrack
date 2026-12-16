@@ -1,3 +1,4 @@
+import "./calendrier";
 import { Rng, parseDay } from "@cdj/core";
 import { describe, expect, it } from "vitest";
 import {

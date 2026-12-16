@@ -9,7 +9,7 @@ import { fromBase64Url, pushVarint, toBase64Url } from "@cdj/core";
 import { JUMP_MIN_HOLD, MODULE_ENTRIES, PALIER_LENGTH, SECTION_CLOCK_VERSION, UNITS_PER_TILE, type ModuleEntry } from "./constants";
 import { legacyCatalog } from "./legacyRegistry";
 import { JUMP_THEME_NAMES, MECHANIC_THEMES, type JumpThemeName } from "./themes";
-import { LevelError, MAX_SAW_CYCLE, TILE_EMPTY, TILE_SOLID, isSolidTile, parseLevel, laserBarBox, laserBox, platformPos, pressBox, sawCenter, type Level } from "./level";
+import { LevelError, MAX_SAW_CYCLE, TILE_EMPTY, TILE_SOLID, cannonLane, enemyBox, isSolidTile, parseLevel, laserBarBox, laserBox, platformPos, pressBox, sawCenter, type Level } from "./level";
 
 // Les morceaux (lot 4) : des portions de niveau écrites en texte qui **portent leur solution**, matière première du niveau du jour (lot 5).
 // La source est un fichier texte par morceau (`packages/jump-sim/modules/<id>.txt`) ; le solveur hors ligne (`npm run solve:modules -w
@@ -62,6 +62,12 @@ import { LevelError, MAX_SAW_CYCLE, TILE_EMPTY, TILE_SOLID, isSolidTile, parseLe
 //                                                 (lot 26) un pont à interrupteur (syntaxe de `level.ts`) : l'interrupteur `c,r` (un `#` de la grille) puis les tuiles du pont
 //                                                 dans l'ordre où il s'éteint (`c,r`, `c0-c1,r`, `c,r0-r1`), en coordonnées du gabarit (première copie d'une plage répétée, ou
 //                                                 dernière avec une apostrophe) ; pas de section (hors horloge), `{param}` permis
+//   canon <id> <g|d|h|b> <c,r> <cycle> <décalage>
+//                                                 (lot JC1) un canon (syntaxe de `level.ts`) : sa tuile (un `#` de la grille) en coordonnées du gabarit (première copie d'une
+//                                                 plage répétée, ou dernière avec une apostrophe) ; section implicite, `{param}` permis ; au niveau du jour l'identifiant prend le nom du morceau
+//   patrouilleur <id> <c,r> <décalage>
+//                                                 (lot JC1) un patrouilleur (syntaxe de `level.ts`) : la tuile vide où il se tient (sol plein dessous) en coordonnées du gabarit ;
+//                                                 son aller-retour se lit dans la grille ; section implicite, `{param}` permis ; au niveau du jour l'identifiant prend le nom du morceau
 //   zone <mutateur> …                             et les zones de mutation (ci-dessous)
 //
 // **Mutateurs (lot 7).** Une transformation déclarative du **gabarit** (avant le déroulé des plages répétées : une zone posée sur une plage
@@ -123,7 +129,7 @@ import { LevelError, MAX_SAW_CYCLE, TILE_EMPTY, TILE_SOLID, isSolidTile, parseLe
 // L'entrée *élan* d'un morceau seul part du même départ, au sol, à pleine vitesse (drapeau « élan » de la rediffusion) : elle court jusqu'au
 // bord du palier (`entryTick` pas, droite tenue) puis joue.
 
-export const MODULE_TAGS = ["mural", "precision", "vertical", "scie", "friable", "ressort", "respiration", "tapis", "glace", "clignotant", "alterne", "vent", "plateforme", "presse", "champignon", "stalactite", "laser", "pont"] as const;
+export const MODULE_TAGS = ["mural", "precision", "vertical", "scie", "friable", "ressort", "respiration", "tapis", "glace", "clignotant", "alterne", "vent", "plateforme", "presse", "champignon", "stalactite", "laser", "pont", "canon", "ennemi"] as const;
 /** Les mutateurs (lot 7 ; `surface` : lot 11 ; `clignotant` et `alterne` : lot 12 ; `vent` : lot 13 ; lot 19, silhouette : `hausse`, `ecart`, `decale`, `echange`). */
 export const MUTATORS = ["plafond", "fosse", "sol-friable", "patrouille", "garde", "ressort", "denivele", "surface", "clignotant", "alterne", "vent", "hausse", "ecart", "decale", "echange"] as const;
 export type MutatorName = (typeof MUTATORS)[number];
@@ -400,6 +406,9 @@ export function parseModule(text: string): ModuleDef {
   if (tags.includes("laser") !== annex.some((l) => l.startsWith("laser ") || l.startsWith("barre "))) throw new ModuleError(where("l'étiquette « laser » et une ligne « laser » ou « barre » du bloc annexe vont ensemble"));
   // Lot 26 : de même pour les ponts à interrupteur (une ligne « pont » du bloc annexe).
   if (tags.includes("pont") !== annex.some((l) => l.startsWith("pont "))) throw new ModuleError(where("l'étiquette « pont » et une ligne « pont » du bloc annexe vont ensemble"));
+  // Lot JC1 : de même pour les canons (une ligne « canon ») et les patrouilleurs (une ligne « patrouilleur », étiquette « ennemi »).
+  if (tags.includes("canon") !== annex.some((l) => l.startsWith("canon "))) throw new ModuleError(where("l'étiquette « canon » et une ligne « canon » du bloc annexe vont ensemble"));
+  if (tags.includes("ennemi") !== annex.some((l) => l.startsWith("patrouilleur "))) throw new ModuleError(where("l'étiquette « ennemi » et une ligne « patrouilleur » du bloc annexe vont ensemble"));
   if (grid.length === 0) throw new ModuleError(where("grille vide"));
   // Lot 23 : l'étiquette `champignon` et des champignons dans la grille vont ensemble.
   if (tags.includes("champignon") !== grid.some((row) => /[mw()]/.test(row))) throw new ModuleError(where("l'étiquette « champignon » et des champignons « m w ( ) » dans la grille vont ensemble"));
@@ -986,7 +995,25 @@ export function buildModuleDef(def: ModuleDef, variant: number, options: BuildOp
       );
       continue;
     }
-    if (words[0] !== "scie") throw new ModuleError(where(`bloc annexe : seules les scies, « clignote », « vent », « plateforme », « presse », « stalactite », « laser », « barre » et « pont » sont permis (« ${words[0]} »)`));
+    if (words[0] === "canon" || words[0] === "patrouilleur") {
+      // Lot JC1 : un canon (`canon <id> <sens> <c,r> <cycle> <décalage>` : sa tuile, 4e mot) ou un patrouilleur (`patrouilleur <id> <c,r> <décalage>` : sa tuile, 3e mot) : le point traduit
+      // comme ceux d'une scie (première copie d'une plage répétée, ou dernière avec une apostrophe).
+      const at = words[0] === "canon" ? 3 : 2;
+      annex.push(
+        words
+          .map((w, k) => {
+            const m = k === at ? /^(\d+)('?),(\d+)('?)$/.exec(w) : null;
+            if (!m) return w;
+            const col = (m[2] ? cols.last : cols.first)[Number(m[1])];
+            const row = (m[4] ? rows.last : rows.first)[Number(m[3])];
+            if (col === undefined || row === undefined || col < 0 || row < 0) throw new ModuleError(where(`point ${w} hors de la grille ou retiré par la variante`));
+            return `${col + lead},${row}`;
+          })
+          .join(" "),
+      );
+      continue;
+    }
+    if (words[0] !== "scie") throw new ModuleError(where(`bloc annexe : seules les scies, « clignote », « vent », « plateforme », « presse », « stalactite », « laser », « barre », « pont », « canon » et « patrouilleur » sont permis (« ${words[0]} »)`));
     annex.push(
       words
         .map((w, k) => {
@@ -1095,6 +1122,18 @@ export function palierProblems(m: BuiltModule): string[] {
       for (let t = 0; t < b.cycle; t++) {
         if (boxesOverlap(box, laserBarBox(b, t))) {
           out.push(`palier d'${name} : la barre ${b.id} y passe`);
+          break;
+        }
+      }
+    }
+    // Lot JC1 : ni la ligne de tir d'un canon (le palier n'est jamais dans la course d'un boulet) ni un patrouilleur, à aucun pas de son aller-retour.
+    for (const c of L.cannons) {
+      if (boxesOverlap(box, cannonLane(c))) out.push(`palier d'${name} : le canon ${c.id} y tire`);
+    }
+    for (const e of L.patrollers) {
+      for (let t = 0; t < e.cycle; t++) {
+        if (boxesOverlap(box, enemyBox(e, t))) {
+          out.push(`palier d'${name} : le patrouilleur ${e.id} y passe`);
           break;
         }
       }
@@ -1493,7 +1532,7 @@ export function restUsable(def: Pick<ModuleDef, "tags" | "theme" | "mutations" |
   if (variantExigence(sol) > MAX_REST_EXIGENCE) return false;
   // Au moins trois sauts à faire : sur les appuis de la solution pour les sols dynamiques (nuit, néon, plateforme, variante mutée) et les morceaux à stalactites ou à ponts (leurs tests le comptaient déjà) ; pour les autres,
   // sur les plats (`tools/plats.ts`, la grille seule).
-  const dynamic = def.theme === "nuit" || def.theme === "neon" || def.tags.includes("plateforme") || def.tags.includes("stalactite") || def.tags.includes("pont") || (def.mutations[variant] ?? []).some((m) => m.name === "clignotant" || m.name === "alterne");
+  const dynamic = def.theme === "nuit" || def.theme === "neon" || def.tags.includes("plateforme") || def.tags.includes("stalactite") || def.tags.includes("pont") || def.tags.includes("canon") || def.tags.includes("ennemi") || (def.mutations[variant] ?? []).some((m) => m.name === "clignotant" || m.name === "alterne");
   if (!dynamic) return true;
   return pressCount(sol.arret!.code) >= 3 && pressCount(sol.elan!.code) >= 3;
 }

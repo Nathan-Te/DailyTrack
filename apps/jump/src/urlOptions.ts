@@ -28,6 +28,12 @@ export const URL_OPTIONS: readonly UrlOption[] = [
     values: SCENARIOS,
   },
   {
+    name: "bac",
+    description:
+      "Lot JC1 : `?bac=canons` enchaîne les onze morceaux à canons et à ennemis (étiquettes `canon` et `ennemi`), du plus simple au plus retors (exigences mesurées de 1 à 5), jouable de bout en bout avec ses points de passage : de quoi essayer les boulets (avertissement, tir, vol), les patrouilleurs (sens de marche, écrasement) et leurs peaux dans chaque thème (`&theme=usine`, `glace`, `nuit`, `neon`, `foret`). Ni classement ni niveau du jour : aucun temps n'est envoyé. Avec `debug` : `__jump.bac`, `__jump.cannons`.",
+    values: ["canons"],
+  },
+  {
     name: "tutoriel",
     description:
       "Lot JCG4 : le tutoriel d'arrivée : un petit niveau fixe (des morceaux du catalogue), une consigne à la fois, validée par le geste ; jamais classé, envoyé ni enregistré. « Passer le tutoriel » : un bouton, la touche K, le bouton B. Au lancement (option `tutorielAuLancement` du build CrazyGames, ou premier passage d'un joueur qui n'a encore joué à aucun niveau), il s'ouvre de lui-même tant qu'il n'a pas été fait : `?tutoriel`.",
@@ -206,6 +212,8 @@ export const URL_OPTIONS: readonly UrlOption[] = [
 export interface UrlChoices {
   /** Un niveau écrit à la main (`?scenario=`), ou null : le niveau du jour. */
   scenario: Scenario | null;
+  /** Lot JC1 : le bac d'essai à ouvrir (`?bac=canons`), null sinon. */
+  bac: "canons" | null;
   /** Lot JCG4 : le tutoriel d'arrivée (`?tutoriel`, ou ouvert au lancement : `readUrlOptions(…, true)`) ; il remplace le niveau du jour. */
   tutoriel: boolean;
   /** Lot JCG6 : le niveau de campagne joué (`?campagne=2-4` : monde 1 à 5, niveau 1 à 8), ou `null`. Il remplace le niveau du jour. */
@@ -214,7 +222,7 @@ export interface UrlChoices {
   campagneOuverte: boolean;
   /** Lot JCG6 : `?debug&ouverte` : tous les niveaux de la campagne sont ouverts. */
   toutOuvert: boolean;
-  /** Le niveau du jour (lot 5) : ni `scenario`, ni morceau, ni galerie, ni tutoriel, ni niveau de campagne. */
+  /** Le niveau du jour (lot 5) : ni `scenario`, ni morceau, ni galerie, ni tutoriel, ni niveau de campagne, ni bac. */
   daily: boolean;
   /** `?seed=AAAA-MM-JJ` lu (numéro de jour), null s'il est absent ou illisible. */
   seed: number | null;
@@ -296,11 +304,14 @@ export function readUrlOptions(search: string, restricted = false, tutorielAuLan
   const semaine = restricted || tutoriel || campagne ? null : parseDay(params.get("semaine") ?? "");
   const gallery = !tutoriel && !campagne && semaine === null && (params.has("modules") || (params.has("module") && mod === null));
   const chosen = scenario === null || campagne ? null : (SCENARIOS as readonly string[]).includes(scenario) ? (scenario as Scenario) : "essai";
-  const daily = !tutoriel && !campagne && chosen === null && mod === null && !gallery && semaine === null;
+  // Lot JC1 : le bac d'essai des canons ; un tutoriel, une campagne, un scénario, un morceau, la galerie ou l'outil de la variété, s'ils sont demandés, l'emportent.
+  const bac = params.get("bac") === "canons" && !tutoriel && !campagne && chosen === null && mod === null && !gallery && semaine === null ? "canons" : null;
+  const daily = !tutoriel && !campagne && chosen === null && mod === null && !gallery && semaine === null && bac === null;
   const g = params.get("ghost");
   const ghost = g === "off" || g === "best" || g === "first" ? g : null;
   return {
     scenario: tutoriel ? null : chosen,
+    bac,
     tutoriel,
     campagne,
     campagneOuverte: !tutoriel && !campagne && params.has("campagne"),

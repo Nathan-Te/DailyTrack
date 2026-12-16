@@ -709,6 +709,7 @@
               "apps/jump/src/slowRoute.ts",
               "apps/jump/src/wind.ts",
               "apps/jump/src/windSafety.ts",
+              "apps/jump/src/cannon*.ts",
               "apps/jump/src/carnage*.ts",
               "apps/jump/src/feel.ts",
               "apps/jump/src/audio*.ts"
@@ -807,6 +808,10 @@
             "jump-jour",
             "jump-classement",
             "jump-sim"
+          ],
+          "canons.spec.ts": [
+            "jump-sim",
+            "jump-rendu"
           ],
           "carnage-lisible.spec.ts": [
             "jump-rendu"

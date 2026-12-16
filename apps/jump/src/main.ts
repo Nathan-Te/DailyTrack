@@ -49,6 +49,10 @@ import {
   pressBoxes,
   laserBarAt,
   laserBox,
+  ballBoxes,
+  cannonBallAges,
+  enemyAt,
+  ENEMY_ALIVE,
   sectionClock,
   windActive,
   windPhase,
@@ -95,6 +99,8 @@ import type { PlatformStats } from "./platformArt";
 import type { MushroomStats } from "./mushroomArt";
 import type { StalactiteStats } from "./stalactiteArt";
 import type { LaserStats } from "./laserArt";
+import type { CannonStats } from "./course-canons";
+import { cannonLook } from "./cannon";
 import type { BridgeStats } from "./bridgeArt";
 import type { PressStats } from "./pressArt";
 import { laserBarLook, laserLook, pressLook } from "./announce";
@@ -302,6 +308,26 @@ export interface MushroomsDebug extends Partial<MushroomStats> {
 }
 
 /**
+ * Lot JC1 : `__jump.cannons` — ce que le dessin a posé (avertissement, éclair, recul, lueur, boulets dessinés, patrouilleurs : position, sens, aplatissement) et ce que la simulation sait : les
+ * positions de la phase de chaque canon, les âges des boulets en vol, les boîtes des boulets et des patrouilleurs, l'état écrasé / vivant.
+ */
+export interface CannonsDebug extends Partial<CannonStats> {
+  /** Nombre de canons et de patrouilleurs, et la liste des canons (identifiant, sens, tuile, cycle, section). */
+  count: number;
+  enemyCount: number;
+  list: { id: string; dir: string; col: number; row: number; cycle: number; section: number }[];
+  /** Par canon : la phase de sa section, sa position dans le cycle (0 : le pas du tir), l'avertissement de la simulation (0 à 1) et les âges des boulets en vol. */
+  phases: number[];
+  qs: number[];
+  simWarn: number[];
+  simAges: number[][];
+  /** Les boîtes mortelles des boulets en vol (unités) et celles des patrouilleurs (vivants ou non : `simEnemyAlive`). */
+  simBalls: { x: number; y: number; w: number; h: number }[];
+  simEnemies: { x: number; y: number; w: number; h: number }[];
+  simEnemyAlive: boolean[];
+}
+
+/**
  * Lot 25 : `__jump.lasers` — ce que le dessin a posé (rayon allumé, annonce, opacités, barres : position, vitesse, lueur) et ce que la simulation sait : les rayons fixes (boîte mortelle,
  * allumés ou non, annonce) et les barres (boîte mortelle) à l'état courant.
  */
@@ -365,6 +391,10 @@ export interface JumpDebug {
   readonly stalactites: StalactitesDebug | null;
   /** Lot 25 : les lasers (null : le niveau n'en a pas). */
   readonly lasers: LasersDebug | null;
+  /** Lot JC1 : les canons, les boulets et les patrouilleurs (null : le niveau n'en a pas). */
+  readonly cannons: CannonsDebug | null;
+  /** Lot JC1 : `?bac=canons` : les morceaux enchaînés (null hors du bac). */
+  readonly bac: { id: string; pieces: { id: string; variant: number; col0: number; col1: number }[] } | null;
   /** Lot 26 : les ponts à interrupteur (null : le niveau n'en a pas). */
   readonly bridges: BridgesDebug | null;
   /** Lot 13 : les courants d'air (null : le niveau n'en a pas). */
@@ -978,7 +1008,9 @@ const modApi = mod ? await import("./modulesInfo") : null;
 // Lot 21 : les joueurs fictifs du carnage de démonstration d'un jour (qui reprennent bien après une mort) demandent le catalogue : chargés à la demande, avec `?carnage=demo` seulement.
 const demoApi = options.carnageDemo && choice ? await import("./demoFictifs") : null;
 const built = mod && modApi ? modApi.buildModule(mod.id, mod.variant, { lancement: mod.entry === "elan" && !mod.solution ? modApi.LAUNCH_TILES : 0 }) : null;
-const level = built ? built.level : campagneNiveau ? campagneNiveau.niveau.level : tutorielMod ? tutorielMod.tutorielLevel() : daily ? daily.level : LEVELS[options.scenario ?? "essai"];
+// Lot JC1 : `?bac=canons` enchaîne les morceaux à canons et à ennemis (du plus simple au plus retors), points de passage compris : le catalogue n'est chargé que pour lui.
+const bac = options.bac ? (await import("./modulesInfo")).buildBac(options.bac) : null;
+const level = built ? built.level : bac ? bac.level : campagneNiveau ? campagneNiveau.niveau.level : tutorielMod ? tutorielMod.tutorielLevel() : daily ? daily.level : LEVELS[options.scenario ?? "essai"];
 const reference = mod && modApi ? modApi.referenceTicks(mod.id, mod.variant, mod.entry, mod.entry === "elan" && !mod.solution) : null;
 const nextId = mod && modApi ? modApi.nextModule(mod.id) : null;
 const nextHref = mod && modApi && nextId ? moduleHref({ id: nextId, variant: 0, entry: mod.entry, theme: modApi.moduleTheme(nextId, 0) ?? undefined }, options) : null;
@@ -1017,7 +1049,7 @@ if (options.sprint) Object.assign(params, SPRINT_TRIAL_PARAMS);
 
 // ——— Mémoire du jour (lot 3) : par niveau, purgée au changement de jour ou de niveau ———
 // Un morceau : `module:<id>:<variante>` (lot 4), rangé à part selon l'entrée (le niveau à couloir n'est pas le même).
-const levelId: string = built ? built.levelId : campagneNiveau ? campagneNiveau.niveau.id : tutorielMod ? tutorielMod.TUTORIEL_ID : daily ? daily.id : (options.scenario ?? "essai");
+const levelId: string = built ? built.levelId : bac ? bac.levelId : campagneNiveau ? campagneNiveau.niveau.id : tutorielMod ? tutorielMod.TUTORIEL_ID : daily ? daily.id : (options.scenario ?? "essai");
 const memory = new DayMemory({ store: tutorielMod || campagneNiveau ? null : store, level, levelId, key: mod ? `${levelId}:${mod.entry}` : levelId, today: () => formatDay(gameDay()) });
 // ——— Lot P2 (plateforme) : le fantôme du premier de ce jour (niveau du jour ou archive ; jamais un essai de thème forcé ni un jour à venir),
 // lu sur le serveur (ou la démonstration) et **vérifié par le rejeu du jeu** (`checkFirstGhost` : une autre version est ignorée). Sans réseau :
@@ -1135,11 +1167,13 @@ try {
   // i18n-ok: étiquettes de débogage (`?debug`) dessinées sur le niveau : outil interne, pas un texte d'interface
   // Lot 15 : à une seule horloge, la phase de la section et sa période (pas), calculées sur la référence.
   const clockLabel = (k: number) => (singleClock(level) && sectionPeriod(level, k) > 0 ? ` · phase ${level.sections[k]!.phase} / ${sectionPeriod(level, k)}` : "");
-  const pieces = options.pieces && daily ? daily.pieces.map((p, k) => ({ col0: p.col0, col1: p.col1, row: p.entryRow, label: `${p.id} v${p.variant} · ${"●".repeat(p.exigence)}${"○".repeat(5 - p.exigence)} ${p.exigence}/5${clockLabel(k)}` })) : undefined; // i18n-ok: outil ?debug (limites des morceaux et horloge)
+  const pieces = options.pieces && (daily || bac) ? (daily ?? bac!).pieces.map((p, k) => ({ col0: p.col0, col1: p.col1, row: p.entryRow, label: `${p.id} v${p.variant} · ${"●".repeat(p.exigence)}${"○".repeat(5 - p.exigence)} ${p.exigence}/5${clockLabel(k)}` })) : undefined; // i18n-ok: outil ?debug (limites des morceaux et horloge)
   // Lot 16 : le repère d'entrée des voies lentes (toujours) ; avec `?debug`, leurs deux trajets et leurs temps.
   const slowRoutes = daily ? daily.slowRoutes : campagneNiveau ? campagneNiveau.niveau.slowRoutes : tutorielMod ? tutorielMod.TUTORIEL_DONNEES.voiesLentes : undefined; // lot JCG4 : le tutoriel a la sienne (le repère d'entrée)
   const slowDebug = options.pieces && daily && daily.replay ? slowDebugPaths({ level: daily.level, replay: daily.replay, slowRoutes: daily.slowRoutes, pieces: daily.pieces }) : undefined; // lot R9 : sans preuve (fichier publié), pas de trajets de débogage
-  scene = createScene(document.body, level, theme, { hitbox: options.hitbox, burst, pieces, levelId, detail: sceneDetail(levels), slowRoutes, slowDebug });
+  // Lot JC1 : le dessin des canons et des ennemis n'est chargé que pour un niveau qui en a (`course-` : à la demande, hors de la mesure du premier chargement).
+  const cannonArt = level.cannons.length > 0 || level.patrollers.length > 0 ? (await import("./course-canons")).createCannonArt : undefined;
+  scene = createScene(document.body, level, theme, { hitbox: options.hitbox, burst, pieces, levelId, detail: sceneDetail(levels), slowRoutes, slowDebug, cannonArt });
   scene.animate = levels.animate;
   scene.windParticles = levels.particles;
 } catch {
@@ -1784,6 +1818,8 @@ function dispatch(events: readonly GameEvent[]): void {
     }
     // Lot 23 : un champignon rebondit : il s'écrase (les autres vies du carnage ne passent pas ici : seuls la mort et l'arrivée de ces vies sont gardées).
     if (e.kind === "champignon" && e.source !== "vie") scene?.bounceMushroom(e.index, e.boost);
+    // Lot JC1 : un patrouilleur est écrasé : il s'aplatit puis disparaît jusqu'à la reprise (les autres vies du carnage ne passent pas ici).
+    if (e.kind === "ennemiEcrase" && e.source !== "vie") scene?.stompEnemy(e.index);
     // Lot 12 : un éclat bref sur les blocs alternés à chaque bascule (le rendu ne le joue pas sans mouvement).
     if (e.kind === "bascule" && e.source !== "vie") scene?.flashBlocks(e.reset ? 1 : 0.8);
     if (e.kind === "derapage") {
@@ -2845,6 +2881,29 @@ const info: JumpDebug = {
       barPhases,
       simBarSpeeds: level.laserBars.map((b, i) => laserBarLook(b, barPhases[i]!).speed),
     };
+  },
+  /** Lot JC1 : les canons, boulets et patrouilleurs (null sans eux) : ce que le dessin a posé, et l'état de la simulation. */
+  get cannons() {
+    if (level.cannons.length === 0 && level.patrollers.length === 0) return null;
+    const state = session.state;
+    const phases = level.cannons.map((c) => sectionClock(level, state.sections, state.time, c.section));
+    return {
+      ...(scene?.cannons ?? {}),
+      count: level.cannons.length,
+      enemyCount: level.patrollers.length,
+      list: level.cannons.map((c) => ({ id: c.id, dir: c.dir, col: c.col, row: c.row, cycle: c.cycle, section: c.section })),
+      phases,
+      qs: level.cannons.map((c, i) => cannonLook(c, phases[i]!).q),
+      simWarn: level.cannons.map((c, i) => cannonLook(c, phases[i]!).warn),
+      simAges: level.cannons.map((_, i) => cannonBallAges(level, state.sections, state.time, i)),
+      simBalls: ballBoxes(level, state),
+      simEnemies: level.patrollers.map((_, i) => enemyAt(level, state.sections, state.time, i)),
+      simEnemyAlive: level.patrollers.map((_, i) => !state.enemies || state.enemies[i] === ENEMY_ALIVE),
+    };
+  },
+  /** Lot JC1 : `?bac=canons` : les morceaux enchaînés. */
+  get bac() {
+    return bac ? { id: bac.levelId, pieces: bac.pieces.map((p) => ({ id: p.id, variant: p.variant, col0: p.col0, col1: p.col1 })) } : null;
   },
   /** Lot 26 : les ponts à interrupteur (null sans eux) : ce que le dessin a posé, et l'état de la simulation. */
   get bridges() {

@@ -1,0 +1,25 @@
+id: canon-gouttiere
+intention: Traverser un couloir dont le plafond lâche un boulet à intervalle fixe, annoncé par un éclat : une seule borne à sauter, juste sous le canon, il suffit de garder le rythme.
+etiquettes: canon
+famille: canon-gouttiere
+format: 3
+paliers: 9 9
+variante: cy=300 s=0
+variante: cy=300 s=150
+variante: cy=240 s=60
+variante: cy=270 s=80
+grille:
+.#################..
+.#################..
+.#################..
+....................
+....................
+....................
+....................
+....................
+....#.....#....#....
+####################
+####################
+####################
+
+canon gouttiere b 10,2 {cy} {s}

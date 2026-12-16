@@ -1,3 +1,4 @@
+import "./calendrier";
 import { describe, expect, it } from "vitest";
 import { daysFromCivil } from "@cdj/core";
 import { dailyLevel, demoAttempts, lifeReplay, replayAttempt, type JumpReplay } from "@cdj/jump-sim";

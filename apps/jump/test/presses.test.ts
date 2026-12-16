@@ -1,3 +1,4 @@
+import "./calendrier";
 import { DEFAULT_JUMP_PARAMS, INPUT_RIGHT, TICK_RATE, UNITS_PER_TILE, dailyLevel, initialAttempt, parseLevel, pressAt, pressPart, stepAttempt, buildModule, MODULE_TAGS, type AttemptState } from "@cdj/jump-sim";
 import { Group, Mesh, MeshBasicMaterial } from "three";
 import { parseDay } from "@cdj/core";

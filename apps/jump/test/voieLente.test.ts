@@ -1,3 +1,4 @@
+import "./calendrier";
 import { describe, expect, it } from "vitest";
 import { parseDay } from "@cdj/core";
 import { dailyLevel, type DailyLevel } from "@cdj/jump-sim";

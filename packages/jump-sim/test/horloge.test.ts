@@ -1,3 +1,4 @@
+import "./calendrier";
 import "./legacy";
 import { legacyCatalog } from "../src/legacyRegistry";
 import { readFileSync, writeFileSync } from "node:fs";
@@ -26,6 +27,11 @@ import {
   ALT_KEPT_VERSION,
   MIN_HOLD_VERSION,
   CHECKPOINT_ZONE_VERSION,
+  CHECKPOINT_ZONE_GENERATOR,
+  CANNON_VERSION,
+  JUMP_SIM_VERSION,
+  calendrierDuCodePartout,
+  generatorOfSim,
   LAME_GENERATOR,
   THEME_BAG_GENERATOR,
   INPUT_RESPAWN,
@@ -116,7 +122,7 @@ describe("lot 15 — lecture d'un niveau v4 (bloc annexe)", () => {
 
   it("une phase n'existe qu'en version 4 ; une version inconnue est refusée", () => {
     expect(() => parseLevel(V4_ASCII.replace("version 4\n", ""))).toThrow(LevelError);
-    expect(() => parseLevel(V4_ASCII.replace("version 4", "version 15"))).toThrow(/version/);
+    expect(() => parseLevel(V4_ASCII.replace("version 4", "version 16"))).toThrow(/version/);
     expect(() => parseLevel(V4_ASCII.replace("version 4", "version 2"))).toThrow(/version/);
     expect(() => parseLevel(V4_ASCII.replace("version 4", "version 4\nversion 4"))).toThrow(/déjà/);
   });
@@ -182,6 +188,12 @@ describe("lot 15 — une seule horloge (v4)", () => {
   });
 });
 
+// Lot JC1 : depuis la bascule vers g27, un jour ne se génère qu'avec le générateur du code ; chaque référence (v14 = g26, v15 = g27) pose le calendrier de son générateur avant de générer.
+const dl = (day: number, theme: Parameters<typeof dailyLevel>[1], version?: number): DailyLevel => {
+  calendrierDuCodePartout(generatorOfSim(version ?? JUMP_SIM_VERSION));
+  return dailyLevel(day, theme, version);
+};
+
 // ——— Le niveau du jour (générateur g10) ———
 
 /** Les jours régénérés par le lot : de J+2 (la PR date du 21/10/2026) sur deux semaines. */
@@ -199,14 +211,15 @@ const GENERATORS = [
   { version: RESTART_VERSION, generator: RESTART_GENERATOR },
   { version: ALT_KEPT_VERSION, generator: THEME_BAG_GENERATOR },
   { version: MIN_HOLD_VERSION, generator: LAME_GENERATOR },
-  { version: CHECKPOINT_ZONE_VERSION, generator: JUMP_GENERATOR_VERSION },
+  { version: CHECKPOINT_ZONE_VERSION, generator: CHECKPOINT_ZONE_GENERATOR },
+  { version: CANNON_VERSION, generator: JUMP_GENERATOR_VERSION },
 ] as const;
 
 /** Les jours régénérés du générateur en vigueur (g24, version 13). */
-const REGENERATED: DailyLevel[] = Array.from({ length: 14 }, (_, k) => dailyLevel(FIRST_REGENERATED + k));
+const REGENERATED: DailyLevel[] = Array.from({ length: 14 }, (_, k) => dl(FIRST_REGENERATED + k, null));
 
 for (const { version, generator } of GENERATORS) {
-  const DAYS_OF: DailyLevel[] = Array.from({ length: 14 }, (_, k) => dailyLevel(FIRST_REGENERATED + k, null, version));
+  const DAYS_OF: DailyLevel[] = Array.from({ length: 14 }, (_, k) => dl(FIRST_REGENERATED + k, null, version));
 
   describe(`lot 15 — les jours régénérés (g${generator}, une seule horloge, sim v${version})`, () => {
     it(`sont des niveaux v${version} du générateur g${generator}, sans problème (règles, points de reprise sûrs à toute phase)`, () => {
@@ -346,12 +359,14 @@ const GOLDEN_FILES = {
   [ALT_KEPT_VERSION]: join(import.meta.dirname, "fixtures/replay-golden-v12.json"),
   [MIN_HOLD_VERSION]: join(import.meta.dirname, "fixtures/replay-golden-v13.json"),
   [CHECKPOINT_ZONE_VERSION]: join(import.meta.dirname, "fixtures/replay-golden-v14.json"),
+  [CANNON_VERSION]: join(import.meta.dirname, "fixtures/replay-golden-v15.json"),
 } as const;
 // Lot 18 (g13) : le 25/10 n'a plus de mort avant le premier point de passage parmi les 24 essais fictifs (la couverture « reprise au départ » du test
 // manquerait) ; le 31/10, une nuit aussi, en a 28. La couverture exigée ci-dessous ne change pas. Lot 19 (g14) : le 31/10 n'en a plus aucune ; le 09/11,
 // une nuit (46 blocs clignotants, 8 scies), en a 21 (mesuré sur les jours g14 du 27/10 au 19/11). Lot 20 : la journée de référence v5 est le 08/11 (une forêt à 2 plateformes : 63 reprises au départ, 40 sur un point parmi les essais fictifs).
 // Lot 22 : la journée de référence v6 est le 03/12 (une usine à deux presses, `presse-ilot` : des morts avant le premier point et sur un point parmi les 24 essais fictifs ; les 06/11 et 23/11 n'avaient pas de reprise au départ).
 // Lot 24 : la journée de référence v8 est le 08/12 (une glace à trois morceaux à stalactites, `stalactite-allee`, `stalactite-decroche` et `stalactite-sentier` : 21 reprises au départ, 48 sur un point et 7 morts par stalactite parmi les 24 essais fictifs). La v7 (g17, 28/11) est intacte.
+// Lot JC1 : la journée de référence v15 est le 19/12/2026 (un néon, g27 : `ennemi-ilots` et `canon-ennemi-ilot`, des patrouilleurs et un boulet qui tombe sur un enclos ; 5 essais fictifs clos par une mort avant le premier point, des reprises sur un point et en B). La v14 (g26, 13/12) est intacte.
 // Lot 32 : la journée de référence v14 est le 13/12 (un néon, g26 : des essais clos par une mort avant le premier point, des reprises sur un point et en B, une reprise volontaire ; les 06/12, 09/12 et 19/12 n’avaient plus d’essai clos par une mort avec la nouvelle composition).
 // Lot 31 : la journée de référence v13 est le 06/12 (un néon, g25 : 2 essais fictifs clos par une mort avant le premier point, des reprises sur un point et en B ; les 13/12 et 23/12 n’en ont plus avec la nouvelle composition).
 // Lot 30 : la journée de référence v13 était le 13/12 (un néon ; les 06/12 et 19/12 n’avaient plus d’essai fictif clos par une mort avant le premier point avec les solutions re-résolues).
@@ -360,7 +375,7 @@ const GOLDEN_FILES = {
 // Lot 26 : la journée de référence v10 est le 17/12 (une nuit à deux morceaux à ponts et clignotants : `pont-clignotant-escalier` et `pont-clignotant-relais`).
 // Lot 25 : la journée de référence v9 est le 14/11 (un néon à trois morceaux à lasers : `laser-alterne-portes` et ses portails sur des blocs alternés, `laser-barre-sol` et `laser-balayage`, deux barres coulissantes).
 // Lot 23 : la journée de référence v7 est le 28/11 (une forêt à champignons de sol et de mur, un courant d'air et un puits en zigzag : 19 reprises au départ et 10 sur un point parmi les 24 essais fictifs). La v6 (g16, 03/12) est intacte.
-const GOLDEN_DAYS = { [SINGLE_CLOCK_VERSION]: parseDay("2026-11-09")!, [PLATFORM_VERSION]: parseDay("2026-11-08")!, [PRESS_VERSION]: parseDay("2026-12-03")!, [MUSHROOM_VERSION]: parseDay("2026-11-28")!, [STALACTITE_VERSION]: parseDay("2026-12-08")!, [LASER_VERSION]: parseDay("2026-11-14")!, [BRIDGE_VERSION]: parseDay("2026-12-17")!, [RESTART_VERSION]: parseDay("2026-12-19")!, [ALT_KEPT_VERSION]: parseDay("2026-12-19")!, [MIN_HOLD_VERSION]: parseDay("2026-12-06")!, [CHECKPOINT_ZONE_VERSION]: parseDay("2026-12-13")! } as const;
+const GOLDEN_DAYS = { [SINGLE_CLOCK_VERSION]: parseDay("2026-11-09")!, [PLATFORM_VERSION]: parseDay("2026-11-08")!, [PRESS_VERSION]: parseDay("2026-12-03")!, [MUSHROOM_VERSION]: parseDay("2026-11-28")!, [STALACTITE_VERSION]: parseDay("2026-12-08")!, [LASER_VERSION]: parseDay("2026-11-14")!, [BRIDGE_VERSION]: parseDay("2026-12-17")!, [RESTART_VERSION]: parseDay("2026-12-19")!, [ALT_KEPT_VERSION]: parseDay("2026-12-19")!, [MIN_HOLD_VERSION]: parseDay("2026-12-06")!, [CHECKPOINT_ZONE_VERSION]: parseDay("2026-12-13")!, [CANNON_VERSION]: parseDay("2026-12-19")! } as const;
 
 interface GoldenV4 {
   jumpSimVersion: number;
@@ -371,8 +386,8 @@ interface GoldenV4 {
   replays: { name: string; code: string; hash: string; finished: boolean; ticks: number; time: number; deaths: number }[];
 }
 
-function goldenReplays(version: 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14): GoldenV4["replays"] {
-  const L = dailyLevel(GOLDEN_DAYS[version], null, version);
+function goldenReplays(version: 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15): GoldenV4["replays"] {
+  const L = dl(GOLDEN_DAYS[version], null, version);
   const codes: { name: string; code: string }[] = [{ name: "preuve de l'auteur", code: L.code }];
   const essais = demoAttempts(L.level, L.replay, 15, { attempts: 24, maxLives: 8 });
   essais.forEach((r, i) => codes.push({ name: `essai fictif ${i} (${r.end})`, code: encodeReplay(r.replay) }));
@@ -411,12 +426,12 @@ function withVoluntaryResume(level: Level, inputs: readonly number[]): number[] 
 }
 
 if (process.env.UPDATE_GOLDEN) {
-  const L = dailyLevel(GOLDEN_DAYS[CHECKPOINT_ZONE_VERSION], null, CHECKPOINT_ZONE_VERSION);
-  const golden: GoldenV4 = { jumpSimVersion: CHECKPOINT_ZONE_VERSION, jumpGeneratorVersion: JUMP_GENERATOR_VERSION, level: L.hash, ascii: L.ascii, replays: goldenReplays(CHECKPOINT_ZONE_VERSION) };
-  writeFileSync(GOLDEN_FILES[CHECKPOINT_ZONE_VERSION], JSON.stringify(golden, null, 2) + "\n");
+  const L = dl(GOLDEN_DAYS[CANNON_VERSION], null, CANNON_VERSION);
+  const golden: GoldenV4 = { jumpSimVersion: CANNON_VERSION, jumpGeneratorVersion: JUMP_GENERATOR_VERSION, level: L.hash, ascii: L.ascii, replays: goldenReplays(CANNON_VERSION) };
+  writeFileSync(GOLDEN_FILES[CANNON_VERSION], JSON.stringify(golden, null, 2) + "\n");
 }
 
-for (const [version, generator] of [[SINGLE_CLOCK_VERSION, SINGLE_CLOCK_GENERATOR], [PLATFORM_VERSION, PLATFORM_GENERATOR], [PRESS_VERSION, PRESS_GENERATOR], [MUSHROOM_VERSION, MUSHROOM_GENERATOR], [STALACTITE_VERSION, STALACTITE_GENERATOR], [LASER_VERSION, LASER_GENERATOR], [BRIDGE_VERSION, BRIDGE_GENERATOR], [RESTART_VERSION, RESTART_GENERATOR], [ALT_KEPT_VERSION, THEME_BAG_GENERATOR], [MIN_HOLD_VERSION, LAME_GENERATOR], [CHECKPOINT_ZONE_VERSION, JUMP_GENERATOR_VERSION]] as const) {
+for (const [version, generator] of [[SINGLE_CLOCK_VERSION, SINGLE_CLOCK_GENERATOR], [PLATFORM_VERSION, PLATFORM_GENERATOR], [PRESS_VERSION, PRESS_GENERATOR], [MUSHROOM_VERSION, MUSHROOM_GENERATOR], [STALACTITE_VERSION, STALACTITE_GENERATOR], [LASER_VERSION, LASER_GENERATOR], [BRIDGE_VERSION, BRIDGE_GENERATOR], [RESTART_VERSION, RESTART_GENERATOR], [ALT_KEPT_VERSION, THEME_BAG_GENERATOR], [MIN_HOLD_VERSION, LAME_GENERATOR], [CHECKPOINT_ZONE_VERSION, CHECKPOINT_ZONE_GENERATOR], [CANNON_VERSION, JUMP_GENERATOR_VERSION]] as const) {
   describe(`lot 15/20/22/23/24/25/26/27 — déterminisme v${version} (fixtures/replay-golden-v${version}.json)`, () => {
     const golden = JSON.parse(readFileSync(GOLDEN_FILES[version], "utf8")) as GoldenV4;
     const day = GOLDEN_DAYS[version];
@@ -424,8 +439,8 @@ for (const [version, generator] of [[SINGLE_CLOCK_VERSION, SINGLE_CLOCK_GENERATO
     it(`le niveau du ${formatDay(day)} et ses rediffusions (preuve, essais fictifs, vies reprises au départ et aux points) rejouent les mêmes états`, () => {
       expect(golden.jumpSimVersion).toBe(version);
       expect(golden.jumpGeneratorVersion, "JUMP_GENERATOR_VERSION a changé : UPDATE_GOLDEN=1").toBe(generator);
-      expect(dailyLevel(day, null, version).hash).toBe(golden.level);
-      expect(dailyLevel(day, null, version).ascii).toBe(golden.ascii);
+      expect(dl(day, null, version).hash).toBe(golden.level);
+      expect(dl(day, null, version).ascii).toBe(golden.ascii);
       expect(goldenReplays(version)).toEqual(golden.replays);
       // La référence couvre des morts, des reprises au départ (chrono qui continue) et sur un point de passage.
       expect(golden.replays.some((r) => r.deaths >= 2)).toBe(true);
@@ -442,7 +457,7 @@ for (const [version, generator] of [[SINGLE_CLOCK_VERSION, SINGLE_CLOCK_GENERATO
     }, 60_000); // génération du jour, 24 essais fictifs et ~30 rejeux : ≈ 3 s seul, plus de 5 s sur le runner chargé de la CI
 
     it("deux rejeux de la même rediffusion donnent les mêmes états, et une rediffusion d'une autre version est refusée", () => {
-      const L = dailyLevel(day, null, version);
+      const L = dl(day, null, version);
       expect(replayFingerprint(L.level, L.replay)).toEqual(replayFingerprint(L.level, decodeReplay(L.code)));
       expect(() => replayAttempt(L.level, { ...L.replay, simVersion: SECTION_CLOCK_VERSION }, L.id)).toThrow(/version/);
       expect(() => replayAttempt(L.level, { ...L.replay, simVersion: version === SINGLE_CLOCK_VERSION ? PLATFORM_VERSION : SINGLE_CLOCK_VERSION }, L.id)).toThrow(/version/);

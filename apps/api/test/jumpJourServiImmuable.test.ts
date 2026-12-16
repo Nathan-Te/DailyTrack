@@ -2,7 +2,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { daysFromCivil } from "@cdj/core";
-import { JUMP_GENERATOR_VERSION, calendrierPourLesTests } from "@cdj/jump-sim";
+import { CHECKPOINT_ZONE_VERSION, JUMP_GENERATOR_VERSION, calendrierDuCodePartout, calendrierPourLesTests, dailyLevel, declareFrozenGenerators, generatorOfSim } from "@cdj/jump-sim";
 import { makeApi, parisDayStart, TEST_DB } from "./helpers";
 
 // Lot 33 (incident du 06/11/2026) — **un jour déjà servi ne change jamais**. Le 06/11/2026 la mise en production a figé les jours 03 à 06/11 avec un outil qui ne déclarait pas les niveaux déjà figés
@@ -26,18 +26,19 @@ async function serveur(date: string, frozen: Record<string, unknown>) {
 }
 
 describe(`jours servis immuables (${TEST_DB})`, () => {
-  it("le fichier figé d'un jour déjà servi est exactement le niveau que le serveur d'avant (sans fichier) servait : même identifiant, même empreinte, mêmes médailles, même thème", async () => {
+  it("le fichier figé d'un jour déjà servi est exactement le niveau que le générateur d'alors (g26, version 14 de la simulation) rend : même identifiant, même empreinte, mêmes médailles, même thème", async () => {
+    // Lot JC1 : le serveur d'avant n'existe plus (le code est g27) ; sa règle reste rendue par la version 14 de la simulation (`generatorOfSim(14)` = g26), que les références v14 verrouillent.
+    calendrierDuCodePartout(generatorOfSim(CHECKPOINT_ZONE_VERSION));
     const apres = tous();
     const avant = Object.fromEntries(Object.entries(apres).filter(([d]) => !(JOURS_SERVIS as readonly string[]).includes(d)));
+    // Comme le serveur d'avant : les jours déjà figés d'un ancien générateur sont déclarés (thème et variété des jours suivants), sans les quatre jours servis sans fichier.
+    declareFrozenGenerators(Object.fromEntries(Object.entries(avant).map(([d, f]) => [d, (f as { generatorVersion: number }).generatorVersion])));
     for (const date of JOURS_SERVIS) {
       expect(apres[date], `${date} : le fichier figé existe`).toBeDefined();
-      const sansFichier = await (await serveur(date, avant)).call("GET", `/api/jump/day/${date}`);
+      const d = dailyLevel(jour(date), null, CHECKPOINT_ZONE_VERSION);
       const avecFichier = await (await serveur(date, apres)).call("GET", `/api/jump/day/${date}`);
-      expect(sansFichier.body, date).toMatchObject({ source: "genere" });
       expect(avecFichier.body, date).toMatchObject({ source: "fige" });
-      const { source: _a, ...serviAvant } = sansFichier.body as Record<string, unknown>;
-      const { source: _b, ...serviApres } = avecFichier.body as Record<string, unknown>;
-      expect(serviApres, date).toEqual(serviAvant);
+      expect(avecFichier.body, date).toMatchObject({ id: d.id, hash: d.hash, authorTicks: d.authorTicks, medals: d.medals, theme: d.theme });
     }
   }, 120_000);
 
