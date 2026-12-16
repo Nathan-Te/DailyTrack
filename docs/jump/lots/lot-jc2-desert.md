@@ -28,6 +28,8 @@ Chaque variante est prouvée par le solveur, avec ses marges (`tools/beam.ts`).
 ## Versions et thème du jour
 Simulation v16, générateur g28, bascule au 21/12/2026. Jours figés, golden et rediffusions d'avant inchangés. Sur 60 jours dès la bascule : **10 jours pour chacun des six thèmes** (Désert : 22/12, 01/01, 06/01, 09/01, 18/01, 21/01, 30/01, 02/02, 12/02, 15/02).
 
+Mesuré (générateur g28) : sur 120 jours dès la bascule, 20 jours de Désert ; 67 des 81 morceaux permis sortent ; aucun morceau ne revient avant 4 jours. Sur 10 jours de Désert : 7,1 % de tirages validés (tous thèmes : 3 à 18 %), aucun niveau de secours, la mécanique pèse 30 à 40 % du niveau.
+
 ## Le thème
 Plein jour couleur sable (choix de Nathan), grès à briques, dunes, grand soleil, ambiance « vent de sable », musique « Caravane » (générée par le code).
 Sur ce seul thème clair, Jumpy et les repères sont cernés de sombre, et la lisibilité se juge au plein **ou** au cerne (3:1). Les tests des blocs clignotants, des lasers et du vent (absents du Désert, gardé par un test) restent sur les cinq thèmes sombres.
