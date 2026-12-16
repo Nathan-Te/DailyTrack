@@ -42,6 +42,7 @@ Offert dès la première minute : 14 couleurs, mat, les trois deux tons, les liv
 2. **Arrivée au niveau 1** : pas de reflets soignés (à-coup mesuré, voir plus haut). Le brief les demandait à l'arrivée : ils y sont aux niveaux 2 et 3.
 3. Les couleurs à liseré restent offertes ou gagnables comme les autres ; le liseré ne s'enlève pas.
 4. Chez les autres joueurs (Salon, fantômes) : toujours la voiture, la couleur et le motif (lot PE1).
+5. **CI : `jeu fictif (3/3)` rouge**, hors du lot. `packages/sim/test/variete365.test.ts` mesure le temps de génération (moyenne permise : 800 ms) : 822 ms puis 869 ms sur la PR (runs 49822577180 et 49827584196), les autres jobs verts. **Même échec sur `main`** au commit de départ (run 49797839887 : 815 ms ; run 49797356373 : 828 ms). Relancé une fois, non corrigé (règle d'arrêt).
 
 ## Vérifié / pas vérifié
 - Tests : règles et déblocages, serveur (SQLite et libSQL), lisibilité (chaque couleur et finition), kits (triangles, silhouette, vue capot, dix voitures), e2e `garage-pieces.spec.ts` dont le scénario demandé, avec la GT (serveur local).
