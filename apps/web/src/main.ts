@@ -102,7 +102,7 @@ import { createThumbnailService, type ThumbJob } from "./thumbnails";
 import { releaseThumbnailRenderer, renderThumbnail, sharedRenderer, type ThumbnailOptions } from "./thumbnail";
 import { canNativeShare, copyShare, nativeShare } from "./clipboard";
 import { GameAudio } from "./audio";
-import { landingQuality, volumeIcon } from "./audioLogic";
+import { engineSound, landingQuality, volumeIcon } from "./audioLogic";
 import { CAMERAS, HOOD_GHOST_CLEARANCE, HOOD_MAX_TILT, cameraIndexOf, nextCameraIndex } from "./cameras";
 import { createShadow, placeShadow, type CarModel, type WheelPose } from "./carMesh";
 import { VoitureEnJeu } from "./voiture/enJeu";
@@ -500,6 +500,11 @@ if (PIECES_ACTIVES)
     },
     () => undefined,
   );
+/** Lot TCG11d : la fumée colorée, le départ et l'effet d'arrivée vivent dans les réserves de particules du jeu ; leur module est chargé à la demande avec les pièces. */
+let effetsMod: typeof import("./voiture/effetsPieces") | null = null;
+if (PIECES_ACTIVES) void import("./voiture/effetsPieces").then((m) => (effetsMod = m), () => undefined);
+/** Les pièces que ta voiture porte à l'écran (au Salon : aucune ; au Garage : celle qu'on essaie). */
+const piecesVues = (): PiecesEquipees | null => (salon ? null : (piecesEssai ?? piecesCourantes));
 const envoyerChoixAuServeur = (): Promise<void> => import("./voiture/synchro").then((m) => m.envoyerChoix(online.profileApi, online.playerId)).then((change) => { if (change) { garage.relire(); relirePieces(); } }).catch(() => undefined);
 /** Lot TCG11b : ce que l'arrivée (Du Jour, campagne) prête aux pièces gagnées : relire, équiper puis envoyer (« Essayer »), ouvrir le Garage sur la pièce. */
 const hotePieces = PIECES_ACTIVES ? { relire: relirePieces, apres: () => { relirePieces(); garage.relire(); void envoyerChoixAuServeur(); }, voir: (cle: string) => void ouvrirGarage(cle) } : undefined;
@@ -509,7 +514,8 @@ const garage = new VoitureEnJeu({
   pieces: () => (salon ? null : (piecesEssai ?? piecesCourantes)), // lot TCG11b : au Salon, ta voiture n'a pas de pièces (ni plaque : le pseudo n'est jamais montré ; lot PE1 pour la suite)
   pseudo: () => online.name ?? "",
   // Lot TCG11b : au niveau de qualité le plus bas (P1) la traînée est coupée (mesure : README du lot) ; « Réduire les effets » coupe flammes et traînée.
-  effets: () => ({ traine: reconstructeur.palier() !== "P1" && !settings.reduire, actif: !settings.reduire }),
+  // Lot TCG11d : « Réduire les effets » atténue les flammes et la traînée, coupe les pétarades et garde les néons ; le niveau de qualité le plus bas raccourcit la traînée (mesure : README du lot).
+  effets: () => ({ traine: true, actif: true, attenue: settings.reduire, legere: reconstructeur.palier() === "P1" }),
   choix: () => voitureEssai ?? voitureChoisie(),
   // Le numéro : celui du circuit du jour ; au Salon, celui de la session dans la journée (1 à 144 pour des sessions de 10 minutes).
   numero: () => (salon ? String((salon.session % Math.max(1, Math.round(86_400_000 / salon.sessionMs))) + 1) : daily && daily.number >= 1 ? String(daily.number) : ""),
@@ -725,6 +731,9 @@ function feuArrivee(medaille: number) {
     for (const s of [-1, 1]) effects.confetti(g.x - s * g.fz * (w - 1.5), g.y, g.z + s * g.fx * (w - 1.5), r.confettis * 0.25, 6, true);
   }
   effects.confetti(car.x, car.y, car.z, r.confettis * 0.5, 0.5, true, car.vx * 0.6, car.vz * 0.6); // une gerbe qui accompagne la voiture (vue de la caméra basse du ralenti)
+  // Lot TCG11d : l'effet d'arrivée choisi au Garage (confettis aux couleurs de la voiture, feu d'artifice, éclair), à la ligne, avec le klaxon ; seulement pour toi (jamais au Salon).
+  const choisi = salon ? null : piecesCourantes?.arrivee;
+  if (choisi && choisi !== "classique") effetsMod?.arrivee(effects, choisi, car, garage.couleurVoiture, 0.6);
   gameAudio.play("foule", medaille);
 }
 const hudBanner = $("banner");
@@ -1178,6 +1187,7 @@ async function ouvrirGarage(voir?: string) {
       envoyer: () => void envoyerChoixAuServeur(),
       piecesChangees: relirePieces,
       essayerPieces: (p) => { piecesEssai = p; }, // lot TCG11b : une pièce équipée au Garage
+      arriveeEssai: (id) => effetsMod?.arrivee(effects, id, car, garage.couleurVoiture), // lot TCG11d : l'effet d'arrivée choisi joue une fois sur la voiture du Garage
       pieces: PIECES_ACTIVES,
       volume: () => gameAudio.settings.volume * gameAudio.settings.effects,
       ferme: () => homeUi.refresh(),
@@ -1558,6 +1568,7 @@ function startAttempt(force = false) {
   lastRespawns = 0;
   snapCamera = true;
   effects.reset();
+  effetsMod?.reinitialiser();
   sensations?.reset();
   finRalenti(); // « Recommencer » coupe le ralenti : aucun ralenti quand on recommence
   turboVu = 0;
@@ -2139,6 +2150,7 @@ function restartWatch(tick: number) {
   fallVeil = 0;
   snapCamera = true;
   effects.reset();
+  effetsMod?.reinitialiser();
   sensations?.reset();
   shake = 0;
   lastCountdown = 0;
@@ -2526,6 +2538,7 @@ function frame(now: number) {
     if (countdown <= 0) {
       phase = "racing";
       accumulator = 0;
+      if (effetsMod && !salon && piecesCourantes && !settings.reduire) effetsMod.departFumee(effects); // lot TCG11d : la fumée du départ
       const hadNotice = !!salonNoticePending;
       touchPad?.go();
       const grand = sensations?.go(t("course.depart")); // lot TCG1 : « GO! » en très grand
@@ -2831,10 +2844,17 @@ function frame(now: number) {
   view.followCar(x, y, z, yaw, hood, (carModel as { phare?: { y: number; z: number } }).phare);
   view.setView(window.innerHeight * renderer.getPixelRatio(), camera.fov);
   effects.setViewport(window.innerHeight, camera.fov, renderer.getPixelRatio());
-  effects.update({ dt: elapsed, x, y, z, yaw, tel, braking: wheelPose.braking, boost: car.boost > 0, turbo: car.turbo > 0, racing: phase !== "countdown" });
+  effects.update({ dt: garageOuvert() ? Math.min(frameMs, 100) / 1000 : elapsed, x, y, z, yaw, tel, braking: wheelPose.braking, boost: car.boost > 0, turbo: car.turbo > 0, racing: phase !== "countdown" });
   // Lot TCG11b : flammes du turbo, traînée (rien sans pièces ; jamais pendant le décompte).
   // Au Garage, la course est figée (`elapsed` = 0) mais les flammes du bouton « Turbo » doivent vivre : le temps réel de l'image.
-  if (piecesCourantes) garage.animerPieces(garageOuvert() ? Math.min(frameMs, 100) / 1000 : elapsed, { vitesse: phase === "countdown" ? 0 : carSpeed(car), boost: car.boost > 0, turbo: car.turbo > 0, echelle: (window.innerHeight * renderer.getPixelRatio()) / (2 * Math.tan((camera.fov * Math.PI) / 360)), camera: camera.position, reflets: voitureSoignee() && [renderer, scenePalette, reconstructeur.palier()] });
+  if (piecesCourantes) {
+    // Lot TCG11d : la fumée colorée, le départ, l'effet d'arrivée (réserves de particules du jeu) puis les accessoires de la voiture (néons, flammes, traînée, pétarades).
+    const dtReel = Math.min(frameMs, 100) / 1000;
+    effetsMod?.chaqueImage(effects, piecesVues()?.fumee ?? null, now / 1000, { x, y, z, yaw }, elapsed, dtReel, garageOuvert(), garage.driftMontre);
+    const vitessePieces = phase === "countdown" ? 0 : carSpeed(car);
+    const gaz = phase === "racing" ? Math.max(0, lastInput.throttle) / AXIS_MAX : 0;
+    garage.animerPieces(garageOuvert() ? dtReel : elapsed, { vitesse: vitessePieces, boost: car.boost > 0, turbo: car.turbo > 0, gaz, regime: engineSound(vitessePieces, gaz).rpm, nuit: LOOKS[scenePalette].headlights > 0 ? 1 : 0.35, volume: settings.reduire ? 0 : gameAudio.settings.volume * gameAudio.settings.effects, echelle: (window.innerHeight * renderer.getPixelRatio()) / (2 * Math.tan((camera.fov * Math.PI) / 360)), camera: camera.position, reflets: voitureSoignee() && [renderer, scenePalette, reconstructeur.palier()] });
+  }
   sensations?.frame(elapsed, x, z, race ? track?.gates[race.nextGate] : undefined, car.turbo > 0, phase === "racing" && !homeOpen);
   // Lot TCG2 : le bord de route vivant lit la voiture (position, au sol ou non) et son dosage ; lecture seule, un objet réutilisé.
   etatBord.x = x;
@@ -3320,8 +3340,12 @@ if (params.has("debug")) {
         manual = on;
       },
       /** Lot TCG11b (outil de mesure) : allume les flammes du turbo sur la voiture, quoi que fasse la course. */
-      turbo(on: boolean) {
-        garage.forcerTurbo(on);
+      turbo(on: boolean, superTurbo = false) {
+        garage.forcerTurbo(on, superTurbo); // lot TCG11d : `superTurbo` montre la forme à part du super turbo
+      },
+      /** Lot TCG11d (outil de capture) : l'effet d'arrivée `id` joue une fois sur la voiture. */
+      arrivee(id: string) {
+        effetsMod?.arrivee(effects, id, car, garage.couleurVoiture);
       },
       /** Avance de `n` pas de simulation (mode pas à pas) ; rendu une fois fait, la promesse se résout. */
       advance(n: number) {

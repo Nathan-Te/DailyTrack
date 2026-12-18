@@ -832,3 +832,40 @@
   width: 14px;
   height: 14px;
 }
+
+/* Lot TCG11d — les effets : néons et fumée (pastilles de couleur), formes des flammes, traînées en éclairs et en arc-en-ciel. */
+.garage-echant--arcenciel {
+  background: conic-gradient(var(--track-retard), var(--track-livree-texte), var(--track-avance), var(--track-texte), var(--track-livree), var(--track-retard));
+}
+.garage-echant--forme-jet svg {
+  transform: scale(0.7, 1.25);
+}
+.garage-echant--forme-torche svg {
+  transform: scale(1.3, 0.85);
+}
+.garage-echant--forme-comete svg {
+  transform: rotate(35deg);
+}
+.garage-echant--forme-plume svg {
+  transform: skewX(-14deg) scale(1.05, 1.1);
+}
+.garage-echant--trainee-eclairs i {
+  width: 5px;
+  height: 11px;
+  border-radius: 1px;
+  transform: skewX(-24deg);
+}
+.garage-echant--trainee-arcenciel i {
+  width: 11px;
+  height: 4px;
+  border-radius: 2px;
+}
+.garage-echant--trainee-arcenciel i:nth-child(1) {
+  background: var(--track-retard);
+}
+.garage-echant--trainee-arcenciel i:nth-child(2) {
+  background: var(--track-livree-texte);
+}
+.garage-echant--trainee-arcenciel i:nth-child(3) {
+  background: var(--track-avance);
+}

@@ -22,7 +22,7 @@ import {
 } from "@cdj/sim";
 import type { el as El } from "@cdj/ui";
 import type { Parametres } from "@cdj/ui";
-import { FLAMMES, PLAQUES, dessinerAutocollant, jantesApercu } from "./voiture/piecesAspect";
+import { FLAMMES, FUMEES, NEONS, PLAQUES, dessinerAutocollant, jantesApercu } from "./voiture/piecesAspect";
 import { PALETTE } from "./voiture/livree";
 import { regle, voitureChoisie } from "./voiture/choix";
 import { compatibiliteDe, hexPeinture, lisereDe, secondeAuto, teintesAuto, type Compatibilite } from "./voiture/persoDonnees";
@@ -42,8 +42,12 @@ export interface HotePieces {
   redessiner(): void;
   /** Tourne la caméra vers ce qu'on choisit (et la monte pour voir le dessus). */
   orienter(lacet: number, hauteur?: number): void;
-  /** Le turbo est montré sur la voiture à l'arrêt (flammes, et la traînée comme en roulant). */
-  turbo(on: boolean): void;
+  /** Le turbo est montré sur la voiture à l'arrêt (flammes, et la traînée comme en roulant) ; `superTurbo` : la forme à part du super turbo (lot TCG11d). */
+  turbo(on: boolean, superTurbo?: boolean): void;
+  /** Lot TCG11d : la fumée de pneus est montrée au dérapage (bouton « Drift »). */
+  drift(on: boolean): void;
+  /** Lot TCG11d : l'effet d'arrivée choisi joue une fois, sur la voiture (`id` : `confettis`, `feu`, `eclair`…). */
+  arrivee(id: string): void;
   /** L'aperçu d'une pièce pas encore gagnée : la voiture la porte le temps du regard, rien n'est enregistré ni envoyé (`null` : fin de l'aperçu). */
   essayer(pieces: PiecesEquipees | null): void;
   /** Le niveau sonore du jeu (volume général × effets) pour « Écouter ». */
@@ -55,12 +59,13 @@ const ICONES = {
   coche: ["M5 12.5 10 17l9-10"],
   klaxon: ["M4 9h4l5-4v14l-5-4H4z", "M16 8.5a5 5 0 0 1 0 7", "M18.5 6a8.5 8.5 0 0 1 0 12"],
   flamme: ["M12 3c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-6 1-10z"],
+  derapage: ["M4 17c3-4 5 2 8-2s5 1 8-3", "M5 20h4", "M11 20h6"],
 };
 
 type Champ = keyof typeof EMPLACEMENTS_PIECES;
 type Emplacement = "stickerP" | "stickerM" | "stickerC" | "stickerT" | "stickerA";
 
-const GROUPES = ["peinture", "livree", "sticker", "jantes", "kit", "flammes", "plaque", "trainee", "klaxon"] as const;
+const GROUPES = ["peinture", "livree", "sticker", "jantes", "kit", "flammes", "neon", "trainee", "fumee", "plaque", "klaxon", "arrivee"] as const;
 type Groupe = (typeof GROUPES)[number];
 
 /** Les champs de chaque onglet ; « Décor » montre l'emplacement choisi des autocollants (`stickerP` y tient leur place). */
@@ -70,16 +75,19 @@ const CHAMPS: Readonly<Record<Groupe, readonly Champ[]>> = {
   sticker: ["stickerP", "autocollantTaille", "numeroZone", "numeroTaille", "police"],
   jantes: ["roue", "jantes", "janteFini"],
   kit: ["aileron", "lame", "jupes", "capot", "echappement"],
-  flammes: ["flammes"],
-  plaque: ["plaque"],
+  flammes: ["flammes", "flammeStyle"],
+  neon: ["neon", "neonMode"],
   trainee: ["trainee"],
+  fumee: ["fumee"],
+  plaque: ["plaque"],
   klaxon: ["klaxon"],
+  arrivee: ["arrivee"],
 };
 
 const EMPLACEMENTS: readonly (readonly [Emplacement, string])[] = [["stickerP", "portiere"], ["stickerM", "malle"], ["stickerC", "capot"], ["stickerT", "toit"], ["stickerA", "aileron"]];
 
 /** L'état de la section (gardé d'une ouverture à l'autre du Garage). */
-const etat: { groupe: Groupe; vue: { champ: Champ; id: string } | null; emplacement: Emplacement; turbo: boolean; gardee: number | null } = { groupe: "peinture", vue: null, emplacement: "stickerP", turbo: false, gardee: null };
+const etat: { groupe: Groupe; vue: { champ: Champ; id: string } | null; emplacement: Emplacement; turbo: 0 | 1 | 2; drift: boolean; gardee: number | null } = { groupe: "peinture", vue: null, emplacement: "stickerP", turbo: 0, drift: false, gardee: null };
 
 const hex = (n: number) => `#${n.toString(16).padStart(6, "0")}`;
 const NUMERO_MAX = 99;
@@ -100,7 +108,8 @@ const COULEURS: ReadonlySet<Champ> = new Set<Champ>(["peinture", "couleur2", "te
 const lacets = { dos: Math.PI + 0.4, flanc: Math.PI / 2 + 0.25, face: 0.75 };
 /** Où la caméra regarde pour ce choix : (lacet, hauteur). */
 function vueDe(champ: Champ, id?: string): readonly [number, number?] {
-  if (champ === "flammes" || champ === "plaque" || champ === "trainee" || champ === "echappement" || champ === "stickerM") return [lacets.dos];
+  if (champ === "flammes" || champ === "flammeStyle" || champ === "fumee" || champ === "plaque" || champ === "trainee" || champ === "echappement" || champ === "stickerM") return [lacets.dos];
+  if (champ === "neon" || champ === "neonMode") return [lacets.flanc + 0.5, 0.55];
   if (champ === "aileron") return [Math.PI - 0.75, 0.4];
   if (champ === "stickerP" || champ === "roue" || champ === "jantes" || champ === "janteFini" || champ === "jupes") return [lacets.flanc, 0.18];
   if (champ === "lame" || champ === "capot") return [0.5, 0.35];
@@ -115,8 +124,10 @@ function vueDe(champ: Champ, id?: string): readonly [number, number?] {
 }
 
 /** Le Garage se ferme : le turbo montré s'éteint et les pièces gagnées sont « vues » (la pastille « Nouveau » s'éteint). */
-export function reinitialiser(h?: Pick<HotePieces, "turbo" | "essayer">): void {
-  etat.turbo = false;
+export function reinitialiser(h?: Pick<HotePieces, "turbo" | "essayer" | "drift">): void {
+  etat.turbo = 0;
+  etat.drift = false;
+  h?.drift(false);
   etat.gardee = null;
   h?.turbo(false);
   h?.essayer(null);
@@ -220,6 +231,13 @@ export function sectionPieces(h: HotePieces, voitureCommandes: CommandesVoiture)
       return el("span", { classe: ["garage-echant garage-echant--plaque", p.damier && "garage-echant--damier"], style: { "--fond": fond, "--texte": p.encre } }, el("span", { texte: "AB" }) /* i18n-ok: lettres d'exemple de plaque */);
     }
     if (cat === "trainee") return el("span", { classe: `garage-echant garage-echant--trainee garage-echant--trainee-${id}` }, el("i"), el("i"), el("i"));
+    if (cat === "neon" || cat === "fumee") {
+      const c = cat === "neon" ? NEONS[id] : FUMEES[id];
+      if (id === "aucun") return el("span", { classe: "garage-echant garage-echant--vide" });
+      if (id === "classique") return el("span", { classe: "garage-echant garage-echant--couleur", style: { "--c": "#b9bcc4" } });
+      return el("span", { classe: ["garage-echant garage-echant--couleur", id === "arc" && "garage-echant--arcenciel"], style: c ? { "--c": hex(c) } : {} });
+    }
+    if (cat === "flammeStyle") return el("span", { classe: `garage-echant garage-echant--flamme garage-echant--forme-${id}` }, icone("flamme", ICONES.flamme, 22));
     return null; // livrées, kits, jantes (forme), tailles : la voiture elle-même les montre
   }
 
@@ -233,10 +251,15 @@ export function sectionPieces(h: HotePieces, voitureCommandes: CommandesVoiture)
     const cat = EMPLACEMENTS_PIECES[champ];
     etat.vue = { champ, id };
     etat.gardee = null;
-    if (cat === "flammes" || cat === "trainee") {
-      etat.turbo = true;
-      h.turbo(true);
+    if (cat === "flammes" || cat === "flammeStyle" || cat === "trainee") {
+      if (!etat.turbo) etat.turbo = 1;
+      h.turbo(true, etat.turbo === 2);
     }
+    if (cat === "fumee") {
+      etat.drift = true;
+      h.drift(true);
+    }
+    if (cat === "arrivee") h.arrivee(id);
     orienter(champ, id);
     if (possede(cat, id)) {
       h.essayer(null);
@@ -252,10 +275,18 @@ export function sectionPieces(h: HotePieces, voitureCommandes: CommandesVoiture)
 
   // --- La tête : le titre, le compteur, le bouton Turbo ----------------------------------------------------------------------------------
   const compteur = el("p", { classe: "garage-pieces__compteur chiffres", attrs: { id: "garage-pieces-compteur" }, texte: t("garage.pieces.compteur", { n: gagnees.size, total: TOTAL_PIECES }) });
-  const turbo = el("button", { classe: ["garage-turbo", etat.turbo && "garage-turbo--actif"], attrs: { type: "button", "aria-pressed": String(etat.turbo), "aria-label": t("garage.turbo.aria"), id: "garage-turbo" } }, icone("flamme", ICONES.flamme, 18), el("span", { texte: t("garage.turbo") }));
+  const turbo = el("button", { classe: ["garage-turbo", etat.turbo > 0 && "garage-turbo--actif"], attrs: { type: "button", "aria-pressed": String(etat.turbo > 0), "aria-label": t(etat.turbo === 2 ? "garage.turbo.super.aria" : "garage.turbo.aria"), id: "garage-turbo" } }, icone("flamme", ICONES.flamme, 18), el("span", { texte: t(etat.turbo === 2 ? "garage.turbo.super" : "garage.turbo") }));
+  // Lot TCG11d : le bouton fait le tour : éteint, turbo, super turbo (la forme à part), éteint.
   turbo.addEventListener("click", () => {
-    etat.turbo = !etat.turbo;
-    h.turbo(etat.turbo);
+    etat.turbo = ((etat.turbo + 1) % 3) as 0 | 1 | 2;
+    h.turbo(etat.turbo > 0, etat.turbo === 2);
+    h.orienter(Math.PI + 0.45);
+    h.redessiner();
+  });
+  const drift = el("button", { classe: ["garage-turbo", etat.drift && "garage-turbo--actif"], attrs: { type: "button", "aria-pressed": String(etat.drift), "aria-label": t("garage.drift.aria"), id: "garage-drift" } }, icone("flamme", ICONES.derapage, 18), el("span", { texte: t("garage.drift") }));
+  drift.addEventListener("click", () => {
+    etat.drift = !etat.drift;
+    h.drift(etat.drift);
     h.orienter(Math.PI + 0.45);
     h.redessiner();
   });
@@ -398,6 +429,10 @@ export function sectionPieces(h: HotePieces, voitureCommandes: CommandesVoiture)
       const possibles = (CHAMPS.kit as readonly ("aileron" | "lame" | "jupes" | "capot" | "echappement")[]).filter((c) => compat[c]);
       return possibles.length ? possibles.flatMap((c) => bloc(c)) : [el("p", { classe: "note", texte: t("garage.kit.aucun") })];
     }
+    if (g === "flammes") return [...bloc("flammes"), ...bloc("flammeStyle"), el("p", { classe: "note", texte: t("garage.flammes.note") })];
+    if (g === "neon") return [...bloc("neon"), ...bloc("neonMode"), el("p", { classe: "note", texte: t("garage.neon.note") })];
+    if (g === "fumee") return [grille(g, PIECES.fumee), el("p", { classe: "note", texte: t("garage.fumee.note") })];
+    if (g === "arrivee") return [grille(g, PIECES.arrivee), el("p", { classe: "note", texte: t("garage.arrivee.note") })];
     return [grille(g, PIECES[g])];
   }
   const blocs = contenu();
@@ -430,7 +465,7 @@ export function sectionPieces(h: HotePieces, voitureCommandes: CommandesVoiture)
   return el(
     "section",
     { classe: "garage-pieces", attrs: { "aria-labelledby": "garage-pieces-titre" } },
-    el("div", { classe: "garage-perso__titre" }, el("h2", { classe: "home-section", attrs: { id: "garage-pieces-titre" }, texte: t("garage.pieces.titre") }), compteur, turbo),
+    el("div", { classe: "garage-perso__titre" }, el("h2", { classe: "home-section", attrs: { id: "garage-pieces-titre" }, texte: t("garage.pieces.titre") }), compteur, turbo, drift),
     configs,
     el("div", { classe: "garage-onglets", attrs: { role: "tablist", "aria-label": t("garage.pieces.aria") } }, ...onglets),
     ...blocs,

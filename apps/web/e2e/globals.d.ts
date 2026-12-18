@@ -89,7 +89,9 @@ interface CdjDebug {
   /** Pas à pas : la simulation n'avance plus qu'avec `advance`. */
   manual(on: boolean): void;
   /** Lot TCG11b (mesure) : allume les flammes du turbo sur la voiture. */
-  turbo(on: boolean): void;
+  turbo(on: boolean, superTurbo?: boolean): void;
+  /** Lot TCG11d (capture) : joue l'effet d'arrivée sur la voiture. */
+  arrivee(id: string): void;
   advance(ticks: number): Promise<void>;
   /** Effets visuels (lot 9) : particules émises par type, qualité, secousse, débattement des roues. */
   fx: {

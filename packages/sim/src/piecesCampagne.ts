@@ -28,7 +28,7 @@ const offertes = (ids: readonly string[]): Record<string, DeblocagePieceCampagne
 export const DEBLOCAGES_PIECES_CAMPAGNE: Readonly<Record<CategoriePiece, Readonly<Record<string, DeblocagePieceCampagne>>>> = {
   flammes: { orange: dep, bleue: circuits(5), verte: circuits(14), violette: circuits(22), rose: circuits(27), blanche: diamants(15), arc: diamants(25), doree: diamants(8), cyan: circuits(15), lime: circuits(26) },
   plaque: { blanche: dep, noire: circuits(11), degrade: coupe(7), damier: coupe(8) },
-  trainee: { aucune: dep, etincelles: circuits(7), ruban: coupe(4), fumee: circuits(29), filantes: diamants(5) },
+  trainee: { aucune: dep, etincelles: circuits(7), ruban: coupe(4), fumee: circuits(29), filantes: diamants(5), eclairs: circuits(23), arcenciel: diamants(14) },
   sticker: { ...offertes(["aucun", "etoile", "eclair", "flamme"]), nuage: circuits(17), visage: circuits(19), soleil: circuits(21), lune: circuits(24), fleur: circuits(31), poisson: circuits(34), couronne: diamants(20), coeur: circuits(8), crane: diamants(9), trefle: circuits(14), diamant: diamants(30), fusee: circuits(30), cible: circuits(35), ancre: coupe(4), piment: circuits(39) },
   jantes: { argent: dep, noir: circuits(1), bronze: circuits(12), blanc: circuits(16), assortie: circuits(20), lagon: coupe(5), or: diamants(10) },
   klaxon: { duo: dep, fanfare: circuits(9), cloche: coupe(2), coucou: circuits(23), gamme: coupe(6), clown: circuits(37) },
@@ -46,6 +46,12 @@ export const DEBLOCAGES_PIECES_CAMPAGNE: Readonly<Record<CategoriePiece, Readonl
   jupes: { ...offertes(["origine"]), jupes: circuits(17) },
   capot: { ...offertes(["origine"]), prises: circuits(21) },
   echappement: { ...offertes(["origine"]), double: circuits(9), quad: coupe(8) },
+  // Lot TCG11d : les effets (les mêmes pièces offertes que la table de Du Jour).
+  neon: { ...offertes(["aucun", "violet", "cyan"]), bleu: circuits(6), vert: circuits(13), rose: circuits(18), jaune: circuits(25), orange: diamants(7), rouge: circuits(32), blanc: diamants(16), arc: coupe(6) },
+  neonMode: offertes(PIECES.neonMode),
+  fumee: { ...offertes(["classique", "rose"]), bleue: circuits(4), verte: circuits(10), violette: circuits(16), jaune: circuits(22), orange: diamants(10), rouge: circuits(30), cyan: circuits(35), blanche: diamants(12), arc: coupe(2) },
+  flammeStyle: { ...offertes(["goutte", "jet"]), torche: circuits(11), comete: diamants(11), plume: coupe(5) },
+  arrivee: { ...offertes(["classique", "confettis"]), feu: circuits(19), eclair: diamants(13) },
 };
 
 /** Le nombre de circuits finis dans la campagne, toutes coupes confondues (une coupe compte au plus ses 5 circuits). */
