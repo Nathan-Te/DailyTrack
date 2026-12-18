@@ -1,4 +1,4 @@
-import { chargerRegistre, type RegistreCampagne } from "@cdj/jump-sim/src/campagne";
+import { MONDES_CAMPAGNE, chargerRegistre, type RegistreCampagne } from "@cdj/jump-sim/src/campagne";
 import type { JumpMedals } from "@cdj/jump-sim";
 import { bouton, el, medaille, suivreDialogue } from "@cdj/ui";
 import { MEDAL_TYPE } from "../dailyInfo";
@@ -181,7 +181,7 @@ export function monterPanneau(h: HotePanneau): Panneau {
   function dessinerMondes(): void {
     mondes.setAttribute("aria-label", t("campagne.mondes.aria"));
     mondes.replaceChildren(
-      ...Array.from({ length: 5 }, (_, m) => {
+      ...Array.from({ length: MONDES_CAMPAGNE.length }, (_, m) => {
         const libre = mondeOuvert(progression, m, h.toutOuvert);
         const b = el(
           "button",
