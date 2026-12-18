@@ -8,7 +8,11 @@
 //     monde** (ils ne suivent pas la voiture). Au Garage, le turbo fait défiler la traînée comme si la voiture roulait ;
 //   - la plaque : un petit panneau au pare-chocs arrière, le **pseudo du joueur** dessus. **Le pseudo n'est dessiné que sur ta propre voiture** (le serveur n'a pas de filtre de mots : rien
 //     n'est jamais montré chez les autres, lot PE1 pour la suite) ; ce module n'est monté que pour elle (`enJeu.ts`).
-// Le coût a été mesuré au niveau de qualité le plus bas (README du lot) ; `regler({ trainee: false })` coupe la traînée sous le seuil décidé par le jeu.
+// Lot TCG11d — les effets, plus francs : **flammes** (cinq formes : goutte, jet, torche, comète, plume ; plus longues et plus vives, un jet qui grandit à l'entrée d'un turbo, **une forme à part au
+// super turbo** : cône de choc en spirale, et des **pétarades** — petites flammes et claquements — quand on lève le pied à haut régime), **traînée** (un vrai ruban lumineux, plus long et plus
+// lumineux avec la vitesse : ruban, éclairs, étincelles, arc-en-ciel…) et **néons** sous caisse (un halo posé au sol, sans lumière de plus ; fixes ou pulsés au rythme du moteur ; francs la nuit,
+// discrets le jour). **« Réduire les effets » atténue** les flammes et la traînée et coupe les pétarades ; les néons restent.
+// Le coût a été mesuré au niveau de qualité le plus bas (README du lot) ; `regler({ legere: true })` raccourcit la traînée sous le seuil décidé par le jeu.
 import {
   AdditiveBlending,
   BoxGeometry,
@@ -30,9 +34,10 @@ import {
   Vector2,
   Vector3,
   Box3,
+  PlaneGeometry,
   type Object3D,
 } from "three";
-import { FLAMMES, PLAQUES } from "./piecesAspect";
+import { FLAMMES, NEONS, PLAQUES } from "./piecesAspect";
 
 /** Ce que l'accessoire montre : les trois pièces et le pseudo de la plaque. */
 export interface ReglageAccessoires {
@@ -40,10 +45,19 @@ export interface ReglageAccessoires {
   plaque: string;
   trainee: string;
   pseudo: string;
-  /** Faux : la traînée (le plus coûteux) est coupée — niveau de qualité le plus bas. */
+  /** Faux : la traînée (le plus coûteux) est coupée. */
   traineePermise: boolean;
-  /** Faux : ni flammes ni plaque ni traînée (« Réduire les effets » ou qualité au plus bas, si la mesure l'a décidé). */
+  /** Faux : ni flammes ni plaque ni traînée ni néons (voiture sans pièces). */
   actif: boolean;
+  /** La forme des flammes (`goutte`, `jet`, `torche`, `comete`, `plume`). */
+  style: string;
+  /** Les néons : la couleur (`aucun` : éteints) et le mode (`fixe`, `pulse`). */
+  neon: string;
+  neonMode: string;
+  /** « Réduire les effets » : flammes et traînée atténuées, pas de pétarades ; les néons restent. */
+  attenue: boolean;
+  /** Niveau de qualité le plus bas : une traînée plus courte (moins de points, moins de largeur). */
+  legere: boolean;
 }
 
 export interface EtatAccessoires {
@@ -56,6 +70,16 @@ export interface EtatAccessoires {
   echelle: number;
   /** La position de la caméra dans le monde : les rubans de la traînée se tournent vers elle (sans elle, ils restent à plat). */
   camera?: Vector3;
+  /** Le Garage montre le super turbo (la forme à part). */
+  forceSuper?: boolean;
+  /** L'accélérateur, 0 à 1 (les pétarades : on le lève à haut régime). */
+  gaz?: number;
+  /** Le régime du moteur (0 à 1, `engineSound(...).rpm`, calculé par le jeu) : le rythme des néons pulsés. */
+  regime?: number;
+  /** Combien la scène est sombre, 0 (plein jour) à 1 (nuit) : les néons s'y voient franchement. */
+  nuit?: number;
+  /** Le niveau sonore du jeu (volume général × effets) pour les claquements ; 0 : muet. */
+  volume?: number;
 }
 
 export interface Accessoires {
@@ -70,7 +94,7 @@ export interface Accessoires {
 const GRAINS = 64;
 const BRAISES = 24;
 /** Points d'un ruban ; la durée d'un point est `vie / (POINTS − 1)`. */
-const POINTS = 26;
+const POINTS = 36;
 /** Vitesse de défilement de la traînée quand le Garage montre le turbo (m/s). */
 const DEFILE = 9;
 
@@ -97,10 +121,22 @@ const GRAINS_PARAMS: Readonly<Record<string, ParamsGrains>> = {
 
 /** Les rubans : style du nuanceur, durée de vie (s) et demi-largeur (m). */
 const RUBANS: Readonly<Record<string, { style: number; vie: number; largeur: number }>> = {
-  ruban: { style: 0, vie: 1, largeur: 0.22 },
-  etincelles: { style: 1, vie: 0.5, largeur: 0.07 },
+  ruban: { style: 0, vie: 1, largeur: 0.2 },
+  etincelles: { style: 1, vie: 0.55, largeur: 0.08 },
   filantes: { style: 2, vie: 1.5, largeur: 0.11 },
+  eclairs: { style: 3, vie: 0.7, largeur: 0.13 },
+  arcenciel: { style: 4, vie: 1.1, largeur: 0.26 },
 };
+
+/** Les formes des flammes : longueur, largeur, part du noyau, ondulation et grains par seconde (la `goutte` est celle de TCG11c, en plus long et plus vif). */
+const FORMES: Readonly<Record<string, { long: number; large: number; noyau: number; onde: number; braises: number }>> = {
+  goutte: { long: 1.25, large: 1.1, noyau: 0.62, onde: 1, braises: 34 },
+  jet: { long: 1.9, large: 0.72, noyau: 0.8, onde: 0.3, braises: 20 },
+  torche: { long: 1.0, large: 1.55, noyau: 0.5, onde: 1.9, braises: 58 },
+  comete: { long: 1.7, large: 0.95, noyau: 0.55, onde: 0.7, braises: 44 },
+  plume: { long: 1.45, large: 1.25, noyau: 0.58, onde: 1.1, braises: 30 },
+};
+const STYLE_FLAMME: Readonly<Record<string, number>> = { goutte: 0, jet: 1, torche: 2, comete: 3, plume: 4 };
 
 const VERTEX_GRAIN = /* glsl */ `
 attribute float aTaille; attribute vec4 aCouleur; uniform float uEchelle; varying vec4 vC;
@@ -111,24 +147,25 @@ void main() { float d = length(gl_PointCoord - 0.5) * 2.0; float a = exp(-d * d 
 
 /** Le panache : en goutte, un jet qui ondule ; la couleur passe du blanc très chaud (tuyère) à la couleur du bord ; le bord de côté s'efface (volume). */
 const VERTEX_FLAMME = /* glsl */ `
-uniform float uT; uniform float uPower; uniform float uPhase;
-varying float vU; varying vec3 vN; varying vec3 vV;
+uniform float uT; uniform float uPower; uniform float uPhase; uniform float uWob;
+varying float vU; varying vec3 vN; varying vec3 vV; varying float vA;
 void main() {
   float u = clamp(-position.z, 0.0, 1.0);
   vU = u;
+  vA = atan(position.y, position.x);
   vec3 p = position;
-  float onde = sin(u * 11.0 - uT * 38.0 + uPhase) * 0.09 + sin(u * 23.0 - uT * 61.0 + uPhase * 2.0) * 0.05;
+  float onde = (sin(u * 11.0 - uT * 38.0 + uPhase) * 0.09 + sin(u * 23.0 - uT * 61.0 + uPhase * 2.0) * 0.05) * uWob;
   p.xy *= 1.0 + onde * u;
-  p.x += sin(u * 6.0 - uT * 27.0 + uPhase) * 0.035 * u * uPower;
-  p.y += cos(u * 5.0 - uT * 23.0 + uPhase) * 0.025 * u * uPower;
+  p.x += sin(u * 6.0 - uT * 27.0 + uPhase) * 0.035 * u * uPower * uWob;
+  p.y += cos(u * 5.0 - uT * 23.0 + uPhase) * 0.025 * u * uPower * uWob;
   vec4 mv = modelViewMatrix * vec4(p, 1.0);
   vN = normalize(normalMatrix * normal);
   vV = normalize(-mv.xyz);
   gl_Position = projectionMatrix * mv;
 }`;
 const FRAGMENT_FLAMME = /* glsl */ `
-uniform float uT; uniform float uPower; uniform float uPhase; uniform float uFlash; uniform vec3 uBord; uniform vec3 uCoeur;
-varying float vU; varying vec3 vN; varying vec3 vV;
+uniform float uT; uniform float uPower; uniform float uPhase; uniform float uFlash; uniform vec3 uBord; uniform vec3 uCoeur; uniform float uStyle; uniform float uSuper;
+varying float vU; varying vec3 vN; varying vec3 vV; varying float vA;
 void main() {
   float u = vU;
   float face = abs(dot(normalize(vN), normalize(vV)));
@@ -137,10 +174,34 @@ void main() {
   float chaud = pow(1.0 - u, 2.4);
   vec3 col = mix(uBord, uCoeur, chaud);
   col += uCoeur * pow(1.0 - u, 6.0) * 1.6;
-  col *= 1.25 + 0.9 * uFlash;
   float a = pow(1.0 - u, 1.1) * volume * vacille * uPower * smoothstep(0.0, 0.05, u + 0.04);
+  if (uStyle > 4.5) {
+    // Le cône de choc du super turbo : des bandes en spirale et des diamants, bleu-blanc, qui entourent le jet.
+    float spirale = 0.5 + 0.5 * sin(vA * 2.0 - u * 16.0 + uT * 46.0);
+    float diamants = pow(abs(sin(u * 24.0 - uT * 22.0)), 4.0);
+    col = mix(vec3(0.35, 0.65, 1.0), vec3(0.85, 0.95, 1.0), spirale) * (1.3 + diamants);
+    a = pow(1.0 - u, 0.8) * (0.25 + 0.75 * spirale) * pow(1.0 - face, 0.4) * uPower * vacille;
+  } else if (uStyle > 3.5) {
+    float langue = 0.5 + 0.5 * cos(vA * 3.0 + u * 7.0 - uT * 9.0);
+    a *= 0.35 + 0.9 * langue;
+    col += uCoeur * langue * (1.0 - u) * 0.5;
+  } else if (uStyle > 2.5) {
+    float tete = exp(-pow((u - 0.13) * 8.5, 2.0));
+    col = mix(col, vec3(1.0), tete * 0.8) * (1.0 + tete * 0.7);
+    a *= (0.45 + 1.1 * tete) * (0.5 + 0.5 * smoothstep(1.0, 0.0, u));
+  } else if (uStyle > 1.5) {
+    a *= 0.62 + 0.58 * sin(vA * 5.0 + u * 10.0 - uT * 31.0) * sin(u * 7.0 - uT * 19.0);
+    col *= 1.0 + 0.35 * sin(uT * 60.0 + uPhase);
+  } else if (uStyle > 0.5) {
+    float diamants = pow(abs(sin(u * 27.0 - uT * 17.0)), 3.0);
+    col += uCoeur * diamants * (1.0 - u) * 1.1;
+    a *= 0.9 + 0.35 * diamants;
+  }
+  // Plus vif qu'à TCG11c : le cœur sature, l'allumage éblouit ; le super turbo vire au bleu-blanc.
+  col = mix(col, vec3(0.62, 0.85, 1.0) * (0.55 + 0.9 * chaud), uSuper * 0.55 * step(uStyle, 4.5));
+  col *= 1.55 + 1.1 * uFlash;
   if (a < 0.01) discard;
-  gl_FragColor = vec4(col, min(1.0, a * (1.0 + 0.6 * uFlash)));
+  gl_FragColor = vec4(col, min(1.0, a * (1.15 + 0.6 * uFlash)));
 }`;
 
 /** Les rubans de la traînée : `aUV.x` va de −1 à 1 en travers, `aUV.y` de 0 (la tête) à 1 (la fin) ; trois styles (néon, filet incandescent, étoile filante). */
@@ -148,7 +209,7 @@ const VERTEX_RUBAN = /* glsl */ `
 attribute vec2 aUV; varying vec2 vUV;
 void main() { vUV = aUV; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
 const FRAGMENT_RUBAN = /* glsl */ `
-uniform float uT; uniform float uStyle; varying vec2 vUV;
+uniform float uT; uniform float uStyle; uniform vec3 uCouleur; uniform float uGlow; uniform float uOpa; varying vec2 vUV;
 vec3 teinte(float h) { vec3 k = clamp(abs(mod(h * 6.0 + vec3(0.0, 4.0, 2.0), 6.0) - 3.0) - 1.0, 0.0, 1.0); return 0.15 + 0.85 * k; }
 void main() {
   float en = abs(vUV.x);
@@ -158,16 +219,27 @@ void main() {
   float fondu = pow(1.0 - a, 1.4);
   vec3 col; float alpha;
   if (uStyle < 0.5) {
-    vec3 arc = teinte(fract(uT * 0.35 - a * 0.9));
-    col = mix(arc, vec3(1.0), coeur * 0.8) * (1.0 + coeur * 0.9);
+    // Le ruban : la couleur des flammes, un cœur blanc, un fondu long.
+    col = mix(uCouleur, vec3(1.0), coeur * 0.75) * (1.0 + coeur * 0.9);
     alpha = bord * fondu;
   } else if (uStyle < 1.5) {
     col = mix(vec3(1.0, 0.93, 0.55), vec3(1.0, 0.3, 0.04), a) + coeur * vec3(0.9, 0.6, 0.2);
     alpha = bord * fondu * (0.7 + 0.3 * sin(a * 42.0 - uT * 34.0));
-  } else {
+  } else if (uStyle < 2.5) {
     col = mix(vec3(1.0), vec3(1.0, 0.78, 0.4), a) * (1.0 + coeur);
     alpha = pow(coeur, 0.45) * fondu * (0.65 + 0.35 * sin(a * 64.0 - uT * 22.0));
+  } else if (uStyle < 3.5) {
+    // Éclairs : un filet bleu-blanc très fin qui crépite (le tracé en zigzag est dans la géométrie).
+    float crepite = 0.55 + 0.45 * step(0.5, fract(sin(floor(a * 30.0) * 12.9898 + floor(uT * 24.0) * 78.233) * 43758.5453));
+    col = mix(vec3(0.45, 0.62, 1.0), vec3(1.0), pow(coeur, 0.6)) * (1.2 + coeur * 1.3);
+    alpha = pow(coeur, 0.35) * pow(1.0 - a, 0.9) * crepite;
+  } else {
+    vec3 arc = teinte(fract(uT * 0.35 - a * 0.9));
+    col = mix(arc, vec3(1.0), coeur * 0.8) * (1.0 + coeur * 0.9);
+    alpha = bord * fondu;
   }
+  col *= uGlow;
+  alpha *= uOpa;
   if (alpha < 0.01) discard;
   gl_FragColor = vec4(col, alpha);
 }`;
@@ -320,6 +392,28 @@ function geometrieGoutte(rayon: number): LatheGeometry {
   return g;
 }
 
+/** Le halo des néons : une lueur au sol qui sort de dessous la caisse (distance à un rectangle), additive, sans lumière de plus. */
+const VERTEX_NEON = /* glsl */ `
+varying vec2 vUv;
+void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
+const FRAGMENT_NEON = /* glsl */ `
+uniform vec3 uCouleur; uniform float uGain; uniform vec2 uDemi; uniform vec2 uCorps; uniform float uMarge; varying vec2 vUv;
+void main() {
+  vec2 p = (vUv - 0.5) * 2.0 * uDemi;
+  vec2 q = abs(p) - uCorps;
+  float d = length(max(q, vec2(0.0))) + min(max(q.x, q.y), 0.0);
+  float lim = 1.0 - smoothstep(0.0, uMarge, max(d, 0.0));
+  float a = pow(lim, 1.7) * uGain;
+  if (a < 0.01) discard;
+  gl_FragColor = vec4(uCouleur * (0.7 + 0.9 * lim), min(1.0, a));
+}`;
+
+/** Un nombre pseudo-aléatoire de 0 à 1, fixé par (a, b) : le tracé des éclairs ne tremble que quand `b` change. */
+const bruit = (a: number, b: number): number => {
+  const x = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453;
+  return x - Math.floor(x);
+};
+
 export function creerAccessoires(): Accessoires {
   const racine = new Group();
   racine.name = "accessoires";
@@ -330,28 +424,45 @@ export function creerAccessoires(): Accessoires {
   const echelle = { value: 600 };
   const uT = { value: 0 };
 
-  // --- Le turbo : par échappement, un panache (bord) et un noyau (cœur), un éclat ; tout en lumière additive.
+  // --- Le turbo : par échappement, un panache (bord), un noyau (cœur), un cône de choc (super turbo seulement) et un éclat ; tout en lumière additive.
   const geoPanache = geometrieGoutte(0.15);
   const geoNoyau = geometrieGoutte(0.075);
-  const uniformesFlamme = (phase: number) => ({ uT, uPower: { value: 0 }, uPhase: { value: phase }, uFlash: { value: 0 }, uBord: { value: new Color(0xff7a1a) }, uCoeur: { value: new Color(0xfff0b8) } });
-  const matFlamme = (phase: number) => new ShaderMaterial({ vertexShader: VERTEX_FLAMME, fragmentShader: FRAGMENT_FLAMME, uniforms: uniformesFlamme(phase), transparent: true, depthWrite: false, blending: AdditiveBlending, side: DoubleSide });
+  const geoChoc = geometrieGoutte(0.22);
+  const uniformesFlamme = (phase: number, style = 0) => ({ uT, uPower: { value: 0 }, uPhase: { value: phase }, uFlash: { value: 0 }, uBord: { value: new Color(0xff7a1a) }, uCoeur: { value: new Color(0xfff0b8) }, uStyle: { value: style }, uSuper: { value: 0 }, uWob: { value: 1 } });
+  const matFlamme = (phase: number, style = 0) => new ShaderMaterial({ vertexShader: VERTEX_FLAMME, fragmentShader: FRAGMENT_FLAMME, uniforms: uniformesFlamme(phase, style), transparent: true, depthWrite: false, blending: AdditiveBlending, side: DoubleSide });
   const eclatTexture = textureEclat();
   const flammes = new Group();
-  const tuyeres: { panache: Mesh; noyau: Mesh; matP: ShaderMaterial; matN: ShaderMaterial; eclat: Sprite }[] = [];
+  const tuyeres: { panache: Mesh; noyau: Mesh; choc: Mesh; matP: ShaderMaterial; matN: ShaderMaterial; matC: ShaderMaterial; eclat: Sprite; pop: number }[] = [];
   for (let i = 0; i < 2; i++) {
     const matP = matFlamme(i * 2.1);
     const matN = matFlamme(i * 2.1 + 1.3);
+    const matC = matFlamme(i * 2.1 + 0.7, 5);
     const panache = new Mesh(geoPanache, matP);
     const noyau = new Mesh(geoNoyau, matN);
+    const choc = new Mesh(geoChoc, matC);
+    choc.visible = false;
     const eclat = new Sprite(new SpriteMaterial({ map: eclatTexture, color: 0xff9a3a, blending: AdditiveBlending, transparent: true, depthWrite: false }));
-    panache.frustumCulled = noyau.frustumCulled = eclat.frustumCulled = false;
+    panache.frustumCulled = noyau.frustumCulled = choc.frustumCulled = eclat.frustumCulled = false;
     panache.renderOrder = noyau.renderOrder = 5;
+    choc.renderOrder = 5;
     eclat.renderOrder = 6;
-    flammes.add(panache, noyau, eclat);
-    tuyeres.push({ panache, noyau, matP, matN, eclat });
+    flammes.add(panache, noyau, choc, eclat);
+    tuyeres.push({ panache, noyau, choc, matP, matN, matC, eclat, pop: 0 });
   }
   flammes.visible = false;
   racine.add(flammes);
+
+  // --- Les néons : un halo posé au sol sous la caisse (un seul plan, additif).
+  const uNeon = { uCouleur: { value: new Color(0xa43cff) }, uGain: { value: 0 }, uDemi: { value: new Vector2(2, 3) }, uCorps: { value: new Vector2(0.9, 2) }, uMarge: { value: 1.7 } };
+  const geoNeon = new PlaneGeometry(1, 1);
+  geoNeon.rotateX(-Math.PI / 2);
+  const matNeon = new ShaderMaterial({ vertexShader: VERTEX_NEON, fragmentShader: FRAGMENT_NEON, uniforms: uNeon, transparent: true, depthWrite: false, blending: AdditiveBlending, side: DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+  const halo = new Mesh(geoNeon, matNeon);
+  halo.frustumCulled = false;
+  halo.renderOrder = 2;
+  halo.visible = false;
+  racine.add(halo);
+  let phaseNeon = 0;
 
   // --- La plaque : un panneau fin au pare-chocs arrière, texture refaite quand le style ou le pseudo change.
   const toile = document.createElement("canvas");
@@ -394,7 +505,10 @@ export function creerAccessoires(): Accessoires {
   }
   geoRuban.setIndex(indices);
   const uStyle = { value: 0 };
-  const matRuban = new ShaderMaterial({ vertexShader: VERTEX_RUBAN, fragmentShader: FRAGMENT_RUBAN, uniforms: { uT, uStyle }, transparent: true, depthWrite: false, blending: AdditiveBlending, side: DoubleSide });
+  const uCouleurRuban = { value: new Color(0xff7a1a) };
+  const uGlow = { value: 1 };
+  const uOpa = { value: 1 };
+  const matRuban = new ShaderMaterial({ vertexShader: VERTEX_RUBAN, fragmentShader: FRAGMENT_RUBAN, uniforms: { uT, uStyle, uCouleur: uCouleurRuban, uGlow, uOpa }, transparent: true, depthWrite: false, blending: AdditiveBlending, side: DoubleSide });
   const ruban = new Mesh(geoRuban, matRuban);
   ruban.frustumCulled = false;
   ruban.onBeforeRender = () => ruban.matrixWorld.identity();
@@ -404,9 +518,15 @@ export function creerAccessoires(): Accessoires {
   const fils = [0, 1].map(() => ({ p: new Float32Array(POINTS * 3), age: new Float32Array(POINTS), n: 0, acc: 0 }));
 
   let t = 0;
-  let reglage: ReglageAccessoires = { flammes: "orange", plaque: "blanche", trainee: "aucune", pseudo: "", traineePermise: true, actif: true };
+  let reglage: ReglageAccessoires = { flammes: "orange", plaque: "blanche", trainee: "aucune", pseudo: "", traineePermise: true, actif: true, style: "goutte", neon: "aucun", neonMode: "fixe", attenue: false, legere: false };
   let puissance = 0; // 0 à 1 : l'intensité du turbo, lissée
-  let flash = 0; // 1 à l'allumage, retombe en un quart de seconde
+  let superTurbo = 0; // 0 à 1 : la forme à part du super turbo, lissée
+  let flash = 0; // 1 à l'allumage, retombe en un demi-seconde
+  let gazAvant = 0;
+  let forceAvant = false;
+  let popsRestants = 0;
+  let popDelai = 0;
+  let sonCharge: Promise<typeof import("./petarades")> | null = null;
   const point = new Vector3();
   const avant = new Vector3();
   const lateral = new Vector3();
@@ -436,9 +556,19 @@ export function creerAccessoires(): Accessoires {
       const s = i === 0 ? 1 : -1;
       tu.panache.position.set(s * x, arriere.y - 0.06, arriere.z);
       tu.noyau.position.copy(tu.panache.position);
+      tu.choc.position.copy(tu.panache.position);
       tu.eclat.position.set(s * x, arriere.y - 0.06, arriere.z - 0.05);
     });
     plaque.position.set(0, arriere.y - 0.2, arriere.z - 0.01);
+    // Le halo des néons : centré sous la caisse, le corps = l'empreinte de la voiture, la marge = jusqu'où la lueur porte.
+    const demiX = (boite.max.x - boite.min.x) * 0.5;
+    const demiZ = (boite.max.z - boite.min.z) * 0.5;
+    const marge = 1.7;
+    uNeon.uCorps.value.set(Math.max(0.2, demiX - 0.25), Math.max(0.5, demiZ - 0.45));
+    uNeon.uDemi.value.set(demiX + marge, demiZ + marge);
+    uNeon.uMarge.value = marge;
+    halo.scale.set((demiX + marge) * 2, 1, (demiZ + marge) * 2);
+    halo.position.set((boite.max.x + boite.min.x) * 0.5, boite.min.y + 0.05, (boite.max.z + boite.min.z) * 0.5);
   }
 
   function colorerFlammes(id: string) {
@@ -451,6 +581,7 @@ export function creerAccessoires(): Accessoires {
       tu.matN.uniforms.uCoeur!.value.setHex(0xffffff);
       (tu.eclat.material as SpriteMaterial).color.setHex(def.bord);
     }
+    uCouleurRuban.value.setHex(def.bord);
   }
 
   function majPlaque() {
@@ -467,21 +598,62 @@ export function creerAccessoires(): Accessoires {
     return parent!.localToWorld(v);
   }
 
-  function majFlammes(dt: number, cible: number) {
+  /** Les néons : la couleur (l'arc-en-ciel tourne), le gain (francs la nuit, discrets le jour) et, en mode pulsé, le rythme du moteur. */
+  function majNeons(dt: number, e: EtatAccessoires) {
+    const id = reglage.neon;
+    if (id === "aucun") {
+      halo.visible = false;
+      return;
+    }
+    if (id === "arc") uNeon.uCouleur.value.setHSL((t * 0.25) % 1, 1, 0.55);
+    else uNeon.uCouleur.value.setHex(NEONS[id] ?? NEONS.violet!);
+    const rpm = e.regime ?? 0;
+    phaseNeon += dt * Math.PI * 2 * (1.4 + 5.2 * rpm);
+    const pouls = reglage.neonMode === "pulse" ? 0.5 + 0.5 * Math.sin(phaseNeon) : 1;
+    const nuit = Math.min(1, Math.max(0, e.nuit ?? 0.35));
+    uNeon.uGain.value = (0.28 + 0.9 * nuit) * (reglage.neonMode === "pulse" ? 0.3 + 0.7 * pouls : 1);
+    halo.visible = true;
+  }
+
+  /** Une pétarade : une petite flamme à une tuyère, des braises, et (si le son est permis) un claquement. */
+  function petarade(volume: number) {
+    const i = Math.random() < 0.5 ? 0 : 1;
+    tuyeres[i]!.pop = 1;
+    if (parent) {
+      tuyereMonde(i, point);
+      for (let k = 0; k < 6; k++) braises.emettre(GRAINS_PARAMS.braises!, point.x, point.y, point.z, 0, 0.3, 0);
+    }
+    if (volume > 0) {
+      sonCharge ??= import("./petarades");
+      void sonCharge.then((m) => m.claquement(volume), () => undefined);
+    }
+  }
+
+  function majFlammes(dt: number, cible: number, super_: boolean, e: EtatAccessoires) {
     if (cible - puissance > 0.5 && puissance < 0.15) {
       flash = 1; // l'allumage : un éclat qui gonfle, un jet qui dépasse, des braises
-      for (let k = 0; k < 10 && parent; k++) {
+      for (let k = 0; k < 14 && parent; k++) {
         tuyereMonde(k % 2, point);
         braises.emettre(GRAINS_PARAMS.braises!, point.x, point.y, point.z, 0, 0.4, 0);
       }
     }
-    puissance += (cible - puissance) * Math.min(1, dt * 14);
-    flash = Math.max(0, flash - dt * 4);
-    flammes.visible = puissance > 0.04;
+    // Le jet grandit à l'entrée d'un turbo (un peu plus d'un dixième de seconde) puis se resserre sur son régime.
+    puissance += (cible - puissance) * Math.min(1, dt * (cible > puissance ? 7 : 12));
+    superTurbo += ((super_ ? 1 : 0) - superTurbo) * Math.min(1, dt * 9);
+    flash = Math.max(0, flash - dt * 2.4);
+    let popMax = 0;
+    for (const tu of tuyeres) {
+      tu.pop = Math.max(0, tu.pop - dt * 9);
+      popMax = Math.max(popMax, tu.pop);
+    }
+    flammes.visible = puissance > 0.04 || popMax > 0.04;
     if (!flammes.visible) {
       if (braises.nuage.visible && !reglage.actif) braises.vider();
+      for (const tu of tuyeres) tu.choc.visible = false;
       return;
     }
+    const forme = FORMES[reglage.style] ?? FORMES.goutte!;
+    const att = reglage.attenue ? 0.5 : 1;
     const arc = reglage.flammes === "arc";
     tuyeres.forEach((tu, i) => {
       if (arc) {
@@ -490,27 +662,65 @@ export function creerAccessoires(): Accessoires {
         tu.matN.uniforms.uBord!.value.setHSL((t * 0.6 + 0.12) % 1, 0.9, 0.85);
         (tu.eclat.material as SpriteMaterial).color.setHSL((t * 0.6) % 1, 1, 0.55);
       }
+      const pw = Math.max(puissance, tu.pop * 0.65);
       const flou = 0.88 + 0.12 * Math.sin(t * 52 + i * 2.1) + 0.06 * Math.sin(t * 91 + i);
-      const longueur = (0.45 + 1.7 * puissance + 0.7 * flash) * flou;
-      const gros = 0.55 + 0.65 * puissance + 0.35 * flash;
+      // Plus longues et plus vives qu'à TCG11c ; le super turbo allonge encore ; « Réduire les effets » les ramène à moitié.
+      const longueur = (0.5 + 2.4 * pw + 1.0 * flash) * flou * forme.long * (0.5 + 0.5 * att) * (1 + 0.4 * superTurbo);
+      const gros = (0.55 + 0.7 * pw + 0.4 * flash) * forme.large * (0.55 + 0.45 * att) * (1 + 0.15 * superTurbo);
       tu.panache.scale.set(gros, gros, longueur);
-      tu.noyau.scale.set(gros * 0.95, gros * 0.95, longueur * 0.62);
+      tu.noyau.scale.set(gros * 0.95, gros * 0.95, longueur * forme.noyau);
+      const puiss = Math.min(1, pw * 1.1) * att;
       for (const m of [tu.matP, tu.matN]) {
-        m.uniforms.uPower!.value = Math.min(1, puissance * 1.1);
-        m.uniforms.uFlash!.value = flash;
+        m.uniforms.uPower!.value = puiss;
+        m.uniforms.uFlash!.value = flash * att;
+        m.uniforms.uStyle!.value = STYLE_FLAMME[reglage.style] ?? 0;
+        m.uniforms.uSuper!.value = superTurbo;
+        m.uniforms.uWob!.value = forme.onde;
+      }
+      // La forme à part du super turbo : un cône de choc en spirale autour du jet.
+      tu.choc.visible = superTurbo > 0.05 && puissance > 0.3;
+      if (tu.choc.visible) {
+        tu.choc.scale.set(gros * 1.35, gros * 1.35, longueur * 1.3);
+        tu.matC.uniforms.uPower!.value = Math.min(1, superTurbo * puissance * 1.2) * att;
       }
       const eclat = tu.eclat;
-      const dim = (0.38 + 0.55 * puissance + 1.1 * flash) * (0.92 + 0.08 * Math.sin(t * 70 + i));
+      const dim = (0.45 + 0.65 * pw + 1.3 * flash) * (0.92 + 0.08 * Math.sin(t * 70 + i)) * (0.6 + 0.4 * att);
       eclat.scale.set(dim, dim, 1);
-      (eclat.material as SpriteMaterial).opacity = Math.min(1, 0.35 + 0.65 * puissance);
+      (eclat.material as SpriteMaterial).opacity = Math.min(1, 0.4 + 0.65 * pw) * att;
     });
     // Des braises qui s'envolent tant que le turbo brûle franchement.
     if (puissance > 0.6 && parent) {
-      resteBraises += dt * 34 * puissance;
+      resteBraises += dt * forme.braises * puissance * att;
       while (resteBraises >= 1) {
         resteBraises -= 1;
         tuyereMonde(Math.random() < 0.5 ? 0 : 1, point);
         braises.emettre(GRAINS_PARAMS.braises!, point.x, point.y, point.z);
+      }
+    }
+    void e;
+  }
+
+  /** Les pétarades : on lève le pied à haut régime (ou, au Garage, on éteint le turbo) ; coupées par « Réduire les effets ». */
+  function majPetarades(dt: number, e: EtatAccessoires) {
+    const gaz = e.gaz ?? 0;
+    const leve = gazAvant > 0.6 && gaz < 0.15 && e.vitesse > 24 && !e.force;
+    const relache = forceAvant && !e.force;
+    gazAvant = gaz;
+    forceAvant = !!e.force;
+    if (reglage.attenue || !reglage.actif) {
+      popsRestants = 0;
+      return;
+    }
+    if (leve || relache) {
+      popsRestants = 5 + Math.floor(Math.random() * 4);
+      popDelai = 0;
+    }
+    if (popsRestants > 0) {
+      popDelai -= dt;
+      if (popDelai <= 0) {
+        popsRestants--;
+        popDelai = 0.045 + Math.random() * 0.085;
+        petarade(e.volume ?? 0);
       }
     }
   }
@@ -518,8 +728,17 @@ export function creerAccessoires(): Accessoires {
   function majRubans(dt: number, e: EtatAccessoires, p: { style: number; vie: number; largeur: number }) {
     if (!parent) return;
     uStyle.value = p.style;
+    // Plus long, plus large et plus lumineux avec la vitesse ; atténué et plus court sous « Réduire les effets » et au niveau de qualité le plus bas.
+    const v = Math.min(1, Math.max(0, e.vitesse) / 45);
+    const att = reglage.attenue ? 0.5 : 1;
+    const vie = p.vie * (0.55 + 0.95 * v) * (0.45 + 0.55 * att) * (reglage.legere ? 0.6 : 1);
+    const larg = p.largeur * (0.8 + 0.5 * v) * (0.6 + 0.4 * att);
+    uGlow.value = (0.75 + 0.9 * v) * (0.5 + 0.5 * att);
+    uOpa.value = 0.35 + 0.65 * att;
+    if (reglage.flammes === "arc") uCouleurRuban.value.setHSL((t * 0.6) % 1, 1, 0.55);
     const roule = e.vitesse > 4;
-    const intervalle = p.vie / (POINTS - 1);
+    const intervalle = vie / (POINTS - 1);
+    const saut = Math.floor(t * 22);
     let visible = false;
     for (let r = 0; r < 2; r++) {
       const f = fils[r]!;
@@ -532,7 +751,7 @@ export function creerAccessoires(): Accessoires {
           f.p[i * 3 + 2] = f.p[i * 3 + 2]! - avant.z * DEFILE * dt;
         }
       }
-      while (f.n > 0 && f.age[f.n - 1]! > p.vie) f.n--;
+      while (f.n > 0 && f.age[f.n - 1]! > vie) f.n--;
       if (roule) {
         tuyereMonde(r, point);
         if (f.n === 0) f.n = 1;
@@ -558,7 +777,8 @@ export function creerAccessoires(): Accessoires {
         const y = f.p[kk * 3 + 1]!;
         const z = f.p[kk * 3 + 2]!;
         let demi = 0;
-        const a = n > 1 ? Math.min(1, f.age[kk]! / p.vie) : 1;
+        let decale = 0;
+        const a = n > 1 ? Math.min(1, f.age[kk]! / vie) : 1;
         if (k < n && n > 1) {
           const k0 = Math.max(0, kk - 1);
           const k1 = Math.min(n - 1, kk + 1);
@@ -569,15 +789,20 @@ export function creerAccessoires(): Accessoires {
           lateral.crossVectors(tangente, versCamera);
           if (lateral.lengthSq() < 1e-10) lateral.set(0, 1, 0).cross(tangente);
           lateral.normalize();
-          demi = p.largeur * Math.pow(1 - a, 0.55) * (p.style === 0 ? 1 + 0.5 * Math.sin(a * 6) : 1);
+          demi = larg * Math.pow(1 - a, 0.55) * (p.style === 0 || p.style === 4 ? 1 + 0.5 * Math.sin(a * 6) : 1);
+          // Éclairs : le tracé part en zigzag (de plus en plus loin de la tuyère), il change vingt-deux fois par seconde.
+          if (p.style === 3 && k > 0) decale = (bruit(k + r * 41, saut) - 0.5) * 0.9 * Math.min(1, k / 4) * (0.4 + 0.6 * v);
         }
         const o = (base + k * 2) * 3;
-        posR[o] = x + lateral.x * demi;
-        posR[o + 1] = y + lateral.y * demi;
-        posR[o + 2] = z + lateral.z * demi;
-        posR[o + 3] = x - lateral.x * demi;
-        posR[o + 4] = y - lateral.y * demi;
-        posR[o + 5] = z - lateral.z * demi;
+        const cx = x + lateral.x * decale;
+        const cy = y + lateral.y * decale;
+        const cz = z + lateral.z * decale;
+        posR[o] = cx + lateral.x * demi;
+        posR[o + 1] = cy + lateral.y * demi;
+        posR[o + 2] = cz + lateral.z * demi;
+        posR[o + 3] = cx - lateral.x * demi;
+        posR[o + 4] = cy - lateral.y * demi;
+        posR[o + 5] = cz - lateral.z * demi;
         const u = (base + k * 2) * 2;
         const ay = k < n ? a : 1;
         uvR[u] = -1;
@@ -608,12 +833,13 @@ export function creerAccessoires(): Accessoires {
       ruban.visible = false;
       for (const f of fils) f.n = 0;
     }
+    // Les étincelles s'ajoutent au filet incandescent ; la fumée de la traînée est un nuage seul.
     if (!gr) {
       if (traine.nuage.visible) traine.vider();
       return;
     }
     if (e.vitesse > 4 && parent) {
-      reste += dt * gr.debit;
+      reste += dt * gr.debit * (reglage.attenue ? 0.5 : 1);
       while (reste >= 1) {
         reste -= 1;
         point.set(arriere.x + (Math.random() - 0.5) * 0.4, arriere.y - 0.05 + Math.random() * 0.2, arriere.z - 0.15);
@@ -640,6 +866,7 @@ export function creerAccessoires(): Accessoires {
       traine.vider();
       braises.vider();
       ruban.visible = false;
+      halo.visible = false;
       for (const f of fils) f.n = 0;
     },
     regler(r) {
@@ -653,18 +880,22 @@ export function creerAccessoires(): Accessoires {
       uT.value = t;
       echelle.value = e.echelle;
       if (!parent) return;
-      const cible = !reglage.actif ? 0 : e.force || e.turbo ? 1 : e.boost ? 0.55 : 0;
-      majFlammes(dt, cible);
+      majNeons(dt, e);
+      majPetarades(dt, e);
+      const superCourant = e.turbo || !!e.forceSuper;
+      const cible = !reglage.actif ? 0 : e.forceSuper || e.turbo ? 1 : e.force ? 0.85 : e.boost ? 0.55 : 0;
+      majFlammes(dt, cible, superCourant, e);
       if (braises.nuage.visible || flammes.visible) braises.maj(GRAINS_PARAMS.braises!, dt, t);
       majTraine(dt, e);
     },
     dispose() {
       this.detacher();
-      for (const g of [geoPanache, geoNoyau, geoPlaque, geoRuban, traine.geo, braises.geo]) g.dispose();
-      for (const m of [matPlaque, matCote, matRuban, traine.mat, braises.mat]) m.dispose();
+      for (const g of [geoPanache, geoNoyau, geoChoc, geoPlaque, geoRuban, geoNeon, traine.geo, braises.geo]) g.dispose();
+      for (const m of [matPlaque, matCote, matRuban, matNeon, traine.mat, braises.mat]) m.dispose();
       for (const tu of tuyeres) {
         tu.matP.dispose();
         tu.matN.dispose();
+        tu.matC.dispose();
         (tu.eclat.material as SpriteMaterial).dispose();
       }
       eclatTexture.dispose();

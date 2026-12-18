@@ -67,6 +67,8 @@ export class VoitureEnJeu {
   private pieces: PiecesEnJeu | null = null;
   private chargePieces = false;
   private turboForce = false;
+  private superForce = false;
+  private driftForce = false;
   /** Compteurs (outil `?debug`, mesures) : voitures construites, remplacements, chargements ; durée de construction de la civile au démarrage ;
    *  heure (`performance.now()`) du dernier remplacement. */
   readonly stats = { construites: 0, remplacees: 0, chargements: 0, civileMs: 0, remplaceeA: 0 };
@@ -192,14 +194,28 @@ export class VoitureEnJeu {
   }
 
   /** À chaque image (le jeu l'appelle avec l'état de la voiture) : anime les flammes et la traînée. Sans pièces, ne fait rien. */
-  animerPieces(dt: number, etat: Omit<EtatAnimation, "force">): void {
+  animerPieces(dt: number, etat: Omit<EtatAnimation, "force" | "forceSuper">): void {
     // Au Garage, « Turbo » montre aussi la traînée : la voiture à l'arrêt est vue comme en roulant.
-    this.pieces?.animer(dt, { ...etat, vitesse: this.turboForce ? Math.max(etat.vitesse, 15) : etat.vitesse, force: this.turboForce });
+    this.pieces?.animer(dt, { ...etat, vitesse: this.turboForce ? Math.max(etat.vitesse, 15) : etat.vitesse, force: this.turboForce, forceSuper: this.turboForce && this.superForce });
   }
 
-  /** Le Garage montre le turbo (bouton « Turbo ») : les flammes s'allument sur la voiture à l'arrêt. */
-  forcerTurbo(on: boolean): void {
+  /** Le Garage montre le turbo (bouton « Turbo ») : les flammes s'allument sur la voiture à l'arrêt ; `superTurbo` (lot TCG11d) : la forme à part du super turbo. */
+  forcerTurbo(on: boolean, superTurbo = false): void {
     this.turboForce = on;
+    this.superForce = on && superTurbo;
+  }
+
+  /** Lot TCG11d : la couleur de la carrosserie montrée (les confettis de l'arrivée y prennent leurs teintes). */
+  get couleurVoiture(): number {
+    return this.couleurDe(this.vise);
+  }
+
+  /** Lot TCG11d : le Garage montre la fumée de pneus au dérapage (bouton « Drift »). */
+  forcerDrift(on: boolean): void {
+    this.driftForce = on;
+  }
+  get driftMontre(): boolean {
+    return this.driftForce;
   }
 
   /** Lot TCG11b : le pilote des pièces est-il chargé ? (outil des tests) */

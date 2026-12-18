@@ -8,7 +8,7 @@
  * Les catégories de pièces, dans l'ordre où elles sont rangées : celles du lot TCG11b (flammes, plaque, traînée, autocollants, jantes, klaxon), puis celles du lot TCG11c (peinture, finition, deux tons,
  * grandes livrées, emplacement et taille du numéro et des autocollants, police, forme et finition des jantes, kit de carrosserie).
  */
-export const CATEGORIES_PIECES = ["flammes", "plaque", "trainee", "sticker", "jantes", "klaxon", "peinture", "finition", "deuxTons", "livree", "zone", "taille", "police", "roue", "janteFini", "aileron", "lame", "jupes", "capot", "echappement"] as const;
+export const CATEGORIES_PIECES = ["flammes", "plaque", "trainee", "sticker", "jantes", "klaxon", "peinture", "finition", "deuxTons", "livree", "zone", "taille", "police", "roue", "janteFini", "aileron", "lame", "jupes", "capot", "echappement", "neon", "neonMode", "fumee", "flammeStyle", "arrivee"] as const;
 export type CategoriePiece = (typeof CATEGORIES_PIECES)[number];
 
 /** Les couleurs de peinture du lot TCG11c : les huit de la voiture (offertes, comme avant) puis les nouvelles ; `voiture` : « la couleur choisie pour la voiture » (ou « automatique » pour une seconde teinte). */
@@ -18,7 +18,8 @@ export const COULEURS_PIECES = ["voiture", "orange", "grenat", "fuchsia", "glyci
 export const PIECES: Readonly<Record<CategoriePiece, readonly string[]>> = {
   flammes: ["orange", "bleue", "verte", "violette", "rose", "blanche", "arc", "doree", "cyan", "lime"],
   plaque: ["blanche", "noire", "degrade", "damier"],
-  trainee: ["aucune", "etincelles", "ruban", "fumee", "filantes"],
+  // Lot TCG11d : `eclairs` et `arcenciel` s'ajoutent ; les autres gardent leur identifiant et leur règle (les traînées déjà gagnées le restent ; le ruban est refait, c'est la même pièce).
+  trainee: ["aucune", "etincelles", "ruban", "fumee", "filantes", "eclairs", "arcenciel"],
   sticker: ["aucun", "etoile", "eclair", "flamme", "nuage", "visage", "soleil", "lune", "fleur", "poisson", "couronne", "coeur", "crane", "trefle", "diamant", "fusee", "cible", "ancre", "piment"],
   jantes: ["argent", "noir", "bronze", "blanc", "assortie", "lagon", "or"],
   klaxon: ["duo", "fanfare", "cloche", "coucou", "gamme", "clown"],
@@ -36,6 +37,12 @@ export const PIECES: Readonly<Record<CategoriePiece, readonly string[]>> = {
   jupes: ["origine", "jupes"],
   capot: ["origine", "prises"],
   echappement: ["origine", "double", "quad"],
+  // Lot TCG11d — les effets : les néons sous caisse (dix couleurs dont l'arc-en-ciel, et leur mode), la fumée de pneus (dix couleurs et la classique), la forme des flammes, l'effet d'arrivée.
+  neon: ["aucun", "violet", "cyan", "bleu", "vert", "rose", "jaune", "orange", "rouge", "blanc", "arc"],
+  neonMode: ["fixe", "pulse"],
+  fumee: ["classique", "rose", "bleue", "verte", "violette", "jaune", "orange", "rouge", "cyan", "blanche", "arc"],
+  flammeStyle: ["goutte", "jet", "torche", "comete", "plume"],
+  arrivee: ["classique", "confettis", "feu", "eclair"],
 };
 
 /** La clé d'une pièce dans les listes échangées avec le serveur : `flammes:violette`, `sticker:etoile`. */
@@ -55,7 +62,7 @@ export function pieceDeCle(cle: unknown): { cat: CategoriePiece; id: string } | 
  * Combien de pièces d'une catégorie sont **offertes** (les premières de sa liste) : un quand elle n'est pas là, la seule pièce de départ. La règle est ici et non dans les tables de déblocage, que le Garage et la
  * synchronisation n'ont pas à charger (budgets) ; les deux tables (`piecesDuJour.ts`, `piecesCampagne.ts`) disent la même chose (vérifié par `garagePieces.test.ts`).
  */
-const OFFERTES: Readonly<Partial<Record<CategoriePiece, number>>> = { peinture: 15, finition: 2, deuxTons: 4, livree: 5, sticker: 4, zone: 5, taille: 3, police: 2, roue: 3, janteFini: 2, aileron: 4 };
+const OFFERTES: Readonly<Partial<Record<CategoriePiece, number>>> = { peinture: 15, finition: 2, deuxTons: 4, livree: 5, sticker: 4, zone: 5, taille: 3, police: 2, roue: 3, janteFini: 2, aileron: 4, neon: 3, neonMode: 2, fumee: 2, flammeStyle: 2, arrivee: 2 };
 
 /** Une pièce offerte : toujours là, jamais comptée ni vérifiée. */
 export const estDeDepart = (cat: CategoriePiece, id: string): boolean => {
@@ -63,7 +70,7 @@ export const estDeDepart = (cat: CategoriePiece, id: string): boolean => {
   return i >= 0 && i < (OFFERTES[cat] ?? 1);
 };
 
-/** Le nombre de pièces à gagner (hors celles qui sont offertes) : 80. */
+/** Le nombre de pièces à gagner (hors celles qui sont offertes) : 100 depuis le lot TCG11d. */
 export const TOTAL_PIECES = CATEGORIES_PIECES.reduce((n, c) => n + PIECES[c].length - (OFFERTES[c] ?? 1), 0);
 
 /**
@@ -99,6 +106,11 @@ export interface PiecesEquipees {
   jupes: string;
   capot: string;
   echappement: string;
+  neon: string;
+  neonMode: string;
+  fumee: string;
+  flammeStyle: string;
+  arrivee: string;
   numero: number | null;
 }
 
@@ -132,6 +144,11 @@ export const PIECES_PAR_DEFAUT: Readonly<PiecesEquipees> = Object.freeze({
   jupes: "origine",
   capot: "origine",
   echappement: "origine",
+  neon: "aucun",
+  neonMode: "fixe",
+  fumee: "classique",
+  flammeStyle: "goutte",
+  arrivee: "classique",
   numero: null,
 });
 
@@ -165,6 +182,11 @@ export const EMPLACEMENTS_PIECES: Readonly<Record<Exclude<keyof PiecesEquipees, 
   jupes: "jupes",
   capot: "capot",
   echappement: "echappement",
+  neon: "neon",
+  neonMode: "neonMode",
+  fumee: "fumee",
+  flammeStyle: "flammeStyle",
+  arrivee: "arrivee",
 };
 
 const emplacements = Object.keys(EMPLACEMENTS_PIECES) as (keyof typeof EMPLACEMENTS_PIECES)[];

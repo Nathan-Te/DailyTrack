@@ -360,3 +360,8 @@ export function dessinerAutocollant(x: CanvasRenderingContext2D, id: string): vo
   DESSINS[id]?.(x);
   x.restore();
 }
+
+/** Lot TCG11d — les couleurs des néons sous caisse (hex) ; `arc` (l'arc-en-ciel) tourne : il n'a pas de couleur fixe. */
+export const NEONS: Readonly<Record<string, number>> = { violet: 0xa43cff, cyan: 0x18e6ff, bleu: 0x2f6bff, vert: 0x2dff7a, rose: 0xff3fb0, jaune: 0xffe53a, orange: 0xff8a1f, rouge: 0xff2a3a, blanc: 0xf4f8ff };
+/** Lot TCG11d — les couleurs de la fumée de pneus (hex) ; `classique` : la fumée grise de toujours, `arc` : l'arc-en-ciel qui tourne. */
+export const FUMEES: Readonly<Record<string, number>> = { rose: 0xff5fb8, bleue: 0x3f86ff, verte: 0x35e07a, violette: 0xa755ff, jaune: 0xffe14a, orange: 0xff8f2a, rouge: 0xff3b3b, cyan: 0x2ee8ee, blanche: 0xffffff };

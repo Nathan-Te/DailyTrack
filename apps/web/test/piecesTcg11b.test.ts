@@ -20,9 +20,9 @@ class Memoire {
 }
 
 describe("les pièces : la table et les textes", () => {
-  it("80 pièces à gagner, dans vingt catégories ; les clés sont celles du serveur", () => {
+  it("101 pièces à gagner, dans vingt-cinq catégories ; les clés sont celles du serveur", () => {
     expect(TOUTES_LES_CLES.length).toBe(TOTAL_PIECES);
-    expect(CATEGORIES_PIECES.length).toBe(20);
+    expect(CATEGORIES_PIECES.length).toBe(25);
     expect(new Set(TOUTES_LES_CLES).size).toBe(TOTAL_PIECES);
   });
 

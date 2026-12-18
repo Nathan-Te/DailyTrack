@@ -22,7 +22,7 @@ const offertes = (ids: readonly string[]): Record<string, DeblocagePiece> => Obj
 export const DEBLOCAGES_PIECES: Readonly<Record<CategoriePiece, Readonly<Record<string, DeblocagePiece>>>> = {
   flammes: { orange: dep, bleue: jours(4), verte: jours(9), violette: jours(18), rose: jours(25), blanche: ors(8), arc: series(14), doree: ors(10), cyan: jours(14), lime: jours(32) },
   plaque: { blanche: dep, noire: jours(12), degrade: jours(28), damier: series(30) },
-  trainee: { aucune: dep, etincelles: jours(6), ruban: series(7), fumee: jours(22), filantes: auteurs(1) },
+  trainee: { aucune: dep, etincelles: jours(6), ruban: series(7), fumee: jours(22), filantes: auteurs(1), eclairs: jours(27), arcenciel: series(21) },
   sticker: { ...offertes(["aucun", "etoile", "eclair", "flamme"]), nuage: jours(13), visage: jours(15), soleil: ors(3), lune: jours(24), fleur: jours(26), poisson: jours(35), couronne: auteurs(5), coeur: jours(17), crane: ors(12), trefle: jours(31), diamant: auteurs(8), fusee: jours(42), cible: jours(47), ancre: jours(52), piment: jours(55) },
   jantes: { argent: dep, noir: jours(1), bronze: jours(8), blanc: jours(16), assortie: ors(4), lagon: jours(20), or: auteurs(2) },
   klaxon: { duo: dep, fanfare: jours(10), cloche: ors(5), coucou: jours(19), gamme: series(21), clown: jours(45) },
@@ -40,6 +40,12 @@ export const DEBLOCAGES_PIECES: Readonly<Record<CategoriePiece, Readonly<Record<
   jupes: { ...offertes(["origine"]), jupes: jours(12) },
   capot: { ...offertes(["origine"]), prises: jours(16) },
   echappement: { ...offertes(["origine"]), double: jours(8), quad: series(21) },
+  // Lot TCG11d : les effets (quelques-uns offerts dès le départ : le scénario d'essai s'y joue sur un aperçu neuf).
+  neon: { ...offertes(["aucun", "violet", "cyan"]), bleu: jours(5), vert: jours(11), rose: jours(20), jaune: jours(26), orange: ors(5), rouge: jours(33), blanc: ors(13), arc: series(21) },
+  neonMode: offertes(PIECES.neonMode),
+  fumee: { ...offertes(["classique", "rose"]), bleue: jours(3), verte: jours(8), violette: jours(16), jaune: jours(21), orange: ors(7), rouge: jours(30), cyan: jours(37), blanche: ors(14), arc: series(14) },
+  flammeStyle: { ...offertes(["goutte", "jet"]), torche: jours(13), comete: ors(9), plume: jours(40) },
+  arrivee: { ...offertes(["classique", "confettis"]), feu: jours(19), eclair: ors(10) },
 };
 
 /** Où en est le joueur pour une pièce de Du Jour : `fait` sur `nombre` (`null` : celle de départ, rien à compter). */
