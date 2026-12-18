@@ -1,7 +1,7 @@
 // Lot PJ1 — **mesure du seuil de copie des fantômes de la campagne de Jump** (hors CI, quelques minutes) : `npm run measure:copie-fantomes-jump -w @cdj/api`
 // (`-- --niveaux 1-1,3-2` : seulement ceux-là ; `-- --graines 4` : moins de parties du joueur fictif).
 //
-// Pour chacun des 40 niveaux du registre, quatre références publiques : le Diamant (la preuve de l'auteur) et l'Or, l'Argent, le Bronze (parties du joueur fictif). On mesure :
+// Pour chacun des 48 niveaux du registre, quatre références publiques : le Diamant (la preuve de l'auteur) et l'Or, l'Argent, le Bronze (parties du joueur fictif). On mesure :
 //   1. **des parties indépendantes** : chaque fantôme contre chacun des trois autres (12 couples par niveau), puis **d'autres parties finies du joueur fictif** (graines que l'outil des fantômes n'a pas
 //      utilisées) contre les quatre fantômes. Le joueur fictif **suit la solution de l'auteur avec des fautes** : ses parties se ressemblent plus que celles de deux joueurs humains, leur maximum est
 //      un plancher pessimiste du seuil (une partie humaine diffère plus : elle n'a ni la solution ni la précision du joueur fictif) ;

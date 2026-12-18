@@ -6,7 +6,7 @@ import { encodeReplay, replayAttempt, type JumpReplay } from "../src/replay";
 import { MONDES_CAMPAGNE, NIVEAUX_PAR_MONDE, degelerNiveauCampagne, fantomesDuNiveau, placeId, type FantomeMedaille, type FantomesNiveau, type PlaceCampagne } from "../src/campagne";
 import { chargerFantomes, chargerNiveaux, chargerRegistre, difficulteDe, ecrireFantomes, ecrireRegistre } from "./campagne-fichiers";
 
-// `npm run campagne:fantomes -w @cdj/jump-sim` (lot JCG6, **hors CI**) — **les fantômes des médailles** des 40 niveaux de la campagne (`campagne:choisir` d'abord).
+// `npm run campagne:fantomes -w @cdj/jump-sim` (lot JCG6, **hors CI**) — **les fantômes des médailles** des 48 niveaux de la campagne (`campagne:choisir` d'abord).
 //
 // **Un fantôme de médaille est une vraie partie de la simulation** que le joueur pourrait jouer lui-même (la leçon de Track, lot TCG4 : un fantôme accéléré ou ralenti n'est pas réaliste) :
 //   - **Diamant** = la preuve de l'auteur du niveau (déjà dans le niveau figé) ;
@@ -25,7 +25,7 @@ const option = (nom: string): string | null => {
 const sansEcrire = args.includes("--sans-ecrire");
 const graines = Number(option("graines") ?? 150);
 const essais = Number(option("essais") ?? 20);
-const mondesVoulus = (option("monde") ?? "1,2,3,4,5").split(",").map((x) => Number(x) - 1);
+const mondesVoulus = (option("monde") ?? "1,2,3,4,5,6").split(",").map((x) => Number(x) - 1);
 const niveauxVoulus = option("niveaux")?.split(",") ?? null;
 /** Les vies permises au joueur fictif, tournant avec la graine : un joueur patient et un joueur qui abandonne. */
 const VIES = [4, 6, 9, 14] as const;

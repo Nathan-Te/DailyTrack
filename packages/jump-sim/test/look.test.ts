@@ -44,7 +44,7 @@ describe("la table des objets (lot JCG7)", () => {
     expect(OBJETS_LOOK.flatMap((o) => (o.cond.t === "serie" ? [o.cond.n] : []))).toEqual([7, 14, 21, 30]);
   });
 
-  it("la campagne a 5 mondes de 8 niveaux, comme le registre", () => {
+  it("la campagne a 6 mondes de 8 niveaux, comme le registre", () => {
     expect(NIVEAUX_PAR_MONDE_LOOK).toBe(NIVEAUX_PAR_MONDE);
     expect(MONDES_LOOK * NIVEAUX_PAR_MONDE_LOOK).toBe(NIVEAUX_CAMPAGNE);
   });

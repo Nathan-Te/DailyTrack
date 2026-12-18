@@ -83,8 +83,8 @@ describe(`classement des niveaux de la campagne de Jump (${TEST_DB})`, () => {
     const t = await makeApi({ seed: false });
     expect([(await envoyer(t, alice, "pas une rediffusion")).status, (await envoyer(t, alice, "pas une rediffusion")).body.error]).toEqual([400, "invalid_replay"]);
     expect((await t.call("POST", "/api/jump/campagne/submit", { niveau: NIVEAU }, de(alice))).body.error).toBe("invalid_replay");
-    // D'un autre niveau : le niveau de la rediffusion n'est pas celui de l'adresse.
-    const autre = await t.call("POST", "/api/jump/campagne/submit", { niveau: "1-2", replay: rapide.code, name: "A" }, de(alice));
+    // D'un autre niveau (de la même version de simulation, sinon c'est la version qui est refusée : lot JCG8, les niveaux de la campagne n'ont plus tous la même) : le niveau de la rediffusion n'est pas celui de l'adresse.
+    const autre = await t.call("POST", "/api/jump/campagne/submit", { niveau: "1-3", replay: rapide.code, name: "A" }, de(alice));
     expect([autre.status, autre.body.error]).toEqual([400, "invalid_replay"]);
     expect((await t.call("POST", "/api/jump/campagne/submit", { niveau: "9-9", replay: rapide.code }, de(alice))).body.error).toBe("not_found");
     const nonFinie = { ...rapide.replay, runs: toRuns([...rapide.replay.runs.flatMap((r) => Array<number>(r.count).fill(r.bits))].slice(0, 400)) };

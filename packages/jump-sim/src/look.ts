@@ -109,7 +109,7 @@ export function sourceLook(o: ObjetLook): SourceLook {
 
 /**
  * Les couleurs du corps (0xRRGGBB). **Le jaune est celui du personnage** (`PLAYER` de `@cdj/visuels/plateformes`, vérifié par un test du jeu) ; aucune n'est rouge (le rouge est réservé aux dangers) ;
- * chacune contraste ≥ 3:1 avec le fond et les tuiles des cinq thèmes et du Désert à venir (`apps/jump/test/look.test.ts`). L'aurore passe d'une teinte à l'autre (`AURORE`).
+ * chacune contraste ≥ 3:1 avec le fond et les tuiles des cinq premiers thèmes ; **sur le Désert (lot JCG8), les corps qui ne sont pas jaunes y atteignent 3:1 par un cerne sombre fin** (`apps/jump/test/lisible.ts`, `corpsDesert.test.ts`). L'aurore passe d'une teinte à l'autre (`AURORE`).
  */
 export const COULEURS_CORPS: Readonly<Record<string, number | "aurore">> = {
   jaune: 0xffd23f,
@@ -170,8 +170,8 @@ export interface ProgresLook {
 }
 export const PROGRES_VIDE: Readonly<ProgresLook> = { premierNiveau: false, niveaux: 0, mondes: [], or: 0, diamant: 0, jours: 0, serie: 0, chutes: 0 };
 
-/** La campagne : 5 mondes de 8 niveaux (`campagne-jump.json` ; un test compare). */
-export const MONDES_LOOK = 5;
+/** La campagne : 6 mondes de 8 niveaux (`campagne-jump.json` ; un test compare). Lot JCG8 : le Désert est le sixième ; il ne gagne aucun objet de plus (les 40 objets restent ceux du lot JCG7), ses niveaux comptent dans « niveaux finis » et dans les médailles. */
+export const MONDES_LOOK = 6;
 export const NIVEAUX_PAR_MONDE_LOOK = 8;
 const PLACE = /^([1-9])-([1-9])$/;
 

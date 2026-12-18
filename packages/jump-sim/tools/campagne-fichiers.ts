@@ -12,7 +12,8 @@ const RAPPORT = fileURLToPath(new URL("../../../docs/jump/campagne-rapport.md", 
 export function chargerRegistre(): RegistreCampagne {
   try {
     const r = JSON.parse(readFileSync(`${SRC}campagne-jump.json`, "utf8")) as RegistreCampagne;
-    if (r.mondes.length === MONDES_CAMPAGNE.length) return r;
+    // Le registre d'avant le monde du Désert (lot JCG8) a cinq mondes : les mondes qui manquent sont vides.
+    return { ...r, mondes: MONDES_CAMPAGNE.map((theme, i) => r.mondes[i] ?? { theme, niveaux: [] }) };
   } catch {
     /* pas encore de registre */
   }
@@ -45,7 +46,7 @@ export function ecrireRegistre(registre: RegistreCampagne): void {
   writeFileSync(`${SRC}campagne-jump.json`, `{ "format": ${registre.format}, "mondes": [\n${lignes.join(",\n")}\n] }\n`);
   const s = (v: number) => (v / TICK_RATE).toFixed(2);
   const l: string[] = [
-    "# Daily Jump — la campagne : les 40 niveaux (lot JCG6)",
+    "# Daily Jump — la campagne : les 48 niveaux (lots JCG6 et JCG8)",
     "",
     `> Produit par \`npm run campagne:choisir\` puis \`npm run campagne:fantomes\` (\`-w @cdj/jump-sim\`) : **ne pas éditer**. Simulation v${JUMP_SIM_VERSION}, générateur g${JUMP_GENERATOR_VERSION}. Les seuils sont les temps des quatre fantômes, au pas près (120 pas = 1 s).`,
     "",

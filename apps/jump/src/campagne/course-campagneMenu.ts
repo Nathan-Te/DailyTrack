@@ -24,7 +24,7 @@ import {
 import type { MesTemps, ServeurNiveaux } from "./course-campagneClassement";
 import "./campagneMenu.css";
 
-// Lot JCG6 — **le panneau de la campagne du menu** (maquette `docs/jump/maquettes/menu-et-campagne.html`, partie « campagne ») : l'en-tête (retour, titre, niveaux finis sur 40, médailles gagnées), les cinq mondes,
+// Lot JCG6 — **le panneau de la campagne du menu** (maquette `docs/jump/maquettes/menu-et-campagne.html`, partie « campagne ») : l'en-tête (retour, titre, niveaux finis sur 48, médailles gagnées), les six mondes,
 // le chemin du monde choisi (huit niveaux en zigzag, **chacun avec la capture de son propre niveau**), le détail du niveau choisi (les quatre médailles : leur temps, et de qui il est — la preuve de l'auteur
 // ou une partie du bot —, ton record, tes morts), le grand « Jouer ». **S'ouvre dans le menu sans chargement de niveau** : seul le registre (≈ 15 Ko) est lu ; les captures viennent à la demande, un monde à
 // la fois (`import.meta.glob`, images figées dans le dépôt par `npm run campagne:vignettes`) ; le grand décor est la capture du niveau choisi, en fondu. Chargé à la demande par `course-menu.ts` (son nom

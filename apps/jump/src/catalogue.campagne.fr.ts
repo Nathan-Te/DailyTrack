@@ -1,9 +1,9 @@
-// Lot JCG6 — les textes de la campagne de Jump (français) : le panneau du menu, le niveau (titre, fantômes des médailles, « Dépassé ! »), l'arrivée, les noms des 5 mondes et des 40 niveaux (maquette `docs/jump/maquettes/menu-et-campagne.html`). Chargés avec le module `campagne/course-campagne*` (à la demande : `ajouterTextes`), pas dans le premier chargement. L'anglais : `catalogue.campagne.en.ts`, mêmes clés.
+// Lot JCG6 — les textes de la campagne de Jump (français) : le panneau du menu, le niveau (titre, fantômes des médailles, « Dépassé ! »), l'arrivée, les noms des 6 mondes et des 48 niveaux (maquette `docs/jump/maquettes/menu-et-campagne.html`). Chargés avec le module `campagne/course-campagne*` (à la demande : `ajouterTextes`), pas dans le premier chargement. L'anglais : `catalogue.campagne.en.ts`, mêmes clés.
 
 export const fr = {
   "campagne.titre": "Campagne",
   "campagne.retour": "Retour au menu",
-  "campagne.progression": "{n} / 40 niveaux",
+  "campagne.progression": "{n} / 48 niveaux",
   "campagne.monde": "Monde {n}",
   "campagne.monde.sous": "Monde {n} · {theme}",
   "campagne.monde.titre": "Monde {n} · {nom} · {theme}",
@@ -108,6 +108,17 @@ export const fr = {
   "campagne.niveau.5-6": "Coureur de Grille",
   "campagne.niveau.5-7": "Synthwave",
   "campagne.niveau.5-8": "Couronne Néon",
+  // Lot JCG8 : le sixième monde, le Désert.
+  "campagne.monde.6": "Mer de Sable",
+  "campagne.theme.6": "Désert",
+  "campagne.niveau.6-1": "Gué des Sables",
+  "campagne.niveau.6-2": "Allée des Idoles",
+  "campagne.niveau.6-3": "Nid du Scorpion",
+  "campagne.niveau.6-4": "Tourbillon de Poussière",
+  "campagne.niveau.6-5": "Garde du Temple",
+  "campagne.niveau.6-6": "Sanctuaire Perdu",
+  "campagne.niveau.6-7": "Vent de Sable",
+  "campagne.niveau.6-8": "Tombeau du Pharaon",
   // Lot PJ1 : le classement de chaque niveau (la place de l'arrivée, le panneau « Leaderboard », ta place dans le panneau de la campagne).
   "campagne.classement": "Leaderboard",
   "campagne.classement.titre": "Classement · {nom}",
