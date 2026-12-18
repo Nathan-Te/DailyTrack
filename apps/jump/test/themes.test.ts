@@ -23,7 +23,7 @@ import { PALETTES, paletteForDay } from "../src/palette";
 import { PARALLAX_Z0, buildParallax, layerOffset, visibleLayers } from "../src/parallax";
 import { TILE_Z, TRIM_BUMP, buildTileArt, insideTiles } from "../src/tileArt";
 import { HAZARD, HAZARD_OUTLINE, PLAYER, THEMES, THEME_NAMES, backdropColors, fillsBelow, solidColors, themeByName, themeForDay, type Theme } from "../src/themes";
-import { fondsDuCorps, lisible } from "./lisible";
+import { fondsDuCorps, lisible, lisibleCorps } from "./lisible";
 
 const ALL: Theme[] = THEME_NAMES.map((n) => THEMES[n]);
 const first = PREMIER_JOUR_JUMP;
@@ -110,7 +110,7 @@ describe("couleurs réservées et contrastes", () => {
   });
 
   it("le personnage contraste ≥ 3:1 avec le fond (ciel et plans) et avec les tuiles", () => {
-    for (const t of ALL) for (const c of fondsDuCorps(t, backdropColors(t), solidColors(t))) expect(lisible(t, PLAYER, c, false), `${t.name} ${c.toString(16)}`).toBe(true);
+    for (const t of ALL) for (const c of fondsDuCorps(t, backdropColors(t), solidColors(t))) expect(lisibleCorps(t, PLAYER, c), `${t.name} ${c.toString(16)}`).toBe(true);
   });
 
   it("les friables se distinguent des pleins (≥ 2,5:1) et ne ressemblent ni à un danger ni au personnage", () => {
@@ -159,7 +159,7 @@ describe("surfaces : tapis roulants et glace (lot 11)", () => {
       const { belt, ice } = t.tiles;
       for (const c of [belt.base, belt.rail, ice.base, ice.sheen]) {
         expect(lisible(t, HAZARD, c), `${t.name} danger ${c.toString(16)}`).toBe(true);
-        expect(lisible(t, PLAYER, c), `${t.name} personnage ${c.toString(16)}`).toBe(true);
+        expect(lisibleCorps(t, PLAYER, c), `${t.name} personnage ${c.toString(16)}`).toBe(true);
         // Sur un thème clair, une bande sombre tranche avec le ciel : c'est voulu.
         if (t.contour === undefined) for (const b of backdropColors(t)) expect(contrastRatio(c, b), `${t.name} fond ${c.toString(16)} ${b.toString(16)}`).toBeLessThanOrEqual(2.4);
       }

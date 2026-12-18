@@ -495,7 +495,8 @@ export function createScene(canvasParent: HTMLElement, level: Level, theme: Them
 
   // ——— Personnage : un carré et deux yeux ; lot 8b : deux pieds sous le corps (corps + pieds remplissent exactement la boîte au repos) ———
   // Lot DA2 : dessiné par `@cdj/visuels/plateformes/three` ; `player` = bas-milieu de la boîte, posé ici.
-  const personnage = creerPersonnage({ couleur: palette.player, largeur: PW, hauteur: PH });
+  // Lot JCG8 : sur le Désert (thème clair), un cerne sombre derrière le corps et les pieds ; la tenue ne le montre que pour un corps qui n'est pas le jaune de départ (`cerneVisible`, `tenueJoueur.ts`).
+  const personnage = creerPersonnage({ couleur: palette.player, largeur: PW, hauteur: PH, contour: theme.contour });
   const player = personnage.groupe;
   player.position.z = 0.2;
   world.add(player);
