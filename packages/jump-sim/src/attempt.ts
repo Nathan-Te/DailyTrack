@@ -1,4 +1,4 @@
-import { ALT_KEPT_VERSION, CHECKPOINT_ZONE_VERSION, PASSAGE_ZONE_COLS, PASSAGE_ZONE_ROWS, RESTART_VERSION, SINGLE_CLOCK_VERSION, UNITS_PER_TILE } from "./constants";
+import { ALT_KEPT_VERSION, CHECKPOINT_ZONE_VERSION, PASSAGE_ZONE_COLS, PASSAGE_ZONE_ROWS, RESTART_VERSION, SINGLE_CLOCK_VERSION, STAR_SIZE, UNITS_PER_TILE } from "./constants";
 import { boxHits, sweep, tileOf, type Grid } from "./collide";
 import { idiv } from "./idiv";
 import {
@@ -278,6 +278,11 @@ export interface AttemptState {
    * `ENEMY_ALIVE` (0) ou `ENEMY_STOMPED` (1, écrasé : il ne tue plus et disparaît jusqu'à la reprise).
    */
   enemies?: readonly number[];
+  /**
+   * Lot JCG9, **seulement dans un niveau qui a des étoiles** (absent sinon : les empreintes des autres niveaux ne changent pas) : les étoiles ramassées, un bit par étoile (le bit `n − 1` pour l'étoile `n`).
+   * **Gardées à la mort et à la reprise** sur un point de passage ; remises à 0 par un nouvel essai à zéro (`initialAttempt`). On les compte à l'arrivée.
+   */
+  stars?: number;
   /** Lot JC2, **seulement dans un niveau qui a des sables mouvants** (absent sinon) : les crans d'enfoncement (0 : dégagé ; à `SINK_TICKS`, enlisé). */
   sink?: number;
 }
@@ -307,6 +312,7 @@ export function initialAttempt(level: Level): AttemptState {
     ...(level.bridges.length > 0 ? { bridges: level.bridges.map(() => 0) } : {}),
     ...(level.patrollers.length > 0 ? { enemies: level.patrollers.map(() => ENEMY_ALIVE) } : {}),
     ...(level.sand ? { sink: 0 } : {}),
+    ...(level.stars.length > 0 ? { stars: 0 } : {}),
   };
 }
 
@@ -341,6 +347,7 @@ export function sectionClock(level: Level, sections: readonly number[], time: nu
  */
 export function respawnAttempt(level: Level, state: Readonly<AttemptState>): AttemptState {
   const back: AttemptState = { ...initialAttempt(level), status: ATTEMPT_RUNNING, time: state.time };
+  if (state.stars !== undefined) back.stars = state.stars;
   return { ...back, tiles: settleDynamic(level, back.tiles, back.sections, back.time, back.alt ?? 0, back.player) };
 }
 
@@ -363,6 +370,8 @@ export function checkpointAttempt(level: Level, state: Readonly<AttemptState>): 
   };
   // Lot 28 (v12) : les alternés **gardent leur état** à la reprise (A ou B, celui qu'avait le jeu à la mort ou à la reprise volontaire) ; seul un nouvel essai à zéro les remet à A.
   if (level.simVersion >= ALT_KEPT_VERSION && level.alts.length > 0) back.alt = state.alt ?? 0;
+  // Lot JCG9 : les étoiles ramassées restent acquises à la reprise.
+  if (state.stars !== undefined) back.stars = state.stars;
   // Lot 12 : les clignotants des sections d'avant ont gardé leur cycle ; les alternés repartent de A (état du point de passage) — avant la v12.
   return { ...back, tiles: settleDynamic(level, back.tiles, back.sections, back.time, back.alt ?? 0, back.player) };
 }
@@ -384,6 +393,12 @@ export function passageZoneAt(level: Level, player: Readonly<Pick<PlayerState, "
   }
   return -1;
 }
+
+/** Lot JCG9 : le carré d'une étoile (`STAR_SIZE`), centré sur sa tuile. */
+export const starBox = (st: Readonly<{ col: number; row: number }>): Box => {
+  const inset = UNITS_PER_TILE - STAR_SIZE;
+  return { x: st.col * UNITS_PER_TILE + idiv(inset, 2), y: st.row * UNITS_PER_TILE + idiv(inset, 2), w: STAR_SIZE, h: STAR_SIZE };
+};
 
 /** Rectangle d'une tuile, en unités. */
 const tileBox = (col: number, row: number): Box => ({ x: col * UNITS_PER_TILE, y: row * UNITS_PER_TILE, w: UNITS_PER_TILE, h: UNITS_PER_TILE });
@@ -894,6 +909,8 @@ export interface AttemptEvents {
   /** Lot JC1 : l'indice dans `Level.patrollers` du premier patrouilleur écrasé à ce pas (−1 : aucun) et 1 si le rebond est renforcé (saut tenu). */
   stomp: number;
   stompBoost: number;
+  /** Lot JCG9 : l'indice dans `Level.stars` de la première étoile ramassée à ce pas (−1 : aucune). */
+  star?: number;
 }
 
 /**
@@ -915,6 +932,7 @@ export function stepAttempt(state: Readonly<AttemptState>, input: number, level:
     events.bridge = -1;
     events.stomp = -1;
     events.stompBoost = 0;
+    events.star = -1;
   }
   if (state.status === ATTEMPT_FINISHED) return state as AttemptState;
   const single = level.simVersion >= SINGLE_CLOCK_VERSION;
@@ -1141,6 +1159,19 @@ export function stepAttempt(state: Readonly<AttemptState>, input: number, level:
   if (state.stalactites !== undefined) next.stalactites = state.stalactites;
   if (state.bridges !== undefined) next.bridges = state.bridges;
   if (enemies !== undefined) next.enemies = enemies;
+  // Lot JCG9 : les étoiles — toucher la boîte d'une étoile la ramasse (au pas où la boîte du personnage la chevauche, une mort ou l'arrivée de ce pas comprises) ; une étoile ramassée le reste.
+  if (state.stars !== undefined) {
+    let stars = state.stars;
+    const body = playerBox(player);
+    for (let i = 0; i < level.stars.length; i++) {
+      const st = level.stars[i]!;
+      const bit = 1 << (st.id - 1);
+      if ((stars & bit) !== 0 || !boxesOverlap(body, starBox(st))) continue;
+      stars |= bit;
+      if (events && events.star === -1) events.star = i;
+    }
+    next.stars = stars;
+  }
   // Lot JC2 : sables mouvants — posé sur le sable et presque immobile, on s'enfonce ; en courant on remonte ; en l'air (ou sur un autre sol) on est dégagé.
   if (state.sink !== undefined) {
     const onSand = player.ground === 1 && groundTile(gridOf(level, tiles), player.x, player.y) === TILE_QUICKSAND;

@@ -1,6 +1,6 @@
 import type { NiveauCampagne } from "./daily";
-import { ATTEMPT_FINISHED, ATTEMPT_RUNNING } from "./attempt";
-import { JUMP_GENERATOR_VERSION, JUMP_SIM_VERSION, SECTION_CLOCK_VERSION } from "./constants";
+import { ATTEMPT_FINISHED, ATTEMPT_RUNNING, type AttemptState } from "./attempt";
+import { JUMP_GENERATOR_VERSION, JUMP_SIM_VERSION_MAX, SECTION_CLOCK_VERSION, STARS_PER_LEVEL } from "./constants";
 import { decodeAscii, encodeAscii } from "./frozen";
 import type { JumpMedals } from "./jours";
 import { parseLevel } from "./level";
@@ -29,6 +29,19 @@ export const CAMPAGNE_FORMAT = 1;
 export const MONDES_CAMPAGNE: readonly JumpThemeName[] = ["foret", "glace", "usine", "nuit", "neon", "desert"];
 export const NIVEAUX_PAR_MONDE = 8;
 export const NIVEAUX_CAMPAGNE = MONDES_CAMPAGNE.length * NIVEAUX_PAR_MONDE;
+
+// ——— Lot JCG9 : les étoiles (v17) ———
+/** Trois étoiles par niveau (`STARS_PER_LEVEL`) : 24 par monde, 144 pour la campagne. Un **masque** d'étoiles est un entier de trois bits (le bit `n − 1` pour l'étoile `n`), celui de `AttemptState.stars`. */
+export const ETOILES_PAR_NIVEAU = STARS_PER_LEVEL;
+export const ETOILES_PAR_MONDE = 8 * STARS_PER_LEVEL;
+export const ETOILES_CAMPAGNE = MONDES_CAMPAGNE.length * ETOILES_PAR_MONDE;
+export const MASQUE_ETOILES = (1 << STARS_PER_LEVEL) - 1;
+/** Un masque lu d'ailleurs (stockage, corps d'une requête) : un entier de 0 à 7, sinon 0. */
+export const masqueValide = (m: unknown): number => (typeof m === "number" && Number.isInteger(m) && m >= 0 && m <= MASQUE_ETOILES ? m : 0);
+/** Le nombre d'étoiles d'un masque. */
+export const nombreEtoiles = (m: number): number => ((m & 1) + ((m >> 1) & 1) + ((m >> 2) & 1));
+/** Les étoiles que la partie rejouée a ramassées (le masque de son état final ; 0 pour un niveau sans étoile). */
+export const etoilesDeLaPartie = (final: Readonly<Pick<AttemptState, "stars">>): number => (final.stars ?? 0) & MASQUE_ETOILES;
 
 /** La place d'un niveau : `monde` 0 à 5, `niveau` 0 à 7 (affichée « 1-1 » à « 6-8 »). */
 export interface PlaceCampagne {
@@ -208,7 +221,7 @@ export function seuilsValides(m: JumpMedals): boolean {
  */
 export function degelerNiveauCampagne(place: PlaceCampagne, entree: EntreeRegistre, figé: NiveauFigeCampagne): NiveauCampagne | string {
   if (!isInt(entree.simVersion) || !isInt(entree.generatorVersion)) return "versions illisibles";
-  if (entree.simVersion < SECTION_CLOCK_VERSION || entree.simVersion > JUMP_SIM_VERSION) return `autre physique (sim v${entree.simVersion}, le jeu joue les v${SECTION_CLOCK_VERSION} à v${JUMP_SIM_VERSION})`;
+  if (entree.simVersion < SECTION_CLOCK_VERSION || entree.simVersion > JUMP_SIM_VERSION_MAX) return `autre physique (sim v${entree.simVersion}, le jeu joue les v${SECTION_CLOCK_VERSION} à v${JUMP_SIM_VERSION_MAX})`;
   if (entree.generatorVersion < 1 || entree.generatorVersion > JUMP_GENERATOR_VERSION) return "générateur inconnu";
   if (!isStrings(figé.grille) || !isStrings(figé.annexe) || typeof figé.preuve !== "string" || typeof entree.hash !== "string" || !isInt(entree.auteur)) return "fichier incomplet";
   if (!seuilsValides(entree.medailles) || entree.medailles.author !== entree.auteur) return "seuils illisibles";

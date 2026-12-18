@@ -1,4 +1,4 @@
-// Lot JCG7 — **le look de Jumpy** : les 40 objets (6 de départ, 34 à gagner), la table des déblocages et le calcul de ce qui est gagné. **Pur** (aucune lecture de l'heure, aucun hasard,
+// Lot JCG7 — **le look de Jumpy** : les objets (6 de départ ; lot JCG9 : 50 en tout, 44 à gagner, dont 6 paliers d'étoiles et 4 objets du Désert), la table des déblocages et le calcul de ce qui est gagné. **Pur** (aucune lecture de l'heure, aucun hasard,
 // aucun import hors de ce paquet) : le serveur s'en sert pour vérifier un look (`apps/api/src/jumpLook.ts`), le jeu pour l'afficher. **Le look n'est qu'un affichage** : il n'entre ni dans la simulation,
 // ni dans une rediffusion, ni dans un niveau figé ; aucune version ne change avec lui. Maquette : `docs/jump/maquettes/look.html` ; règles : `docs/jump/look-lot-jcg7.md`.
 
@@ -17,7 +17,8 @@ export type ConditionLook =
   | { t: "premiere" }
   | { t: "serie"; n: number }
   | { t: "jours"; n: number }
-  | { t: "chutes"; n: number };
+  | { t: "chutes"; n: number }
+  | { t: "etoiles"; n: number };
 
 export interface ObjetLook {
   id: string;
@@ -55,6 +56,11 @@ export const OBJETS_LOOK: readonly ObjetLook[] = [
   O("chat", "chapeau", { t: "monde", n: 4 }),
   O("bulles", "mort", { t: "niveaux", n: 36 }),
   O("lunettes", "yeux", { t: "monde", n: 5 }),
+  // Lot JCG9 : le Désert (monde 6) a ses objets (4) : ses niveaux sont les 41ᵉ à 48ᵉ finis.
+  O("mirage", "trainee", { t: "niveaux", n: 42 }),
+  O("scarabees", "arrivee", { t: "niveaux", n: 45 }),
+  O("momie", "mort", { t: "niveaux", n: 47 }),
+  O("turban", "chapeau", { t: "monde", n: 6 }),
   // Les médailles (8) : celles de la campagne et du défi du jour, ensemble.
   O("contents", "yeux", { t: "or", n: 3 }),
   O("fete", "chapeau", { t: "or", n: 8 }),
@@ -77,7 +83,17 @@ export const OBJETS_LOOK: readonly ObjetLook[] = [
   O("prisme", "trainee", { t: "jours", n: 100 }),
   // Les chutes (1).
   O("fantome", "mort", { t: "chutes", n: 250 }),
+  // Lot JCG9 — les étoiles de la campagne (6) : 24, 48, 72, 96, 120 et 144 étoiles (sur 144, trois par niveau).
+  O("scintille", "trainee", { t: "etoiles", n: 24 }),
+  O("croissant", "chapeau", { t: "etoiles", n: 48 }),
+  O("constellation", "arrivee", { t: "etoiles", n: 72 }),
+  O("comete", "mort", { t: "etoiles", n: 96 }),
+  O("diademe", "chapeau", { t: "etoiles", n: 120 }),
+  O("galaxie", "yeux", { t: "etoiles", n: 144 }),
 ];
+
+/** Lot JCG9 : les paliers d'étoiles du look (24, 48, 72, 96, 120, 144). */
+export const PALIERS_ETOILES: readonly number[] = OBJETS_LOOK.flatMap((o) => (o.cond.t === "etoiles" ? [o.cond.n] : []));
 
 /** Les objets à gagner (hors look de départ) : 34. */
 export const OBJETS_A_GAGNER = OBJETS_LOOK.filter((o) => o.cond.t !== "depart").length;
@@ -86,7 +102,7 @@ const PAR_ID = new Map(OBJETS_LOOK.map((o) => [o.id, o]));
 export const objetLook = (id: string): ObjetLook | undefined => PAR_ID.get(id);
 
 /** D'où vient un objet (les rubriques de la table). */
-export type SourceLook = "depart" | "campagne" | "medailles" | "jour" | "chutes";
+export type SourceLook = "depart" | "campagne" | "medailles" | "jour" | "chutes" | "etoiles";
 export function sourceLook(o: ObjetLook): SourceLook {
   switch (o.cond.t) {
     case "depart":
@@ -104,6 +120,8 @@ export function sourceLook(o: ObjetLook): SourceLook {
       return "jour";
     case "chutes":
       return "chutes";
+    case "etoiles":
+      return "etoiles";
   }
 }
 
@@ -155,7 +173,7 @@ export interface ProgresLook {
   premierNiveau: boolean;
   /** Niveaux de la campagne finis (0 à 40). */
   niveaux: number;
-  /** Les mondes finis en entier (numéros 1 à 5). */
+  /** Les mondes finis en entier (numéros 1 à 6). */
   mondes: number[];
   /** Médailles d'or ou mieux (Diamant compris), campagne et défi du jour ensemble. */
   or: number;
@@ -167,16 +185,24 @@ export interface ProgresLook {
   serie: number;
   /** Chutes comptées (morts du défi du jour et de la campagne). */
   chutes: number;
+  /** Lot JCG9 : étoiles de la campagne acquises (0 à 144) : celles de chaque niveau, ramassées dans une partie arrivée, jamais perdues. */
+  etoiles: number;
 }
-export const PROGRES_VIDE: Readonly<ProgresLook> = { premierNiveau: false, niveaux: 0, mondes: [], or: 0, diamant: 0, jours: 0, serie: 0, chutes: 0 };
+export const PROGRES_VIDE: Readonly<ProgresLook> = { premierNiveau: false, niveaux: 0, mondes: [], or: 0, diamant: 0, jours: 0, serie: 0, chutes: 0, etoiles: 0 };
 
-/** La campagne : 6 mondes de 8 niveaux (`campagne-jump.json` ; un test compare). Lot JCG8 : le Désert est le sixième ; il ne gagne aucun objet de plus (les 40 objets restent ceux du lot JCG7), ses niveaux comptent dans « niveaux finis » et dans les médailles. */
+/** La campagne : 6 mondes de 8 niveaux (`campagne-jump.json` ; un test compare). Lot JCG8 : le Désert est le sixième ; ses niveaux comptent dans « niveaux finis » et dans les médailles ; lot JCG9 : il a ses 4 objets. */
 export const MONDES_LOOK = 6;
 export const NIVEAUX_PAR_MONDE_LOOK = 8;
 const PLACE = /^([1-9])-([1-9])$/;
 
 /** Une médaille, telle que le classement la nomme (`author` : le Diamant). */
 export type MedailleLook = "author" | "gold" | "silver" | "bronze" | null;
+
+/** Lot JCG9 : le nombre d'étoiles d'un masque (les trois bits bas ; tout autre bit est ignoré). */
+export function compterEtoiles(masque: number): number {
+  const m = Number.isInteger(masque) ? masque & 7 : 0;
+  return (m & 1) + ((m >> 1) & 1) + ((m >> 2) & 1);
+}
 
 /** La plus longue suite de jours consécutifs (numéros de jour) d'une liste, doublons ignorés. */
 export function meilleureSerie(jours: Iterable<number>): number {
@@ -190,9 +216,9 @@ export function meilleureSerie(jours: Iterable<number>): number {
   return best;
 }
 
-/** Ce qu'il faut pour calculer un avancement : les niveaux finis (« 2-4 ») et leur médaille, les jours finis (numéros) et leur médaille, les chutes. */
+/** Ce qu'il faut pour calculer un avancement : les niveaux finis (« 2-4 »), leur médaille et leurs étoiles acquises (le masque : bit `n − 1` pour l'étoile `n`, absent : aucune), les jours finis (numéros) et leur médaille, les chutes. */
 export interface EntreeProgres {
-  niveaux: Iterable<{ place: string; medaille: MedailleLook }>;
+  niveaux: Iterable<{ place: string; medaille: MedailleLook; etoiles?: number }>;
   jours: Iterable<{ jour: number; medaille: MedailleLook }>;
   chutes: number;
 }
@@ -202,10 +228,12 @@ export function progresLook(e: EntreeProgres): ProgresLook {
   const places = new Set<string>();
   let or = 0;
   let diamant = 0;
+  let etoiles = 0;
   for (const n of e.niveaux) {
     const m = PLACE.exec(n.place);
     if (!m || Number(m[1]) > MONDES_LOOK || Number(m[2]) > NIVEAUX_PAR_MONDE_LOOK || places.has(n.place)) continue;
     places.add(n.place);
+    etoiles += compterEtoiles(n.etoiles ?? 0);
     if (n.medaille === "author" || n.medaille === "gold") or++;
     if (n.medaille === "author") diamant++;
   }
@@ -222,7 +250,7 @@ export function progresLook(e: EntreeProgres): ProgresLook {
     for (let n = 1; n <= NIVEAUX_PAR_MONDE_LOOK; n++) if (!places.has(`${w}-${n}`)) tous = false;
     if (tous) mondes.push(w);
   }
-  return { premierNiveau: places.has("1-1"), niveaux: places.size, mondes, or, diamant, jours: jours.size, serie: meilleureSerie(jours), chutes: Math.max(0, Math.floor(e.chutes) || 0) };
+  return { premierNiveau: places.has("1-1"), niveaux: places.size, mondes, or, diamant, jours: jours.size, serie: meilleureSerie(jours), chutes: Math.max(0, Math.floor(e.chutes) || 0), etoiles };
 }
 
 /** L'avancement vers un objet (`fait` sur `n`) ; `null` pour un objet de départ. */
