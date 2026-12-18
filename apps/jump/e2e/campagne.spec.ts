@@ -30,6 +30,8 @@ test("menu → campagne → finir le 1-1 → le 1-2 s'ouvre", async ({ page }) =
   await expect(page.locator('[data-place="1-1"]')).not.toHaveAttribute("data-etat", "verrouille");
   await expect(page.locator('[data-place="1-2"]')).toHaveAttribute("data-etat", "verrouille");
   await expect(page.locator("button.cp__monde[data-monde=\"2\"]")).toHaveAttribute("aria-disabled", "true"); // le monde 2 attend la fin du monde 1
+  await expect(page.locator("button.cp__monde")).toHaveCount(6); // lot JCG8 : les six mondes, le Désert est le sixième
+  await expect(page.locator("button.cp__monde[data-monde=\"6\"]")).toHaveAttribute("aria-disabled", "true");
   expect(await page.evaluate(() => /Échap|\bEsc\b|Escape/.test(document.body.innerText)), "le panneau ne cite pas Échap").toBe(false);
 
   // 2. Jouer le 1-1 : le niveau de campagne (jamais le niveau du jour), avec son titre et ses quatre fantômes à battre.

@@ -48,7 +48,7 @@ export const URL_OPTIONS: readonly UrlOption[] = [
   {
     name: "campagne",
     description:
-      "Lot JCG6 : la campagne (5 mondes de 8 niveaux, figés, avec les fantômes des médailles). `?campagne=2-4` joue le niveau 4 du monde 2 (jamais classé, envoyé ni compté dans la journée, le cumul ou la série) ; `?menu&campagne` ouvre le menu sur le panneau de la campagne. Au build CrazyGames et sur la recette de Du Jour (le menu principal), jamais en production.",
+      "Lot JCG6 : la campagne (6 mondes de 8 niveaux, figés, avec les fantômes des médailles). `?campagne=2-4` joue le niveau 4 du monde 2 (jamais classé, envoyé ni compté dans la journée, le cumul ou la série) ; `?menu&campagne` ouvre le menu sur le panneau de la campagne. Au build CrazyGames et sur la recette de Du Jour (le menu principal), jamais en production.",
     values: [],
   },
   {
@@ -216,7 +216,7 @@ export interface UrlChoices {
   bac: "canons" | "desert" | null;
   /** Lot JCG4 : le tutoriel d'arrivée (`?tutoriel`, ou ouvert au lancement : `readUrlOptions(…, true)`) ; il remplace le niveau du jour. */
   tutoriel: boolean;
-  /** Lot JCG6 : le niveau de campagne joué (`?campagne=2-4` : monde 1 à 5, niveau 1 à 8), ou `null`. Il remplace le niveau du jour. */
+  /** Lot JCG6 : le niveau de campagne joué (`?campagne=2-4` : monde 1 à 6, niveau 1 à 8), ou `null`. Il remplace le niveau du jour. */
   campagne: { monde: number; niveau: number } | null;
   /** Lot JCG6 : le menu s'ouvre sur le panneau de la campagne (`?menu&campagne`, sans place). */
   campagneOuverte: boolean;
@@ -352,9 +352,9 @@ export function readUrlOptions(search: string, restricted = false, tutorielAuLan
   };
 }
 
-/** Lot JCG6 : « 2-4 » → monde 1 (index 0) à 5, niveau 1 à 8 (index 0 à 7) ; tout autre texte : `null`. Lecture seule, rien n'est chargé. */
+/** Lot JCG6 : « 2-4 » → monde 1 (index 0) à 6, niveau 1 à 8 (index 0 à 7) ; tout autre texte : `null`. Lecture seule, rien n'est chargé. */
 function placeDeCampagne(texte: string | null): UrlChoices["campagne"] {
-  const m = /^([1-5])-([1-8])$/.exec(texte ?? "");
+  const m = /^([1-6])-([1-8])$/.exec(texte ?? "");
   return m ? { monde: Number(m[1]) - 1, niveau: Number(m[2]) - 1 } : null;
 }
 

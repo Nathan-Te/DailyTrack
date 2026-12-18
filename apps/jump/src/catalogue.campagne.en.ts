@@ -3,7 +3,7 @@
 export const en = {
   "campagne.titre": "Campaign",
   "campagne.retour": "Back to the menu",
-  "campagne.progression": "{n} / 40 levels",
+  "campagne.progression": "{n} / 48 levels",
   "campagne.monde": "World {n}",
   "campagne.monde.sous": "World {n} · {theme}",
   "campagne.monde.titre": "World {n} · {nom} · {theme}",
@@ -108,6 +108,17 @@ export const en = {
   "campagne.niveau.5-6": "Grid Runner",
   "campagne.niveau.5-7": "Synthwave",
   "campagne.niveau.5-8": "Neon Crown",
+  // Lot JCG8: the sixth world, the Desert.
+  "campagne.monde.6": "Sand Sea",
+  "campagne.theme.6": "Desert",
+  "campagne.niveau.6-1": "Sand Ford",
+  "campagne.niveau.6-2": "Idol Avenue",
+  "campagne.niveau.6-3": "Scorpion Nest",
+  "campagne.niveau.6-4": "Dust Devil",
+  "campagne.niveau.6-5": "Temple Guard",
+  "campagne.niveau.6-6": "Lost Sanctuary",
+  "campagne.niveau.6-7": "Sandstorm",
+  "campagne.niveau.6-8": "Pharaoh's Tomb",
   // Lot PJ1: each level's leaderboard (the arrival place, the “Leaderboard” panel, your place in the campaign panel).
   "campagne.classement": "Leaderboard",
   "campagne.classement.titre": "Leaderboard · {nom}",

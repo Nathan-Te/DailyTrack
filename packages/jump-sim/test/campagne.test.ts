@@ -28,8 +28,8 @@ import { demoAttempts } from "../src/demo";
 import { repriseParPhase } from "../src/demoPhases";
 import { textHash } from "../src/texthash";
 
-// Lot JCG6 — la campagne de Daily Jump : 40 niveaux figés, les fantômes de leurs médailles. Règles : `docs/jump/campagne-lot-jcg6.md`.
-//   - **Le registre** (5 mondes × 8) : l'ordre des thèmes, les versions, les seuils strictement croissants (Diamant < Or < Argent < Bronze), **les temps des fantômes au pas près**.
+// Lot JCG6 — la campagne de Daily Jump : 48 niveaux figés, les fantômes de leurs médailles. Règles : `docs/jump/campagne-lot-jcg6.md`.
+//   - **Le registre** (6 mondes × 8) : l'ordre des thèmes, les versions, les seuils strictement croissants (Diamant < Or < Argent < Bronze), **les temps des fantômes au pas près**.
 //   - **Un niveau figé ne change jamais** : l'empreinte de chaque niveau, ses seuils et ses fantômes sont épinglés dans `fixtures/campagne-empreintes.json` (régénérée par `npm run campagne:choisir`
 //     puis `campagne:fantomes`, **jamais à la main** : `MAJ_CAMPAGNE=1 npx vitest run packages/jump-sim/test/campagne.test.ts`, une décision de lot) ; le dégel ne lit ni le générateur ni les morceaux.
 //   - **Chaque niveau se finit** (la preuve de l'auteur est rejouée, sans mort, au temps annoncé) et **chaque fantôme est une vraie partie** : rejouée par la simulation au temps de sa médaille ; les
@@ -46,10 +46,10 @@ const ouvrirNiveauCampagne = (p: { monde: number; niveau: number }): ReturnType<
 };
 
 describe("le registre de la campagne", () => {
-  it("5 mondes de 8 niveaux, dans l'ordre Forêt, Glace, Usine, Nuit, Néon", async () => {
+  it("6 mondes de 8 niveaux, dans l'ordre Forêt, Glace, Usine, Nuit, Néon, Désert", async () => {
     const r = await chargerRegistre();
-    expect(r.mondes.map((m) => m.theme)).toEqual(["foret", "glace", "usine", "nuit", "neon"]);
-    expect([...MONDES_CAMPAGNE]).toEqual(["foret", "glace", "usine", "nuit", "neon"]);
+    expect(r.mondes.map((m) => m.theme)).toEqual(["foret", "glace", "usine", "nuit", "neon", "desert"]);
+    expect([...MONDES_CAMPAGNE]).toEqual(["foret", "glace", "usine", "nuit", "neon", "desert"]);
     for (const m of r.mondes) expect(m.niveaux).toHaveLength(NIVEAUX_PAR_MONDE);
     expect(r.mondes.flatMap((m) => m.niveaux)).toHaveLength(NIVEAUX_CAMPAGNE);
   });
@@ -80,11 +80,12 @@ describe("le registre de la campagne", () => {
   it("les places : « 2-4 », le suivant passe au monde d'après après le huitième niveau", () => {
     expect(parsePlace("2-4")).toEqual({ monde: 1, niveau: 3 });
     expect(parsePlace("0-1")).toBeNull();
-    expect(parsePlace("6-1")).toBeNull();
+    expect(parsePlace("6-1")).toEqual({ monde: 5, niveau: 0 });
+    expect(parsePlace("7-1")).toBeNull();
     expect(parsePlace("1-9")).toBeNull();
     expect(placeSuivante({ monde: 0, niveau: 7 })).toEqual({ monde: 1, niveau: 0 });
-    expect(placeSuivante({ monde: 4, niveau: 7 })).toBeNull();
-    expect(indiceCampagne({ monde: 4, niveau: 7 })).toBe(39);
+    expect(placeSuivante({ monde: 5, niveau: 7 })).toBeNull();
+    expect(indiceCampagne({ monde: 5, niveau: 7 })).toBe(47);
     expect(idCampagne({ monde: 1, niveau: 3 })).toBe("campagne-2-4");
   });
 });
@@ -97,8 +98,8 @@ describe("un niveau de la campagne ne change jamais", () => {
   });
 
   it("l'empreinte de chaque niveau, ses seuils et ses fantômes sont ceux épinglés (fixtures/campagne-empreintes.json)", async () => {
-    const [r, ...mondesNiveaux] = await Promise.all([chargerRegistre(), ...[0, 1, 2, 3, 4].map((m) => chargerNiveauxDuMonde(m))]);
-    const mondesFantomes = await Promise.all([0, 1, 2, 3, 4].map((m) => chargerFantomesDuMonde(m)));
+    const [r, ...mondesNiveaux] = await Promise.all([chargerRegistre(), ...[0, 1, 2, 3, 4, 5].map((m) => chargerNiveauxDuMonde(m))]);
+    const mondesFantomes = await Promise.all([0, 1, 2, 3, 4, 5].map((m) => chargerFantomesDuMonde(m)));
     const actuel: Record<string, { hash: string; auteur: number; medailles: number[]; preuve: string; fantomes: string }> = {};
     for (const p of places) {
       const id = placeId(p);
@@ -121,7 +122,7 @@ describe("un niveau de la campagne ne change jamais", () => {
 
   it("l'empreinte du texte du niveau figé est celle du registre, et la grille ne dépend pas de l'ordre de lecture", async () => {
     const r = await chargerRegistre();
-    for (const m of [0, 1, 2, 3, 4]) {
+    for (const m of [0, 1, 2, 3, 4, 5]) {
       const fichier = (await chargerNiveauxDuMonde(m))!;
       expect(fichier.niveaux).toHaveLength(NIVEAUX_PAR_MONDE);
       for (const [n, figé] of fichier.niveaux.entries()) {
@@ -160,7 +161,7 @@ describe("un niveau de la campagne ne change jamais", () => {
 });
 
 describe("chaque niveau se finit : la preuve de l'auteur", () => {
-  it("les 40 niveaux s'ouvrent (dégel, preuve rejouée sans mort au temps de l'auteur, fantômes vérifiés)", async () => {
+  it("les 48 niveaux s'ouvrent (dégel, preuve rejouée sans mort au temps de l'auteur, fantômes vérifiés)", async () => {
     for (const p of places) {
       const o = await ouvrirNiveauCampagne(p);
       expect(typeof o, `${placeId(p)} : ${String(o)}`).toBe("object");

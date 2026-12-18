@@ -1,4 +1,4 @@
-// Lot JCG6 — `npm run campagne:vignettes -w @cdj/jump` : une capture du départ de **chacun des 40 niveaux de la campagne**, jouée dans le vrai jeu (Chromium de Playwright, la construction
+// Lot JCG6 — `npm run campagne:vignettes -w @cdj/jump` : une capture du départ de **chacun des 48 niveaux de la campagne**, jouée dans le vrai jeu (Chromium de Playwright, la construction
 // hors production de `apps/jump`), écrite dans `apps/jump/src/campagne/vignettes/<monde>-<niveau>.jpg`. Ces images sont **figées dans le dépôt** et chargées à la demande par le menu de la campagne
 // (`course-campagneMenu`) : aucune capture au chargement du jeu. Hors CI : on la relance quand l'apparence d'un thème change, jamais pour un autre motif.
 //   --sans-build   ne reconstruit pas `apps/jump/dist` (déjà construit hors production) · --seulement=2-4,5-8   quelques places · --largeur=480 --qualite=60

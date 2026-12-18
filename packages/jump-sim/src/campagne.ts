@@ -12,11 +12,11 @@ import { JUMP_THEME_NAMES, type JumpThemeName } from "./themes";
 import type { SlowRoute } from "./voies";
 import type { DailyExigence, DailyPiece } from "./daily";
 
-// Lot JCG6 — **la campagne de Daily Jump : 40 niveaux figés** (5 mondes × 8 niveaux, un monde par thème) **et les fantômes de leurs médailles**. Règles : `docs/jump/campagne-lot-jcg6.md`.
+// Lot JCG6 — **la campagne de Daily Jump : 48 niveaux figés** (6 mondes × 8 niveaux, un monde par thème) **et les fantômes de leurs médailles**. Règles : `docs/jump/campagne-lot-jcg6.md`.
 //
 // Trois fichiers JSON dans `src/`, **chargés à la demande** (`import()`), jamais au premier chargement du jeu ; ce module est léger (il n'importe ni le catalogue des morceaux ni le générateur) et
 // **n'est pas réexporté par `index.ts`** : le jeu l'importe par son chemin (`@cdj/jump-sim/src/campagne`).
-//   - `campagne-jump.json` : **le registre** (léger : 40 entrées, ≈ 15 Ko) — par niveau, ce qui le **désigne** : versions, recette (les morceaux et variantes que l'outil a assemblés), empreinte du
+//   - `campagne-jump.json` : **le registre** (léger : 48 entrées, ≈ 18 Ko) — par niveau, ce qui le **désigne** : versions, recette (les morceaux et variantes que l'outil a assemblés), empreinte du
 //     texte, temps de l'auteur et **seuils des médailles figés**. Le panneau de la campagne ne lit que lui.
 //   - `campagne-niveaux/monde-<n>.json` : **les niveaux figés** d'un monde — la grille telle qu'elle est jouée (codée par rangée), son bloc annexe et la preuve de l'auteur, comme un jour figé
 //     (`frozen.ts`). **Rien n'est reconstruit** : un changement des morceaux, de la solution des morceaux ou du générateur ne touche jamais un niveau de la campagne.
@@ -25,12 +25,12 @@ import type { DailyExigence, DailyPiece } from "./daily";
 // **La preuve de l'auteur est publique, par choix**, pour la campagne : elle sert de fantôme (la règle « la preuve ne quitte jamais le serveur » vaut pour les jours).
 
 export const CAMPAGNE_FORMAT = 1;
-/** Les cinq mondes, dans l'ordre de la campagne : la difficulté monte de l'un à l'autre. */
-export const MONDES_CAMPAGNE: readonly JumpThemeName[] = ["foret", "glace", "usine", "nuit", "neon"];
+/** Les six mondes, dans l'ordre de la campagne : la difficulté monte de l'un à l'autre (lot JCG8 : le Désert est le sixième). */
+export const MONDES_CAMPAGNE: readonly JumpThemeName[] = ["foret", "glace", "usine", "nuit", "neon", "desert"];
 export const NIVEAUX_PAR_MONDE = 8;
 export const NIVEAUX_CAMPAGNE = MONDES_CAMPAGNE.length * NIVEAUX_PAR_MONDE;
 
-/** La place d'un niveau : `monde` 0 à 4, `niveau` 0 à 7 (affichée « 1-1 » à « 5-8 »). */
+/** La place d'un niveau : `monde` 0 à 5, `niveau` 0 à 7 (affichée « 1-1 » à « 6-8 »). */
 export interface PlaceCampagne {
   monde: number;
   niveau: number;
@@ -40,11 +40,11 @@ export interface PlaceCampagne {
 export const placeId = (p: PlaceCampagne): string => `${p.monde + 1}-${p.niveau + 1}`;
 
 export function parsePlace(texte: string | null | undefined): PlaceCampagne | null {
-  const m = /^([1-5])-([1-8])$/.exec(texte ?? "");
+  const m = /^([1-6])-([1-8])$/.exec(texte ?? "");
   return m ? { monde: Number(m[1]) - 1, niveau: Number(m[2]) - 1 } : null;
 }
 
-/** L'indice du niveau dans la campagne (0 à 39), et la place de cet indice. */
+/** L'indice du niveau dans la campagne (0 à 47), et la place de cet indice. */
 export const indiceCampagne = (p: PlaceCampagne): number => p.monde * NIVEAUX_PAR_MONDE + p.niveau;
 export const placeDeIndice = (i: number): PlaceCampagne => ({ monde: Math.floor(i / NIVEAUX_PAR_MONDE), niveau: i % NIVEAUX_PAR_MONDE });
 
@@ -145,6 +145,7 @@ const MONDES_NIVEAUX: readonly (() => Promise<{ default: unknown }>)[] = [
   () => import("./campagne-niveaux/monde-3.json"),
   () => import("./campagne-niveaux/monde-4.json"),
   () => import("./campagne-niveaux/monde-5.json"),
+  () => import("./campagne-niveaux/monde-6.json"),
 ];
 
 const MONDES_FANTOMES: readonly (() => Promise<{ default: unknown }>)[] = [
@@ -153,6 +154,7 @@ const MONDES_FANTOMES: readonly (() => Promise<{ default: unknown }>)[] = [
   () => import("./campagne-fantomes/monde-3.json"),
   () => import("./campagne-fantomes/monde-4.json"),
   () => import("./campagne-fantomes/monde-5.json"),
+  () => import("./campagne-fantomes/monde-6.json"),
 ];
 
 /** Le registre, chargé à la demande. */
@@ -160,13 +162,13 @@ export async function chargerRegistre(): Promise<RegistreCampagne> {
   return (await import("./campagne-jump.json")).default as unknown as RegistreCampagne;
 }
 
-/** Les niveaux figés d'un monde (0 à 4), chargés à la demande ; `null` hors de la campagne. */
+/** Les niveaux figés d'un monde (0 à 5), chargés à la demande ; `null` hors de la campagne. */
 export async function chargerNiveauxDuMonde(monde: number): Promise<NiveauxDuMonde | null> {
   const charger = MONDES_NIVEAUX[monde];
   return charger ? ((await charger()).default as unknown as NiveauxDuMonde) : null;
 }
 
-/** Les fantômes d'un monde (0 à 4), chargés à la demande ; `null` hors de la campagne. */
+/** Les fantômes d'un monde (0 à 5), chargés à la demande ; `null` hors de la campagne. */
 export async function chargerFantomesDuMonde(monde: number): Promise<FantomesDuMonde | null> {
   const charger = MONDES_FANTOMES[monde];
   return charger ? ((await charger()).default as unknown as FantomesDuMonde) : null;
@@ -254,7 +256,7 @@ export function degelerNiveauCampagne(place: PlaceCampagne, entree: EntreeRegist
   };
 }
 
-/** Le thème d'un monde (0 à 4). */
+/** Le thème d'un monde (0 à 5). */
 export const themeDuMonde = (monde: number): JumpThemeName => MONDES_CAMPAGNE[monde] ?? JUMP_THEME_NAMES[0];
 
 // ——— Les fantômes ———

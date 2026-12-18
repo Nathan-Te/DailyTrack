@@ -14,6 +14,8 @@ import {
   mondeOuvert,
   niveauCourant,
   noterArrivee,
+  NIVEAUX_CAMPAGNE,
+  placeDeIndice,
   placeOuverte,
   placeSuivante,
   progressionVide,
@@ -57,8 +59,24 @@ describe("déblocage", () => {
     noterArrivee(p, place(0, 7), 2000, 0, MEDAILLES);
     expect(mondeOuvert(p, 1)).toBe(true);
     expect(placeSuivante(place(0, 7))).toEqual(place(1, 0));
-    expect(placeSuivante(place(4, 7))).toBeNull();
+    expect(placeSuivante(place(4, 7))).toEqual(place(5, 0));
+    expect(placeSuivante(place(5, 7))).toBeNull();
     expect(finisDuMonde(p, 0)).toBe(8);
+  });
+  it("le Désert (sixième monde, lot JCG8) s'ouvre avec le huitième niveau du Néon et ferme la campagne", () => {
+    const p = progressionVide();
+    for (let i = 0; i < 39; i++) noterArrivee(p, placeDeIndice(i), 2000, 0, MEDAILLES);
+    expect(mondeOuvert(p, 5)).toBe(false);
+    expect(placeOuverte(p, place(5, 0))).toBe(false);
+    noterArrivee(p, place(4, 7), 2000, 0, MEDAILLES);
+    expect(mondeOuvert(p, 5)).toBe(true);
+    expect(placeOuverte(p, place(5, 0))).toBe(true);
+    expect(placeOuverte(p, place(5, 1))).toBe(false);
+    expect(niveauCourant(p)).toEqual(place(5, 0));
+    for (let i = 40; i < 48; i++) noterArrivee(p, placeDeIndice(i), 2000, 0, MEDAILLES);
+    expect(niveauCourant(p)).toEqual(place(5, 7));
+    expect(finisDuMonde(p, 5)).toBe(8);
+    expect(NIVEAUX_CAMPAGNE).toBe(48);
   });
   it("les médailles ne sont jamais la clé : un niveau fini sans médaille ouvre quand même", () => {
     const p = progressionVide();

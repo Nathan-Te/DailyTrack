@@ -10,6 +10,12 @@ export function piedsDe(c: number): number {
   return m(16) | m(8) | m(0);
 }
 
+/**
+ * Lot JCG8 — **le cerne du corps** : sur le Désert seulement (un personnage créé avec `contour`), un corps qui n'est pas le jaune de départ garde son cerne sombre (celui du thème) ; le jaune de départ
+ * (`teinte` nulle ou égale à la couleur de base) n'en a pas (il tient 3:1 sur les sols). Ailleurs le personnage n'a pas de cerne : rien à montrer.
+ */
+export const cerneVisible = (teinte: number | null, couleurDeBase: number): boolean => teinte !== null && teinte !== couleurDeBase;
+
 export interface TenueJoueur {
   /** Reteinte le corps et les pieds (`null` : la couleur de départ). */
   teinter(couleur: number | null): void;
@@ -22,16 +28,20 @@ export function tenueDuJoueur(groupe: Object3D, couleurDeBase: number): TenueJou
   const corps: MeshBasicMaterial[] = [];
   const pieds: MeshBasicMaterial[] = [];
   const yeux: Mesh[] = [];
+  const cernes: Mesh[] = [];
   groupe.traverse((o) => {
+    if (o instanceof Mesh && o.userData.cerne) cernes.push(o);
     if (!(o instanceof Mesh) || !(o.material instanceof MeshBasicMaterial) || o.userData.cerne) return;
     const c = o.material.color.getHex();
     if (c === couleurDeBase) corps.push(o.material);
     else if (c === 0xffffff || c === 0x101820) yeux.push(o);
     else pieds.push(o.material);
   });
+  for (const c of cernes) c.visible = false; // le jaune de départ n'a pas de cerne
   return {
     teinter(teinte) {
       const couleur = teinte ?? couleurDeBase;
+      for (const c of cernes) c.visible = cerneVisible(teinte, couleurDeBase);
       for (const m of corps) m.color.setHex(couleur);
       for (const m of pieds) m.color.setHex(piedsDe(couleur));
     },

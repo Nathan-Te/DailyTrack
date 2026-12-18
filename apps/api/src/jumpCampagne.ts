@@ -5,7 +5,7 @@ import type { Platform, RequestInfo, Statement } from "./games";
 import { SEUIL_COPIE_FANTOME_JUMP, pasDeCommandes, plusProcheJump } from "./jumpCopie";
 import { replayUnits } from "./replayCost";
 
-// Lot PJ1 (plateforme et Jump) — **le classement de chaque niveau de la campagne de Daily Jump** (`campagne-jump.json`, 5 mondes de 8 niveaux). Routes (sous `/api/jump`, comme le reste de Jump) :
+// Lot PJ1 (plateforme et Jump) — **le classement de chaque niveau de la campagne de Daily Jump** (`campagne-jump.json`, 6 mondes de 8 niveaux). Routes (sous `/api/jump`, comme le reste de Jump) :
 //
 //   POST /api/jump/campagne/submit { niveau: "1-1", replay, name? }       rejoué par le serveur sur le niveau figé du registre ; le meilleur temps de chaque joueur est gardé
 //   GET  /api/jump/campagne/<niveau>/leaderboard?limit=10                 les premiers, ta ligne (ta place) et le nombre de joueurs classés du niveau
@@ -14,7 +14,7 @@ import { replayUnits } from "./replayCost";
 // **Comme pour le classement du jour, le serveur ne fait jamais confiance à un temps annoncé** : la rediffusion est décodée, sa version vérifiée, puis rejouée par `replayAttempt` sur le niveau figé de la
 // campagne (`ouvrirNiveauCampagne` : registre, fichier du monde, preuve et fantômes rejoués ; aucun générateur, aucun calcul d'un jour). Le serveur garde **son** temps (en pas) et ses morts ; la médaille vient
 // des seuils figés du registre. **Anti-triche** : la preuve de l'auteur (Diamant) et les parties du joueur fictif (Or, Argent, Bronze) sont publiques ; une partie dont les commandes sont celles de l'un d'eux
-// est refusée (409 `campaign_ghost_copy`, `jumpCopie.ts` : seuil mesuré sur les 40 niveaux). Table `jump_campaign_runs` : **le temps seulement, jamais la rediffusion** (rien à rejouer ni à montrer ensuite).
+// est refusée (409 `campaign_ghost_copy`, `jumpCopie.ts` : seuil mesuré sur les 48 niveaux). Table `jump_campaign_runs` : **le temps seulement, jamais la rediffusion** (rien à rejouer ni à montrer ensuite).
 // Règles : `docs/jump/campagne-lot-jcg6.md`, « Classement des niveaux (PJ1) ».
 
 /** Lecture du classement d'un niveau : lignes rendues au plus. */
@@ -24,7 +24,7 @@ export const CAMPAGNE_JUMP_LECTURES_PAR_ADRESSE = 300;
 /** Le nombre de classés d'un niveau est gardé ce temps par instance (une lecture compte une ligne d'index par classé) ; un envoi accepté l'oublie. */
 export const CAMPAGNE_JUMP_CLASSES_MEMO_MS = 30_000;
 
-/** La table de la campagne (jointe à `JUMP_SCHEMA`). `niveau` : « 1-1 » à « 5-8 ». `hidden` : copie du joueur masqué (comme `jump_results.hidden`). */
+/** La table de la campagne (jointe à `JUMP_SCHEMA`). `niveau` : « 1-1 » à « 6-8 ». `hidden` : copie du joueur masqué (comme `jump_results.hidden`). */
 export const JUMP_CAMPAGNE_SCHEMA: string[] = [
   `CREATE TABLE IF NOT EXISTS jump_campaign_runs (
      niveau TEXT NOT NULL,
@@ -75,7 +75,7 @@ export function createJumpCampagne(kit: JumpCampagneKit) {
   const servis = new Map<string, Promise<NiveauServi>>();
   const classesMemo = new Map<string, { at: number; n: number }>();
 
-  /** Le niveau d'une place : ouvert (preuve et fantômes rejoués), gardé en mémoire (40 au plus), une seule fois par instance même sous requêtes simultanées. */
+  /** Le niveau d'une place : ouvert (preuve et fantômes rejoués), gardé en mémoire (48 au plus), une seule fois par instance même sous requêtes simultanées. */
   function niveauServi(place: PlaceCampagne): Promise<NiveauServi> {
     const cle = placeId(place);
     let p = servis.get(cle);

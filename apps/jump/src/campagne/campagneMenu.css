@@ -1,4 +1,4 @@
-/* Lot JCG6 — le panneau de la campagne du menu (maquette `docs/jump/maquettes/menu-et-campagne.html`, partie « campagne ») : l'en-tête (retour, titre, niveaux finis, médailles), les cinq mondes, le chemin du monde
+/* Lot JCG6 — le panneau de la campagne du menu (maquette `docs/jump/maquettes/menu-et-campagne.html`, partie « campagne ») : l'en-tête (retour, titre, niveaux finis, médailles), les six mondes, le chemin du monde
    choisi (huit niveaux en zigzag, chacun avec la capture de son propre niveau), le détail du niveau choisi, le grand « Jouer ». Le grand décor est la capture du niveau choisi, floutée et assombrie, en fondu
    (deux couches). Même famille que `menu.css` (unité `--u`, jaune de Jump, plaques sombres et lisibles sur n'importe quel décor) ; chargée avec le module (à la demande). Marges de l'iPhone : `env(safe-area-inset-*)` ;
    petits textes jamais sous 11 px ; jamais Échap. */
@@ -67,6 +67,9 @@
 .cp__decor[data-monde="5"] {
   background-color: #5a1f7a;
 }
+.cp__decor[data-monde="6"] {
+  background-color: #9a6a2c;
+}
 
 /* L'en-tête. */
 .cp__haut {
@@ -129,7 +132,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Les cinq mondes. */
+/* Les six mondes. */
 .cp__mondes {
   grid-area: mondes;
   display: flex;

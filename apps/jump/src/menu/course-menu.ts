@@ -129,7 +129,7 @@ export function monterMenu(opts: OptionsMenu): Home {
   };
   const ligne = (id: string) => el("span", { classe: "menu-tuile__etat", attrs: { id } });
 
-  // Campagne (lot JCG6) : 40 niveaux en 5 mondes ; la tuile dit où l'on en est (lu dans la progression gardée) et ouvre le panneau, chargé à la demande (`campagne/course-campagneMenu.ts` : le niveau, les cartes, les vignettes).
+  // Campagne (lot JCG6) : 48 niveaux en 6 mondes ; la tuile dit où l'on en est (lu dans la progression gardée) et ouvre le panneau, chargé à la demande (`campagne/course-campagneMenu.ts` : le niveau, les cartes, les vignettes).
   const campagneEtat = ligne("menu-campagne-etat");
   const campagne = tuile({ id: "menu-campagne", classe: "menu-tuile--principale", icone: icone("drapeau", { taille: 24 }), nom: "menu.campagne", onClick: () => void ouvrirCampagne(), suite: true }, campagneEtat);
   const campagneOpts = opts.campagne;

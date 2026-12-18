@@ -2698,8 +2698,8 @@ Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts
 | `menu.heros.aria` | Jumpy : touche pour le faire sauter | Jumpy: tap to make it jump |
 | `menu.campagne` | Campagne | Campaign |
 | `menu.campagne.etat` | Monde {monde} · niveau {niveau}/8 | World {monde} · level {niveau}/8 |
-| `menu.campagne.fini` | Terminée · {n} / 40 | Complete · {n} / 40 |
-| `menu.campagne.debut` | 5 mondes · 40 niveaux | 5 worlds · 40 levels |
+| `menu.campagne.fini` | Terminée · {n} / 48 | Complete · {n} / 48 |
+| `menu.campagne.debut` | 6 mondes · 48 niveaux | 6 worlds · 48 levels |
 | `menu.jour` | Défi du jour | Daily Challenge |
 | `menu.carnage` | Carnage | Carnage |
 | `menu.carnage.etat` | one : {total} mort aujourd'hui · other : {total} morts aujourd'hui | one : {total} death today · other : {total} deaths today |
