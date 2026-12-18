@@ -55,7 +55,7 @@ export function pieceDeCle(cle: unknown): { cat: CategoriePiece; id: string } | 
  * Combien de pièces d'une catégorie sont **offertes** (les premières de sa liste) : un quand elle n'est pas là, la seule pièce de départ. La règle est ici et non dans les tables de déblocage, que le Garage et la
  * synchronisation n'ont pas à charger (budgets) ; les deux tables (`piecesDuJour.ts`, `piecesCampagne.ts`) disent la même chose (vérifié par `garagePieces.test.ts`).
  */
-const OFFERTES: Readonly<Partial<Record<CategoriePiece, number>>> = { peinture: 15, finition: 2, deuxTons: 4, livree: 5, zone: 5, taille: 3, police: 2, roue: 3, janteFini: 2, aileron: 4 };
+const OFFERTES: Readonly<Partial<Record<CategoriePiece, number>>> = { peinture: 15, finition: 2, deuxTons: 4, livree: 5, sticker: 4, zone: 5, taille: 3, police: 2, roue: 3, janteFini: 2, aileron: 4 };
 
 /** Une pièce offerte : toujours là, jamais comptée ni vérifiée. */
 export const estDeDepart = (cat: CategoriePiece, id: string): boolean => {

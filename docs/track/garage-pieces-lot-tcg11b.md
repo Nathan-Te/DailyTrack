@@ -2,7 +2,7 @@
 
 Règle en vigueur. Maquette : `docs/track/maquettes/personnalisation.html` (lot MQ2) ; rapport du lot : `docs/plateforme/lots/lot-TCG11b-garage-pieces.md`. **Tout se gagne en jouant, aucun achat.** Voitures, couleurs et motifs ne changent pas ; rien n'est reverrouillé.
 
-## Les 34 premières pièces (lot TCG11b ; depuis TCG11c, 80 : voir la dernière section)
+## Les 34 premières pièces (lot TCG11b ; depuis TCG11c, 77 : voir la dernière section)
 | catégorie | pièces à gagner | départ |
 |---|---|---|
 | Flammes du turbo (6) | bleue, verte, violette, rose, blanche, arc-en-ciel | orange |
@@ -13,7 +13,7 @@ Règle en vigueur. Maquette : `docs/track/maquettes/personnalisation.html` (lot 
 | Klaxon (5, au plus 1,2 s) | fanfare, cloche, coucou, gamme, clown | duo |
 | Numéro | 0 à 99 sur la carrosserie (choix libre, sans condition) | aucun |
 
-Le compteur du Garage est « n / 80 gagnées » (`TOTAL_PIECES`).
+Le compteur du Garage est « n / 77 gagnées » (`TOTAL_PIECES`, 77 depuis la retouche ci-dessous).
 
 ## Deux règles de déblocage (pures, dans `packages/sim`, jamais dans la simulation ni dans le golden)
 - **Du Jour** (`piecesDuJour.ts`, `DEBLOCAGES_PIECES`) : jours joués, circuits à l'or, médailles d'auteur (Diamant), plus longue série (7, 14, 21 et 30 jours : `ProgresGarage.serie`, `plusLongueSerie` de `garage.ts`).
@@ -56,7 +56,7 @@ Rapport et planche : `docs/plateforme/lots/lot-TCG11c-personnalisation.md`. Mêm
 ### Lisibilité
 La règle reste : une voiture se distingue toujours de la piste (ΔE 2000 > 12 sur les huit thèmes, et assez claire la nuit). Douze peintures n'y suffisent pas seules (blanc, noir, rouge, cobalt, jaune, sapin, argent, graphite, bordeaux, turquoise, bleu nuit, or) : elles portent un **liseré clair** à la ceinture de caisse et un léger reflet de contour, comme toute peinture chromée (elle reflète son décor). `apps/web/test/persoLisibilite.test.ts` refait le calcul pour chaque couleur et chaque finition.
 
-### Déblocages (80 à gagner)
+### Déblocages (77 à gagner ; 80 avant la retouche « autocollants offerts »)
 Offerts dès la première minute : 14 couleurs et « celle de la voiture », finitions brillant et mat, les trois deux tons, livrées flammes, damier, dégradé et rallye, tous les emplacements et tailles, polices classique et carrée, jantes d'origine, cinq et à branches, fini mat, ailerons aucun, becquet et GT.
 | catégorie (à gagner) | Du Jour : jours, ors, Diamants, séries | campagne (CrazyGames) : circuits, coupes, Diamants |
 |---|---|---|
@@ -72,3 +72,9 @@ Aucune table ni colonne nouvelle : les champs rejoignent le JSON de `garage_choi
 
 ### Garage sur ordinateur (retouche TCG11c)
 À partir de 1000 × 561 px (`garage--large`, `garage.ts`), trois zones : les voitures à gauche, la voiture au centre (`zoneLibre` la cadre entre les deux plaques), la personnalisation dans sa propre plaque à droite (`.garage__perso`, elle défile seule, onglets sur plusieurs lignes). Dessous, téléphone et tablette étroite gardent la colonne unique. Un changement de taille redessine l'écran.
+
+### Retouche TCG11c : trois autocollants offerts, turbo et traînée refaits
+- **Offerts dès le départ** : l'étoile, l'éclair et la flamme (`OFFERTES.sticker = 4` dans `pieces.ts`, avec « aucun » ; les deux tables disent la même chose) : **77 pièces à gagner**. Le premier circuit de la campagne et le premier jour joué donnent désormais les **jantes noires** (`circuits(1)` / `jours(1)`), pour qu'une première « Nouvelle pièce » reste au rendez-vous.
+- **Turbo** (`voiture/accessoires.ts`, inspiré du boost de Rocket League) : par échappement un panache en goutte (surface de révolution) dessiné par un nuanceur (cœur blanc très chaud, bord de la couleur choisie, ondulation, bord adouci vu de côté), un noyau, un éclat à la tuyère, un **flash à l'allumage** (éclat qui gonfle, jet qui dépasse, braises) et des braises tant qu'il brûle. `arc` fait tourner la teinte.
+- **Traînée** : `ruban` (néon arc-en-ciel), `etincelles` (filet incandescent + étincelles) et `filantes` (étoile filante) sont de **vrais rubans** (un maillage, deux rubans de 26 points, tournés vers la caméra, effilés, effacés) ; `fumee` reste un nuage de bouffées, plus doux. Au Garage, le turbo fait défiler la traînée comme en roulant. Toujours coupée au niveau de qualité le plus bas (`P1`) et par « Réduire les effets » ; rien ne change à la simulation.
+- Test de vitesse du générateur (`variete365.test.ts`) : seuil moyen relevé de 800 à 1 000 ms (décision de Nathan ; mesures de CI à 815–870 ms, y compris sur `main`).

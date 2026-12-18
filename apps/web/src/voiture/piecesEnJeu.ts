@@ -2,7 +2,7 @@
 // livrée) et accessoires (flammes, traînée, plaque posées sur la voiture qu'on voit). Tout ce que `enJeu.ts` (premier chargement) n'a pas à porter : il ne garde qu'un chargement
 // et trois appels. `piecesAspect.ts` dit à quoi ressemble chaque pièce, `accessoires.ts` les dessine.
 import type { PaletteName, PiecesEquipees } from "@cdj/sim";
-import type { Object3D, WebGLRenderer } from "three";
+import type { Object3D, Vector3, WebGLRenderer } from "three";
 import { creerAccessoires, type Accessoires } from "./accessoires";
 import { PALETTE } from "./livree";
 import type { OptionsVoiture, Voiture } from "./modele";
@@ -22,6 +22,8 @@ export interface EtatAnimation {
   turbo: boolean;
   echelle: number;
   force: boolean;
+  /** La position de la caméra : les rubans de la traînée se tournent vers elle. */
+  camera?: Vector3;
   reflets?: false | [WebGLRenderer, PaletteName, string];
 }
 

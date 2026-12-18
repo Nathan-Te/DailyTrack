@@ -2834,7 +2834,7 @@ function frame(now: number) {
   effects.update({ dt: elapsed, x, y, z, yaw, tel, braking: wheelPose.braking, boost: car.boost > 0, turbo: car.turbo > 0, racing: phase !== "countdown" });
   // Lot TCG11b : flammes du turbo, traînée (rien sans pièces ; jamais pendant le décompte).
   // Au Garage, la course est figée (`elapsed` = 0) mais les flammes du bouton « Turbo » doivent vivre : le temps réel de l'image.
-  if (piecesCourantes) garage.animerPieces(garageOuvert() ? Math.min(frameMs, 100) / 1000 : elapsed, { vitesse: phase === "countdown" ? 0 : carSpeed(car), boost: car.boost > 0, turbo: car.turbo > 0, echelle: (window.innerHeight * renderer.getPixelRatio()) / (2 * Math.tan((camera.fov * Math.PI) / 360)), reflets: voitureSoignee() && [renderer, scenePalette, reconstructeur.palier()] });
+  if (piecesCourantes) garage.animerPieces(garageOuvert() ? Math.min(frameMs, 100) / 1000 : elapsed, { vitesse: phase === "countdown" ? 0 : carSpeed(car), boost: car.boost > 0, turbo: car.turbo > 0, echelle: (window.innerHeight * renderer.getPixelRatio()) / (2 * Math.tan((camera.fov * Math.PI) / 360)), camera: camera.position, reflets: voitureSoignee() && [renderer, scenePalette, reconstructeur.palier()] });
   sensations?.frame(elapsed, x, z, race ? track?.gates[race.nextGate] : undefined, car.turbo > 0, phase === "racing" && !homeOpen);
   // Lot TCG2 : le bord de route vivant lit la voiture (position, au sol ou non) et son dosage ; lecture seule, un objet réutilisé.
   etatBord.x = x;

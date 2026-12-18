@@ -31,7 +31,7 @@ Profil téléphone (844 × 390 @2, processeur ×4), Chromium en rendu **logiciel
 - **Triangles par voiture**, kit complet (test) : niveau 1, 4 056 à 4 592 (3 650 à 3 972 sans kit) ; niveau 2, 9 240 à 10 740.
 - Sans pièce, les dix voitures ont **la même géométrie que sur `main`** (comparaison sommet par sommet, hors CI).
 
-## Les déblocages (80 à gagner, résumé ; détail dans la règle)
+## Les déblocages (77 à gagner depuis la retouche des autocollants offerts, résumé ; détail dans la règle)
 | à gagner | Du Jour | campagne (CrazyGames) |
 |---|---|---|
 | Peinture et finitions (13) | jusqu'à 40 jours, 7 ors, 4 Diamants, série de 7 | jusqu'à 36 circuits, coupes 2 et 4, 18 Diamants |
