@@ -254,8 +254,11 @@ export function finiParSommet<M extends Material>(
 ): M {
   const pbr = "metalness" in mat;
   const { angle, recto, livree, nuit, reflets } = o;
+  // Lot TCG11c : ce que la personnalisation ajoute à la livrée (à la demande) ; sans elle, le texte et la clé du programme sont ceux d'avant.
+  const ext = livree?.extension;
   mat.defines = {
     ...(mat.defines ?? {}),
+    ...ext?.defines,
     ...(angle ? { USE_SPIN: "" } : {}),
     ...(recto
       ? {
@@ -268,7 +271,7 @@ export function finiParSommet<M extends Material>(
   };
   mat.onBeforeCompile = (s) => {
     if (angle) s.uniforms.uSpin = angle;
-    if (livree) Object.assign(s.uniforms, livree.uniforms);
+    if (livree) Object.assign(s.uniforms, livree.uniforms, ext?.uniforms);
     if (livree) s.uniforms.uNuit = nuit ?? { value: 0 };
     if (reflets) s.uniforms.uRefletsP1 = { value: reflets };
     const livreeV =
@@ -330,10 +333,10 @@ export function finiParSommet<M extends Material>(
 #endif`,
         );
     }
-    s.fragmentShader = f;
+    s.fragmentShader = ext ? ext.greffer(f) : f;
   };
   mat.customProgramCacheKey = () =>
-    `${cle}:${angle ? "roue" : "fixe"}:${recto ? `recto-${recto}` : ""}:${livree ? `livree${livree.defines().MOTIF}-${livree.defines().NJC}${livree.defines().NJT}${livree.defines().NJR}` : ""}:${pbr ? "pbr" : "base"}:${reflets ? "refl" : ""}`;
+    `${cle}:${angle ? "roue" : "fixe"}:${recto ? `recto-${recto}` : ""}:${livree ? `livree${livree.defines().MOTIF}-${livree.defines().NJC}${livree.defines().NJT}${livree.defines().NJR}` : ""}:${pbr ? "pbr" : "base"}:${reflets ? "refl" : ""}${ext ? `:${ext.cle}` : ""}`;
   return mat;
 }
 

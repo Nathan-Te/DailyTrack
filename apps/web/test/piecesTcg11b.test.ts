@@ -20,9 +20,9 @@ class Memoire {
 }
 
 describe("les pièces : la table et les textes", () => {
-  it("34 pièces à gagner, dans six catégories ; les clés sont celles du serveur", () => {
+  it("80 pièces à gagner, dans vingt catégories ; les clés sont celles du serveur", () => {
     expect(TOUTES_LES_CLES.length).toBe(TOTAL_PIECES);
-    expect(CATEGORIES_PIECES.length).toBe(6);
+    expect(CATEGORIES_PIECES.length).toBe(20);
     expect(new Set(TOUTES_LES_CLES).size).toBe(TOTAL_PIECES);
   });
 
@@ -49,10 +49,10 @@ describe("les pièces : la table et les textes", () => {
 });
 
 describe("les pièces : l'aspect", () => {
-  it("six couleurs de flammes (l'arc-en-ciel sans couleur fixe), trois styles de plaque plus la blanche, dix autocollants", () => {
+  it("neuf couleurs de flammes et l'orange (l'arc-en-ciel sans couleur fixe), trois styles de plaque plus la blanche, dix-huit autocollants", () => {
     expect(Object.keys(FLAMMES).sort()).toEqual([...PIECES.flammes].sort());
     expect(Object.keys(PLAQUES).sort()).toEqual([...PIECES.plaque].sort());
-    expect(AUTOCOLLANTS.length).toBe(10);
+    expect(AUTOCOLLANTS.length).toBe(18);
     expect(AUTOCOLLANTS.map(rangAutocollant)).toEqual([...AUTOCOLLANTS.keys()]);
   });
 

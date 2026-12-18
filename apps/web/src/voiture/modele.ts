@@ -13,6 +13,7 @@ import { caisse, interpoler, prismeX, roue, type Cle, type PlanRoue } from "./fo
 import { LIVREE, MOTIF_DEFAUT, type CadreLivree, type MotifLivree } from "./livree";
 import { creerLivree, type LivreeNuanceur } from "./nuanceurLivree";
 import { Pieces, finiParSommet, normalesLissees, ombreDeRoue, ombreDesFeux, srgb, type AngleRoues, type Fini } from "./pieces";
+import type { ExtensionLivree } from "./persoNuanceur";
 import { RAYONS_TOLE, caisseTole, sectionsTole, type Coque } from "./surfaces";
 
 export type PalierVoiture = 1 | 2 | 3;
@@ -46,6 +47,19 @@ export interface Contexte {
   arc: number;
   /** Lot 40c : la surface des bouts de la caisse (caisse tôle seulement) : de quoi poser phares et feux qui l'épousent. */
   coque?: Coque;
+  /** Lot TCG11c : les pièces d'origine qu'un kit remplace (le plan ne les dessine pas). */
+  sans?: { aileron?: boolean; echappement?: boolean };
+}
+
+/** Lot TCG11c : ce que les pièces équipées changent à la construction (`persoHabillage.ts`, à la demande) ; aux pièces de départ, rien. */
+export interface Habillage {
+  sans?(plan: PlanVoiture): NonNullable<Contexte["sans"]>;
+  /** La géométrie ajoutée à la caisse, après les pièces du plan (dans le même maillage). */
+  kit?(p: Pieces, plan: PlanVoiture, c: Contexte): void;
+  /** Les roues : la forme des jantes à la place du dessin du modèle, et leur finition. */
+  roue?(r: PlanRoue): void;
+  /** L'extension du nuanceur de la caisse (finition, deux tons, grandes livrées, numéro, autocollants). */
+  nuanceur?(plan: PlanVoiture, caisse: Pieces, palier: PalierVoiture): ExtensionLivree;
 }
 
 /** Les feux : phares et feux stop. `stop` reçoit les feux qui s'allument au freinage. */
@@ -103,6 +117,8 @@ export interface OptionsVoiture {
   materiaux?: FabriqueMateriaux;
   /** Lot TCG11b : la finition des jantes (couleur et matière seulement, jamais une forme) ; absent : l'argent d'origine. */
   jantes?: { hex: number; rugosite: number; metal: number };
+  /** Lot TCG11c : kit, forme des jantes, extension du nuanceur. */
+  habillage?: Habillage;
 }
 
 /** Les matériaux d'un palier : la caisse (livrée comprise) et les roues. */
@@ -210,9 +226,12 @@ export function construireVoiture(plan: PlanVoiture, o: OptionsVoiture): Voiture
     const sections = interpoler(plan.cles, palier === 1 ? 1 : 3);
     caisse(p, sections, fini, palier === 1 ? {} : plan.bombe, { arriere: peinture, avant: peinture });
   }
+  c.sans = o.habillage?.sans?.(plan);
   plan.pieces(p, c);
+  o.habillage?.kit?.(p, plan, c);
   const livree: LivreeNuanceur = creerLivree(plan.cadre);
   livree.peindre(o.couleur, o.numero, o.motif ?? MOTIF_DEFAUT, o.teinteMotif ?? 0);
+  livree.extension = o.habillage?.nuanceur?.(plan, p, palier);
   const nuit = { value: 0 };
   const caisseMat = mat.caisse(livree, nuit);
   const group = new Group();
@@ -247,6 +266,7 @@ export function construireVoiture(plan: PlanVoiture, o: OptionsVoiture): Voiture
   const angle: AngleRoues = { value: 0 };
   const plRoue: PlanRoue = { ...mat.roueFinis(), ...plan.roue, rayon: WHEEL_RADIUS, largeur: 0.3, segments: palier === 1 ? 12 : 30 };
   if (o.jantes) plRoue.metal = { ...plRoue.metal, couleur: srgb(o.jantes.hex), rugosite: o.jantes.rugosite, metal: o.jantes.metal };
+  o.habillage?.roue?.(plRoue);
   if (mat.lisse > 0) for (const k of ["pneu", "flanc", "metal"] as const) plRoue[k] = { ...plRoue[k], lisse: true };
   const geoRoue = (cote: number) => {
     const q = new Pieces();
@@ -302,6 +322,7 @@ export function construireVoiture(plan: PlanVoiture, o: OptionsVoiture): Voiture
     dispose() {
       for (const g of [corps.geometry, feuxGeo, roues2[0]!.geo, roues2[1]!.geo]) g.dispose();
       for (const x of [caisseMat, feuxMat, roueMat, roueOmbre, feuxMesh.customDepthMaterial!]) x.dispose();
+      livree.extension?.liberer();
     },
   };
 }

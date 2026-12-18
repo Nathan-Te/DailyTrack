@@ -40,7 +40,7 @@ async function ouvrirGarage(page: Page) {
   await page.waitForFunction(() => window.__cdj?.ui.home === true, undefined, { timeout: 60_000 });
   await page.locator("#menu-garage").click();
   await expect(page.locator("#garage")).toBeVisible({ timeout: 30_000 });
-  await expect(page.locator("#garage-pieces-compteur")).toHaveText(/\d+ \/ 34/, { timeout: 30_000 });
+  await expect(page.locator("#garage-pieces-compteur")).toHaveText(/\d+ \/ \d+/, { timeout: 30_000 });
 }
 
 const choisir = async (page: Page, onglet: string, cle: string) => {

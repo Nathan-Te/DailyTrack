@@ -115,26 +115,28 @@ function piecesB(p: Pieces, c: Contexte) {
     pave(p, ...cote(s, 0.9, 1.0), 0.2, 0.28, -0.8, 0.8, m.plastique);
     if (c.palier > 1) pave(p, ...cote(s, 0.93, 0.985), 0.28, 0.295, -0.8, 0.8, m.cadre);
   }
-  // Grand aileron sur cols de cygne : la lame haute, les dérives peintes (elles portent la couleur de dos), les cols sombres.
-  const aile: [number, number][] = [
-    [ZR - 0.02, 1.16],
-    [ZR + 0.38, 1.2],
-    [ZR + 0.44, 1.235],
-    [ZR + 0.1, 1.245],
-    [ZR - 0.04, 1.205],
-  ];
-  extruder(p, aile, -0.97, 0.97, m.cadre);
-  extruder(p, [[ZR + 0.4, 1.225], [ZR + 0.45, 1.232], [ZR + 0.44, 1.246], [ZR + 0.37, 1.24]], -0.975, 0.975, m.creme);
-  for (const s of [-1, 1]) {
-    pave(p, s * 0.98 - 0.022, s * 0.98 + 0.022, 1.02, 1.3, ZR - 0.06, ZR + 0.5, m.peinture);
-    pave(p, s * 0.45 - 0.03, s * 0.45 + 0.03, 0.82, 1.27, ZR + 0.3, ZR + 0.38, m.cadre);
-    pave(p, s * 0.45 - 0.03, s * 0.45 + 0.03, 1.24, 1.27, ZR + 0.12, ZR + 0.38, m.cadre);
+  if (!c.sans?.aileron) {
+    // Grand aileron sur cols de cygne : la lame haute, les dérives peintes (elles portent la couleur de dos), les cols sombres.
+    const aile: [number, number][] = [
+      [ZR - 0.02, 1.16],
+      [ZR + 0.38, 1.2],
+      [ZR + 0.44, 1.235],
+      [ZR + 0.1, 1.245],
+      [ZR - 0.04, 1.205],
+    ];
+    extruder(p, aile, -0.97, 0.97, m.cadre);
+    extruder(p, [[ZR + 0.4, 1.225], [ZR + 0.45, 1.232], [ZR + 0.44, 1.246], [ZR + 0.37, 1.24]], -0.975, 0.975, m.creme);
+    for (const s of [-1, 1]) {
+      pave(p, s * 0.98 - 0.022, s * 0.98 + 0.022, 1.02, 1.3, ZR - 0.06, ZR + 0.5, m.peinture);
+      pave(p, s * 0.45 - 0.03, s * 0.45 + 0.03, 0.82, 1.27, ZR + 0.3, ZR + 0.38, m.cadre);
+      pave(p, s * 0.45 - 0.03, s * 0.45 + 0.03, 1.24, 1.27, ZR + 0.12, ZR + 0.38, m.cadre);
+    }
   }
   // Diffuseur profond à cinq ailettes, quatre échappements creux, plaque.
   const queue = coque.bout(-1, 0.5).z;
   pave(p, -0.78, 0.78, 0.18, 0.36, queue - 0.02, queue + 0.5, m.plastique);
   for (const x of [-0.5, -0.25, 0, 0.25, 0.5]) pave(p, x - 0.018, x + 0.018, 0.18, 0.4, queue - 0.03, queue + 0.36, m.noir);
-  for (const s of [-1, 1]) for (const dx of c.palier === 1 ? [0] : [0, 0.13]) echappement(p, s * (0.62 + dx), 0.3, queue + 0.06, 0.045, 0.13, c.palier === 1 ? 7 : 12, m.metal, m.noir, -1);
+  if (!c.sans?.echappement) for (const s of [-1, 1]) for (const dx of c.palier === 1 ? [0] : [0, 0.13]) echappement(p, s * (0.62 + dx), 0.3, queue + 0.06, 0.045, 0.13, c.palier === 1 ? 7 : 12, m.metal, m.noir, -1);
   plaque(p, c, 0.46, queue - 0.01, -1);
   // Le nez : grande bouche à ailettes, lame avant, plaque ; le capot porte trois ouïes.
   const nez = coque.bout(1, 0.4).z;

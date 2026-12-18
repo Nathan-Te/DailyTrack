@@ -140,37 +140,39 @@ function piecesD(p: Pieces, c: Contexte) {
   // --- L'arrière : le bouclier, un gros échappement à droite, la plaque ; les crochets. ---
   const queue = coque.bout(-1, 0.5).z;
   pave(p, -0.66, 0.66, 0.32, 0.42, queue - 0.01, queue + 0.12, m.plastique);
-  echappement(p, -0.5, 0.36, queue + 0.06, 0.06, 0.14, c.palier === 1 ? 7 : 12, m.metal, m.noir, -1);
+  if (!c.sans?.echappement) echappement(p, -0.5, 0.36, queue + 0.06, 0.06, 0.14, c.palier === 1 ? 7 : 12, m.metal, m.noir, -1);
   if (c.palier > 1) pave(p, 0.42, 0.48, 0.34, 0.38, queue - 0.07, queue + 0.02, m.creme);
   plaque(p, c, 0.5, queue - 0.01, -1);
 
-  // --- Le grand becquet au-dessus du hayon, sur deux dérives qui descendent le long de la lunette. ---
-  extruder(
-    p,
-    [
-      [ZR - 0.1, 1.31],
-      [ZR + 0.32, 1.33],
-      [ZR + 0.36, 1.37],
-      [ZR - 0.06, 1.355],
-    ],
-    -0.74,
-    0.74,
-    m.peinture,
-    m.garniture,
-  );
-  for (const s of [-1, 1]) {
+  if (!c.sans?.aileron) {
+    // --- Le grand becquet au-dessus du hayon, sur deux dérives qui descendent le long de la lunette. ---
     extruder(
       p,
       [
-        [ZR - 0.12, 1.385],
-        [ZR + 0.38, 1.385],
-        [ZR + 0.34, 1.29],
-        [ZR - 0.02, 1.2],
+        [ZR - 0.1, 1.31],
+        [ZR + 0.32, 1.33],
+        [ZR + 0.36, 1.37],
+        [ZR - 0.06, 1.355],
       ],
-      s * 0.74 - 0.018,
-      s * 0.74 + 0.018,
-      m.cadre,
+      -0.74,
+      0.74,
+      m.peinture,
+      m.garniture,
     );
+    for (const s of [-1, 1]) {
+      extruder(
+        p,
+        [
+          [ZR - 0.12, 1.385],
+          [ZR + 0.38, 1.385],
+          [ZR + 0.34, 1.29],
+          [ZR - 0.02, 1.2],
+        ],
+        s * 0.74 - 0.018,
+        s * 0.74 + 0.018,
+        m.cadre,
+      );
+    }
   }
   // --- L'écope du toit (ouverture sombre vers l'avant). ---
   boite(p, 1.34, 0.16, -0.32, 0.14, 1.392, 0.13, -0.26, 0.1, m.peinture);

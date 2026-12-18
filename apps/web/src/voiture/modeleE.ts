@@ -143,7 +143,7 @@ function piecesE(p: Pieces, c: Contexte) {
   );
   const queue = coque.bout(-1, 0.5).z;
   pave(p, -0.88, 0.88, 0.32, 0.42, queue - 0.06, queue + 0.12, m.metal);
-  for (const s of [-1, 1]) echappement(p, s * 0.6, 0.27, queue + 0.06, 0.055, 0.16, c.palier === 1 ? 7 : 12, m.metal, m.noir, -1);
+  if (!c.sans?.echappement) for (const s of [-1, 1]) echappement(p, s * 0.6, 0.27, queue + 0.06, 0.055, 0.16, c.palier === 1 ? 7 : 12, m.metal, m.noir, -1);
   plaque(p, c, 0.37, queue - 0.07, -1);
   // --- Les côtés : rétroviseurs sur pied, poignée de la longue portière, écope sombre devant la hanche, montant de custode. ---
   for (const s of [-1, 1]) {

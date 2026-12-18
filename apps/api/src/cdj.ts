@@ -51,6 +51,7 @@ import {
   clesEquipees,
   coderPieces,
   decoderPieces,
+  estDeDepart,
   etatGarageCrazyGames,
   memesPieces,
   nouvellesPieces,
@@ -658,7 +659,7 @@ export function createCdj(platform: Platform, options: CdjOptions): CdjInstance 
 
   // --- Les pièces du Garage (lot TCG11b) -------------------------------------------------------------------------------------------------------
   /** Toutes les pièces à gagner (la recette : le joueur de démonstration les a toutes). */
-  const TOUTES_LES_PIECES: string[] = CATEGORIES_PIECES.flatMap((cat) => PIECES[cat].slice(1).map((id) => clePiece(cat, id)));
+  const TOUTES_LES_PIECES: string[] = CATEGORIES_PIECES.flatMap((cat) => PIECES[cat].filter((id) => !estDeDepart(cat, id)).map((id) => clePiece(cat, id)));
 
   /** Les meilleurs temps de la campagne de ce joueur (`campaign_runs`, index `campaign_by_player`, au plus 40 lignes), refaits en progression comme le jeu (`progresCampagneDesTemps`). */
   async function progresCampagneDe(id: string): Promise<ProgresCampagne> {

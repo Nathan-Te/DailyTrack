@@ -5,6 +5,7 @@
 // Rendu seul : rien ici ne touche à la simulation.
 import { Color, DataTexture, LinearFilter, RedFormat, UnsignedByteType, Vector2, Vector3, Vector4, type Texture } from "three";
 import { motifVersIndice, couleursMotif, type CadreLivree, type MotifLivree } from "./livree";
+import type { ExtensionLivree } from "./persoNuanceur";
 
 /** Ce que le nuanceur lit (uniformes) ; `peindre` les met à jour sans rien reconstruire. */
 export interface LivreeNuanceur {
@@ -15,8 +16,10 @@ export interface LivreeNuanceur {
    * Compiler seulement ce qu'on dessine garde le premier chargement rapide (un nuanceur long coûte cher à compiler, surtout en rendu logiciel).
    */
   defines(): Record<string, string>;
-  /** Lot TCG11b : les autocollants (rangs 0 à 9 de la bande `uStickers`, `-1` : aucun) sur la portière et sur la malle ; `texture` : la bande dessinée (`autocollants.ts`, à la demande). */
+  /** Lot TCG11b : les autocollants (rangs 0 à 17 de la bande `uStickers`, `-1` : aucun) sur la portière et sur la malle ; `texture` : la bande dessinée (`autocollants.ts`, à la demande). */
   autocollants(portiere: number, malle: number, texture?: Texture): void;
+  /** Lot TCG11c : ce que la personnalisation ajoute au programme (`persoNuanceur.ts`, à la demande) ; absent : le nuanceur de la livrée seule, inchangé. */
+  extension?: ExtensionLivree;
 }
 
 const NB_COUPES = 10; // segments de joints : flancs (z, y)
@@ -27,7 +30,7 @@ const NB_COUPES_R = 6; // arrière (|x|, y)
 
 const CASE_L = 80;
 const CASE_H = 128;
-const ECART = 14; // portée du champ de distance (px)
+export const ECART = 14; // portée du champ de distance (px)
 let atlas: DataTexture | null = null;
 
 /** Distance euclidienne au carré (Felzenszwalb et Huttenlocher), une dimension. */
@@ -55,7 +58,7 @@ function edt1d(f: Float64Array, n: number, d: Float64Array, v: Int32Array, z: Fl
 }
 
 /** Champ de distance d'une image binaire (`dedans` : 1 dans la forme) : positif dedans, négatif dehors, en pixels. */
-function champDeDistance(dedans: Uint8Array, w: number, h: number): Float32Array {
+export function champDeDistance(dedans: Uint8Array, w: number, h: number): Float32Array {
   const INF = 1e12;
   const carre = (cible: 0 | 1): Float64Array => {
     const g = new Float64Array(w * h);
@@ -359,7 +362,7 @@ if (vLivree > 0.5) {
       if (uStk.x > -0.5) {
         float ss = hh * 1.15;
         vec2 q = (p - vec2(-(lp * 0.5 + ss * 0.62), 0.0)) / ss + 0.5;
-        if (q.x > 0.0 && q.x < 1.0 && q.y > 0.0 && q.y < 1.0) stk = texture2D(uStickers, vec2((uStk.x + q.x) / 10.0, q.y));
+        if (q.x > 0.0 && q.x < 1.0 && q.y > 0.0 && q.y < 1.0) stk = texture2D(uStickers, vec2((uStk.x + q.x) / 18.0, q.y));
       }
     }
     if (arriere) {
@@ -374,7 +377,7 @@ if (vLivree > 0.5) {
       if (uStk.y > -0.5) {
         float ss = ha * 1.2 * 1.15;
         vec2 q = (p - vec2(la * 0.5 + ss * 0.62, 0.0)) / ss + 0.5;
-        if (q.x > 0.0 && q.x < 1.0 && q.y > 0.0 && q.y < 1.0) stk = texture2D(uStickers, vec2((uStk.y + q.x) / 10.0, q.y));
+        if (q.x > 0.0 && q.x < 1.0 && q.y > 0.0 && q.y < 1.0) stk = texture2D(uStickers, vec2((uStk.y + q.x) / 18.0, q.y));
       }
     }
     vec3 col = uCaisse;

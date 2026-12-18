@@ -6,7 +6,7 @@
 // simulation (mêmes `CarParams`, même boîte, mêmes points de contact pour toutes les voitures).
 import type { PiecesEquipees } from "@cdj/sim";
 import type { CarModel } from "../carMesh";
-import type { PiecesEnJeu } from "./piecesEnJeu";
+import type { EtatAnimation, PiecesEnJeu } from "./piecesEnJeu";
 import { VOITURE_DEFAUT, ficheVoiture } from "./catalogue";
 import type { ChoixVoiture } from "./choix";
 import { PALETTE } from "./livree";
@@ -41,7 +41,7 @@ export interface OptionsVoitureEnJeu {
   effets?(): { traine: boolean; actif: boolean };
 }
 
-const cleDe = (c: ChoixVoiture, palier: number, silhouette = false, jantes = "argent") => `${c.id}|${c.couleur}|${c.motif}|${c.teinteMotif}|${palier}${silhouette ? "|s" : ""}${jantes === "argent" ? "" : `|j${jantes}`}`;
+const cleDe = (c: ChoixVoiture, palier: number, silhouette = false, habit = "") => `${c.id}|${c.couleur}|${c.motif}|${c.teinteMotif}|${palier}${silhouette ? "|s" : ""}${habit ? `|${habit}` : ""}`;
 
 export class VoitureEnJeu {
   voiture: Voiture;
@@ -128,7 +128,7 @@ export class VoitureEnJeu {
 
   /** La voiture prête ou voulue est-elle celle qu'on voit ? (outil des tests) */
   get aJour(): boolean {
-    return this.cle === cleDe(this.vise, this.o.palier(), this.silhouette, this.jantesVoulues(this.piecesMontrees())) && !this.prete;
+    return this.cle === cleDe(this.vise, this.o.palier(), this.silhouette, this.habitVoulu(this.piecesMontrees())) && !this.prete;
   }
 
   /** À chaque image : charge ce qu'il faut, remplace la voiture quand le jeu le permet, suit le numéro et la Nuit. */
@@ -136,12 +136,12 @@ export class VoitureEnJeu {
     const pieces = this.piecesMontrees();
     if (pieces) this.chargerPieces();
     const vise = this.vise;
-    const voulue = cleDe(vise, this.o.palier(), this.silhouette, this.jantesVoulues(pieces));
+    const voulue = cleDe(vise, this.o.palier(), this.silhouette, this.habitVoulu(pieces));
     if (voulue !== this.cle && voulue !== this.echec) {
       if (this.prete && this.prete.cle !== voulue) this.liberer(this.prete);
       if (this.prete?.cle !== voulue) {
         this.prete = null;
-        this.preparer(vise, this.o.palier(), voulue, this.regardee?.retouche, this.jantesVoulues(pieces));
+        this.preparer(vise, this.o.palier(), voulue, this.regardee?.retouche, pieces && { ...pieces });
       }
       if (this.prete && this.o.peutChanger()) this.adopter(this.prete);
     } else if (this.prete) {
@@ -162,12 +162,14 @@ export class VoitureEnJeu {
     }
   }
 
-  private couleurDe(c: ChoixVoiture): number {
-    return PALETTE[c.couleur]?.hex ?? PALETTE[0]!.hex;
+  /** La couleur de la caisse : celle d'une peinture choisie au Garage (lot TCG11c), sinon celle de la voiture. */
+  private couleurDe(c: ChoixVoiture, p: PiecesEquipees | null = this.piecesMontrees()): number {
+    return this.pieces?.couleur(p) ?? PALETTE[c.couleur]?.hex ?? PALETTE[0]!.hex;
   }
 
   private peindre(v: Voiture) {
     v.peindre(this.couleurDe(this.vise), this.numeroPeint, this.vise.motif, this.vise.teinteMotif);
+    // Les pièces repeignent les autocollants par-dessus.
     this.pieces?.peindre(v, this.piecesMontrees(), true);
   }
 
@@ -177,8 +179,9 @@ export class VoitureEnJeu {
     return this.imposee ? null : (this.o.pieces?.() ?? null);
   }
 
-  private jantesVoulues(p: PiecesEquipees | null): string {
-    return p && this.pieces ? p.jantes : "argent";
+  /** La part des pièces qui change la construction de la voiture (vide : la voiture d'origine). */
+  private habitVoulu(p: PiecesEquipees | null): string {
+    return p && this.pieces ? this.pieces.cle(p) : "";
   }
 
   /** Charge, une fois, le pilote des pièces (un `import()` : rien au premier chargement). */
@@ -189,7 +192,7 @@ export class VoitureEnJeu {
   }
 
   /** À chaque image (le jeu l'appelle avec l'état de la voiture) : anime les flammes et la traînée. Sans pièces, ne fait rien. */
-  animerPieces(dt: number, etat: { vitesse: number; boost: boolean; turbo: boolean; echelle: number }): void {
+  animerPieces(dt: number, etat: Omit<EtatAnimation, "force">): void {
     // Au Garage, « Turbo » montre aussi la traînée : la voiture à l'arrêt est vue comme en roulant.
     this.pieces?.animer(dt, { ...etat, vitesse: this.turboForce ? Math.max(etat.vitesse, 15) : etat.vitesse, force: this.turboForce });
   }
@@ -204,16 +207,17 @@ export class VoitureEnJeu {
     return !!this.pieces;
   }
 
-  private construire(plan: PlanVoiture, c: ChoixVoiture, palier: PalierVoiture, materiaux?: FabriqueMateriaux, retouche?: (v: Voiture) => void, jantes = "argent"): Voiture {
+  private construire(plan: PlanVoiture, c: ChoixVoiture, palier: PalierVoiture, materiaux?: FabriqueMateriaux, retouche?: (v: Voiture) => void, pieces: PiecesEquipees | null = null): Voiture {
     this.stats.construites++;
-    const v = construireVoiture(plan, { palier, couleur: this.couleurDe(c), numero: this.numeroPeint, motif: c.motif, teinteMotif: c.teinteMotif, materiaux, jantes: this.pieces?.jantes(jantes, this.couleurDe(c)) });
+    const couleur = this.couleurDe(c, pieces);
+    const v = construireVoiture(plan, { palier, couleur, numero: this.numeroPeint, motif: c.motif, teinteMotif: c.teinteMotif, materiaux, ...(pieces && this.pieces?.habiller(pieces, couleur, c.couleur)) });
     v.nuit(this.nuitPeinte);
     retouche?.(v);
     return v;
   }
 
   /** Charge le modèle (et les matériaux du palier 2) à la demande ; une seule préparation à la fois, la dernière voulue gagne. */
-  private preparer(c: ChoixVoiture, palier: 1 | 2, cle: string, retouche?: (v: Voiture) => void, jantes = "argent") {
+  private preparer(c: ChoixVoiture, palier: 1 | 2, cle: string, retouche?: (v: Voiture) => void, pieces: PiecesEquipees | null = null) {
     if (this.enCours === cle) return;
     this.enCours = cle;
     this.stats.chargements++;
@@ -222,7 +226,7 @@ export class VoitureEnJeu {
       .then(([plan, mat]) => {
         if (this.enCours !== cle) return; // un autre choix est passé entre-temps
         this.enCours = null;
-        this.prete = { cle, voiture: this.construire(plan, c, palier, mat, retouche, jantes), choix: c };
+        this.prete = { cle, voiture: this.construire(plan, c, palier, mat, retouche, pieces), choix: c };
         if (this.o.peutChanger()) this.adopter(this.prete);
       })
       .catch((e: unknown) => {

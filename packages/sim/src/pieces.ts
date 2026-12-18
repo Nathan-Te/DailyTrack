@@ -1,31 +1,42 @@
-// Lot TCG11b — **les pièces du Garage** (flammes, plaque, traînée, autocollants, jantes, klaxon) : le catalogue, la règle de Du Jour, l'équipement lu avec méfiance. Un fichier à part
-// (et non la suite de `garage.ts`) : le jeu le charge **à la demande** (Garage, arrivée, synchronisation), et le premier chargement de Track n'en porte pas la table (budgets).
-// Fichier léger (lot 36) : il n'importe que `garage.ts`.
-import type { ProgresGarage } from "./garage";
-
+// Lots TCG11b et TCG11c — **les pièces du Garage** : le catalogue et l'équipement lu avec méfiance. Un fichier à part (et non la suite de `garage.ts`) : le jeu le charge **à la demande** (Garage,
+// arrivée, synchronisation), et le premier chargement de Track n'en porte pas la table (budgets). Les règles de déblocage sont à côté (`piecesDuJour.ts`, `piecesCampagne.ts`). Il n'importe rien.
 // --- Les pièces du Garage (lot TCG11b) ------------------------------------------------------------------------------------------------------------
-// Six catégories de pièces **cosmétiques** en plus de la voiture, de la couleur et du motif (qui ne changent pas : rien n'est reverrouillé) : les flammes du turbo (6 couleurs à
-// gagner), la plaque (3), la traînée (4), les autocollants (10, sur deux emplacements : portière et malle ; le numéro 00 à 99 est libre), les jantes (6, couleur et finition) et
-// le klaxon de victoire (5) : **34 pièces à gagner**, plus celle de départ de chaque catégorie. Tout se gagne en jouant, rien ne s'achète. **Une donnée à part**, comme la voiture : jamais
-// dans la rediffusion ni dans la simulation (golden et rediffusions ne bougent pas). La règle de Du Jour est ici (`DEBLOCAGES_PIECES`) ; celle de la campagne (CrazyGames, et Du Jour « ou »
-// la campagne, comme pour les voitures au lot PDJ1) est dans `garageCrazyGames.ts`. La table est celle de la maquette (`docs/track/maquettes/personnalisation.html`, lot MQ2).
+// Des pièces **cosmétiques** en plus de la voiture, de la couleur et du motif (qui ne changent pas : rien n'est reverrouillé) : **80 à gagner**, et d'autres offertes dès la première minute. Tout se
+// gagne en jouant, rien ne s'achète. **Une donnée à part**, comme la voiture : jamais dans la rediffusion ni dans la simulation (golden et rediffusions ne bougent pas).
 
-/** Les catégories de pièces, dans l'ordre où le Garage les montre (celui des lots : flammes, plaque, traînée d'abord ; le klaxon en dernier). */
-export const CATEGORIES_PIECES = ["flammes", "plaque", "trainee", "sticker", "jantes", "klaxon"] as const;
+/**
+ * Les catégories de pièces, dans l'ordre où elles sont rangées : celles du lot TCG11b (flammes, plaque, traînée, autocollants, jantes, klaxon), puis celles du lot TCG11c (peinture, finition, deux tons,
+ * grandes livrées, emplacement et taille du numéro et des autocollants, police, forme et finition des jantes, kit de carrosserie).
+ */
+export const CATEGORIES_PIECES = ["flammes", "plaque", "trainee", "sticker", "jantes", "klaxon", "peinture", "finition", "deuxTons", "livree", "zone", "taille", "police", "roue", "janteFini", "aileron", "lame", "jupes", "capot", "echappement"] as const;
 export type CategoriePiece = (typeof CATEGORIES_PIECES)[number];
 
-/** Les pièces de chaque catégorie, dans l'ordre du Garage ; **la première est celle de départ** (offerte, toujours là). */
+/** Les couleurs de peinture du lot TCG11c : les huit de la voiture (offertes, comme avant) puis les nouvelles ; `voiture` : « la couleur choisie pour la voiture » (ou « automatique » pour une seconde teinte). */
+export const COULEURS_PIECES = ["voiture", "orange", "grenat", "fuchsia", "glycine", "petrole", "lagon", "olive", "poudre", "blanc", "noir", "rouge", "cobalt", "jaune", "sapin", "argent", "graphite", "bordeaux", "violet", "turquoise", "rose", "citron", "corail", "bleunuit", "or"] as const;
+
+/** Les pièces de chaque catégorie, dans l'ordre du Garage ; **la première est celle de départ**, et d'autres peuvent être offertes (règle `defaut` : `estDeDepart`). */
 export const PIECES: Readonly<Record<CategoriePiece, readonly string[]>> = {
-  flammes: ["orange", "bleue", "verte", "violette", "rose", "blanche", "arc"],
+  flammes: ["orange", "bleue", "verte", "violette", "rose", "blanche", "arc", "doree", "cyan", "lime"],
   plaque: ["blanche", "noire", "degrade", "damier"],
   trainee: ["aucune", "etincelles", "ruban", "fumee", "filantes"],
-  sticker: ["aucun", "etoile", "eclair", "flamme", "nuage", "visage", "soleil", "lune", "fleur", "poisson", "couronne"],
+  sticker: ["aucun", "etoile", "eclair", "flamme", "nuage", "visage", "soleil", "lune", "fleur", "poisson", "couronne", "coeur", "crane", "trefle", "diamant", "fusee", "cible", "ancre", "piment"],
   jantes: ["argent", "noir", "bronze", "blanc", "assortie", "lagon", "or"],
   klaxon: ["duo", "fanfare", "cloche", "coucou", "gamme", "clown"],
+  peinture: COULEURS_PIECES,
+  finition: ["brillant", "mat", "metal", "nacre", "chrome"],
+  deuxTons: ["aucun", "toit", "capot", "bas"],
+  livree: ["aucune", "flammes", "damier", "degrade", "rallye", "camouflage", "eclaboussures", "tigre", "circuit", "pixels", "vagues", "eclairs", "vitesse"],
+  zone: ["plaques", "portieres", "capot", "toit", "aileron"],
+  taille: ["petit", "moyen", "grand"],
+  police: ["classique", "carree", "pochoir"],
+  roue: ["origine", "cinq", "branches", "multi", "turbine", "disque", "etoile", "nervures"],
+  janteFini: ["origine", "mat", "chrome", "satine"],
+  aileron: ["origine", "aucun", "becquet", "gt", "haut"],
+  lame: ["origine", "lame"],
+  jupes: ["origine", "jupes"],
+  capot: ["origine", "prises"],
+  echappement: ["origine", "double", "quad"],
 };
-
-/** Le nombre de pièces à gagner (hors celles de départ) : 34. */
-export const TOTAL_PIECES = CATEGORIES_PIECES.reduce((n, c) => n + PIECES[c].length - 1, 0);
 
 /** La clé d'une pièce dans les listes échangées avec le serveur : `flammes:violette`, `sticker:etoile`. */
 export const clePiece = (cat: CategoriePiece, id: string): string => `${cat}:${id}`;
@@ -40,55 +51,25 @@ export function pieceDeCle(cle: unknown): { cat: CategoriePiece; id: string } | 
   return (CATEGORIES_PIECES as readonly string[]).includes(cat) && PIECES[cat as CategoriePiece].includes(id) ? { cat: cat as CategoriePiece, id } : null;
 }
 
-/** Comment une pièce se gagne sur Du Jour : `defaut` (celle de départ) ou un seuil de la progression du jour (jours joués, circuits du jour à l'or, à la médaille d'auteur, plus longue série). */
-export type DeblocagePiece = { type: "defaut" } | { type: "jours" | "or" | "auteur" | "serie"; nombre: number };
+/**
+ * Combien de pièces d'une catégorie sont **offertes** (les premières de sa liste) : un quand elle n'est pas là, la seule pièce de départ. La règle est ici et non dans les tables de déblocage, que le Garage et la
+ * synchronisation n'ont pas à charger (budgets) ; les deux tables (`piecesDuJour.ts`, `piecesCampagne.ts`) disent la même chose (vérifié par `garagePieces.test.ts`).
+ */
+const OFFERTES: Readonly<Partial<Record<CategoriePiece, number>>> = { peinture: 15, finition: 2, deuxTons: 4, livree: 5, sticker: 4, zone: 5, taille: 3, police: 2, roue: 3, janteFini: 2, aileron: 4 };
 
-const dep: DeblocagePiece = { type: "defaut" };
-const jours = (nombre: number): DeblocagePiece => ({ type: "jours", nombre });
-const ors = (nombre: number): DeblocagePiece => ({ type: "or", nombre });
-const auteurs = (nombre: number): DeblocagePiece => ({ type: "auteur", nombre });
-const series = (nombre: number): DeblocagePiece => ({ type: "serie", nombre });
+/** Une pièce offerte : toujours là, jamais comptée ni vérifiée. */
+export const estDeDepart = (cat: CategoriePiece, id: string): boolean => {
+  const i = PIECES[cat].indexOf(id);
+  return i >= 0 && i < (OFFERTES[cat] ?? 1);
+};
+
+/** Le nombre de pièces à gagner (hors celles qui sont offertes) : 80. */
+export const TOTAL_PIECES = CATEGORIES_PIECES.reduce((n, c) => n + PIECES[c].length - (OFFERTES[c] ?? 1), 0);
 
 /**
- * **La table de Du Jour (décision de Nathan, lot TCG11b, d'après la maquette MQ2)** : une ligne par pièce. Les séries (7, 14, 21 et 30 jours d'affilée) sont une règle neuve du Garage. Du Jour :
- * cette règle **ou** celle de la campagne (`garageCrazyGames.ts`) suffit. Une ligne à changer pour ajuster une règle — **jamais vers le haut pour une pièce déjà donnée** (rien ne se reverrouille :
- * le serveur ne retire pas, mais une pièce équipée qu'une règle ne donne plus serait refusée à l'enregistrement).
+ * Ce que le joueur a équipé : une pièce par emplacement et le numéro (00 à 99, libre ; `null` : aucun). `peinture` / `couleur2` / `teinte1` / `teinte2` sont des couleurs (`voiture` : celle de la voiture, ou
+ * automatique) ; les autocollants ont cinq emplacements (portière, malle, capot, toit, aileron).
  */
-export const DEBLOCAGES_PIECES: Readonly<Record<CategoriePiece, Readonly<Record<string, DeblocagePiece>>>> = {
-  flammes: { orange: dep, bleue: jours(4), verte: jours(9), violette: jours(18), rose: jours(25), blanche: ors(8), arc: series(14) },
-  plaque: { blanche: dep, noire: jours(12), degrade: jours(28), damier: series(30) },
-  trainee: { aucune: dep, etincelles: jours(6), ruban: series(7), fumee: jours(22), filantes: auteurs(1) },
-  sticker: { aucun: dep, etoile: jours(1), eclair: jours(5), flamme: jours(11), nuage: jours(13), visage: jours(15), soleil: ors(3), lune: jours(24), fleur: jours(26), poisson: jours(35), couronne: auteurs(5) },
-  jantes: { argent: dep, noir: jours(2), bronze: jours(8), blanc: jours(16), assortie: ors(4), lagon: jours(20), or: auteurs(2) },
-  klaxon: { duo: dep, fanfare: jours(10), cloche: ors(5), coucou: jours(19), gamme: series(21), clown: jours(45) },
-};
-
-/** Où en est le joueur pour une pièce de Du Jour : `fait` sur `nombre` (`null` : celle de départ, rien à compter). */
-export function avancementPiece(d: DeblocagePiece, p: ProgresGarage): { fait: number; nombre: number } | null {
-  if (d.type === "defaut") return null;
-  return { fait: Math.min(p[d.type] ?? 0, d.nombre), nombre: d.nombre };
-}
-
-/** La pièce est-elle gagnée par la règle de Du Jour ? */
-export function pieceDebloquee(d: DeblocagePiece, p: ProgresGarage): boolean {
-  const a = avancementPiece(d, p);
-  return a === null || a.fait >= a.nombre;
-}
-
-/** Les pièces **à gagner** (jamais celles de départ) que la règle de Du Jour donne pour cette progression, dans l'ordre du Garage. */
-export function piecesDuJour(p: ProgresGarage): string[] {
-  const gagnees: string[] = [];
-  for (const cat of CATEGORIES_PIECES) for (const id of PIECES[cat].slice(1)) if (pieceDebloquee(DEBLOCAGES_PIECES[cat][id]!, p)) gagnees.push(clePiece(cat, id));
-  return gagnees;
-}
-
-/** Les pièces de `apres` qui ne sont pas dans `avant` (une course vient de les débloquer), dans l'ordre du Garage. */
-export const nouvellesPieces = (avant: readonly string[], apres: readonly string[]): string[] => {
-  const deja = new Set(avant);
-  return apres.filter((c) => !deja.has(c));
-};
-
-/** Ce que le joueur a équipé : une pièce par catégorie (deux autocollants : portière et malle) et le numéro (00 à 99, libre ; `null` : aucun). */
 export interface PiecesEquipees {
   flammes: string;
   plaque: string;
@@ -97,14 +78,94 @@ export interface PiecesEquipees {
   klaxon: string;
   stickerP: string;
   stickerM: string;
+  stickerC: string;
+  stickerT: string;
+  stickerA: string;
+  autocollantTaille: string;
+  peinture: string;
+  finition: string;
+  deuxTons: string;
+  couleur2: string;
+  livree: string;
+  teinte1: string;
+  teinte2: string;
+  numeroZone: string;
+  numeroTaille: string;
+  police: string;
+  roue: string;
+  janteFini: string;
+  aileron: string;
+  lame: string;
+  jupes: string;
+  capot: string;
+  echappement: string;
   numero: number | null;
 }
 
-/** Les pièces de départ : rien de plus que ce qu'avait la voiture avant le lot TCG11b (flammes orange, plaque blanche, ni traînée, ni autocollant, ni numéro, jantes argent, klaxon duo). */
-export const PIECES_PAR_DEFAUT: Readonly<PiecesEquipees> = Object.freeze({ flammes: "orange", plaque: "blanche", trainee: "aucune", jantes: "argent", klaxon: "duo", stickerP: "aucun", stickerM: "aucun", numero: null });
+/** Les pièces de départ : la voiture telle qu'elle était avant les pièces (flammes orange, plaque blanche, ni traînée ni autocollant ni numéro, jantes argent, klaxon duo, peinture brillante de la voiture, carrosserie d'origine). */
+export const PIECES_PAR_DEFAUT: Readonly<PiecesEquipees> = Object.freeze({
+  flammes: "orange",
+  plaque: "blanche",
+  trainee: "aucune",
+  jantes: "argent",
+  klaxon: "duo",
+  stickerP: "aucun",
+  stickerM: "aucun",
+  stickerC: "aucun",
+  stickerT: "aucun",
+  stickerA: "aucun",
+  autocollantTaille: "petit",
+  peinture: "voiture",
+  finition: "brillant",
+  deuxTons: "aucun",
+  couleur2: "voiture",
+  livree: "aucune",
+  teinte1: "voiture",
+  teinte2: "voiture",
+  numeroZone: "plaques",
+  numeroTaille: "moyen",
+  police: "classique",
+  roue: "origine",
+  janteFini: "origine",
+  aileron: "origine",
+  lame: "origine",
+  jupes: "origine",
+  capot: "origine",
+  echappement: "origine",
+  numero: null,
+});
 
-/** Les champs de `PiecesEquipees` qui sont une pièce, avec leur catégorie (les deux autocollants partagent celle des autocollants). */
-export const EMPLACEMENTS_PIECES: Readonly<Record<Exclude<keyof PiecesEquipees, "numero">, CategoriePiece>> = { flammes: "flammes", plaque: "plaque", trainee: "trainee", jantes: "jantes", klaxon: "klaxon", stickerP: "sticker", stickerM: "sticker" };
+/** Les champs de `PiecesEquipees` qui sont une pièce, avec leur catégorie (plusieurs champs partagent une catégorie : les autocollants, les couleurs, les tailles). */
+export const EMPLACEMENTS_PIECES: Readonly<Record<Exclude<keyof PiecesEquipees, "numero">, CategoriePiece>> = {
+  flammes: "flammes",
+  plaque: "plaque",
+  trainee: "trainee",
+  jantes: "jantes",
+  klaxon: "klaxon",
+  stickerP: "sticker",
+  stickerM: "sticker",
+  stickerC: "sticker",
+  stickerT: "sticker",
+  stickerA: "sticker",
+  autocollantTaille: "taille",
+  peinture: "peinture",
+  finition: "finition",
+  deuxTons: "deuxTons",
+  couleur2: "peinture",
+  livree: "livree",
+  teinte1: "peinture",
+  teinte2: "peinture",
+  numeroZone: "zone",
+  numeroTaille: "taille",
+  police: "police",
+  roue: "roue",
+  janteFini: "janteFini",
+  aileron: "aileron",
+  lame: "lame",
+  jupes: "jupes",
+  capot: "capot",
+  echappement: "echappement",
+};
 
 const emplacements = Object.keys(EMPLACEMENTS_PIECES) as (keyof typeof EMPLACEMENTS_PIECES)[];
 
@@ -130,7 +191,7 @@ export const piecesDeDepart = (p: PiecesEquipees): boolean => p.numero === null 
 /** Les clés des pièces **à gagner** que ces pièces équipent (une clé une fois, même posée sur deux emplacements) : ce que le serveur vérifie. */
 export function clesEquipees(p: PiecesEquipees): string[] {
   const cles = new Set<string>();
-  for (const champ of emplacements) if (p[champ] !== PIECES_PAR_DEFAUT[champ]) cles.add(clePiece(EMPLACEMENTS_PIECES[champ], p[champ]));
+  for (const champ of emplacements) if (!estDeDepart(EMPLACEMENTS_PIECES[champ], p[champ])) cles.add(clePiece(EMPLACEMENTS_PIECES[champ], p[champ]));
   return [...cles];
 }
 
@@ -144,7 +205,7 @@ export const piecesNonGagnees = (p: PiecesEquipees, gagnees: ReadonlySet<string>
 export function piecesAutorisees(brut: unknown, gagnees: ReadonlySet<string>, ouvert = false): PiecesEquipees {
   const p = piecesLues(brut);
   if (ouvert) return p;
-  for (const champ of emplacements) if (p[champ] !== PIECES_PAR_DEFAUT[champ] && !gagnees.has(clePiece(EMPLACEMENTS_PIECES[champ], p[champ]))) p[champ] = PIECES_PAR_DEFAUT[champ];
+  for (const champ of emplacements) if (!estDeDepart(EMPLACEMENTS_PIECES[champ], p[champ]) && !gagnees.has(clePiece(EMPLACEMENTS_PIECES[champ], p[champ]))) p[champ] = PIECES_PAR_DEFAUT[champ];
   return p;
 }
 

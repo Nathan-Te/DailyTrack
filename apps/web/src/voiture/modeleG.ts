@@ -142,7 +142,7 @@ function piecesG(p: Pieces, c: Contexte) {
   // --- L'arrière court : la plaque, deux échappements au milieu. ---
   const queue = coque.bout(-1, 0.5).z;
   pave(p, -0.6, 0.6, 0.3, 0.38, queue - 0.01, queue + 0.12, m.plastique);
-  for (const s of [-1, 1]) echappement(p, s * 0.14, 0.32, queue + 0.06, 0.045, 0.13, c.palier === 1 ? 7 : 12, m.metal, m.noir, -1);
+  if (!c.sans?.echappement) for (const s of [-1, 1]) echappement(p, s * 0.14, 0.32, queue + 0.06, 0.045, 0.13, c.palier === 1 ? 7 : 12, m.metal, m.noir, -1);
   plaque(p, c, 0.47, queue - 0.01, -1);
 
   // --- Les côtés : rétroviseurs sur pied, poignée, ouïe derrière la roue avant. ---

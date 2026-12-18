@@ -46,6 +46,60 @@
   }
 }
 
+/* Ordinateur (garage.ts : `garage--large`, ≥ 1000 × 561) : trois zones — les voitures à gauche, la voiture au centre, la personnalisation à droite dans sa plaque, qui défile seule.
+   Le téléphone et la tablette étroite gardent la colonne unique ci-dessous. */
+.garage__perso {
+  display: none;
+}
+.garage--large {
+  --garage-colonne: 340px;
+  grid-template-columns: minmax(0, var(--garage-colonne)) minmax(0, 1fr) minmax(0, var(--garage-perso, 440px));
+}
+.garage--large > .dj-barre-jeu {
+  grid-column: 1 / -1;
+}
+.garage--large .garage__scene {
+  grid-column: 2;
+  align-items: center;
+  padding: 0 0 6px;
+}
+.garage--large .garage__perso {
+  display: block;
+  grid-column: 3;
+  grid-row: 2;
+  min-height: 0;
+  max-height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  pointer-events: auto;
+  align-self: start;
+  scrollbar-width: thin;
+}
+.garage--large .garage__perso[hidden] {
+  display: none;
+}
+.garage--large .garage-voitures {
+  gap: 6px;
+}
+.garage--large .garage-voiture {
+  padding: 4px 6px 6px;
+}
+.garage--large .garage-voiture__nom {
+  font-size: var(--dj-taille-16);
+}
+.garage--large .garage-onglets {
+  flex-wrap: wrap; /* toutes les catégories se voient, sans défilement de côté */
+}
+.garage--large .garage-fiche {
+  width: min(100%, 420px);
+}
+@media (min-width: 1500px) {
+  .garage--large {
+    --garage-colonne: 380px;
+    --garage-perso: 500px;
+  }
+}
+
 /* --- Les voitures ------------------------------------------------------------------------------------------------------------------------------ */
 .garage-voitures {
   display: grid;
@@ -660,4 +714,121 @@
   min-width: 2.5ch;
   text-align: center;
   font-size: var(--dj-taille-21);
+}
+
+/* Lot TCG11c — les sous-titres des onglets, les pastilles de couleur, les choix en texte, les finitions, « Au hasard » et les configurations gardées. */
+.garage-pieces__sous {
+  margin: 4px 0 0;
+  font-size: var(--dj-taille-12);
+  font-weight: 700;
+  color: var(--track-texte-doux);
+}
+.garage-pieces__grille--couleurs {
+  grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
+}
+.garage-pieces__grille--textes {
+  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+}
+.garage-piece--couleur,
+.garage-piece--texte {
+  min-height: var(--dj-cible);
+}
+.garage-piece--couleur .garage-piece__etat,
+.garage-piece--texte .garage-piece__etat {
+  top: 1px;
+  right: 1px;
+}
+.garage-echant--couleur {
+  width: 28px;
+  height: 28px;
+  background: var(--c);
+  border: 2px solid var(--track-texte-doux);
+  border-radius: 50%;
+}
+.garage-piece--verrouillee .garage-echant--couleur {
+  filter: none;
+  border-style: dashed;
+}
+/* Les finitions : des bandes nettes en jetons (ni dégradé ni transparence), une par façon de renvoyer la lumière. */
+.garage-echant--fini-brillant {
+  background: repeating-linear-gradient(135deg, var(--c) 0 9px, var(--track-texte) 0 12px, var(--c) 0 40px);
+}
+.garage-echant--fini-metal {
+  background: repeating-linear-gradient(45deg, var(--c) 0 2px, var(--track-texte-doux) 0 3px);
+}
+.garage-echant--fini-nacre {
+  background: conic-gradient(var(--c) 0 55%, var(--track-texte) 0 68%, var(--track-texte-doux) 0 82%, var(--c) 0);
+}
+.garage-echant--fini-chrome {
+  background: conic-gradient(var(--track-texte) 0 20%, var(--c) 0 45%, var(--track-asphalte) 0 58%, var(--track-texte-doux) 0 75%, var(--c) 0);
+}
+.garage-configs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.garage-config {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.garage-config__bouton {
+  min-height: var(--dj-cible);
+  padding: 0 10px;
+  background: var(--track-piste);
+  color: var(--track-texte);
+  border: var(--dj-trait) solid var(--track-route);
+  border-radius: var(--dj-rayon-bouton);
+  font-size: var(--dj-taille-12);
+  cursor: pointer;
+}
+.garage-config__bouton:disabled {
+  border-style: dashed;
+  color: var(--track-texte-doux);
+  cursor: default;
+}
+.garage-numero__dizaine {
+  width: auto;
+  padding: 0 8px;
+  font-size: var(--dj-taille-12);
+}
+.garage-numero {
+  flex-wrap: wrap;
+}
+
+/* Lot TCG11c : les couleurs de la voiture, premières cases de la grille des peintures, au même dessin que les autres (un rond sur une case). */
+.garage-pieces__grille .garage-couleur {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: var(--dj-cible);
+  background: var(--track-piste);
+  border-color: var(--track-route);
+  color: var(--track-texte);
+}
+.garage-pieces__grille .garage-couleur::before {
+  content: "";
+  grid-area: 1 / 1;
+  width: 28px;
+  height: 28px;
+  background: var(--teinte);
+  border: 2px solid var(--track-texte-doux);
+  border-radius: 50%;
+}
+.garage-pieces__grille .garage-couleur[aria-checked="true"] {
+  outline: none;
+  background: var(--track-coque);
+  border-color: var(--track-livree);
+  box-shadow: inset 0 0 0 1px var(--track-livree);
+}
+.garage-pieces__grille .garage-couleur:focus-visible {
+  outline: var(--dj-focus) solid var(--dj-ambre);
+  outline-offset: 2px;
+}
+.garage-pieces__grille .garage-couleur .dj-icone {
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  width: 14px;
+  height: 14px;
 }

@@ -39,12 +39,12 @@ describe(`les pièces du Garage de Du Jour (${TEST_DB})`, () => {
     const { t, id } = await joueur(8101);
     const r = await lire(t, id);
     expect(r.status).toBe(200);
-    expect(r.body.pieces).toEqual({ gagnees: ["sticker:etoile"] }); // un jour joué : l'étoile
+    expect(r.body.pieces).toEqual({ gagnees: ["jantes:noir"] }); // un jour joué : les jantes noires (l'étoile, l'éclair et la flamme sont offerts)
     expect(r.body.progres).toMatchObject({ jours: 1, serie: 1 });
     await joursJoues(t, id, 4); // DAY, DAY-1 … DAY-4 : cinq jours d'affilée
     const apres = await lire(t, id);
     expect(apres.body.progres).toMatchObject({ jours: 5, serie: 5 });
-    expect(apres.body.pieces.gagnees).toEqual(["flammes:bleue", "sticker:etoile", "sticker:eclair", "jantes:noir"]);
+    expect(apres.body.pieces.gagnees).toEqual(["flammes:bleue", "jantes:noir"]);
   });
 
   it("la série est la plus longue, pas la série en cours : un trou ne reverrouille rien", async () => {
@@ -105,6 +105,14 @@ describe(`les pièces du Garage de Du Jour (${TEST_DB})`, () => {
     expect(r.body).toMatchObject({ enregistre: false, pieces: { flammes: "bleue", jantes: "argent" } });
   });
 
+  it("TCG11c — peinture, finition, livrée, kit, jantes : les pièces offertes passent, celles à gagner retombent sur le départ, les valeurs inconnues aussi", async () => {
+    const { t, id } = await joueur(8120);
+    const envoi = { peinture: "cobalt", finition: "mat", deuxTons: "toit", couleur2: "or", livree: "flammes", teinte1: "jaune", teinte2: "violet", numero: 72, numeroZone: "portieres", numeroTaille: "grand", police: "pochoir", roue: "branches", janteFini: "chrome", aileron: "gt", lame: "lame", jupes: "jupes", capot: "prises", echappement: "quad", stickerT: "couronne", autocollantTaille: "enorme" };
+    const r = await equiper(t, id, envoi);
+    expect(r.body.pieces).toEqual({ ...PIECES_PAR_DEFAUT, peinture: "cobalt", finition: "mat", deuxTons: "toit", livree: "flammes", teinte1: "jaune", numero: 72, numeroZone: "portieres", numeroTaille: "grand", roue: "branches", aileron: "gt" });
+    expect((await lire(t, id)).body.choix.pieces).toEqual(r.body.pieces);
+  });
+
   it("la campagne donne des pièces sur Du Jour (l'une ou l'autre règle suffit) ; l'union n'en retire aucune", async () => {
     const { t, id } = await joueur(8107);
     expect((await equiper(t, id, { trainee: "ruban" })).body.pieces.trainee, "ni série, ni coupe 4").toBe("aucune");
@@ -143,7 +151,7 @@ describe(`les pièces du Garage de Du Jour (${TEST_DB})`, () => {
     await t.call("POST", "/api/submit", { playerId: id, name: "Démo", date: DATE, replay: fast.code }, as(id));
     await t.db.run("UPDATE players SET demo = 1 WHERE id = ?", [id]);
     const g = await lire(t, id);
-    expect(g.body.pieces.gagnees).toHaveLength(34);
+    expect(g.body.pieces.gagnees).toHaveLength(77);
     expect((await equiper(t, id, { flammes: "arc", klaxon: "clown", plaque: "damier" })).body.pieces).toMatchObject({ flammes: "arc", klaxon: "clown", plaque: "damier" });
   });
 
@@ -191,9 +199,9 @@ describe(`les pièces du Garage sur le service CrazyGames (${TEST_DB})`, () => {
     const id = await joueurDeCompte(COMPTE);
     await joursJoues(t, id, 20); // 21 jours joués : sans effet sur CrazyGames
     expect((await t.call("GET", "/api/garage", undefined, jt)).body.pieces).toEqual({ gagnees: [] });
-    await coupeFinie(t, id, 1); // 5 circuits : flammes bleues, étoile, jantes noires
+    await coupeFinie(t, id, 1); // 5 circuits : flammes bleues, jantes noires (l'étoile est offerte)
     const g = await t.call("GET", "/api/garage", undefined, jt);
-    expect(g.body.pieces.gagnees).toEqual(["flammes:bleue", "sticker:etoile", "jantes:noir"]);
+    expect(g.body.pieces.gagnees).toEqual(["flammes:bleue", "jantes:noir"]);
     const r = await t.call("PUT", "/api/garage", { voiture: ORANGE, pieces: { flammes: "bleue", jantes: "noir", plaque: "noire", klaxon: "fanfare" }, minute: Math.floor(NOON / 60_000) }, jt);
     expect(r.body).toMatchObject({ enregistre: true, pieces: { ...PIECES_PAR_DEFAUT, flammes: "bleue", jantes: "noir" } });
   });
