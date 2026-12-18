@@ -15,23 +15,35 @@ export const TAIL_BASE = { x: -0.3 * E, y: 0.36 * E };
 /** La hauteur de la queue dressée, depuis son pied : jusqu'en haut de la boîte mortelle. */
 export const TAIL_HEIGHT = E + STING - TAIL_BASE.y;
 
-/** Le corps : la carapace, la tête, deux pinces, les pattes. */
+/** Le corps : trois segments, la carapace et ses yeux, deux pinces (bras, paume, mâchoire ouverte), quatre paires de pattes pliées. */
 export function buildScorpionBodyArt(): Art {
   const a = new Art();
-  a.disc(0.24 * E, 0.4 * E, 0.035 * E + 0.012, 0.012, PALE, 8);
-  a.disc(0.25 * E, 0.4 * E, 0.022, 0.013, HAZARD_OUTLINE, 6);
-  a.rect(-0.22 * E, 0.44 * E, 0.12 * E, 0.5 * E, 0.011, SHINE);
-  for (const x of [-0.16, 0.02]) a.rect(x * E, 0.18 * E, x * E + 0.022, 0.5 * E, 0.009, HAZARD_OUTLINE);
-  a.disc(0.16 * E, 0.34 * E, 0.2 * E, 0.008, HAZARD, 12);
-  for (const [dx, r] of [[-0.14, 0.24], [-0.3, 0.19]] as const) a.disc(dx * E, 0.33 * E, r * E, 0.007, HAZARD, 12);
-  // Les pinces : un bras et une mâchoire ouverte vers l'avant.
-  a.quad([0.24 * E, 0.3 * E, 0.4 * E, 0.42 * E, 0.4 * E, 0.52 * E, 0.22 * E, 0.4 * E], 0.006, HAZARD);
-  a.quad([0.36 * E, 0.44 * E, 0.6 * E, 0.62 * E, 0.52 * E, 0.66 * E, 0.34 * E, 0.56 * E], 0.006, HAZARD);
-  a.quad([0.38 * E, 0.4 * E, 0.62 * E, 0.42 * E, 0.58 * E, 0.32 * E, 0.38 * E, 0.32 * E], 0.006, HAZARD);
-  for (const x of [-0.34, -0.14, 0.06, 0.24]) a.quad([x * E, 0.24 * E, x * E + 0.09 * E, 0.24 * E, x * E + 0.02 * E, 0, x * E - 0.05 * E, 0], 0.004, HAZARD_OUTLINE);
-  // Le cerne sombre.
-  a.disc(0.16 * E, 0.34 * E, 0.2 * E + 0.022, 0.002, HAZARD_OUTLINE, 12);
-  for (const [dx, r] of [[-0.14, 0.24], [-0.3, 0.19]] as const) a.disc(dx * E, 0.33 * E, r * E + 0.022, 0.001, HAZARD_OUTLINE, 12);
+  const segs: [number, number, number][] = [[0.16, 0.34, 0.2], [-0.14, 0.33, 0.24], [-0.3, 0.32, 0.19]];
+  // Les pattes : un segment qui monte au genou, un autre qui redescend au sol.
+  for (const x of [-0.34, -0.14, 0.06, 0.24]) {
+    a.quad([x * E, 0.26 * E, x * E + 0.05 * E, 0.3 * E, x * E + 0.15 * E, 0.12 * E, x * E + 0.09 * E, 0.1 * E], 0.004, HAZARD_OUTLINE);
+    a.quad([x * E + 0.1 * E, 0.12 * E, x * E + 0.17 * E, 0.14 * E, x * E + 0.16 * E, 0, x * E + 0.1 * E, 0], 0.004, HAZARD_OUTLINE);
+  }
+  for (const [x, y, r] of segs) {
+    a.disc(x * E, y * E, r * E + 0.022, 0.001, HAZARD_OUTLINE, 14);
+    a.disc(x * E, y * E, r * E, 0.007, HAZARD, 14);
+    // Le reflet du dos, puis la plaque sombre qui sépare les segments.
+    a.rect((x - 0.09) * E, (y + 0.09) * E, (x + 0.07) * E, (y + 0.13) * E, 0.009, SHINE);
+    a.rect((x - r * 0.9) * E, (y - 0.14) * E, (x - r * 0.9) * E + 0.02, (y + 0.14) * E, 0.008, HAZARD_OUTLINE);
+  }
+  // Les yeux : deux billes pâles pointées vers l'avant.
+  for (const [x, y] of [[0.22, 0.46], [0.31, 0.4]] as const) {
+    a.disc(x * E, y * E, 0.045 * E + 0.008, 0.012, PALE, 8);
+    a.disc((x + 0.012) * E, y * E, 0.022 * E, 0.013, HAZARD_OUTLINE, 6);
+  }
+  // Les pinces : le bras, la paume ronde, puis la mâchoire du haut et celle du bas.
+  for (const [dz, col] of [[0, HAZARD_OUTLINE], [0.005, HAZARD]] as const) {
+    const o = dz === 0 ? 0.02 : 0;
+    a.quad([0.28 * E, 0.3 * E - o, 0.44 * E, 0.34 * E - o, 0.44 * E, 0.46 * E + o, 0.26 * E, 0.4 * E + o], 0.002 + dz, col);
+    a.disc(0.5 * E, 0.42 * E, 0.12 * E + o, 0.003 + dz, col, 10);
+    a.quad([0.5 * E, 0.5 * E + o, 0.7 * E + o, 0.62 * E, 0.66 * E, 0.5 * E, 0.52 * E, 0.4 * E], 0.003 + dz, col);
+    a.quad([0.52 * E, 0.4 * E, 0.7 * E + o, 0.36 * E, 0.66 * E, 0.3 * E - o, 0.5 * E, 0.32 * E - o], 0.003 + dz, col);
+  }
   return a;
 }
 

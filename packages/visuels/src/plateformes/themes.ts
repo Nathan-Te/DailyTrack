@@ -378,7 +378,7 @@ export const THEMES: Record<ThemeName, Theme> = {
     decor: [
       { id: "colonne-brisee", label: "colonne brisée", anchor: "dessus", weight: 3, parts: [rect(-0.14, 0, 0.28, 0.07, 0x8a6a44), rect(-0.09, 0.07, 0.18, 0.3, 0x9c7a50), rect(-0.09, 0.37, 0.1, 0.08, 0x9c7a50)] },
       { id: "jarre", label: "jarre", anchor: "dessus", weight: 3, parts: [disc(0, 0.13, 0.13, 0x8a7034), rect(-0.05, 0.22, 0.1, 0.09, 0x8a7034), rect(-0.08, 0.3, 0.16, 0.04, 0xa08a48)] },
-      { id: "cactus", label: "cactus", anchor: "dessus", weight: 3, parts: [rect(-0.06, 0, 0.12, 0.42, 0x3f6b48), half(0, 0.42, 0.06, 0x3f6b48), rect(0.06, 0.16, 0.12, 0.06, 0x3f6b48), rect(0.12, 0.16, 0.06, 0.18, 0x3f6b48), half(0.15, 0.34, 0.03, 0x3f6b48)] },
+      { id: "cactus", label: "cactus", anchor: "dessus", weight: 5, parts: [rect(-0.09, 0, 0.18, 0.7, 0x3f6b48), half(0, 0.7, 0.09, 0x3f6b48), rect(-0.27, 0.22, 0.2, 0.07, 0x3f6b48), rect(-0.27, 0.22, 0.08, 0.26, 0x3f6b48), half(-0.23, 0.48, 0.04, 0x3f6b48), rect(0.07, 0.34, 0.2, 0.07, 0x3f6b48), rect(0.19, 0.34, 0.08, 0.22, 0x3f6b48), half(0.23, 0.56, 0.04, 0x3f6b48), rect(-0.05, 0.05, 0.03, 0.58, 0x5f9a63)] },
       { id: "galets", label: "galets", anchor: "dessus", weight: 4, parts: [half(-0.14, 0, 0.11, 0xa88660), half(0.08, 0, 0.16, 0x8e6c46)] },
       { id: "glyphes", label: "glyphes gravés", anchor: "mur", weight: 3, parts: [rect(0.05, 0.2, 0.14, 0.05, 0x96704a), disc(0.12, 0.02, 0.06, 0x96704a), rect(0.05, -0.2, 0.05, 0.12, 0x96704a), rect(0.15, -0.2, 0.05, 0.12, 0x96704a)] },
       { id: "racine-seche", label: "herbe sèche", anchor: "mur", weight: 2, parts: [rect(0, -0.04, 0.18, 0.035, 0x7a6434), rect(0.1, -0.02, 0.035, 0.14, 0x7a6434), disc(0.17, 0, 0.035, 0x8a7440)] },

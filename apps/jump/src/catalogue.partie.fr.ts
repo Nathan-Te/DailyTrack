@@ -39,7 +39,7 @@ export const fr = {
   "fx.mort.laser": "Laser !",
   "fx.mort.boulet": "Boulet !",
   "fx.mort.ennemi": "Aïe !",
-  "fx.mort.dard": "Dard !",
+  "fx.mort.dard": "Boule de feu !",
   "fx.mort.scorpion": "Piqué !",
   "fx.mort.sable": "Englouti !",
   "toast.finDemo": "Fin de la démonstration",

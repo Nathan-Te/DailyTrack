@@ -2472,7 +2472,7 @@ Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts
 | `fx.mort.laser` | Laser ! | Laser! |
 | `fx.mort.boulet` | Boulet ! | Cannonball! |
 | `fx.mort.ennemi` | Aïe ! | Ouch! |
-| `fx.mort.dard` | Dard ! | Dart! |
+| `fx.mort.dard` | Boule de feu ! | Fireball! |
 | `fx.mort.scorpion` | Piqué ! | Stung! |
 | `fx.mort.sable` | Englouti ! | Swallowed! |
 

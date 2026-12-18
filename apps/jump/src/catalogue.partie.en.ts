@@ -36,7 +36,7 @@ export const en: Catalogues<typeof fr>["en"] = {
   "fx.mort.laser": "Laser!",
   "fx.mort.boulet": "Cannonball!",
   "fx.mort.ennemi": "Ouch!",
-  "fx.mort.dard": "Dart!",
+  "fx.mort.dard": "Fireball!",
   "fx.mort.scorpion": "Stung!",
   "fx.mort.sable": "Swallowed!",
   "toast.finDemo": "End of the demo",

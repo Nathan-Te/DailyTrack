@@ -22,6 +22,8 @@ const Z_SINK = 0.25;
 const SAND = { top: 0x9c6620, deep: 0x5a3610, ripple: 0xf0c878, mound: 0x9c6620 };
 const STONE = { face: 0xc9a472, rim: 0x4a2e18, shade: 0x8a6a44, mouth: 0x2a180c };
 const WIND = 0x7a4318;
+const TOTEM = { teal: 0x2f7f86, ochre: 0xe0a030, clay: 0xb5532a };
+const FIRE = { orange: 0xff9a28, core: 0xffe680 };
 /** L'annonce d'une statue : une lueur neutre et croissante, jamais rouge. */
 const GLOW = HAZARD;
 /** Les bandes d'un tourbillon et leur vitesse de montée (tuiles par seconde). */
@@ -78,28 +80,44 @@ export function buildQuicksandArt(level: Pick<Level, "width" | "height" | "tiles
   return a;
 }
 
-/** La face d'une statue tournée vers +x, centrée sur sa tuile : coiffe, yeux, gueule d'où partent les dards. */
+/** La face d'un totem tourné vers +x, centrée sur sa tuile : plumes au sommet, bandeaux peints, grands yeux, gueule d'où part la boule de feu. */
 export function buildStatueArt(): Art {
   const a = new Art();
-  a.rect(0.22, -0.12, 0.5, 0.1, 0.004, STONE.mouth);
-  a.disc(0.12, 0.19, 0.075, 0.004, STONE.mouth, 8);
-  a.disc(-0.17, 0.19, 0.075, 0.004, STONE.mouth, 8);
-  for (const x of [-0.34, -0.08, 0.18]) a.rect(x, 0.33, x + 0.14, 0.46, 0.003, STONE.shade);
-  a.rect(-0.46, 0.3, 0.46, 0.48, 0.002, STONE.rim);
-  a.rect(-0.42, -0.42, 0.42, 0.42, 0.001, STONE.face);
+  // Les plumes (au-dessus de la tuile) : cernées, puis peintes.
+  for (const [x, dx, h, c] of [[-0.26, -0.05, 0.2, TOTEM.teal], [0, 0, 0.3, TOTEM.ochre], [0.26, 0.05, 0.2, TOTEM.teal]] as const) {
+    a.quad([x - 0.12, 0.45, x + 0.12, 0.45, x + dx, 0.47 + h + 0.03, x + dx, 0.47 + h + 0.03], 0, STONE.rim);
+    a.quad([x - 0.09, 0.46, x + 0.09, 0.46, x + dx, 0.47 + h, x + dx, 0.47 + h], 0.0005, c);
+  }
   a.rect(-0.47, -0.47, 0.47, 0.47, 0, STONE.rim);
+  a.rect(-0.42, -0.42, 0.42, 0.42, 0.001, STONE.face);
+  // Le bandeau du front, avec ses carrés d'ocre, et le bas du visage rayé.
+  a.rect(-0.42, 0.3, 0.42, 0.42, 0.002, TOTEM.clay);
+  for (const x of [-0.32, -0.12, 0.08, 0.28]) a.rect(x, 0.33, x + 0.1, 0.39, 0.003, TOTEM.ochre);
+  a.rect(-0.42, -0.42, 0.42, -0.3, 0.002, TOTEM.teal);
+  a.rect(-0.42, -0.3, 0.42, -0.24, 0.002, TOTEM.ochre);
+  // Les yeux, ronds et fixes, regardant vers le tir ; les sourcils.
+  for (const x of [-0.17, 0.11]) {
+    a.disc(x, 0.13, 0.1, 0.003, 0xfff6e0, 10);
+    a.disc(x + 0.03, 0.13, 0.05, 0.004, STONE.mouth, 8);
+    a.rect(x - 0.12, 0.22, x + 0.12, 0.25, 0.004, STONE.mouth);
+  }
+  // La gueule ouverte sur le bord, d'où part la boule.
+  a.rect(0.2, -0.16, 0.5, 0.0, 0.004, STONE.mouth);
   return a;
 }
 
-/** Un dard tourné vers +x, centré en (0, 0) : une pointe rouge des dangers, une hampe sombre, deux plumes. La pointe tient dans sa boîte mortelle (`DART_SIZE`). */
+/** Une boule de feu tournée vers +x, centrée en (0, 0) : un cœur jaune dans une flamme orange cernée de sombre, et sa traîne. Le disque rouge tient dans sa boîte mortelle (`DART_SIZE`). */
 export function buildDartArt(): Art {
   const a = new Art();
   const h = DART_SIZE / T / 2;
-  a.quad([h + 0.04, 0, -0.02, h * 0.8, -0.02, -h * 0.8, -0.02, -h * 0.8], 0.003, HAZARD);
-  a.quad([h + 0.09, 0, -0.05, h + 0.02, -0.05, -h - 0.02, -0.05, -h - 0.02], 0.002, HAZARD_OUTLINE);
-  a.rect(-0.34, -0.025, 0, 0.025, 0.001, STONE.rim);
-  a.quad([-0.36, 0.1, -0.24, 0.025, -0.3, 0.025, -0.42, 0.1], 0.001, STONE.face);
-  a.quad([-0.36, -0.1, -0.24, -0.025, -0.3, -0.025, -0.42, -0.1], 0.001, STONE.face);
+  // La traîne : deux langues qui s'effilent derrière, cernées puis rouges puis oranges.
+  a.quad([0, h + 0.06, -0.5, 0.02, -0.5, -0.02, 0, -h - 0.06], 0, HAZARD_OUTLINE);
+  a.quad([0, h + 0.02, -0.44, 0.01, -0.44, -0.01, 0, -h - 0.02], 0.001, HAZARD);
+  a.quad([0, h * 0.6, -0.28, 0.005, -0.28, -0.005, 0, -h * 0.6], 0.002, FIRE.orange);
+  a.disc(0, 0, h + 0.06, 0.003, HAZARD_OUTLINE, 14);
+  a.disc(0, 0, h + 0.02, 0.004, HAZARD, 14);
+  a.disc(0.01, 0, h * 0.68, 0.005, FIRE.orange, 12);
+  a.disc(0.03, 0, h * 0.36, 0.006, FIRE.core, 10);
   return a;
 }
 

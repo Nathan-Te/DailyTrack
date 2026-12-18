@@ -58,7 +58,7 @@ export const TAG_LABELS: Record<ModuleTag, string> = {
   ennemi: "ennemi",
   sable: "sables mouvants",
   tourbillon: "tourbillon",
-  dard: "statue à dards",
+  dard: "totem à boules de feu",
   scorpion: "scorpion",
 };
 
@@ -215,7 +215,7 @@ export const BAC_CANONS: readonly { id: string; variant: number }[] = [
 ];
 
 /**
- * Lot JC2 : les quatorze morceaux du Désert, **du plus simple au plus retors** (exigences mesurées de 1 à 5) : sables, tourbillons, statues à dards, scorpion, puis leurs mélanges.
+ * Lot JC2 : les quatorze morceaux du Désert, **du plus simple au plus retors** (exigences mesurées de 1 à 5) : sables, tourbillons, totems à boules de feu, scorpion, puis leurs mélanges.
  * Même règle que `BAC_CANONS` : l'exigence ne baisse jamais, et ce sont exactement les morceaux du thème `desert` du catalogue (un test le vérifie).
  */
 export const BAC_DESERT: readonly { id: string; variant: number }[] = [

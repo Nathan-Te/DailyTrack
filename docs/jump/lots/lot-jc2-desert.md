@@ -6,19 +6,19 @@ Fiche technique (constantes, règles, versions) : [`../desert-lot-jc2.md`](../de
 - [Jump] Nouveau thème : le Désert, avec ses sables mouvants, ses tourbillons et ses pièges. // New theme: the Desert, with quicksand, sand whirls and traps.
 
 ## Scénario pour Nathan
-Sur le lien d'aperçu de la PR, ouvrir `?bac=desert` (les 14 morceaux de bout en bout, aucun temps envoyé) : traverser des sables mouvants, monter dans un tourbillon, esquiver des dards, écraser ou éviter le scorpion. Puis jouer le premier jour de Désert : `?seed=2026-12-22` (l'aperçu ouvre les jours à venir).
+Sur le lien d'aperçu de la PR, ouvrir `?bac=desert` (les 14 morceaux de bout en bout, aucun temps envoyé) : traverser des sables mouvants, monter dans un tourbillon, esquiver les boules de feu des totems, écraser ou éviter le scorpion. Puis jouer le premier jour de Désert : `?seed=2026-12-22` (l'aperçu ouvre les jours à venir).
 
 ## La mécanique retenue, et pourquoi
 - **Sables mouvants** : immobile, Jumpy s'enfonce ; courir ou sauter l'en sort. Le seul danger qui punit l'attente, à l'inverse des pièges à horloge.
 - **Tourbillon** : une colonne de vent qui va et vient et porte vers le haut. Un ascenseur qu'il faut attraper ; il ne tue pas.
-- **Statue à dards** : trois dards en cloche, à passer dessous ou entre deux ; autre rythme et autre trajectoire que les canons.
+- **Totem à boules de feu** : il crache trois boules de feu en cloche, à passer dessous ou entre deux ; autre rythme et autre trajectoire que les canons.
 - **Scorpion** : plutôt que le serpent, il réutilise la patrouille de JC1 (écrasable en marche) et ajoute un arrêt où il dresse son dard : lisible, et la queue levée annonce avant de tuer.
 
 ## Les 14 morceaux (exigence mesurée de 1 à 5)
 | Exigence | Morceaux |
 |---|---|
-| 1 | gué, dunes, idole (dards) |
-| 2 | temple, arène (scorpion et dards), tombeau (tout), nid (deux scorpions) |
+| 1 | gué, dunes, idole (boules de feu) |
+| 2 | temple, arène (scorpion et boules de feu), tombeau (tout), nid (deux scorpions) |
 | 3 | îlots (sables au-dessus du vide), scorpion, relais (deux tourbillons) |
 | 4 | sanctuaire, galerie |
 | 5 | tornade (tourbillon sur un gouffre), puits |
@@ -38,8 +38,8 @@ Sur ce seul thème clair, Jumpy et les repères sont cernés de sombre, et la li
 | Sables | Tourbillon |
 |---|---|
 | ![sables](img/lot-jc2-sables.png) | ![tourbillon](img/lot-jc2-tourbillon.png) |
-| ![dards](img/lot-jc2-dards.png) | ![scorpion](img/lot-jc2-scorpion.png) |
-| Dards | Scorpion |
+| ![totem](img/lot-jc2-dards.png) | ![scorpion](img/lot-jc2-scorpion.png) |
+| Totem et boules de feu | Scorpion |
 
 ## Budget
 `jump.jsCss` : 411,46 Ko (+7,86 Ko pour ce lot), plafond relevé de 406 à 414 Ko sur décision de Nathan (`docs/plateforme/budgets.md`).
