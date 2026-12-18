@@ -8,7 +8,7 @@ import { JUMP_GENERATOR_VERSION, JUMP_SIM_VERSION, dailyLevel, demoAttempts, enc
 import { contrastRatio, hueDistance } from "../src/contrast";
 import { thawLevel } from "../src/frozen";
 import { DemoRankSource, DEMO_TODAY } from "../src/demoRank";
-import { FIRST_GHOST_COLOR, OWN_GHOST_COLOR, checkFirstGhost, firstGhostLabel, showFirstGhost, type FirstGhostData } from "../src/firstGhost";
+import { FIRST_GHOST_COLOR, OWN_GHOST_COLOR, OWN_GHOST_COLOR_CLAIR, FIRST_GHOST_COLOR_CLAIR, checkFirstGhost, firstGhostLabel, showFirstGhost, type FirstGhostData } from "../src/firstGhost";
 import { BLOCK_STYLE } from "../src/blocks";
 import { defaultSettings, parseSettings } from "../src/settings";
 import { HAZARD, PLAYER, THEMES, THEME_NAMES, backdropColors } from "../src/themes";
@@ -46,7 +46,9 @@ describe("couleurs des deux fantômes (règle du lot 9)", () => {
   });
   it("lisibles : au moins 3:1 contre le ciel et chaque plan de chaque thème ; à 30° au moins des blocs clignotants et alternés", () => {
     for (const name of THEME_NAMES) {
-      for (const b of backdropColors(THEMES[name])) for (const c of ghosts) expect(contrastRatio(c, b), `${name} ${c.toString(16)} / ${b.toString(16)}`).toBeGreaterThanOrEqual(3);
+      // Lot JC2 : sur un thème clair, les fantômes prennent leurs teintes foncées.
+      const vus = THEMES[name].contour === undefined ? ghosts : [OWN_GHOST_COLOR_CLAIR, FIRST_GHOST_COLOR_CLAIR];
+      for (const b of backdropColors(THEMES[name])) for (const c of vus) expect(contrastRatio(c, b), `${name} ${c.toString(16)} / ${b.toString(16)}`).toBeGreaterThanOrEqual(3);
     }
     for (const c of ghosts) for (const s of [BLOCK_STYLE.blink, BLOCK_STYLE.altA, BLOCK_STYLE.altB]) expect(hueDistance(c, s.fill), `${c.toString(16)} / ${s.fill.toString(16)}`).toBeGreaterThanOrEqual(20);
   });

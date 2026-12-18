@@ -59,6 +59,7 @@
     "docs/jump/lots/lot-8c-elan.md": "2026-10-16",
     "docs/jump/lots/lot-9-themes.md": "2026-10-15",
     "docs/jump/lots/lot-jc1-canons-et-ennemis.md": "2026-12-16",
+    "docs/jump/lots/lot-jc2-desert.md": "2026-12-16",
     "docs/jump/lots/lot-jcg3-sensations.md": "2026-12-14",
     "docs/jump/lots/lot-jcg4-tutoriel.md": "2026-12-14",
     "docs/jump/lots/lot-jcg5-menu.md": "2026-12-15",
@@ -322,7 +323,7 @@
   "passations": {
     "docs/blocks/passation.md": {"empreinte":"fe960f7a7f8f","jour":"2026-11-20"},
     "docs/gravity/passation.md": {"empreinte":"94ccd18c8ce8","jour":"2026-11-20"},
-    "docs/jump/passation.md": {"empreinte":"0bef7e056e12","jour":"2026-12-16"},
+    "docs/jump/passation.md": {"empreinte":"58cef6861c62","jour":"2026-12-16"},
     "docs/pilepoil/passation.md": {"empreinte":"4f5772d9630b","jour":"2026-11-22"},
     "docs/pinball/passation.md": {"empreinte":"c4e48fa922e4","jour":"2026-11-20"},
     "docs/plateforme/passation.md": {"empreinte":"a3cc286f0e29","jour":"2026-12-16"},

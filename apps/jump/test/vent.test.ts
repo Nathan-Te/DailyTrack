@@ -72,7 +72,8 @@ describe("couleurs réservées", () => {
   });
 
   it("contrastes : feuilles, pollen, flèches et contour ≥ 3:1 avec le ciel et chaque plan de chaque thème", () => {
-    for (const name of THEME_NAMES) {
+    // Lot JC2 : sur les thèmes sombres seulement. Le Désert (clair) n'a aucun morceau avec cette mécanique (gardé par `test/desert.test.ts`).
+    for (const name of THEME_NAMES.filter((n) => THEMES[n].contour === undefined)) {
       for (const b of backdropColors(THEMES[name])) {
         for (const c of Object.values(WIND_STYLE)) expect(contrastRatio(c, b), `${name} ${c.toString(16)} / ${b.toString(16)}`).toBeGreaterThanOrEqual(3);
       }

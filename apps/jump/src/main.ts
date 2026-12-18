@@ -1,3 +1,4 @@
+import type { DesertStats } from "./course-desert";
 import "./generationInit";
 import "./interrupteurInit";
 import { activerManette } from "@cdj/ui/src/manetteLien"; // lot M1 : les menus à la manette (chargés à la première manette)
@@ -50,6 +51,8 @@ import {
   laserBarAt,
   laserBox,
   ballBoxes,
+  dartBoxes,
+  whirlAt,
   cannonBallAges,
   enemyAt,
   ENEMY_ALIVE,
@@ -111,7 +114,7 @@ import { mountTouchUi, type TouchUi } from "./touchUi";
 import { loadCameraTune, loadTuned, mountTunePanel } from "./tune";
 import { accueilHref, archiveHref, campagneHref, campagneMenuHref, dailyHref, homeHref, jourHref, menuHref, moduleHref, readUrlOptions, tutorielHref, watchFirstHref, type Scenario } from "./urlOptions";
 import { menuPrincipalJump } from "./menuOption";
-import { FIRST_GHOST_COLOR, OWN_GHOST_COLOR, checkFirstGhost, firstGhostLabel, showFirstGhost, type FirstGhost } from "./firstGhost";
+import { FIRST_GHOST_COLOR, FIRST_GHOST_COLOR_CLAIR, OWN_GHOST_COLOR, OWN_GHOST_COLOR_CLAIR, checkFirstGhost, firstGhostLabel, showFirstGhost, type FirstGhost } from "./firstGhost";
 import { browserFrozen, loadDaily, progressMessage, yieldToPaint, type DailyLoad } from "./dailyLoader";
 import { browserWorker } from "./workerNavigateur";
 import { chooseDay, dayLine, finishMedalText, isPreview, originLine, medalWord, newDayText, nextMedal, refusedText, shortDate, type DayChoice } from "./dailyInfo";
@@ -393,7 +396,9 @@ export interface JumpDebug {
   readonly lasers: LasersDebug | null;
   /** Lot JC1 : les canons, les boulets et les patrouilleurs (null : le niveau n'en a pas). */
   readonly cannons: CannonsDebug | null;
-  /** Lot JC1 : `?bac=canons` : les morceaux enchaînés (null hors du bac). */
+  /** Lot JC2 : les sables, les tourbillons et les statues : le dessin et la simulation côte à côte (null : le niveau n'en a pas). */
+  readonly desert: (Partial<DesertStats> & { simSink: number; simWhirls: { x: number; y: number; w: number; h: number }[]; simDarts: { x: number; y: number; w: number; h: number }[] }) | null;
+  /** Lot JC1 et JC2 : `?bac=canons`, `?bac=desert` : les morceaux enchaînés (null hors du bac). */
   readonly bac: { id: string; pieces: { id: string; variant: number; col0: number; col1: number }[] } | null;
   /** Lot 26 : les ponts à interrupteur (null : le niveau n'en a pas). */
   readonly bridges: BridgesDebug | null;
@@ -1021,7 +1026,7 @@ const dayText = formatDay(today);
 // donne un (cosmétique, ils n'ont pas de mécanique de thème). La palette en vient.
 const modTheme = mod && modApi ? modApi.moduleTheme(mod.id, mod.variant) : null;
 // Lot 13 : la galerie des courants d'air (`?scenario=vent`) s'ouvre dans son thème (la forêt).
-const theme = daily ? THEMES[daily.theme] : campagneNiveau ? THEMES[campagneNiveau.niveau.theme] : (themeByName(options.theme) ?? (modTheme ? THEMES[modTheme] : options.scenario === "vent" || tutorielMod ? THEMES.foret : themeForDay(today)));
+const theme = daily ? THEMES[daily.theme] : campagneNiveau ? THEMES[campagneNiveau.niveau.theme] : (themeByName(options.theme) ?? (modTheme ? THEMES[modTheme] : bac?.theme ? THEMES[bac.theme] : options.scenario === "vent" || tutorielMod ? THEMES.foret : themeForDay(today)));
 /** Lot 11 : essai (thème forcé) : rien n'est enregistré, comme avec des réglages modifiés. */
 const isTrial = daily !== null && daily.forcedTheme;
 const palette = theme.palette;
@@ -1173,7 +1178,9 @@ try {
   const slowDebug = options.pieces && daily && daily.replay ? slowDebugPaths({ level: daily.level, replay: daily.replay, slowRoutes: daily.slowRoutes, pieces: daily.pieces }) : undefined; // lot R9 : sans preuve (fichier publié), pas de trajets de débogage
   // Lot JC1 : le dessin des canons et des ennemis n'est chargé que pour un niveau qui en a (`course-` : à la demande, hors de la mesure du premier chargement).
   const cannonArt = level.cannons.length > 0 || level.patrollers.length > 0 ? (await import("./course-canons")).createCannonArt : undefined;
-  scene = createScene(document.body, level, theme, { hitbox: options.hitbox, burst, pieces, levelId, detail: sceneDetail(levels), slowRoutes, slowDebug, cannonArt });
+  // Lot JC2 : de même pour les sables mouvants, les tourbillons et les statues.
+  const desertArt = level.sand || level.whirls.length > 0 || level.statues.length > 0 ? (await import("./course-desert")).createDesertArt : undefined;
+  scene = createScene(document.body, level, theme, { hitbox: options.hitbox, burst, pieces, levelId, detail: sceneDetail(levels), slowRoutes, slowDebug, cannonArt, desertArt });
   scene.animate = levels.animate;
   scene.windParticles = levels.particles;
 } catch {
@@ -1305,9 +1312,10 @@ function objective(): Objective {
 }
 refreshGhost();
 // Lot P2 : ton fantôme a sa couleur (cyan clair), plus le jaune du personnage ; celui du premier est mauve, avec son pseudo.
-const ghostMesh = scene ? new GhostMesh(scene.world, OWN_GHOST_COLOR) : null;
+const ghostMesh = scene ? new GhostMesh(scene.world, theme.contour === undefined ? OWN_GHOST_COLOR : OWN_GHOST_COLOR_CLAIR) : null;
 let firstGhost: Ghost | null = null;
-const firstGhostMesh = scene ? new GhostMesh(scene.world, FIRST_GHOST_COLOR) : null;
+const firstGhostColor = theme.contour === undefined ? FIRST_GHOST_COLOR : FIRST_GHOST_COLOR_CLAIR;
+const firstGhostMesh = scene ? new GhostMesh(scene.world, firstGhostColor) : null;
 // ——— Lot JCG7 : le look de Jumpy (`apparence/course-look*.ts`, docs/jump/look-lot-jcg7.md) : **affichage seul** (rien n'entre dans la simulation ni les rediffusions), **à la demande** et **jamais en production**
 // (comme la campagne). Le look de départ n'ajoute rien. « Réduire les effets » et `?fx=off` coupent ses effets. À l'arrivée (jour, campagne), un objet gagné s'affiche avec « L'essayer ».
 type LookJeuMod = typeof import("./apparence/course-lookJeu");
@@ -1364,7 +1372,7 @@ function refreshFirstGhost(): void {
       try {
         firstGhost = new Ghost(level, f.replay);
         firstGhost.sync(session.state.time);
-        firstGhostMesh?.setLabel(firstGhostLabel(f.name), FIRST_GHOST_COLOR);
+        firstGhostMesh?.setLabel(firstGhostLabel(f.name), firstGhostColor);
         firstLabelName = f.name;
       } catch {
         firstGhost = null;
@@ -1372,13 +1380,13 @@ function refreshFirstGhost(): void {
     }
   } else if (firstGhost) {
     firstGhost = null;
-    firstGhostMesh?.setLabel(null, FIRST_GHOST_COLOR);
+    firstGhostMesh?.setLabel(null, firstGhostColor);
   }
 }
 /** Lot I5 : l'étiquette du fantôme du premier (« Nom · 1er ») suit la langue. */
 let firstLabelName: string | null = null;
 onLangue(() => {
-  if (firstGhost && firstLabelName) firstGhostMesh?.setLabel(firstGhostLabel(firstLabelName), FIRST_GHOST_COLOR);
+  if (firstGhost && firstLabelName) firstGhostMesh?.setLabel(firstGhostLabel(firstLabelName), firstGhostColor);
 });
 /** Lot P2 : le fantôme du premier tel qu'on le connaît (dans le niveau, et « Regarder le premier » à l'arrivée). Lot P4 : sans requête. */
 function showFirst(): void {
@@ -2883,6 +2891,16 @@ const info: JumpDebug = {
     };
   },
   /** Lot JC1 : les canons, boulets et patrouilleurs (null sans eux) : ce que le dessin a posé, et l'état de la simulation. */
+  get desert() {
+    if (!level.sand && level.whirls.length === 0 && level.statues.length === 0) return null;
+    const state = session.state;
+    return {
+      ...(scene?.desert ?? {}),
+      simSink: state.sink ?? 0,
+      simWhirls: level.whirls.map((_, i) => whirlAt(level, state.sections, state.time, i)),
+      simDarts: dartBoxes(level, state),
+    };
+  },
   get cannons() {
     if (level.cannons.length === 0 && level.patrollers.length === 0) return null;
     const state = session.state;

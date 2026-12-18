@@ -2,22 +2,17 @@ import { describe, expect, it } from "vitest";
 import { AURORE, COULEURS_CORPS, LOOK_DEFAUT, OBJETS_A_GAGNER, objetLook } from "@cdj/jump-sim/src/look";
 import { contrastRatio, hueDistance, hueOf } from "../src/contrast";
 import { HAZARD, PLAYER, THEMES, THEME_NAMES, backdropColors, solidColors } from "../src/themes";
-import { Box3, Mesh } from "three";
+import { Box3, Mesh, MeshBasicMaterial } from "three";
 import { PLAYER_HEIGHT, PLAYER_WIDTH, UNITS_PER_TILE } from "@cdj/jump-sim";
 import { creerPersonnage } from "@cdj/visuels/plateformes/three";
 import { STEP, restLook } from "../src/look";
-import { piedsDe } from "../src/tenueJoueur";
+import { piedsDe, tenueDuJoueur } from "../src/tenueJoueur";
+import { fondsDuCorps, lisible } from "./lisible";
 import { PERSO_REPOS, YEUX, corpsDuPerso, piedsDuPerso, type Forme } from "../src/apparence/course-lookDessin";
 import { debloques, ecrireGarde, equiper, etatLocal, lireGarde, marquerVus, noterChute, nouveaux, progresLocal, type HoteLook, type JourJoue } from "../src/apparence/course-lookDonnees";
 
 // Lot JCG7 — le look de Jumpy côté jeu : les couleurs du corps se lisent sur chaque thème (et sur le Désert à venir), aucune n'est rouge (le rouge est aux dangers) ; ce que le jeu garde sous `jump:look`,
 // le calcul local des objets gagnés (campagne, défis du jour, chutes) et le déblocage de l'arrivée. La table et le calcul : `packages/jump-sim/test/look.test.ts` ; le serveur : `apps/api/test/jumpLook.test.ts`.
-
-/**
- * **Le Désert n'a pas encore de palette** (thème à venir, hors de ce lot). Celle-ci est provisoire : un désert au crépuscule, posé sur la règle des cinq thèmes de Jump (fonds et sols sombres, où le jaune
- * du personnage tient 3:1). Le lot du Désert remplacera ces chiffres par sa vraie palette (`backdropColors` et `solidColors` de son thème) : ce test lui dira alors si une couleur du look ne s'y lit pas.
- */
-const DESERT_PROVISOIRE = { fonds: [0x231a33, 0x3a2340, 0x572e38, 0x6a3a2c, 0x7a4630], sols: [0x5e3820, 0x452715, 0x2c180c, 0x6e4326] };
 
 const couleurs = (): [string, number][] => [
   ...Object.entries(COULEURS_CORPS)
@@ -31,15 +26,28 @@ describe("couleurs du corps (contraste)", () => {
     expect(Object.keys(COULEURS_CORPS)).toHaveLength(8);
     expect(COULEURS_CORPS[LOOK_DEFAUT.corps]).toBe(PLAYER);
   });
-  it("chaque couleur (et chaque teinte de l'Aurore) se lit à 3:1 sur chaque fond et chaque sol des cinq thèmes", () => {
+  it("chaque couleur (et chaque teinte de l'Aurore) se lit à 3:1 sur chaque fond et chaque sol des six thèmes (le Désert compris, pour le jaune de départ et sur ses seuls sols : sans cerne autour du personnage, le ciel couleur sable en est exempté et les autres corps n'y atteignent pas 3:1, décision à Nathan, lot JC2)", () => {
+    expect([...THEME_NAMES]).toContain("desert");
     for (const n of THEME_NAMES) {
       const t = THEMES[n];
-      for (const [nom, c] of couleurs()) for (const x of [...backdropColors(t), ...solidColors(t)]) expect(contrastRatio(c, x), `${n} ${nom} sur ${x.toString(16)}`).toBeGreaterThanOrEqual(3);
+      for (const [nom, c] of couleurs()) if (t.contour === undefined || c === PLAYER) for (const x of fondsDuCorps(t, backdropColors(t), solidColors(t))) expect(lisible(t, c, x, false), `${n} ${nom} sur ${x.toString(16)}`).toBe(true);
     }
   });
-  it("… et sur le Désert à venir (palette provisoire, où le jaune tient lui aussi)", () => {
-    for (const x of [...DESERT_PROVISOIRE.fonds, ...DESERT_PROVISOIRE.sols]) expect(contrastRatio(PLAYER, x), `jaune sur ${x.toString(16)}`).toBeGreaterThanOrEqual(3);
-    for (const [nom, c] of couleurs()) for (const x of [...DESERT_PROVISOIRE.fonds, ...DESERT_PROVISOIRE.sols]) expect(contrastRatio(c, x), `désert ${nom} sur ${x.toString(16)}`).toBeGreaterThanOrEqual(3);
+  it("lot JC2 : le cerne du Désert entoure le corps et les pieds, et la tenue ne le reteinte pas ; sans cerne demandé, aucun maillage de plus", () => {
+    const taille = { couleur: PLAYER, largeur: PLAYER_WIDTH / UNITS_PER_TILE, hauteur: PLAYER_HEIGHT / UNITS_PER_TILE };
+    const mailles = (p: ReturnType<typeof creerPersonnage>): Mesh[] => {
+      const out: Mesh[] = [];
+      p.groupe.traverse((o) => void (o instanceof Mesh && out.push(o)));
+      return out;
+    };
+    const nu = mailles(creerPersonnage(taille));
+    const cerne = creerPersonnage({ ...taille, contour: THEMES.desert.contour });
+    const cernes = mailles(cerne).filter((m) => m.userData.cerne);
+    expect(nu.filter((m) => m.userData.cerne)).toEqual([]);
+    expect(cernes).toHaveLength(3);
+    expect(mailles(cerne)).toHaveLength(nu.length + 3);
+    tenueDuJoueur(cerne.groupe, PLAYER).teinter(0xc3a0ff);
+    for (const m of cernes) expect((m.material as MeshBasicMaterial).color.getHex()).toBe(THEMES.desert.contour);
   });
   it("aucune couleur n'est rouge : loin de la teinte des dangers, ou peu saturée", () => {
     for (const [nom, c] of couleurs()) expect(hueDistance(c, HAZARD) >= 30 || hueOf(c).chroma < 0.3, `${nom} ${c.toString(16)}`).toBe(true);

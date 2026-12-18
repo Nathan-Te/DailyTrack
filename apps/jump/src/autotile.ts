@@ -1,4 +1,4 @@
-import { TILE_BELT_LEFT, TILE_BELT_RIGHT, TILE_ICE, TILE_SOLID, type Level } from "@cdj/jump-sim";
+import { TILE_BELT_LEFT, TILE_BELT_RIGHT, TILE_ICE, TILE_QUICKSAND, TILE_SOLID, type Level } from "@cdj/jump-sim";
 import { depthMap as depthMapGrille, isMatter as isMatterGrille, neighbourMask as neighbourMaskGrille } from "@cdj/visuels/plateformes";
 
 // Auto-tuilage (lot 9), **pur** : chaque bloc plein se dessine selon ses 8 voisins. **Lot DA2 : l'assemblage (bits, voisins, `tileShape`, profondeur,
@@ -11,9 +11,9 @@ import { depthMap as depthMapGrille, isMatter as isMatterGrille, neighbourMask a
 export { CORNERS, E, N, NE, NEIGHBOURS, NW, S, SE, SW, W, cellHash, cellNoise, tileShape } from "@cdj/visuels/plateformes";
 export type { Corner, TileShape } from "@cdj/visuels/plateformes";
 
-/** Lot 11 : vrai pour un bloc plein, un tapis roulant ou de la glace (la matière de l'auto-tuilage, du pochoir des taches, de l'ancrage du décor). */
+/** Lot 11 : vrai pour un bloc plein, un tapis roulant, de la glace ou des sables mouvants (lot JC2) (la matière de l'auto-tuilage, du pochoir des taches, de l'ancrage du décor). */
 export function isMatterTile(t: number): boolean {
-  return t === TILE_SOLID || t === TILE_BELT_LEFT || t === TILE_BELT_RIGHT || t === TILE_ICE;
+  return t === TILE_SOLID || t === TILE_BELT_LEFT || t === TILE_BELT_RIGHT || t === TILE_ICE || t === TILE_QUICKSAND;
 }
 
 type Grille = Pick<Level, "width" | "height" | "tiles">;

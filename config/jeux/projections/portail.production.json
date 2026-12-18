@@ -40,14 +40,16 @@
           "usine": "Usine",
           "glace": "Glace",
           "nuit": "Nuit",
-          "neon": "Néon"
+          "neon": "Néon",
+          "desert": "Désert"
         },
         "en": {
           "foret": "Forest",
           "usine": "Factory",
           "glace": "Ice",
           "nuit": "Night",
-          "neon": "Neon"
+          "neon": "Neon",
+          "desert": "Desert"
         }
       },
       "premierJour": "2026-10-16"

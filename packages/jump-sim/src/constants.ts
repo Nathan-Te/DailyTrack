@@ -5,7 +5,7 @@ export const TICK_RATE = 120;
  * Version de la simulation du saut. À incrémenter dès que la physique, un élément de niveau ou un niveau d'essai change le résultat d'un essai
  * (même règle que `SIM_VERSION` de DailyTrack) : les rediffusions d'une autre version ne sont plus rejouables.
  */
-export const JUMP_SIM_VERSION = 15;
+export const JUMP_SIM_VERSION = 16;
 
 /**
  * Lot 15 : **la version de la simulation est inscrite dans chaque niveau** (`Level.simVersion`, ligne `version 4` du bloc annexe ; absente : 3).
@@ -109,6 +109,13 @@ export const CHECKPOINT_ZONE_VERSION = 14;
  * du jour depuis le générateur g27 sont en v15 ; les morceaux joués seuls restent en v3 (`MODULE_SIM_VERSION`).
  */
 export const CANNON_VERSION = 15;
+/**
+ * Lot JC2 : **version 16 = version 15 + le Désert** : les **sables mouvants** (tuile `%` : on s'enfonce tant qu'on reste immobile, un saut en sort, trop longtemps on s'enlise), les
+ * **tourbillons** (annexe `tourbillon` : une colonne de sable qui se déplace et porte vers le haut), les **statues à dards** (annexe `statue` : une salve de dards qui retombent en cloche) et
+ * le **scorpion** (annexe `scorpion` : un patrouilleur qui s'arrête pour frapper). Un niveau sans rien de tout cela se joue **exactement** comme en v15 : les golden n'ont pas bougé. Les niveaux
+ * du jour depuis le générateur g28 sont en v16 ; les morceaux joués seuls restent en v3 (`MODULE_SIM_VERSION`).
+ */
+export const DESERT_VERSION = 16;
 /** Lot 32 : largeur de la zone d'un point de passage (colonnes, à partir de la colonne du fanion) : le palier standard, `PALIER_LENGTH`. */
 export const PASSAGE_ZONE_COLS = 2;
 /** Lot 32 (g26) : rangées libres au-dessus du sol d'un palier de raccord dans l'assemblage de la version 14 (un saut complet monte de 4,1 tuiles, tête comprise 4,9 ; 6 laisse de la marge) : au-dessus, du plein. */
@@ -156,9 +163,10 @@ export const JUMP_MICRO_MAX = 4;
  * `JUMP_SIM_VERSION` reste 13, un niveau g24 se rejoue tel quel) ;
  * 26 depuis le lot 32 (niveaux en sim v14 : un point de passage ne se valide que sur son palier ; règle « aucun raccourci par point de passage » : le puits d'un palier est fermé à
  * `PALIER_HEADROOM_ROWS` rangées, une zone ne s'atteint que par la portion qui la précède ou par sa voie lente ; un niveau g25 se rejoue tel quel en v13) ;
- * 27 depuis le lot JC1 (niveaux en sim v15 : canons, boulets et patrouilleurs écrasables ; morceaux qui les utilisent, jours « à canons ou ennemis », règles du générateur ; un niveau g26 se rejoue tel quel en v14).
+ * 27 depuis le lot JC1 (niveaux en sim v15 : canons, boulets et patrouilleurs écrasables ; morceaux qui les utilisent, jours « à canons ou ennemis », règles du générateur ; un niveau g26 se rejoue tel quel en v14) ;
+ * 28 depuis le lot JC2 (niveaux en sim v16 : le Désert, 6ᵉ thème du sac ; ses morceaux à sables mouvants, tourbillons, statues à dards et scorpions ; un niveau g27 se rejoue tel quel en v15).
  */
-export const JUMP_GENERATOR_VERSION = 27;
+export const JUMP_GENERATOR_VERSION = 28;
 
 /** Unités entières par tuile : 16 px × 256 sous-pixels. Tout l'état de la simulation (positions, vitesses par tick) est en unités. */
 export const UNITS_PER_TILE = 4096;

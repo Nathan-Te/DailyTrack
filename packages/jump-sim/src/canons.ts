@@ -20,7 +20,7 @@ type Box = { x: number; y: number; w: number; h: number };
 const overlaps = (a: Box, b: Box) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
 
 interface Course {
-  kind: "canon" | "patrouilleur";
+  kind: "canon" | "patrouilleur" | "statue";
   id: string;
   section: number;
   box: Box;
@@ -37,6 +37,10 @@ function courses(level: Level): Course[] {
     const box = cannonLane(c);
     out.push({ kind: "canon", id: c.id, section: c.section, box, c0: Math.floor(box.x / T), c1: Math.floor((box.x + box.w - 1) / T), r0: Math.floor(box.y / T), r1: Math.floor((box.y + box.h - 1) / T) });
   }
+  for (const s of level.statues) {
+    const box = s.lane;
+    out.push({ kind: "statue", id: s.id, section: s.section, box, c0: Math.floor(box.x / T), c1: Math.floor((box.x + box.w - 1) / T), r0: Math.floor(box.y / T), r1: Math.floor((box.y + box.h - 1) / T) });
+  }
   for (const e of level.patrollers) {
     const box = { x: e.c0 * T, y: e.row * T, w: (e.c1 - e.c0 + 1) * T, h: T };
     out.push({ kind: "patrouilleur", id: e.id, section: e.section, box, c0: e.c0, c1: e.c1, r0: e.row, r1: e.row });
@@ -47,7 +51,7 @@ function courses(level: Level): Course[] {
 /** Ce qui ne va pas dans les canons et les patrouilleurs d'un niveau (vide : conformes). */
 export function cannonProblems(level: Level): string[] {
   const out: string[] = [];
-  if (level.cannons.length === 0 && level.patrollers.length === 0) return out;
+  if (level.cannons.length === 0 && level.patrollers.length === 0 && level.statues.length === 0) return out;
   const all = courses(level);
   for (const c of all) {
     const where = `${c.kind} ${c.id}`;

@@ -15,7 +15,9 @@ describe("palette du jour", () => {
 
   it("change d'un jour à l'autre (toutes les palettes sortent sur 60 jours)", () => {
     const names = new Set<string>();
-    for (let d = 0; d < 60; d++) names.add(paletteForDay(first + d).name);
+    // Lot JC2 : le sixième thème n'entre dans le sac qu'à la bascule du 21/12/2026.
+    const g28 = daysFromCivil(2027, 1, 4);
+    for (let d = 0; d < 60; d++) names.add(paletteForDay(g28 + d).name);
     expect(names.size).toBe(PALETTES.length);
   });
 

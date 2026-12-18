@@ -9,6 +9,8 @@ import {
   CHECKPOINT_ZONE_GENERATOR,
   CANNON_GENERATOR,
   CANNON_VERSION,
+  DESERT_GENERATOR,
+  DESERT_VERSION,
   CHECKPOINT_ZONE_VERSION,
   DEFAULT_JUMP_PARAMS,
   INPUT_LEFT,
@@ -80,11 +82,13 @@ function trace(level: Level, plan: (s: AttemptState, t: number) => number, steps
 
 describe("lot 32 — versions", () => {
   it("la simulation passe à 14, le générateur à 26 ; la zone d'un point est le palier standard", () => {
-    // Lot JC1 : la version 15 (canons et patrouilleurs) et g27 sont les courantes ; la version 14 reste g26 (`CHECKPOINT_ZONE_GENERATOR`), la zone d'un point y est la même.
-    expect(JUMP_SIM_VERSION).toBe(CANNON_VERSION);
+    // Lot JC2 : la version 16 (le Désert) et g28 sont les courantes ; lot JC1 : la version 15 (canons et patrouilleurs) est g27 ; la version 14 reste g26 (`CHECKPOINT_ZONE_GENERATOR`), la zone d'un point y est la même.
+    expect(JUMP_SIM_VERSION).toBe(DESERT_VERSION);
+    expect(DESERT_VERSION).toBe(CANNON_VERSION + 1);
     expect(CANNON_VERSION).toBe(CHECKPOINT_ZONE_VERSION + 1);
     expect(CHECKPOINT_ZONE_VERSION).toBe(MIN_HOLD_VERSION + 1);
-    expect(JUMP_GENERATOR_VERSION).toBe(CANNON_GENERATOR);
+    expect(JUMP_GENERATOR_VERSION).toBe(DESERT_GENERATOR);
+    expect(DESERT_GENERATOR).toBe(CANNON_GENERATOR + 1);
     expect(CHECKPOINT_ZONE_GENERATOR).toBe(26);
     expect(PASSAGE_ZONE_COLS).toBe(PALIER_LENGTH);
     expect(PASSAGE_ZONE_ROWS).toBe(3);

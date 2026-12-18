@@ -1,6 +1,6 @@
 {
  "rule": 1,
- "catalog": "510569da",
+ "catalog": "bd5bb29e",
  "modules": {
   "balancier": {
    "4": {
@@ -1089,6 +1089,392 @@
      "code": "AQMXbW9kdWxlOmRlc2NlbnRlLXNjaWVzOjEE6g426gymAcIM"
     },
     "verdict": "fermee"
+   }
+  },
+  "desert-arene": {
+   "2": {
+    "grid": "00a8299c",
+    "fast": 328,
+    "costMin": 360,
+    "precise": [
+     97,
+     103
+    ],
+    "boxes": [
+     {
+      "c0": 9,
+      "c1": 11,
+      "r0": 6,
+      "r1": 10
+     },
+     {
+      "c0": 9,
+      "c1": 11,
+      "r0": 5,
+      "r1": 9
+     }
+    ],
+    "detour": null,
+    "verdict": "sans-detour"
+   }
+  },
+  "desert-galerie": {
+   "0": {
+    "grid": "cd811b1a",
+    "fast": 317,
+    "costMin": 360,
+    "precise": [
+     126,
+     132
+    ],
+    "boxes": [
+     {
+      "c0": 12,
+      "c1": 14,
+      "r0": 3,
+      "r1": 7
+     },
+     {
+      "c0": 12,
+      "c1": 14,
+      "r0": 4,
+      "r1": 8
+     }
+    ],
+    "detour": null,
+    "verdict": "sans-detour"
+   },
+   "3": {
+    "grid": "8d3efb6d",
+    "fast": 317,
+    "costMin": 360,
+    "precise": [
+     144,
+     147
+    ],
+    "boxes": [
+     {
+      "c0": 13,
+      "c1": 15,
+      "r0": 4,
+      "r1": 8
+     },
+     {
+      "c0": 13,
+      "c1": 15,
+      "r0": 4,
+      "r1": 8
+     }
+    ],
+    "detour": null,
+    "verdict": "sans-detour"
+   }
+  },
+  "desert-nid": {
+   "2": {
+    "grid": "a6f66c0e",
+    "fast": 393,
+    "costMin": 360,
+    "precise": [
+     113,
+     272
+    ],
+    "boxes": [
+     {
+      "c0": 10,
+      "c1": 12,
+      "r0": 4,
+      "r1": 8
+     },
+     {
+      "c0": 25,
+      "c1": 27,
+      "r0": 6,
+      "r1": 10
+     }
+    ],
+    "detour": null,
+    "verdict": "sans-detour"
+   }
+  },
+  "desert-puits": {
+   "1": {
+    "grid": "6c885310",
+    "fast": 374,
+    "costMin": 360,
+    "precise": [
+     186,
+     228,
+     238,
+     243,
+     256,
+     262,
+     268,
+     287
+    ],
+    "boxes": [
+     {
+      "c0": 8,
+      "c1": 10,
+      "r0": 5,
+      "r1": 9
+     },
+     {
+      "c0": 7,
+      "c1": 9,
+      "r0": 2,
+      "r1": 6
+     },
+     {
+      "c0": 8,
+      "c1": 10,
+      "r0": 3,
+      "r1": 7
+     },
+     {
+      "c0": 8,
+      "c1": 10,
+      "r0": 3,
+      "r1": 7
+     },
+     {
+      "c0": 7,
+      "c1": 9,
+      "r0": 2,
+      "r1": 6
+     },
+     {
+      "c0": 7,
+      "c1": 9,
+      "r0": 2,
+      "r1": 6
+     },
+     {
+      "c0": 7,
+      "c1": 9,
+      "r0": 2,
+      "r1": 6
+     },
+     {
+      "c0": 7,
+      "c1": 9,
+      "r0": 2,
+      "r1": 6
+     }
+    ],
+    "detour": null,
+    "verdict": "sans-detour"
+   },
+   "2": {
+    "grid": "2586b27e",
+    "fast": 215,
+    "costMin": 360,
+    "precise": [
+     59,
+     65
+    ],
+    "boxes": [
+     {
+      "c0": 4,
+      "c1": 6,
+      "r0": 9,
+      "r1": 13
+     },
+     {
+      "c0": 5,
+      "c1": 7,
+      "r0": 8,
+      "r1": 12
+     }
+    ],
+    "detour": null,
+    "verdict": "sans-detour"
+   },
+   "3": {
+    "grid": "0ec25cd3",
+    "fast": 217,
+    "costMin": 360,
+    "precise": [
+     29,
+     36,
+     42,
+     59,
+     65,
+     83
+    ],
+    "boxes": [
+     {
+      "c0": 3,
+      "c1": 5,
+      "r0": 11,
+      "r1": 15
+     },
+     {
+      "c0": 3,
+      "c1": 5,
+      "r0": 10,
+      "r1": 14
+     },
+     {
+      "c0": 4,
+      "c1": 6,
+      "r0": 10,
+      "r1": 14
+     },
+     {
+      "c0": 5,
+      "c1": 7,
+      "r0": 9,
+      "r1": 13
+     },
+     {
+      "c0": 5,
+      "c1": 7,
+      "r0": 8,
+      "r1": 12
+     },
+     {
+      "c0": 6,
+      "c1": 8,
+      "r0": 7,
+      "r1": 11
+     }
+    ],
+    "detour": null,
+    "verdict": "sans-detour"
+   }
+  },
+  "desert-relais": {
+   "1": {
+    "grid": "10753eef",
+    "fast": 262,
+    "costMin": 360,
+    "precise": [],
+    "boxes": [],
+    "detour": null,
+    "verdict": "sans-detour"
+   },
+   "2": {
+    "grid": "abc534f3",
+    "fast": 450,
+    "costMin": 360,
+    "precise": [],
+    "boxes": [],
+    "detour": null,
+    "verdict": "sans-detour"
+   },
+   "3": {
+    "grid": "cf1fff16",
+    "fast": 545,
+    "costMin": 360,
+    "precise": [
+     28
+    ],
+    "boxes": [
+     {
+      "c0": 3,
+      "c1": 5,
+      "r0": 6,
+      "r1": 10
+     }
+    ],
+    "detour": null,
+    "verdict": "sans-detour"
+   }
+  },
+  "desert-sanctuaire": {
+   "0": {
+    "grid": "afde837d",
+    "fast": 302,
+    "costMin": 360,
+    "precise": [
+     65,
+     85,
+     89,
+     97,
+     108
+    ],
+    "boxes": [
+     {
+      "c0": 2,
+      "c1": 4,
+      "r0": 6,
+      "r1": 10
+     },
+     {
+      "c0": 3,
+      "c1": 5,
+      "r0": 6,
+      "r1": 10
+     },
+     {
+      "c0": 3,
+      "c1": 5,
+      "r0": 6,
+      "r1": 10
+     },
+     {
+      "c0": 4,
+      "c1": 6,
+      "r0": 6,
+      "r1": 10
+     },
+     {
+      "c0": 5,
+      "c1": 7,
+      "r0": 6,
+      "r1": 10
+     }
+    ],
+    "detour": null,
+    "verdict": "sans-detour"
+   },
+   "3": {
+    "grid": "6c38e98b",
+    "fast": 287,
+    "costMin": 360,
+    "precise": [
+     77,
+     80,
+     109
+    ],
+    "boxes": [
+     {
+      "c0": 7,
+      "c1": 9,
+      "r0": 2,
+      "r1": 6
+     },
+     {
+      "c0": 7,
+      "c1": 9,
+      "r0": 2,
+      "r1": 6
+     },
+     {
+      "c0": 8,
+      "c1": 10,
+      "r0": 1,
+      "r1": 5
+     }
+    ],
+    "detour": {
+     "ticks": 295,
+     "note": 0,
+     "code": "AQMabW9kdWxlOmRlc2VydC1zYW5jdHVhaXJlOjME6gEIHGUgQmVCQIEBRiBBIIIGxgVS"
+    },
+    "verdict": "injouable"
+   }
+  },
+  "desert-tornade": {
+   "3": {
+    "grid": "34b061ea",
+    "fast": 274,
+    "costMin": 360,
+    "precise": [],
+    "boxes": [],
+    "detour": null,
+    "verdict": "sans-detour"
    }
   },
   "ennemi-ilots": {

@@ -129,7 +129,7 @@ import { LevelError, MAX_SAW_CYCLE, TILE_EMPTY, TILE_SOLID, cannonLane, enemyBox
 // L'entrée *élan* d'un morceau seul part du même départ, au sol, à pleine vitesse (drapeau « élan » de la rediffusion) : elle court jusqu'au
 // bord du palier (`entryTick` pas, droite tenue) puis joue.
 
-export const MODULE_TAGS = ["mural", "precision", "vertical", "scie", "friable", "ressort", "respiration", "tapis", "glace", "clignotant", "alterne", "vent", "plateforme", "presse", "champignon", "stalactite", "laser", "pont", "canon", "ennemi"] as const;
+export const MODULE_TAGS = ["mural", "precision", "vertical", "scie", "friable", "ressort", "respiration", "tapis", "glace", "clignotant", "alterne", "vent", "plateforme", "presse", "champignon", "stalactite", "laser", "pont", "canon", "ennemi", "sable", "tourbillon", "dard", "scorpion"] as const;
 /** Les mutateurs (lot 7 ; `surface` : lot 11 ; `clignotant` et `alterne` : lot 12 ; `vent` : lot 13 ; lot 19, silhouette : `hausse`, `ecart`, `decale`, `echange`). */
 export const MUTATORS = ["plafond", "fosse", "sol-friable", "patrouille", "garde", "ressort", "denivele", "surface", "clignotant", "alterne", "vent", "hausse", "ecart", "decale", "echange"] as const;
 export type MutatorName = (typeof MUTATORS)[number];
@@ -292,7 +292,7 @@ function parseZone(words: readonly string[], width: number, height: number, fail
       return zone([0, width - 1], [0, height - 1], words.slice(2).join(" "));
   }
 }
-const MODULE_GRID = /^[#.^v<>oOx*[\]~bdABmw()]+$/;
+const MODULE_GRID = /^[#.^v<>oOx*[\]~bdABmw()%]+$/;
 
 /**
  * Lot 12 : les profils de clignotement des mutations `+clignotant:<profil>` — cycle, pas solides de `b`, décalage (pas). `lent` : 3 s, solide
@@ -369,12 +369,12 @@ export function parseModule(text: string): ModuleDef {
   if (themeText !== null && !(MECHANIC_THEMES as readonly string[]).includes(themeText)) throw new ModuleError(where(`theme « ${themeText} » inconnu (${MECHANIC_THEMES.join(", ")})`));
   const theme = themeText as JumpThemeName | null;
   // Lot 11 : l'étiquette d'une mécanique et le thème vont ensemble (un morceau `tapis` est de l'usine, un morceau `glace` de la glace).
-  for (const [tag, th] of [["tapis", "usine"], ["glace", "glace"], ["clignotant", "nuit"], ["alterne", "neon"], ["vent", "foret"]] as const) {
+  for (const [tag, th] of [["tapis", "usine"], ["glace", "glace"], ["clignotant", "nuit"], ["alterne", "neon"], ["vent", "foret"], ["sable", "desert"]] as const) {
     // Lot 22 : les presses sont la seconde mécanique de l'usine : un morceau `presse` est de l'usine, avec ou sans tapis.
     // Lot 23 : les champignons sont la seconde mécanique de la forêt : un morceau `champignon` est de la forêt, avec ou sans vent.
     // Lot 24 : les stalactites sont la seconde mécanique de la glace : un morceau `stalactite` est de la glace, avec ou sans glace au sol.
-    const mine = tags.includes(tag) || (th === "usine" && tags.includes("presse")) || (th === "foret" && tags.includes("champignon")) || (th === "glace" && tags.includes("stalactite")) || (th === "neon" && tags.includes("laser")) || (th === "nuit" && tags.includes("pont"));
-    if (mine !== (theme === th)) throw new ModuleError(where(`l'étiquette « ${tag} »${th === "usine" ? " (ou « presse »)" : th === "foret" ? " (ou « champignon »)" : th === "glace" ? " (ou « stalactite »)" : th === "neon" ? " (ou « laser »)" : th === "nuit" ? " (ou « pont »)" : ""} et « theme: ${th} » vont ensemble`));
+    const mine = tags.includes(tag) || (th === "usine" && tags.includes("presse")) || (th === "foret" && tags.includes("champignon")) || (th === "glace" && tags.includes("stalactite")) || (th === "neon" && tags.includes("laser")) || (th === "nuit" && tags.includes("pont")) || (th === "desert" && (tags.includes("tourbillon") || tags.includes("dard") || tags.includes("scorpion")));
+    if (mine !== (theme === th)) throw new ModuleError(where(`l'étiquette « ${tag} »${th === "usine" ? " (ou « presse »)" : th === "foret" ? " (ou « champignon »)" : th === "glace" ? " (ou « stalactite »)" : th === "neon" ? " (ou « laser »)" : th === "nuit" ? " (ou « pont »)" : th === "desert" ? " (ou « tourbillon », « dard », « scorpion »)" : ""} et « theme: ${th} » vont ensemble`));
   }
   const optional = (k: string, value: string) => {
     const v = meta[k];
@@ -409,9 +409,15 @@ export function parseModule(text: string): ModuleDef {
   // Lot JC1 : de même pour les canons (une ligne « canon ») et les patrouilleurs (une ligne « patrouilleur », étiquette « ennemi »).
   if (tags.includes("canon") !== annex.some((l) => l.startsWith("canon "))) throw new ModuleError(where("l'étiquette « canon » et une ligne « canon » du bloc annexe vont ensemble"));
   if (tags.includes("ennemi") !== annex.some((l) => l.startsWith("patrouilleur "))) throw new ModuleError(where("l'étiquette « ennemi » et une ligne « patrouilleur » du bloc annexe vont ensemble"));
+  // Lot JC2 : de même pour le Désert (« tourbillon » : une ligne `tourbillon` ; « dard » : une ligne `statue` ; « scorpion » : une ligne `scorpion`).
+  for (const [tag, word] of [["tourbillon", "tourbillon"], ["dard", "statue"], ["scorpion", "scorpion"]] as const) {
+    if (tags.includes(tag) !== annex.some((l) => l.startsWith(`${word} `))) throw new ModuleError(where(`l'étiquette « ${tag} » et une ligne « ${word} » du bloc annexe vont ensemble`));
+  }
   if (grid.length === 0) throw new ModuleError(where("grille vide"));
   // Lot 23 : l'étiquette `champignon` et des champignons dans la grille vont ensemble.
   if (tags.includes("champignon") !== grid.some((row) => /[mw()]/.test(row))) throw new ModuleError(where("l'étiquette « champignon » et des champignons « m w ( ) » dans la grille vont ensemble"));
+  // Lot JC2 : l'étiquette `sable` et des sables mouvants dans la grille vont ensemble.
+  if (tags.includes("sable") !== grid.some((row) => row.includes("%"))) throw new ModuleError(where("l'étiquette « sable » et des sables « % » dans la grille vont ensemble"));
   const width = grid[0]!.length;
   grid.forEach((row, r) => {
     if (row.length !== width) throw new ModuleError(where(`rangée ${r} : ${row.length} colonnes au lieu de ${width}`));
@@ -995,10 +1001,23 @@ export function buildModuleDef(def: ModuleDef, variant: number, options: BuildOp
       );
       continue;
     }
-    if (words[0] === "canon" || words[0] === "patrouilleur") {
+    if (words[0] === "tourbillon") {
+      // Lot JC2 : `tourbillon <id> <c0-c1> <r0-r1> <cycle> <décalage>` : ses colonnes (3e mot) et ses rangées (4e mot) traduites comme les points d'une scie.
+      const span = (text: string, map: typeof cols | typeof rows, shift: number): string => {
+        const m = /^(\d+)('?)-(\d+)('?)$/.exec(text);
+        if (!m) return text;
+        const a = (m[2] ? map.last : map.first)[Number(m[1])];
+        const b = (m[4] ? map.last : map.first)[Number(m[3])];
+        if (a === undefined || b === undefined || a < 0 || b < 0) throw new ModuleError(where(`plage ${text} hors de la grille ou retirée par la variante`));
+        return `${a + shift}-${b + shift}`;
+      };
+      annex.push(words.map((w, k) => (k === 2 ? span(w, cols, lead) : k === 3 ? span(w, rows, 0) : w)).join(" "));
+      continue;
+    }
+    if (words[0] === "canon" || words[0] === "patrouilleur" || words[0] === "statue" || words[0] === "scorpion") {
       // Lot JC1 : un canon (`canon <id> <sens> <c,r> <cycle> <décalage>` : sa tuile, 4e mot) ou un patrouilleur (`patrouilleur <id> <c,r> <décalage>` : sa tuile, 3e mot) : le point traduit
       // comme ceux d'une scie (première copie d'une plage répétée, ou dernière avec une apostrophe).
-      const at = words[0] === "canon" ? 3 : 2;
+      const at = words[0] === "canon" || words[0] === "statue" ? 3 : 2;
       annex.push(
         words
           .map((w, k) => {
@@ -1013,7 +1032,7 @@ export function buildModuleDef(def: ModuleDef, variant: number, options: BuildOp
       );
       continue;
     }
-    if (words[0] !== "scie") throw new ModuleError(where(`bloc annexe : seules les scies, « clignote », « vent », « plateforme », « presse », « stalactite », « laser », « barre », « pont », « canon » et « patrouilleur » sont permis (« ${words[0]} »)`));
+    if (words[0] !== "scie") throw new ModuleError(where(`bloc annexe : seules les scies, « clignote », « vent », « plateforme », « presse », « stalactite », « laser », « barre », « pont », « canon », « patrouilleur », « scorpion », « statue » et « tourbillon » sont permis (« ${words[0]} »)`));
     annex.push(
       words
         .map((w, k) => {
@@ -1129,6 +1148,13 @@ export function palierProblems(m: BuiltModule): string[] {
     // Lot JC1 : ni la ligne de tir d'un canon (le palier n'est jamais dans la course d'un boulet) ni un patrouilleur, à aucun pas de son aller-retour.
     for (const c of L.cannons) {
       if (boxesOverlap(box, cannonLane(c))) out.push(`palier d'${name} : le canon ${c.id} y tire`);
+    }
+    // Lot JC2 : ni la trajectoire d'une statue ni la course d'un tourbillon.
+    for (const c of L.statues) {
+      if (boxesOverlap(box, c.lane)) out.push(`palier d'${name} : la statue ${c.id} y crache`);
+    }
+    for (const w of L.whirls) {
+      if (boxesOverlap(box, { x: w.c0 * T, y: w.r0 * T, w: (w.c1 - w.c0 + 1) * T, h: (w.r1 - w.r0 + 1) * T })) out.push(`palier d'${name} : le tourbillon ${w.id} y passe`);
     }
     for (const e of L.patrollers) {
       for (let t = 0; t < e.cycle; t++) {
@@ -1532,7 +1558,7 @@ export function restUsable(def: Pick<ModuleDef, "tags" | "theme" | "mutations" |
   if (variantExigence(sol) > MAX_REST_EXIGENCE) return false;
   // Au moins trois sauts à faire : sur les appuis de la solution pour les sols dynamiques (nuit, néon, plateforme, variante mutée) et les morceaux à stalactites ou à ponts (leurs tests le comptaient déjà) ; pour les autres,
   // sur les plats (`tools/plats.ts`, la grille seule).
-  const dynamic = def.theme === "nuit" || def.theme === "neon" || def.tags.includes("plateforme") || def.tags.includes("stalactite") || def.tags.includes("pont") || def.tags.includes("canon") || def.tags.includes("ennemi") || (def.mutations[variant] ?? []).some((m) => m.name === "clignotant" || m.name === "alterne");
+  const dynamic = def.theme === "nuit" || def.theme === "neon" || def.tags.includes("plateforme") || def.tags.includes("stalactite") || def.tags.includes("pont") || def.tags.includes("canon") || def.tags.includes("ennemi") || def.theme === "desert" || (def.mutations[variant] ?? []).some((m) => m.name === "clignotant" || m.name === "alterne");
   if (!dynamic) return true;
   return pressCount(sol.arret!.code) >= 3 && pressCount(sol.elan!.code) >= 3;
 }

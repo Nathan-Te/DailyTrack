@@ -8065,12 +8065,12 @@
      "premierJour": "2026-10-16",
      "compte": true,
      "numero": 12,
-     "theme": "neon",
+     "theme": "glace",
      "seuils": {
-      "author": 31425,
-      "gold": 33725,
-      "silver": 41000,
-      "bronze": 50875
+      "author": 30775,
+      "gold": 33400,
+      "silver": 40158,
+      "bronze": 50250
      },
      "etat": {
       "statut": "pas_joue"
@@ -8412,12 +8412,12 @@
      "premierJour": "2026-10-16",
      "compte": true,
      "numero": 13,
-     "theme": "glace",
+     "theme": "nuit",
      "seuils": {
-      "author": 30683,
-      "gold": 33600,
-      "silver": 40033,
-      "bronze": 49675
+      "author": 29833,
+      "gold": 32258,
+      "silver": 38925,
+      "bronze": 50292
      },
      "etat": {
       "statut": "pas_joue"
@@ -8760,12 +8760,12 @@
      "premierJour": "2026-10-16",
      "compte": true,
      "numero": 14,
-     "theme": "foret",
+     "theme": "neon",
      "seuils": {
-      "author": 32067,
-      "gold": 33733,
-      "silver": 41833,
-      "bronze": 51908
+      "author": 32508,
+      "gold": 34033,
+      "silver": 42417,
+      "bronze": 52633
      },
      "etat": {
       "statut": "pas_joue"

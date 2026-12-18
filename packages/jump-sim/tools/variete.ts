@@ -171,7 +171,8 @@ const idsOf = new Map(days.map((x) => [x.day, x.ids]));
 /** La plus petite réserve vue à W = 3 par g14 (365 dates à partir du 27/10/2026, 0 secours), par thème : `npm run variete:jump -w @cdj/jump-sim -- --generateur=14`. */
 const G14_THRESHOLD: Readonly<Record<string, number>> = { foret: 17, usine: 12, glace: 14, nuit: 13, neon: 11 };
 const shortage: Record<number, number[]> = { 4: [], 5: [], 7: [] };
-for (const theme of JUMP_THEME_NAMES) {
+// Un thème né après g14 (le Désert, lot JC2) n'a pas de seuil historique : il reste hors de ce seul tableau.
+for (const theme of JUMP_THEME_NAMES.filter((t) => G14 || G14_THRESHOLD[t] !== undefined)) {
   const allowed = MODULES.filter((def) => def.theme === null || def.theme === theme).length;
   const mine = days.filter((x) => x.theme === theme && x.day >= FROM + 6 && x.day <= FROM + DAYS - 7);
   const reserve = (day: number, w: number) => {

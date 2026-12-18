@@ -1,0 +1,26 @@
+id: desert-temple
+intention: Le parvis est de sable : on n'attend l'accalmie des dards que sur les rares dalles de pierre, jamais les pieds dans le sable.
+etiquettes: dard sable precision
+famille: desert-temple
+theme: desert
+format: 3
+paliers: 9 9
+variante: cy=360 s=0
+variante: cy=288 s=100
+variante: cy=480 s=240
+variante: cy=360 s=180
+grille:
+..........................
+..........................
+..........................
+..........................
+..........................
+..........................
+..........................
+......................##..
+...#...##.............##..
+%%%%%%%##%%%%%%%%%%%%%##%%
+##########################
+##########################
+
+statue gardienne g 22,7 {cy} {s}

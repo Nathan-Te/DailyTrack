@@ -347,6 +347,25 @@ export function feelEvent(e: GameEvent, pool: Particles, colors: FeelColors, lev
       pool.emit({ ...dust, x, y, count: 6, angle: a, spread: 0.7, vmin: 1, vmax: 3, life: 0.5, size: 0.2, gravity: 2, drag: 3, jitter: 0.15 });
       break;
     }
+    case "dardAmorce":
+      // Lot JC2 : quelques grains de pierre à la gueule de la statue : la salve s'annonce aussi sans le son (la lueur est dans le dessin) ; aucune secousse.
+      pool.emit({ ...dust, x, y, count: 3, angle: e.dir === "d" ? 0 : Math.PI, spread: 0.6, vmin: 0.5, vmax: 1.5, life: 0.3, size: 0.07, gravity: -4, drag: 3, jitter: 0.1 });
+      break;
+    case "dardTir":
+      pool.emit({ ...dust, x, y, count: 6, angle: e.dir === "d" ? 0 : Math.PI, spread: 0.7, vmin: 2, vmax: 5, life: 0.35, size: 0.1, gravity: 0, drag: 3, jitter: 0.1 });
+      break;
+    case "scorpionDard":
+      pool.emit({ ...dust, x, y: y + 0.4, count: 4, angle: UP, spread: 1.4, vmin: 1, vmax: 2.5, life: 0.3, size: 0.1, gravity: -6, drag: 3, jitter: 0.3 });
+      break;
+    case "sableDebut":
+      pool.emit({ ...dust, x, y, count: 4, angle: UP, spread: 1.5, vmin: 0.5, vmax: 1.5, life: 0.4, size: 0.09, gravity: -4, drag: 3, jitter: 0.3 });
+      break;
+    case "sableSort":
+      pool.emit({ ...dust, x, y, count: 12, angle: UP, spread: 1.1, vmin: 2, vmax: 6, life: 0.5, size: 0.13, gravity: -16, drag: 1.5, jitter: 0.4 });
+      break;
+    case "tourbillonEntre":
+      pool.emit({ ...dust, x, y, count: 10, angle: UP, spread: 1.6, vmin: 2, vmax: 5, life: 0.6, size: 0.12, gravity: 4, drag: 2, jitter: 0.6 });
+      break;
     case "ennemiEcrase":
       // Lot JC1 : des étoiles (le blanc et le jaune clair du personnage) et un nuage de poussière à l'écrasement, plus fournis quand le rebond est renforcé ; **aucune secousse de caméra** (règle du lot 14).
       pool.emit({ x, y, count: e.boost ? 14 : 9, angle: UP, spread: 1.2, vmin: 3, vmax: e.boost ? 8 : 6, life: 0.45, size: 0.11, gravity: -10, drag: 2, colors: colors.spark, jitter: 0.4 });
@@ -362,7 +381,7 @@ export function feelEvent(e: GameEvent, pool: Particles, colors: FeelColors, lev
       else if (e.cause === "boulet") {
         pool.emit({ x, y, count: 8, angle: UP, spread: Math.PI, vmin: 2, vmax: 6, life: 0.35, size: 0.08, gravity: -6, drag: 2.5, colors: colors.muzzle, jitter: 0.5 });
         pool.emit({ ...dust, x, y, count: 5, angle: UP, spread: Math.PI, vmin: 1, vmax: 3, life: 0.45, size: 0.18, gravity: 2, drag: 3, jitter: 0.4 });
-      } else if (e.cause === "ennemi") pool.emit({ ...dust, x, y, count: 8, angle: UP, spread: Math.PI, vmin: 1.5, vmax: 4, life: 0.45, size: 0.17, gravity: 2, drag: 3, jitter: 0.5 });
+      } else if (e.cause === "ennemi" || e.cause === "dard" || e.cause === "scorpion" || e.cause === "sable") pool.emit({ ...dust, x, y, count: e.cause === "sable" ? 14 : 8, angle: UP, spread: Math.PI, vmin: 1.5, vmax: 4, life: 0.45, size: 0.17, gravity: e.cause === "sable" ? -10 : 2, drag: 3, jitter: 0.5 });
       if (e.source === "jeu") (out.shake = SHAKES.mortAmp), (out.shakeDuration = SHAKES.mortDur);
       break;
     default:

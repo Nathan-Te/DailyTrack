@@ -1,0 +1,27 @@
+id: desert-sanctuaire
+intention: Au-dessus du gouffre, le tourbillon porte Jumpy dans la ligne de mire de l'idole : choisir sa hauteur entre deux salves.
+etiquettes: tourbillon dard precision
+famille: desert-sanctuaire
+theme: desert
+format: 3
+paliers: 9 9
+variante: cy=600 s=300 t=150
+variante: cy=600 s=450 t=300
+variante: cy=720 s=0 t=360
+variante: cy=600 s=0 t=300
+grille:
+....................
+....................
+....................
+....................
+....................
+....................
+.................##.
+.................##.
+.................##.
+###..........#######
+###^^^^^^^^^^#######
+####################
+
+tourbillon colonne 2-13 3-10 {cy} {s}
+statue idole g 17,6 {cy} {t}

@@ -17,6 +17,7 @@ export const fr = {
   "theme.glace": "Glace",
   "theme.nuit": "Nuit",
   "theme.neon": "Néon",
+  "theme.desert": "Désert",
   // Le cadre crème de Du Jour (barre des jeux)
   "cadre.retourJump": "Retour à l'accueil de Jump",
   // Mots courants et pluriels

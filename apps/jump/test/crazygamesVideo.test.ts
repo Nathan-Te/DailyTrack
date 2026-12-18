@@ -24,7 +24,10 @@ describe("vidéos CrazyGames : le choix des passages (lot CG2)", () => {
   const choix = choisirLesPassages(jours);
 
   it("un passage par thème, dans l'ordre, d'un jour passé et figé, dans la rediffusion de l'auteur, sans mort", () => {
-    expect(choix.passages.map((p) => p.theme)).toEqual([...JUMP_THEME_NAMES]);
+    // Lot JC2 : un thème sans aucun jour passé et figé (le Désert avant sa mise en production) n'est pas monté ; les cinq d'avant le sont toujours.
+    const presents = JUMP_THEME_NAMES.filter((t) => jours.some((j) => j.theme === t));
+    expect(presents).toEqual(expect.arrayContaining(["foret", "usine", "glace", "nuit", "neon"]));
+    expect(choix.passages.map((p) => p.theme)).toEqual(presents);
     for (const p of choix.passages) {
       expect(p.jour < aujourdhui).toBe(true);
       const j = jours.find((x) => x.date === p.jour)!;
@@ -41,6 +44,13 @@ describe("vidéos CrazyGames : le choix des passages (lot CG2)", () => {
     expect(dureeTotale(choix)).toBe(18);
     expect(choix.couverture).toEqual({ fixe: 0.7, fondu: 0.3 });
     expect(choisirLesPassages(jours)).toEqual(choix);
+  });
+
+  it("lot JC2 : dès qu'un jour de Désert est figé, il a son passage et le montage reste à 18 s", () => {
+    const desert = { ...jours[0]!, date: jours[0]!.date, theme: "desert" as const };
+    const six = choisirLesPassages([...jours, desert]);
+    expect(six.passages.map((p) => p.theme)).toEqual([...JUMP_THEME_NAMES]);
+    expect(dureeTotale(six)).toBe(18);
   });
 
   it("refuse le niveau du jour, un niveau à venir, un jour non figé, un passage trop long et une durée hors des 15 à 20 s", () => {
