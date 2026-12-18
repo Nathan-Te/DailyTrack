@@ -46,8 +46,7 @@ Sur ce seul thème clair, les dangers et les repères sont cernés de sombre (et
 
 ## À trancher par Nathan
 - **Corps sans cerne** : sur le Désert, menthe, ciel, lilas, rose et les teintes sombres de l'Aurore n'atteignent pas 3:1 sur certains sols (mesuré, 2,3 à 2,95 ; Aurore 1,6 à 1,9) ; le test ne juge plus que le jaune de départ sur ce thème. Redonner un cerne aux corps non jaunes, ou garder ainsi ?
-- **Mise en production** : la production est encore en g26 (étiquette du 05/12). Publiés ensemble, JC1 et JC2 font figer les 18, 19 et 20/12 en g26 (canons à partir du 21) ; publier JC1 seul avant le 18/12 les fait commencer le 18. Après le 20/12, décaler la bascule.
-- **Jours du 18 au 20/12 non figés** (décision de Nathan) : sans mise en production d'ici là, les contrôles qui jouent « aujourd'hui » seront rouges ces trois jours.
+- **Mise en production** : la production est encore en g26 (étiquette du 05/12). **Les 18, 19 et 20/12 sont figés dans cette PR** (décision de Nathan le 18/12, JC1 n'étant pas en production) : fichiers `apps/jump/public/levels/2026-12-18|19|20.json`, produits par `freeze:days` avec le code de l'étiquette `prod-2026-12-05-2229` (g26, sim v14), donc les niveaux que la production sert. Les canons (JC1) et le Désert commencent le 21/12 ; après le 20/12, décaler la bascule si la mise en production tarde.
 
 ## Aussi changé (zone de plateforme)
 `packages/visuels` (thème, cerne optionnel du personnage), `packages/ui` (une réplique), `musique/`, les deux pages de mentions (crédit), références des bancs de l'API (thème et seuils de Jump seulement), deux tests de l'API (`niveauxFil` : jours décalés après la bascule et vrai calendrier ; `smokeMortsJump`), outil de variété, outil des vignettes (mondes lus du registre ; `--morceaux=` pour la relecture). Vidéo CrazyGames : un thème sans jour figé passé est sauté. Correctif : `desert-gue` a une seconde borne (trois de ses variantes étaient refusées).
