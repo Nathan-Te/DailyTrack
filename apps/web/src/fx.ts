@@ -335,6 +335,8 @@ const DUST: Record<Exclude<SurfaceKind, "road">, { c: [number, number, number]; 
 
 export class Effects {
   readonly smoke = new Pool(420, false);
+  /** Lot TCG11d : la teinte de la fumée de pneus (une pièce du Garage, posée par `voiture/effetsPieces.ts`) ; `null` : la fumée grise de toujours. */
+  smokeTint: readonly [number, number, number] | null = null;
   readonly glow = new Pool(320, true);
   private readonly skids = new Skids(2400);
   /** Segments de traces posés (outil de test). */
@@ -417,10 +419,11 @@ export class Effects {
     }
     if (!this.particlesOn) return;
     if (skid > 0.08) {
+      const teinte = this.smokeTint;
       for (let k = this.rate("smoke", 55 * skid * 2, dt); k > 0; k--) {
         const wheel = rear[k % 2]!;
         this.emitted.smoke++;
-        this.smoke.spawn(wheel.x, wheel.ground + 0.2, wheel.z, rnd(-0.6, 0.6) - sinY * speed * 0.1, rnd(0.5, 1.4), rnd(-0.6, 0.6) - cosY * speed * 0.1, rnd(0.7, 1.2), 0.8, 2.2, 0.85, 0.85, 0.88, 0.42, 0, 0.8);
+        this.smoke.spawn(wheel.x, wheel.ground + 0.2, wheel.z, rnd(-0.6, 0.6) - sinY * speed * 0.1, rnd(0.5, 1.4), rnd(-0.6, 0.6) - cosY * speed * 0.1, rnd(0.7, 1.2), 0.8, 2.2, teinte ? teinte[0] : 0.85, teinte ? teinte[1] : 0.85, teinte ? teinte[2] : 0.88, teinte ? 0.62 : 0.42, 0, 0.8);
       }
     }
 

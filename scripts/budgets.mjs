@@ -252,7 +252,7 @@ export const ENTREES_TRACK_A_LA_DEMANDE = {
   "track.post": /^postJeu-.*\.js$/,
   "track.garage": /^garage-.*\.js$/,
   // Lot TCG11b : les pièces du Garage, à la demande (Garage, arrivée, voiture en course) : leur règle (`pieces`, `piecesCampagne`), leur aspect, leurs accessoires, le klaxon, leurs textes.
-  "track.pieces": /^(garagePieces|piecesEnJeu|piecesAspect|piecesChoix|piecesCampagne|piecesDuJour|pieces|perso\w*|klaxon|arriveePieces|catalogue\.base\.pieces\.(fr|en))-.*\.js$/,
+  "track.pieces": /^(garagePieces|piecesEnJeu|piecesAspect|piecesChoix|piecesCampagne|piecesDuJour|pieces|perso\w*|klaxon|arriveePieces|effetsPieces|petarades|catalogue\.base\.pieces\.(fr|en))-.*\.js$/,
   "track.fantomes": /^fantomesJeu-.*\.js$/,
   "track.son": /^extension-.*\.js$/,
   "track.steerSlider": /^steerSlider-.*\.js$/,

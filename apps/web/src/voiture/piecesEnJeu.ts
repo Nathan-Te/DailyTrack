@@ -13,6 +13,10 @@ import { bandeAutocollants, dessinerAutocollant, jantesFini, rangAutocollant } f
 export interface EffetsPermis {
   traine: boolean;
   actif: boolean;
+  /** « Réduire les effets » : flammes et traînée atténuées, pas de pétarades (les néons restent). Lot TCG11d. */
+  attenue?: boolean;
+  /** Niveau de qualité le plus bas : une traînée plus courte. Lot TCG11d. */
+  legere?: boolean;
 }
 
 /** L'état de la voiture à chaque image ; `reflets` : la voiture se regarde sans que la scène lui donne des reflets (lot TCG11c). */
@@ -24,6 +28,12 @@ export interface EtatAnimation {
   force: boolean;
   /** La position de la caméra : les rubans de la traînée se tournent vers elle. */
   camera?: Vector3;
+  /** Lot TCG11d : le Garage montre le super turbo ; l'accélérateur (0 à 1) ; la nuit de la scène (0 à 1) ; le niveau sonore du jeu (pétarades). */
+  forceSuper?: boolean;
+  gaz?: number;
+  regime?: number;
+  nuit?: number;
+  volume?: number;
   reflets?: false | [WebGLRenderer, PaletteName, string];
 }
 
@@ -70,10 +80,12 @@ export class PiecesEnJeu {
       this.sur = v.group;
       this.accessoiresRegles = "";
     }
-    const cle = `${p.flammes}|${p.plaque}|${p.trainee}|${pseudo}|${e.traine}|${e.actif}`;
+    const attenue = !!e.attenue;
+    const legere = !!e.legere;
+    const cle = `${p.flammes}|${p.plaque}|${p.trainee}|${pseudo}|${e.traine}|${e.actif}|${p.flammeStyle}|${p.neon}|${p.neonMode}|${attenue}|${legere}`;
     if (cle !== this.accessoiresRegles) {
       this.accessoiresRegles = cle;
-      this.accessoires.regler({ flammes: p.flammes, plaque: p.plaque, trainee: p.trainee, pseudo, traineePermise: e.traine, actif: e.actif });
+      this.accessoires.regler({ flammes: p.flammes, plaque: p.plaque, trainee: p.trainee, pseudo, traineePermise: e.traine, actif: e.actif, style: p.flammeStyle, neon: p.neon, neonMode: p.neonMode, attenue, legere });
     }
   }
 

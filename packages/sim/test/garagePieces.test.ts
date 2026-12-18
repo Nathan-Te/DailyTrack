@@ -64,14 +64,19 @@ const OFFERTES: Readonly<Record<string, readonly string[]>> = {
   jupes: ["origine"],
   capot: ["origine"],
   echappement: ["origine"],
+  neon: ["aucun", "violet", "cyan"],
+  neonMode: ["fixe", "pulse"],
+  fumee: ["classique", "rose"],
+  flammeStyle: ["goutte", "jet"],
+  arrivee: ["classique", "confettis"],
 };
 
-describe("le catalogue : 77 pièces à gagner", () => {
-  it("vingt catégories, la première pièce de chacune est celle de départ ; 34 pièces de TCG11b et 46 de TCG11c", () => {
-    expect(CATEGORIES_PIECES).toEqual(["flammes", "plaque", "trainee", "sticker", "jantes", "klaxon", "peinture", "finition", "deuxTons", "livree", "zone", "taille", "police", "roue", "janteFini", "aileron", "lame", "jupes", "capot", "echappement"]);
+describe("le catalogue : 101 pièces à gagner", () => {
+  it("vingt-cinq catégories, la première pièce de chacune est celle de départ ; 34 pièces de TCG11b, 46 de TCG11c et 24 de TCG11d (les effets)", () => {
+    expect(CATEGORIES_PIECES).toEqual(["flammes", "plaque", "trainee", "sticker", "jantes", "klaxon", "peinture", "finition", "deuxTons", "livree", "zone", "taille", "police", "roue", "janteFini", "aileron", "lame", "jupes", "capot", "echappement", "neon", "neonMode", "fumee", "flammeStyle", "arrivee"]);
     const aGagner = Object.fromEntries(CATEGORIES_PIECES.map((c) => [c, PIECES[c].length - (OFFERTES[c]?.length ?? 1)]));
-    expect(aGagner).toEqual({ flammes: 9, plaque: 3, trainee: 4, sticker: 15, jantes: 6, klaxon: 5, peinture: 10, finition: 3, deuxTons: 0, livree: 8, zone: 0, taille: 0, police: 1, roue: 5, janteFini: 2, aileron: 1, lame: 1, jupes: 1, capot: 1, echappement: 2 });
-    expect(TOTAL_PIECES).toBe(77);
+    expect(aGagner).toEqual({ flammes: 9, plaque: 3, trainee: 6, sticker: 15, jantes: 6, klaxon: 5, peinture: 10, finition: 3, deuxTons: 0, livree: 8, zone: 0, taille: 0, police: 1, roue: 5, janteFini: 2, aileron: 1, lame: 1, jupes: 1, capot: 1, echappement: 2, neon: 8, neonMode: 0, fumee: 9, flammeStyle: 3, arrivee: 2 });
+    expect(TOTAL_PIECES).toBe(101);
   });
 
   it("chaque pièce a une règle de Du Jour et une règle de la campagne ; les offertes sont la même liste des deux côtés, et rien d'autre", () => {
@@ -137,17 +142,17 @@ describe("la règle de Du Jour", () => {
     expect(avancementPiece(DEBLOCAGES_PIECES.flammes.orange!, dj())).toBeNull();
     expect(avancementPiece(DEBLOCAGES_PIECES.flammes.arc!, { jours: 3, or: 0, auteur: 0 })).toEqual({ fait: 0, nombre: 14 });
   });
-  it("le profil de la maquette (19 jours, 5 ors, 1 auteur, série de 8) garde ses 17 pièces de TCG11b (les trois premiers autocollants sont offerts), et en gagne 16 de TCG11c", () => {
+  it("le profil de la maquette (19 jours, 5 ors, 1 auteur, série de 8) garde ses 17 pièces de TCG11b (les trois premiers autocollants sont offerts), et en gagne 16 de TCG11c et 8 de TCG11d", () => {
     const p = dj({ jours: 19, or: 5, auteur: 1, serie: 8 });
     expect(piecesDuJour(p).filter((c) => ANCIENNES.has(c))).toHaveLength(17);
-    expect(piecesDuJour(p)).toHaveLength(33);
+    expect(piecesDuJour(p)).toHaveLength(41); // 33 avant les effets, 8 de plus (néons bleu, vert et orange, fumées bleue, verte et violette, flammes en torche, arrivée en feu d'artifice)
     expect(piecesDuJour(p)).toContain("flammes:violette");
     expect(piecesDuJour(p)).toContain("trainee:ruban");
     expect(piecesDuJour(p)).toContain("klaxon:cloche");
     expect(piecesDuJour(p)).not.toContain("flammes:arc");
   });
-  it("tout gagner : 77 ; les pièces nouvelles sont celles que la course ajoute", () => {
-    expect(piecesDuJour(dj({ jours: 99, or: 99, auteur: 99, serie: 99 }))).toHaveLength(77);
+  it("tout gagner : 101 ; les pièces nouvelles sont celles que la course ajoute", () => {
+    expect(piecesDuJour(dj({ jours: 99, or: 99, auteur: 99, serie: 99 }))).toHaveLength(101);
     expect(nouvellesPieces(piecesDuJour(dj({ jours: 3 })), piecesDuJour(dj({ jours: 4 })))).toEqual(["flammes:bleue"]);
     expect(nouvellesPieces(piecesDuJour(dj({ jours: 4 })), piecesDuJour(dj({ jours: 4 })))).toEqual([]);
   });
@@ -176,15 +181,15 @@ describe("la règle de la campagne (CrazyGames)", () => {
     expect(gagnees).not.toContain("flammes:rose"); // 27 circuits
     expect(gagnees).not.toContain("klaxon:gamme"); // coupe 6
   });
-  it("tout gagner : 77", () => {
-    expect(piecesCampagne(cg([5, 5, 5, 5, 5, 5, 5, 5], 40))).toHaveLength(77);
+  it("tout gagner : 101", () => {
+    expect(piecesCampagne(cg([5, 5, 5, 5, 5, 5, 5, 5], 40))).toHaveLength(101);
   });
 });
 
 describe("Du Jour : la règle de Du Jour OU celle de la campagne", () => {
   it("l'une ou l'autre suffit ; sans lecture de la campagne, la règle de Du Jour seule", () => {
     const p = dj({ jours: 4 });
-    expect(piecesGagneesDuJour(p, null)).toEqual(["flammes:bleue", "sticker:etoile", "jantes:noir"].filter((c) => piecesDuJour(p).includes(c)));
+    expect(piecesGagneesDuJour(p, null)).toEqual(["flammes:bleue", "sticker:etoile", "jantes:noir", "fumee:bleue"].filter((c) => piecesDuJour(p).includes(c)));
     // Pas de jour joué, mais 5 circuits de campagne : les flammes bleues (5 circuits) arrivent, sans que Du Jour y soit pour rien.
     expect(piecesGagneesDuJour(dj(), cg([5]))).toContain("flammes:bleue");
     expect(piecesGagneesDuJour(dj(), null)).toEqual([]);

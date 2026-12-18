@@ -44,7 +44,7 @@ describe(`les pièces du Garage de Du Jour (${TEST_DB})`, () => {
     await joursJoues(t, id, 4); // DAY, DAY-1 … DAY-4 : cinq jours d'affilée
     const apres = await lire(t, id);
     expect(apres.body.progres).toMatchObject({ jours: 5, serie: 5 });
-    expect(apres.body.pieces.gagnees).toEqual(["flammes:bleue", "jantes:noir"]);
+    expect(apres.body.pieces.gagnees).toEqual(["flammes:bleue", "jantes:noir", "neon:bleu", "fumee:bleue"]);
   });
 
   it("la série est la plus longue, pas la série en cours : un trou ne reverrouille rien", async () => {
@@ -151,7 +151,7 @@ describe(`les pièces du Garage de Du Jour (${TEST_DB})`, () => {
     await t.call("POST", "/api/submit", { playerId: id, name: "Démo", date: DATE, replay: fast.code }, as(id));
     await t.db.run("UPDATE players SET demo = 1 WHERE id = ?", [id]);
     const g = await lire(t, id);
-    expect(g.body.pieces.gagnees).toHaveLength(77);
+    expect(g.body.pieces.gagnees).toHaveLength(101);
     expect((await equiper(t, id, { flammes: "arc", klaxon: "clown", plaque: "damier" })).body.pieces).toMatchObject({ flammes: "arc", klaxon: "clown", plaque: "damier" });
   });
 
@@ -201,7 +201,7 @@ describe(`les pièces du Garage sur le service CrazyGames (${TEST_DB})`, () => {
     expect((await t.call("GET", "/api/garage", undefined, jt)).body.pieces).toEqual({ gagnees: [] });
     await coupeFinie(t, id, 1); // 5 circuits : flammes bleues, jantes noires (l'étoile est offerte)
     const g = await t.call("GET", "/api/garage", undefined, jt);
-    expect(g.body.pieces.gagnees).toEqual(["flammes:bleue", "jantes:noir"]);
+    expect(g.body.pieces.gagnees).toEqual(["flammes:bleue", "jantes:noir", "fumee:bleue"]);
     const r = await t.call("PUT", "/api/garage", { voiture: ORANGE, pieces: { flammes: "bleue", jantes: "noir", plaque: "noire", klaxon: "fanfare" }, minute: Math.floor(NOON / 60_000) }, jt);
     expect(r.body).toMatchObject({ enregistre: true, pieces: { ...PIECES_PAR_DEFAUT, flammes: "bleue", jantes: "noir" } });
   });

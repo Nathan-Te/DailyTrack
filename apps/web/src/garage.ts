@@ -68,6 +68,8 @@ export interface GarageHost {
   piecesChangees?(): void;
   /** Lot TCG11b : l'aperçu d'une pièce pas encore gagnée (`null` : fin) — la voiture la porte, rien n'est enregistré. */
   essayerPieces?(pieces: import("@cdj/sim").PiecesEquipees | null): void;
+  /** Lot TCG11d : l'effet d'arrivée choisi au Garage joue une fois sur la voiture. */
+  arriveeEssai?(id: string): void;
   /** Lot TCG11b : le niveau sonore du jeu (volume général × effets), pour « Écouter » un klaxon. */
   volume?(): number;
   /** La caméra de la scène (le Garage la pose autour de la voiture) et la toile où l'on glisse le doigt. */
@@ -346,7 +348,9 @@ export function monterGarage(host: GarageHost): GarageUi {
       orbite.hauteur = hauteur;
       toucheA = performance.now();
     },
-    turbo: (on) => host.voiture.forcerTurbo(on),
+    turbo: (on, superTurbo) => host.voiture.forcerTurbo(on, superTurbo),
+    drift: (on) => host.voiture.forcerDrift(on),
+    arrivee: (id) => host.arriveeEssai?.(id),
     essayer: (p) => host.essayerPieces?.(p),
     volume: () => host.volume?.() ?? 0.55,
   };

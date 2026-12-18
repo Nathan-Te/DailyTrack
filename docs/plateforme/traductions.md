@@ -2,7 +2,7 @@
 
 Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts/traductions.ts`) : ne pas le modifier à la main, modifier les catalogues puis relancer la commande (le test `packages/ui/test/traductions.test.ts` échoue si ce fichier n'est pas à jour). Pour Nathan : toutes les chaînes anglaises, la clé et le français en face, rangées par application puis par écran (le premier mot de la clé). Commencer par les **choix discutables** listés dans `docs/plateforme/lots/lot-I6-finitions.md`.
 
-3700 clés. Les paramètres (`{n}`, `{temps}`…) sont remplacés à l'affichage ; un pluriel s'écrit `one : …` · `other : …`. Les outils internes (`?debug&tune`, administration, galerie des morceaux) restent en français et ne sont pas ici ; les mentions légales anglaises sont une page statique (`apps/portail/legal/`), la page 404 porte les deux langues (`apps/portail/404.html`).
+3751 clés. Les paramètres (`{n}`, `{temps}`…) sont remplacés à l'affichage ; un pluriel s'écrit `one : …` · `other : …`. Les outils internes (`?debug&tune`, administration, galerie des morceaux) restent en français et ne sont pas ici ; les mentions légales anglaises sont une page statique (`apps/portail/legal/`), la page 404 porte les deux langues (`apps/portail/404.html`).
 
 ## Catalogue commun (`@cdj/ui` : composants, noms des jeux, médailles, erreurs du serveur, répliques de Jump)
 
@@ -1744,6 +1744,22 @@ Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts
 | `garage.arrivee.essayer` | Essayer | Try it |
 | `garage.arrivee.essayee` | Équipée | Fitted |
 | `garage.arrivee.voirPiece` | Voir au Garage | See it in the Garage |
+| `garage.groupe.neon` | Néons | Neons |
+| `garage.groupe.fumee` | Fumée | Smoke |
+| `garage.groupe.arrivee` | Arrivée | Finish |
+| `garage.cat.neon` | Couleur des néons | Neon colour |
+| `garage.cat.neonMode` | Mode des néons | Neon mode |
+| `garage.cat.fumee` | Fumée de pneus | Tyre smoke |
+| `garage.cat.flammeStyle` | Forme des flammes | Flame shape |
+| `garage.cat.arrivee` | Effet d'arrivée | Finish effect |
+| `garage.turbo.super` | Super turbo | Super turbo |
+| `garage.turbo.super.aria` | Montrer les flammes du super turbo | Show the super turbo flames |
+| `garage.drift` | Drift | Drift |
+| `garage.drift.aria` | Montrer la fumée de pneus au dérapage | Show the tyre smoke while sliding |
+| `garage.neon.note` | Bien visibles la nuit, discrets en plein jour. Ils restent avec « Réduire les effets ». | Easy to see at night, discreet in full daylight. They stay on with “Reduce effects”. |
+| `garage.fumee.note` | Au dérapage et au départ. Au niveau de qualité le plus bas, la fumée est plus rare. | When sliding and at the start. At the lowest quality level the smoke is sparser. |
+| `garage.arrivee.note` | Joué à la ligne, avec le klaxon. | Played at the line, with the horn. |
+| `garage.flammes.note` | « Réduire les effets » atténue les flammes et coupe les pétarades (on lève le pied à haut régime). | “Reduce effects” tones the flames down and turns off the exhaust pops (lifting off at high revs). |
 
 ### Ligne à partager (`lignePartage.*`, `apps/web/src/catalogue.course.*.ts`)
 
@@ -2052,6 +2068,41 @@ Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts
 | `piece.echappement.origine` | D'origine | Stock |
 | `piece.echappement.double` | Deux grosses sorties | Twin big pipes |
 | `piece.echappement.quad` | Quatre sorties | Quad pipes |
+| `piece.trainee.eclairs` | Éclairs | Lightning |
+| `piece.trainee.arcenciel` | Arc-en-ciel | Rainbow |
+| `piece.neon.aucun` | Aucun | None |
+| `piece.neon.violet` | Violet | Purple |
+| `piece.neon.cyan` | Cyan | Cyan |
+| `piece.neon.bleu` | Bleu | Blue |
+| `piece.neon.vert` | Vert | Green |
+| `piece.neon.rose` | Rose | Pink |
+| `piece.neon.jaune` | Jaune | Yellow |
+| `piece.neon.orange` | Orange | Orange |
+| `piece.neon.rouge` | Rouge | Red |
+| `piece.neon.blanc` | Blanc | White |
+| `piece.neon.arc` | Arc-en-ciel | Rainbow |
+| `piece.neonMode.fixe` | Fixes | Steady |
+| `piece.neonMode.pulse` | Pulsés | Pulsing |
+| `piece.fumee.classique` | Classique | Classic |
+| `piece.fumee.rose` | Rose | Pink |
+| `piece.fumee.bleue` | Bleue | Blue |
+| `piece.fumee.verte` | Verte | Green |
+| `piece.fumee.violette` | Violette | Purple |
+| `piece.fumee.jaune` | Jaune | Yellow |
+| `piece.fumee.orange` | Orange | Orange |
+| `piece.fumee.rouge` | Rouge | Red |
+| `piece.fumee.cyan` | Cyan | Cyan |
+| `piece.fumee.blanche` | Blanche | White |
+| `piece.fumee.arc` | Arc-en-ciel | Rainbow |
+| `piece.flammeStyle.goutte` | Goutte | Teardrop |
+| `piece.flammeStyle.jet` | Jet | Jet |
+| `piece.flammeStyle.torche` | Torche | Torch |
+| `piece.flammeStyle.comete` | Comète | Comet |
+| `piece.flammeStyle.plume` | Plume | Plume |
+| `piece.arrivee.classique` | Classique | Classic |
+| `piece.arrivee.confettis` | Confettis | Confetti |
+| `piece.arrivee.feu` | Feu d'artifice | Fireworks |
+| `piece.arrivee.eclair` | Éclair | Lightning |
 
 ### Podium du Salon (`podium.*`, `apps/web/src/catalogue.salon.*.ts`)
 
