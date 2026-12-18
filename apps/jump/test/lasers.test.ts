@@ -296,7 +296,8 @@ describe("la visée : neutre, fine, croissante, jamais rouge", () => {
   });
 
   it("lisible sur le ciel et chaque plan de chaque thème : 3:1 au moins", () => {
-    for (const name of THEME_NAMES) {
+    // Lot JC2 : sur les thèmes sombres seulement. Le Désert (clair) n'a aucun morceau avec cette mécanique (gardé par `test/desert.test.ts`).
+    for (const name of THEME_NAMES.filter((n) => THEMES[n].contour === undefined)) {
       for (const b of backdropColors(THEMES[name])) {
         expect(contrastRatio(LASER_LOOK.aim, b), `visée ${name} ${b.toString(16)}`).toBeGreaterThanOrEqual(3);
         expect(contrastRatio(HAZARD, b), `rayon ${name} ${b.toString(16)}`).toBeGreaterThanOrEqual(3);
@@ -740,7 +741,7 @@ describe("événements, secousse, particules, son", () => {
   const levels = feelLevels(defaultSettings());
 
   it("les lasers n'ajoutent aucun évènement (la liste est celle du lot 24) : seule la mort dit « laser »", () => {
-    expect(EVENT_KINDS).toHaveLength(35); // lot JC1 : `canonAmorce`, `canonTir`, `ennemiEcrase` s'ajoutent (35) ; lot 26 : `pontAllume` ; les lasers, eux, n'ont toujours aucun événement
+    expect(EVENT_KINDS).toHaveLength(41); // lot JC1 : `canonAmorce`, `canonTir`, `ennemiEcrase` s'ajoutent (35) ; lot 26 : `pontAllume` ; les lasers, eux, n'ont toujours aucun événement
     expect(EVENT_KINDS.some((k) => /laser/i.test(k))).toBe(false);
     expect(causeName(DEATH_LASER)).toBe("laser");
   });

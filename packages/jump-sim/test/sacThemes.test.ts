@@ -7,6 +7,10 @@ import {
   JUMP_GENERATOR_SAC,
   JUMP_GENERATOR_VERSION,
   JUMP_THEME_NAMES,
+  calendrierPourLesTests,
+  DESERT_GENERATOR,
+  DESERT_VERSION,
+  generateurDuJour,
   PREMIER_JOUR_JUMP,
   declareFrozenGenerators,
   declareOldFrozenDays,
@@ -17,15 +21,21 @@ import {
   thawLevel,
 } from "../src/index";
 
+// Lot JC2 : le Désert entre dans le sac avec g28 (six thèmes) ; chaque propriété se vérifie sur les deux règles (cinq : g23 à g27 ; six : depuis g28).
 // Lot V1 (plateforme) : le sac de thèmes de Jump (cinq thèmes, cycles de cinq jours). La règle commune est testée dans `packages/core/test/sacThemes.test.ts` ; ici ce qui est propre
 // à Jump : les cinq thèmes, les jours figés d'avant (leur générateur dit leur thème), le premier jour du sac, et le thème de chaque niveau figé du dépôt.
 
-const N = JUMP_THEME_NAMES.length;
 const D0 = daysFromCivil(2026, 11, 20);
-const suite = (depuis: number, jours: number): string[] => Array.from({ length: jours }, (_, i) => jumpThemeForDay(depuis + i));
-const ecartMax = (s: readonly string[]): number => {
+/** Les deux règles du sac : ses thèmes, un générateur qui la suit, un premier jour d'observation et le générateur des jours figés juste avant elle. */
+const REGLES = [
+  { nom: "cinq thèmes (g23 à g27)", themes: JUMP_THEME_NAMES.slice(0, 5), generateur: 27, debut: D0, figeAvant: 22 },
+  { nom: "six thèmes (g28, lot JC2 : le Désert)", themes: [...JUMP_THEME_NAMES], generateur: DESERT_GENERATOR, debut: daysFromCivil(2027, 1, 4), figeAvant: DESERT_GENERATOR - 1 },
+] as const;
+type Regle = (typeof REGLES)[number];
+const suite = (r: Regle, depuis: number, jours: number): string[] => Array.from({ length: jours }, (_, i) => jumpThemeOfGenerator(depuis + i, r.generateur));
+const ecartMax = (r: Regle, s: readonly string[]): number => {
   let max = 0;
-  for (const t of JUMP_THEME_NAMES) {
+  for (const t of r.themes) {
     let dernier = -1;
     s.forEach((x, i) => {
       if (x !== t) return;
@@ -36,11 +46,14 @@ const ecartMax = (s: readonly string[]): number => {
   return max;
 };
 
-afterEach(() => declareOldFrozenDays([]));
+afterEach(() => {
+  declareOldFrozenDays([]);
+  calendrierPourLesTests(null);
+});
 
 describe("le sac de thèmes de Jump (lot V1)", () => {
   it("un sac demande au moins cinq thèmes (la jonction de cycles n'a pas toujours de solution sinon ; le code ne le vérifie pas à l'exécution)", () => {
-    expect(N).toBeGreaterThanOrEqual(5);
+    for (const r of REGLES) expect(r.themes.length).toBeGreaterThanOrEqual(5);
   });
 
   it("le générateur g23 est celui du sac ; la simulation ne change pas", () => {
@@ -49,49 +62,54 @@ describe("le sac de thèmes de Jump (lot V1)", () => {
     expect(JUMP_GENERATOR_VERSION).toBeGreaterThanOrEqual(JUMP_GENERATOR_SAC);
   });
 
-  it("365 jours : 0 répétition d'un jour à l'autre, 0 alternance A B A, les cinq thèmes, aucun ne tarde plus de 2n − 1 jours", () => {
-    const s = suite(D0, 365);
-    expect(s.filter((x, i) => i > 0 && x === s[i - 1])).toEqual([]);
-    expect(s.filter((x, i) => i > 1 && x === s[i - 2])).toEqual([]);
-    expect(new Set(s).size).toBe(N);
-    expect(ecartMax(s)).toBeLessThanOrEqual(2 * N - 1);
-  });
+  describe.each(REGLES)("$nom", (r) => {
+    const n = r.themes.length;
 
-  it("chaque cycle de cinq jours (alignés sur le numéro de jour) contient les cinq thèmes, chacun une fois", () => {
-    const debut = Math.ceil(D0 / N) * N;
-    for (let c = 0; c < 70; c++) expect([...suite(debut + c * N, N)].sort(), `cycle ${c}`).toEqual([...JUMP_THEME_NAMES].sort());
-  });
+    it("365 jours : 0 répétition d'un jour à l'autre, 0 alternance A B A, tous les thèmes, aucun ne tarde plus de 2n − 1 jours", () => {
+      const s = suite(r, r.debut, 365);
+      expect(s.filter((x, i) => i > 0 && x === s[i - 1])).toEqual([]);
+      expect(s.filter((x, i) => i > 1 && x === s[i - 2])).toEqual([]);
+      expect(new Set(s).size).toBe(n);
+      expect(ecartMax(r, s)).toBeLessThanOrEqual(2 * n - 1);
+    });
 
-  it("la jonction de deux cycles : le dernier thème d'un cycle ne revient pas avant le 3ᵉ jour du suivant, l'avant-dernier pas le 1ᵉʳ", () => {
-    const debut = Math.ceil(D0 / N) * N;
-    for (let c = 0; c < 400; c++) {
-      const avant = suite(debut + c * N, N);
-      const apres = suite(debut + (c + 1) * N, N);
-      expect(apres.indexOf(avant[N - 1]!), `cycle ${c + 1}`).toBeGreaterThanOrEqual(2);
-      expect(apres[0]).not.toBe(avant[N - 2]);
-    }
-  });
+    it("chaque cycle de n jours (alignés sur le numéro de jour) contient tous les thèmes, chacun une fois", () => {
+      const debut = Math.ceil(r.debut / n) * n;
+      for (let c = 0; c < 70; c++) expect([...suite(r, debut + c * n, n)].sort(), `cycle ${c}`).toEqual([...r.themes].sort());
+    });
 
-  it("la jonction avec le dernier jour figé : à chaque position possible du premier jour du sac, ni répétition ni A B A avec les jours figés d'avant (leur thème est celui de l'ancienne règle)", () => {
-    for (let decalage = 0; decalage < 4 * N; decalage++) {
-      for (let k = 0; k < 20; k++) {
-        const premier = D0 + decalage + k * 13 * N; // le premier jour du sac
-        // Les jours d'avant sont figés par un générateur d'avant le sac (g22) : leurs fichiers le disent.
-        declareFrozenGenerators(Object.fromEntries(Array.from({ length: 30 }, (_, i) => [formatDay(premier - 1 - i), 22])));
-        const veille = jumpThemeForDay(premier - 1);
-        const avantVeille = jumpThemeForDay(premier - 2);
-        expect(veille, formatDay(premier - 1)).toBe(jumpThemeAncien(premier - 1));
-        expect(avantVeille, formatDay(premier - 2)).toBe(jumpThemeAncien(premier - 2));
-        const s = suite(premier, 60);
-        expect(s[0], `le premier jour du sac répète la veille (${formatDay(premier)})`).not.toBe(veille);
-        expect(s[0], `A B A (${formatDay(premier)})`).not.toBe(avantVeille);
-        expect(s[1], `le deuxième jour répète la veille du premier (${formatDay(premier)})`).not.toBe(veille);
-        expect(s[1]).not.toBe(s[0]);
-        expect(s.filter((x, i) => i > 0 && x === s[i - 1])).toEqual([]);
-        expect(s.filter((x, i) => i > 1 && x === s[i - 2])).toEqual([]);
-        expect(ecartMax(s)).toBeLessThanOrEqual(2 * N - 1);
+    it("la jonction de deux cycles : le dernier thème d'un cycle ne revient pas avant le 3ᵉ jour du suivant, l'avant-dernier pas le 1ᵉʳ", () => {
+      const debut = Math.ceil(r.debut / n) * n;
+      for (let c = 0; c < 400; c++) {
+        const avant = suite(r, debut + c * n, n);
+        const apres = suite(r, debut + (c + 1) * n, n);
+        expect(apres.indexOf(avant[n - 1]!), `cycle ${c + 1}`).toBeGreaterThanOrEqual(2);
+        expect(apres[0]).not.toBe(avant[n - 2]);
       }
-    }
+    });
+
+    it("la jonction avec le dernier jour figé : à chaque position possible du premier jour du sac, ni répétition ni A B A avec les jours figés d'avant (leur thème est celui de leur règle)", () => {
+      for (let decalage = 0; decalage < 4 * n; decalage++) {
+        for (let k = 0; k < 20; k++) {
+          const premier = r.debut + decalage + k * 13 * n; // le premier jour de la règle
+          // Le sac à cinq a commencé après des jours figés d'un générateur d'avant : leurs fichiers le disent. Le sac à six commence à une bascule du calendrier : la veille est à cinq thèmes.
+          if (r.generateur === DESERT_GENERATOR) calendrierPourLesTests([{ depuis: "2026-10-16", generateur: r.figeAvant }, { depuis: formatDay(premier), generateur: r.generateur }]);
+          else declareFrozenGenerators(Object.fromEntries(Array.from({ length: 30 }, (_, i) => [formatDay(premier - 1 - i), r.figeAvant])));
+          const veille = jumpThemeForDay(premier - 1);
+          const avantVeille = jumpThemeForDay(premier - 2);
+          expect(veille, formatDay(premier - 1)).toBe(jumpThemeOfGenerator(premier - 1, r.figeAvant));
+          expect(avantVeille, formatDay(premier - 2)).toBe(jumpThemeOfGenerator(premier - 2, r.figeAvant));
+          const s = suite(r, premier, 60);
+          expect(s[0], `le premier jour répète la veille (${formatDay(premier)})`).not.toBe(veille);
+          expect(s[0], `A B A (${formatDay(premier)})`).not.toBe(avantVeille);
+          expect(s[1], `le deuxième jour répète la veille du premier (${formatDay(premier)})`).not.toBe(veille);
+          expect(s[1]).not.toBe(s[0]);
+          expect(s.filter((x, i) => i > 0 && x === s[i - 1])).toEqual([]);
+          expect(s.filter((x, i) => i > 1 && x === s[i - 2])).toEqual([]);
+          expect(ecartMax(r, s)).toBeLessThanOrEqual(2 * n - 1);
+        }
+      }
+    });
   });
 
   it("un jour figé par un générateur du sac (g23 et plus) n'est pas « ancien » : il suit le sac ; un jour figé en g22 garde l'ancienne règle", () => {
@@ -102,12 +120,14 @@ describe("le sac de thèmes de Jump (lot V1)", () => {
     expect(jumpThemeForDay(D0 + 2)).not.toBe(jumpThemeForDay(D0 + 1));
   });
 
-  it("la version de la simulation et le générateur du niveau choisissent la règle : l'ancienne avant la version 12 et avant g23, le sac sinon", () => {
-    for (let d = D0; d < D0 + 60; d++) {
+  it("la version de la simulation et le générateur du niveau choisissent la règle : l'ancienne avant la version 12 et avant g23, le sac à cinq jusqu'à g27, à six ensuite", () => {
+    for (let d = D0; d < D0 + 120; d++) {
       expect(jumpThemeOfSim(d, 11), formatDay(d)).toBe(jumpThemeAncien(d));
-      expect(jumpThemeOfSim(d, 12), formatDay(d)).toBe(jumpThemeForDay(d));
+      expect(jumpThemeOfSim(d, 12), formatDay(d)).toBe(jumpThemeOfGenerator(d, 23));
+      expect(jumpThemeOfSim(d, DESERT_VERSION - 1), formatDay(d)).toBe(jumpThemeOfGenerator(d, 23));
+      expect(jumpThemeOfSim(d, DESERT_VERSION), formatDay(d)).toBe(jumpThemeOfGenerator(d, DESERT_GENERATOR));
       expect(jumpThemeOfGenerator(d, 22), formatDay(d)).toBe(jumpThemeAncien(d));
-      expect(jumpThemeOfGenerator(d, 23), formatDay(d)).toBe(jumpThemeForDay(d));
+      expect(jumpThemeForDay(d), formatDay(d)).toBe(jumpThemeOfGenerator(d, generateurDuJour(d) >= DESERT_GENERATOR ? DESERT_GENERATOR : 23));
     }
   });
 

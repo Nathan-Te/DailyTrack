@@ -59,6 +59,7 @@ import { createPressArt, type PressStats } from "./pressArt";
 import { createStalactiteArt, type StalactiteStats } from "./stalactiteArt";
 import { createLaserArt, type LaserStats } from "./laserArt";
 import type { createCannonArt, CannonStats } from "./course-canons";
+import type { createDesertArt, DesertStats } from "./course-desert";
 import { createBridgeArt, type BridgeStats } from "./bridgeArt";
 import { SLOW_DEBUG, SLOW_MARK, slowMarkQuads, type SlowDebugPath } from "./slowRoute";
 
@@ -81,6 +82,8 @@ export interface PlayerPose {
 export interface SceneOptions {
   /** Lot JC1 : le dessin des canons et des ennemis (`course-canons.ts`), chargé à la demande par `main.ts` seulement pour un niveau qui en a (hors du premier chargement). */
   cannonArt?: typeof createCannonArt;
+  /** Lot JC2 : le dessin des sables mouvants, des tourbillons et des statues, chargé à la demande. */
+  desertArt?: typeof createDesertArt;
   /** `?debug&hitbox` : boîtes de collision et sections dessinées. */
   hitbox?: boolean;
   /** Éclats de la mort (absent avec `?fx=off`). */
@@ -191,6 +194,8 @@ export interface JumpScene {
   readonly lasers: LaserStats | null;
   /** Lot JC1 : les canons, boulets et patrouilleurs à la dernière image (avertissement, éclair, recul, boulets dessinés, ennemis : position, sens, aplatissement, opacité) ; null : le niveau n'en a pas. */
   readonly cannons: CannonStats | null;
+  /** Lot JC2 : les sables, les tourbillons, les statues et les dards à la dernière image ; null : le niveau n'en a pas. */
+  readonly desert: DesertStats | null;
   /** Lot JC1 : un patrouilleur vient d'être écrasé (indice dans `Level.patrollers`) : il s'aplatit puis disparaît jusqu'à la reprise. Aucune secousse de caméra. */
   stompEnemy(index: number): void;
   /** Lot 26 : les ponts à interrupteur à la dernière image (tuiles allumées ou pointillées, jauges, plaques d'interrupteur, opacité) ; null : le niveau n'en a pas. */
@@ -337,8 +342,13 @@ export function createScene(canvasParent: HTMLElement, level: Level, theme: Them
   const crumbleGeo = new PlaneGeometry(0.92, 0.92);
   const crackGeo = new PlaneGeometry(0.08, 0.62);
   const chipGeo = new PlaneGeometry(0.16, 0.16);
+  // Lot JC2 : un friable clair se perdrait dans le ciel d'un thème clair : un cerne derrière lui.
+  const contourGeo = theme.contour === undefined ? null : new PlaneGeometry(1.04, 1.04);
+  const contourMat = theme.contour === undefined ? null : new MeshBasicMaterial({ color: theme.contour });
+  const cerneFriable = contourGeo && contourMat ? () => Object.assign(new Mesh(contourGeo, contourMat), { renderOrder: -1 }) : null;
   const crumbles = level.crumbles.map((cell) => {
     const g = new Group();
+    if (cerneFriable) g.add(cerneFriable());
     g.add(new Mesh(crumbleGeo, crumbleMat));
     const crack1 = new Mesh(crackGeo, crackMat);
     crack1.rotation.z = 0.6;
@@ -405,6 +415,8 @@ export function createScene(canvasParent: HTMLElement, level: Level, theme: Them
   const laserArt = createLaserArt(world, level, { hazard: palette.hazard });
   // ——— Lot JC1 : canons (tube qui se charge, lueur de la bouche), boulets, patrouilleurs ; une peau par thème (`cannonSkins.ts`) ; estompés dans le carnage ———
   const cannonArt = options.cannonArt ? options.cannonArt(world, level, theme.name, !!options.hitbox) : null;
+  // ——— Lot JC2 : sables mouvants, tourbillons, statues et dards ; estompés dans le carnage ———
+  const desertArt = options.desertArt ? options.desertArt(world, level, !!options.hitbox) : null;
   // ——— Lot 26 : ponts à interrupteur (contour pointillé éteint, face lumineuse allumée qui se vide en jauge avant de s'éteindre, plaque qui s'enfonce ; allumés et estompés dans le carnage) ———
   const bridgeArt = createBridgeArt(world, level);
 
@@ -415,8 +427,8 @@ export function createScene(canvasParent: HTMLElement, level: Level, theme: Them
   const finish = new Group();
   const glow = new Mesh(new PlaneGeometry(1, 1), new MeshBasicMaterial({ color: palette.finish, transparent: true, opacity: 0.25 }));
   glow.position.set(fx + 0.5, fy - 0.5, 0.01);
-  const ring = new LineLoop(new BufferGeometry().setFromPoints([new Vector3(fx, fy, 0.02), new Vector3(fx + 1, fy, 0.02), new Vector3(fx + 1, fy - 1, 0.02), new Vector3(fx, fy - 1, 0.02)]), new LineBasicMaterial({ color: palette.finish }));
-  const pole = new Mesh(new PlaneGeometry(0.1, 2.2), new MeshBasicMaterial({ color: palette.player }));
+  const ring = new LineLoop(new BufferGeometry().setFromPoints([new Vector3(fx, fy, 0.02), new Vector3(fx + 1, fy, 0.02), new Vector3(fx + 1, fy - 1, 0.02), new Vector3(fx, fy - 1, 0.02)]), new LineBasicMaterial({ color: theme.contour ?? palette.finish }));
+  const pole = new Mesh(new PlaneGeometry(0.1, 2.2), new MeshBasicMaterial({ color: theme.contour ?? palette.player }));
   pole.position.set(fx + 0.2, fy + 0.1, 0.05);
   const flag = new Group();
   flag.position.set(fx + 0.25, fy + 1.2, 0.06);
@@ -438,12 +450,14 @@ export function createScene(canvasParent: HTMLElement, level: Level, theme: Them
   // Lot 4 : un point se prend en franchissant sa colonne, à n'importe quelle hauteur ; il se dessine donc aussi comme une **porte discrète** :
   // une bande translucide sur toute la hauteur libre de sa colonne, et un trait pointillé sur le seuil (le bord gauche de la colonne, que le
   // centre du personnage doit passer).
-  const cpIdle = new MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.45 });
+  // Lot JC2 : sur un thème clair, les repères blancs ou jaunes (points de passage, mât d'arrivée) passent à la couleur du cerne.
+  const ink = theme.contour;
+  const cpIdle = new MeshBasicMaterial({ color: ink ?? 0xffffff, transparent: true, opacity: 0.45 });
   const cpOn = new MeshBasicMaterial({ color: palette.spring });
-  const cpPole = new MeshBasicMaterial({ color: palette.player, transparent: true, opacity: 0.8 });
-  const doorIdle = new MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.05, depthWrite: false });
+  const cpPole = new MeshBasicMaterial({ color: ink ?? palette.player, transparent: true, opacity: 0.8 });
+  const doorIdle = new MeshBasicMaterial({ color: ink ?? 0xffffff, transparent: true, opacity: 0.05, depthWrite: false });
   const doorOn = new MeshBasicMaterial({ color: palette.spring, transparent: true, opacity: 0.1, depthWrite: false });
-  const doorLine = new LineDashedMaterial({ color: 0xffffff, dashSize: 0.3, gapSize: 0.3, transparent: true, opacity: 0.35 });
+  const doorLine = new LineDashedMaterial({ color: ink ?? 0xffffff, dashSize: 0.3, gapSize: 0.3, transparent: true, opacity: 0.35 });
   const solidAt = (col: number, row: number) => row >= 0 && row < level.height && isSolidTile(level.tiles[row * level.width + col]!);
   const doors: Mesh[] = [];
   const checkpoints = level.checkpoints.map((cell) => {
@@ -679,6 +693,9 @@ export function createScene(canvasParent: HTMLElement, level: Level, theme: Them
     get cannons() {
       return cannonArt ? cannonArt.stats : null;
     },
+    get desert() {
+      return desertArt ? desertArt.stats : null;
+    },
     get bridges() {
       return bridgeArt ? bridgeArt.stats : null;
     },
@@ -782,6 +799,8 @@ export function createScene(canvasParent: HTMLElement, level: Level, theme: Them
       laserArt?.update(prev, state, alpha, fade);
       // Lot JC1 : canons, boulets et patrouilleurs (horloge de la simulation ; estompés dans le carnage).
       cannonArt?.update(prev, state, alpha, fade, clock, animate);
+      // Lot JC2 : sables mouvants, tourbillons, statues et dards (horloge de la simulation ; estompés dans le carnage).
+      desertArt?.update(prev, state, alpha, fade, clock, animate);
       // Lot 26 : ponts à interrupteur (état de la simulation ; allumés et estompés dans le carnage).
       bridgeArt?.update(state, fade, clock, animate);
       // Lot 12 : blocs clignotants et alternés.

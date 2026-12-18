@@ -1,6 +1,6 @@
 import { Rng, daysFromCivil, formatDay, mixSeed } from "@cdj/core";
 import { ATTEMPT_DEAD, ATTEMPT_FINISHED, ATTEMPT_RUNNING, checkpointAttempt, circleHitsBox, initialAttempt, sawReach, stepAttempt, type AttemptState, type Box } from "./attempt";
-import { ALT_KEPT_VERSION, BRIDGE_VERSION, CANNON_VERSION, CHECKPOINT_ZONE_VERSION, PALIER_HEADROOM_ROWS, JUMP_GENERATOR_VERSION, JUMP_SIM_VERSION, LASER_VERSION, JUMP_MIN_HOLD, MIN_HOLD_VERSION, MUSHROOM_VERSION, PLATFORM_VERSION, PRESS_VERSION, RESTART_VERSION, SECTION_CLOCK_VERSION, SINGLE_CLOCK_VERSION, STALACTITE_VERSION, TICK_RATE, UNITS_PER_TILE } from "./constants";
+import { ALT_KEPT_VERSION, BRIDGE_VERSION, CANNON_VERSION, CHECKPOINT_ZONE_VERSION, DESERT_VERSION, PALIER_HEADROOM_ROWS, JUMP_GENERATOR_VERSION, JUMP_SIM_VERSION, LASER_VERSION, JUMP_MIN_HOLD, MIN_HOLD_VERSION, MUSHROOM_VERSION, PLATFORM_VERSION, PRESS_VERSION, RESTART_VERSION, SECTION_CLOCK_VERSION, SINGLE_CLOCK_VERSION, STALACTITE_VERSION, TICK_RATE, UNITS_PER_TILE } from "./constants";
 import { ALT_KEPT_GENERATOR, CANNON_GENERATOR, CHECKPOINT_ZONE_GENERATOR, LAME_GENERATOR, MIN_HOLD_GENERATOR, THEME_BAG_GENERATOR, MEDAILLES_ASSOUPLIES_VERSION, MEDAL_PERCENT, MEDAL_PERCENT_G1, MUSHROOM_GENERATOR, PLATFORM_GENERATOR, PREMIER_JOUR_JUMP, PRESS_GENERATOR, SECTION_CLOCK_GENERATOR, SINGLE_CLOCK_GENERATOR, SLOW_BRONZE_MARGIN, STALACTITE_GENERATOR, LASER_GENERATOR, BRIDGE_GENERATOR, RESTART_GENERATOR, dailyLevelId, jumpMedalFor, jumpMedalsFor, levelNumber, medalsWithSlow, generatorOfSim, type JumpMedal, type JumpMedals } from "./jours";
 import { idiv } from "./idiv";
 import { PRESS_HEIGHT_TILES, TILE_EMPTY, TILE_SOLID, cannonLane, cycleMod, enemyBox, laserBarBox, laserBox, mushroomPad, parseLevel, platformPos, pressBox, sawCenter, sectionPeriod, withSingleClock, type Level } from "./level";
@@ -193,6 +193,8 @@ const maxAttemptsV4 = (simVersion: number): number => (simVersion >= LASER_VERSI
 const DAILY_SALT = 0x6a6f7572;
 /** Lot 32 (g26) : le sel des niveaux de la version 14, choisi par mesure (365 dates : 0 secours, aucun retour de morceau avant 4 jours) — `JUMP_SALT_G26`. */
 const DAILY_SALT_G26 = 0x6a6f759a;
+/** Lot JC2 (g28) : le sel des niveaux de la version 16, choisi par mesure (le sac à six thèmes change la suite des jours ; 365 dates : 0 secours, aucun retour de morceau avant 4 jours). */
+const DAILY_SALT_G28 = 0x6a6f759b;
 
 /**
  * **Course à vide** (lot 6) : le temps passé au sol **sans appui de saut** quand le centre du personnage est au-dessus d'un palier de
@@ -230,6 +232,20 @@ export function restGroup(id: string): number {
  * place que les morceaux absents de la table : usine et glace gardent leurs groupes). Lot 13 : forêt (vent), de même.
  */
 export const THEMED_REST_GROUPS: Readonly<Record<string, number>> = {
+  "desert-arene": 1,
+  "desert-dunes": 6,
+  "desert-galerie": 3,
+  "desert-gue": 3,
+  "desert-idole": 6,
+  "desert-ilots": 1,
+  "desert-nid": 1,
+  "desert-puits": 2,
+  "desert-relais": 1,
+  "desert-sanctuaire": 3,
+  "desert-scorpion": 0,
+  "desert-temple": 0,
+  "desert-tombeau": 2,
+  "desert-tornade": 5,
   "glace-cheminee": 2,
   "glace-corniches": 4,
   "glace-freinage": 6,
@@ -491,7 +507,13 @@ const isHard = (c: Pick<Choice, "id" | "variant" | "exigence">, simVersion: numb
 
 /** Lot 27 : cette variante existe-t-elle pour cette version de la simulation ? (g21 : ni rafale ; avant : pas les variantes à vent continu ajoutées.) */
 const knownTo = (c: Pick<Choice, "id" | "variant">, simVersion: number): boolean =>
-  simVersion >= RESTART_VERSION ? !gustyVariants()[c.id]?.includes(c.variant) : !V11_ONLY_VARIANTS[c.id]?.includes(c.variant);
+  (simVersion >= DESERT_VERSION || !desertModuleIds().has(c.id)) && (simVersion >= RESTART_VERSION ? !gustyVariants()[c.id]?.includes(c.variant) : !V11_ONLY_VARIANTS[c.id]?.includes(c.variant));
+
+/** Lot JC2 : les morceaux du Désert (`theme: desert`) : réservés aux niveaux en version 16 ; les catalogues des versions d'avant ne les connaissent pas (golden au bit près). */
+let desertIds: ReadonlySet<string> | null = null;
+export function desertModuleIds(): ReadonlySet<string> {
+  return (desertIds ??= new Set(MODULES.filter((def) => def.theme === "desert").map((def) => def.id)));
+}
 
 let catalogAll: Choice[][] | null = null;
 let catalog: Choice[][] | null = null;
@@ -506,6 +528,7 @@ let catalogV11: Choice[][] | null = null;
 let catalogV12: Choice[][] | null = null;
 let catalogV13: Choice[][] | null = null;
 let catalogV14: Choice[][] | null = null;
+let catalogV16: Choice[][] | null = null;
 let catalogAllLegacy: Choice[][] | null = null;
 
 /**
@@ -580,6 +603,10 @@ function choices(simVersion = SECTION_CLOCK_VERSION): Choice[][] {
       // Lot 31 (g25) : en plus, jamais une scie mobile qui ne laisse pas 2 tuiles libres entre la lame et la paroi d'une cheminée (`bladeTooTight`).
       // Lot JC1 (g27) : en plus, les morceaux à canons et à patrouilleurs ; les catalogues des versions 13 et 14 (g24 à g26) ne les connaissent pas.
       const kept = (list: Choice[]) => usable(list).filter((c) => !refused.altB[c.id]?.includes(c.variant) && !bladeTooTight()[c.id]?.includes(c.variant));
+      if (simVersion >= DESERT_VERSION) {
+        catalogV16 ??= everything().map(kept).filter((list) => list.length > 0);
+        return catalogV16;
+      }
       if (simVersion >= CANNON_VERSION) {
         catalogV14 ??= everything().map(kept).filter((list) => list.length > 0);
         return catalogV14;
@@ -823,7 +850,7 @@ const per = (part: number, whole: number) => idiv(part * 1000, whole);
 // Les niveaux d'avant la version 10 (g9 à g19) ne connaissent pas ces règles : leurs golden sont inchangés.
 
 /** L'étiquette du morceau qui porte l'élément du lot de chaque thème. */
-export const ELEMENT_TAG: Readonly<Record<JumpThemeName, ModuleTag>> = { usine: "presse", foret: "champignon", glace: "stalactite", neon: "laser", nuit: "pont" };
+export const ELEMENT_TAG: Readonly<Record<JumpThemeName, ModuleTag>> = { usine: "presse", foret: "champignon", glace: "stalactite", neon: "laser", nuit: "pont", desert: "tourbillon" };
 /** Au plus ce nombre de morceaux à élément sur un jour de thème. */
 export const ELEMENT_MAX_PIECES = 2;
 /** Part des jours « à élément » (‰) : 750 = trois jours sur quatre. Choisie par la mesure du lot 26 (60 à 85 % visés). */
@@ -1152,9 +1179,16 @@ export function assemble(picks: readonly { id: string; variant: number }[], opti
         );
         continue;
       }
-      // Lot JC1 : un canon (sa tuile, 4e mot) ou un patrouilleur (sa tuile, 3e mot), identifiant préfixé du morceau, décalés comme les points d'une scie.
-      if (words[0] === "canon" || words[0] === "patrouilleur") {
-        const at = words[0] === "canon" ? 3 : 2;
+      // Lot JC2 : un tourbillon, ses colonnes et ses rangées décalées comme les zones de vent, identifiant préfixé du morceau.
+      if (words[0] === "tourbillon") {
+        const [c0, c1] = words[2]!.split("-").map((v) => Number(v) - built.lead + col);
+        const [r0, r1] = words[3]!.split("-").map((v) => Number(v) + top);
+        annex.push(["tourbillon", `${p.choice.id}/${words[1]}`, `${c0}-${c1}`, `${r0}-${r1}`, ...words.slice(4)].join(" "));
+        continue;
+      }
+      // Lot JC1 : un canon (sa tuile, 4e mot) ou un patrouilleur (sa tuile, 3e mot), identifiant préfixé du morceau, décalés comme les points d'une scie. Lot JC2 : de même statue et scorpion.
+      if (words[0] === "canon" || words[0] === "patrouilleur" || words[0] === "statue" || words[0] === "scorpion") {
+        const at = words[0] === "canon" || words[0] === "statue" ? 3 : 2;
         annex.push(
           words
             .map((w, i) => {
@@ -1545,6 +1579,13 @@ export function respawnProblems(level: Level): string[] {
     for (const cannon of level.cannons) {
       if (boxesOverlapUnits(box, cannonLane(cannon))) out.push(`${name} : le canon ${cannon.id} y tire`);
     }
+    // Lot JC2 : ni la trajectoire d'une statue ni la course d'un tourbillon.
+    for (const statue of level.statues) {
+      if (boxesOverlapUnits(box, statue.lane)) out.push(`${name} : la statue ${statue.id} y crache`);
+    }
+    for (const w of level.whirls) {
+      if (boxesOverlapUnits(box, { x: w.c0 * UNITS_PER_TILE, y: w.r0 * UNITS_PER_TILE, w: (w.c1 - w.c0 + 1) * UNITS_PER_TILE, h: (w.r1 - w.r0 + 1) * UNITS_PER_TILE })) out.push(`${name} : le tourbillon ${w.id} y passe`);
+    }
     for (const enemy of level.patrollers) {
       for (let t = 0; t < enemy.cycle; t++) {
         if (boxesOverlapUnits(box, enemyBox(enemy, t))) {
@@ -1827,7 +1868,7 @@ function proveOnce(picks: readonly { id: string; variant: number }[], id: string
     const v3Time = result.time;
     let ascii: string;
     try {
-      ascii = withSingleClock(asm.ascii, phasesFromEntries(asm.level, result.final.sections), simVersion >= CANNON_VERSION ? CANNON_VERSION : simVersion >= CHECKPOINT_ZONE_VERSION ? CHECKPOINT_ZONE_VERSION : simVersion >= MIN_HOLD_VERSION ? MIN_HOLD_VERSION : simVersion >= ALT_KEPT_VERSION ? ALT_KEPT_VERSION : simVersion >= RESTART_VERSION ? RESTART_VERSION : simVersion >= BRIDGE_VERSION ? BRIDGE_VERSION : simVersion >= LASER_VERSION ? LASER_VERSION : simVersion >= STALACTITE_VERSION ? STALACTITE_VERSION : simVersion >= MUSHROOM_VERSION ? MUSHROOM_VERSION : simVersion >= PRESS_VERSION ? PRESS_VERSION : simVersion >= PLATFORM_VERSION ? PLATFORM_VERSION : SINGLE_CLOCK_VERSION);
+      ascii = withSingleClock(asm.ascii, phasesFromEntries(asm.level, result.final.sections), simVersion >= DESERT_VERSION ? DESERT_VERSION : simVersion >= CANNON_VERSION ? CANNON_VERSION : simVersion >= CHECKPOINT_ZONE_VERSION ? CHECKPOINT_ZONE_VERSION : simVersion >= MIN_HOLD_VERSION ? MIN_HOLD_VERSION : simVersion >= ALT_KEPT_VERSION ? ALT_KEPT_VERSION : simVersion >= RESTART_VERSION ? RESTART_VERSION : simVersion >= BRIDGE_VERSION ? BRIDGE_VERSION : simVersion >= LASER_VERSION ? LASER_VERSION : simVersion >= STALACTITE_VERSION ? STALACTITE_VERSION : simVersion >= MUSHROOM_VERSION ? MUSHROOM_VERSION : simVersion >= PRESS_VERSION ? PRESS_VERSION : simVersion >= PLATFORM_VERSION ? PLATFORM_VERSION : SINGLE_CLOCK_VERSION);
       asm = { ...asm, ascii, level: parseLevel(ascii) };
     } catch (e) {
       return `horloge unique : ${(e as Error).message}`;
@@ -2065,7 +2106,7 @@ export function slowShortcutProblems(asm: Pick<Assembled, "level" | "slow" | "pa
 /**
  * Lot 30 (g24) : les suites de secours de chaque thème, **rechoisies** pour le catalogue re-résolu (`secours:modules`, maintien minimal à 6 pas : 80 niveaux valides sur 80 dates par thème, 79 pour l’usine). Les anciennes (`FALLBACK_BY_THEME`) gardent la référence v12 et celles d'avant, au bit près : plusieurs de leurs morceaux n'ont plus de solution.
  */
-export const FALLBACK_V13: Readonly<Record<JumpThemeName, readonly { id: string; variant: number }[]>> = {
+export const FALLBACK_V13: Readonly<Record<Exclude<JumpThemeName, "desert">, readonly { id: string; variant: number }[]>> = {
   foret: [
     { id: "plafond-pics", variant: 0 },
     { id: "monte-charge", variant: 0 },
@@ -2138,6 +2179,18 @@ export const FALLBACK_V13: Readonly<Record<JumpThemeName, readonly { id: string;
  * de passage » et servent aux références de la version 13). Choisies par `secours:modules` (le niveau valide le plus près du centre sur 40 dates en thème forcé).
  */
 export const FALLBACK_V14: Readonly<Record<JumpThemeName, readonly { id: string; variant: number }[]>> = {
+  desert: [
+    { id: "desert-temple", variant: 2 },
+    { id: "desert-nid", variant: 1 },
+    { id: "va-et-vient", variant: 0 },
+    { id: "tunnel-scies", variant: 1 },
+    { id: "desert-puits", variant: 0 },
+    { id: "corniches", variant: 1 },
+    { id: "tremplin", variant: 0 },
+    { id: "balancier", variant: 4 },
+    { id: "ressort-mur", variant: 3 },
+    { id: "desert-galerie", variant: 3 },
+  ],
   foret: [
     { id: "ressorts-trous", variant: 1 },
     { id: "vent-derive", variant: 2 },
@@ -2204,7 +2257,8 @@ export const FALLBACK_V14: Readonly<Record<JumpThemeName, readonly { id: string;
 
 /** La suite de secours d'un thème (lot 16 : celle du néon a changé pour la v4 ; lot 18 : celle de la nuit aussi ; lot 19 : celle de la forêt). */
 export function fallbackFor(theme: JumpThemeName, simVersion = JUMP_SIM_VERSION): readonly { id: string; variant: number }[] {
-  if (simVersion >= CHECKPOINT_ZONE_VERSION) return FALLBACK_V14[theme];
+  // Lot JC2 : le Désert n'existe que depuis la version 16 : toujours la suite de la dernière table.
+  if (simVersion >= CHECKPOINT_ZONE_VERSION || theme === "desert") return FALLBACK_V14[theme];
   if (simVersion >= MIN_HOLD_VERSION) return FALLBACK_V13[theme];
   return legacyCatalog().fallbackFor(theme, simVersion);
 }
@@ -2245,7 +2299,7 @@ function calculerNiveau(day: number, forced: JumpThemeName | null, simVersion: n
   const hit = cache.get(key);
   if (hit) return hit;
   const id = dailyLevelId(day, theme, simVersion);
-  const seed = mixSeed(day, simVersion >= CHECKPOINT_ZONE_VERSION ? DAILY_SALT_G26 : DAILY_SALT);
+  const seed = mixSeed(day, simVersion >= DESERT_VERSION ? DAILY_SALT_G28 : simVersion >= CHECKPOINT_ZONE_VERSION ? DAILY_SALT_G26 : DAILY_SALT);
   const attempts: DailyAttempt[] = [];
   let best: { built: Built; index: number; score: number } | null = null;
   /** Prouve un tirage composé, l'inscrit dans `attempts` et rend son résultat s'il est valide. */

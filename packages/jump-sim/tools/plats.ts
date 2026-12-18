@@ -1,4 +1,4 @@
-import { PRESS_HEIGHT_TILES, barCourse, cannonLane, laserCourse, TILE_CRUMBLE, TILE_SOLID, UNITS_PER_TILE, circleHitsBox, isSolidTile, isSpikeTile, sawCenter, stalactiteFloorRow, stalactiteZone, type BuiltModule, type Level } from "../src/index";
+import { PRESS_HEIGHT_TILES, barCourse, cannonLane, laserCourse, TILE_CRUMBLE, TILE_QUICKSAND, TILE_SOLID, UNITS_PER_TILE, circleHitsBox, isSolidTile, isSpikeTile, sawCenter, stalactiteFloorRow, stalactiteZone, type BuiltModule, type Level } from "../src/index";
 
 // La **règle des plats** (lot 7), hors de la simulation : dans un morceau, un plat de plus de `FLAT_MAX` tuiles **sans défi** est interdit,
 // sauf si l'élan est le défi lui-même (métadonnée `elan: oui`, `saut-long`) : alors `ELAN_FLAT_MAX` tuiles au plus.
@@ -53,8 +53,8 @@ function dangerMap(level: Level): Uint8Array {
     for (let r = c.r0; r <= c.r1; r++) for (let col = c.c0; col <= c.c1; col++) d[r * W + col] = 1;
   }
   // Lot JC1 : le couloir d'un boulet (de la bouche au premier bloc plein) et tout l'enclos d'un patrouilleur sont un danger.
-  for (const c of level.cannons) {
-    const lane = cannonLane(c);
+  // Lot JC2 : de même la trajectoire des dards d'une statue.
+  for (const lane of [...level.cannons.map(cannonLane), ...level.statues.map((st) => st.lane)]) {
     const c0 = Math.max(0, Math.floor(lane.x / T));
     const c1 = Math.min(W - 1, Math.floor((lane.x + lane.w - 1) / T));
     const r0 = Math.max(0, Math.floor(lane.y / T));
@@ -90,7 +90,8 @@ export function flatsOf(m: BuiltModule): Flat[] {
   const tile = (c: number, r: number) => L.tiles[r * W + c]!;
   const calmFloor = (c: number, r: number) => {
     const t = tile(c, r);
-    if (t !== TILE_SOLID && t !== TILE_CRUMBLE) return false;
+    // Lot JC2 : un sable mouvant est un sol (on y court à plat tant qu'on ne s'arrête pas).
+    if (t !== TILE_SOLID && t !== TILE_CRUMBLE && t !== TILE_QUICKSAND) return false;
     if (tile(c, r - 1) === TILE_SOLID || tile(c, r - 1) === TILE_CRUMBLE || tile(c, r - 1) > TILE_CRUMBLE) return false;
     for (let k = 1; k <= FLAT_CLEARANCE && r - k >= 0; k++) if (danger[(r - k) * W + c]) return false;
     return true;

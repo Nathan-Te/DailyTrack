@@ -3,6 +3,8 @@ import { ENEMY_ALIVE, UNITS_PER_TILE, cannonBallAges, enemyAt, sectionClock, typ
 import type { Art } from "./artKit";
 import { DIRS, ENEMY_TILES, ballCenter, cannonLook, drawnAges, enemyBob, enemyFacing, enemyWalk, maxBalls, squashShape } from "./cannon";
 import { BARREL_TO, CANNON_SKINS, ENEMY_SKINS, buildBallArt, buildBallGlowArt, buildBarrelArt, buildCannonBaseArt, buildEnemyArt, buildGlowArt } from "./cannonSkins";
+import { scorpionTail, type TailLook } from "./desert";
+import { TAIL_BASE, buildCurledTailArt, buildRaisedTailArt, buildScorpionBodyArt, buildStingArt } from "./scorpionArt";
 import type { ThemeName } from "./themes";
 
 // Les canons, les boulets et les patrouilleurs (lot JC1), **affichage seul** : le tube sur son bloc (qui se recule pendant l'avertissement, lance une lueur à la bouche, et rue au tir), les
@@ -45,6 +47,8 @@ export interface CannonStats {
   enemyDir: number[];
   enemyScaleY: number[];
   enemyBob: number[];
+  /** Lot JC2 : la queue de chaque patrouilleur (`null` : ce n'est pas un scorpion). */
+  tails: (TailLook | null)[];
   /** L'opacité dessinée (1 : normale ; 0,35 dans le carnage). */
   opacity: number;
 }
@@ -102,6 +106,7 @@ export function createCannonArt(world: Group, level: Level, theme: ThemeName, hi
     enemyDir: level.patrollers.map(() => 1),
     enemyScaleY: level.patrollers.map(() => 1),
     enemyBob: level.patrollers.map(() => 0),
+    tails: level.patrollers.map((p) => (p.scorpion ? { state: "repos" as const, rise: 0 } : null)),
     opacity: 1,
   };
 
@@ -143,10 +148,28 @@ export function createCannonArt(world: Group, level: Level, theme: ThemeName, hi
   });
 
   // ——— Les patrouilleurs : posés sur le sol de leur tuile, tournés vers leur sens de marche ———
-  const enemies = level.patrollers.map(() => {
+  // Lot JC2 : un scorpion a son corps et deux queues (enroulée, dressée) ; les géométries ne sont faites que s'il y en a un.
+  const scorpion = level.patrollers.some((p) => p.scorpion)
+    ? { body: geometryOf(buildScorpionBodyArt()), curled: geometryOf(buildCurledTailArt()), raised: geometryOf(buildRaisedTailArt()), pale: geometryOf(buildStingArt(false)), armed: geometryOf(buildStingArt(true)) }
+    : null;
+  const tails: ({ curled: Mesh; raised: Group; pale: Mesh; armed: Mesh } | null)[] = [];
+  const enemies = level.patrollers.map((p) => {
     const group = new Group();
     const body = new Group();
-    body.add(new Mesh(enemyGeometry, enemyMat));
+    if (p.scorpion && scorpion) {
+      const curled = new Mesh(scorpion.curled, enemyMat);
+      const raised = new Group();
+      raised.position.set(TAIL_BASE.x, TAIL_BASE.y, 0);
+      const pale = new Mesh(scorpion.pale, enemyMat);
+      const armed = new Mesh(scorpion.armed, enemyMat);
+      raised.add(new Mesh(scorpion.raised, enemyMat), pale, armed);
+      raised.visible = false;
+      body.add(new Mesh(scorpion.body, enemyMat), curled, raised);
+      tails.push({ curled, raised, pale, armed });
+    } else {
+      body.add(new Mesh(enemyGeometry, enemyMat));
+      tails.push(null);
+    }
     group.add(body);
     world.add(group);
     return { group, body };
@@ -262,6 +285,17 @@ export function createCannonArt(world: Group, level: Level, theme: ThemeName, hi
         u.group.scale.x = dir;
         u.body.scale.set(sx, sy * (1 + 0.04 * bob), 1);
         u.body.position.y = 0.025 * bob;
+        const tail = tails[i];
+        if (tail) {
+          const look = scorpionTail(p, phase);
+          tail.curled.visible = look.state === "repos";
+          tail.raised.visible = look.state !== "repos";
+          // Pendant l'annonce la queue grandit d'un tiers à quatre cinquièmes ; en frappe elle atteint le haut de la boîte mortelle.
+          tail.raised.scale.y = look.state === "frappe" ? 1 : 0.35 + 0.45 * look.rise;
+          tail.pale.visible = look.state === "annonce";
+          tail.armed.visible = look.state === "frappe";
+          stats.tails[i] = look;
+        }
         stats.enemyVisible[i] = visible;
         stats.enemyX[i] = x;
         stats.enemyY[i] = y;

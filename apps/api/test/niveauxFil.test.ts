@@ -4,13 +4,17 @@ import { join } from "node:path";
 import { build } from "esbuild";
 import { daysFromCivil } from "@cdj/core";
 import { parisDayStart } from "@cdj/clock";
-import { dailyLevel, declareFrozenGenerators } from "@cdj/jump-sim";
+import { BASCULES_GENERATEUR, calendrierPourLesTests, dailyLevel, declareFrozenGenerators } from "@cdj/jump-sim";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createApi } from "../src/api";
 import { executeurFil } from "../src/jeux/fil";
 import type { Logger } from "../src/log";
 import { type DemandeNiveau, type ExecuteurNiveaux, type ReponseNiveau, DELAI_NIVEAU_MS, calculerNiveau, executeurNiveauxPrincipal } from "../src/niveauxFil";
 import { openTestDb, TEST_DB } from "./helpers";
+
+// Lot JC2 : ici, le vrai calendrier des bascules (`helpers` installe « le code partout ») : le fil de calcul a le sien, les deux doivent voir le même.
+// Les jours de Jump demandés sont donc après la dernière bascule (ceux d'avant viennent de leurs fichiers figés).
+calendrierPourLesTests(BASCULES_GENERATEUR);
 
 // Lot D3 (C9) : le niveau du lendemain est prêt avant minuit, et le calcul du niveau ne bloque plus le fil principal. **Aucun niveau ne change** : le fil de calcul et le fil principal donnent le même niveau, date par date.
 
@@ -51,9 +55,9 @@ describe(`le calcul du niveau dans un fil (${TEST_DB})`, () => {
     const principal = executeurNiveauxPrincipal();
     try {
       const demandes: DemandeNiveau[] = [
-        ...["2026-12-18", "2026-12-19", "2026-12-20", "2026-12-22"].map((d) => ({ jeu: "jump" as const, day: D(d), fige: undefined, generateurs })),
-        ...["2026-10-14", "2026-12-20", "2026-12-01"].map((d) => ({ jeu: "track" as const, day: D(d), variante: 0, theme: null })),
-        { jeu: "track", day: D("2026-12-20"), variante: 2, theme: null },
+        ...["2026-12-22", "2026-12-23", "2026-12-24", "2026-12-26"].map((d) => ({ jeu: "jump" as const, day: D(d), fige: undefined, generateurs })),
+        ...["2026-10-14", "2026-12-24", "2026-12-01"].map((d) => ({ jeu: "track" as const, day: D(d), variante: 0, theme: null })),
+        { jeu: "track", day: D("2026-12-24"), variante: 2, theme: null },
         { jeu: "campagne", coupe: 0, circuit: 0 }, // lot PCG2 : un circuit de la campagne, refait depuis le registre
       ];
       for (const d of demandes) {
@@ -70,7 +74,7 @@ describe(`le calcul du niveau dans un fil (${TEST_DB})`, () => {
   it("le thème de Jump dépend des niveaux figés déclarés : le fil reçoit la déclaration avec la demande (sans elle il calculerait un autre niveau, le smoke de l'image l'a montré)", async () => {
     const fil = executeurFil<DemandeNiveau, ReponseNiveau>(fichier, { delaiMs: DELAI_NIVEAU_MS });
     try {
-      const jour = D("2026-12-19");
+      const jour = D("2026-12-23");
       const avec = (await fil.rejouer({ jeu: "jump", day: jour, fige: undefined, generateurs })) as { info: { id: string; hash: string; theme: string } };
       const sans = (await fil.rejouer({ jeu: "jump", day: jour, fige: undefined, generateurs: {} })) as { info: { id: string; hash: string; theme: string } };
       // Le niveau « du jeu » : calculé ici après la même déclaration que fait le serveur.
@@ -87,7 +91,7 @@ describe(`le calcul du niveau dans un fil (${TEST_DB})`, () => {
   }, 120_000);
 
   it("de bout en bout : un serveur dont le niveau vient du fil rend les mêmes réponses qu'un serveur qui calcule sur place (Track, Jump, portail)", async () => {
-    const jour = D("2026-12-20");
+    const jour = D("2026-12-24");
     const horloge = parisDayStart(jour) + 12 * 3_600_000;
     const fil = executeurFil<DemandeNiveau, ReponseNiveau>(fichier, { delaiMs: DELAI_NIVEAU_MS });
     const dbA = await openTestDb();
@@ -99,7 +103,7 @@ describe(`le calcul du niveau dans un fil (${TEST_DB})`, () => {
         const r = await api.handle(new Request(`http://api.test${chemin}`), { clientKey: "203.0.113.7" });
         return { status: r.status, corps: await r.json() };
       };
-      for (const chemin of ["/api/day/2026-12-20", "/api/jump/day/2026-12-20", "/api/portail/jour"]) {
+      for (const chemin of ["/api/day/2026-12-24", "/api/jump/day/2026-12-24", "/api/portail/jour"]) {
         const a = await lire(A, chemin);
         const b = await lire(B, chemin);
         expect(a.status, chemin).toBe(200);
@@ -122,7 +126,7 @@ describe(`le calcul du niveau dans un fil (${TEST_DB})`, () => {
 });
 
 describe(`le niveau du lendemain, prêt avant minuit (${TEST_DB})`, () => {
-  const jour = D("2026-12-20");
+  const jour = D("2026-12-24");
   const minuit = parisDayStart(jour + 1);
   const quand = { trenteCinq: minuit - 25 * 60_000, quinze: minuit - 15 * 60_000, vingtH: minuit - 4 * 3_600_000 };
 
@@ -157,7 +161,7 @@ describe(`le niveau du lendemain, prêt avant minuit (${TEST_DB})`, () => {
       await en;
       const prets = message(lignes, "niveau du lendemain prêt");
       expect(prets.map((l) => l.fields.jeu).sort()).toEqual(["cdj", "jump"]); // Tower est éteint (absent de la table `jeux`) : rien à préparer
-      expect(prets.every((l) => l.fields.jour === "2026-12-21")).toBe(true);
+      expect(prets.every((l) => l.fields.jour === "2026-12-25")).toBe(true);
       expect(await db.first("SELECT 1 AS ok FROM circuits WHERE day = ?", [jour + 1])).not.toBeNull();
       expect(await db.first("SELECT 1 AS ok FROM jump_levels WHERE day = ?", [jour + 1])).not.toBeNull();
       // Une seconde requête de la demi-heure ne refait rien.
@@ -172,7 +176,7 @@ describe(`le niveau du lendemain, prêt avant minuit (${TEST_DB})`, () => {
       const r = await get(matin, "/api/portail/jour");
       expect(r.status).toBe(200);
       const corps = (await r.json()) as { date: string; jeux: { jeu: string; numero: number | null; theme: string | null }[] };
-      expect(corps.date).toBe("2026-12-21");
+      expect(corps.date).toBe("2026-12-25");
       expect(corps.jeux.every((j) => j.numero !== null && j.theme !== null)).toBe(true);
       expect(message(autre.lignes, "circuit du jour généré")).toHaveLength(0);
       expect(message(autre.lignes, "DailyJump : niveau du jour calculé")).toHaveLength(0);
@@ -196,7 +200,7 @@ describe(`le niveau du lendemain, prêt avant minuit (${TEST_DB})`, () => {
       };
       const A2 = createApi({ db: dbA, now: () => minuit + 2_000, allowCopies: true });
       const B = createApi({ db: dbB, now: () => minuit + 2_000, allowCopies: true });
-      for (const chemin of ["/api/portail/jour", "/api/day/2026-12-21", "/api/jump/day/2026-12-21"]) expect(await lire(A2, chemin), chemin).toEqual(await lire(B, chemin));
+      for (const chemin of ["/api/portail/jour", "/api/day/2026-12-25", "/api/jump/day/2026-12-25"]) expect(await lire(A2, chemin), chemin).toEqual(await lire(B, chemin));
     } finally {
       dbA.close();
       dbB.close();

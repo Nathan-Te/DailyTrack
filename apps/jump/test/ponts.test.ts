@@ -1,3 +1,4 @@
+import "./calendrier";
 import { parseDay } from "@cdj/core";
 import {
   ATTEMPT_RUNNING,

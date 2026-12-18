@@ -67,7 +67,8 @@
         "usine",
         "glace",
         "nuit",
-        "neon"
+        "neon",
+        "desert"
       ],
       "scenes": [
         "menu",
@@ -75,7 +76,8 @@
         "theme:usine",
         "theme:glace",
         "theme:nuit",
-        "theme:neon"
+        "theme:neon",
+        "theme:desert"
       ]
     },
     {

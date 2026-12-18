@@ -160,6 +160,7 @@ const SIGNATURE: Record<JumpThemeName, readonly GameEventKind[]> = {
   glace: ["glaceDebut", "glaceFrein"],
   nuit: ["blocApparait", "blocDisparait"],
   neon: ["bascule"],
+  desert: ["sableSort", "tourbillonEntre", "dardTir", "scorpionDard"],
 };
 const POIDS_SIGNATURE = 4;
 /** Un danger frôlé : à moins de cette distance (tuiles) du centre du personnage. */
@@ -261,16 +262,19 @@ export function resume(notes: readonly PasNote[], debut: number, longueur: numbe
 }
 
 /** Les durées par défaut : 18 s en tout, la couverture 0,7 s ; le reste partagé entre les cinq thèmes (3,5 s, 3,5 s, 3,5 s, 3,4 s, 3,4 s). */
-export const MONTAGE_PAR_DEFAUT = { couverture: { fixe: 0.7, fondu: 0.3 }, transition: 0, durees: [3.5, 3.5, 3.5, 3.4, 3.4] } as const;
+export const MONTAGE_PAR_DEFAUT = { couverture: { fixe: 0.7, fondu: 0.3 }, transition: 0, durees: [3.5, 3.5, 3.5, 3.4, 3.4], durees6: [2.9, 2.9, 2.9, 2.9, 2.9, 2.8] } as const;
 
 /**
- * Le choix automatique : pour chaque thème (dans l'ordre forêt, usine, glace, nuit, néon), le jour passé et la fenêtre de sa rediffusion d'auteur les plus denses.
+ * Le choix automatique : pour chaque thème (dans l'ordre forêt, usine, glace, nuit, néon, désert), le jour passé et la fenêtre de sa rediffusion d'auteur les plus denses.
+ * Lot JC2 : un thème qui n'a encore **aucun** jour passé et figé (le Désert avant sa mise en production) n'est pas monté ; à six passages, chacun est plus court (18 s en tout dans les deux cas).
  * Déterministe : les mêmes fichiers et le même « aujourd'hui » donnent le même montage.
  */
 export function choisirLesPassages(jours: readonly JourFige[]): Montage {
   const passages: Passage[] = [];
-  for (const [i, theme] of JUMP_THEME_NAMES.entries()) {
-    const duree = MONTAGE_PAR_DEFAUT.durees[i] ?? 3.4;
+  const themes = JUMP_THEME_NAMES.filter((theme) => jours.some((j) => j.theme === theme));
+  const durees: readonly number[] = themes.length > MONTAGE_PAR_DEFAUT.durees.length ? MONTAGE_PAR_DEFAUT.durees6 : MONTAGE_PAR_DEFAUT.durees;
+  for (const [i, theme] of themes.entries()) {
+    const duree = durees[i] ?? 3.4;
     const longueur = images(duree) * PAS_PAR_IMAGE;
     let best: { jour: JourFige; debut: number; note: number; notes: PasNote[] } | null = null;
     for (const j of jours) {

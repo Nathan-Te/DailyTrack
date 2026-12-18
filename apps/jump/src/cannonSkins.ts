@@ -12,8 +12,8 @@ import { HAZARD, HAZARD_OUTLINE, type ThemeName } from "./themes";
 //   - **Pièces qui ne se recouvrent pas par transparence** : le dessin est écrit **de l'avant vers l'arrière**, chaque pièce plus loin que celles qui la couvrent (`z` décroissant). Estompé
 //     (carnage), le matériau écrit la profondeur : une pièce couverte n'apparaît pas à travers celle qui la couvre.
 
-export type CannonStyle = "bois" | "fonte" | "givre" | "lune" | "neon";
-export type EnemyStyle = "coccinelle" | "robot" | "givre" | "ombre" | "cube";
+export type CannonStyle = "bois" | "fonte" | "givre" | "lune" | "neon" | "gres";
+export type EnemyStyle = "coccinelle" | "robot" | "givre" | "ombre" | "cube" | "scarabee";
 
 export interface CannonSkin {
   style: CannonStyle;
@@ -53,6 +53,7 @@ export const CANNON_SKINS: Record<ThemeName, CannonSkin> = {
   usine: { style: "fonte", plate: 0x7a8594, plateRim: 0x1e2128, barrel: 0x4a525e, barrelLight: 0xb8c0ca, barrelDark: 0x2a2e36, band: 0xd7dde4, accent: 0xdde3ea, accent2: 0x5c6572, glow: 0xfff6e0, shine: 0xffd0b8 },
   glace: { style: "givre", plate: 0x7fc4e8, plateRim: 0x0b2a40, barrel: 0xa9dcf5, barrelLight: 0xffffff, barrelDark: 0x4f93b8, band: 0xeaf9ff, accent: 0xffffff, accent2: 0xcdeeff, glow: 0xdff8ff, shine: 0xffeef0 },
   nuit: { style: "lune", plate: 0x6a77c8, plateRim: 0x10132a, barrel: 0x9fb0ff, barrelLight: 0xe8ecff, barrelDark: 0x4a5499, band: 0xe8ecff, accent: 0xe8ecff, accent2: 0x9fb0ff, glow: 0xe8ecff, shine: 0xffd8e8 },
+  desert: { style: "gres", plate: 0xc9a472, plateRim: 0x3a2210, barrel: 0x8a6a34, barrelLight: 0xe8c27a, barrelDark: 0x5e3820, band: 0xf0d090, accent: 0x6e4a22, accent2: 0x96704a, glow: 0xfff6e0, shine: 0xffdcc0 },
   neon: { style: "neon", plate: 0x7a55c4, plateRim: 0x14082a, barrel: 0x2a1040, barrelLight: 0x5ff3ff, barrelDark: 0x14082a, band: 0xff6ad5, accent: 0x5ff3ff, accent2: 0xff6ad5, glow: 0x5ff3ff, shine: 0xffb8f0 },
 };
 
@@ -61,6 +62,7 @@ export const ENEMY_SKINS: Record<ThemeName, EnemySkin> = {
   usine: { style: "robot", body: HAZARD, outline: HAZARD_OUTLINE, accent: 0x2f343c, accent2: 0x9aa3ad, eye: 0xf4f8fa, pupil: 0x1a0408, foot: 0x2f343c },
   glace: { style: "givre", body: HAZARD, outline: HAZARD_OUTLINE, accent: 0xdff8ff, accent2: 0x8fd4f0, eye: 0xffffff, pupil: 0x1a0408, foot: 0x8fd4f0 },
   nuit: { style: "ombre", body: HAZARD, outline: HAZARD_OUTLINE, accent: 0xe8ecff, accent2: 0x9fb0ff, eye: 0xe8ecff, pupil: 0x1a0408, foot: HAZARD_OUTLINE },
+  desert: { style: "scarabee", body: HAZARD, outline: HAZARD_OUTLINE, accent: 0xf0d090, accent2: 0x5e3820, eye: 0xfff6e0, pupil: 0x1a0408, foot: 0x2c180c },
   neon: { style: "cube", body: HAZARD, outline: HAZARD_OUTLINE, accent: 0x5ff3ff, accent2: 0xff6ad5, eye: 0x5ff3ff, pupil: 0x14082a, foot: 0x14082a },
 };
 
@@ -84,6 +86,11 @@ type Decor = (a: Art, s: CannonSkin, z: () => number) => void;
 
 /** Les détails de la platine de chaque style : **symétriques** (la platine ne tourne pas avec le tube : un détail « en haut » reste en haut). */
 export const CANNON_STYLES: Record<CannonStyle, Decor> = {
+  gres: (a, s, z) => {
+    // Lot JC2 : une pierre gravée : une frise de petits carrés en haut et en bas, un œil rond de chaque côté.
+    for (const x of [-0.22, -0.08, 0.06, 0.2]) for (const y of [0.25, -0.3]) a.rect(x, y, x + 0.07, y + 0.05, z(), s.accent);
+    for (const x of [-0.27, 0.27]) a.disc(x, 0, 0.04, z(), s.accent2, 8);
+  },
   fonte: (a, s, z) => {
     for (const [x, y] of [[-0.29, 0.29], [0.29, 0.29], [-0.29, -0.29], [0.29, -0.29]] as const) a.disc(x, y, 0.04, z(), s.accent, 8);
   },
@@ -177,6 +184,19 @@ type EnemyDraw = (a: Art, s: EnemySkin, z: () => number) => void;
 const H = ENEMY_TILES;
 
 export const ENEMY_STYLES: Record<EnemyStyle, EnemyDraw> = {
+  scarabee: (a, s, z) => {
+    // Lot JC2 : un scarabée des ruines : une carapace fendue, une bande de sable, des mandibules rondes.
+    for (const x of [0.1, 0.22]) a.disc(x, 0.34, 0.026, z(), s.pupil, 8);
+    for (const x of [0.09, 0.21]) a.disc(x, 0.34, 0.052, z(), s.eye, 8);
+    for (const y of [0.2, 0.3]) a.disc(0.265, y, 0.045, z(), s.outline, 8);
+    a.rect(-0.14, 0.12, -0.122, 0.56, z(), s.outline);
+    a.rect(-0.26, 0.43, 0.02, 0.48, z(), s.accent);
+    for (const x of [-0.2, -0.03, 0.13]) a.rect(x, 0, x + 0.08, 0.08, z(), s.foot);
+    a.disc(-0.035, 0.32, 0.25, z(), s.body, 16);
+    a.disc(0.135, 0.3, 0.15, z(), s.body, 12);
+    a.disc(-0.035, 0.32, 0.28, z(), s.outline, 16);
+    a.disc(0.135, 0.3, 0.18, z(), s.outline, 12);
+  },
   coccinelle: (a, s, z) => {
     a.disc(0.22, 0.34, 0.02, z(), s.pupil, 8);
     a.disc(0.2, 0.35, 0.05, z(), s.eye, 8);

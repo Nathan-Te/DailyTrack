@@ -271,3 +271,6 @@ Build à part (`npm run crazygames -- jump`) : **aucun fichier du jeu n'est modi
 
 ## Canons et ennemis (lot JC1)
 Rendu, annonce, sons, Carnage et `?bac=canons` (`cannon.ts`, `course-canons.ts`). **→ Détail : [docs/jump/canons-et-ennemis-lot-jc1.md](../../docs/jump/canons-et-ennemis-lot-jc1.md)**
+
+## Le Désert (lot JC2)
+Thème, dessin, sons et `?bac=desert`. **→ Détail : [docs/jump/desert-lot-jc2.md](../../docs/jump/desert-lot-jc2.md)**

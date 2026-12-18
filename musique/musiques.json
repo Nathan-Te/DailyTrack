@@ -211,6 +211,20 @@
       "source": "généré par le code : musique/generateur/ (npm run musique:generer)"
     },
     {
+      "id": "jump-desert",
+      "titre": "Caravane",
+      "artiste": "Du Jour (généré par le code)",
+      "fichier": "jump-desert.wav",
+      "jeux": [
+        "jump"
+      ],
+      "scenes": [
+        "theme:desert"
+      ],
+      "licence": "mienne",
+      "source": "généré par le code : musique/generateur/ (npm run musique:generer)"
+    },
+    {
       "id": "tower-menu",
       "titre": "Premier étage",
       "artiste": "Du Jour (généré par le code)",

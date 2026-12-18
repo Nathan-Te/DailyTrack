@@ -1297,12 +1297,12 @@
      "premierJour": "2026-10-16",
      "compte": true,
      "numero": 26,
-     "theme": "usine",
+     "theme": "nuit",
      "seuils": {
-      "author": 32117,
-      "gold": 35175,
-      "silver": 41900,
-      "bronze": 51992
+      "author": 30733,
+      "gold": 32867,
+      "silver": 40100,
+      "bronze": 49758
      }
     },
     {
@@ -1363,12 +1363,12 @@
      "premierJour": "2026-10-16",
      "compte": true,
      "numero": 26,
-     "theme": "usine",
+     "theme": "nuit",
      "seuils": {
-      "author": 32117,
-      "gold": 35175,
-      "silver": 41900,
-      "bronze": 51992
+      "author": 30733,
+      "gold": 32867,
+      "silver": 40100,
+      "bronze": 49758
      },
      "etat": {
       "statut": "pas_joue"
@@ -3507,12 +3507,12 @@
      "premierJour": "2026-10-16",
      "compte": true,
      "numero": 26,
-     "theme": "usine",
+     "theme": "nuit",
      "seuils": {
-      "author": 32117,
-      "gold": 35175,
-      "silver": 41900,
-      "bronze": 51992
+      "author": 30733,
+      "gold": 32867,
+      "silver": 40100,
+      "bronze": 49758
      },
      "etat": {
       "statut": "pas_joue"
@@ -5515,12 +5515,12 @@
      "premierJour": "2026-10-16",
      "compte": true,
      "numero": 23,
-     "theme": "glace",
+     "theme": "neon",
      "seuils": {
-      "author": 31625,
-      "gold": 34008,
-      "silver": 41267,
-      "bronze": 51200
+      "author": 30142,
+      "gold": 33008,
+      "silver": 39325,
+      "bronze": 48792
      },
      "etat": {
       "statut": "pas_joue"

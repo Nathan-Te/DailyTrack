@@ -51,7 +51,7 @@ import {
   MIN_HOLD_VERSION,
   CHECKPOINT_ZONE_VERSION,
   JUMP_SIM_VERSION,
-  cannonModuleIds,
+  cannonModuleIds, desertModuleIds,
   PALIER_HEADROOM_ROWS,
   LASER_VERSION,
   bridgeModuleIds,
@@ -237,8 +237,8 @@ describe("niveau du jour : quotas et budget", () => {
   const levelsV3 = DATES.slice(0, 12).map((d) => dailyLevel(d, null, 3));
   it("repos (référence v3) : chaque morceau d'un groupe au repos est absent ce jour-là ; groupes non vides, de tailles égales à un près ; REST_OPEN groupes ouverts par jour", () => {
     const sizes = new Array<number>(REST_GROUPS).fill(0);
-    // Lot 20 : les morceaux à plateformes (lot JC1 : ni ceux à canons ou à ennemis ; lot 22 : ni ceux à presses ; lot 23 : ni ceux à champignons ; lot 24 : ni ceux à stalactites) ne sont pas dans la référence v3 (ni ses groupes).
-    for (const m of MODULES.filter((d) => !platformModuleIds().has(d.id) && !pressModuleIds().has(d.id) && !mushroomModuleIds().has(d.id) && !stalactiteModuleIds().has(d.id) && !laserModuleIds().has(d.id) && !bridgeModuleIds().has(d.id) && !cannonModuleIds().has(d.id))) sizes[restGroup(m.id)]!++;
+    // Lot 20 : les morceaux à plateformes (lot JC2 : ni ceux du Désert ; lot JC1 : ni ceux à canons ou à ennemis ; lot 22 : ni ceux à presses ; lot 23 : ni ceux à champignons ; lot 24 : ni ceux à stalactites) ne sont pas dans la référence v3 (ni ses groupes).
+    for (const m of MODULES.filter((d) => !platformModuleIds().has(d.id) && !pressModuleIds().has(d.id) && !mushroomModuleIds().has(d.id) && !stalactiteModuleIds().has(d.id) && !laserModuleIds().has(d.id) && !bridgeModuleIds().has(d.id) && !cannonModuleIds().has(d.id) && !desertModuleIds().has(d.id))) sizes[restGroup(m.id)]!++;
     for (const n of sizes) expect(n).toBeGreaterThan(0);
     expect(Math.max(...sizes) - Math.min(...sizes)).toBeLessThanOrEqual(1);
     for (const L of levels) {

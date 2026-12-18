@@ -1,4 +1,4 @@
-import { BALL_SIZE, BALL_SPEED, CANNON_WARN_TICKS, ENEMY_SIZE, ENEMY_SPEED, UNITS_PER_TILE, cycleMod, enemyPos, type Cannon, type CannonDir, type Patroller } from "@cdj/jump-sim";
+import { BALL_SIZE, BALL_SPEED, CANNON_WARN_TICKS, ENEMY_SIZE, ENEMY_SPEED, UNITS_PER_TILE, cycleMod, enemyPos, scorpionStopAge, type Cannon, type CannonDir, type Patroller } from "@cdj/jump-sim";
 
 // Canons, boulets et patrouilleurs (lot JC1), **logique pure** : l'annonce du tir (avertissement, éclair, recul), la position dessinée d'un boulet (interpolée entre deux pas), le sens et
 // la démarche d'un patrouilleur, l'écoute d'un tir (distance). Le dessin (couleurs et formes de chaque thème) est dans `cannonSkins.ts`, les objets Three.js dans `cannonArt.ts` ; la
@@ -99,7 +99,10 @@ export const ENEMY_TILES = ENEMY_SIZE / T;
 export const ENEMY_STEP_TILES = 0.4;
 
 /** Sens de marche d'un patrouilleur à la phase `phase` de sa section : 1 vers la droite, −1 vers la gauche (au demi-tour exact, celui d'où il vient reste vrai un pas : on lit le pas d'avant). */
-export function enemyFacing(p: Pick<Patroller, "c0" | "c1" | "row" | "cycle" | "shift">, phase: number): 1 | -1 {
+export function enemyFacing(p: Pick<Patroller, "c0" | "c1" | "row" | "cycle" | "shift" | "scorpion">, phase: number): 1 | -1 {
+  // Lot JC2 : un scorpion arrêté frappe devant lui : il garde le sens dans lequel il est arrivé.
+  const stopped = scorpionStopAge(p, phase);
+  if (stopped >= 0) return enemyFacing(p, phase - stopped - 1);
   const here = enemyPos(p, phase).x;
   const next = enemyPos(p, phase + 1).x - here;
   if (next !== 0) return next > 0 ? 1 : -1;
@@ -108,8 +111,10 @@ export function enemyFacing(p: Pick<Patroller, "c0" | "c1" | "row" | "cycle" | "
 }
 
 /** Combien de tuiles le patrouilleur a parcouru dans son cycle (le rythme de ses pieds se cale sur la distance, jamais sur le temps : il s'arrête avec le monde). */
-export function enemyWalk(p: Pick<Patroller, "cycle" | "shift">, phase: number): number {
-  return (cycleMod(phase + p.shift, p.cycle) * ENEMY_SPEED) / T;
+export function enemyWalk(p: Pick<Patroller, "c0" | "c1" | "cycle" | "shift" | "scorpion">, phase: number): number {
+  const stopped = scorpionStopAge(p, phase);
+  // Lot JC2 : les pattes d'un scorpion arrêté ne bougent pas (on lit la marche au pas où il s'est arrêté).
+  return (cycleMod(phase - Math.max(0, stopped) + p.shift, p.cycle) * ENEMY_SPEED) / T;
 }
 
 /** Le balancement d'un patrouilleur (0 à 1) : une arche par pas, sur la distance parcourue. */

@@ -61,6 +61,10 @@ export const JUMP = [
     id: "jump-neon", bpm: 150, graine: 6505, tonique: 54, gamme: "min", prog: [0, 5, 2, 6, 0, 5, 3, 4], batterie: "march", basse: "croche",
     arp: { duty: 0.25 }, lead: { duty: 0.25, gain: 0.1 }, echo: 0.45,
   }),
+  piece(chip, "jump", ["theme:desert"], "Caravane", {
+    id: "jump-desert", bpm: 132, graine: 6606, tonique: 50, gamme: "phr", prog: [0, 1, 0, 6, 0, 1, 2, 1], batterie: "march", basse: "bond",
+    arp: { duty: 0.25 }, lead: { duty: 0.5, gain: 0.09 }, echo: 0.5,
+  }),
 ];
 
 // ——— Tower : calme, on empile posément ———

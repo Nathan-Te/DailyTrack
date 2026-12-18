@@ -35,6 +35,7 @@ const fr = {
   "jump.replique.glace": "Ça glisse. Les pics, eux, ne bougent pas.",
   "jump.replique.nuit": "Les plateformes clignotent. Toi, tu ne verras rien venir.",
   "jump.replique.neon": "Une plateforme sur deux. Devine laquelle.",
+  "jump.replique.desert": "Ne traîne pas. Le sable, lui, a tout son temps.",
   // Choix de la langue
   "langue.groupe": "Langue",
   "langue.fr.court": "FR",

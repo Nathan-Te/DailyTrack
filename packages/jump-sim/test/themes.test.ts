@@ -43,7 +43,7 @@ describe("jumpThemeForDay (socle)", () => {
     for (let k = 0; k < 400; k++) expect(jumpThemeAncien(lot9.first + k), `jour ${lot9.first + k}`).toBe(expected[k]); // lot V1 : l'ancienne règle, gardée pour les niveaux figés et les références d'avant la version 12
   });
 
-  it("jamais deux jours de suite le même thème (l'ancienne règle comme le sac de thèmes du lot V1), les cinq thèmes sortent", () => {
+  it("jamais deux jours de suite le même thème (l'ancienne règle comme le sac de thèmes du lot V1), les six thèmes sortent", () => {
     const seen = new Set<string>();
     for (let d = lot9.first; d < lot9.first + 400; d++) {
       expect(jumpThemeAncien(d)).not.toBe(jumpThemeAncien(d + 1));
@@ -53,8 +53,8 @@ describe("jumpThemeForDay (socle)", () => {
     expect([...seen].sort()).toEqual([...JUMP_THEME_NAMES].sort());
   });
 
-  it("les cinq thèmes ont une mécanique : usine (tapis), glace, nuit (clignotants, lot 12), néon (alternés, lot 12) et forêt (courants d'air, lot 13)", () => {
-    expect(THEME_MECHANIC).toEqual({ usine: "tapis", glace: "glace", nuit: "clignotant", neon: "alterne", foret: "vent" });
+  it("les six thèmes ont une mécanique : usine (tapis), glace, nuit (clignotants, lot 12), néon (alternés, lot 12), forêt (courants d'air, lot 13) et désert (sables mouvants, lot JC2)", () => {
+    expect(THEME_MECHANIC).toEqual({ usine: "tapis", glace: "glace", nuit: "clignotant", neon: "alterne", foret: "vent", desert: "sable" });
     expect(JUMP_THEME_NAMES.filter((n) => mechanicOf(n) === null)).toEqual([]);
   });
 });

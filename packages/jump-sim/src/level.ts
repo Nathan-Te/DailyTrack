@@ -20,6 +20,8 @@ import { idiv } from "./idiv";
 //       part** (sol, coyote, saut mural, saut gardé dans le tampon qui part vraiment — pas un ressort, pas un simple appui) inverse les deux
 //       jeux. Au départ de l'essai, **A est solide** ; **franchir un point de passage** remet A solide (jusqu’à la version 13 ; lot 32 : plus depuis la version 14), et la mort ramène l'état du point de
 //       reprise (donc A). Même règle de sortie que les clignotants
+//   `%` **sables mouvants** (lot JC2, Désert) : un bloc plein dont la face du dessus **engloutit** : posé dessus sans avancer, le personnage s'enfonce (`AttemptState.sink`) ; en courant il remonte ;
+//       un saut l'en sort ; au bout de `SINK_TICKS` pas d'enfoncement il s'enlise et meurt (`DEATH_SAND`)
 //   `m` `w` `(` `)` **champignons rebonds** (lot 23, thème forêt) : tuiles **traversables** (ni un bloc, ni un danger) posées contre un bloc plein — `m` sur un
 //       sol (le chapeau regarde vers le haut), `w` sous un plafond (vers le bas), `)` contre un mur à sa gauche (le chapeau regarde vers la droite), `(` contre un mur
 //       à sa droite (vers la gauche) : le renflement du signe est du côté du chapeau. **Au contact** de son chapeau (la moitié de la tuile du côté du chapeau, `mushroomPad`),
@@ -139,11 +141,13 @@ export const TILE_ALT_OFF = 14;
  * y met `TILE_BRIDGE_ON` tant que la tuile est allumée (`settleBridges`).
  */
 export const TILE_BRIDGE_ON = 15;
-export type Tile = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15;
+/** Lot JC2 : les sables mouvants (`%`) : un bloc plein dont la face du dessus engloutit celui qui s'y tient sans avancer (voir `SINK_TICKS`). */
+export const TILE_QUICKSAND = 16;
+export type Tile = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16;
 
 /** Vrai pour une tuile qui arrête le personnage : bloc plein, bloc friable (pas encore tombé), ressort, tapis, glace, bloc clignotant ou alterné présent. */
 export function isSolidTile(t: number): boolean {
-  return (t >= TILE_SOLID && t <= TILE_SPRING) || (t >= TILE_BELT_LEFT && t <= TILE_ICE) || t === TILE_BLINK_ON || t === TILE_ALT_ON || t === TILE_BRIDGE_ON;
+  return (t >= TILE_SOLID && t <= TILE_SPRING) || (t >= TILE_BELT_LEFT && t <= TILE_ICE) || t === TILE_BLINK_ON || t === TILE_ALT_ON || t === TILE_BRIDGE_ON || t === TILE_QUICKSAND;
 }
 
 /** Vrai pour un bloc clignotant ou alterné (présent ou absent). */
@@ -538,6 +542,74 @@ export const ENEMY_BOUNCE_BOOST = 800;
 export const ENEMY_ALIVE = 0;
 export const ENEMY_STOMPED = 1;
 
+/**
+ * Lot JC2 : **sables mouvants**. Posé sur du sable et presque immobile (`|vx|` sous `SINK_STILL_SPEED`, 2,8 tuiles/s), le personnage s'enfonce d'un cran par pas ; en courant il remonte de
+ * `SINK_RECOVER` crans par pas ; dès qu'il quitte le sol (un saut), il est dégagé. Au bout de `SINK_TICKS` crans (1,25 s) il s'enlise et meurt.
+ */
+export const SINK_TICKS = 150;
+export const SINK_STILL_SPEED = 96;
+export const SINK_RECOVER = 2;
+
+/**
+ * Lot JC2 : **tourbillons de sable** : une colonne de vent large de `WHIRL_WIDTH` tuiles qui va et vient entre deux colonnes (triangle, à vitesse constante) et porte vers le haut celui dont le
+ * centre est dedans (force `WHIRL_FORCE` du réglage `windRise`). Au plus `WHIRL_MAX_SPEED` unités par pas (≈ 4,2 tuiles/s : on peut le rattraper en courant), cycle pair de 1 à 10 s.
+ */
+export const WHIRL_WIDTH = 2;
+export const WHIRL_FORCE = 100;
+export const WHIRL_MAX_SPEED = 144;
+export const WHIRL_MIN_CYCLE = 120;
+export const WHIRL_MAX_CYCLE = 1200;
+
+/** Lot JC2 : un tourbillon : il couvre les colonnes `c0` à `c1` (bornes comprises, sa course) et les rangées `r0` à `r1` ; il part du côté gauche à la phase `−shift`. */
+export interface Whirl {
+  id: string;
+  c0: number;
+  c1: number;
+  r0: number;
+  r1: number;
+  cycle: number;
+  shift: number;
+  /** Section dont il suit l'horloge. */
+  section: number;
+}
+
+/**
+ * Lot JC2 : **statues à dards** : un bloc plein qui crache, à chaque cycle, une **salve** de `DART_COUNT` dards espacés de `DART_GAP` pas. Un dard **retombe en cloche** (il monte d'abord :
+ * `DART_LIFT`, puis la gravité `DART_GRAVITY`), avance de `DART_SPEED` par pas et disparaît sur le premier bloc plein (ou au bord de la grille). Boîte mortelle : un carré de `DART_SIZE`.
+ */
+export const DART_COUNT = 3;
+export const DART_GAP = 30;
+export const DART_SPEED = 144;
+export const DART_LIFT = 150;
+export const DART_GRAVITY = 2;
+export const DART_SIZE = 1536;
+/** Le vol d'un dard, en pas : de `DART_MIN_FLIGHT` à `DART_MAX_FLIGHT`. */
+export const DART_MIN_FLIGHT = 40;
+export const DART_MAX_FLIGHT = 600;
+export const STATUE_MIN_CYCLE = 240;
+
+/** Lot JC2 : une statue à dards : sa tuile, son côté (`g` ou `d`), son cycle, son décalage ; `flight` : pas de vol de chaque dard ; `lane` : la boîte qui contient toute sa trajectoire. */
+export interface Statue {
+  id: string;
+  dir: "g" | "d";
+  col: number;
+  row: number;
+  cycle: number;
+  shift: number;
+  flight: number;
+  lane: { x: number; y: number; w: number; h: number };
+  section: number;
+}
+
+/**
+ * Lot JC2 : **le scorpion** : un patrouilleur qui, à chaque bout de sa course, **s'arrête pour frapper** (`SCORPION_STOP` pas au moins : `scorpionCycle`) : les `SCORPION_WARN` premiers, il lève la queue (annonce, encore
+ * écrasable) ; ensuite le dard est dressé : il monte de `SCORPION_STING` au-dessus de lui, tue au contact et **ne s'écrase pas**.
+ */
+export const SCORPION_STOP = 144;
+export const SCORPION_ROUND = 240;
+export const SCORPION_WARN = 48;
+export const SCORPION_STING = 2048;
+
 /** Lot JC1 : un patrouilleur (voir l'en-tête). `col`, `row` : sa tuile de départ ; `c0`, `c1` : les tuiles de sa patrouille (bornes comprises, même rangée) ; `cycle` : période de l'aller-retour. */
 export interface Patroller {
   id: string;
@@ -549,6 +621,8 @@ export interface Patroller {
   cycle: number;
   /** Section dont il suit l'horloge (indice dans `Level.sections`). */
   section: number;
+  /** Lot JC2 : présent (1) pour un scorpion ; son cycle compte alors les deux arrêts. */
+  scorpion?: 1;
 }
 
 /**
@@ -663,6 +737,12 @@ export interface Level {
   cannons: readonly Cannon[];
   /** Lot JC1 : patrouilleurs (ordre du bloc annexe) ; vide sans patrouilleur. Ils ne sont pas dans la grille. */
   patrollers: readonly Patroller[];
+  /** Lot JC2 : tourbillons de sable (ordre du bloc annexe) ; vide sans tourbillon. */
+  whirls: readonly Whirl[];
+  /** Lot JC2 : statues à dards (ordre du bloc annexe) ; vide sans statue. Leur tuile est un bloc plein dans `tiles`. */
+  statues: readonly Statue[];
+  /** Lot JC2 : vrai si la grille a des sables mouvants (l'état de l'essai porte alors `sink`). */
+  sand: boolean;
 }
 
 export class LevelError extends Error {
@@ -675,6 +755,7 @@ export class LevelError extends Error {
 const GRID_CODES: Record<string, number> = {
   "#": TILE_SOLID,
   ".": TILE_EMPTY,
+  "%": TILE_QUICKSAND,
   S: TILE_EMPTY,
   F: TILE_EMPTY,
   C: TILE_EMPTY,
@@ -807,6 +888,8 @@ export function parseLevel(text: string): Level {
   const bridgeLines: { line: number; words: string[] }[] = [];
   const cannonLines: { line: number; words: string[] }[] = [];
   const patrolLines: { line: number; words: string[] }[] = [];
+  const whirlLines: { line: number; words: string[] }[] = [];
+  const statueLines: { line: number; words: string[] }[] = [];
   for (let i = 0; i < annex.length; i++) {
     const raw = annex[i]!.trim();
     if (raw === "" || raw.startsWith("//")) continue;
@@ -845,8 +928,10 @@ export function parseLevel(text: string): Level {
     else if (words[0] === "barre") barLines.push({ line: end + i + 1, words });
     else if (words[0] === "pont") bridgeLines.push({ line: end + i + 1, words });
     else if (words[0] === "canon") cannonLines.push({ line: end + i + 1, words });
-    else if (words[0] === "patrouilleur") patrolLines.push({ line: end + i + 1, words });
-    else throw new LevelError(`${where} : déclaration « ${words[0]} » inconnue (version, maintien, section, scie, clignote, vent, plateforme, presse, stalactite, laser, barre, pont, canon, patrouilleur)`);
+    else if (words[0] === "patrouilleur" || words[0] === "scorpion") patrolLines.push({ line: end + i + 1, words });
+    else if (words[0] === "tourbillon") whirlLines.push({ line: end + i + 1, words });
+    else if (words[0] === "statue") statueLines.push({ line: end + i + 1, words });
+    else throw new LevelError(`${where} : déclaration « ${words[0]} » inconnue (version, maintien, section, scie, clignote, vent, plateforme, presse, stalactite, laser, barre, pont, canon, patrouilleur, scorpion, tourbillon, statue)`);
   }
   if (simVersion < SINGLE_CLOCK_VERSION && sections.some((s) => s.phase !== 0)) throw new LevelError("Une phase de section n'existe qu'en version 4 (une seule horloge)");
   // ——— Lot 12 : les cycles des blocs clignotants, par section ———
@@ -1179,10 +1264,11 @@ export function parseLevel(text: string): Level {
   const patrollers: Patroller[] = [];
   for (const { line, words } of patrolLines) {
     const where = `Annexe, ligne ${line}`;
-    const usage = "« patrouilleur <id> <col,rangée> <décalage> » attendu";
+    const scorpion = words[0] === "scorpion";
+    const usage = `« ${words[0]} <id> <col,rangée> <décalage> » attendu`;
     if (words.length !== 4) throw new LevelError(`${where} : ${usage}`);
     const [, id, at, shiftText] = words as [string, string, string, string];
-    if (patrollers.some((q) => q.id === id)) throw new LevelError(`${where} : patrouilleur « ${id} » déjà déclaré`);
+    if (patrollers.some((q) => q.id === id)) throw new LevelError(`${where} : ennemi « ${id} » déjà déclaré`);
     const m = /^(\d+),(\d+)$/.exec(at);
     if (!m || !/^\d+$/.test(shiftText)) throw new LevelError(`${where} : ${usage}`);
     const col = Number(m[1]);
@@ -1193,15 +1279,90 @@ export function parseLevel(text: string): Level {
     if (typeof range === "string") throw new LevelError(`${where} : ${range}`);
     const n = range.c1 - range.c0 + 1;
     if (n < ENEMY_MIN_TILES || n > ENEMY_MAX_TILES) throw new LevelError(`${where} : une patrouille de ${n} tuiles (de ${ENEMY_MIN_TILES} à ${ENEMY_MAX_TILES})`);
-    const cycle = enemyCycle(n);
+    const cycle = scorpion ? scorpionCycle(n) : enemyCycle(n);
     if (shift >= cycle) throw new LevelError(`${where} : « décalage » vaut de 0 à cycle − 1 (${cycle - 1})`);
     const section = sections.findIndex((q) => range.c0 >= q.c0 && range.c1 <= q.c1);
     if (section < 0) throw new LevelError(`${where} : la patrouille (colonnes ${range.c0}-${range.c1}) n'est pas dans une seule section`);
-    patrollers.push({ id, col, row, c0: range.c0, c1: range.c1, shift, cycle, section });
+    patrollers.push({ id, col, row, c0: range.c0, c1: range.c1, shift, cycle, section, ...(scorpion ? { scorpion: 1 as const } : {}) });
+  }
+  // ——— Lot JC2 : les tourbillons de sable ———
+  const whirls: Whirl[] = [];
+  for (const { line, words } of whirlLines) {
+    const where = `Annexe, ligne ${line}`;
+    const usage = "« tourbillon <id> <col0>-<col1> <rang0>-<rang1> <cycle> <décalage> » attendu";
+    if (words.length !== 6) throw new LevelError(`${where} : ${usage}`);
+    const [, id, colsText, rowsText, cycleText, shiftText] = words as [string, string, string, string, string, string];
+    if (whirls.some((q) => q.id === id)) throw new LevelError(`${where} : tourbillon « ${id} » déjà déclaré`);
+    const cm = /^(\d+)-(\d+)$/.exec(colsText);
+    const rm = /^(\d+)-(\d+)$/.exec(rowsText);
+    if (!cm || !rm || !/^\d+$/.test(cycleText) || !/^\d+$/.test(shiftText)) throw new LevelError(`${where} : ${usage}`);
+    const [c0, c1, r0, r1] = [Number(cm[1]), Number(cm[2]), Number(rm[1]), Number(rm[2])];
+    const cycle = Number(cycleText);
+    const shift = Number(shiftText);
+    if (c1 - c0 + 1 < WHIRL_WIDTH || c1 >= width) throw new LevelError(`${where} : colonnes ${c0}-${c1} : au moins ${WHIRL_WIDTH} colonnes, dans la grille`);
+    if (r0 > r1 || r1 >= height) throw new LevelError(`${where} : rangées ${r0}-${r1} hors de la grille`);
+    if (cycle < WHIRL_MIN_CYCLE || cycle > WHIRL_MAX_CYCLE || cycle % 2 !== 0) throw new LevelError(`${where} : cycle pair de ${WHIRL_MIN_CYCLE} à ${WHIRL_MAX_CYCLE} pas`);
+    if (shift >= cycle) throw new LevelError(`${where} : « décalage » vaut de 0 à cycle − 1 (${cycle - 1})`);
+    if ((c1 - c0 + 1 - WHIRL_WIDTH) * UNITS_PER_TILE > (WHIRL_MAX_SPEED * cycle) / 2) throw new LevelError(`${where} : le tourbillon irait plus vite que ${WHIRL_MAX_SPEED} unités par pas`);
+    const section = sections.findIndex((q) => c0 >= q.c0 && c1 <= q.c1);
+    if (section < 0) throw new LevelError(`${where} : la course du tourbillon (colonnes ${c0}-${c1}) n'est pas dans une seule section`);
+    whirls.push({ id, c0, c1, r0, r1, cycle, shift, section });
+  }
+  // ——— Lot JC2 : les statues à dards ———
+  const statues: Statue[] = [];
+  for (const { line, words } of statueLines) {
+    const where = `Annexe, ligne ${line}`;
+    const usage = "« statue <id> <g|d> <col,rangée> <cycle> <décalage> » attendu";
+    if (words.length !== 6) throw new LevelError(`${where} : ${usage}`);
+    const [, id, dirText, at, cycleText, shiftText] = words as [string, string, string, string, string, string];
+    if (statues.some((q) => q.id === id)) throw new LevelError(`${where} : statue « ${id} » déjà déclarée`);
+    if (dirText !== "g" && dirText !== "d") throw new LevelError(`${where} : sens « ${dirText} » inconnu (g, d)`);
+    const m = /^(\d+),(\d+)$/.exec(at);
+    if (!m || !/^\d+$/.test(cycleText) || !/^\d+$/.test(shiftText)) throw new LevelError(`${where} : ${usage}`);
+    const col = Number(m[1]);
+    const row = Number(m[2]);
+    const cycle = Number(cycleText);
+    const shift = Number(shiftText);
+    if (cycle < STATUE_MIN_CYCLE || cycle > CANNON_MAX_CYCLE) throw new LevelError(`${where} : cycle de ${STATUE_MIN_CYCLE} à ${CANNON_MAX_CYCLE} pas`);
+    if (shift >= cycle) throw new LevelError(`${where} : « décalage » vaut de 0 à cycle − 1 (${cycle - 1})`);
+    if (col >= width || row >= height) throw new LevelError(`${where} : la statue (${col},${row}) sort de la grille`);
+    if (tiles[row * width + col] !== TILE_SOLID) throw new LevelError(`${where} : la statue (${col},${row}) doit être posée sur un bloc plein « # »`);
+    if (statues.some((q) => q.col === col && q.row === row) || cannons.some((q) => q.col === col && q.row === row)) throw new LevelError(`${where} : (${col},${row}) est déjà occupée`);
+    const lob = { dir: dirText, col, row } as const;
+    // Le vol : le premier âge où le dard touche un plein (ou sort de la grille). Rien de changeant dans sa trajectoire.
+    let flight = 0;
+    let x0 = Infinity;
+    let y0 = Infinity;
+    let x1 = -Infinity;
+    let y1 = -Infinity;
+    for (; flight <= DART_MAX_FLIGHT; flight++) {
+      const box = dartBox(lob, flight);
+      let hit = box.y >= height * UNITS_PER_TILE;
+      for (let r = Math.floor(box.y / UNITS_PER_TILE); r <= Math.floor((box.y + box.h - 1) / UNITS_PER_TILE) && !hit; r++) {
+        for (let c = Math.floor(box.x / UNITS_PER_TILE); c <= Math.floor((box.x + box.w - 1) / UNITS_PER_TILE) && !hit; c++) {
+          if (c < 0 || r < 0 || c >= width) hit = true;
+          else if (r >= height) continue;
+          else {
+            const t = tiles[r * width + c]!;
+            if (t === TILE_CRUMBLE || isDynamicTile(t) || bridgeCells.has(r * width + c)) throw new LevelError(`${where} : la trajectoire des dards traverse un bloc qui change (${c},${r})`);
+            hit = isSolidTile(t);
+          }
+        }
+      }
+      if (hit) break;
+      x0 = Math.min(x0, box.x);
+      y0 = Math.min(y0, box.y);
+      x1 = Math.max(x1, box.x + box.w);
+      y1 = Math.max(y1, box.y + box.h);
+    }
+    if (flight < DART_MIN_FLIGHT || flight > DART_MAX_FLIGHT) throw new LevelError(`${where} : les dards volent ${flight} pas (de ${DART_MIN_FLIGHT} à ${DART_MAX_FLIGHT})`);
+    const section = sections.findIndex((q) => col >= q.c0 && col <= q.c1);
+    if (section < 0) throw new LevelError(`${where} : la statue (colonne ${col}) n'est dans aucune section`);
+    statues.push({ id, dir: dirText, col, row, cycle, shift, flight, lane: { x: x0, y: y0, w: x1 - x0, h: y1 - y0 }, section });
   }
   const minHold = holdDeclared >= 0 ? holdDeclared : simVersion >= MIN_HOLD_VERSION ? JUMP_MIN_HOLD : 0;
   const microMax = minHold > 0 ? JUMP_MICRO_MAX : 0;
-  return { simVersion, minHold, microMax, width, height, tiles, start: starts[0]!, finish: finishes[0]!, sections, saws, crumbles, crumbleIndex, checkpoints, blinks, blinkCycles, alts, winds, platforms, presses, mushrooms, stalactites, lasers, laserBars, bridges, cannons, patrollers };
+  return { simVersion, minHold, microMax, width, height, tiles, start: starts[0]!, finish: finishes[0]!, sections, saws, crumbles, crumbleIndex, checkpoints, blinks, blinkCycles, alts, winds, platforms, presses, mushrooms, stalactites, lasers, laserBars, bridges, cannons, patrollers, whirls, statues, sand: tiles.includes(TILE_QUICKSAND) };
 }
 
 /**
@@ -1441,7 +1602,7 @@ export function cannonLane(c: Pick<Cannon, "dir" | "col" | "row" | "reach">): { 
 
 /** Lot JC1 : la tuile (bloc plein, sans changer) qui arrête les patrouilleurs en bas : le sol d'une patrouille. */
 function isPatrolFloor(t: number): boolean {
-  return t === TILE_SOLID || t === TILE_BELT_LEFT || t === TILE_BELT_RIGHT || t === TILE_ICE;
+  return t === TILE_SOLID || t === TILE_BELT_LEFT || t === TILE_BELT_RIGHT || t === TILE_ICE || t === TILE_QUICKSAND;
 }
 
 /**
@@ -1464,19 +1625,51 @@ export function enemyCycle(tiles: number): number {
   return idiv(2 * (tiles * UNITS_PER_TILE - ENEMY_SIZE), ENEMY_SPEED);
 }
 
-/** Lot JC1 : le coin haut-gauche d'un patrouilleur à la phase `phase` de sa section (unités) : triangle entre ses deux extrémités, `ENEMY_SPEED` par pas, retour exact à chaque période. Pure, entière. */
-export function enemyPos(p: Pick<Patroller, "c0" | "c1" | "row" | "cycle" | "shift">, phase: number): Point {
+/** Lot JC2 : le cycle d'un scorpion : sa marche et deux arrêts d'au moins `SCORPION_STOP`, arrondi au multiple de `SCORPION_ROUND` supérieur (il se combine ainsi avec les dards et les tourbillons en une période courte). */
+export function scorpionCycle(tiles: number): number {
+  return idiv(enemyCycle(tiles) + 2 * SCORPION_STOP + SCORPION_ROUND - 1, SCORPION_ROUND) * SCORPION_ROUND;
+}
+
+/** Lot JC2 : la durée (pas) de chacun des deux arrêts d'un scorpion : au moins `SCORPION_STOP`. */
+export function scorpionStop(p: Pick<Patroller, "c0" | "c1" | "cycle">): number {
+  return idiv(p.cycle - enemyCycle(p.c1 - p.c0 + 1), 2);
+}
+
+/** Lot JC2 : depuis combien de pas un scorpion est **arrêté** à la phase `phase` de sa section (−1 : il marche, ou ce n'est pas un scorpion). */
+export function scorpionStopAge(p: Pick<Patroller, "c0" | "c1" | "cycle" | "shift" | "scorpion">, phase: number): number {
+  if (!p.scorpion) return -1;
+  const stop = scorpionStop(p);
+  const half = idiv(p.cycle - 2 * stop, 2);
+  const q = cycleMod(phase + p.shift, p.cycle);
+  if (q >= half && q < half + stop) return q - half;
+  return q >= 2 * half + stop ? q - 2 * half - stop : -1;
+}
+
+/** Lot JC2 : le dard du scorpion est-il dressé (il tue et ne s'écrase pas) ? */
+export function scorpionStinging(p: Pick<Patroller, "c0" | "c1" | "cycle" | "shift" | "scorpion">, phase: number): boolean {
+  return scorpionStopAge(p, phase) >= SCORPION_WARN;
+}
+
+/** Lot JC1 : le coin haut-gauche d'un patrouilleur à la phase `phase` de sa section (unités) : triangle entre ses deux extrémités, `ENEMY_SPEED` par pas, retour exact à chaque période. Pure, entière. Lot JC2 : un scorpion s'arrête à chaque bout. */
+export function enemyPos(p: Pick<Patroller, "c0" | "c1" | "row" | "cycle" | "shift" | "scorpion">, phase: number): Point {
   const T = UNITS_PER_TILE;
   const travel = (p.c1 - p.c0 + 1) * T - ENEMY_SIZE;
-  const s = cycleMod(phase + p.shift, p.cycle) * ENEMY_SPEED;
+  let q = cycleMod(phase + p.shift, p.cycle);
+  if (p.scorpion) {
+    // Le temps de marche : le temps du cycle moins les arrêts déjà passés (arrêté au bout, puis au départ).
+    const stop = scorpionStop(p);
+    const half = idiv(p.cycle - 2 * stop, 2);
+    q = q < half ? q : q < half + stop ? half : q < 2 * half + stop ? q - stop : 0;
+  }
+  const s = q * ENEMY_SPEED;
   const off = s <= travel ? s : 2 * travel - s;
   return { x: p.c0 * T + off, y: (p.row + 1) * T - ENEMY_SIZE };
 }
 
-/** Lot JC1 : la boîte d'un patrouilleur à la phase `phase` (unités) : un carré de `ENEMY_SIZE` posé sur son sol. Elle tue de côté et se laisse écraser par le dessus. */
-export function enemyBox(p: Pick<Patroller, "c0" | "c1" | "row" | "cycle" | "shift">, phase: number): { x: number; y: number; w: number; h: number } {
+/** Lot JC1 : la boîte d'un patrouilleur à la phase `phase` (unités) : un carré de `ENEMY_SIZE` posé sur son sol. Elle tue de côté et se laisse écraser par le dessus. Lot JC2 : le dard dressé d'un scorpion la prolonge de `SCORPION_STING` vers le haut. */
+export function enemyBox(p: Pick<Patroller, "c0" | "c1" | "row" | "cycle" | "shift" | "scorpion">, phase: number): { x: number; y: number; w: number; h: number } {
   const at = enemyPos(p, phase);
-  return { x: at.x, y: at.y, w: ENEMY_SIZE, h: ENEMY_SIZE };
+  return scorpionStinging(p, phase) ? { x: at.x, y: at.y - SCORPION_STING, w: ENEMY_SIZE, h: ENEMY_SIZE + SCORPION_STING } : { x: at.x, y: at.y, w: ENEMY_SIZE, h: ENEMY_SIZE };
 }
 
 /** Lot 15 : plus grand commun diviseur (entiers positifs). */
@@ -1505,6 +1698,8 @@ export function sectionPeriod(level: Level, i: number): number {
   for (const q of level.laserBars) if (q.section === i) cycles.push(q.cycle);
   for (const q of level.cannons) if (q.section === i) cycles.push(q.cycle);
   for (const q of level.patrollers) if (q.section === i) cycles.push(q.cycle);
+  for (const q of level.statues) if (q.section === i) cycles.push(q.cycle);
+  for (const q of level.whirls) if (q.section === i) cycles.push(q.cycle);
   let l = 0;
   for (const c of cycles) {
     l = l === 0 ? c : idiv(l * c, gcd(l, c));
@@ -1537,4 +1732,29 @@ export function withSingleClock(ascii: string, phases: readonly number[], versio
     .filter((line): line is string => line !== null);
   if (k !== phases.length) throw new LevelError("Une phase par section attendue");
   return [...lines.slice(0, cut), "", `version ${version}`, ...annex].join("\n");
+}
+
+/** Lot JC2 : la boîte d'un tourbillon à la phase `phase` de sa section (unités) : il va et vient entre ses colonnes (triangle). Pure, entière. */
+export function whirlBox(w: Pick<Whirl, "c0" | "c1" | "r0" | "r1" | "cycle" | "shift">, phase: number): { x: number; y: number; w: number; h: number } {
+  const T = UNITS_PER_TILE;
+  const travel = (w.c1 - w.c0 + 1 - WHIRL_WIDTH) * T;
+  const half = idiv(w.cycle, 2);
+  const q = cycleMod(phase + w.shift, w.cycle);
+  const off = idiv(travel * (q <= half ? q : w.cycle - q), half);
+  return { x: w.c0 * T + off, y: w.r0 * T, w: WHIRL_WIDTH * T, h: (w.r1 - w.r0 + 1) * T };
+}
+
+/** Lot JC2 : la boîte mortelle d'un dard d'âge `age` (unités) : un carré de `DART_SIZE` qui part à mi-hauteur de la statue et retombe en cloche. */
+export function dartBox(c: Pick<Statue, "dir" | "col" | "row">, age: number): { x: number; y: number; w: number; h: number } {
+  const T = UNITS_PER_TILE;
+  const x0 = c.dir === "d" ? (c.col + 1) * T : c.col * T - DART_SIZE;
+  const y0 = c.row * T + idiv(T - DART_SIZE, 2);
+  return { x: x0 + (c.dir === "d" ? 1 : -1) * DART_SPEED * age, y: y0 - DART_LIFT * age + idiv(DART_GRAVITY * age * (age + 1), 2), w: DART_SIZE, h: DART_SIZE };
+}
+
+/** Lot JC2 : l'âge de **chaque dard en vol** d'une statue à la phase `phase` : les `DART_COUNT` dards de la salve (et ceux d'une salve d'avant encore en l'air). Pure, entière. */
+export function dartAges(c: Pick<Statue, "cycle" | "shift" | "flight">, phase: number): number[] {
+  const out: number[] = [];
+  for (let k = 0; k < DART_COUNT; k++) for (let age = cycleMod(phase + c.shift - k * DART_GAP, c.cycle); age < c.flight; age += c.cycle) out.push(age);
+  return out;
 }
