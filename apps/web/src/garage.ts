@@ -112,6 +112,11 @@ export function monterGarage(host: GarageHost): GarageUi {
   const fiche = el("section", { classe: "garage-fiche etiquette dj-sombre", attrs: { "aria-live": "polite" } });
   scene.append(fiche);
   cadre.racine.append(scene);
+  // Ordinateur (large et haut) : la personnalisation a sa propre plaque, à droite, qui défile seule ; la voiture se montre entre les deux plaques.
+  // Téléphone et tablette étroite : tout reste dans la colonne unique, comme avant.
+  const grandEcran = window.matchMedia("(min-width: 1000px) and (min-height: 561px)");
+  const plaquePerso = el("aside", { classe: "garage__perso etiquette dj-sombre", attrs: { hidden: "" } });
+  cadre.racine.append(plaquePerso);
 
   // --- Rendu ------------------------------------------------------------------------------------------------------------------------------------
   const debloquees = () => voituresDebloquees();
@@ -262,11 +267,16 @@ export function monterGarage(host: GarageHost): GarageUi {
     const choisie = voitureChoisie().id;
     const nouvelles = voituresNouvelles();
     const n = debloquees().size;
+    const large = grandEcran.matches;
+    const personnalisation = perso();
+    plaquePerso.hidden = !large;
+    cadre.racine.classList.toggle("garage--large", large);
+    plaquePerso.replaceChildren(...(large ? [el("div", { classe: "etiquette__corps" }, personnalisation)] : []));
     cadre.corps.replaceChildren(
       el("div", { classe: "etiquette__tete" }, el("h1", { classe: "etiquette__titre", texte: t("garage.titre") }), el("p", { classe: "etiquette__sous-titre", texte: t("garage.sousTitre", { n, total: VOITURES.length }) })),
       ...(horsLigne ? [el("p", { classe: "note note--erreur garage-hors-ligne", texte: t("garage.horsLigne") })] : []),
       el("ul", { classe: "garage-voitures", attrs: { "aria-label": t("garage.voitures") } }, ...VOITURES.map((f) => carte(f, choisie, nouvelles))),
-      perso(),
+      ...(large ? [] : [personnalisation]),
       el("p", { classe: "garage-note", texte: t("garage.equitable") }),
     );
     renderFiche(choisie);
@@ -274,15 +284,18 @@ export function monterGarage(host: GarageHost): GarageUi {
   onLangue(() => {
     if (ouvert) render();
   });
+  grandEcran.addEventListener("change", () => {
+    if (ouvert) render();
+  });
 
   /** Garde le focus sur l'élément équivalent après un redessin (le bouton touché). */
   function redessiner() {
     const actif = document.activeElement as HTMLElement | null;
     // Tous les repères de l'élément (une même pièce peut être dans deux grilles : la couleur, la taille) ; à défaut, son identifiant.
-    const reperes = actif && cadre.corps.contains(actif) ? ["data-voiture", "data-couleur", "data-motif", "data-teinte", "data-champ", "data-piece", "data-cat", "data-emplacement"].map((a) => (actif.hasAttribute(a) ? `[${a}="${actif.getAttribute(a)}"]` : "")).join("") : "";
-    const marque = reperes || (actif?.id && cadre.corps.contains(actif) ? `#${actif.id}` : "");
+    const reperes = actif && cadre.racine.contains(actif) ? ["data-voiture", "data-couleur", "data-motif", "data-teinte", "data-champ", "data-piece", "data-cat", "data-emplacement"].map((a) => (actif.hasAttribute(a) ? `[${a}="${actif.getAttribute(a)}"]` : "")).join("") : "";
+    const marque = reperes || (actif?.id && cadre.racine.contains(actif) ? `#${actif.id}` : "");
     render();
-    if (marque) cadre.corps.querySelector<HTMLElement>(marque)?.focus();
+    if (marque) cadre.racine.querySelector<HTMLElement>(marque)?.focus();
   }
 
   // --- Actions ----------------------------------------------------------------------------------------------------------------------------------
@@ -414,6 +427,10 @@ export function monterGarage(host: GarageHost): GarageUi {
     const barre = cadre.racine.querySelector(".dj-barre-jeu")?.getBoundingClientRect();
     const haut = barre ? barre.bottom : 0;
     const bas = Math.max(haut + 1, fiche.getBoundingClientRect().top); // au-dessus de la fiche
+    if (!plaquePerso.hidden) {
+      const droite = plaquePerso.getBoundingClientRect(); // ordinateur : la voiture entre les deux plaques
+      return { cx: (defile.right + droite.left) / 2, cy: (haut + bas) / 2, l: Math.max(1, droite.left - defile.right), h: bas - haut };
+    }
     if (defile.right < W * 0.75) return { cx: (defile.right + W) / 2, cy: (haut + bas) / 2, l: W - defile.right, h: bas - haut }; // étiquette à gauche
     return { cx: W / 2, cy: (haut + defile.top) / 2, l: W, h: Math.max(1, defile.top - haut) }; // portrait : l'étiquette en bas, la voiture au-dessus
   }

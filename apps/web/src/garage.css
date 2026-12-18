@@ -46,6 +46,60 @@
   }
 }
 
+/* Ordinateur (garage.ts : `garage--large`, ≥ 1000 × 561) : trois zones — les voitures à gauche, la voiture au centre, la personnalisation à droite dans sa plaque, qui défile seule.
+   Le téléphone et la tablette étroite gardent la colonne unique ci-dessous. */
+.garage__perso {
+  display: none;
+}
+.garage--large {
+  --garage-colonne: 340px;
+  grid-template-columns: minmax(0, var(--garage-colonne)) minmax(0, 1fr) minmax(0, var(--garage-perso, 440px));
+}
+.garage--large > .dj-barre-jeu {
+  grid-column: 1 / -1;
+}
+.garage--large .garage__scene {
+  grid-column: 2;
+  align-items: center;
+  padding: 0 0 6px;
+}
+.garage--large .garage__perso {
+  display: block;
+  grid-column: 3;
+  grid-row: 2;
+  min-height: 0;
+  max-height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  pointer-events: auto;
+  align-self: start;
+  scrollbar-width: thin;
+}
+.garage--large .garage__perso[hidden] {
+  display: none;
+}
+.garage--large .garage-voitures {
+  gap: 6px;
+}
+.garage--large .garage-voiture {
+  padding: 4px 6px 6px;
+}
+.garage--large .garage-voiture__nom {
+  font-size: var(--dj-taille-16);
+}
+.garage--large .garage-onglets {
+  flex-wrap: wrap; /* toutes les catégories se voient, sans défilement de côté */
+}
+.garage--large .garage-fiche {
+  width: min(100%, 420px);
+}
+@media (min-width: 1500px) {
+  .garage--large {
+    --garage-colonne: 380px;
+    --garage-perso: 500px;
+  }
+}
+
 /* --- Les voitures ------------------------------------------------------------------------------------------------------------------------------ */
 .garage-voitures {
   display: grid;

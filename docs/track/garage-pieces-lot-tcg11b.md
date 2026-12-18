@@ -69,3 +69,6 @@ Offerts dès la première minute : 14 couleurs et « celle de la voiture », fin
 
 ### Serveur
 Aucune table ni colonne nouvelle : les champs rejoignent le JSON de `garage_choices.pieces` (seuls ceux qui ne sont pas de départ). `piecesAutorisees` refuse toute pièce non gagnée ; une valeur inconnue retombe sur la pièce de départ.
+
+### Garage sur ordinateur (retouche TCG11c)
+À partir de 1000 × 561 px (`garage--large`, `garage.ts`), trois zones : les voitures à gauche, la voiture au centre (`zoneLibre` la cadre entre les deux plaques), la personnalisation dans sa propre plaque à droite (`.garage__perso`, elle défile seule, onglets sur plusieurs lignes). Dessous, téléphone et tablette étroite gardent la colonne unique. Un changement de taille redessine l'écran.
