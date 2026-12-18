@@ -32,7 +32,7 @@ Mesuré (générateur g28) : sur 120 jours dès la bascule, 20 jours de Désert 
 
 ## Le thème
 Plein jour couleur sable (choix de Nathan), grès à briques, dunes, grand soleil, ambiance « vent de sable », musique « Caravane » (générée par le code).
-Sur ce seul thème clair, Jumpy et les repères sont cernés de sombre, et la lisibilité se juge au plein **ou** au cerne (3:1). Deux autres règles changent pour lui seul : les plans du fond sont plus clairs que les tuiles (et non plus sombres), et l'écart du tapis et de la glace avec le ciel se mesure sur leur bande sombre (la limite de 2,4 ne vaut que pour les thèmes sombres). Les contrastes des blocs clignotants et alternés, des lasers et du vent ne jugent que les cinq thèmes sombres : aucun niveau de Désert généré n'en contient (gardé par un test) ; seul l'aperçu développeur `?module=…&theme=desert` peut en rhabiller un sur fond clair.
+Sur ce seul thème clair, les dangers et les repères sont cernés de sombre (et la lisibilité des dangers se juge au plein **ou** au cerne, 3:1) ; Jumpy n'a **pas** de cerne (retiré à la demande de Nathan) : le jaune de départ se détache des sols (≥ 3:1) mais peu du ciel et des dunes, de la couleur du sable. Deux autres règles changent pour lui seul : les plans du fond sont plus clairs que les tuiles (et non plus sombres), et l'écart du tapis et de la glace avec le ciel se mesure sur leur bande sombre (la limite de 2,4 ne vaut que pour les thèmes sombres). Les contrastes des blocs clignotants et alternés, des lasers et du vent ne jugent que les cinq thèmes sombres : aucun niveau de Désert généré n'en contient (gardé par un test) ; seul l'aperçu développeur `?module=…&theme=desert` peut en rhabiller un sur fond clair.
 
 ## Captures
 | Sables | Tourbillon |
@@ -45,6 +45,7 @@ Sur ce seul thème clair, Jumpy et les repères sont cernés de sombre, et la li
 `jump.jsCss` : 411,46 Ko (+7,86 Ko pour ce lot), plafond relevé de 406 à 414 Ko sur décision de Nathan (`docs/plateforme/budgets.md`).
 
 ## À trancher par Nathan
+- **Corps sans cerne** : sur le Désert, menthe, ciel, lilas, rose et les teintes sombres de l'Aurore n'atteignent pas 3:1 sur certains sols (mesuré, 2,3 à 2,95 ; Aurore 1,6 à 1,9) ; le test ne juge plus que le jaune de départ sur ce thème. Redonner un cerne aux corps non jaunes, ou garder ainsi ?
 - **Mise en production** : la production est encore en g26 (étiquette du 05/12). Publiés ensemble, JC1 et JC2 font figer les 18, 19 et 20/12 en g26 (canons à partir du 21) ; publier JC1 seul avant le 18/12 les fait commencer le 18. Après le 20/12, décaler la bascule.
 - **Jours du 18 au 20/12 non figés** (décision de Nathan) : sans mise en production d'ici là, les contrôles qui jouent « aujourd'hui » seront rouges ces trois jours.
 

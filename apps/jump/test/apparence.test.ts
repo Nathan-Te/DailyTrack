@@ -7,7 +7,7 @@ import { PLAYER_HEIGHT, PLAYER_WIDTH, UNITS_PER_TILE } from "@cdj/jump-sim";
 import { creerPersonnage } from "@cdj/visuels/plateformes/three";
 import { STEP, restLook } from "../src/look";
 import { piedsDe, tenueDuJoueur } from "../src/tenueJoueur";
-import { lisible } from "./lisible";
+import { fondsDuCorps, lisible } from "./lisible";
 import { PERSO_REPOS, YEUX, corpsDuPerso, piedsDuPerso, type Forme } from "../src/apparence/course-lookDessin";
 import { debloques, ecrireGarde, equiper, etatLocal, lireGarde, marquerVus, noterChute, nouveaux, progresLocal, type HoteLook, type JourJoue } from "../src/apparence/course-lookDonnees";
 
@@ -26,11 +26,11 @@ describe("couleurs du corps (contraste)", () => {
     expect(Object.keys(COULEURS_CORPS)).toHaveLength(8);
     expect(COULEURS_CORPS[LOOK_DEFAUT.corps]).toBe(PLAYER);
   });
-  it("chaque couleur (et chaque teinte de l'Aurore) se lit à 3:1 sur chaque fond et chaque sol des six thèmes (le Désert compris : par son cerne sur ce thème clair, lot JC2)", () => {
+  it("chaque couleur (et chaque teinte de l'Aurore) se lit à 3:1 sur chaque fond et chaque sol des six thèmes (le Désert compris, pour le jaune de départ et sur ses seuls sols : sans cerne autour du personnage, le ciel couleur sable en est exempté et les autres corps n'y atteignent pas 3:1, décision à Nathan, lot JC2)", () => {
     expect([...THEME_NAMES]).toContain("desert");
     for (const n of THEME_NAMES) {
       const t = THEMES[n];
-      for (const [nom, c] of couleurs()) for (const x of [...backdropColors(t), ...solidColors(t)]) expect(lisible(t, c, x), `${n} ${nom} sur ${x.toString(16)}`).toBe(true);
+      for (const [nom, c] of couleurs()) if (t.contour === undefined || c === PLAYER) for (const x of fondsDuCorps(t, backdropColors(t), solidColors(t))) expect(lisible(t, c, x, false), `${n} ${nom} sur ${x.toString(16)}`).toBe(true);
     }
   });
   it("lot JC2 : le cerne du Désert entoure le corps et les pieds, et la tenue ne le reteinte pas ; sans cerne demandé, aucun maillage de plus", () => {

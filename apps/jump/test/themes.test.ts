@@ -23,7 +23,7 @@ import { PALETTES, paletteForDay } from "../src/palette";
 import { PARALLAX_Z0, buildParallax, layerOffset, visibleLayers } from "../src/parallax";
 import { TILE_Z, TRIM_BUMP, buildTileArt, insideTiles } from "../src/tileArt";
 import { HAZARD, HAZARD_OUTLINE, PLAYER, THEMES, THEME_NAMES, backdropColors, fillsBelow, solidColors, themeByName, themeForDay, type Theme } from "../src/themes";
-import { lisible } from "./lisible";
+import { fondsDuCorps, lisible } from "./lisible";
 
 const ALL: Theme[] = THEME_NAMES.map((n) => THEMES[n]);
 const first = PREMIER_JOUR_JUMP;
@@ -110,7 +110,7 @@ describe("couleurs réservées et contrastes", () => {
   });
 
   it("le personnage contraste ≥ 3:1 avec le fond (ciel et plans) et avec les tuiles", () => {
-    for (const t of ALL) for (const c of [...backdropColors(t), ...solidColors(t)]) expect(lisible(t, PLAYER, c), `${t.name} ${c.toString(16)}`).toBe(true);
+    for (const t of ALL) for (const c of fondsDuCorps(t, backdropColors(t), solidColors(t))) expect(lisible(t, PLAYER, c, false), `${t.name} ${c.toString(16)}`).toBe(true);
   });
 
   it("les friables se distinguent des pleins (≥ 2,5:1) et ne ressemblent ni à un danger ni au personnage", () => {

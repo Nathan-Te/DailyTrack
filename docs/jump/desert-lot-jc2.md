@@ -53,7 +53,7 @@ Quatorze, dans l'ordre de `?bac=desert` (`BAC_DESERT`), avec l'exigence mesurée
 - Le thème (plein jour couleur sable, grès à briques et coulures de sable, grand soleil, dunes, ambiance « vent de sable ») est dans `packages/visuels`. Musique : « Caravane » (`jump-desert`, boucle générée par `musique/generateur/`).
 
 ## Thème clair (choix de Nathan)
-- Le Désert est le seul thème clair : `Theme.contour` (la couleur du cerne des dangers). Présent, le jeu cerne Jumpy (`creerPersonnage`, option `contour`) et les friables, passe en encre les points de passage et l'arrivée, fonce les fantômes, le vent et la lueur des statues.
+- Le Désert est le seul thème clair : `Theme.contour` (la couleur du cerne des dangers). Présent, le jeu cerne les friables (Jumpy n'est plus cerné : `scene.ts` ne passe plus `contour` à `creerPersonnage`), passe en encre les points de passage et l'arrivée, fonce les fantômes, le vent et la lueur des statues.
 - Lisibilité (`apps/jump/test/lisible.ts`) : le plein atteint 3:1 sur chaque fond, **ou** son cerne l'atteint et le plein se détache à 3:1 du cerne. Les plans du fond sont plus clairs que les tuiles (au même écart qu'ailleurs, à l'envers), et les bandes sombres (tapis, glace) peuvent trancher avec le ciel. Les cinq autres thèmes gardent leurs règles à l'identique.
 - Un fond de luminance entre ≈ 0,05 et ≈ 0,11 ne convient à aucune des deux règles : les tuiles du Désert restent au-dessus.
 - Le rouge reste aux dangers, l'annonce est neutre, aucune secousse de caméra, dans un carnage les sons des dangers du héros sont deux fois plus bas. Les morts `dard`, `scorpion` et `sable` comptent dans le Carnage.
