@@ -371,6 +371,11 @@ export function feelEvent(e: GameEvent, pool: Particles, colors: FeelColors, lev
       pool.emit({ x, y, count: e.boost ? 14 : 9, angle: UP, spread: 1.2, vmin: 3, vmax: e.boost ? 8 : 6, life: 0.45, size: 0.11, gravity: -10, drag: 2, colors: colors.spark, jitter: 0.4 });
       pool.emit({ ...dust, x, y, count: 6, angle: UP, spread: 1.5, vmin: 1, vmax: 3.5, life: 0.4, size: 0.16, gravity: 2, drag: 4, jitter: 0.4 });
       break;
+    case "etoile":
+      // Lot JCG9 : l'éclat de l'étoile : une gerbe d'étincelles claires (le blanc et le jaune clair), sans secousse de caméra ni vibration (la secousse est réservée à la mort).
+      if (e.source !== "jeu") break;
+      pool.emit({ x, y, count: 14, angle: UP, spread: Math.PI, vmin: 2, vmax: 6, life: 0.5, size: 0.1, gravity: -8, drag: 2.5, colors: colors.spark, jitter: 0.5 });
+      break;
     case "arrivee":
       pool.emit({ x, y: y + 1, count: 46, angle: UP, spread: 1.1, vmin: 6, vmax: 14, life: 1.7, size: 0.2, gravity: -16, drag: 1.6, colors: colors.confetti, jitter: 0.6 });
       break;

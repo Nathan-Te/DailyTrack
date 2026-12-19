@@ -217,6 +217,38 @@ const FORMES = {
     c.fillRect(-s * 0.27, -s * 0.2, s * 0.14, s * 0.22);
     c.fillRect(s * 0.13, -s * 0.2, s * 0.14, s * 0.22);
   },
+  // Lot JCG9 : un scarabée (corps turquoise cerné d'encre, ailes dorées) et une bandelette de momie (cernée d'encre : lisible sur le sable).
+  scarabee: (c: CanvasRenderingContext2D, p: Particule) => {
+    const s = p.s;
+    c.fillStyle = p.c;
+    c.strokeStyle = ENCRE;
+    c.lineWidth = Math.max(1, s * 0.1);
+    c.beginPath();
+    c.ellipse(0, 0, s * 0.5, s * 0.36, 0, 0, TAU);
+    c.fill();
+    c.stroke();
+    c.strokeStyle = "#e5a812";
+    c.beginPath();
+    c.moveTo(0, -s * 0.34);
+    c.lineTo(0, s * 0.34);
+    c.stroke();
+    c.strokeStyle = ENCRE;
+    c.beginPath();
+    for (const d of [-1, 0, 1]) {
+      c.moveTo(-s * 0.2, d * s * 0.2);
+      c.lineTo(-s * 0.55, d * s * 0.36);
+      c.moveTo(s * 0.2, d * s * 0.2);
+      c.lineTo(s * 0.55, d * s * 0.36);
+    }
+    c.stroke();
+  },
+  bande: (c: CanvasRenderingContext2D, p: Particule) => {
+    c.fillStyle = p.c;
+    c.strokeStyle = ENCRE;
+    c.lineWidth = Math.max(1, p.s * 0.08);
+    c.fillRect(-p.s * 0.8, -p.s * 0.18, p.s * 1.6, p.s * 0.36);
+    c.strokeRect(-p.s * 0.8, -p.s * 0.18, p.s * 1.6, p.s * 0.36);
+  },
   trait: (c: CanvasRenderingContext2D, p: Particule) => {
     c.strokeStyle = p.c;
     c.lineWidth = Math.max(1.5, p.s * 0.4);
@@ -258,6 +290,16 @@ export const TRAINEES: Record<string, Trainee> = {
     if (ev !== "air" || fx.r() > 0.34) return;
     fx.add({ x: x + alea(fx, -8, 8) * k, y: y + alea(fx, -4, 8) * k, vx: alea(fx, -20, 6) * k, vy: alea(fx, 8, 26) * k, max: 0.75, s: alea(fx, 4, 7) * k, c: "#eaf6ff", f: "flocon", vr: alea(fx, -3, 3), a: 0.9 });
   },
+  // Lot JCG9 : une pluie de petites étoiles (24 étoiles) ; un mirage de chaleur et de sable (niveau 42).
+  scintille: (fx, ev, x, y, k) => {
+    if (ev !== "air" || fx.r() > 0.45) return;
+    fx.add({ x: x + alea(fx, -6, 6) * k, y: y + alea(fx, -2, 8) * k, vx: alea(fx, -18, 6) * k, vy: alea(fx, 6, 26) * k, max: 0.6, s: alea(fx, 3, 5.4) * k, c: fx.r() < 0.5 ? "#fff6c8" : "#ffe98a", f: "etoile", vr: alea(fx, -4, 4), a: 0.95 });
+  },
+  mirage: (fx, ev, x, y, k) => {
+    if (ev === "air" && fx.r() > 0.5) return;
+    const n = ev === "air" ? 1 : 4;
+    for (let i = 0; i < n; i++) fx.add({ x: x + alea(fx, -8, 6) * k, y: y + alea(fx, -2, 8) * k, vx: alea(fx, -34, -10) * k, vy: alea(fx, -10, 6) * k, drag: 1.4, max: 0.6, s: alea(fx, 5, 8) * k, c: i % 2 ? "#ffcf8a" : "#e8a85e", f: i % 2 ? "nuage" : "carre", a: 0.5 });
+  },
   prisme: (fx, ev, x, y, k) => {
     if (ev !== "air") return;
     fx.i++;
@@ -290,6 +332,14 @@ export const MORTS: Record<string, Effet> = {
   fantome: (fx, x, y, k) => {
     fx.add({ x, y, vy: -46 * k, drag: 0.4, max: 1, s: 22 * k, c: "#ffffff", f: "fantome", a: 0.9 });
   },
+  // Lot JCG9 : une comète qui file vers le haut avec sa queue (96 étoiles) ; la momie se défait en bandelettes (niveau 47).
+  comete: (fx, x, y, k) => {
+    fx.add({ x, y, vy: -150 * k, drag: 0.6, max: 0.8, s: 9 * k, c: "#fff6c8", f: "etoile", vr: 4 });
+    for (let i = 0; i < 12; i++) fx.add({ x: x + alea(fx, -4, 4) * k, y: y + i * 3 * k, vy: -alea(fx, 60, 120) * k, drag: 1.2, t: -i * 0.012, max: 0.55, s: alea(fx, 3, 5.5) * k, c: i % 2 ? "#8ff1ff" : "#c3a0ff", f: "rond", a: 0.85 });
+  },
+  momie: (fx, x, y, k) => {
+    for (let i = 0; i < 9; i++) fx.add({ x: x + alea(fx, -5, 5) * k, y: y + alea(fx, -5, 5) * k, vx: alea(fx, -70, 70) * k, vy: -alea(fx, 30, 110) * k, ay: 260 * k, max: 0.85, s: alea(fx, 8, 13) * k, c: i % 3 ? "#efe3c0" : "#d9c796", f: "bande", vr: alea(fx, -6, 6), r: alea(fx, 0, 6) });
+  },
 };
 
 /** Les effets d'arrivée. */
@@ -310,6 +360,21 @@ export const ARRIVEES: Record<string, Effet> = {
   },
   fleurs: (fx, x, y, k) => {
     for (let i = 0; i < 14; i++) fx.add({ x: x + alea(fx, -8, 8) * k, y, vx: alea(fx, -85, 85) * k, vy: -alea(fx, 70, 160) * k, ay: 210 * k, max: alea(fx, 1, 1.4), s: alea(fx, 8, 12) * k, c: ["#ff8ec8", "#f1ece0", "#c3a0ff"][(fx.r() * 3) | 0]!, f: "fleur", vr: alea(fx, -3, 3) });
+  },
+  // Lot JCG9 : une constellation d'étoiles qui montent en arc (72 étoiles) ; des scarabées qui s'échappent au ras du sol (niveau 45).
+  constellation: (fx, x, y, k) => {
+    for (let i = 0; i < 7; i++) {
+      const a = Math.PI * (1.08 + (i * 0.84) / 6);
+      const v = alea(fx, 70, 105) * k;
+      fx.add({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, drag: 2.4, max: 1, s: alea(fx, 5, 8.5) * k, c: i % 2 ? "#fff6c8" : "#8ff1ff", f: "etoile", vr: alea(fx, -2, 2), t: -i * 0.04 });
+    }
+    fx.add({ x, y, s: 64 * k, max: 0.6, c: "#c3a0ff", f: "anneau" });
+  },
+  scarabees: (fx, x, y, k) => {
+    for (let i = 0; i < 8; i++) {
+      const d = i % 2 ? 1 : -1;
+      fx.add({ x: x + d * alea(fx, 0, 6) * k, y: y + 10 * k + alea(fx, -3, 3) * k, vx: d * alea(fx, 40, 95) * k, vy: -alea(fx, 0, 14) * k, ay: 0, max: alea(fx, 0.9, 1.3), s: alea(fx, 8, 11) * k, c: i % 3 ? "#2fa7a0" : "#3fd0c8", f: "scarabee", r: d > 0 ? 0 : Math.PI, t: -i * 0.03 });
+    }
   },
   feux: (fx, x, y, k) => {
     [-70, 0, 70].forEach((dx, j) =>
@@ -366,7 +431,7 @@ export function figerEffet(c: CanvasRenderingContext2D, cat: "trainee" | "mort" 
     for (let i = 0; i < 14; i++) fx.step(1 / 60);
     fx.draw(c);
   } else {
-    (ARRIVEES[id] ?? ARRIVEES.eclat!)(fx, 48, id === "feux" ? 64 : 52, k, jaune);
+    (ARRIVEES[id] ?? ARRIVEES.eclat!)(fx, 48, id === "feux" ? 64 : id === "scarabees" ? 42 : 52, k, jaune);
     for (let i = 0; i < (id === "feux" ? 40 : 28); i++) fx.step(1 / 60);
     fx.draw(c);
     jumpy(48, 66, 0.8);

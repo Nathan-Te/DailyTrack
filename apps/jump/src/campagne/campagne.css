@@ -5,6 +5,7 @@
 
 .campagne-titre[hidden],
 .campagne-cibles[hidden],
+.campagne-etoiles[hidden],
 .campagne-arrivee[hidden] {
   display: none;
 }
@@ -73,6 +74,43 @@
 }
 .campagne-cible--gagnee::before {
   background: transparent;
+}
+
+/* Lot JCG9 — le compteur d'étoiles de la partie (en haut à gauche, face aux cibles) : trois places qui passent de « ☆ » à « ★ » (or cerné d'encre) quand l'étoile est prise ; une brève pulsation, coupée par le mouvement réduit. */
+.campagne-etoiles {
+  position: fixed;
+  z-index: var(--z-hud);
+  left: max(12px, env(safe-area-inset-left));
+  top: calc(max(8px, env(safe-area-inset-top)) + 38px);
+  display: flex;
+  gap: 4px;
+  padding: 2px 8px;
+  font-size: var(--dj-taille-24);
+  line-height: 1.1;
+  pointer-events: none;
+}
+.campagne-etoiles__etoile {
+  display: inline-block;
+  color: var(--dj-encre);
+}
+.campagne-etoiles__etoile[data-prise="1"] {
+  color: var(--dj-or);
+  paint-order: stroke fill;
+  -webkit-text-stroke: 3px var(--dj-encre);
+}
+.campagne-etoiles__etoile--vient {
+  animation: campagne-etoile-vient 0.4s ease-out both;
+}
+@keyframes campagne-etoile-vient {
+  0% {
+    transform: scale(0.5);
+  }
+  55% {
+    transform: scale(1.5);
+  }
+  100% {
+    transform: scale(1);
+  }
 }
 
 /* « Dépassé ! » : un grand mot au centre, qui monte et s'efface (une seconde et demie). */
@@ -205,6 +243,96 @@
   gap: 8px;
   margin-top: 6px;
 }
+/* Lot JCG9 — les trois étoiles de l'arrivée : vides « ☆ » (encre), acquises « ★ » (or cerné d'encre) ; une étoile nouvelle tombe d'en haut, rebondit, et lance un anneau à l'impact. */
+.campagne-arrivee__etoiles-bloc {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+.campagne-arrivee__etoiles {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  font-size: var(--dj-taille-38);
+  line-height: 1.1;
+}
+.campagne-arrivee__etoile {
+  position: relative;
+  display: inline-block;
+  color: var(--dj-encre);
+}
+.campagne-arrivee__etoile--acquise,
+.campagne-arrivee__etoile--nouvelle {
+  color: var(--dj-or);
+  paint-order: stroke fill;
+  -webkit-text-stroke: 4px var(--dj-encre);
+}
+.campagne-arrivee__etoile--tombe {
+  animation: campagne-etoile-tombe 0.52s cubic-bezier(0.3, 0, 0.6, 1) both;
+}
+@keyframes campagne-etoile-tombe {
+  0% {
+    opacity: 0;
+    transform: translateY(-140px) scale(1.7) rotate(-30deg);
+  }
+  15% {
+    opacity: 1;
+  }
+  72% {
+    opacity: 1;
+    transform: translateY(0) scale(1) rotate(0);
+  }
+  86% {
+    transform: translateY(-9px) scale(1.12);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+.campagne-arrivee__etoile--eclat::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 1em;
+  height: 1em;
+  margin: -0.5em 0 0 -0.5em;
+  border: 3px solid var(--dj-or);
+  border-radius: 50%;
+  pointer-events: none;
+  animation: campagne-etoile-eclat 0.45s ease-out both;
+}
+@keyframes campagne-etoile-eclat {
+  0% {
+    opacity: 0.9;
+    transform: scale(0.4);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(2.2);
+  }
+}
+.campagne-arrivee__etoiles-compte {
+  margin: 0;
+  font-size: var(--dj-taille-16);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.campagne-arrivee__nouvelle-etoile {
+  font-family: var(--jump-police);
+  text-transform: uppercase;
+}
+@media (prefers-reduced-motion: reduce) {
+  .campagne-etoiles__etoile--vient,
+  .campagne-arrivee__etoile--tombe {
+    animation: none;
+  }
+  .campagne-arrivee__etoile--eclat::after {
+    display: none;
+  }
+}
 @media (max-height: 480px) {
   .campagne-arrivee__carte {
     gap: 4px;
@@ -228,6 +356,6 @@
 }
 
 /* L'arrivée couvre la partie : les plaques et les boutons tactiles se taisent derrière elle. */
-body:has(#campagne-arrivee:not([hidden])) :is(#hud-gauche, #tbuttons, #toast, #astuces, #campagne-cibles, #campagne-titre, #campagne-depasse) {
+body:has(#campagne-arrivee:not([hidden])) :is(#hud-gauche, #tbuttons, #toast, #astuces, #campagne-cibles, #campagne-etoiles, #campagne-titre, #campagne-depasse) {
   visibility: hidden;
 }

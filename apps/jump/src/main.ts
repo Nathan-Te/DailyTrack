@@ -1180,8 +1180,11 @@ try {
   const cannonArt = level.cannons.length > 0 || level.patrollers.length > 0 ? (await import("./course-canons")).createCannonArt : undefined;
   // Lot JC2 : de même pour les sables mouvants, les tourbillons et les statues.
   const desertArt = level.sand || level.whirls.length > 0 || level.statues.length > 0 ? (await import("./course-desert")).createDesertArt : undefined;
-  scene = createScene(document.body, level, theme, { hitbox: options.hitbox, burst, pieces, levelId, detail: sceneDetail(levels), slowRoutes, slowDebug, cannonArt, desertArt });
+  // Lot JCG9 : de même pour les étoiles de campagne (un niveau de campagne en version 17 en a trois).
+  const starArt = level.stars.length > 0 ? (await import("./course-etoiles")).createStarArt : undefined;
+  scene = createScene(document.body, level, theme, { hitbox: options.hitbox, burst, pieces, levelId, detail: sceneDetail(levels), slowRoutes, slowDebug, cannonArt, desertArt, starArt });
   scene.animate = levels.animate;
+  scene.showStars = !watching; // lot JCG9 : une lecture (`?watch`) ne montre pas les étoiles
   scene.windParticles = levels.particles;
 } catch {
   scene = null;
@@ -1355,6 +1358,8 @@ const campagneCtl = campagneMod && campagneNiveau && options.campagne
       actif: () => gameReady && !menuOpen && !panelOpen && !homeOpen() && !watching && !carnage,
       serveur: serveurNiveaux(),
       objetsGagnes: (zone) => deblocageDuLook((c) => zone.replaceChildren(c)),
+      animer: () => levels.animate, // lot JCG9 : « Réduire les effets » : les étoiles de l'arrivée s'allument sans tomber
+      sonEtoile: (rang) => audio.handle([{ kind: "etoile", index: rang - 1, count: rang, tick: eventTick, source: "jeu", x: 0, y: 0 }]), // lot JCG9 : le carillon qui monte, par Web Audio comme tous les sons
     })
   : null;
 if (campagneCtl) ghostChoice = campagneCtl.voulus ? "mien" : "aucun"; // le choix des fantômes des médailles est celui de la campagne (gardé avec sa progression), pas `jump:fantome`
@@ -1826,6 +1831,10 @@ function dispatch(events: readonly GameEvent[]): void {
     }
     // Lot 23 : un champignon rebondit : il s'écrase (les autres vies du carnage ne passent pas ici : seuls la mort et l'arrivée de ces vies sont gardées).
     if (e.kind === "champignon" && e.source !== "vie") scene?.bounceMushroom(e.index, e.boost);
+    // Lot JCG9 : une étoile de campagne est ramassée (seulement dans la partie : ni lecture, ni héros, ni autre vie) : l'anneau et les éclats partent à son centre ; aucune secousse de caméra.
+    if (e.kind === "etoile" && e.source === "jeu" && !watching) {
+      scene?.collectStar(e.index);
+    }
     // Lot JC1 : un patrouilleur est écrasé : il s'aplatit puis disparaît jusqu'à la reprise (les autres vies du carnage ne passent pas ici).
     if (e.kind === "ennemiEcrase" && e.source !== "vie") scene?.stompEnemy(e.index);
     // Lot 12 : un éclat bref sur les blocs alternés à chaque bascule (le rendu ne le joue pas sans mouvement).
@@ -1947,7 +1956,7 @@ function onEvent(e: SessionEvent): void {
 /** Lot JCG6 : l'arrivée d'un niveau de campagne. Lot PJ1 : la partie finie (sa rediffusion) part au classement du niveau quand il y a un serveur ; une partie aux réglages modifiés n'est jamais enregistrée, donc jamais envoyée. */
 function arriveeCampagne(ctl: NonNullable<typeof campagneCtl>, time: number): void {
   const rec = serveurNiveaux() ? drainEssais() : null;
-  const res = ctl.arrivee(time, session.attemptDeaths, rec && rec.result.finished ? encodeReplay(rec.replay) : null);
+  const res = ctl.arrivee(time, session.attemptDeaths, rec && rec.result.finished ? encodeReplay(rec.replay) : null, session.state.stars ?? 0);
   const suite = (): void => ctl.montrer();
   if (!(sensations && scene && sensations.arrivee({ record: res.record, temps: fTicks(time) }, vueDuChamp(), suite))) suite();
 }
@@ -2247,7 +2256,7 @@ function stepOnce(): void {
   if (session.state.status !== ATTEMPT_DEAD && prev.status !== ATTEMPT_DEAD) look = onStep(look, prev.player, session.state.player, session.params.fallSpeed);
   ghost?.sync(session.state.time);
   firstGhost?.sync(session.state.time);
-  campagneCtl?.sync(session.state.time);
+  campagneCtl?.sync(session.state.time, session.state.stars ?? 0);
   if (phase !== "loading" && phase !== "no-webgl") phase = phaseOf(session.state);
   if (event) onEvent(event);
   if (!carnage) drainEssais();

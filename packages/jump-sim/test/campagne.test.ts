@@ -1,7 +1,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { CHECKPOINT_ZONE_VERSION, DEFAULT_JUMP_PARAMS, JUMP_GENERATOR_VERSION, JUMP_SIM_VERSION, decodeReplay, encodeReplay, replayAttempt, type JumpReplay } from "../src";
+import { CHECKPOINT_ZONE_VERSION, DEFAULT_JUMP_PARAMS, JUMP_GENERATOR_VERSION, JUMP_SIM_VERSION, JUMP_SIM_VERSION_MAX, decodeReplay, encodeReplay, replayAttempt, type JumpReplay } from "../src";
 import {
   MONDES_CAMPAGNE,
   NIVEAUX_CAMPAGNE,
@@ -62,7 +62,7 @@ describe("le registre de la campagne", () => {
         expect(seuilsValides(e.medailles), id).toBe(true);
         expect(e.medailles.author, id).toBe(e.auteur);
         expect(e.medailles.author < e.medailles.gold && e.medailles.gold < e.medailles.silver && e.medailles.silver < e.medailles.bronze, id).toBe(true);
-        expect(e.simVersion, id).toBeLessThanOrEqual(JUMP_SIM_VERSION);
+        expect(e.simVersion, id).toBeLessThanOrEqual(JUMP_SIM_VERSION_MAX);
         expect(e.generatorVersion, id).toBeLessThanOrEqual(JUMP_GENERATOR_VERSION);
         expect(e.recette.length, id).toBeGreaterThanOrEqual(3);
       }
@@ -141,7 +141,7 @@ describe("un niveau de la campagne ne change jamais", () => {
     expect(typeof degelerNiveauCampagne(place, e, n)).toBe("object");
     expect(degelerNiveauCampagne(place, { ...e, hash: "00000000" }, n)).toMatch(/empreinte/);
     expect(degelerNiveauCampagne(place, { ...e, medailles: { ...e.medailles, gold: e.medailles.author } }, n)).toMatch(/seuils/);
-    expect(degelerNiveauCampagne(place, { ...e, simVersion: JUMP_SIM_VERSION + 1 }, n)).toMatch(/physique/);
+    expect(degelerNiveauCampagne(place, { ...e, simVersion: JUMP_SIM_VERSION_MAX + 1 }, n)).toMatch(/physique/);
     expect(degelerNiveauCampagne(place, { ...e, auteur: e.auteur + 1, medailles: { ...e.medailles, author: e.auteur + 1 } }, n)).toMatch(/preuve/);
     const preuve = decodeReplay(n.preuve);
     const coupee: JumpReplay = { ...preuve, runs: preuve.runs.slice(0, Math.max(1, preuve.runs.length - 3)) };

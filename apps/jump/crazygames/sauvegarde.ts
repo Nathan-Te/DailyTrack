@@ -23,9 +23,15 @@ const json = (t: string): Enregistrement | null => {
     return null;
   }
 };
-const niveaux = (o: Enregistrement): Record<string, { t?: unknown }> => (typeof o.n === "object" && o.n !== null && !Array.isArray(o.n) ? (o.n as Record<string, { t?: unknown }>) : {});
+interface NiveauEnregistre {
+  t?: unknown;
+  e?: unknown;
+}
+const niveaux = (o: Enregistrement): Record<string, NiveauEnregistre> => (typeof o.n === "object" && o.n !== null && !Array.isArray(o.n) ? (o.n as Record<string, NiveauEnregistre>) : {});
+/** Lot JCG9 : un masque d'étoiles lisible (entier de 0 à 7), sinon 0. */
+const masque = (m: unknown): number => (typeof m === "number" && Number.isInteger(m) && m >= 0 && m <= 7 ? m : 0);
 
-/** Deux textes de la même clé : la campagne garde, pour chaque niveau, **le meilleur temps** des deux côtés (un niveau fini ici et pas là reste fini) ; le réglage des fantômes est celui du compte. */
+/** Deux textes de la même clé : la campagne garde, pour chaque niveau, **le meilleur temps** des deux côtés (un niveau fini ici et pas là reste fini) et **l'union des étoiles** des deux côtés (lot JCG9 : une étoile acquise ne se perd jamais) ; le réglage des fantômes est celui du compte. */
 export function fusion(cle: string, local: string, compte: string): string {
   if (cle === "jump:look") return fusionLook(local, compte);
   if (cle !== "jump:campagne") return compte;
@@ -34,8 +40,10 @@ export function fusion(cle: string, local: string, compte: string): string {
   if (!l || !c) return compte;
   const n: Record<string, unknown> = { ...niveaux(l) };
   for (const [place, rc] of Object.entries(niveaux(c))) {
-    const rl = n[place] as { t?: unknown } | undefined;
-    n[place] = rl && typeof rl.t === "number" && (typeof rc?.t !== "number" || rl.t < rc.t) ? rl : rc;
+    const rl = n[place] as NiveauEnregistre | undefined;
+    const gagnant = rl && typeof rl.t === "number" && (typeof rc?.t !== "number" || rl.t < rc.t) ? rl : rc;
+    const e = masque(rl?.e) | masque(rc?.e);
+    n[place] = e > 0 && gagnant && typeof gagnant === "object" ? { ...gagnant, e } : gagnant;
   }
   return JSON.stringify({ ...c, n });
 }

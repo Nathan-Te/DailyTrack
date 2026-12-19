@@ -1,6 +1,7 @@
 import type { JumpMedals } from "@cdj/jump-sim";
 import { jumpMedalFor } from "@cdj/jump-sim";
 import { chargerRegistre, parsePlace } from "@cdj/jump-sim/src/campagne";
+import { masqueValide } from "@cdj/jump-sim/src/campagne";
 import { LOOK_DEFAUT, OBJETS_A_GAGNER, lireLook, lookBienForme, lookRefuse, nombreGagnes, objetsGagnes, progresLook, type Look, type MedailleLook, type ProgresLook } from "@cdj/jump-sim/src/look";
 import { HttpError } from "./errors";
 import type { Platform, RequestInfo, Statement } from "./games";
@@ -72,7 +73,7 @@ export function createJumpLook(kit: JumpLookKit) {
   async function avancement(playerId: string): Promise<{ progres: ProgresLook; ligne: { look: string | null; chutes: number } | null }> {
     await kit.avantLecture?.();
     const [niveaux, jours, ligne, registre, vies] = await Promise.all([
-      db.all<{ niveau: string; ticks: number }>("SELECT niveau, ticks FROM jump_campaign_runs WHERE player_id = ?", [playerId]),
+      db.all<{ niveau: string; ticks: number; stars: number }>("SELECT niveau, ticks, stars FROM jump_campaign_runs WHERE player_id = ?", [playerId]),
       db.all<{ day: number; ticks: number; medals: string | null }>(
         "SELECT r.day AS day, r.ticks AS ticks, l.medals AS medals FROM jump_results r LEFT JOIN jump_levels l ON l.day = r.day WHERE r.player_id = ? AND r.apercu = 0",
         [playerId],
@@ -95,7 +96,7 @@ export function createJumpLook(kit: JumpLookKit) {
       }
     };
     const progres = progresLook({
-      niveaux: niveaux.map((r) => ({ place: r.niveau, medaille: medailleNiveau(r.niveau, r.ticks) })),
+      niveaux: niveaux.map((r) => ({ place: r.niveau, medaille: medailleNiveau(r.niveau, r.ticks), etoiles: masqueValide(r.stars) })),
       jours: jours.map((r) => ({ jour: r.day, medaille: medailleJour(r.ticks, r.medals) })),
       chutes: (ligne?.chutes ?? 0) + vies,
     });

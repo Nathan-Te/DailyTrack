@@ -10,7 +10,7 @@ import {
   stepAttempt,
   type AttemptState,
 } from "./attempt";
-import { ALT_KEPT_VERSION, JUMP_SIM_VERSION, RESTART_VERSION, SECTION_CLOCK_VERSION, SINGLE_CLOCK_VERSION, TICK_RATE } from "./constants";
+import { ALT_KEPT_VERSION, JUMP_SIM_VERSION_MAX, RESTART_VERSION, SECTION_CLOCK_VERSION, SINGLE_CLOCK_VERSION, TICK_RATE } from "./constants";
 import { idiv } from "./idiv";
 import type { Level } from "./level";
 import { DEFAULT_JUMP_PARAMS, INPUT_ATTEMPT_MASK, INPUT_MASK, INPUT_RESPAWN } from "./player";
@@ -347,7 +347,7 @@ export interface AttemptResult {
 /** Vérifie la version et le niveau ; rend l'état de départ. */
 function prepare(level: Level, replay: JumpReplay, levelId?: string): AttemptState {
   // Lot 15 : la version de la rediffusion est celle de son niveau (3 ou 4), jamais une version que ce code ne connaît pas.
-  if (replay.simVersion !== level.simVersion || replay.simVersion > JUMP_SIM_VERSION) {
+  if (replay.simVersion !== level.simVersion || replay.simVersion > JUMP_SIM_VERSION_MAX) {
     throw new JumpReplayError("version", `Rediffusion d'une autre version de la simulation (${replay.simVersion}, niveau en v${level.simVersion})`);
   }
   if (levelId !== undefined && replay.levelId !== levelId) throw new JumpReplayError("level", `Rediffusion d'un autre niveau (« ${replay.levelId} »)`);

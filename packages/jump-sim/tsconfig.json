@@ -1,6 +1,6 @@
 {
   "extends": "../../tsconfig.base.json",
   "compilerOptions": { "lib": ["ES2022"], "types": ["node"], "outDir": "dist", "rootDir": ".", "resolveJsonModule": true },
-  "include": ["src", "src/bascules.json", "src/campagne-jump.json", "src/campagne-niveaux/*.json", "src/campagne-fantomes/*.json", "test", "tools"],
+  "include": ["src", "src/bascules.json", "src/campagne-jump.json", "src/campagne-niveaux/*.json", "src/campagne-fantomes/*.json", "test/fixtures/campagne-etoiles-preuves.json", "test", "tools"],
   "references": [{ "path": "../core" }]
 }

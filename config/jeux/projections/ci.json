@@ -953,6 +953,11 @@
             "jump-ui",
             "jump-sim"
           ],
+          "campagne-etoiles.spec.ts": [
+            "jump-menu",
+            "jump-ui",
+            "jump-sim"
+          ],
           "look.spec.ts": [
             "jump-menu",
             "jump-ui",

@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it } from "vitest";
-import { JUMP_SIM_VERSION, demoAttempts, decodeReplay, encodeReplay, jumpMedalFor, repriseParPhase, replayAttempt, toRuns, type JumpReplay } from "@cdj/jump-sim";
+import { JUMP_SIM_VERSION_MAX, demoAttempts, decodeReplay, encodeReplay, jumpMedalFor, repriseParPhase, replayAttempt, toRuns, type JumpReplay } from "@cdj/jump-sim";
 import { ouvrirNiveauCampagne, placeDeIndice, type NiveauOuvert } from "@cdj/jump-sim/src/campagne";
 import { crc32Hex } from "../src/identity";
 import { SEUIL_COPIE_FANTOME_JUMP, pasDeCommandes, plusProcheJump, ressemblanceJump } from "../src/jumpCopie";
@@ -92,7 +92,7 @@ describe(`classement des niveaux de la campagne de Jump (${TEST_DB})`, () => {
     expect([nf.status, nf.body.error]).toEqual([422, "not_finished"]);
     const vieille = await envoyer(t, alice, encodeReplay({ ...rapide.replay, simVersion: rapide.replay.simVersion - 1 }));
     expect([vieille.status, vieille.body.error]).toEqual([409, "version"]);
-    const future = await envoyer(t, alice, encodeReplay({ ...rapide.replay, simVersion: JUMP_SIM_VERSION + 1 }));
+    const future = await envoyer(t, alice, encodeReplay({ ...rapide.replay, simVersion: JUMP_SIM_VERSION_MAX + 1 }));
     expect([future.status, future.body.error]).toEqual([409, "version"]);
     const enCours = await envoyer(t, alice, encodeReplay({ ...rapide.replay, start: { ...rapide.replay.start, time: 120 } }));
     expect([enCours.status, enCours.body.error]).toEqual([400, "invalid_replay"]);

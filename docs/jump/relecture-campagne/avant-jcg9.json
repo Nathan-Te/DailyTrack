@@ -1,0 +1,200 @@
+{
+ "1-4": {
+  "auteur": 22.4,
+  "exigence": 1.45,
+  "difficulte": 27,
+  "morts": 0.69,
+  "concentration": 0.23,
+  "aveugles": 5,
+  "surgis": 1,
+  "tendues": 0,
+  "familles": 5,
+  "bronzePct": 170,
+  "ecarts": [
+   3,
+   5,
+   7
+  ],
+  "morceaux": [
+   "vent-rafale",
+   "vent-derive",
+   "paroi-friable",
+   "rebonds-doux",
+   "monte-charge",
+   "balancier",
+   "plongeon",
+   "vent-colonne",
+   "mur-friable",
+   "cheminee-vide",
+   "puits"
+  ]
+ },
+ "5-3": {
+  "auteur": 25.2,
+  "exigence": 3.02,
+  "difficulte": 45,
+  "morts": 0.9,
+  "concentration": 0.6,
+  "aveugles": 2,
+  "surgis": 0,
+  "tendues": 0,
+  "familles": 6,
+  "bronzePct": 166,
+  "ecarts": [
+   4,
+   5,
+   7
+  ],
+  "morceaux": [
+   "laser-alterne-portes",
+   "canon-ennemi-ilot",
+   "laser-cheminee",
+   "cheminee",
+   "neon-relais",
+   "tunnel-rase",
+   "pont-friable"
+  ]
+ },
+ "5-6": {
+  "auteur": 34.5,
+  "exigence": 2.85,
+  "difficulte": 49,
+  "morts": 0.98,
+  "concentration": 0.26,
+  "aveugles": 2,
+  "surgis": 0,
+  "tendues": 1,
+  "familles": 5,
+  "bronzePct": 168,
+  "ecarts": [
+   5,
+   7,
+   11
+  ],
+  "morceaux": [
+   "tunnel-rase",
+   "iles-scie",
+   "canon-croises",
+   "laser-cheminee",
+   "canon-pluie",
+   "chute-pics",
+   "tremplin",
+   "mur-trous",
+   "laser-barre-sol",
+   "pendule",
+   "grande-scie"
+  ]
+ },
+ "6-2": {
+  "auteur": 25.7,
+  "exigence": 3.39,
+  "difficulte": 49,
+  "morts": 0.58,
+  "concentration": 0.49,
+  "aveugles": 3,
+  "surgis": 0,
+  "tendues": 1,
+  "familles": 4,
+  "bronzePct": 150,
+  "ecarts": [
+   3,
+   4,
+   6
+  ],
+  "morceaux": [
+   "desert-idole",
+   "desert-relais",
+   "puits-descente",
+   "mur-friable",
+   "escalier-friable",
+   "ressort-mur-iles"
+  ]
+ },
+ "6-3": {
+  "auteur": 30.3,
+  "exigence": 2.91,
+  "difficulte": 48,
+  "morts": 1.3,
+  "concentration": 0.29,
+  "aveugles": 2,
+  "surgis": 0,
+  "tendues": 0,
+  "familles": 7,
+  "bronzePct": 173,
+  "ecarts": [
+   5,
+   6,
+   11
+  ],
+  "morceaux": [
+   "desert-scorpion",
+   "ascenseur",
+   "desert-sanctuaire",
+   "tremplin",
+   "cheminee",
+   "ressorts-trous",
+   "balancier",
+   "puits-descente",
+   "tunnel-rase"
+  ]
+ },
+ "6-4": {
+  "auteur": 33.2,
+  "exigence": 3.03,
+  "difficulte": 50,
+  "morts": 1.11,
+  "concentration": 0.4,
+  "aveugles": 3,
+  "surgis": 0,
+  "tendues": 0,
+  "familles": 8,
+  "bronzePct": 175,
+  "ecarts": [
+   6,
+   6,
+   14
+  ],
+  "morceaux": [
+   "desert-temple",
+   "desert-tombeau",
+   "puits",
+   "cheminee-pics",
+   "ressort-mur-iles",
+   "mur-seul",
+   "piliers-scie",
+   "chaland"
+  ]
+ },
+ "6-5": {
+  "auteur": 35.2,
+  "exigence": 3.23,
+  "difficulte": 51,
+  "morts": 0.31,
+  "concentration": 0.22,
+  "aveugles": 2,
+  "surgis": 1,
+  "tendues": 0,
+  "familles": 7,
+  "bronzePct": 147,
+  "ecarts": [
+   5,
+   6,
+   5
+  ],
+  "morceaux": [
+   "desert-ilots",
+   "desert-idole",
+   "cheminee",
+   "piliers",
+   "tunnel-rase",
+   "canon-gouttiere",
+   "iles-scie",
+   "saut-long",
+   "va-et-vient",
+   "desert-nid",
+   "plongeon",
+   "grande-scie",
+   "chaland"
+  ]
+ }
+}
