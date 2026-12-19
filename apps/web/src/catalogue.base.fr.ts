@@ -19,6 +19,7 @@ export const fr = {
   "theme.canyon": "Canyon",
   "theme.col": "Col alpin",
   "theme.ville": "Ville",
+  "theme.volcan": "Volcan", // lot TT1 : hors rotation (`THEMES_HORS_ROTATION`), jouable par `?theme=volcan`
   // Médailles de Track (les noms viennent du catalogue commun : medaille.auteur…) ; mot court pour les lignes de classement
   // Le cadre crème de Du Jour (barre des jeux)
   "cadre.retourTrack": "Retour à l'accueil de Track",

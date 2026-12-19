@@ -39,10 +39,18 @@ export interface RobotRunData {
 /** Circuits déjà construits dans ce contexte (le fil de travail garde les derniers : les pilotes fictifs roulent dessus). */
 const tracks = new Map<number, { track: Track; data: CircuitData }>();
 
+/** Lot TT1 : le thème imposé au Salon d'essai (`?theme=`, hors production), ou `null` : celui de la session. Changer de thème oublie les circuits construits. */
+let themeImpose: ThemeName | null = null;
+export function imposerTheme(theme: ThemeName | null | undefined): void {
+  if ((theme ?? null) === themeImpose) return;
+  themeImpose = theme ?? null;
+  tracks.clear();
+}
+
 export function computeCircuit(session: number): CircuitData {
   const known = tracks.get(session);
   if (known) return known.data;
-  const c = salonCircuit(session);
+  const c = salonCircuit(session, themeImpose ?? undefined);
   const data: CircuitData = { session, id: c.id, spec: c.spec, palette: c.palette, theme: c.theme, authorMs: c.authorMs, fallback: c.fallback, figures: c.figures.map((f) => f.name) };
   if (!c.fallback) {
     tracks.set(session, { track: c.track, data });

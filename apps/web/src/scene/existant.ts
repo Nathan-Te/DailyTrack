@@ -386,6 +386,25 @@ function addProp(g: Builder, glow: Builder, style: Style, pal: Palette, x: numbe
       const r = 0.7 + rnd() * 0.5;
       g.prism(x, y, z, r, 0.1, 0.6, 6, mix(0x8a7a40, 0xa89050, rnd())); // buisson sec
     }
+  } else if (style === "volcan") {
+    // Volcan (lot TT1) : orgues de basalte, roches noires, petits cônes de scories au cratère rougeoyant.
+    if (k < 0.45) {
+      for (let i = 0; i < 5; i++) {
+        const a = i * 1.26 + rnd();
+        const d = i === 0 ? 0 : 0.9 + rnd();
+        const h = (3 + rnd() * 4) * jitter;
+        g.prism(x + Math.cos(a) * d, y, z + Math.sin(a) * d, 0.6, 0.6, h, 6, mix(0x2b2a2e, 0x3a3940, rnd()), 0x55525c);
+      }
+    } else if (k < 0.7) {
+      const r = (3 + rnd() * 3) * jitter;
+      const h = (3 + rnd() * 4) * jitter;
+      g.prism(x, y, z, r, r * 0.32, h, 8, mix(0x4a2e26, 0x1c1b1f, rnd() * 0.6), 0x2a1a16, rnd() * 3);
+      glow.prism(x, y + h - 0.05, z, r * 0.3, r * 0.22, 0.12, 8, 0xff6a1a, 0xffb347);
+      glow.halo(x, y + h + 0.6, z, 0xff6a1a, r * 1.6);
+    } else {
+      const r = (0.9 + rnd() * 1.6) * jitter;
+      g.prism(x, y, z, r, r * 0.5, r * 0.8, 6, mix(0x1c1b1f, 0x2b2a2e, rnd()), 0x3a3940, rnd() * 3);
+    }
   } else if (style === "alpine") {
     // Col alpin (lot 22) : sapins à sommet enneigé, gros blocs gris, chalets de bois au toit blanc.
     if (k < 0.62) {

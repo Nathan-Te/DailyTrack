@@ -184,6 +184,20 @@ export function silhouettes(a: Ambiance, rnd: () => number): Group {
         g.prism(x, -10 + h * 0.42, z, w * 0.6, w * 0.57, h * 0.06, 6, tip, tip, rnd() * 3);
         continue;
       }
+      if (forme === "volcans") {
+        // Lot TT1 : un cône tronqué (un sur trois, les plus proches, est un vrai volcan : cratère rougeoyant et panache de cendres), les autres des crêtes
+        // de basalte basses.
+        if (i % 3 === 0 && lum) {
+          const hv = h * 0.9;
+          const haut = w * 0.16;
+          g.prism(x, -10, z, w * 0.9, haut, hv, 8, corps, tip, rnd() * 3);
+          lum.prism(x, -10 + hv - 0.5, z, haut * 0.95, haut * 0.7, 1.2, 8, 0xff6a1a, 0xffb347);
+          // Le panache : une colonne de cendres qui s'évase à peine en montant, fondue vers le ciel.
+          const fumee = mix(0x3a2a2a, horizon, 0.5);
+          g.prism(x, -10 + hv + 0.5, z, haut * 0.55, haut * 1.1, h * 0.55, 7, fumee, mix(fumee, horizon, 0.7), rnd() * 3);
+        } else g.prism(x, -10, z, w * 0.9, w * 0.3, h * 0.35, 6, corps, tip, rnd() * 3);
+        continue;
+      }
       if (forme === "mesas") {
         // Une mesa : un corps et un chapeau de strates plus clair (lot 43 : deux étages de six pans au lieu de trois de sept).
         const tw = rnd() * 3;
@@ -199,7 +213,7 @@ export function silhouettes(a: Ambiance, rnd: () => number): Group {
     mesh.userData.heavy = true;
     return mesh;
   };
-  const fenetres = forme === "nuit" ? new Builder() : undefined;
+  const fenetres = forme === "nuit" || forme === "volcans" ? new Builder() : undefined;
   group.add(layer(34, 300, 70, 38, 70, 55, 60, 0.38, 1, true, fenetres));
   group.add(layer(26, 440, 40, 60, 80, 90, 80, 0.66, 1.05, false));
   const hills = layer(22, 205, 40, 9, 16, 38, 40, 0.14, 0.78, false, undefined, true);

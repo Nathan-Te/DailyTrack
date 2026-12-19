@@ -31,7 +31,7 @@ export const SAUTS_LOT57: readonly ElementGrammaire[] = [
     label: "Saut en biais",
     off: 0.6,
     variants: 2,
-    themes: ["stade", "nuit", "banquise"],
+    themes: ["stade", "nuit", "banquise", "volcan"],
     technicite: 3,
     // La route s'élargit, penche vers un côté, et la rampe aussi : on décolle de travers (roulis, un peu de dérive) ; variante 0 : réception en
     // dévers du même côté (elle suit la caisse), variante 1 : réception à plat (figer la caisse en l'air).
@@ -42,7 +42,7 @@ export const SAUTS_LOT57: readonly ElementGrammaire[] = [
     label: "Réception en angle",
     off: 1.2,
     variants: 1,
-    themes: ["stade", "nuit", "canyon"],
+    themes: ["stade", "nuit", "canyon", "volcan"],
     technicite: 4,
     // On décolle à la fin d'un virage ample (virage-tremplin) : la caisse tourne encore ; la piste d'arrivée tourne du même côté. Laisser
     // tourner la caisse en l'air jusqu'à l'axe de la réception, puis figer (frein).
@@ -53,7 +53,7 @@ export const SAUTS_LOT57: readonly ElementGrammaire[] = [
     label: "Saut dans un virage",
     off: 1.0,
     variants: 2,
-    themes: ["stade", "col", "banquise"],
+    themes: ["stade", "col", "banquise", "volcan"],
     technicite: 3,
     // L'appel est lui-même en courbe : on décolle en tournant et on retombe décalé sur une route large ; variante 1 : chute de deux niveaux
     // (on vole plus longtemps : plus de dérive). Le virage large (L2) a été essayé : sa fenêtre ne tient que de 30 à 37 m/s (mesuré), trop étroite.
@@ -171,7 +171,7 @@ export const TRANSITIONS_LOT57: readonly ElementGrammaire[] = [
     category: "technique",
     off: 0.5,
     variants: 1,
-    themes: ["campagne", "rallye", "canyon", "nuit"],
+    themes: ["campagne", "rallye", "canyon", "nuit", "volcan"],
     technicite: 1,
     // Le virage commence au sommet : la voiture est légère au moment de braquer, elle glisse si l'on entre trop vite.
     build: (c) => ["S", "U", "U", `${c.L}2/-`, "D", "S"],
@@ -182,7 +182,7 @@ export const TRANSITIONS_LOT57: readonly ElementGrammaire[] = [
     category: "technique",
     off: 0.3,
     variants: 1,
-    themes: ["col", "canyon", "rallye", "stade", "ville"],
+    themes: ["col", "canyon", "rallye", "stade", "ville", "volcan"],
     technicite: 1,
     // Le virage commence au creux : la voiture écrase ses ressorts et tient mieux ; on peut y entrer plus vite.
     build: (c) => ["S", "D", "D", `${c.L}2/+`, "U", "S"],
@@ -193,7 +193,7 @@ export const TRANSITIONS_LOT57: readonly ElementGrammaire[] = [
     category: "technique",
     off: 0.6,
     variants: 2,
-    themes: ["col", "nuit", "stade", "ville", "rallye", "canyon"],
+    themes: ["col", "nuit", "stade", "ville", "rallye", "canyon", "volcan"],
     technicite: 1,
     // La route penche peu à peu (un bloc pour s'incliner, un pour se redresser) : vers l'intérieur du virage qui suit (variante 0, elle aide) ou
     // vers l'extérieur (variante 1, le contre-dévers pousse dehors).

@@ -8,10 +8,10 @@
 // Nuit qui suivent l'éclairage de piste qu'on pose. Lot 43 : **l'orange est à la voiture seule** (vibreurs, rebords et panneaux rouges passent au
 // cramoisi `ROUGE_PISTE` : ΔE 2000 > 12 avec l'orange de Track, test `scene.test.ts`), feux de départ qui suivent le décompte, panneaux de distance
 // avant les virages serrés, sponsors fictifs (`sponsors.ts`), textes des portiques tirés du catalogue (`Contexte.textes`).
-import { CELL, CUT_HALF_LENGTH, FX_HALF_LENGTH, FX_RESET, SHOULDER_EDGE, WALL_HEIGHT, blockHalfWidth, isCurve, type Block, type PaletteName, type Track } from "@cdj/sim";
+import { CELL, CUT_HALF_LENGTH, FX_HALF_LENGTH, FX_RESET, SHOULDER_EDGE, WALL_HEIGHT, blockHalfWidth, cellKey, isCurve, type Block, type PaletteName, type Track } from "@cdj/sim";
 import { Builder, mix, shade, type V3 } from "../meshKit";
 import { distanceSigns, type DistanceSpec, type SignSpec } from "../signage";
-import { CHAPEAU, placed, type PoseKind, type PoseMeta } from "../decorPose";
+import { CHAPEAU, PASSAGE_HAUT, placed, type PoseKind, type PoseMeta } from "../decorPose";
 import { SIGN_STYLES, drawGlyph, signStyleOf } from "../trackProps";
 import { hasCap, onBlock, onRim, type Palette } from "../trackMesh";
 import { COLONNES_FEUX, FEUX_ETEINTS, type EtatFeux } from "../feux";
@@ -382,16 +382,28 @@ function plaqueDe(s: SignSpec): number {
 export function panneauP(c: Calques, x: Contexte, hote: Block, s: SignSpec) {
   const large = s.kind === "left" || s.kind === "right" ? 2.1 : 1.3;
   const bord = s.offset - 1.6;
-  const r0 = repereBloc(hote, s.q, s.side * (bord + large + 0.6));
+  // Correction (défaut d'avant le lot TT1, Stade du 06/12/2026) : quand la cellule voisine, du côté du panneau, porte une autre portion du circuit, sa
+  // route ou son bas-côté commence à `CELL − SHOULDER_EDGE` de notre axe (17 m) : le grand panneau (2,7 m entre ses pieds) y posait un pied. Il garde
+  // alors ses deux pieds, rapprochés, au milieu de la bande libre, et lève sa plaque au-dessus du gabarit de passage (`PASSAGE_HAUT`) des deux routes.
+  const o = repereBloc(hote, s.q, s.side * (CELL / 2 + 1)).o;
+  const voisin = x.track.cells.get(cellKey(Math.floor(o[0] / CELL), Math.floor(o[2] / CELL)));
+  const leve = !!voisin && voisin !== hote;
+  const r0 = repereBloc(hote, s.q, s.side * (leve ? (bord + CELL - SHOULDER_EDGE) / 2 : bord + large + 0.6));
+  const pieds = leve ? 0.5 : large * 0.6;
   const plaque = plaqueDe(s);
   const encre = signStyleOf(s.kind, s.severity) === "yellow" || signStyleOf(s.kind, s.severity) === "orange" ? MARQUE.encre : MARQUE.papier;
-  const h0 = 1.6;
+  const h0 = leve ? Math.max(0, voisin!.y0 - r0.o[1], voisin!.y0 + voisin!.rise - r0.o[1]) + PASSAGE_HAUT + 0.3 : 1.6; // au-dessus de la plus haute des deux routes
   const h1 = h0 + 1.7;
-  poser(x, "panneau", hote.index)("pied", "sol", [c.solide, c.lumineux], () => {
-    for (const g of [-large * 0.6, large * 0.6]) {
+  const pose = poser(x, "panneau", hote.index);
+  const piedsP = () => {
+    for (const g of [-pieds, pieds]) {
       piedJusquAuSol(c.solide, r0, x, hote, g - 0.08, g + 0.08, 0.15, 0.35);
       boite(c.solide, r0, g - 0.08, g + 0.08, 0, h0 + 0.2, 0.15, 0.35, MARQUE.encre);
     }
+  };
+  if (leve) pose("pied", "sol", [c.solide], piedsP);
+  pose(leve ? "surplomb" : "pied", "sol", [c.solide, c.lumineux], () => {
+    if (!leve) piedsP();
     boite(c.solide, r0, -large + 0.25, large + 0.25, h0 - 0.25, h1 - 0.25, 0.12, 0.3, MARQUE.encre);
     boite(c.solide, r0, -large, large, h0, h1, -0.12, 0.1, encre === MARQUE.encre ? MARQUE.encre : MARQUE.papier);
     face(c.lumineux, r0, -large + 0.12, large - 0.12, h0 + 0.12, h1 - 0.12, -0.13, plaque);
@@ -408,7 +420,7 @@ export function panneauP(c: Calques, x: Contexte, hote: Block, s: SignSpec) {
       }
     } else drawGlyph(c.lumineux, scaled, s.kind, s.severity, s.cuve, 0.01, encre);
   });
-  x.finition?.panneau(c, x, hote, r0, large);
+  x.finition?.panneau(c, x, hote, r0, pieds / 0.6);
 }
 
 /**

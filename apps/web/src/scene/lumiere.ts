@@ -21,6 +21,10 @@ export interface ThemeC {
   silhouettes: number;
   /** Nuit : des lampes qui éclairent vraiment (lumières ponctuelles posées sur les lampadaires les plus proches de la voiture). */
   lampes?: { couleur: number; nombre: number; intensite: number; portee: number };
+  /** Lot TT1 : le sol lointain brille de sa propre texture (la lave du Volcan) ; la force de cette émission. */
+  solLumineux?: number;
+  /** Lot TT1 : la teinte du sol relevé près de la piste, quand elle n'est pas celle du sol lointain (le basalte noir du Volcan, au-dessus de la lave). */
+  talus?: number;
 }
 
 export const THEMES_C: Record<PaletteName, ThemeC> = {
@@ -33,6 +37,9 @@ export const THEMES_C: Record<PaletteName, ThemeC> = {
   alpin: { ciel: [0x0f4fb8, 0x4f95dc, 0xd6ecfa], brume: [0xd6ecfa, 170, 540], soleil: [0xfffaf0, 2.9], hemi: [0xdcecff, 0x6f9a5a, 0.58], ambiante: 0.1, exposition: 1.0, ombre: [0.95, 1], ao: 0.45, sol: ["#86b56f", "#74a25e"], silhouettes: 0.2 },
   ville: { ciel: [0x5f86b4, 0x9fb7cf, 0xd4dbe2], brume: [0xc9d1d9, 80, 300], soleil: [0xfff1d8, 2.0], hemi: [0xe6ecf5, 0x7c8088, 0.7], ambiante: 0.14, exposition: 0.98, ombre: [0.75, 2], ao: 0.65, sol: ["#9a9da4", "#8f9298"], silhouettes: 0.4 },
   neon: { ciel: [0x06000f, 0x1a0636, 0x3a0b66], brume: [0x14062a, 40, 200], soleil: [0xff9af0, 0.4], hemi: [0x4a2a80, 0x0a0518, 0.16], ambiante: 0.04, exposition: 1.0, ombre: [0.5, 1], ao: 0.6, sol: ["#1a0830", "#1a0830"], silhouettes: 0.2, lampes: { couleur: 0xff4fd8, nombre: 4, intensite: 220, portee: 24 } },
+  // Lot TT1 : ciel orange et sombre, soleil rouge et bas voilé de cendres, brume chaude ; la lave du sol lointain brille de sa texture (croûte noire et
+  // lave orange) ; le sol relevé près de la piste est du basalte noir (`talus`).
+  volcan: { ciel: [0x1a0c10, 0x6a2416, 0xff7a2a], brume: [0x6a2a1a, 70, 300], soleil: [0xffa060, 1.9], hemi: [0xffa070, 0x3a1408, 0.5], ambiante: 0.08, exposition: 1.0, ombre: [0.7, 2], ao: 0.6, sol: ["#e07010", "#f0901c"], silhouettes: 0.3, solLumineux: 0.75, talus: 0x2a2628 },
 };
 
 /**

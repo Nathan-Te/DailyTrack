@@ -22,6 +22,7 @@ export const STRATES: Record<PaletteName, readonly [number, number, number, numb
   alpin: [2.4, 0.14, 0.26, 0.36, 0.18, 0.8],
   nuit: [3, 0.1, 0.26, 0.42, 0.12, 0.4],
   neon: [3, 0.1, 0.26, 0.42, 0.12, 0.4],
+  volcan: [1.2, 0.14, 0.34, 0.46, 0.12, 0.2], // lot TT1 : basalte en couches fines et sombres
 };
 
 /** Les petits éléments posés en plus près de la piste : [couleur des éboulis, couleur des buissons (0 : aucun)]. Jamais l'orange de la voiture. */
@@ -35,6 +36,7 @@ export const PETITS: Record<PaletteName, readonly [number, number]> = {
   alpin: [0x8c8a86, 0x2f5f33],
   nuit: [0x3a3850, 0x23402c],
   neon: [0x3a3850, 0x23402c],
+  volcan: [0x2b2a2e, 0], // lot TT1 : éboulis de basalte, aucune végétation
 };
 
 const f = (n: number) => n.toFixed(3);

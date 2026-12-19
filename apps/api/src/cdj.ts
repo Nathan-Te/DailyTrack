@@ -34,7 +34,7 @@ import {
   replayRace,
   replayTicks,
   resumeRegistreTrack,
-  themeByName,
+  themeDeRotation,
   thresholdsOf,
   themeForDay,
   voitureAutorisee,
@@ -260,7 +260,7 @@ export function createCdj(platform: Platform, options: CdjOptions): CdjInstance 
     const fige = plansFiges.get(day);
     if (fige) return fige;
     const row = await db.first<{ variant: number; theme: string | null }>("SELECT variant, theme FROM planning WHERE day = ?", [day]);
-    const plan = row ? { variant: isVariant(row.variant) ? row.variant : 0, theme: themeByName(row.theme)?.name ?? null } : { variant: 0, theme: null };
+    const plan = row ? { variant: isVariant(row.variant) ? row.variant : 0, theme: themeDeRotation(row.theme)?.name ?? null } : { variant: 0, theme: null };
     // **Un jour commencé est figé** (remplacement et retour à l'original refusés, 409 `day_started`) : sa ligne ne change plus, la requête du portail (qui demande le circuit du jour plusieurs fois, à la suite) ne la relit pas. Un jour à venir est toujours relu.
     if (day <= today()) plansFiges.set(day, plan);
     return plan;
@@ -867,7 +867,7 @@ export function createCdj(platform: Platform, options: CdjOptions): CdjInstance 
   /** Public : les jours (jusqu'à aujourd'hui) dont le circuit n'est pas l'original. Les jours à venir ne sont pas révélés. */
   async function publicPlanning(): Promise<unknown> {
     const rows = await db.all<{ day: number; variant: number; theme: string | null }>("SELECT day, variant, theme FROM planning WHERE day <= ? ORDER BY day", [today()]);
-    return { today: formatDay(today()), days: rows.map((r) => ({ date: formatDay(r.day), variant: r.variant, theme: themeByName(r.theme)?.name ?? null })) };
+    return { today: formatDay(today()), days: rows.map((r) => ({ date: formatDay(r.day), variant: r.variant, theme: themeDeRotation(r.theme)?.name ?? null })) };
   }
 
   // --- Admin (jeton) ------------------------------------------------------------------------------------------
@@ -929,14 +929,14 @@ export function createCdj(platform: Platform, options: CdjOptions): CdjInstance 
         authorMs: c?.author_ms ?? null,
         trackId: c?.track_id ?? null,
         variant: p?.variant ?? 0,
-        theme: themeByName(p?.theme)?.name ?? null,
+        theme: themeDeRotation(p?.theme)?.name ?? null,
       });
     }
     return {
       today: formatDay(t),
       simVersion: SIM_VERSION,
       generatorVersion: GENERATOR_VERSION,
-      plan: plan.map((r) => ({ date: formatDay(r.day), variant: r.variant, theme: themeByName(r.theme)?.name ?? null, chosenAt: r.chosen_at })),
+      plan: plan.map((r) => ({ date: formatDay(r.day), variant: r.variant, theme: themeDeRotation(r.theme)?.name ?? null, chosenAt: r.chosen_at })),
       days,
       times: times.map((r) => r.ms),
       /** Lot 32 : usage de l'ancien `?player=` depuis le démarrage de cette instance (anonyme : un compte par route). À zéro, la retouche 32b peut le retirer. */
@@ -972,7 +972,7 @@ export function createCdj(platform: Platform, options: CdjOptions): CdjInstance 
     for (let day = t; day >= first; day--) {
       const p = plan.find((r) => r.day === day);
       const variant = p && isVariant(p.variant) ? p.variant : 0;
-      const forced = themeByName(p?.theme)?.name ?? null;
+      const forced = themeDeRotation(p?.theme)?.name ?? null;
       const theme = forced ?? themeForDay(day).name;
       const c = known.find((r) => r.day === day);
       // Le circuit gardé n'est le bon que s'il porte l'identifiant attendu (même règle que `getCircuit`) ; sinon pas de pilote connu.
@@ -1023,7 +1023,7 @@ export function createCdj(platform: Platform, options: CdjOptions): CdjInstance 
     if (!isVariant(body.variant)) throw new HttpError(400, "invalid_variant", `Variante attendue : un entier de 0 à ${MAX_VARIANT}`);
     let theme: ThemeName | null = null;
     if (body.theme !== undefined && body.theme !== null) {
-      const t = typeof body.theme === "string" ? themeByName(body.theme) : null;
+      const t = typeof body.theme === "string" ? themeDeRotation(body.theme) : null;
       if (!t) throw new HttpError(400, "invalid_theme", "Thème inconnu");
       theme = t.name;
     }

@@ -41,6 +41,8 @@ const THEMES_49: Partial<Record<ThemeName, { zones?: Theme["zones"]; figures: { 
   col: { figures: { favor: ["devers-descente", "demi-tour-glace", "saut-glace"], ban: [], vedettes: ["devers-descente", "demi-tour-glace", "saut-glace"] } },
   ville: { figures: { favor: ["rues-en-escalier", "chicane-tremplin"], ban: [], vedettes: ["rues-en-escalier", "chicane-tremplin", "slalom-route", "u-urbain"] } },
   nuit: { figures: { favor: ["fil-du-rasoir", "tremplin-releve", "reception-virage"], ban: [], vedettes: ["fil-du-rasoir", "tremplin-releve", "reception-virage"] } },
+  // Lot TT1 (hors rotation) : les vedettes du Volcan (une par circuit, à tour de rôle) — l'épingle et la crête du cratère (le fil du rasoir de la Nuit, en vedette, faisait échouer des jours aériens : mesuré, 2 sur 25).
+  volcan: { figures: { favor: [], ban: [], vedettes: ["epingle-cratere", "crete-cratere"] } },
 };
 
 /**
@@ -116,6 +118,9 @@ export const FICHES_V21: Readonly<Record<ThemeName, FicheBiome>> = {
   col: { rythme: RYTHME_DOMINANT.col, poids: { relief: 3, tight: 0.6, saut: 0.6 }, pente: 100, favor: ["virage-descente", "virage-aveugle", "demi-tour-large"] },
   // Les angles droits : des virages larges qui deviennent serrés (40 %), des rues courtes (quatre blocs), peu de relief.
   ville: { rythme: RYTHME_DOMINANT.ville, poids: { tight: 1.5, technique: 1.5, relief: 0.5, saut: 0.5, rapide: 0.6 }, maxDroite: 4, serrer: 40 },
+  // Lot TT1 (hors rotation) — le Volcan : des sauts au-dessus des coulées et du relief (la lèvre du cratère), des routes sans rebords au-dessus de la lave (le fil du rasoir de
+  // la Nuit, `aussi`), aucune ligne droite libre de plus de cinq blocs.
+  volcan: { rythme: RYTHME_DOMINANT.volcan, poids: { saut: 1.3, relief: 1.4, rapide: 0.7 }, maxDroite: 5, favor: ["crete-virage", "virage-descente", "fil-du-rasoir"], aussi: ["fil-du-rasoir"] },
 };
 
 /**
@@ -135,6 +140,8 @@ export const BLOCS_V22: Readonly<Partial<Record<ThemeName, readonly string[]>>> 
   // Une seule famille au Rallye : un circuit sur deux (le tour vide, ""), sinon chaque circuit du thème la répétait (ressemblance des jours consécutifs du
   // Rallye 0,116 → 0,168, mesuré).
   rallye: ["effet-fragile", ""],
+  // Lot TT1 (hors rotation) : les freins coupés au-dessus de la lave, la route bombée sans rebords au bord d'une coulée.
+  volcan: ["effet-freins", "route-bombee"],
 };
 /**
  * Lot 58 (v22) : des familles qui deviennent **une vedette de plus du thème** (elles reviennent à tour de rôle, une apparition sur quatre ou cinq, et
@@ -164,6 +171,8 @@ export const GRAMMAIRE_V23: Readonly<Record<ThemeName, { sauts: readonly string[
   canyon: { sauts: ["saut-drop", "saut-step-up", "saut-angle", "saut-double", "saut-falaise-courbe"], transitions: ["transition-compression", "transition-crete", "transition-devers", "transition-esse"], vedettes: ["saut-drop", "saut-step-up", "saut-angle"] },
   col: { sauts: ["saut-drop", "saut-courbe", "saut-step-up"], transitions: ["transition-pente", "transition-esse", "transition-compression", "transition-devers"], vedettes: ["saut-drop", "saut-courbe", "saut-step-up"] },
   ville: { sauts: ["saut-drop", "saut-chicane", "saut-step-up"], transitions: ["transition-retrecissement", "transition-devers", "transition-compression"], vedettes: ["saut-drop", "saut-chicane", "saut-step-up"] },
+  // Lot TT1 (hors rotation) : sa signature est un saut dans l'axe ; ceux de la grammaire n'en sont pas (en angle, en courbe, en biais au bord d'une coulée).
+  volcan: { sauts: ["saut-angle", "saut-courbe", "saut-biais"], transitions: ["transition-crete", "transition-devers", "transition-compression"], vedettes: ["saut-angle", "saut-courbe"] },
 };
 
 /** Les éléments de `b` glissés entre ceux de `a`, à intervalles réguliers (deux apparitions de suite ne tombent jamais sur le même, tant que `b` n'a pas deux fois le même nom de suite). */

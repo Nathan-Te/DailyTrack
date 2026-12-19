@@ -7,7 +7,7 @@
 import type { Box, Builder, BuilderMark } from "./meshKit";
 
 /** Ce qu'est un élément : chaque type a UN rôle (signaler, marquer, habiller), sinon il n'a rien à faire dans la scène. */
-export type PoseKind = "poteau" | "panneau" | "arche-depart" | "arche-arrivee" | "arche-vitesse" | "arche-effet" | "porte" | "tribune" | "decor" | "lampadaire" | "sponsor" | "chevron" | "bande" | "spectateurs" | "canon";
+export type PoseKind = "poteau" | "panneau" | "arche-depart" | "arche-arrivee" | "arche-vitesse" | "arche-effet" | "porte" | "tribune" | "decor" | "lampadaire" | "sponsor" | "chevron" | "bande" | "spectateurs" | "canon" | "danger" | "geyser";
 
 export type Role = "signaler" | "marquer" | "habiller";
 
@@ -27,6 +27,8 @@ export const ROLES: Record<PoseKind, Role> = {
   bande: "signaler", // lot TCG2 : chapeau des rebords d'un turbo ou d'un super turbo — la lumière file dans le sens de la course
   spectateurs: "habiller", // lot TCG2 : gradin au bord d'un saut et à l'arrivée — la foule et ses drapeaux s'agitent au passage
   canon: "habiller", // lot TCG2 : au décollage d'un saut — confettis (étincelles la nuit) quand la voiture décolle
+  danger: "signaler", // lot TT1 (Volcan) : rebords du bloc avant un saut au-dessus de la lave — un panneau « danger » qui clignote quand la voiture approche
+  geyser: "habiller", // lot TT1 (Volcan) : au décollage d'un saut, à la place du canon — un geyser de braise quand la voiture décolle
 };
 
 /**

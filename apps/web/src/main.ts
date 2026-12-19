@@ -2596,7 +2596,7 @@ function frame(now: number) {
     if (race.fallTicks > 0 && !wasFalling) {
       // Chute (lot 17) : la voiture a quitté la route par le bas ; la reprise suit après FALL_TICKS pas.
       showBanner(t("course.chute"), 1.1, true);
-      gameAudio.play("fall");
+      gameAudio.play(scenePalette === "volcan" ? "lave" : "fall"); // lot TT1 : au Volcan, le grésillement de la lave
       if (touchPad) vibrate(touchPad.settings, 60);
     }
     wasFalling = race.fallTicks > 0;

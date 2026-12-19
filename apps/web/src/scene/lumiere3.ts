@@ -7,7 +7,7 @@ import type { PaletteName } from "@cdj/sim";
 import { fractal, graine } from "./bruit";
 
 /** Les particules d'un thème (`vie.ts`). */
-export type SorteParticules = "poussiere" | "neige" | "lucioles" | "pollen" | "confettis" | "ville";
+export type SorteParticules = "poussiere" | "neige" | "lucioles" | "pollen" | "confettis" | "ville" | "cendres";
 
 /** Le palier 3 d'un thème : brume, nuages, particules, étalonnage, halo (lot 46 : la table entière est dans `themes3.ts`, pour la vitrine). */
 export interface Theme3 {
@@ -63,6 +63,11 @@ export const CIEL_3: Record<PaletteName, Ciel3> = {
   neon: {
     brume: { densite: 0.005, epaisseur: 9, soleil: 0xff9af0, force: 0.3 },
     nuages: { couverture: 0.4, clair: 0x3a1a66, sombre: 0x0a0518, vitesse: 0.003 },
+  },
+  // Lot TT1 : une brume de cendres épaisse en contrebas, rougie par la lave ; des nuages de cendre bas, éclairés d'orange par-dessous.
+  volcan: {
+    brume: { densite: 0.006, epaisseur: 14, soleil: 0xff8a40, force: 0.6 },
+    nuages: { couverture: 0.65, clair: 0xd0703a, sombre: 0x2a1418, vitesse: 0.003 },
   },
 };
 

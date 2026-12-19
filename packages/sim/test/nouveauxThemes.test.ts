@@ -12,6 +12,7 @@ import {
   SURFACES,
   THEMES,
   THEME_NAMES,
+  TOUS_LES_THEMES,
   TICK_RATE,
   Rng,
   bestPilotRun,
@@ -136,12 +137,13 @@ describe("rotation sur huit thèmes", () => {
 
   it("chaque thème a sa palette et sa signature, et la signature est une figure qui n'appartient qu'à lui si elle est nouvelle", () => {
     expect(new Set(THEME_NAMES.map((n) => THEMES[n].palette)).size).toBe(8);
-    for (const name of THEME_NAMES) {
+    // Lot TT1 : les thèmes hors rotation (Volcan) ont aussi leur signature, une figure à eux.
+    for (const name of TOUS_LES_THEMES) {
       const f = figureByName(SIGNATURE_FIGURE[THEMES[name].signature]);
       expect(f, name).not.toBeNull();
       if (f!.only) expect(f!.only, name).toContain(name);
     }
-    for (const f of FIGURES) if (f.only) for (const n of f.only) expect(THEME_NAMES, f.name).toContain(n);
+    for (const f of FIGURES) if (f.only) for (const n of f.only) expect(TOUS_LES_THEMES, f.name).toContain(n);
   });
 
   it("les figures propres à un thème ne sortent chez aucun autre", { timeout: 120_000 }, () => {

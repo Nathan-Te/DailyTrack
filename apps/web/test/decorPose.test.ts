@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { FALL_DEPTH, FIGURES_LOT49, THEMES, createFigureTrack, figureByName, parseTrack, type ThemeName } from "@cdj/sim";
+import { FALL_DEPTH, FIGURES_LOT49, THEMES, THEME_NAMES, THEMES_HORS_ROTATION, createFigureTrack, dailyCircuit, daysFromCivil, figureByName, parseTrack, type ThemeName } from "@cdj/sim";
 import { PoseLog, ROLES, type Pose } from "../src/decorPose";
 import { trackGeometry } from "../src/scene/existant";
 import { circuitsDuTest, compter, inventaire, relever, releverP1, verifier, type Circuit, type Faute, } from "./decorChecks";
@@ -8,7 +8,9 @@ import { circuitsDuTest, compter, inventaire, relever, releverP1, verifier, type
 // 15/12/2026, chaque thème imposé 8 fois. `DECOR_RAPPORT=1 npx vitest run apps/web/test/decorPose.test.ts` imprime les fautes par type et par thème
 // (c'est ce qui a chiffré `main` : voir docs/lots/lot-37-decor-propre.md).
 
-const THEMES_NOMS = Object.keys(THEMES) as ThemeName[];
+// Lot TT1 : les 64 circuits des thèmes du jour (le même échantillon qu'avant), plus 8 circuits de chaque thème hors rotation (le Volcan), imposés sur les mêmes jours.
+const THEMES_NOMS: readonly ThemeName[] = [...THEME_NAMES, ...THEMES_HORS_ROTATION];
+const circuitsDeLaPose = () => [...circuitsDuTest(THEME_NAMES), ...circuitsDuTest(THEMES_HORS_ROTATION)];
 
 describe("l'outil de vérification lui-même", () => {
   const track = parseTrack("pose-test", "S/n@start S S L2 S S R S S@finish");
@@ -50,8 +52,8 @@ describe("l'outil de vérification lui-même", () => {
 // Lot 43 : la scène du jeu est le palier 1 (éléments de course, éclairage de piste de la Nuit, sponsors, panneaux de distance, et le décor d'aujourd'hui) ;
 // l'ancienne scène, chargée à la demande (vitrine, `?palier=existant`), reste vérifiée.
 for (const [scene, releve] of [["palier 1, la scène du jeu", releverP1], ["existant (à la demande)", relever]] as const) {
-describe(`pose du décor sur 64 circuits (13/10 → 15/12/2026, chaque thème imposé 8 fois) — ${scene}`, () => {
-  const circuits = circuitsDuTest(THEMES_NOMS);
+describe(`pose du décor sur 64 circuits (13/10 → 15/12/2026, chaque thème imposé 8 fois) et 8 du Volcan — ${scene}`, () => {
+  const circuits = circuitsDeLaPose();
   const toutes: Faute[] = [];
   const parKind: Record<string, { elements: number; tris: number }> = {};
   const parJour: Record<string, number> = {};
@@ -79,6 +81,16 @@ describe(`pose du décor sur 64 circuits (13/10 → 15/12/2026, chaque thème im
     const exemples = toutes.slice(0, 6).map((f) => `${f.jour} ${f.theme} ${f.kind} (bloc ${f.block}) : ${f.regle} — ${f.detail}`);
     expect(enFaute, `${enFaute} éléments en faute (${toutes.length} fautes)\n${resume.join("\n")}\n${exemples.join("\n")}`).toBe(0);
   }, 240_000);
+});
+
+// Le panneau de virage contre une autre portion du circuit (Stade du 06/12/2026, hors de l'échantillon : le panneau avant le `R2` du bloc 6) : la cellule
+// voisine porte une route à bas-côté, à 17 m de l'axe ; le grand panneau du palier 1 y posait un pied. Il lève maintenant sa plaque au-dessus du gabarit.
+it(`un panneau planté contre une autre portion du circuit ne pose rien sur son bas-côté (Stade, 06/12/2026) — ${scene}`, () => {
+  const c = dailyCircuit(daysFromCivil(2026, 12, 6), 0, "stade");
+  const circuit: Circuit = { jour: c.date, theme: "stade", palette: c.palette, track: c.track };
+  const poses = releve(c.track, c.palette);
+  expect(verifier(circuit, poses).map((f) => `${f.kind} (bloc ${f.block}) : ${f.regle} — ${f.detail}`)).toEqual([]);
+  if (releve === releverP1) expect(poses.some((p) => p.kind === "panneau" && p.block === 5 && p.part === "surplomb"), "la plaque levée du panneau du bloc 5").toBe(true);
 });
 }
 
