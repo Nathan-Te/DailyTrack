@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { MONDES_CAMPAGNE, NIVEAUX_CAMPAGNE, NIVEAUX_PAR_MONDE, chargerRegistre, placeId } from "../src/campagne";
+import { ATTEMPT_DEAD, ReplayRunner, STAR_VERSION, STARS_PER_LEVEL, TICK_RATE, UNITS_PER_TILE, decodeReplay, replayAttempt, starBox } from "../src";
+import { ETOILES_CAMPAGNE, MASQUE_ETOILES, MONDES_CAMPAGNE, NIVEAUX_CAMPAGNE, NIVEAUX_PAR_MONDE, chargerRegistre, etoilesDeLaPartie, idCampagne, ouvrirNiveauCampagne, placeId } from "../src/campagne";
+import preuves from "./fixtures/campagne-etoiles-preuves.json";
 import { bilanMedailles, noteCourbe, problemesCourbe } from "../tools/relecture-notes";
 
 // Lot JCG8 — **la campagne est prête à être figée** : la courbe de difficulté et les écarts des médailles du registre final, relus avec les seuils de la relecture (`tools/relecture-notes.ts`, ceux des planches de
@@ -58,3 +60,66 @@ describe("la campagne est prête à figer (lot JCG8)", () => {
     expect(premier.recette.length).toBeLessThanOrEqual(8);
   });
 });
+
+// Lot JCG9 — **chaque niveau a ses trois étoiles, prouvées**. Les preuves (`test/fixtures/campagne-etoiles-preuves.json`, produites par `npm run campagne:etoiles -w @cdj/jump-sim`, hors CI) sont **rejouées** : ce test ne croit rien sur parole.
+// Sept étoiles ne se prennent pas « seules » jusqu'à l'arrivée : leur passage (une chute, un couloir) ne se quitte qu'en prenant une voisine ; leur preuve est alors la partie aux trois étoiles (finie, sans mort), et le solveur a prouvé l'étoile atteignable seule (la partie qui s'arrête à son ramassage). Liste fermée : toute autre étoile doit se prendre seule.
+const SANS_SOLO_STRICT = new Set(["1-3#2", "1-8#3", "2-1#2", "3-6#2", "4-2#2", "6-6#1", "6-8#3"]);
+
+describe("les trois étoiles de chaque niveau (lot JCG9)", () => {
+  const fichier = preuves as Record<string, { toutes: string; seules: string[] }>;
+
+  it("144 étoiles : trois par niveau, dans un niveau de la version des étoiles, et une preuve pour chaque niveau", () => {
+    expect(ETOILES_CAMPAGNE).toBe(NIVEAUX_CAMPAGNE * STARS_PER_LEVEL);
+    expect(Object.keys(fichier).sort()).toEqual(places.map((p) => p.id).sort());
+    for (const p of places) expect(p.e.simVersion, p.id).toBe(STAR_VERSION);
+  });
+
+  for (const monde of [0, 1, 2, 3, 4, 5]) {
+    it(`monde ${monde + 1} : le niveau a trois étoiles ; la preuve de l'auteur n'en ramasse aucune et passe à 2 tuiles au moins de chacune ; la partie qui prend les trois est finie sans une mort ; chaque étoile a sa partie finie (seule, sauf sept passages listés)`, async () => {
+      for (let niveau = 0; niveau < NIVEAUX_PAR_MONDE; niveau++) {
+        const place = { monde, niveau };
+        const id = placeId(place);
+        const ouvert = await ouvrirNiveauCampagne(place);
+        expect(typeof ouvert, `${id} : ${ouvert}`).toBe("object");
+        if (typeof ouvert === "string") continue;
+        const { level, replay } = ouvert.niveau;
+        // Trois étoiles, numérotées de 1 à 3, rangées dans l'ordre de gauche à droite.
+        expect(level.stars.map((e) => e.id), id).toEqual([1, 2, 3]);
+        expect(level.simVersion, id).toBe(STAR_VERSION);
+        // La preuve de l'auteur est le chemin le plus rapide : aucune étoile dessus, et à 2 tuiles au moins (le détour est un vrai détour).
+        const auteur = new ReplayRunner(level, replay);
+        let plusProche = Infinity;
+        do {
+          for (const e of level.stars) {
+            const b = starBox(e);
+            const dx = (auteur.state.player.x + UNITS_PER_TILE * 0.375 - (b.x + b.w / 2)) / UNITS_PER_TILE;
+            const dy = (auteur.state.player.y + UNITS_PER_TILE * 0.375 - (b.y + b.h / 2)) / UNITS_PER_TILE;
+            plusProche = Math.min(plusProche, Math.hypot(dx, dy));
+          }
+        } while (auteur.step());
+        expect(etoilesDeLaPartie(auteur.state), `${id} : la preuve de l'auteur ne doit prendre aucune étoile`).toBe(0);
+        expect(plusProche, `${id} : une étoile est sur le chemin le plus rapide`).toBeGreaterThanOrEqual(2);
+        // Les trois en une seule partie : arrivée, aucune mort, masque 7.
+        const p = fichier[id]!;
+        const toutes = replayAttempt(level, decodeReplay(p.toutes), idCampagne(place));
+        expect(toutes.finished, `${id} : la partie aux trois étoiles ne finit pas`).toBe(true);
+        expect(toutes.deaths, id).toHaveLength(0);
+        expect(etoilesDeLaPartie(toutes.final), id).toBe(MASQUE_ETOILES);
+        // Chaque étoile prise seule, en une partie finie : sans mort, et c'est la seule du masque.
+        expect(p.seules, id).toHaveLength(STARS_PER_LEVEL);
+        p.seules.forEach((code, k) => {
+          const r = replayAttempt(level, decodeReplay(code), idCampagne(place));
+          expect(r.finished, `${id} étoile ${k + 1} seule : la partie ne finit pas`).toBe(true);
+          expect(r.deaths, `${id} étoile ${k + 1}`).toHaveLength(0);
+          const masque = etoilesDeLaPartie(r.final);
+          if (SANS_SOLO_STRICT.has(`${id}#${k + 1}`)) expect(masque & (1 << k), `${id} étoile ${k + 1}`).not.toBe(0);
+          else expect(masque, `${id} étoile ${k + 1} seule`).toBe(1 << k);
+          expect(r.final.status, `${id} étoile ${k + 1}`).not.toBe(ATTEMPT_DEAD);
+        });
+        // Les médailles ne bougent pas : les fantômes (vérifiés à l'ouverture) arrivent aux seuils, et la partie aux trois étoiles reste une vraie partie (pas plus de 45 s de plus que l'auteur).
+        expect(toutes.time, id).toBeLessThanOrEqual(ouvert.niveau.authorTicks + 45 * TICK_RATE);
+      }
+    }, 120_000);
+  }
+});
+

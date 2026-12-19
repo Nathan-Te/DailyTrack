@@ -26,6 +26,8 @@ const candidats = Number(option("candidats") ?? 160);
 const finalistes = Number(option("finalistes") ?? 5);
 /** Le premier tirage essayé (`--depart 500` : d'autres candidats que ceux d'un premier choix qui a donné des médailles mal réparties). */
 const depart = Number(option("depart") ?? 0);
+/** Lot JCG9 : les places où **aucun saut à l'aveugle** n'est toléré (`--zero-aveugle 6-2,6-4`, ou `tout`) : chaque saut à l'aveugle d'un candidat coûte assez pour que seul un candidat sans saut à l'aveugle l'emporte s'il en existe un. */
+const zeroAveugle = (option("zero-aveugle") ?? "").split(",").filter(Boolean);
 const voulues = (option("places") ?? Object.keys(PROGRAMMES).join(",")).split(",").filter(Boolean);
 
 const GRAINE_MESURE = 0x6a636d;
@@ -52,13 +54,13 @@ interface Candidat {
 const provisoires = (auteur: number) => ({ author: auteur, gold: Math.max(auteur + 1, Math.ceil((auteur * 115) / 100)), silver: Math.ceil((auteur * 137) / 100), bronze: Math.ceil((auteur * 170) / 100) });
 
 /** La pénalité de lisibilité d'un niveau prouvé (la relecture, sans joueur fictif) : sauts à l'aveugle, surgissements, points de reprise tendus. `strict` : le 1-1, aucun défaut toléré. */
-function lisibilite(n: NiveauCampagne, strict: boolean): { penalite: number; aveugles: number; surgis: number; tendues: number } {
+function lisibilite(n: NiveauCampagne, strict: boolean, zero = false): { penalite: number; aveugles: number; surgis: number; tendues: number } {
   const c = parcourir(n.level, n.replay);
   const aveugles = sautsAveugles(n.level, c).length;
   const surgis = surgissements(n.level, c).length;
   const tendues = reprises(n.level, c).filter((r) => r.piege !== null && r.distance <= 3).length;
   const k = strict ? 6 : 1;
-  return { penalite: k * (0.8 * Math.max(0, aveugles - 1) + (aveugles > 4 ? 4 : 0) + 1.5 * Math.max(0, surgis - 1) + (surgis > 2 ? 3 : 0) + 3 * tendues), aveugles, surgis, tendues };
+  return { penalite: k * (0.8 * Math.max(0, aveugles - 1) + (aveugles > 4 ? 4 : 0) + 1.5 * Math.max(0, surgis - 1) + (surgis > 2 ? 3 : 0) + 3 * tendues) + (zero ? 60 * aveugles + 25 * tendues + 15 * Math.max(0, surgis - 1) : 0), aveugles, surgis, tendues };
 }
 
 const registre = chargerRegistre();
@@ -105,7 +107,7 @@ for (const place of places) {
     const ecart = Math.abs(exigenceMoyenne(niveau) - exigenceBut) * 6 + Math.abs(duree - programme.duree) / 3;
     // Les morceaux revus : un morceau déjà dans la campagne coûte 0,5 par emploi (plafonné à 3), la même variante autant de plus.
     const repetes = niveau.pieces.reduce((s, p) => s + Math.min(3, (dejaVus.get(p.id) ?? 0)) * 0.5, 0);
-    const lis = lisibilite(niveau, id === "1-1");
+    const lis = lisibilite(niveau, id === "1-1", zeroAveugle.includes(id) || zeroAveugle.includes("tout"));
     valides.push({ tirage, picks: c.picks, niveau, cout: ecart + repetes + lis.penalite, detail: `aveugles ${lis.aveugles} surgis ${lis.surgis} tendues ${lis.tendues}` });
   }
   valides.sort((a, b) => a.cout - b.cout || a.tirage - b.tirage);

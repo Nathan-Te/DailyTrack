@@ -168,6 +168,8 @@ export type GameEvent =
   | (Base & { kind: "ventFin"; zone: number; dir: "haut" | "gauche" | "droite" })
   /** Lot 13 : une rafale de la section courante part (position : le centre de la zone). */
   | (Base & { kind: "rafale"; zone: number; dir: "haut" | "gauche" | "droite" })
+  /** Lot JCG9 : une étoile de campagne est ramassée. `index` : dans `Level.stars` ; `count` : les étoiles prises dans cette partie, celle-ci comprise (1 à 3 : la hauteur du carillon monte). Position : le centre de l'étoile. */
+  | (Base & { kind: "etoile"; index: number; count: number })
   /** Médaille obtenue à l'arrivée sur le niveau du jour (le jeu la pousse : la simulation ne connaît pas les médailles). */
   | (Base & { kind: "medaille"; medal: JumpMedal });
 
@@ -202,6 +204,7 @@ export const EVENT_KINDS: readonly GameEventKind[] = [
   "friableCraque",
   "friableTombe",
   "medaille",
+  "etoile",
   "derapage",
   "tapisDebut",
   "tapisFin",
@@ -320,6 +323,24 @@ export function jumpedBetween(prev: Readonly<PlayerState>, cur: Readonly<PlayerS
   return cur.vy < prev.vy && cur.vy < 0;
 }
 
+/** Lot JCG9 : les étoiles dont le bit passe de 0 à 1 entre deux états (bit `id − 1`, au plus quelques-unes par pas), lues dans `AttemptState.stars` ; la réapparition et un nouvel essai ne font que garder ou effacer, jamais ramasser. */
+export function starEvents(level: Level, prev: Readonly<AttemptState>, cur: Readonly<AttemptState>, tick: number, source: EventSource): GameEvent[] {
+  const before = prev.stars ?? 0;
+  const now = cur.stars ?? 0;
+  const gained = now & ~before;
+  if (gained === 0) return [];
+  const bit = (k: number): number => 1 << (level.stars[k]!.id - 1);
+  let count = 0;
+  for (let k = 0; k < level.stars.length; k++) if (before & bit(k)) count++;
+  const out: GameEvent[] = [];
+  for (let k = 0; k < level.stars.length; k++) {
+    if (!(gained & bit(k))) continue;
+    const star = level.stars[k]!;
+    out.push({ tick, source, kind: "etoile", index: k, count: ++count, x: star.col + 0.5, y: star.row + 0.5 });
+  }
+  return out;
+}
+
 /**
  * Événements survenus entre deux états successifs d'un essai (`prev` → `cur`, un pas de `stepAttempt`). Pure : ne modifie rien.
  * `tick` et `source` sont recopiés dans chaque événement. Un « recommencer » n'est pas un pas : le jeu ne compare pas à travers lui.
@@ -371,6 +392,8 @@ export function eventsBetween(
   }
   out.push(...stalactiteEvents(level, prev, cur, tick, source));
   out.push(...bridgeEvents(level, prev, cur, tick, source));
+  // Lot JCG9 : une étoile de campagne ramassée à ce pas (rien pour un niveau sans étoile).
+  if (level.stars.length > 0) out.push(...starEvents(level, prev, cur, tick, source));
   // Lot JC1 : canons (amorce, tir) et patrouilleurs écrasés (rien pour un niveau sans eux).
   if (level.cannons.length > 0 || level.patrollers.length > 0) out.push(...cannonEvents(level, prev, cur, tick, source, c));
   // Lot JC2 : salves, queue du scorpion, sables, tourbillons (rien pour un niveau sans eux).

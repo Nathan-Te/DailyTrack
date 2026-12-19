@@ -49,6 +49,7 @@ export type SoundId =
   | "friableCraque"
   | "friableTombe"
   | "pointDePassage"
+  | "etoile"
   | "arrivee"
   | "medaille"
   | "derapage"
@@ -82,6 +83,8 @@ export interface SoundSpec {
 }
 
 /** Fréquence d'une note, en demi-tons depuis le la 440 Hz. */
+/** Lot JCG9 : les trois notes du carillon des étoiles (demi-tons au-dessus du la 440 : la5, do dièse 6, mi 6 → une tierce majeure de plus à chaque étoile prise). */
+export const STAR_NOTES = [12, 16, 19] as const;
 export const noteFreq = (semitones: number): number => 440 * 2 ** (semitones / 12);
 
 const tone = (wave: OscillatorType, freq: number, dur: number, gain: number, delay = 0, to?: number): Layer => ({ type: "tone", wave, freq, dur, gain, delay, to });
@@ -228,6 +231,13 @@ export function soundFor(e: GameEvent, variation = 0.5): SoundSpec | null {
     case "friableTombe":
       // La chute : un éboulis grave qui s'éloigne.
       return spec("friableTombe", 1, [noise(700, 0.3, 0.16, 0, 160, "bandpass", 1), tone("sine", 90, 0.22, 0.1, 0.02, 50)]);
+    case "etoile": {
+      // Lot JCG9 : une étoile de campagne : un carillon clair qui **monte** avec les étoiles déjà prises dans la partie (la 1re, la 2e, la 3e : do dièse, mi, la, une tierce de plus à chaque fois), un éclat aigu par-dessus.
+      if (e.source !== "jeu") return null;
+      const n = Math.max(1, Math.min(3, e.count));
+      const f = noteFreq(STAR_NOTES[n - 1]!);
+      return spec("etoile", 2, [tone("sine", f, 0.22, 0.12), tone("triangle", f * 2, 0.3, 0.05, 0.06), tone("sine", f * 3, 0.16, 0.03, 0.11), noise(6200, 0.05, 0.03, 0, 4800, "highpass", 1)]);
+    }
     case "pointDePassage":
       // Tintement : deux notes claires.
       return spec("pointDePassage", 2, [tone("sine", noteFreq(15), 0.18, 0.12), tone("sine", noteFreq(22), 0.4, 0.1, 0.08), tone("triangle", noteFreq(27), 0.25, 0.03, 0.08)]);

@@ -62,7 +62,7 @@ describe("le registre de la campagne", () => {
         expect(seuilsValides(e.medailles), id).toBe(true);
         expect(e.medailles.author, id).toBe(e.auteur);
         expect(e.medailles.author < e.medailles.gold && e.medailles.gold < e.medailles.silver && e.medailles.silver < e.medailles.bronze, id).toBe(true);
-        expect(e.simVersion, id).toBeLessThanOrEqual(JUMP_SIM_VERSION);
+        expect(e.simVersion, id).toBeLessThanOrEqual(JUMP_SIM_VERSION_MAX);
         expect(e.generatorVersion, id).toBeLessThanOrEqual(JUMP_GENERATOR_VERSION);
         expect(e.recette.length, id).toBeGreaterThanOrEqual(3);
       }

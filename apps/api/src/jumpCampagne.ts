@@ -1,5 +1,5 @@
-import { JUMP_SIM_VERSION, JumpReplayError, decodeReplay, jumpMedalFor, replayAttempt, type JumpMedal, type JumpMedals, type JumpReplay, type Level } from "@cdj/jump-sim";
-import { chargerRegistre, idCampagne, ouvrirNiveauCampagne, parsePlace, placeId, type PlaceCampagne } from "@cdj/jump-sim/src/campagne";
+import { JUMP_SIM_VERSION_MAX, JumpReplayError, decodeReplay, jumpMedalFor, replayAttempt, type JumpMedal, type JumpMedals, type JumpReplay, type Level } from "@cdj/jump-sim";
+import { chargerRegistre, etoilesDeLaPartie, idCampagne, masqueValide, ouvrirNiveauCampagne, parsePlace, placeId, type PlaceCampagne } from "@cdj/jump-sim/src/campagne";
 import { HttpError } from "./errors";
 import type { Platform, RequestInfo, Statement } from "./games";
 import { SEUIL_COPIE_FANTOME_JUMP, pasDeCommandes, plusProcheJump } from "./jumpCopie";
@@ -16,6 +16,10 @@ import { replayUnits } from "./replayCost";
 // des seuils figés du registre. **Anti-triche** : la preuve de l'auteur (Diamant) et les parties du joueur fictif (Or, Argent, Bronze) sont publiques ; une partie dont les commandes sont celles de l'un d'eux
 // est refusée (409 `campaign_ghost_copy`, `jumpCopie.ts` : seuil mesuré sur les 48 niveaux). Table `jump_campaign_runs` : **le temps seulement, jamais la rediffusion** (rien à rejouer ni à montrer ensuite).
 // Règles : `docs/jump/campagne-lot-jcg6.md`, « Classement des niveaux (PJ1) ».
+//
+// **Lot JCG9 — les étoiles** : un niveau de la campagne en simulation v17 a trois étoiles ; le rejeu les ramasse (`AttemptState.stars`, un masque de 3 bits) et le serveur garde, par joueur et par niveau, le masque
+// **cumulé** des étoiles de toutes ses parties **finies et acceptées** (`stars`, colonne de `jump_campaign_runs`) : une étoile ramassée reste acquise même si la partie n'améliore pas le temps. Une partie qui ne
+// finit pas (422) ou refusée (copie d'un fantôme) ne compte pas. Un niveau en v16 n'a pas d'étoile : masque 0, sans erreur.
 
 /** Lecture du classement d'un niveau : lignes rendues au plus. */
 export const CAMPAGNE_JUMP_LIGNES_MAX = 50;
@@ -33,6 +37,7 @@ export const JUMP_CAMPAGNE_SCHEMA: string[] = [
      deaths INTEGER NOT NULL,
      submitted_at INTEGER NOT NULL,
      hidden INTEGER NOT NULL DEFAULT 0,
+     stars INTEGER NOT NULL DEFAULT 0,
      PRIMARY KEY (niveau, player_id)
    )`,
   // Le classement d'un niveau (les premiers, la place) lit cet index dans l'ordre ; « mes niveaux », l'effacement et « Changer mon code » passent par le joueur.
@@ -134,7 +139,7 @@ export function createJumpCampagne(kit: JumpCampagneKit) {
     } catch (e) {
       throw new HttpError(400, "invalid_replay", e instanceof JumpReplayError ? e.message : "Rediffusion illisible");
     }
-    if (replay.simVersion > JUMP_SIM_VERSION) throw new HttpError(409, "version", `Rediffusion v${replay.simVersion}, serveur v${JUMP_SIM_VERSION} : recharge la page`);
+    if (replay.simVersion > JUMP_SIM_VERSION_MAX) throw new HttpError(409, "version", `Rediffusion v${replay.simVersion}, serveur v${JUMP_SIM_VERSION_MAX} : recharge la page`);
     const niveau = await niveauServi(place);
     if (replay.simVersion !== niveau.level.simVersion) throw new HttpError(409, "version", `Rediffusion v${replay.simVersion}, niveau en v${niveau.level.simVersion} : recharge la page`);
     if (replay.levelId !== niveau.id) throw new HttpError(400, "invalid_replay", "Cette rediffusion n'est pas celle de ce niveau");
@@ -163,18 +168,25 @@ export function createJumpCampagne(kit: JumpCampagneKit) {
     await players.save(playerId, name, known);
     const ticks = r.time;
     const deaths = r.deaths.length;
-    const previous = await db.first<{ ticks: number; deaths: number; submitted_at: number }>("SELECT ticks, deaths, submitted_at FROM jump_campaign_runs WHERE niveau = ? AND player_id = ?", [cle, playerId]);
+    const previous = await db.first<{ ticks: number; deaths: number; submitted_at: number; stars: number }>("SELECT ticks, deaths, submitted_at, stars FROM jump_campaign_runs WHERE niveau = ? AND player_id = ?", [cle, playerId]);
     const improved = !previous || ticks < previous.ticks;
+    // Les étoiles de cette partie (rejouées) s'ajoutent à celles déjà acquises, meilleure ou non.
+    const etoiles = masqueValide(etoilesDeLaPartie(r.final));
+    const avant = masqueValide(previous?.stars ?? 0);
+    const acquises = avant | etoiles;
+    const nouvelles = etoiles & ~avant;
     if (improved) {
       await db.run(
-        `INSERT INTO jump_campaign_runs (niveau, player_id, ticks, deaths, submitted_at, hidden) VALUES (?, ?, ?, ?, ?, ?)
-         ON CONFLICT (niveau, player_id) DO UPDATE SET ticks = excluded.ticks, deaths = excluded.deaths, submitted_at = excluded.submitted_at WHERE excluded.ticks < jump_campaign_runs.ticks`,
-        [cle, playerId, ticks, deaths, t, known?.hidden === 1 ? 1 : 0], // un joueur masqué reste masqué
+        `INSERT INTO jump_campaign_runs (niveau, player_id, ticks, deaths, submitted_at, hidden, stars) VALUES (?, ?, ?, ?, ?, ?, ?)
+         ON CONFLICT (niveau, player_id) DO UPDATE SET ticks = excluded.ticks, deaths = excluded.deaths, submitted_at = excluded.submitted_at, stars = (jump_campaign_runs.stars | excluded.stars) WHERE excluded.ticks < jump_campaign_runs.ticks`,
+        [cle, playerId, ticks, deaths, t, known?.hidden === 1 ? 1 : 0, etoiles], // un joueur masqué reste masqué
       );
       classesMemo.delete(cle);
+    } else if (nouvelles !== 0) {
+      await db.run("UPDATE jump_campaign_runs SET stars = (stars | ?) WHERE niveau = ? AND player_id = ?", [nouvelles, cle, playerId]);
     }
     await kit.apresPartie?.(playerId, deaths);
-    log("INFO", "temps de campagne de Jump", { niveau: cle, ticks, deaths, improved, ressemblance });
+    log("INFO", "temps de campagne de Jump", { niveau: cle, ticks, deaths, improved, ressemblance, etoiles: nouvelles });
     const best = improved ? { ticks, deaths, at: t } : { ticks: previous!.ticks, deaths: previous!.deaths, at: previous!.submitted_at };
     return {
       accepted: true,
@@ -188,6 +200,9 @@ export function createJumpCampagne(kit: JumpCampagneKit) {
       participants: await classes(cle),
       medal: jumpMedalFor(ticks, niveau.medals),
       bestMedal: jumpMedalFor(best.ticks, niveau.medals),
+      etoiles, // celles de cette partie (masque : bit n − 1 = étoile n)
+      acquises, // le cumul du joueur sur ce niveau
+      nouvelles, // ce que cette partie ajoute
     };
   }
 
@@ -232,11 +247,11 @@ export function createJumpCampagne(kit: JumpCampagneKit) {
     const me = kit.joueurEntete(req, false);
     if (me === null) return { niveaux: [] };
     await players.assertActive(me);
-    const rows = await db.all<{ niveau: string; ticks: number; deaths: number }>("SELECT niveau, ticks, deaths FROM jump_campaign_runs WHERE player_id = ?", [me]);
+    const rows = await db.all<{ niveau: string; ticks: number; deaths: number; stars: number }>("SELECT niveau, ticks, deaths, stars FROM jump_campaign_runs WHERE player_id = ?", [me]);
     const niveaux = [];
     for (const r of rows) {
       const place = placeDe(r.niveau);
-      if (place) niveaux.push({ niveau: r.niveau, ticks: r.ticks, deaths: r.deaths, medal: jumpMedalFor(r.ticks, await seuils(place)) });
+      if (place) niveaux.push({ niveau: r.niveau, ticks: r.ticks, deaths: r.deaths, medal: jumpMedalFor(r.ticks, await seuils(place)), etoiles: masqueValide(r.stars) });
     }
     return { niveaux };
   }

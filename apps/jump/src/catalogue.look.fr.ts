@@ -1,4 +1,4 @@
-// Lot JCG7 — les textes du look de Jumpy (français) : l'écran Look, la tuile du menu, le déblocage à l'arrivée, les noms des 40 objets et leurs conditions (maquette `docs/jump/maquettes/look.html`). Chargés avec le menu et les modules `apparence/course-look*` (à la demande : `ajouterTextes`), jamais en production. Les deux codes d'erreur du look (`invalid_look`, `look_locked`) sont traduits ici, comme `campaign_ghost_copy` dans la campagne : le catalogue commun est au plafond. L'anglais : `catalogue.look.en.ts`, mêmes clés.
+// Lot JCG7 — les textes du look de Jumpy (français) : l'écran Look, la tuile du menu, le déblocage à l'arrivée, les noms des 50 objets et leurs conditions (maquette `docs/jump/maquettes/look.html`). Chargés avec le menu et les modules `apparence/course-look*` (à la demande : `ajouterTextes`), jamais en production. Les deux codes d'erreur du look (`invalid_look`, `look_locked`) sont traduits ici, comme `campaign_ghost_copy` dans la campagne : le catalogue commun est au plafond. L'anglais : `catalogue.look.en.ts`, mêmes clés.
 
 export const fr = {
   "look.titre": "Look",
@@ -29,6 +29,7 @@ export const fr = {
   "look.cond.serie": "Série de {n} jours au défi du jour",
   "look.cond.jours": "Jouer {n} défis du jour",
   "look.cond.chutes": "Tomber {n} fois",
+  "look.cond.etoiles": "Ramasser {n} étoiles dans la campagne",
   "look.court.depart": "Départ",
   "look.court.premierNiveau": "Niveau 1-1",
   "look.court.niveaux": "{n} niveaux",
@@ -40,6 +41,7 @@ export const fr = {
   "look.court.serie": "Série {n} j",
   "look.court.jours": "{n} défis",
   "look.court.chutes": "{n} chutes",
+  "look.court.etoiles": "{n} étoiles",
   "look.gagne": "Gagné : {cond}",
   "look.avance": "{cond} · {fait} / {n}",
   "look.apercu": "Aperçu seulement — pas encore à toi",
@@ -106,4 +108,14 @@ export const fr = {
   "look.objet.haut": "Haut-de-forme",
   "look.objet.prisme": "Prisme",
   "look.objet.fantome": "Fantôme",
+  "look.objet.scintille": "Pluie d'étoiles",
+  "look.objet.croissant": "Croissant de lune",
+  "look.objet.constellation": "Constellation",
+  "look.objet.comete": "Comète",
+  "look.objet.diademe": "Diadème étoilé",
+  "look.objet.galaxie": "Yeux de galaxie",
+  "look.objet.mirage": "Mirage",
+  "look.objet.scarabees": "Scarabées",
+  "look.objet.momie": "Momie",
+  "look.objet.turban": "Turban du désert",
 };

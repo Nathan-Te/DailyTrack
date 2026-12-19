@@ -55,6 +55,7 @@ import { createWindArt, type WindStats } from "./windArt";
 import { createSawArt } from "./sawArt";
 import { createPlatformArt, type PlatformStats } from "./platformArt";
 import { createMushroomArt, type MushroomStats } from "./mushroomArt";
+import type { createStarArt, StarStats } from "./starArt";
 import { createPressArt, type PressStats } from "./pressArt";
 import { createStalactiteArt, type StalactiteStats } from "./stalactiteArt";
 import { createLaserArt, type LaserStats } from "./laserArt";
@@ -82,6 +83,8 @@ export interface PlayerPose {
 export interface SceneOptions {
   /** Lot JC1 : le dessin des canons et des ennemis (`course-canons.ts`), chargé à la demande par `main.ts` seulement pour un niveau qui en a (hors du premier chargement). */
   cannonArt?: typeof createCannonArt;
+  /** Lot JCG9 : le dessin des étoiles de campagne (chargé à la demande, `course-etoiles`, pour un niveau qui en a). */
+  starArt?: typeof createStarArt;
   /** Lot JC2 : le dessin des sables mouvants, des tourbillons et des statues, chargé à la demande. */
   desertArt?: typeof createDesertArt;
   /** `?debug&hitbox` : boîtes de collision et sections dessinées. */
@@ -202,6 +205,12 @@ export interface JumpScene {
   readonly bridges: BridgeStats | null;
   /** Lot 23 : un champignon vient de rebondir (indice dans `Level.mushrooms`, rebond renforcé ?) : il s'écrase puis revient. Aucune secousse de caméra. */
   bounceMushroom(index: number, boost: boolean): void;
+  /** Lot JCG9 : les étoiles de campagne à la dernière image (visibles, position dessinée, éclats en cours) ; null : le niveau n'en a pas. */
+  readonly stars: StarStats | null;
+  /** Lot JCG9 : une étoile (indice dans `Level.stars`) vient d'être ramassée : son éclat part (rien sans mouvement). Aucune secousse de caméra. */
+  collectStar(index: number): void;
+  /** Lot JCG9 : montrer les étoiles (oui par défaut ; faux : une lecture, un fantôme, un carnage n'en montrent aucune). */
+  showStars: boolean;
   /**
    * Lot 17 : l'opacité des éléments qui suivent l'horloge (scies mobiles, blocs clignotants, rafales), 1 = normal. Le carnage la baisse : on lit
    * les morts avant les dangers, dont la phase est celle du héros seul. Les dangers fixes (pics, scies fixes) et le décor ne changent jamais.
@@ -409,6 +418,8 @@ export function createScene(canvasParent: HTMLElement, level: Level, theme: Them
   const pressArt = createPressArt(world, level, { hazard: palette.hazard });
   // ——— Lot 23 : champignons rebonds (dôme violet, tourné vers où il lance, qui s'écrase au contact ; statique : jamais estompé dans le carnage) ———
   const mushroomArt = createMushroomArt(world, level);
+  // ——— Lot JCG9 : étoiles de campagne (or cerné de sombre, flotte et scintille ; éclat au ramassage ; aucune pour un niveau sans étoile) ———
+  const starArt = options.starArt ? options.starArt(world, level) : null;
   // ——— Lot 24 : stalactites (pic de glace, pointe rouge ; tremble et laisse tomber de fines gouttes pendant 0,5 s, tombe, se brise ; estompée et intacte dans le carnage) ———
   const stalactiteArt = createStalactiteArt(world, level, { hazard: palette.hazard });
   // ——— Lot 25 : lasers (rayon rouge à cœur clair, visée neutre 0,5 s avant l'allumage, émetteurs du néon, barres coulissantes et leur trajet ; estompés dans le carnage) ———
@@ -706,6 +717,13 @@ export function createScene(canvasParent: HTMLElement, level: Level, theme: Them
     bounceMushroom(index, boost) {
       mushroomArt?.bounce(index, boost, lastClock);
     },
+    get stars() {
+      return starArt ? starArt.stats : null;
+    },
+    collectStar(index) {
+      starArt?.collect(index, lastClock);
+    },
+    showStars: true,
     windParticles: 1,
     get wind() {
       return windArt ? windArt.stats : null;
@@ -794,6 +812,8 @@ export function createScene(canvasParent: HTMLElement, level: Level, theme: Them
       pressArt?.update(prev, state, alpha, fade, clock);
       // Lot 23 : champignons (écrasement au contact, retour tout droit sans mouvement).
       mushroomArt?.update(clock, animate);
+      // Lot JCG9 : étoiles de campagne (flottent tant qu'elles ne sont pas prises, éclat au ramassage).
+      starArt?.update(state, clock, animate, this.showStars);
       // Lot 24 : stalactites (état de la simulation ; intactes et estompées dans le carnage).
       stalactiteArt?.update(prev, state, alpha, fade, clock);
       // Lot 25 : lasers (horloge de la simulation ; estompés dans le carnage comme les autres éléments à horloge).
@@ -859,6 +879,7 @@ export function createScene(canvasParent: HTMLElement, level: Level, theme: Them
       renderer.render(scene, camera);
     },
     dispose() {
+      starArt?.dispose();
       renderer.dispose();
       renderer.domElement.remove();
     },

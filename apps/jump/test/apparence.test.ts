@@ -8,7 +8,7 @@ import { creerPersonnage } from "@cdj/visuels/plateformes/three";
 import { STEP, restLook } from "../src/look";
 import { piedsDe, tenueDuJoueur } from "../src/tenueJoueur";
 import { fondsDuCorps, lisibleCorps } from "./lisible";
-import { PERSO_REPOS, YEUX, corpsDuPerso, piedsDuPerso, type Forme } from "../src/apparence/course-lookDessin";
+import { CHAPEAUX, PERSO_REPOS, YEUX, corpsDuPerso, piedsDuPerso, type Forme } from "../src/apparence/course-lookDessin";
 import { debloques, ecrireGarde, equiper, etatLocal, lireGarde, marquerVus, noterChute, nouveaux, progresLocal, type HoteLook, type JourJoue } from "../src/apparence/course-lookDonnees";
 
 // Lot JCG7 — le look de Jumpy côté jeu : les couleurs du corps se lisent sur chaque thème (et sur le Désert à venir), aucune n'est rouge (le rouge est aux dangers) ; ce que le jeu garde sous `jump:look`,
@@ -117,7 +117,7 @@ describe("le calcul local des objets gagnés", () => {
 });
 
 describe("les textes du look", () => {
-  it("français et anglais : mêmes clés, aucune vide, mêmes paramètres ; un nom pour chacun des 40 objets", async () => {
+  it("français et anglais : mêmes clés, aucune vide, mêmes paramètres ; un nom pour chacun des 50 objets", async () => {
     const { fr } = await import("../src/catalogue.look.fr");
     const { en } = await import("../src/catalogue.look.en");
     expect(Object.keys(en).sort()).toEqual(Object.keys(fr).sort());
@@ -165,5 +165,60 @@ describe("le personnage hors de la course est celui du jeu (retouche de JCG7)", 
     const d = ranger(dessin);
     expect(d.map((r) => r.f)).toEqual(a.map((r) => r.f));
     for (let i = 0; i < a.length; i++) for (const k of ["x", "y", "w", "h"] as const) expect(d[i]![k]).toBeCloseTo(a[i]![k], 4); // les géométries de Three.js sont en flottants 32 bits
+  });
+});
+
+describe("lot JCG9 — les étoiles et le Désert dans le look", () => {
+  const campagneEtoiles = (places: Record<string, number>): string => JSON.stringify({ v: 1, n: Object.fromEntries(Object.entries(places).map(([p, e]) => [p, { t: 2000, d: 0, m: 4, e }])) });
+  it("les étoiles acquises de la campagne comptent dans l'avancement local (un masque = ses bits)", () => {
+    const s = memoire({ "jump:campagne": campagneEtoiles({ "1-1": 7, "1-2": 5, "1-3": 1 }) });
+    expect(progresLocal(s, [], 0).etoiles).toBe(3 + 2 + 1);
+    expect(progresLocal(memoire({ "jump:campagne": campagne({ "1-1": 4 }) }), [], 0).etoiles).toBe(0);
+  });
+  it("24 étoiles donnent la pluie d'étoiles ; les 144 donnent les yeux de galaxie ; le total des objets suit la table (44)", () => {
+    const toutes = Object.fromEntries(Array.from({ length: 48 }, (_, i) => [`${Math.floor(i / 8) + 1}-${(i % 8) + 1}`, 7]));
+    const huit = Object.fromEntries(Array.from({ length: 8 }, (_, i) => [`1-${i + 1}`, 7]));
+    const e24 = etatLocal(hote(memoire({ "jump:campagne": campagneEtoiles(huit) })));
+    expect(e24.gagnes.has("scintille")).toBe(true);
+    expect(e24.gagnes.has("croissant")).toBe(false);
+    const e144 = etatLocal(hote(memoire({ "jump:campagne": campagneEtoiles(toutes) })));
+    expect(e144.gagnes.has("galaxie")).toBe(true);
+    expect(e144.gagnes.has("turban")).toBe(true); // le monde 6 fini : le Désert
+    expect(e144.total).toBe(OBJETS_A_GAGNER);
+    expect(OBJETS_A_GAGNER).toBe(44);
+    for (const id of ["scintille", "croissant", "constellation", "comete", "diademe", "galaxie", "mirage", "scarabees", "momie", "turban"]) expect(e144.gagnes.has(id), id).toBe(true); // les dix objets du lot, Désert compris
+  });
+  it("les dix objets de ce lot se dessinent : un dessin pour chaque yeux et chapeau, un effet pour chaque traînée, mort et arrivée", async () => {
+    const { OBJETS_LOOK } = await import("@cdj/jump-sim/src/look");
+    const { TRAINEES, MORTS, ARRIVEES, Fx } = await import("../src/apparence/course-lookEffets");
+    const neufs = ["scintille", "croissant", "constellation", "comete", "diademe", "galaxie", "mirage", "scarabees", "momie", "turban"];
+    for (const id of neufs) {
+      const o = OBJETS_LOOK.find((x) => x.id === id)!;
+      if (o.cat === "yeux") expect(YEUX[id]?.length, id).toBeGreaterThan(0);
+      if (o.cat === "chapeau") expect(CHAPEAUX[id]?.length, id).toBeGreaterThan(0);
+      if (o.cat === "trainee") expect(TRAINEES[id], id).toBeTypeOf("function");
+      if (o.cat === "mort") expect(MORTS[id], id).toBeTypeOf("function");
+      if (o.cat === "arrivee") expect(ARRIVEES[id], id).toBeTypeOf("function");
+    }
+    const fx = new Fx(3);
+    TRAINEES.scintille!(fx, "decollage", 10, 10, 1, "#ffd23f");
+    for (let i = 0; i < 20; i++) {
+      TRAINEES.mirage!(fx, "air", 10, 10, 1, "#ffd23f");
+      TRAINEES.scintille!(fx, "air", 10, 10, 1, "#ffd23f");
+    }
+    for (const f of [MORTS.comete!, MORTS.momie!, ARRIVEES.constellation!, ARRIVEES.scarabees!]) f(fx, 40, 30, 1, "#ffd23f");
+    for (let i = 0; i < 30; i++) fx.step(1 / 60);
+    expect(fx.p.every((p) => Number.isFinite(p.x) && Number.isFinite(p.y))).toBe(true);
+  });
+  it("les nouvelles formes des yeux et des chapeaux restent dans la vue de la maquette (x −4 à 44, y −16 à 44)", () => {
+    for (const f of [...(YEUX.galaxie ?? []), ...(CHAPEAUX.croissant ?? []), ...(CHAPEAUX.diademe ?? []), ...(CHAPEAUX.turban ?? [])]) {
+      const pts = f.k === "r" ? [[f.x, f.y], [f.x + f.w, f.y + f.h]] : f.k === "c" || f.k === "e" ? [[f.x - (f.k === "c" ? f.r : f.rx), f.y - (f.k === "c" ? f.r : f.ry)], [f.x + (f.k === "c" ? f.r : f.rx), f.y + (f.k === "c" ? f.r : f.ry)]] : [];
+      for (const [x, y] of pts) {
+        expect(x!).toBeGreaterThanOrEqual(-4);
+        expect(x!).toBeLessThanOrEqual(44);
+        expect(y!).toBeGreaterThanOrEqual(-16);
+        expect(y!).toBeLessThanOrEqual(44);
+      }
+    }
   });
 });

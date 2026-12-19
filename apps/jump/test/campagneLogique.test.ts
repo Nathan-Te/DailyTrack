@@ -8,9 +8,12 @@ import {
   etatCase,
   fantomesMontres,
   finisDuMonde,
+  etoilesDuMonde,
+  etoilesDuNiveau,
   garderProgression,
   indiceMedaille,
   lireProgression,
+  masqueDuNiveau,
   mondeOuvert,
   niveauCourant,
   noterArrivee,
@@ -19,6 +22,7 @@ import {
   placeOuverte,
   placeSuivante,
   progressionVide,
+  totalEtoiles,
   totalMedailles,
   type CleMedaille,
   type StockageCampagne,
@@ -244,5 +248,31 @@ describe("sauvegarde du compte CrazyGames", () => {
     const enAttente = JSON.parse(fusion("jump:look", JSON.stringify({ v: 1, look: { corps: "menthe" }, chutes: 1, vus: [], attente: true }), compte)) as { look: { corps: string } };
     expect(enAttente.look.corps).toBe("menthe");
     expect(fusion("jump:look", "pas du json", compte)).toBe(compte);
+  });
+});
+
+describe("lot JCG9 — les étoiles de la progression (`e`, un masque de 0 à 7)", () => {
+  const brut = (n: Record<string, unknown>): string => JSON.stringify({ v: 1, n, f: true });
+  it("se relit ; un masque invalide ou nul est ignoré, sans jamais perdre le niveau", () => {
+    const p = lireProgression(brut({ "1-1": { t: 10, d: 0, m: 0, e: 5 }, "1-2": { t: 10, d: 0, m: 0, e: 9 }, "1-3": { t: 10, d: 0, m: 0, e: "x" }, "1-4": { t: 10, d: 0, m: 0, e: 0 }, "1-5": { t: 10, d: 0, m: 0 } }));
+    expect(masqueDuNiveau(p, "1-1")).toBe(5);
+    for (const id of ["1-2", "1-3", "1-4", "1-5"]) expect(masqueDuNiveau(p, id), id).toBe(0);
+    expect(Object.keys(p.niveaux)).toHaveLength(5);
+    expect(p.niveaux["1-4"]).not.toHaveProperty("e"); // une progression d'avant ou sans étoile s'écrit comme avant
+  });
+  it("s'écrit et se relit à l'identique", () => {
+    const p = lireProgression(brut({ "2-3": { t: 10, d: 1, m: 2, e: 7 } }));
+    expect(lireProgression(ecrireProgression(p))).toEqual(p);
+    expect(JSON.parse(ecrireProgression(p)).n["2-3"].e).toBe(7);
+  });
+  it("les totaux : par niveau (0 à 3), par monde (0 à 24), pour la campagne (0 à 144)", () => {
+    const p = lireProgression(brut({ "1-1": { t: 1, d: 0, m: 0, e: 7 }, "1-2": { t: 1, d: 0, m: 0, e: 6 }, "6-8": { t: 1, d: 0, m: 0, e: 1 } }));
+    expect(etoilesDuNiveau(p, "1-1")).toBe(3);
+    expect(etoilesDuNiveau(p, "1-2")).toBe(2);
+    expect(etoilesDuNiveau(p, "1-3")).toBe(0);
+    expect(etoilesDuMonde(p, 0)).toBe(5);
+    expect(etoilesDuMonde(p, 5)).toBe(1);
+    expect(totalEtoiles(p)).toBe(6);
+    expect(totalEtoiles(progressionVide())).toBe(0);
   });
 });
