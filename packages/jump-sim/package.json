@@ -11,6 +11,8 @@
   },
   "scripts": {
     "campagne:choisir": "esbuild tools/campagne-choisir.ts --bundle --platform=node --format=esm --target=node22 --outfile=dist/campagne-choisir.mjs --log-level=warning && node dist/campagne-choisir.mjs",
+    "desert:commandes": "esbuild tools/desert-commandes.ts --bundle --platform=node --format=esm --target=node22 --outfile=dist/desert-commandes.mjs --log-level=warning && node dist/desert-commandes.mjs",
+    "desert:aveugles": "esbuild tools/desert-aveugles.ts --bundle --platform=node --format=esm --target=node22 --outfile=dist/desert-aveugles.mjs --log-level=warning && node dist/desert-aveugles.mjs",
     "campagne:etoiles": "esbuild tools/campagne-etoiles.ts --bundle --platform=node --format=esm --target=node22 --outfile=dist/campagne-etoiles.mjs --log-level=warning && node dist/campagne-etoiles.mjs",
     "campagne:etoiles-tableau": "esbuild tools/campagne-etoiles-tableau.ts --bundle --platform=node --format=esm --target=node22 --outfile=dist/campagne-etoiles-tableau.mjs --log-level=warning && node dist/campagne-etoiles-tableau.mjs",
     "campagne:fantomes": "esbuild tools/campagne-fantomes.ts --bundle --platform=node --format=esm --target=node22 --outfile=dist/campagne-fantomes.mjs --log-level=warning && node dist/campagne-fantomes.mjs",

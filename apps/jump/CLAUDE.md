@@ -262,6 +262,9 @@ Jump se branche par `@cdj/kit` (`packages/kit/CLAUDE.md`) et **ne recopie plus**
 ## Campagne (lot JCG6)
 `?campagne=2-4`, jamais en production. **→ [docs/jump/campagne-lot-jcg6.md](../../docs/jump/campagne-lot-jcg6.md)**
 
+## Caméra de la campagne (lot JCG10)
+Dans la campagne, **l'image s'élargit sur les chutes et les montées** pour montrer où l'on retombe : `camera.zoom` (≥ 1, jusqu'à ×2,5), visé par `Follow.cible` d'après le trajet de la preuve de l'auteur (`routeDe`, `vueRoute`, `@cdj/jump-sim/src/vueAnticipee`, une seule définition ; le contrôle `campagneCtl.vue` est dans le morceau à la demande `course-campagne`). **Le niveau du jour garde sa caméra** (pas de cible). **Toute modification de `camera.ts` se copie dans `packages/jump-sim/tools/relecture-camera.ts`** (`test/campagneCamera.test.ts`) et le test « zéro saut à l'aveugle » de `campagnePretAFiger.test.ts` doit rester vert. → [docs/jump/campagne-lot-jcg6.md](../../docs/jump/campagne-lot-jcg6.md), « Zéro saut à l'aveugle »
+
 ## Look de Jumpy (lot JCG7)
 Affichage seul, vérifié par le serveur. **→ [docs/jump/look-lot-jcg7.md](../../docs/jump/look-lot-jcg7.md)**
 

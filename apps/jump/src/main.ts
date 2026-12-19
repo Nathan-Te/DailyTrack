@@ -1740,17 +1740,17 @@ function endCarnage(): void {
   } else if (c.course) {
     // Lot 31 : retour sur l'écran d'où l'on est parti (accueil, arrivée) ou sur la scène, puis le classement — sauf depuis le bouton de l'accueil : l'accueil seul.
     phase = phaseOf(session.state);
-    camera = snapCamera(follow(session.state.player), scene.frame);
+    camera = snapCamera(followDepart(session.state.player), scene.frame);
     if (c.course.from === "home" || c.course.from === "accueil") goHome();
     else if (c.course.from === "arrival") showFinish();
     if (c.course.from !== "accueil") openBoard();
   } else if (c.fromHome) {
     phase = phaseOf(session.state);
-    camera = snapCamera(follow(session.state.player), scene.frame);
+    camera = snapCamera(followDepart(session.state.player), scene.frame);
     goHome();
   } else {
     phase = phaseOf(session.state);
-    camera = snapCamera(follow(session.state.player), scene.frame);
+    camera = snapCamera(followDepart(session.state.player), scene.frame);
     showFinish();
   }
 }
@@ -1906,7 +1906,7 @@ function onEvent(e: SessionEvent): void {
     // Lot 27 : « respawn » sans point = un nouvel essai à zéro (v11 : la mort avant le premier point), « resume » = la reprise volontaire au dernier point (le chrono continue).
     if (e.kind === "respawn" && !e.checkpoint) hud.setProgress(-1, level.checkpoints.length, null);
     look = restLook();
-    if (scene) camera = snapCamera(follow(session.state.player), scene.frame);
+    if (scene) camera = snapCamera(followDepart(session.state.player), scene.frame);
     stepper.reset();
     sensations?.reapparition(); // lot JCG3 : la mort est finie, plus d'image figée ni de ralenti
   } else if (e.kind === "finish") {
@@ -2266,14 +2266,24 @@ function follow(s: PlayerState): Follow {
   return { cx: (s.x + PLAYER_WIDTH / 2) / T, cy: -(s.y + PLAYER_HEIGHT / 2) / T, vx: (s.vx * TICK_RATE) / T, ground: s.ground === 1 };
 }
 
-let camera: CameraView = { x: 0, y: 0, ahead: 0 };
+/** Lot JCG10 : ce que la caméra vise dans la campagne (le trajet de la preuve de l'auteur, voir `vue` du contrôle de la campagne), `null` ailleurs : le suivi habituel. */
+function viseeCampagne(cx: number, cy: number, camX: number, depart: boolean): Follow["cible"] {
+  return campagneCtl && scene ? campagneCtl.vue(cx, cy, camX, scene.frame.halfH, scene.frame.halfW, depart) : null;
+}
+/** Le personnage vient d'être posé (départ, reprise, nouvel essai) : sa caméra se pose d'un coup, sur ce que la campagne veut montrer. */
+function followDepart(s: PlayerState): Follow {
+  const f = follow(s);
+  return { ...f, cible: viseeCampagne(f.cx, f.cy, f.cx, true) };
+}
+
+let camera: CameraView = { x: 0, y: 0, ahead: 0, zoom: 1 };
 /** Lot JCG3 : le champ affiché (caméra et demi-tailles, en tuiles, y vers le haut), un objet réutilisé à chaque image (rien n'est créé en jeu). */
 const champ = { x: 0, y: 0, halfW: 1, halfH: 1 };
 function vueDuChamp(): typeof champ {
   champ.x = camera.x;
   champ.y = camera.y;
-  champ.halfW = scene?.frame.halfW ?? 1;
-  champ.halfH = scene?.frame.halfH ?? 1;
+  champ.halfW = (scene?.frame.halfW ?? 1) * camera.zoom;
+  champ.halfH = (scene?.frame.halfH ?? 1) * camera.zoom;
   return champ;
 }
 const infoSens = { x: 0, cx: 0, cy: 0, vivant: true, vue: champ };
@@ -2335,7 +2345,7 @@ function restart(): void {
   hud.setProgress(session.state.checkpoint, level.checkpoints.length, null);
   arrival.hide();
   syncMessage(); // lot N2 : un nouvel essai commence, plus de message ni de lecture
-  if (scene) camera = snapCamera(follow(session.state.player), scene.frame);
+  if (scene) camera = snapCamera(followDepart(session.state.player), scene.frame);
   if (phase !== "loading" && phase !== "no-webgl") phase = phaseOf(session.state);
 }
 
@@ -2642,6 +2652,8 @@ const info: JumpDebug = {
       paused: panelOpen,
       panelOpen,
       viewTiles: scene ? scene.frame.halfH * 2 : 0,
+      /** Lot JCG10 : l'élargissement de l'image en ce moment (1 = l'image de l'écran). */
+      zoom: camera.zoom,
     };
   },
   manual(on: boolean) {
@@ -3444,11 +3456,12 @@ function draw(alpha: number, dt: number): void {
   // Mort : la caméra reste où l'on est mort (l'éclatement se voit) ; le nouvel essai la repose au départ.
   if (sb.status !== ATTEMPT_DEAD) {
     const f = follow(b);
-    camera = followCamera(camera, { ...f, cx: x + PLAYER_WIDTH / T / 2, cy: -(y + PLAYER_HEIGHT / T / 2) }, scene.frame, dt);
+    const [cx, cy] = [x + PLAYER_WIDTH / T / 2, -(y + PLAYER_HEIGHT / T / 2)];
+    camera = followCamera(camera, { ...f, cx, cy, cible: viseeCampagne(cx, cy, camera.x, false) }, scene.frame, dt);
   }
   const jolt = shake.offset(dt);
   // Lot JCG3 : le coup de zoom du départ et le zoom de l'arrivée resserrent le champ le temps de l'image (rien d'autre ne lit `frame` entre-temps).
-  const zoom = sensations ? sensations.zoom() : 1;
+  const zoom = (sensations ? sensations.zoom() : 1) * camera.zoom; // lot JCG10 : l'image s'élargit sur les chutes et les montées de la campagne (`camera.zoom` ≥ 1)
   const fr = scene.frame;
   const [hw, hh] = [fr.halfW, fr.halfH];
   if (zoom !== 1) {
@@ -3590,7 +3603,7 @@ if (!scene) {
 } else {
   const s = scene;
   s.resize(touchOn);
-  camera = snapCamera(follow(session.state.player), s.frame);
+  camera = snapCamera(followDepart(session.state.player), s.frame);
   const onResize = () => {
     s.resize(touchOn);
     draw(manual ? 1 : stepper.alpha, 0);
