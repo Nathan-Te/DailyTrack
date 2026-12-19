@@ -34,7 +34,7 @@ export function loadCircuit(d: CircuitData): LoadedSalonCircuit | null {
  * sur le fil principal, une tâche à la fois (on cède la main avant chacune). `onMainThread` est appelé à chaque calcul fait sur le fil
  * principal (compteur de contrôle).
  */
-export function createSalonEngine(onMainThread?: () => void): SalonEngine {
+export function createSalonEngine(onMainThread?: () => void, theme?: ThemeName): SalonEngine {
   let worker: Worker | null = null;
   let broken = typeof Worker === "undefined";
   let seq = 0;
@@ -69,8 +69,15 @@ export function createSalonEngine(onMainThread?: () => void): SalonEngine {
     return new Promise<SalonReply>((resolve, reject) => {
       const id = ++seq;
       waiting.set(id, { resolve, reject });
-      w.postMessage(build(id));
+      w.postMessage(theme ? { ...build(id), theme } : build(id)); // lot TT1 : le thème imposé du Salon d'essai
     });
+  };
+
+  /** Le calcul sur le fil principal (chargé à la demande), avec le thème imposé. */
+  const jobs = async () => {
+    const m = await import("./salonJobs");
+    m.imposerTheme(theme);
+    return m;
   };
 
   return {
@@ -83,7 +90,7 @@ export function createSalonEngine(onMainThread?: () => void): SalonEngine {
       }
       onMainThread?.();
       await later();
-      return loadCircuit((await import("./salonJobs")).computeCircuit(session)); // le calcul (générateur, pilotes) n'est chargé que sans fil de travail
+      return loadCircuit((await jobs()).computeCircuit(session)); // le calcul (générateur, pilotes) n'est chargé que sans fil de travail
     },
     async pilotRun(session, sessionMs, pilot, attempt) {
       try {
@@ -94,7 +101,7 @@ export function createSalonEngine(onMainThread?: () => void): SalonEngine {
       }
       onMainThread?.();
       await later();
-      return (await import("./salonJobs")).computePilotRun(session, sessionMs, pilot, attempt);
+      return (await jobs()).computePilotRun(session, sessionMs, pilot, attempt);
     },
     async robotRun(session, slot) {
       try {
@@ -105,7 +112,7 @@ export function createSalonEngine(onMainThread?: () => void): SalonEngine {
       }
       onMainThread?.();
       await later();
-      return (await import("./salonJobs")).computeRobotRun(session, slot);
+      return (await jobs()).computeRobotRun(session, slot);
     },
   };
 }

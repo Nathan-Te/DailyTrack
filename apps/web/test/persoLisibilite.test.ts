@@ -1,4 +1,4 @@
-import { COULEURS_PIECES, PIECES, THEMES, THEME_NAMES } from "@cdj/sim";
+import { COULEURS_PIECES, PIECES, THEMES, TOUS_LES_THEMES } from "@cdj/sim";
 import { describe, expect, it } from "vitest";
 import { ROUGE_PISTE, paletteP1, vibreursP1 } from "../src/scene/palier1";
 import { PALETTE_DEFS } from "../src/trackMesh";
@@ -8,12 +8,12 @@ import { FINITIONS, LISERE, PEINTURES, PEINTURES_A_LISERE, lisereDe } from "../s
 // Lot TCG11c — la règle de lisibilité : une voiture se distingue toujours de la piste. Une peinture qui n'y suffit pas seule porte un liseré clair ; ce test refait le calcul, sur chaque couleur et chaque
 // finition, pour les huit thèmes et la nuit (luminance).
 
-const elementsDe = (theme: (typeof THEME_NAMES)[number]): number[] => {
+const elementsDe = (theme: (typeof TOUS_LES_THEMES)[number]): number[] => {
   const pal = THEMES[theme].palette;
   const p = paletteP1(pal, PALETTE_DEFS[pal]);
   return [...p.road, p.wallA, p.wallB, ...p.fence, ...vibreursP1(pal), p.boost, ROUGE_PISTE, p.checkpoint, Number.parseInt(p.floorA.slice(1), 16)];
 };
-const seDetacheSeule = (hex: number): boolean => luminance(hex) >= 0.08 && THEME_NAMES.every((t) => elementsDe(t).every((e) => ecartCouleurs(hex, e) > 12));
+const seDetacheSeule = (hex: number): boolean => luminance(hex) >= 0.08 && TOUS_LES_THEMES.every((t) => elementsDe(t).every((e) => ecartCouleurs(hex, e) > 12));
 
 describe("lisibilité des peintures (TCG11c)", () => {
   it("chaque couleur du catalogue a sa teinte, seize de plus que les huit de la voiture", () => {
@@ -29,7 +29,7 @@ describe("lisibilité des peintures (TCG11c)", () => {
   });
 
   it("le liseré se détache de tous les éléments de piste des huit thèmes, et de nuit", () => {
-    for (const t of THEME_NAMES) for (const e of elementsDe(t)) expect(ecartCouleurs(LISERE, e), `${t} ${e.toString(16)}`).toBeGreaterThan(12);
+    for (const t of TOUS_LES_THEMES) for (const e of elementsDe(t)) expect(ecartCouleurs(LISERE, e), `${t} ${e.toString(16)}`).toBeGreaterThan(12);
     expect(luminance(LISERE)).toBeGreaterThan(0.6);
   });
 

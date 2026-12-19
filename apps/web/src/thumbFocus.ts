@@ -91,6 +91,14 @@ export function signatureBlocks(track: Track, sig: Signature): [number, number] 
       const last = c + 1 + bs.slice(c + 1, c + 4).findIndex(isTight);
       return [c, last];
     }
+    case "lavaJump": {
+      // Lot TT1 (Volcan) : le saut au-dessus d'une coulée — la rampe, le vide (la lave) et la réception.
+      const k = find((b) => b.kind === "kick" && bs[b.index + 1]?.kind === "gap");
+      if (k < 0) return null;
+      let end = k + 1;
+      while (bs[end]?.kind === "gap") end++;
+      return [Math.max(0, k - 1), Math.min(bs.length - 1, end)];
+    }
   }
 }
 

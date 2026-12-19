@@ -357,6 +357,12 @@ export function composerP1(track: Track, palette: PaletteName, options: TrackSce
   // Le sol lointain, aux couleurs de C ; en miniature d'un thème sombre, celles de l'existant (plus claires : la miniature se lit en petit).
   const [solA, solB] = leve ? [base.floorA, base.floorB] : tc.sol;
   const solMat = new MeshStandardMaterial({ map: options.headless ? null : checkerTexture(solA, solB, TAILLE_SOL / (2 * CASE_SOL)), flatShading: true });
+  // Lot TT1 : un sol qui brille de sa propre texture (la lave du Volcan) — la texture sert aussi de carte d'émission.
+  if (tc.solLumineux && !leve && solMat.map) {
+    solMat.emissive.set(0xffffff);
+    solMat.emissiveIntensity = tc.solLumineux;
+    solMat.emissiveMap = solMat.map;
+  }
   const floor = new Mesh(new PlaneGeometry(TAILLE_SOL, TAILLE_SOL), solMat);
   floor.rotation.x = -Math.PI / 2;
   floor.position.y = floorY;
@@ -444,6 +450,7 @@ export function composerP1(track: Track, palette: PaletteName, options: TrackSce
       sol.repeat.copy(solMat.map.repeat);
       solMat.map.dispose();
       solMat.map = sol;
+      if (solMat.emissiveMap) solMat.emissiveMap = sol;
     }
     poseDecor = { decor: decorMesh, dense: denseMesh };
     setQuality(currentLevel, ombres);

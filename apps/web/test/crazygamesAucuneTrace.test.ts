@@ -106,10 +106,13 @@ describe("le zip de Daily Track (lot TCG7)", () => {
     const MOT_SEUL = /(?<!DAILY )\bTRACK\b|(?<!Daily )\bTrack\b/;
     // « Orange Track » est le nom d'une couleur de livrée (la clé `couleur.orange` le garde aussi) : le mot désigne le circuit, pas le jeu.
     const NOMS_DE_COULEUR = new Set(["Orange Track"]);
-    const ENTREE = /"([\w.]+)":\s*([`"'])((?:\\.|(?!\2).)*)\2/g;
+    // Lot TT1 : `[^\\\n]` et non `.` après le guillemet refusé : les deux branches acceptaient une barre oblique inverse, et une apostrophe sans pareille dans une
+    // longue ligne (« jusqu'à » d'un message du générateur) faisait revenir l'expression en arrière à n'en plus finir (13 s au lieu de 30 ms, au-delà du délai en CI).
+    // Même sens : un caractère échappé, ou tout autre caractère que le guillemet ouvrant.
+    const ENTREE = /"([\w.]+)":\s*([`"'])((?:\\.|(?!\2)[^\\\n])*)\2/g;
     const fautes: string[] = [];
     for (const [, cle, , valeur] of js.matchAll(ENTREE)) if (MOT_SEUL.test(valeur!) && !CLES_MOT_CIRCUIT.has(cle!)) fautes.push(`${cle} : ${valeur}`);
-    for (const [, , valeur] of js.replace(ENTREE, "").matchAll(/([`"'])((?:\\.|(?!\1).)*)\1/g)) if (MOT_SEUL.test(valeur!) && valeur!.length < 200 && !/[{};=]/.test(valeur!) && !NOMS_DE_COULEUR.has(valeur!)) fautes.push(`(en dur) ${valeur}`);
+    for (const [, , valeur] of js.replace(ENTREE, "").matchAll(/([`"'])((?:\\.|(?!\1)[^\\\n])*)\1/g)) if (MOT_SEUL.test(valeur!) && valeur!.length < 200 && !/[{};=]/.test(valeur!) && !NOMS_DE_COULEUR.has(valeur!)) fautes.push(`(en dur) ${valeur}`);
     expect(fautes).toEqual([]);
     const html = fichiers.get("index.html")!.toString("utf8");
     expect(html).toMatch(/<title[^>]*>Daily Track<\/title>/);

@@ -1,5 +1,5 @@
 import { generationDeReponse } from "@cdj/profile";
-import { isVariant, themeByName, type ThemeName } from "@cdj/sim";
+import { isVariant, themeDeRotation, type ThemeName } from "@cdj/sim";
 import { apiCall, type ApiResult } from "./api";
 import { gameStorage } from "./storage";
 
@@ -22,7 +22,7 @@ export function parsePlanEntry(raw: unknown): PlanEntry | null {
   if (!raw || typeof raw !== "object") return null;
   const o = raw as Record<string, unknown>;
   if (!isVariant(o.variant)) return null;
-  const theme = o.theme === null || o.theme === undefined ? null : typeof o.theme === "string" ? themeByName(o.theme)?.name ?? undefined : undefined;
+  const theme = o.theme === null || o.theme === undefined ? null : typeof o.theme === "string" ? themeDeRotation(o.theme)?.name ?? undefined : undefined;
   if (theme === undefined) return null;
   return { variant: o.variant, theme };
 }

@@ -98,4 +98,8 @@ export const FIGURE_INTENTS: Readonly<Record<string, string>> = {
   "retrecissement-enchaine": "La route se resserre à 14 m entre un virage large et un virage serré : moins de place pour corriger sa ligne.",
   "revetement-enchaine": "Au milieu de l'enchaînement, la route passe sur la terre, la glace ou le sable puis revient : doser le gaz à chaque changement.",
   "saut-placement": "Un petit saut pris à vitesse moyenne après un virage : décoller droit et au milieu, un virage serré attend après la réception.",
+  // Lot TT1 : les figures du Volcan (hors rotation).
+  "saut-coulee": "Une coulée de lave barre la route : décoller droit au-dessus d'elle, se poser plus bas et freiner pour le virage large qui suit.",
+  "epingle-cratere": "Sur la lèvre du cratère, la route perd ses rebords et fait demi-tour : la lave attend celui qui sort large.",
+  "crete-cratere": "La route grimpe de trois niveaux jusqu'à l'arête du cratère et y tourne sans rebords avant de redescendre.",
 };

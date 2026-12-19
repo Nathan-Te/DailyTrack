@@ -371,6 +371,13 @@ export async function creerExtension(h: HoteSon): Promise<ExtensionSon> {
         ton(880, 0.55, "sine", 0.16, 0, 70);
         souffle(0.6, 1400, 0.22, 0, 220);
         return true;
+      case "lave":
+        // Lot TT1 (Volcan) : la chute dans la lave — la même chute qui s'éloigne, puis un grésillement (un bruit aigu qui s'éteint lentement) et un « plouf » grave.
+        ton(880, 0.45, "sine", 0.12, 0, 90);
+        rumeur(1.3, 5200, 0.6, 0.12, 0.08, 0.35, 2600);
+        for (let i = 0; i < 14; i++) souffle(0.02, 3000 + alea() * 3000, 0.06 * (0.5 + alea()), 0.4 + alea() * 0.9);
+        ton(70, 0.5, "sine", 0.22, 0.35, 35);
+        return true;
       case "respawn":
         ton(note(-2), 0.1, "triangle", 0.12);
         ton(note(5), 0.16, "triangle", 0.12, 0.08);
