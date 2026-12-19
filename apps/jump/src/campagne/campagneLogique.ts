@@ -1,4 +1,4 @@
-import { NIVEAUX_CAMPAGNE, NIVEAUX_PAR_MONDE, indiceCampagne, parsePlace, placeDeIndice, placeId, placeSuivante, type PlaceCampagne } from "@cdj/jump-sim/src/campagne";
+import { ETOILES_CAMPAGNE, ETOILES_PAR_MONDE, ETOILES_PAR_NIVEAU, NIVEAUX_CAMPAGNE, NIVEAUX_PAR_MONDE, indiceCampagne, masqueValide, nombreEtoiles, parsePlace, placeDeIndice, placeId, placeSuivante, type PlaceCampagne } from "@cdj/jump-sim/src/campagne";
 import type { JumpMedal, JumpMedals } from "@cdj/jump-sim";
 import { storageKey } from "../storage";
 /** Ce que la progression demande au stockage : lire et écrire une clé (le `Storage` du navigateur, ou rien). */
@@ -13,7 +13,7 @@ export type StockageCampagne = Pick<Storage, "getItem" | "setItem">;
 //   - **Mémorisé** sous `jump:campagne` (une donnée de jeu : le « Nouveau départ » l'efface, comme les records du jour). **Pas** dans `DayMemory` : il balaie ce qui n'est pas du jour.
 //   - Les médailles de la campagne (Diamant < Or < Argent < Bronze, en temps) sont les temps des quatre fantômes ; `JumpMedals` en est la forme.
 
-export { NIVEAUX_CAMPAGNE, NIVEAUX_PAR_MONDE, indiceCampagne, parsePlace, placeDeIndice, placeId, placeSuivante, type PlaceCampagne };
+export { ETOILES_CAMPAGNE, ETOILES_PAR_MONDE, ETOILES_PAR_NIVEAU, NIVEAUX_CAMPAGNE, NIVEAUX_PAR_MONDE, indiceCampagne, parsePlace, placeDeIndice, placeId, placeSuivante, type PlaceCampagne };
 
 /** L'ordre des quatre médailles, de la plus belle à la plus modeste (aussi celui des fantômes). */
 export const ORDRE_MEDAILLES = ["author", "gold", "silver", "bronze"] as const satisfies readonly (keyof JumpMedals)[];
@@ -27,6 +27,8 @@ export interface RecordNiveau {
   d: number;
   /** La médaille, de 0 (Diamant) à 3 (Bronze), ou 4 : aucune (fini, sans médaille). */
   m: number;
+  /** Lot JCG9 : le masque (0 à 7) des étoiles acquises du niveau, cumulé sur toutes les parties arrivées ; absent : aucune. */
+  e?: number;
 }
 
 export interface Progression {
@@ -53,7 +55,8 @@ export function lireProgression(brut: string | null | undefined): Progression {
     if (o.n && typeof o.n === "object") {
       for (const [id, r] of Object.entries(o.n as Record<string, Partial<RecordNiveau>>)) {
         if (!parsePlace(id) || !r || !entier(r.t) || r.t < 1 || !entier(r.d) || !entier(r.m) || r.m > 4) continue;
-        p.niveaux[id] = { t: r.t, d: r.d, m: r.m };
+        const e = masqueValide((r as { e?: unknown }).e);
+        p.niveaux[id] = e > 0 ? { t: r.t, d: r.d, m: r.m, e } : { t: r.t, d: r.d, m: r.m };
       }
     }
   } catch {
@@ -102,6 +105,23 @@ export function finisDuMonde(p: Progression, monde: number): number {
   return n;
 }
 
+/** Lot JCG9 : le masque des étoiles acquises d'un niveau (0 si jamais fini ou aucune). */
+export const masqueDuNiveau = (p: Progression, id: string): number => masqueValide(p.niveaux[id]?.e);
+/** Lot JCG9 : les étoiles acquises d'un niveau (0 à 3). */
+export const etoilesDuNiveau = (p: Progression, id: string): number => nombreEtoiles(masqueDuNiveau(p, id));
+/** Lot JCG9 : les étoiles acquises d'un monde (0 à 24). */
+export function etoilesDuMonde(p: Progression, monde: number): number {
+  let n = 0;
+  for (let k = 0; k < NIVEAUX_PAR_MONDE; k++) n += etoilesDuNiveau(p, placeId({ monde, niveau: k }));
+  return n;
+}
+/** Lot JCG9 : les étoiles acquises de toute la campagne (0 à 144). */
+export function totalEtoiles(p: Progression): number {
+  let n = 0;
+  for (const id of Object.keys(p.niveaux)) n += etoilesDuNiveau(p, id);
+  return n;
+}
+
 /** Les médailles gagnées en tout (Diamant, Or, Argent, Bronze), pour le total de l'en-tête. */
 export function totalMedailles(p: Progression): [number, number, number, number] {
   const t: [number, number, number, number] = [0, 0, 0, 0];
@@ -134,19 +154,42 @@ export interface ResultatEssai {
   meilleure: number;
   /** Une médaille de plus que ce que tu avais. */
   nouvelleMedaille: boolean;
+  /** Lot JCG9 : les étoiles de cet essai (masque 0 à 7), celles qui sont **nouvelles** (pas déjà acquises) et le cumul acquis après lui (jamais moins qu'avant, même si l'essai est plus lent). */
+  etoilesEssai: number;
+  etoilesNouvelles: number;
+  etoilesAcquises: number;
 }
 
 /** Garde une arrivée : le meilleur temps reste (un temps égal n'est pas un record) ; la progression est modifiée en place. */
-export function noterArrivee(p: Progression, place: PlaceCampagne, ticks: number, morts: number, medals: JumpMedals): ResultatEssai {
+export function noterArrivee(p: Progression, place: PlaceCampagne, ticks: number, morts: number, medals: JumpMedals, etoiles = 0): ResultatEssai {
   const id = placeId(place);
   const ancien = p.niveaux[id];
   const medaille = indiceMedaille(ticks, medals);
   const record = !ancien || ticks < ancien.t;
   const meilleure = ancien ? Math.min(ancien.m, medaille) : medaille;
-  if (record) p.niveaux[id] = { t: ticks, d: morts, m: meilleure };
-  else if (ancien && meilleure !== ancien.m) p.niveaux[id] = { ...ancien, m: meilleure };
-  return { record, avant: ancien?.t ?? null, medaille, meilleure, nouvelleMedaille: !ancien ? medaille < 4 : meilleure < ancien.m };
+  // Lot JCG9 : une étoile ramassée reste acquise, **même si la partie n'est pas la meilleure en temps** (union des masques, jamais retirée).
+  const essai = masqueValide(etoiles);
+  const avantE = masqueValide(ancien?.e);
+  const acquises = avantE | essai;
+  const e = acquises > 0 ? { e: acquises } : {};
+  if (record) p.niveaux[id] = { t: ticks, d: morts, m: meilleure, ...e };
+  else if (ancien && (meilleure !== ancien.m || acquises !== avantE)) p.niveaux[id] = { ...ancien, m: meilleure, ...e };
+  return { record, avant: ancien?.t ?? null, medaille, meilleure, nouvelleMedaille: !ancien ? medaille < 4 : meilleure < ancien.m, etoilesEssai: essai, etoilesNouvelles: essai & ~avantE & 7, etoilesAcquises: acquises };
 }
+
+/** Lot JCG9 : le serveur (qui rejoue la partie) a répondu : ses masques font foi (jamais moins que ce que l'appareil sait déjà). Rend les étoiles nouvelles à montrer. */
+export function accorderEtoiles(p: Progression, place: PlaceCampagne, acquisesServeur: unknown): number {
+  const id = placeId(place);
+  const r = p.niveaux[id];
+  if (!r) return 0;
+  const avant = masqueValide(r.e);
+  const apres = avant | masqueValide(acquisesServeur);
+  if (apres !== avant) p.niveaux[id] = { ...r, e: apres };
+  return apres & ~avant & 7;
+}
+
+/** Lot JCG9 : l'union de deux masques d'étoiles (la fusion de deux appareils, ou de l'appareil et du compte). */
+export const unionEtoiles = (a: unknown, b: unknown): number => masqueValide(a) | masqueValide(b);
 
 // ——— Les fantômes des médailles ———
 

@@ -15,7 +15,7 @@ import {
 } from "@cdj/jump-sim/src/look";
 import { storageKey } from "../storage";
 import type { FabriquePerso } from "./course-lookPortrait";
-import { chargerProgression, medailleDeIndice } from "../campagne/campagneLogique";
+import { chargerProgression, masqueDuNiveau, medailleDeIndice } from "../campagne/campagneLogique";
 
 // Lot JCG7 — **ce que le jeu sait du look** : le look équipé, les objets gagnés, l'avancement. Règles : `docs/jump/look-lot-jcg7.md`.
 //   - **Sur l'appareil** (`jump:look` : `{ v: 1, look, chutes, vus, attente }`) : le look équipé (le personnage en course le lit ici, sans réseau), les chutes comptées sur cet appareil, les objets déjà vus dans
@@ -76,11 +76,11 @@ export interface JourJoue {
   best: number | null;
 }
 
-/** L'avancement calculé sur l'appareil : la campagne gardée, les défis du jour finis, les chutes de l'appareil. */
+/** L'avancement calculé sur l'appareil : la campagne gardée (médailles et étoiles acquises, lot JCG9), les défis du jour finis, les chutes de l'appareil. */
 export function progresLocal(store: StockageLook | null, jours: readonly JourJoue[], chutes: number): ProgresLook {
   const campagne = chargerProgression(store);
   return progresLook({
-    niveaux: Object.entries(campagne.niveaux).map(([place, r]) => ({ place, medaille: medailleDeIndice(r.m) })),
+    niveaux: Object.entries(campagne.niveaux).map(([place, r]) => ({ place, medaille: medailleDeIndice(r.m), etoiles: masqueDuNiveau(campagne, place) })),
     jours: jours.filter((j) => j.best !== null).flatMap((j) => {
       const d = parseDay(j.date);
       return d === null ? [] : [{ jour: d, medaille: j.medal }];
@@ -181,7 +181,7 @@ export function nouveaux(h: HoteLook, gagnes: Iterable<string>): string[] {
   const vus = new Set(lireGarde(h.store).vus);
   return [...gagnes].filter((id) => !vus.has(id) && OBJETS_GAGNABLES.has(id));
 }
-const OBJETS_GAGNABLES = new Set(objetsGagnes({ premierNiveau: true, niveaux: 99, mondes: [1, 2, 3, 4, 5], or: 99, diamant: 99, jours: 999, serie: 99, chutes: 9999 }).filter((id) => !(Object.values(LOOK_DEFAUT) as string[]).includes(id)));
+const OBJETS_GAGNABLES = new Set(objetsGagnes({ premierNiveau: true, niveaux: 99, mondes: [1, 2, 3, 4, 5, 6], or: 99, diamant: 99, jours: 999, serie: 99, chutes: 9999, etoiles: 144 }).filter((id) => !(Object.values(LOOK_DEFAUT) as string[]).includes(id)));
 
 /** Note les objets gagnés comme vus. */
 export function marquerVus(h: HoteLook, gagnes: Iterable<string>): void {

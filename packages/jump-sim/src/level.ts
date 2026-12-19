@@ -1,4 +1,4 @@
-import { JUMP_MICRO_MAX, JUMP_MIN_HOLD, JUMP_SIM_VERSION, MIN_HOLD_VERSION, SECTION_CLOCK_VERSION, SINGLE_CLOCK_VERSION, UNITS_PER_TILE } from "./constants";
+import { JUMP_MICRO_MAX, JUMP_MIN_HOLD, JUMP_SIM_VERSION_MAX, MIN_HOLD_VERSION, SECTION_CLOCK_VERSION, SINGLE_CLOCK_VERSION, STARS_PER_LEVEL, STAR_VERSION, UNITS_PER_TILE } from "./constants";
 import { idiv } from "./idiv";
 
 // Un niveau est une grille ASCII, une ligne de texte par rangée de tuiles, la rangée 0 en haut, suivie (après une ligne vide) d'un
@@ -102,6 +102,10 @@ import { idiv } from "./idiv";
 //       dans la grille (`patrolRange`, au moins `ENEMY_MIN_TILES` tuiles). Position = `f(phase)` entière : triangle de période `cycle` (`enemyCycle`), `décalage` pas d'avance sur la phase de sa
 //       section. **Le toucher de côté ou par en dessous tue** (`DEATH_ENEMY`, une boîte de `ENEMY_SIZE`) ; **lui sauter dessus l'écrase** (`enemyStomped`) : le personnage rebondit, le patrouilleur
 //       disparaît jusqu'à la reprise (`AttemptState.enemies`). Il n'est pas dans la grille et ne porte pas : on le traverse une fois écrasé.
+//   etoile <n> <col,rangée>
+//       (lot JCG9, version 17, **campagne seulement**) une **étoile** : la n-ième (1 à `STARS_PER_LEVEL`) d'un niveau de la campagne, posée au centre de la tuile **vide** `col,rangée` (ni plein, ni danger, ni
+//       point de passage, ni départ ou arrivée). **La toucher la ramasse** (`AttemptState.stars`, un bit par étoile ; `AttemptEvents.star`) : la boîte du personnage chevauche son carré de `STAR_SIZE`.
+//       Elle n'est pas dans la grille, ne gêne rien, n'a ni horloge ni danger : la physique d'un niveau à étoiles est celle de la v16. Un niveau en version 17 déclare ses trois étoiles (ou aucune : les essais).
 //   vent <col0>-<col1> <rang0>-<rang1> <haut|gauche|droite> <force> [rafale <cycle> <actif> <décalage>]
 //       (lot 13, thème forêt) une **zone de vent** : un rectangle de tuiles (bornes comprises), **traversable** (ce n'est pas un bloc), qui
 //       pousse le personnage tant que **le centre** de sa boîte y est, au sol comme en l'air. `haut` : une accélération verticale qui compense
@@ -610,6 +614,13 @@ export const SCORPION_ROUND = 240;
 export const SCORPION_WARN = 48;
 export const SCORPION_STING = 2048;
 
+/** Lot JCG9 : une étoile de la campagne (voir l'en-tête) : son numéro (1 à `STARS_PER_LEVEL`) et sa tuile. */
+export interface Star {
+  id: number;
+  col: number;
+  row: number;
+}
+
 /** Lot JC1 : un patrouilleur (voir l'en-tête). `col`, `row` : sa tuile de départ ; `c0`, `c1` : les tuiles de sa patrouille (bornes comprises, même rangée) ; `cycle` : période de l'aller-retour. */
 export interface Patroller {
   id: string;
@@ -741,6 +752,8 @@ export interface Level {
   whirls: readonly Whirl[];
   /** Lot JC2 : statues à dards (ordre du bloc annexe) ; vide sans statue. Leur tuile est un bloc plein dans `tiles`. */
   statues: readonly Statue[];
+  /** Lot JCG9 : les étoiles du niveau (v17, campagne) rangées par numéro ; vide sans étoile. Elles ne sont pas dans la grille. */
+  stars: readonly Star[];
   /** Lot JC2 : vrai si la grille a des sables mouvants (l'état de l'essai porte alors `sink`). */
   sand: boolean;
 }
@@ -890,6 +903,7 @@ export function parseLevel(text: string): Level {
   const patrolLines: { line: number; words: string[] }[] = [];
   const whirlLines: { line: number; words: string[] }[] = [];
   const statueLines: { line: number; words: string[] }[] = [];
+  const starLines: { line: number; words: string[] }[] = [];
   for (let i = 0; i < annex.length; i++) {
     const raw = annex[i]!.trim();
     if (raw === "" || raw.startsWith("//")) continue;
@@ -897,7 +911,7 @@ export function parseLevel(text: string): Level {
     const where = `Annexe, ligne ${end + i + 1}`;
     if (words[0] === "version") {
       const v = words.length === 2 && /^\d+$/.test(words[1]!) ? Number(words[1]) : -1;
-      if (v < SECTION_CLOCK_VERSION || v > JUMP_SIM_VERSION) throw new LevelError(`${where} : « version ${SECTION_CLOCK_VERSION} » à « version ${JUMP_SIM_VERSION} » attendu`);
+      if (v < SECTION_CLOCK_VERSION || v > JUMP_SIM_VERSION_MAX) throw new LevelError(`${where} : « version ${SECTION_CLOCK_VERSION} » à « version ${JUMP_SIM_VERSION_MAX} » attendu`);
       if (versionLine) throw new LevelError(`${where} : version déjà déclarée`);
       versionLine = end + i + 1;
       simVersion = v;
@@ -931,7 +945,8 @@ export function parseLevel(text: string): Level {
     else if (words[0] === "patrouilleur" || words[0] === "scorpion") patrolLines.push({ line: end + i + 1, words });
     else if (words[0] === "tourbillon") whirlLines.push({ line: end + i + 1, words });
     else if (words[0] === "statue") statueLines.push({ line: end + i + 1, words });
-    else throw new LevelError(`${where} : déclaration « ${words[0]} » inconnue (version, maintien, section, scie, clignote, vent, plateforme, presse, stalactite, laser, barre, pont, canon, patrouilleur, scorpion, tourbillon, statue)`);
+    else if (words[0] === "etoile") starLines.push({ line: end + i + 1, words });
+    else throw new LevelError(`${where} : déclaration « ${words[0]} » inconnue (version, maintien, section, scie, clignote, vent, plateforme, presse, stalactite, laser, barre, pont, canon, patrouilleur, scorpion, tourbillon, statue, etoile)`);
   }
   if (simVersion < SINGLE_CLOCK_VERSION && sections.some((s) => s.phase !== 0)) throw new LevelError("Une phase de section n'existe qu'en version 4 (une seule horloge)");
   // ——— Lot 12 : les cycles des blocs clignotants, par section ———
@@ -1285,6 +1300,26 @@ export function parseLevel(text: string): Level {
     if (section < 0) throw new LevelError(`${where} : la patrouille (colonnes ${range.c0}-${range.c1}) n'est pas dans une seule section`);
     patrollers.push({ id, col, row, c0: range.c0, c1: range.c1, shift, cycle, section, ...(scorpion ? { scorpion: 1 as const } : {}) });
   }
+  // ——— Lot JCG9 : les étoiles de la campagne (version 17) ———
+  const stars: Star[] = [];
+  for (const { line, words } of starLines) {
+    const where = `Annexe, ligne ${line}`;
+    const usage = `« etoile <1 à ${STARS_PER_LEVEL}> <col,rangée> » attendu`;
+    if (simVersion < STAR_VERSION) throw new LevelError(`${where} : une étoile n'existe qu'en version ${STAR_VERSION}`);
+    if (words.length !== 3) throw new LevelError(`${where} : ${usage}`);
+    const m = /^(\d+),(\d+)$/.exec(words[2]!);
+    if (!/^\d+$/.test(words[1]!) || !m) throw new LevelError(`${where} : ${usage}`);
+    const id = Number(words[1]);
+    const col = Number(m[1]);
+    const row = Number(m[2]);
+    if (id < 1 || id > STARS_PER_LEVEL) throw new LevelError(`${where} : ${usage}`);
+    if (stars.some((q) => q.id === id)) throw new LevelError(`${where} : étoile ${id} déjà déclarée`);
+    if (col >= width || row >= height) throw new LevelError(`${where} : l'étoile (${col},${row}) sort de la grille`);
+    if (tiles[row * width + col] !== TILE_EMPTY) throw new LevelError(`${where} : la tuile (${col},${row}) de l'étoile n'est pas vide`);
+    if (starts.some((q) => q.col === col && q.row === row) || finishes.some((q) => q.col === col && q.row === row) || checkpoints.some((q) => q.col === col && q.row === row)) throw new LevelError(`${where} : l'étoile (${col},${row}) est sur le départ, l'arrivée ou un point de passage`);
+    stars.push({ id, col, row });
+  }
+  stars.sort((a, b) => a.id - b.id);
   // ——— Lot JC2 : les tourbillons de sable ———
   const whirls: Whirl[] = [];
   for (const { line, words } of whirlLines) {
@@ -1362,7 +1397,7 @@ export function parseLevel(text: string): Level {
   }
   const minHold = holdDeclared >= 0 ? holdDeclared : simVersion >= MIN_HOLD_VERSION ? JUMP_MIN_HOLD : 0;
   const microMax = minHold > 0 ? JUMP_MICRO_MAX : 0;
-  return { simVersion, minHold, microMax, width, height, tiles, start: starts[0]!, finish: finishes[0]!, sections, saws, crumbles, crumbleIndex, checkpoints, blinks, blinkCycles, alts, winds, platforms, presses, mushrooms, stalactites, lasers, laserBars, bridges, cannons, patrollers, whirls, statues, sand: tiles.includes(TILE_QUICKSAND) };
+  return { simVersion, minHold, microMax, width, height, tiles, start: starts[0]!, finish: finishes[0]!, sections, saws, crumbles, crumbleIndex, checkpoints, blinks, blinkCycles, alts, winds, platforms, presses, mushrooms, stalactites, lasers, laserBars, bridges, cannons, patrollers, whirls, statues, stars, sand: tiles.includes(TILE_QUICKSAND) };
 }
 
 /**

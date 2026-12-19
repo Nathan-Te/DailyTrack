@@ -104,15 +104,15 @@
           <p class="duree">Kept: forgotten <span data-constante="SALON_SERVE_MS" data-valeur="20000">20 seconds</span> after the end of the session (a session lasts <span data-constante="SALON_SESSION_MS" data-valeur="600000">10 minutes</span>).</p>
         </li>
         <li data-tables="jump_campaign_runs">
-          <h3>Your DailyJump campaign times</h3>
-          <p>For each campaign level where you sent a run: your best time, the number of deaths in that run and the date it was sent. The server does not keep the replay of these runs: it replays it to check the time, then keeps only the time and the deaths.</p>
-          <p>Purpose: the leaderboard of each level (the top ten, your rank and the number of ranked players) and your best time on each level, which the game gives back to you from one device to another.</p>
+          <h3>Your DailyJump campaign times and stars</h3>
+          <p>For each campaign level where you sent a run: your best time, the number of deaths in that run, the stars you collected in it (three at most per level, added up over all your finished runs: a star you have collected stays yours, even if the run does not improve your time) and the date it was sent. The server does not keep the replay of these runs: it replays it to check the time and the stars, then keeps only the time, the deaths and the stars.</p>
+          <p>Purpose: the leaderboard of each level (the top ten, your rank and the number of ranked players) your best time and your stars on each level, which the game gives back to you from one device to another, and the look items your stars unlock.</p>
           <p class="duree">Kept: until you ask for erasure.</p>
         </li>
         <li data-tables="jump_looks">
           <h3>Your look in DailyJump</h3>
           <p>The look you chose for your character (colour, eyes, hat, trail, death and finish effects), the date of your last change, and the number of your falls (the count of your accepted lives and of the deaths in your accepted campaign runs, without the place or the day).</p>
-          <p>Purpose: giving your look back to you from one device to another and checking that you only equip items you have won: the server works them out again each time from your campaign times, your finished daily challenges, your longest streak and your falls.</p>
+          <p>Purpose: giving your look back to you from one device to another and checking that you only equip items you have won: the server works them out again each time from your campaign times and stars, your finished daily challenges, your longest streak and your falls.</p>
           <p class="duree">Kept: until you ask for erasure.</p>
         </li>
         <li data-tables="jump_lives jump_deaths">

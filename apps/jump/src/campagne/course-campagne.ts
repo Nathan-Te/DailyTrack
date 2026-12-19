@@ -1,4 +1,4 @@
-import type { NiveauOuvert } from "@cdj/jump-sim/src/campagne";
+import { ETOILES_PAR_NIVEAU, nombreEtoiles, type NiveauOuvert } from "@cdj/jump-sim/src/campagne";
 import type { JumpMedal, JumpMedals, JumpReplay, Level } from "@cdj/jump-sim";
 import { bouton, el, medaille, suivreDialogue } from "@cdj/ui";
 import type { Object3D } from "three";
@@ -10,6 +10,7 @@ import { fr as TEXTES_FR } from "../catalogue.campagne.fr";
 import { ajouterTextes, onLangue, t, traducteurDuSocle } from "../i18n";
 import {
   ORDRE_MEDAILLES,
+  accorderEtoiles,
   avecArrivee,
   chargerProgression,
   depasses,
@@ -77,6 +78,10 @@ export interface HoteCampagne {
   serveur: ServeurNiveaux | null;
   /** Lot JCG7 : à l'arrivée, le jeu pose dans cette zone la carte d'un objet du look gagné (rien sinon). */
   objetsGagnes?: (zone: HTMLElement) => void;
+  /** Lot JCG9 : les effets animés sont permis (faux avec « Réduire les effets » ou `?fx=off` : les étoiles de l'arrivée s'allument sans tomber). Absent : permis. */
+  animer?: () => boolean;
+  /** Lot JCG9 : le son d'une étoile qui tombe à l'écran d'arrivée (`rang` 1 à 3 : le carillon monte). Absent : muet. */
+  sonEtoile?: (rang: number) => void;
 }
 
 interface Cible {
@@ -94,21 +99,28 @@ export interface ControleCampagne {
   readonly progression: Progression;
   /** Les fantômes sont voulus (le choix du fantôme de la partie : « médailles »). */
   voulus: boolean;
-  /** Le chrono du joueur a avancé (chaque pas) : cale les fantômes. */
-  sync(time: number): void;
+  /** Le chrono du joueur a avancé (chaque pas) : cale les fantômes. Lot JCG9 : `etoiles` = les étoiles prises dans l'essai (masque 0 à 7), pour les trois places du compteur de la partie. */
+  sync(time: number, etoiles?: number): void;
   /** Un nouvel essai : les fantômes repartent, les cibles se rouvrent (celles des médailles pas encore gagnées). */
   recommencer(): void;
   /** Un point de passage franchi. */
   pointDePassage(index: number, time: number): void;
   /** L'arrivée : garde le résultat (progression, médaille) et le rend ; l'écran se montre ensuite (`montrer`), après les sensations. */
-  arrivee(time: number, morts: number, replay?: string | null): ResultatEssai;
+  arrivee(time: number, morts: number, replay?: string | null, etoiles?: number): ResultatEssai;
   /** Montre l'écran d'arrivée (la médaille sonne). */
   montrer(): void;
   /** Chaque image : pose les fantômes. */
   dessiner(alpha: number): void;
   masquer(): void;
   /** `?debug` : l'état lu par les tests. */
-  etat(): { fantomes: { cle: CleMedaille; ticks: number; tick: number; montre: boolean; gagnee: boolean; depasse: boolean }[]; arrivee: boolean; meilleure: number | null; record: number | null };
+  etat(): {
+    fantomes: { cle: CleMedaille; ticks: number; tick: number; montre: boolean; gagnee: boolean; depasse: boolean }[];
+    arrivee: boolean;
+    meilleure: number | null;
+    record: number | null;
+    /** Lot JCG9 : les étoiles du niveau : celles prises dans l'essai en cours (masque), celles acquises (masque) et celles que la dernière arrivée a ajoutées (masque). */
+    etoiles: { niveau: number; essai: number; acquises: number; nouvelles: number };
+  };
 }
 
 /** Le texte « Fantôme Or » d'une médaille. */
@@ -134,6 +146,30 @@ export function monterCampagne(h: HoteCampagne): ControleCampagne {
     titre.textContent = t("campagne.niveau.titre", { monde, nomMonde: t(`campagne.monde.${monde}`), id, nom: t(`campagne.niveau.${id}`) });
   };
   poserTitre();
+
+  // ——— Lot JCG9 : le compteur d'étoiles de la partie (en haut à gauche) : trois places « ☆☆☆ » qui se remplissent « ★ » quand l'étoile est prise (seulement pour un niveau qui en a) ———
+  const bitEtoile = (k: number): number => 1 << (level.stars[k]!.id - 1);
+  const hud = level.stars.length > 0 ? el("div", { classe: "campagne-etoiles plaque", attrs: { id: "campagne-etoiles", role: "img" } }) : null;
+  const puces = level.stars.map((_, k) => el("span", { classe: "campagne-etoiles__etoile", texte: "☆", attrs: { "data-prise": "0", "data-etoile": String(k + 1) } }));
+  hud?.append(...puces);
+  let masqueEssai = 0;
+  function poserHud(masque: number): void {
+    if (!hud) return;
+    const avant = masqueEssai;
+    masqueEssai = masque;
+    puces.forEach((p, k) => {
+      const prise = (masque & bitEtoile(k)) !== 0;
+      p.textContent = prise ? "★" : "☆";
+      p.setAttribute("data-prise", prise ? "1" : "0");
+      if (prise && (avant & bitEtoile(k)) === 0) {
+        p.classList.remove("campagne-etoiles__etoile--vient");
+        void p.offsetWidth; // relance l'animation d'une étoile à l'autre
+        if (h.animer?.() ?? true) p.classList.add("campagne-etoiles__etoile--vient");
+      }
+    });
+    hud.setAttribute("aria-label", t("campagne.etoile.hud.aria", { n: nombreEtoiles(masque), max: ETOILES_PAR_NIVEAU }));
+  }
+  poserHud(0);
 
   // ——— Les cibles (en haut à droite) : une ligne par fantôme, barrée quand il est dépassé ou la médaille gagnée ———
   const liste = el("ul", { classe: "campagne-cibles plaque", attrs: { id: "campagne-cibles", "aria-label": t("campagne.cibles.aria") } });
@@ -194,6 +230,50 @@ export function monterCampagne(h: HoteCampagne): ControleCampagne {
   const carte = el("section", { classe: "campagne-arrivee__carte plaque", attrs: { role: "dialog", "aria-modal": "true" } });
   racine.append(carte);
   let principal: HTMLElement | null = null;
+  /** Lot JCG9 : l'animation de chute des étoiles nouvelles n'est jouée qu'une fois par arrivée (un changement de langue, ou la réponse du serveur, redessine la carte sans la rejouer). */
+  let chuteJouee = false;
+  let minuteriesEtoiles: number[] = [];
+  const arreterEtoiles = (): void => {
+    for (const m of minuteriesEtoiles) window.clearTimeout(m);
+    minuteriesEtoiles = [];
+  };
+  /** Durée d'une chute (ms) et pause entre deux étoiles qui tombent : les mêmes que `campagne.css`. */
+  const CHUTE_MS = 520;
+  const ENTRE_MS = 480;
+  /** Lot JCG9 : les trois étoiles de l'arrivée et leur compteur « 2 / 3 » : chaque étoile **nouvelle** tombe à son tour (éclat, carillon qui monte), celles déjà acquises sont allumées, les autres vides ; avec « Réduire les effets », rien ne tombe. */
+  function rangeeEtoiles(r: ResultatEssai): HTMLElement | null {
+    if (level.stars.length === 0) return null;
+    const anime = !chuteJouee && (h.animer?.() ?? true);
+    const acquises = r.etoilesAcquises;
+    const rangee = el("div", { classe: "campagne-arrivee__etoiles", attrs: { id: "campagne-arrivee-etoiles", role: "img", "aria-label": t("campagne.etoile.arrivee.aria", { n: nombreEtoiles(acquises), max: ETOILES_PAR_NIVEAU }) } });
+    let rang = 0;
+    const nouvelles: number[] = [];
+    level.stars.forEach((_, k) => {
+      const bit = bitEtoile(k);
+      const etat = r.etoilesNouvelles & bit ? "nouvelle" : acquises & bit ? "acquise" : "vide";
+      const e = el("span", { classe: ["campagne-arrivee__etoile", `campagne-arrivee__etoile--${etat}`], texte: etat === "vide" ? "☆" : "★", attrs: { "data-etat": etat, "data-etoile": String(k + 1) } });
+      if (etat === "nouvelle") {
+        const j = rang++;
+        nouvelles.push(j);
+        if (anime) {
+          e.classList.add("campagne-arrivee__etoile--tombe");
+          e.style.animationDelay = `${j * ENTRE_MS}ms`;
+          // L'éclat et le son à l'impact, pas au départ de la chute.
+          minuteriesEtoiles.push(
+            window.setTimeout(() => {
+              e.classList.add("campagne-arrivee__etoile--eclat");
+              h.sonEtoile?.(Math.min(3, j + 1));
+            }, j * ENTRE_MS + CHUTE_MS),
+          );
+        }
+      }
+      rangee.append(e);
+    });
+    // Sans chute (effets réduits, ou la carte redessinée), un seul carillon : celui de la dernière étoile allumée, à l'ouverture.
+    if (!anime && !chuteJouee && nouvelles.length > 0) h.sonEtoile?.(Math.min(3, nouvelles.length));
+    chuteJouee = true;
+    return el("div", { classe: "campagne-arrivee__etoiles-bloc" }, rangee, el("p", { classe: "campagne-arrivee__etoiles-compte", texte: t("campagne.etoile.compteur", { n: nombreEtoiles(acquises), max: ETOILES_PAR_NIVEAU }), attrs: { "data-ligne": "etoiles" } }));
+  }
   function dessinerArrivee(): void {
     const r = dernierEssai;
     if (!r) return;
@@ -205,7 +285,11 @@ export function monterCampagne(h: HoteCampagne): ControleCampagne {
       el("p", { classe: "campagne-arrivee__temps", texte: temps, attrs: { id: "campagne-arrivee-temps" } }),
       el("div", { classe: "campagne-arrivee__medaille", attrs: { id: "campagne-arrivee-medaille" } }, m ? medaille(traducteurDuSocle(), { type: MEDAL_TYPE[m], obtenue: true, jeu: "jump" }) : el("span", { texte: t("campagne.arrivee.sans"), classe: "campagne-arrivee__sans" })),
     ];
+    const etoiles = rangeeEtoiles(r);
+    if (etoiles) lignes.push(etoiles);
     if (r.record) lignes.push(ligne("record", t("campagne.arrivee.record"), "campagne-arrivee__record"));
+    const nouvelles = nombreEtoiles(r.etoilesNouvelles);
+    if (nouvelles > 0 && level.stars.length > 0) lignes.push(ligne("etoilesNouvelles", nouvelles === 1 ? t("campagne.etoile.nouvelle") : t("campagne.etoile.nouvelles", { n: nouvelles }), "campagne-arrivee__nouvelle-etoile"));
     if (r.nouvelleMedaille && m) lignes.push(ligne("nouvelle", t("campagne.arrivee.nouvelle", { nom: nomMedaille(m) })));
     lignes.push(ligne("morts", dernieresMorts === 0 ? t("campagne.arrivee.sansFaute") : t("campagne.arrivee.morts", { n: dernieresMorts })));
     if (suivante && suivante.monde !== place.monde) lignes.push(ligne("monde", t("campagne.arrivee.mondeOuvert", { n: suivante.monde + 1, nom: t(`campagne.monde.${suivante.monde + 1}`) })));
@@ -244,11 +328,26 @@ export function monterCampagne(h: HoteCampagne): ControleCampagne {
     (await panneauClassement).ouvrir();
   }
 
-  document.body.append(titre, liste, banniere, racine);
+  /** Lot JCG9 : le serveur a rejoué la partie : ses étoiles font foi (jamais moins que l'appareil) ; une étoile de plus qu'il accorde s'allume, sans chute. */
+  function surReponse(r: { acquises?: number }): void {
+    if (level.stars.length === 0 || !dernierEssai) return;
+    const ajout = accorderEtoiles(progression, place, r.acquises);
+    if (ajout === 0) return;
+    garderProgression(h.store, progression);
+    dernierEssai = { ...dernierEssai, etoilesAcquises: dernierEssai.etoilesAcquises | ajout, etoilesNouvelles: dernierEssai.etoilesNouvelles | ajout };
+    if (montrerArrivee) {
+      const avait = principal !== null && document.activeElement === principal;
+      dessinerArrivee();
+      (avait ? principal : null)?.focus({ preventScroll: true });
+    }
+  }
+
+  document.body.append(titre, ...(hud ? [hud] : []), liste, banniere, racine);
   suivreDialogue(racine, { focusInitial: () => principal });
   rafraichir();
   onLangue(() => {
     poserTitre();
+    poserHud(masqueEssai);
     liste.setAttribute("aria-label", t("campagne.cibles.aria"));
     rafraichir();
     if (montrerArrivee) {
@@ -269,11 +368,15 @@ export function monterCampagne(h: HoteCampagne): ControleCampagne {
       garderProgression(h.store, progression);
       if (!v) for (const c of cibles) c.mesh?.hide();
     },
-    sync(time) {
+    sync(time, etoiles = 0) {
       for (const c of cibles) c.ghost.sync(time);
+      if (etoiles !== masqueEssai) poserHud(etoiles);
     },
     recommencer() {
       dejaDepasses.clear();
+      arreterEtoiles();
+      chuteJouee = false;
+      poserHud(0);
       montrerArrivee = false;
       racine.hidden = true;
       banniere.classList.remove("campagne-depasse--vue");
@@ -286,18 +389,20 @@ export function monterCampagne(h: HoteCampagne): ControleCampagne {
       const nouveaux = depasses(r, dejaDepasses, index, time);
       if (nouveaux.length > 0) annoncer(nouveaux);
     },
-    arrivee(time, morts, replay = null) {
+    arrivee(time, morts, replay = null, etoiles = 0) {
       // Les cibles encore à battre : l'arrivée compte comme un dernier point de passage (sans bannière : l'écran d'arrivée la remplace).
       const r: Partial<Record<CleMedaille, Reperes>> = {};
       for (const c of cibles) if (!c.gagnee) r[c.cle] = c.reperes;
       for (const k of depasses(r, dejaDepasses, level.checkpoints.length, time)) dejaDepasses.add(k);
       const medals: JumpMedals = niveau.medals;
-      const res = noterArrivee(progression, place, time, morts, medals);
+      const res = noterArrivee(progression, place, time, morts, medals, level.stars.length > 0 ? etoiles : 0);
       garderProgression(h.store, progression);
       dernierEssai = res;
       dernierTemps = time;
       dernieresMorts = morts;
       dernierReplay = replay;
+      arreterEtoiles();
+      chuteJouee = false;
       zonePlace.hidden = true;
       zonePlace.replaceChildren();
       ecrireCibles();
@@ -316,13 +421,14 @@ export function monterCampagne(h: HoteCampagne): ControleCampagne {
       // Lot PJ1 : la partie part au serveur (qui la rejoue) quand le joueur a un compte ; le module du classement ne se charge que s'il y a un serveur et une partie à envoyer.
       const srv = h.serveur;
       const code = dernierReplay;
-      if (srv && code) void import("./course-campagneClassement").then((c) => c.classerPartie(zonePlace, srv, id, code)).catch(() => zonePlace.replaceChildren());
+      if (srv && code) void import("./course-campagneClassement").then((c) => c.classerPartie(zonePlace, srv, id, code, surReponse)).catch(() => zonePlace.replaceChildren());
     },
     dessiner(alpha) {
       const visible = voulus && h.actif();
       for (const c of cibles) if (c.mesh) h.dessiner(c.mesh, c.ghost, visible && !c.gagnee, alpha);
     },
     masquer() {
+      arreterEtoiles();
       for (const c of cibles) c.mesh?.hide();
     },
     etat: () => ({
@@ -330,6 +436,7 @@ export function monterCampagne(h: HoteCampagne): ControleCampagne {
       arrivee: montrerArrivee,
       meilleure: meilleureIndice(),
       record: progression.niveaux[id]?.t ?? null,
+      etoiles: { niveau: level.stars.length, essai: masqueEssai, acquises: progression.niveaux[id]?.e ?? 0, nouvelles: dernierEssai?.etoilesNouvelles ?? 0 },
     }),
   };
 }

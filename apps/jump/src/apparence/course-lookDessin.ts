@@ -82,6 +82,19 @@ export const YEUX: Record<string, Forme[]> = {
     { k: "g", pts: etoile5(14.5, 18, 7.4), f: BLANC, s: NOIR, sw: 1.4 },
     { k: "g", pts: etoile5(26.5, 18, 7.4), f: BLANC, s: NOIR, sw: 1.4 },
   ],
+  // Lot JCG9 (144 étoiles) : des yeux de nuit profonde, un tourbillon et trois étoiles dans chacun.
+  galaxie: [
+    E(14.5, 18, 6.2, 7.4, "#2b1f5c", { s: NOIR, sw: 1.4 }),
+    E(26.5, 18, 6.2, 7.4, "#2b1f5c", { s: NOIR, sw: 1.4 }),
+    L("M11.5 20.5 Q14.5 14 17.5 18", "#8f7bff", 1.4),
+    L("M23.5 20.5 Q26.5 14 29.5 18", "#8f7bff", 1.4),
+    { k: "g", pts: etoile5(13.6, 16.4, 2.1), f: "#ffe98a" },
+    { k: "g", pts: etoile5(26.6, 16.4, 2.1), f: "#ffe98a" },
+    C(16.4, 21, 0.9, BLANC),
+    C(24.6, 21, 0.9, BLANC),
+    C(14.6, 14.2, 0.7, "#8ff1ff"),
+    C(28, 21.4, 0.7, "#8ff1ff"),
+  ],
 };
 
 /** Les chapeaux, posés sur le haut du corps (y = 6). */
@@ -95,6 +108,10 @@ export const CHAPEAUX: Record<string, Forme[]> = {
   pousse: [L("M20 6 Q20.5 1 20 -2", "#2f8a44", 2.4), P("M20 -1 Q10 -7 11.5 -1.5 Q15 1.5 20 -1 Z", "#4fc36a"), P("M20.2 -2.4 Q30 -9 29 -3.4 Q25 -0.2 20.2 -2.4 Z", "#7be38f")],
   antenne: [L("M20 6 L20 -2.5", "#8d86a8", 2), E(20, 5.6, 3.6, 1.4, "#8d86a8", { s: ENCRE, sw: 1 }), C(20, -5, 3.3, "#3fe0ff", { s: ENCRE, sw: 1.2 }), C(19, -6, 1, BLANC)],
   aureole: [E(20, -5, 11, 3.2, "none", { s: ENCRE, sw: 4.4 }), E(20, -5, 11, 3.2, "none", { s: "#ffe98a", sw: 2.2 })],
+  // Lot JCG9 : un croissant de lune posé sur le front (48 étoiles), un diadème d'or et d'étoile (120), le turban du Désert (monde 6).
+  croissant: [P("M26 6 Q14 5 14 -3 Q14 -10 26 -9.5 Q19 -6 19.4 -1.6 Q19.8 3 26 6 Z", "#ffe98a"), { k: "g", pts: etoile5(27.5, -6.5, 3), f: "#fff6c8", s: ENCRE, sw: 1 }],
+  diademe: [R(6, 3, 28, 3.2, "#e5a812", { rx: 1.2, s: ENCRE, sw: 1.1 }), P("M13 3.2 L16 -2 L20 -9 L24 -2 L27 3.2 Z", "#f7cc52"), { k: "g", pts: etoile5(20, -3.2, 3.4), f: "#fff6c8", s: ENCRE, sw: 1 }, C(11, 4.6, 1, "#3fe0ff"), C(29, 4.6, 1, "#ff8ec8")],
+  turban: [P("M4.5 6 Q3 -6 20 -8 Q37 -6 35.5 6 Z", "#e8d6a8"), L("M5 3 Q20 -1 35 3", "#b58f4f", 1.6), L("M8 -1.5 Q20 -6 32 -1.5", "#b58f4f", 1.5), P("M17 3 Q20 0 23 3 Q20 6 17 3 Z", "#2fa7a0"), C(20, 3, 1.1, "#fff6c8")],
   couronne: [P("M7 6 L9 -4.5 L15 0.5 L20 -6.5 L25 0.5 L31 -4.5 L33 6 Z", "#e5a812"), R(7, 3.4, 26, 3, "#f7cc52", { s: ENCRE, sw: 1 }), C(20, 4.9, 1.1, "#c77dff"), C(14, 4.9, 1, "#3fe0ff"), C(26, 4.9, 1, "#ff8ec8")],
 };
 

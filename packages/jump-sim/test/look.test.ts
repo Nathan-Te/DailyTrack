@@ -8,8 +8,10 @@ import {
   NIVEAUX_PAR_MONDE_LOOK,
   OBJETS_A_GAGNER,
   OBJETS_LOOK,
+  PALIERS_ETOILES,
   PROGRES_VIDE,
   avancementLook,
+  compterEtoiles,
   estLookDefaut,
   lireLook,
   lookBienForme,
@@ -24,16 +26,16 @@ import {
 } from "../src/look";
 
 // Lot JCG7 : la table des objets du look et le calcul de ce qui est gagné (la règle du serveur et du jeu).
-const places = (n: number, medaille: MedailleLook = null) => Array.from({ length: n }, (_, i) => ({ place: `${Math.floor(i / 8) + 1}-${(i % 8) + 1}`, medaille }));
+const places = (n: number, medaille: MedailleLook = null, etoiles = 0) => Array.from({ length: n }, (_, i) => ({ place: `${Math.floor(i / 8) + 1}-${(i % 8) + 1}`, medaille, etoiles }));
 const jours = (debut: number, n: number, medaille: MedailleLook = null) => Array.from({ length: n }, (_, i) => ({ jour: debut + i, medaille }));
 
 describe("la table des objets (lot JCG7)", () => {
-  it("40 objets : 6 de départ (un par catégorie) et 34 à gagner — 15 campagne, 8 médailles, 10 défi du jour, 1 chutes", () => {
-    expect(OBJETS_LOOK).toHaveLength(40);
-    expect(OBJETS_A_GAGNER).toBe(34);
-    expect(new Set(OBJETS_LOOK.map((o) => o.id)).size).toBe(40);
+  it("50 objets : 6 de départ (un par catégorie) et 44 à gagner — 19 campagne (dont 4 du Désert), 8 médailles, 10 défi du jour, 1 chutes, 6 étoiles", () => {
+    expect(OBJETS_LOOK).toHaveLength(50);
+    expect(OBJETS_A_GAGNER).toBe(44);
+    expect(new Set(OBJETS_LOOK.map((o) => o.id)).size).toBe(50);
     const parSource = (s: string) => OBJETS_LOOK.filter((o) => sourceLook(o) === s).length;
-    expect([parSource("depart"), parSource("campagne"), parSource("medailles"), parSource("jour"), parSource("chutes")]).toEqual([6, 15, 8, 10, 1]);
+    expect([parSource("depart"), parSource("campagne"), parSource("medailles"), parSource("jour"), parSource("chutes"), parSource("etoiles")]).toEqual([6, 19, 8, 10, 1, 6]);
     for (const c of CATEGORIES_LOOK) expect(OBJETS_LOOK.filter((o) => o.cat === c && o.cond.t === "depart").map((o) => o.id)).toEqual([LOOK_DEFAUT[c]]);
   });
 
@@ -91,11 +93,36 @@ describe("le calcul de ce qui est gagné", () => {
     expect(g).not.toContain("anneaux"); // série de 14
   });
 
-  it("250 chutes gagnent le fantôme ; tout gagner fait 34 / 34", () => {
+  it("les étoiles gagnent des objets par paliers de 24 (24, 48, 72, 96, 120, 144), le masque de chaque niveau compte ses bits", () => {
+    expect(PALIERS_ETOILES).toEqual([24, 48, 72, 96, 120, 144]);
+    expect([compterEtoiles(0), compterEtoiles(1), compterEtoiles(5), compterEtoiles(7), compterEtoiles(8 | 2)]).toEqual([0, 1, 2, 3, 1]);
+    // 8 niveaux à 3 étoiles : 24, le premier palier.
+    const p = progresLook({ niveaux: places(8, null, 7), jours: [], chutes: 0 });
+    expect(p.etoiles).toBe(24);
+    expect(objetsGagnes(p)).toContain("scintille");
+    expect(objetsGagnes(p)).not.toContain("croissant");
+    expect(objetsGagnes(progresLook({ niveaux: places(7, null, 7), jours: [], chutes: 0 }))).not.toContain("scintille");
+    expect(avancementLook(objetLook("diademe")!, progresLook({ niveaux: places(30, null, 7), jours: [], chutes: 0 }))).toEqual({ fait: 90, n: 120 });
+    const tout = progresLook({ niveaux: places(48, null, 7), jours: [], chutes: 0 });
+    expect(tout.etoiles).toBe(144);
+    expect(objetsGagnes(tout)).toContain("galaxie");
+  });
+
+  it("le Désert a ses objets : le 42ᵉ, 45ᵉ et 47ᵉ niveaux finis, puis le monde 6", () => {
+    const g = (n: number) => objetsGagnes(progresLook({ niveaux: places(n), jours: [], chutes: 0 }));
+    expect(g(41)).not.toContain("mirage");
+    expect(g(42)).toContain("mirage");
+    expect(g(45)).toContain("scarabees");
+    expect(g(47)).toContain("momie");
+    expect(g(47)).not.toContain("turban");
+    expect(g(48)).toContain("turban");
+  });
+
+  it("250 chutes gagnent le fantôme ; tout gagner fait 44 / 44", () => {
     expect(objetsGagnes(progresLook({ niveaux: [], jours: [], chutes: 249 }))).not.toContain("fantome");
     expect(objetsGagnes(progresLook({ niveaux: [], jours: [], chutes: 250 }))).toContain("fantome");
-    const tout = progresLook({ niveaux: places(40, "author"), jours: jours(0, 100, "author"), chutes: 300 });
-    expect(nombreGagnes(objetsGagnes(tout))).toBe(34);
+    const tout = progresLook({ niveaux: places(48, "author", 7), jours: jours(0, 100, "author"), chutes: 300 });
+    expect(nombreGagnes(objetsGagnes(tout))).toBe(44);
   });
 });
 

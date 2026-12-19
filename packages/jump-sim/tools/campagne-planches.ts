@@ -18,6 +18,20 @@ const CATALOGUE = (l: string) => fileURLToPath(new URL(`../../../apps/jump/src/c
 const mesures = JSON.parse(readFileSync(arg("mesures", "relecture.json"), "utf8")) as (MesureNiveauRelu & { proche: { place: string; r: number } })[];
 const avant = JSON.parse(readFileSync(`${DOSSIER}avant.json`, "utf8")) as Record<string, { auteur: number; exigence: number; difficulte: number; morts: number; concentration: number; aveugles: number; surgis: number; tendues: number; familles: number; bronzePct: number; ecarts: number[]; morceaux: string[] }>;
 
+/** Lot JCG9 : l'état (mesuré au lot JCG8) des sept niveaux repris au lot JCG9, avant leur reprise. */
+type Avant = { auteur: number; exigence: number; difficulte: number; morts: number; concentration: number; aveugles: number; surgis: number; tendues: number; familles: number; bronzePct: number; ecarts: number[]; morceaux: string[] };
+const avantJcg9 = JSON.parse(readFileSync(`${DOSSIER}avant-jcg9.json`, "utf8")) as Record<string, Avant>;
+/** Pourquoi un niveau a été repris au lot JCG9. */
+const RAISONS_JCG9: Record<string, string> = {
+  "1-4": "refusé à la relecture : 5 sauts à l'aveugle et un danger qui surgit ; refait dans la forêt (vent et champignons), sans saut à l'aveugle",
+  "5-3": "point chaud (60 % des morts dans un morceau) et 2 sauts à l'aveugle ; sans point chaud, sans saut à l'aveugle",
+  "5-6": "2 sauts à l'aveugle et une reprise tendue ; sans saut à l'aveugle, sans reprise tendue",
+  "6-2": "3 sauts à l'aveugle et un point chaud (49 %) ; sans saut à l'aveugle, sans point chaud",
+  "6-3": "2 sauts à l'aveugle ; sans saut à l'aveugle (le scorpion et la tornade se lisent à l'écran)",
+  "6-4": "3 sauts à l'aveugle ; sans saut à l'aveugle (deux reprises tendues : voir la planche)",
+  "6-5": "2 sauts à l'aveugle ; un seul reste (le dernier saut du niveau reste à reprendre, voir le rapport du lot)",
+};
+
 /** Pourquoi une place a été remplacée (la raison mesurée, en une phrase) ; les places absentes d'ici n'ont pas changé (ou sont neuves : le Désert). */
 const RAISONS: Record<string, string> = {
   "1-1": "le meilleur premier contact : l'ancien reposait sur un point chaud (68 % des morts du joueur fictif dans un seul morceau de vent) ; le nouveau est court (16 s), tout en morceaux communs (ni vent ni champignon, mur ou sol friable), aucun saut à l'aveugle ni point de reprise tendu, un seul morceau à scies pour découvrir le danger. Le joueur fictif y meurt plus (0,70 contre 0,49) mais partout : plus de point chaud",
@@ -88,6 +102,7 @@ for (const m of mesures) {
   const notes = [courbe.note, lisible.note, interet.note, med.note];
   bilanNotes.push({ place: m.place, notes });
   const a = avant[m.place];
+  const a9 = avantJcg9[m.place];
   const programme = PROGRAMMES[m.place];
   const e = med.ecarts;
   const md = [
@@ -119,6 +134,14 @@ for (const m of mesures) {
       : m.place.startsWith("6-")
         ? ["", "**Neuf** (lot JCG8) — le monde du Désert."]
         : []),
+    ...(a9 && RAISONS_JCG9[m.place]
+      ? [
+          "",
+          `**Repris** (lot JCG9) — ${RAISONS_JCG9[m.place]}.`,
+          "",
+          `Avant : ${a9.auteur} s, difficulté ${a9.difficulte}, exigence ${a9.exigence}, morts ${a9.morts} (point chaud ${Math.round(a9.concentration * 100)} %), ${a9.aveugles} saut(s) à l'aveugle, ${a9.surgis} surgi(s), ${a9.tendues} reprise(s) tendue(s), Bronze à ${a9.bronzePct} % du Diamant, morceaux : ${a9.morceaux.join(", ")}.`,
+        ]
+      : []),
     "",
   ]
     .filter((l, i, t) => !(l === "" && t[i - 1] === ""))
@@ -126,7 +149,7 @@ for (const m of mesures) {
   writeFileSync(`${DOSSIER}${m.place}.md`, md);
   writeFileSync(`${DOSSIER}${m.place}.svg`, profil(m));
   const sy = notes.map((x) => SYMBOLE[x]).join("");
-  grille[m.place] = `${m.difficulte}${a ? "*" : programme ? "+" : ""} ${sy}`;
+  grille[m.place] = `${m.difficulte}${a || a9 ? "*" : programme ? "+" : ""} ${sy}`;
   lignesIndex.push(`| [${m.place}](${m.place}.md) | ${fr[`niveau.${m.place}`] ?? ""} | ${secondes(m.auteur)} | ${m.exigence.toFixed(1)} | ${m.difficulte} | ${m.morts.toFixed(2)} | ${m.aveugles.length}/${m.surgis.length}/${m.reprises.filter((r) => r.piege !== null && r.distance <= 3).length} | ${[e[0], e[1], e[2]].map((v) => v.toFixed(1)).join("/")} · ${med.bronzePct} % | ${sy}${a ? " · remplacé" : programme ? " · neuf" : ""} |`);
 }
 const entete = [

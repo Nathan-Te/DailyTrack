@@ -116,6 +116,19 @@ export const CANNON_VERSION = 15;
  * du jour depuis le générateur g28 sont en v16 ; les morceaux joués seuls restent en v3 (`MODULE_SIM_VERSION`).
  */
 export const DESERT_VERSION = 16;
+/**
+ * Lot JCG9 : **version 17 = version 16 + les étoiles** (annexe `etoile`, `Level.stars`, `AttemptState.stars`), **pour les niveaux de la campagne seulement**. Un niveau de la campagne porte trois étoiles (une
+ * ligne `etoile <n> <col,rangée>` du bloc annexe) ; **toucher** l'une d'elles (la boîte du personnage chevauche son carré de `STAR_SIZE`) la **ramasse** : son bit passe à 1 dans `AttemptState.stars`, un
+ * événement de la simulation que le serveur rejoue. Ce n'est ni un solide ni un danger : la physique ne change pas d'un pas (un niveau v17 sans étoile se joue **exactement** comme en v16, les fantômes et la preuve de
+ * l'auteur d'un niveau se retranscrivent en v17 sans changer un pas). Les étoiles ramassées **restent acquises** à la mort et à la reprise sur un point de passage (elles ne reviennent qu'avec un nouvel essai à
+ * zéro) ; on les compte **à l'arrivée**. **Aucun niveau du jour n'est en v17** : le générateur reste g28 (`JUMP_SIM_VERSION` 16, `dailyLevel`), les jours figés et leurs rediffusions n'ont pas bougé ; `JUMP_SIM_VERSION_MAX`
+ * est la plus haute version que le code sait jouer (niveau et rediffusion).
+ */
+export const STAR_VERSION = 17;
+/** Lot JCG9 : la plus haute version de la simulation que ce code joue (niveaux de la campagne en v17) ; `JUMP_SIM_VERSION` reste celle des niveaux du jour. */
+export const JUMP_SIM_VERSION_MAX = STAR_VERSION;
+/** Lot JCG9 : nombre d'étoiles d'un niveau de la campagne. */
+export const STARS_PER_LEVEL = 3;
 /** Lot 32 : largeur de la zone d'un point de passage (colonnes, à partir de la colonne du fanion) : le palier standard, `PALIER_LENGTH`. */
 export const PASSAGE_ZONE_COLS = 2;
 /** Lot 32 (g26) : rangées libres au-dessus du sol d'un palier de raccord dans l'assemblage de la version 14 (un saut complet monte de 4,1 tuiles, tête comprise 4,9 ; 6 laisse de la marge) : au-dessus, du plein. */
@@ -170,6 +183,9 @@ export const JUMP_GENERATOR_VERSION = 28;
 
 /** Unités entières par tuile : 16 px × 256 sous-pixels. Tout l'état de la simulation (positions, vitesses par tick) est en unités. */
 export const UNITS_PER_TILE = 4096;
+
+/** Lot JCG9 : le côté du carré (unités) d'une étoile, centré sur sa tuile : 0,75 tuile, plus large que le personnage n'est haut de moins d'un quart de tuile. La boîte du personnage le chevauche (ses bords se touchent : non). */
+export const STAR_SIZE = (UNITS_PER_TILE * 3) / 4;
 
 /** Les deux entrées d'un morceau (lot 4) : à l'arrêt, ou en élan. Lot 21 : ici (et non dans `modules.ts`) pour que lire l'adresse du jeu ne charge pas le catalogue. */
 export const MODULE_ENTRIES = ["arret", "elan"] as const;

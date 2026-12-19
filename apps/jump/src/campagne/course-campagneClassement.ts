@@ -45,9 +45,14 @@ export interface EnvoiNiveau {
   participants: number;
   medal: JumpMedal | null;
   bestMedal: JumpMedal | null;
+  /** Lot JCG9 : ce que le serveur a vu en rejouant la partie (masques 0 à 7) : les étoiles de cette partie, **toutes celles du joueur** pour ce niveau, et celles que cette partie vient d'ajouter. Absents d'un serveur d'avant les étoiles. */
+  etoiles?: number;
+  acquises?: number;
+  nouvelles?: number;
 }
 export interface MesTemps {
-  niveaux: { niveau: string; ticks: number; deaths: number; medal: JumpMedal | null }[];
+  /** `etoiles` : le masque des étoiles acquises (bit n − 1 = étoile n, 0 à 7), absent d'un serveur d'avant le lot JCG9. */
+  niveaux: { niveau: string; ticks: number; deaths: number; medal: JumpMedal | null; etoiles?: number }[];
 }
 
 const enTete = (playerId: string): Record<string, string> => ({ "X-Player-Id": playerId });
@@ -100,13 +105,16 @@ export function dessinerPlace(boite: HTMLElement, r: { rank: number; participant
  * La place de l'arrivée : envoie la partie quand le joueur a un compte (un pseudo), sinon demande le pseudo. Rien ne casse : hors ligne, en aperçu (écriture refusée) ou refusé, le temps reste celui
  * de l'appareil. Rend la promesse de l'envoi (les tests l'attendent) ; jamais ne lève.
  */
-export async function classerPartie(boite: HTMLElement, srv: ServeurNiveaux, niveau: string, replay: string): Promise<void> {
+export async function classerPartie(boite: HTMLElement, srv: ServeurNiveaux, niveau: string, replay: string, surReponse?: (r: EnvoiNiveau) => void): Promise<void> {
   const note = (texte: string, ton = "") => el("div", { classe: `status ${ton}`.trim(), texte });
   boite.hidden = false;
   const envoyer = async (id: string, pseudo: string | null): Promise<void> => {
     boite.replaceChildren(note(t("campagne.place.envoi")));
     const r = await envoyerPartie(srv.base, id, niveau, replay, pseudo).catch((): ApiResult<EnvoiNiveau> => ({ ok: false, status: 0, code: "network", message: "" }));
-    if (r.ok) return dessinerPlace(boite, r.data);
+    if (r.ok) {
+      surReponse?.(r.data); // lot JCG9 : le serveur a rejoué la partie ; ses étoiles font foi
+      return dessinerPlace(boite, r.data);
+    }
     if (r.code === "name_taken" || r.code === "invalid_name") return demanderPseudo(r.code);
     if (r.status === 0 || r.status >= 429 || r.code === "timeout") return void boite.replaceChildren(note(t("campagne.place.local")));
     boite.replaceChildren(note(t("campagne.place.refuse", { detail: erreur(r.code) }), "error"));

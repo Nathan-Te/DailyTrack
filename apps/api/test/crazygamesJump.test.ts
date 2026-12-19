@@ -62,7 +62,10 @@ describe(`la campagne de Jump sur le service CrazyGames (${TEST_DB})`, () => {
     expect((await t.call("GET", `/api/jump/campagne/${NIVEAU}/leaderboard`, undefined, { headers: { "X-Player-Id": playerId(1) } })).body.me).toBeNull();
     // … et connecté, il retrouve sa ligne.
     expect((await t.call("GET", `/api/jump/campagne/${NIVEAU}/leaderboard`, undefined, auth(await jeton(p)))).body.me).toMatchObject({ rank: 1, ticks: honnete.ticks });
-    expect((await t.call("GET", "/api/jump/campagne/me", undefined, auth(await jeton(p)))).body.niveaux).toHaveLength(1);
+    const moi = (await t.call("GET", "/api/jump/campagne/me", undefined, auth(await jeton(p)))).body.niveaux;
+    expect(moi).toHaveLength(1);
+    expect(moi[0].etoiles).toBeGreaterThanOrEqual(0); // lot JCG9 : « mes niveaux » porte le masque d'étoiles du compte (0 tant que le niveau n'a pas d'étoile)
+    expect(ok.body).toMatchObject({ etoiles: moi[0].etoiles, acquises: moi[0].etoiles });
     // Écrire sans jeton : refusé, avec ou sans identifiant d'appareil.
     for (const extra of [{}, { headers: { "X-Player-Id": playerId(1) } }]) {
       const r = await t.call("POST", "/api/jump/campagne/submit", { niveau: NIVEAU, replay: honnete.code, name: "Invité", playerId: playerId(1) }, extra);
@@ -84,7 +87,7 @@ describe(`la campagne de Jump sur le service CrazyGames (${TEST_DB})`, () => {
     const jt = auth(await jeton(p));
     const invite = await t.call("GET", "/api/jump/look");
     expect(invite.status).toBe(200);
-    expect(invite.body).toMatchObject({ nombre: 0, total: 34, invite: true, look: { corps: "jaune", chapeau: "aucun" } });
+    expect(invite.body).toMatchObject({ nombre: 0, total: 44, invite: true, look: { corps: "jaune", chapeau: "aucun" } });
     // Avant le 1-1, la casquette est refusée ; après, le compte l'équipe.
     const avant = await t.call("PUT", "/api/jump/look", { look: { ...invite.body.look, chapeau: "casquette" } }, jt);
     expect([avant.status, avant.body.error]).toEqual([403, "look_locked"]);

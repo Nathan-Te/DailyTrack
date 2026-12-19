@@ -18,6 +18,8 @@ export const PROGRAMMES: Record<string, ProgrammeJcg8> = {
   // ——— Forêt : le premier contact, puis les ennemis et les canons dans des niveaux doux ———
   "1-1": P({ place: "1-1", difficulte: 20, duree: 15.5, exigenceMax: 2, mecaniques: 0, canonsMax: 0, sansMecanique: true, sansEtiquettes: ["scie", "vent", "champignon", "mural", "friable", "plateforme", "presse", "clignotant", "alterne"], nouveaute: "courir, sauter, une scie", forcer: [["scie-sol"]] }),
   "1-3": P({ place: "1-3", difficulte: 26, duree: 19.5, exigenceMax: 2, plafondForces: 1, canonsMax: 1, forcer: [ENNEMI_DOUX], nouveaute: "le patrouilleur (on l'écrase)" }),
+  // Lot JCG9 : le 1-4 (refusé à la relecture : 5 sauts à l'aveugle) est remplacé, le 17ᵉ ; même difficulté et même durée, doux (exigence 2 au plus), sans canon, la forêt de vent et de champignons.
+  "1-4": P({ place: "1-4", difficulte: 27, duree: 22.5, exigenceMax: 2, mecaniques: 1, canonsMax: 0, nouveaute: "la forêt : le vent et les champignons, sans saut à l'aveugle" }),
   "1-5": P({ place: "1-5", difficulte: 29, duree: 24, exigenceMax: 2, plafondForces: 1, canonsMax: 1, forcer: [CANON_DOUX], nouveaute: "le canon (le boulet est annoncé)" }),
   "1-6": P({ place: "1-6", difficulte: 31, duree: 26, exigenceMax: 3, mecaniques: 2, canonsMax: 0, nouveaute: "la forêt sans canon : vent et champignons" }),
   "1-7": P({ place: "1-7", difficulte: 33, duree: 28.5, exigenceMax: 3, canonsMax: 2, forcer: [["canon-ennemi-ilot", "canon-barrage", "canon-couloir"]], nouveaute: "un canon et un patrouilleur ensemble" }),
@@ -33,18 +35,18 @@ export const PROGRAMMES: Record<string, ProgrammeJcg8> = {
   "4-7": P({ place: "4-7", difficulte: 50, duree: 34, exigenceMax: 4, canonsMax: 2, forcer: [["canon-croises", "canon-couloir"]], nouveaute: "des canons croisés" }),
   "4-8": P({ place: "4-8", difficulte: 53, duree: 37, exigenceMax: 4, canonsMax: 2, forcer: [["ennemi-ilots", "canon-barrage", "canon-ennemi-ilot"]], nouveaute: "la nuit, un patrouilleur et un canon" }),
   // ——— Néon ———
-  "5-3": P({ place: "5-3", difficulte: 50, duree: 25, exigenceMax: 4, canonsMax: 1, forcer: [["ennemi-ilots", "ennemi-promenade", "canon-ennemi-ilot"]], nouveaute: "le patrouilleur sous les lasers" }),
-  "5-6": P({ place: "5-6", difficulte: 51, duree: 33, exigenceMax: 4, canonsMax: 2, forcer: [["canon-croises", "canon-fosses"]], nouveaute: "des canons sous les lasers" }),
+  "5-3": P({ place: "5-3", difficulte: 45, duree: 25, exigenceMax: 4, canonsMax: 1, forcer: [["ennemi-ilots", "ennemi-promenade", "canon-ennemi-ilot"]], nouveaute: "le patrouilleur sous les lasers" }),
+  "5-6": P({ place: "5-6", difficulte: 49, duree: 34, exigenceMax: 4, canonsMax: 2, forcer: [["canon-croises", "canon-fosses"]], nouveaute: "des canons sous les lasers" }),
   "5-7": P({ place: "5-7", difficulte: 52, duree: 36, exigenceMax: 4, canonsMax: 2, forcer: [["canon-barrage", "canon-couloir"], ["ennemi-ilots", "canon-ennemi-ilot"]], nouveaute: "canon et patrouilleur, enchaînés" }),
   // ——— Désert : chaque danger se découvre dans un niveau doux, puis se combine ———
   "6-1": P({ place: "6-1", difficulte: 45, duree: 22, exigenceMax: 4, plafondForces: 1, mecaniques: 2, canonsMax: 0, forcer: [["desert-gue", "desert-dunes"]], nouveaute: "les sables mouvants" }),
-  "6-2": P({ place: "6-2", difficulte: 48, duree: 25, exigenceMax: 4, plafondForces: 2, mecaniques: 2, canonsMax: 0, forcer: [["desert-idole", "desert-temple"]], nouveaute: "la statue à dards" }),
-  "6-3": P({ place: "6-3", difficulte: 51, duree: 28, exigenceMax: 4, plafondForces: 2, mecaniques: 2, canonsMax: 0, forcer: [["desert-nid", "desert-arene", "desert-scorpion"]], nouveaute: "le scorpion" }),
-  "6-4": P({ place: "6-4", difficulte: 54, duree: 31, exigenceMax: 5, plafondForces: 2, mecaniques: 2, canonsMax: 0, forcer: [["desert-relais", "desert-tornade", "desert-tombeau"]], nouveaute: "le tourbillon" }),
-  "6-5": P({ place: "6-5", difficulte: 57, duree: 34, exigenceMax: 5, mecaniques: 2, canonsMax: 1, forcer: [["desert-ilots", "desert-scorpion", "desert-temple"], CANON_DOUX], nouveaute: "un canon sur le sable" }),
-  "6-6": P({ place: "6-6", difficulte: 60, duree: 37, exigenceMax: 5, mecaniques: 2, canonsMax: 2, forcer: [["desert-sanctuaire", "desert-galerie"], ["ennemi-ilots", "canon-ennemi-ilot"]], nouveaute: "dards, tourbillon et un patrouilleur" }),
-  "6-7": P({ place: "6-7", difficulte: 63, duree: 40, exigenceMax: 5, mecaniques: 3, canonsMax: 2, forcer: [["desert-tornade", "desert-puits"], ["canon-couloir", "canon-croises", "canon-fosses"]], nouveaute: "tourbillons et canons" }),
-  "6-8": P({ place: "6-8", difficulte: 66, duree: 43, exigenceMax: 5, mecaniques: 3, canonsMax: 2, forcer: [["desert-galerie", "desert-puits", "desert-sanctuaire"], ["canon-croises", "canon-fosses", "canon-couloir"], ["desert-scorpion", "desert-tombeau", "desert-nid"]], nouveaute: "tout le Désert, sans répit" }),
+  "6-2": P({ place: "6-2", difficulte: 49, duree: 25, exigenceMax: 4, plafondForces: 2, mecaniques: 2, canonsMax: 0, forcer: [["desert-idole", "desert-temple"]], nouveaute: "la statue à dards" }),
+  "6-3": P({ place: "6-3", difficulte: 54, duree: 30, exigenceMax: 4, plafondForces: 2, mecaniques: 2, canonsMax: 0, forcer: [["desert-nid", "desert-arene", "desert-scorpion"]], nouveaute: "le scorpion" }),
+  "6-4": P({ place: "6-4", difficulte: 51, duree: 33, exigenceMax: 5, plafondForces: 2, mecaniques: 2, canonsMax: 0, forcer: [["desert-relais", "desert-tornade", "desert-tombeau"]], nouveaute: "le tourbillon" }),
+  "6-5": P({ place: "6-5", difficulte: 51, duree: 35, exigenceMax: 5, mecaniques: 2, canonsMax: 1, forcer: [["desert-ilots", "desert-scorpion", "desert-temple"], CANON_DOUX], nouveaute: "un canon sur le sable" }),
+  "6-6": P({ place: "6-6", difficulte: 56, duree: 40, exigenceMax: 5, mecaniques: 2, canonsMax: 2, forcer: [["desert-sanctuaire", "desert-galerie"], ["ennemi-ilots", "canon-ennemi-ilot"]], nouveaute: "dards, tourbillon et un patrouilleur" }),
+  "6-7": P({ place: "6-7", difficulte: 61, duree: 44, exigenceMax: 5, mecaniques: 3, canonsMax: 2, forcer: [["desert-tornade", "desert-puits"], ["canon-couloir", "canon-croises", "canon-fosses"]], nouveaute: "tourbillons et canons" }),
+  "6-8": P({ place: "6-8", difficulte: 62, duree: 45, exigenceMax: 5, mecaniques: 3, canonsMax: 2, forcer: [["desert-galerie", "desert-puits", "desert-sanctuaire"], ["canon-croises", "canon-fosses", "canon-couloir"], ["desert-scorpion", "desert-tombeau", "desert-nid"]], nouveaute: "tout le Désert, sans répit" }),
 };
 
 /** Les places remplacées parmi les 40 niveaux du lot JCG6 (le plafond du lot JCG8 est 16) ; le reste de `PROGRAMMES` est le monde du Désert. */

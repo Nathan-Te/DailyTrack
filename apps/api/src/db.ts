@@ -82,6 +82,8 @@ export const MIGRATIONS: string[] = [
   "ALTER TABLE players ADD COLUMN avatar TEXT",
   // Lot N3 : `jeux.etat_le` — le moment du dernier changement d'**état** d'un jeu (`modifie_le` bouge aussi avec la clé d'aperçu), pour dire « depuis le … » sur sa ligne de l'administration. **Réversible** : une colonne ajoutée, l'ancien code l'ignore ; retour arrière : `ALTER TABLE jeux DROP COLUMN etat_le`. NULL : jamais changé depuis la colonne (la ligne retombe sur `modifie_le`).
   "ALTER TABLE jeux ADD COLUMN etat_le INTEGER",
+  // Lot JCG9 : `jump_campaign_runs.stars` — le masque (0 à 7, bit n − 1 = étoile n) des étoiles que le joueur a ramassées sur un niveau de la campagne, cumulé sur ses parties finies et rejouées par le serveur. **Réversible** : une colonne ajoutée (l'ancien code l'ignore) ; retour arrière : `ALTER TABLE jump_campaign_runs DROP COLUMN stars`.
+  "ALTER TABLE jump_campaign_runs ADD COLUMN stars INTEGER NOT NULL DEFAULT 0",
 ];
 
 /** Opérations du schéma qui ne sont pas des instructions SQL fixes (migration des pseudos) : leur identifiant fait partie de l'empreinte. */

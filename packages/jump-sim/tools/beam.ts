@@ -45,7 +45,7 @@ export function bitsAt(action: number, k: number): number {
 const T = UNITS_PER_TILE;
 
 /** Carte des distances (en tuiles, 4-voisinage) de chaque tuile libre à l'arrivée ; −1 : injoignable ou pleine. */
-export function distanceField(level: Level): Int32Array {
+export function distanceField(level: Level, target: { col: number; row: number } = level.finish): Int32Array {
   const W = level.width;
   const H = level.height;
   const dist = new Int32Array(W * H).fill(-1);
@@ -64,7 +64,7 @@ export function distanceField(level: Level): Int32Array {
       }
     }
   }
-  const queue: number[] = [level.finish.row * W + level.finish.col];
+  const queue: number[] = [target.row * W + target.col];
   dist[queue[0]!] = 0;
   for (let q = 0; q < queue.length; q++) {
     const i = queue[q]!;
@@ -84,7 +84,7 @@ export function distanceField(level: Level): Int32Array {
 }
 
 /** Note d'un état : moins il reste de chemin jusqu'à l'arrivée, mieux c'est (en unités, avec la progression dans la tuile). */
-export function guideScore(level: Level, dist: Int32Array, s: AttemptState): number {
+export function guideScore(level: Level, dist: Int32Array, s: AttemptState, target: { col: number; row: number } = level.finish): number {
   const W = level.width;
   const cx = s.player.x + PLAYER_WIDTH / 2;
   const cy = s.player.y + PLAYER_HEIGHT / 2;
@@ -92,7 +92,7 @@ export function guideScore(level: Level, dist: Int32Array, s: AttemptState): num
   const r = Math.floor(cy / T);
   if (c < 0 || r < 0 || c >= W || r >= level.height) return -1e12;
   const d = dist[r * W + c]!;
-  if (d < 0) return -1e9 - Math.abs(c - level.finish.col) * T;
+  if (d < 0) return -1e9 - Math.abs(c - target.col) * T;
   // Progression dans la tuile, vers un voisin plus proche de l'arrivée.
   let progress = 0;
   const near = (nc: number, nr: number) => nc >= 0 && nr >= 0 && nc < W && nr < level.height && dist[nr * W + nc] === d - 1;
@@ -121,6 +121,8 @@ export interface BeamOptions {
   /** Lot 11 : durée minimale d'un appui de saut et d'un relâchement entre deux appuis (pas), 0 = aucune règle (`PRESS_MIN`, `RELEASE_MIN`). */
   pressMin?: number;
   releaseMin?: number;
+  /** Lot JCG9 : la tuile qui guide la recherche (la carte des distances) quand le but n'est pas l'arrivée : une étoile, un point de passage. Absente : l'arrivée. */
+  target?: { col: number; row: number };
 }
 
 interface Node {
@@ -209,7 +211,8 @@ function beamSearch(level: Level, options: BeamOptions, reserve: boolean): numbe
   const maxTicks = options.maxTicks ?? 960;
   const perCell = options.perCell ?? 2;
   const penalty = options.changePenalty ?? 0;
-  const dist = distanceField(level);
+  const target = options.target ?? level.finish;
+  const dist = distanceField(level, target);
   const clocks = sectionClocks(level);
   const P = DEFAULT_JUMP_PARAMS;
   const pressMin = options.pressMin ?? 0;
@@ -261,7 +264,7 @@ function beamSearch(level: Level, options: BeamOptions, reserve: boolean): numbe
           if (!best || at < best.tick) best = { node: child, tick: at };
           continue;
         }
-        child.score = guideScore(level, dist, s) - penalty * changes;
+        child.score = guideScore(level, dist, s, target) - penalty * changes;
         const k = key(level, clocks, s, Math.min(on, pressMin), Math.min(off, releaseMin));
         const prev = seen.get(k);
         if (!prev || child.score > prev.score) seen.set(k, child);

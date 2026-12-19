@@ -43,11 +43,11 @@ const lire = (t: TestApi, id?: string) => t.call("GET", "/api/jump/look", undefi
 const equiper = (t: TestApi, id: string, look: unknown) => t.call("PUT", "/api/jump/look", { look }, de(id));
 
 describe(`le look de Jumpy, gardé et vérifié par le serveur (${TEST_DB})`, () => {
-  it("un invité et un joueur nouveau ont le look de départ et rien de gagné (0 / 34)", async () => {
+  it("un invité et un joueur nouveau ont le look de départ et rien de gagné (0 / 44)", async () => {
     const t = await makeApi({ seed: false });
     for (const r of [await lire(t), await lire(t, alice)]) {
       expect(r.status, JSON.stringify(r.body)).toBe(200);
-      expect(r.body).toMatchObject({ look: LOOK_DEFAUT, nombre: 0, total: 34 });
+      expect(r.body).toMatchObject({ look: LOOK_DEFAUT, nombre: 0, total: 44 });
       expect(r.body.gagnes).toEqual(Object.values(LOOK_DEFAUT));
     }
   });
@@ -64,6 +64,33 @@ describe(`le look de Jumpy, gardé et vérifié par le serveur (${TEST_DB})`, ()
     const refus = await equiper(t, alice, { ...LOOK_DEFAUT, chapeau: "couronne" });
     expect([refus.status, refus.body.error]).toEqual([403, "look_locked"]);
     expect((await lire(t, alice)).body.look.chapeau).toBe("casquette");
+  });
+
+  it("les étoiles de la campagne (lot JCG9) : 24 étoiles gagnent la traînée « scintille », rien avant ; le compteur d'étoiles vient des masques gardés par le serveur", async () => {
+    const t = await makeApi({ seed: false });
+    await t.call("GET", "/api/jump/look");
+    const posees = async (niveaux: string[], masque: number) => {
+      for (const n of niveaux) await t.db.run("INSERT INTO jump_campaign_runs (niveau, player_id, ticks, deaths, submitted_at, stars) VALUES (?, ?, 999999, 0, 1, ?)", [n, alice, masque]);
+    };
+    // 7 niveaux à trois étoiles : 21, sous le premier palier.
+    await posees(["1-1", "1-2", "1-3", "1-4", "1-5", "1-6", "1-7"], 7);
+    const avant = await lire(t, alice);
+    expect(avant.body.progres.etoiles).toBe(21);
+    expect(avant.body.gagnes).not.toContain("scintille");
+    const refus = await equiper(t, alice, { ...LOOK_DEFAUT, trainee: "scintille" });
+    expect([refus.status, refus.body.error]).toEqual([403, "look_locked"]);
+    // Un huitième niveau à trois étoiles : 24.
+    await posees(["1-8"], 7);
+    const apres = await lire(t, alice);
+    expect(apres.body.progres.etoiles).toBe(24);
+    expect(apres.body.gagnes).toContain("scintille");
+    expect(apres.body.gagnes).not.toContain("croissant");
+    const ok = await equiper(t, alice, { ...LOOK_DEFAUT, trainee: "scintille" });
+    expect(ok.status, JSON.stringify(ok.body)).toBe(200);
+    expect(ok.body.look.trainee).toBe("scintille");
+    // Un masque invalide gardé en base compte pour zéro.
+    await t.db.run("UPDATE jump_campaign_runs SET stars = 99 WHERE niveau = '1-8' AND player_id = ?", [alice]);
+    expect((await lire(t, alice)).body.progres.etoiles).toBe(21);
   });
 
   it("un look mal formé est refusé (400 invalid_look) ; l'équipement exige un joueur", async () => {

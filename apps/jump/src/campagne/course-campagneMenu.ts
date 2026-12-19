@@ -1,4 +1,4 @@
-import { MONDES_CAMPAGNE, chargerRegistre, type RegistreCampagne } from "@cdj/jump-sim/src/campagne";
+import { MONDES_CAMPAGNE, chargerRegistre, masqueValide, nombreEtoiles, type RegistreCampagne } from "@cdj/jump-sim/src/campagne";
 import type { JumpMedals } from "@cdj/jump-sim";
 import { bouton, el, medaille, suivreDialogue } from "@cdj/ui";
 import { MEDAL_TYPE } from "../dailyInfo";
@@ -6,12 +6,16 @@ import { en as TEXTES_EN } from "../catalogue.campagne.en";
 import { fr as TEXTES_FR } from "../catalogue.campagne.fr";
 import { ajouterTextes, fNombre, fTicks, onLangue, t, traducteurDuSocle } from "../i18n";
 import {
+  ETOILES_CAMPAGNE,
+  ETOILES_PAR_MONDE,
+  ETOILES_PAR_NIVEAU,
   NIVEAUX_CAMPAGNE,
   NIVEAUX_PAR_MONDE,
   ORDRE_MEDAILLES,
   chargerProgression,
   etatCase,
   finisDuMonde,
+  masqueDuNiveau,
   mondeOuvert,
   niveauCourant,
   placeId,
@@ -28,7 +32,8 @@ import "./campagneMenu.css";
 // le chemin du monde choisi (huit niveaux en zigzag, **chacun avec la capture de son propre niveau**), le détail du niveau choisi (les quatre médailles : leur temps, et de qui il est — la preuve de l'auteur
 // ou une partie du bot —, ton record, tes morts), le grand « Jouer ». **S'ouvre dans le menu sans chargement de niveau** : seul le registre (≈ 15 Ko) est lu ; les captures viennent à la demande, un monde à
 // la fois (`import.meta.glob`, images figées dans le dépôt par `npm run campagne:vignettes`) ; le grand décor est la capture du niveau choisi, en fondu. Chargé à la demande par `course-menu.ts` (son nom
-// `course-…` le met dans la liste « à la demande » de `mesureJump`). Jamais Échap : « ‹ » et la touche de retour de la manette ferment ; la progression vient de `jump:campagne`.
+// `course-…` le met dans la liste « à la demande » de `mesureJump`). **Lot JCG9 : les étoiles** — trois par carte de niveau (acquises allumées, les autres éteintes, même sur un niveau pas encore fini), « 2 / 3 » dans le détail,
+// « 17 / 24 » par monde (le monde verrouillé : « 0 / 24 »), « 87 / 144 » dans l'en-tête ; l'acquis est l'union de l'appareil (`e` de `jump:campagne`) et de ce que le serveur dit (`etoiles` de `GET me`). Jamais Échap : « ‹ » et la touche de retour de la manette ferment ; la progression vient de `jump:campagne`.
 
 ajouterTextes({ fr: TEXTES_FR, en: TEXTES_EN });
 export const TEXTES_CAMPAGNE = { fr: TEXTES_FR, en: TEXTES_EN };
@@ -113,6 +118,7 @@ export function monterPanneau(h: HotePanneau): Panneau {
     const r = await m.lireMesTemps(srv.base, id);
     if (!r.ok) return;
     tempsServeur = new Map(r.data.niveaux.map((n) => [n.niveau, n]));
+    rafraichirEtoiles();
     const cible = racine.querySelector<HTMLElement>("#campagne-place-niveau"); // seule la ligne de la place se met à jour : le focus reste où il est
     if (cible && ouvert) poserPlace(cible, placeId(choisi));
   }
@@ -135,6 +141,32 @@ export function monterPanneau(h: HotePanneau): Panneau {
         if (cible && placeId(choisi) === id) poserPlace(cible, id);
       })
       .catch(() => places.delete(id));
+  }
+
+  // ——— Lot JCG9 : les étoiles acquises (l'appareil et le serveur, réunis : une étoile acquise ne se perd jamais) ———
+  const masque = (id: string): number => masqueDuNiveau(progression, id) | masqueValide(tempsServeur?.get(id)?.etoiles);
+  const etoilesNiveau = (id: string): number => nombreEtoiles(masque(id));
+  const etoilesMonde = (m: number): number => Array.from({ length: NIVEAUX_PAR_MONDE }, (_, k) => etoilesNiveau(placeId({ monde: m, niveau: k }))).reduce((a, b) => a + b, 0);
+  const etoilesTotal = (): number => Array.from({ length: MONDES_CAMPAGNE.length }, (_, m) => etoilesMonde(m)).reduce((a, b) => a + b, 0);
+  /** Les trois étoiles d'un niveau (le bit `n − 1` : l'étoile `n`) : allumées pour celles qu'on a. Décoratives : le compte est dit en texte à côté. */
+  function rangee(id: string, classe = ""): HTMLElement {
+    const m = masque(id);
+    return el("span", { classe: ["cp__etoiles", classe], attrs: { "aria-hidden": "true", "data-etoiles": id } }, ...Array.from({ length: ETOILES_PAR_NIVEAU }, (_, i) => el("span", { classe: ["cp__etoile", ((m >> i) & 1) === 1 && "cp__etoile--on"], texte: "★" })));
+  }
+  /** Relit les étoiles sans refaire les cartes (le serveur a répondu : ni le focus ni les captures ne bougent). */
+  function rafraichirEtoiles(): void {
+    for (const r of racine.querySelectorAll<HTMLElement>("[data-etoiles]")) {
+      const m = masque(r.dataset.etoiles!);
+      [...r.children].forEach((c, i) => c.classList.toggle("cp__etoile--on", ((m >> i) & 1) === 1));
+    }
+    const tot = racine.querySelector<HTMLElement>("#campagne-etoiles-total");
+    if (tot) {
+      tot.textContent = t("campagne.etoiles.total", { n: etoilesTotal(), max: ETOILES_CAMPAGNE });
+      tot.setAttribute("aria-label", t("campagne.etoiles.aria", { n: etoilesTotal(), max: ETOILES_CAMPAGNE }));
+    }
+    racine.querySelectorAll<HTMLElement>("[data-monde-etoiles]").forEach((c) => (c.textContent = t("campagne.etoiles.monde", { n: etoilesMonde(Number(c.dataset.mondeEtoiles) - 1), max: ETOILES_PAR_MONDE })));
+    const nd = racine.querySelector<HTMLElement>("#campagne-etoiles-niveau-compte");
+    if (nd) nd.textContent = t("campagne.etoiles.niveau", { n: etoilesNiveau(placeId(choisi)), max: ETOILES_PAR_NIVEAU });
   }
 
   const medalles = (m: JumpMedals): Record<CleMedaille, number> => ({ author: m.author, gold: m.gold, silver: m.silver, bronze: m.bronze });
@@ -172,6 +204,7 @@ export function monterPanneau(h: HotePanneau): Panneau {
         "div",
         { classe: "cp__compte" },
         el("div", { classe: "cp__chiffre", texte: t("campagne.progression", { n: finis }), attrs: { id: "campagne-progression" } }),
+        el("div", { classe: "cp__etoiles-total", texte: t("campagne.etoiles.total", { n: etoilesTotal(), max: ETOILES_CAMPAGNE }), attrs: { id: "campagne-etoiles-total", "aria-label": t("campagne.etoiles.aria", { n: etoilesTotal(), max: ETOILES_CAMPAGNE }) } }),
         barre,
         el("div", { classe: "cp__meds" }, ...ORDRE_MEDAILLES.map((c, i) => el("span", { classe: "cp__med", attrs: { "data-medaille": c } }, pastille(c), String(tot[i])))),
       ),
@@ -187,7 +220,13 @@ export function monterPanneau(h: HotePanneau): Panneau {
           "button",
           { classe: ["cp__monde", `cp__monde--${m + 1}`, m === choisi.monde && "cp__monde--choisi", !libre && "cp__monde--ferme"], attrs: { type: "button", "data-monde": String(m + 1), "aria-pressed": m === choisi.monde ? "true" : "false" } },
           el("span", { classe: "cp__monde-n", texte: libre ? t("campagne.monde.compte", { n: finisDuMonde(progression, m) }) : "🔒" }),
-          el("span", { classe: "cp__monde-noms" }, el("small", { texte: t("campagne.monde.sous", { n: m + 1, theme: t(`campagne.theme.${m + 1}`) }) }), el("b", { texte: t(`campagne.monde.${m + 1}`) })),
+          el(
+            "span",
+            { classe: "cp__monde-noms" },
+            el("small", { texte: t("campagne.monde.sous", { n: m + 1, theme: t(`campagne.theme.${m + 1}`) }) }),
+            el("b", { texte: t(`campagne.monde.${m + 1}`) }),
+            el("span", { classe: "cp__monde-etoiles", texte: t("campagne.etoiles.monde", { n: etoilesMonde(m), max: ETOILES_PAR_MONDE }), attrs: { "data-monde-etoiles": String(m + 1) } }),
+          ),
         ) as HTMLButtonElement;
         if (!libre) {
           b.setAttribute("aria-disabled", "true");
@@ -219,9 +258,9 @@ export function monterPanneau(h: HotePanneau): Panneau {
         "button",
         {
           classe: ["cp__niv", `cp__niv--${etat}`, k === choisi.niveau && "cp__niv--choisi"],
-          attrs: { type: "button", "data-place": id, "data-etat": etat, "aria-pressed": k === choisi.niveau ? "true" : "false", "aria-label": t("campagne.case.aria", { id, nom, etat: t(`campagne.etat.${etat}`) }) },
+          attrs: { type: "button", "data-place": id, "data-etat": etat, "aria-pressed": k === choisi.niveau ? "true" : "false", "aria-label": t("campagne.case.aria", { id, nom, etat: t(`campagne.etat.${etat}`), n: etoilesNiveau(id), max: ETOILES_PAR_NIVEAU }) },
         },
-        el("span", { classe: "cp__vignette", attrs: { "aria-hidden": "true" } }),
+        el("span", { classe: "cp__vignette", attrs: { "aria-hidden": "true" } }, rangee(id)),
         el("span", { classe: "cp__bloc", texte: String(k + 1) }),
         etat === "verrouille" ? el("span", { classe: "cp__cadenas", texte: "🔒", attrs: { "aria-hidden": "true" } }) : rec && rec.m < 4 ? pastille(ORDRE_MEDAILLES[rec.m]!) : null,
         el("span", { classe: "cp__nom", texte: nom }),
@@ -270,6 +309,13 @@ export function monterPanneau(h: HotePanneau): Panneau {
     detail.replaceChildren(
       el("h4", { texte: t("campagne.monde.titre", { n: choisi.monde + 1, nom: t(`campagne.monde.${choisi.monde + 1}`), theme: t(`campagne.theme.${choisi.monde + 1}`) }) }),
       el("h3", {}, el("span", { classe: "cp__num", texte: id }), t(`campagne.niveau.${id}`)),
+      el(
+        "div",
+        { classe: "cp__etoiles-niveau" },
+        rangee(id, "cp__etoiles--grandes"),
+        el("b", { texte: t("campagne.etoiles.niveau", { n: etoilesNiveau(id), max: ETOILES_PAR_NIVEAU }), attrs: { id: "campagne-etoiles-niveau-compte" } }),
+        el("small", { texte: t("campagne.etoiles.aide") }),
+      ),
       el("div", { classe: "cp__lignes" }, ...rows),
       libre
         ? el(
