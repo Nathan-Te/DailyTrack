@@ -37,6 +37,9 @@ export const PISTE_A: Record<PaletteName, PisteA> = {
   // Lot TT1 : route d'obsidienne polie, blocs de basalte à bandes « danger » jaunes, vibreur crème et noir. Lot TT1b : trois valeurs nettes — le basalte noir (rebords,
   // roche), la route anthracite, plus claire que lui, et la lave jaune et orange, très lumineuse ; ciel sombre, du violet au rouge brique.
   volcan: { route: [0x6a6a74, 0x63636d], rebord: [0x1c1b21, 0xffc21a], vibreur: [0xf4f1e6, 0x1e1b19], ciel: [0x0b0610, 0xb4381c], sol: ["#ffa01a", "#ec6a0c"] },
+  // Lot TT2 : plein soleil, à l'opposé du Volcan — trois valeurs : la route **anthracite** (sombre), le sable et les quais **clairs**, la mer **turquoise** et bleu profond. Le
+  // rebord est le béton blanc d'un quai à bandes bleu marine, le vibreur jaune et noir du bord de quai.
+  port: { route: [0x3b3c42, 0x36373d], rebord: [0xf3f1ea, 0x1d3f7a], vibreur: [0xf2c230, 0x1e1b19], ciel: [0x1a7ee6, 0xc8ecf6], sol: ["#0ab4a0", "#0b78b8"] },
 };
 
 // --- Route : rebords en blocs à bandes longues, ombre nette au pied, vibreurs en dents, lignes épaisses ---------------------------------
@@ -198,7 +201,7 @@ export function jalons(t: TronconRebord, pas: number, decal = 0): { p: V3; n: nu
 
 
 export type RebordB = "beton" | "pneus" | "bois" | "roche" | "glissiere" | "neige";
-export const REBORDS_B: Record<PaletteName, RebordB> = { stade: "beton", nuit: "beton", ville: "beton", neon: "beton", desert: "pneus", campagne: "bois", canyon: "roche", alpin: "glissiere", neige: "neige", volcan: "roche" };
+export const REBORDS_B: Record<PaletteName, RebordB> = { stade: "beton", nuit: "beton", ville: "beton", neon: "beton", desert: "pneus", campagne: "bois", canyon: "roche", alpin: "glissiere", neige: "neige", volcan: "roche", port: "beton" };
 
 
 /**

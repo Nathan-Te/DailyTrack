@@ -405,6 +405,22 @@ function addProp(g: Builder, glow: Builder, style: Style, pal: Palette, x: numbe
       const r = (0.9 + rnd() * 1.6) * jitter;
       g.prism(x, y, z, r, r * 0.5, r * 0.8, 6, mix(0x1c1b1f, 0x2b2a2e, rnd()), 0x3a3940, rnd() * 3);
     }
+  } else if (style === "port") {
+    // Port-Plage (lot TT2) : palmiers, cabanes de plage, conteneurs colorés, bittes d'amarrage (l'ancienne scène ; le décor plein est `decor/port.ts`).
+    if (k < 0.4) {
+      const h = (4.5 + rnd() * 2) * jitter;
+      g.prism(x, y, z, 0.28, 0.2, h, 6, 0x8a6a45, 0x6f5336);
+      for (let t = 0; t < 5; t++) g.prism(x + Math.cos(t * 1.26) * 1.1, y + h, z + Math.sin(t * 1.26) * 1.1, 1.3, 0.05, 0.25, 4, mix(0x2f9a4a, 0x56c25c, rnd()), 0x7fd36a, t);
+    } else if (k < 0.65) {
+      const c = [0xe85a3c, 0x2e7dff, 0xf2c230, 0x2fb36a][Math.floor(rnd() * 4)]!;
+      g.box(x - 3, y, z - 1.2, x + 3, y + 2.6, z + 1.2, c);
+      g.box(x - 3, y + 2.6, z - 1.2, x + 3, y + 5.2, z + 1.2, [0xe85a3c, 0x2e7dff, 0xf2c230, 0x2fb36a][Math.floor(rnd() * 4)]!);
+    } else if (k < 0.88) {
+      g.box(x - 1.6, y, z - 1.6, x + 1.6, y + 2.2, z + 1.6, mix(0xf3ead6, 0x7fd0e0, rnd() * 0.5));
+      g.prism(x, y + 2.2, z, 2.6, 0.1, 1.1, 4, 0xe8553c, 0xf4a08a, Math.PI / 4);
+    } else {
+      g.prism(x, y, z, 0.3, 0.26, 0.8, 6, 0x2a2b30, 0xf2c230);
+    }
   } else if (style === "alpine") {
     // Col alpin (lot 22) : sapins à sommet enneigé, gros blocs gris, chalets de bois au toit blanc.
     if (k < 0.62) {

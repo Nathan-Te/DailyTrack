@@ -18,7 +18,7 @@ import type { BlockSurface, ShoulderKind, WidthLetter } from "./track";
 //   ne sortent que chez lui.
 // Changer un thème (ou en ajouter un) change le circuit d'une date : `GENERATOR_VERSION` +1.
 
-export const PALETTES = ["desert", "neige", "nuit", "neon", "campagne", "stade", "canyon", "alpin", "ville", "volcan"] as const;
+export const PALETTES = ["desert", "neige", "nuit", "neon", "campagne", "stade", "canyon", "alpin", "ville", "volcan", "port"] as const;
 export type PaletteName = (typeof PALETTES)[number];
 
 /** Les thèmes du sac du jour (lot V1) et du Salon : **la rotation**. Changer cette liste change le thème de chaque jour à venir (`GENERATOR_VERSION` +1). */
@@ -27,7 +27,7 @@ export const THEME_NAMES = ["stade", "rallye", "banquise", "nuit", "campagne", "
  * Lot TT1 : les thèmes **hors de la rotation** — jouables par `?theme=<nom>` et le Salon d'essai, jamais tirés par le sac du jour ni par le Salon, jamais proposés
  * au planning (`themeDeRotation`). Un thème y attend la validation de Nathan ; un petit lot le fera entrer dans `THEME_NAMES` à partir d'un jour qui suit le dernier jour figé.
  */
-export const THEMES_HORS_ROTATION = ["volcan"] as const;
+export const THEMES_HORS_ROTATION = ["volcan", "port"] as const;
 /** Tous les thèmes jouables : la rotation, puis ceux qui attendent d'y entrer. */
 export const TOUS_LES_THEMES = [...THEME_NAMES, ...THEMES_HORS_ROTATION] as const;
 export type ThemeName = (typeof TOUS_LES_THEMES)[number];
@@ -35,8 +35,8 @@ export type ThemeName = (typeof TOUS_LES_THEMES)[number];
 export type ThemeDeRotation = (typeof THEME_NAMES)[number];
 export const estDeRotation = (name: string): name is ThemeDeRotation => (THEME_NAMES as readonly string[]).includes(name);
 
-/** Passages signature : voir `composeSpec` (generator.ts) pour les blocs de chacun. Lot TT1 : `lavaJump`, le saut au-dessus d'une coulée (Volcan). */
-export type Signature = "turboBank" | "dirtJump" | "iceChicane" | "cutRun" | "dirtPinch" | "rockJump" | "switchbacks" | "rightAngles" | "lavaJump";
+/** Passages signature : voir `composeSpec` (generator.ts) pour les blocs de chacun. Lot TT1 : `lavaJump`, le saut au-dessus d'une coulée (Volcan) ; lot TT2 : `quaiJump`, le saut d'un quai à l'autre au-dessus de l'eau (Port-Plage). */
+export type Signature = "turboBank" | "dirtJump" | "iceChicane" | "cutRun" | "dirtPinch" | "rockJump" | "switchbacks" | "rightAngles" | "lavaJump" | "quaiJump";
 
 export interface Theme {
   name: ThemeName;
@@ -104,6 +104,10 @@ export const THEMES: Readonly<Record<ThemeName, Readonly<Theme>>> = {
   // Lot TT1 (hors rotation) : la lave est le vide — ses bas-côtés et ses parties sans rebords donnent sur elle (y tomber = une chute ordinaire). Route d'obsidienne : la route
   // ordinaire, habillée par le décor. Sa signature est un saut au-dessus d'une coulée ; ses figures propres (figuresVolcan.ts) : épingles et crêtes au bord du cratère.
   volcan: { name: "volcan", label: "Volcan", palette: "volcan", shoulder: { kind: "void", share: 30 }, bumpy: [0, 1], zones: null, widths: { weights: { e: 3, n: 5, l: 2 }, changes: [1, 2] }, bankChance: 15, turboChance: 20, cut: false, relief: { hills: [2, 3], steep: 60 }, jumpChance: 100, openChance: 40, cuveChance: 0, signature: "lavaJump", figures: { favor: ["epingle-cratere", "crete-cratere", "saut-virage", "double-saut", "crete-virage", "virage-descente", "freinage-epingle", "plaque-epingle"], ban: [...ICE, ...DIRT, ...CUVES] } },
+  // Lot TT2 (hors rotation) : la mer est le vide — ses bas-côtés et ses parties sans rebords donnent sur l'eau (y tomber = une chute ordinaire). Le sable est le revêtement d'avant
+  // (la plage : une ou deux zones) ; la promenade en planches et les quais sont la route ordinaire, habillée par le décor. Sa signature : un saut d'un quai à l'autre ; ses figures
+  // propres (figuresPort.ts) : chicane entre les conteneurs, virages de la promenade, passage sous une grue.
+  port: { name: "port", label: "Port-Plage", palette: "port", shoulder: { kind: "void", share: 35 }, bumpy: [0, 0], zones: { count: [1, 2], surfaces: [["sand", 1]] }, widths: { weights: { e: 4, n: 4, l: 2 }, changes: [1, 2] }, bankChance: 15, turboChance: 20, cut: false, relief: { hills: [1, 2], steep: 40 }, jumpChance: 100, openChance: 35, cuveChance: 0, signature: "quaiJump", figures: { favor: ["saut-de-quai", "chicane-conteneurs", "virages-promenade", "sous-la-grue", "slalom-route", "saut-virage", "pincement", "s-serre-large"], ban: [...ICE, ...DIRT, ...CUVES] } },
 };
 /** Sel du tirage de l'ancienne règle des thèmes (celle des jours d'avant le sac, v19 et avant) et de celle du sac. */
 const SEL_THEMES = 0x70a1;

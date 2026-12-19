@@ -43,6 +43,8 @@ const THEMES_49: Partial<Record<ThemeName, { zones?: Theme["zones"]; figures: { 
   nuit: { figures: { favor: ["fil-du-rasoir", "tremplin-releve", "reception-virage"], ban: [], vedettes: ["fil-du-rasoir", "tremplin-releve", "reception-virage"] } },
   // Lot TT1 (hors rotation) : les vedettes du Volcan (une par circuit, à tour de rôle) — l'épingle et la crête du cratère (le fil du rasoir de la Nuit, en vedette, faisait échouer des jours aériens : mesuré, 2 sur 25).
   volcan: { figures: { favor: [], ban: [], vedettes: ["epingle-cratere", "crete-cratere"] } },
+  // Lot TT2 (hors rotation) : les vedettes du Port-Plage, à tour de rôle (la chicane des conteneurs, la promenade, la grue ; le saut de quai est sa signature).
+  port: { figures: { favor: [], ban: [], vedettes: ["chicane-conteneurs", "virages-promenade", "sous-la-grue"] } },
 };
 
 /**
@@ -121,6 +123,8 @@ export const FICHES_V21: Readonly<Record<ThemeName, FicheBiome>> = {
   // Lot TT1 (hors rotation) — le Volcan : des sauts au-dessus des coulées et du relief (la lèvre du cratère), des routes sans rebords au-dessus de la lave (le fil du rasoir de
   // la Nuit, `aussi`), aucune ligne droite libre de plus de cinq blocs.
   volcan: { rythme: RYTHME_DOMINANT.volcan, poids: { saut: 1.3, relief: 1.4, rapide: 0.7 }, maxDroite: 5, favor: ["crete-virage", "virage-descente", "fil-du-rasoir"], aussi: ["fil-du-rasoir"] },
+  // Lot TT2 (hors rotation) — le Port-Plage : de la technique (chicanes, virages de promenade), quelques sauts de quai, aucune ligne droite libre de plus de cinq blocs.
+  port: { rythme: RYTHME_DOMINANT.port, poids: { technique: 1.4, tight: 1.1, saut: 1.1, relief: 0.6, rapide: 0.8 }, maxDroite: 5, favor: ["slalom-route", "virage-descente", "pincement"] },
 };
 
 /**
@@ -142,6 +146,8 @@ export const BLOCS_V22: Readonly<Partial<Record<ThemeName, readonly string[]>>> 
   rallye: ["effet-fragile", ""],
   // Lot TT1 (hors rotation) : les freins coupés au-dessus de la lave, la route bombée sans rebords au bord d'une coulée.
   volcan: ["effet-freins", "route-bombee"],
+  // Lot TT2 (hors rotation) : les freins coupés le long du quai, la route bombée au bord de l'eau.
+  port: ["effet-freins", "route-bombee"],
 };
 /**
  * Lot 58 (v22) : des familles qui deviennent **une vedette de plus du thème** (elles reviennent à tour de rôle, une apparition sur quatre ou cinq, et
@@ -173,6 +179,8 @@ export const GRAMMAIRE_V23: Readonly<Record<ThemeName, { sauts: readonly string[
   ville: { sauts: ["saut-drop", "saut-chicane", "saut-step-up"], transitions: ["transition-retrecissement", "transition-devers", "transition-compression"], vedettes: ["saut-drop", "saut-chicane", "saut-step-up"] },
   // Lot TT1 (hors rotation) : sa signature est un saut dans l'axe ; ceux de la grammaire n'en sont pas (en angle, en courbe, en biais au bord d'une coulée).
   volcan: { sauts: ["saut-angle", "saut-courbe", "saut-biais"], transitions: ["transition-crete", "transition-devers", "transition-compression"], vedettes: ["saut-angle", "saut-courbe"] },
+  // Lot TT2 (hors rotation) : sa signature est un saut de quai dans l'axe ; ceux de la grammaire n'en sont pas.
+  port: { sauts: ["saut-angle", "saut-courbe", "saut-biais"], transitions: ["transition-crete", "transition-devers", "transition-compression"], vedettes: ["saut-angle", "saut-courbe"] },
 };
 
 /** Les éléments de `b` glissés entre ceux de `a`, à intervalles réguliers (deux apparitions de suite ne tombent jamais sur le même, tant que `b` n'a pas deux fois le même nom de suite). */

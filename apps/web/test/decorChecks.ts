@@ -38,11 +38,12 @@ import { DECOR as canyon } from "../src/scene/decor/canyon";
 import { DECOR as col } from "../src/scene/decor/col";
 import { DECOR as ville } from "../src/scene/decor/ville";
 import { DECOR as volcan } from "../src/scene/decor/volcan";
+import { DECOR as port } from "../src/scene/decor/port";
 import { BORD } from "../src/scene/bordJeu";
 import type { ModuleDecor } from "../src/scene/types";
 
 /** Lot 44 : le décor de chaque palette (dans le jeu, chargé à la demande : `scene/decor.ts`). */
-export const DECORS_TEST: Record<PaletteName, ModuleDecor> = { stade, desert: rallye, neige: banquise, nuit, neon: nuit, campagne, canyon, alpin: col, ville, volcan };
+export const DECORS_TEST: Record<PaletteName, ModuleDecor> = { stade, desert: rallye, neige: banquise, nuit, neon: nuit, campagne, canyon, alpin: col, ville, volcan, port };
 
 export type Regle = "appui" | "vide" | "passage" | "structure" | "role";
 

@@ -30,8 +30,8 @@ Chargé quand on lit un fichier de `apps/web`. Le jeu affiche ce que calcule `pa
 ## Décor : règles de pose (lot 37)
 **Tout élément a un appui à sa position exacte** : le sol lointain (`track.voidY − FALL_DEPTH`), le chapeau d'un rebord plein (`onRim`, trackMesh.ts : hauteur **du bord** + hauteur du […] **→ Détail : [docs/regles/web/decor-regles-de-pose-lot-37.md](../../docs/regles/web/decor-regles-de-pose-lot-37.md)**
 
-## Thèmes hors rotation (lot TT1)
-Le Volcan est jouable (`?theme=volcan`, Salon d'essai, admin) mais **hors du sac du jour** : `TOUS_LES_THEMES` pour ce qui se dessine ou se teste, `THEME_NAMES` pour la rotation, `themeDeRotation` pour le planning. **→ Détail : [docs/track/theme-volcan-lot-tt1.md](../../docs/track/theme-volcan-lot-tt1.md)**
+## Thèmes hors rotation (lots TT1 et TT2)
+Le Volcan et le Port-Plage sont jouables (`?theme=volcan`, `?theme=port`, Salon d'essai, admin) mais **hors du sac du jour** : `TOUS_LES_THEMES` pour ce qui se dessine ou se teste, `THEME_NAMES` pour la rotation, `themeDeRotation` pour le planning. **→ Détail : [Volcan](../../docs/track/theme-volcan-lot-tt1.md), [Port-Plage](../../docs/track/theme-port-plage-lot-tt2.md)**
 
 ## Vitrine de la scène (lot 38, retouches 38b et 38c)
 **`/track/vitrine/`** (recette et aperçus seulement : construction à part, `vitrine/construire.mjs` après celle du jeu, sautée quand `VITE_PRODUCTION=1` ; à la place de `?vitrine=scene`, qui aurait coûté au premier chargement). **→ Détail : [docs/regles/web/vitrine-de-la-scene-lot-38-retouches-38b-et-38c.md](../../docs/regles/web/vitrine-de-la-scene-lot-38-retouches-38b-et-38c.md)**

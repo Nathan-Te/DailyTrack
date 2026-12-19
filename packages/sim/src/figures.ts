@@ -2,6 +2,7 @@ import { GRAMMAIRE_LOT57, REMPLACANTS_LOT57B } from "./grammaire";
 import { reach, transition } from "./figuresOutils";
 import { FIGURES_TC1 } from "./figuresTechniques";
 import { FIGURES_VOLCAN } from "./figuresVolcan";
+import { FIGURES_PORT } from "./figuresPort";
 import { exitDelta, parseTokenLu, type BlockSurface, type WidthLetter } from "./track";
 
 // Lot 57b : `transition` et `reach` vivent dans `figuresOutils.ts` (la grammaire des sauts les lit, et `figures.ts` lit la grammaire : pas d'import circulaire).
@@ -854,7 +855,7 @@ export const FIGURES: readonly Figure[] = [
     category: "technique",
     off: 0.8,
     variants: 2,
-    only: ["stade", "canyon", "volcan"],
+    only: ["stade", "canyon", "volcan", "port"],
     since: 22,
     bloc: true,
     // 3 s sans frein : lever le pied tôt pour un virage large (jamais un serré), puis la remise à zéro.
@@ -892,7 +893,7 @@ export const FIGURES: readonly Figure[] = [
     category: "technique",
     off: 0.5,
     variants: 2,
-    only: ["nuit", "stade", "volcan"],
+    only: ["nuit", "stade", "volcan", "port"],
     since: 22,
     bloc: true,
     // Une chaussée arrondie sans rebords : le sommet porte, les côtés font glisser vers le vide (elle naît et meurt sur une droite).
@@ -944,6 +945,8 @@ export const FIGURES: readonly Figure[] = [
   ...FIGURES_TC1,
   // Lot TT1 : les figures du Volcan (figuresVolcan.ts ; `only: ["volcan"]`, thème hors rotation).
   ...FIGURES_VOLCAN,
+  // Lot TT2 : les figures du Port-Plage (figuresPort.ts ; `only: ["port"]`, thème hors rotation).
+  ...FIGURES_PORT,
 ];
 
 export const FIGURE_NAMES: readonly string[] = FIGURES.map((f) => f.name);

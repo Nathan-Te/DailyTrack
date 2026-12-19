@@ -91,8 +91,9 @@ export function signatureBlocks(track: Track, sig: Signature): [number, number] 
       const last = c + 1 + bs.slice(c + 1, c + 4).findIndex(isTight);
       return [c, last];
     }
-    case "lavaJump": {
-      // Lot TT1 (Volcan) : le saut au-dessus d'une coulée — la rampe, le vide (la lave) et la réception.
+    case "lavaJump":
+    case "quaiJump": {
+      // Lots TT1 et TT2 (Volcan, Port-Plage) : le saut au-dessus d'une coulée ou d'un bras de mer — la rampe, le vide (la lave, l'eau) et la réception.
       const k = find((b) => b.kind === "kick" && bs[b.index + 1]?.kind === "gap");
       if (k < 0) return null;
       let end = k + 1;
