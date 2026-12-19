@@ -10,7 +10,7 @@
 |---|---|---|---|
 | **Plateforme** | — | TCG11d (plateforme et Track) — Les effets… (18/12) | 19/12 |
 | **Track** | jour · `on` | TCG10 (Track) — La campagne s'ouvre dans le… (15/12) | 18/12 |
-| **Jump** | jour · `on` | JCG8 (Jump) — relire la campagne, ajouter… (18/12) | 19/12 |
+| **Jump** | jour · `on` | JCG9 (plateforme et Jump) — trois étoiles… (19/12) | 19/12 |
 | **Tower** | arcade · `off` | TW-S (Tower) — Un jour figé de Tower garde… (14/12) | 14/12 |
 | **Cibles** | jour · `off` · témoin | — | aucune |
 | **Blocks** | arcade · `off` | B8c — Blocks : un tirage adapté à la… (08/11) | 20/11 |
@@ -81,7 +81,7 @@
 
 ## Jump — jour
 - **Fiche** : état de départ `on`, premier jour 2026-10-16 ; identité complète. Production et recette : `/admin/` › Jeux.
-- **Dernier lot** : JCG8 (Jump) — relire la campagne, ajouter le Désert, avant de la figer — 18/12 (`lot-jcg8-relecture.md`).
+- **Dernier lot** : JCG9 (plateforme et Jump) — trois étoiles par niveau, et les derniers niveaux repris — 19/12 (`lot-jcg9-etoiles.md`).
 - **Passation** : mise à jour le 19/12 (`docs/jump/passation.md`).
 - **Où on en est** :
   - Jump (jour ; fiche `on`, premier jour 2026-10-16) ; état d'ensemble : `docs/jump/synthese.md`, lots : `docs/jump/lots/` ; lot 33 (06/11) : incident du niveau du jour, gardé par des garde-fous (`lot-33-incident.md`) ; repris le 20/11 (lot O1) des README de lots et des CLAUDE.md, à compléter par la conversation du jeu.
