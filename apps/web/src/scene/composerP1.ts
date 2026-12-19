@@ -361,6 +361,7 @@ export function composerP1(track: Track, palette: PaletteName, options: TrackSce
   if (tc.solLumineux && !leve && solMat.map) {
     solMat.emissive.set(0xffffff);
     solMat.emissiveIntensity = tc.solLumineux;
+    solMat.color.setScalar(0.45); // lot TT1b : la lave brille par elle-même, la lumière du ciel n'y ajoute pas de rose
     solMat.emissiveMap = solMat.map;
   }
   const floor = new Mesh(new PlaneGeometry(TAILLE_SOL, TAILLE_SOL), solMat);
@@ -429,7 +430,9 @@ export function composerP1(track: Track, palette: PaletteName, options: TrackSce
     decorMesh.receiveShadow = true;
     decorMesh.castShadow = !!fines; // lot 46 : avec les ombres fines, le décor projette aussi
     decorMesh.userData.heavy = true;
-    const decorGlow = maillage(d.lumineux, new MeshBasicMaterial({ vertexColors: true }), "decorLumineux");
+    const matLumineux = new MeshBasicMaterial({ vertexColors: true });
+    if (tc.eclatDecor) matLumineux.color.setScalar(tc.eclatDecor); // lot TT1b : la lave du décor brille plus que sa couleur (le halo l'attrape)
+    const decorGlow = maillage(d.lumineux, matLumineux, "decorLumineux");
     decorGlow.userData.heavy = true;
     const denseMesh = maillage(d.dense, matiere, "dense");
     denseMesh.receiveShadow = true;

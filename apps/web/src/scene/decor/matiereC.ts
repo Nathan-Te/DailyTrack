@@ -103,33 +103,33 @@ export function texturedSol(sorte: SolC, a: string, b: string): CanvasTexture {
     }
     points("rgba(240,200,90,0.25)", 500, 2);
   } else if (sorte === "lave") {
-    // Lave (lot TT1) : la lave orange (`a`, `b`) sous des plaques de croûte noire, et des veines claires qui raccordent d'un bord de la tuile à l'autre. Le
-    // sol du Volcan s'en sert aussi comme carte d'émission (`ThemeC.solLumineux`) : la lave brille, la croûte reste sombre.
-    points(b, 400, 6);
-    for (let k = 0; k < 26; k++) {
-      // Une plaque de croûte : un polygone irrégulier, posé trois fois (et décalé d'une tuile) pour que la tuile se raccorde.
-      const [cx, cy, r] = [rnd() * n, rnd() * n, 14 + rnd() * 26];
-      const sommets = Array.from({ length: 7 }, (_, i) => [(i / 7) * Math.PI * 2, r * (0.6 + rnd() * 0.5)] as const);
-      ctx.fillStyle = k % 3 === 0 ? "#2a1a16" : "#1c1412";
-      for (const [dx, dy] of [[0, 0], [-n, 0], [n, 0], [0, -n], [0, n]] as const) {
-        ctx.beginPath();
-        for (const [a2, rr] of sommets) ctx.lineTo(cx + dx + Math.cos(a2) * rr, cy + dy + Math.sin(a2) * rr);
-        ctx.fill();
+    // Lave (lots TT1 et TT1b) : une croûte de basalte noir en plaques (des cellules de Voronoï, la tuile se raccorde d'un bord à l'autre), des **fissures** lumineuses
+    // entre elles (jaune au cœur, orange au bord) et quelques **lacs** (des cellules entières de lave, aux îlots sombres). Le sol du Volcan s'en sert aussi comme carte
+    // d'émission (`ThemeC.solLumineux`) : la lave brille, la croûte reste noire.
+    const graines = Array.from({ length: 34 }, (_, i) => [rnd() * n, rnd() * n, i % 8 === 0 ? 1 : 0, rnd()] as const);
+    const img = ctx.createImageData(n, n);
+    const mel = (c1: number, c2: number, t: number) => [(c1 >> 16) * (1 - t) + (c2 >> 16) * t, ((c1 >> 8) & 255) * (1 - t) + ((c2 >> 8) & 255) * t, (c1 & 255) * (1 - t) + (c2 & 255) * t];
+    for (let y = 0; y < n; y++)
+      for (let x = 0; x < n; x++) {
+        let [d1, d2, k] = [1e9, 1e9, 0];
+        graines.forEach(([sx, sy], i) => {
+          const dx = Math.abs(x - sx);
+          const dy = Math.abs(y - sy);
+          const d = Math.hypot(Math.min(dx, n - dx), Math.min(dy, n - dy));
+          if (d < d1) [d2, d1, k] = [d1, d, i];
+          else if (d < d2) d2 = d;
+        });
+        const [, , lac, v] = graines[k]!;
+        const e = (d2 - d1) / 16; // 0 sur l'arête, 1 à 16 px de l'arête
+        const bruit = Math.sin(x * 0.31 + y * 0.17) * Math.sin(y * 0.23 - x * 0.11);
+        let c: number[];
+        if (lac) c = e < 0.25 ? mel(0x1a1214, 0xff6a10, e * 4) : mel(0xff6a10, 0xffc040, Math.min(1, 0.45 + 0.35 * bruit + (1 - Math.min(d1 / 60, 1)) * 0.4)); // un lac : lave, claire au centre
+        else if (e < 0.18) c = mel(0xffe08a, 0xffa020, e / 0.18); // le cœur de la fissure
+        else if (e < 0.5) c = mel(0xff6a10, 0x2a1210, (e - 0.18) / 0.32); // son bord, qui refroidit
+        else c = mel(0x2a1210, 0x16131a, Math.min(1, (e - 0.5) * 1.5)).map((u) => u * (0.8 + v * 0.4 + bruit * 0.08)); // la croûte
+        img.data.set([c[0]!, c[1]!, c[2]!, 255], (y * n + x) * 4);
       }
-    }
-    for (const [largeur, couleur] of [[7, "rgba(255,120,30,0.5)"], [3, "#ff9a2a"], [1.2, "#ffe08a"]] as const) {
-      const veines = graine(97);
-      ctx.strokeStyle = couleur;
-      ctx.lineWidth = largeur;
-      for (let k = 0; k < 7; k++) {
-        const y0 = veines() * n;
-        const phase = veines() * Math.PI * 2;
-        ctx.beginPath();
-        for (let x = 0; x <= n; x += 8) ctx.lineTo(x, y0 + Math.sin((x / n) * Math.PI * 2 * (1 + (k % 3)) + phase) * 14 + Math.sin((x / n) * Math.PI * 8 + k) * 4);
-        ctx.stroke();
-      }
-    }
-    points("rgba(255,170,60,0.5)", 120, 2);
+    ctx.putImageData(img, 0, 0);
   } else if (sorte === "alpage") {
     ctx.fillStyle = b;
     for (let k = 0; k < 40; k++) ctx.fillRect(rnd() * n, rnd() * n, 18 + rnd() * 30, 10 + rnd() * 20);

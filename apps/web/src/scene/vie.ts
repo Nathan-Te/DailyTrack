@@ -295,6 +295,7 @@ void main() {
   vAlpha = bord * smoothstep(4.0, 8.0, d);
   if (uSorte > 1.5 && uSorte < 2.5) vAlpha *= 0.55 + 0.45 * sin(t * (2.0 + aGraine.w * 3.0) + aGraine.x * 30.0);
   if (uSorte > 3.5 && uSorte < 4.5) vAlpha *= 0.6 + 0.4 * abs(sin(t * 5.0 + aGraine.z * 20.0));
+  if (uSorte > 5.5) vAlpha *= 0.5 + 0.5 * abs(sin(t * (3.0 + aGraine.w * 4.0) + aGraine.x * 30.0));
   // Lot 46 : le couloir de la piste devant la voiture (uAvant.xz : où regarde la caméra, suivreCamera) — rien n'y bouge : à moins de 7 m de l'axe du
   // regard (fondu jusqu'à 10 m), de 2 m derrière l'œil jusqu'au bord de la boîte devant, sous 5 m au-dessus de l'œil, la particule s'efface.
   vAlpha *= 1.0 - (1.0 - smoothstep(7.0, 10.0, abs(rel.x * uAvant.z - rel.z * uAvant.x))) * step(-2.0, dot(rel.xz, uAvant.xz)) * (1.0 - step(5.0, rel.y)) * dot(uAvant.xz, uAvant.xz);
@@ -328,11 +329,11 @@ export const PARTICULES_3: Record<PaletteName, Theme3["particules"]> = {
   alpin: { sorte: "neige", nombre: 800, couleurs: [0xffffff], taille: 0.09 },
   ville: { sorte: "ville", nombre: 500, couleurs: [0xc9ced6, 0xa9adb4], taille: 0.06 },
   neon: { sorte: "lucioles", nombre: 420, couleurs: [0xff4fd8, 0x00f0ff], taille: 0.12 },
-  // Lot TT1 : des cendres grises qui tombent lentement, et quelques braises orange parmi elles (une couleur sur quatre).
-  volcan: { sorte: "cendres", nombre: 900, couleurs: [0x5a5658, 0x7a7476, 0x4a4648, 0xff8a3a], taille: 0.1 },
+  // Lot TT1 : des cendres grises qui tombent, et quelques braises. Lot TT1b : seulement des braises, qui montent (jaunes et orange, qui scintillent).
+  volcan: { sorte: "braises", nombre: 900, couleurs: [0xff7a1a, 0xffb347, 0xff5a14, 0xffd98a], taille: 0.12 },
 };
 
-const SORTES: Record<SorteParticules, number> = { poussiere: 0, neige: 1, lucioles: 2, pollen: 3, confettis: 4, ville: 5, cendres: 6 };
+const SORTES: Record<SorteParticules, number> = { poussiere: 0, neige: 1, lucioles: 2, pollen: 3, confettis: 4, ville: 5, braises: 6 };
 
 /**
  * Le mouvement de chaque sorte (lot 46 : des données plutôt qu'une branche du nuanceur par sorte) : dérive (m/s) et chute propre à chaque particule,
@@ -345,7 +346,7 @@ const MOUVEMENTS: Record<SorteParticules, readonly [vit: readonly number[], ond:
   pollen: [[0.5, 0.15, 0.3, 0], [0.8, 0.5, 0.7, 1], 0.7],
   confettis: [[0.6, -0.9, 0.3, 0.6], [3, 0, 2.6, 0], 0.4],
   ville: [[0.8, 0.05, 0.4, 0], [0.3, 0, 0.4, 0], 0.6],
-  cendres: [[1.1, -0.35, 0.5, 0.3], [0.6, 0.9, 0.5, 0.4], 0.9],
+  braises: [[1.4, 0.2, 0.6, -1.6], [1.3, 0.9, 1.1, 0.5], 1.2], // lot TT1b : elles montent (la « chute » est négative) en se balançant
 };
 
 /** Lot 46 : une salve au lieu d'une ambiance continue (les confettis du Stade, à l'arrivée seulement : `uSalve`, en secondes depuis le passage de la ligne), et une autre sorte que celle du thème. */
@@ -378,7 +379,7 @@ export function particules(t3: Pick<Theme3, "particules">, t: Temps, o: OptionsP
   g.setAttribute("position", new Float32BufferAttribute(pos, 3));
   g.setAttribute("aGraine", new Float32BufferAttribute(graines, 4));
   g.setAttribute("color", new Float32BufferAttribute(col, 3));
-  const lumineux = p.sorte === "lucioles";
+  const lumineux = p.sorte === "lucioles" || p.sorte === "braises";
   const mat = new ShaderMaterial({
     vertexShader: PART_VERT,
     fragmentShader: PART_FRAG,

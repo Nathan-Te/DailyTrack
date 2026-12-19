@@ -34,8 +34,9 @@ export const PISTE_A: Record<PaletteName, PisteA> = {
   alpin: { route: [0x55595f, 0x51555b], rebord: [0xe8283a, 0xf6f6f6], vibreur: [0xe8283a, 0xf6f6f6], ciel: [0x1f62c4, 0xc9e4f7], sol: ["#86b56f", "#7dab66"] },
   ville: { route: [0x3c3e44, 0x393b41], rebord: [0xc8cbd1, 0xa9adb4], vibreur: [0xf2b544, 0x1e1b19], ciel: [0x6f9fd2, 0xd2dde8], sol: ["#9a9da4", "#91949b"] },
   neon: { route: [0x2d2250, 0x261c45], rebord: [0xff2bd6, 0x00f0ff], vibreur: [0xff2bd6, 0x00f0ff], ciel: [0x06000f, 0x2a0b55], sol: ["#2a0a4a", "#210840"] },
-  // Lot TT1 : route d'obsidienne polie (gris violacé, plus claire que la roche noire), blocs de basalte à bandes « danger » jaunes, vibreur crème et noir.
-  volcan: { route: [0x5a5662, 0x55515d], rebord: [0x3a3940, 0xffc21a], vibreur: [0xf4f1e6, 0x1e1b19], ciel: [0x1a0c10, 0xff7a2a], sol: ["#e07010", "#f0901c"] },
+  // Lot TT1 : route d'obsidienne polie, blocs de basalte à bandes « danger » jaunes, vibreur crème et noir. Lot TT1b : trois valeurs nettes — le basalte noir (rebords,
+  // roche), la route anthracite, plus claire que lui, et la lave jaune et orange, très lumineuse ; ciel sombre, du violet au rouge brique.
+  volcan: { route: [0x6a6a74, 0x63636d], rebord: [0x1c1b21, 0xffc21a], vibreur: [0xf4f1e6, 0x1e1b19], ciel: [0x0b0610, 0xb4381c], sol: ["#ffa01a", "#ec6a0c"] },
 };
 
 // --- Route : rebords en blocs à bandes longues, ombre nette au pied, vibreurs en dents, lignes épaisses ---------------------------------

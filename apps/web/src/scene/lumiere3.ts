@@ -7,7 +7,7 @@ import type { PaletteName } from "@cdj/sim";
 import { fractal, graine } from "./bruit";
 
 /** Les particules d'un thème (`vie.ts`). */
-export type SorteParticules = "poussiere" | "neige" | "lucioles" | "pollen" | "confettis" | "ville" | "cendres";
+export type SorteParticules = "poussiere" | "neige" | "lucioles" | "pollen" | "confettis" | "ville" | "braises";
 
 /** Le palier 3 d'un thème : brume, nuages, particules, étalonnage, halo (lot 46 : la table entière est dans `themes3.ts`, pour la vitrine). */
 export interface Theme3 {
@@ -64,10 +64,11 @@ export const CIEL_3: Record<PaletteName, Ciel3> = {
     brume: { densite: 0.005, epaisseur: 9, soleil: 0xff9af0, force: 0.3 },
     nuages: { couverture: 0.4, clair: 0x3a1a66, sombre: 0x0a0518, vitesse: 0.003 },
   },
-  // Lot TT1 : une brume de cendres épaisse en contrebas, rougie par la lave ; des nuages de cendre bas, éclairés d'orange par-dessous.
+  // Lot TT1 : une brume de cendres en contrebas, rougie par la lave ; des nuages de cendre bas, éclairés d'orange par-dessous. Lot TT1b : la brume baisse (on voit
+  // loin, les plans se détachent) ; les nuages sont sombres, violets, éclairés de rouge par la lave : le ciel n'est plus une masse orange.
   volcan: {
-    brume: { densite: 0.006, epaisseur: 14, soleil: 0xff8a40, force: 0.6 },
-    nuages: { couverture: 0.65, clair: 0xd0703a, sombre: 0x2a1418, vitesse: 0.003 },
+    brume: { densite: 0.0022, epaisseur: 10, soleil: 0xff6a30, force: 0.4 },
+    nuages: { couverture: 0.6, clair: 0x8a3050, sombre: 0x120818, vitesse: 0.003 },
   },
 };
 
