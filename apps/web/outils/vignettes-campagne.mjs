@@ -3,19 +3,24 @@
 //   npm run campagne:vignettes -w @cdj/web                       → construit le jeu, le sert, photographie les 40 circuits, écrit `src/campagne/vignettes/<coupe>-<n>.webp`
 //   npm run campagne:vignettes -w @cdj/web -- --circuits 1-1,3-3  → seulement ceux-là
 //   … -- --sans-construire (le `dist` est à jour) · --port 4175 · --qualite 62 (WebP) · --largeur 768
+//   … -- --theme volcan --jours 2026-12-20,2026-12-27   → lot TT1 : la vignette de circuits du jour d'un thème imposé (le Volcan, hors rotation, pour la relecture de sa future
+//   coupe), écrites dans `docs/lots/img/vignettes-<thème>/<jour>.webp` (jamais dans `src/campagne/vignettes`, qui ne garde que les circuits du registre)
 // **Le même point de vue pour chaque circuit** : la page d'une course de la campagne (`?campagne=<c>-<n>&debug&ouverte`, la GT livrée « course », la qualité 2, sans secousse),
 // la simulation tenue à la main (`__cdj.manual`), l'image prise au départ (le « GO » vient de passer : la voiture sur la ligne, la caméra de poursuite par défaut, le portique devant) ;
 // l'interface est cachée par une feuille injectée. Aucun fichier du jeu n'est modifié ; seuls des paramètres d'adresse qui existent. L'encodage WebP se fait dans Chromium (canvas) :
 // aucune dépendance de plus.
 import { spawn, spawnSync } from "node:child_process";
-import { mkdirSync, readdirSync, statSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { chromium } from "playwright";
 
 const ici = import.meta.dirname;
 const RACINE_WEB = join(ici, "..");
-const SORTIE = join(RACINE_WEB, "src/campagne/vignettes");
 const arg = (nom, defaut) => (process.argv.includes(nom) ? process.argv[process.argv.indexOf(nom) + 1] : defaut);
+const THEME = arg("--theme", null);
+const JOURS = arg("--jours", null)?.split(",");
+if (THEME && !JOURS?.every((j) => /^\d{4}-\d{2}-\d{2}$/.test(j))) throw new Error("--theme demande --jours AAAA-MM-JJ,…");
+const SORTIE = THEME ? join(RACINE_WEB, `../../docs/lots/img/vignettes-${THEME}`) : join(RACINE_WEB, "src/campagne/vignettes");
 const PORT = Number(arg("--port", "4175"));
 const QUALITE = Number(arg("--qualite", "62")) / 100;
 const LARGEUR = Number(arg("--largeur", "768"));
@@ -40,9 +45,10 @@ for (let i = 0; ; i++) {
   await new Promise((r) => setTimeout(r, 500));
 }
 
-const places = [];
-for (let c = 1; c <= 8; c++) for (let n = 1; n <= 5; n++) places.push(`${c}-${n}`);
-const voulues = CIRCUITS ?? places;
+// Les places du registre figé (lot TT1 : lues du registre, plus « 8 coupes » en dur : une coupe de plus y entrera seule).
+const REGISTRE = JSON.parse(readFileSync(join(RACINE_WEB, "../../packages/sim/src/campagne-track.json"), "utf8"));
+const places = REGISTRE.coupes.flatMap((coupe, c) => coupe.circuits.map((_, n) => `${c + 1}-${n + 1}`));
+const voulues = THEME ? JOURS : (CIRCUITS ?? places);
 mkdirSync(SORTIE, { recursive: true });
 
 const navigateur = await chromium.launch({
@@ -91,8 +97,14 @@ try {
       localStorage.setItem("cdj:tutoriel", "1");
       localStorage.setItem("cdj:settings", JSON.stringify({ fantomesMedailles: false, tutoriel: true, version: 1 })); // pas de fantômes ni d'étiquettes sur la ligne
     });
-    await page.goto(`${BASE}/?campagne=${place}&debug&ouverte&shake=0&quality=2&${VOITURE}`);
-    await page.waitForFunction(() => window.__cdj?.campagne?.place, undefined, { timeout: 180_000 });
+    if (THEME) {
+      // Un circuit du jour au thème imposé (démonstration, sans accueil) : même point de vue que ceux de la campagne.
+      await page.goto(`${BASE}/?seed=${place}&today=${place}&theme=${THEME}&api=demo&home=0&debug&shake=0&quality=2&${VOITURE}`);
+      await page.waitForFunction(() => window.__cdj?.phase, undefined, { timeout: 180_000 });
+    } else {
+      await page.goto(`${BASE}/?campagne=${place}&debug&ouverte&shake=0&quality=2&${VOITURE}`);
+      await page.waitForFunction(() => window.__cdj?.campagne?.place, undefined, { timeout: 180_000 });
+    }
     await page.evaluate(() => window.__cdj.manual(true));
     // Le décompte passe, le départ est donné : on s'arrête au premier pas de course.
     await page.evaluate(async () => {

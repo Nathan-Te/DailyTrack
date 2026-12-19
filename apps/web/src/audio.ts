@@ -42,7 +42,7 @@ export interface AudioFrame {
 }
 
 /** Lot TCG3 : `ding` (consigne du tutoriel réussie) n'est joué que par le nouveau son (`son/extension.ts`, à la demande) : ce fichier ne grossit pas. */
-export type OneShot = "countdown" | "go" | "checkpoint" | "finish" | "medal" | "impact" | "land" | "turbo" | "cut" | "fall" | "respawn" | "foule" | "ding" | "depasse";
+export type OneShot = "countdown" | "go" | "checkpoint" | "finish" | "medal" | "impact" | "land" | "turbo" | "cut" | "fall" | "respawn" | "foule" | "ding" | "depasse" | "lave";
 
 export class GameAudio {
   settings: AudioSettings;
@@ -340,6 +340,7 @@ export class GameAudio {
         this.tone(300, 0.5, "sawtooth", 0.14, 0, 60);
         break;
       case "fall":
+      case "lave":
         // Chute (lot 17) : un sifflement qui descend, puis le vent qui s'éloigne.
         this.tone(880, 0.55, "sine", 0.16, 0, 70);
         this.burst(0.6, 1400, 0.22, 0, 220);

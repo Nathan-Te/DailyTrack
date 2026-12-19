@@ -18,6 +18,7 @@ export const DECORS: Record<PaletteName, Chargeur> = {
   canyon: () => import("./decor/canyon"),
   alpin: () => import("./decor/col"),
   ville: () => import("./decor/ville"),
+  volcan: () => import("./decor/volcan"),
 };
 
 const promesses = new Map<PaletteName, Promise<ModuleDecor>>();

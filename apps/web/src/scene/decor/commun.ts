@@ -600,7 +600,7 @@ export function construireDecor(t: DecorTheme, c: CalquesDecor, x: Contexte, nea
   };
   // Le sol relevé : la teinte du sol lointain du thème (le mélange de ses deux couleurs), un ton plus sombre (on le voit en pente).
   const [a, b] = THEMES_C[x.palette].sol;
-  terrain.construire(c.decor, shade(mix(parseInt(a.slice(1), 16), parseInt(b.slice(1), 16), 0.5), 0.94), near);
+  terrain.construire(c.decor, THEMES_C[x.palette].talus ?? shade(mix(parseInt(a.slice(1), 16), parseInt(b.slice(1), 16), 0.5), 0.94), near);
   const rnd = seeded(`${x.track.id}:${x.palette}`);
   const b0 = x.track.blocks[0]!;
   muet(b0.cx, b0.cz);

@@ -328,9 +328,11 @@ export const PARTICULES_3: Record<PaletteName, Theme3["particules"]> = {
   alpin: { sorte: "neige", nombre: 800, couleurs: [0xffffff], taille: 0.09 },
   ville: { sorte: "ville", nombre: 500, couleurs: [0xc9ced6, 0xa9adb4], taille: 0.06 },
   neon: { sorte: "lucioles", nombre: 420, couleurs: [0xff4fd8, 0x00f0ff], taille: 0.12 },
+  // Lot TT1 : des cendres grises qui tombent lentement, et quelques braises orange parmi elles (une couleur sur quatre).
+  volcan: { sorte: "cendres", nombre: 900, couleurs: [0x5a5658, 0x7a7476, 0x4a4648, 0xff8a3a], taille: 0.1 },
 };
 
-const SORTES: Record<SorteParticules, number> = { poussiere: 0, neige: 1, lucioles: 2, pollen: 3, confettis: 4, ville: 5 };
+const SORTES: Record<SorteParticules, number> = { poussiere: 0, neige: 1, lucioles: 2, pollen: 3, confettis: 4, ville: 5, cendres: 6 };
 
 /**
  * Le mouvement de chaque sorte (lot 46 : des données plutôt qu'une branche du nuanceur par sorte) : dérive (m/s) et chute propre à chaque particule,
@@ -343,6 +345,7 @@ const MOUVEMENTS: Record<SorteParticules, readonly [vit: readonly number[], ond:
   pollen: [[0.5, 0.15, 0.3, 0], [0.8, 0.5, 0.7, 1], 0.7],
   confettis: [[0.6, -0.9, 0.3, 0.6], [3, 0, 2.6, 0], 0.4],
   ville: [[0.8, 0.05, 0.4, 0], [0.3, 0, 0.4, 0], 0.6],
+  cendres: [[1.1, -0.35, 0.5, 0.3], [0.6, 0.9, 0.5, 0.4], 0.9],
 };
 
 /** Lot 46 : une salve au lieu d'une ambiance continue (les confettis du Stade, à l'arrivée seulement : `uSalve`, en secondes depuis le passage de la ligne), et une autre sorte que celle du thème. */

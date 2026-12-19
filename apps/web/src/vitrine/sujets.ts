@@ -154,6 +154,7 @@ const TEXTES_THEMES: Record<ThemeName, string> = {
   canyon: "Soleil rasant orangé : roche rouge, mesas, sable.",
   col: "Matin clair en montagne : sapins, chalets, glissières, cimes enneigées.",
   ville: "Béton et murs hauts : immeubles, lampadaires, angles droits.",
+  volcan: "Ciel orange et sombre : lave lumineuse, orgues de basalte, cônes fumants (hors rotation, lot TT1).",
 };
 
 /** Premier jour de production (lot 28) : les jours montrés sont de vrais circuits du jour, déjà joués. */

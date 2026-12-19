@@ -293,7 +293,8 @@ describe("palette et identifiant", () => {
   it("la palette dépend du jour, et toutes servent sur un mois", () => {
     const palettes = new Set(Array.from({ length: 40 }, (_, i) => paletteForDay(JOUR_TEST + i)));
     // Lot 21 : Stade a sa palette de plein jour ; « neon » ne sert plus à aucun thème (gardée pour les essais).
-    expect([...palettes].sort()).toEqual(PALETTES.filter((p) => p !== "neon").sort());
+    // Lot TT1 : « volcan » est hors de la rotation du jour tant que Nathan ne l'a pas validé (`THEMES_HORS_ROTATION`).
+    expect([...palettes].sort()).toEqual(PALETTES.filter((p) => p !== "neon" && p !== "volcan").sort());
     expect(paletteForDay(JOUR_TEST)).toBe(paletteForDay(JOUR_TEST));
   });
 

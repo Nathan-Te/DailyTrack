@@ -4,6 +4,9 @@
 //   - des **bandes lumineuses** sur le chapeau des rebords des turbos et des super turbos, qui filent dans le sens de la course ;
 //   - des **gradins de spectateurs** avec leurs drapeaux, au bord des sauts et à l'arrivée : ils s'agitent quand la voiture passe ;
 //   - des **canons à confettis** (des étincelles la nuit) au bord des sauts : ils tirent quand la voiture décolle.
+// Lot TT1 — **au Volcan** : des **geysers de braise** (une cheminée de basalte) à la place des canons, des **panneaux « danger »** qui clignotent sur les rebords
+// du bloc qui précède un saut, pas de gradin au bord des sauts, et de **petites éruptions au loin** (des fontaines de lave qui jaillissent de la mer de lave,
+// à leur rythme, au-delà du sol relevé : des points seulement, aucune pose).
 // Règles : **présentation seule** — la voiture est lue (position, au sol ou non : `voiture`), jamais écrite ; aucune collision ; **rien n'est créé à chaque image**
 // (trois maillages faits une fois, tout s'anime par la carte graphique : uniformes) ; un appel de rendu par famille (signaux, foule, canons) ; les règles de pose du
 // lot 37 (`placed` : test `test/decorPose.test.ts`) ; **sa propre suite de nombres** (`…:bord`) : le décor ne bouge pas. Règle : `docs/regles/web/sensations-de-course-lot-tcg1.md`.
@@ -29,7 +32,10 @@ interface Bord {
   canons: [V3, number, number, number, number][];
   /** Les points de décollage (bord du tremplin, ou fin du bloc avant un vide) près desquels un canon est posé. */
   sauts: V3[];
-  n: { chevrons: number; bandes: number; spectateurs: number; gradins: number; canons: number };
+  n: { chevrons: number; bandes: number; spectateurs: number; gradins: number; canons: number; dangers: number; geysers: number; eruptions: number };
+  /** Lot TT1 (Volcan) : les fontaines de lave au loin (point de départ, phase), et si les canons sont des geysers de braise. */
+  eruptions: [V3, number][];
+  geysers: boolean;
 }
 
 /** Les maillots des spectateurs : vifs, **jamais l'orange** (lot 43 : il est à la voiture). */
@@ -130,6 +136,50 @@ function canon(d: Bord, x: Contexte, b: Block, r: Repere, g: number) {
   return ok;
 }
 
+/**
+ * Lot TT1 (Volcan) : un panneau « danger » sur le chapeau du rebord, au milieu du bloc qui précède un saut (un triangle jaune bordé de noir et son point
+ * d'exclamation), tourné vers la route comme les chevrons et dans l'épaisseur du chapeau (rien ne déborde sur la route) ; il clignote quand la voiture approche.
+ */
+function danger(d: Bord, x: Contexte, b: Block, cote: 1 | -1, cap: number) {
+  const g = d.signaux;
+  const p = chapeau(b, 0.5, cote, CHAPEAU / 2, cap);
+  const p2 = chapeau(b, 0.51, cote, CHAPEAU / 2, cap);
+  const lt = Math.hypot(p2[0] - p[0], p2[2] - p[2]) || 1;
+  // Le repère du panneau (celui des chevrons) : avant = la tangente (sens de la course), gauche = vers la route.
+  const r: Repere = { o: p, f: [(p2[0] - p[0]) / lt, 0, (p2[2] - p[2]) / lt], l: [0, 0, 0] };
+  r.l = [r.f[2] * -cote, 0, -r.f[0] * -cote];
+  placed(x.log, { kind: "danger", part: "pied", appui: "rebord", group: x.log?.group() ?? 0, block: b.index, style: x.palette }, [g], () => {
+    boite(g, r, -0.05, 0.05, 0, 1.0, -0.05, 0.05, MARQUE.encre);
+    remplir(d.sig, g, 2, 0, 0);
+    const T = (a: number, h: number, e: number): V3 => pt(r, e, h, a);
+    g.tri(T(-0.5, 0.95, 0.07), T(0.5, 0.95, 0.07), T(0, 1.85, 0.07), MARQUE.encre);
+    remplir(d.sig, g, 2, 0, 0);
+    g.tri(T(-0.38, 1.02, 0.08), T(0.38, 1.02, 0.08), T(0, 1.7, 0.08), JAUNE);
+    g.quad(T(-0.04, 1.2, 0.09), T(0.04, 1.2, 0.09), T(0.04, 1.5, 0.09), T(-0.04, 1.5, 0.09), MARQUE.encre);
+    g.quad(T(-0.04, 1.09, 0.09), T(0.04, 1.09, 0.09), T(0.04, 1.15, 0.09), T(-0.04, 1.15, 0.09), MARQUE.encre);
+    remplir(d.sig, g, 2, 1, 0);
+  });
+  d.n.dangers++;
+}
+
+/** Lot TT1 (Volcan) : un geyser de braise — une cheminée de basalte pleine jusqu'au sol lointain, sa bouche rougeoyante ; sa bouche, d'où partent les braises. */
+function geyser(d: Bord, x: Contexte, b: Block, r: Repere, g: number) {
+  const s = Math.sign(g);
+  const f = d.foule;
+  const ok = placed(x.log, { kind: "geyser", part: "pied", appui: "sol", group: x.log?.group() ?? 0, block: b.index, style: x.palette }, [f], () => {
+    boite(f, r, g - 0.6, g + 0.6, x.floorY - r.o[1], 0.4, -0.6, 0.6, 0x1c1b1f, 0x2b2a2e);
+    boite(f, r, g - 0.4, g + 0.4, 0.4, 1.3, -0.4, 0.4, 0x2b2a2e, 0x3a3940);
+    boite(f, r, g - 0.25, g + 0.25, 1.3, 1.36, -0.25, 0.25, 0xff6a1a);
+    remplir(d.ag, f, 4, 0, 0, 0, 0);
+    remplir(d.ond, f, 3, 0, 0, 0);
+  });
+  if (ok) {
+    d.canons.push([pt(r, g, 1.4, 0), r.l[0] * s, r.l[2] * s, r.f[0], r.f[2]]);
+    d.n.geysers++;
+  }
+  return ok;
+}
+
 /** Un rebord plein à l'extérieur du bloc : celui de la route, ou celui du bout d'un bas-côté (la bande, sur laquelle on roule, s'arrête à `SHOULDER_EDGE`). */
 const aUnRebord = (b: Block) => hasCap(b) || (!!b.shoulder && !b.cuve && b.kind !== "gap" && b.kind !== "jump");
 
@@ -143,7 +193,8 @@ export const BORD: PasScene = {
   id: "bord",
   elements(c, x, coupes) {
     const rnd = seeded(`${x.track.id}:${x.palette}:bord`);
-    const d: Bord = { signaux: new Builder(), sig: [], foule: new Builder(), ag: [], ond: [], canons: [], sauts: [], n: { chevrons: 0, bandes: 0, spectateurs: 0, gradins: 0, canons: 0 } };
+    const volcan = x.palette === "volcan";
+    const d: Bord = { signaux: new Builder(), sig: [], foule: new Builder(), ag: [], ond: [], canons: [], sauts: [], n: { chevrons: 0, bandes: 0, spectateurs: 0, gradins: 0, canons: 0, dangers: 0, geysers: 0, eruptions: 0 }, eruptions: [], geysers: volcan };
     const cap = x.pal.wallHeight ?? WALL_HEIGHT;
     const g = d.signaux;
     const pose = (kind: PoseKind, b: Block, run: () => void) => placed(x.log, { kind, part: "pied", appui: "rebord", group: x.log?.group() ?? 0, block: b.index, style: x.palette }, [g], run);
@@ -189,13 +240,30 @@ export const BORD: PasScene = {
       }
     }
     // Les sauts (blocs droits) : un canon de chaque côté du décollage (fût jusqu'au sol, hors du rebord) ; un gradin d'un côté, avant le décollage.
+    // Au Volcan : un geyser de braise à la place du canon, pas de gradin, et un panneau « danger » sur chaque rebord du bloc d'avant.
     for (const { b, q } of sautsDe(x.track.blocks)) {
+      if (volcan && !coupes.has("chevrons")) {
+        const a = x.track.blocks[b.index - 1];
+        if (a && aUnRebord(a) && !isCurve(a.kind) && !a.bumpy && a.crown === undefined && a.tilt === undefined && a.tilt0 === undefined && !a.steep) for (const cote of [-1, 1] as const) danger(d, x, a, cote, cap);
+      }
       if (!cotePropre(b) || isCurve(b.kind)) continue;
       const r = repereBloc(b, q);
       let pose = false;
-      if (!coupes.has("canons")) for (const s of [-1, 1]) pose = canon(d, x, b, r, s * (blockHalfWidth(b, q) + CHAPEAU + 1.1)) || pose;
+      if (!coupes.has("canons")) for (const s of [-1, 1]) pose = (volcan ? geyser : canon)(d, x, b, r, s * (blockHalfWidth(b, q) + CHAPEAU + 1.1)) || pose;
       if (pose) d.sauts.push(pt(r, 0, 0, 0));
-      if (!coupes.has("spectateurs") && b.w0 === b.w1 && q > 9) gradin(d, x, b, b.index % 2 ? 1 : -1, q - 9, q - 2, rnd);
+      if (!volcan && !coupes.has("spectateurs") && b.w0 === b.w1 && q > 9) gradin(d, x, b, b.index % 2 ? 1 : -1, q - 9, q - 2, rnd);
+    }
+    // Au Volcan, les petites éruptions au loin : quatre fontaines de lave sur la mer de lave, au-delà du sol relevé (220 m plus loin que le circuit), chacune à son rythme.
+    if (volcan && !coupes.has("canons")) {
+      const xs = x.track.blocks.map((b) => (b.cx + 0.5) * CELL);
+      const zs = x.track.blocks.map((b) => (b.cz + 0.5) * CELL);
+      const [cx, cz] = [(Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...zs) + Math.max(...zs)) / 2];
+      const rayon = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...zs) - Math.min(...zs)) / 2 + 220;
+      for (let i = 0; i < 4; i++) {
+        const a = (i / 4) * Math.PI * 2 + rnd() * 1.2;
+        d.eruptions.push([[cx + Math.cos(a) * rayon, x.floorY, cz + Math.sin(a) * rayon], rnd()]);
+        d.n.eruptions++;
+      }
     }
     // L'arrivée : un gradin de chaque côté, avant le portique (16 m), hors du rebord.
     const fin = x.track.blocks.find((b) => b.mark === "finish");
@@ -254,50 +322,68 @@ export const BORD: PasScene = {
       m.userData.heavy = true; // comme le décor : masquée à la qualité 0
       maillages.push(m);
     }
-    // Les canons : un nuage de points (48 par canon) ; confettis de toutes les couleurs, étincelles d'or la nuit.
-    const nuit = x.palette === "nuit" || x.palette === "neon";
+    // Les canons : un nuage de points (48 par canon) ; confettis de toutes les couleurs, étincelles d'or la nuit. Au Volcan (lot TT1) : des braises qui
+    // jaillissent plus haut (geysers), et les fontaines de lave au loin (96 points chacune, plus gros : `aEru` > 0, leur phase ; elles jaillissent à leur rythme).
+    const nuit = x.palette === "nuit" || x.palette === "neon" || d.geysers;
     let pts: Points | null = null;
-    if (d.canons.length) {
+    if (d.canons.length || d.eruptions.length) {
       const pos: number[] = [];
       const vit: number[] = [];
       const coul: number[] = [];
       const rang: number[] = [];
+      const eru: number[] = [];
       const rnd = seeded(`${x.track.id}:confettis`);
+      const braise = () => [1, 0.35 + rnd() * 0.45, 0.05 + rnd() * 0.15];
       for (const [o, ex, ez, fx, fz] of d.canons)
         for (let i = 0; i < 48; i++) {
           const l = 0.5 + rnd() * 3;
           const a = 1 + rnd() * 6;
           pos.push(...o);
-          vit.push(ex * l + fx * a + (rnd() - 0.5) * 2, 8 + rnd() * 6, ez * l + fz * a + (rnd() - 0.5) * 2);
-          const k = nuit ? [1, 0.75 + rnd() * 0.25, 0.3 + rnd() * 0.4] : [[1, 0.82, 0.25], [0.18, 0.49, 1], [0.13, 0.64, 0.35], [0.75, 0.52, 0.99], [0.96, 0.96, 0.96], [0.75, 0.09, 0.09]][i % 6]!;
+          vit.push(ex * l + fx * a + (rnd() - 0.5) * 2, (d.geysers ? 12 : 8) + rnd() * 6, ez * l + fz * a + (rnd() - 0.5) * 2);
+          const k = d.geysers ? braise() : nuit ? [1, 0.75 + rnd() * 0.25, 0.3 + rnd() * 0.4] : [[1, 0.82, 0.25], [0.18, 0.49, 1], [0.13, 0.64, 0.35], [0.75, 0.52, 0.99], [0.96, 0.96, 0.96], [0.75, 0.09, 0.09]][i % 6]!;
           coul.push(...k);
           rang.push(i / 48);
+          eru.push(0);
+        }
+      for (const [o, phase] of d.eruptions)
+        for (let i = 0; i < 96; i++) {
+          const a = rnd() * Math.PI * 2;
+          const l = rnd() * 6;
+          pos.push(...o);
+          vit.push(Math.cos(a) * l, 22 + rnd() * 14, Math.sin(a) * l);
+          coul.push(...braise());
+          rang.push(i / 96);
+          eru.push(0.05 + phase);
         }
       const geo = new BufferGeometry();
       geo.setAttribute("position", new Float32BufferAttribute(pos, 3));
       geo.setAttribute("aVit", new Float32BufferAttribute(vit, 3));
       geo.setAttribute("aCoul", new Float32BufferAttribute(coul, 3));
       geo.setAttribute("aRang", new Float32BufferAttribute(rang, 1));
+      geo.setAttribute("aEru", new Float32BufferAttribute(eru, 1));
       const mat = new ShaderMaterial({
         uniforms: u,
         transparent: true,
         depthWrite: false,
         blending: nuit ? AdditiveBlending : NormalBlending,
         vertexShader: /* glsl */ `uniform float uTemps; uniform vec4 uTir; uniform vec4 uDose; uniform float uEchelle;
-attribute vec3 aVit; attribute vec3 aCoul; attribute float aRang; varying vec4 vC;
+attribute vec3 aVit; attribute vec3 aCoul; attribute float aRang; attribute float aEru; varying vec4 vC;
 void main() {
   float age = uTemps - uTir.w;
   bool on = age >= 0.0 && age < 2.6 && distance(position, uTir.xyz) < ${PORTEE_TIR}.0 && aRang < uDose.y;
+  float taille = 1.0;
+  // Une fontaine de lave au loin (lot TT1) : un jet toutes les 7 s, décalé par sa phase ; plus grosse (on la voit à 300 m), coupée avec l'intensité.
+  if (aEru > 0.0) { age = mod(uTemps + aEru * 7.0, 7.0); on = age < 2.6 && aRang < uDose.y && uDose.x > 0.0; taille = 14.0; }
   vec3 p = position + aVit * (1.0 - exp(-1.4 * age)) / 1.4 + vec3(sin(age * 7.0 + aRang * 40.0) * 0.25, -2.4 * age * age, 0.0);
   vec4 mv = modelViewMatrix * vec4(p, 1.0);
   gl_Position = projectionMatrix * mv;
   float dist = -mv.z;
-  gl_PointSize = on ? min(24.0, uEchelle * 0.2 * (0.5 + 0.5 * uDose.x) / max(dist, 0.1)) * smoothstep(4.0, 8.0, dist) : 0.0;
+  gl_PointSize = on ? min(24.0, uEchelle * 0.2 * taille * (0.5 + 0.5 * uDose.x) / max(dist, 0.1)) * smoothstep(4.0, 8.0, dist) : 0.0;
   vC = vec4(aCoul, 1.0 - smoothstep(1.6, 2.6, age));
 }`,
         fragmentShader: /* glsl */ `varying vec4 vC; void main() { ${nuit ? "if (length(gl_PointCoord - 0.5) > 0.5) discard;" : ""} gl_FragColor = vC; }`,
       });
-      pts = ajouter(new Points(geo, mat), "canons") as Points;
+      pts = ajouter(new Points(geo, mat), d.geysers ? "geysers" : "canons") as Points;
       pts.userData.level = 1; // masqués à la qualité 0, comme les particules du lot 9
       pts.frustumCulled = false;
       maillages.push(pts);

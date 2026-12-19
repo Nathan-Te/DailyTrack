@@ -176,10 +176,10 @@ test("le fil de travail du Salon pèse peu (une copie de sim : générateur et p
 });
 
 // Lot 44 : la ligne « décor 3D à la demande » (docs/plateforme/budgets.md, décision de Nathan du 23/10/2026 : 16 ko) — le décor du palier 1, un morceau par thème
-// et un morceau commun, chargés à la demande (`src/scene/decor.ts`) : rien n'en est dans le premier chargement ; les huit ensemble (le commun une fois), et chaque thème.
+// et un morceau commun, chargés à la demande (`src/scene/decor.ts`) : rien n'en est dans le premier chargement ; tous ensemble (le commun une fois ; lot TT1 : neuf avec le Volcan), et chaque thème.
 test("le décor 3D à la demande : chaque thème à part, rien dans le premier chargement", () => {
   const m: { total: number; commun: number; parTheme: Record<string, { seul: number; avecCommun: number; fichiers: string[] }>; dansPremier: string[] } = mesureDecor();
-  test.info().annotations.push({ type: "mesure", description: `décor : ${m.total} o pour les huit thèmes (commun ${m.commun} o) ; ${Object.entries(m.parTheme).map(([t, v]) => `${t} ${v.avecCommun}`).join(", ")}` });
+  test.info().annotations.push({ type: "mesure", description: `décor : ${m.total} o pour les ${Object.keys(m.parTheme).length} thèmes (commun ${m.commun} o) ; ${Object.entries(m.parTheme).map(([t, v]) => `${t} ${v.avecCommun}`).join(", ")}` });
   expect(m.dansPremier, "le décor n'est pas dans le premier chargement").toEqual([]);
   expect(Object.keys(m.parTheme).sort()).toEqual([...THEMES_DECOR].sort());
   for (const [t, v] of Object.entries(m.parTheme)) expect(v.fichiers.length, `${t} : son morceau et le morceau commun`).toBeGreaterThanOrEqual(2);
