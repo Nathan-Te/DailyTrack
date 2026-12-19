@@ -22,17 +22,17 @@ Outil : `node apps/web/e2e/captures-lot-tt1b.mjs` (`AVANT=<dossier>` des `avant-
 - `voitureModeles.test.ts` a trouvé un vrai écart : l'orange de Track sur la lave (ΔE 9,9) ; la lave a un jaune-orangé (`#ffa01a`) pour `sol[0]`, le test garde la marge.
 - `post.test.ts` : le halo du Volcan est attendu (force et seuil).
 
-## Budgets — trois relèvements proposés (à valider par Nathan, détail dans `budgets.md`)
-| ligne | `main` | après | plafond proposé |
+## Budgets — trois relèvements **validés par Nathan** (19/12, « avec de la marge » ; détail dans `budgets.md`)
+| ligne | `main` | après | plafond validé |
 |---|---:|---:|---:|
-| `track.horsThree` | 162 507 o | 163 401 o (+894) | 163 → **164 Ko** |
-| `track.decor` | 15 628 o | 16 547 o (+919) | 16 → **17 Ko** |
-| `track.bord` | 4 818 o | 5 189 o (+371) | 5 → **6 Ko** |
+| `track.horsThree` | 162 507 o | 163 401 o (+894) | 163 → **166 Ko** |
+| `track.decor` | 15 628 o | 16 547 o (+919) | 16 → **19 Ko** |
+| `track.bord` | 4 818 o | 5 189 o (+371) | 5 → **7 Ko** |
 
 Rien d'autre ne bouge (`vieCiel`, `post`, `palier2` : +26, +6, −1 o). Refusés : ramener le Volcan à son image de TT1.
 
 ## Décisions laissées à Nathan
-- Les trois relèvements ; le halo au Volcan (jusqu'ici réservé à la nuit et au néon).
+- Le halo au Volcan (jusqu'ici réservé à la nuit et au néon).
 - L'entrée du Volcan dans la rotation reste un lot à part (inchangé).
 
 ## Vérifié / non vérifié
