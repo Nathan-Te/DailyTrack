@@ -263,6 +263,7 @@ export const SIGNATURE_FIGURE: Readonly<Record<Signature, string>> = {
   switchbacks: "lacets",
   rightAngles: "chicane-angles",
   lavaJump: "saut-coulee",
+  quaiJump: "saut-de-quai",
 };
 
 /** Une figure posée dans un circuit : blocs `[from, to)` de la liste du circuit. */

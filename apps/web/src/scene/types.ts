@@ -123,11 +123,11 @@ export interface Ambiance {
 /**
  * La forme de l'horizon d'un thème, le trait d'identité le plus visible depuis la piste (le décor proche est souvent loin en contrebas) :
  * pics (existant, Col, Banquise), collines rondes (Campagne), buttes (Rallye), mesas à strates (Canyon), immeubles (Ville), l'anneau des tribunes
- * et ses mâts (Stade), collines noires et ville allumée au loin (Nuit), cônes fumants au cratère rougeoyant (Volcan, lot TT1).
+ * et ses mâts (Stade), collines noires et ville allumée au loin (Nuit), cônes fumants au cratère rougeoyant (Volcan, lot TT1), grues, piles de conteneurs, bateaux et phare (Port-Plage, lot TT2).
  */
-export type FormeHorizon = "pics" | "collines" | "buttes" | "mesas" | "ville" | "tribunes" | "nuit" | "volcans";
+export type FormeHorizon = "pics" | "collines" | "buttes" | "mesas" | "ville" | "tribunes" | "nuit" | "volcans" | "port";
 
-export const HORIZONS: Record<PaletteName, FormeHorizon> = { stade: "tribunes", desert: "buttes", neige: "pics", nuit: "nuit", campagne: "collines", canyon: "mesas", alpin: "pics", ville: "ville", neon: "nuit", volcan: "volcans" };
+export const HORIZONS: Record<PaletteName, FormeHorizon> = { stade: "tribunes", desert: "buttes", neige: "pics", nuit: "nuit", campagne: "collines", canyon: "mesas", alpin: "pics", ville: "ville", neon: "nuit", volcan: "volcans", port: "port" };
 
 /** Une direction : tout ce qu'elle dessine. `null` pour un élément = celui de l'existant (aucun pour l'instant). */
 export interface Direction {

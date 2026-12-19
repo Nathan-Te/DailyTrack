@@ -32,8 +32,8 @@ const JOUR = daysFromCivil(2026, 12, 19);
 describe("lot TT1 : le Volcan reste hors de la rotation", () => {
   it("le sac du jour et le Salon ne le tirent jamais ; le planning ne l'accepte pas ; un essai par l'adresse le trouve", () => {
     expect(THEME_NAMES).not.toContain("volcan");
-    expect(THEMES_HORS_ROTATION).toEqual(["volcan"]);
-    expect(TOUS_LES_THEMES).toEqual([...THEME_NAMES, "volcan"]);
+    expect(THEMES_HORS_ROTATION).toEqual(["volcan", "port"]);
+    expect(TOUS_LES_THEMES).toEqual([...THEME_NAMES, "volcan", "port"]);
     for (let d = JOUR - 400; d < JOUR + 800; d++) expect(themeForDay(d).name).not.toBe("volcan");
     for (let s = 2_900_000; s < 2_904_000; s++) expect(salonTheme(s)).not.toBe("volcan");
     expect(themeByName("volcan")?.name).toBe("volcan");

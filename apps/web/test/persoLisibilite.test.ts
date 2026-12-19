@@ -74,3 +74,35 @@ describe("lisibilité au Volcan (TT1b)", () => {
   });
 });
 
+
+// Lot TT2 — le Port-Plage en plein soleil : une route anthracite sur du sable clair et une mer turquoise. La règle `ecartCouleurs` est refaite **sur ce thème clair seul** :
+// le liseré (clair) doit se détacher du sable, de la mer et de l'écume du décor aussi bien que de la route ; chaque peinture se détache de la piste ou porte le liseré ;
+// la route se détache nettement du sable et de la mer ; les néons, flammes et fumées ressortent sur la route (le fond de la voiture, de près) et sur la mer.
+describe("lisibilité au Port-Plage (TT2)", () => {
+  const port = elementsDe("port");
+  const sable = THEMES_C.port.talus!;
+  const mer = Number.parseInt(THEMES_C.port.sol[0].slice(1), 16);
+  const route = PISTE_A.port.route;
+
+  it("la route anthracite se détache du sable clair comme de la mer (luminance et ΔE)", () => {
+    for (const r of route) for (const fond of [sable, mer]) {
+      expect(luminance(fond), `${r.toString(16)} / ${fond.toString(16)}`).toBeGreaterThan(luminance(r) * 3);
+      expect(ecartCouleurs(r, fond)).toBeGreaterThan(30);
+    }
+  });
+
+  it("chaque peinture se détache seule des éléments du Port-Plage, du sable et de la mer, ou porte le liseré ; le liseré se détache de tous", () => {
+    for (const [id, hex] of Object.entries(PEINTURES)) {
+      const seule = luminance(hex) >= 0.08 && [...port, sable].every((e) => ecartCouleurs(hex, e) > 12);
+      expect(seule || PEINTURES_A_LISERE.has(id), `${id} se fond au Port-Plage sans liseré`).toBe(true);
+    }
+    for (const c of PALETTE) for (const e of [...port, sable]) expect(ecartCouleurs(c.hex, e), `${c.nom} / ${e.toString(16)}`).toBeGreaterThan(12);
+    for (const e of [...port, sable, mer]) expect(ecartCouleurs(LISERE, e), `liseré / ${e.toString(16)}`).toBeGreaterThan(12);
+  });
+
+  it("les néons, les flammes et les fumées colorées ressortent sur la route (ΔE 2000 > 20) ; sur le sable clair (> 12) et sur la mer, vue de loin (> 8), ils restent visibles", () => {
+    const flammes = Object.entries(FLAMMES).flatMap(([id, f]) => (f ? [[id, f.bord] as const] : []));
+    for (const [id, c] of [...Object.entries(NEONS), ...flammes, ...Object.entries(FUMEES)])
+      for (const fond of [...route, mer, sable]) expect(ecartCouleurs(c, fond), `${id} / ${fond.toString(16)}`).toBeGreaterThan(fond === mer ? 8 : fond === sable ? 12 : 20);
+  });
+});

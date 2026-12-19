@@ -233,6 +233,50 @@ export function silhouettes(a: Ambiance, rnd: () => number): Group {
         }
         continue;
       }
+      if (forme === "port") {
+        // Lot TT2 : le port et la côte à l'horizon, des silhouettes nettes aux couleurs vives fondues vers la brume : grues à portique, piles de conteneurs,
+        // cargos, phare, falaises de côte. Cinq sortes à tour de rôle ; le repère regarde vers le circuit.
+        const r0 = repereSol(x, 0, z, Math.atan2(-x, -z));
+        const ww = w * 0.5;
+        const coul = [0xe2452f, 0x2d7bd8, 0xf2b630, 0x2fa56b, 0xf4f0e6][(i * 7) % 5]!;
+        const f = (c: number) => mix(c, horizon, fadeTo * 0.55);
+        const t = Math.max(h * 0.5, 20);
+        // Le phare est rare (un tous les dix-sept) et jamais dans les reliefs proches : un phare est un repère, pas un décor de fond.
+        const kind = i % 17 === 9 && !proches ? 3 : ([0, 1, 2, 4, 1, 0, 2, 1] as const)[i % 8]!;
+        if (kind === 0) {
+          // Grue à portique : quatre pieds, deux poutres, une flèche qui dépasse vers la mer.
+          const acier = f(0xe2452f);
+          for (const gx of [-ww, ww]) for (const ax of [-9, 9]) boite(g, r0, gx - 2, gx + 2, -10, t, ax - 1.5, ax + 1.5, acier);
+          boite(g, r0, -ww - 4, ww + 4, t, t + 6, -12, 12, f(0xf2b630));
+          boite(g, r0, ww, ww + w * 0.9, t + 1, t + 4, -2, 2, acier);
+          boite(g, r0, ww + w * 0.45, ww + w * 0.45 + 3, t - 18, t + 1, -1, 1, f(0x2a2d33));
+        } else if (kind === 1) {
+          // Une pile de conteneurs : trois rangs de couleurs.
+          for (let k = 0; k < 3; k++) for (let j = 0; j < 4; j++) {
+            const cc = [0xe2452f, 0x2d7bd8, 0xf2b630, 0x2fa56b, 0xf4f0e6, 0x8e4fb8][(k * 3 + j + i) % 6]!;
+            boite(g, r0, -ww + j * (ww / 2), -ww + (j + 1) * (ww / 2) - 1, -10 + k * 14, 4 + k * 14, -8, 8, f(cc));
+          }
+        } else if (kind === 2) {
+          // Un cargo : coque sombre sous la flottaison rouge, ponts blancs, cheminée, conteneurs sur le pont.
+          boite(g, r0, -ww * 1.3, ww * 1.3, -10, 4, -9, 9, f(0x23304a));
+          boite(g, r0, -ww * 1.3, ww * 1.3, -2, 4, -9.2, 9.2, f(0xc2402f));
+          boite(g, r0, ww * 0.7, ww * 1.2, 4, 20, -7, 7, f(0xf4f0e6));
+          boite(g, r0, ww * 0.9, ww * 1.0, 20, 28, -2, 2, f(coul));
+          for (let j = 0; j < 4; j++) boite(g, r0, -ww * 1.1 + j * (ww * 0.4), -ww * 1.1 + (j + 1) * (ww * 0.4) - 1, 4, 14, -6, 6, f([0xe2452f, 0x2d7bd8, 0xf2b630, 0x2fa56b][(j + i) % 4]!));
+        } else if (kind === 3) {
+          // Un phare : fût rayé rouge et blanc, galerie, lanterne claire.
+          const hp = t * 1.6 + 16;
+          const rr = 4 + w * 0.05;
+          for (let k = 0; k < 4; k++) boite(g, r0, -rr + k * 0.7, rr - k * 0.7, -10 + k * (hp / 4 + 2.5), -10 + (k + 1) * (hp / 4 + 2.5), -rr + k * 0.7, rr - k * 0.7, f(k % 2 === 0 ? 0xf4f0e6 : 0xd23c2c));
+          boite(g, r0, -rr * 0.9, rr * 0.9, hp + 2, hp + 3.5, -rr * 0.9, rr * 0.9, f(0x2a2d33));
+          boite(g, r0, -rr * 0.45, rr * 0.45, hp + 3.5, hp + 8, -rr * 0.45, rr * 0.45, f(0xfff1b0));
+          boite(g, r0, -rr * 0.6, rr * 0.6, hp + 8, hp + 10, -rr * 0.6, rr * 0.6, f(0xd23c2c));
+        } else {
+          // La côte : une falaise claire coiffée de verdure.
+          g.prism(x, -10, z, w * 0.9, w * 0.5, h * 0.3, 6, f(0xd9bd80), f(0x4f9a4a), rnd() * 3);
+        }
+        continue;
+      }
       if (forme === "mesas") {
         // Une mesa : un corps et un chapeau de strates plus clair (lot 43 : deux étages de six pans au lieu de trois de sept).
         const tw = rnd() * 3;

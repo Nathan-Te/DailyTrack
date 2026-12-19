@@ -27,6 +27,8 @@ export interface ThemeC {
   talus?: number;
   /** Lot TT1b : le décor lumineux (fissures, rivières, cratères de lave) brille plus que sa couleur : son éclat (> 1, la lueur de la lave l'attrape). */
   eclatDecor?: number;
+  /** Lot TT2 : le sol lointain est de l'eau qui bouge (la mer du Port-Plage) : la vitesse (m/s) à laquelle sa texture glisse (`composerP1.ts`). */
+  eau?: number;
 }
 
 export const THEMES_C: Record<PaletteName, ThemeC> = {
@@ -44,6 +46,10 @@ export const THEMES_C: Record<PaletteName, ThemeC> = {
   // 150 à 560 m) et prend la couleur de l'horizon ; l'hémisphère du bas est **la lave** (orange vif) : elle éclaire le dessous des rebords et des sauts ; la
   // lave brille plus fort (`solLumineux`) et le décor lumineux aussi (`eclatDecor`).
   volcan: { ciel: [0x0b0610, 0x3a1030, 0xc23c1c], brume: [0x4a1a24, 150, 560], soleil: [0xffd8bc, 2.0], hemi: [0xc4b4d4, 0xff5a1c, 0.75], ambiante: 0.08, exposition: 1.0, ombre: [0.7, 2], ao: 0.6, sol: ["#ffa01a", "#ec6a0c"], silhouettes: 0.12, solLumineux: 1.7, eclatDecor: 2.2, talus: 0x17161c },
+  // Lot TT2 : plein soleil — ciel d'un bleu franc qui pâlit vers l'horizon, brume claire et lointaine (on voit la mer jusqu'au ciel), soleil haut presque blanc ; l'hémisphère du
+  // bas est du sable clair (il éclaire le dessous des rebords) ; le sol lointain est la mer, turquoise et bleu profond, qui bouge (`eau`) ; le sol relevé près de la piste est
+  // du sable clair (`talus`) : la route anthracite se détache du sable comme de la mer.
+  port: { ciel: [0x1a7ee6, 0x52b0f0, 0xc8ecf6], brume: [0xcdeaf2, 200, 640], soleil: [0xfff4dc, 3.2], hemi: [0xe0f2ff, 0xeed9a0, 0.7], ambiante: 0.12, exposition: 1.0, ombre: [1, 1], ao: 0.5, sol: ["#0ab4a0", "#0b78b8"], silhouettes: 0.15, talus: 0xd9bd80, eau: 0.5 },
 };
 
 /**

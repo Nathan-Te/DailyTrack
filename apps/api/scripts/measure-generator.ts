@@ -516,6 +516,12 @@ if (process.env.RHYTHM) {
 }
 const gen = rows.map((r) => r.genMs);
 console.log(`génération : moyenne ${mean(gen).toFixed(0)} ms · max ${Math.max(...gen).toFixed(0)} ms`);
+// Lot TT2 : les limites du temps de génération (moyenne < 1 s, pire < 4,5 s : lot TCG11c, mesures de CI à 815–870 ms) vivaient dans `variete365.test.ts`, où une machine de CI
+// partagée les faisait échouer (TCG11c, TCG11d, TT1b). Elles sont ici, lues par une personne : un dépassement s'écrit en clair (le script s'arrête en erreur, jamais la CI de PR).
+if (mean(gen) >= 1000 || Math.max(...gen) >= 4500) {
+  console.log(`!! GÉNÉRATION TROP LENTE : limites moyenne < 1 000 ms et pire < 4 500 ms`);
+  process.exitCode = 1;
+}
 const rep = rows.map((r) => r.replayMs).filter((x) => x > 0);
 console.log(`rejeu d'une course d'auteur : moyenne ${mean(rep).toFixed(1)} ms · max ${Math.max(...rep).toFixed(1)} ms`);
 console.log(`médailles : bronze (×1,40 de l'auteur) : ${sec(Math.min(...times) * 1.4)} s (min) → ${sec(Math.max(...times) * 1.4)} s (max) ; au-dessus de 45 s : ${times.filter((t) => t * 1.4 > 45_000).length}/${times.length}`);
