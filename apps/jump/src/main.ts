@@ -75,6 +75,7 @@ import {
   type Level,
   type PlayerState,
 } from "@cdj/jump-sim";
+import { VueGeometrie } from "@cdj/jump-sim/src/vueGeometrie";
 import { CrowdMesh, GhostMesh, StainLayer } from "./actors";
 import { Carnage, HERO, carnageLabel, waveAt, waveStarts } from "./carnage";
 import { Ghost, checkpointTimes } from "./ghost";
@@ -440,6 +441,8 @@ export interface JumpDebug {
   readonly touch: { active: boolean; fingers: { id: number; zone: string; x: number; y: number }[]; bits: number; paused: boolean; panelOpen: boolean; viewTiles: number };
   /** Pas à pas : la boucle ne fait plus avancer la simulation, seul `advance` le fait (sans rendu). */
   manual(on: boolean): void;
+  /** Lot JCG11 : `false` rend au niveau du jour l'ancienne caméra (pour comparer, captures « avant »). */
+  geometrie(on: boolean): void;
   /** Joue `n` pas tout de suite (commande injectée, sinon clavier et manette) et renvoie le personnage. */
   advance(n: number): PlayerView;
   /** Impose les 3 bits de commande des pas suivants (`null` : rendre la main au clavier et à la manette). */
@@ -2266,9 +2269,14 @@ function follow(s: PlayerState): Follow {
   return { cx: (s.x + PLAYER_WIDTH / 2) / T, cy: -(s.y + PLAYER_HEIGHT / 2) / T, vx: (s.vx * TICK_RATE) / T, ground: s.ground === 1 };
 }
 
-/** Lot JCG10 : ce que la caméra vise dans la campagne (le trajet de la preuve de l'auteur, voir `vue` du contrôle de la campagne), `null` ailleurs : le suivi habituel. */
+/**
+ * Ce que la caméra vise pour montrer où l'on va retomber, `null` : le suivi habituel. **Campagne** (lot JCG10) : le trajet de la preuve de l'auteur (voir `vue` du contrôle de la campagne). **Partout ailleurs, niveau du jour compris**
+ * (lot JCG11) : la grille et la vitesse du personnage seulement, jamais la preuve (`vueGeometrie.ts`) — et rien tant qu'il est au sol.
+ */
 function viseeCampagne(cx: number, cy: number, camX: number, depart: boolean): Follow["cible"] {
-  return campagneCtl && scene ? campagneCtl.vue(cx, cy, camX, scene.frame.halfH, scene.frame.halfW, depart) : null;
+  if (!scene) return null;
+  if (campagneCtl) return campagneCtl.vue(cx, cy, camX, scene.frame.halfH, scene.frame.halfW, depart);
+  return geometrieOn ? vueGeo.vue(level, session.state, session.params, cx, cy, scene.frame.halfH, scene.frame.halfW, camX) : null;
 }
 /** Le personnage vient d'être posé (départ, reprise, nouvel essai) : sa caméra se pose d'un coup, sur ce que la campagne veut montrer. */
 function followDepart(s: PlayerState): Follow {
@@ -2276,6 +2284,9 @@ function followDepart(s: PlayerState): Follow {
   return { ...f, cible: viseeCampagne(f.cx, f.cy, f.cx, true) };
 }
 
+/** Lot JCG11 : la caméra qui anticipe d'après la grille (hors campagne). */
+const vueGeo = new VueGeometrie();
+let geometrieOn = true;
 let camera: CameraView = { x: 0, y: 0, ahead: 0, zoom: 1 };
 /** Lot JCG3 : le champ affiché (caméra et demi-tailles, en tuiles, y vers le haut), un objet réutilisé à chaque image (rien n'est créé en jeu). */
 const champ = { x: 0, y: 0, halfW: 1, halfH: 1 };
@@ -2659,6 +2670,10 @@ const info: JumpDebug = {
   manual(on: boolean) {
     manual = on;
     stepper.reset();
+  },
+  geometrie(on: boolean) {
+    geometrieOn = on;
+    vueGeo.reset();
   },
   advance(n: number) {
     for (let i = 0; i < n; i++) stepOnce();

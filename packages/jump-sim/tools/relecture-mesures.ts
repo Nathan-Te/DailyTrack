@@ -1,6 +1,7 @@
 import {
   ATTEMPT_FINISHED,
   ATTEMPT_RUNNING,
+  DEFAULT_JUMP_PARAMS,
   INPUT_JUMP,
   INPUT_LEFT,
   PLAYER_HEIGHT,
@@ -29,14 +30,15 @@ import {
 } from "../src";
 import type { NiveauCampagne } from "../src/daily";
 import { sectionClock } from "../src/attempt";
+import { VueGeometrie } from "../src/vueGeometrie";
 import { CAMERA, followCamera, snapCamera, type CameraView, type Frame } from "./relecture-camera";
 
 // Lot JCG8 — **les mesures de la relecture de la campagne** (outil hors CI : `npm run campagne:relire -w @cdj/jump`). Tout se mesure sur le niveau figé, sa preuve (l'auteur) et les parties du joueur fictif ;
 // **rien n'écrit dans la simulation**. La caméra est celle du jeu (`camera.ts`) sur **l'écran le plus serré qu'on joue** : un téléphone en paysage 16:9 (13 tuiles de haut, 23,1 de large).
 
 const T = UNITS_PER_TILE;
-/** Lot JCG10 : la caméra anticipe le terrain (`JCG10_SANS=1` : l'ancienne caméra, pour l'« avant »). */
-const ANTICIPATION = true; // lot JCG10 : la relecture mesure la caméra du jeu, avec la route de l’auteur
+/** Lot JCG11 : la caméra mesurée : « ancienne » (suivi seul, l'« avant » de JCG10), « route » (JCG10 : le trajet de la preuve, campagne), « geometrie » (JCG11 : la grille et la vitesse, niveau du jour). */
+export type ModeCamera = "ancienne" | "route" | "geometrie";
 /** L'écran de référence : téléphone en paysage 16:9 (13 tuiles de haut). */
 export const ECRAN = { halfH: 6.5, halfW: (6.5 * 16) / 9 } as const;
 /** Une marge dans l'image (tuiles) : un point à moins de ça du bord n'est pas vu. */
@@ -63,17 +65,19 @@ export interface Course {
   frame: Frame;
 }
 
-export function parcourir(level: Level, replay: JumpReplay): Course {
+export function parcourir(level: Level, replay: JumpReplay, mode: ModeCamera = "route"): Course {
   const frame: Frame = { width: level.width, height: level.height, halfW: ECRAN.halfW, halfH: ECRAN.halfH };
   const runner = new ReplayRunner(level, replay);
   const route = routeDe(level, replay);
   let place = -1;
+  const geo = new VueGeometrie();
   /** Lot JCG10 : ce que la caméra vise (le trajet de la preuve sur 1,75 s) : `null` tant qu'il tient dans l'image normale. */
   const suivre = (s: AttemptState, camX: number) => {
     const cx = (s.player.x + PLAYER_WIDTH / 2) / T;
     const cy = -(s.player.y + PLAYER_HEIGHT / 2) / T;
     let cible = null;
-    if (ANTICIPATION) {
+    if (mode === "geometrie") cible = geo.vue(level, s, DEFAULT_JUMP_PARAMS, cx, cy, frame.halfH, frame.halfW, camX);
+    if (mode === "route") {
       place = placeSurRoute(route, place, cx, cy) ?? place;
       if (place >= 0) cible = vueRoute(route, place, cx, cy, frame.halfH, frame.halfW, camX);
     }
@@ -128,7 +132,7 @@ export interface SautAveugle {
 }
 
 /** Les phases en l'air de la preuve (hors ressort et champignon : leur arc est subi, pas décidé) dont **l'atterrissage n'est pas à l'écran** au pas du décollage. */
-export function sautsAveugles(level: Level, c: Course): SautAveugle[] {
+export function sautsAveugles(level: Level, c: Course, delai = 0): SautAveugle[] {
   const out: SautAveugle[] = [];
   const n = c.etats.length;
   for (let t = 1; t < n; t++) {
@@ -141,7 +145,7 @@ export function sautsAveugles(level: Level, c: Course): SautAveugle[] {
     if (u >= n || c.etats[u]!.player.ground !== 1) continue;
     if (u - t < 6 || u - t > 180) continue;
     const cible = c.etats[u]!.player;
-    const v = vue(c.cameras[t - 1]!, c.frame);
+    const v = vue(c.cameras[Math.min(t - 1 + delai, u - 1)]!, c.frame);
     const cx = tuiles(cible.x + PLAYER_WIDTH / 2);
     const cy = -tuiles(cible.y + PLAYER_HEIGHT / 2);
     let ou: SautAveugle["ou"] | null = null;
