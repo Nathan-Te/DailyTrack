@@ -332,7 +332,7 @@ export const PARTICULES_3: Record<PaletteName, Theme3["particules"]> = {
   // Lot TT1 : des cendres grises qui tombent, et quelques braises. Lot TT1b : seulement des braises, qui montent (jaunes et orange, qui scintillent).
   volcan: { sorte: "braises", nombre: 900, couleurs: [0xff7a1a, 0xffb347, 0xff5a14, 0xffd98a], taille: 0.12 },
   // Lot TT2 : des embruns et du sable fin que le vent pousse, clairs sur la route sombre.
-  port: { sorte: "poussiere", nombre: 500, couleurs: [0xfff3d0, 0xffffff], taille: 0.07 },
+  lagon: { sorte: "poussiere", nombre: 500, couleurs: [0xfff3d0, 0xffffff], taille: 0.07 },
 };
 
 const SORTES: Record<SorteParticules, number> = { poussiere: 0, neige: 1, lucioles: 2, pollen: 3, confettis: 4, ville: 5, braises: 6 };

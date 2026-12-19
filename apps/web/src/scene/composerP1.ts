@@ -51,7 +51,7 @@ import { THEMES_C, occlusionSommets, textureFlaque } from "./lumiere";
 import { texturedCielC } from "./textures";
 import { FeuxDepart, arriveeP, coupureP, effetP, eclairagePisteP, paletteP1, panneauP, panneauxDistanceP, plaqueP, porteP, portiqueDepartP, routeP, rythmeP, sponsorsRebordsP, turboP, type EclairagePiste } from "./palier1";
 import { atlasSponsors } from "./sponsors";
-import { HORIZONS, type Ambiance, type Calques, type CalquesDecor, type Contexte, type AnimationPas, type EtatBord, type ModuleDecor, type PasScene, type Spectateur, type TribunePosee } from "./types";
+import { HORIZONS, type Ambiance, type Calques, type CalquesDecor, type Contexte, type AnimationPas, type EauAnimee, type EtatBord, type ModuleDecor, type PasScene, type Spectateur, type TribunePosee } from "./types";
 import type { Terrain } from "./decor/commun";
 
 /** Demi-largeur (m) de la carte d'ombres : celle d'avant (lot 23). */
@@ -392,10 +392,12 @@ export function composerP1(track: Track, palette: PaletteName, options: TrackSce
   let chronoVu = 0; // lot 51 : le dernier temps donné au chronomètre du portique (`?debug`)
 
   let shadowSize = 0;
+  let eau: EauAnimee | null = null; // lot TT2b : la mer du Lagon (posée avec le décor)
   let currentLevel: 0 | 1 | 2 = 2;
   let ombres = true;
   const setQuality = (level: 0 | 1 | 2, shadows = true) => {
     currentLevel = level;
+    eau?.qualite(level);
     ombres = shadows;
     scene.traverse((o) => {
       // Seuls les objets marqués (`level`, ou `heavy` = niveau 1) sont touchés : les effets, la voiture et le fantôme gèrent leur visibilité eux-mêmes.
@@ -454,6 +456,7 @@ export function composerP1(track: Track, palette: PaletteName, options: TrackSce
       solMat.map.dispose();
       solMat.map = sol;
       if (solMat.emissiveMap) solMat.emissiveMap = sol;
+      if (d.module.eau) eau = d.module.eau(solMat, d.terrain, track, sunDir); // lot TT2b : la mer du Lagon (profondeur, écume, scintillements)
     }
     poseDecor = { decor: decorMesh, dense: denseMesh };
     setQuality(currentLevel, ombres);
@@ -464,6 +467,7 @@ export function composerP1(track: Track, palette: PaletteName, options: TrackSce
     scene,
     look,
     dispose: () => {
+      eau?.dispose();
       for (const [, a] of animations) a.dispose?.();
       // Cartes d'ombres des lumières (le Salon change de scène toutes les dix minutes : rien ne doit s'accumuler côté carte graphique). L'atlas des sponsors
       // est partagé entre les scènes (dessiné une fois) : on ne le libère pas.
@@ -530,8 +534,7 @@ export function composerP1(track: Track, palette: PaletteName, options: TrackSce
     ...(animations.length > 0 || tc.eau
       ? {
           animer(t: number, camera: PerspectiveCamera, hauteurPx: number) {
-            // Lot TT2 : l'eau glisse (le sol de la mer est une tuile qui se raccorde ; le décalage ne coûte rien de plus).
-            if (tc.eau && solMat.map) solMat.map.offset.set(t * tc.eau * 0.05, t * tc.eau * 0.03);
+            eau?.animer(t); // lots TT2 et TT2b : l'eau (le temps du nuanceur, la texture des vagues qui glisse)
             for (const [, a] of animations) a.animer?.(t, camera, hauteurPx);
           },
           arrivee(t: number) {

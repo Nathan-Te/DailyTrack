@@ -102,9 +102,9 @@ export const FIGURE_INTENTS: Readonly<Record<string, string>> = {
   "saut-coulee": "Une coulée de lave barre la route : décoller droit au-dessus d'elle, se poser plus bas et freiner pour le virage large qui suit.",
   "epingle-cratere": "Sur la lèvre du cratère, la route perd ses rebords et fait demi-tour : la lave attend celui qui sort large.",
   "crete-cratere": "La route grimpe de trois niveaux jusqu'à l'arête du cratère et y tourne sans rebords avant de redescendre.",
-  // Lot TT2 : les figures du Port-Plage (hors rotation).
-  "saut-de-quai": "Le quai s'arrête : décoller droit au-dessus de l'eau, se poser sur le quai d'en face et freiner pour le virage qui suit.",
-  "chicane-conteneurs": "Entre deux piles de conteneurs, la route se resserre et zigzague : couper les virages serrés fait perdre du temps, les rater fait tomber à l'eau.",
-  "virages-promenade": "La promenade en planches enchaîne de larges virages au bord de la mer : garder la ligne, la mer attend celui qui sort large.",
-  "sous-la-grue": "La route se resserre sous une grue du port : passer en ligne droite, puis freiner pour le virage qui sort du quai.",
+  // Lots TT2 et TT2b : les figures du Lagon (hors rotation).
+  "saut-d-ilot": "La chaussée s'arrête : décoller droit au-dessus du lagon, se poser sur l'îlot d'en face et freiner pour le virage qui suit.",
+  "jetee-etroite": "Sur la jetée, la route se resserre et zigzague entre les pilotis : couper les virages serrés fait perdre du temps, les rater fait tomber à l'eau.",
+  "virages-pont": "Le pont enchaîne de larges virages au-dessus du lagon : garder la ligne, la mer attend celui qui sort large.",
+  "sous-l-arche": "La route se resserre sous une arche de roche : passer en ligne droite, puis freiner pour le virage qui sort de l'îlot.",
 };

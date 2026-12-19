@@ -38,12 +38,12 @@ import { DECOR as canyon } from "../src/scene/decor/canyon";
 import { DECOR as col } from "../src/scene/decor/col";
 import { DECOR as ville } from "../src/scene/decor/ville";
 import { DECOR as volcan } from "../src/scene/decor/volcan";
-import { DECOR as port } from "../src/scene/decor/port";
+import { DECOR as lagon } from "../src/scene/decor/lagon";
 import { BORD } from "../src/scene/bordJeu";
 import type { ModuleDecor } from "../src/scene/types";
 
 /** Lot 44 : le décor de chaque palette (dans le jeu, chargé à la demande : `scene/decor.ts`). */
-export const DECORS_TEST: Record<PaletteName, ModuleDecor> = { stade, desert: rallye, neige: banquise, nuit, neon: nuit, campagne, canyon, alpin: col, ville, volcan, port };
+export const DECORS_TEST: Record<PaletteName, ModuleDecor> = { stade, desert: rallye, neige: banquise, nuit, neon: nuit, campagne, canyon, alpin: col, ville, volcan, lagon };
 
 export type Regle = "appui" | "vide" | "passage" | "structure" | "role";
 
@@ -175,7 +175,7 @@ export function verifier(c: Circuit, poses: Pose[]): Faute[] {
         else if (ecart < -TOLERANCE_APPUI) faute(p, "appui", `base à ${(-ecart).toFixed(2)} m sous le sol`);
       } else if (p.appui === "terrain") {
         // Posé sur le point le plus bas du sol relevé sous son plan : rien en l'air (de l'autre côté d'une pente, il est un peu enfoui).
-        terrain ??= terrainDe(track, floorY);
+        terrain ??= terrainDe(track, floorY, DECORS_TEST[palette]?.theme.terrain);
         const [bas] = solSous(terrain, p);
         const ecart = p.y0 - bas;
         if (ecart > TOLERANCE_APPUI) faute(p, "vide", `base à ${ecart.toFixed(2)} m au-dessus du sol relevé`);

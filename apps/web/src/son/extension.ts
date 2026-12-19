@@ -379,7 +379,7 @@ export async function creerExtension(h: HoteSon): Promise<ExtensionSon> {
         ton(70, 0.5, "sine", 0.22, 0.35, 35);
         return true;
       case "eau":
-        // Lot TT2 (Port-Plage) : la chute dans la mer — la même chute qui s'éloigne, puis une éclaboussure (un souffle qui retombe), un « plouf » grave et quelques
+        // Lot TT2 (Lagon) : la chute dans la mer — la même chute qui s'éloigne, puis une éclaboussure (un souffle qui retombe), un « plouf » grave et quelques
         // bulles qui montent.
         ton(880, 0.4, "sine", 0.12, 0, 120);
         souffle(0.5, 2200, 0.22, 0.3, 500);

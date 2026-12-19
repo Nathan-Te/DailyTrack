@@ -1,17 +1,19 @@
-// Lot TT2 (outil, pas un test de CI) : la planche du Port-Plage — six vues prises sur la version construite (palier 3, qualité 2, interface cachée, la GT) : sur les quais,
-// sur la promenade, un saut au-dessus de l'eau, les conteneurs, une vue large avec le phare, une chute dans la mer. Le thème n'a pas de variante de nuit : pas de vue de nuit.
+// Lot TT2b (outil, pas un test de CI) : les six vues du Lagon — mêmes jours, mêmes caméras que la planche de TT2 (le Port-Plage) — prises sur la version construite (palier 3,
+// qualité 2, interface cachée, la GT) ; puis la planche « avant / après » : six paires (`AVANT=<dossier des images avant-<vue>.jpg>`, les vues du Port-Plage prises par ce même
+// outil sur la version de `main`, `THEME=port`). Le thème n'a pas de variante de nuit : pas de vue de nuit.
 //   npm run build ; (cd apps/web && npx vite preview --port 4173 &)
-//   node apps/web/e2e/captures-lot-tt2.mjs                  → docs/lots/img/tt2-<vue>.jpg et la planche docs/lots/img/tt2-planche.jpg (trois lignes de deux vues)
-// Options : `BASE=http://localhost:4173`, `SEULE=saut` (une seule vue), `PLANCHE=1` (la planche seule), `QUALITE=0|1|2`, `THEME=port`, `OUT=<dossier>`.
+//   node apps/web/e2e/captures-lot-tt2b.mjs                 → docs/lots/img/tt2b-<vue>.jpg et la planche docs/lots/img/tt2b-planche.jpg (trois lignes de deux vues)
+//   AVANT=<dossier> PLANCHE=1 node apps/web/e2e/captures-lot-tt2b.mjs   → docs/lots/img/tt2b-avant-apres.jpg
+// Options : `BASE=http://localhost:4173`, `SEULE=saut` (une seule vue), `PLANCHE=1` (la planche seule), `QUALITE=0|1|2`, `THEME=lagon`, `OUT=<dossier>`, `PREFIXE=tt2b`.
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { chromium } from "playwright";
 
 const BASE = process.env.BASE ?? "http://localhost:4173";
 const OUT = process.env.OUT ?? join(import.meta.dirname, "../../../docs/lots/img");
-const PREFIXE = process.env.PREFIXE ?? "tt2";
+const PREFIXE = process.env.PREFIXE ?? "tt2b";
 const QUALITE = process.env.QUALITE ?? "2";
-const THEME = process.env.THEME ?? "port";
+const THEME = process.env.THEME ?? "lagon";
 mkdirSync(OUT, { recursive: true });
 const VOITURE = "voiture=gt&couleur=0&motif=course";
 const SANS_INTERFACE = `body *:not(canvas){visibility:hidden!important} canvas{visibility:visible!important}`;
@@ -20,12 +22,12 @@ const ARGS = ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swif
 
 /** Les vues : le jour (thème imposé), le pilote ou le pied au plancher, la caméra, et quand figer l'image. */
 const VUES = [
-  { nom: "quais", titre: "GT · sur les quais", jour: "2026-12-20", demo: true, secondes: 9 },
-  { nom: "promenade", titre: "GT · sur la promenade", jour: "2026-12-27", demo: true, secondes: 16 },
-  { nom: "saut", titre: "GT · saut au-dessus de l'eau", jour: "2026-12-27", demo: true, saut: true },
-  { nom: "conteneurs", titre: "GT · entre les conteneurs", jour: "2027-01-05", demo: true, secondes: 24 },
-  { nom: "large", titre: "vue large, le phare", jour: "2026-12-20", demo: true, secondes: 13, camera: "loin" },
-  { nom: "chute", titre: "GT · route bordée de mer", jour: "2027-01-05", chute: true, camera: "loin" },
+  { nom: "quais", titre: "GT · sur le pont", jour: "2026-12-20", demo: true, secondes: 9 },
+  { nom: "promenade", titre: "GT · le long du lagon", jour: "2026-12-27", demo: true, secondes: 16 },
+  { nom: "saut", titre: "GT · saut d'un îlot à l'autre", jour: "2026-12-27", demo: true, saut: true },
+  { nom: "conteneurs", titre: "GT · entre les îlots", jour: "2027-01-05", demo: true, secondes: 24 },
+  { nom: "large", titre: "vue large, l'archipel", jour: "2026-12-20", demo: true, secondes: 13, camera: "loin" },
+  { nom: "chute", titre: "GT · la route et la mer", jour: "2027-01-05", chute: true, camera: "loin" },
 ];
 
 async function vue(navigateur, v) {
@@ -64,7 +66,22 @@ async function planche(navigateur) {
   await page.close();
 }
 
+/** La planche avant / après : six lignes, à gauche le Port-Plage (`AVANT`), à droite le Lagon ; les mêmes jours et les mêmes caméras. */
+async function avantApres(navigateur) {
+  const avant = process.env.AVANT;
+  const page = await navigateur.newPage({ viewport: { width: 1600, height: 2400 } });
+  const lire = (f) => `data:image/jpeg;base64,${readFileSync(f).toString("base64")}`;
+  const fig = (img, texte) => `<figure style="margin:0;position:relative"><img src="${img}" style="width:796px;display:block"><figcaption style="position:absolute;left:10px;top:8px;text-shadow:0 1px 3px #000">${texte}</figcaption></figure>`;
+  const cases = VUES.map((v) => fig(lire(join(avant, `avant-${v.nom}.jpg`)), `Avant — ${v.nom}`) + fig(lire(join(OUT, `${PREFIXE}-${v.nom}.jpg`)), `Après — ${v.titre}`));
+  await page.setContent(`<body style="margin:0;display:grid;grid-template-columns:1fr 1fr;gap:8px;background:#111;font:600 22px sans-serif;color:#fff">${cases.join("")}</body>`);
+  await page.waitForFunction(() => [...document.images].every((i) => i.complete));
+  writeFileSync(join(OUT, `${PREFIXE}-avant-apres.jpg`), await page.screenshot({ type: "jpeg", quality: 78, fullPage: true }));
+  console.log("planche avant / après écrite");
+  await page.close();
+}
+
 const navigateur = await chromium.launch({ args: ARGS });
 if (!process.env.PLANCHE) for (const v of VUES) if (!process.env.SEULE || process.env.SEULE === v.nom) await vue(navigateur, v);
 if (!process.env.SEULE) await planche(navigateur);
+if (process.env.AVANT) await avantApres(navigateur);
 await navigateur.close();

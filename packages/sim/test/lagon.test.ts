@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { FIGURES_PORT } from "../src/figuresPort";
+import { FIGURES_LAGON } from "../src/figuresLagon";
 import { runFictional, styleFor } from "../src/fictional";
 import {
   FIGURES,
@@ -23,31 +23,31 @@ import {
   themeOfVersion,
 } from "../src/index";
 
-// Lot TT2 : le thème Port-Plage, hors de la rotation du jour tant que Nathan ne l'a pas validé. La mer est le vide (aucune physique nouvelle) ; le sable est le revêtement d'avant ;
-// ses figures sont propres au thème (`only: ["port"]`) et le pilote les finit toutes. Fiche : docs/track/theme-port-plage-lot-tt2.md.
+// Lot TT2 : le thème Lagon, hors de la rotation du jour tant que Nathan ne l'a pas validé. La mer est le vide (aucune physique nouvelle) ; le sable est le revêtement d'avant ;
+// ses figures sont propres au thème (`only: ["lagon"]`) et le pilote les finit toutes. Fiche : docs/track/theme-lagon-lot-tt2.md.
 
 const JOUR = daysFromCivil(2026, 12, 19);
 
-describe("lot TT2 : le Port-Plage reste hors de la rotation", () => {
+describe("lot TT2 : le Lagon reste hors de la rotation", () => {
   it("le sac du jour et le Salon ne le tirent jamais ; le planning ne l'accepte pas ; un essai par l'adresse le trouve", () => {
-    expect(THEME_NAMES).not.toContain("port");
-    expect(THEMES_HORS_ROTATION).toContain("port");
-    expect(TOUS_LES_THEMES).toContain("port");
-    for (let d = JOUR - 400; d < JOUR + 800; d++) expect(themeForDay(d).name).not.toBe("port");
-    for (let s = 2_900_000; s < 2_904_000; s++) expect(salonTheme(s)).not.toBe("port");
-    expect(themeByName("port")?.name).toBe("port");
-    expect(themeDeRotation("port")).toBeNull();
-    // Le Salon d'essai (`?theme=port`, hors production) : la session garde sa graine, le thème est imposé, l'identifiant le dit (jamais celui de la session).
-    const essai = salonCircuit(2_946_000, "port");
-    expect(essai.theme).toBe("port");
-    expect(essai.palette).toBe("port");
+    expect(THEME_NAMES).not.toContain("lagon");
+    expect(THEMES_HORS_ROTATION).toContain("lagon");
+    expect(TOUS_LES_THEMES).toContain("lagon");
+    for (let d = JOUR - 400; d < JOUR + 800; d++) expect(themeForDay(d).name).not.toBe("lagon");
+    for (let s = 2_900_000; s < 2_904_000; s++) expect(salonTheme(s)).not.toBe("lagon");
+    expect(themeByName("lagon")?.name).toBe("lagon");
+    expect(themeDeRotation("lagon")).toBeNull();
+    // Le Salon d'essai (`?theme=lagon`, hors production) : la session garde sa graine, le thème est imposé, l'identifiant le dit (jamais celui de la session).
+    const essai = salonCircuit(2_946_000, "lagon");
+    expect(essai.theme).toBe("lagon");
+    expect(essai.palette).toBe("lagon");
     expect(essai.fallback).toBe(false);
-    expect(essai.id).toBe(`salon-2946000-g${GENERATOR_VERSION}-port`);
+    expect(essai.id).toBe(`salon-2946000-g${GENERATOR_VERSION}-lagon`);
   });
 
   it("la mer est le vide : des bas-côtés de vide, le sable des revêtements d'avant, aucun bloc nouveau, sa signature est un saut", () => {
-    const t = THEMES.port;
-    expect(t.palette).toBe("port");
+    const t = THEMES.lagon;
+    expect(t.palette).toBe("lagon");
     expect(t.shoulder.kind).toBe("void");
     expect(t.zones?.surfaces.map(([s]) => s)).toEqual(["sand"]);
     expect(t.cuveChance).toBe(0);
@@ -57,27 +57,27 @@ describe("lot TT2 : le Port-Plage reste hors de la rotation", () => {
   });
 
   it("ses figures propres ne sortent que chez lui, et il garde les quatre de la demande", () => {
-    expect(FIGURES_PORT.map((f) => f.name)).toEqual(["saut-de-quai", "chicane-conteneurs", "virages-promenade", "sous-la-grue"]);
-    for (const f of FIGURES_PORT) {
-      expect(f.only).toEqual(["port"]);
+    expect(FIGURES_LAGON.map((f) => f.name)).toEqual(["saut-d-ilot", "jetee-etroite", "virages-pont", "sous-l-arche"]);
+    for (const f of FIGURES_LAGON) {
+      expect(f.only).toEqual(["lagon"]);
       expect(f.since).toBe(24);
       for (const nom of THEME_NAMES) {
         const th = themeOfVersion(THEMES[nom], GENERATOR_VERSION);
         expect(th.figures.aussi ?? [], `${nom} : ${f.name}`).not.toContain(f.name);
       }
     }
-    expect(FIGURES.filter((f) => f.only?.includes("port")).map((f) => f.name)).toEqual(expect.arrayContaining(["saut-de-quai", "chicane-conteneurs", "virages-promenade", "sous-la-grue"]));
+    expect(FIGURES.filter((f) => f.only?.includes("lagon")).map((f) => f.name)).toEqual(expect.arrayContaining(["saut-d-ilot", "jetee-etroite", "virages-pont", "sous-l-arche"]));
   });
 });
 
-describe("lot TT2 : les pilotes finissent chaque figure du Port-Plage", () => {
+describe("lot TT2 : les pilotes finissent chaque figure du Lagon", () => {
   // Le pilote de l'auteur, et les pilotes fictifs du Salon et des classements de démonstration (plus brouillés) : chaque variante, deux sens, trois largeurs.
-  for (const f of FIGURES_PORT) {
+  for (const f of FIGURES_LAGON) {
     it(f.name, { timeout: 60_000 }, () => {
       for (let v = 0; v < f.variants; v++) {
         for (const left of [true, false]) {
           for (const w of ["e", "n", "l"] as const) {
-            const body = buildFigure(f, left, w, v, "port");
+            const body = buildFigure(f, left, w, v, "lagon");
             if (!body) continue;
             const spec = [`S/${w}@start`, "S", "S", "S", "S", "S", ...(body[0] === "S" ? body.slice(1) : body), "S", "S@finish"].join(" ");
             const track = parseTrack("figure", spec);
@@ -90,34 +90,34 @@ describe("lot TT2 : les pilotes finissent chaque figure du Port-Plage", () => {
   }
 });
 
-describe("lot TT2 : les circuits du Port-Plage (thème imposé)", () => {
+describe("lot TT2 : les circuits du Lagon (thème imposé)", () => {
   const JOURS = 24;
-  const circuits = Array.from({ length: JOURS }, (_, i) => dailyCircuit(JOUR + i, 0, "port"));
+  const circuits = Array.from({ length: JOURS }, (_, i) => dailyCircuit(JOUR + i, 0, "lagon"));
 
   it("aucun circuit de secours, temps du pilote dans la fenêtre, identifiant du thème imposé", { timeout: 120_000 }, () => {
     for (const c of circuits) {
       expect(c.fallback, c.date).toBe(false);
-      expect(c.theme).toBe("port");
-      expect(c.palette).toBe("port");
+      expect(c.theme).toBe("lagon");
+      expect(c.palette).toBe("lagon");
       expect(c.forcedTheme).toBe(true);
-      expect(c.track.id).toContain("port");
+      expect(c.track.id).toContain("lagon");
       expect(c.authorMs).toBeGreaterThanOrEqual(30_000);
       expect(c.authorMs).toBeLessThanOrEqual(40_000);
     }
   });
 
-  it("chaque circuit a son saut de quai, de l'eau au bord (bas-côté de vide ou route sans rebords) et une figure propre du thème pour au moins 30 % d'entre eux", () => {
+  it("chaque circuit a son saut d'îlot, de l'eau au bord (bas-côté de vide ou route sans rebords) et une figure propre du thème pour au moins 30 % d'entre eux", () => {
     let propres = 0;
     const quatre = new Set<string>();
     for (const c of circuits) {
       const noms = c.figures.map((f) => f.name);
-      expect(noms, c.date).toContain("saut-de-quai");
-      if (noms.some((n) => n === "chicane-conteneurs" || n === "virages-promenade" || n === "sous-la-grue")) propres++;
+      expect(noms, c.date).toContain("saut-d-ilot");
+      if (noms.some((n) => n === "jetee-etroite" || n === "virages-pont" || n === "sous-l-arche")) propres++;
       for (const n of noms) quatre.add(n);
     }
     expect(propres / JOURS).toBeGreaterThanOrEqual(0.3);
     // Les quatre figures de la demande sortent toutes sur ces 24 jours.
-    expect([...quatre]).toEqual(expect.arrayContaining(FIGURES_PORT.map((f) => f.name)));
+    expect([...quatre]).toEqual(expect.arrayContaining(FIGURES_LAGON.map((f) => f.name)));
   });
 
   it("deux jours de suite n'ont pas le même circuit", () => {

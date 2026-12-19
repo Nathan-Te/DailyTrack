@@ -1,7 +1,7 @@
 // Lot 44 — la ligne « décor 3D à la demande » (docs/plateforme/budgets.md) : le décor du palier 1, chargé à la demande thème par thème (`src/scene/decor.ts`).
 // Mesuré **comme un navigateur le charge**, sur le jeu construit (`npm run build`) : pour chaque thème, son morceau (`decor/<thème>.ts`) et, de proche en proche,
 // les morceaux qu'il importe statiquement et qui ne sont pas déjà dans le premier chargement (le morceau commun `decor/commun.ts`) ; JS compressé (gzip).
-// `total` = la réunion de tous (le commun compté une fois ; lots TT1 et TT2 : dix, le Volcan et le Port-Plage compris, même hors rotation). `node apps/web/e2e/mesureDecor.mjs` l'affiche ; `perf.spec.ts` l'impose (16 ko au plus).
+// `total` = la réunion de tous (le commun compté une fois ; lots TT1 et TT2 : dix, le Volcan et le Lagon compris, même hors rotation). `node apps/web/e2e/mesureDecor.mjs` l'affiche ; `perf.spec.ts` l'impose (16 ko au plus).
 import { readFileSync, readdirSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -10,7 +10,7 @@ import { gzipSync } from "node:zlib";
 import { mesureTrack } from "../../../scripts/budgets.mjs";
 
 const ICI = dirname(fileURLToPath(import.meta.url));
-export const THEMES_DECOR = ["stade", "rallye", "banquise", "nuit", "campagne", "canyon", "col", "ville", "volcan", "port"];
+export const THEMES_DECOR = ["stade", "rallye", "banquise", "nuit", "campagne", "canyon", "col", "ville", "volcan", "lagon"];
 
 export function mesureDecor(dist = resolve(ICI, "../dist/assets")) {
   const premier = new Set(mesureTrack(dist).fichiers);

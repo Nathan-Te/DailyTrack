@@ -52,7 +52,7 @@ export interface Palette {
   mountain: number;
   mountainTop: number;
   /** Décor au bord de la piste : cactus et rochers, sapins, lampadaires, arbres, pylônes lumineux, drapeaux et haies (Stade). */
-  scenery: "desert" | "pine" | "lamps" | "trees" | "pylons" | "flags" | "canyon" | "alpine" | "city" | "volcan" | "port";
+  scenery: "desert" | "pine" | "lamps" | "trees" | "pylons" | "flags" | "canyon" | "alpine" | "city" | "volcan" | "lagon";
   /**
    * Lumière (lot 21) : hauteur du soleil (0 = à l'horizon, 1 = au zénith : la lumière vient d'en haut, le disque monte) et rebord au bout
    * d'un bas-côté (couleurs alternées : muret, clôture de bois, filet…). `neon` : bordure lumineuse au bord du vide (Nuit).
@@ -189,18 +189,18 @@ export const PALETTE_DEFS: Record<PaletteName, Palette> = {
     zenith: 0x0b0610, disc: 0xff6a30, mountain: 0x0c090e, mountainTop: 0x1e0e14, scenery: "volcan",
     sunHeight: 0.32, fence: [0xffc21a, 0x2b2a2e], neon: [0xfff1dc, 0xffc21a], // bandes « danger » jaune et noir ; bord clair au-dessus de la lave
   },
-  port: {
-    label: PALETTE_LABELS.port,
-    // Port-Plage (lot TT2, hors rotation) : plein soleil, à l'opposé du Volcan — la route **anthracite** (sombre) entre le sable et les quais **clairs** et la mer **turquoise**
-    // en contrebas ; béton blanc à bandes bleu marine pour les rebords, vibreur jaune et noir de bord de quai. Brume claire et lointaine : on voit loin.
-    sky: 0xb8e4f4, fogNear: 200, fogFar: 640,
-    ambient: [0xe8f4ff, 1.0], sun: [0xfff4dc, 2.6],
-    floorA: "#0ab4a0", floorB: "#0b78b8", // la mer
-    road: [0x3b3c42, 0x36373d], dash: 0xf6f3e8, skirt: 0x2a2b30,
+  lagon: {
+    label: PALETTE_LABELS.lagon,
+    // Lagon (lots TT2 et TT2b, hors rotation) : un soleil bas et doré sur la mer — la route **anthracite** (sombre) entre le sable doré et la mer **turquoise** en contrebas ; béton
+    // blanc à bandes bleu marine pour les rebords (les parapets des ponts), vibreur jaune et noir de bord de chaussée. Brume claire et lointaine : on voit loin.
+    sky: 0xcfe9ee, fogNear: 230, fogFar: 760,
+    ambient: [0xe8f4ff, 1.0], sun: [0xffeed0, 2.6],
+    floorA: "#35d0a0", floorB: "#1470c8", // la mer
+    road: [0x4c505c, 0x464a56], dash: 0xf6f3e8, skirt: 0x2a2b30,
     wallA: 0xf3f1ea, wallB: 0x1d3f7a,
     boost: 0xffd22e, boostMark: 0xe39b00, checkpoint: 0x2e7dff, finish: 0xf4f4f4, finishDark: 0x16181f,
-    zenith: 0x1a7ee6, disc: 0xfffbe8, mountain: 0x7fa3b8, mountainTop: 0xb9d4de, scenery: "port",
-    sunHeight: 0.78, fence: [0xf3f1ea, 0x1d3f7a],
+    zenith: 0x1160d0, disc: 0xfff3d0, mountain: 0x4f8f86, mountainTop: 0xb7dcc4, scenery: "lagon",
+    sunHeight: 0.38, fence: [0xf3f1ea, 0x1d3f7a],
   },
 };
 
@@ -227,7 +227,7 @@ export const LOOKS: Record<PaletteName, Look> = {
   canyon: { exposure: 1.04, haze: 1.2, halo: 0, headlights: 0, shadow: 1 }, // soleil rasant, air poussiéreux
   alpin: { exposure: 1.0, haze: 0.7, halo: 0, headlights: 0, shadow: 0.85 }, // air limpide
   ville: { exposure: 0.96, haze: 1.3, halo: 0.2, headlights: 0, shadow: 0.7 }, // voile de ville
-  port: { exposure: 1.0, haze: 0.7, halo: 0.1, headlights: 0, shadow: 1 }, // lot TT2 : plein soleil, air marin limpide, ombres nettes
+  lagon: { exposure: 1.0, haze: 0.7, halo: 0.1, headlights: 0, shadow: 1 }, // lots TT2 et TT2b : soleil bas et doré, air marin limpide, ombres nettes et longues
   volcan: { exposure: 1.08, haze: 0.75, halo: 1, headlights: 0.7, shadow: 0.6 }, // lueur de la lave, air de cendres clair (on voit loin), phares presque pleins
 };
 

@@ -3,7 +3,7 @@
 //   npm run campagne:vignettes -w @cdj/web                       → construit le jeu, le sert, photographie les 40 circuits, écrit `src/campagne/vignettes/<coupe>-<n>.webp`
 //   npm run campagne:vignettes -w @cdj/web -- --circuits 1-1,3-3  → seulement ceux-là
 //   … -- --sans-construire (le `dist` est à jour) · --port 4175 · --qualite 62 (WebP) · --largeur 768
-//   … -- --theme volcan --jours 2026-12-20,2026-12-27   → lot TT1 : la vignette de circuits du jour d'un thème imposé (le Volcan ou le Port-Plage, hors rotation, pour la relecture de sa future
+//   … -- --theme volcan --jours 2026-12-20,2026-12-27   → lot TT1 : la vignette de circuits du jour d'un thème imposé (le Volcan ou le Lagon, hors rotation, pour la relecture de sa future
 //   coupe), écrites dans `docs/lots/img/vignettes-<thème>/<jour>.webp` (jamais dans `src/campagne/vignettes`, qui ne garde que les circuits du registre)
 // **Le même point de vue pour chaque circuit** : la page d'une course de la campagne (`?campagne=<c>-<n>&debug&ouverte`, la GT livrée « course », la qualité 2, sans secousse),
 // la simulation tenue à la main (`__cdj.manual`), l'image prise au départ (le « GO » vient de passer : la voiture sur la ligne, la caméra de poursuite par défaut, le portique devant) ;

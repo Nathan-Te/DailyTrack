@@ -70,10 +70,10 @@ export const CIEL_3: Record<PaletteName, Ciel3> = {
     brume: { densite: 0.0022, epaisseur: 10, soleil: 0xff6a30, force: 0.4 },
     nuages: { couverture: 0.6, clair: 0x8a3050, sombre: 0x120818, vitesse: 0.003 },
   },
-  // Lot TT2 : un air limpide et marin, quelques nuages blancs poussés par le vent du large.
-  port: {
-    brume: { densite: 0.0012, epaisseur: 8, soleil: 0xfff0d0, force: 0.2 },
-    nuages: { couverture: 0.28, clair: 0xffffff, sombre: 0xc9dff2, vitesse: 0.006 },
+  // Lots TT2 et TT2b : un air limpide et marin, doré par le soleil bas ; quelques nuages blancs, à ventre bleuté, poussés par le vent du large (ils donnent du relief au ciel).
+  lagon: {
+    brume: { densite: 0.0011, epaisseur: 8, soleil: 0xffe2b0, force: 0.3 },
+    nuages: { couverture: 0.42, clair: 0xffffff, sombre: 0x9fb8d8, vitesse: 0.006 },
   },
 };
 

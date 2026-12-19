@@ -35,18 +35,18 @@ describe("le bord de route vivant (lot TCG2)", () => {
     for (const k of ["chevron", "bande", "spectateurs", "canon"]) expect(releve[k], k).toBeGreaterThan(0);
   });
 
-  it("au Port-Plage (TT2) : des jets d'eau à la place des canons, des fanions à la place des gradins, des mouettes, et aucun gradin ni canon au bord des sauts", () => {
+  it("au Lagon (TT2 et TT2b) : des jets d'eau à la place des canons, des fanions à la place des gradins, des mouettes, des bouées qui dansent et des gerbes sur les ponts, et aucun gradin ni canon au bord des sauts", () => {
     const total: Record<string, number> = {};
     const releve: Record<string, number> = {};
-    for (const c of circuitsDuTest(["port"], 4)) {
+    for (const c of circuitsDuTest(["lagon"], 4)) {
       const log = new PoseLog();
       const g = geometrieP1(c.track, c.palette, { log, headless: true, pas: [BORD] });
       const n = (g.calques.bord as { n: Record<string, number> }).n;
       for (const [k, v] of Object.entries(n)) total[k] = (total[k] ?? 0) + v;
       for (const p of log.poses) releve[p.kind] = (releve[p.kind] ?? 0) + 1;
     }
-    for (const k of ["jets", "fanions", "mouettes"]) expect(total[k], k).toBeGreaterThan(0);
-    for (const k of ["jet", "fanion"]) expect(releve[k], k).toBeGreaterThan(0);
+    for (const k of ["jets", "fanions", "mouettes", "bouees", "gerbes"]) expect(total[k], k).toBeGreaterThan(0);
+    for (const k of ["jet", "fanion", "bouee"]) expect(releve[k], k).toBeGreaterThan(0);
     expect(total.canons).toBe(0);
     expect(total.geysers).toBe(0);
     expect(releve.canon ?? 0).toBe(0);

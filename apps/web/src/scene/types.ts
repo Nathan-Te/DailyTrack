@@ -12,7 +12,7 @@ import type { Drapeaux } from "./drapeaux";
 import type { Reglages } from "./paliers";
 import type { PoseLog } from "../decorPose";
 import type { Repere } from "./outils";
-import type { Sol, Terrain } from "./decor/commun";
+import type { FormeTerrain, Sol, Teinte, Terrain } from "./decor/commun";
 
 /** O : l'existant réécrit en direction (base et contrôle) ; A, B : les directions ; M : le mélange recommandé. C est un traitement de la lumière et des
  * matières (`directionC.ts`), appliqué à une scène déjà construite. */
@@ -123,11 +123,11 @@ export interface Ambiance {
 /**
  * La forme de l'horizon d'un thème, le trait d'identité le plus visible depuis la piste (le décor proche est souvent loin en contrebas) :
  * pics (existant, Col, Banquise), collines rondes (Campagne), buttes (Rallye), mesas à strates (Canyon), immeubles (Ville), l'anneau des tribunes
- * et ses mâts (Stade), collines noires et ville allumée au loin (Nuit), cônes fumants au cratère rougeoyant (Volcan, lot TT1), grues, piles de conteneurs, bateaux et phare (Port-Plage, lot TT2).
+ * et ses mâts (Stade), collines noires et ville allumée au loin (Nuit), cônes fumants au cratère rougeoyant (Volcan, lot TT1), grues, piles de conteneurs, bateaux et phare (Lagon, lot TT2).
  */
-export type FormeHorizon = "pics" | "collines" | "buttes" | "mesas" | "ville" | "tribunes" | "nuit" | "volcans" | "port";
+export type FormeHorizon = "pics" | "collines" | "buttes" | "mesas" | "ville" | "tribunes" | "nuit" | "volcans" | "lagon";
 
-export const HORIZONS: Record<PaletteName, FormeHorizon> = { stade: "tribunes", desert: "buttes", neige: "pics", nuit: "nuit", campagne: "collines", canyon: "mesas", alpin: "pics", ville: "ville", neon: "nuit", volcan: "volcans", port: "port" };
+export const HORIZONS: Record<PaletteName, FormeHorizon> = { stade: "tribunes", desert: "buttes", neige: "pics", nuit: "nuit", campagne: "collines", canyon: "mesas", alpin: "pics", ville: "ville", neon: "nuit", volcan: "volcans", lagon: "lagon" };
 
 /** Une direction : tout ce qu'elle dessine. `null` pour un élément = celui de l'existant (aucun pour l'instant). */
 export interface Direction {
@@ -214,6 +214,9 @@ export interface DecorTheme {
   recette(c: CalquesDecor, x: Contexte, p: PlaceDecor, rnd: () => number): void;
   remplissage(g: Builder, x: Contexte, p: PlaceDecor, rnd: () => number): void;
   plus?(s: Sol, c: CalquesDecor, x: Contexte, near?: (cx: number, cz: number) => boolean): void;
+  /** Lot TT2b : la forme du sol relevé (le Lagon : une plage étroite qui plonge dans la mer) et la teinte de ses triangles (sable, roche, sable mouillé). */
+  terrain?: FormeTerrain;
+  teinte?: Teinte;
 }
 
 /** Lot 44 : ce que rend le chargement du décor d'un thème : de quoi le construire dans des calques (le sol relevé est rendu, pour les tests). */
@@ -226,6 +229,15 @@ export interface ModuleDecor {
   uvMonde(g: BufferGeometry, pas: number): void;
   /** Lot TCG2 : les strates, le dégradé et les taches du thème sur le matériau du décor (`decor/plein.ts`) ; `sol` : la hauteur du sol lointain. */
   strates?(m: MeshStandardMaterial, palette: PaletteName, sol: number, fond?: readonly Object3D[]): void;
+  /** Lot TT2b : la mer du Lagon — le matériau du sol lointain devient de l'eau (profondeur, écume, scintillements) d'après la forme du rivage ; rend l'animation et le niveau de qualité. */
+  eau?(m: MeshStandardMaterial, terrain: Terrain, track: Track, soleil: Vector3): EauAnimee;
+}
+
+/** Lot TT2b : l'eau en marche, vue du compositeur (`composerP1.ts`) : le temps (s), le niveau de qualité (0 = dégradé et écume seulement), la libération des ressources. */
+export interface EauAnimee {
+  animer(t: number): void;
+  qualite(niveau: 0 | 1 | 2): void;
+  dispose(): void;
 }
 
 export type { V3 };
