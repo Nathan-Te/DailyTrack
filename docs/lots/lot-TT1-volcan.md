@@ -35,7 +35,9 @@ Le premier chargement grossit des tables de palette que le premier écran lit (u
 - **Musique** : aucune piste ajoutée (`musique/` n'est pas une zone de Track) ; la scène `theme:volcan` viendra avec l'entrée dans la rotation.
 - **Sons** : pas d'ambiance continue (règle du lot 56), seulement la lave à la chute ; pas de son de geyser.
 - L'entrée dans la rotation (déplacer `volcan` dans `THEME_NAMES` et la fiche, à partir d'un jour qui suit le dernier jour figé, avec une montée de `GENERATOR_VERSION`) et la coupe de la campagne : lots suivants.
-- Constat hors périmètre : en étendant l'échantillon du test de pose à neuf thèmes, ses dates se décalaient et tombaient sur un panneau de point de passage mal posé d'un circuit du Stade (2026-12-06), défaut d'avant le lot ; l'échantillon d'avant est gardé tel quel.
+
+## Correction d'un défaut d'avant le lot (demandée par Nathan dans la session)
+En étendant l'échantillon du test de pose, ses dates tombaient sur le Stade du 06/12/2026 : le **grand panneau de virage du palier 1** (deux pieds à 2,7 m l'un de l'autre), planté à 16,6 m de l'axe, posait un pied sur le bas-côté d'herbe d'une autre portion du circuit, qui passe dans la cellule voisine (sa bande commence à 17 m). Désormais, quand la cellule voisine porte un autre bloc, le panneau rapproche ses pieds au milieu de la bande libre et **lève sa plaque au-dessus du gabarit de passage** (4,6 m, au-dessus de la plus haute des deux routes) ; ailleurs, rien ne change. Testé : `decorPose.test.ts` (ce circuit, palier 1 et ancienne scène, 0 faute, plaque levée) ; règle : `docs/regles/web/decor-regles-de-pose-lot-37.md`. Aucun résultat de course ne change.
 
 ## Pour les joueurs
-rien
+- [Track] Un panneau de virage planté contre une autre portion du circuit ne pose plus son pied sur le bas-côté de celle-ci : sa plaque passe en hauteur. // A turn sign next to another stretch of track no longer stands on its verge: its board is raised overhead.
