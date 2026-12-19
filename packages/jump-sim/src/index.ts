@@ -38,3 +38,5 @@ export * from "./usable";
 export * from "./lame";
 export * from "./passages";
 export * from "./tutoriel";
+export * from "./vueAnticipee";
+export * from "./vueGeometrie";

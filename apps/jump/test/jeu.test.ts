@@ -437,7 +437,7 @@ describe("caméra", () => {
   });
 
   it("zone morte verticale : un petit saut ne bouge pas l'image, une grande montée oui", () => {
-    const cam = { x: 100, y: -15, ahead: 0 };
+    const cam = { x: 100, y: -15, ahead: 0, zoom: 1 };
     const hop = followCamera(cam, { cx: 100, cy: -14, vx: 0, ground: false }, frame, 1 / 60);
     expect(hop.y).toBe(cam.y);
     let up = cam;
@@ -455,7 +455,7 @@ describe("caméra", () => {
     }
     const land = followCamera(cam, { cx: 100, cy: -15, vx: 0, ground: true }, frame, 1 / 60);
     expect(land.y).toBe(y0); // déjà recentrée au-dessus du sol : rien à rattraper
-    const off = { x: 100, y: y0 + 2, ahead: 0 };
+    const off = { x: 100, y: y0 + 2, ahead: 0, zoom: 1 };
     const step = followCamera(off, { cx: 100, cy: y0 - CAMERA.groundLift, vx: 0, ground: true }, frame, 1 / 60);
     expect(Math.abs(step.y - off.y)).toBeLessThan(0.06); // recalage doux, pas d'à-coup
     let fall = cam;

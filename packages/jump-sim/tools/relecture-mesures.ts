@@ -1,6 +1,7 @@
 import {
   ATTEMPT_FINISHED,
   ATTEMPT_RUNNING,
+  DEFAULT_JUMP_PARAMS,
   INPUT_JUMP,
   INPUT_LEFT,
   PLAYER_HEIGHT,
@@ -19,6 +20,9 @@ import {
   pressBoxes,
   replayAttempt,
   repriseParPhase,
+  placeSurRoute,
+  routeDe,
+  vueRoute,
   sawCenters,
   type AttemptState,
   type JumpReplay,
@@ -26,12 +30,15 @@ import {
 } from "../src";
 import type { NiveauCampagne } from "../src/daily";
 import { sectionClock } from "../src/attempt";
+import { VueGeometrie } from "../src/vueGeometrie";
 import { CAMERA, followCamera, snapCamera, type CameraView, type Frame } from "./relecture-camera";
 
 // Lot JCG8 — **les mesures de la relecture de la campagne** (outil hors CI : `npm run campagne:relire -w @cdj/jump`). Tout se mesure sur le niveau figé, sa preuve (l'auteur) et les parties du joueur fictif ;
 // **rien n'écrit dans la simulation**. La caméra est celle du jeu (`camera.ts`) sur **l'écran le plus serré qu'on joue** : un téléphone en paysage 16:9 (13 tuiles de haut, 23,1 de large).
 
 const T = UNITS_PER_TILE;
+/** Lot JCG11 : la caméra mesurée : « ancienne » (suivi seul, l'« avant » de JCG10), « route » (JCG10 : le trajet de la preuve, campagne), « geometrie » (JCG11 : la grille et la vitesse, niveau du jour). */
+export type ModeCamera = "ancienne" | "route" | "geometrie";
 /** L'écran de référence : téléphone en paysage 16:9 (13 tuiles de haut). */
 export const ECRAN = { halfH: 6.5, halfW: (6.5 * 16) / 9 } as const;
 /** Une marge dans l'image (tuiles) : un point à moins de ça du bord n'est pas vu. */
@@ -58,24 +65,39 @@ export interface Course {
   frame: Frame;
 }
 
-export function parcourir(level: Level, replay: JumpReplay): Course {
+export function parcourir(level: Level, replay: JumpReplay, mode: ModeCamera = "route"): Course {
   const frame: Frame = { width: level.width, height: level.height, halfW: ECRAN.halfW, halfH: ECRAN.halfH };
   const runner = new ReplayRunner(level, replay);
-  const suivre = (s: AttemptState) => ({ cx: (s.player.x + PLAYER_WIDTH / 2) / T, cy: -(s.player.y + PLAYER_HEIGHT / 2) / T, vx: (s.player.vx * TICK_RATE) / T, ground: s.player.ground === 1 });
+  const route = routeDe(level, replay);
+  let place = -1;
+  const geo = new VueGeometrie();
+  /** Lot JCG10 : ce que la caméra vise (le trajet de la preuve sur 1,75 s) : `null` tant qu'il tient dans l'image normale. */
+  const suivre = (s: AttemptState, camX: number) => {
+    const cx = (s.player.x + PLAYER_WIDTH / 2) / T;
+    const cy = -(s.player.y + PLAYER_HEIGHT / 2) / T;
+    let cible = null;
+    if (mode === "geometrie") cible = geo.vue(level, s, DEFAULT_JUMP_PARAMS, cx, cy, frame.halfH, frame.halfW, camX);
+    if (mode === "route") {
+      place = placeSurRoute(route, place, cx, cy) ?? place;
+      if (place >= 0) cible = vueRoute(route, place, cx, cy, frame.halfH, frame.halfW, camX);
+    }
+    return { cx, cy, vx: (s.player.vx * TICK_RATE) / T, ground: s.player.ground === 1, cible };
+  };
   const etats: AttemptState[] = [runner.state];
   const commandes: number[] = [0];
-  const cameras: CameraView[] = [snapCamera(suivre(runner.state), frame)];
+  const cameras: CameraView[] = [snapCamera(suivre(runner.state, runner.state.player.x / T), frame)];
   const bitsParPas = replay.runs.flatMap((r) => Array.from({ length: r.count }, () => r.bits));
   while (runner.step()) {
     etats.push(runner.state);
     commandes.push(bitsParPas[runner.tick - 1] ?? 0);
-    cameras.push(followCamera(cameras[cameras.length - 1]!, suivre(runner.state), frame, 1 / TICK_RATE));
+    const dernier = cameras[cameras.length - 1]!;
+    cameras.push(followCamera(dernier, suivre(runner.state, dernier.x), frame, 1 / TICK_RATE));
   }
   return { etats, commandes, cameras, frame };
 }
 
 /** Le rectangle vu (tuiles, y vers le haut) pour une caméra. */
-const vue = (c: CameraView, frame: Frame) => ({ x0: c.x - frame.halfW, x1: c.x + frame.halfW, y0: c.y - frame.halfH, y1: c.y + frame.halfH });
+const vue = (c: CameraView, frame: Frame) => ({ x0: c.x - frame.halfW * c.zoom, x1: c.x + frame.halfW * c.zoom, y0: c.y - frame.halfH * c.zoom, y1: c.y + frame.halfH * c.zoom });
 
 /** Une boîte (unités, y vers le bas) est-elle **entièrement hors de l'image** (marge comprise) ? */
 function horsEcran(b: Boite, c: CameraView, frame: Frame): boolean {
@@ -104,10 +126,13 @@ export interface SautAveugle {
   atterrit: { col: number; row: number };
   /** « bas » : le point d'arrivée est sous l'image ; « haut » ; « devant » : au-delà du bord droit. */
   ou: "bas" | "haut" | "devant";
+  /** Lot JCG10 : de combien de tuiles l'atterrissage sort de l'image (marge comprise) au décollage, et la hauteur du saut (tuiles, positif = vers le haut) : pour le diagnostic, aucun critère n'en dépend. */
+  manque: number;
+  dy: number;
 }
 
 /** Les phases en l'air de la preuve (hors ressort et champignon : leur arc est subi, pas décidé) dont **l'atterrissage n'est pas à l'écran** au pas du décollage. */
-export function sautsAveugles(level: Level, c: Course): SautAveugle[] {
+export function sautsAveugles(level: Level, c: Course, delai = 0): SautAveugle[] {
   const out: SautAveugle[] = [];
   const n = c.etats.length;
   for (let t = 1; t < n; t++) {
@@ -120,14 +145,15 @@ export function sautsAveugles(level: Level, c: Course): SautAveugle[] {
     if (u >= n || c.etats[u]!.player.ground !== 1) continue;
     if (u - t < 6 || u - t > 180) continue;
     const cible = c.etats[u]!.player;
-    const v = vue(c.cameras[t - 1]!, c.frame);
+    const v = vue(c.cameras[Math.min(t - 1 + delai, u - 1)]!, c.frame);
     const cx = tuiles(cible.x + PLAYER_WIDTH / 2);
     const cy = -tuiles(cible.y + PLAYER_HEIGHT / 2);
     let ou: SautAveugle["ou"] | null = null;
-    if (cy < v.y0 + MARGE_VUE) ou = "bas";
-    else if (cy > v.y1 - MARGE_VUE) ou = "haut";
-    else if (cx > v.x1 - MARGE_VUE) ou = "devant";
-    if (ou) out.push({ pas: t, col: Math.floor(tuiles(avant.x + PLAYER_WIDTH / 2)), atterrit: { col: Math.floor(cx), row: Math.floor(-cy) }, ou });
+    let manque = 0;
+    if (cy < v.y0 + MARGE_VUE) (ou = "bas"), (manque = v.y0 + MARGE_VUE - cy);
+    else if (cy > v.y1 - MARGE_VUE) (ou = "haut"), (manque = cy - (v.y1 - MARGE_VUE));
+    else if (cx > v.x1 - MARGE_VUE) (ou = "devant"), (manque = cx - (v.x1 - MARGE_VUE));
+    if (ou) out.push({ pas: t, col: Math.floor(tuiles(avant.x + PLAYER_WIDTH / 2)), atterrit: { col: Math.floor(cx), row: Math.floor(-cy) }, ou, manque, dy: tuiles(avant.y - cible.y) });
   }
   // Un même décollage peut se répéter sur des pas voisins (coyote, rebond) : on garde le premier de chaque seconde.
   return out.filter((s, i) => i === 0 || s.pas - out[i - 1]!.pas > TICK_RATE);
