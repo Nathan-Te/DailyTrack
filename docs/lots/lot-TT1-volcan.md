@@ -21,6 +21,7 @@ En haut à droite, le saut au-dessus d'une coulée (signature `saut-coulee`). Ou
 - **Pose et bas-côtés** : `decorPose.test.ts` et `terrain.test.ts` ajoutent 8 circuits du Volcan à leurs 8 circuits d'avant (rien ne flotte, rien ne perce la route, panneaux du bord vivant compris).
 - **Contrastes** : `voitureModeles` (les 8 couleurs) et `persoLisibilite` (24 couleurs, finitions, liseré) parcourent les neuf thèmes ; ils ont trouvé un vrai écart (l'orange de Track sur la lave, ΔE 10,4) : la lave est passée à `#e07010` (ΔE > 12). `graphismes`, `post`, `finitionJeu`, `bord` connaissent la palette.
 - **Mesure du décor** : `mesureDecor.mjs` compte le Volcan (`THEMES_DECOR`).
+- **Test corrigé** (`crazygamesAucuneTrace.test.ts`) : son expression des chaînes revenait en arrière à n'en plus finir sur une apostrophe sans pareille d'une longue ligne (le code du générateur, déplacé par le lot dans le morceau `voiture` du zip) : 13 s au lieu de 30 ms, au-delà du délai en CI. Même sens, sans le retour arrière (le caractère quelconque n'accepte plus la barre oblique inverse, que la branche d'échappement prend déjà) ; vérifié sur des chaînes fautives.
 
 ## Budgets — deux relèvements proposés (à valider par Nathan)
 | ligne | `main` | après le lot | plafond proposé |
