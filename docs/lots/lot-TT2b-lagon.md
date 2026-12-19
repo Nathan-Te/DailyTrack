@@ -31,5 +31,8 @@ Le rendu logiciel ne dit rien d'un processeur graphique mobile : regarder la **f
 ## Scénario pour Nathan
 Sur l'aperçu de la PR : `/track/?theme=lagon`, deux circuits, sauter d'un îlot à l'autre, tomber une fois à l'eau ; `?theme=lagon&seed=2027-01-05` pour la vue de la planche ; voir la planche.
 
+## CI
+Premier run (50554206104) : tout vert sauf `e2e/tactile.spec.ts:79` (Pixel 7, « pause, reprise… » : tick attendu > 171, reçu 151 dans les 5 s) — un circuit `spec` du Stade, sans rapport avec le Lagon, passé en local (18,8 s) : lenteur de la machine de CI ; ce README repousse une fois, comme la règle d'arrêt le demande.
+
 ## Limites connues
 Trois vues sur six (pont, saut, îlots) montrent encore beaucoup de sable à l'intérieur des virages : la mer domine surtout sur les ponts et les droites ouvertes. Les vues ne sont pas toutes regardées à l'œil (cinq images vues, le reste par les tests).
