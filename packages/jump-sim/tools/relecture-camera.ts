@@ -7,6 +7,8 @@ export interface CameraView {
   y: number;
   /** Avance horizontale actuelle (lissée), en tuiles. */
   ahead: number;
+  /** Lot JCG10 : l'élargissement de l'image (1 : l'image de l'écran ; 1,5 : une vue une fois et demie plus grande), qui revient à 1 quand plus rien n'est à anticiper. */
+  zoom: number;
 }
 
 export interface Follow {
@@ -16,6 +18,8 @@ export interface Follow {
   /** Vitesse horizontale, en tuiles/s. */
   vx: number;
   ground: boolean;
+  /** Lot JCG10 : ce que vise l'image pour montrer la prochaine surface (`vueAnticipee`), `null`/absent : le suivi habituel. */
+  cible?: { y: number; demi: number; x?: number } | null;
 }
 
 export interface Frame {
@@ -45,6 +49,10 @@ export const CAMERA_DEFAULTS = {
   settleRate: 1.5,
   /** Au sol, l'image se recentre doucement un peu au-dessus du personnage (on voit mieux où l'on va sauter). */
   groundLift: 1.5,
+  /** Lot JCG10 : raideur du glissement vers la prochaine surface (1/s) quand elle sort de l'image : en 1 s l'image a fait 98 % du chemin. */
+  anticipeRate: 8,
+  /** Lot JCG10 : raideur du retour à l'image normale (1/s) : l'image s'élargit vite et se resserre lentement (plus d'à-coups quand deux surfaces se suivent). */
+  zoomRetour: 1.5,
 };
 export type CameraKey = keyof typeof CAMERA_DEFAULTS;
 /** Les réglages en vigueur (modifiés en place par `?debug&tune`, section Caméra). */
@@ -58,15 +66,16 @@ export function clampAxis(min: number, max: number, half: number, center: number
 
 function clampView(view: CameraView, frame: Frame): CameraView {
   return {
-    x: clampAxis(0, frame.width, frame.halfW, view.x),
-    y: clampAxis(-frame.height, 0, frame.halfH, view.y),
+    x: clampAxis(0, frame.width, frame.halfW * view.zoom, view.x),
+    y: clampAxis(-frame.height, 0, frame.halfH * view.zoom, view.y),
     ahead: view.ahead,
+    zoom: view.zoom,
   };
 }
 
 /** Caméra posée d'un coup sur le personnage (départ, « recommencer »). */
 export function snapCamera(p: Follow, frame: Frame): CameraView {
-  return clampView({ x: p.cx, y: p.cy + CAMERA.groundLift, ahead: 0 }, frame);
+  return clampView({ x: p.cx, y: p.cible ? p.cible.y : p.cy + CAMERA.groundLift, ahead: 0, zoom: p.cible ? p.cible.demi / frame.halfH : 1 }, frame);
 }
 
 const ease = (rate: number, dt: number) => 1 - Math.exp(-rate * dt);
@@ -75,13 +84,16 @@ const ease = (rate: number, dt: number) => 1 - Math.exp(-rate * dt);
 export function followCamera(view: CameraView, p: Follow, frame: Frame, dt: number): CameraView {
   const wanted = Math.max(-1, Math.min(1, p.vx / CAMERA.runSpeed)) * CAMERA.lookAhead;
   const ahead = view.ahead + (wanted - view.ahead) * ease(CAMERA.aheadRate, dt);
-  const x = view.x + (p.cx + ahead - view.x) * ease(CAMERA.followRate, dt);
+  const x = view.x + ((p.cible?.x ?? p.cx + ahead) - view.x) * ease(CAMERA.followRate, dt);
   let targetY = view.y;
   let rate = CAMERA.verticalRate;
-  if (p.cy > view.y + CAMERA.deadZone) targetY = p.cy - CAMERA.deadZone;
+  const zoomVoulu = p.cible ? p.cible.demi / frame.halfH : 1;
+  const zoom = view.zoom + (zoomVoulu - view.zoom) * ease(zoomVoulu > view.zoom ? CAMERA.anticipeRate : CAMERA.zoomRetour, dt);
+  if (p.cible && Math.abs(p.cy - view.y) < frame.halfH * view.zoom - 1) (targetY = p.cible.y), (rate = CAMERA.anticipeRate);
+  else if (p.cy > view.y + CAMERA.deadZone) targetY = p.cy - CAMERA.deadZone;
   else if (p.cy < view.y - CAMERA.deadZone) targetY = p.cy + CAMERA.deadZone;
   else if (p.ground) rate = CAMERA.settleRate, targetY = p.cy + CAMERA.groundLift;
   const y = view.y + (targetY - view.y) * ease(rate, dt);
-  return clampView({ x, y, ahead }, frame);
+  return clampView({ x, y, ahead, zoom }, frame);
 }
 
