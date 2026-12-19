@@ -51,11 +51,11 @@ export const POST_3: Record<PaletteName, Omit<Theme3, "brume" | "nuages" | "part
     halo: { force: 0.65, seuil: 0.9, rayon: 0.6 },
     environnement: 0.3,
   },
-  // Lot TT1 : ombres un peu froides (la roche reste noire, pas brune), lumières chaudes. Le halo reste au seuil haut du jour (la passe du halo est réservée à
-  // la Nuit et au Néon : son coût n'est pas mesuré ici) ; la lave brille par elle-même (sol et décor lumineux).
+  // Lot TT1 : ombres un peu froides (la roche reste noire, pas brune), lumières chaudes. Lot TT1b : la lave est le spectacle — le halo est allumé (seuil bas : seules la lave et les braises le dépassent, la route et la roche non), les ombres tirent
+  // vers le violet, les lumières vers l'orange. Sans la chaîne (niveaux de qualité bas, téléphones), la lave reste vive par sa couleur seule.
   volcan: {
-    etalonnage: { contraste: 1.1, saturation: 1.08, ombres: [-0.005, -0.005, 0.02], lumieres: [0.035, 0.012, -0.015] },
-    halo: { force: 0.16, seuil: 2.2, rayon: 0.45 },
+    etalonnage: { contraste: 1.14, saturation: 1.1, ombres: [0.008, -0.01, 0.035], lumieres: [0.04, 0.012, -0.02] },
+    halo: { force: 0.55, seuil: 1.05, rayon: 0.6 },
     environnement: 0.35,
   },
 };

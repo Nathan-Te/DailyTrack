@@ -42,6 +42,32 @@ export const PETITS: Record<PaletteName, readonly [number, number]> = {
 const f = (n: number) => n.toFixed(3);
 
 /**
+ * Lot TT1b — **les fissures du Volcan** : sur les faces à plat du décor (le talus, le dessus des roches), un réseau de fissures (les arêtes d'un pavage de Voronoï, des
+ * cellules de 4,5 m, en coordonnées monde) dont la lave est émissive, par plaques (il y en a plus ou moins selon l'endroit) ; l'émission dépasse 1 : le halo l'attrape.
+ */
+const FISSURES_FONCTION = /* glsl */ `
+vec2 hFiss(vec2 p) { return fract(sin(vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3)))) * 43758.5453); }`;
+const FISSURES = /* glsl */ `
+  {
+    vec2 gF = vStr.xz * 0.16;
+    vec2 iF = floor(gF);
+    vec2 fF = fract(gF);
+    float d1 = 8.0;
+    float d2 = 8.0;
+    for (int j = -1; j <= 1; j++) for (int i = 0; i < 3; i++) {
+      vec2 bF = vec2(float(i) - 1.0, float(j));
+      vec2 rF = bF + hFiss(iF + bF) - fF;
+      float dF = dot(rF, rF);
+      if (dF < d1) { d2 = d1; d1 = dF; } else if (dF < d2) d2 = dF;
+    }
+    float eF = sqrt(d2) - sqrt(d1);
+    float fis = 1.0 - smoothstep(0.0, 0.055 + fwidth(eF) * 1.5, eF);
+    float zone = smoothstep(0.4, 0.75, sin(vStr.x * 0.021 + sin(vStr.z * 0.017) * 2.0) * sin(vStr.z * 0.019 + 1.0) * 0.5 + 0.5);
+    float plat = smoothstep(0.6, 0.9, abs(normalize(cross(dFdx(vStr), dFdy(vStr))).y));
+    totalEmissiveRadiance += mix(vec3(1.0, 0.24, 0.03), vec3(1.0, 0.62, 0.12), pow(fis, 4.0)) * fis * zone * plat * 1.7;
+  }`;
+
+/**
  * Le matériau du décor prend les strates de son thème (`sol` : la hauteur du sol lointain, d'où part le dégradé) ; les silhouettes de l'horizon (`fond`,
  * des aplats sans lumière, ce que la caméra de poursuite voit le plus au-dessus des rebords) les prennent aussi, cinq fois plus larges et plus douces (pas
  * de moirage à 300 m). Un programme de plus par matériau, aucune texture ; rien de plus au premier chargement (ce code vient avec le décor).
@@ -53,12 +79,13 @@ export function strates(m: MeshStandardMaterial, palette: PaletteName, sol: numb
 
 function strate(m: Material & { color: unknown }, palette: PaletteName, sol: number, echelle: number, force: number): void {
   const [pas, couche, lisere, degrade, tache, onde] = STRATES[palette];
+  const fissures = palette === "volcan" && echelle === 1; // lot TT1b : la roche plate du Volcan est lézardée de fissures de lave (le décor seulement, pas l'horizon)
   const k = (v: number) => f(v * force);
   const avant = m.onBeforeCompile;
   m.onBeforeCompile = (s, r) => {
     avant.call(m, s, r);
     s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vStr;").replace("#include <begin_vertex>", `#include <begin_vertex>\nvStr = position / ${f(echelle)};`);
-    s.fragmentShader = s.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vStr;").replace(
+    s.fragmentShader = s.fragmentShader.replace("#include <common>", `#include <common>\nvarying vec3 vStr;${fissures ? FISSURES_FONCTION : ""}`).replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>${fissures ? FISSURES : ""}`).replace(
       "#include <color_fragment>",
       /* glsl */ `#include <color_fragment>
       {

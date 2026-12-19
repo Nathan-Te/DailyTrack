@@ -127,6 +127,43 @@ export function ciel(a: Ambiance, rnd: () => number, nuit: boolean, direction?: 
 }
 
 /**
+ * Lot TT1b : un volcan, ou un cône de basalte sans `lum` — trois étages dont la pente se casse (large à la base, plus raide en haut), chacun décalé et tordu au
+ * hasard : des flancs irréguliers, pas un tronc de cône. Au sommet, un cratère aux bords sombres où la lave rougeoie (`lum`) ; `coulee` : une coulée de lave
+ * qui descend du cratère sur le flanc tourné vers l'angle `a` (le repère du sol : `a` regarde vers la piste). Rend le sommet : [x, y, z, rayon du cratère].
+ */
+export function volcanBati(g: Builder, lum: Builder | undefined, x: number, y0: number, z: number, r: number, h: number, rnd: () => number, corps: number, tip: number, a: number, coulee = true): [number, number, number, number] {
+  let [cx, cy, cz, cr] = [x, y0, z, r];
+  [[0.45, 0.55], [0.33, 0.5], [0.22, 0.62]].forEach(([part, rayon], k) => {
+    const rk = cr * rayon!;
+    g.prism(cx, cy, cz, cr, rk, h * part!, 7 + k, shade(corps, 1 - k * 0.07), k === 2 ? shade(tip, 0.9) : tip, rnd() * 3);
+    cy += h * part!;
+    cx += (rnd() - 0.5) * cr * 0.3;
+    cz += (rnd() - 0.5) * cr * 0.3;
+    cr = rk;
+  });
+  if (lum) {
+    lum.prism(cx, cy - 0.1, cz, cr * 0.78, cr * 0.7, 0.8, 9, 0xff5a14, 0xffc050);
+    if (coulee) {
+      // La coulée : quatre tronçons qui s'écartent en descendant, la teinte passe du jaune à l'orange sombre.
+      const [fx, fz] = [Math.sin(a), Math.cos(a)];
+      const [lx, lz] = [fz, -fx];
+      let [px, py, pz, larg, vx] = [cx + fx * cr * 0.7, cy - 0.2, cz + fz * cr * 0.7, cr * 0.09, 0];
+      for (let k = 0; k < 4; k++) {
+        const t = (k + 1) / 4;
+        const qx = x + fx * r * (0.52 - 0.45 * t) * 1.9 + lx * (vx += (rnd() - 0.5) * cr * 0.5);
+        const qz = z + fz * r * (0.52 - 0.45 * t) * 1.9 + lz * vx;
+        const qy = y0 + (cy - y0) * (1 - t * 0.78);
+        const l2 = larg * (1 + 0.7 * t);
+        const c = k < 2 ? 0xff9a2a : 0xff5a14;
+        lum.quad([px - lx * larg, py, pz - lz * larg], [px + lx * larg, py, pz + lz * larg], [qx + lx * l2, qy, qz + lz * l2], [qx - lx * l2, qy, qz - lz * l2], c);
+        [px, py, pz, larg] = [qx, qy, qz, l2];
+      }
+    }
+  }
+  return [cx, cy, cz, cr];
+}
+
+/**
  * Silhouettes lointaines en trois couches (comme `buildMountains`, lot 23) : une lointaine pâle, un anneau, des reliefs proches (qualité 2), fondus
  * vers l'horizon ; `plates` (A) : un aplat par pièce. La forme de chaque pièce suit l'horizon du thème (`FormeHorizon`).
  */
@@ -185,17 +222,15 @@ export function silhouettes(a: Ambiance, rnd: () => number): Group {
         continue;
       }
       if (forme === "volcans") {
-        // Lot TT1 : un cône tronqué (un sur trois, les plus proches, est un vrai volcan : cratère rougeoyant et panache de cendres), les autres des crêtes
-        // de basalte basses.
-        if (i % 3 === 0 && lum) {
-          const hv = h * 0.9;
-          const haut = w * 0.16;
-          g.prism(x, -10, z, w * 0.9, haut, hv, 8, corps, tip, rnd() * 3);
-          lum.prism(x, -10 + hv - 0.5, z, haut * 0.95, haut * 0.7, 1.2, 8, 0xff6a1a, 0xffb347);
-          // Le panache : une colonne de cendres qui s'évase à peine en montant, fondue vers le ciel.
-          const fumee = mix(0x3a2a2a, horizon, 0.5);
-          g.prism(x, -10 + hv + 0.5, z, haut * 0.55, haut * 1.1, h * 0.55, 7, fumee, mix(fumee, horizon, 0.7), rnd() * 3);
-        } else g.prism(x, -10, z, w * 0.9, w * 0.3, h * 0.35, 6, corps, tip, rnd() * 3);
+        // Lot TT1b : de vraies silhouettes de basalte noir (`volcanBati`) ; un sur trois, les plus proches, est un vrai volcan : cratère qui rougeoie, coulée de lave
+        // sur le flanc tourné vers la piste, et son panache de fumée qui monte et s'étale (des bouffées au palier 3 : `bordJeu.ts`).
+        const vrai = i % 3 === 0 && lum;
+        const [c0, c1] = [mix(a.silhouettes.corps, horizon, fadeTo * 0.3), mix(a.silhouettes.sommet, horizon, fadeTo * 0.3)]; // presque noirs : ils se détachent de la lueur de l'horizon
+        const [tx, ty, tz, tr] = volcanBati(g, vrai ? lum : undefined, x, -10, z, w * 0.9, h * (vrai ? 0.95 : 0.4), rnd, shade(c0, v), c1, Math.atan2(-x, -z));
+        if (vrai) {
+          // Le panache : des bouffées qui montent du sommet (palier 3 : `bordJeu.ts`) — ici seulement leur départ.
+          (group.userData.volcans ??= []).push([tx, ty + 0.5, tz, tr]); // les bouffées du palier 3 partent de là
+        }
         continue;
       }
       if (forme === "mesas") {
@@ -220,7 +255,9 @@ export function silhouettes(a: Ambiance, rnd: () => number): Group {
   hills.userData.level = 2;
   group.add(hills);
   if (fenetres && fenetres.pos.length) {
-    const f = new Mesh(fenetres.geometry(), new MeshBasicMaterial({ vertexColors: true, fog: false, side: DoubleSide }));
+    const lueur = new MeshBasicMaterial({ vertexColors: true, fog: false, side: DoubleSide });
+    if (forme === "volcans") lueur.color.setScalar(1.5); // lot TT1b : les cratères et les coulées brillent plus que leur couleur (le halo les attrape)
+    const f = new Mesh(fenetres.geometry(), lueur);
     f.renderOrder = -1;
     f.userData.heavy = true;
     group.add(f);

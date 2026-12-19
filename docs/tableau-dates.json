@@ -149,6 +149,7 @@
     "docs/lots/lot-TCG4b-fantomes-medailles.md": "2026-12-10",
     "docs/lots/lot-TCG5-menu-garage.md": "2026-12-11",
     "docs/lots/lot-TT1-volcan.md": "2026-12-19",
+    "docs/lots/lot-TT1b-volcan-contraste.md": "2026-12-19",
     "docs/lots/lot-V2-track-variete-des-circuits.md": "2026-10-29",
     "docs/pilepoil/lots/lot-PA2-pile-poil.md": "2026-11-22",
     "docs/pinball/lots/lot-PB0-creation.md": "2026-11-14",
@@ -333,7 +334,7 @@
     "docs/plateforme/passation.md": {"empreinte":"01bfc2fde8a4","jour":"2026-12-19"},
     "docs/rush/passation.md": {"empreinte":"817af8b16644","jour":"2026-11-20"},
     "docs/tower/passation.md": {"empreinte":"4b7a8f30f3fe","jour":"2026-12-14"},
-    "docs/track/passation.md": {"empreinte":"a5b72666fb5a","jour":"2026-12-19"},
+    "docs/track/passation.md": {"empreinte":"c083934d816a","jour":"2026-12-19"},
     "docs/vertige/passation.md": {"empreinte":"5d1799a29bbb","jour":"2026-11-20"}
   }
 }

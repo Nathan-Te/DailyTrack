@@ -43,6 +43,10 @@ describe("lot 47 : FXAA seul — ni occlusion GTAO ni SMAA", () => {
       expect(POST_3[nuit].halo.force, nuit).toBeGreaterThan(0.5);
       expect(POST_3[nuit].halo.seuil, nuit).toBeLessThan(1);
     }
+    // Lot TT1b : le Volcan allume le halo pour la lave (la lave du sol et du décor dépasse le seuil, la peinture claire au soleil bas non : seuil entre 1 et celui de la Nuit).
+    expect(POST_3.volcan.halo.force).toBeGreaterThan(0.4);
+    expect(POST_3.volcan.halo.seuil).toBeGreaterThanOrEqual(1);
+    expect(POST_3.volcan.halo.seuil).toBeLessThan(SEUIL_HALO_NUIT);
     // Le jour : le seuil du halo (lumière linéaire) est au-dessus de la peinture claire éclairée (≈ 1,65 au plus mesuré, voiture claire comprise : README du lot 47).
     for (const jour of ["stade", "desert", "neige", "campagne", "canyon", "alpin", "ville"] as const) {
       expect(POST_3[jour].halo.seuil, jour).toBeGreaterThanOrEqual(2);
@@ -192,8 +196,8 @@ describe("lot 50 : une seule passe de fin, pas de halo le jour, jamais deux mult
     const fin = /const FIN = \/\* glsl \*\/ `([\s\S]*?)`;/.exec(post)![1]!;
     for (const morceau of ["toneMapping(c)", "linearToOutputTexel", "#ifdef ETALONNAGE", "#ifdef FXAA", "#ifdef HALO"]) expect(fin, morceau).toContain(morceau);
   });
-  it("le halo seulement la Nuit et au Néon : le jour il ne touchait que le disque du soleil", () => {
-    for (const p of Object.keys(POST_3) as PaletteName[]) expect(avecHalo(POST_3[p]), p).toBe(p === "nuit" || p === "neon");
+  it("le halo seulement la Nuit, au Néon et au Volcan (la lave : lot TT1b) : le jour il ne touchait que le disque du soleil", () => {
+    for (const p of Object.keys(POST_3) as PaletteName[]) expect(avecHalo(POST_3[p]), p).toBe(p === "nuit" || p === "neon" || p === "volcan");
     expect(SEUIL_HALO_NUIT).toBeLessThan(2);
   });
   it("le flou du halo est celui d'UnrealBloomPass (gaussienne normalisée, prises voisines fusionnées)", () => {

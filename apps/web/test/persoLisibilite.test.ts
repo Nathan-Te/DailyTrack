@@ -1,8 +1,11 @@
 import { COULEURS_PIECES, PIECES, THEMES, TOUS_LES_THEMES } from "@cdj/sim";
 import { describe, expect, it } from "vitest";
 import { ROUGE_PISTE, paletteP1, vibreursP1 } from "../src/scene/palier1";
+import { THEMES_C } from "../src/scene/lumiere";
+import { PISTE_A } from "../src/scene/piste";
 import { PALETTE_DEFS } from "../src/trackMesh";
 import { PALETTE, ecartCouleurs, luminance } from "../src/voiture/livree";
+import { FLAMMES, FUMEES, NEONS } from "../src/voiture/piecesAspect";
 import { FINITIONS, LISERE, PEINTURES, PEINTURES_A_LISERE, lisereDe } from "../src/voiture/persoDonnees";
 
 // Lot TCG11c — la règle de lisibilité : une voiture se distingue toujours de la piste. Une peinture qui n'y suffit pas seule porte un liseré clair ; ce test refait le calcul, sur chaque couleur et chaque
@@ -42,3 +45,32 @@ describe("lisibilité des peintures (TCG11c)", () => {
       }
   });
 });
+
+// Lot TT1b — le Volcan à trois valeurs : le basalte noir (talus, rebords, roche), la route anthracite et la lave. La règle `ecartCouleurs` est refaite **sur le Volcan seul** :
+// chaque peinture du catalogue (les 8 d'avant et les 16 de TCG11c) se détache de ses éléments de piste, ou porte le liseré prévu ; les néons, les flammes et les fumées
+// (TCG11d) ressortent sur le basalte et sur la route.
+describe("lisibilité au Volcan (TT1b)", () => {
+  const volcan = elementsDe("volcan");
+  const basalte = [THEMES_C.volcan.talus!, PISTE_A.volcan.rebord[0], 0x15141a /* roche noire du décor */, 0x222126 /* basalte du décor */];
+  const route = PISTE_A.volcan.route;
+
+  it("les peintures qui se fondent au Volcan portent le liseré, les autres se détachent seules (les huit d'avant n'ont pas changé)", () => {
+    for (const [id, hex] of Object.entries(PEINTURES)) {
+      const seule = luminance(hex) >= 0.08 && volcan.every((e) => ecartCouleurs(hex, e) > 12);
+      expect(seule || PEINTURES_A_LISERE.has(id), `${id} se fond au Volcan sans liseré`).toBe(true);
+    }
+    for (const c of PALETTE) for (const e of volcan) expect(ecartCouleurs(c.hex, e), `${c.nom} / ${e.toString(16)}`).toBeGreaterThan(12);
+  });
+
+  it("la route est plus claire que le basalte, et la lave se distingue de la route", () => {
+    for (const r of route) for (const b of basalte) expect(luminance(r), `${r.toString(16)} / ${b.toString(16)}`).toBeGreaterThan(luminance(b) * 3);
+    for (const r of route) expect(ecartCouleurs(r, Number.parseInt(THEMES_C.volcan.sol[0].slice(1), 16))).toBeGreaterThan(30);
+  });
+
+  it("les néons, les flammes et les fumées colorées ressortent sur le basalte et sur la route (ΔE 2000 > 20)", () => {
+    const flammes = Object.entries(FLAMMES).flatMap(([id, f]) => (f ? [[id, f.bord] as const] : []));
+    for (const [id, c] of [...Object.entries(NEONS), ...flammes, ...Object.entries(FUMEES)])
+      for (const fond of [...basalte, ...route]) expect(ecartCouleurs(c, fond), `${id} / ${fond.toString(16)}`).toBeGreaterThan(20);
+  });
+});
+

@@ -388,6 +388,43 @@ void main() {
       pts.frustumCulled = false;
       maillages.push(pts);
     }
+    // Lot TT1b — les panaches des volcans de l'horizon (`silhouettes`, `ciel.ts`) : des bouffées de fumée qui montent du cratère, s'étalent et se fondent, très
+    // lentement (36 s pour un tour), rougies par la lave en bas, grises en haut. Un nuage de points rond et doux, fils de l'horizon (il suit la caméra avec lui).
+    scene.traverse((o) => {
+      const v = o.userData.volcans as [number, number, number, number][] | undefined;
+      if (!v) return;
+      const [pos, gr, rnd] = [[] as number[], [] as number[], seeded(`${x.track.id}:panaches`)];
+      for (const [vx, vy, vz, vr] of v)
+        for (let i = 0; i < 36; i++) {
+          pos.push(vx, vy, vz);
+          gr.push(i / 36, rnd(), rnd(), vr);
+        }
+      const g = new BufferGeometry();
+      g.setAttribute("position", new Float32BufferAttribute(pos, 3));
+      g.setAttribute("aGr", new Float32BufferAttribute(gr, 4));
+      const m = new ShaderMaterial({
+        uniforms: u,
+        transparent: true,
+        depthWrite: false,
+        vertexShader: /* glsl */ `uniform float uTemps; uniform float uEchelle; attribute vec4 aGr; varying vec4 vC;
+void main() {
+  float age = fract(uTemps / 36.0 + aGr.x);
+  float r = aGr.w;
+  vec3 p = position + vec3((aGr.y - 0.5) * r * (0.6 + 3.2 * age) + r * 5.0 * age * age, r * 16.0 * age, (aGr.z - 0.5) * r * (0.6 + 3.2 * age));
+  vec4 mv = modelViewMatrix * vec4(p, 1.0);
+  gl_Position = projectionMatrix * mv;
+  gl_PointSize = clamp(uEchelle * r * (2.0 + 6.0 * age) / max(-mv.z, 1.0), 1.0, 96.0);
+  vC = vec4(mix(vec3(0.95, 0.32, 0.1), vec3(0.2, 0.12, 0.16), smoothstep(0.0, 0.3, age)) + 0.12 * age, smoothstep(0.0, 0.08, age) * (1.0 - age) * 0.6);
+}`,
+        fragmentShader: /* glsl */ `varying vec4 vC; void main() { float r = length(gl_PointCoord - 0.5); if (r > 0.5) discard; gl_FragColor = vec4(vC.rgb, vC.a * smoothstep(0.5, 0.05, r)); }`,
+      });
+      const panache = new Points(g, m);
+      panache.frustumCulled = false;
+      panache.renderOrder = -1;
+      panache.userData.vie = "panaches";
+      o.add(panache);
+      maillages.push(panache);
+    });
     let auSol = true;
     let tirs = 0;
     return {
