@@ -154,6 +154,7 @@ const TEXTES_THEMES: Record<ThemeName, string> = {
   canyon: "Soleil rasant orangé : roche rouge, mesas, sable.",
   col: "Matin clair en montagne : sapins, chalets, glissières, cimes enneigées.",
   ville: "Béton et murs hauts : immeubles, lampadaires, angles droits.",
+  port: "Plein soleil : mer turquoise, plage et palmiers, quais, grues, conteneurs, phare et mouettes (hors rotation, lot TT2).",
   volcan: "Ciel orange et sombre : lave lumineuse, orgues de basalte, cônes fumants (hors rotation, lot TT1).",
 };
 

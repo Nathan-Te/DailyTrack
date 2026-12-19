@@ -55,9 +55,9 @@ export function grain(): CanvasTexture {
   return grainMemo;
 }
 
-export type SolC = "pelouse" | "sable" | "neige" | "nuit" | "champ" | "roche" | "alpage" | "dalles" | "lave";
+export type SolC = "pelouse" | "sable" | "neige" | "nuit" | "champ" | "roche" | "alpage" | "dalles" | "lave" | "mer";
 
-export const SOLS_C: Record<PaletteName, SolC> = { stade: "pelouse", desert: "sable", neige: "neige", nuit: "nuit", campagne: "champ", canyon: "roche", alpin: "alpage", ville: "dalles", neon: "nuit", volcan: "lave" };
+export const SOLS_C: Record<PaletteName, SolC> = { stade: "pelouse", desert: "sable", neige: "neige", nuit: "nuit", campagne: "champ", canyon: "roche", alpin: "alpage", ville: "dalles", neon: "nuit", volcan: "lave", port: "mer" };
 
 /** Le sol lointain d'un thème : une tuile de 256 px (16 m), qui remplace le damier. */
 export function texturedSol(sorte: SolC, a: string, b: string): CanvasTexture {
@@ -130,6 +130,24 @@ export function texturedSol(sorte: SolC, a: string, b: string): CanvasTexture {
         img.data.set([c[0]!, c[1]!, c[2]!, 255], (y * n + x) * 4);
       }
     ctx.putImageData(img, 0, 0);
+  } else if (sorte === "mer") {
+    // Mer (lot TT2) : turquoise (a) sur bleu profond (b), des vagues à fréquences entières (la tuile se raccorde), des crêtes claires et des scintillements.
+    // Le sol glisse (`ThemeC.eau`, composerP1) : l'eau bouge sans coûter une image de plus.
+    const img = ctx.createImageData(n, n);
+    const lire = (h: string) => [Number.parseInt(h.slice(1, 3), 16), Number.parseInt(h.slice(3, 5), 16), Number.parseInt(h.slice(5, 7), 16)];
+    const [ca, cb] = [lire(a), lire(b)];
+    const t2 = Math.PI * 2 / n;
+    for (let y = 0; y < n; y++)
+      for (let x = 0; x < n; x++) {
+        const v = Math.sin(t2 * (3 * x + 2 * y)) * 0.5 + Math.sin(t2 * (5 * y - 2 * x) + 1.3) * 0.3 + Math.sin(t2 * (7 * x + 6 * y) + 0.4) * 0.2;
+        const m = Math.min(1, Math.max(0, 0.5 + v * 0.55)); // 0 = creux profond, 1 = dos de vague turquoise
+        const k = m > 0.92 ? 1 : 0; // la crête
+        const c = [0, 1, 2].map((i) => ca[i]! * m + cb[i]! * (1 - m));
+        for (let i = 0; i < 3; i++) c[i] = c[i]! + (255 - c[i]!) * (k ? 0.55 : 0);
+        img.data.set([c[0]!, c[1]!, c[2]!, 255], (y * n + x) * 4);
+      }
+    ctx.putImageData(img, 0, 0);
+    points("rgba(255,255,255,0.7)", 90, 2); // scintillements du soleil
   } else if (sorte === "alpage") {
     ctx.fillStyle = b;
     for (let k = 0; k < 40; k++) ctx.fillRect(rnd() * n, rnd() * n, 18 + rnd() * 30, 10 + rnd() * 20);

@@ -13,7 +13,7 @@ import { DECORS_TEST } from "./decorChecks";
 // scène du palier 1 sont ses calques (un maillage chacun) : le palier 2 n'en ajoute aucun s'il ne laisse aucun calque de plus et ne pose aucun maillage.
 // Dans le vrai jeu : `e2e/qualite.spec.ts` (appels du palier 2 = palier 1, sur chaque thème).
 
-const theme = (p: PaletteName) => ({ stade: "stade", desert: "rallye", neige: "banquise", nuit: "nuit", campagne: "campagne", canyon: "canyon", alpin: "col", ville: "ville", neon: "nuit", volcan: "volcan" })[p];
+const theme = (p: PaletteName) => ({ stade: "stade", desert: "rallye", neige: "banquise", nuit: "nuit", campagne: "campagne", canyon: "canyon", alpin: "col", ville: "ville", neon: "nuit", volcan: "volcan", port: "port" })[p];
 function circuit(palette: PaletteName): { track: Track; palette: PaletteName } {
   const c = dailyCircuit(daysFromCivil(2026, 10, 14), 0, theme(palette) as never);
   return { track: c.track, palette: c.palette };

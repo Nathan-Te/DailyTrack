@@ -527,9 +527,11 @@ export function composerP1(track: Track, palette: PaletteName, options: TrackSce
         });
       }
     },
-    ...(animations.length > 0
+    ...(animations.length > 0 || tc.eau
       ? {
           animer(t: number, camera: PerspectiveCamera, hauteurPx: number) {
+            // Lot TT2 : l'eau glisse (le sol de la mer est une tuile qui se raccorde ; le décalage ne coûte rien de plus).
+            if (tc.eau && solMat.map) solMat.map.offset.set(t * tc.eau * 0.05, t * tc.eau * 0.03);
             for (const [, a] of animations) a.animer?.(t, camera, hauteurPx);
           },
           arrivee(t: number) {

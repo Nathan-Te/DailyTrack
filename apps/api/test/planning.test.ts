@@ -114,6 +114,7 @@ describe("remplacement d'un circuit", () => {
     expect((await put(t, T_DATE, { variant: 1, theme: "lave" })).body.error).toBe("invalid_theme");
     // Lot TT1 : un thème hors rotation (le Volcan, jouable par `?theme=volcan`) ne se planifie pas tant que Nathan ne l'a pas fait entrer dans le sac.
     expect((await put(t, T_DATE, { variant: 1, theme: "volcan" })).body.error).toBe("invalid_theme");
+    expect((await put(t, T_DATE, { variant: 1, theme: "port" })).body.error).toBe("invalid_theme"); // lot TT2 : le Port-Plage de même
     expect((await put(t, formatDay(DAY + PLANNING_HORIZON + 1), { variant: 1 })).body.error).toBe("too_far");
     expect((await put(t, T_DATE, {}, auth)).status).toBe(400);
   });
