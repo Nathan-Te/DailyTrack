@@ -36,7 +36,7 @@ Rien d'autre ne bouge (`vieCiel`, `post`, `palier2` : +26, +6, −1 o). Refusés
 - L'entrée du Volcan dans la rotation reste un lot à part (inchangé).
 
 ## Vérifié / non vérifié
-Vérifié : `tsc -b`, tests de `apps/web` (99 fichiers), planche faite en rendu logiciel (SwiftShader), palier 3, qualité 2. Non vérifié : le rendu sur un vrai téléphone et sa vitesse (le halo et 900 braises sont à regarder sur un appareil modeste).
+Vérifié : `tsc -b`, tests de `apps/web` (99 fichiers), planche faite en rendu logiciel (SwiftShader), palier 3, qualité 2. CI, premier run (83a1082) : un seul échec, hors de la zone du lot — `jeu fictif (3/3)`, `packages/sim/test/variete365.test.ts` (« temps de génération mesuré » : `expected 4864.79 to be less than 4500`, run 50508603944) ; le diff ne touche rien de `packages/`, et le test passait en local ; relancé par ce commit (règle d'arrêt : s'il échoue encore, Nathan tranche). Non vérifié : le rendu sur un vrai téléphone et sa vitesse (le halo et 900 braises sont à regarder sur un appareil modeste).
 
 ## Pour les joueurs
 rien
