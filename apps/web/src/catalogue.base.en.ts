@@ -15,6 +15,7 @@ export const en: Catalogues<typeof fr>["en"] = {
   "theme.canyon": "Canyon",
   "theme.col": "Mountain pass",
   "theme.ville": "City",
+  "theme.volcan": "Volcano",
   "cadre.retourTrack": "Back to Track home",
   "commun.reessayer": "Try again",
   "commun.valider": "Confirm",

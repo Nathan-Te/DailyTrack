@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { Box3, Euler, Mesh, Quaternion, Raycaster, Vector3, type Object3D } from "three";
-import { AXLE_FRONT, AXLE_REAR, HALF_TRACK, THEME_NAMES, THEMES } from "@cdj/sim";
+import { AXLE_FRONT, AXLE_REAR, HALF_TRACK, TOUS_LES_THEMES, THEMES } from "@cdj/sim";
 import { HOOD_CLEARANCE, HOOD_MAX_TILT, HOOD_MOUNT } from "../src/cameras";
 import { WHEEL_RADIUS } from "../src/carMesh";
 import { ROUGE_PISTE, paletteP1, vibreursP1 } from "../src/scene/palier1";
@@ -129,7 +129,7 @@ describe("la palette de 8 couleurs (lot 40)", () => {
   it("chaque couleur se détache des éléments de piste de chaque thème (route, rebords, vibreurs, plaques, portes, sol : ΔE 2000 > 12)", () => {
     // Lot 43 : la scène est le palier 1, dont l'orange est retiré (`palier1.ts`) : l'orange de Track n'a plus d'exception — les vibreurs orange du Rallye
     // et rouge-orangé de la Campagne, le rouge vif des vibreurs et du super turbo (ΔE 11) sont passés au cramoisi de la piste.
-    for (const theme of THEME_NAMES) {
+    for (const theme of TOUS_LES_THEMES) { // lot TT1 : le Volcan, hors rotation, compris
       const pal = THEMES[theme].palette;
       const p = paletteP1(pal, PALETTE_DEFS[pal]);
       const elements = [...p.road, p.wallA, p.wallB, ...p.fence, ...vibreursP1(pal), p.boost, ROUGE_PISTE, p.checkpoint, Number.parseInt(p.floorA.slice(1), 16)];

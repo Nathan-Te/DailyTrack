@@ -55,9 +55,9 @@ export function grain(): CanvasTexture {
   return grainMemo;
 }
 
-export type SolC = "pelouse" | "sable" | "neige" | "nuit" | "champ" | "roche" | "alpage" | "dalles";
+export type SolC = "pelouse" | "sable" | "neige" | "nuit" | "champ" | "roche" | "alpage" | "dalles" | "lave";
 
-export const SOLS_C: Record<PaletteName, SolC> = { stade: "pelouse", desert: "sable", neige: "neige", nuit: "nuit", campagne: "champ", canyon: "roche", alpin: "alpage", ville: "dalles", neon: "nuit" };
+export const SOLS_C: Record<PaletteName, SolC> = { stade: "pelouse", desert: "sable", neige: "neige", nuit: "nuit", campagne: "champ", canyon: "roche", alpin: "alpage", ville: "dalles", neon: "nuit", volcan: "lave" };
 
 /** Le sol lointain d'un thème : une tuile de 256 px (16 m), qui remplace le damier. */
 export function texturedSol(sorte: SolC, a: string, b: string): CanvasTexture {
@@ -102,6 +102,34 @@ export function texturedSol(sorte: SolC, a: string, b: string): CanvasTexture {
       ctx.fillRect(x, 0, 7, n);
     }
     points("rgba(240,200,90,0.25)", 500, 2);
+  } else if (sorte === "lave") {
+    // Lave (lot TT1) : la lave orange (`a`, `b`) sous des plaques de croûte noire, et des veines claires qui raccordent d'un bord de la tuile à l'autre. Le
+    // sol du Volcan s'en sert aussi comme carte d'émission (`ThemeC.solLumineux`) : la lave brille, la croûte reste sombre.
+    points(b, 400, 6);
+    for (let k = 0; k < 26; k++) {
+      // Une plaque de croûte : un polygone irrégulier, posé trois fois (et décalé d'une tuile) pour que la tuile se raccorde.
+      const [cx, cy, r] = [rnd() * n, rnd() * n, 14 + rnd() * 26];
+      const sommets = Array.from({ length: 7 }, (_, i) => [(i / 7) * Math.PI * 2, r * (0.6 + rnd() * 0.5)] as const);
+      ctx.fillStyle = k % 3 === 0 ? "#2a1a16" : "#1c1412";
+      for (const [dx, dy] of [[0, 0], [-n, 0], [n, 0], [0, -n], [0, n]] as const) {
+        ctx.beginPath();
+        for (const [a2, rr] of sommets) ctx.lineTo(cx + dx + Math.cos(a2) * rr, cy + dy + Math.sin(a2) * rr);
+        ctx.fill();
+      }
+    }
+    for (const [largeur, couleur] of [[7, "rgba(255,120,30,0.5)"], [3, "#ff9a2a"], [1.2, "#ffe08a"]] as const) {
+      const veines = graine(97);
+      ctx.strokeStyle = couleur;
+      ctx.lineWidth = largeur;
+      for (let k = 0; k < 7; k++) {
+        const y0 = veines() * n;
+        const phase = veines() * Math.PI * 2;
+        ctx.beginPath();
+        for (let x = 0; x <= n; x += 8) ctx.lineTo(x, y0 + Math.sin((x / n) * Math.PI * 2 * (1 + (k % 3)) + phase) * 14 + Math.sin((x / n) * Math.PI * 8 + k) * 4);
+        ctx.stroke();
+      }
+    }
+    points("rgba(255,170,60,0.5)", 120, 2);
   } else if (sorte === "alpage") {
     ctx.fillStyle = b;
     for (let k = 0; k < 40; k++) ctx.fillRect(rnd() * n, rnd() * n, 18 + rnd() * 30, 10 + rnd() * 20);

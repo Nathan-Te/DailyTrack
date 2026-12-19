@@ -52,7 +52,7 @@ export interface Palette {
   mountain: number;
   mountainTop: number;
   /** Décor au bord de la piste : cactus et rochers, sapins, lampadaires, arbres, pylônes lumineux, drapeaux et haies (Stade). */
-  scenery: "desert" | "pine" | "lamps" | "trees" | "pylons" | "flags" | "canyon" | "alpine" | "city";
+  scenery: "desert" | "pine" | "lamps" | "trees" | "pylons" | "flags" | "canyon" | "alpine" | "city" | "volcan";
   /**
    * Lumière (lot 21) : hauteur du soleil (0 = à l'horizon, 1 = au zénith : la lumière vient d'en haut, le disque monte) et rebord au bout
    * d'un bas-côté (couleurs alternées : muret, clôture de bois, filet…). `neon` : bordure lumineuse au bord du vide (Nuit).
@@ -175,6 +175,20 @@ export const PALETTE_DEFS: Record<PaletteName, Palette> = {
     zenith: 0x6f9fd2, disc: 0xfff6dc, mountain: 0x8a95a6, mountainTop: 0xb6c1cf, scenery: "city",
     sunHeight: 0.7, fence: [0xc4c7cd, 0xa4a8af], wallHeight: 0.8, barrier: "garde-corps", // muret de béton bas et garde-corps (lot 37 ; 3,4 m de mur avant)
   },
+  volcan: {
+    label: PALETTE_LABELS.volcan,
+    // Volcan (lot TT1, hors rotation) : ciel orange et sombre, soleil rouge voilé de cendres, roche noire et lave lumineuse en contrebas. La route
+    // d'obsidienne polie est un gris violacé plus clair que la roche, aux tirets crème, bordée d'une ligne claire au bord de la lave (`neon`) : elle se
+    // détache toujours de la lave et de la roche (test de contraste).
+    sky: 0xd4602a, fogNear: 70, fogFar: 300,
+    ambient: [0xffc8a0, 0.95], sun: [0xffa060, 1.9],
+    floorA: "#9a3a12", floorB: "#a8400f", // la lave, en contrebas
+    road: [0x625d6a, 0x5a5562], dash: 0xffe9c8, skirt: 0x1c1b1f,
+    wallA: 0x6a6670, wallB: 0xe8e2d8,
+    boost: 0xffd22e, boostMark: 0xe39b00, checkpoint: 0x39c0ff, finish: 0xf4f4f4, finishDark: 0x16181f,
+    zenith: 0x1a0c10, disc: 0xff8a3c, mountain: 0x1c1416, mountainTop: 0x3a1c16, scenery: "volcan",
+    sunHeight: 0.15, fence: [0xffc21a, 0x2b2a2e], neon: [0xfff1dc, 0xffc21a], // bandes « danger » jaune et noir ; bord clair au-dessus de la lave
+  },
 };
 
 /**
@@ -200,6 +214,7 @@ export const LOOKS: Record<PaletteName, Look> = {
   canyon: { exposure: 1.04, haze: 1.2, halo: 0, headlights: 0, shadow: 1 }, // soleil rasant, air poussiéreux
   alpin: { exposure: 1.0, haze: 0.7, halo: 0, headlights: 0, shadow: 0.85 }, // air limpide
   ville: { exposure: 0.96, haze: 1.3, halo: 0.2, headlights: 0, shadow: 0.7 }, // voile de ville
+  volcan: { exposure: 1.05, haze: 1.15, halo: 0.8, headlights: 0.6, shadow: 0.6 }, // lueur de la lave, air de cendres, phares à demi
 };
 
 /** Couleurs de la route selon le revêtement (deux tons en alternance, comme la route) : lisibles d'un coup d'œil. */

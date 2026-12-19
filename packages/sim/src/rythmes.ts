@@ -33,6 +33,8 @@ export const RYTHME_DOMINANT: Readonly<Record<ThemeName, Rythme>> = {
   canyon: "technique",
   col: "vertical",
   ville: "technique",
+  // Lot TT1 (hors rotation) : les sauts au-dessus des coulées.
+  volcan: "aerien",
 };
 
 const RAPIDE = RYTHMES.indexOf("rapide");

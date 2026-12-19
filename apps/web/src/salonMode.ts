@@ -1,5 +1,5 @@
 import { isRestricted } from "./access";
-import { salonSessionAt, salonSessionEnd } from "@cdj/sim";
+import { salonSessionAt, salonSessionEnd, themeByName } from "@cdj/sim";
 import { DEMO_BASE, apiBase, type ApiResult } from "./api";
 import { lireChoix, type ChoixVoiture } from "./voiture/choix";
 import { ajouterTextes, messageErreur, nomTheme, onLangue, t } from "./i18n";
@@ -617,10 +617,12 @@ export async function bootSalon(opts: SalonOptions): Promise<SalonController | S
   const clock = new SalonClock();
   let sessionMs = sessionMsFromParams(opts.search);
   let controller: SalonController | null = null;
+  // Lot TT1 : le Salon d'essai (démonstration, hors production) prend le thème de `?theme=`, même hors rotation (`?theme=volcan`) ; ses circuits ont leur propre identifiant.
+  const themeEssai = demo && !isRestricted(opts.search) ? (themeByName(params.get("theme"))?.name ?? undefined) : undefined;
   const engine = createSalonEngine(() => {
     if (controller) controller.stats.mainThreadGenerations++;
     else bootGenerations++;
-  });
+  }, themeEssai);
   let bootGenerations = 0;
   let api: SalonApi;
   if (demo) {

@@ -9,7 +9,7 @@ import { GENERATOR_SAC_THEMES, dailyTrackId, generatorVersionOf } from "./dailyI
 import { CAMPAGNE_SEED_BASE, SALON_SEED_BASE } from "./salon";
 import { medalsFor, type Medals } from "./medals";
 import { MAX_BRAKING_ADD, secureBraking } from "./braking";
-import { MAX_TIGHT, maxTightOf, themeAncien, themeByName, themeForDay, type PaletteName, type Signature, type Theme, type ThemeName } from "./themes";
+import { MAX_TIGHT, estDeRotation, maxTightOf, themeAncien, themeByName, themeForDay, type PaletteName, type Signature, type Theme, type ThemeName } from "./themes";
 import { FICHES_V21, GENERATOR_GRAMMAIRE, GENERATOR_TECHNIQUES, POIDS_RYTHME, POIDS_RYTHME_V24, POIDS_V24, themeOfVersion, type Etiquette, type Poids } from "./themesVersion";
 import { GENERATOR_RYTHMES, rythmeDuJour, type Rythme } from "./rythmes";
 import { motifsBoostSerre } from "./variete";
@@ -262,6 +262,7 @@ export const SIGNATURE_FIGURE: Readonly<Record<Signature, string>> = {
   rockJump: "paroi-long-saut",
   switchbacks: "lacets",
   rightAngles: "chicane-angles",
+  lavaJump: "saut-coulee",
 };
 
 /** Une figure posée dans un circuit : blocs `[from, to)` de la liste du circuit. */
@@ -583,6 +584,8 @@ export function themeOccurrence(day: number, theme: ThemeName, generator = gener
   if (day >= SALON_SEED_BASE) return day - SALON_SEED_BASE;
   // Lot TCG4 : une graine de la campagne (au-delà de tous les jours, en deçà du Salon) prend son numéro, comme une session du Salon.
   if (day >= CAMPAGNE_SEED_BASE) return day - CAMPAGNE_SEED_BASE;
+  // Lot TT1 : un thème hors rotation (`?theme=volcan`) n'apparaît jamais dans le sac ; chaque jour est une apparition de plus (vedette, saut et ordre changent d'un jour à l'autre).
+  if (!estDeRotation(theme)) return day - ANCRE_V18;
   // Lot V1 : un jour d'avant le sac de thèmes compte les apparitions avec l'ancienne règle de tous les jours (comme toujours : son circuit ne change pas) ; un jour du sac
   // les compte avec le thème que chaque jour a réellement servi (`themeForDay(d)`, qui lit la version de d dans le registre).
   const ancien = generator < GENERATOR_SAC_THEMES;
