@@ -25,7 +25,7 @@ En haut à droite, le saut au-dessus d'une coulée (signature `saut-coulee`). Ou
 ## Budgets — deux relèvements proposés (à valider par Nathan)
 | ligne | `main` | après le lot | plafond proposé |
 |---|---:|---:|---:|
-| `track.horsThree` (premier chargement) | 161 649 o | 162 335 o (+686) | 162 → **163 Ko** |
+| `track.horsThree` (premier chargement) | 161 649 o | 162 510 o (+861, dont 175 pour le panneau corrigé) | 162 → **163 Ko** |
 | `track.decor` (à la demande) | ≈ 14 462 o | 15 616 o (+1 154) | 15 → **16 Ko** |
 
 Le premier chargement grossit des tables de palette que le premier écran lit (une entrée de plus dans chacune), des cônes de l'horizon et de la définition du thème ; le reste est à la demande. Raisons entières dans `docs/plateforme/budgets.md` (« Relèvements »). Refus : ne pas fusionner, ou un lot qui charge une palette à la demande.
