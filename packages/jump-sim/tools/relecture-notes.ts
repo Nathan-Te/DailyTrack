@@ -96,7 +96,8 @@ export function problemesCourbe(difficultes: readonly number[][]): string[] {
 // ——— La lisibilité ———
 
 export function noteLisibilite(m: { aveugles: number; surgis: number; tendues: number; concentration: number; apresReprise: number; place: string }): { note: Note; texte: string } {
-  const a: Note = m.aveugles <= 2 ? "ok" : m.aveugles <= 4 ? "attention" : "refuse";
+  // Lot JCG10 : aucun saut à l'aveugle (« un danger peut être retors, jamais invisible ») : un seul suffit à refuser, `campagnePretAFiger.test.ts` le garantit sur les 48 niveaux.
+  const a: Note = m.aveugles === 0 ? "ok" : "refuse";
   const s: Note = m.surgis <= 1 ? "ok" : m.surgis <= 2 ? "attention" : "refuse";
   const t: Note = m.tendues === 0 ? "ok" : m.tendues === 1 ? "attention" : "refuse";
   const c: Note = m.concentration >= 0.55 ? "attention" : "ok";

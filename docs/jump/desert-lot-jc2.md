@@ -26,6 +26,8 @@ Les canons et les patrouilleurs de JC1 vivent aussi dans le Désert (peaux « gr
 - Les catalogues de v15 et avant excluent les morceaux du Désert (`desertModuleIds()`) : **un jour d'avant la bascule se génère à l'identique**.
 
 ## Morceaux
+*Lot JCG10 : aucun morceau n'a changé. Mesuré sur 400 compositions du Désert, les sauts à l'aveugle viennent des morceaux verticaux de tous les mondes (puits, plongeons, cheminées) et très peu des morceaux du Désert (`desert-tombeau` : sauts « devant », `desert-puits` : 3) ; la correction est la caméra de la campagne (`docs/jump/campagne-lot-jcg6.md`).*
+
 Quatorze, dans l'ordre de `?bac=desert` (`BAC_DESERT`), avec l'exigence mesurée (1 à 5) de la variante jouée :
 
 | Morceau | Dangers | Exigence |

@@ -3,6 +3,7 @@ import { ATTEMPT_DEAD, ReplayRunner, STAR_VERSION, STARS_PER_LEVEL, TICK_RATE, U
 import { ETOILES_CAMPAGNE, MASQUE_ETOILES, MONDES_CAMPAGNE, NIVEAUX_CAMPAGNE, NIVEAUX_PAR_MONDE, chargerRegistre, etoilesDeLaPartie, idCampagne, ouvrirNiveauCampagne, placeId } from "../src/campagne";
 import preuves from "./fixtures/campagne-etoiles-preuves.json";
 import { bilanMedailles, noteCourbe, problemesCourbe } from "../tools/relecture-notes";
+import { parcourir, sautsAveugles } from "../tools/relecture-mesures";
 
 // Lot JCG8 — **la campagne est prête à être figée** : la courbe de difficulté et les écarts des médailles du registre final, relus avec les seuils de la relecture (`tools/relecture-notes.ts`, ceux des planches de
 // `docs/jump/relecture-campagne/`). Un futur changement du registre qui abîme la courbe, les médailles ou la place des nouveautés fait échouer ce test ; **une fois la campagne publiée, plus aucun niveau ne se remplace**
@@ -123,3 +124,19 @@ describe("les trois étoiles de chaque niveau (lot JCG9)", () => {
   }
 });
 
+
+// Lot JCG10 — **aucun saut à l'aveugle dans la campagne** : sur l'image d'un téléphone (16:9, 13 tuiles de haut), avec la caméra du jeu (celle qui regarde où l'on va retomber, `src/vueAnticipee.ts`), le point de retombée de chaque saut
+// est dans l'image — ou à moins de 0,5 tuile de son bord — dès le décollage. « Un danger peut être retors, jamais invisible. » La mesure est celle des planches de la relecture (`tools/relecture-mesures.ts`, `sautsAveugles`).
+describe("zéro saut à l'aveugle sur les 48 niveaux (lot JCG10)", () => {
+  for (let monde = 0; monde < MONDES_CAMPAGNE.length; monde++) {
+    it(`monde ${monde + 1} : chaque saut se voit retomber`, async () => {
+      for (let niveau = 0; niveau < NIVEAUX_PAR_MONDE; niveau++) {
+        const place = { monde, niveau };
+        const ouvert = await ouvrirNiveauCampagne(place);
+        if (typeof ouvert === "string") throw new Error(`${placeId(place)} : ${ouvert}`);
+        const aveugles = sautsAveugles(ouvert.niveau.level, parcourir(ouvert.niveau.level, ouvert.niveau.replay));
+        expect(aveugles.map((a) => `${a.pas} ${a.ou} manque ${a.manque.toFixed(1)}`), placeId(place)).toEqual([]);
+      }
+    }, 60_000);
+  }
+});
