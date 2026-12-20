@@ -47,5 +47,8 @@ Orbite en pointillés du cercle, fissures de la dalle (tremblement 0,06 tuile av
 - Certaines solutions du solveur passent par un saut mural ou un tremplin : à relire au lot du saut mural.
 - La campagne ne change pas (lot hors périmètre).
 
+## Retouche : caméra en chute
+Image élargie de plus de 1,2 pendant 31 % → 11 % du temps (`ZOOM_BAS_MAX` 1,25, `vueGeometrie.ts`) ; contrepartie : 65 % des sauts encore à l'aveugle 0,25 s après le décollage (25 % avant). Détail : `docs/jump/camera-jour-lot-jcg11.md`.
+
 ## Pour les joueurs
 - [Jump] Des plateformes mobiles : rails, ascenseurs, plateformes qui tombent. // Moving platforms: rails, lifts and falling platforms.

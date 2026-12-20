@@ -3,8 +3,8 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { ATTEMPT_RUNNING, DEFAULT_JUMP_PARAMS, INPUT_RIGHT, PLAYER_HEIGHT, PLAYER_WIDTH, UNITS_PER_TILE as T, initialAttempt, parseLevel, stepAttempt, type AttemptState, type Level } from "../src/index";
-import { ROUTE_ZOOM_MAX } from "../src/vueCadre";
-import { VueGeometrie, extremesGeometrie } from "../src/vueGeometrie";
+import { ROUTE_HUD } from "../src/vueCadre";
+import { VueGeometrie, ZOOM_BAS_MAX, extremesGeometrie } from "../src/vueGeometrie";
 
 // Lot JCG11 — la caméra du niveau du jour : elle anticipe d'après la grille et la vitesse du personnage, jamais d'après la preuve de l'auteur.
 const DEMI = 6.5;
@@ -48,17 +48,16 @@ describe("vueGeometrie : où l'on va retomber, d'après la grille (lot JCG11)", 
     expect(new VueGeometrie().vue(level, a, DEFAULT_JUMP_PARAMS, cx, cy, DEMI, DEMI_L, cx)).toBeNull();
   });
 
-  it("une chute au-dessus d'un puits de 24 rangées : l'image s'élargit et montre le fond, le personnage reste dedans", () => {
+  it("une chute au-dessus d'un puits de 24 rangées : l'image descend avec le personnage et ne s'élargit que de ZOOM_BAS_MAX (retouche JM1 : la chute ne dézoome plus constamment)", () => {
     const level = puits();
     const a = enAir(level, 7.1, 8.2, 0, 300);
     const { cx, cy } = centre(a);
     const v = new VueGeometrie().vue(level, a, DEFAULT_JUMP_PARAMS, cx, cy, DEMI, DEMI_L, cx);
     expect(v).not.toBeNull();
-    expect(v!.demi).toBeGreaterThan(DEMI * 1.5);
-    expect(v!.demi).toBeLessThanOrEqual(DEMI * ROUTE_ZOOM_MAX + 1e-9);
-    // le fond du puits (sol de la rangée 32 : centre du personnage posé à -31,6) et le personnage sont dans l'image
-    expect(v!.y - v!.demi).toBeLessThan(-31);
-    expect(v!.y + v!.demi).toBeGreaterThan(cy);
+    expect(v!.demi).toBeLessThanOrEqual(DEMI * ZOOM_BAS_MAX + 1e-9);
+    // le personnage reste dans l'image, avec la marge de la bande des plaques au-dessus de lui, et on voit loin sous lui
+    expect(v!.y + v!.demi).toBeGreaterThan(cy + ROUTE_HUD * DEMI);
+    expect(v!.y - v!.demi).toBeLessThan(cy - 8);
   });
 
   it("l'estimation donne le plus bas où l'on se pose, avec la vraie physique", () => {

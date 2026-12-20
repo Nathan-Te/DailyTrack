@@ -15,3 +15,6 @@ La preuve donne l'**intention** (où le joueur ira, avant le décollage) ; la gr
 
 ## Mesurer
 `npm run jour:aveugles -w @cdj/jump-sim -- --jours 400 --themes foret,usine` (hors CI) : avant / après, aux instants 0, 0,25 s et 0,5 s après le décollage, et le confort. `jour:commandes` : les sauts à l'aveugle d'un jour et les commandes de la preuve (captures : `apps/jump/e2e/captures-lot-jcg11.spec.ts`). **Toute modification de `vueGeometrie.ts` ou de `camera.ts` se remesure** ; la copie de la caméra pour les outils est `tools/relecture-camera.ts` (`campagneCamera.test.ts`).
+
+## Retouche du lot JM1 : la chute dézoome peu
+Retour de Nathan : l'image s'élargissait constamment en tombant et pendant la redescente d'un saut (image élargie de plus de 1,2 pendant 31 % du temps sur 20 niveaux, écran de téléphone). `vueGeometrie.ts` borne maintenant le plus bas qu'il cadre (`ZOOM_BAS_MAX` = 1,25) : vers le bas l'image se décale et suit la chute ; 11 % du temps élargi de plus de 1,2. Contrepartie mesurée : sauts encore à l'aveugle 0,25 s après le décollage 65 % (25 % avant, 88 % sans anticipation) : la cible de JCG11 n'est plus tenue pour les atterrissages très bas, le choix est celui de Nathan (`ZOOM_BAS_MAX` dans `vueGeometrie.ts`, 1 = jamais d'élargissement vers le bas, 1,5 = plus d'anticipation).

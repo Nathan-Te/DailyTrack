@@ -2,7 +2,7 @@ import { ATTEMPT_RUNNING, stepAttempt, type AttemptState } from "./attempt";
 import { UNITS_PER_TILE as T } from "./constants";
 import { INPUT_JUMP, INPUT_LEFT, INPUT_RIGHT, PLAYER_HEIGHT, PLAYER_WIDTH, stepPlayer, type JumpParams } from "./player";
 import type { Level } from "./level";
-import { ELEVATION, cadre, ROUTE_PAS, type VueVisee } from "./vueCadre";
+import { ELEVATION, ROUTE_HUD, ROUTE_MARGE, ROUTE_TETE, cadre, ROUTE_PAS, type VueVisee } from "./vueCadre";
 
 // Lot JCG11 — **la caméra qui regarde où l'on va retomber, sans connaître la solution** (affichage seul : rien ici n'entre dans la simulation, parties, rediffusions et jours figés sont identiques). Dans le niveau du jour, la preuve de
 // l'auteur ne quitte jamais le serveur : la caméra ne la lit pas. Elle ne sait que ce que le joueur voit : **la grille du niveau, la position et la vitesse du personnage**. Tant qu'il est en l'air, on le laisse continuer sur la
@@ -23,6 +23,8 @@ const DROITE_PAS = 72;
 const GRIMPE_MARGE = 1.5;
 /** Sans élargissement, on ne vise l'image que si elle doit se décaler d'au moins tant de tuiles. */
 const DECALAGE_MIN = 2.5;
+/** Retouche JM1 : l'image ne s'élargit jamais de plus que ce facteur pour montrer où l'on retombe (le reste se voit en suivant la chute). Mesuré (`jour:aveugles`, 20 niveaux de la forêt et de l'usine, écran de téléphone) : image élargie de plus de 1,2 pendant 11 % du temps (31 % avant la retouche) ; sauts encore à l'aveugle 0,25 s après le décollage : 65 % (25 % avant, 88 % sans anticipation). */
+export const ZOOM_BAS_MAX = 1.25;
 
 /** Une commande simple : une direction tenue (ou, contre un mur, le sens vers lui ou loin de lui), le saut tenu ou non. */
 interface Commande {
@@ -115,7 +117,12 @@ export class VueGeometrie {
       this.enAir = true;
     }
     const e = this.extremes;
-    const v = e ? cadre(Math.min(e.ymin, cy), Math.max(e.ymax, cy), Math.max(e.xmax, cx), cx, cy, demi0, demiL0, camX) : null;
+    // Retouche JM1 : **la chute dézoome peu** (retour de Nathan : l'image s'élargissait « constamment » en tombant et pendant la redescente d'un saut). Vers le bas, on décale l'image et on ne l'élargit que de `ZOOM_BAS_MAX` au plus : le plus bas qu'on
+    // cadre est borné pour que, avec ce qu'il faut montrer au-dessus (la montée prévue, la bande des plaques), tout tienne dans cette image. Une chute plus profonde se voit en la suivant (l'image descend avec le personnage,
+    // qui garde plus de 8 tuiles sous lui sur un téléphone) ; l'élargissement reste pour les montées et les sauts vers la droite.
+    const haut = e ? Math.max(Math.max(e.ymax, cy) + ROUTE_MARGE, cy + Math.max(ROUTE_TETE, ROUTE_HUD * demi0 * ZOOM_BAS_MAX)) - cy : 0;
+    const bas = e ? Math.max(e.ymin, cy + haut - 2 * demi0 * ZOOM_BAS_MAX + ROUTE_MARGE) : cy;
+    const v = e ? cadre(Math.min(bas, cy), Math.max(e.ymax, cy), Math.max(e.xmax, cx), cx, cy, demi0, demiL0, camX) : null;
     // Un saut ordinaire (même sol, quelques tuiles de haut) ne bouge pas l'image : la zone morte de la caméra s'en charge. On ne vise que ce qui élargit l'image ou la décale franchement.
     return v && (v.demi > demi0 * 1.001 || v.x !== undefined || Math.abs(v.y - (cy + ELEVATION)) > DECALAGE_MIN) ? v : null;
   }
