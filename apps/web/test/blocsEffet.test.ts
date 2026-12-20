@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { Color } from "three";
-import { BLOCS_LOT58, CELL, FX_RESET, NO_GROUND, bankAt, blockPoint, cellKey, createFigureTrack, createSurface, curveCenter, trackWorld, turnsLeft } from "@cdj/sim";
+import { BLOCS_LOT58, CELL, FX_BOUNCE, FX_RESET, FX_SLIPPERY, NO_GROUND, bankAt, blockPoint, cellKey, createFigureTrack, createSurface, curveCenter, trackWorld, turnsLeft } from "@cdj/sim";
 import { DECORS_TEST } from "./decorChecks";
 import { Builder } from "../src/meshKit";
 import { geometrieP1 } from "../src/scene/composerP1";
@@ -21,8 +21,11 @@ function couleurs(g: Builder): Set<number> {
 
 describe("couleurs des blocs à effet (lot 58)", () => {
   it("jamais l'orange de la voiture (ΔE 2000 > 12), et chacune à ΔE > 12 des autres", () => {
-    const effets = COULEURS_EFFET.slice(1);
-    expect(effets.length).toBe(FX_RESET);
+    // Lot TM1 : la case de la voiture cassée (6) n'a pas de portique ; la glissante (7) et le rebond (8) ont les leurs, la remise à zéro est verte.
+    const effets = COULEURS_EFFET.slice(1).filter((c) => c !== 0);
+    expect(effets.length).toBe(FX_RESET + 2);
+    expect(COULEURS_EFFET[FX_SLIPPERY]).toBeGreaterThan(0);
+    expect(COULEURS_EFFET[FX_BOUNCE]).toBeGreaterThan(0);
     for (const c of effets) expect(ecartCouleurs(LIVREE.orange, c), c.toString(16)).toBeGreaterThan(12);
     for (let i = 0; i < effets.length; i++) for (let j = i + 1; j < effets.length; j++) expect(ecartCouleurs(effets[i]!, effets[j]!)).toBeGreaterThan(12);
   });

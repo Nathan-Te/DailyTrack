@@ -40,6 +40,7 @@ const SCENARIOS: [Scenario, string][] = [
   ["bas-cotes", "Bas-côtés"],
   ["herbe", "Herbe de course"],
   ["techniques", "Séquences techniques (lot TC1)"],
+  ["plaques", "Plaques spéciales (lot TM1)"],
   ["figures", "Figures (tour)"],
   ["sauts", "Sauts et transitions (lot 57)"],
   ["blocs", "Blocs plus complexes (lot 58)"],
