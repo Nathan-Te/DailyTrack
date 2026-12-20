@@ -29,14 +29,16 @@ interface Bord {
   ag: number[];
   ond: number[];
   /** Les canons : bouche, vers l'extérieur (unitaire, x z), avant (unitaire, x z). */
-  canons: [V3, number, number, number, number][];
+  canons: [V3, number, number, number, number, number?][];
   /** Les points de décollage (bord du tremplin, ou fin du bloc avant un vide) près desquels un canon est posé. */
   sauts: V3[];
-  n: { chevrons: number; bandes: number; spectateurs: number; gradins: number; canons: number; dangers: number; geysers: number; eruptions: number; jets: number; fanions: number; mouettes: number };
+  n: { chevrons: number; bandes: number; spectateurs: number; gradins: number; canons: number; dangers: number; geysers: number; eruptions: number; jets: number; fanions: number; mouettes: number; bouees: number; gerbes: number };
+  /** Lot TT2b (Lagon) : les ponts (point de la route, centre des deux gerbes au niveau de la mer) : une gerbe d'eau jaillit des deux côtés quand la voiture les franchit. */
+  ponts: [V3, V3][];
   /** Lot TT1 (Volcan) : les fontaines de lave au loin (point de départ, phase), et si les canons sont des geysers de braise. */
   eruptions: [V3, number][];
   geysers: boolean;
-  /** Lot TT2 (Port-Plage) : les canons sont des jets d'eau ; les mouettes (centre du vol, rayon, hauteur, phase, vitesse). */
+  /** Lot TT2 (Lagon) : les canons sont des jets d'eau ; les mouettes (centre du vol, rayon, hauteur, phase, vitesse). */
   eau: boolean;
   mouettes: [number, number, number, number, number, number][];
 }
@@ -184,17 +186,18 @@ function geyser(d: Bord, x: Contexte, b: Block, r: Repere, g: number) {
 }
 
 /**
- * Lot TT2 (Port-Plage) : un jet d'eau au bord du quai — une borne d'incendie rouge et blanche sur un fût plein jusqu'au sol lointain, sa lance d'argent vers la
- * route ; sa bouche, d'où part l'eau (comme les canons : elle jaillit quand la voiture décolle).
+ * Lots TT2 et TT2b (Lagon) : un jet d'eau au bord du pont — un pieu de balisage en bois plein jusqu'au sol lointain (bande bleue, chapeau blanc, lanterne) ; sa bouche,
+ * d'où part l'eau (comme les canons : elle jaillit quand la voiture décolle).
  */
 function jet(d: Bord, x: Contexte, b: Block, r: Repere, g: number) {
   const s = Math.sign(g);
   const f = d.foule;
   const ok = placed(x.log, { kind: "jet", part: "pied", appui: "sol", group: x.log?.group() ?? 0, block: b.index, style: x.palette }, [f], () => {
-    boite(f, r, g - 0.4, g + 0.4, x.floorY - r.o[1], 0.5, -0.4, 0.4, 0xf4f0e6, 0xc9c4b6);
-    boite(f, r, g - 0.28, g + 0.28, 0.5, 1.3, -0.28, 0.28, 0xd23c2c, 0xb2301f);
-    boite(f, r, g - 0.34, g + 0.34, 1.3, 1.42, -0.34, 0.34, 0xf4f0e6);
-    boite(f, r, g - 0.1, g + 0.1, 1.42, 1.62, -0.1, 0.1, METAL);
+    boite(f, r, g - 0.4, g + 0.4, x.floorY - r.o[1], 0.5, -0.4, 0.4, 0x7a5a3a, 0x5e4228);
+    boite(f, r, g - 0.34, g + 0.34, 0.5, 1.0, -0.34, 0.34, 0x6a4a2e, 0x5e4228);
+    boite(f, r, g - 0.36, g + 0.36, 1.0, 1.3, -0.36, 0.36, 0x2a6fb0);
+    boite(f, r, g - 0.4, g + 0.4, 1.3, 1.42, -0.4, 0.4, 0xf6f3ea);
+    boite(f, r, g - 0.14, g + 0.14, 1.42, 1.62, -0.14, 0.14, 0xffe08a);
     remplir(d.ag, f, 4, 0, 0, 0, 0);
     remplir(d.ond, f, 3, 0, 0, 0);
   });
@@ -206,7 +209,7 @@ function jet(d: Bord, x: Contexte, b: Block, r: Repere, g: number) {
 }
 
 /**
- * Lot TT2 (Port-Plage) : des fanions au vent sur le quai — deux mâts de pavillons (appui au sol lointain, hors du rebord), chacun portant cinq fanions de couleurs
+ * Lot TT2 (Lagon) : des fanions au vent sur le quai — deux mâts de pavillons (appui au sol lointain, hors du rebord), chacun portant cinq fanions de couleurs
  * vives qui flottent dans le sens de la course (jamais vers la route) et s'agitent plus fort quand la voiture est près (même mécanisme que les drapeaux du gradin).
  */
 function fanions(d: Bord, x: Contexte, b: Block, s: number, a0: number, a1: number, rnd: () => number) {
@@ -215,7 +218,7 @@ function fanions(d: Bord, x: Contexte, b: Block, s: number, a0: number, a1: numb
   const g = s * (blockHalfWidth(b, q) + CHAPEAU + 1.1);
   const L = (a1 - a0) / 2;
   const f = d.foule;
-  const vifs = [0xd23c2c, 0x1e6ee0, 0xf2c230, 0xffffff, 0x1fae7a, 0xff8a1f];
+  const vifs = [0xd23c2c, 0x1e6ee0, 0xf2c230, 0xffffff, 0x1fae7a, 0x1fc7c0, 0xe8549a]; // jamais l'orange de la voiture
   const ok = placed(x.log, { kind: "fanion", part: "pied", appui: "sol", group: x.log?.group() ?? 0, block: b.index, style: x.palette }, [f], () => {
     for (const a of [-L + 0.4, L - 0.4]) {
       boite(f, r, g - 0.07, g + 0.07, x.floorY - r.o[1], 5.2, a - 0.07, a + 0.07, 0xf4f0e6, 0xc9c4b6);
@@ -237,6 +240,43 @@ function fanions(d: Bord, x: Contexte, b: Block, s: number, a0: number, a1: numb
   return ok;
 }
 
+/**
+ * Lot TT2b (Lagon) : une bouée qui danse — un flotteur rouge et blanc, un mât, un voyant, posés sur l'eau (appui au sol lointain) à `g` m de l'axe ; toute la bouée monte et
+ * descend sur la houle (`ond` vertical, type 2 : la même vague que les fanions, plus forte quand la voiture est près), chacune à sa phase.
+ */
+function bouee(d: Bord, x: Contexte, b: Block, g: number, a: number, phase: number) {
+  const r = repereBloc(b, CELL / 2);
+  const f = d.foule;
+  const ok = placed(x.log, { kind: "bouee", part: "pied", appui: "sol", group: x.log?.group() ?? 0, block: b.index, style: x.palette }, [f], () => {
+    const y0 = x.floorY - r.o[1];
+    const [bx, by, bz] = pt(r, g, y0, a);
+    f.prism(bx, by, bz, 0.75, 0.6, 0.6, 8, 0xe85a5a, 0xf6f3ea, 0);
+    f.prism(bx, by + 0.6, bz, 0.6, 0.42, 0.45, 8, 0xf6f3ea, 0xe85a5a, 0);
+    f.prism(bx, by + 1.05, bz, 0.08, 0.06, 1.5, 4, 0x4a4f58, 0x4a4f58, 0);
+    f.prism(bx, by + 2.55, bz, 0.34, 0.05, 0.45, 4, 0xe85a5a, 0xf6f3ea, 0);
+    remplir(d.ag, f, 4, 2, phase, 1, 0);
+    remplir(d.ond, f, 3, 0, 1, 0);
+  });
+  if (ok) d.n.bouees++;
+  return ok;
+}
+
+/**
+ * Lot TT2b (Lagon) : sur un pont (un bloc droit sans rebords), deux gerbes d'eau au niveau de la mer, de chaque côté de la chaussée : elles jaillissent quand la voiture le
+ * franchit (`ponts`, tir au passage) — comme les jets d'un saut, en plus haut (elles montent jusqu'à la route).
+ */
+function gerbes(d: Bord, x: Contexte, b: Block) {
+  const r = repereBloc(b, CELL / 2);
+  const hw = blockHalfWidth(b, CELL / 2) + 3.5;
+  const y = x.floorY - r.o[1] + 0.2;
+  for (const s of [-1, 1]) d.canons.push([pt(r, s * hw, y, 0), r.l[0] * s, r.l[2] * s, r.f[0], r.f[2], 19 + (b.index % 3) * 2]);
+  d.ponts.push([pt(r, 0, 0, 0), pt(r, 0, y, 0)]);
+  d.n.gerbes += 2;
+}
+
+/** Les ponts (blocs droits sans rebords, à plat) du circuit : de quoi poser des bouées et des gerbes ; pas de bas-côté, pas de rampe. */
+const pont = (b: Block) => b.kind === "straight" && !!b.open && !b.shoulder && !b.cuve && !b.rise && b.crown === undefined && b.tilt === undefined && b.tilt0 === undefined;
+
 /** Un rebord plein à l'extérieur du bloc : celui de la route, ou celui du bout d'un bas-côté (la bande, sur laquelle on roule, s'arrête à `SHOULDER_EDGE`). */
 const aUnRebord = (b: Block) => hasCap(b) || (!!b.shoulder && !b.cuve && b.kind !== "gap" && b.kind !== "jump");
 
@@ -251,8 +291,8 @@ export const BORD: PasScene = {
   elements(c, x, coupes) {
     const rnd = seeded(`${x.track.id}:${x.palette}:bord`);
     const volcan = x.palette === "volcan";
-    const port = x.palette === "port";
-    const d: Bord = { signaux: new Builder(), sig: [], foule: new Builder(), ag: [], ond: [], canons: [], sauts: [], n: { chevrons: 0, bandes: 0, spectateurs: 0, gradins: 0, canons: 0, dangers: 0, geysers: 0, eruptions: 0, jets: 0, fanions: 0, mouettes: 0 }, eruptions: [], geysers: volcan, eau: port, mouettes: [] };
+    const lagon = x.palette === "lagon";
+    const d: Bord = { signaux: new Builder(), sig: [], foule: new Builder(), ag: [], ond: [], canons: [], sauts: [], n: { chevrons: 0, bandes: 0, spectateurs: 0, gradins: 0, canons: 0, dangers: 0, geysers: 0, eruptions: 0, jets: 0, fanions: 0, mouettes: 0, bouees: 0, gerbes: 0 }, ponts: [], eruptions: [], geysers: volcan, eau: lagon, mouettes: [] };
     const cap = x.pal.wallHeight ?? WALL_HEIGHT;
     const g = d.signaux;
     const pose = (kind: PoseKind, b: Block, run: () => void) => placed(x.log, { kind, part: "pied", appui: "rebord", group: x.log?.group() ?? 0, block: b.index, style: x.palette }, [g], run);
@@ -307,9 +347,9 @@ export const BORD: PasScene = {
       if (!cotePropre(b) || isCurve(b.kind)) continue;
       const r = repereBloc(b, q);
       let pose = false;
-      if (!coupes.has("canons")) for (const s of [-1, 1]) pose = (volcan ? geyser : port ? jet : canon)(d, x, b, r, s * (blockHalfWidth(b, q) + CHAPEAU + 1.1)) || pose;
+      if (!coupes.has("canons")) for (const s of [-1, 1]) pose = (volcan ? geyser : lagon ? jet : canon)(d, x, b, r, s * (blockHalfWidth(b, q) + CHAPEAU + 1.1)) || pose;
       if (pose) d.sauts.push(pt(r, 0, 0, 0));
-      if (!volcan && !coupes.has("spectateurs") && b.w0 === b.w1 && q > 9) (port ? fanions : gradin)(d, x, b, b.index % 2 ? 1 : -1, q - 9, q - 2, rnd);
+      if (!volcan && !coupes.has("spectateurs") && b.w0 === b.w1 && q > 9) (lagon ? fanions : gradin)(d, x, b, b.index % 2 ? 1 : -1, q - 9, q - 2, rnd);
     }
     // Au Volcan, les petites éruptions au loin : quatre fontaines de lave sur la mer de lave, au-delà du sol relevé (220 m plus loin que le circuit), chacune à son rythme.
     if (volcan && !coupes.has("canons")) {
@@ -323,8 +363,8 @@ export const BORD: PasScene = {
         d.n.eruptions++;
       }
     }
-    // Au Port-Plage, les mouettes : douze oiseaux qui tournent au-dessus de la mer, autour du circuit (des points blancs qui battent des ailes ; rien à poser).
-    if (port && !coupes.has("canons")) {
+    // Au Lagon, les mouettes : douze oiseaux qui tournent au-dessus de la mer, autour du circuit (des points blancs qui battent des ailes ; rien à poser).
+    if (lagon && !coupes.has("canons")) {
       const xs = x.track.blocks.map((b) => (b.cx + 0.5) * CELL);
       const zs = x.track.blocks.map((b) => (b.cz + 0.5) * CELL);
       const [cx, cz] = [(Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...zs) + Math.max(...zs)) / 2];
@@ -332,6 +372,22 @@ export const BORD: PasScene = {
       for (let i = 0; i < 12; i++) {
         d.mouettes.push([cx, cz, rayon * (0.5 + rnd() * 0.7) + 20, x.floorY + 30 + rnd() * 40, rnd() * 6.28, (0.05 + rnd() * 0.06) * (i % 2 ? 1 : -1)]);
         d.n.mouettes++;
+      }
+    }
+    // Au Lagon (lot TT2b), les ponts : des gerbes d'eau des deux côtés (au plus huit ponts), des bouées qui dansent près de l'eau libre (une sur deux, quinze au plus).
+    if (lagon && !coupes.has("canons")) {
+      let np = 0;
+      let nb = 0;
+      for (const b of x.track.blocks) {
+        if (!pont(b)) continue;
+        if (np < 8 && !d.sauts.some((s) => Math.hypot(s[0] - (b.cx + 0.5) * CELL, s[2] - (b.cz + 0.5) * CELL) < CELL * 1.5)) {
+          gerbes(d, x, b);
+          np++;
+        }
+        if (nb < 15 && rnd() < 0.6) {
+          const cote = rnd() < 0.5 ? -1 : 1;
+          if (bouee(d, x, b, cote * (blockHalfWidth(b, CELL / 2) + 5 + rnd() * 5), (rnd() - 0.5) * 18, rnd() * 6.28)) nb++;
+        }
       }
     }
     // L'arrivée : un gradin de chaque côté, avant le portique (16 m), hors du rebord.
@@ -394,7 +450,7 @@ export const BORD: PasScene = {
     // Les canons : un nuage de points (48 par canon) ; confettis de toutes les couleurs, étincelles d'or la nuit. Au Volcan (lot TT1) : des braises qui
     // jaillissent plus haut (geysers), et les fontaines de lave au loin (96 points chacune, plus gros : `aEru` > 0, leur phase ; elles jaillissent à leur rythme).
     const nuit = x.palette === "nuit" || x.palette === "neon" || d.geysers;
-    const rond = nuit || d.eau; // des points ronds ; Au Port-Plage : de l'eau, qui se mélange normalement (pas d'éclat additif)
+    const rond = nuit || d.eau; // des points ronds ; Au Lagon : de l'eau, qui se mélange normalement (pas d'éclat additif)
     let pts: Points | null = null;
     if (d.canons.length || d.eruptions.length) {
       const pos: number[] = [];
@@ -404,12 +460,12 @@ export const BORD: PasScene = {
       const eru: number[] = [];
       const rnd = seeded(`${x.track.id}:confettis`);
       const braise = () => [1, 0.35 + rnd() * 0.45, 0.05 + rnd() * 0.15];
-      for (const [o, ex, ez, fx, fz] of d.canons)
+      for (const [o, ex, ez, fx, fz, vy] of d.canons)
         for (let i = 0; i < 48; i++) {
           const l = 0.5 + rnd() * 3;
           const a = 1 + rnd() * 6;
           pos.push(...o);
-          vit.push(ex * l + fx * a + (rnd() - 0.5) * 2, (d.geysers ? 12 : d.eau ? 11 : 8) + rnd() * 6, ez * l + fz * a + (rnd() - 0.5) * 2);
+          vit.push(ex * l + fx * a + (rnd() - 0.5) * 2, (vy ?? (d.geysers ? 12 : d.eau ? 11 : 8)) + rnd() * 6, ez * l + fz * a + (rnd() - 0.5) * 2);
           const k = d.geysers ? braise() : d.eau ? [[0.92, 0.98, 1], [0.35, 0.85, 0.92], [1, 1, 1]][i % 3]! : nuit ? [1, 0.75 + rnd() * 0.25, 0.3 + rnd() * 0.4] : [[1, 0.82, 0.25], [0.18, 0.49, 1], [0.13, 0.64, 0.35], [0.75, 0.52, 0.99], [0.96, 0.96, 0.96], [0.75, 0.09, 0.09]][i % 6]!;
           coul.push(...k);
           rang.push(i / 48);
@@ -522,6 +578,7 @@ void main() {
     });
     let auSol = true;
     let tirs = 0;
+    let dernierePont = -10;
     return {
       voiture(e: EtatBord) {
         u.uVoit.value.set(e.x, e.y, e.z, 0);
@@ -530,6 +587,15 @@ void main() {
           const s = decollage(d.sauts, e.x, e.y, e.z);
           if (s && e.intensite > 0 && e.densite > 0) {
             u.uTir.value.set(s[0], s[1], s[2], u.uTemps.value);
+            tirs++;
+          }
+        }
+        // Lot TT2b : au passage d'un pont, les deux gerbes (une fois toutes les 2,8 s) ; le tir part du milieu des deux bouches.
+        if (e.auSol && d.ponts.length && e.intensite > 0 && e.densite > 0 && u.uTemps.value - dernierePont > 2.8) {
+          const p = d.ponts.find(([r]) => Math.hypot(r[0] - e.x, r[2] - e.z) < 9 && Math.abs(r[1] - e.y) < 3);
+          if (p) {
+            u.uTir.value.set(p[1][0], p[1][1], p[1][2], u.uTemps.value);
+            dernierePont = u.uTemps.value;
             tirs++;
           }
         }

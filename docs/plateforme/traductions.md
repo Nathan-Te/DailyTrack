@@ -2319,7 +2319,7 @@ Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts
 | `theme.canyon` | Canyon | Canyon |
 | `theme.col` | Col alpin | Mountain pass |
 | `theme.ville` | Ville | City |
-| `theme.port` | Port-Plage | Harbor & beach |
+| `theme.lagon` | Lagon | Lagoon |
 | `theme.volcan` | Volcan | Volcano |
 
 ### tutoriel (`tutoriel.*`, `apps/web/src/catalogue.course.*.ts`)

@@ -23,7 +23,7 @@ export const STRATES: Record<PaletteName, readonly [number, number, number, numb
   nuit: [3, 0.1, 0.26, 0.42, 0.12, 0.4],
   neon: [3, 0.1, 0.26, 0.42, 0.12, 0.4],
   volcan: [1.2, 0.14, 0.34, 0.46, 0.12, 0.2], // lot TT1 : basalte en couches fines et sombres
-  port: [2.6, 0.1, 0.18, 0.3, 0.12, 0.3], // lot TT2 : béton clair des quais et des cabanes, couches larges et douces
+  lagon: [2.0, 0.12, 0.2, 0.3, 0.14, 0.4], // lots TT2 et TT2b : sable et roche claire des îlots, couches larges et douces
 };
 
 /** Les petits éléments posés en plus près de la piste : [couleur des éboulis, couleur des buissons (0 : aucun)]. Jamais l'orange de la voiture. */
@@ -38,7 +38,7 @@ export const PETITS: Record<PaletteName, readonly [number, number]> = {
   nuit: [0x3a3850, 0x23402c],
   neon: [0x3a3850, 0x23402c],
   volcan: [0x2b2a2e, 0], // lot TT1 : éboulis de basalte, aucune végétation
-  port: [0xd8c79a, 0x3f8a4a], // lot TT2 : galets et sable clair, quelques buissons de plage
+  lagon: [0xc9b79c, 0x3f8a4a], // lots TT2 et TT2b : éboulis de roche claire et galets, quelques buissons de plage
 };
 
 const f = (n: number) => n.toFixed(3);

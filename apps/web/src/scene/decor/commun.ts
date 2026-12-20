@@ -22,6 +22,8 @@ import { SOLS_C, grain, texturedSol, uvMonde } from "./matiereC";
 import { PETITS, strates } from "./plein";
 import type { CalquesDecor, Contexte, DecorTheme, ModuleDecor, PlaceDecor, TribunePosee } from "../types";
 
+const teinte = (t: Teinte, a: V3, b: V3, c: V3): number => (typeof t === "number" ? t : t(a, b, c));
+
 // --- Le sol relevé ---------------------------------------------------------------------------------------------------------------------
 
 /** Le haut du talus est à `TALUS_SOUS_ROUTE` m sous la route la plus basse alentour (le rebord, lui, monte à 1,4 m au-dessus d'elle). */
@@ -90,13 +92,25 @@ function basDansCellule(b: Block, cx: number, cz: number): number {
   return min;
 }
 
+/**
+ * Lot TT2b : la forme du sol relevé d'un thème, quand elle n'est pas celle d'avant — la largeur (m) du replat au-delà de la cellule de la piste et la pente (m par m) de la descente
+ * vers le sol lointain. Le Lagon : un replat étroit et une pente raide (la plage d'un îlot, puis la roche qui plonge dans la mer) : la mer domine l'image.
+ */
+export interface FormeTerrain {
+  replat: number;
+  pente: number;
+}
+
+/** Lot TT2b : la teinte d'un triangle du sol relevé — une couleur, ou une fonction de ses trois sommets (le sable, la roche des pentes, le sable mouillé du rivage). */
+export type Teinte = number | ((a: V3, b: V3, c: V3) => number);
+
 /** Le sol relevé d'un circuit : une grille de hauteurs (pas de `PAS_TERRAIN` m), la hauteur en tout point, et la cellule (piste ou non) d'un point. */
 export interface Terrain {
   readonly sol: number;
   /** Hauteur du sol visible en (x, z) : le talus, ou le sol lointain. Interpolée sur les mêmes triangles que le maillage. */
   hauteur(x: number, z: number): number;
   /** Les triangles du sol relevé, construits dans `g` (couleur du thème) ; `garder(cx, cz)` : seulement ces cellules (miniatures). */
-  construire(g: Builder, couleur: number, garder?: (cx: number, cz: number) => boolean): void;
+  construire(g: Builder, couleur: Teinte, garder?: (cx: number, cz: number) => boolean): void;
   /** Hauteur d'un sommet de la grille (i, k) : x = i · pas, z = k · pas. */
   sommet(i: number, k: number): number;
   /** Les carrés de la grille construits (indices du coin bas), pour les tests. */
@@ -104,7 +118,8 @@ export interface Terrain {
 }
 
 /** Le sol relevé d'un circuit (pur : aucun DOM ; la même chose pour tout le monde). */
-export function terrainDe(track: Track, sol: number): Terrain {
+export function terrainDe(track: Track, sol: number, forme?: FormeTerrain): Terrain {
+  const [replat, penteMin] = [forme?.replat ?? REPLAT, forme?.pente ?? PENTE];
   const P = PAS_TERRAIN;
   const parCellule = CELL / P;
   let i0 = Infinity;
@@ -161,8 +176,8 @@ export function terrainDe(track: Track, sol: number): Terrain {
             const top = dessus[idx]!;
             // Retouche 47b : la pente est au moins celle qui rejoint le sol lointain avant le bord de la grille (sinon une route haute laissait une falaise de 10 à 25 m
             // au bord du sol relevé : un grand creux autour du circuit).
-            const descente = Math.max(PENTE, (top - sol) / (PORTEE_TERRAIN * CELL - REPLAT - MARGE_BORD));
-            haut = Math.max(haut, top - descente * Math.max(0, d - REPLAT));
+            const descente = Math.max(penteMin, (top - sol) / (PORTEE_TERRAIN * CELL - replat - MARGE_BORD));
+            haut = Math.max(haut, top - descente * Math.max(0, d - replat));
             plafond = Math.min(plafond, top + PENTE_PLAFOND * d);
           } else plafond = Math.min(plafond, sol + (t === 3 ? PENTE_SAUT : PENTE_VIDE) * Math.max(0, d - REPLAT_VIDE));
         }
@@ -204,8 +219,9 @@ export function terrainDe(track: Track, sol: number): Terrain {
         if (garder && !garder(Math.floor((i * P) / CELL), Math.floor((k * P) / CELL))) continue;
         const p = (di: number, dk: number): V3 => [(i + di) * P, sommet(i + di, k + dk), (k + dk) * P];
         // Une seule teinte (le relief se lit par l'ombrage) : un damier de 16 m se voyait d'en haut, dans les miniatures.
-        g.tri(p(0, 0), p(1, 1), p(1, 0), couleur);
-        g.tri(p(0, 0), p(0, 1), p(1, 1), couleur);
+        const [a, b, c, e] = [p(0, 0), p(1, 1), p(1, 0), p(0, 1)];
+        g.tri(a, b, c, teinte(couleur, a, b, c));
+        g.tri(a, e, b, teinte(couleur, a, e, b));
       }
       // Retouche 47b : le sol dans les cellules de la piste, là où rien ne roule (entre le rebord et le bord de la cellule : sans lui on voyait le sol lointain, 10 à 25 m plus
       // bas, comme un fossé le long de tout le circuit). Carrés de 4 m, sous la route (hauteur de la route − `TALUS_SOUS_ROUTE`) et au plus à la hauteur du sol relevé voisin :
@@ -239,8 +255,12 @@ export function terrainDe(track: Track, sol: number): Terrain {
             const brut = [h(x0, z0), h(x0 + BORDURE, z0), h(x0, z0 + BORDURE), h(x0 + BORDURE, z0 + BORDURE)] as const;
             if (Math.max(...brut) <= sol) continue;
             const y = brut.map((v) => (v <= sol + 0.01 ? sol - SOUS_LE_SOL : v)) as unknown as readonly [number, number, number, number];
-            g.tri([x0, y[0], z0], [x0 + BORDURE, y[3], z0 + BORDURE], [x0 + BORDURE, y[1], z0], couleur);
-            g.tri([x0, y[0], z0], [x0, y[2], z0 + BORDURE], [x0 + BORDURE, y[3], z0 + BORDURE], couleur);
+            const a: V3 = [x0, y[0], z0];
+            const b: V3 = [x0 + BORDURE, y[3], z0 + BORDURE];
+            const c: V3 = [x0 + BORDURE, y[1], z0];
+            const e: V3 = [x0, y[2], z0 + BORDURE];
+            g.tri(a, b, c, teinte(couleur, a, b, c));
+            g.tri(a, e, b, teinte(couleur, a, e, b));
           }
         }
       }
@@ -593,14 +613,14 @@ const combien = (moyenne: number, rnd: () => number) => Math.floor(moyenne) + (r
  * décor d'avant), `…:dense`. `near` (miniatures) : seules les cellules du cadre sont construites, tous les tirages sont faits (le même décor que dans le jeu).
  */
 export function construireDecor(t: DecorTheme, c: CalquesDecor, x: Contexte, near?: (cx: number, cz: number) => boolean): Terrain {
-  const terrain = terrainDe(x.track, x.floorY);
+  const terrain = terrainDe(x.track, x.floorY, t.terrain);
   const s: Sol = { terrain, world: trackWorld(x.track), ...(x.log ? { log: x.log } : {}) };
   const muet = (cx: number, cz: number) => {
     c.decor.mute = c.decorLumineux.mute = c.dense.mute = !!near && !near(cx, cz);
   };
   // Le sol relevé : la teinte du sol lointain du thème (le mélange de ses deux couleurs), un ton plus sombre (on le voit en pente).
   const [a, b] = THEMES_C[x.palette].sol;
-  terrain.construire(c.decor, THEMES_C[x.palette].talus ?? shade(mix(parseInt(a.slice(1), 16), parseInt(b.slice(1), 16), 0.5), 0.94), near);
+  terrain.construire(c.decor, t.teinte ?? THEMES_C[x.palette].talus ?? shade(mix(parseInt(a.slice(1), 16), parseInt(b.slice(1), 16), 0.5), 0.94), near);
   const rnd = seeded(`${x.track.id}:${x.palette}`);
   const b0 = x.track.blocks[0]!;
   muet(b0.cx, b0.cz);

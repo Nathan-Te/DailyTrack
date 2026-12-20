@@ -1,6 +1,6 @@
 # Lot TT2 (Track) — Le thème Port-Plage
 
-Dixième thème de Track, **hors rotation** (comme le Volcan, `docs/lots/lot-TT1b-volcan-contraste.md`). Fiche en vigueur : `docs/track/theme-port-plage-lot-tt2.md`. Ni jours figés, ni golden, ni `SIM_VERSION` ne bougent ; la campagne non plus.
+Dixième thème de Track, **hors rotation** (comme le Volcan, `docs/lots/lot-TT1b-volcan-contraste.md`). Fiche en vigueur : `docs/track/theme-lagon-lot-tt2.md`. Ni jours figés, ni golden, ni `SIM_VERSION` ne bougent ; la campagne non plus.
 
 ## Essayer (2 clics)
 Sur l'aperçu de la PR : **`/track/?theme=port`** (`&seed=2026-12-27`, `&seed=2027-01-05` pour deux autres circuits) : jouer deux ou trois circuits et **tomber une fois à l'eau**. Puis regarder la planche.

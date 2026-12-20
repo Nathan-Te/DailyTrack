@@ -12,5 +12,5 @@ export const PALETTE_LABELS: Record<PaletteName, string> = {
   alpin: "col alpin",
   ville: "ville",
   volcan: "volcan",
-  port: "port-plage",
+  lagon: "lagon",
 };

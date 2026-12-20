@@ -7,7 +7,7 @@
 import type { Box, Builder, BuilderMark } from "./meshKit";
 
 /** Ce qu'est un élément : chaque type a UN rôle (signaler, marquer, habiller), sinon il n'a rien à faire dans la scène. */
-export type PoseKind = "poteau" | "panneau" | "arche-depart" | "arche-arrivee" | "arche-vitesse" | "arche-effet" | "porte" | "tribune" | "decor" | "lampadaire" | "sponsor" | "chevron" | "bande" | "spectateurs" | "canon" | "danger" | "geyser" | "portique" | "fanion" | "jet";
+export type PoseKind = "poteau" | "panneau" | "arche-depart" | "arche-arrivee" | "arche-vitesse" | "arche-effet" | "porte" | "tribune" | "decor" | "lampadaire" | "sponsor" | "chevron" | "bande" | "spectateurs" | "canon" | "danger" | "geyser" | "arche-roche" | "bouee" | "fanion" | "jet";
 
 export type Role = "signaler" | "marquer" | "habiller";
 
@@ -28,7 +28,8 @@ export const ROLES: Record<PoseKind, Role> = {
   spectateurs: "habiller", // lot TCG2 : gradin au bord d'un saut et à l'arrivée — la foule et ses drapeaux s'agitent au passage
   canon: "habiller", // lot TCG2 : au décollage d'un saut — confettis (étincelles la nuit) quand la voiture décolle
   danger: "signaler", // lot TT1 (Volcan) : rebords du bloc avant un saut au-dessus de la lave — un panneau « danger » qui clignote quand la voiture approche
-  portique: "habiller", // lot TT2 (Port-Plage) : la grue qui enjambe la route resserrée (pieds au sol, poutre à plus de 4,6 m)
+  bouee: "habiller", // lot TT2b (Lagon) : une bouée posée sur l'eau (appui au sol lointain), qui danse sur la houle
+  "arche-roche": "habiller", // lot TT2b (Lagon) : l'arche de roche qui enjambe la route resserrée (piliers au sol lointain, linteau à plus de 4,6 m)
   fanion: "habiller", // lot TT2 : un mât au bord du rebord et son fanion, au vent (la plaque de tissu à plus de 4,6 m)
   jet: "habiller", // lot TT2 : sur le quai, à la place du canon — un jet d'eau quand la voiture décolle
   geyser: "habiller", // lot TT1 (Volcan) : au décollage d'un saut, à la place du canon — un geyser de braise quand la voiture décolle

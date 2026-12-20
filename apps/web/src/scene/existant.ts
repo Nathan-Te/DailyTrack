@@ -405,8 +405,8 @@ function addProp(g: Builder, glow: Builder, style: Style, pal: Palette, x: numbe
       const r = (0.9 + rnd() * 1.6) * jitter;
       g.prism(x, y, z, r, r * 0.5, r * 0.8, 6, mix(0x1c1b1f, 0x2b2a2e, rnd()), 0x3a3940, rnd() * 3);
     }
-  } else if (style === "port") {
-    // Port-Plage (lot TT2) : palmiers, cabanes de plage, conteneurs colorés, bittes d'amarrage (l'ancienne scène ; le décor plein est `decor/port.ts`).
+  } else if (style === "lagon") {
+    // Lagon (lot TT2) : palmiers, cabanes de plage, conteneurs colorés, bittes d'amarrage (l'ancienne scène ; le décor plein est `decor/lagon.ts`).
     if (k < 0.4) {
       const h = (4.5 + rnd() * 2) * jitter;
       g.prism(x, y, z, 0.28, 0.2, h, 6, 0x8a6a45, 0x6f5336);

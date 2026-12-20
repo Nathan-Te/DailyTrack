@@ -58,10 +58,11 @@ export const POST_3: Record<PaletteName, Omit<Theme3, "brume" | "nuages" | "part
     halo: { force: 0.55, seuil: 1.05, rayon: 0.6 },
     environnement: 0.35,
   },
-  // Lot TT2 : plein soleil, couleurs franches, pas de halo (le sable clair et l'écume ne doivent pas baver) ; le ciel et la mer, un peu plus saturés.
-  port: {
-    etalonnage: { contraste: 1.07, saturation: 1.18, ombres: [-0.01, 0.005, 0.025], lumieres: [0.02, 0.012, 0] },
-    halo: { force: 0.1, seuil: 2.4, rayon: 0.4 },
+  // Lots TT2 et TT2b : plein soleil, couleurs franches ; le halo est discret et haut (le sable clair ne doit pas baver : seuls les scintillements de l'eau, très au-dessus du reste,
+  // l'attrapent) ; le ciel et la mer, un peu plus saturés.
+  lagon: {
+    etalonnage: { contraste: 1.08, saturation: 1.2, ombres: [-0.01, 0.005, 0.025], lumieres: [0.025, 0.014, -0.004] },
+    halo: { force: 0.3, seuil: 2.0, rayon: 0.45 },
     environnement: 0.6,
   },
 };
