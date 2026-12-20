@@ -2,7 +2,7 @@
 
 Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts/traductions.ts`) : ne pas le modifier à la main, modifier les catalogues puis relancer la commande (le test `packages/ui/test/traductions.test.ts` échoue si ce fichier n'est pas à jour). Pour Nathan : toutes les chaînes anglaises, la clé et le français en face, rangées par application puis par écran (le premier mot de la clé). Commencer par les **choix discutables** listés dans `docs/plateforme/lots/lot-I6-finitions.md`.
 
-3753 clés. Les paramètres (`{n}`, `{temps}`…) sont remplacés à l'affichage ; un pluriel s'écrit `one : …` · `other : …`. Les outils internes (`?debug&tune`, administration, galerie des morceaux) restent en français et ne sont pas ici ; les mentions légales anglaises sont une page statique (`apps/portail/legal/`), la page 404 porte les deux langues (`apps/portail/404.html`).
+3767 clés. Les paramètres (`{n}`, `{temps}`…) sont remplacés à l'affichage ; un pluriel s'écrit `one : …` · `other : …`. Les outils internes (`?debug&tune`, administration, galerie des morceaux) restent en français et ne sont pas ici ; les mentions légales anglaises sont une page statique (`apps/portail/legal/`), la page 404 porte les deux langues (`apps/portail/404.html`).
 
 ## Catalogue commun (`@cdj/ui` : composants, noms des jeux, médailles, erreurs du serveur, répliques de Jump)
 
@@ -1319,7 +1319,7 @@ Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts
 | `aide.schema.legende` | En haut à gauche : pause, dernier point de contrôle, recommencer. Le centre reste libre. | Top left: pause, last checkpoint, restart. The centre stays clear. |
 | `aide.point.tourner.doigts` | Tourne avec ← → en bas à gauche. | Steer with ← → at the bottom left. |
 | `aide.point.pedales.doigts` | Gaz et frein en bas à droite. | Gas and brake at the bottom right. |
-| `aide.point.but` | Passe tous les points de contrôle, bats ton record. | Hit every checkpoint, beat your record. |
+| `aide.point.but` | Passe les points. Plaques de couleur : lis le panneau, la verte annule. | Hit the checkpoints. Coloured pads: read the sign, green cancels. |
 | `aide.point.tourner.clavier` | Tourne avec {gauche} · {droite}. | Steer with {gauche} · {droite}. |
 | `aide.point.pedales.clavier` | Accélère avec {accelerer}, freine avec {freiner} (dérapage en virage). | Accelerate with {accelerer}, brake with {freiner} (drift in turns). |
 | `aide.zone.frein` | Frein | Brake |
@@ -1391,6 +1391,7 @@ Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts
 | `course.scenario.basCotes` | Bas-côtés et vibreurs | Shoulders and kerbs |
 | `course.scenario.herbe` | Circuit de l'herbe de course | Racing turf circuit |
 | `course.scenario.techniques` | Séquences techniques | Technical sequences |
+| `course.scenario.plaques` | Plaques spéciales | Special pads |
 | `course.scenario.sauts` | Sauts et transitions | Jumps and transitions |
 | `course.scenario.blocs` | Blocs plus complexes | More complex blocks |
 | `course.scenario.figures` | Les figures | The figures |
@@ -1419,6 +1420,8 @@ Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts
 | `course.portique.regulateur` | RÉGULATEUR | CRUISE CONTROL |
 | `course.portique.fragile` | FRAGILE | FRAGILE |
 | `course.portique.remise` | REMISE À ZÉRO | RESET |
+| `course.portique.glissante` | GLISSANTE | SLIPPERY |
+| `course.portique.rebond` | REBOND | BOUNCE |
 | `course.chute` | Chute ! | Fall! |
 | `course.chronoTourne.tactile` | Le chrono tourne : GAZ, en bas à droite | The clock is running: GAS, bottom right |
 | `course.chronoTourne.clavier` | Le chrono tourne : {accelerer} pour accélérer | The clock is running: {accelerer} to accelerate |
@@ -1433,11 +1436,14 @@ Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts
 | `course.effet.freins` | Freins coupés {s} s | No brakes {s} s |
 | `course.effet.regulateur` | Régulateur {s} s | Cruise control {s} s |
 | `course.effet.fragile` | Fragile {s} s | Fragile {s} s |
+| `course.effet.glissanteJusque` | Glissante jusqu'au point de passage | Slippery until the checkpoint |
 | `course.effet.casse` | Cassée ! | Broken! |
 | `course.annonce.direction` | Direction bloquée ! | Steering locked! |
 | `course.annonce.freins` | Freins coupés ! | No brakes! |
 | `course.annonce.regulateur` | Régulateur : la vitesse est tenue | Cruise control: speed held |
 | `course.annonce.fragile` | Voiture fragile : pas de choc ! | Fragile car: no knocks! |
+| `course.annonce.glissante` | Route glissante : lever le pied ! | Slippery road: ease off! |
+| `course.annonce.rebond` | Rebond ! | Bounce! |
 | `course.annonce.remise` | Remise à zéro | Reset |
 | `course.annonce.casse` | Voiture cassée ! | Car broken! |
 | `course.annonce.finEffet` | Effet terminé | Effect over |
@@ -1622,6 +1628,14 @@ Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts
 | `figures.blocTube.quoi` | Façon bobsleigh : des demi-tubes sur la glace de piste. Monte sur la paroi extérieure des virages, redescends dans le tube. Variante 2 : des virages plus serrés. | Bobsleigh style: half-pipes on track ice. Ride up the outer wall in the corners, drop back into the tube. Variant 2: tighter corners. |
 | `figures.blocMur.titre` | Mur roulable | Wallride |
 | `figures.blocMur.quoi` | Le fond disparaît : monte sur la paroi avant le vide et longe-la à pleine vitesse. Trop bas tu tombes, trop haut tu passes par-dessus. Variante 2 : plus long. | The floor disappears: climb the wall before the gap and ride it flat out. Too low you fall, too high you go over. Variant 2: longer. |
+| `figures.plaqueGlissante.titre` | Plaque glissante | Slippery pad |
+| `figures.plaqueGlissante.quoi` | La route devient une patinoire jusqu'à la plaque verte : lève le pied, tourne tôt et doucement. Variantes : une courbe, un S. | The road turns to ice until the green pad: ease off, turn early and gently. Variants: a bend, an S. |
+| `figures.plaqueRebond.titre` | Plaque de rebond | Bounce pad |
+| `figures.plaqueRebond.quoi` | Un coup de ressort : la voiture saute de 2 m, juste de quoi passer la marche ou la descente qui suit. Garde le volant droit en l'air. | A spring kick: the car jumps 2 m, just enough for the step or the drop ahead. Keep the wheel straight in the air. |
+| `figures.plaqueMoteurDescente.titre` | Moteur coupé avant une descente | Engine off before a descent |
+| `figures.plaqueMoteurDescente.quoi` | Plus d'accélération : tu gardes ton élan, la descente te le rend. Freine et tourne ; la plaque verte rallume le moteur. | No more acceleration: you keep your momentum and the descent gives it back. Brake and steer; the green pad restarts the engine. |
+| `figures.plaqueDirectionSaut.titre` | Direction bloquée avant un saut | No steering before a jump |
+| `figures.plaqueDirectionSaut.quoi` | Volant droit sur la ligne qui mène au saut : accélère, ne tourne pas. La plaque verte rend la direction après la réception. | Wheel locked straight on the run-up to the jump: accelerate, do not turn. The green pad gives the steering back after the landing. |
 
 ### garage (`garage.*`, `apps/web/src/catalogue.base.*.ts`)
 
