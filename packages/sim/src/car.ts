@@ -1,7 +1,7 @@
 import { DT } from "./constants";
 import { PI, TWO_PI, clamp, cos, sin } from "./math";
 import { FLAT_WORLD, SURFACES, createShellHit, createSurface, createWallHit, surfaceAt, type ShellHit, type World } from "./world";
-import { FX_BROKEN, FX_CRUISE, FX_FRAGILE, FX_NO_BRAKE, FX_NO_STEER, FX_RESET } from "./track";
+import { FX_BOUNCE, FX_BROKEN, FX_CRUISE, FX_FRAGILE, FX_JUSQUAU_POINT, FX_NO_BRAKE, FX_NO_STEER, FX_RESET, FX_SLIPPERY } from "./track";
 
 // Voiture arcade « à la Trackmania » (lot 7). Trois étages, tous déterministes (+ − × ÷ et √ seulement) :
 //
@@ -195,6 +195,13 @@ export interface CarParams {
   fxFragileMiss: number;
   fxFragileWall: number;
   fxCruiseGain: number;
+  /**
+   * Lot TM1 — plaque glissante : adhérence latérale des deux essieux × `fxSlipGrip` (celle d'une glace, mais sur n'importe quel revêtement) et motricité (gaz et frein)
+   * × `fxSlipTraction` ; plaque rebond : vitesse verticale donnée à la voiture, en m/s (`fxBounceSpeed`, ≈ 2,5 m de haut).
+   */
+  fxSlipGrip: number;
+  fxSlipTraction: number;
+  fxBounceSpeed: number;
 }
 
 export const DEFAULT_CAR_PARAMS: Readonly<CarParams> = Object.freeze({
@@ -268,6 +275,9 @@ export const DEFAULT_CAR_PARAMS: Readonly<CarParams> = Object.freeze({
   fxFragileMiss: 0.25,
   fxFragileWall: 8,
   fxCruiseGain: 6,
+  fxSlipGrip: 0.35,
+  fxSlipTraction: 0.55,
+  fxBounceSpeed: 10,
 });
 
 /** Vrai si `p` diffère des réglages par défaut (course alors jamais classée). */
@@ -449,9 +459,14 @@ function takeEffect(car: CarState, fx: number, u: number, p: Readonly<CarParams>
     car.fx = car.fxTicks = car.cut = 0;
     return;
   }
+  // Lot TM1 : le rebond est un instant, pas un état — il lance la voiture vers le haut et laisse l'effet en cours (le dernier franchi) où il est.
+  if (fx === FX_BOUNCE) {
+    if (car.vy < p.fxBounceSpeed) car.vy = p.fxBounceSpeed;
+    return;
+  }
   if (fx === FX_CRUISE && car.fx !== FX_CRUISE) car.fxSpeed = u > 0 ? u : 0;
   car.fx = fx;
-  car.fxTicks = fx === FX_NO_STEER ? p.fxSteerTicks : fx === FX_NO_BRAKE ? p.fxBrakeTicks : fx === FX_CRUISE ? p.fxCruiseTicks : p.fxFragileTicks;
+  car.fxTicks = fx === FX_NO_STEER ? p.fxSteerTicks : fx === FX_NO_BRAKE ? p.fxBrakeTicks : fx === FX_CRUISE ? p.fxCruiseTicks : fx === FX_SLIPPERY ? FX_JUSQUAU_POINT : p.fxFragileTicks;
 }
 
 /** Avance la voiture d'un pas fixe (`DT`) dans `world`. Modifie `car` en place. */
@@ -623,6 +638,11 @@ function substep(car: CarState, throttle: number, brake: number, steerTarget: nu
         surfR -= slickR * (1 - p.iceBrakeGrip) * surfR;
       }
     }
+    // Lot TM1 : la plaque glissante fait tomber l'adhérence de la route comme sur une glace extrême, sur n'importe quel revêtement.
+    if (car.fx === FX_SLIPPERY) {
+      surfF *= p.fxSlipGrip;
+      surfR *= p.fxSlipGrip;
+    }
     // Herbe de course : l'arrière tient au moins autant que l'avant (la voiture suit sa ligne d'entrée au lieu de pivoter).
     if (turfR > 0) surfR -= turfR * (1 - p.turfRear) * surfR;
     const rearGrip = p.gripRear * (1 - (1 - p.driftGrip) * car.drift);
@@ -650,7 +670,7 @@ function substep(car: CarState, throttle: number, brake: number, steerTarget: nu
     }
 
     // --- Moteur, freins, pente ------------------------------------------------------------------
-    const grip = clamp(1 + p.loadSensitivity * ((loadF + loadR) / 2 - 1), 0, 1) * traction;
+    const grip = clamp(1 + p.loadSensitivity * ((loadF + loadR) / 2 - 1), 0, 1) * traction * (car.fx === FX_SLIPPERY ? p.fxSlipTraction : 1);
     const flatTop = p.maxSpeed * (1 + slick * (p.iceTop - 1));
     const top = car.turbo > 0 ? p.turboMaxSpeed : car.boost > 0 ? p.boostMaxSpeed : flatTop;
     let drive = 0;

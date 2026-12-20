@@ -150,6 +150,7 @@
     "docs/lots/lot-TCG4-campagne.md": "2026-12-10",
     "docs/lots/lot-TCG4b-fantomes-medailles.md": "2026-12-10",
     "docs/lots/lot-TCG5-menu-garage.md": "2026-12-11",
+    "docs/lots/lot-TM1-plaques-speciales.md": "2026-12-20",
     "docs/lots/lot-TT1-volcan.md": "2026-12-19",
     "docs/lots/lot-TT1b-volcan-contraste.md": "2026-12-19",
     "docs/lots/lot-TT2-port-plage.md": "2026-12-19",
@@ -338,7 +339,7 @@
     "docs/plateforme/passation.md": {"empreinte":"01bfc2fde8a4","jour":"2026-12-19"},
     "docs/rush/passation.md": {"empreinte":"817af8b16644","jour":"2026-11-20"},
     "docs/tower/passation.md": {"empreinte":"4b7a8f30f3fe","jour":"2026-12-14"},
-    "docs/track/passation.md": {"empreinte":"8e7d19807520","jour":"2026-12-20"},
+    "docs/track/passation.md": {"empreinte":"c15a5c7f2428","jour":"2026-12-20"},
     "docs/vertige/passation.md": {"empreinte":"5d1799a29bbb","jour":"2026-11-20"}
   }
 }

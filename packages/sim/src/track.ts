@@ -82,8 +82,17 @@ export const FX_FRAGILE = 4;
 export const FX_RESET = 5;
 /** État seulement (jamais une bande) : la voiture fragile s'est cassée ; la course la renvoie au point de contrôle. */
 export const FX_BROKEN = 6;
-/** Lettres des blocs à effet : direction bloquée, freins coupés, régulateur, fragile, remise à zéro. */
-export const EFFECT_LETTERS: Record<string, number> = { Ed: FX_NO_STEER, Ef: FX_NO_BRAKE, Er: FX_CRUISE, Ex: FX_FRAGILE, E0: FX_RESET };
+/**
+ * Lot TM1 — les plaques spéciales. **Glissante** (`Eg`) : l'adhérence chute jusqu'au prochain point de contrôle ou à la plaque verte (`E0`), même sur la route ; son état
+ * dure donc `FX_JUSQUAU_POINT` (pas restants négatifs : pas de compte à rebours). **Rebond** (`Eb`) : une impulsion vers le haut, sans état (un instant, pas une durée) ; elle ne
+ * remplace donc pas l'effet en cours. Aucun ancien circuit n'en a : ni la physique ni les rediffusions d'avant ne changent (`SIM_VERSION` 14, règle du lot 48).
+ */
+export const FX_SLIPPERY = 7;
+export const FX_BOUNCE = 8;
+/** Valeur de `CarState.fxTicks` d'un effet qui dure jusqu'au prochain point de contrôle (ou jusqu'à `E0`) : jamais décomptée. */
+export const FX_JUSQUAU_POINT = -1;
+/** Lettres des blocs à effet : direction bloquée, freins coupés, régulateur, fragile, remise à zéro ; lot TM1 : glissante, rebond. */
+export const EFFECT_LETTERS: Record<string, number> = { Ed: FX_NO_STEER, Ef: FX_NO_BRAKE, Er: FX_CRUISE, Ex: FX_FRAGILE, E0: FX_RESET, Eg: FX_SLIPPERY, Eb: FX_BOUNCE };
 export const CROWN_SLOPE = 0.4;
 export const BANK_SLOPE_STEEP = 1;
 

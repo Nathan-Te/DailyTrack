@@ -23,6 +23,12 @@ export const GENERATOR_RYTHMES = 21;
  */
 export const GENERATOR_TECHNIQUES = 24;
 
+/**
+ * Lot TM1 : la première version du générateur des plaques spéciales (`figuresPlaques.ts` : glissante, rebond, moteur coupé avant une descente, direction bloquée avant un saut ;
+ * `BLOCS_V25`, themesVersion.ts : les familles de blocs de chaque thème, avec des circuits sans plaque). Ici et non dans themesVersion.ts : les figures la lisent.
+ */
+export const GENERATOR_PLAQUES = 25;
+
 /** Le rythme dominant de chaque biome (sa fiche, `docs/track/biomes.md`). */
 export const RYTHME_DOMINANT: Readonly<Record<ThemeName, Rythme>> = {
   stade: "rapide",

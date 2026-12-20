@@ -4,7 +4,7 @@ import { HALF_PI, clamp, cos, sin } from "./math";
 import { createRace, stepRace, type RaceState } from "./race";
 import { ReplayRecorder, type Replay } from "./replay";
 import { appelSlope, trackJumps, type JumpInfo } from "./jump";
-import { bankSlope as slopeOfBank, CELL, CURVE_KICK, bankFactor, blockCells, hasLift, liftAt, type Lift, CUVE_LEFT, SHOULDER_EDGE, CUVE_RAMP_ARC, CUVE_RATIO, blockHalfWidth, blockPoint, blockSlope, curveCenter, curveSize, dirX, dirZ, isCurve, isWide, turnsLeft, type Block, type Track } from "./track";
+import { bankSlope as slopeOfBank, CELL, CURVE_KICK, bankFactor, blockCells, hasLift, liftAt, type Lift, CUVE_LEFT, SHOULDER_EDGE, CUVE_RAMP_ARC, CUVE_RATIO, blockHalfWidth, blockPoint, blockSlope, curveCenter, curveSize, dirX, dirZ, FX_RESET, FX_SLIPPERY, isCurve, isWide, turnsLeft, type Block, type Track } from "./track";
 import { cuveAmplitude } from "./cuve";
 import { SURFACES } from "./world";
 
@@ -327,6 +327,22 @@ function denseCenterline(track: Track, wall: boolean, cut = 0): Centerline {
   return out;
 }
 
+/**
+ * Lot TM1 — les blocs où la plaque glissante agit : de sa bande (`Eg`) jusqu'à la plaque verte (`E0`, non comprise) ou au point de contrôle qui la coupe (compris : on
+ * y passe encore glissant la moitié du bloc) ; l'arrivée la coupe aussi. Rien pour un circuit sans `Eg` (ni pour une route d'avant : mêmes lignes, au bit près).
+ */
+export function zonesGlissantes(track: Track): boolean[] {
+  const out: boolean[] = [];
+  let actif = false;
+  for (const b of track.blocks) {
+    if (b.fx === FX_RESET) actif = false;
+    else if (b.fx === FX_SLIPPERY) actif = true;
+    out.push(actif);
+    if (b.mark === "checkpoint" || b.mark === "finish") actif = false;
+  }
+  return out;
+}
+
 /** Tracé de la trajectoire (indépendant des réglages), calculé une fois par circuit. */
 interface Path {
   x: number[];
@@ -397,9 +413,10 @@ function racingPath(track: Track, wall = false, cut = 0): Path {
   const rolling: number[] = [];
   const bank: number[] = [];
   const slick: number[] = [];
+  const glisse = zonesGlissantes(track);
   for (let i = 0; i < n; i++) {
     const b = track.blocks[c.blk[i]!]!;
-    const m = SURFACES[b.surface];
+    const m = glisse[c.blk[i]!] ? { ...SURFACES[b.surface], grip: SURFACES[b.surface].grip * DEFAULT_CAR_PARAMS.fxSlipGrip, traction: SURFACES[b.surface].traction * DEFAULT_CAR_PARAMS.fxSlipTraction } : SURFACES[b.surface];
     // Sur un bas-côté (coupe), le revêtement des roues qui y passent : mélange selon la part de la voiture hors de la route.
     const off = b.shoulder ? (x[i]! - c.x[i]!) * c.nx[i]! + (z[i]! - c.z[i]!) * c.nz[i]! : 0;
     const out = b.shoulder ? clamp(((off < 0 ? -off : off) + WHEEL_REACH - c.half[i]!) / (2 * WHEEL_REACH), 0, 1) : 0;

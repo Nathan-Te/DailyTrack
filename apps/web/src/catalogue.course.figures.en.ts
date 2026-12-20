@@ -144,4 +144,8 @@ export const en: Catalogues<typeof fr>["en"] = {
   "figures.blocTube.quoi": "Bobsleigh style: half-pipes on track ice. Ride up the outer wall in the corners, drop back into the tube. Variant 2: tighter corners.",
   "figures.blocMur.titre": "Wallride",
   "figures.blocMur.quoi": "The floor disappears: climb the wall before the gap and ride it flat out. Too low you fall, too high you go over. Variant 2: longer.",
+  "figures.plaqueMoteurDescente.titre": "Engine off before a descent",
+  "figures.plaqueMoteurDescente.quoi": "No more acceleration: you keep your momentum and the descent gives it back. Brake and steer; the green pad restarts the engine.",
+  "figures.plaqueDirectionSaut.titre": "No steering before a jump",
+  "figures.plaqueDirectionSaut.quoi": "Wheel locked straight on the run-up to the jump: accelerate, do not turn. The green pad gives the steering back after the landing.",
 };

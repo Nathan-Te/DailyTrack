@@ -170,6 +170,18 @@ export function createTechniquesTrack() {
 }
 
 /**
+ * Scénario `plaques` (lot TM1) : chaque plaque spéciale à son tour, avec un point de contrôle entre deux — le moteur coupé avant une descente (rendu par la plaque verte), puis la direction
+ * bloquée avant un saut (la glissante et le rebond sont désactivés : aucune figure ni aucun scénario ne les pose). Testé : `test/plaques.test.ts` (le pilote le finit,
+ * les règles d'équité `fauteEffets` sont tenues).
+ */
+export const PLAQUES_TRACK_SPEC =
+  "S/n@start S S S C S D2 S S E0 S L2 S S@cp S S S Ed S K GD S S S E0 S S S@finish";
+
+export function createPlaquesTrack() {
+  return parseTrack("plaques", PLAQUES_TRACK_SPEC);
+}
+
+/**
  * Scénario `herbe` (lot 48) : l'herbe de course (`S/z`). Longue ligne droite d'herbe bordée d'herbe haute (bas-côtés `~h` : celle-là
  * punit la sortie), virage ample en herbe, transition vers la route ; S large herbe-route ; virage serré en herbe sur la route étroite puis
  * grande courbe d'herbe ; ligne droite d'herbe entre deux virages larges. Un point de contrôle entre chaque épreuve.

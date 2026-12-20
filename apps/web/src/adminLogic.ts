@@ -3,7 +3,7 @@ import { FIGURE_NAMES, TOUS_LES_THEMES } from "@cdj/sim";
 // Page /admin : construit l'adresse du jeu à partir de choix de test. Logique pure (testée par Vitest) ; le DOM est dans
 // `admin.ts`. Rien de tout cela ne touche à la simulation : ce ne sont que les paramètres d'adresse que le jeu connaît déjà.
 
-export type Scenario = "jour" | "essai" | "pilotage" | "surfaces" | "largeurs" | "vitesse" | "glace" | "relief" | "cuves" | "air" | "bas-cotes" | "herbe" | "techniques" | "figures" | "sauts" | "blocs" | "figure" | "plat" | "tutoriel" | "campagne";
+export type Scenario = "jour" | "essai" | "pilotage" | "surfaces" | "largeurs" | "vitesse" | "glace" | "relief" | "cuves" | "air" | "bas-cotes" | "herbe" | "techniques" | "plaques" | "figures" | "sauts" | "blocs" | "figure" | "plat" | "tutoriel" | "campagne";
 
 /** Lot 46 : les scènes que la page d'admin propose (`?reglages=`) : le palier 3 (ordinateur), le palier 2 et le groupe « vie et ciel » (téléphone récent) ; lot 45 : les paliers 1 et 2 seuls. */
 export const SCENES_ADMIN = ["3", "2+vie+ciel", "3-ombres", "3-post", "1", "2"] as const;
@@ -203,7 +203,7 @@ export function parseAdmin(raw: string | null): AdminState {
   if (!raw) return s;
   try {
     const o = JSON.parse(raw) as Partial<Record<keyof AdminState, unknown>>;
-    if (o.scenario === "jour" || o.scenario === "essai" || o.scenario === "pilotage" || o.scenario === "surfaces" || o.scenario === "largeurs" || o.scenario === "vitesse" || o.scenario === "glace" || o.scenario === "relief" || o.scenario === "cuves" || o.scenario === "air" || o.scenario === "bas-cotes" || o.scenario === "herbe" || o.scenario === "techniques" || o.scenario === "figures" || o.scenario === "sauts" || o.scenario === "blocs" || o.scenario === "figure" || o.scenario === "plat" || o.scenario === "tutoriel" || o.scenario === "campagne") s.scenario = o.scenario;
+    if (o.scenario === "jour" || o.scenario === "essai" || o.scenario === "pilotage" || o.scenario === "surfaces" || o.scenario === "largeurs" || o.scenario === "vitesse" || o.scenario === "glace" || o.scenario === "relief" || o.scenario === "cuves" || o.scenario === "air" || o.scenario === "bas-cotes" || o.scenario === "herbe" || o.scenario === "techniques" || o.scenario === "plaques" || o.scenario === "figures" || o.scenario === "sauts" || o.scenario === "blocs" || o.scenario === "figure" || o.scenario === "plat" || o.scenario === "tutoriel" || o.scenario === "campagne") s.scenario = o.scenario;
     if (typeof o.date === "string" && /^(\d{4}-\d{2}-\d{2})?$/.test(o.date)) s.date = o.date;
     if (typeof o.theme === "string" && (["", ...TOUS_LES_THEMES] as readonly string[]).includes(o.theme)) s.theme = o.theme;
     for (const k of ["tune", "debug", "fxPanneau", "demo", "fxOff", "shakeOff", "ghostOff", "palierExistant", "banc", "zones", "home", "howto", "menu", "robots", "sansRobots", "salon", "watch"] as const) if (typeof o[k] === "boolean") s[k] = o[k] as boolean;
@@ -254,6 +254,7 @@ export const PRESETS: { label: string; hint: string; state: Partial<AdminState> 
   { label: "Blocs plus complexes", hint: "lot 58 : blocs à effet, route bombée, virage relevé à 45°, gué (chacun seul : ?scenario=bloc-<nom>)", state: { scenario: "blocs" } },
   { label: "Une figure en boucle", hint: "la figure choisie, cinq droites de lancement, point de contrôle juste avant (touche R pour recommencer)", state: { scenario: "figure" } },
   { label: "Bas-côtés et vibreurs", hint: "un virage par bas-côté (herbe, terre et gravier, neige poudreuse, vide), des vibreurs, une portion bosselée, un serré à couper", state: { scenario: "bas-cotes" } },
+  { label: "Plaques spéciales", hint: "lot TM1 : glissante, rebond, moteur coupé avant une descente, direction bloquée avant un saut, fin d'effet verte", state: { scenario: "plaques" } },
   { label: "Séquences techniques", hint: "lot TC1 : chicane serrée, épingles enchaînées, dévers et contre-virage, virages en pente, rétrécissement, revêtement qui change, petit saut de placement", state: { scenario: "techniques" } },
   { label: "Herbe de course", hint: "lot 48 : ligne droite d'herbe, virages amples et serrés en herbe, transitions herbe-route (décor de la Campagne)", state: { scenario: "herbe" } },
   { label: "Cuves et murs", hint: "cuve droite, mur latéral, virage en cuve à pleine vitesse, puis le même virage abordé trop lentement", state: { scenario: "cuves" } },

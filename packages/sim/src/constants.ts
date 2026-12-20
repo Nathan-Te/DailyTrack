@@ -29,6 +29,7 @@ export const SIM_VERSION = 14;
  * 27/10/2026), 16 (freinage possible après un boost, lot 34), 17 (herbe de course, lot 48), 18 (identité des thèmes, lot 49 ; la v17 n'a servi aucun jour), 19 (médailles assouplies du lot G1 de la plateforme : les circuits sont ceux de la v18, seuls leurs
  * seuils changent, `GENERATOR_MEDAILLES_G1` de medals.ts), 20 (lot V1 de la plateforme : le sac de thèmes, jamais deux jours de suite le même thème ; les circuits ne changent que par leur
  * thème : `GENERATOR_SAC_THEMES`, dailyId.ts), 21 (variété : rythmes et fiches de biomes, lot V2), 22 (blocs plus complexes, lot 58), 23 (les sauts et les transitions de la grammaire du lot 57, lot 57b : `GENERATOR_GRAMMAIRE`, grammaire.ts), 24 (les séquences techniques du lot TC1 : figures, transitions
- * courtes, plafond des sauts longs, rythmes ; `GENERATOR_TECHNIQUES`, rythmes.ts).
+ * courtes, plafond des sauts longs, rythmes ; `GENERATOR_TECHNIQUES`, rythmes.ts), 25 (les plaques spéciales du lot TM1 : glissante, rebond, moteur coupé avant une descente, direction bloquée avant un
+ * saut ; `GENERATOR_PLAQUES`, rythmes.ts — `SIM_VERSION` reste 14 : aucun ancien circuit n'a ces plaques, la règle du lot 48 vaut ici).
  */
-export const GENERATOR_VERSION = 24;
+export const GENERATOR_VERSION = 25;

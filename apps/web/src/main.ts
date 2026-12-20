@@ -54,7 +54,9 @@ import {
   createCar,
   THEMES,
   createSurface,
+  FX_BOUNCE,
   FX_BROKEN,
+  FX_SLIPPERY,
   FX_CRUISE,
   FX_NO_BRAKE,
   TICK_RATE,
@@ -444,7 +446,7 @@ if (campagne) await Promise.race([chargerDecor(campagne.palette).catch(() => und
 if (salon) await Promise.race([chargerDecor(salon.circuit.palette).catch(() => undefined), new Promise((r) => setTimeout(r, 1500))]);
 /** Les textes peints sur la scène (bandeaux des portiques), dans la langue du joueur ; les parties coupées par l'adresse. */
 /** Lot 58 : les noms des blocs à effet (indice : le code `FX_…` de la simulation), sur leurs portiques et dans le HUD. */
-const EFFETS = ["", "direction", "freins", "regulateur", "fragile", "remise"] as const;
+const EFFETS = ["", "direction", "freins", "regulateur", "fragile", "remise", "", "glissante", "rebond"] as const;
 /** Lot 58 : le frein agit (ni freins coupés, ni régulateur) — feux stop, crissement, « figer » en l'air n'en montrent que dans ce cas. */
 /** Lot 58 : ce que le moteur « appuie » sous le régulateur (pour le son), sur l'échelle de l'accélérateur. */
 const REGULATEUR_GAZ = 0.6;
@@ -2370,6 +2372,8 @@ const SURFACES_HUD = new Set(["dirt", "ice", "grass", "sand", "gravel", "snow", 
 let fxShown = "";
 /** Lot 58 : l'effet vu à l'image d'avant — un effet qui commence s'annonce au milieu de l'écran (retour de Nathan du 08/11/2026). */
 let fxVu = 0;
+/** Lot TM1 : « Rebond ! » au milieu de l'écran (hors de la fonction du pas, où `t` est l'heure). */
+const annoncerRebond = () => showBanner(t("course.annonce.rebond"), 1);
 function updateEffects() {
   const parts: string[] = [];
   let cut = false;
@@ -2377,7 +2381,10 @@ function updateEffects() {
     const c = race.car;
     if (c.fx !== fxVu) {
       if (c.fx === FX_BROKEN) showBanner(t("course.annonce.casse"), 1.4);
-      else if (c.fx) showBanner(t(`course.annonce.${EFFETS[c.fx]}`), 2);
+      else if (c.fx) {
+        showBanner(t(`course.annonce.${EFFETS[c.fx]}`), 2);
+        if (c.fx === FX_SLIPPERY) gameAudio.play("glisse"); // lot TM1
+      }
       else if (fxVu !== FX_BROKEN) showBanner(t("course.annonce.finEffet"), 1, true);
       fxVu = c.fx;
     }
@@ -2387,7 +2394,8 @@ function updateEffects() {
     }
     // Lot 58 : l'effet d'un bloc à effet et le temps qu'il lui reste (« Freins coupés 2,4 s ») ; une voiture fragile cassée le dit.
     if (c.fx) {
-      parts.push(t(c.fx === FX_BROKEN ? "course.effet.casse" : `course.effet.${EFFETS[c.fx]}`, { s: fNombre(c.fxTicks / TICK_RATE, 1) }));
+      // Lot TM1 : un effet sans durée (la plaque glissante) dure jusqu'au prochain point de passage ou à la plaque verte : le HUD le dit au lieu d'un compte à rebours.
+      parts.push(c.fxTicks < 0 ? t(`course.effet.${EFFETS[c.fx]}Jusque`) : t(c.fx === FX_BROKEN ? "course.effet.casse" : `course.effet.${EFFETS[c.fx]}`, { s: fNombre(c.fxTicks / TICK_RATE, 1) }));
       cut = true;
     }
     if (c.turbo > 0) parts.push(t("course.effet.superTurbo"));
@@ -2426,6 +2434,16 @@ function stepOnce(input: CarInput) {
       if (t - lastImpactSoundAt > 120) {
         lastImpactSoundAt = t;
         gameAudio.play("impact", strength);
+      }
+    }
+    // Lot TM1 : la plaque rebond — la voiture est lancée vers le haut sur la bande (lecture seule : l'impulsion est dans la simulation).
+    if (race && car.vy - previous.vy > 4 && car.vy >= carParams.fxBounceSpeed - 0.01) {
+      race.world.sample(car.x, car.z, fxSample);
+      if (fxSample.fx === FX_BOUNCE) {
+        effects.rebond(car.x, car.y, car.z);
+        gameAudio.play("rebond");
+        annoncerRebond();
+        shake = Math.max(shake, 0.25 * fx.secousseSaut);
       }
     }
     if (previous.grounded === 0 && car.grounded === 1 && previous.vy < -3) {
@@ -2844,7 +2862,7 @@ function frame(now: number) {
   view.followCar(x, y, z, yaw, hood, (carModel as { phare?: { y: number; z: number } }).phare);
   view.setView(window.innerHeight * renderer.getPixelRatio(), camera.fov);
   effects.setViewport(window.innerHeight, camera.fov, renderer.getPixelRatio());
-  effects.update({ dt: garageOuvert() ? Math.min(frameMs, 100) / 1000 : elapsed, x, y, z, yaw, tel, braking: wheelPose.braking, boost: car.boost > 0, turbo: car.turbo > 0, racing: phase !== "countdown" });
+  effects.update({ dt: garageOuvert() ? Math.min(frameMs, 100) / 1000 : elapsed, x, y, z, yaw, tel, braking: wheelPose.braking, boost: car.boost > 0, turbo: car.turbo > 0, glisse: car.fx === FX_SLIPPERY, coupe: car.cut > 0, racing: phase !== "countdown" });
   // Lot TCG11b : flammes du turbo, traînée (rien sans pièces ; jamais pendant le décompte).
   // Au Garage, la course est figée (`elapsed` = 0) mais les flammes du bouton « Turbo » doivent vivre : le temps réel de l'image.
   if (piecesCourantes) {
