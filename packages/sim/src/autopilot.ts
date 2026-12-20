@@ -4,9 +4,10 @@ import { HALF_PI, clamp, cos, sin } from "./math";
 import { createRace, stepRace, type RaceState } from "./race";
 import { ReplayRecorder, type Replay } from "./replay";
 import { appelSlope, trackJumps, type JumpInfo } from "./jump";
-import { bankSlope as slopeOfBank, CELL, CURVE_KICK, bankFactor, blockCells, hasLift, liftAt, type Lift, CUVE_LEFT, SHOULDER_EDGE, CUVE_RAMP_ARC, CUVE_RATIO, blockHalfWidth, blockPoint, blockSlope, curveCenter, curveSize, dirX, dirZ, FX_RESET, FX_SLIPPERY, isCurve, isWide, turnsLeft, type Block, type Track } from "./track";
+import { canonP, canonQ, bankSlope as slopeOfBank, CELL, CURVE_KICK, bankFactor, blockCells, hasLift, liftAt, type Lift, CUVE_LEFT, SHOULDER_EDGE, CUVE_RAMP_ARC, CUVE_RATIO, blockHalfWidth, blockPoint, blockSlope, curveCenter, curveSize, dirX, dirZ, FX_RESET, FX_SLIPPERY, isCurve, isWide, turnsLeft, type Block, type Track } from "./track";
 import { cuveAmplitude } from "./cuve";
 import { SURFACES } from "./world";
+import { creneauxSurs, obstaclesOf, prochainPassage, type Obstacle } from "./obstacles";
 
 // Pilote automatique (lot 7) : il sert à valider un circuit généré (« est-il finissable ? ») et donne le temps de
 // l'auteur. Il conduit comme un bon joueur :
@@ -505,6 +506,89 @@ export function needsFreeze(car: Readonly<CarState>): boolean {
   );
 }
 
+
+// --- Lot TM2 : attendre son créneau devant un obstacle animé ----------------------------------------------------------------------------------------
+
+/** Distance (m) à laquelle le pilote prépare son passage : de quoi ralentir sans se presser, comme un joueur qui a vu le panneau. */
+const OBSTACLE_PORTEE = 300;
+/** Marges (pas) avant et après la zone dangereuse : confortables d'abord (le passage tient même si la voiture est un peu en retard), serrées si aucun créneau ne les tient. */
+const MARGES_CONFORT = [30, 30] as const;
+const MARGES_SERREES = [8, 8] as const;
+/** Accélération (m/s²) que le pilote prête à la voiture pour prévoir son heure d'arrivée, et plancher de vitesse d'attente (m/s). */
+const ACCEL_PREVUE = 10;
+const VITESSE_ATTENTE = 4;
+
+interface PlanObstacle {
+  o: Obstacle;
+  /** Indices de la trajectoire à l'entrée et à la sortie de la zone dangereuse, et distance (m) parcourue dans la zone par le centre de la voiture. */
+  entree: number;
+  sortie: number;
+  longueur: number;
+  /** Les pas sûrs d'un cycle pour la voiture là où la trajectoire passe (voir `creneauxSurs`). */
+  courses: Int32Array;
+}
+
+/** Les obstacles du circuit vus de la trajectoire : où elle les entre et les quitte, et à quel écart de l'axe elle passe. */
+function planObstacles(track: Track, line: RacingLine): PlanObstacle[] {
+  const plans: PlanObstacle[] = [];
+  for (const o of obstaclesOf(track)) {
+    const b = o.b;
+    let entree = -1;
+    let sortie = -1;
+    let pire = 0;
+    for (let i = 0; i < line.x.length; i++) {
+      const u = line.x[i]! - b.cx * CELL;
+      const v = line.z[i]! - b.cz * CELL;
+      if (u < 0 || u >= CELL || v < 0 || v >= CELL) continue;
+      const q = canonQ(b.dir, u, v);
+      const d = canonP(b.dir, u, v) - CELL / 2;
+      if (q >= o.q0 - COLLIDER_RADIUS && entree < 0) entree = i;
+      if (q <= o.q1 + COLLIDER_RADIUS) sortie = i;
+      if (q >= o.q0 - COLLIDER_RADIUS && q <= o.q1 + COLLIDER_RADIUS) {
+        if (Math.abs(d) >= Math.abs(pire)) pire = d;
+      }
+    }
+    if (entree < 0 || sortie < entree) continue;
+    // La voiture se décale un peu autour de la trajectoire : le pire écart de la zone, plus une marge de braquage.
+    const d = pire + (pire >= 0 ? 0.5 : -0.5);
+    plans.push({ o, entree, sortie, longueur: o.q1 - o.q0 + 2 * COLLIDER_RADIUS, courses: creneauxSurs(o, d, 0) });
+  }
+  return plans;
+}
+
+/**
+ * La vitesse maximale (m/s) que le pilote s'autorise devant un obstacle animé pour arriver pendant un créneau sûr, ou `Infinity` s'il passe à son allure. Il prévoit son heure d'arrivée à
+ * l'allure du profil (la voiture accélère de `ACCEL_PREVUE`, sans dépasser la pointe du plat ni le profil de la trajectoire), cherche le premier créneau où la zone se traverse avec des marges
+ * (`MARGES_CONFORT`, sinon `MARGES_SERREES`), puis tient la vitesse moyenne qui l'y amène : `distance ÷ temps restant`, recalculée à chaque pas (une voiture en retard rattrape, une voiture en
+ * avance lève le pied).
+ */
+function vitesseObstacle(plan: PlanObstacle, line: RacingLine, idx: number, tick: number, vitesse: number, vmax: number): number {
+  const D = line.s[plan.entree]! - line.s[idx]!;
+  if (D <= 0) return Infinity;
+  let t = 0;
+  let v = Math.max(vitesse, VITESSE_ATTENTE);
+  for (let i = idx; i < plan.entree; i++) {
+    const ds = line.s[i + 1]! - line.s[i]!;
+    const cible = Math.min(line.speed[i]!, Math.max(vmax, vitesse));
+    v = Math.min(cible, Math.sqrt(v * v + 2 * ACCEL_PREVUE * ds));
+    t += ds / Math.max(v, VITESSE_ATTENTE);
+  }
+  const libre = Math.max(1, Math.ceil(t * TICK_RATE));
+  const vLibre = Math.max(v, VITESSE_ATTENTE);
+  for (const [avant, apres] of [MARGES_CONFORT, MARGES_SERREES]) {
+    const premier = prochainPassage(plan.o, plan.courses, tick + libre - avant, (debut) => {
+      const arrivee = Math.max(debut + avant - tick, libre);
+      const vObstacle = arrivee > libre ? Math.max((D * TICK_RATE) / arrivee, VITESSE_ATTENTE) : vLibre;
+      return Math.ceil((plan.longueur / vObstacle) * TICK_RATE) + avant + apres;
+    });
+    if (premier !== null) {
+      const arrivee = Math.max(premier + avant - tick, libre);
+      return arrivee > libre ? Math.max((D * TICK_RATE) / arrivee, VITESSE_ATTENTE) : Infinity;
+    }
+  }
+  return Infinity;
+}
+
 export function createAutopilot(track: Track, opts: AutopilotOptions = {}) {
   const params = opts.params ?? DEFAULT_CAR_PARAMS;
   const grip = opts.grip ?? 0.9;
@@ -514,6 +598,9 @@ export function createAutopilot(track: Track, opts: AutopilotOptions = {}) {
   const line = racingLine(track, lateral, params.brake * 0.8, params.turboMaxSpeed, params.gravity, params.iceCoastGrip, params.slopeGravity, opts.wall ?? false, opts.cut ?? 0);
   const n = line.x.length;
   let idx = 0;
+  // Lot TM2 : les obstacles animés du circuit (aucun : rien ne change pour le pilote d'avant).
+  const plans = planObstacles(track, line);
+  let prochain = 0;
 
   return function drive(race: RaceState): CarInput {
     const car = race.car;
@@ -560,7 +647,15 @@ export function createAutopilot(track: Track, opts: AutopilotOptions = {}) {
     let k = idx;
     const lead = line.s[idx]! + speed * 0.12;
     while (k < n - 1 && line.s[k]! < lead) k++;
-    const target = line.speed[k]!;
+    let target = line.speed[k]!;
+    // Lot TM2 : devant un obstacle animé, il règle son allure pour arriver pendant un créneau sûr (il attend son tour, sans s'arrêter si le créneau vient assez tôt).
+    while (prochain < plans.length && line.s[plans[prochain]!.sortie]! + 8 < line.s[idx]!) prochain++;
+    if (prochain < plans.length) {
+      const plan = plans[prochain]!;
+      if (line.s[plan.entree]! - line.s[idx]! < OBSTACLE_PORTEE) {
+        target = Math.min(target, vitesseObstacle(plan, line, idx, car.tick, speed, params.maxSpeed));
+      }
+    }
     const tooFast = speed > target + 0.5;
     // Pas de coup de frein braqué (il déclencherait un dérapage) : on lâche seulement les gaz.
     // Lot 19 : en l'air, la caisse garde la rotation de son décollage ; tant qu'elle tourne, le frein la fige (il ne ralentit pas la voiture).
@@ -573,11 +668,13 @@ export function createAutopilot(track: Track, opts: AutopilotOptions = {}) {
 }
 
 export interface PilotRun {
-  /** Vrai si le pilote franchit l'arrivée sans tomber ni reprendre. */
+  /** Vrai si le pilote franchit l'arrivée sans tomber ni reprendre (ni toucher un obstacle animé, lot TM2). */
   valid: boolean;
   finishMs: number;
   ticks: number;
   respawns: number;
+  /** Lot TM2 : obstacles animés touchés (0 pour un pilote valide). */
+  hits: number;
   replay: Replay;
   /** Vitesse horizontale maximale atteinte (m/s) et nombre de pas passés au-delà de la pointe du plat (lot 15). */
   maxSpeed: number;
@@ -653,7 +750,7 @@ export function runPilot(track: Track, opts: AutopilotOptions = {}, maxSeconds =
     blockPoint(b, CELL / 2, CELL, pt);
     return { x: pt.x, z: pt.z, fx: dirX(b.dir), fz: dirZ(b.dir) };
   });
-  while (race.finishMs < 0 && ticks < maxTicks && race.respawns === 0) {
+  while (race.finishMs < 0 && ticks < maxTicks && race.respawns === 0 && race.hits === 0) {
     const input = drive(race);
     recorder.record(input);
     {
@@ -697,7 +794,8 @@ export function runPilot(track: Track, opts: AutopilotOptions = {}, maxSeconds =
     if (stuck > 3 * TICK_RATE) break;
   }
   return {
-    valid: race.finishMs >= 0 && race.respawns === 0,
+    valid: race.finishMs >= 0 && race.respawns === 0 && race.hits === 0,
+    hits: race.hits,
     finishMs: race.finishMs,
     ticks,
     respawns: race.respawns,

@@ -2,7 +2,7 @@
 
 Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts/traductions.ts`) : ne pas le modifier à la main, modifier les catalogues puis relancer la commande (le test `packages/ui/test/traductions.test.ts` échoue si ce fichier n'est pas à jour). Pour Nathan : toutes les chaînes anglaises, la clé et le français en face, rangées par application puis par écran (le premier mot de la clé). Commencer par les **choix discutables** listés dans `docs/plateforme/lots/lot-I6-finitions.md`.
 
-3763 clés. Les paramètres (`{n}`, `{temps}`…) sont remplacés à l'affichage ; un pluriel s'écrit `one : …` · `other : …`. Les outils internes (`?debug&tune`, administration, galerie des morceaux) restent en français et ne sont pas ici ; les mentions légales anglaises sont une page statique (`apps/portail/legal/`), la page 404 porte les deux langues (`apps/portail/404.html`).
+3793 clés. Les paramètres (`{n}`, `{temps}`…) sont remplacés à l'affichage ; un pluriel s'écrit `one : …` · `other : …`. Les outils internes (`?debug&tune`, administration, galerie des morceaux) restent en français et ne sont pas ici ; les mentions légales anglaises sont une page statique (`apps/portail/legal/`), la page 404 porte les deux langues (`apps/portail/404.html`).
 
 ## Catalogue commun (`@cdj/ui` : composants, noms des jeux, médailles, erreurs du serveur, répliques de Jump)
 
@@ -1012,6 +1012,7 @@ Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts
 | `accueil.aria` | Accueil de Track | Track home |
 | `accueil.circuitDuJour` | Circuit du Jour | Track of the Day |
 | `accueil.sousTitre` | Circuit du jour · {theme} | Today's track · {theme} |
+| `accueil.mecanique` | Aujourd'hui : {mecanique} | Today: {mecanique} |
 | `accueil.apercu.aria` | Tracé du circuit {theme} | Layout of the {theme} track |
 | `accueil.meilleur` | Meilleur temps | Best time |
 | `accueil.pasCourse` | Tu n'as pas encore couru aujourd'hui. | You haven't raced yet today. |
@@ -1447,6 +1448,11 @@ Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts
 | `course.annonce.remise` | Remise à zéro | Reset |
 | `course.annonce.casse` | Voiture cassée ! | Car broken! |
 | `course.annonce.finEffet` | Effet terminé | Effect over |
+| `course.obstacle.barriere` | Barrière devant : suis les feux | Barrier ahead: follow the lights |
+| `course.obstacle.pistons` | Pistons devant : prends la voie rentrée | Pistons ahead: take the lane that is down |
+| `course.obstacle.portes` | Portes coulissantes : vise l'ouverture | Sliding doors: aim for the gap |
+| `course.obstacle.levis` | Pont-levis : passe quand il est baissé | Drawbridge: cross it when it is down |
+| `course.obstacle.touche` | Obstacle ! On repart | Obstacle! Back on your way |
 | `course.sol.dirt` | Terre | Dirt |
 | `course.sol.ice` | Glace | Ice |
 | `course.sol.grass` | Herbe | Grass |
@@ -1632,6 +1638,26 @@ Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts
 | `figures.plaqueMoteurDescente.quoi` | Plus d'accélération : tu gardes ton élan, la descente te le rend. Freine et tourne ; la plaque verte rallume le moteur. | No more acceleration: you keep your momentum and the descent gives it back. Brake and steer; the green pad restarts the engine. |
 | `figures.plaqueDirectionSaut.titre` | Direction bloquée avant un saut | No steering before a jump |
 | `figures.plaqueDirectionSaut.quoi` | Volant droit sur la ligne qui mène au saut : accélère, ne tourne pas. La plaque verte rend la direction après la réception. | Wheel locked straight on the run-up to the jump: accelerate, do not turn. The green pad gives the steering back after the landing. |
+| `figures.obstacleBarriere.titre` | Barrière | Barrier |
+| `figures.obstacleBarriere.quoi` | Une barre se lève et s'abaisse en travers de la route. Les feux au-dessus disent quand passer : vert, on y va ; orange, ça se referme. Le panneau, 48 m avant, donne le rythme. | A bar rises and falls across the road. The lights above tell you when to go: green, go; amber, it is closing. The sign, 48 m before, gives the rhythm. |
+| `figures.obstaclePistons.titre` | Pistons | Pistons |
+| `figures.obstaclePistons.quoi` | Trois pistons sortent du sol l'un après l'autre, un feu par voie : passer par celle qui est rentrée, sans freiner. | Three pistons come out of the floor one after the other, one light per lane: take the lane that is down, without braking. |
+| `figures.obstaclePortes.titre` | Portes coulissantes | Sliding doors |
+| `figures.obstaclePortes.quoi` | Deux vantaux qui se referment depuis les bords. L'ouverture se lit aux feux ; plus on passe sur le côté, moins elle dure : viser le milieu. | Two leaves close in from the edges. The lights show the opening; the further to the side you pass, the shorter it lasts: aim for the middle. |
+| `figures.obstacleLevis.titre` | Pont-levis | Drawbridge |
+| `figures.obstacleLevis.quoi` | Le tablier d'une cellule se lève au-dessus du vide : tant qu'il est levé, c'est un mur. Passer pendant qu'il est baissé. | A whole cell of deck lifts above the gap: while it is up, it is a wall. Cross while it is down. |
+| `figures.obstacleDouble.titre` | Deux obstacles de suite | Two obstacles in a row |
+| `figures.obstacleDouble.quoi` | Deux obstacles animés différents à quelques blocs l'un de l'autre : régler la vitesse pour le premier, puis pour le second. | Two different moving obstacles a few blocks apart: set your speed for the first, then for the second. |
+| `figures.obstacleVirage.titre` | Virage, obstacle, virage | Corner, obstacle, corner |
+| `figures.obstacleVirage.quoi` | L'obstacle est entre deux virages en sens inverse : le rythme se prend dans l'élan de la sortie du premier. | The obstacle sits between two opposite corners: the rhythm is taken in the momentum coming out of the first. |
+| `figures.obstacleDescente.titre` | Obstacle au bas d'une descente | Obstacle at the bottom of a descent |
+| `figures.obstacleDescente.quoi` | La pente donne de la vitesse et l'obstacle est tout en bas : lever le pied dans la descente pour y arriver au vert. | The slope gives speed and the obstacle is right at the bottom: ease off on the way down to reach it on green. |
+| `figures.plaquesDirectionFreins.titre` | Direction bloquée puis freins coupés | No steering, then no brakes |
+| `figures.plaquesDirectionFreins.quoi` | Deux plaques d'affilée, la plaque verte entre les deux : le volant inerte sur la ligne droite, puis trois secondes sans frein avant un virage large. | Two pads in a row, the green pad between them: the wheel locked on the straight, then three seconds without brakes before a wide corner. |
+| `figures.plaquesDirectionRegulateur.titre` | Direction bloquée puis régulateur | No steering, then cruise control |
+| `figures.plaquesDirectionRegulateur.quoi` | Le volant inerte, puis un virage large pris à la vitesse que le régulateur tient : on ne fait que tourner. | The wheel locked, then a wide corner taken at the speed the cruise control holds: you only steer. |
+| `figures.plaqueMoteurDirection.titre` | Moteur coupé puis direction bloquée | Engine off, then no steering |
+| `figures.plaqueMoteurDirection.quoi` | La descente sans moteur, la plaque verte, puis le volant inerte sur la droite : on garde son élan, on ne tourne pas. | The descent without an engine, the green pad, then the wheel locked on the straight: keep your momentum, do not turn. |
 
 ### garage (`garage.*`, `apps/web/src/catalogue.base.*.ts`)
 
@@ -1799,6 +1825,15 @@ Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts
 | `lobby.arrivee.pseudo` | Choisis ton pseudo pour entrer au classement du Live Lobby | Pick a name to enter the Live Lobby leaderboard |
 | `lobby.podium.fin` | Live Lobby {heure} · terminé | Live Lobby {heure} · over |
 | `lobby.podium.aria` | Résultats du Live Lobby | Live Lobby results |
+
+### mecanique (`mecanique.*`, `apps/web/src/catalogue.accueil.*.ts`)
+
+| Clé | Français | Anglais |
+|---|---|---|
+| `mecanique.plaques` | plaques spéciales | special pads |
+| `mecanique.obstacles` | obstacles | obstacles |
+| `mecanique.sauts` | grands sauts | big jumps |
+| `mecanique.techniques` | séquences techniques | technical sequences |
 
 ### menu (`menu.*`, `apps/web/src/catalogue.accueil.*.ts`)
 

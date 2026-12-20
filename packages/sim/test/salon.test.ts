@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { AUTHOR_MAX_MS, AUTHOR_MIN_MS, GENERATOR_VERSION, SALON_SEED_BASE, SALON_SESSION_MS, THEME_NAMES, dailyCircuit, replayRace, runFictional, salonCircuit, salonSessionAt, salonSessionEnd, salonSessionStart, salonTheme, salonTrackId, styleFor, decodeReplay } from "../src/index";
+import { auteurMaxMs, AUTHOR_MAX_MS, AUTHOR_MIN_MS, GENERATOR_VERSION, SALON_SEED_BASE, SALON_SESSION_MS, THEME_NAMES, dailyCircuit, replayRace, runFictional, salonCircuit, salonSessionAt, salonSessionEnd, salonSessionStart, salonTheme, salonTrackId, styleFor, decodeReplay } from "../src/index";
 
 // Le Salon (lot 26) : un circuit par session de 10 minutes, calculé à partir du seul numéro de session.
 
@@ -76,7 +76,7 @@ describe("circuit de session", () => {
       themes.add(c.theme);
       expect(c.fallback, `session ${c.session}`).toBe(false);
       expect(c.authorMs).toBeGreaterThanOrEqual(AUTHOR_MIN_MS);
-      expect(c.authorMs).toBeLessThanOrEqual(AUTHOR_MAX_MS);
+      expect(c.authorMs).toBeLessThanOrEqual(auteurMaxMs(2_970_000 + k, GENERATOR_VERSION));
     }
     times.sort((a, b) => a - b);
     console.log(`salonCircuit : médiane ${times[8]!.toFixed(0)} ms, pire ${times[15]!.toFixed(0)} ms (thèmes vus : ${[...themes].join(", ")})`);

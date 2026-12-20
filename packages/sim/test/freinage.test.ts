@@ -6,6 +6,7 @@ import {
   parseDay,
   formatDay,
   GENERATOR_VERSION,
+  auteurMaxMs,
   MAX_BRAKING_ADD,
   SIGNATURE_FIGURE,
   TRAP_SLACK,
@@ -41,7 +42,7 @@ const circuit = (day: number) => {
 describe("la version du générateur d'un jour (lot 34, registre du lot R11)", () => {
   it("un jour du registre garde sa version (v15 jusqu'au 27/10/2026), un jour absent et le Salon prennent la dernière, une version imposée change l'identifiant", () => {
     expect(GENERATOR_BEFORE_34).toBe(15);
-    expect(GENERATOR_VERSION).toBe(25); // lot TM1 (Track) : les plaques spéciales (glissante, rebond, fin d'effet verte) et leurs figures ; lot TC1 (Track) : les séquences techniques, les transitions courtes, le plafond des sauts longs, les nouveaux poids des rythmes ; lot 57b (Track) : les sauts et les transitions de la grammaire du lot 57 ; lot 58 (Track) : les familles de blocs nouveaux (effets, route bombée, 45°, tube de glace, mur roulable) ; lot V2 (Track) : rythmes, fiches de biomes, motif « boost → longue ligne droite → virage serré » plafonné ; lot V1 (plateforme) : le sac de thèmes (les circuits de la v19 ne changent que par leur thème) ; lot G1 : la v19 a les circuits de la v18 (identité des thèmes, lot 49), seules les médailles changent ; la v16 et la v17 ne restent dans le code que pour les jours que le registre leur donnerait
+    expect(GENERATOR_VERSION).toBe(26); // lot TM2 (Track) : les obstacles animés et la mécanique du jour ; lot TM1 (Track) : les plaques spéciales (glissante, rebond, fin d'effet verte) et leurs figures ; lot TC1 (Track) : les séquences techniques, les transitions courtes, le plafond des sauts longs, les nouveaux poids des rythmes ; lot 57b (Track) : les sauts et les transitions de la grammaire du lot 57 ; lot 58 (Track) : les familles de blocs nouveaux (effets, route bombée, 45°, tube de glace, mur roulable) ; lot V2 (Track) : rythmes, fiches de biomes, motif « boost → longue ligne droite → virage serré » plafonné ; lot V1 (plateforme) : le sac de thèmes (les circuits de la v19 ne changent que par leur thème) ; lot G1 : la v19 a les circuits de la v18 (identité des thèmes, lot 49), seules les médailles changent ; la v16 et la v17 ne restent dans le code que pour les jours que le registre leur donnerait
     expect(generatorVersionOf(PREMIER_JOUR)).toBe(15);
     expect(generatorVersionOf(parseDay("2026-10-26")!)).toBe(15);
     expect(dailyTrackId(parseDay("2026-10-26")!)).toBe("jour-2026-10-26-g15");
@@ -168,7 +169,7 @@ describe("générateur v16 : la règle tient sur les circuits du jour d'après l
       const c = circuit(day);
       expect(c.fallback).toBe(false);
       expect(c.authorMs).toBeGreaterThanOrEqual(30_000);
-      expect(c.authorMs).toBeLessThanOrEqual(40_000);
+      expect(c.authorMs).toBeLessThanOrEqual(auteurMaxMs(day)); // 44 s un jour à mécanique (v26)
     }
   }, 120_000);
 });

@@ -4,7 +4,7 @@ import { svg } from "@cdj/ui";
 // (`dj-icone` : épaisseur de trait des jetons). Aucun émoji dans l'interface. Une icône seule porte un `aria-label` (posé par l'appelant sur
 // son bouton) ; l'icône elle-même est décorative.
 
-export const ICONES_TRACK = ["reglages", "recommencer", "son", "muet", "fantome", "aide", "calendrier", "classement", "lecture", "pause", "fermer", "accueil", "voiture"] as const;
+export const ICONES_TRACK = ["reglages", "recommencer", "son", "muet", "fantome", "aide", "calendrier", "classement", "lecture", "pause", "fermer", "accueil", "voiture", "obstacles", "plaques", "sauts", "technique"] as const;
 export type IconeTrack = (typeof ICONES_TRACK)[number];
 
 const TRACES: Record<IconeTrack, readonly string[]> = {
@@ -20,6 +20,11 @@ const TRACES: Record<IconeTrack, readonly string[]> = {
   pause: ["M8 5v14M16 5v14"],
   fermer: ["M5 5l14 14M19 5 5 19"],
   accueil: ["M3 11 12 3l9 8", "M5 10v10h14V10", "M10 20v-6h4v6"],
+  // Lot TM2 : la mécanique à l'honneur du jour (obstacles : une barrière entre deux poteaux ; plaques : un éclair ; sauts : une rampe et l'arc du vol ; technique : un S).
+  obstacles: ["M4 21V5M20 21V5", "M4 9h16M4 14h16", "M8 9l4 5M12 9l4 5"],
+  plaques: ["M13 2 5 14h6l-1 8 9-12h-6z"],
+  sauts: ["M3 20h18M3 20l8-6", "M11 14c1-5 5-8 10-7"],
+  technique: ["M18 4H9a4 4 0 0 0 0 8h6a4 4 0 0 1 0 8H5"],
   voiture: ["M2 16v-4l4-1 3-4h7l4 4 2 1v4h-2", "M9 16h6", "M7 14a2 2 0 1 0 0 4 2 2 0 0 0 0-4z", "M17 14a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"], // lot 41 : le Garage
 };
 

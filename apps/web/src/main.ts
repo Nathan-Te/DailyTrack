@@ -75,6 +75,8 @@ import {
   isVariant,
   themeForDay,
   raceElapsedMs,
+  obstaclesOf,
+  mecaniqueDuJour,
   stepCar,
   wrapAngle,
   type CarInput,
@@ -994,7 +996,10 @@ function setPaused(value: boolean) {
 /** Le contenu vivant du dialogue de pause : le circuit, ton record, le fantôme et le son (le reste est du HTML fixe, traduit par `data-t`). */
 function renderPause() {
   const info = $("pause-info");
-  const circuit = daily ? (daily.number >= 1 ? t("pause.info.circuit", { numero: fNumero(daily.number), theme: nomTheme(daily.theme) }) : t("pause.info.circuitSansNumero", { theme: nomTheme(daily.theme) })) : $("meta").textContent ?? "";
+  const circuitJour = daily ? (daily.number >= 1 ? t("pause.info.circuit", { numero: fNumero(daily.number), theme: nomTheme(daily.theme) }) : t("pause.info.circuitSansNumero", { theme: nomTheme(daily.theme) })) : $("meta").textContent ?? "";
+  // Lot TM2 : la mécanique à l'honneur du jour (« obstacles ») à la suite du circuit.
+  const mecaniqueDuCircuit = daily && !daily.forcedTheme ? mecaniqueDuJour(daily.day) : null;
+  const circuit = mecaniqueDuCircuit ? `${circuitJour} · ${t(`mecanique.${mecaniqueDuCircuit}`)}` : circuitJour;
   const record = best && !salon ? makeEl("span", "", `${t("pause.info.record")} `) : null;
   if (record) record.append(makeEl("b", "", fTemps(best!.ms)));
   info.replaceChildren(makeEl("span", "", circuit), ...(record ? [record] : []));
@@ -1033,6 +1038,14 @@ let accumulator = 0;
 let pendingRespawn = false;
 let shownSplits = 0;
 let lastRespawns = 0;
+// Lot TM2 : les obstacles animés. Leur rendu (`scene/obstaclesJeu.ts`) est chargé à la demande, seulement pour un circuit qui en porte ; la simulation (arrêt net, `race.hits`) n'attend pas lui.
+let lastHits = 0;
+let obstaclesVue: import("./scene/obstaclesJeu").ObstaclesVue | null = null;
+let obstaclesPour: Track | null = null;
+let obstaclesDemandes: Track | null = null;
+const obstaclesAnnonces = new Set<number>();
+const obstaclesSignaux = new Map<number, number>();
+let obstaclesFeuAt = 0;
 
 // --- Écrans : accueil, réglages, aide, pause (lot 29) --------------------------------------------------------------------------
 // Tout ce qui suit est de la présentation : rien ici ne touche à la simulation (les mêmes commandes, les mêmes rediffusions).
@@ -1310,6 +1323,9 @@ const hoteAccueil: HomeHost = {
     get theme() {
       return daily?.theme ?? "stade"; // sans circuit du jour (Salon, essai, rediffusion) l'accueil ne s'ouvre jamais : ses textes sont seulement montés
     },
+    get mecanique() {
+      return daily ? mecaniqueDuJour(daily.day) : null; // lot TM2 : la mécanique à l'honneur (annoncée sans générer le circuit)
+    },
     get medals() {
       return daily!.medals;
     },
@@ -1568,6 +1584,9 @@ function startAttempt(force = false) {
   pendingRespawn = false;
   shownSplits = 0;
   lastRespawns = 0;
+  lastHits = 0;
+  obstaclesAnnonces.clear();
+  obstaclesSignaux.clear();
   snapCamera = true;
   effects.reset();
   effetsMod?.reinitialiser();
@@ -2148,6 +2167,9 @@ function restartWatch(tick: number) {
   pendingRespawn = false;
   shownSplits = race.splits.length;
   lastRespawns = race.respawns;
+  lastHits = race.hits;
+  obstaclesAnnonces.clear();
+  obstaclesSignaux.clear();
   wasFalling = false;
   fallVeil = 0;
   snapCamera = true;
@@ -2492,6 +2514,51 @@ function suivreAnnonce(): void {
   }
 }
 
+/**
+ * Lot TM2 — les obstacles animés : leur rendu se charge à la demande (un circuit qui en porte), se rattache à la scène qui change (palier, qualité), s'anime sur l'horloge du circuit ;
+ * à 110 m on annonce l'obstacle (une fois) et un « tic » marque le changement de feu des obstacles proches. Présentation seule.
+ */
+function suivreObstacles(tick: number) {
+  if (!track) return;
+  if (obstaclesPour !== track) {
+    if (obstaclesVue) {
+      obstaclesVue.liberer();
+      obstaclesVue = null;
+    }
+    obstaclesPour = track;
+    if (obstaclesOf(track).length === 0) return;
+    const pour = track;
+    obstaclesDemandes = pour;
+    void import("./scene/obstaclesJeu").then((m) => {
+      if (obstaclesDemandes !== pour || obstaclesPour !== pour) return;
+      obstaclesVue = m.creerObstacles(pour);
+    });
+    return;
+  }
+  const vue = obstaclesVue;
+  if (!vue) return;
+  if (vue.groupe.parent !== view.scene) view.scene.add(vue.groupe);
+  vue.animer(tick);
+  if (!race || phase !== "racing" || isFrozen()) return;
+  const now = performance.now();
+  vue.obstacles.forEach((e, i) => {
+    const d = Math.hypot(e.x - car.x, e.z - car.z);
+    if (d < 110 && !obstaclesAnnonces.has(i)) {
+      obstaclesAnnonces.add(i);
+      // Seulement l'obstacle devant : la voiture revient parfois vers un obstacle franchi (reprise), on ne le ré-annonce pas.
+      if ((car.x - e.x) * Math.sin(car.yaw) + (car.z - e.z) * Math.cos(car.yaw) < 0) showBanner(t(`course.obstacle.${e.o.kind}`), 2.4);
+    }
+    if (d < 80) {
+      const avant = obstaclesSignaux.get(i);
+      obstaclesSignaux.set(i, e.signal);
+      if (avant !== undefined && avant !== e.signal && now - obstaclesFeuAt > 150) {
+        obstaclesFeuAt = now;
+        gameAudio.play("feu", e.signal);
+      }
+    }
+  });
+}
+
 function frame(now: number) {
   if (annonceOk) suivreAnnonce();
   salon?.tick(); // Salon : compte à rebours, fin de session, podium, bascule
@@ -2618,6 +2685,17 @@ function frame(now: number) {
       if (touchPad) vibrate(touchPad.settings, 60);
     }
     wasFalling = race.fallTicks > 0;
+    if (race.hits !== lastHits) {
+      // Lot TM2 : la voiture a touché un obstacle : arrêtée net, replacée devant lui (lecture seule : tout est dans la simulation).
+      lastHits = race.hits;
+      session?.cutInterpolation();
+      snapCamera = true;
+      shake = Math.max(shake, 0.9 * fx.secousseMur);
+      effects.landing(car.x, car.y, car.z, 0.9);
+      gameAudio.play("obstacle");
+      if (touchPad) vibrate(touchPad.settings, 80);
+      showBanner(t("course.obstacle.touche"), 1.6, true);
+    }
     if (race.respawns !== lastRespawns) {
       lastRespawns = race.respawns;
       session?.cutInterpolation(); // pas d'interpolation à travers une téléportation
@@ -2650,6 +2728,7 @@ function frame(now: number) {
   }
   syncIntro();
   syncRang();
+  suivreObstacles(race ? previous.tick + (car.tick - previous.tick) * alpha : 0);
 
   const x = lerp(previous.x, car.x, alpha);
   const y = lerp(previous.y, car.y, alpha);

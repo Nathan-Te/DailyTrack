@@ -42,7 +42,7 @@ export interface AudioFrame {
 }
 
 /** Lot TCG3 : `ding` (consigne du tutoriel réussie) n'est joué que par le nouveau son (`son/extension.ts`, à la demande) : ce fichier ne grossit pas. */
-export type OneShot = "countdown" | "go" | "checkpoint" | "finish" | "medal" | "impact" | "land" | "turbo" | "cut" | "rebond" | "glisse" | "fall" | "respawn" | "foule" | "ding" | "depasse" | "lave" | "eau";
+export type OneShot = "countdown" | "go" | "checkpoint" | "finish" | "medal" | "impact" | "land" | "turbo" | "cut" | "rebond" | "glisse" | "fall" | "respawn" | "foule" | "ding" | "depasse" | "lave" | "eau" | "obstacle" | "feu";
 
 export class GameAudio {
   settings: AudioSettings;
@@ -347,6 +347,14 @@ export class GameAudio {
       case "glisse":
         this.burst(0.5, 3200, 0.22, 0, 900);
         this.tone(1500, 0.45, "triangle", 0.07, 0, 500);
+        break;
+      // Lot TM2 : l'obstacle touché (un choc métallique sourd) et le changement de feu d'un obstacle proche (un « tic » : aigu au vert, grave au rouge).
+      case "obstacle":
+        this.burst(0.22, 700, 0.55, 0, 150);
+        this.tone(110, 0.3, "square", 0.22, 0, 45);
+        break;
+      case "feu":
+        this.tone(n === 0 ? 1320 : n === 1 ? 990 : 520, 0.06, "square", 0.07);
         break;
       case "fall":
       case "lave":

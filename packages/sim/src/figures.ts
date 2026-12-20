@@ -3,7 +3,8 @@ import { reach, transition } from "./figuresOutils";
 import { FIGURES_TC1 } from "./figuresTechniques";
 import { FIGURES_VOLCAN } from "./figuresVolcan";
 import { FIGURES_LAGON } from "./figuresLagon";
-import { FIGURES_PLAQUES } from "./figuresPlaques";
+import { FIGURES_PLAQUES, FIGURES_PLAQUES_DUO } from "./figuresPlaques";
+import { FIGURES_OBSTACLES } from "./figuresObstacles";
 import { exitDelta, parseTokenLu, type BlockSurface, type WidthLetter } from "./track";
 
 // Lot 57b : `transition` et `reach` vivent dans `figuresOutils.ts` (la grammaire des sauts les lit, et `figures.ts` lit la grammaire : pas d'import circulaire).
@@ -950,6 +951,9 @@ export const FIGURES: readonly Figure[] = [
   ...FIGURES_LAGON,
   // Lot TM1 (générateur v25) : les plaques spéciales (figuresPlaques.ts).
   ...FIGURES_PLAQUES,
+  ...FIGURES_PLAQUES_DUO,
+  // Lot TM2 (générateur v26) : les obstacles animés (figuresObstacles.ts).
+  ...FIGURES_OBSTACLES,
 ];
 
 export const FIGURE_NAMES: readonly string[] = FIGURES.map((f) => f.name);
@@ -958,7 +962,10 @@ export const FIGURES_LOT49: readonly string[] = FIGURES.filter((f) => f.since ==
 /** Lot 58 : les familles de blocs nouveaux (générateur v22). */
 export const FIGURES_LOT58: readonly string[] = FIGURES.filter((f) => f.bloc && f.since === 22).map((f) => f.name);
 /** Lot TM1 : les figures des plaques spéciales (générateur v25) ; chacune a son scénario `?scenario=figure-<nom>`, et `?scenario=plaques` les enchaîne. */
+/** Lot TM2 : les figures des obstacles animés (générateur v26) ; chacune a son scénario `?scenario=figure-<nom>`, et `?scenario=obstacles` les enchaîne. */
+export const FIGURES_OBSTACLES_NOMS: readonly string[] = FIGURES_OBSTACLES.map((f) => f.name);
 export const FIGURES_PLAQUES_NOMS: readonly string[] = FIGURES_PLAQUES.map((f) => f.name);
+export const FIGURES_PLAQUES_DUO_NOMS: readonly string[] = FIGURES_PLAQUES_DUO.map((f) => f.name);
 /** Lot TC1 : les séquences techniques (générateur v24) ; chacune a son scénario `?scenario=figure-<nom>`, et `?scenario=techniques` les enchaîne. */
 export const FIGURES_TC1_NOMS: readonly string[] = FIGURES.filter((f) => f.enchainement).map((f) => f.name);
 const BY_NAME = new Map(FIGURES.map((f) => [f.name, f] as const));
@@ -1002,12 +1009,14 @@ const KIND_SECONDS: Record<string, number> = {
 };
 const SURFACE_FACTOR: Record<BlockSurface, number> = { road: 1, dirt: 1.1, ice: 1.6, grass: 1.4, sand: 1.3, turf: 1.05, sled: 1.1 };
 
+/** Lot TM2 : secondes que le pilote perd en moyenne devant un obstacle animé (il attend son créneau ; mesuré, `docs/regles/web/obstacles-et-mecanique-du-jour-lot-tm2.md`). */
+export const ATTENTE_OBSTACLE = 0.6;
 /** Durée estimée (s) d'une suite de blocs. */
 export function estimateSeconds(tokens: readonly string[]): number {
   let t = 0;
   for (const token of tokens) {
     const p = parseTokenLu(token);
-    t += (KIND_SECONDS[p.kind] ?? 0.7) * SURFACE_FACTOR[p.surface];
+    t += (KIND_SECONDS[p.kind] ?? 0.7) * SURFACE_FACTOR[p.surface] + (p.obstacle ? ATTENTE_OBSTACLE : 0);
   }
   return t;
 }

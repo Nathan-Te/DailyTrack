@@ -10,6 +10,12 @@ export const fr = {
   "accueil.aria": "Accueil de Track",
   "accueil.circuitDuJour": "Circuit du Jour",
   "accueil.sousTitre": "Circuit du jour · {theme}",
+  // Lot TM2 : la mécanique à l'honneur du jour.
+  "accueil.mecanique": "Aujourd'hui : {mecanique}",
+  "mecanique.plaques": "plaques spéciales",
+  "mecanique.obstacles": "obstacles",
+  "mecanique.sauts": "grands sauts",
+  "mecanique.techniques": "séquences techniques",
   "accueil.apercu.aria": "Tracé du circuit {theme}",
   "accueil.meilleur": "Meilleur temps",
   "accueil.pasCourse": "Tu n'as pas encore couru aujourd'hui.",

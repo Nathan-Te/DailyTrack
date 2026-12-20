@@ -2,6 +2,7 @@ import { TICK_RATE } from "./constants";
 import { AXIS_MAX, DEFAULT_CAR_PARAMS, NO_INPUT, copyCar, createCar, forwardSpeed, stepCar, type CarInput, type CarParams, type CarState } from "./car";
 import { FX_BROKEN, type Gate, type Track } from "./track";
 import { trackWorld, type ShellHit, type World } from "./world";
+import { arreterContre, obstacleTouche, obstaclesOf, type Obstacle } from "./obstacles";
 
 /**
  * Chute (lot 17) : sous `track.voidY` la voiture est perdue ; elle continue de tomber, sans commande, pendant ce délai
@@ -27,6 +28,11 @@ export interface RaceState {
   checkpoints: CarState[];
   /** Réglages de la voiture (par défaut : ceux du classement ; le panneau `?tune` en passe d'autres). */
   params: Readonly<CarParams>;
+  /** Lot TM2 : les obstacles animés du circuit (vide pour tout circuit d'avant), le nombre de fois où la voiture en a touché un, et le dernier (pas du chrono, indice). */
+  obstacles: readonly Obstacle[];
+  hits: number;
+  hitTick: number;
+  hitObstacle: number;
 }
 
 export function createRace(track: Track, params: Readonly<CarParams> = DEFAULT_CAR_PARAMS): RaceState {
@@ -42,6 +48,10 @@ export function createRace(track: Track, params: Readonly<CarParams> = DEFAULT_C
     fallTicks: 0,
     checkpoints: [],
     params,
+    obstacles: obstaclesOf(track),
+    hits: 0,
+    hitTick: -1,
+    hitObstacle: -1,
   };
 }
 
@@ -151,6 +161,16 @@ export function stepRace(race: RaceState, input: CarInput): void {
         copyCar(car, snapshot);
         race.checkpoints.push(snapshot);
       }
+    }
+  }
+  // Lot TM2 : un obstacle touché arrête net la voiture (le chrono continue : elle repart de zéro, juste avant lui).
+  if (race.obstacles.length > 0 && race.finishMs < 0) {
+    const i = obstacleTouche(car, race.obstacles);
+    if (i >= 0) {
+      arreterContre(car, race.obstacles[i]!);
+      race.hits += 1;
+      race.hitTick = car.tick;
+      race.hitObstacle = i;
     }
   }
   // Lot 58 : une voiture fragile cassée à la réception est perdue comme si elle tombait (0,5 s sans commande, puis la reprise).

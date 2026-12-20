@@ -101,6 +101,18 @@ export const FIGURE_INTENTS: Readonly<Record<string, string>> = {
   // Lot TM1 (v25) : les plaques spéciales.
   "plaque-moteur-descente": "Moteur coupé jusqu'à la plaque verte : l'élan et la pente portent la descente.",
   "plaque-direction-saut": "Direction bloquée avant la rampe : arriver aligné, la plaque verte la rend.",
+  // Lot TM2 (v26) : les obstacles animés (le rythme se lit aux feux et au panneau avant l'obstacle ; un créneau existe toujours sans s'arrêter).
+  "obstacle-barriere": "Une barrière se lève et s'abaisse en travers de la route : lire les feux, régler la vitesse pour passer au vert.",
+  "obstacle-pistons": "Des pistons sortent du sol par trois files : passer par la file rentrée, à la cadence des feux.",
+  "obstacle-portes": "Deux portes coulissantes ouvrent une brèche à tour de rôle : arriver quand elle est ouverte, au milieu de la route.",
+  "obstacle-levis": "Un pont-levis se lève au-dessus du vide : le franchir pendant qu'il est baissé, sans freiner devant.",
+  "obstacle-double": "Deux obstacles animés différents à quelques blocs d'écart : régler la vitesse pour le premier et le second.",
+  "obstacle-virage": "Un virage, l'obstacle, puis un virage inverse : le rythme se prend dans l'élan de la sortie.",
+  "obstacle-descente": "La descente prend de la vitesse et l'obstacle est au bas : freiner dans la pente pour le franchir au vert.",
+  // Lot TM2 (v26) : les figures « deux plaques », pour les jours où les plaques sont à l'honneur.
+  "plaques-direction-freins": "Direction bloquée puis freins coupés : le virage est derrière, on tient la ligne et on laisse l'élan faire, les plaques vertes rendent tout.",
+  "plaques-direction-regulateur": "Direction bloquée, puis le régulateur tient la vitesse : arriver droit, ne rien toucher, attendre la plaque verte.",
+  "plaque-moteur-direction": "Moteur coupé puis direction bloquée : choisir la bonne ligne avant, l'élan et le cap font le reste jusqu'aux plaques vertes.",
   // Lot TT1 : les figures du Volcan (hors rotation).
   "saut-coulee": "Une coulée de lave barre la route : décoller droit au-dessus d'elle, se poser plus bas et freiner pour le virage large qui suit.",
   "epingle-cratere": "Sur la lèvre du cratère, la route perd ses rebords et fait demi-tour : la lave attend celui qui sort large.",

@@ -1,5 +1,5 @@
 import type { Figure } from "./figures";
-import { GENERATOR_PLAQUES } from "./rythmes";
+import { GENERATOR_MECANIQUES, GENERATOR_PLAQUES } from "./rythmes";
 
 // Lot TM1 (générateur v25) — **les plaques spéciales** : les anciennes plaques mises dans des situations nouvelles — le moteur coupé (`C`)
 // avant une descente, la direction bloquée (`Ed`) sur la droite qui mène à un saut. Chaque figure est une famille de blocs nouveaux du lot 58 (`bloc: true` : protégée des retouches du
@@ -34,5 +34,37 @@ export const FIGURES_PLAQUES: readonly Figure[] = [
     only: ["stade", "rallye", "canyon", "campagne", "nuit"],
     // La direction bloquée (`Ed`, 1,5 s) sur la ligne droite qui mène à la rampe : on doit arriver aligné, le volant ne répond plus ; la plaque verte vient après la réception.
     build: () => ["S", "S", "Ed", "S", "K", "GD", "S", "S", "S", "E0", "S"],
+  }),
+];
+
+const duo = (f: Omit<Figure, "since" | "bloc" | "category">): Figure => ({ ...f, category: "technique", since: GENERATOR_MECANIQUES, bloc: true });
+
+/**
+ * Lot TM2 (v26) : les figures du jour des plaques — **deux plaques dans une seule figure** (la mécanique du jour en demande deux ; deux figures de plaques seules dépassaient la durée). Chacune
+ * est la suite de deux figures du lot TM1 et du lot 58, dans l'ordre qui tient les règles d'équité (une remise à zéro entre les deux, `fauteEffets`). Tirées par la mécanique du jour seulement
+ * (`PLAQUES_V26`, themesVersion.ts), propres à aucun thème (`only` absent : un jour des plaques, chaque thème les connaît par sa liste).
+ */
+export const FIGURES_PLAQUES_DUO: readonly Figure[] = [
+  duo({
+    name: "plaques-direction-freins",
+    label: "Direction bloquée, freins coupés",
+    off: 0.9,
+    variants: 2,
+    build: (c) => (c.variant === 0 ? ["S", "S", "Ed", "S", "S", "E0", "S", "Ef", "S", "S", `${c.L}2`, "S", "E0", "S"] : ["S", "S", "Ed", "S", "S", "E0", "S", "Ef", "S", "D", `${c.L}2`, "S", "E0", "S"]),
+  }),
+  duo({
+    name: "plaques-direction-regulateur",
+    label: "Direction bloquée, régulateur",
+    off: 0.4,
+    variants: 2,
+    build: (c) => (c.variant === 0 ? ["S", "S", "Ed", "S", "S", "E0", `${c.L}2`, "Er", "S", `${c.R}2`, "S", "E0", "S"] : ["S", "S", "Ed", "S", "S", "E0", `${c.L}3`, "Er", "S", `${c.R}3`, "S", "E0", "S"]),
+  }),
+  duo({
+    name: "plaque-moteur-direction",
+    label: "Moteur coupé, direction bloquée",
+    off: 1.4,
+    cut: true,
+    variants: 2,
+    build: (c) => (c.variant === 0 ? ["S", "S", "C", "S", "D2", "S", "S", "E0", "S", "Ed", "S", "S", "E0", `${c.L}2`, "S"] : ["S", "S", "C", "S", "D", "D", "S", "S", "E0", "S", "Ed", "S", "S", "E0", `${c.L}2`, "S"]),
   }),
 ];

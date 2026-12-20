@@ -11,7 +11,10 @@ import { medalsFor, type Medals } from "./medals";
 import { MAX_BRAKING_ADD, secureBraking } from "./braking";
 import { MAX_TIGHT, estDeRotation, maxTightOf, themeAncien, themeByName, themeForDay, type PaletteName, type Signature, type Theme, type ThemeName } from "./themes";
 import { FICHES_V21, GENERATOR_GRAMMAIRE, GENERATOR_PLAQUES, GENERATOR_TECHNIQUES, POIDS_RYTHME, POIDS_RYTHME_V24, POIDS_V24, themeOfVersion, type Etiquette, type Poids } from "./themesVersion";
-import { GENERATOR_RYTHMES, rythmeDuJour, type Rythme } from "./rythmes";
+import { GENERATOR_MECANIQUES, GENERATOR_RYTHMES, rythmeDuJour, type Rythme } from "./rythmes";
+import { MOMENTS_MIN, PLUS_PILOTE_MECANIQUE_MS, mecaniqueDuJour, type Mecanique } from "./mecaniques";
+import { NOMS_PLAQUES, PLAQUES_V26 } from "./themesVersion";
+import { figuresDeLaMecanique, momentsDeLaFigure, momentsDesBlocs, momentsDuCircuit } from "./mecaniquesFigures";
 import { motifsBoostSerre } from "./variete";
 import { classerSauts, combinaison, sautDansLAxe } from "./sautsClasse";
 import { sautsDansLAxe, sautsLongsDeLaFigure, sautsLongsDesBlocs, technicite } from "./technicite";
@@ -54,7 +57,7 @@ export const MAX_ATTEMPTS_SAC = 120;
 export const MAX_ATTEMPTS_23 = 360;
 /** Lot 57b (v23) : les dernières tentatives d'un jour ne tiennent plus les règles de variété des sauts (un circuit un peu moins varié vaut mieux que le circuit de secours : mesuré, un Nuit sur 480 y arrivait). */
 const TENTATIVES_LIBRES = 210;
-const maxAttempts = (generator: number): number => (generator >= GENERATOR_TECHNIQUES ? TENTATIVES_24 + MAX_ATTEMPTS_23 : generator >= GENERATOR_GRAMMAIRE ? MAX_ATTEMPTS_23 : generator >= GENERATOR_SAC_THEMES ? MAX_ATTEMPTS_SAC : MAX_ATTEMPTS);
+const maxAttempts = (generator: number): number => (generator >= GENERATOR_TECHNIQUES ? tentativesNeuves(generator) + MAX_ATTEMPTS_23 : generator >= GENERATOR_GRAMMAIRE ? MAX_ATTEMPTS_23 : generator >= GENERATOR_SAC_THEMES ? MAX_ATTEMPTS_SAC : MAX_ATTEMPTS);
 /**
  * Lot TC1 (v24) — **le repli** : les `TENTATIVES_24` premières tentatives d'un jour suivent les règles de la v24 ; au-delà, la tentative `TENTATIVES_24 + k` est la tentative `k` de la
  * v23 (mêmes règles, même graine, même circuit ; l'identifiant reste celui de la v24). Un jour qui ne trouve aucun circuit avec les séquences techniques (mesuré : quelques jours de
@@ -62,6 +65,9 @@ const maxAttempts = (generator: number): number => (generator >= GENERATOR_TECHN
  * 130 : mesuré sur 365 jours (2029), le pire jour coûte 2,7 s de génération (4,4 s à 180, 2,1 s en v23) pour 20 jours au repli (4 à 180) ; la moyenne baisse aussi (548 ms contre 556).
  */
 export const TENTATIVES_24 = 130;
+/** Lot TM2 (v26) : les tentatives de la version courante avant le repli sur les règles de la v23 (la mécanique du jour exige plus de graines que la v25). */
+export const TENTATIVES_26 = 220;
+const tentativesNeuves = (generator: number): number => (generator >= GENERATOR_MECANIQUES ? TENTATIVES_26 : TENTATIVES_24);
 /**
  * Vitesse que le pilote doit dépasser au moins une fois (lot 15) : 30 % au-dessus de la pointe du plat. Un circuit sans
  * portion rapide (descente, turbos, grande courbe prise à fond) est refusé, graine voisine. Lot TC1 (v24) : sauf un jour technique.
@@ -144,6 +150,20 @@ export function limites(f: FormatCircuit = FORMAT_JOUR): Limites {
     piloteMin: f.piloteMin,
     piloteMax: f.piloteMax,
   };
+}
+
+/**
+ * Lot TM2 (v26) — **la durée d'un jour de mécanique** : la mécanique du jour demande deux moments de plus (deux obstacles, deux plaques…), que le budget de durée de 30 à 40 s refusait
+ * presque toujours (lot TM1 : 4 % des circuits). Un jour qui l'exige a une marge de plus : budget de figures, durée estimée et durée du pilote (`PLUS_MECANIQUE`).
+ */
+export const PLUS_MECANIQUE = { budget: 4, totalMax: 4, estime: 4, pilote: PLUS_PILOTE_MECANIQUE_MS } as const;
+/** Les bornes d'un jour qui exige sa mécanique. */
+export function limitesMecanique(lim: Limites): Limites {
+  return { ...lim, budget: lim.budget + PLUS_MECANIQUE.budget, totalMax: lim.totalMax + PLUS_MECANIQUE.totalMax, estimeMax: lim.estimeMax + PLUS_MECANIQUE.estime, estimeMax23: lim.estimeMax23 + PLUS_MECANIQUE.estime, piloteMax: lim.piloteMax + PLUS_MECANIQUE.pilote };
+}
+/** La mécanique que la tentative `attempt` du jour exige (`null` : version d'avant la v26, circuit qui n'est pas celui du jour ou du Salon, ou tentatives au-delà de `TENTATIVES_MECANIQUE`). */
+export function mecaniqueExigee(day: number, attempt: number, generator: number, format: FormatCircuit): Mecanique | null {
+  return generator >= GENERATOR_MECANIQUES && format === FORMAT_JOUR && attempt < TENTATIVES_MECANIQUE ? mecaniqueDuJour(day, generator) : null;
 }
 
 // --- Construction -----------------------------------------------------------------------------
@@ -419,7 +439,7 @@ const BRAKING_SHORT = 6;
 const isFast = (f: Figure) => f.category === "rapide" || !!f.turbo;
 
 /** Figures d'un circuit, dans le désordre : signature, relief, saut, cuve, portion rapide, techniques, puis le reste au poids. */
-function selectFigures(rng: Rng, theme: Theme, day: number, count: number, wants: { jump: boolean; cuve: boolean }, budget: number, generator: number, vedette: string | null, poids?: readonly Poids[], sansMotif = false, sansFreinage = false, blocs?: readonly string[], tourBloc?: string, gram?: Tour23, regles23 = false, avecTransition = true, lim: Limites = limites(), capLongs: number | null = null, sequences = 0, sansRapide = false): Figure[] | null {
+function selectFigures(rng: Rng, theme: Theme, day: number, count: number, wants: { jump: boolean; cuve: boolean }, budget: number, generator: number, vedette: string | null, poids?: readonly Poids[], sansMotif = false, sansFreinage = false, blocs?: readonly string[], tourBloc?: string, gram?: Tour23, regles23 = false, avecTransition = true, lim: Limites = limites(), capLongs: number | null = null, sequences = 0, sansRapide = false, meca: { m: Mecanique; pool: readonly Figure[] } | null = null): Figure[] | null {
   const banned = new Set(theme.figures.ban);
   const signature = figureByName(SIGNATURE_FIGURE[theme.signature])!;
   const chosen: Figure[] = [signature];
@@ -451,14 +471,14 @@ function selectFigures(rng: Rng, theme: Theme, day: number, count: number, wants
     (!f.cuve || count_((g) => !!g.cuve) < lim.capCuves) &&
     (!f.cut || count_((g) => !!g.cut) < lim.capCuts) &&
     chosen.reduce((sum, g) => sum + minTightTurns(g), 0) + minTightTurns(f) <= lim.serres(theme) &&
-    count_((g) => g.category === f.category && !g.grammaire) < lim.capCategory[f.category] + (f.grammaire && regles23 ? 1 : 0) &&
+    count_((g) => g.category === f.category && !g.grammaire) < lim.capCategory[f.category] + (f.grammaire && regles23 ? 1 : 0) + (meca && meca.pool.includes(f) ? 1 : 0) &&
     // Lot 57b (v23) : au plus un saut « droite → tremplin → axe » par circuit et le budget de technicité. Les figures déjà choisies comptent au mieux (leur variante sans tel saut suffit :
     // la pose choisit celle-là, `fauteSauts` avec sa réserve) ; le tirage libre compte au pire (une figure qui peut poser un tel saut en pose un), sauf la signature, la vedette et la
     // famille de blocs (`optimiste`), que le thème impose.
     (!regles23 || (axeMin + (optimiste ? sautsDansLAxe(f).min : sautsDansLAxe(f).max) <= lim.sautsAxe && technicitePosee + technicite(f) <= lim.technicite)) &&
     // Lot TC1 (v24) : le plafond des sauts longs, compté au pire pour le tirage libre ; une figure que le thème impose (`optimiste`) n'est jamais refusée pour lui.
     (capLongs === null || optimiste || sautsLongsDeLaFigure(f).max === 0 || longsMin + sautsLongsDeLaFigure(f).max <= capLongs);
-  const pick = (pred: (f: Figure) => boolean, from = pool, optimiste = false): Figure | null => {
+  const pick = (pred: (f: Figure) => boolean, from: readonly Figure[] = pool, optimiste = false): Figure | null => {
     const list = from.filter((f) => allowed(f, optimiste) && pred(f));
     if (list.length === 0) return null;
     let roll = rng.int(list.reduce((sum, f) => sum + figureWeight(f, theme, poids), 0));
@@ -490,6 +510,14 @@ function selectFigures(rng: Rng, theme: Theme, day: number, count: number, wants
   const estBloc = (f: Figure) => !!blocs?.includes(f.name);
   const familles = blocs ? FIGURES.filter((f) => estBloc(f) && !banned.has(f.name) && ownedBy(f, theme) && knownBy(f, generator)) : [];
   if (blocs && !chosen.some(estBloc) && !add(pick((f) => f.name === tourBloc, familles, true)) && !add(pick(estBloc, familles, true))) return null;
+  // Lot TM2 (v26) : la mécanique du jour — au moins `MOMENTS_MIN` moments, tirés parmi les figures qui la mettent en valeur dans ce thème (au poids : la signature, la vedette et la famille
+  // de blocs comptent déjà les leurs). Une figure imposée (`optimiste`) passe devant les plafonds de technicité et de sauts longs : la mécanique du jour est garantie.
+  if (meca) {
+    const moments = () => chosen.reduce((sum, f) => sum + momentsDeLaFigure(f, meca.m), 0);
+    // Une figure qui a les deux moments à elle seule (un duo) tient en moins de secondes que deux : tirée une fois sur deux, quand elle existe.
+    if (moments() < MOMENTS_MIN && rng.chance(50)) add(pick((f) => momentsDeLaFigure(f, meca.m) >= MOMENTS_MIN, meca.pool));
+    while (moments() < MOMENTS_MIN) if (!add(pick((f) => momentsDeLaFigure(f, meca.m) > 0, meca.pool)) && !add(pick((f) => momentsDeLaFigure(f, meca.m) > 0, meca.pool, true))) return null;
+  }
   // Lot 57b (v23) : le circuit a un saut qui demande un geste (`sautTechnique`) : celui de sa signature, de sa vedette ou de sa famille de blocs s'il en est un, sinon un saut de la
   // grammaire, à son tour (`Tour23`). Le saut est exigé : aucun saut du thème ne tient (plafonds, saut dans l'axe déjà posé) = la tentative échoue.
   const duThemeG = (f: Figure) => !!f.grammaire && !banned.has(f.name) && ownedBy(f, theme) && knownBy(f, generator);
@@ -546,6 +574,12 @@ function selectFigures(rng: Rng, theme: Theme, day: number, count: number, wants
   const seconds = () => chosen.reduce((sum, f) => sum + secondesFigure(f, generator), 0);
   // Lot 58 (v22) : la famille de blocs nouveaux en tient lieu.
   if (!chosen.some((f) => f !== signature && (theme.figures.favor.includes(f.name) || !!blocs?.includes(f.name)))) add(pick((f) => theme.figures.favor.includes(f.name) && seconds() + secondesFigure(f, generator) <= budget + FAVORITE_SLACK));
+  // Lot TM2 (v26) : un jour qui met une mécanique à l'honneur remplit le circuit de figures qui ne sont pas celles du thème ; une figure propre au thème (`only`, parmi ses favorites) y garde sa place
+  // quand le thème en a une et qu'elle tient dans la durée (sans elle, le Lagon n'avait plus la sienne que dans un circuit sur vingt).
+  if (generator >= GENERATOR_MECANIQUES && meca && !chosen.some((f) => f !== signature && !!f.only?.includes(theme.name))) {
+    const propre = (f: Figure) => theme.figures.favor.includes(f.name) && !!f.only?.includes(theme.name) && seconds() + secondesFigure(f, generator) <= budget + FAVORITE_SLACK + 2 * PLUS_MECANIQUE.budget;
+    if (!add(pick(propre))) add(pick(propre, rested));
+  }
   // Lot 49 (v18) : la vedette tient lieu d'une des deux techniques (elle est le moment fort du thème ; sans cela le circuit sort trop long).
   // Lot 57b (v23) : la vedette ne tient lieu d'une technique que si elle n'en est pas une (sinon un circuit dont la vedette est la seule technique n'en avait qu'une).
   const vedetteTechnique = regles23 && !!vedette && figureByName(vedette)?.category === "technique";
@@ -837,7 +871,8 @@ export function composeFigures(day: number, attempt: number, themeAsked?: Theme 
   // Lot 49 (v18) : le numéro d'apparition du thème, sa vedette et le sens de l'ordre des figures ; un thème sans super turbo n'en pose aucun.
   const rules49 = generator >= 18;
   const occurrence = rules49 ? themeOccurrence(day, theme.name, generator) : 0;
-  const vedette = rules49 ? vedetteDeLaTentative(theme, occurrence, attempt, generator) : null;
+  // Lot TM2 (v26) : un jour qui exige sa mécanique, la vedette du thème n'est exigée qu'une tentative sur deux (la mécanique prend sa place dans la durée).
+  const vedette = rules49 && !(generator >= GENERATOR_MECANIQUES && attempt % 2 === 1) ? vedetteDeLaTentative(theme, occurrence, attempt, generator) : null;
   const order49: Order49 | null = rules49 ? { theme: theme.name, even: occurrence % 2 === 0 } : null;
   const noTurbo = rules49 && theme.turboChance === 0;
   // Lot V2 (v21) : le rythme du jour, les poids (rythme puis biome), le motif « boost → longue ligne droite → virage serré » (un jour rapide seulement, une fois) et la
@@ -846,7 +881,13 @@ export function composeFigures(day: number, attempt: number, themeAsked?: Theme 
   const rules58 = generator >= GENERATOR_BLOCS;
   // Lot 58 (v22) : les familles de blocs nouveaux exigées du thème, sur les premières tentatives du jour seulement — certains jours, toutes les tentatives avec
   // elles sortent trop longues (une figure de plus) ; plutôt qu'un circuit de secours, le jour reprend sans elles (mesuré : 3 jours sur 48 à la Ville et à la Nuit).
-  const blocsDuTheme = rules58 && attempt < TENTATIVES_BLOCS ? theme.figures.blocs : undefined;
+  // Lot TM2 (v26) : la mécanique du jour, exigée sur les `TENTATIVES_MECANIQUE` premières tentatives ; un jour des plaques, le tour est celui des plaques du thème, un autre jour les
+  // familles de plaques n'y sont pas (une figure de plaques ne sort que le jour des plaques).
+  const mecaniqueDuJourBrute = generator >= GENERATOR_MECANIQUES ? mecaniqueDuJour(day, generator) : null;
+  const meca = mecaniqueExigee(day, attempt, generator, format);
+  if (meca) lim = limitesMecanique(lim);
+  const tourDuTheme = mecaniqueDuJourBrute === null ? theme.figures.blocs : mecaniqueDuJourBrute === "plaques" ? PLAQUES_V26[theme.name] : theme.figures.blocs?.map((n) => (NOMS_PLAQUES.has(n) ? "" : n));
+  const blocsDuTheme = rules58 && attempt < TENTATIVES_BLOCS ? tourDuTheme : undefined;
   // À tour de rôle : la famille suit le numéro d'apparition du thème (deux circuits consécutifs d'un thème n'ont pas la même) ; une famille qui ne tient pas
   // en `TOUR_BLOCS` tentatives laisse sa place à la suivante.
   const tour = occurrence + Math.floor(attempt / TOUR_BLOCS);
@@ -860,7 +901,7 @@ export function composeFigures(day: number, attempt: number, themeAsked?: Theme 
   const allege = rules23 && attempt >= TENTATIVES_GRAMMAIRE && attempt < TENTATIVES_GRAMMAIRE + TENTATIVES_ALLEGEES;
   // Lot TC1 (v24) : un jour technique n'exige ni le saut ni la transition de la grammaire : sa séquence technique en tient lieu. Mesuré : avec eux, la séquence et les autres
   // figures exigées, aucune des 90 premières compositions d'un jour technique de la Nuit ne tenait dans la durée (le jour n'était trouvé qu'après 120 tentatives, 3,6 s).
-  const sansGrammaire = generator >= GENERATOR_TECHNIQUES && rythme === "technique";
+  const sansGrammaire = generator >= GENERATOR_TECHNIQUES && (rythme === "technique" || (meca !== null && meca !== "sauts"));
   const sautsDuTheme = rules23 && !sansGrammaire && (attempt < TENTATIVES_GRAMMAIRE || allege) ? theme.figures.sauts : undefined;
   const tour23: Tour23 | undefined = sautsDuTheme && sautsDuTheme.length > 0 ? {
     saut: sautsDuTheme[((tour % sautsDuTheme.length) + sautsDuTheme.length) % sautsDuTheme.length]!,
@@ -877,6 +918,11 @@ export function composeFigures(day: number, attempt: number, themeAsked?: Theme 
     const avant = lim.serres;
     const enPlus = SERRES_EN_PLUS_24[rythme];
     lim = { ...lim, serres: (t) => avant(t) + enPlus };
+  }
+  // Lot TM2 (v26) : un jour des séquences techniques en veut deux, et leurs virages serrés ne tenaient pas dans le plafond d'un thème qui en permet peu (la Campagne).
+  if (meca === "techniques") {
+    const avant = lim.serres;
+    lim = { ...lim, serres: (t) => avant(t) + 2 };
   }
   const poids = rythme && fiche ? (rules24 ? [POIDS_RYTHME_V24[rythme], fiche.poids, POIDS_V24] : [POIDS_RYTHME[rythme], fiche.poids]) : undefined;
   // Lot TC1 (v24) : le plafond des sauts longs tirés librement — un les jours aériens, aucun les autres jours (les figures imposées du thème gardent les leurs).
@@ -908,9 +954,10 @@ export function composeFigures(day: number, attempt: number, themeAsked?: Theme 
   // une jusqu'à la fin des tentatives allégées ; les autres jours, une un tirage sur deux jusque-là ; au-delà, plus rien d'exigé (leurs poids les favorisent encore). Mesuré
   // sur 365 jours (2029) : exigées à toutes les tentatives, 22 jours n'aboutissaient qu'au repli et le pire coûtait 4,6 s de génération (2,1 s en v23).
   const exigeSequences = rules24 && attempt < TENTATIVES_GRAMMAIRE + TENTATIVES_ALLEGEES;
+  const figuresMeca = meca ? figuresDeLaMecanique(meca, theme, generator) : null;
   for (let tries = 0; tries < (rules23 ? SELECTION_TRIES_23 : SELECTION_TRIES); tries++) {
-    const sequencesExigees = !exigeSequences ? 0 : rythme === "technique" ? (attempt < TENTATIVES_SEQUENCES_2 ? 2 : 1) : tries % 2 === 0 ? 1 : 0;
-    const candidate = selectFigures(rng, theme, restDay, count, wants, (rules34 ? lim.budget - BRAKING_BUDGET : lim.budget) - (rules24 ? LIAISONS_BUDGET : 0), generator, vedette, poids, rules21 && motifPermis === 0, rythme === "vertical" || rythme === "aerien" || rythme === "technique", blocs, tourBloc, tour23, varietes, rules24 ? rythme !== "technique" && tries % 2 === 1 : attempt < TENTATIVES_BLOCS ? tries % 4 !== 3 : tries % 2 === 0, lim, capLongs, sequencesExigees, rules24 && rythme === "technique");
+    const sequencesExigees = meca === "techniques" ? 2 : !exigeSequences ? 0 : rythme === "technique" ? (attempt < TENTATIVES_SEQUENCES_2 ? 2 : 1) : tries % 2 === 0 ? 1 : 0;
+    const candidate = selectFigures(rng, theme, restDay, count, wants, (rules34 ? lim.budget - BRAKING_BUDGET : lim.budget) - (rules24 ? LIAISONS_BUDGET : 0), generator, vedette, poids, rules21 && motifPermis === 0, rythme === "vertical" || rythme === "aerien" || rythme === "technique", blocs, tourBloc, tour23, varietes, rules24 ? rythme !== "technique" && tries % 2 === 1 : attempt < TENTATIVES_BLOCS ? tries % 4 !== 3 : tries % 2 === 0, lim, capLongs, sequencesExigees, rules24 && rythme === "technique", meca && figuresMeca ? { m: meca, pool: figuresMeca } : null);
     if (!candidate) continue;
     const seconds = candidate.reduce((sum, f) => sum + secondesFigure(f, generator), 0);
     // Hors budget : on garde le plus court seulement faute de mieux ; dans le budget : celui où l'on lâche le plus le gaz (somme des `off` des figures).
@@ -974,7 +1021,7 @@ export function composeFigures(day: number, attempt: number, themeAsked?: Theme 
     // Lot V2 (v21) : la seconde règle propre du thème (`requireAlso` : l'herbe de course de la Campagne) ne se remplace pas non plus — la ligne droite libre plafonnée la faisait
     // parfois remplacer par une figure sans herbe.
     // Lot 58 (v22) : la famille de blocs nouveaux non plus (sinon le circuit pouvait la perdre). Lot 57b (v23) : le saut de la grammaire non plus, ni la figure que le thème exige (`require`).
-    const obligatoire = (rules21 && !!theme.figures.requireAlso?.includes(order[i]!.name)) || !!blocs?.includes(order[i]!.name) || (!!order[i]!.grammaire && !!order[i]!.jump) || (rules23 && !!theme.figures.require?.includes(order[i]!.name));
+    const obligatoire = (rules21 && !!theme.figures.requireAlso?.includes(order[i]!.name)) || !!blocs?.includes(order[i]!.name) || (!!order[i]!.grammaire && !!order[i]!.jump) || (rules23 && !!theme.figures.require?.includes(order[i]!.name)) || (meca !== null && momentsDeLaFigure(order[i]!, meca) > 0);
     if (order[i]!.name !== signatureName && order[i]!.name !== vedette && !obligatoire) {
       const f0 = order[i]!;
       const banned = new Set(theme.figures.ban);
@@ -1032,7 +1079,10 @@ export function composeFigures(day: number, attempt: number, themeAsked?: Theme 
             // Lot V2 (v21) : le motif et la ligne droite libre, comptés sur le circuit tel qu'il serait avec cette figure.
             if (rules21) {
               const motif = motifsBoostSerre([...w.tokens, ...tokens]);
-              if (motif > motifPermis || longestFreeStraight([...w.tokens, ...tokens], rules23) > maxDroite) continue;
+              // Lot TM2 (v26) : les trois droites qui annoncent un obstacle animé ne sont pas une ligne droite libre (le rythme se lit, on y règle sa vitesse) : le plafond de la fiche du biome compte deux droites
+              // de plus pour une figure d'obstacle (mesuré : le Rallye et le Canyon, plafonnés à trois, refusaient la pose de ces figures 60 fois sur 100), sans que la droite qui en résulte ne ferme la pose des suivantes.
+              const droiteMax = generator >= GENERATOR_MECANIQUES ? (figure.name.startsWith("obstacle") ? maxDroite + 2 : Math.max(maxDroite, longestFreeStraight(w.tokens, rules23))) : maxDroite;
+              if (motif > motifPermis || longestFreeStraight([...w.tokens, ...tokens], rules23) > droiteMax) continue;
               // Lot TC1 (v24) : le motif qui apparaît avec cette figure garde une zone de freinage lisible, du boost au virage : route sans revêtement, sans bosses ni bord ouvert.
               // Mesuré : une liaison à plaque suivie de l'étranglement sur terre (son revêtement vient de la figure, pas des retouches) un jour rapide de la Campagne (11/05/2028).
               if (rules24 && motif > motifsBoostSerre(w.tokens) && !zoneMotifLisible([...w.tokens, ...tokens])) continue;
@@ -1117,7 +1167,7 @@ export function composeFigures(day: number, attempt: number, themeAsked?: Theme 
   // Lot TM1 (v25) : un moteur coupé que la plaque verte (`E0`) rend, dans sa figure (le moteur coupé avant une descente), n'a pas son point de contrôle deux blocs plus loin : la plaque verte
   // est sa fin, et aucun point de contrôle ne se pose entre les deux (il rendrait le moteur avant la descente).
   const cutAt = w.tokens.indexOf("C");
-  const finCoupe = generator >= GENERATOR_PLAQUES && cutAt >= 0 && placed.some((p) => p.name === "plaque-moteur-descente") ? w.tokens.indexOf("E0", cutAt) : -1;
+  const finCoupe = generator >= GENERATOR_PLAQUES && cutAt >= 0 && placed.some((p) => p.name.startsWith("plaque-moteur")) ? w.tokens.indexOf("E0", cutAt) : -1;
   const sousCoupe = (i: number) => finCoupe > 0 && i >= cutAt && i <= finCoupe;
   const eligible = (i: number) => i > 0 && i < n - 1 && w.tokens[i] === "S" && !(rules23 && /\/[ij]/.test(w.tokens[i - 1]!)) && !dansSequence(i) && !sousCoupe(i);
   const used2 = new Set<number>();
@@ -1156,6 +1206,13 @@ export function composeFigures(day: number, attempt: number, themeAsked?: Theme 
   if (rules49 && theme.shoulder.kind === "void" && !w.tokens.some((t) => parseTokenLu(t).open || t.includes("~v"))) return null;
   // Lot 58 (v22) : les règles d'équité des blocs à effet, sur le circuit fini (les figures les tiennent par construction : ceci les garde).
   if (rules58 && fauteEffets(w.tokens)) return null;
+  // Lot TM2 (v26) : la mécanique du jour a au moins `MOMENTS_MIN` moments sur le circuit fini (les variantes posées, pas celles qu'on a comptées au tirage).
+  if (meca) {
+    const nb = meca === "techniques" ? momentsDuCircuit(placed.map((p) => p.name), meca) : momentsDesBlocs(w.tokens, meca);
+    if (nb < MOMENTS_MIN) return null;
+  }
+  // Lot TM2 (v26) : le décalage d'un obstacle animé (0 à 9 dixièmes de sa période) est tiré en dernier : rien d'autre dans le circuit n'en dépend.
+  if (generator >= GENERATOR_MECANIQUES) for (let i = 0; i < w.tokens.length; i++) if (/^O[bpcl]\/[123]$/.test(w.tokens[i]!)) w.tokens[i] = `${w.tokens[i]}${rng.int(10)}`;
   return { spec: w.tokens.join(" "), figures: placed, braking };
 }
 
@@ -1169,6 +1226,8 @@ const TENTATIVES_GRAMMAIRE = 90;
 const TENTATIVES_ALLEGEES = 30;
 /** Lot TC1 (v24) : tentatives d'un jour technique qui exigent deux séquences techniques (au-delà, une, jusqu'à la fin des tentatives allégées). */
 const TENTATIVES_SEQUENCES_2 = 60;
+/** Lot TM2 (v26) : la mécanique du jour est exigée sur les tentatives avant celle-ci ; au-delà le jour reprend sans elle (jamais de circuit de secours pour elle). */
+const TENTATIVES_MECANIQUE = TENTATIVES_26;
 /** Lot 58 (v22) : tentatives d'un jour avec la même famille (son tour), avant de passer à la suivante. */
 const TOUR_BLOCS = 10;
 
@@ -1485,11 +1544,13 @@ function zoneMotifLisible(tokens: readonly string[]): boolean {
  * pointe suffisante). `null` si aucune des `MAX_ATTEMPTS` tentatives n'a abouti.
  */
 export function generateCircuit(seed: number, theme: Theme, variant: number, id: string, generator = generatorVersionOf(seed), format: FormatCircuit = FORMAT_JOUR): GeneratedCircuit | null {
-  const lim = limites(format);
+  const limBase = limites(format);
   for (let essai = 0; essai < maxAttempts(generator); essai++) {
-    // Lot TC1 (v24) : au-delà des `TENTATIVES_24` premières tentatives, celles de la v23 (le repli).
-    const repli = generator >= GENERATOR_TECHNIQUES && essai >= TENTATIVES_24;
-    const attempt = repli ? essai - TENTATIVES_24 : essai;
+    // Lot TC1 (v24) : au-delà des `TENTATIVES_24` premières tentatives, celles de la v23 (le repli). Lot TM2 (v26) : `TENTATIVES_26` premières (la mécanique du jour en demande plus).
+    const repli = generator >= GENERATOR_TECHNIQUES && essai >= tentativesNeuves(generator);
+    const attempt = repli ? essai - tentativesNeuves(generator) : essai;
+    // Lot TM2 (v26) : un jour qui exige sa mécanique a les bornes de `limitesMecanique`.
+    const lim = !repli && mecaniqueExigee(seed, attempt, generator, format) ? limitesMecanique(limBase) : limBase;
     const g = repli ? GENERATOR_GRAMMAIRE : generator;
     const composed = composeFigures(seed, attempt, theme, variant, g, format);
     if (!composed) continue;
