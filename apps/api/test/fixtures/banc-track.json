@@ -5901,8 +5901,8 @@
   "corps": {
    "accepted": true,
    "improved": true,
-   "ms": 38470,
-   "bestMs": 38470,
+   "ms": 40353,
+   "bestMs": 40353,
    "rank": 1,
    "participants": 1,
    "board": {
@@ -5915,7 +5915,7 @@
       "rank": 1,
       "ref": "e81e916f8e90b7a5",
       "name": "Salon1",
-      "ms": 38470,
+      "ms": 40353,
       "gap": 0,
       "mine": true
      }
@@ -5924,7 +5924,7 @@
      "rank": 1,
      "ref": "e81e916f8e90b7a5",
      "name": "Salon1",
-     "ms": 38470,
+     "ms": 40353,
      "gap": 0,
      "mine": true
     }
@@ -5941,8 +5941,8 @@
   "corps": {
    "accepted": true,
    "improved": true,
-   "ms": 37195,
-   "bestMs": 37195,
+   "ms": 38998,
+   "bestMs": 38998,
    "rank": 1,
    "participants": 1,
    "board": {
@@ -5955,7 +5955,7 @@
       "rank": 1,
       "ref": "e81e916f8e90b7a5",
       "name": "Salon1",
-      "ms": 37195,
+      "ms": 38998,
       "gap": 0,
       "mine": true
      }
@@ -5964,7 +5964,7 @@
      "rank": 1,
      "ref": "e81e916f8e90b7a5",
      "name": "Salon1",
-     "ms": 37195,
+     "ms": 38998,
      "gap": 0,
      "mine": true
     }
@@ -5981,8 +5981,8 @@
   "corps": {
    "accepted": true,
    "improved": true,
-   "ms": 37609,
-   "bestMs": 37609,
+   "ms": 39428,
+   "bestMs": 39428,
    "rank": 2,
    "participants": 2,
    "board": {
@@ -5995,15 +5995,15 @@
       "rank": 1,
       "ref": "e81e916f8e90b7a5",
       "name": "Salon1",
-      "ms": 37195,
+      "ms": 38998,
       "gap": 0
      },
      {
       "rank": 2,
       "ref": "d75ccdfeba63c3f5",
       "name": "Salon2",
-      "ms": 37609,
-      "gap": 414,
+      "ms": 39428,
+      "gap": 430,
       "mine": true
      }
     ],
@@ -6011,8 +6011,8 @@
      "rank": 2,
      "ref": "d75ccdfeba63c3f5",
      "name": "Salon2",
-     "ms": 37609,
-     "gap": 414,
+     "ms": 39428,
+     "gap": 430,
      "mine": true
     }
    }
@@ -6028,8 +6028,8 @@
   "corps": {
    "accepted": true,
    "improved": true,
-   "ms": 37195,
-   "bestMs": 37195,
+   "ms": 38998,
+   "bestMs": 38998,
    "rank": 2,
    "participants": 3,
    "board": {
@@ -6042,14 +6042,14 @@
       "rank": 1,
       "ref": "e81e916f8e90b7a5",
       "name": "Salon1",
-      "ms": 37195,
+      "ms": 38998,
       "gap": 0
      },
      {
       "rank": 2,
       "ref": "c884706c86bb329c",
       "name": "Salon3",
-      "ms": 37195,
+      "ms": 38998,
       "gap": 0,
       "mine": true
      },
@@ -6057,15 +6057,15 @@
       "rank": 3,
       "ref": "d75ccdfeba63c3f5",
       "name": "Salon2",
-      "ms": 37609,
-      "gap": 414
+      "ms": 39428,
+      "gap": 430
      }
     ],
     "me": {
      "rank": 2,
      "ref": "c884706c86bb329c",
      "name": "Salon3",
-     "ms": 37195,
+     "ms": 38998,
      "gap": 0,
      "mine": true
     }
@@ -6089,22 +6089,22 @@
      "rank": 1,
      "ref": "e81e916f8e90b7a5",
      "name": "Salon1",
-     "ms": 37195,
+     "ms": 38998,
      "gap": 0
     },
     {
      "rank": 2,
      "ref": "c884706c86bb329c",
      "name": "Salon3",
-     "ms": 37195,
+     "ms": 38998,
      "gap": 0
     },
     {
      "rank": 3,
      "ref": "d75ccdfeba63c3f5",
      "name": "Salon2",
-     "ms": 37609,
-     "gap": 414,
+     "ms": 39428,
+     "gap": 430,
      "mine": true
     }
    ],
@@ -6112,8 +6112,8 @@
     "rank": 3,
     "ref": "d75ccdfeba63c3f5",
     "name": "Salon2",
-    "ms": 37609,
-    "gap": 414,
+    "ms": 39428,
+    "gap": 430,
     "mine": true
    }
   }
@@ -6135,7 +6135,7 @@
      "rank": 1,
      "ref": "e81e916f8e90b7a5",
      "name": "Salon1",
-     "ms": 37195,
+     "ms": 38998,
      "gap": 0,
      "mine": true
     },
@@ -6143,22 +6143,22 @@
      "rank": 2,
      "ref": "c884706c86bb329c",
      "name": "Salon3",
-     "ms": 37195,
+     "ms": 38998,
      "gap": 0
     },
     {
      "rank": 3,
      "ref": "d75ccdfeba63c3f5",
      "name": "Salon2",
-     "ms": 37609,
-     "gap": 414
+     "ms": 39428,
+     "gap": 430
     }
    ],
    "me": {
     "rank": 1,
     "ref": "e81e916f8e90b7a5",
     "name": "Salon1",
-    "ms": 37195,
+    "ms": 38998,
     "gap": 0,
     "mine": true
    }
@@ -6196,9 +6196,9 @@
     "player_id": "00000000000000000000000000000001",
     "ref": "e81e916f8e90b7a5",
     "name": "Salon1",
-    "ms": 37195,
-    "splits": "[13325,28676]",
-    "replay": "1bf52ea4fa735f54",
+    "ms": 38998,
+    "splits": "[8652,19667,28150]",
+    "replay": "de92a5f469880b51",
     "submitted_at": 1791979212000,
     "car": "civile.0.course.0"
    },
@@ -6207,9 +6207,9 @@
     "player_id": "00000000000000000000000000000002",
     "ref": "d75ccdfeba63c3f5",
     "name": "Salon2",
-    "ms": 37609,
-    "splits": "[13476,28944]",
-    "replay": "e6ea3ee19a768309",
+    "ms": 39428,
+    "splits": "[8833,20022,28653]",
+    "replay": "3887aa116497470c",
     "submitted_at": 1791979218000,
     "car": "civile.0.course.0"
    },
@@ -6218,9 +6218,9 @@
     "player_id": "00000000000000000000000000000003",
     "ref": "c884706c86bb329c",
     "name": "Salon3",
-    "ms": 37195,
-    "splits": "[13325,28676]",
-    "replay": "1bf52ea4fa735f54",
+    "ms": 38998,
+    "splits": "[8652,19667,28150]",
+    "replay": "de92a5f469880b51",
     "submitted_at": 1791979218000,
     "car": "civile.0.course.0"
    }
@@ -6236,8 +6236,8 @@
   "corps": {
    "accepted": true,
    "improved": true,
-   "ms": 38470,
-   "bestMs": 38470,
+   "ms": 40353,
+   "bestMs": 40353,
    "rank": 4,
    "participants": 4,
    "board": {
@@ -6250,29 +6250,29 @@
       "rank": 1,
       "ref": "e81e916f8e90b7a5",
       "name": "Salon1",
-      "ms": 37195,
+      "ms": 38998,
       "gap": 0
      },
      {
       "rank": 2,
       "ref": "c884706c86bb329c",
       "name": "Salon3",
-      "ms": 37195,
+      "ms": 38998,
       "gap": 0
      },
      {
       "rank": 3,
       "ref": "d75ccdfeba63c3f5",
       "name": "Salon2",
-      "ms": 37609,
-      "gap": 414
+      "ms": 39428,
+      "gap": 430
      },
      {
       "rank": 4,
       "ref": "46182137108b6263",
       "name": "Salon4",
-      "ms": 38470,
-      "gap": 1275,
+      "ms": 40353,
+      "gap": 1355,
       "mine": true
      }
     ],
@@ -6280,8 +6280,8 @@
      "rank": 4,
      "ref": "46182137108b6263",
      "name": "Salon4",
-     "ms": 38470,
-     "gap": 1275,
+     "ms": 40353,
+     "gap": 1355,
      "mine": true
     }
    }
@@ -6315,29 +6315,29 @@
      "rank": 1,
      "ref": "e81e916f8e90b7a5",
      "name": "Salon1",
-     "ms": 37195,
+     "ms": 38998,
      "gap": 0
     },
     {
      "rank": 2,
      "ref": "c884706c86bb329c",
      "name": "Salon3",
-     "ms": 37195,
+     "ms": 38998,
      "gap": 0
     },
     {
      "rank": 3,
      "ref": "d75ccdfeba63c3f5",
      "name": "Salon2",
-     "ms": 37609,
-     "gap": 414
+     "ms": 39428,
+     "gap": 430
     },
     {
      "rank": 4,
      "ref": "46182137108b6263",
      "name": "Salon4",
-     "ms": 38470,
-     "gap": 1275
+     "ms": 40353,
+     "gap": 1355
     }
    ],
    "me": null

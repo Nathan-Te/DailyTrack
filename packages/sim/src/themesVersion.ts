@@ -191,13 +191,13 @@ export const GRAMMAIRE_V23: Readonly<Record<ThemeName, { sauts: readonly string[
  * le Lagon, hors rotation, gardent la leur.
  */
 export const BLOCS_V25: Readonly<Partial<Record<ThemeName, readonly string[]>>> = {
-  stade: ["effet-direction", "plaque-glissante", "effet-freins", "plaque-rebond", "effet-regulateur", "route-bombee", "plaque-moteur-descente", "releve-fort", "plaque-direction-saut", "mur-roulable", ""],
-  nuit: ["route-bombee", "plaque-glissante", "effet-direction", "plaque-rebond", ""],
-  canyon: ["effet-freins", "plaque-moteur-descente", "releve-fort", "plaque-direction-saut", "plaque-rebond", ""],
-  ville: ["effet-regulateur", "plaque-glissante", "effet-direction", "plaque-rebond", ""],
-  rallye: ["effet-fragile-crete", "plaque-direction-saut", "plaque-moteur-descente", "", "plaque-rebond"],
-  col: ["plaque-moteur-descente", "plaque-glissante", "", "plaque-rebond"],
-  campagne: ["plaque-direction-saut", "plaque-rebond", "plaque-moteur-descente", ""],
+  stade: ["effet-direction", "effet-freins", "effet-regulateur", "route-bombee", "plaque-moteur-descente", "releve-fort", "plaque-direction-saut", "mur-roulable", ""],
+  nuit: ["route-bombee", "effet-direction", ""],
+  canyon: ["effet-freins", "plaque-moteur-descente", "releve-fort", "plaque-direction-saut", ""],
+  ville: ["effet-regulateur", "effet-direction", ""],
+  rallye: ["effet-fragile-crete", "plaque-direction-saut", "plaque-moteur-descente", ""],
+  col: ["plaque-moteur-descente", ""],
+  campagne: ["plaque-direction-saut", "plaque-moteur-descente", ""],
 };
 
 /** Lot TM1 (v25) : le thème tel que la v25 le complète — ses familles de blocs sont les plaques spéciales de `BLOCS_V25`. */

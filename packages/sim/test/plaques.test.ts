@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import {
   DEFAULT_CAR_PARAMS as P,
   FIGURE_NAMES,
-  FX_BOUNCE,
   FX_CRUISE,
   FX_JUSQUAU_POINT,
   FX_RESET,
@@ -204,10 +203,10 @@ describe("rediffusion : une course sur les plaques se rejoue à l'identique (lot
 });
 
 describe("scénario `plaques`", () => {
-  it("enchaîne chaque plaque, tient les règles d'équité et le pilote le finit sans reprise", () => {
+  it("enchaîne le moteur coupé et la direction bloquée, tient les règles d'équité et le pilote le finit sans reprise", () => {
     const track = createPlaquesTrack();
     const codes = new Set(track.blocks.map((b) => b.fx).filter(Boolean));
-    for (const fx of [FX_SLIPPERY, FX_BOUNCE, FX_RESET]) expect(codes.has(fx), String(fx)).toBe(true);
+    for (const fx of [FX_RESET]) expect(codes.has(fx), String(fx)).toBe(true);
     expect(track.blocks.some((b) => b.kind === "cut")).toBe(true);
     expect(track.blocks.some((b) => b.fx === 1)).toBe(true); // direction bloquée
     expect(fauteEffets(PLAQUES_TRACK_SPEC.split(" "))).toBeNull();
@@ -218,8 +217,8 @@ describe("scénario `plaques`", () => {
 });
 
 describe("les figures des plaques (lot TM1)", () => {
-  it("quatre figures de la v25, de la famille des blocs nouveaux (`bloc`), propres à leurs thèmes, connues du catalogue des noms", () => {
-    expect(FIGURES_PLAQUES.map((f) => f.name)).toEqual(["plaque-glissante", "plaque-rebond", "plaque-moteur-descente", "plaque-direction-saut"]);
+  it("deux figures de la v25, de la famille des blocs nouveaux (`bloc`), propres à leurs thèmes, connues du catalogue des noms", () => {
+    expect(FIGURES_PLAQUES.map((f) => f.name)).toEqual(["plaque-moteur-descente", "plaque-direction-saut"]);
     for (const f of FIGURES_PLAQUES) {
       expect(f.bloc, f.name).toBe(true);
       expect(f.since, f.name).toBe(GENERATOR_PLAQUES);

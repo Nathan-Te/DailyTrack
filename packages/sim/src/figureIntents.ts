@@ -99,8 +99,6 @@ export const FIGURE_INTENTS: Readonly<Record<string, string>> = {
   "revetement-enchaine": "Au milieu de l'enchaînement, la route passe sur la terre, la glace ou le sable puis revient : doser le gaz à chaque changement.",
   "saut-placement": "Un petit saut pris à vitesse moyenne après un virage : décoller droit et au milieu, un virage serré attend après la réception.",
   // Lot TM1 (v25) : les plaques spéciales.
-  "plaque-glissante": "Route glissante jusqu'à la plaque verte : lever le pied tôt avant le virage large.",
-  "plaque-rebond": "Un rebond fait sauter la marche ou la descente : volant droit, réception à plat.",
   "plaque-moteur-descente": "Moteur coupé jusqu'à la plaque verte : l'élan et la pente portent la descente.",
   "plaque-direction-saut": "Direction bloquée avant la rampe : arriver aligné, la plaque verte la rend.",
   // Lot TT1 : les figures du Volcan (hors rotation).

@@ -125,9 +125,9 @@
     {
       "date": "2026-11-16",
       "number": 35,
-      "attempt": 39,
-      "spec": "S/n@start L2/-~p R/+ S S S U/~r U U S@cp D D D S/n>e~p S D D S@cp K/~r GD2 D S S R2/b D/~p L2 L2 S@cp U/~r L2 U R2/~p U/~r L2/~p D D S/~r@finish",
-      "authorMs": 35301,
+      "attempt": 2,
+      "spec": "S/n@start L/-o D/go R/+o S/~p S S/n>l S@cp U/~r U U S/~p D D D S@cp S L2/b~r R2/b U S/~p R3/b~r S S@cp K GD2 D S/~p S L2/b~r S/~p@cp D2 S L2/b~r L2/b D D U S@finish",
+      "authorMs": 38338,
       "palette": "alpin",
       "theme": "col",
       "trackId": "jour-2026-11-16-g25"

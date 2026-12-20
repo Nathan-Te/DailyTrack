@@ -1,4 +1,6 @@
-# Plaques spéciales : glissante, rebond, fin d'effet verte (lot TM1, générateur v25)
+# Plaques spéciales : fin d'effet verte, moteur coupé et direction bloquée en figures (lot TM1, générateur v25)
+
+**Glissante (`Eg`) et rebond (`Eb`) : désactivés** (décision de Nathan, 20/12/2026 : la glace existe déjà ; le rebond n'a rien à franchir avant les obstacles animés). Leur code reste dans la simulation, le pilote, le rendu et les tests, **mais aucune figure du générateur ni aucun scénario ne les pose** : les paragraphes ci-dessous les décrivent pour le jour où un lot les réactive (une figure dans `figuresPlaques.ts`, son tour dans `BLOCS_V25`, une ligne de catalogue `figures.plaque*`, le scénario). Les deux figures restantes sont `plaque-moteur-descente` et `plaque-direction-saut`.
 
 Règle du générateur v25 (`GENERATOR_VERSION` 25, `GENERATOR_PLAQUES` de `rythmes.ts`). Les versions d'avant restent dans le code (jours du registre, golden : `packages/sim/CLAUDE.md`, « Registre des jours »).
 
@@ -15,8 +17,8 @@ Les lots 8 et 58 avaient déjà : turbo et super turbo, moteur coupé (`C`), dir
 - **La durée** : « jusqu'au prochain point de passage ou jusqu'à la plaque verte » pour la glissante. Pas de durée fixe : la glissante est une **zone** que le joueur voit commencer (plaque) et finir (plaque verte), et que le pilote d'auteur sait prévoir (`zonesGlissantes`, autopilot.ts : il y lève le pied et compte l'adhérence réduite) ; une durée en secondes dépend de la vitesse, donc de l'endroit où la voiture sort de l'effet — non mesuré, parce que choisir la zone suffisait et rend le circuit **lisible** (on sait ce qui est glissant avant d'y entrer). **Les effets d'avant ne changent pas** (la direction bloquée reste à 1,5 s : des circuits publiés l'utilisent) ; le moteur coupé de la figure `plaque-moteur-descente` dure jusqu'à la plaque verte (`E0`), celui d'avant jusqu'au point de passage.
 
 ## Les figures (`figuresPlaques.ts`, `bloc: true`, `since: 25`)
-- `plaque-glissante` (technique, 3 variantes ; Stade, Nuit, Ville, Col) : `Eg`, un virage large (jamais un serré), `E0`.
-- `plaque-rebond` (technique ; Stade, Nuit, Ville, Rallye, Canyon, Col, Campagne) : `Eb` puis une marche `U` ou une descente `D`. **Ni `relief` ni catégorie « relief »** : une marche d'un niveau ne fait pas le dénivelé de 12 m que le circuit exige (`MIN_RELIEF`), et le générateur refusait la figure chaque fois qu'elle était la première (mesuré : 0 livré sur 46 tours avant la correction, 13 après).
+- *(désactivée)* `plaque-glissante` (technique, 3 variantes) : `Eg`, un virage large (jamais un serré), `E0`.
+- *(désactivée)* `plaque-rebond` : `Eb` puis une marche `U` ou une descente `D`. **Ni `relief` ni catégorie « relief »** : une marche d'un niveau ne fait pas le dénivelé de 12 m que le circuit exige (`MIN_RELIEF`), et le générateur refusait la figure chaque fois qu'elle était la première (mesuré : 0 livré sur 46 tours avant la correction, 13 après).
 - `plaque-moteur-descente` (technique, `cut`) : `C`, une descente, `E0` avant le virage large. Le générateur ne pose pas le point de contrôle forcé deux blocs après le `C` (`finCoupe`, `cutAt`) : la plaque verte le remplace.
 - `plaque-direction-saut` (saut ; Stade, Rallye, Canyon, Campagne, Nuit) : `Ed` sur la droite qui mène au saut, `E0` après la réception.
 - Tout est validé par le pilote : chaque variante, deux sens, trois largeurs, aucune reprise, `fauteEffets` nul (`test/plaques.test.ts`).
@@ -35,4 +37,4 @@ Voir le README du lot : part des circuits avec une plaque (anciennes et nouvelle
 - Couleurs `COULEURS_EFFET` (`scene/palier1.ts`) : glissante bleu glace `0xc6ecff`, rebond jaune `0xffd83a`, **fin d'effet vert `0x2bd94a`** (était crème) ; icône peinte sur la bande (zigzag, deux arches) et nom sur le portique (`course.portique.glissante`, `.rebond`) ; `test/blocsEffet.test.ts` : ΔE 2000 > 12 entre elles et avec l'orange de la voiture.
 - HUD : « Glissante jusqu'au point de passage » (`course.effet.glissanteJusque`, effet sans compte à rebours). Sur la voiture : étincelles bleu pâle aux roues arrière (glissante), fumée d'échappement qui tousse (moteur coupé), éclat jaune et secousse au rebond. Sons : `rebond` (ressort) et `glisse` (souffle), deux sons de plus dans `audio.ts`.
 - Annonces : « Route glissante : lever le pied ! », « Rebond ! » ; une ligne dans « Comment jouer » (`aide.point.but`).
-- Scénario `?scenario=plaques` (`createPlaquesTrack`, circuits.ts) : les quatre figures enchaînées, 59 s, validé par le pilote ; liste de l'administration et préréglage `Plaques spéciales`.
+- Scénario `?scenario=plaques` (`createPlaquesTrack`, circuits.ts) : le moteur coupé avant une descente, puis la direction bloquée avant un saut, ≈ 30 s, validé par le pilote ; liste de l'administration et préréglage `Plaques spéciales`.
