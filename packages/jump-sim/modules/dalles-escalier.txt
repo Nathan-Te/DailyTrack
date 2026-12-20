@@ -1,0 +1,28 @@
+id: dalles-escalier
+intention: Grimper une volée de dalles qui lâchent, chacune plus haut que la précédente : chaque saut compte, la dalle d'en dessous tombe pendant qu'on monte.
+etiquettes: precision vertical plateforme mobile
+famille: dalles-escalier
+format: 3
+paliers: 12 5
+variante: delai=108
+variante: delai=96
+variante: delai=84
+grille:
+..........................
+..........................
+..........................
+..........................
+..........................
+......................####
+......................####
+......................####
+......................####
+......................####
+......................####
+......................####
+####..................####
+####..................####
+
+plateforme premiere 3 chute {delai} 6,11
+plateforme seconde 3 chute {delai} 12,9
+plateforme derniere 3 chute {delai} 18,7

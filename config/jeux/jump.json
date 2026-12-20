@@ -360,6 +360,10 @@
         "jump-sim",
         "jump-rendu"
       ],
+      "plateformes-mobiles.spec.ts": [
+        "jump-sim",
+        "jump-rendu"
+      ],
       "desert.spec.ts": [
         "jump-sim",
         "jump-rendu"

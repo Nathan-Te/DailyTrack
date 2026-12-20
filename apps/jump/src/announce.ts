@@ -1,4 +1,4 @@
-import { BRIDGE_STEP, TICK_RATE, cycleMod, laserBarPos, laserOn, pressPart, type BlinkCycle, type Gust, type Laser, type LaserBar, type Platform, type Press, platformPos } from "@cdj/jump-sim";
+import { BRIDGE_STEP, TICK_RATE, cycleMod, laserBarPos, laserOn, liftPart, pressPart, type BlinkCycle, type Gust, type Laser, type LaserBar, type Platform, type Press, platformPos } from "@cdj/jump-sim";
 
 // L'annonce des éléments à horloge (lot 18) — **affichage seul**, logique pure et testée. Principe : un élément à horloge **annonce chacun de ses
 // changements d'état**, assez tôt, par un signe **continu et simple** (une jauge qui descend ou qui monte, une vitesse qui décroît) ; jamais de
@@ -169,6 +169,65 @@ const axisOf = (p: Platform, at: { x: number; y: number }): number => (p.axis ==
 export function platformLook(p: Platform, phase: number): PlatformLook {
   const step = axisOf(p, platformPos(p, phase + 1)) - axisOf(p, platformPos(p, phase));
   return { dir: step > 0 ? 1 : step < 0 ? -1 : 0, speed: Math.min(1, Math.abs(step) / platformPeak(p)) };
+}
+
+// ——— Plateformes en cercle, qui tombent, ascenseurs (lot JM1) : ce que chacune annonce ———
+
+/** La vitesse affichée d'une plateforme en cercle : constante (elle tourne d'un pas égal), donc **pleine** : les chevrons suivent la tangente du trajet. */
+export const CIRCLE_LOOK_SPEED = 0.85;
+
+/** Le sens d'une plateforme en cercle à la phase `phase` : l'angle (radians, y vers le haut comme Three.js) de sa vitesse du pas, et le signe de son avance horizontale. */
+export function circleLook(p: Platform, phase: number): { angle: number; dir: -1 | 1; speed: number } {
+  const a = platformPos(p, phase);
+  const b = platformPos(p, phase + 1);
+  const dx = b.x - a.x;
+  const dy = b.y - a.y;
+  return { angle: Math.atan2(-dy, dx), dir: dx >= 0 ? 1 : -1, speed: CIRCLE_LOOK_SPEED };
+}
+
+/** Un ascenseur au repos annonce sa destination d'un chevron à moitié plein : on voit où il va avant de monter. */
+export const LIFT_REST_SPEED = 0.35;
+/** En haut, avant de redescendre : presque éteint (comme le demi-tour d'un rail). */
+export const LIFT_WAIT_SPEED = 0.12;
+
+const liftPeaks = new WeakMap<Platform, number>();
+/** La plus grande avance d'un pas de la part du trajet d'un ascenseur (au milieu de son aller). */
+function liftPeak(p: Platform): number {
+  let peak = liftPeaks.get(p);
+  if (peak === undefined) {
+    peak = 1;
+    for (let c = 1; c <= p.go!; c++) peak = Math.max(peak, liftPart(p, c + 1) - liftPart(p, c));
+    liftPeaks.set(p, peak);
+  }
+  return peak;
+}
+
+/**
+ * Le signe continu d'un ascenseur au compteur `c` (`AttemptState.mobiles`) : `dir` 1 quand il va vers sa seconde position (ou l'attend au repos, chevron à moitié plein), −1 quand il en revient (ou
+ * qu'il est en haut, presque éteint) ; sa vitesse en part de sa pointe. Calculé sur `liftPart`, la fonction de la simulation.
+ */
+export function liftLook(p: Platform, c: number): PlatformLook & { dir: -1 | 1 } {
+  if (c <= 0) return { dir: 1, speed: LIFT_REST_SPEED };
+  const step = liftPart(p, c + 1) - liftPart(p, c);
+  const part = liftPart(p, c);
+  if (step > 0) return { dir: 1, speed: Math.min(1, step / liftPeak(p)) };
+  if (step < 0) return { dir: -1, speed: Math.min(1, -step / liftPeak(p)) };
+  return { dir: part > 0 ? -1 : 1, speed: part > 0 ? LIFT_WAIT_SPEED : LIFT_REST_SPEED };
+}
+
+/** Amplitude du tremblement d'une dalle qui va lâcher (tuiles) à son dernier pas avant la chute : 6 centièmes de tuile, jamais plus (le dessin ne gêne pas la lecture du saut). */
+export const FALL_SHAKE = 0.06;
+
+/**
+ * Le tremblement d'une plateforme qui tombe au compteur `c` : la part du délai écoulée (0 : intacte, 1 : elle lâche) et le décalage horizontal dessiné (tuiles) ; **affichage seul**, déterministe
+ * (une fonction du compteur). Rien avant qu'on s'y pose, rien après qu'elle a lâché (elle tombe).
+ */
+export function fallLook(p: Platform, c: number): { progress: number; shake: number; fallen: boolean } {
+  const delay = p.delay!;
+  if (c <= 0) return { progress: 0, shake: 0, fallen: false };
+  if (c > delay) return { progress: 1, shake: 0, fallen: true };
+  const progress = c / delay;
+  return { progress, shake: FALL_SHAKE * progress * (c % 4 < 2 ? 1 : -1), fallen: false };
 }
 
 // ——— Presses (lot 22) : le frémissement qui annonce la chute, la poussière de l'impact ———

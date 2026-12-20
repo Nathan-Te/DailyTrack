@@ -280,3 +280,6 @@ Rendu, annonce, sons, Carnage et `?bac=canons` (`cannon.ts`, `course-canons.ts`)
 
 ## Le Désert (lot JC2)
 Thème, dessin, sons et `?bac=desert`. **→ Détail : [docs/jump/desert-lot-jc2.md](../../docs/jump/desert-lot-jc2.md)**
+
+## Plateformes mobiles (lot JM1)
+Rendu des cercles, des dalles qui tombent et des ascenseurs, annonces, sons, `?bac=plateformes` (`platformArt.ts`, `announce.ts`, `events.ts`). **→ Détail : [docs/jump/plateformes-mobiles-lot-jm1.md](../../docs/jump/plateformes-mobiles-lot-jm1.md)**

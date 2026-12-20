@@ -1,4 +1,4 @@
-import { JUMP_MICRO_MAX, JUMP_MIN_HOLD, JUMP_SIM_VERSION_MAX, MIN_HOLD_VERSION, SECTION_CLOCK_VERSION, SINGLE_CLOCK_VERSION, STARS_PER_LEVEL, STAR_VERSION, UNITS_PER_TILE } from "./constants";
+import { JUMP_MICRO_MAX, JUMP_MIN_HOLD, JUMP_SIM_VERSION_MAX, MIN_HOLD_VERSION, MOBILE_VERSION, SECTION_CLOCK_VERSION, SINGLE_CLOCK_VERSION, STARS_PER_LEVEL, STAR_VERSION, UNITS_PER_TILE } from "./constants";
 import { idiv } from "./idiv";
 
 // Un niveau est une grille ASCII, une ligne de texte par rangée de tuiles, la rangée 0 en haut, suivie (après une ligne vide) d'un
@@ -56,6 +56,17 @@ import { idiv } from "./idiv";
 //       extrémités** par une table entière (`PLATFORM_EASE`). **À sens unique** : on se pose dessus par le haut ; on la traverse par-dessous et
 //       par les côtés, sans saut mural, sans jamais être écrasé. Posé dessus, le personnage est porté (il reçoit son déplacement à chaque pas) ;
 //       au saut il garde sa vitesse horizontale (pas la verticale). Elle n'est pas dans la grille : toutes les tuiles de son trajet sont vides.
+//   plateforme <id> <largeur> cercle <cycle> <col,rangée> <rayon> [anti]
+//       (lot JM1, version 18) une plateforme qui **tourne en cercle** : `col,rangée` est le centre du cercle (le coin haut-gauche de sa première tuile quand elle y passe), `rayon` de 1 à `MAX_CIRCLE_RADIUS`
+//       tuiles, un tour en `cycle` pas (pair, `MIN_CIRCLE_CYCLE` à `MAX_PLATFORM_CYCLE`), **à vitesse constante** sur l'horloge de sa section (`f(phase)`, table de sinus entière `CIRCLE_SIN`) ; elle part du point
+//       le plus à droite (`col + rayon, rangée`) et descend (sens des aiguilles d'une montre) ; `anti` : elle monte (sens inverse). Même sens unique et même portage que les rails.
+//   plateforme <id> <largeur> chute <délai> <col,rangée>
+//       (lot JM1, version 18) une plateforme qui **tombe** : fixe tant qu'on n'y est pas monté ; `délai` pas (`FALL_MIN_DELAY` à `FALL_MAX_DELAY`) après qu'on s'y est posé, elle lâche (elle tremble pendant l'attente)
+//       et tombe en accélérant (`FALL_ACCEL`) : on n'est plus porté, on tombe. Son état (`AttemptState.mobiles`, 0 intacte, sinon les pas écoulés depuis qu'on s'y est posé) **revient à intact à la reprise**, comme les blocs friables.
+//   plateforme <id> <largeur> ascenseur <aller> <attente> <col,rangée> <col,rangée>
+//       (lot JM1, version 18) un **ascenseur** : au repos en `a` (première position, même colonne ou même rangée que la seconde) ; quand on **monte dessus** il part vers `b` en `aller` pas (`LIFT_MIN_GO` à `LIFT_MAX_GO`,
+//       ralenti aux deux bouts par `PLATFORM_EASE`), attend `attente` pas (`LIFT_MIN_WAIT` à `LIFT_MAX_WAIT`) puis revient en `a` en `aller` pas, où il se remet au repos. Même état que la chute (`AttemptState.mobiles`, les pas
+//       écoulés depuis qu'on y est monté, 0 au repos). Un niveau en version 18 seulement.
 //   presse <id> <largeur> <col,rangée> <course> <attente> <chute> <pause> <remontée>
 //       (lot 22, version 6, thème usine) une **presse** : un bloc de `largeur` (2 ou 3) tuiles sur `PRESS_HEIGHT_TILES` (2) de haut, qui descend et remonte à la
 //       verticale dans une colonne libre. `col,rangée` : le coin haut-gauche de sa position **haute** ; `course` : de combien de tuiles elle descend. Son cycle,
@@ -321,20 +332,66 @@ export const PLATFORM_EASE: readonly number[] = Object.freeze([
   4096,
 ]);
 
+/** Lot JM1 : plateformes en cercle (rayon en tuiles, cycle d'un tour), qui tombent (délai avant la chute, pas) et ascenseurs (durée du trajet, attente en haut, pas). */
+export const MIN_CIRCLE_RADIUS = 1;
+export const MAX_CIRCLE_RADIUS = 4;
+export const MIN_CIRCLE_CYCLE = 240;
+export const FALL_MIN_DELAY = 24;
+export const FALL_MAX_DELAY = 120;
+export const LIFT_MIN_GO = 90;
+export const LIFT_MAX_GO = 480;
+export const LIFT_MIN_WAIT = 60;
+export const LIFT_MAX_WAIT = 360;
+/** Lot JM1 : une plateforme qui lâche accélère de `FALL_ACCEL` unités par pas², pendant `FALL_TICKS` pas (puis son état se fige : elle est loin sous la grille). */
+export const FALL_ACCEL = 5;
+export const FALL_TICKS = 90;
+
+/**
+ * Lot JM1 : le quart d'onde du sinus de la plateforme en cercle, entier : `round(4096 · sin(k · π / 128))` pour `k` de 0 à 64 (0 à 4 096). Écrit en dur : aucun calcul à virgule dans la simulation ;
+ * `test/plateformesMobiles.test.ts` le compare à la formule (à 1 près : exactement).
+ */
+export const CIRCLE_SIN: readonly number[] = Object.freeze([
+  0, 101, 201, 301, 401, 501, 601, 700, 799, 897, 995, 1092, 1189, 1285, 1380, 1474,
+  1567, 1660, 1751, 1842, 1931, 2019, 2106, 2191, 2276, 2359, 2440, 2520, 2598, 2675, 2751, 2824,
+  2896, 2967, 3035, 3102, 3166, 3229, 3290, 3349, 3406, 3461, 3513, 3564, 3612, 3659, 3703, 3745,
+  3784, 3822, 3857, 3889, 3920, 3948, 3973, 3996, 4017, 4036, 4052, 4065, 4076, 4085, 4091, 4095,
+  4096,
+]);
+
 /** Lot 20 : une plateforme mobile (voir l'en-tête). `a` et `b` : les deux positions extrêmes (coin haut-gauche de sa première tuile, en tuiles). */
 export interface Platform {
   id: string;
   /** Largeur en tuiles (2 à 4). */
   width: number;
-  /** `h` : va et vient sur sa rangée ; `v` : sur sa colonne. */
+  /** `h` : va et vient sur sa rangée ; `v` : sur sa colonne. (Cercle : `h` ; chute : `v`.) */
   axis: "h" | "v";
-  /** Un aller-retour, en pas (pair). */
+  /**
+   * Un aller-retour, en pas (pair) pour un rail ; un tour pour un cercle. **Lot JM1** : pour un ascenseur, le nombre de valeurs que prend son compteur (`2 × aller + attente + 2`, voir `liftPos`) ; pour une plateforme
+   * qui tombe, 1. C'est dans tous les cas le nombre de positions à parcourir pour balayer tout ce qu'elle peut occuper (`platformPos(p, t)`, `t` de 0 à `cycle − 1`).
+   */
   cycle: number;
+  /** Rail et ascenseur : la première position ; cercle : le départ du tour (`col + rayon, rangée`) ; chute : sa place. */
   a: Cell;
+  /** Rail et ascenseur : la seconde position ; cercle : le point opposé (`col − rayon, rangée`) ; chute : sa place (= `a`). */
   b: Cell;
   /** Section dont elle suit l'horloge (indice dans `Level.sections`). */
   section: number;
+  /** Lot JM1 (version 18) : **absent = un rail** (aller-retour `h` ou `v`, lot 20). `cercle` : tourne autour d'un axe ; `chute` : tombe après qu'on s'y est posé ; `ascenseur` : ne part que quand on monte dessus. */
+  kind?: "cercle" | "chute" | "ascenseur";
+  /** Cercle : le rayon (tuiles, `MIN_CIRCLE_RADIUS` à `MAX_CIRCLE_RADIUS`) et le sens (1 : descend d'abord, −1 : monte d'abord). */
+  radius?: number;
+  sens?: 1 | -1;
+  /** Chute : les pas entre qu'on s'y pose et qu'elle lâche. */
+  delay?: number;
+  /** Ascenseur : les pas du trajet d'un bout à l'autre (`go`), et l'attente en haut (`wait`). */
+  go?: number;
+  wait?: number;
 }
+
+/** Lot JM1 : cette plateforme suit-elle l'horloge de sa section (rail, cercle) ? Une chute et un ascenseur n'ont que l'état `AttemptState.mobiles`. */
+export const isClockPlatform = (p: Pick<Platform, "kind">): boolean => p.kind === undefined || p.kind === "cercle";
+/** Lot JM1 : cette plateforme a-t-elle un état (`AttemptState.mobiles`) : une chute ou un ascenseur ? */
+export const isEventPlatform = (p: Pick<Platform, "kind">): boolean => p.kind === "chute" || p.kind === "ascenseur";
 
 /** Lot 22 : largeur d'une presse (tuiles), hauteur (tuiles), course (tuiles), durées (pas) et pas maximal de la chute (unités). */
 export const PRESS_MIN_WIDTH = 2;
@@ -1029,6 +1086,76 @@ export function parseLevel(text: string): Level {
   const platforms: Platform[] = [];
   for (const { line, words } of platformLines) {
     const where = `Annexe, ligne ${line}`;
+    // ——— Lot JM1 (version 18) : une plateforme en cercle, qui tombe, ou un ascenseur ———
+    if (words[3] === "cercle" || words[3] === "chute" || words[3] === "ascenseur") {
+      const kind = words[3];
+      // Un niveau **qui déclare** une version d'avant la 18 les refuse ; le texte sans ligne `version` (un morceau seul, ou un assemblage avant que `withSingleClock` ne lui donne sa version) les admet.
+      if (simVersion < MOBILE_VERSION && versionLine !== 0) throw new LevelError(`${where} : une plateforme « ${kind} » n'existe qu'en version ${MOBILE_VERSION}`);
+      const usageNew =
+        kind === "cercle" ? "« plateforme <id> <largeur> cercle <cycle> <col,rangée> <rayon> [anti] » attendu"
+        : kind === "chute" ? "« plateforme <id> <largeur> chute <délai> <col,rangée> » attendu"
+        : "« plateforme <id> <largeur> ascenseur <aller> <attente> <col,rangée> <col,rangée> » attendu";
+      const expected = kind === "cercle" ? [7, 8] : kind === "chute" ? [6] : [8];
+      if (!expected.includes(words.length) || (kind === "cercle" && words.length === 8 && words[7] !== "anti")) throw new LevelError(`${where} : ${usageNew}`);
+      const id = words[1]!;
+      if (platforms.some((q) => q.id === id)) throw new LevelError(`${where} : plateforme « ${id} » déjà déclarée`);
+      const wText = words[2]!;
+      if (!/^\d+$/.test(wText) || Number(wText) < PLATFORM_MIN_WIDTH || Number(wText) > PLATFORM_MAX_WIDTH) throw new LevelError(`${where} : largeur de ${PLATFORM_MIN_WIDTH} à ${PLATFORM_MAX_WIDTH} tuiles`);
+      const pw = Number(wText);
+      const num = (text: string | undefined, lo: number, hi: number, what: string): number => {
+        const v = text !== undefined && /^\d+$/.test(text) ? Number(text) : -1;
+        if (v < lo || v > hi) throw new LevelError(`${where} : ${what} de ${lo} à ${hi}`);
+        return v;
+      };
+      const cell = (word: string): Cell => {
+        const m = /^(\d+),(\d+)$/.exec(word);
+        if (!m) throw new LevelError(`${where} : point « ${word} » (col,rangée) attendu`);
+        return { col: Number(m[1]), row: Number(m[2]) };
+      };
+      let plat: Platform;
+      if (kind === "cercle") {
+        const cycle = num(words[4], MIN_CIRCLE_CYCLE, MAX_PLATFORM_CYCLE, "cycle pair");
+        if (cycle % 2 !== 0) throw new LevelError(`${where} : cycle pair de ${MIN_CIRCLE_CYCLE} à ${MAX_PLATFORM_CYCLE} pas`);
+        const centre = cell(words[5]!);
+        const radius = num(words[6], MIN_CIRCLE_RADIUS, MAX_CIRCLE_RADIUS, "rayon (tuiles)");
+        // La vitesse (un tour de 2π·rayon tuiles en `cycle` pas : 2π < 7) reste sous un pas de `MAX_PLATFORM_STEP`.
+        if (idiv(radius * UNITS_PER_TILE * 7, cycle) + 1 > MAX_PLATFORM_STEP) throw new LevelError(`${where} : trop rapide (rayon ${radius} en ${cycle} pas)`);
+        plat = { id, width: pw, axis: "h", cycle, a: { col: centre.col + radius, row: centre.row }, b: { col: centre.col - radius, row: centre.row }, section: 0, kind: "cercle", radius, sens: words[7] === "anti" ? -1 : 1 };
+      } else if (kind === "chute") {
+        const delay = num(words[4], FALL_MIN_DELAY, FALL_MAX_DELAY, "délai (pas)");
+        const at = cell(words[5]!);
+        plat = { id, width: pw, axis: "v", cycle: 1, a: at, b: at, section: 0, kind: "chute", delay };
+      } else {
+        const go = num(words[4], LIFT_MIN_GO, LIFT_MAX_GO, "trajet (pas)");
+        const wait = num(words[5], LIFT_MIN_WAIT, LIFT_MAX_WAIT, "attente (pas)");
+        const a = cell(words[6]!);
+        const b = cell(words[7]!);
+        const horizontal = a.row === b.row && a.col !== b.col;
+        if (!horizontal && !(a.col === b.col && a.row !== b.row)) throw new LevelError(`${where} : deux points distincts sur la même rangée ou la même colonne attendus`);
+        const travel = horizontal ? Math.abs(b.col - a.col) : Math.abs(b.row - a.row);
+        if (travel > MAX_PLATFORM_TRAVEL) throw new LevelError(`${where} : trajet de ${travel} tuiles (au plus ${MAX_PLATFORM_TRAVEL})`);
+        if (idiv(travel * UNITS_PER_TILE * 3, 2 * go) + 1 > MAX_PLATFORM_STEP) throw new LevelError(`${where} : trop rapide (${travel} tuiles en ${go} pas)`);
+        plat = { id, width: pw, axis: horizontal ? "h" : "v", cycle: 2 * go + wait + 2, a, b, section: 0, kind: "ascenseur", go, wait };
+      }
+      // Tout ce que la plateforme occupe, pas après pas, est dans la grille et vide ; tout est dans une seule section.
+      let c0 = width;
+      let c1 = -1;
+      for (let t = 0; t < plat.cycle; t++) {
+        const at = platformPos(plat, t);
+        const col0 = idiv(at.x, UNITS_PER_TILE);
+        const col1 = idiv(at.x + pw * UNITS_PER_TILE - 1, UNITS_PER_TILE);
+        const row = idiv(at.y, UNITS_PER_TILE);
+        if (at.x < 0 || at.y < 0 || col1 >= width || row >= height) throw new LevelError(`${where} : trajet hors de la grille`);
+        for (let c = col0; c <= col1; c++) if (tiles[row * width + c] !== TILE_EMPTY) throw new LevelError(`${where} : la tuile (${c}, ${row}) de son trajet n'est pas vide`);
+        if (col0 < c0) c0 = col0;
+        if (col1 > c1) c1 = col1;
+      }
+      const section = sections.findIndex((q) => c0 >= q.c0 && c1 <= q.c1);
+      if (section < 0) throw new LevelError(`${where} : le trajet (colonnes ${c0}-${c1}) n'est pas dans une seule section`);
+      plat.section = section;
+      platforms.push(plat);
+      continue;
+    }
     const usage = "« plateforme <id> <largeur> <h|v> <cycle> <col,rangée> <col,rangée> » attendu";
     if (words.length !== 7) throw new LevelError(`${where} : ${usage}`);
     const [, id, w, axis, cycleText] = words as [string, string, string, string, string];
@@ -1480,6 +1607,8 @@ export function platformEase(tri: number, half: number): number {
  * extrémités. Une phase négative (v4, l'affichage avant le départ) se lit dans le cycle.
  */
 export function platformPos(p: Platform, phase: number): Point {
+  // Lot JM1 : une plateforme qui tombe est fixe tant qu'elle n'a pas lâché (sa chute, `fallOffset`, se lit sur son compteur).
+  if (p.kind === "chute") return { x: p.a.col * UNITS_PER_TILE, y: p.a.row * UNITS_PER_TILE };
   // Lot 25 (optimisation, mêmes valeurs) : la position ne dépend que de la phase dans le cycle ; une table (construite une fois par plateforme, par la fonction ci-dessous)
   // remplace le calcul à chaque pas de chaque rejeu.
   let tab = platformTables.get(p);
@@ -1492,13 +1621,78 @@ export function platformPos(p: Platform, phase: number): Point {
     }
     platformTables.set(p, tab);
   }
-  const q = cycleMod(phase, p.cycle);
+  // Un ascenseur lit son compteur (`AttemptState.mobiles`), pas une horloge : hors de sa plage, il est au repos.
+  const q = p.kind === "ascenseur" ? (phase > 0 && phase < p.cycle ? phase : 0) : cycleMod(phase, p.cycle);
   return { x: tab[2 * q]!, y: tab[2 * q + 1]! };
 }
 
 const platformTables = new WeakMap<object, Int32Array>();
 
+/** Lot JM1 : le sinus (de −4 096 à 4 096) de l'indice `i` d'un tour de 256 (la table `CIRCLE_SIN` en quart d'onde). Entier, périodique, négatif ou non. */
+function circleSin(i: number): number {
+  const k = ((i % 256) + 256) % 256;
+  const quarter = k >> 6;
+  const r = k & 63;
+  return quarter === 0 ? CIRCLE_SIN[r]! : quarter === 1 ? CIRCLE_SIN[64 - r]! : quarter === 2 ? -CIRCLE_SIN[r]! : -CIRCLE_SIN[64 - r]!;
+}
+
+/** Lot JM1 : le sinus, puis le cosinus (de −4 096 à 4 096), d'un tour de `cycle` pas après `q` pas : l'interpolation linéaire entière entre deux des 256 points du tour. */
+export function circleWave(q: number, cycle: number): { sin: number; cos: number } {
+  const s = q * 256;
+  const k = idiv(s, cycle);
+  const f = s - k * cycle;
+  const lerp = (shift: number): number => {
+    const lo = circleSin(k + shift);
+    return lo + idiv((circleSin(k + shift + 1) - lo) * f, cycle);
+  };
+  return { sin: lerp(0), cos: lerp(64) };
+}
+
+/**
+ * Lot JM1 : la part (0 à 4 096) du trajet d'un ascenseur faite au compteur `c` (`AttemptState.mobiles`) : 0 au repos (`c` = 0) et au pas du départ (`c` = 1, le pas où l'on monte dessus : il ne bouge pas encore),
+ * puis `PLATFORM_EASE` sur `go` pas, 4 096 pendant `wait` pas, puis le retour sur `go` pas ; 0 de nouveau au dernier compteur (`2 × go + wait + 1`). Entière et pure.
+ */
+export function liftPart(p: Pick<Platform, "go" | "wait">, c: number): number {
+  const go = p.go!;
+  const u = c - 1;
+  if (u <= 0) return 0;
+  if (u < go) return tablePart(PLATFORM_EASE, u, go);
+  if (u <= go + p.wait!) return PLATFORM_EASE_ONE;
+  const back = u - go - p.wait!;
+  if (back >= go) return 0;
+  return PLATFORM_EASE_ONE - tablePart(PLATFORM_EASE, back, go);
+}
+
+/** Lot JM1 : le dernier compteur d'un ascenseur (au suivant il est au repos : 0). */
+export const liftLastCounter = (p: Pick<Platform, "go" | "wait">): number => 2 * p.go! + p.wait! + 1;
+
+/** Lot JM1 : de combien (unités) une plateforme qui tombe est descendue au compteur `c` : 0 tant qu'elle n'a pas lâché (`c` ≤ `delay`), puis `FALL_ACCEL · n · (n + 1) / 2` après `n` pas de chute. */
+export function fallOffset(p: Pick<Platform, "delay">, c: number): number {
+  const n = c - p.delay!;
+  if (n <= 0) return 0;
+  const m = n < FALL_TICKS ? n : FALL_TICKS;
+  return idiv(FALL_ACCEL * m * (m + 1), 2);
+}
+
+/** Lot JM1 : la dernière valeur du compteur d'une plateforme qui tombe (au-delà, son état ne bouge plus). */
+export const fallLastCounter = (p: Pick<Platform, "delay">): number => p.delay! + FALL_TICKS;
+
+/** Lot JM1 : la plateforme porte-t-elle encore, à ce compteur ? Seule une plateforme qui a lâché (`c` > `delay`) ne porte plus. */
+export const platformSolid = (p: Pick<Platform, "kind" | "delay">, c: number): boolean => p.kind !== "chute" || c <= p.delay!;
+
 function platformPosRaw(p: Platform, phase: number): Point {
+  if (p.kind === "cercle") {
+    const q = cycleMod(phase, p.cycle);
+    const w = circleWave(q, p.cycle);
+    const r = p.radius! * UNITS_PER_TILE;
+    return { x: (p.a.col - p.radius!) * UNITS_PER_TILE + idiv(r * w.cos, PLATFORM_EASE_ONE), y: p.a.row * UNITS_PER_TILE + p.sens! * idiv(r * w.sin, PLATFORM_EASE_ONE) };
+  }
+  if (p.kind === "ascenseur") {
+    const part = liftPart(p, phase);
+    const x = p.a.col * UNITS_PER_TILE;
+    const y = p.a.row * UNITS_PER_TILE;
+    return p.axis === "h" ? { x: x + idiv((p.b.col - p.a.col) * UNITS_PER_TILE * part, PLATFORM_EASE_ONE), y } : { x, y: y + idiv((p.b.row - p.a.row) * UNITS_PER_TILE * part, PLATFORM_EASE_ONE) };
+  }
   const half = idiv(p.cycle, 2);
   const q = cycleMod(phase, p.cycle);
   const e = platformEase(q <= half ? q : p.cycle - q, half);
@@ -1727,7 +1921,7 @@ export function sectionPeriod(level: Level, i: number): number {
   const blink = level.blinkCycles[i];
   if (blink) cycles.push(blink.cycle);
   for (const w of level.winds) if (w.section === i && w.gust) cycles.push(w.gust.cycle);
-  for (const q of level.platforms) if (q.section === i) cycles.push(q.cycle);
+  for (const q of level.platforms) if (q.section === i && isClockPlatform(q)) cycles.push(q.cycle);
   for (const q of level.presses) if (q.section === i) cycles.push(q.cycle);
   for (const q of level.lasers) if (q.section === i) cycles.push(q.cycle);
   for (const q of level.laserBars) if (q.section === i) cycles.push(q.cycle);

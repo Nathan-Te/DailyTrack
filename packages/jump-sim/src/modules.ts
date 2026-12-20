@@ -129,7 +129,7 @@ import { LevelError, MAX_SAW_CYCLE, TILE_EMPTY, TILE_SOLID, cannonLane, enemyBox
 // L'entrée *élan* d'un morceau seul part du même départ, au sol, à pleine vitesse (drapeau « élan » de la rediffusion) : elle court jusqu'au
 // bord du palier (`entryTick` pas, droite tenue) puis joue.
 
-export const MODULE_TAGS = ["mural", "precision", "vertical", "scie", "friable", "ressort", "respiration", "tapis", "glace", "clignotant", "alterne", "vent", "plateforme", "presse", "champignon", "stalactite", "laser", "pont", "canon", "ennemi", "sable", "tourbillon", "dard", "scorpion"] as const;
+export const MODULE_TAGS = ["mural", "precision", "vertical", "scie", "friable", "ressort", "respiration", "tapis", "glace", "clignotant", "alterne", "vent", "plateforme", "presse", "champignon", "stalactite", "laser", "pont", "canon", "ennemi", "sable", "tourbillon", "dard", "scorpion", "mobile"] as const;
 /** Les mutateurs (lot 7 ; `surface` : lot 11 ; `clignotant` et `alterne` : lot 12 ; `vent` : lot 13 ; lot 19, silhouette : `hausse`, `ecart`, `decale`, `echange`). */
 export const MUTATORS = ["plafond", "fosse", "sol-friable", "patrouille", "garde", "ressort", "denivele", "surface", "clignotant", "alterne", "vent", "hausse", "ecart", "decale", "echange"] as const;
 export type MutatorName = (typeof MUTATORS)[number];
@@ -398,6 +398,10 @@ export function parseModule(text: string): ModuleDef {
   const annex = annexAll.filter((l) => !l.startsWith("zone "));
   // Lot 20 : l'étiquette `plateforme` et une ligne `plateforme` du bloc annexe vont ensemble (comme une mécanique et son thème).
   if (tags.includes("plateforme") !== annex.some((l) => l.startsWith("plateforme "))) throw new ModuleError(where("l'étiquette « plateforme » et une ligne « plateforme » du bloc annexe vont ensemble"));
+  // Lot JM1 : l'étiquette `mobile` (réservée aux niveaux en version 18) va avec une plateforme `cercle`, `chute` ou `ascenseur` ; un morceau qui en a porte aussi l'étiquette `plateforme`.
+  const newKindLine = annex.some((l) => /^plateforme\s+\S+\s+\S+\s+(cercle|chute|ascenseur)\s/.test(l));
+  if (tags.includes("mobile") !== newKindLine) throw new ModuleError(where("l'étiquette « mobile » et une plateforme « cercle », « chute » ou « ascenseur » du bloc annexe vont ensemble"));
+  if (newKindLine && !tags.includes("plateforme")) throw new ModuleError(where("un morceau à plateforme « cercle », « chute » ou « ascenseur » porte aussi l'étiquette « plateforme »"));
   // Lot 22 : de même pour les presses.
   if (tags.includes("presse") !== annex.some((l) => l.startsWith("presse "))) throw new ModuleError(where("l'étiquette « presse » et une ligne « presse » du bloc annexe vont ensemble"));
   // Lot 24 : de même pour les stalactites.
@@ -917,7 +921,7 @@ export function buildModuleDef(def: ModuleDef, variant: number, options: BuildOp
       annex.push(
         words
           .map((w, k) => {
-            const m = k >= 5 ? /^(\d+)('?),(\d+)('?)$/.exec(w) : null;
+            const m = k >= 4 ? /^(\d+)('?),(\d+)('?)$/.exec(w) : null; // (lot JM1 : les nouveaux types portent leurs points dès le 5ᵉ mot ; le cycle d'un rail n'a pas de virgule)
             if (!m) return w;
             const col = (m[2] ? cols.last : cols.first)[Number(m[1])];
             const row = (m[4] ? rows.last : rows.first)[Number(m[3])];

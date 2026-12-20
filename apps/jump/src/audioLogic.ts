@@ -60,6 +60,10 @@ export type SoundId =
   | "metronome"
   | "ventDebut"
   | "rafale"
+  | "chuteSecoue"
+  | "chuteLache"
+  | "ascenseurPart"
+  | "ascenseurArrive"
   // Lot JCG3 : les sons des sensations (recettes dans `sensationsSons.ts`, à la demande).
   | "bip"
   | "go"
@@ -228,6 +232,18 @@ export function soundFor(e: GameEvent, variation = 0.5): SoundSpec | null {
     case "friableCraque":
       // Craquement : deux grains secs.
       return spec("friableCraque", 1, [noise(2400, 0.04, 0.12, 0, 1500, "bandpass", 4), noise(1700, 0.05, 0.1, 0.05, 1100, "bandpass", 4)]);
+    case "chuteSecoue":
+      // Lot JM1 : la dalle qui va lâcher : un craquement sec et un grondement qui monte (on a eu le temps de la sentir bouger).
+      return spec("chuteSecoue", 1, [noise(2200, 0.05, 0.1, 0, 1300, "bandpass", 4), noise(1500, 0.06, 0.08, 0.06, 900, "bandpass", 4), tone("triangle", 110 + 20 * v, 0.28, 0.05, 0.02, 150)]);
+    case "chuteLache":
+      // Lot JM1 : elle lâche : un éboulis qui s'éloigne vers le bas, puis le silence.
+      return spec("chuteLache", 2, [noise(900, 0.34, 0.16, 0, 140, "bandpass", 1), tone("sine", 130, 0.3, 0.12, 0.02, 40), noise(3000, 0.04, 0.07, 0, 1600, "highpass", 1)]);
+    case "ascenseurPart":
+      // Lot JM1 : le moteur de l'ascenseur démarre : un « clonc » sourd et un ronronnement qui monte.
+      return spec("ascenseurPart", 1, [tone("square", 95, 0.07, 0.07, 0, 70), noise(500, 0.3, 0.05, 0.03, 900, "lowpass", 1), tone("sawtooth", 70, 0.3, 0.035, 0.04, 140)]);
+    case "ascenseurArrive":
+      // Lot JM1 : il arrive en haut : un « ding » mat et un petit verrou.
+      return spec("ascenseurArrive", 1, [tone("sine", noteFreq(12), 0.22, 0.09), tone("triangle", noteFreq(19), 0.16, 0.04, 0.03), tone("square", 120, 0.05, 0.05, 0, 80)]);
     case "friableTombe":
       // La chute : un éboulis grave qui s'éloigne.
       return spec("friableTombe", 1, [noise(700, 0.3, 0.16, 0, 160, "bandpass", 1), tone("sine", 90, 0.22, 0.1, 0.02, 50)]);

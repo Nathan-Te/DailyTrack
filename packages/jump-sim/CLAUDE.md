@@ -156,6 +156,9 @@ Règles de Nathan : seconde voie **seulement sur les portions notées 4 ou 5**, 
 ## Le Désert (lot JC2)
 sim 16, générateur g28, bascule au 21/12/2026. **→ Détail : [docs/jump/desert-lot-jc2.md](../../docs/jump/desert-lot-jc2.md)**
 
+## Plateformes mobiles (lot JM1)
+sim 18 (`MOBILE_VERSION`), générateur g29, bascule au 23/12/2026 : trois sortes de plus que le rail du lot 20 (**cercle**, **dalle qui tombe**, **ascenseur**), état dans `AttemptState.mobiles`, 14 morceaux `mobile` ; un niveau d'avant la 18 se joue comme avant, références v3 à v17 intactes. **→ Détail : [docs/jump/plateformes-mobiles-lot-jm1.md](../../docs/jump/plateformes-mobiles-lot-jm1.md)**
+
 ## Jours servis immuables (lot 33)
 Incident du 06/11/2026 : la mise en production a changé le niveau du jour et trois archives de Jump alors que des temps étaient enregistrés (cause : `freeze:days` ne déclarait pas les niveaux déjà figés d'un ancien générateur — `declareFrozenGenerators`, `themes.ts` — donc le thème et la variété des jours suivants étaient calculés sans eux ; les fichiers n'étaient pas les niveaux servis). **Règle absolue : un jour déjà servi ne change jamais.**
 - **Calendrier des bascules du générateur** : `src/bascules.json` (`{ bascules: [{ depuis: "AAAA-MM-JJ", generateur: N }] }`, croissant, la dernière entrée est `JUMP_GENERATOR_VERSION` ; `bascules.ts` : `generateurDuJour`, `problemesDuCalendrier`, testé par `test/bascules.test.ts`). **Un jour se génère toujours avec le générateur actif à sa date** : `dailyLevel` (version de simulation ≥ 14) lève `GenerateurDuJourError` pour un jour dont la date est d'un générateur que ce code n'est pas, au lieu de servir en silence un autre niveau — ce jour doit venir de son **fichier figé**. Le serveur répond alors `503 level_unavailable` (journalisé) pour un jour sans fichier. La règle de variété lit les niveaux voisins sans ce garde (`calculerNiveau`) : c'est la définition du niveau d'un jour de ce générateur.

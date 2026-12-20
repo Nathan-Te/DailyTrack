@@ -8067,10 +8067,10 @@
      "numero": 12,
      "theme": "glace",
      "seuils": {
-      "author": 30775,
-      "gold": 33400,
-      "silver": 40158,
-      "bronze": 50250
+      "author": 32525,
+      "gold": 35042,
+      "silver": 42442,
+      "bronze": 52658
      },
      "etat": {
       "statut": "pas_joue"
@@ -8414,10 +8414,10 @@
      "numero": 13,
      "theme": "nuit",
      "seuils": {
-      "author": 29833,
-      "gold": 32258,
-      "silver": 38925,
-      "bronze": 50292
+      "author": 30267,
+      "gold": 32642,
+      "silver": 39492,
+      "bronze": 49008
      },
      "etat": {
       "statut": "pas_joue"
@@ -8762,10 +8762,10 @@
      "numero": 14,
      "theme": "neon",
      "seuils": {
-      "author": 32508,
-      "gold": 34033,
-      "silver": 42417,
-      "bronze": 52633
+      "author": 31342,
+      "gold": 34325,
+      "silver": 40883,
+      "bronze": 50733
      },
      "etat": {
       "statut": "pas_joue"

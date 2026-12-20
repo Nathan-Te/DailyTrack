@@ -278,8 +278,9 @@ describe("lot JC2 — les jours du Désert", () => {
 
   it("un jour de Désert pose des morceaux du Désert ; les autres thèmes et les versions d'avant n'en posent aucun", () => {
     let desert = 0;
+    // Lot JM1 : le code courant (g29) ne génère que depuis sa bascule (2026-12-23) ; les jours de g28 (21 et 22/12) se rendent en version 16.
     for (let i = 0; i < 24; i++) {
-      const day = first + i;
+      const day = first + 2 + i;
       const L = dailyLevel(day);
       const mine = L.pieces.filter((q) => desertModuleIds().has(q.id));
       if (L.theme === "desert") {

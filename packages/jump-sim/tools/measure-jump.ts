@@ -29,6 +29,7 @@ import {
   ALT_KEPT_VERSION,
   MIN_HOLD_VERSION,
   CHECKPOINT_ZONE_VERSION,
+  DESERT_VERSION,
   JUMP_SIM_VERSION,
   calendrierDuCodePartout,
   generatorOfSim,
@@ -64,7 +65,8 @@ const DAYS = arg ? Number(arg.slice(8)) : 120;
 // Lot 25 : `-- --generateur=18` mesure la référence v8 (g18, le catalogue sans lasers, W = 3) ; sans option, le générateur en vigueur (g19).
 // Lot 28 : `-- --generateur=21` mesure la référence v11 (g21, les alternés repartent de A à la reprise) ; sans option, le générateur en vigueur (g22).
 // Lot 32 : `-- --generateur=25` mesure la référence v13 (g25) ; sans option, le générateur en vigueur (g26, version 14).
-const SIM_VERSION = process.argv.includes("--generateur=26") ? CHECKPOINT_ZONE_VERSION : process.argv.includes("--generateur=25") ? MIN_HOLD_VERSION : process.argv.includes("--generateur=23") ? ALT_KEPT_VERSION : process.argv.includes("--generateur=21") ? RESTART_VERSION : process.argv.includes("--generateur=14") ? SINGLE_CLOCK_VERSION : process.argv.includes("--generateur=15") ? PLATFORM_VERSION : process.argv.includes("--generateur=16") ? PRESS_VERSION : process.argv.includes("--generateur=17") ? MUSHROOM_VERSION : process.argv.includes("--generateur=18") ? STALACTITE_VERSION : process.argv.includes("--generateur=19") ? LASER_VERSION : process.argv.includes("--generateur=20") ? BRIDGE_VERSION : JUMP_SIM_VERSION;
+// Lot JM1 : `-- --generateur=28` mesure la référence v16 (g28, sans plateformes mobiles) : le comparatif du README ; sans option, le générateur en vigueur (g29, version 18).
+const SIM_VERSION = process.argv.includes("--generateur=28") ? DESERT_VERSION : process.argv.includes("--generateur=26") ? CHECKPOINT_ZONE_VERSION : process.argv.includes("--generateur=25") ? MIN_HOLD_VERSION : process.argv.includes("--generateur=23") ? ALT_KEPT_VERSION : process.argv.includes("--generateur=21") ? RESTART_VERSION : process.argv.includes("--generateur=14") ? SINGLE_CLOCK_VERSION : process.argv.includes("--generateur=15") ? PLATFORM_VERSION : process.argv.includes("--generateur=16") ? PRESS_VERSION : process.argv.includes("--generateur=17") ? MUSHROOM_VERSION : process.argv.includes("--generateur=18") ? STALACTITE_VERSION : process.argv.includes("--generateur=19") ? LASER_VERSION : process.argv.includes("--generateur=20") ? BRIDGE_VERSION : JUMP_SIM_VERSION;
 // Lot 30 : `-- --generateur=23` mesure la référence v12 (g23, avant le maintien minimal du saut) ; sans option, le générateur en vigueur (g24). Les références d'avant lisent le catalogue d'avant.
 if (SIM_VERSION < MIN_HOLD_VERSION) useLegacyCatalog();
 // Lot JC1 : le calendrier des bascules est celui du générateur mesuré, pour toutes les dates (`--generateur=26` mesure g26, sans canons).

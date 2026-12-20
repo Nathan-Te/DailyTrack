@@ -139,7 +139,17 @@ export function semaineDayOf(d: Pick<DailyLevel, "date" | "theme" | "id" | "asci
     if (words[0] === "plateforme") {
       const a = /^(\d+),(\d+)$/.exec(words[5] ?? "");
       const b = /^(\d+),(\d+)$/.exec(words[6] ?? "");
-      if (a && b) platforms.push({ width: Number(words[2]), from: [Number(a[1]), Number(a[2])], to: [Number(b[1]), Number(b[2])] });
+      // Lot JM1 : un cercle (`cercle <cycle> <centre> <rayon>`) balaie le carré de son orbite ; une dalle qui tombe (`chute <délai> <place>`) n'a que sa place.
+      if (a && words[3] === "cercle" && /^\d+$/.test(words[6] ?? "")) {
+        const r = Number(words[6]);
+        platforms.push({ width: Number(words[2]), from: [Number(a[1]) - r, Number(a[2]) - r], to: [Number(a[1]) + r, Number(a[2]) + r] });
+      } else if (words[3] === "ascenseur") {
+        // `ascenseur <aller> <attente> <a> <b>` : ses deux positions sont les mots 6 et 7.
+        const from = /^(\d+),(\d+)$/.exec(words[6] ?? "");
+        const to = /^(\d+),(\d+)$/.exec(words[7] ?? "");
+        if (from && to) platforms.push({ width: Number(words[2]), from: [Number(from[1]), Number(from[2])], to: [Number(to[1]), Number(to[2])] });
+      } else if (a && words[3] === "chute") platforms.push({ width: Number(words[2]), from: [Number(a[1]), Number(a[2])], to: [Number(a[1]), Number(a[2])] });
+      else if (a && b) platforms.push({ width: Number(words[2]), from: [Number(a[1]), Number(a[2])], to: [Number(b[1]), Number(b[2])] });
       continue;
     }
     if (words[0] !== "scie") continue;
