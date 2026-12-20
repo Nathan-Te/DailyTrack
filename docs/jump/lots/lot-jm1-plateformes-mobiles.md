@@ -43,7 +43,7 @@ Orbite en pointillés du cercle, fissures de la dalle (tremblement 0,06 tuile av
 - **Budget `jump.jsCss` 414 → 422 Ko** (mesure 419 370 o, +5,8 Ko) : relèvement proposé (zone partagée) ; sinon sortir le dessin en morceau à la demande.
 - **Seuil de `daily.test.ts` relâché** : plus longue course sans danger 1,3 → 1,35 s (mesuré 1,28 s ; max 2 s inchangé).
 - **Sel du jour g29** `0x6a6f75a1` choisi à la mesure (sept candidats essayés) pour tenir les tests de variété et de voies lentes.
-- **Hors zones Jump, par précédent JC1/JC2** : `apps/api/test/fixtures/banc-{jump,track,tower}.json` régénérés (`UPDATE_BANC=1`, accès en lecture refusé : contenu non relu, seul le test les valide) ; `apps/api/test/niveauxFil.test.ts` : dates de Jump après la bascule.
+- **Hors zones Jump, par précédent JC1/JC2 (décision de Nathan : la PR est traitée comme une PR de la plateforme, sans étiquette `jeu:jump`, le job `zones` refusant ces 5 fichiers)** : `apps/api/test/fixtures/banc-{jump,track,tower}.json` régénérés (`UPDATE_BANC=1`, accès en lecture refusé : contenu non relu, seul le test les valide) ; `apps/api/test/niveauxFil.test.ts` : dates de Jump après la bascule.
 - Certaines solutions du solveur passent par un saut mural ou un tremplin : à relire au lot du saut mural.
 - La campagne ne change pas (lot hors périmètre).
 
