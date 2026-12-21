@@ -143,7 +143,8 @@ describe("le sac de thèmes de Jump (lot V1)", () => {
       const niveau = thawLevel(raw, jour);
       expect(typeof niveau, f).not.toBe("string");
       if (typeof niveau === "string") continue;
-      expect(niveau.theme, f).toBe(raw.generatorVersion < JUMP_GENERATOR_SAC ? jumpThemeAncien(jour) : jumpThemeForDay(jour));
+      // Un jour figé garde le thème de SON générateur : les 21 et 22/12 sont de l'ère g28 du calendrier mais figés avec le code en production (g26, lot JM1), donc au sac à cinq.
+      expect(niveau.theme, f).toBe(raw.generatorVersion < JUMP_GENERATOR_SAC ? jumpThemeAncien(jour) : jumpThemeOfGenerator(jour, raw.generatorVersion >= DESERT_GENERATOR ? DESERT_GENERATOR : 23));
     }
     // Déclarés comme le fait le jeu (la construction) et le serveur : la page, l'archive et la palette de ces jours-là gardent leur thème.
     declareOldFrozenDays(anciens);
