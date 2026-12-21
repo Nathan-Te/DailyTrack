@@ -30,7 +30,7 @@ Captures : `img/jm2-cheminee.png`, `jm2-couloir-envers.png`, `jm2-jumpy-envers.p
 - Non vérifié : Firefox / WebKit, jeu sur téléphone (Comment jouer en paysage, le liseré), les cinq autres thèmes à l'œil, les sons (réglés sans écoute), un joueur qui court au plafond au clavier.
 
 ## À décider par Nathan
-- **Saut mural sur tous les murs** (plus un glissement lent sur les murs marqués) au lieu de « seulement les murs marqués » : voir plus haut.
+- **Saut mural sur tous les murs** (plus un glissement lent sur les murs marqués) au lieu de « seulement les murs marqués » : voir plus haut. **Décision de Nathan (21/12) : on fusionne ainsi.** Un rebond renforcé sur `W` a été essayé et écarté (aucun passage ne devient impossible sans lui : le saut mural se répète sans limite) ; seule la restriction aux murs marqués créerait une contrainte, dans un lot à part.
 - **Bascule du 25/12/2026** (`bascules.json`) : à décaler si la mise en production a lieu après le 24/12. **Jours 23 et 24/12 figés dans cette PR** avec le code g29 d'avant le lot (même décision que JM1).
 - **Budget `jump.jsCss` 422 → 429 Ko** (mesure 426 123 o, +6,7 Ko dont ≈ 4 Ko côté jeu) : relèvement proposé ; le dessin est déjà à la demande, le reste est la simulation et le catalogue que le premier chargement lit.
 - **Tutoriel en v19, 18,1 s** (borne de test 18 → 22 s) ; sel du jour g30 = celui de g29 (tests de variété verts sans le changer) ; `DAILY_SALT_G30`, 50 % de jours à capacité (`GRAVITY_DAY_PERMILLE`) à ajuster si c'est trop ou pas assez.
