@@ -21,6 +21,8 @@ export * from "./themes";
 export * from "./themesVersion";
 export * from "./generator";
 export * from "./figures";
+export * from "./figuresMurs";
+export * from "./moteurMurs";
 export * from "./fictional";
 export * from "./salon";
 export * from "./salonCircuit";

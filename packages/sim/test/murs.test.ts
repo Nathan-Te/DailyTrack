@@ -1,0 +1,184 @@
+import { describe, expect, it } from "vitest";
+import {
+  DT,
+  FIGURES_MURS,
+  MURS_ID,
+  NO_INPUT,
+  SIM_VERSION,
+  buildFigure,
+  createMursTrack,
+  createRace,
+  decodeReplay,
+  encodeReplay,
+  parseTrack,
+  replayRace,
+  runPilot,
+  stepRace,
+  type CarInput,
+} from "../src/index";
+import { installerMurs } from "../src/murs";
+import { volantRuban } from "../src/ruban";
+
+// Lot TM4 — les murs : la notation, le passage de la route au ruban et retour, la vitesse qu'il faut, le pilote, la rediffusion. Règle : `docs/regles/web/murs-lot-tm4.md`.
+installerMurs();
+
+const droite = "S/n@start S S S WL WL WL S S S@finish";
+const AXE = { ...NO_INPUT, throttle: 1000 } as CarInput;
+
+describe("notation des murs", () => {
+  it("lit un mur droit : une section de trois cellules, la route couchée à gauche", () => {
+    const t = parseTrack("m", droite);
+    expect(t.murs).toHaveLength(1);
+    const m = t.murs![0]!;
+    expect([m.de, m.a, m.l, m.virage]).toEqual([4, 6, 96, 0]);
+    expect(m.roulis).toBeCloseTo(-Math.PI / 2, 9);
+    expect(t.blocks[4]!.mur).toMatchObject({ cote: 1, premier: true, dernier: false });
+    expect(t.blocks[6]!.mur).toMatchObject({ dernier: true });
+  });
+
+  it("lit un virage relevé en mur : une section à lui seul, le mur côté extérieur", () => {
+    const g = parseTrack("g", "S/n@start S S L2/w S S S@finish").murs![0]!;
+    const d = parseTrack("d", "S/n@start S S R2/w S S S@finish").murs![0]!;
+    expect(g.virage).toBeCloseTo(Math.PI / 2, 9);
+    expect(g.roulis).toBeCloseTo(Math.PI / 2, 9);
+    expect(d.virage).toBeCloseTo(-Math.PI / 2, 9);
+    expect(d.roulis).toBeCloseTo(-Math.PI / 2, 9);
+    expect(g.rayon).toBe(48);
+  });
+
+  it("abaisse le vide : la route couchée descend d'une demi-largeur sous l'axe", () => {
+    const sans = parseTrack("s", "S/n@start S S S S S S S S S@finish");
+    const avec = parseTrack("m", droite);
+    expect(avec.voidY).toBeLessThan(sans.voidY);
+    expect(avec.voidY).toBeLessThanOrEqual(-avec.murs![0]!.largeur / 2);
+  });
+
+  it.each([
+    ["deux cellules seulement", "S/n@start S S WL WL S S S@finish"],
+    ["au début du circuit", "WL/n@start WL WL S S S S@finish"],
+    ["un virage serré", "S/n@start S S L/w S S S@finish"],
+    ["un point de contrôle sur le mur", "S/n@start S S WL WL@cp WL S S S@finish"],
+    ["collé à un saut", "S/n@start S K GD WL WL WL S S S@finish"],
+    ["avec un revêtement", "S/n@start S S WL/t WL WL S S S@finish"],
+  ])("refuse un mur %s", (_nom, texte) => {
+    expect(() => parseTrack("x", texte)).toThrow();
+  });
+
+  it("n'ajoute rien à un circuit sans mur : ni section, ni moteur dans sa course", () => {
+    const t = parseTrack("s", "S/n@start S S S@finish");
+    expect(t.murs).toBeUndefined();
+    expect(createRace(t).murs).toBeNull();
+  });
+});
+
+describe("le roulage sur le ruban", () => {
+  /** Une course à vitesse d'entrée donnée, sans gaz, le pilote du ruban au volant sur le mur ; renvoie si elle finit sans reprise. */
+  function traverse(texte: string, v0: number, gaz: number) {
+    const race = createRace(parseTrack("m", texte));
+    race.car.vz = v0;
+    let entree = 0;
+    let dessus = false;
+    for (let i = 0; i < 4000 && race.finishMs < 0 && race.respawns === 0; i++) {
+      const m = race.murs!;
+      const steer = m.section >= 0 && m.car.mode === 0 ? Math.round(volantRuban(m.car, m.rubans[m.section]!) * 1000) : 0;
+      stepRace(race, { ...NO_INPUT, throttle: gaz, steer } as CarInput);
+      if (m.section >= 0 && !dessus) entree = Math.hypot(race.car.vx, race.car.vz);
+      dessus = m.section >= 0;
+    }
+    return { entree, reprises: race.respawns, passe: race.respawns === 0 && race.murs!.section < 0 && race.car.z > 6 * 32 };
+  }
+
+  it("tient le mur à plein gaz, droit ou en virage, sans reprise", () => {
+    for (const texte of [droite, "S/n@start S S L2/w S S S@finish", "S/n@start S S R3/w S S S@finish"]) {
+      const r = traverse(texte, 0, 1000);
+      expect(r.reprises).toBe(0);
+    }
+  });
+
+  it("tient le mur dès environ 22 m/s sans gaz, glisse et retombe en dessous", () => {
+    const texte = "S/n@start S WL WL WL S S S S S S S@finish";
+    // Mesuré (lot TM4) : entrée à 23,7 m/s et au-dessus, le mur tient (les rampes de 32 m lissent la montée) ; à 21,2 m/s la voiture glisse, décroche par le bord et retombe dans le vide : une reprise.
+    const lent = traverse(texte, 28, 0);
+    expect(lent.entree).toBeGreaterThan(19);
+    expect(lent.entree).toBeLessThan(22);
+    expect(lent.reprises).toBe(1);
+    const juste = traverse(texte, 31, 0);
+    expect(juste.entree).toBeGreaterThan(23.5);
+    expect(juste.reprises).toBe(0);
+  });
+
+  it("passe de la route au mur et en revient sans à-coup : jamais plus d'un pas de vitesse d'écart", () => {
+    const t = parseTrack("m", droite);
+    const race = createRace(t);
+    let px = race.car.x;
+    let py = race.car.y;
+    let pz = race.car.z;
+    let pv = 0;
+    let pire = 0;
+    let pireV = 0;
+    let passages = 0;
+    let avant = false;
+    for (let i = 0; i < 3000 && race.finishMs < 0; i++) {
+      stepRace(race, AXE);
+      const v = Math.hypot(race.car.vx, race.car.vy, race.car.vz);
+      const d = Math.hypot(race.car.x - px, race.car.y - py, race.car.z - pz);
+      if (i > 5) {
+        pire = Math.max(pire, Math.abs(d - v * DT));
+        pireV = Math.max(pireV, Math.abs(v - pv));
+      }
+      const dessus = race.murs!.section >= 0;
+      if (dessus !== avant) passages++;
+      avant = dessus;
+      px = race.car.x;
+      py = race.car.y;
+      pz = race.car.z;
+      pv = v;
+    }
+    expect(passages).toBe(2); // l'entrée, la sortie
+    expect(pire).toBeLessThan(0.12); // moins de 12 cm d'écart entre le trajet et la vitesse, à chaque pas (entrée et sortie comprises)
+    expect(pireV).toBeLessThan(0.6); // et moins de 0,6 m/s d'écart de vitesse d'un pas à l'autre
+  });
+});
+
+describe("le pilote et la rediffusion", () => {
+  const circuits: [string, ReturnType<typeof parseTrack>][] = [[MURS_ID, createMursTrack()]];
+  for (const f of FIGURES_MURS)
+    for (const gauche of [true, false])
+      for (let v = 0; v < f.variants; v++) {
+        const corps = buildFigure(f, gauche, "n", v)!;
+        circuits.push([`${f.name} ${gauche ? "gauche" : "droite"} v${v}`, parseTrack(f.name, ["S/n@start", "S", "S", "S", "S", "S@cp", ...corps.slice(1), "S", "S@finish"].join(" "))]);
+      }
+
+  it.each(circuits)("le pilote finit %s sans reprise", (_nom, t) => {
+    const p = runPilot(t, {});
+    expect(p.valid).toBe(true);
+    expect(p.respawns).toBe(0);
+  });
+
+  it("le serveur rejoue la rediffusion du pilote : même temps, même arrivée, même état final", () => {
+    const t = createMursTrack();
+    const p = runPilot(t, {});
+    expect(p.valid).toBe(true);
+    // la rediffusion passe par son codage binaire comme à l'envoi
+    const replay = decodeReplay(encodeReplay(p.replay));
+    expect(replay.simVersion).toBe(SIM_VERSION);
+    expect(replay.trackId).toBe(MURS_ID);
+    const r = replayRace(t, replay);
+    expect(r.finished).toBe(true);
+    expect(r.finishMs).toBe(p.finishMs);
+    expect(r.respawns).toBe(0);
+    // la même rediffusion, rejouée deux fois, finit au même point (déterminisme)
+    const r2 = replayRace(createMursTrack(), replay);
+    expect(r2.finalCar).toEqual(r.finalCar);
+  });
+
+  it("une rediffusion qui coupe par le mur trop lentement n'est pas un temps : la voiture est reprise", () => {
+    const t = createMursTrack();
+    const p = runPilot(t, {});
+    const replay = decodeReplay(encodeReplay(p.replay));
+    // le même parcours sans accélérateur dès le deuxième mur : la voiture arrive trop lentement
+    const faux = { ...replay, runs: replay.runs.map((run, i) => (i >= 1 ? { ...run, throttle: 0 } : run)) };
+    const r = replayRace(t, faux);
+    expect(r.finished && r.respawns === 0).toBe(false);
+  });
+});

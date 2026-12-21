@@ -117,7 +117,7 @@ import type { ControleCampagne } from "./campagne/modeCampagne";
 import { chargerMateriaux2 } from "./voiture/modeles";
 import { construireFantome } from "./voiture/modele";
 import { PLAN_CIVILE } from "./voiture/modeleCivile";
-import { CarPose } from "./carPose";
+import { CAMERA_ROLL_FOLLOW_MUR, CarPose } from "./carPose";
 import { predictLanding } from "./landing";
 import { DetecteurBridage } from "@cdj/core/bridage";
 import { Effects, QualityGovernor, type Quality } from "./fx";
@@ -143,7 +143,8 @@ import type { LoadedSalonCircuit } from "./salonEngine";
 import { listDayBests, loadBest, saveBest, type BestRun } from "./records";
 import { MEDAL_ICON, shareLine, shareUrl, type ShareResult } from "./share";
 import { RunSession } from "./session";
-import { LOOKS, type TrackScene } from "./trackMesh";
+import { LOOKS, PALETTE_DEFS, type TrackScene } from "./trackMesh";
+import { paletteP1 } from "./scene/palier1";
 import type { EtatBord } from "./scene/types";
 import { GROUPE_VIE_CIEL, PALIER_DEFAUT, PAS_DU_JEU, PAS_DU_PALIER, brancherComposeur, buildTrackScene, chargerPas, composer, creerReconstructeur, palierBranche, pasVoulus, type Palier } from "./scene/socle";
 import { NIVEAU_DU_CHOIX, QUALITE_KEY, chaineAuChargement, lireMemoire, niveauALAccueil, niveauDeScene, palierAuChargement, passesPermises, postVoulu, type Appareil, type ChoixGraphismes, type MemoireQualite, type NiveauQualite } from "./qualite";
@@ -346,6 +347,9 @@ if (params.has("home")) {
   }
 }
 let track: Track | null = tutorielMod ? tutorielMod.createTutorielTrack() : campagne ? campagne.track : salon ? salon.circuit.track : scenario === "plat" ? null : daily ? daily.track : customTrack ?? (scenario === "figure" ? figureTrack! : scenarios!.scenarioTrack(scenario, params)!);
+// Lot TM4 : un circuit à murs charge à la demande le moteur du ruban et le dessin de la route couchée (`murs/rendu.ts`) ; un circuit sans mur n'y touche pas (budget du premier chargement).
+const mursMod = track?.murs ? await import("./murs/rendu") : null;
+mursMod?.installer();
 // Réglages de la voiture : ceux du classement, sauf avec le panneau `?debug&tune` (courses alors jamais classées).
 const tuning = params.has("debug") && params.has("tune");
 // L'outil de réglage (`?debug&tune`, interne) n'est chargé que s'il est demandé : il ne pèse pas sur le premier chargement (lot I4, budget).
@@ -474,10 +478,14 @@ function composerOuDefaut(t0: Track, palette: PaletteName, palier: Palier, plus:
   // Lot 44 : le décor du thème, s'il est déjà chargé ; sinon la scène s'affiche sans lui (piste, rebords, éléments de course) et il s'ajoute hors course.
   void chargerDecor(palette).catch(() => undefined);
   const options = { ...optionsScene(), decor: decorPret(palette) };
+  const avecMurs = <T extends { scene: Parameters<NonNullable<typeof mursMod>["poserMurs"]>[0] }>(v: T): T => {
+    if (mursMod && t0.murs) mursMod.poserMurs(v.scene, t0, paletteP1(palette, PALETTE_DEFS[palette])); // lot TM4 : la route couchée des murs, d'après le ruban
+    return v;
+  };
   try {
-    return composer(t0, palette, palier, options, plus);
+    return avecMurs(composer(t0, palette, palier, options, plus));
   } catch {
-    return buildTrackScene(t0, palette, options);
+    return avecMurs(buildTrackScene(t0, palette, options));
   } finally {
     constructionMs = performance.now() - debut; // `?debug` : `__cdj.socle.constructionMs` (mesures du lot 43)
   }
@@ -2063,9 +2071,10 @@ function finishRun() {
     if (daily) zones.medaille.append(autocollantMedaille({ medal: medalFor(ms, daily.medals), bronzeMs: daily.medals.bronze, authorMs: daily.medals.author, ms }));
     else zones.medaille.hidden = true;
     const onlineBox = zones.classement;
-    const showOnline = online.enabled && counted;
+    const showOnline = online.enabled && counted && scenario !== "murs"; // lot TM4 : le circuit d'essai des murs n'a pas de classement : le serveur le vérifie seulement (`verifierMurs`)
     // Sans classement, on le dit : la course n'est pas perdue, elle n'est simplement pas envoyée.
-    if (counted && !online.enabled) onlineBox.append(Object.assign(document.createElement("div"), { className: "status", textContent: apiBase() === null ? t("arrivee.sansServeur") : t("arrivee.horsLigne") }));
+    if (scenario === "murs" && counted) mursMod?.verifierArrivee(onlineBox, session ? encodeReplay(session.toReplay()) : null);
+    else if (counted && !online.enabled) onlineBox.append(Object.assign(document.createElement("div"), { className: "status", textContent: apiBase() === null ? t("arrivee.sansServeur") : t("arrivee.horsLigne") }));
     else if (!counted) zones.classement.hidden = true;
     // Ligne à partager (circuits du jour) et boutons : tout est cliquable, pour le tactile.
     shareEl = daily ? zones.partage : null;
@@ -2740,6 +2749,7 @@ function frame(now: number) {
   // Voiture : tangage et roulis de la caisse calculés par la simulation (suspension), en pentes → angles ;
   // roues : chacune suit le sol sous elle (lecture seule du monde), tourne avec la vitesse et braque.
   readTelemetry(car, race ? race.world : FLAT_WORLD, tel);
+  if (mursMod && race?.murs && race.murs.section >= 0) mursMod.telemetrie(car, tel);
   // Vibreur (lot 21) : petite vibration (téléphone) et frémissement de la caméra tant qu'une roue roule dessus ; présentation seule.
   if (tel.kerb > 0 && tel.speed > 8 && phase === "racing" && !frozen) {
     shake = Math.max(shake, 0.08 + 0.03 * tel.kerb);
@@ -2751,7 +2761,7 @@ function frame(now: number) {
   const pitchS = lerp(previous.pitch, car.pitch, alpha);
   const rollS = lerp(previous.roll, car.roll, alpha);
   carMesh.position.set(x, y, z);
-  carPose.follow(car.nx, car.ny, car.nz, elapsed, snapCamera);
+  carPose.follow(car.nx, car.ny, car.nz, elapsed, snapCamera, race?.murs && race.murs.section >= 0 ? CAMERA_ROLL_FOLLOW_MUR : undefined);
   carPose.apply(carMesh, pitchS, yaw, rollS);
   const wheelFollow = 1 - Math.exp(-30 * elapsed);
   for (let i = 0; i < 4; i++) {

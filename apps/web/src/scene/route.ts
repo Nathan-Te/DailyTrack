@@ -677,8 +677,9 @@ export function construireRoute(track: Track, pal: Palette, style: StyleRoute, c
       if (ein < SHOULDER_EDGE) addBandEnd(g, pal, b, 0, ein);
       if (eout < SHOULDER_EDGE) addBandEnd(g, pal, b, 1, eout);
     }
-    if (rows.length > 0 && next?.kind === "gap") addEndFace(g, rows[rows.length - 1]!, floorY, shade(skirt, 1.25), pillars);
-    if (rows.length > 0 && prev?.kind === "gap") {
+    if (rows.length > 0 && next?.kind === "gap" && !next.mur) addEndFace(g, rows[rows.length - 1]!, floorY, shade(skirt, 1.25), pillars);
+    // Lot TM4 : un bloc de mur est vu comme un vide par la scène (`vueMurs.ts`) ; ni face de bout ni réception pour lui (le ruban de la route couchée continue la route).
+    if (rows.length > 0 && prev?.kind === "gap" && !prev.mur) {
       addEndFace(g, rows[0]!, floorY, shade(skirt, 1.25), pillars);
       // La chute depuis l'appel : la somme des dénivelés des vides qui précèdent (négative vers le bas).
       let drop = 0;

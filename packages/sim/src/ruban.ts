@@ -1,9 +1,10 @@
 import { DT } from "./constants";
 import { AXIS_MAX, DEFAULT_CAR_PARAMS, steerLimit, type CarInput, type CarParams } from "./car";
 import { HALF_PI, PI, TWO_PI, clamp, cos, sin } from "./math";
+import { dirX, dirZ, type Dir } from "./track";
 
-// Lot TM3 — **le ruban** : la version d'essai de la simulation qui sait rouler dans un looping et sur un mur. Un fichier léger, hors de `index.ts` : aucun circuit du jeu, aucun
-// golden, aucune rediffusion de production ne l'importe (le jeu le charge à la demande, `?scenario=looping`). Rien de ce fichier ne change `stepCar`.
+// Lots TM3 et TM4 — **le ruban** : le second modèle de roulage, pour la route qui bascule (le mur, lot TM4) ou qui boucle (le looping, essai du lot TM3, `?scenario=looping`). Un fichier hors de `index.ts`
+// et chargé à la demande : `murs.ts` le branche sur la course d'un circuit qui a des murs, aucun autre circuit ne l'importe. Rien de ce fichier ne change `stepCar`.
 //
 // Pourquoi un modèle à part : le monde du jeu est un champ de hauteurs (`world.sample(x, z)` → une hauteur) et la voiture un cap autour de la verticale plus un tangage et un
 // roulis en pentes. Un looping a deux surfaces au même (x, z) et une voiture à l'envers : ni l'un ni l'autre ne peut le dire. Ici la route est un **ruban** décrit par une table
@@ -13,10 +14,9 @@ import { HALF_PI, PI, TWO_PI, clamp, cos, sin } from "./math";
 
 /** Pas de la table (m). */
 export const PAS = 0.5;
-/** Largeur de la route (m), comme la route normale du jeu. */
+/** Largeur de la route (m) par défaut (l'essai des loopings) : un ruban de circuit prend celle de ses blocs (`Ruban.largeur`). */
 export const LARGEUR = 20;
-const DEMI = LARGEUR / 2;
-/** Marge (m) au bord : au-delà de `DEMI − BORD`, une roue est dans le vide. */
+/** Marge (m) au bord : au-delà de `largeur / 2 − BORD`, une roue est dans le vide. */
 const BORD = 0.9;
 /**
  * Les rebords (retour de Nathan : « la voiture doit mieux suivre le sol en sortie de mur ou de looping ») : là où la route est à peu près horizontale (`n.y` au-dessus de ce seuil), le bord est
@@ -92,7 +92,12 @@ export type Piece =
   | { t: "looping"; rayon: number; decalage: number }
   /** Mur : la route bascule de `angle` rad en `montee` m, y reste `tenue` m, revient en `descente` m. */
   | { t: "mur"; montee: number; tenue: number; descente: number; angle: number }
-  | { t: "virage"; l: number; angle: number };
+  | { t: "virage"; l: number; angle: number }
+  /**
+   * Lot TM4 — la pièce d'un mur du circuit : `l` m d'axe, `virage` rad de virage (signé, positif à gauche ; 0 : une droite), le roulis `roulis` rad (signé, positif : le côté droit monte) atteint
+   * après `montee` m et gardé jusqu'à `descente` m de la fin. Dans un virage la courbure se partage entre la route (`kg`) et la normale (`kn`) selon le roulis : le chemin reste horizontal.
+   */
+  | { t: "murBloc"; l: number; virage: number; roulis: number; montee: number; descente: number };
 
 /** Un repère annoncé au joueur (panneau, point de contrôle, arrivée) ; `vmin` : la vitesse qu'il faut (m/s), 0 si aucune. */
 export interface Repere {
@@ -105,6 +110,8 @@ export interface Repere {
 
 /** Le ruban : une table de `n + 1` points tous les `PAS` m (position C, avance T, gauche L, haut N), la part collante de chaque point, les plaques. */
 export interface Ruban {
+  /** Largeur de la route (m). */
+  largeur: number;
   longueur: number;
   n: number;
   /** x, y, z, Tx, Ty, Tz, Lx, Ly, Lz, Nx, Ny, Nz, par point. */
@@ -155,6 +162,16 @@ function profil(p: Piece): Profil {
     case "virage": {
       const l = multiple(p.l);
       return { l, kn: zero, kg: () => p.angle / l, tau: zero, colle: false, plaque: false, decal: 0 };
+    }
+    case "murBloc": {
+      // La longueur est un multiple de `PAS` ; la courbure s'ajuste pour que le cap tourne exactement de `virage` (l'écart de position à l'arc de la grille reste sous 25 cm).
+      const l = multiple(p.l);
+      const k = p.virage / l;
+      const montee = Math.max(PAS, p.montee);
+      const descente = Math.max(PAS, p.descente);
+      const roulis = (u: number) => p.roulis * (u < montee ? lisse(u / montee) : u > l - descente ? lisse((l - u) / descente) : 1);
+      const tau = (u: number) => (roulis(u + 0.05) - roulis(u - 0.05)) / 0.1;
+      return { l, kn: (u) => k * sin(roulis(u)), kg: (u) => k * cos(roulis(u)), tau, colle: true, plaque: false, decal: 0 };
     }
     case "looping": {
       // Courbure verticale en trapèze (la rampe lissée de 2 R évite le coup de volant et l'à-coup d'entrée : retour de Nathan sur la caméra) dont l'intégrale vaut exactement 2π ; la boucle est plane, puis décalée en travers
@@ -302,15 +319,43 @@ export interface Marqueur {
   vmin?: number;
 }
 
-/** Construit le ruban d'une suite de pièces. */
-export function construireRuban(pieces: readonly Piece[], marqueurs: readonly Marqueur[] = []): Ruban {
+/** Où poser le ruban dans le monde : un point d'entrée sur l'axe et un cap de la grille (quart de tour : les rotations sont exactes). */
+export interface PoseRuban {
+  dir: Dir;
+  x: number;
+  y: number;
+  z: number;
+}
+
+/** Le ruban est construit dans son repère (départ en (0, 0, 0), avance +z, gauche +x) ; ceci le pose dans le monde, par une rotation de quarts de tour : les sommes de la table ne changent pas. */
+function poserDansLeMonde(d: Float64Array, pose: PoseRuban): void {
+  const left = ((pose.dir + 1) & 3) as Dir;
+  const fx = dirX(pose.dir);
+  const fz = dirZ(pose.dir);
+  const lx = dirX(left);
+  const lz = dirZ(left);
+  for (let o = 0; o < d.length; o += P) {
+    for (let k = 0; k < 4; k++) {
+      const a = d[o + 3 * k]!;
+      const c = d[o + 3 * k + 2]!;
+      d[o + 3 * k] = a * lx + c * fx + (k === 0 ? pose.x : 0);
+      d[o + 3 * k + 2] = a * lz + c * fz + (k === 0 ? pose.z : 0);
+    }
+    d[o + 1] = d[o + 1]! + pose.y;
+  }
+}
+
+/** Construit le ruban d'une suite de pièces ; `pose` : où le poser dans le monde (le ruban d'un mur du circuit) ; `largeur` : celle de la route (m). */
+export function construireRuban(pieces: readonly Piece[], marqueurs: readonly Marqueur[] = [], pose?: PoseRuban, largeur = LARGEUR): Ruban {
   const profils = pieces.map(profil);
   const echelle = pieces.map(() => 1);
   const r = integrer(profils, echelle);
+  if (pose) poserDansLeMonde(r.pts, pose);
   const n = r.pts.length / P - 1;
   let bas = 0;
   for (let i = 0; i <= n; i++) if (r.pts[i * P + 1]! < bas) bas = r.pts[i * P + 1]!;
   const ruban: Ruban = {
+    largeur,
     longueur: n * PAS,
     n,
     d: r.pts,
@@ -580,7 +625,7 @@ function retrouver(car: VoitureRuban, r: Ruban): boolean {
           const along = dx * r.d[o + 3]! + dy * r.d[o + 4]! + dz * r.d[o + 5]!;
           if (along < -1.2 || along > 1.2) continue;
           const w = dx * r.d[o + 6]! + dy * r.d[o + 7]! + dz * r.d[o + 8]!;
-          if (w > DEMI - BORD || w < -(DEMI - BORD)) continue;
+          if (w > r.largeur / 2 - BORD || w < -(r.largeur / 2 - BORD)) continue;
           const h = dx * r.d[o + 9]! + dy * r.d[o + 10]! + dz * r.d[o + 11]!;
           // au-dessus ou à la surface (h ≤ 0 : touchée), pas trop enfoncée (tunnel : on ne traverse pas la route par-dessous)
           if (h > 0 || h < -1.6) continue;
@@ -601,7 +646,7 @@ function retrouver(car: VoitureRuban, r: Ruban): boolean {
   const dx = car.x - pt.x;
   const dy = car.y - pt.y;
   const dz = car.z - pt.z;
-  const w = clamp(dx * pt.lx + dy * pt.ly + dz * pt.lz, -DEMI, DEMI);
+  const w = clamp(dx * pt.lx + dy * pt.ly + dz * pt.lz, -r.largeur / 2, r.largeur / 2);
   const vn = car.vx * pt.nx + car.vy * pt.ny + car.vz * pt.nz;
   // vitesse tangentielle, vitesse normale absorbée (`absorption`), le reste est perdu
   const tx = car.vx - vn * pt.nx;
@@ -719,7 +764,7 @@ export function pasRuban(car: VoitureRuban, input: CarInput, r: Ruban, params: R
     decrocher(car, 3);
     return;
   }
-  const bord = DEMI - BORD;
+  const bord = r.largeur / 2 - BORD;
   if ((car.w > bord || car.w < -bord) && pt.ny > REBORD_NY) {
     // Rebord : la voiture reste sur le bord, son cap se redresse vers l'axe (un petit rebond), un peu de vitesse perdue selon l'angle d'attaque.
     const cote = car.w > 0 ? 1 : -1;
@@ -732,6 +777,17 @@ export function pasRuban(car: VoitureRuban, input: CarInput, r: Ruban, params: R
   }
   poser(car, r);
   if (car.w > bord || car.w < -bord) decrocher(car, 2);
+}
+
+/**
+ * Lot TM4 — le volant du pilote sur le ruban : il suit la courbure en travers du ruban (anticipée de 0,12 s, sans quoi la voiture part au bord d'un looping ou d'un virage-mur), puis ramène
+ * l'écart et le cap à zéro. Pas de mémoire : une fonction de l'état, comme le pilote du jeu. Renvoie le volant, de −1 à 1 (positif : à droite).
+ */
+const pilote = creerPoint();
+export function volantRuban(car: VoitureRuban, r: Ruban, params: Readonly<CarParams> = DEFAULT_CAR_PARAMS): number {
+  pointRuban(r, car.s + car.v * 0.12, car.w, pilote);
+  const lim = steerLimit(car.v > 1 ? car.v : 1, params) || 1;
+  return clamp((-pilote.kg * 2.6) / lim + 0.35 * car.w + 2.2 * car.psi, -1, 1);
 }
 
 /** La voiture quitte le ruban : elle continue en vol avec sa vitesse (déjà posée dans l'état monde par `poser`). */

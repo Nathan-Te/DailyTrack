@@ -3,6 +3,7 @@ import { AXIS_MAX, DEFAULT_CAR_PARAMS, NO_INPUT, copyCar, createCar, forwardSpee
 import { FX_BROKEN, type Gate, type Track } from "./track";
 import { trackWorld, type ShellHit, type World } from "./world";
 import { arreterContre, obstacleTouche, obstaclesOf, type Obstacle } from "./obstacles";
+import { createMurs, type MursCourse } from "./moteurMurs";
 
 /**
  * Chute (lot 17) : sous `track.voidY` la voiture est perdue ; elle continue de tomber, sans commande, pendant ce délai
@@ -33,6 +34,8 @@ export interface RaceState {
   hits: number;
   hitTick: number;
   hitObstacle: number;
+  /** Lot TM4 : les murs du circuit (le modèle du ruban : `murs.ts`) ; `null` pour tout circuit sans mur. */
+  murs: MursCourse | null;
 }
 
 export function createRace(track: Track, params: Readonly<CarParams> = DEFAULT_CAR_PARAMS): RaceState {
@@ -52,6 +55,7 @@ export function createRace(track: Track, params: Readonly<CarParams> = DEFAULT_C
     hits: 0,
     hitTick: -1,
     hitObstacle: -1,
+    murs: createMurs(track),
   };
 }
 
@@ -97,6 +101,7 @@ function respawn(race: RaceState): void {
   car.tick = tick + 1; // le chrono continue de tourner
   race.respawns += 1;
   race.fallTicks = 0;
+  race.murs?.reprise();
 }
 
 /** Temps (ms) auquel la voiture a franchi la porte pendant le pas qui vient de s'achever. */
@@ -138,7 +143,12 @@ export function stepRace(race: RaceState, input: CarInput): void {
 
   const px = car.x;
   const pz = car.z;
-  stepCar(car, input, race.world, race.params);
+  // Lot TM4 : sur un mur, la voiture roule sur le ruban (`murs.ts`) ; sinon le pas ordinaire, après lequel elle peut entrer dans un mur.
+  const murs = race.murs;
+  if (!murs || !murs.pas(race, input)) {
+    stepCar(car, input, race.world, race.params);
+    if (murs) murs.entree(race, px, pz);
+  }
 
   const gate = race.track.gates[race.nextGate];
   if (gate) {

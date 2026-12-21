@@ -26,6 +26,7 @@ import {
   dirX,
   dirZ,
   isCurve,
+  surLePorche,
   type BankSample,
   type Block,
   type SurfaceKind,
@@ -256,6 +257,21 @@ export function trackWorld(track: Track): World {
       const p = canonP(b.dir, u, v);
       const q = canonQ(b.dir, u, v);
 
+      // Lot TM4 : la route d'un mur est le ruban (`murs.ts`) ; ici, du vide, sauf le porche (la route plate au bord de la section, où les roues sont encore au moment du passage).
+      if (b.mur) {
+        let lat = p - CELL / 2;
+        if (isCurve(b.kind)) {
+          const c = curveCenter(b.kind);
+          const dp = p - c.cp;
+          lat = Math.sqrt(dp * dp + q * q) - c.r;
+        }
+        if (surLePorche(b, p, q) && lat >= -b.w0 / 2 && lat <= b.w0 / 2) {
+          out.height = b.y0;
+          out.kind = "road";
+        } else out.height = NO_GROUND;
+        return;
+      }
+
       let onRoad: boolean;
       let side = false; // sur le bas-côté (lot 21)
       let kerb = false; // sur un vibreur
@@ -322,7 +338,7 @@ export function trackWorld(track: Track): World {
 
     collide(x, z, y, radius, out) {
       const b = blockAt(x, z);
-      if (!b || b.kind === "gap" || b.cuve) return false; // une cuve a ses parois (`shell`)
+      if (!b || b.kind === "gap" || b.cuve || b.mur) return false; // une cuve a ses parois (`shell`) ; un mur est le ruban (lot TM4)
       const u = x - b.cx * CELL;
       const v = z - b.cz * CELL;
       const p = canonP(b.dir, u, v);

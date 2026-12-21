@@ -112,6 +112,17 @@ export interface ObstacleSpec {
 }
 export const CROWN_SLOPE = 0.4;
 export const BANK_SLOPE_STEEP = 1;
+/**
+ * Lot TM4 — **les murs** : la route bascule de 90° (le mur), la voiture y roule sur le modèle du ruban (`murs.ts`, à la demande) au lieu de `stepCar`. `WL` / `WR` : une cellule droite de
+ * mur à gauche / à droite ; **trois cellules au moins de suite** (rampe qui monte, tenue, rampe qui redescend : chaque rampe fait une cellule). `L2/w`, `R2/w`, `L3/w`, `R3/w` : un virage large
+ * ou ample **relevé en mur du côté extérieur** (rampe sur 30 % de l'arc de chaque côté). **Le marqueur de modèle est le circuit** : la rediffusion ne change pas (voir `docs/regles/web/murs-lot-tm4.md`).
+ */
+export const MUR_LETTERS: Record<string, 1 | -1> = { WL: 1, WR: -1 };
+/** Longueur (m) de chaque rampe d'un mur droit (une cellule) ; la rampe d'un virage est `MUR_RAMPE_ARC` de l'arc. */
+export const MUR_RAMPE = CELL;
+export const MUR_RAMPE_ARC = 0.3;
+/** Sous la voiture, le sol d'une cellule de mur ne tient que sur ce porche (m) de l'entrée et de la sortie de la section : les roues avant (ou arrière) y sont encore au moment du passage au ruban. */
+export const MUR_PORCHE = 1.8;
 
 export type BlockKind = "straight" | "curveL" | "curveR" | "wideL" | "wideR" | "grandL" | "grandR" | "up" | "down" | "bump" | "jump" | "kick" | "gap" | "boost" | "turbo" | "cut";
 
@@ -190,6 +201,39 @@ export interface Block {
   floorless?: true;
   /** Lot TM2 — obstacle animé de ce bloc (`Ob`, `Op`, `Oc`, `Ol`) ; absent partout ailleurs. */
   obstacle?: ObstacleSpec;
+  /** Lot TM4 — bloc de mur (`WL`, `WR`, `L2/w`…) : la route y est le ruban d'une section (`Track.murs`), pas le champ de hauteurs. */
+  mur?: MurBloc;
+}
+
+/** Lot TM4 — ce qu'un bloc sait de son mur. `cote` : 1 mur à gauche, −1 à droite ; `section` : l'indice dans `Track.murs`. */
+export interface MurBloc {
+  cote: 1 | -1;
+  virage: boolean;
+  section: number;
+  premier: boolean;
+  dernier: boolean;
+}
+
+/**
+ * Lot TM4 — une section de mur : les données pures dont le modèle du ruban (`murs.ts`, chargé à la demande) construit la route. Le point d'entrée est sur l'axe, au bord du premier bloc ; le cap est celui de ce bloc.
+ * `roulis` suit la convention du ruban (positif : le côté droit monte, le mur est à droite de la voiture). Rien de lourd ici : la table se construit à la demande.
+ */
+export interface SectionMur {
+  de: number;
+  a: number;
+  dir: Dir;
+  x: number;
+  y: number;
+  z: number;
+  largeur: number;
+  /** Longueur de l'axe (m) et angle total du virage (rad, positif à gauche ; 0 sur une droite). */
+  l: number;
+  virage: number;
+  roulis: number;
+  /** Rayon de l'axe d'un virage (m), 0 sur une droite. */
+  rayon: number;
+  montee: number;
+  descente: number;
 }
 
 export interface Gate {
@@ -226,6 +270,8 @@ export interface Track {
    * que `voidY`, qui reste celle du rendu : le sol lointain et le décor ne bougent pas). Absente partout ailleurs.
    */
   fallY?: number;
+  /** Lot TM4 : les sections de mur du circuit (absent pour tout circuit d'avant). */
+  murs?: SectionMur[];
 }
 
 /** Lettre → type de bloc, dans la notation texte des circuits. */
@@ -515,6 +561,8 @@ export interface ParsedToken {
   steep?: true;
   floorless?: true;
   obstacle?: ObstacleSpec;
+  /** Lot TM4 : un bloc de mur (`WL`, `WR`) ou un virage relevé en mur (`/w`) ; `cote` : 1 gauche, −1 droite. */
+  mur?: { cote: 1 | -1; virage: boolean };
 }
 
 /**
@@ -530,7 +578,8 @@ export function parseToken(token: string, index = 0): ParsedToken {
   const cuveSides = CUVE_LETTERS[letter];
   const fx = EFFECT_LETTERS[letter];
   const obstacleKind = OBSTACLE_LETTERS[letter];
-  const kind: BlockKind | undefined = shaped ? shaped.kind : cuveSides || fx || obstacleKind ? "straight" : BLOCK_LETTERS[letter];
+  const murCote = MUR_LETTERS[letter];
+  const kind: BlockKind | undefined = shaped ? shaped.kind : cuveSides || fx || obstacleKind || murCote ? "straight" : BLOCK_LETTERS[letter];
   if (!kind) throw new Error(`Bloc inconnu « ${token} » (position ${index})`);
   let mark: Mark | undefined;
   if (markName !== undefined) {
@@ -550,6 +599,7 @@ export function parseToken(token: string, index = 0): ParsedToken {
   let crown = false;
   let steep = false;
   let floorless = false;
+  let virageMur = false;
   const digits: number[] = [];
   for (const m of mods.match(/[enl]>[enl]|~.|./g) ?? []) {
     if (m >= "0" && m <= "9") {
@@ -562,6 +612,7 @@ export function parseToken(token: string, index = 0): ParsedToken {
     else if (m === "a") crown = true;
     else if (m === "f") steep = banked = true;
     else if (m === "m") floorless = true;
+    else if (m === "w") virageMur = true;
     else if (m === "+") climb += SLOPE_RISE;
     else if (m === "-") climb -= SLOPE_RISE;
     else if (m[0] === "~") {
@@ -599,6 +650,9 @@ export function parseToken(token: string, index = 0): ParsedToken {
   if (obstacleKind && (mark || open || bumpy || tilt || crown || (width && width.w0 !== width.w1))) throw new Error(`Bloc impossible : ${token}`);
   if (obstacleKind && ((digits[0] ?? 2) < 1 || (digits[0] ?? 2) > 3)) throw new Error(`Rythme d'obstacle inconnu (1, 2 ou 3) : ${token}`);
   if (obstacleKind && (digits[2] ?? 0) > 1) throw new Error(`Côté libre d'obstacle inconnu (0 gauche, 1 droite) : ${token}`);
+  // Lot TM4 : un mur (`WL`, `WR`, ou `/w` sur un virage large ou ample) n'a ni revêtement, ni bord, ni dénivelé, ni effet : seule la largeur se choisit.
+  if (virageMur && (!isCurve(kind) || curveSize(kind) < 2)) throw new Error(`« /w » : virage L2 R2 L3 R3 seulement (${token})`);
+  if ((murCote || virageMur) && (surface !== "road" || bumpy || banked || open || mark || tilt || ramp || climb || crown || steep || floorless || outerWall || edge || cuveSides || fx || shaped || (width && width.w0 !== width.w1))) throw new Error(`Bloc impossible : ${token}`);
   let cuve = cuveSides ?? 0;
   if (outerWall) cuve = turnsLeft(kind) ? CUVE_RIGHT : CUVE_LEFT; // le mur est du côté opposé au centre du virage
   if (cuve) {
@@ -613,6 +667,8 @@ export function parseToken(token: string, index = 0): ParsedToken {
     ...(tilt ? { tilt } : {}), ...(ramp ? { ramp: true as const, rise: SLOPE_RISE } : {}), ...(climb ? { rise: climb } : {}),
     ...(fx ? { fx } : {}), ...(crown ? { crown: true as const, open: true as const } : {}), ...(steep ? { steep: true as const } : {}), ...(floorless ? { floorless: true as const } : {}),
     ...(obstacleKind ? { obstacle: { kind: obstacleKind, rythme: (digits[0] ?? 2) as 1 | 2 | 3, phase: digits[1] ?? 0, libre: (digits[2] ?? 0) === 1 ? 1 : 0 } } : {}),
+    // Lot TM4 : le mur d'un virage est du côté extérieur (comme `/c`) : à droite d'un virage à gauche.
+    ...(murCote ? { mur: { cote: murCote, virage: false } } : virageMur ? { mur: { cote: (turnsLeft(kind) ? -1 : 1) as 1 | -1, virage: true } } : {}),
   };
 }
 
@@ -838,7 +894,7 @@ export function parseTrack(id: string, spec: string): Track {
   let edgeChain: EdgeKind = "wall";
 
   tokens.forEach((token, index) => {
-    const { kind, surface, banked, mark, width: written, rise, open, cuve, edge: writtenEdge, bumpy, tilt, ramp, fx, crown, steep, floorless, obstacle } = parseToken(token, index);
+    const { kind, surface, banked, mark, width: written, rise, open, cuve, edge: writtenEdge, bumpy, tilt, ramp, fx, crown, steep, floorless, obstacle, mur } = parseToken(token, index);
     // Largeurs chaînées comme les hauteurs : un bloc sans largeur garde la sortie du précédent ; une largeur écrite doit
     // la prolonger exactement (seul le premier bloc la choisit), sinon la route aurait une marche.
     if (written && index > 0 && written.w0 !== width) {
@@ -857,7 +913,7 @@ export function parseTrack(id: string, spec: string): Track {
     if (writtenEdge) edgeChain = writtenEdge;
     const isLast = index === tokens.length - 1;
     // Lot TM2 : un obstacle garde ses rebords (on ne le contourne pas par un bas-côté ni par le vide).
-    const edge = open ? "void" : effectiveEdge(edgeChain, ramp || obstacle ? "kick" : kind, cuve ?? 0, banked, isLast ? (mark ?? "finish") : mark, delta);
+    const edge = open ? "void" : mur ? "wall" : effectiveEdge(edgeChain, ramp || obstacle ? "kick" : kind, cuve ?? 0, banked, isLast ? (mark ?? "finish") : mark, delta);
     if (writtenEdge && writtenEdge !== "wall" && edge === "wall" && (mark === "start" || mark === "finish")) throw new Error(`Le départ et l'arrivée gardent leurs rebords (${token})`);
     const shoulder = edge === "grass" || edge === "gravel" || edge === "snow" || edge === "sand" ? edge : null;
     const block: Block = {
@@ -869,6 +925,7 @@ export function parseTrack(id: string, spec: string): Track {
     const prevBlock = blocks[index - 1];
     const tiltIn = prevBlock && prevBlock.kind !== "gap" ? (prevBlock.tilt ?? 0) : 0;
     if (tiltIn && isCurve(kind)) throw new Error(`Dévers avant un virage : ${token}`);
+    if (mur && (tiltIn || (prevBlock && prevBlock.kind !== "gap" && prevBlock.crown))) throw new Error(`Mur : ni dévers ni bombé avant (${token})`);
     if (tilt || tiltIn) {
       block.tilt = tilt ?? 0;
       block.tilt0 = tiltIn;
@@ -879,6 +936,7 @@ export function parseTrack(id: string, spec: string): Track {
     if (steep) block.steep = true;
     if (floorless) block.floorless = true;
     if (obstacle) block.obstacle = obstacle;
+    if (mur) block.mur = { cote: mur.cote, virage: mur.virage, section: -1, premier: true, dernier: true };
     const crownIn = prevBlock && prevBlock.kind !== "gap" ? (prevBlock.crown ?? 0) : 0;
     if (crown || crownIn) {
       if (isCurve(kind) && crownIn !== (crown ? CROWN_SLOPE : 0)) throw new Error(`La route bombée naît et meurt sur une droite : ${token}`);
@@ -906,6 +964,8 @@ export function parseTrack(id: string, spec: string): Track {
     if (prev && prev.w1 === b.w0) b.cuveIn = b.cuve & prev.cuve;
     if (next && next.w0 === b.w1) b.cuveOut = b.cuve & next.cuve;
   }
+
+  const murs = construireSectionsMur(blocks);
 
   const first = blocks[0]!;
   const last = blocks[blocks.length - 1]!;
@@ -940,9 +1000,70 @@ export function parseTrack(id: string, spec: string): Track {
     minY = Math.min(minY, b.y0, b.y0 + b.rise);
     if (b.steep) minRoad = Math.min(minRoad, b.y0 - (BANK_SLOPE_STEEP * b.w0) / 2);
   }
+  // Lot TM4 : un mur descend sous l'axe d'une demi-largeur (le bas de la route couchée) : le sol lointain et la chute suivent (le rendu y pose son sol : le mur ne le perce pas).
+  for (const m of murs) minY = Math.min(minY, m.y - m.largeur / 2);
   const track: Track = { id, blocks, cells, gates, spawn, voidY: minY - FALL_DEPTH };
   if (minRoad < minY) track.fallY = minRoad - FALL_DEPTH;
+  if (murs.length > 0) track.murs = murs;
   return track;
+}
+
+// --- Murs (lot TM4) ---------------------------------------------------------------------------
+
+/** Les blocs de mur de suite forment des sections : une droite de 3 cellules au moins, ou un virage seul. Remplit `Block.mur` et rend les sections (données pures). */
+function construireSectionsMur(blocks: Block[]): SectionMur[] {
+  const murs: SectionMur[] = [];
+  const pt = { x: 0, z: 0 };
+  let i = 0;
+  while (i < blocks.length) {
+    const b = blocks[i]!;
+    if (!b.mur) {
+      i++;
+      continue;
+    }
+    let j = i;
+    if (!b.mur.virage) while (blocks[j + 1]?.mur && !blocks[j + 1]!.mur!.virage && blocks[j + 1]!.mur!.cote === b.mur.cote) j++;
+    const n = j - i + 1;
+    if (!b.mur.virage && n < 3) throw new Error(`Mur : 3 cellules au moins (bloc ${i})`);
+    const prev = blocks[i - 1];
+    const next = blocks[j + 1];
+    if (!prev || !next) throw new Error(`Mur : ni début ni fin de circuit (bloc ${i})`);
+    for (const v of [prev, next]) {
+      if (v.kind === "gap" || v.kind === "jump" || v.kind === "kick" || v.kind === "bump" || v.cuve || v.floorless || v.obstacle || v.fx !== undefined) throw new Error(`Mur : voisin impossible (bloc ${i})`);
+    }
+    for (let k = i; k <= j; k++) {
+      const c = blocks[k]!;
+      if (c.w0 !== b.w0 || c.w1 !== b.w0) throw new Error(`Mur : largeur fixe (bloc ${k})`);
+      if (c.mark) throw new Error(`Mur : aucun repère (bloc ${k})`);
+      c.mur!.section = murs.length;
+      c.mur!.premier = k === i;
+      c.mur!.dernier = k === j;
+    }
+    blockPoint(b, CELL / 2, 0, pt);
+    const roulis = b.mur.virage ? (turnsLeft(b.kind) ? HALF_PI : -HALF_PI) : b.mur.cote === 1 ? -HALF_PI : HALF_PI;
+    if (b.mur.virage) {
+      const r = curveCenter(b.kind).r;
+      const l = r * HALF_PI;
+      murs.push({ de: i, a: j, dir: b.dir, x: pt.x, y: b.y0, z: pt.z, largeur: b.w0, l, virage: turnsLeft(b.kind) ? HALF_PI : -HALF_PI, roulis, rayon: r, montee: l * MUR_RAMPE_ARC, descente: l * MUR_RAMPE_ARC });
+    } else murs.push({ de: i, a: j, dir: b.dir, x: pt.x, y: b.y0, z: pt.z, largeur: b.w0, l: n * CELL, virage: 0, roulis, rayon: 0, montee: MUR_RAMPE, descente: MUR_RAMPE });
+    i = j + 1;
+  }
+  return murs;
+}
+
+/**
+ * Lot TM4 — vrai si (p, q), point d'un bloc de mur, est sur le **porche** de la section : les `MUR_PORCHE` premiers mètres de son premier bloc ou derniers de son dernier. Le sol y est la route plate :
+ * les roues avant (ou arrière) de la voiture y sont encore au moment où elle passe du champ de hauteurs au ruban (et inversement), sans quoi elle perdrait son appui avant le passage.
+ */
+export function surLePorche(b: Block, p: number, q: number): boolean {
+  const m = b.mur;
+  if (!m) return false;
+  if (m.premier && q < MUR_PORCHE) return true;
+  if (!m.dernier) return false;
+  if (!isCurve(b.kind)) return q > CELL - MUR_PORCHE;
+  const { cp, r } = curveCenter(b.kind);
+  const dp = p - cp;
+  return (dp < 0 ? -dp : dp) < MUR_PORCHE && q > r / 2;
 }
 
 // --- Ligne médiane ----------------------------------------------------------------------------

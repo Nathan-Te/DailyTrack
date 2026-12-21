@@ -9,6 +9,7 @@ import {
   createLargeursTrack,
   createPilotageTrack,
   createPlaquesTrack,
+  createMursTrack,
   createObstaclesTrack,
   createReliefTrack,
   createSurfacesTrack,
@@ -43,7 +44,7 @@ import { fr as textesFr } from "./catalogue.course.figures.fr";
 // secours du générateur est nécessaire (`circuitEngine.ts`).
 
 /** Les scénarios connus de l'adresse (`?scenario=`), sauf `figure` et `figure-<nom>` (une figure à part, voir `scenarioTrack`). */
-export const SCENARIOS = ["figures", "sauts", "blocs", "plat", "essai", "pilotage", "surfaces", "largeurs", "vitesse", "glace", "relief", "cuves", "air", "bas-cotes", "herbe", "techniques", "plaques", "obstacles"] as const;
+export const SCENARIOS = ["figures", "sauts", "blocs", "plat", "essai", "pilotage", "surfaces", "largeurs", "vitesse", "glace", "relief", "cuves", "air", "bas-cotes", "herbe", "techniques", "plaques", "obstacles", "murs"] as const;
 export type Scenario = (typeof SCENARIOS)[number] | "figure";
 
 /**
@@ -83,6 +84,9 @@ export function scenarioTrack(scenario: string, params: URLSearchParams): Track 
     case "obstacles":
       // Lot TM2 : les quatre obstacles animés à tour de rôle (barrière, pistons, portes coulissantes, pont-levis).
       return createObstaclesTrack();
+    case "murs":
+      // Lot TM4 : les murs en essai (un mur droit, deux virages relevés en mur, un mur long, un mur entre deux sauts) ; le serveur rejoue la course (`POST /api/essai/murs`), rien n'est classé.
+      return createMursTrack();
     case "figures":
       return createFiguresTrack();
     case "sauts":

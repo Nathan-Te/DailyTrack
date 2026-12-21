@@ -154,6 +154,7 @@
     "docs/lots/lot-TM1-plaques-speciales.md": "2026-12-20",
     "docs/lots/lot-TM2-obstacles-et-mecanique-du-jour.md": "2026-12-21",
     "docs/lots/lot-TM3-loopings-et-murs.md": "2026-12-21",
+    "docs/lots/lot-TM4-murs.md": "2026-12-21",
     "docs/lots/lot-TT1-volcan.md": "2026-12-19",
     "docs/lots/lot-TT1b-volcan-contraste.md": "2026-12-19",
     "docs/lots/lot-TT2-port-plage.md": "2026-12-19",
@@ -342,7 +343,7 @@
     "docs/plateforme/passation.md": {"empreinte":"01bfc2fde8a4","jour":"2026-12-19"},
     "docs/rush/passation.md": {"empreinte":"817af8b16644","jour":"2026-11-20"},
     "docs/tower/passation.md": {"empreinte":"4b7a8f30f3fe","jour":"2026-12-14"},
-    "docs/track/passation.md": {"empreinte":"e8b17bb951d2","jour":"2026-12-21"},
+    "docs/track/passation.md": {"empreinte":"c1a1ef513aac","jour":"2026-12-21"},
     "docs/vertige/passation.md": {"empreinte":"5d1799a29bbb","jour":"2026-11-20"}
   }
 }

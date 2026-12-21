@@ -10,6 +10,8 @@ const UP = new Vector3(0, 1, 0);
 const FOLLOW = 12;
 /** Part du roulis de la voiture que la caméra suit : elle penche avec la paroi sans se coucher (lisibilité). */
 export const CAMERA_ROLL_FOLLOW = 0.6;
+/** Lot TM4 : sur un mur (la route couchée jusqu'à 90°), la caméra suit un peu moins (retenu à l'essai du lot TM3 : « mixte », ≈ 51° au lieu de ≈ 56° quand la route est à la verticale) : le monde reste lisible, sans mal de mer. */
+export const CAMERA_ROLL_FOLLOW_MUR = 0.55;
 
 export class CarPose {
   /** Normale affichée (lissée). */
@@ -32,13 +34,13 @@ export class CarPose {
     this.cameraUp.set(0, 1, 0);
   }
 
-  /** Suit la normale `(nx, ny, nz)` de la surface (dt en secondes ; `snap` : sans lissage). */
-  follow(nx: number, ny: number, nz: number, dt: number, snap = false): void {
+  /** Suit la normale `(nx, ny, nz)` de la surface (dt en secondes ; `snap` : sans lissage) ; `part` : la part du roulis que la caméra suit. */
+  follow(nx: number, ny: number, nz: number, dt: number, snap = false, part = CAMERA_ROLL_FOLLOW): void {
     this.target.set(nx, ny, nz);
     if (this.target.lengthSq() < 1e-9) this.target.set(0, 1, 0);
     this.target.normalize();
     this.up.lerp(this.target, snap ? 1 : 1 - Math.exp(-FOLLOW * dt)).normalize();
-    this.cameraUp.copy(UP).lerp(this.up, CAMERA_ROLL_FOLLOW).normalize();
+    this.cameraUp.copy(UP).lerp(this.up, part).normalize();
   }
 
   /** Pose `obj` : cap `yaw`, tangage et roulis en pentes (suspension), puis inclinaison de la surface. */
