@@ -16,6 +16,7 @@
     "adresses-joueur.spec.ts": 35,
     "air.spec.ts": 19,
     "bas-cotes.spec.ts": 23,
+    "obstacles.spec.ts": 16,
     "cameras.spec.ts": 16,
     "conduite.spec.ts": 27,
     "cuves.spec.ts": 13,

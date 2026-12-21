@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import type { ThemeName } from "../src/themes";
 import {
   AUTHOR_MAX_MS,
+  auteurMaxMs,
+  mecaniqueDuJour,
   AUTHOR_MIN_MS,
   FAST_PEAK,
   GENERATOR_VERSION,
@@ -24,6 +26,7 @@ import {
   GENERATOR_RYTHMES,
   GENERATOR_TECHNIQUES,
   MAX_ATTEMPTS_23,
+  TENTATIVES_26,
   SERRES_EN_PLUS_24,
   rythmeDuJour,
   medalFor,
@@ -164,7 +167,8 @@ describe("circuit du jour : construction", () => {
     expect(attempts.some((a) => a > 0)).toBe(true);
     // Lot V1 (v20) : avec le sac de thèmes, la Banquise du 02/12/2026 demande 51 tentatives (le budget de la v20 est de 120, `MAX_ATTEMPTS_SAC`) ; avant, aucun jour de la fenêtre ne passait 25.
     // Lot 57b (v23) : les 120 premières tentatives exigent la grammaire, les 60 suivantes une transition seule, puis le jour reprend les graines du début sans rien exiger : un jour difficile passe 120 (mesuré : 183 pour un jour de cette fenêtre).
-    expect(Math.max(...attempts)).toBeLessThan(MAX_ATTEMPTS_23);
+    // Lot TM2 (v26) : au-delà de `TENTATIVES_26`, le jour reprend toute la recherche de la v25 : le rang d'ensemble en compte les `TENTATIVES_26` de plus, la borne vaut pour la recherche reprise.
+    expect(Math.max(...attempts.map((a) => (a >= TENTATIVES_26 ? a - TENTATIVES_26 : a)))).toBeLessThan(MAX_ATTEMPTS_23);
     // composeSpec est lui-même déterministe et peut échouer proprement (null) sans lever d'erreur.
     expect(composeSpec(JOUR_TEST, 0)).toBe(composeSpec(JOUR_TEST, 0));
   });
@@ -175,7 +179,7 @@ describe("circuit du jour : validation par le pilote", () => {
     for (const day of DAYS) {
       const c = circuit(day);
       expect(c.authorMs, c.date).toBeGreaterThanOrEqual(AUTHOR_MIN_MS);
-      expect(c.authorMs, c.date).toBeLessThanOrEqual(AUTHOR_MAX_MS);
+      expect(c.authorMs, c.date).toBeLessThanOrEqual(auteurMaxMs(c.day));
     }
   });
 
@@ -222,7 +226,7 @@ describe("circuit du jour : largeurs de route et courbes amples (lot 12)", () =>
       const { track, spec, theme } = circuit(day);
       const tight = track.blocks.filter((b) => isTight(b.kind));
       const r = rythme24(day, theme);
-      expect(tight.length, spec).toBeLessThanOrEqual((theme === "ville" || (theme === "canyon" && generatorVersionOf(day) >= GENERATOR_RYTHMES) ? 4 : 2) + (r ? SERRES_EN_PLUS_24[r] : 0));
+      expect(tight.length, spec).toBeLessThanOrEqual((theme === "ville" || (theme === "canyon" && generatorVersionOf(day) >= GENERATOR_RYTHMES) ? 4 : 2) + (r ? SERRES_EN_PLUS_24[r] : 0) + (mecaniqueDuJour(day) === "techniques" ? 2 : 0)); // lot TM2 : deux de plus un jour des séquences techniques
       for (const b of tight) {
         expect(b.w0, `${spec} @${b.index}`).toBeLessThan(26);
         const next = track.blocks[b.index + 1];
@@ -326,7 +330,7 @@ describe("thèmes du jour", () => {
     for (const c of all) {
       expect(c.fallback, c.date).toBe(false);
       expect(c.authorMs, c.date).toBeGreaterThanOrEqual(AUTHOR_MIN_MS);
-      expect(c.authorMs, c.date).toBeLessThanOrEqual(AUTHOR_MAX_MS);
+      expect(c.authorMs, c.date).toBeLessThanOrEqual(auteurMaxMs(c.day));
     }
   });
 
@@ -355,6 +359,8 @@ describe("thèmes du jour", () => {
       blocks.forEach((b, i) => {
         if (b.kind !== "cut") return;
         expect(blocks[i + 1]!.kind, c.date).toBe("straight");
+        // Lots TM1 et TM2 : un moteur coupé de la figure « moteur coupé » est rendu par sa plaque verte (`E0`), sans point de contrôle deux blocs plus loin.
+        if (c.figures.some((f) => f.name.startsWith("plaque-moteur"))) return void expect(c.spec.split(" ").slice(i).includes("E0"), c.date).toBe(true);
         expect(blocks[i + 2]!.mark, c.date).toBe("checkpoint");
       });
     }
@@ -385,7 +391,7 @@ describe("thèmes du jour", () => {
     expect(dailyCircuit(day, 0, other).spec).toBe(forced.spec);
     expect(forced.spec).not.toBe(natural.spec);
     expect(forced.authorMs).toBeGreaterThanOrEqual(AUTHOR_MIN_MS);
-    expect(forced.authorMs).toBeLessThanOrEqual(AUTHOR_MAX_MS);
+    expect(forced.authorMs).toBeLessThanOrEqual(auteurMaxMs(day));
     // Un nom inconnu est ignoré : on retombe sur le circuit du jour.
     expect(dailyCircuit(day, 0, "inconnu" as never).spec).toBe(natural.spec);
   });

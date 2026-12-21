@@ -19,6 +19,15 @@ body.home #hud-droite {
 .home-circuit {
   font-size: var(--dj-taille-16);
 }
+/* Lot TM2 : la mécanique à l'honneur du jour, sous le thème. */
+.home-mecanique {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+  font-size: var(--dj-taille-14);
+  text-transform: none;
+}
 .home-grille {
   display: flex;
   flex-direction: column;

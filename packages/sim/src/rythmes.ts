@@ -29,6 +29,12 @@ export const GENERATOR_TECHNIQUES = 24;
  */
 export const GENERATOR_PLAQUES = 25;
 
+/**
+ * Lot TM2 : la première version du générateur des **obstacles animés** (`figuresObstacles.ts`) et de la **mécanique du jour** (`mecaniques.ts` : chaque jour met une mécanique à l'honneur,
+ * garantie au moins deux fois dans le circuit). Ici et non dans mecaniques.ts : les figures la lisent, et mecaniques.ts lit les figures.
+ */
+export const GENERATOR_MECANIQUES = 26;
+
 /** Le rythme dominant de chaque biome (sa fiche, `docs/track/biomes.md`). */
 export const RYTHME_DOMINANT: Readonly<Record<ThemeName, Rythme>> = {
   stade: "rapide",

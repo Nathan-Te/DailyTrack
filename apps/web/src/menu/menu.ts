@@ -12,6 +12,7 @@ import { cle, lireProgression, placeCourante } from "../campagne/campagneLogique
 import { en as TEXTES_EN } from "../catalogue.accueil.menu.en";
 import { fr as TEXTES_FR } from "../catalogue.accueil.menu.fr";
 import type { HomeHost, HomeUi } from "../homeUi";
+import { iconeMecanique, texteMecanique } from "../mecaniqueUi";
 import { gameStorage } from "../storage";
 import { VOITURES } from "../voiture/catalogue";
 import { regle, voitureChoisie, voituresDebloquees } from "../voiture/choix";
@@ -139,12 +140,16 @@ export function monterMenu(accueil: HomeHost, p: PlateauMenu): MenuUi {
   }
 
   const etatJour = el("span", { classe: "menu-tuile__etat" });
+  const etatMecanique = el("span", { classe: "menu-tuile__etat menu-tuile__etat--mecanique" }); // lot TM2 : « Aujourd'hui : obstacles »
   const etatTemps = el("span", { classe: "menu-tuile__etat menu-tuile__etat--temps" }); // lot PDJ1 : ton temps du jour (Du Jour seulement)
   function majJour(): void {
     const reste = accueil.msUntilNextDay();
     if (reste !== null && reste <= 0) return accueil.onNewDay();
     const theme = t(`theme.${accueil.daily.theme}`);
     etatJour.textContent = reste === null ? theme : t(duJour ? "parcours.jour.etat" : "menu.jour.etat", { theme, temps: compteARebours(reste) });
+    const mecanique = accueil.daily.mecanique;
+    etatMecanique.replaceChildren(...(mecanique ? [iconeMecanique(mecanique, 14), document.createTextNode(texteMecanique(mecanique))] : []));
+    etatMecanique.hidden = !mecanique;
     if (duJour) {
       const b = accueil.best();
       etatTemps.textContent = b ? t("parcours.jour.temps", { temps: p.outils.fTemps(b.ms) }) : t("parcours.jour.pas");
@@ -183,7 +188,7 @@ export function monterMenu(accueil: HomeHost, p: PlateauMenu): MenuUi {
     zone = null;
     const c = etatCampagne();
     const jour = tuile({ id: "menu-jour", nom: t("parcours.jour"), icone: "jour", principal: true, classe: "menu-tuile--grande", onClick: () => accueil.playDaily() });
-    jour.querySelector(".menu-tuile__texte")!.append(etatJour, etatTemps);
+    jour.querySelector(".menu-tuile__texte")!.append(etatJour, etatMecanique, etatTemps);
     majJour();
     const salon = tuile({ id: "menu-salon", nom: t("parcours.salon"), icone: "salon", onClick: () => accueil.playSalon() });
     salon.querySelector(".menu-tuile__texte")!.append(etatSalon(salon));
@@ -230,7 +235,7 @@ export function monterMenu(accueil: HomeHost, p: PlateauMenu): MenuUi {
     zone = null; // les tuiles changent de taille (langue, progression)
     const c = etatCampagne();
     const jour = tuile({ id: "menu-jour", nom: t("menu.jour"), icone: "jour", onClick: () => accueil.playDaily() });
-    jour.querySelector(".menu-tuile__texte")!.append(etatJour);
+    jour.querySelector(".menu-tuile__texte")!.append(etatJour, etatMecanique);
     majJour();
     const salon = tuile({ id: "menu-salon", nom: t("menu.salon"), icone: "salon", onClick: () => accueil.playSalon() });
     salon.querySelector(".menu-tuile__texte")!.append(etatSalon(salon));

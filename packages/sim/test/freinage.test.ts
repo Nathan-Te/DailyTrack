@@ -5,7 +5,12 @@ import {
   PREMIER_JOUR,
   parseDay,
   formatDay,
+  GENERATOR_GRAMMAIRE,
+  GENERATOR_PLAQUES,
+  TENTATIVES_24,
   GENERATOR_VERSION,
+  TENTATIVES_26,
+  auteurMaxMs,
   MAX_BRAKING_ADD,
   SIGNATURE_FIGURE,
   TRAP_SLACK,
@@ -30,6 +35,12 @@ import { JOUR_V16, jourAbsentDuRegistre } from "./helpers/versions";
 // Lot 34 — freinage possible après un boost. Règles du générateur v16 (à partir du 28/10/2026), chacune comptée ici et mesurée par
 // `npm run measure:generator` (section 3 : virages-pièges et contacts du pilote « humain correct », v15 contre v16 ; README du lot).
 
+/** Recompose la tentative `attempt` d'un jour comme `generateCircuit` : v26 ; au-delà de `TENTATIVES_26`, la v25 ; au-delà de `TENTATIVES_24` de celle-ci, la v23. */
+function recompose(day: number, attempt: number, theme: ReturnType<typeof themeByName> & object) {
+  if (attempt < TENTATIVES_26) return composeFigures(day, attempt, theme, 0);
+  const interne = attempt - TENTATIVES_26;
+  return interne < TENTATIVES_24 ? composeFigures(day, interne, theme, 0, GENERATOR_PLAQUES) : composeFigures(day, interne - TENTATIVES_24, theme, 0, GENERATOR_GRAMMAIRE);
+}
 const AFTER = Array.from({ length: 24 }, (_, i) => JOUR_V16 + 4 + i * 5);
 const circuits = new Map<number, DailyCircuit>();
 const circuit = (day: number) => {
@@ -41,7 +52,7 @@ const circuit = (day: number) => {
 describe("la version du générateur d'un jour (lot 34, registre du lot R11)", () => {
   it("un jour du registre garde sa version (v15 jusqu'au 27/10/2026), un jour absent et le Salon prennent la dernière, une version imposée change l'identifiant", () => {
     expect(GENERATOR_BEFORE_34).toBe(15);
-    expect(GENERATOR_VERSION).toBe(25); // lot TM1 (Track) : les plaques spéciales (glissante, rebond, fin d'effet verte) et leurs figures ; lot TC1 (Track) : les séquences techniques, les transitions courtes, le plafond des sauts longs, les nouveaux poids des rythmes ; lot 57b (Track) : les sauts et les transitions de la grammaire du lot 57 ; lot 58 (Track) : les familles de blocs nouveaux (effets, route bombée, 45°, tube de glace, mur roulable) ; lot V2 (Track) : rythmes, fiches de biomes, motif « boost → longue ligne droite → virage serré » plafonné ; lot V1 (plateforme) : le sac de thèmes (les circuits de la v19 ne changent que par leur thème) ; lot G1 : la v19 a les circuits de la v18 (identité des thèmes, lot 49), seules les médailles changent ; la v16 et la v17 ne restent dans le code que pour les jours que le registre leur donnerait
+    expect(GENERATOR_VERSION).toBe(26); // lot TM2 (Track) : les obstacles animés et la mécanique du jour ; lot TM1 (Track) : les plaques spéciales (glissante, rebond, fin d'effet verte) et leurs figures ; lot TC1 (Track) : les séquences techniques, les transitions courtes, le plafond des sauts longs, les nouveaux poids des rythmes ; lot 57b (Track) : les sauts et les transitions de la grammaire du lot 57 ; lot 58 (Track) : les familles de blocs nouveaux (effets, route bombée, 45°, tube de glace, mur roulable) ; lot V2 (Track) : rythmes, fiches de biomes, motif « boost → longue ligne droite → virage serré » plafonné ; lot V1 (plateforme) : le sac de thèmes (les circuits de la v19 ne changent que par leur thème) ; lot G1 : la v19 a les circuits de la v18 (identité des thèmes, lot 49), seules les médailles changent ; la v16 et la v17 ne restent dans le code que pour les jours que le registre leur donnerait
     expect(generatorVersionOf(PREMIER_JOUR)).toBe(15);
     expect(generatorVersionOf(parseDay("2026-10-26")!)).toBe(15);
     expect(dailyTrackId(parseDay("2026-10-26")!)).toBe("jour-2026-10-26-g15");
@@ -120,7 +131,8 @@ describe("générateur v16 : la règle tient sur les circuits du jour d'après l
         const owner = c.figures.find((f) => i >= f.from && i < f.to)?.name;
         expect(theme.name === "ville" || owner === SIGNATURE_FIGURE[theme.signature], `${c.date} ${c.theme} : ${owner}`).toBe(true);
       }
-      const braking = composeFigures(day, c.attempt, theme, 0)!.braking;
+      // Lot TM2 : une tentative au-delà de `TENTATIVES_26` est celle du repli, qui reprend la recherche de la v25 (numérotée depuis zéro, avec son propre repli sur la v23).
+      const braking = recompose(day, c.attempt, theme)!.braking;
       expect(braking.kept).toBeLessThanOrEqual(1);
     }
   }, 120_000);
@@ -168,7 +180,7 @@ describe("générateur v16 : la règle tient sur les circuits du jour d'après l
       const c = circuit(day);
       expect(c.fallback).toBe(false);
       expect(c.authorMs).toBeGreaterThanOrEqual(30_000);
-      expect(c.authorMs).toBeLessThanOrEqual(40_000);
+      expect(c.authorMs).toBeLessThanOrEqual(auteurMaxMs(day)); // 44 s un jour à mécanique (v26)
     }
   }, 120_000);
 });

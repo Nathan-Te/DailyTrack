@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { AUTHOR_MAX_MS, AUTHOR_MIN_MS, GENERATOR_VERSION, dailyCircuit, daysFromCivil, formatDay } from "../src/index";
+import { auteurMaxMs, AUTHOR_MIN_MS, GENERATOR_VERSION, dailyCircuit, daysFromCivil, formatDay } from "../src/index";
 
 // Lot V2 (Track) : la validité du générateur v21 sur 365 graines (un an de jours, loin devant : le registre ne les nommera pas avant longtemps, la version est imposée).
 // Le pilote de l'auteur finit chacun des 365 circuits (jamais le circuit de secours), dans la fenêtre de 30 à 40 s.
@@ -9,14 +9,14 @@ import { AUTHOR_MAX_MS, AUTHOR_MIN_MS, GENERATOR_VERSION, dailyCircuit, daysFrom
 const DEBUT = daysFromCivil(2029, 1, 1);
 
 describe("générateur v21 : 365 graines", () => {
-  it("le pilote de l'auteur finit 365 circuits sur 365, dans la fenêtre 30–40 s", { timeout: 900_000 }, () => {
+  it("le pilote de l'auteur finit 365 circuits sur 365, dans la fenêtre 30–40 s (44 s un jour à mécanique, v26)", { timeout: 900_000 }, () => {
     const secours: string[] = [];
     for (let i = 0; i < 365; i++) {
       const c = dailyCircuit(DEBUT + i, 0, null, GENERATOR_VERSION);
       if (c.fallback) secours.push(formatDay(c.day));
       else {
         expect(c.authorMs, c.date).toBeGreaterThanOrEqual(AUTHOR_MIN_MS);
-        expect(c.authorMs, c.date).toBeLessThanOrEqual(AUTHOR_MAX_MS);
+        expect(c.authorMs, c.date).toBeLessThanOrEqual(auteurMaxMs(c.day, GENERATOR_VERSION));
       }
     }
     expect(secours).toEqual([]);

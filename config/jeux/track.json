@@ -476,6 +476,11 @@
         "track-sim",
         "track-scene"
       ],
+      "obstacles.spec.ts": [
+        "track-sim",
+        "track-coeur",
+        "track-scene"
+      ],
       "cameras.spec.ts": [
         "track-camera",
         "track-hud"
@@ -720,6 +725,7 @@
     },
     "regression": [
       "accessibilite.spec.ts",
+      "obstacles.spec.ts",
       "admin.spec.ts",
       "air.spec.ts",
       "cameras.spec.ts",
