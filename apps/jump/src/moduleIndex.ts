@@ -58,6 +58,7 @@ export const MODULE_INDEX: readonly (readonly [id: string, variantes: number])[]
   ["envers-decouverte", 3],
   ["envers-fosses", 3],
   ["envers-pics", 3],
+  ["envers-radeau", 4],
   ["envers-scie", 4],
   ["envers-vent", 4],
   ["escalier-friable", 4],

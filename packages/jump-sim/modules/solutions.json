@@ -9068,6 +9068,142 @@
     }
    ]
   },
+  "envers-radeau": {
+   "variants": [
+    {
+     "grid": "5cb01861",
+     "arret": {
+      "code": "AQMWbW9kdWxlOmVudmVycy1yYWRlYXU6MADCBsYGIqYBmgc",
+      "ticks": 347,
+      "entryTick": 0,
+      "exitTick": 340,
+      "fastest": 340,
+      "gigue": [
+       1000,
+       1000,
+       1000
+      ],
+      "raccord": null,
+      "exigence": 1,
+      "press": 20
+     },
+     "elan": {
+      "code": "AQMWbW9kdWxlOmVudmVycy1yYWRlYXU6MASKBsYGIqYBggc",
+      "ticks": 337,
+      "entryTick": 17,
+      "exitTick": 330,
+      "fastest": 310,
+      "gigue": [
+       1000,
+       1000,
+       1000
+      ],
+      "raccord": 1000,
+      "exigence": 1,
+      "press": 20
+     }
+    },
+    {
+     "grid": "5d161ab6",
+     "arret": {
+      "code": "AQMWbW9kdWxlOmVudmVycy1yYWRlYXU6MQDCBoYBygQ-ogOmBVI",
+      "ticks": 346,
+      "entryTick": 0,
+      "exitTick": 339,
+      "fastest": 339,
+      "gigue": [
+       1000,
+       1000,
+       1000
+      ],
+      "raccord": null,
+      "exigence": 1,
+      "press": 7
+     },
+     "elan": {
+      "code": "AQMWbW9kdWxlOmVudmVycy1yYWRlYXU6MQTKBYYB4gRGogOmBUo",
+      "ticks": 334,
+      "entryTick": 17,
+      "exitTick": 327,
+      "fastest": 310,
+      "gigue": [
+       1000,
+       1000,
+       1000
+      ],
+      "raccord": 1000,
+      "exigence": 1,
+      "press": 8
+     }
+    },
+    {
+     "grid": "cbbd3773",
+     "arret": {
+      "code": "AQMWbW9kdWxlOmVudmVycy1yYWRlYXU6MgDCBoYBqgQ-ogPmBUo",
+      "ticks": 349,
+      "entryTick": 0,
+      "exitTick": 342,
+      "fastest": 342,
+      "gigue": [
+       1000,
+       1000,
+       1000
+      ],
+      "raccord": null,
+      "exigence": 1,
+      "press": 7
+     },
+     "elan": {
+      "code": "AQMWbW9kdWxlOmVudmVycy1yYWRlYXU6MgTKBYYB4gRmwgPmBFI",
+      "ticks": 335,
+      "entryTick": 17,
+      "exitTick": 328,
+      "fastest": 311,
+      "gigue": [
+       1000,
+       1000,
+       1000
+      ],
+      "raccord": 1000,
+      "exigence": 1,
+      "press": 12
+     }
+    },
+    {
+     "grid": "726e78d6",
+     "arret": {
+      "code": "AQMWbW9kdWxlOmVudmVycy1yYWRlYXU6MwDCBoYBggRGogOmBlI",
+      "ticks": 354,
+      "entryTick": 0,
+      "exitTick": 347,
+      "fastest": 347,
+      "gigue": [
+       1000,
+       1000,
+       1000
+      ],
+      "raccord": null,
+      "exigence": 1,
+      "press": 8
+     },
+     "elan": {
+      "code": "AQMWbW9kdWxlOmVudmVycy1yYWRlYXU6MwTKBYYBwgRGogOGBkI",
+      "ticks": 341,
+      "entryTick": 17,
+      "exitTick": 334,
+      "fastest": 317,
+      "gigue": [
+       1000,
+       1000,
+       1000
+      ],
+      "raccord": 1000,
+      "exigence": 1,
+      "press": 8
+     }
+    }
+   ]
+  },
   "envers-scie": {
    "variants": [
     {
