@@ -43,6 +43,11 @@ import {
   laserBox,
   laserOn,
   platformPos,
+  platformSolid,
+  fallOffset,
+  fallLastCounter,
+  liftLastCounter,
+  isEventPlatform,
   pressBox,
   sawCenter,
   stalactiteBox,
@@ -285,6 +290,12 @@ export interface AttemptState {
   stars?: number;
   /** Lot JC2, **seulement dans un niveau qui a des sables mouvants** (absent sinon) : les crans d'enfoncement (0 : dégagé ; à `SINK_TICKS`, enlisé). */
   sink?: number;
+  /**
+   * Lot JM1, **seulement dans un niveau qui a une plateforme qui tombe ou un ascenseur** (absent sinon : les empreintes des autres niveaux ne changent pas) : un compteur par plateforme
+   * (`Level.platforms`, 0 pour un rail ou un cercle). 0 : au repos (intacte / en bas) ; 1 : le pas où le personnage s'est posé dessus (elle n'a pas encore bougé) ; puis les pas écoulés depuis. Une chute
+   * s'arrête de compter à `fallLastCounter`, un ascenseur revient à 0 après `liftLastCounter`. **Remis à 0 à la reprise** (comme les blocs friables).
+   */
+  mobiles?: readonly number[];
 }
 
 /** État au départ (et après chaque mort, et après « recommencer ») : rien n'a bougé. */
@@ -313,7 +324,19 @@ export function initialAttempt(level: Level): AttemptState {
     ...(level.patrollers.length > 0 ? { enemies: level.patrollers.map(() => ENEMY_ALIVE) } : {}),
     ...(level.sand ? { sink: 0 } : {}),
     ...(level.stars.length > 0 ? { stars: 0 } : {}),
+    ...(hasEventPlatforms(level) ? { mobiles: level.platforms.map(() => 0) } : {}),
   };
+}
+
+const eventPlatformFlags = new WeakMap<object, boolean>();
+/** Lot JM1 : le niveau a-t-il une plateforme qui tombe ou un ascenseur ? (Mémorisé : la réponse sert à chaque pas.) */
+export function hasEventPlatforms(level: Pick<Level, "platforms">): boolean {
+  let v = eventPlatformFlags.get(level.platforms);
+  if (v === undefined) {
+    v = level.platforms.some(isEventPlatform);
+    eventPlatformFlags.set(level.platforms, v);
+  }
+  return v;
 }
 
 /**
@@ -478,14 +501,38 @@ export function sawCenters(level: Level, state: Readonly<AttemptState>): Point[]
 }
 
 /** Lot 20 : le coin haut-gauche de la plateforme `index` (unités) au chrono `time` d'un état de sections `sections` (la même lecture d'horloge que les scies). */
-export function platformAt(level: Level, sections: readonly number[], time: number, index: number): Point {
+export function platformAt(level: Level, sections: readonly number[], time: number, index: number, mobiles?: readonly number[]): Point {
   const p = level.platforms[index]!;
+  // Lot JM1 : une chute et un ascenseur se lisent sur leur compteur (`mobiles`), pas sur l'horloge ; une chute qui a lâché est descendue de `fallOffset`.
+  if (p.kind === "ascenseur") return platformPos(p, mobiles?.[index] ?? 0);
+  if (p.kind === "chute") {
+    const at = platformPos(p, 0);
+    return { x: at.x, y: at.y + fallOffset(p, mobiles?.[index] ?? 0) };
+  }
   return platformPos(p, sectionClock(level, sections, time, p.section));
 }
 
 /** Lot 20 : les coins haut-gauche de toutes les plateformes dans cet état (unités), dans l'ordre de `level.platforms` (rendu, tests, solveur). */
 export function platformPositions(level: Level, state: Readonly<AttemptState>): Point[] {
-  return level.platforms.map((_, i) => platformAt(level, state.sections, state.time, i));
+  return level.platforms.map((_, i) => platformAt(level, state.sections, state.time, i, state.mobiles));
+}
+
+/**
+ * Lot JM1 : les compteurs des plateformes qui tombent et des ascenseurs au pas suivant, **avant** qu'on se pose sur l'une d'elles : ceux qui comptent avancent (une chute reste à son dernier compteur, un
+ * ascenseur revient à 0 après le sien). Rend le même tableau si rien ne bouge.
+ */
+export function advanceMobiles(level: Pick<Level, "platforms">, mobiles: readonly number[]): readonly number[] {
+  let next = mobiles;
+  for (let i = 0; i < mobiles.length; i++) {
+    const c = mobiles[i]!;
+    if (c === 0) continue;
+    const p = level.platforms[i]!;
+    const n = p.kind === "ascenseur" ? (c < liftLastCounter(p) ? c + 1 : 0) : c < fallLastCounter(p) ? c + 1 : c;
+    if (n === c) continue;
+    if (next === mobiles) next = [...mobiles];
+    (next as number[])[i] = n;
+  }
+  return next;
 }
 
 /**
@@ -993,9 +1040,13 @@ export function stepAttempt(state: Readonly<AttemptState>, input: number, level:
 
   // ——— Lot 20 : plateformes mobiles — où elles étaient, où elles seront ; le personnage porté reçoit leur déplacement ———
   const hasPlatforms = level.platforms.length > 0;
-  const platBefore = hasPlatforms ? level.platforms.map((_, i) => platformAt(level, state.sections, state.time, i)) : null;
-  const platAfter = hasPlatforms ? level.platforms.map((_, i) => platformAt(level, state.sections, state.time + 1, i)) : null;
-  const ride = hasPlatforms ? (state.ride ?? -1) : -1;
+  // Lot JM1 : les compteurs des plateformes qui tombent et des ascenseurs au pas suivant (sans se poser) ; une plateforme qui a lâché ne porte plus.
+  const mobBefore = state.mobiles;
+  const mobAfter = mobBefore ? advanceMobiles(level, mobBefore) : undefined;
+  const platBefore = hasPlatforms ? level.platforms.map((_, i) => platformAt(level, state.sections, state.time, i, mobBefore)) : null;
+  const platAfter = hasPlatforms ? level.platforms.map((_, i) => platformAt(level, state.sections, state.time + 1, i, mobAfter)) : null;
+  let ride = hasPlatforms ? (state.ride ?? -1) : -1;
+  if (ride >= 0 && mobAfter && !platformSolid(level.platforms[ride]!, mobAfter[ride]!)) ride = -1;
   let from = state.player;
   let platformVx = 0;
   if (ride >= 0) {
@@ -1023,6 +1074,7 @@ export function stepAttempt(state: Readonly<AttemptState>, input: number, level:
     for (let i = 0; i < level.platforms.length; i++) {
       const at = platAfter![i]!;
       const reach = level.platforms[i]!.width * UNITS_PER_TILE;
+      if (mobAfter && !platformSolid(level.platforms[i]!, mobAfter[i]!)) continue;
       if (player.x >= at.x + reach || at.x >= player.x + PLAYER_WIDTH) continue;
       if (wasBottom > platBefore![i]!.y || nowBottom < at.y) continue;
       if (landedOn >= 0 && at.y >= top) continue;
@@ -1188,6 +1240,15 @@ export function stepAttempt(state: Readonly<AttemptState>, input: number, level:
   }
   // Lot 20 : la plateforme qui porte le personnage (gardée pendant le coyote après avoir quitté son bord).
   if (hasPlatforms) next.ride = landedOn >= 0 ? landedOn : player.ground !== 1 && ride >= 0 && player.air <= params.coyote ? ride : -1;
+  // Lot JM1 : les compteurs avancent ; se poser sur une plateforme qui tombe ou sur un ascenseur au repos la déclenche (compteur à 1 : elle n'a pas encore bougé).
+  if (mobAfter) {
+    next.mobiles = mobAfter;
+    if (landedOn >= 0 && mobAfter[landedOn] === 0 && isEventPlatform(level.platforms[landedOn]!)) {
+      const m = [...mobAfter];
+      m[landedOn] = 1;
+      next.mobiles = m;
+    }
+  }
   // ——— L'arrivée d'abord : elle l'emporte sur une mort au même pas ———
   if (reachesFinish(level, player)) return { ...next, status: ATTEMPT_FINISHED };
   const cause = deathAt(level, next);

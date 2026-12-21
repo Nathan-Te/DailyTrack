@@ -11,6 +11,7 @@ import { PLAYER_WIDTH } from "./player";
 //   2. **Jamais poussé** : la place que prend le personnage porté (la largeur de la plateforme plus ce qui dépasse de chaque bord, au-dessus d'elle) ne contient,
 //      sur tout le trajet, ni mur, ni pic, ni scie (une scie sur tout son cycle) : la plateforme ne le pousse jamais contre un mur ni vers un danger. Un trajet
 //      vertical n'a pas de côté à surveiller pour les murs (il ne pousse pas de côté) : seuls comptent les pleins au-dessus de lui.
+//   (Lot JM1 : les mêmes règles valent pour les plateformes en cercle, qui tombent et les ascenseurs : `platformPos(p, t)`, `t` de 0 à `cycle − 1`, balaie tout ce qu'elles occupent ; l'étendue d'un cercle est le carré de son rayon.)
 //   3. **Dans son morceau** : le trajet reste à au moins une colonne des bords de sa section (on n'y monte jamais depuis un palier avant d'être entré dans la
 //      section, l'horloge de la section y étant déjà celle du morceau), et deux trajets ne se recoupent pas.
 // Le point de passage sûr à toute phase (le palier d'un `S` ou d'un `C` n'est jamais traversé par une plateforme) est dans `respawnProblems` (`daily.ts`) et
@@ -23,6 +24,10 @@ export const PLATFORM_HEADROOM_ROWS = 2;
 
 /** Les positions extrêmes que prend une plateforme (coin haut-gauche, unités) : de `a` à `b`. */
 export function platformExtent(p: Platform): { x0: number; x1: number; y0: number; y1: number } {
+  // Lot JM1 : un cercle balaie le carré de son rayon autour de son centre (`a` est son point le plus à droite, `b` le plus à gauche).
+  if (p.kind === "cercle") {
+    return { x0: Math.min(p.a.col, p.b.col) * T, x1: Math.max(p.a.col, p.b.col) * T, y0: (p.a.row - p.radius!) * T, y1: (p.a.row + p.radius!) * T };
+  }
   return {
     x0: Math.min(p.a.col, p.b.col) * T,
     x1: Math.max(p.a.col, p.b.col) * T,

@@ -33,7 +33,9 @@ import {
   ENEMY_STOMPED,
   enemyAt,
   groundTile,
+  isEventPlatform,
   isResume,
+  platformAt,
   mushroomHit,
   mushroomPad,
   sectionClock,
@@ -133,6 +135,12 @@ export type GameEvent =
   | (Base & { kind: "scorpionDard"; index: number; vol: number })
   /** Lot JC2 : le personnage commence à s'enfoncer / s'arrache des sables mouvants en sautant ; il entre dans un tourbillon. */
   | (Base & { kind: "sableDebut" })
+  /** Lot JM1 : une plateforme qui tombe se met à trembler (on vient de s'y poser) / lâche. `index` : dans `Level.platforms`. Position : le milieu de son dessus. */
+  | (Base & { kind: "chuteSecoue"; index: number })
+  | (Base & { kind: "chuteLache"; index: number })
+  /** Lot JM1 : un ascenseur part (on vient de monter dessus) / arrive en haut de son trajet. `index` : dans `Level.platforms`. Position : le milieu de son dessus. */
+  | (Base & { kind: "ascenseurPart"; index: number })
+  | (Base & { kind: "ascenseurArrive"; index: number })
   | (Base & { kind: "sableSort" })
   | (Base & { kind: "tourbillonEntre" })
   /** Lot 26 : un pont s'allume (ou se rallume) : le personnage vient de se poser sur son interrupteur. `index` : dans `Level.bridges`. Position : le haut de l'interrupteur. */
@@ -219,6 +227,10 @@ export const EVENT_KINDS: readonly GameEventKind[] = [
   "ventDebut",
   "ventFin",
   "rafale",
+  "chuteSecoue",
+  "chuteLache",
+  "ascenseurPart",
+  "ascenseurArrive",
 ];
 
 /** Distance au sol entre deux bruits de pas (tuiles) : à pleine course (11 tuiles/s), un peu plus de 7 pas par seconde. */
@@ -268,6 +280,30 @@ function stalactiteEvents(level: Level, prev: Readonly<AttemptState>, cur: Reado
     const s = level.stalactites[i]!;
     if (was === 0 && now > 0) out.push({ tick, source, kind: "stalactiteTremble", index: i, x: s.col + 0.5, y: s.row + 1 });
     else if (was > 0 && now === -1) out.push({ tick, source, kind: "stalactiteCasse", index: i, x: s.col + 0.5, y: Math.max(stalactiteFloorRow(level, s), s.row + 2) });
+  }
+  return out;
+}
+
+/**
+ * Lot JM1 : les plateformes à état (qui tombent, ascenseurs) qui changent d'étape entre deux états successifs (vide pour un niveau sans elles) : le compteur (`AttemptState.mobiles`) passe de 0 à 1 (on
+ * vient de monter : `chuteSecoue`, `ascenseurPart`), une chute dépasse son délai (`chuteLache`), un ascenseur finit son trajet (`ascenseurArrive` : `go + 1`, le pas où il est en haut).
+ */
+function mobileEvents(level: Level, prev: Readonly<AttemptState>, cur: Readonly<AttemptState>, tick: number, source: EventSource): GameEvent[] {
+  const out: GameEvent[] = [];
+  if (!cur.mobiles) return out;
+  for (let i = 0; i < level.platforms.length; i++) {
+    const p = level.platforms[i]!;
+    if (!isEventPlatform(p)) continue;
+    const before = prev.mobiles?.[i] ?? 0;
+    const now = cur.mobiles[i] ?? 0;
+    if (before === now) continue;
+    const at = platformAt(level, cur.sections, cur.time, i, cur.mobiles);
+    const pos = { tick, source, x: at.x / T + p.width / 2, y: at.y / T };
+    if (p.kind === "chute") {
+      if (before === 0 && now === 1) out.push({ ...pos, kind: "chuteSecoue", index: i });
+      else if (before <= p.delay! && now > p.delay!) out.push({ ...pos, kind: "chuteLache", index: i });
+    } else if (before === 0 && now === 1) out.push({ ...pos, kind: "ascenseurPart", index: i });
+    else if (before === p.go! && now === p.go! + 1) out.push({ ...pos, kind: "ascenseurArrive", index: i });
   }
   return out;
 }
@@ -392,6 +428,8 @@ export function eventsBetween(
   }
   out.push(...stalactiteEvents(level, prev, cur, tick, source));
   out.push(...bridgeEvents(level, prev, cur, tick, source));
+  // Lot JM1 : plateformes qui tombent et ascenseurs (rien pour un niveau sans eux).
+  if (cur.mobiles) out.push(...mobileEvents(level, prev, cur, tick, source));
   // Lot JCG9 : une étoile de campagne ramassée à ce pas (rien pour un niveau sans étoile).
   if (level.stars.length > 0) out.push(...starEvents(level, prev, cur, tick, source));
   // Lot JC1 : canons (amorce, tir) et patrouilleurs écrasés (rien pour un niveau sans eux).

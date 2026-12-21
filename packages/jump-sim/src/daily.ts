@@ -1,7 +1,7 @@
 import { Rng, daysFromCivil, formatDay, mixSeed } from "@cdj/core";
 import { ATTEMPT_DEAD, ATTEMPT_FINISHED, ATTEMPT_RUNNING, checkpointAttempt, circleHitsBox, initialAttempt, sawReach, stepAttempt, type AttemptState, type Box } from "./attempt";
-import { ALT_KEPT_VERSION, BRIDGE_VERSION, CANNON_VERSION, CHECKPOINT_ZONE_VERSION, DESERT_VERSION, PALIER_HEADROOM_ROWS, JUMP_GENERATOR_VERSION, JUMP_SIM_VERSION, LASER_VERSION, JUMP_MIN_HOLD, MIN_HOLD_VERSION, MUSHROOM_VERSION, PLATFORM_VERSION, PRESS_VERSION, RESTART_VERSION, SECTION_CLOCK_VERSION, SINGLE_CLOCK_VERSION, STALACTITE_VERSION, TICK_RATE, UNITS_PER_TILE } from "./constants";
-import { ALT_KEPT_GENERATOR, CANNON_GENERATOR, CHECKPOINT_ZONE_GENERATOR, LAME_GENERATOR, MIN_HOLD_GENERATOR, THEME_BAG_GENERATOR, MEDAILLES_ASSOUPLIES_VERSION, MEDAL_PERCENT, MEDAL_PERCENT_G1, MUSHROOM_GENERATOR, PLATFORM_GENERATOR, PREMIER_JOUR_JUMP, PRESS_GENERATOR, SECTION_CLOCK_GENERATOR, SINGLE_CLOCK_GENERATOR, SLOW_BRONZE_MARGIN, STALACTITE_GENERATOR, LASER_GENERATOR, BRIDGE_GENERATOR, RESTART_GENERATOR, dailyLevelId, jumpMedalFor, jumpMedalsFor, levelNumber, medalsWithSlow, generatorOfSim, type JumpMedal, type JumpMedals } from "./jours";
+import { ALT_KEPT_VERSION, BRIDGE_VERSION, CANNON_VERSION, CHECKPOINT_ZONE_VERSION, DESERT_VERSION, MOBILE_VERSION, PALIER_HEADROOM_ROWS, JUMP_GENERATOR_VERSION, JUMP_SIM_VERSION, LASER_VERSION, JUMP_MIN_HOLD, MIN_HOLD_VERSION, MUSHROOM_VERSION, PLATFORM_VERSION, PRESS_VERSION, RESTART_VERSION, SECTION_CLOCK_VERSION, SINGLE_CLOCK_VERSION, STALACTITE_VERSION, TICK_RATE, UNITS_PER_TILE } from "./constants";
+import { ALT_KEPT_GENERATOR, CANNON_GENERATOR, CHECKPOINT_ZONE_GENERATOR, LAME_GENERATOR, MIN_HOLD_GENERATOR, THEME_BAG_GENERATOR, MEDAILLES_ASSOUPLIES_VERSION, MEDAL_PERCENT, MEDAL_PERCENT_G1, MUSHROOM_GENERATOR, MOBILE_GENERATOR, PLATFORM_GENERATOR, PREMIER_JOUR_JUMP, PRESS_GENERATOR, SECTION_CLOCK_GENERATOR, SINGLE_CLOCK_GENERATOR, SLOW_BRONZE_MARGIN, STALACTITE_GENERATOR, LASER_GENERATOR, BRIDGE_GENERATOR, RESTART_GENERATOR, dailyLevelId, jumpMedalFor, jumpMedalsFor, levelNumber, medalsWithSlow, generatorOfSim, type JumpMedal, type JumpMedals } from "./jours";
 import { idiv } from "./idiv";
 import { PRESS_HEIGHT_TILES, TILE_EMPTY, TILE_SOLID, cannonLane, cycleMod, enemyBox, laserBarBox, laserBox, mushroomPad, parseLevel, platformPos, pressBox, sawCenter, sectionPeriod, withSingleClock, type Level } from "./level";
 import { FROZEN_BASE_IDS } from "./figes";
@@ -30,7 +30,7 @@ import { decodeReplay, encodeReplay, fromRuns, replayAttempt, toRuns, type JumpR
 import { SLOW_MAX_EXTRA, SLOW_MIN_EXIGENCE, SLOW_REACH_ROWS, SLOW_ZONE_WIDTH, carveSlowRoute, slowCostMin, slowGalleryRow, slowHeadroom, slowLedges, slowScript, type SlowRoute } from "./voies";
 
 // Lot 21 : le numéro et l'identifiant d'un niveau, ses médailles et les numéros de générateur de référence sont dans `jours.ts` ; réexportés ici.
-export { ALT_KEPT_GENERATOR, CANNON_GENERATOR, CHECKPOINT_ZONE_GENERATOR, LAME_GENERATOR, MIN_HOLD_GENERATOR, THEME_BAG_GENERATOR, MEDAILLES_ASSOUPLIES_VERSION, MEDAL_PERCENT, MEDAL_PERCENT_G1, MUSHROOM_GENERATOR, PLATFORM_GENERATOR, PREMIER_JOUR_JUMP, PRESS_GENERATOR, SECTION_CLOCK_GENERATOR, SINGLE_CLOCK_GENERATOR, SLOW_BRONZE_MARGIN, STALACTITE_GENERATOR, LASER_GENERATOR, BRIDGE_GENERATOR, RESTART_GENERATOR, dailyLevelId, generatorOfSim, jumpMedalFor, jumpMedalsFor, levelNumber, medalsWithSlow, type JumpMedal, type JumpMedals };
+export { ALT_KEPT_GENERATOR, CANNON_GENERATOR, MOBILE_GENERATOR, CHECKPOINT_ZONE_GENERATOR, LAME_GENERATOR, MIN_HOLD_GENERATOR, THEME_BAG_GENERATOR, MEDAILLES_ASSOUPLIES_VERSION, MEDAL_PERCENT, MEDAL_PERCENT_G1, MUSHROOM_GENERATOR, PLATFORM_GENERATOR, PREMIER_JOUR_JUMP, PRESS_GENERATOR, SECTION_CLOCK_GENERATOR, SINGLE_CLOCK_GENERATOR, SLOW_BRONZE_MARGIN, STALACTITE_GENERATOR, LASER_GENERATOR, BRIDGE_GENERATOR, RESTART_GENERATOR, dailyLevelId, generatorOfSim, jumpMedalFor, jumpMedalsFor, levelNumber, medalsWithSlow, type JumpMedal, type JumpMedals };
 
 // Le niveau du jour (lot 5) : `dailyLevel(jour)` assemble des morceaux du catalogue (lot 4) qui **portent leur solution**, puis **rejoue** la
 // suite de ces solutions sur le niveau assemblé. Si elle arrive au bout sans mourir, le niveau est valide et ce rejeu donne le temps de
@@ -195,6 +195,8 @@ const DAILY_SALT = 0x6a6f7572;
 const DAILY_SALT_G26 = 0x6a6f759a;
 /** Lot JC2 (g28) : le sel des niveaux de la version 16, choisi par mesure (le sac à six thèmes change la suite des jours ; 365 dates : 0 secours, aucun retour de morceau avant 4 jours). */
 const DAILY_SALT_G28 = 0x6a6f759b;
+/** Lot JM1 : le sel des jours g29 (niveaux en version 18), choisi à la mesure parmi sept candidats (0x6a6f759c à 0x6a6f75a2) : le premier qui tienne à la fois le test de variété (365 dates, aucun secours, aucun morceau de base avant 4 jours) et celui des voies lentes (14 dates, note 2 au plus) ; les autres échouent à l'un des deux. */
+const DAILY_SALT_G29 = 0x6a6f75a1;
 
 /**
  * **Course à vide** (lot 6) : le temps passé au sol **sans appui de saut** quand le centre du personnage est au-dessus d'un palier de
@@ -507,12 +509,18 @@ const isHard = (c: Pick<Choice, "id" | "variant" | "exigence">, simVersion: numb
 
 /** Lot 27 : cette variante existe-t-elle pour cette version de la simulation ? (g21 : ni rafale ; avant : pas les variantes à vent continu ajoutées.) */
 const knownTo = (c: Pick<Choice, "id" | "variant">, simVersion: number): boolean =>
-  (simVersion >= DESERT_VERSION || !desertModuleIds().has(c.id)) && (simVersion >= RESTART_VERSION ? !gustyVariants()[c.id]?.includes(c.variant) : !V11_ONLY_VARIANTS[c.id]?.includes(c.variant));
+  (simVersion >= DESERT_VERSION || !desertModuleIds().has(c.id)) && (simVersion >= MOBILE_VERSION || !mobileModuleIds().has(c.id)) && (simVersion >= RESTART_VERSION ? !gustyVariants()[c.id]?.includes(c.variant) : !V11_ONLY_VARIANTS[c.id]?.includes(c.variant));
 
 /** Lot JC2 : les morceaux du Désert (`theme: desert`) : réservés aux niveaux en version 16 ; les catalogues des versions d'avant ne les connaissent pas (golden au bit près). */
 let desertIds: ReadonlySet<string> | null = null;
 export function desertModuleIds(): ReadonlySet<string> {
   return (desertIds ??= new Set(MODULES.filter((def) => def.theme === "desert").map((def) => def.id)));
+}
+
+/** Lot JM1 : les morceaux à plateforme en cercle, qui tombe ou ascenseur (étiquette `mobile`) : réservés aux niveaux en version 18 ; les catalogues des versions d'avant ne les connaissent pas (golden au bit près). */
+let mobileIds: ReadonlySet<string> | null = null;
+export function mobileModuleIds(): ReadonlySet<string> {
+  return (mobileIds ??= new Set(MODULES.filter((def) => def.tags.includes("mobile")).map((def) => def.id)));
 }
 
 let catalogAll: Choice[][] | null = null;
@@ -529,6 +537,7 @@ let catalogV12: Choice[][] | null = null;
 let catalogV13: Choice[][] | null = null;
 let catalogV14: Choice[][] | null = null;
 let catalogV16: Choice[][] | null = null;
+let catalogV18: Choice[][] | null = null;
 let catalogAllLegacy: Choice[][] | null = null;
 
 /**
@@ -603,6 +612,11 @@ function choices(simVersion = SECTION_CLOCK_VERSION): Choice[][] {
       // Lot 31 (g25) : en plus, jamais une scie mobile qui ne laisse pas 2 tuiles libres entre la lame et la paroi d'une cheminée (`bladeTooTight`).
       // Lot JC1 (g27) : en plus, les morceaux à canons et à patrouilleurs ; les catalogues des versions 13 et 14 (g24 à g26) ne les connaissent pas.
       const kept = (list: Choice[]) => usable(list).filter((c) => !refused.altB[c.id]?.includes(c.variant) && !bladeTooTight()[c.id]?.includes(c.variant));
+      if (simVersion >= MOBILE_VERSION) {
+        // Lot JM1 (g29) : en plus, les morceaux à plateformes mobiles nouvelles (`mobile`) ; le catalogue de la version 16 ne les connaît pas (`knownTo`).
+        catalogV18 ??= everything().map(kept).filter((list) => list.length > 0);
+        return catalogV18;
+      }
       if (simVersion >= DESERT_VERSION) {
         catalogV16 ??= everything().map(kept).filter((list) => list.length > 0);
         return catalogV16;
@@ -888,6 +902,27 @@ export function hasCannonDay(day: number): boolean {
 /** Un morceau (ou une variante) porte-t-il un canon ou un patrouilleur ? */
 export const isCannonPiece = (tags: readonly ModuleTag[]): boolean => tags.includes("canon") || tags.includes("ennemi");
 
+// ——— Les jours à plateformes mobiles (lot JM1, niveaux en version 18) ———
+// Les morceaux à plateforme en cercle, qui tombe ou ascenseur (étiquette `mobile`) ne sont d'aucun thème (chacun a son habillage par thème côté jeu) : leur part est réglée comme celle
+// des canons, par un tirage de la date seule. Un jour « à plateformes mobiles » en pose un ou deux ; un jour sans, aucun. Sur les niveaux d'avant la version 18 rien de tout cela n'existe.
+
+/** Au plus ce nombre de morceaux à plateforme mobile sur un jour. */
+export const MOBILE_MAX_PIECES = 2;
+/** À partir de ce tirage, un jour à plateformes mobiles se compose sans (la contrainte n'aboutissait pas) : la décision ne dépend que de l'indice du tirage. */
+export const MOBILE_RELAX_AT = 300;
+/** Part des jours « à plateformes mobiles » (‰) : mesurée au lot JM1 (README). */
+export const MOBILE_DAY_PERMILLE = 600;
+/** Le sel du tirage des jours à plateformes mobiles (`0x6d6f6269` : « mobi »). */
+const MOBILE_SALT = 0x6d6f6269;
+
+/** Ce jour a-t-il des morceaux à plateformes mobiles ? Pur, tiré de la date seule (un thème forcé garde le même tirage). */
+export function hasMobileDay(day: number): boolean {
+  return new Rng(mixSeed(day, MOBILE_SALT)).int(1000) < MOBILE_DAY_PERMILLE;
+}
+
+/** Un morceau (ou une variante) porte-t-il une plateforme en cercle, qui tombe ou un ascenseur ? */
+export const isMobilePiece = (tags: readonly ModuleTag[]): boolean => tags.includes("mobile");
+
 /** Compose une suite de morceaux (sans l'assembler). Rend la raison de l'échec si elle n'aboutit pas. */
 function compose(day: number, rng: Rng, theme: JumpThemeName, simVersion: number, excluded: ReadonlySet<string> | null, index = 0): Slot[] | string {
   // Lot 11 : les variantes réservées à un autre thème sortent du catalogue ; pour un thème sans mécanique, ce qui reste est exactement le
@@ -900,12 +935,16 @@ function compose(day: number, rng: Rng, theme: JumpThemeName, simVersion: number
   const cannons = simVersion >= CANNON_VERSION;
   // Un jour à canons dont la composition n'aboutit pas après `CANNON_RELAX_AT` tirages devient un jour sans canon (plutôt que le niveau de secours) : la décision ne dépend que de l'indice du tirage.
   const wantCannon = cannons && hasCannonDay(day) && index < CANNON_RELAX_AT;
+  // Lot JM1 (v18) : les jours à plateformes mobiles — un jour sans n'en pose aucune ; un jour à plateformes mobiles en pose une ou deux.
+  const mobiles = simVersion >= MOBILE_VERSION;
+  const wantMobile = mobiles && hasMobileDay(day) && index < MOBILE_RELAX_AT;
   const pool = choices(simVersion)
     .map((list) => list.filter((c) => c.theme === null || c.theme === theme))
     // Lot 19 (v4) : les morceaux de base des jours voisins sont écartés (`varietyExcluded`) ; la référence v3 garde le repos par groupes.
     .filter((list) => list.length > 0 && (excluded ? !excluded.has(list[0]!.id) : !isRestedModule(list[0]!.id, day)))
     .filter((list) => !balance || wantElement || !isElementPiece(list[0]!.tags, theme))
-    .filter((list) => !cannons || wantCannon || !isCannonPiece(list[0]!.tags));
+    .filter((list) => !cannons || wantCannon || !isCannonPiece(list[0]!.tags))
+    .filter((list) => !mobiles || wantMobile || !isMobilePiece(list[0]!.tags));
   const picks: Slot[] = [];
   const used = new Set<string>();
   const families = new Set<string>();
@@ -949,6 +988,8 @@ function compose(day: number, rng: Rng, theme: JumpThemeName, simVersion: number
     const forceElement = balance && wantElement && elements < 1 && p >= FORCE_MECH_AT;
     const cannonCount = cannons ? picks.filter((q) => isCannonPiece(q.choice.tags)).length : 0;
     const forceCannon = wantCannon && cannonCount < 1 && p >= FORCE_MECH_AT;
+    const mobileCount = mobiles ? picks.filter((q) => isMobilePiece(q.choice.tags)).length : 0;
+    const forceMobile = wantMobile && mobileCount < 1 && p >= FORCE_MECH_AT;
     const mechOk = (picked: readonly Slot[], total: number) => {
       const mine = picked.filter((q) => q.choice.mechanic !== null);
       const t = mine.reduce((n, q) => n + ticksOf(q), 0);
@@ -971,18 +1012,19 @@ function compose(day: number, rng: Rng, theme: JumpThemeName, simVersion: number
       if (long ? longs >= MAX_LONG : forceLong && !forceRest) continue;
       if (balance && elements >= ELEMENT_MAX_PIECES && isElementPiece(tags, theme)) continue;
       if (cannons && cannonCount >= CANNON_MAX_PIECES && isCannonPiece(tags)) continue;
+      if (mobiles && mobileCount >= MOBILE_MAX_PIECES && isMobilePiece(tags)) continue;
       if (precisionRun && tags.includes("precision")) continue;
       if (tags.includes("respiration") && !needRest) continue;
       if (forceRest && !tags.includes("respiration")) continue;
-      if ((forceMural || forceScie || forceMech || forceOrigin || forceElement || forceCannon) && !((forceCannon && isCannonPiece(tags)) || (forceMural && tags.includes("mural")) || (forceScie && tags.includes("scie")) || (forceMech && list.some((c) => c.mechanic !== null)) || (forceOrigin && list.some((c) => isOriginPiece(c, theme))) || (forceElement && isElementPiece(tags, theme)))) continue;
+      if ((forceMural || forceScie || forceMech || forceOrigin || forceElement || forceCannon || forceMobile) && !((forceMobile && isMobilePiece(tags)) || (forceCannon && isCannonPiece(tags)) || (forceMural && tags.includes("mural")) || (forceScie && tags.includes("scie")) || (forceMech && list.some((c) => c.mechanic !== null)) || (forceOrigin && list.some((c) => isOriginPiece(c, theme))) || (forceElement && isElementPiece(tags, theme)))) continue;
       // Variantes qui tiennent : hauteur, durée, respiration au milieu, pointe d'exigence imposée.
       const ok = list.filter((c) => {
         const pick = { choice: c, entry };
         const ticks = ticksOf(pick) + (first ? 0 : JOINT_TICKS);
         if (has(c, "respiration") && !restWindow(c, ticks)) return false;
         if (forcePeak && c.exigence < EXIGENCE_PEAK) return false;
-        if (forceMech && !forceOrigin && !forceElement && c.mechanic === null && !(forceCannon && isCannonPiece(c.tags)) && !((forceMural && tags.includes("mural")) || (forceScie && tags.includes("scie")))) return false;
-        if (forceOrigin && !forceElement && !isOriginPiece(c, theme) && !(forceCannon && isCannonPiece(c.tags)) && !((forceMural && tags.includes("mural")) || (forceScie && tags.includes("scie")))) return false;
+        if (forceMech && !forceOrigin && !forceElement && c.mechanic === null && !(forceMobile && isMobilePiece(c.tags)) && !(forceCannon && isCannonPiece(c.tags)) && !((forceMural && tags.includes("mural")) || (forceScie && tags.includes("scie")))) return false;
+        if (forceOrigin && !forceElement && !isOriginPiece(c, theme) && !(forceMobile && isMobilePiece(c.tags)) && !(forceCannon && isCannonPiece(c.tags)) && !((forceMural && tags.includes("mural")) || (forceScie && tags.includes("scie")))) return false;
         const end = est + ticks;
         // Lot 11 : la mécanique ne dépasse pas sa part (ni ne s'installe seule : 40 % du temps au plus).
         if (c.mechanic !== null && (mechTicks + ticks) * 1000 > SIGNATURE_SHARE_MAX * ESTIMATE_MAX_TICKS) return false;
@@ -1003,6 +1045,11 @@ function compose(day: number, rng: Rng, theme: JumpThemeName, simVersion: number
           if (cannons) {
             const cs = [...picks, pick].filter((q) => isCannonPiece(q.choice.tags)).length;
             if (cs > CANNON_MAX_PIECES || (wantCannon && cs < 1)) return false;
+          }
+          // Lot JM1 : un jour à plateformes mobiles en pose au moins une, et jamais plus de `MOBILE_MAX_PIECES`.
+          if (mobiles) {
+            const ms = [...picks, pick].filter((q) => isMobilePiece(q.choice.tags)).length;
+            if (ms > MOBILE_MAX_PIECES || (wantMobile && ms < 1)) return false;
           }
         }
         return stack([...picks, pick]).height <= maxDailyHeight(simVersion);
@@ -1029,7 +1076,7 @@ function compose(day: number, rng: Rng, theme: JumpThemeName, simVersion: number
       cands.push({ pick: { choice, entry }, weight });
     }
     if (cands.length === 0) {
-      const forced = [forceRest && "respiration", forceLong && !forceRest && "long", forceMural && "mural", forceScie && "scie", forcePeak && "pointe", forceOrigin && "origine", forceElement && "élément", forceCannon && "canon"].filter(Boolean);
+      const forced = [forceRest && "respiration", forceLong && !forceRest && "long", forceMural && "mural", forceScie && "scie", forcePeak && "pointe", forceOrigin && "origine", forceElement && "élément", forceCannon && "canon", forceMobile && "plateforme mobile"].filter(Boolean);
       return `impasse au morceau ${picks.length + 1}${forced.length ? ` (imposés : ${forced.join(", ")})` : ""}`;
     }
     let total = 0;
@@ -1868,7 +1915,7 @@ function proveOnce(picks: readonly { id: string; variant: number }[], id: string
     const v3Time = result.time;
     let ascii: string;
     try {
-      ascii = withSingleClock(asm.ascii, phasesFromEntries(asm.level, result.final.sections), simVersion >= DESERT_VERSION ? DESERT_VERSION : simVersion >= CANNON_VERSION ? CANNON_VERSION : simVersion >= CHECKPOINT_ZONE_VERSION ? CHECKPOINT_ZONE_VERSION : simVersion >= MIN_HOLD_VERSION ? MIN_HOLD_VERSION : simVersion >= ALT_KEPT_VERSION ? ALT_KEPT_VERSION : simVersion >= RESTART_VERSION ? RESTART_VERSION : simVersion >= BRIDGE_VERSION ? BRIDGE_VERSION : simVersion >= LASER_VERSION ? LASER_VERSION : simVersion >= STALACTITE_VERSION ? STALACTITE_VERSION : simVersion >= MUSHROOM_VERSION ? MUSHROOM_VERSION : simVersion >= PRESS_VERSION ? PRESS_VERSION : simVersion >= PLATFORM_VERSION ? PLATFORM_VERSION : SINGLE_CLOCK_VERSION);
+      ascii = withSingleClock(asm.ascii, phasesFromEntries(asm.level, result.final.sections), simVersion >= MOBILE_VERSION ? MOBILE_VERSION : simVersion >= DESERT_VERSION ? DESERT_VERSION : simVersion >= CANNON_VERSION ? CANNON_VERSION : simVersion >= CHECKPOINT_ZONE_VERSION ? CHECKPOINT_ZONE_VERSION : simVersion >= MIN_HOLD_VERSION ? MIN_HOLD_VERSION : simVersion >= ALT_KEPT_VERSION ? ALT_KEPT_VERSION : simVersion >= RESTART_VERSION ? RESTART_VERSION : simVersion >= BRIDGE_VERSION ? BRIDGE_VERSION : simVersion >= LASER_VERSION ? LASER_VERSION : simVersion >= STALACTITE_VERSION ? STALACTITE_VERSION : simVersion >= MUSHROOM_VERSION ? MUSHROOM_VERSION : simVersion >= PRESS_VERSION ? PRESS_VERSION : simVersion >= PLATFORM_VERSION ? PLATFORM_VERSION : SINGLE_CLOCK_VERSION);
       asm = { ...asm, ascii, level: parseLevel(ascii) };
     } catch (e) {
       return `horloge unique : ${(e as Error).message}`;
@@ -2299,7 +2346,7 @@ function calculerNiveau(day: number, forced: JumpThemeName | null, simVersion: n
   const hit = cache.get(key);
   if (hit) return hit;
   const id = dailyLevelId(day, theme, simVersion);
-  const seed = mixSeed(day, simVersion >= DESERT_VERSION ? DAILY_SALT_G28 : simVersion >= CHECKPOINT_ZONE_VERSION ? DAILY_SALT_G26 : DAILY_SALT);
+  const seed = mixSeed(day, simVersion >= MOBILE_VERSION ? DAILY_SALT_G29 : simVersion >= DESERT_VERSION ? DAILY_SALT_G28 : simVersion >= CHECKPOINT_ZONE_VERSION ? DAILY_SALT_G26 : DAILY_SALT);
   const attempts: DailyAttempt[] = [];
   let best: { built: Built; index: number; score: number } | null = null;
   /** Prouve un tirage composé, l'inscrit dans `attempts` et rend son résultat s'il est valide. */

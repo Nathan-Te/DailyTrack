@@ -1,6 +1,6 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { SLOW_MIN_EXIGENCE, TICK_RATE, decodeReplay, fromRuns, parseLevel, sectionPeriod, withSingleClock, type BuiltModule } from "../src/index";
+import { MOBILE_VERSION, SINGLE_CLOCK_VERSION, SLOW_MIN_EXIGENCE, TICK_RATE, decodeReplay, fromRuns, parseLevel, sectionPeriod, withSingleClock, type BuiltModule } from "../src/index";
 import { modulesDir, packageDir } from "./files";
 
 // Lot 15 — la **validation toutes phases** des morceaux (fichiers et règles communes à `phases:modules` et aux tests). Dans un niveau à une
@@ -84,7 +84,8 @@ export function modulePeriod(m: BuiltModule): number {
 
 /** Le morceau seul passé à l'horloge unique (version 4), sa section à la phase `phase` au chrono 0. */
 export function singleClockModule(m: BuiltModule, phase: number): BuiltModule {
-  const ascii = withSingleClock(m.ascii, [phase]);
+  // Lot JM1 : un morceau à plateforme en cercle, qui tombe ou ascenseur n'existe qu'à partir de la version 18.
+  const ascii = withSingleClock(m.ascii, [phase], /^plateforme \S+ \d+ (cercle|chute|ascenseur) /m.test(m.ascii) ? MOBILE_VERSION : SINGLE_CLOCK_VERSION);
   return { ...m, ascii, level: parseLevel(ascii) };
 }
 

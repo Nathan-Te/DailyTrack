@@ -3,6 +3,7 @@ import { parseDay } from "@cdj/core";
 import {
   BASCULES_GENERATEUR,
   CANNON_VERSION,
+  DESERT_VERSION,
   CHECKPOINT_ZONE_VERSION,
   GenerateurDuJourError,
   JUMP_GENERATOR_VERSION,
@@ -26,16 +27,20 @@ describe("calendrier des bascules du générateur", () => {
     expect(BASCULES_GENERATEUR.at(-1)!.generateur).toBe(JUMP_GENERATOR_VERSION);
   });
 
-  it("le générateur courant (g28, lot JC2) n'est en vigueur qu'à partir de sa bascule ; avant, c'est g27 depuis la sienne, puis g26 (jours figés par « Mettre en production »)", () => {
-    const g28 = BASCULES_GENERATEUR.at(-1)!;
-    const g27 = BASCULES_GENERATEUR.at(-2)!;
-    expect(g28.generateur).toBe(JUMP_GENERATOR_VERSION);
-    expect(g27.generateur).toBe(JUMP_GENERATOR_VERSION - 1);
+  it("le générateur courant (g29, lot JM1) n'est en vigueur qu'à partir de sa bascule ; avant, c'est g28 depuis la sienne, g27 depuis la sienne, puis g26 (jours figés par « Mettre en production »)", () => {
+    const g29 = BASCULES_GENERATEUR.at(-1)!;
+    const g28 = BASCULES_GENERATEUR.at(-2)!;
+    const g27 = BASCULES_GENERATEUR.at(-3)!;
+    expect(g29.generateur).toBe(JUMP_GENERATOR_VERSION);
+    expect(g28.generateur).toBe(JUMP_GENERATOR_VERSION - 1);
+    expect(g27.generateur).toBe(JUMP_GENERATOR_VERSION - 2);
     const depuis27 = parseDay(g27.depuis)!;
     const depuis28 = parseDay(g28.depuis)!;
-    for (let d = PREMIER_JOUR_JUMP; d < depuis27; d++) expect(generateurDuJour(d)).toBe(JUMP_GENERATOR_VERSION - 2);
-    for (let d = depuis27; d < depuis28; d++) expect(generateurDuJour(d)).toBe(JUMP_GENERATOR_VERSION - 1);
-    for (let d = depuis28; d < depuis28 + 90; d++) expect(generateurDuJour(d)).toBe(JUMP_GENERATOR_VERSION);
+    const depuis29 = parseDay(g29.depuis)!;
+    for (let d = PREMIER_JOUR_JUMP; d < depuis27; d++) expect(generateurDuJour(d)).toBe(JUMP_GENERATOR_VERSION - 3);
+    for (let d = depuis27; d < depuis28; d++) expect(generateurDuJour(d)).toBe(JUMP_GENERATOR_VERSION - 2);
+    for (let d = depuis28; d < depuis29; d++) expect(generateurDuJour(d)).toBe(JUMP_GENERATOR_VERSION - 1);
+    for (let d = depuis29; d < depuis29 + 90; d++) expect(generateurDuJour(d)).toBe(JUMP_GENERATOR_VERSION);
   });
 
   it("`calendrierDuCodePartout` (tests et outils) rend le générateur du code à tous les jours, et seulement pour eux", () => {
@@ -102,7 +107,7 @@ describe("un jour ne se génère pas avec un générateur plus récent que celui
   });
 
   it("lot JC1 : la version 14 (g26) se rend encore pour les jours de g26 après la bascule vers g27, et refuse ceux de g27 ; la version 15 refuse ceux de g26", () => {
-    const g27 = parseDay(BASCULES_GENERATEUR.at(-2)!.depuis)!;
+    const g27 = parseDay(BASCULES_GENERATEUR.at(-3)!.depuis)!;
     expect(() => dailyLevel(g27 - 1, null, CHECKPOINT_ZONE_VERSION)).not.toThrow();
     expect(() => dailyLevel(g27, null, CHECKPOINT_ZONE_VERSION)).toThrow(GenerateurDuJourError);
     expect(() => dailyLevel(g27 - 1, null, CANNON_VERSION)).toThrow(GenerateurDuJourError);
@@ -110,11 +115,19 @@ describe("un jour ne se génère pas avec un générateur plus récent que celui
   });
 
   it("lot JC2 : la version 15 (g27) se rend encore pour les jours de g27 après la bascule vers g28, et refuse ceux de g28 ; la version 16 refuse ceux de g27", () => {
-    const g28 = parseDay(BASCULES_GENERATEUR.at(-1)!.depuis)!;
+    const g28 = parseDay(BASCULES_GENERATEUR.at(-2)!.depuis)!;
     expect(() => dailyLevel(g28 - 1, null, CANNON_VERSION)).not.toThrow();
     expect(() => dailyLevel(g28, null, CANNON_VERSION)).toThrow(GenerateurDuJourError);
-    expect(() => dailyLevel(g28 - 1)).toThrow(GenerateurDuJourError);
-    expect(() => dailyLevel(g28)).not.toThrow();
+    expect(() => dailyLevel(g28 - 1, null, DESERT_VERSION)).toThrow(GenerateurDuJourError);
+    expect(() => dailyLevel(g28, null, DESERT_VERSION)).not.toThrow();
+  });
+
+  it("lot JM1 : la version 16 (g28) se rend encore pour les jours de g28 après la bascule vers g29, et refuse ceux de g29 ; la version 18 refuse ceux de g28", () => {
+    const g29 = parseDay(BASCULES_GENERATEUR.at(-1)!.depuis)!;
+    expect(() => dailyLevel(g29 - 1, null, DESERT_VERSION)).not.toThrow();
+    expect(() => dailyLevel(g29, null, DESERT_VERSION)).toThrow(GenerateurDuJourError);
+    expect(() => dailyLevel(g29 - 1)).toThrow(GenerateurDuJourError);
+    expect(() => dailyLevel(g29)).not.toThrow();
   });
 
   it("les références des versions d'avant (simVersion < 14) sont des rendus à part : le calendrier ne les concerne pas", () => {

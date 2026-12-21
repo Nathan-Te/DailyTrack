@@ -1,7 +1,7 @@
 import { formatDay, parseDay } from "@cdj/core";
-import { ALT_KEPT_VERSION, CANNON_VERSION, DESERT_VERSION, CHECKPOINT_ZONE_VERSION, MIN_HOLD_VERSION, BRIDGE_VERSION, JUMP_GENERATOR_VERSION, JUMP_SIM_VERSION, LASER_VERSION, MUSHROOM_VERSION, PLATFORM_VERSION, PRESS_VERSION, RESTART_VERSION, SECTION_CLOCK_VERSION, SINGLE_CLOCK_VERSION, STALACTITE_VERSION } from "./constants";
+import { ALT_KEPT_VERSION, CANNON_VERSION, DESERT_VERSION, MOBILE_VERSION, CHECKPOINT_ZONE_VERSION, MIN_HOLD_VERSION, BRIDGE_VERSION, JUMP_GENERATOR_VERSION, JUMP_SIM_VERSION, LASER_VERSION, MUSHROOM_VERSION, PLATFORM_VERSION, PRESS_VERSION, RESTART_VERSION, SECTION_CLOCK_VERSION, SINGLE_CLOCK_VERSION, STALACTITE_VERSION } from "./constants";
 import type { DailyExigence, DailyLevel, DailyPiece } from "./daily";
-import { ALT_KEPT_GENERATOR, CANNON_GENERATOR, DESERT_GENERATOR, CHECKPOINT_ZONE_GENERATOR, MIN_HOLD_GENERATOR, BRIDGE_GENERATOR, LASER_GENERATOR, RESTART_GENERATOR, MUSHROOM_GENERATOR, PLATFORM_GENERATOR, PRESS_GENERATOR, SECTION_CLOCK_GENERATOR, STALACTITE_GENERATOR, levelNumber, type JumpMedals } from "./jours";
+import { ALT_KEPT_GENERATOR, CANNON_GENERATOR, DESERT_GENERATOR, MOBILE_GENERATOR, CHECKPOINT_ZONE_GENERATOR, MIN_HOLD_GENERATOR, BRIDGE_GENERATOR, LASER_GENERATOR, RESTART_GENERATOR, MUSHROOM_GENERATOR, PLATFORM_GENERATOR, PRESS_GENERATOR, SECTION_CLOCK_GENERATOR, STALACTITE_GENERATOR, levelNumber, type JumpMedals } from "./jours";
 import { parseLevel } from "./level";
 import type { Palier } from "./modules";
 import { textHash } from "./texthash";
@@ -203,6 +203,8 @@ function thaw(raw: unknown, day: number, proofRequired: boolean): PublicDailyLev
   if ((f.simVersion >= CANNON_VERSION) !== (f.generatorVersion >= CANNON_GENERATOR)) return "versions incohérentes";
   // Lot JC2 : la version 16 (le Désert) est celle du générateur g28 et des suivants ; la version 15 celle de g27 seulement.
   if ((f.simVersion >= DESERT_VERSION) !== (f.generatorVersion >= DESERT_GENERATOR)) return "versions incohérentes";
+  // Lot JM1 : la version 18 (plateformes mobiles) est celle du générateur g29 et des suivants ; la version 16 celle de g28 seulement.
+  if ((f.simVersion >= MOBILE_VERSION) !== (f.generatorVersion >= MOBILE_GENERATOR)) return "versions incohérentes";
   const id = `jour-${date}-g${f.generatorVersion}`;
   if (f.id !== id) return "autre identifiant";
   if (!isStrings(f.grille) || !isStrings(f.annexe) || typeof f.hash !== "string" || !isInt(f.auteur)) return "fichier incomplet";

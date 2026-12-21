@@ -49,6 +49,7 @@ export const TAG_LABELS: Record<ModuleTag, string> = {
   alterne: "alterné",
   vent: "vent",
   plateforme: "plateforme mobile",
+  mobile: "plateforme cercle, chute ou ascenseur",
   presse: "presse",
   laser: "laser",
   pont: "pont",
@@ -235,9 +236,31 @@ export const BAC_DESERT: readonly { id: string; variant: number }[] = [
   { id: "desert-puits", variant: 1 },
 ];
 
+/**
+ * Lot JM1 : les quatorze morceaux à plateformes en cercle, qui tombent ou qui montent, **du plus simple au plus retors** (exigences mesurées de 1 à 5) : manèges, dalles, ascenseurs, puis leurs
+ * mélanges avec les canons, les patrouilleurs et le vent. Même règle que `BAC_CANONS` : l'exigence ne baisse jamais, et ce sont exactement les morceaux étiquetés `mobile` du catalogue (un test le vérifie).
+ */
+export const BAC_PLATEFORMES: readonly { id: string; variant: number }[] = [
+  { id: "manege", variant: 0 },
+  // Le canon tire vers le bas dans le vide du manège : il va jusqu'au bas de la grille (24 tuiles au plus) ; placé tôt, il ne voit pas le niveau grandir sous lui.
+  { id: "manege-canon", variant: 2 },
+  { id: "dalle-radeau", variant: 0 },
+  { id: "monte-nacelle", variant: 0 },
+  { id: "tour-ascenseurs", variant: 0 },
+  { id: "dalles-escalier", variant: 0 },
+  { id: "chute-vent", variant: 2 },
+  { id: "manege-radeau", variant: 2 },
+  { id: "lift-patrouilleur", variant: 0 },
+  { id: "manege-montant", variant: 0 },
+  { id: "monte-et-dalles", variant: 1 },
+  { id: "dalles", variant: 1 },
+  { id: "manege-double", variant: 2 },
+  { id: "lift-travers", variant: 2 },
+];
+
 /** Les bacs d'essai connus, par nom (`?bac=`). */
-export type BacName = "canons" | "desert";
-export const BACS: Readonly<Record<BacName, readonly { id: string; variant: number }[]>> = { canons: BAC_CANONS, desert: BAC_DESERT };
+export type BacName = "canons" | "desert" | "plateformes";
+export const BACS: Readonly<Record<BacName, readonly { id: string; variant: number }[]>> = { canons: BAC_CANONS, desert: BAC_DESERT, plateformes: BAC_PLATEFORMES };
 
 /** Un bac assemblé : son niveau (points de passage entre les morceaux), son identifiant (clé de la mémoire) et ses morceaux (colonnes, exigence). */
 export interface BuiltBac {

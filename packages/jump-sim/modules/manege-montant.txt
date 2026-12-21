@@ -1,0 +1,26 @@
+id: manege-montant
+intention: Gagner une corniche plus haute sur une plateforme qui tourne à contre-sens : monter avec elle, puis sauter sur la corniche au sommet du tour.
+etiquettes: plateforme mobile
+famille: manege-montant
+format: 3
+paliers: 10 7
+variante: cycle=480
+variante: cycle=360
+variante: cycle=600
+grille:
+......................
+......................
+......................
+......................
+......................
+......................
+......................
+................######
+................######
+................######
+#####...........######
+#####...........######
+#####...........######
+#####...........######
+
+plateforme manege 3 cercle {cycle} 10,7 2 anti

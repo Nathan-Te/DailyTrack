@@ -230,7 +230,7 @@ S....#....
   it("recopie le pas et la source ; la liste des noms est complète", () => {
     const { events } = play(FLAT, [[R | J, 2]]);
     expect(events[0]).toMatchObject({ kind: "saut", tick: 0, source: "jeu" });
-    expect(EVENT_KINDS).toHaveLength(42); // lot JCG9 : `etoile` ; lot JC1 : `canonAmorce`, `canonTir`, `ennemiEcrase` ; lot 26 : `pontAllume` ; lot 24 : `stalactiteTremble`, `stalactiteCasse` ; lot 23 : `champignon` ; lot 8b : `derapage` ; lot 11 : `tapisDebut`, `tapisFin`, `glaceDebut`, `glaceFin`, `glaceFrein` ; lot 12 : `blocVacille`, `blocApparait`, `blocDisparait`, `bascule`, `metronome` ; lot 13 : `ventDebut`, `ventFin`, `rafale`
+    expect(EVENT_KINDS).toHaveLength(46); // lot JM1 : `chuteSecoue`, `chuteLache`, `ascenseurPart`, `ascenseurArrive` ; lot JCG9 : `etoile` ; lot JC1 : `canonAmorce`, `canonTir`, `ennemiEcrase` ; lot 26 : `pontAllume` ; lot 24 : `stalactiteTremble`, `stalactiteCasse` ; lot 23 : `champignon` ; lot 8b : `derapage` ; lot 11 : `tapisDebut`, `tapisFin`, `glaceDebut`, `glaceFin`, `glaceFrein` ; lot 12 : `blocVacille`, `blocApparait`, `blocDisparait`, `bascule`, `metronome` ; lot 13 : `ventDebut`, `ventFin`, `rafale`
   });
 });
 

@@ -29,8 +29,10 @@ interface Bilan {
   z15: number;
   z2: number;
   zmax: number;
+  /** Retouche JM1 (2) : les élargissements qui commencent (l'image passe de moins de 1,1 à plus de 1,2) : le « pompage » que le joueur ressent. */
+  debuts: number;
 }
-const vide = (): Bilan => ({ niveaux: 0, avec: DELAIS.map(() => 0), sauts: DELAIS.map(() => 0), pas: 0, z12: 0, z15: 0, z2: 0, zmax: 0 });
+const vide = (): Bilan => ({ niveaux: 0, avec: DELAIS.map(() => 0), sauts: DELAIS.map(() => 0), pas: 0, z12: 0, z15: 0, z2: 0, zmax: 0, debuts: 0 });
 const note = (b: Bilan, level: Parameters<typeof sautsAveugles>[0], c: Course): void => {
   b.niveaux++;
   DELAIS.forEach((d, i) => {
@@ -38,8 +40,11 @@ const note = (b: Bilan, level: Parameters<typeof sautsAveugles>[0], c: Course): 
     if (n) b.avec[i]!++;
     b.sauts[i]! += n;
   });
+  let large = false;
   for (const cam of c.cameras) {
     b.pas++;
+    if (!large && cam.zoom > 1.2) (large = true), b.debuts++;
+    else if (large && cam.zoom < 1.1) large = false;
     if (cam.zoom > 1.2) b.z12++;
     if (cam.zoom > 1.5) b.z15++;
     if (cam.zoom > 2) b.z2++;
@@ -70,5 +75,5 @@ if (themes.length > 1) {
 
 function print(m: ModeCamera, b: Bilan): void {
   const sauts = DELAIS.map((d, i) => `${d / 120} s : ${b.sauts[i]} (${b.avec[i]} niveaux, ${pc(b.avec[i]!, b.niveaux)})`).join(" · ");
-  console.log(`  ${m === "ancienne" ? "avant " : "après"} sauts à l'aveugle après ${sauts} — image élargie > 1,2 : ${pc(b.z12, b.pas)}, > 1,5 : ${pc(b.z15, b.pas)}, > 2 : ${pc(b.z2, b.pas)}, max ${b.zmax.toFixed(2)}`);
+  console.log(`  ${m === "ancienne" ? "avant " : "après"} sauts à l'aveugle après ${sauts} — image élargie > 1,2 : ${pc(b.z12, b.pas)}, > 1,5 : ${pc(b.z15, b.pas)}, > 2 : ${pc(b.z2, b.pas)}, max ${b.zmax.toFixed(2)} — élargissements : ${(b.debuts / Math.max(1, b.pas / 7200)).toFixed(1)} par minute de jeu`);
 }

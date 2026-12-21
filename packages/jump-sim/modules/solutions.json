@@ -4572,6 +4572,109 @@
     }
    ]
   },
+  "chute-vent": {
+   "variants": [
+    {
+     "grid": "1ea1517a",
+     "arret": {
+      "code": "AQMTbW9kdWxlOmNodXRlLXZlbnQ6MADCA0aCBEaiBDbKA076Bw",
+      "ticks": 403,
+      "entryTick": 0,
+      "exitTick": 396,
+      "fastest": 395,
+      "gigue": [
+       1000,
+       1000,
+       990
+      ],
+      "raccord": null,
+      "exigence": 1,
+      "press": 6
+     },
+     "elan": {
+      "code": "AQMTbW9kdWxlOmNodXRlLXZlbnQ6MASKATTyAjbqAjaCAza6BT6yBw",
+      "ticks": 392,
+      "entryTick": 17,
+      "exitTick": 385,
+      "fastest": 368,
+      "gigue": [
+       650,
+       660,
+       660
+      ],
+      "raccord": 1000,
+      "exigence": 4,
+      "press": 6
+     }
+    },
+    {
+     "grid": "442e7950",
+     "arret": {
+      "code": "AQMTbW9kdWxlOmNodXRlLXZlbnQ6MQDKAd4D2gI2mgU22gM-sgg",
+      "ticks": 422,
+      "entryTick": 0,
+      "exitTick": 415,
+      "fastest": 415,
+      "gigue": [
+       1000,
+       1000,
+       985
+      ],
+      "raccord": null,
+      "exigence": 1,
+      "press": 6
+     },
+     "elan": {
+      "code": "AQMTbW9kdWxlOmNodXRlLXZlbnQ6MQSKATT6AjbiAjbqBDaSBDaaCA",
+      "ticks": 412,
+      "entryTick": 17,
+      "exitTick": 405,
+      "fastest": 388,
+      "gigue": [
+       910,
+       845,
+       825
+      ],
+      "raccord": 1000,
+      "exigence": 3,
+      "press": 6
+     }
+    },
+    {
+     "grid": "c9960515",
+     "arret": {
+      "code": "AQMTbW9kdWxlOmNodXRlLXZlbnQ6MgCaATayAzb6AjaiBTbCBDbSCA",
+      "ticks": 444,
+      "entryTick": 0,
+      "exitTick": 437,
+      "fastest": 437,
+      "gigue": [
+       995,
+       950,
+       925
+      ],
+      "raccord": null,
+      "exigence": 2,
+      "press": 6
+     },
+     "elan": {
+      "code": "AQMTbW9kdWxlOmNodXRlLXZlbnQ6MgSKAVDyAUaaBUaqA0aCBEaSCQ",
+      "ticks": 435,
+      "entryTick": 17,
+      "exitTick": 428,
+      "fastest": 409,
+      "gigue": [
+       990,
+       990,
+       945
+      ],
+      "raccord": 1000,
+      "exigence": 2,
+      "press": 8
+     }
+    }
+   ]
+  },
   "corniches": {
    "variants": [
     {
@@ -4803,6 +4906,315 @@
       "raccord": 1000,
       "exigence": 1,
       "press": 18
+     }
+    }
+   ]
+  },
+  "dalle-radeau": {
+   "variants": [
+    {
+     "grid": "d3f301fe",
+     "arret": {
+      "code": "AQMVbW9kdWxlOmRhbGxlLXJhZGVhdTowAPIBNsIENtIFNsoE",
+      "ticks": 283,
+      "entryTick": 0,
+      "exitTick": 276,
+      "fastest": 276,
+      "gigue": [
+       1000,
+       1000,
+       970
+      ],
+      "raccord": null,
+      "exigence": 1,
+      "press": 6
+     },
+     "elan": {
+      "code": "AQMVbW9kdWxlOmRhbGxlLXJhZGVhdTowBIoBRsoENqoFRuIE",
+      "ticks": 273,
+      "entryTick": 17,
+      "exitTick": 266,
+      "fastest": 248,
+      "gigue": [
+       1000,
+       1000,
+       1000
+      ],
+      "raccord": 1000,
+      "exigence": 1,
+      "press": 6
+     }
+    },
+    {
+     "grid": "366fb406",
+     "arret": {
+      "code": "AQMVbW9kdWxlOmRhbGxlLXJhZGVhdToxAPIBNvIEbuoENpoF",
+      "ticks": 293,
+      "entryTick": 0,
+      "exitTick": 286,
+      "fastest": 286,
+      "gigue": [
+       1000,
+       980,
+       925
+      ],
+      "raccord": null,
+      "exigence": 2,
+      "press": 6
+     },
+     "elan": {
+      "code": "AQMVbW9kdWxlOmRhbGxlLXJhZGVhdToxBIoBRuoETpIFRvoE",
+      "ticks": 280,
+      "entryTick": 17,
+      "exitTick": 273,
+      "fastest": 256,
+      "gigue": [
+       625,
+       660,
+       625
+      ],
+      "raccord": 1000,
+      "exigence": 4,
+      "press": 8
+     }
+    },
+    {
+     "grid": "b0362853",
+     "arret": {
+      "code": "AQMVbW9kdWxlOmRhbGxlLXJhZGVhdToyAPIBNsIENqIFNvoE",
+      "ticks": 283,
+      "entryTick": 0,
+      "exitTick": 276,
+      "fastest": 276,
+      "gigue": [
+       1000,
+       1000,
+       1000
+      ],
+      "raccord": null,
+      "exigence": 1,
+      "press": 6
+     },
+     "elan": {
+      "code": "AQMVbW9kdWxlOmRhbGxlLXJhZGVhdToyBIoBNsIENqIFNooF",
+      "ticks": 272,
+      "entryTick": 17,
+      "exitTick": 265,
+      "fastest": 248,
+      "gigue": [
+       1000,
+       1000,
+       1000
+      ],
+      "raccord": 1000,
+      "exigence": 1,
+      "press": 6
+     }
+    }
+   ]
+  },
+  "dalles-escalier": {
+   "variants": [
+    {
+     "grid": "7fcc1832",
+     "arret": {
+      "code": "AQMYbW9kdWxlOmRhbGxlcy1lc2NhbGllcjowALIB9gQargHiAq4EGtYFUg",
+      "ticks": 340,
+      "entryTick": 0,
+      "exitTick": 333,
+      "fastest": 333,
+      "gigue": [
+       985,
+       970,
+       940
+      ],
+      "raccord": null,
+      "exigence": 2,
+      "press": 21
+     },
+     "elan": {
+      "code": "AQMYbW9kdWxlOmRhbGxlcy1lc2NhbGllcjowBIoB9gQajgHSAq4EGuYFSg",
+      "ticks": 330,
+      "entryTick": 17,
+      "exitTick": 323,
+      "fastest": 306,
+      "gigue": [
+       975,
+       950,
+       890
+      ],
+      "raccord": 1000,
+      "exigence": 2,
+      "press": 17
+     }
+    },
+    {
+     "grid": "520406a2",
+     "arret": {
+      "code": "AQMYbW9kdWxlOmRhbGxlcy1lc2NhbGllcjoxAMIB9gQalgHiAq4EItYFUg",
+      "ticks": 340,
+      "entryTick": 0,
+      "exitTick": 333,
+      "fastest": 333,
+      "gigue": [
+       995,
+       985,
+       945
+      ],
+      "raccord": null,
+      "exigence": 2,
+      "press": 18
+     },
+     "elan": {
+      "code": "AQMYbW9kdWxlOmRhbGxlcy1lc2NhbGllcjoxBIoB9gQangH6ApYEOqYFSg",
+      "ticks": 330,
+      "entryTick": 17,
+      "exitTick": 323,
+      "fastest": 306,
+      "gigue": [
+       1000,
+       1000,
+       1000
+      ],
+      "raccord": 1000,
+      "exigence": 1,
+      "press": 19
+     }
+    },
+    {
+     "grid": "11c2bffd",
+     "arret": {
+      "code": "AQMYbW9kdWxlOmRhbGxlcy1lc2NhbGllcjoyAMoBxgQitgHiArYEGtYFUg",
+      "ticks": 340,
+      "entryTick": 0,
+      "exitTick": 333,
+      "fastest": 333,
+      "gigue": [
+       995,
+       985,
+       960
+      ],
+      "raccord": null,
+      "exigence": 1,
+      "press": 22
+     },
+     "elan": {
+      "code": "AQMYbW9kdWxlOmRhbGxlcy1lc2NhbGllcjoyBIoB7gQijgHSAq4EKtYFSg",
+      "ticks": 330,
+      "entryTick": 17,
+      "exitTick": 323,
+      "fastest": 306,
+      "gigue": [
+       1000,
+       985,
+       920
+      ],
+      "raccord": 1000,
+      "exigence": 2,
+      "press": 17
+     }
+    }
+   ]
+  },
+  "dalles": {
+   "variants": [
+    {
+     "grid": "38e5f6ca",
+     "arret": {
+      "code": "AQMPbW9kdWxlOmRhbGxlczowAIIFfsIDPvICRoII",
+      "ticks": 340,
+      "entryTick": 0,
+      "exitTick": 333,
+      "fastest": 333,
+      "gigue": [
+       915,
+       880,
+       790
+      ],
+      "raccord": null,
+      "exigence": 3,
+      "press": 7
+     },
+     "elan": {
+      "code": "AQMPbW9kdWxlOmRhbGxlczowBOoDvgGyAzbKA0bKBw",
+      "ticks": 330,
+      "entryTick": 17,
+      "exitTick": 323,
+      "fastest": 306,
+      "gigue": [
+       1000,
+       1000,
+       985
+      ],
+      "raccord": 1000,
+      "exigence": 1,
+      "press": 6
+     }
+    },
+    {
+     "grid": "c5a11321",
+     "arret": {
+      "code": "AQMPbW9kdWxlOmRhbGxlczoxAMIExgGyAzaaAzb6Bw",
+      "ticks": 340,
+      "entryTick": 0,
+      "exitTick": 333,
+      "fastest": 333,
+      "gigue": [
+       1000,
+       1000,
+       995
+      ],
+      "raccord": null,
+      "exigence": 1,
+      "press": 6
+     },
+     "elan": {
+      "code": "AQMPbW9kdWxlOmRhbGxlczoxBJIBZpIDNpoDNoIDNqoI",
+      "ticks": 330,
+      "entryTick": 17,
+      "exitTick": 323,
+      "fastest": 306,
+      "gigue": [
+       785,
+       760,
+       700
+      ],
+      "raccord": 1000,
+      "exigence": 4,
+      "press": 6
+     }
+    },
+    {
+     "grid": "d0194fc3",
+     "arret": {
+      "code": "AQMPbW9kdWxlOmRhbGxlczoyAIoFfpoDPvICRqII",
+      "ticks": 340,
+      "entryTick": 0,
+      "exitTick": 333,
+      "fastest": 333,
+      "gigue": [
+       915,
+       835,
+       730
+      ],
+      "raccord": null,
+      "exigence": 3,
+      "press": 7
+     },
+     "elan": {
+      "code": "AQMPbW9kdWxlOmRhbGxlczoyBLoD3gGyAz7aAz7KBw",
+      "ticks": 330,
+      "entryTick": 17,
+      "exitTick": 323,
+      "fastest": 306,
+      "gigue": [
+       1000,
+       1000,
+       1000
+      ],
+      "raccord": 1000,
+      "exigence": 1,
+      "press": 7
      }
     }
    ]
@@ -12166,6 +12578,217 @@
     }
    ]
   },
+  "lift-patrouilleur": {
+   "variants": [
+    {
+     "grid": "3107356f",
+     "arret": {
+      "code": "AQMabW9kdWxlOmxpZnQtcGF0cm91aWxsZXVyOjAAUtYBwgNGRF0OLBl1CpgB9gMiZtIDNpIF",
+      "ticks": 386,
+      "entryTick": 0,
+      "exitTick": 379,
+      "fastest": 379,
+      "rapide": 366,
+      "gigue": [
+       985,
+       920,
+       845
+      ],
+      "raccord": null,
+      "exigence": 3,
+      "press": 6
+     },
+     "elan": {
+      "code": "AQMabW9kdWxlOmxpZnQtcGF0cm91aWxsZXVyOjAEigHGBSLGAhiGBSK2AZIH",
+      "ticks": 372,
+      "entryTick": 17,
+      "exitTick": 365,
+      "fastest": 348,
+      "gigue": [
+       1000,
+       1000,
+       995
+      ],
+      "raccord": 1000,
+      "exigence": 1,
+      "press": 22
+     }
+    },
+    {
+     "grid": "b6ad8682",
+     "arret": {
+      "code": "AQMabW9kdWxlOmxpZnQtcGF0cm91aWxsZXVyOjEAwgGeAZoE_gIqngQqtgP6BQ",
+      "ticks": 383,
+      "entryTick": 0,
+      "exitTick": 376,
+      "fastest": 376,
+      "gigue": [
+       1000,
+       1000,
+       1000
+      ],
+      "raccord": null,
+      "exigence": 1,
+      "press": 19
+     },
+     "elan": {
+      "code": "AQMabW9kdWxlOmxpZnQtcGF0cm91aWxsZXVyOjEEigHGBSLGAhi2BRqmAfoG",
+      "ticks": 372,
+      "entryTick": 17,
+      "exitTick": 365,
+      "fastest": 348,
+      "gigue": [
+       1000,
+       1000,
+       1000
+      ],
+      "raccord": 1000,
+      "exigence": 1,
+      "press": 20
+     }
+    },
+    {
+     "grid": "778647a6",
+     "arret": {
+      "code": "AQMabW9kdWxlOmxpZnQtcGF0cm91aWxsZXVyOjIAqgG2AZoE_gIytgMqNvICNroG",
+      "ticks": 383,
+      "entryTick": 0,
+      "exitTick": 376,
+      "fastest": 376,
+      "rapide": 354,
+      "gigue": [
+       1000,
+       985,
+       980
+      ],
+      "raccord": null,
+      "exigence": 1,
+      "press": 6
+     },
+     "elan": {
+      "code": "AQMabW9kdWxlOmxpZnQtcGF0cm91aWxsZXVyOjIEigHGBSLGAij-AxpGsgM-mgU",
+      "ticks": 372,
+      "entryTick": 17,
+      "exitTick": 365,
+      "fastest": 348,
+      "gigue": [
+       1000,
+       1000,
+       960
+      ],
+      "raccord": 1000,
+      "exigence": 1,
+      "press": 7
+     }
+    }
+   ]
+  },
+  "lift-travers": {
+   "variants": [
+    {
+     "grid": "4cd5e040",
+     "arret": {
+      "code": "AQMVbW9kdWxlOmxpZnQtdHJhdmVyczowAMIGiAESQBJAIRIRGmgaWSLIARoZMgkKKRJxGgkiOLoBjgEdNsIF",
+      "ticks": 395,
+      "entryTick": 0,
+      "exitTick": 389,
+      "fastest": 389,
+      "rapide": 352,
+      "gigue": [
+       1000,
+       985,
+       855
+      ],
+      "raccord": null,
+      "exigence": 2,
+      "press": 26
+     },
+     "elan": {
+      "code": "AQMVbW9kdWxlOmxpZnQtdHJhdmVyczowBIIGmAEiCCqgBbkB6gKeAaoF",
+      "ticks": 381,
+      "entryTick": 17,
+      "exitTick": 374,
+      "fastest": 355,
+      "gigue": [
+       1000,
+       970,
+       820
+      ],
+      "raccord": 1000,
+      "exigence": 3,
+      "press": 19
+     }
+    },
+    {
+     "grid": "addaea50",
+     "arret": {
+      "code": "AQMVbW9kdWxlOmxpZnQtdHJhdmVyczoxAJIBECYVGlYoYv4C_AEWRHhiQRJBInGiAvYB2gQ",
+      "ticks": 348,
+      "entryTick": 0,
+      "exitTick": 341,
+      "fastest": 341,
+      "rapide": 313,
+      "gigue": [
+       980,
+       795,
+       665
+      ],
+      "raccord": null,
+      "exigence": 4,
+      "press": 6
+     },
+     "elan": {
+      "code": "AQMVbW9kdWxlOmxpZnQtdHJhdmVyczoxBIoGkAFZUAkiWUIJSAnaAc4B4gU",
+      "ticks": 315,
+      "entryTick": 17,
+      "exitTick": 308,
+      "fastest": 291,
+      "rapide": 279,
+      "gigue": [
+       1000,
+       965,
+       840
+      ],
+      "raccord": 1000,
+      "exigence": 3,
+      "press": 25
+     }
+    },
+    {
+     "grid": "9c979323",
+     "arret": {
+      "code": "AQMVbW9kdWxlOmxpZnQtdHJhdmVyczoyAIIHoAKBAfoBxgHSBQ",
+      "ticks": 309,
+      "entryTick": 0,
+      "exitTick": 302,
+      "fastest": 302,
+      "gigue": [
+       1000,
+       770,
+       540
+      ],
+      "raccord": null,
+      "exigence": 5,
+      "press": 24
+     },
+     "elan": {
+      "code": "AQMVbW9kdWxlOmxpZnQtdHJhdmVyczoyBIIGsAKZAUII-gG2AcIF",
+      "ticks": 303,
+      "entryTick": 17,
+      "exitTick": 296,
+      "fastest": 280,
+      "gigue": [
+       1000,
+       995,
+       975
+      ],
+      "raccord": 1000,
+      "exigence": 1,
+      "press": 22
+     }
+    }
+   ]
+  },
   "lucarne": {
    "variants": [
     {
@@ -12331,6 +12954,523 @@
       "raccord": 1000,
       "exigence": 0,
       "press": 10
+     }
+    }
+   ]
+  },
+  "manege-canon": {
+   "variants": [
+    {
+     "grid": "c702cda9",
+     "arret": {
+      "code": "AQMVbW9kdWxlOm1hbmVnZS1jYW5vbjowAKoFPpIDNtoI",
+      "ticks": 287,
+      "entryTick": 0,
+      "exitTick": 280,
+      "fastest": 280,
+      "gigue": [
+       1000,
+       1000,
+       950
+      ],
+      "raccord": null,
+      "exigence": 1,
+      "press": 6
+     },
+     "elan": {
+      "code": "AQMVbW9kdWxlOm1hbmVnZS1jYW5vbjowBMoERoIDRtoI",
+      "ticks": 276,
+      "entryTick": 17,
+      "exitTick": 269,
+      "fastest": 252,
+      "gigue": [
+       990,
+       915,
+       890
+      ],
+      "raccord": 1000,
+      "exigence": 2,
+      "press": 8
+     }
+    },
+    {
+     "grid": "ad595b2a",
+     "arret": {
+      "code": "AQMVbW9kdWxlOm1hbmVnZS1jYW5vbjoxAKIFNvICNooJ",
+      "ticks": 287,
+      "entryTick": 0,
+      "exitTick": 281,
+      "fastest": 280,
+      "gigue": [
+       1000,
+       975,
+       940
+      ],
+      "raccord": null,
+      "exigence": 2,
+      "press": 6
+     },
+     "elan": {
+      "code": "AQMVbW9kdWxlOm1hbmVnZS1jYW5vbjoxBNoENuoCNooJ",
+      "ticks": 277,
+      "entryTick": 17,
+      "exitTick": 270,
+      "fastest": 253,
+      "gigue": [
+       1000,
+       980,
+       925
+      ],
+      "raccord": 1000,
+      "exigence": 2,
+      "press": 6
+     }
+    },
+    {
+     "grid": "2e07c998",
+     "arret": {
+      "code": "AQMVbW9kdWxlOm1hbmVnZS1jYW5vbjoyAEo-0gIk9gEaPpIDNpII",
+      "ticks": 288,
+      "entryTick": 0,
+      "exitTick": 281,
+      "fastest": 279,
+      "gigue": [
+       1000,
+       960,
+       970
+      ],
+      "raccord": null,
+      "exigence": 1,
+      "press": 6
+     },
+     "elan": {
+      "code": "AQMVbW9kdWxlOm1hbmVnZS1jYW5vbjoyBJIFVpoDPvIH",
+      "ticks": 276,
+      "entryTick": 17,
+      "exitTick": 269,
+      "fastest": 252,
+      "gigue": [
+       1000,
+       1000,
+       970
+      ],
+      "raccord": 1000,
+      "exigence": 1,
+      "press": 7
+     }
+    }
+   ]
+  },
+  "manege-double": {
+   "variants": [
+    {
+     "grid": "298b15ab",
+     "arret": {
+      "code": "AQMWbW9kdWxlOm1hbmVnZS1kb3VibGU6MACiBM4BSjbaA94BwgJm6gg",
+      "ticks": 387,
+      "entryTick": 0,
+      "exitTick": 380,
+      "fastest": 381,
+      "gigue": [
+       1000,
+       1000,
+       970
+      ],
+      "raccord": null,
+      "exigence": 1,
+      "press": 6
+     },
+     "elan": {
+      "code": "AQMWbW9kdWxlOm1hbmVnZS1kb3VibGU6MAS6A8YBugQIMu4BsgJm8gg",
+      "ticks": 378,
+      "entryTick": 17,
+      "exitTick": 371,
+      "fastest": 354,
+      "gigue": [
+       1000,
+       995,
+       980
+      ],
+      "raccord": 1000,
+      "exigence": 1,
+      "press": 12
+     }
+    },
+    {
+     "grid": "645bc891",
+     "arret": {
+      "code": "AQMWbW9kdWxlOm1hbmVnZS1kb3VibGU6MQBZ8gU2ugPuAfoEPsIH",
+      "ticks": 401,
+      "entryTick": 0,
+      "exitTick": 394,
+      "fastest": 394,
+      "rapide": 386,
+      "gigue": [
+       1000,
+       980,
+       905
+      ],
+      "raccord": null,
+      "exigence": 2,
+      "press": 6
+     },
+     "elan": {
+      "code": "AQMWbW9kdWxlOm1hbmVnZS1kb3VibGU6MQTSBD6qBG66BT6CBw",
+      "ticks": 369,
+      "entryTick": 17,
+      "exitTick": 362,
+      "fastest": 345,
+      "gigue": [
+       650,
+       560,
+       505
+      ],
+      "raccord": 1000,
+      "exigence": 5,
+      "press": 7
+     }
+    },
+    {
+     "grid": "99c88686",
+     "arret": {
+      "code": "AQMWbW9kdWxlOm1hbmVnZS1kb3VibGU6MgDiBWayBGbaBFbaBg",
+      "ticks": 378,
+      "entryTick": 0,
+      "exitTick": 371,
+      "fastest": 371,
+      "gigue": [
+       765,
+       730,
+       640
+      ],
+      "raccord": null,
+      "exigence": 4,
+      "press": 10
+     },
+     "elan": {
+      "code": "AQMWbW9kdWxlOm1hbmVnZS1kb3VibGU6MgSSBW6iBHbCBEb6Bg",
+      "ticks": 368,
+      "entryTick": 17,
+      "exitTick": 361,
+      "fastest": 344,
+      "gigue": [
+       865,
+       760,
+       660
+      ],
+      "raccord": 1000,
+      "exigence": 4,
+      "press": 8
+     }
+    }
+   ]
+  },
+  "manege-montant": {
+   "variants": [
+    {
+     "grid": "b3647e35",
+     "arret": {
+      "code": "AQMXbW9kdWxlOm1hbmVnZS1tb250YW50OjAAwgSAA4kBwgEYggGOBBp2-gc",
+      "ticks": 389,
+      "entryTick": 0,
+      "exitTick": 382,
+      "fastest": 382,
+      "gigue": [
+       965,
+       855,
+       765
+      ],
+      "raccord": null,
+      "exigence": 3,
+      "press": 14
+     },
+     "elan": {
+      "code": "AQMXbW9kdWxlOm1hbmVnZS1tb250YW50OjAEigGICHIQmgL2AYIDfqII",
+      "ticks": 422,
+      "entryTick": 17,
+      "exitTick": 415,
+      "fastest": 399,
+      "gigue": [
+       1000,
+       995,
+       995
+      ],
+      "raccord": 1000,
+      "exigence": 1,
+      "press": 15
+     }
+    },
+    {
+     "grid": "68c49dae",
+     "arret": {
+      "code": "AQMXbW9kdWxlOm1hbmVnZS1tb250YW50OjEAygT4AoEB4gEQSo4BggO2AbIH",
+      "ticks": 380,
+      "entryTick": 0,
+      "exitTick": 373,
+      "fastest": 377,
+      "gigue": [
+       735,
+       620,
+       540
+      ],
+      "raccord": null,
+      "exigence": 5,
+      "press": 17
+     },
+     "elan": {
+      "code": "AQMXbW9kdWxlOm1hbmVnZS1tb250YW50OjEEigGAA5ICIJIBEAr-AdIChgGKCA",
+      "ticks": 342,
+      "entryTick": 17,
+      "exitTick": 335,
+      "fastest": 318,
+      "gigue": [
+       1000,
+       1000,
+       985
+      ],
+      "raccord": 1000,
+      "exigence": 1,
+      "press": 16
+     }
+    },
+    {
+     "grid": "c58b817b",
+     "arret": {
+      "code": "AQMXbW9kdWxlOm1hbmVnZS1tb250YW50OjIAOmC6A8AK2gHuAfICXqII",
+      "ticks": 487,
+      "entryTick": 0,
+      "exitTick": 480,
+      "fastest": 480,
+      "gigue": [
+       1000,
+       1000,
+       955
+      ],
+      "raccord": null,
+      "exigence": 1,
+      "press": 11
+     },
+     "elan": {
+      "code": "AQMXbW9kdWxlOm1hbmVnZS1tb250YW50OjIEkgGoCHIQogOOBBAJJVaCCA",
+      "ticks": 429,
+      "entryTick": 17,
+      "exitTick": 423,
+      "fastest": 406,
+      "gigue": [
+       985,
+       910,
+       810
+      ],
+      "raccord": 1000,
+      "exigence": 3,
+      "press": 14
+     }
+    }
+   ]
+  },
+  "manege-radeau": {
+   "variants": [
+    {
+     "grid": "6227f449",
+     "arret": {
+      "code": "AQMWbW9kdWxlOm1hbmVnZS1yYWRlYXU6MADSBTbiA8AL2QFSCeIHdqoH",
+      "ticks": 633,
+      "entryTick": 0,
+      "exitTick": 626,
+      "fastest": 626,
+      "gigue": [
+       830,
+       690,
+       575
+      ],
+      "raccord": null,
+      "exigence": 5,
+      "press": 6
+     },
+     "elan": {
+      "code": "AQMWbW9kdWxlOm1hbmVnZS1yYWRlYXU6MATSBDbqA8gMYQp5wgemAeIH",
+      "ticks": 634,
+      "entryTick": 17,
+      "exitTick": 627,
+      "fastest": 610,
+      "rapide": 592,
+      "gigue": [
+       1000,
+       990,
+       975
+      ],
+      "raccord": 1000,
+      "exigence": 1,
+      "press": 6
+     }
+    },
+    {
+     "grid": "c35c85ab",
+     "arret": {
+      "code": "AQMWbW9kdWxlOm1hbmVnZS1yYWRlYXU6MQDaBWb6A266BXaSBw",
+      "ticks": 394,
+      "entryTick": 0,
+      "exitTick": 387,
+      "fastest": 387,
+      "gigue": [
+       595,
+       625,
+       545
+      ],
+      "raccord": null,
+      "exigence": 5,
+      "press": 12
+     },
+     "elan": {
+      "code": "AQMWbW9kdWxlOm1hbmVnZS1yYWRlYXU6MQSSBT7yAxAqbpIFfrIH",
+      "ticks": 386,
+      "entryTick": 17,
+      "exitTick": 379,
+      "fastest": 361,
+      "gigue": [
+       985,
+       890,
+       850
+      ],
+      "raccord": 1000,
+      "exigence": 2,
+      "press": 7
+     }
+    },
+    {
+     "grid": "2770d102",
+     "arret": {
+      "code": "AQMWbW9kdWxlOm1hbmVnZS1yYWRlYXU6MgBCXooCZNYBKj6aBJ4B0gV-mgc",
+      "ticks": 408,
+      "entryTick": 0,
+      "exitTick": 401,
+      "fastest": 398,
+      "gigue": [
+       1000,
+       1000,
+       940
+      ],
+      "raccord": null,
+      "exigence": 2,
+      "press": 7
+     },
+     "elan": {
+      "code": "AQMWbW9kdWxlOm1hbmVnZS1yYWRlYXU6MgSKBWaKBLYBwgO2AcoH",
+      "ticks": 379,
+      "entryTick": 17,
+      "exitTick": 372,
+      "fastest": 355,
+      "gigue": [
+       950,
+       940,
+       875
+      ],
+      "raccord": 1000,
+      "exigence": 2,
+      "press": 12
+     }
+    }
+   ]
+  },
+  "manege": {
+   "variants": [
+    {
+     "grid": "c207d023",
+     "arret": {
+      "code": "AQMPbW9kdWxlOm1hbmVnZTowALIFNoIDRtoI",
+      "ticks": 287,
+      "entryTick": 0,
+      "exitTick": 280,
+      "fastest": 280,
+      "gigue": [
+       1000,
+       975,
+       970
+      ],
+      "raccord": null,
+      "exigence": 1,
+      "press": 6
+     },
+     "elan": {
+      "code": "AQMPbW9kdWxlOm1hbmVnZTowBMoERoIDRtoI",
+      "ticks": 276,
+      "entryTick": 17,
+      "exitTick": 269,
+      "fastest": 252,
+      "gigue": [
+       980,
+       950,
+       960
+      ],
+      "raccord": 1000,
+      "exigence": 1,
+      "press": 8
+     }
+    },
+    {
+     "grid": "d8f3b186",
+     "arret": {
+      "code": "AQMPbW9kdWxlOm1hbmVnZToxAIoFNooDPooJ",
+      "ticks": 288,
+      "entryTick": 0,
+      "exitTick": 281,
+      "fastest": 280,
+      "gigue": [
+       990,
+       955,
+       930
+      ],
+      "raccord": null,
+      "exigence": 2,
+      "press": 6
+     },
+     "elan": {
+      "code": "AQMPbW9kdWxlOm1hbmVnZToxBJIFVpIDPoII",
+      "ticks": 277,
+      "entryTick": 17,
+      "exitTick": 270,
+      "fastest": 252,
+      "gigue": [
+       975,
+       925,
+       815
+      ],
+      "raccord": 1000,
+      "exigence": 3,
+      "press": 7
+     }
+    },
+    {
+     "grid": "055125e1",
+     "arret": {
+      "code": "AQMPbW9kdWxlOm1hbmVnZToyAFI20gI05gEaNuoCNsII",
+      "ticks": 288,
+      "entryTick": 0,
+      "exitTick": 281,
+      "fastest": 279,
+      "gigue": [
+       995,
+       975,
+       955
+      ],
+      "raccord": null,
+      "exigence": 1,
+      "press": 6
+     },
+     "elan": {
+      "code": "AQMPbW9kdWxlOm1hbmVnZToyBJIFVqoDPuIH",
+      "ticks": 276,
+      "entryTick": 17,
+      "exitTick": 269,
+      "fastest": 252,
+      "gigue": [
+       1000,
+       1000,
+       995
+      ],
+      "raccord": 1000,
+      "exigence": 1,
+      "press": 7
      }
     }
    ]
@@ -12702,6 +13842,216 @@
       "raccord": 1000,
       "exigence": 2,
       "press": 10
+     }
+    }
+   ]
+  },
+  "monte-et-dalles": {
+   "variants": [
+    {
+     "grid": "20d0d17b",
+     "arret": {
+      "code": "AQMYbW9kdWxlOm1vbnRlLWV0LWRhbGxlczowAELmAeIDDkRtLiQhZQqQAZ4EQk6yAzYypgIyNoIDRqIG",
+      "ticks": 516,
+      "entryTick": 0,
+      "exitTick": 509,
+      "fastest": 509,
+      "rapide": 497,
+      "gigue": [
+       965,
+       785,
+       560
+      ],
+      "raccord": null,
+      "exigence": 5,
+      "press": 6
+     },
+     "elan": {
+      "code": "AQMYbW9kdWxlOm1vbnRlLWV0LWRhbGxlczowBIoBxgUi1gIY7gYahgHCAz7SAzbyBQ",
+      "ticks": 503,
+      "entryTick": 17,
+      "exitTick": 496,
+      "fastest": 479,
+      "gigue": [
+       1000,
+       965,
+       935
+      ],
+      "raccord": 1000,
+      "exigence": 2,
+      "press": 6
+     }
+    },
+    {
+     "grid": "e8645eae",
+     "arret": {
+      "code": "AQMYbW9kdWxlOm1vbnRlLWV0LWRhbGxlczoxAMIB3gHKA4YDMp4EKjaCAzaiAzaiBDbCBQ",
+      "ticks": 514,
+      "entryTick": 0,
+      "exitTick": 507,
+      "fastest": 504,
+      "gigue": [
+       1000,
+       965,
+       935
+      ],
+      "raccord": null,
+      "exigence": 2,
+      "press": 6
+     },
+     "elan": {
+      "code": "AQMYbW9kdWxlOm1vbnRlLWV0LWRhbGxlczoxBIoBxgUixgIgxgZKfpIDNqIDNuIG",
+      "ticks": 503,
+      "entryTick": 17,
+      "exitTick": 496,
+      "fastest": 479,
+      "gigue": [
+       895,
+       805,
+       765
+      ],
+      "raccord": 1000,
+      "exigence": 3,
+      "press": 6
+     }
+    },
+    {
+     "grid": "1b1388db",
+     "arret": {
+      "code": "AQMYbW9kdWxlOm1vbnRlLWV0LWRhbGxlczoyAMoBpgGSBP4CKp4EIjaCAzaiAzbCBDaiBQ",
+      "ticks": 514,
+      "entryTick": 0,
+      "exitTick": 507,
+      "fastest": 507,
+      "rapide": 485,
+      "gigue": [
+       1000,
+       985,
+       935
+      ],
+      "raccord": null,
+      "exigence": 2,
+      "press": 6
+     },
+     "elan": {
+      "code": "AQMYbW9kdWxlOm1vbnRlLWV0LWRhbGxlczoyBIoBxgUizgIYtgYavgHCAz7yAj7SBg",
+      "ticks": 503,
+      "entryTick": 17,
+      "exitTick": 496,
+      "fastest": 479,
+      "gigue": [
+       1000,
+       985,
+       960
+      ],
+      "raccord": 1000,
+      "exigence": 1,
+      "press": 7
+     }
+    }
+   ]
+  },
+  "monte-nacelle": {
+   "variants": [
+    {
+     "grid": "f1611425",
+     "arret": {
+      "code": "AQMWbW9kdWxlOm1vbnRlLW5hY2VsbGU6MADKAZ4BmgT-AjKGCUo",
+      "ticks": 317,
+      "entryTick": 0,
+      "exitTick": 310,
+      "fastest": 310,
+      "rapide": 300,
+      "gigue": [
+       1000,
+       1000,
+       1000
+      ],
+      "raccord": null,
+      "exigence": 1,
+      "press": 19
+     },
+     "elan": {
+      "code": "AQMWbW9kdWxlOm1vbnRlLW5hY2VsbGU6MASKAcYFIsYCIIYJUg",
+      "ticks": 307,
+      "entryTick": 17,
+      "exitTick": 300,
+      "fastest": 283,
+      "gigue": [
+       1000,
+       1000,
+       1000
+      ],
+      "raccord": 1000,
+      "exigence": 1,
+      "press": 40
+     }
+    },
+    {
+     "grid": "d7ef958d",
+     "arret": {
+      "code": "AQMWbW9kdWxlOm1vbnRlLW5hY2VsbGU6MQDCAZ4BmgT-AiqGCVo",
+      "ticks": 317,
+      "entryTick": 0,
+      "exitTick": 310,
+      "fastest": 310,
+      "gigue": [
+       1000,
+       1000,
+       995
+      ],
+      "raccord": null,
+      "exigence": 1,
+      "press": 19
+     },
+     "elan": {
+      "code": "AQMWbW9kdWxlOm1vbnRlLW5hY2VsbGU6MQSKAcYFIsYCIIYJUg",
+      "ticks": 307,
+      "entryTick": 17,
+      "exitTick": 300,
+      "fastest": 283,
+      "gigue": [
+       1000,
+       1000,
+       1000
+      ],
+      "raccord": 1000,
+      "exigence": 1,
+      "press": 40
+     }
+    },
+    {
+     "grid": "e61cdb5b",
+     "arret": {
+      "code": "AQMWbW9kdWxlOm1vbnRlLW5hY2VsbGU6MgCqAZ4BkgOsAY0BPnwdChmqAQgttgHyBw",
+      "ticks": 332,
+      "entryTick": 0,
+      "exitTick": 325,
+      "fastest": 325,
+      "rapide": 288,
+      "gigue": [
+       975,
+       895,
+       810
+      ],
+      "raccord": null,
+      "exigence": 3,
+      "press": 19
+     },
+     "elan": {
+      "code": "AQMWbW9kdWxlOm1vbnRlLW5hY2VsbGU6MgSKAcYFIsYCIIYJUg",
+      "ticks": 307,
+      "entryTick": 17,
+      "exitTick": 300,
+      "fastest": 283,
+      "gigue": [
+       1000,
+       1000,
+       1000
+      ],
+      "raccord": 1000,
+      "exigence": 1,
+      "press": 40
      }
     }
    ]
@@ -25235,6 +26585,109 @@
       ],
       "raccord": 1000,
       "exigence": 2,
+      "press": 6
+     }
+    }
+   ]
+  },
+  "tour-ascenseurs": {
+   "variants": [
+    {
+     "grid": "ca456df8",
+     "arret": {
+      "code": "AQMYbW9kdWxlOnRvdXItYXNjZW5zZXVyczowAMIFtgIi1gMiXrIE1gFq5gda",
+      "ticks": 447,
+      "entryTick": 0,
+      "exitTick": 440,
+      "fastest": 440,
+      "gigue": [
+       1000,
+       1000,
+       995
+      ],
+      "raccord": null,
+      "exigence": 1,
+      "press": 11
+     },
+     "elan": {
+      "code": "AQMYbW9kdWxlOnRvdXItYXNjZW5zZXVyczowBLoBRuID3gEizgGSA1bKA64CIuYHQg",
+      "ticks": 437,
+      "entryTick": 17,
+      "exitTick": 430,
+      "fastest": 413,
+      "gigue": [
+       1000,
+       985,
+       955
+      ],
+      "raccord": 1000,
+      "exigence": 1,
+      "press": 8
+     }
+    },
+    {
+     "grid": "35f29f57",
+     "arret": {
+      "code": "AQMYbW9kdWxlOnRvdXItYXNjZW5zZXVyczoxAMIBZrIDpgIytgMylgHiA9YCMsYHUg",
+      "ticks": 448,
+      "entryTick": 0,
+      "exitTick": 442,
+      "fastest": 440,
+      "gigue": [
+       1000,
+       995,
+       980
+      ],
+      "raccord": null,
+      "exigence": 1,
+      "press": 12
+     },
+     "elan": {
+      "code": "AQMYbW9kdWxlOnRvdXItYXNjZW5zZXVyczoxBMIBNtoD9gEaxgG6AzbSA6YCIuYHQg",
+      "ticks": 437,
+      "entryTick": 17,
+      "exitTick": 430,
+      "fastest": 413,
+      "gigue": [
+       1000,
+       1000,
+       1000
+      ],
+      "raccord": 1000,
+      "exigence": 1,
+      "press": 6
+     }
+    },
+    {
+     "grid": "39f1fe67",
+     "arret": {
+      "code": "AQMYbW9kdWxlOnRvdXItYXNjZW5zZXVyczoyAMIBRsIDxgIixgMihgHiA-YCIsYHWg",
+      "ticks": 447,
+      "entryTick": 0,
+      "exitTick": 440,
+      "fastest": 440,
+      "gigue": [
+       1000,
+       1000,
+       1000
+      ],
+      "raccord": null,
+      "exigence": 1,
+      "press": 8
+     },
+     "elan": {
+      "code": "AQMYbW9kdWxlOnRvdXItYXNjZW5zZXVyczoyBNoBNsoD7gEazgGKA1bKA7YCIuYHQg",
+      "ticks": 437,
+      "entryTick": 17,
+      "exitTick": 430,
+      "fastest": 413,
+      "gigue": [
+       1000,
+       1000,
+       975
+      ],
+      "raccord": 1000,
+      "exigence": 1,
       "press": 6
      }
     }

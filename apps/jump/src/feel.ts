@@ -371,6 +371,21 @@ export function feelEvent(e: GameEvent, pool: Particles, colors: FeelColors, lev
       pool.emit({ x, y, count: e.boost ? 14 : 9, angle: UP, spread: 1.2, vmin: 3, vmax: e.boost ? 8 : 6, life: 0.45, size: 0.11, gravity: -10, drag: 2, colors: colors.spark, jitter: 0.4 });
       pool.emit({ ...dust, x, y, count: 6, angle: UP, spread: 1.5, vmin: 1, vmax: 3.5, life: 0.4, size: 0.16, gravity: 2, drag: 4, jitter: 0.4 });
       break;
+    case "chuteSecoue":
+      // Lot JM1 : quelques grains de pierre se détachent de la dalle qui va lâcher ; aucune secousse de caméra (règle du lot 14).
+      pool.emit({ ...dust, x, y, count: 5, angle: UP, spread: 1.6, vmin: 0.4, vmax: 1.6, life: 0.35, size: 0.08, gravity: 4, drag: 3, jitter: 0.5 });
+      break;
+    case "chuteLache":
+      // Lot JM1 : un nuage de poussière à l'endroit où la dalle lâche ; aucune secousse.
+      pool.emit({ ...dust, x, y, count: 12, angle: UP, spread: Math.PI, vmin: 1, vmax: 4, life: 0.5, size: 0.17, gravity: 2, drag: 3, jitter: 0.5 });
+      break;
+    case "ascenseurPart":
+      // Lot JM1 : un peu de fumée sous la nacelle qui démarre.
+      pool.emit({ ...dust, x, y: y + 0.2, count: 4, angle: Math.PI / 2, spread: 1.6, vmin: 0.6, vmax: 1.6, life: 0.35, size: 0.1, gravity: 2, drag: 3, jitter: 0.3 });
+      break;
+    case "ascenseurArrive":
+      pool.emit({ x, y, count: 5, angle: UP, spread: 1.2, vmin: 1.5, vmax: 3.5, life: 0.3, size: 0.07, gravity: -6, drag: 3, colors: colors.spark, jitter: 0.3 });
+      break;
     case "etoile":
       // Lot JCG9 : l'éclat de l'étoile : une gerbe d'étincelles claires (le blanc et le jaune clair), sans secousse de caméra ni vibration (la secousse est réservée à la mort).
       if (e.source !== "jeu") break;

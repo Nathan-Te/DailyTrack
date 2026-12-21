@@ -55,7 +55,7 @@ describe(`le calcul du niveau dans un fil (${TEST_DB})`, () => {
     const principal = executeurNiveauxPrincipal();
     try {
       const demandes: DemandeNiveau[] = [
-        ...["2026-12-22", "2026-12-23", "2026-12-24", "2026-12-26"].map((d) => ({ jeu: "jump" as const, day: D(d), fige: undefined, generateurs })),
+        ...["2026-12-23", "2026-12-24", "2026-12-26", "2026-12-28"].map((d) => ({ jeu: "jump" as const, day: D(d), fige: undefined, generateurs })),
         ...["2026-10-14", "2026-12-24", "2026-12-01"].map((d) => ({ jeu: "track" as const, day: D(d), variante: 0, theme: null })),
         { jeu: "track", day: D("2026-12-24"), variante: 2, theme: null },
         { jeu: "campagne", coupe: 0, circuit: 0 }, // lot PCG2 : un circuit de la campagne, refait depuis le registre
