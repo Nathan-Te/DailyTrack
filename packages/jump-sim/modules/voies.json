@@ -1671,6 +1671,65 @@
     "boxes": [],
     "detour": null,
     "verdict": "sans-detour"
+   },
+   "1": {
+    "grid": "8cd8e76f",
+    "fast": 362,
+    "costMin": 360,
+    "precise": [],
+    "boxes": [],
+    "detour": null,
+    "verdict": "sans-detour"
+   },
+   "2": {
+    "grid": "db9ed17f",
+    "fast": 318,
+    "costMin": 360,
+    "precise": [
+     23
+    ],
+    "boxes": [
+     {
+      "c0": 2,
+      "c1": 4,
+      "r0": 10,
+      "r1": 14
+     }
+    ],
+    "detour": null,
+    "verdict": "sans-detour"
+   },
+   "3": {
+    "grid": "5b0435c6",
+    "fast": 331,
+    "costMin": 360,
+    "precise": [
+     17,
+     19,
+     25
+    ],
+    "boxes": [
+     {
+      "c0": 2,
+      "c1": 4,
+      "r0": 12,
+      "r1": 16
+     },
+     {
+      "c0": 2,
+      "c1": 4,
+      "r0": 12,
+      "r1": 16
+     },
+     {
+      "c0": 2,
+      "c1": 4,
+      "r0": 11,
+      "r1": 15
+     }
+    ],
+    "detour": null,
+    "verdict": "sans-detour"
    }
   },
   "escalier": {

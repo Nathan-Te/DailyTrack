@@ -359,6 +359,10 @@
   font-family: var(--jump-police);
   font-size: var(--dj-taille-16);
 }
+.point__trace {
+  flex: none;
+  color: var(--dj-encre);
+}
 .aide__schema {
   display: flex;
   flex-direction: column;

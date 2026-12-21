@@ -206,7 +206,8 @@ export type MiniKind = "vide" | "plein" | "meca" | "danger" | "repere";
 export function miniKind(ch: string): MiniKind {
   if (ch === "#" || ch === "x" || ch === "*") return "plein";
   // Lot 23 : un champignon (`m` sol, `w` plafond, `)` mur à gauche, `(` mur à droite) est une mécanique : en crème comme les surfaces, jamais le rouge des dangers.
-  if ("[]~bdABmw()".includes(ch)) return "meca";
+  // Lot JM2 : un mur accrocheur (`W`) et les portiques de gravité (`U`, `D`) : des mécaniques aussi (crème), jamais le rouge des dangers.
+  if ("[]~bdABmw()WUD".includes(ch)) return "meca";
   if ("^v<>oO".includes(ch)) return "danger";
   if (ch === "S" || ch === "F" || ch === "C") return "repere";
   return "vide";

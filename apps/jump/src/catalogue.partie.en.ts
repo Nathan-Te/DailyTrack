@@ -94,6 +94,8 @@ export const en: Catalogues<typeof fr>["en"] = {
   "aide.point1": "Get to the flag. The clock starts with your first move.",
   "aide.point2": "You'll die. It's free: you're back at once, at the last checkpoint flag — or from zero before the first one.",
   "aide.point3": "Hold jump to go higher. Against a wall, jump: you bounce off.",
+  "aide.point4": "A marked (striped) wall grips you: you slide down it slowly, with time to aim, then bounce off.",
+  "aide.point5": "Run through a gate: the ceiling becomes your floor and everything plays upside down. A second gate gives you the floor back.",
   "aide.parti": "Let's go",
   "aide.tutoriel": "Try the tutorial",
   "aide.schema.legende": "Left side: direction. Right side: jump. The middle of the screen belongs to the game.",

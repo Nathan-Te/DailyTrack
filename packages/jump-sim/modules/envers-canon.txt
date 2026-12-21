@@ -6,7 +6,7 @@ format: 3
 paliers: 7 7
 variante: cy1=300 cy2=450 s1=0 s2=100
 variante: cy1=360 cy2=360 s1=0 s2=180
-variante: cy1=420 cy2=300 s1=60 s2=0
+variante: cy1=420 cy2=420 s1=60 s2=0
 variante: cy1=240 cy2=480 s1=0 s2=120
 grille:
 .######################.

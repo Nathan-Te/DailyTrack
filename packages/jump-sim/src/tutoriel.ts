@@ -14,13 +14,15 @@ export const TUTORIEL_ID = "tutoriel";
 
 /**
  * Les morceaux, dans l'ordre, avec ce que chacun enseigne (le départ est une piste de sol plat, la voie lente est celle de la dernière portion) :
- * `petits-trous` saut · `corniches` saut maintenu (deux tuiles de haut) · `mur-seul` saut mural · `scie-sol` danger qui bouge · `grande-scie` portion dure, et sa voie lente.
+ * `petits-trous` saut · `corniches` saut maintenu (deux tuiles de haut) · `mur-seul` saut mural · `grimpe-douce` mur accrocheur (lot JM2) · `envers-decouverte` portiques de gravité (lot JM2) · `scie-sol` danger qui bouge · `grande-scie` portion dure, et sa voie lente.
  * Tous de note 1, sauf la dernière (4) : elle reçoit sa voie lente (`assemble(…, { slow: true })`).
  */
 export const TUTORIEL_PIECES: readonly { id: string; variant: number }[] = [
   { id: "petits-trous", variant: 0 },
   { id: "corniches", variant: 0 },
   { id: "mur-seul", variant: 0 },
+  { id: "grimpe-douce", variant: 0 },
+  { id: "envers-decouverte", variant: 0 },
   { id: "scie-sol", variant: 0 },
   { id: "grande-scie", variant: 1 },
 ];

@@ -30,8 +30,8 @@ export const URL_OPTIONS: readonly UrlOption[] = [
   {
     name: "bac",
     description:
-      "Lot JC1 : `?bac=canons` enchaîne les onze morceaux à canons et à ennemis (étiquettes `canon` et `ennemi`), du plus simple au plus retors (exigences mesurées de 1 à 5), jouable de bout en bout avec ses points de passage : de quoi essayer les boulets (avertissement, tir, vol), les patrouilleurs (sens de marche, écrasement) et leurs peaux dans chaque thème (`&theme=usine`, `glace`, `nuit`, `neon`, `foret`). Ni classement ni niveau du jour : aucun temps n'est envoyé. Avec `debug` : `__jump.bac`, `__jump.cannons`. Lot JC2 : `?bac=desert` enchaîne les quatorze morceaux du Désert (sables mouvants, tourbillons, statues à dards, scorpion), dans le thème désert. Lot JM1 : `?bac=plateformes` enchaîne les quatorze morceaux à plateformes en cercle, qui tombent ou qui montent (étiquette `mobile`), du plus simple au plus retors : de quoi essayer les rails et trajets, les dalles qui tremblent puis lâchent, les ascenseurs, dans chaque thème.",
-    values: ["canons", "desert", "plateformes"],
+      "Lot JC1 : `?bac=canons` enchaîne les onze morceaux à canons et à ennemis (étiquettes `canon` et `ennemi`), du plus simple au plus retors (exigences mesurées de 1 à 5), jouable de bout en bout avec ses points de passage : de quoi essayer les boulets (avertissement, tir, vol), les patrouilleurs (sens de marche, écrasement) et leurs peaux dans chaque thème (`&theme=usine`, `glace`, `nuit`, `neon`, `foret`). Ni classement ni niveau du jour : aucun temps n'est envoyé. Avec `debug` : `__jump.bac`, `__jump.cannons`. Lot JC2 : `?bac=desert` enchaîne les quatorze morceaux du Désert (sables mouvants, tourbillons, statues à dards, scorpion), dans le thème désert. Lot JM1 : `?bac=plateformes` enchaîne les quatorze morceaux à plateformes en cercle, qui tombent ou qui montent (étiquette `mobile`), du plus simple au plus retors : de quoi essayer les rails et trajets, les dalles qui tremblent puis lâchent, les ascenseurs, dans chaque thème. Lot JM2 : `?bac=gravite` enchaîne les quinze morceaux du mur accrocheur (étiquette `accroche` : on y glisse lentement) et de l'inversion de gravité (étiquette `gravite` : portiques `U` et `D`, on court au plafond la tête en bas), découverte d'abord (`envers-decouverte`, `grimpe-douce`), puis du plus simple au plus retors ; avec `debug` : `__jump.gravite` (gravité, retournement, portiques, glisse lente).",
+    values: ["canons", "desert", "plateformes", "gravite"],
   },
   {
     name: "tutoriel",
@@ -213,7 +213,7 @@ export interface UrlChoices {
   /** Un niveau écrit à la main (`?scenario=`), ou null : le niveau du jour. */
   scenario: Scenario | null;
   /** Lot JC1 et JC2 : le bac d'essai à ouvrir (`?bac=canons`, `?bac=desert`, `?bac=plateformes`), null sinon. */
-  bac: "canons" | "desert" | "plateformes" | null;
+  bac: "canons" | "desert" | "plateformes" | "gravite" | null;
   /** Lot JCG4 : le tutoriel d'arrivée (`?tutoriel`, ou ouvert au lancement : `readUrlOptions(…, true)`) ; il remplace le niveau du jour. */
   tutoriel: boolean;
   /** Lot JCG6 : le niveau de campagne joué (`?campagne=2-4` : monde 1 à 6, niveau 1 à 8), ou `null`. Il remplace le niveau du jour. */
@@ -306,7 +306,7 @@ export function readUrlOptions(search: string, restricted = false, tutorielAuLan
   const chosen = scenario === null || campagne ? null : (SCENARIOS as readonly string[]).includes(scenario) ? (scenario as Scenario) : "essai";
   // Lot JC1 : les bacs d'essai (canons ; désert, lot JC2) ; un tutoriel, une campagne, un scénario, un morceau, la galerie ou l'outil de la variété, s'ils sont demandés, l'emportent.
   const demande = params.get("bac");
-  const bac = (demande === "canons" || demande === "desert" || demande === "plateformes") && !tutoriel && !campagne && chosen === null && mod === null && !gallery && semaine === null ? demande : null;
+  const bac = (demande === "canons" || demande === "desert" || demande === "plateformes" || demande === "gravite") && !tutoriel && !campagne && chosen === null && mod === null && !gallery && semaine === null ? demande : null;
   const daily = !tutoriel && !campagne && chosen === null && mod === null && !gallery && semaine === null && bac === null;
   const g = params.get("ghost");
   const ghost = g === "off" || g === "best" || g === "first" ? g : null;

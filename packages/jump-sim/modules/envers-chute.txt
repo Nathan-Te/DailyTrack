@@ -4,10 +4,11 @@ etiquettes: gravite vertical precision
 famille: envers-chute
 format: 3
 paliers: 11 11
-repeter: seg colonnes 11-14
-variante: seg=1
-variante: seg=2
-variante: seg=3
+repeter: haut rangees 5-5
+variante: haut=1
+variante: haut=2
+variante: haut=4
+variante: haut=5
 grille:
 .########################.
 .########################.

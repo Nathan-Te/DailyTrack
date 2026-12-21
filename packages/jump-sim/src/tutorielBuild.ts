@@ -1,5 +1,5 @@
 import { ATTEMPT_DEAD, ATTEMPT_FINISHED, ATTEMPT_RUNNING, initialAttempt, stepAttempt, type AttemptState } from "./attempt";
-import { CHECKPOINT_ZONE_VERSION } from "./constants";
+import { GRAVITY_VERSION } from "./constants";
 import { assemble, phasesFromEntries, respawnProblems, slowShortcutProblems, type Assembled } from "./daily";
 import { parseLevel, withSingleClock, type Level } from "./level";
 import { RACCORD_TAIL, centerCol, isCleanRun, moduleSolutions } from "./modules";
@@ -117,7 +117,7 @@ export interface TutorielConstruit {
 
 /** Construit le niveau du tutoriel et vérifie tout : géométrie, preuve rejouée (arrivée, aucune mort), reprise sur chaque point de passage, voie lente jouable. */
 export function construireTutoriel(): TutorielConstruit | string {
-  const brut = assemble(TUTORIEL_PIECES, { slow: true, simVersion: CHECKPOINT_ZONE_VERSION });
+  const brut = assemble(TUTORIEL_PIECES, { slow: true, simVersion: GRAVITY_VERSION });
   const { ascii: ascii3, asm } = ajouterPiste(brut, TUTORIEL_PISTE);
   const problemes: string[] = [];
   for (const r of asm.slow) if (!r.sealed) problemes.push(`voie lente du morceau ${r.piece + 1} : la descente donne sur un morceau voisin`);
@@ -126,7 +126,7 @@ export function construireTutoriel(): TutorielConstruit | string {
   const c = chaine(asm3);
   if (typeof c === "string") return c;
   if (c.final.status !== ATTEMPT_FINISHED) return "la chaîne des solutions n'arrive pas";
-  const ascii = withSingleClock(ascii3, phasesFromEntries(asm3.level, c.final.sections), CHECKPOINT_ZONE_VERSION);
+  const ascii = withSingleClock(ascii3, phasesFromEntries(asm3.level, c.final.sections), GRAVITY_VERSION);
   const level = parseLevel(ascii);
   const depart = { checkpoint: -1, held: 0, time: 0, sections: [] as number[], elan: 0 };
   const rejeu = (inputs: number[]): JumpReplay => ({ simVersion: level.simVersion, levelId: TUTORIEL_ID, start: depart, runs: toRuns(inputs) });

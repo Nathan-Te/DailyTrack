@@ -2,7 +2,7 @@
 
 Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts/traductions.ts`) : ne pas le modifier à la main, modifier les catalogues puis relancer la commande (le test `packages/ui/test/traductions.test.ts` échoue si ce fichier n'est pas à jour). Pour Nathan : toutes les chaînes anglaises, la clé et le français en face, rangées par application puis par écran (le premier mot de la clé). Commencer par les **choix discutables** listés dans `docs/plateforme/lots/lot-I6-finitions.md`.
 
-3789 clés. Les paramètres (`{n}`, `{temps}`…) sont remplacés à l'affichage ; un pluriel s'écrit `one : …` · `other : …`. Les outils internes (`?debug&tune`, administration, galerie des morceaux) restent en français et ne sont pas ici ; les mentions légales anglaises sont une page statique (`apps/portail/legal/`), la page 404 porte les deux langues (`apps/portail/404.html`).
+3795 clés. Les paramètres (`{n}`, `{temps}`…) sont remplacés à l'affichage ; un pluriel s'écrit `one : …` · `other : …`. Les outils internes (`?debug&tune`, administration, galerie des morceaux) restent en français et ne sont pas ici ; les mentions légales anglaises sont une page statique (`apps/portail/legal/`), la page 404 porte les deux langues (`apps/portail/404.html`).
 
 ## Catalogue commun (`@cdj/ui` : composants, noms des jeux, médailles, erreurs du serveur, répliques de Jump)
 
@@ -2644,6 +2644,8 @@ Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts
 | `aide.point1` | Va jusqu'au drapeau. Le chrono part à ta première commande. | Get to the flag. The clock starts with your first move. |
 | `aide.point2` | Tu vas mourir. C'est gratuit : on repart aussitôt, depuis le dernier fanion — ou de zéro avant le premier. | You'll die. It's free: you're back at once, at the last checkpoint flag — or from zero before the first one. |
 | `aide.point3` | Tiens le saut pour monter plus haut. Contre un mur, saute : tu rebondis. | Hold jump to go higher. Against a wall, jump: you bounce off. |
+| `aide.point4` | Un mur marqué (rayé) t'accroche : tu y glisses lentement, le temps de viser, puis tu rebondis. | A marked (striped) wall grips you: you slide down it slowly, with time to aim, then bounce off. |
+| `aide.point5` | Traverse un portique : le plafond devient ton sol, tout se joue la tête en bas. Un second portique te rend le sol. | Run through a gate: the ceiling becomes your floor and everything plays upside down. A second gate gives you the floor back. |
 | `aide.parti` | C'est parti | Let's go |
 | `aide.tutoriel` | Essayer le tutoriel | Try the tutorial |
 | `aide.schema.legende` | À gauche, la direction ; à droite, le saut. Le milieu de l'écran reste au jeu. | Left side: direction. Right side: jump. The middle of the screen belongs to the game. |
@@ -2950,6 +2952,10 @@ Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts
 | `tutoriel.mur.clavier` | Contre un mur, appuie sur {sauter} : tu rebondis. | Against a wall, press {sauter}: you bounce off it. |
 | `tutoriel.mur.manette` | Contre un mur, appuie sur {m_sauter} : tu rebondis. | Against a wall, press {m_sauter}: you bounce off it. |
 | `tutoriel.mur.tactile` | Contre un mur, touche SAUT : tu rebondis. | Against a wall, tap the jump button: you bounce off it. |
+| `tutoriel.accroche.titre` | Accroche | Grip |
+| `tutoriel.accroche.texte` | Accroche-toi au mur marqué : tu y glisses lentement, puis rebondis. | Cling to the marked wall: you slide down slowly, then bounce off. |
+| `tutoriel.gravite.titre` | Portique | Gate |
+| `tutoriel.gravite.texte` | Traverse le portique : le plafond devient ton sol. Repasse par le second pour revenir. | Run through the gate: the ceiling becomes your floor. Go through the second gate to come back. |
 | `tutoriel.danger.titre` | Danger | Danger |
 | `tutoriel.danger.texte` | Les scies tuent. Regarde leur va-et-vient et passe entre deux. | Saws kill. Watch them swing and slip through between two. |
 | `tutoriel.reprendre.titre` | Reprendre | Go back |

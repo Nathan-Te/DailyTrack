@@ -4,6 +4,7 @@ import { BRIDGE_LOOK } from "./bridge";
 import { SHAKES } from "./camera";
 import { MUSHROOM_DOWN, MUSHROOM_RIGHT, MUSHROOM_UP } from "@cdj/jump-sim";
 import { DIRS } from "./cannon";
+import { GATE_LOOK, GRIP_LOOK } from "./graviteLook";
 import { LASER_LOOK } from "./laser";
 import { MUSHROOM_LOOK } from "./mushroom";
 import { WIND_STYLE } from "./wind";
@@ -191,6 +192,9 @@ export interface FeelColors {
   bridge: readonly number[];
   /** Lot JC1 : l'étincelle et l'éclat d'une bouche de canon (blanc, crème, rose pâle du rouge des dangers) : jamais le rouge plein, jamais le jaune du personnage. */
   muzzle: readonly number[];
+  /** Lot JM2 : l'éclat d'un portique de gravité (crème et encre de la charte, jamais le rouge des dangers ni le jaune du personnage) et la poussière d'un mur accrocheur (le ruban : crème et sa poussière). */
+  gate: readonly number[];
+  grip: readonly number[];
 }
 
 export function feelColors(p: Palette): FeelColors {
@@ -210,7 +214,20 @@ export function feelColors(p: Palette): FeelColors {
     arc: [LASER_LOOK.lens, 0xffffff, mixColor(p.hazard, 0xffffff, 0.7)],
     bridge: [BRIDGE_LOOK.fill, BRIDGE_LOOK.edge, 0xffffff],
     muzzle: [0xffffff, 0xfff6e0, mixColor(p.hazard, 0xffffff, 0.7)],
+    gate: [GATE_LOOK.face, 0xffffff, mixColor(GATE_LOOK.face, GATE_LOOK.edge, 0.35)],
+    grip: [GRIP_LOOK.face, mixColor(p.tile, 0xffffff, 0.55), mixColor(GRIP_LOOK.face, GRIP_LOOK.edge, 0.25)],
   };
+}
+
+/** Lot JM2 : le miroir d'une réserve de particules (une seule fois par réserve) : même tirage, angle et pesanteur retournés. */
+const miroirs = new WeakMap<Particles, Pick<Particles, "emit">>();
+function miroir(pool: Particles): Pick<Particles, "emit"> {
+  let m = miroirs.get(pool);
+  if (!m) {
+    m = { emit: (o) => pool.emit({ ...o, angle: -o.angle, gravity: -o.gravity }) };
+    miroirs.set(pool, m);
+  }
+  return m;
 }
 
 /** Secousse d'une grosse chute : à partir de cette intensité (vitesse de chute ÷ chute maximale). */
@@ -238,7 +255,9 @@ export function vibrationFor(e: GameEvent): number | number[] | null {
  * Particules d'un événement (dans `pool`), et ce qu'il demande à la caméra (secousse) et au téléphone (vibration). Les autres vies du
  * carnage n'ont pas de particules ici (leurs morts éclatent dans le pool du carnage).
  */
-export function feelEvent(e: GameEvent, pool: Particles, colors: FeelColors, levels: FeelLevels): FeelOutput {
+export function feelEvent(e: GameEvent, base: Particles, colors: FeelColors, levels: FeelLevels): FeelOutput {
+  // Lot JM2 : la tête en bas, les particules partent vers le bas et retombent vers le haut (le miroir de ce qui est écrit ci-dessous).
+  const pool: Pick<Particles, "emit"> = e.flip ? miroir(base) : base;
   const out: FeelOutput = { shake: 0, shakeDuration: 0, vibrate: levels.vibration ? vibrationFor(e) : null };
   if (e.source === "vie") return out;
   const x = e.x;
@@ -386,6 +405,19 @@ export function feelEvent(e: GameEvent, pool: Particles, colors: FeelColors, lev
     case "ascenseurArrive":
       pool.emit({ x, y, count: 5, angle: UP, spread: 1.2, vmin: 1.5, vmax: 3.5, life: 0.3, size: 0.07, gravity: -6, drag: 3, colors: colors.spark, jitter: 0.3 });
       break;
+    case "graviteInverse":
+    case "graviteRetablie": {
+      // Lot JM2 : l'éclat du portique : une couronne de paillettes crème autour du personnage, qui part dans le sens où la gravité l'emporte (vers le haut quand elle s'inverse, vers le bas quand elle se rétablit) ; aucune secousse (règle du lot 14).
+      const toward = e.kind === "graviteInverse" ? UP : -UP;
+      // (la réserve non retournée : le sens est dit ici, dans le monde)
+      base.emit({ x, y, count: 12, angle: toward, spread: Math.PI, vmin: 1.5, vmax: 4.5, life: 0.4, size: 0.1, gravity: 0, drag: 3, colors: colors.gate, jitter: 0.5 });
+      base.emit({ x, y, count: 6, angle: toward, spread: 0.5, vmin: 4, vmax: 7, life: 0.3, size: 0.07, gravity: 0, drag: 4, colors: colors.gate, jitter: 0.3 });
+      break;
+    }
+    case "accrocheDebut":
+      // Lot JM2 : on s'accroche au ruban : une petite poussière de tissu, plus fournie qu'une glisse ordinaire (un « tchak » de crochets) ; le frottement qui suit est dans `gripSpark`.
+      pool.emit({ x: x + e.side * 0.4, y, count: 5, angle: e.side < 0 ? 0 : Math.PI, spread: 0.7, vmin: 0.6, vmax: 1.8, life: 0.3, size: 0.09, gravity: 1, drag: 4, colors: colors.grip, jitter: 0.4 });
+      break;
     case "etoile":
       // Lot JCG9 : l'éclat de l'étoile : une gerbe d'étincelles claires (le blanc et le jaune clair), sans secousse de caméra ni vibration (la secousse est réservée à la mort).
       if (e.source !== "jeu") break;
@@ -417,6 +449,12 @@ export const SLIDE_EVERY = 0.05;
 /** Le frottement : `x`, `y` = point de contact (tuiles, y vers le haut), `side` = côté du mur. */
 export function slideSpark(pool: Particles, colors: FeelColors, x: number, y: number, side: number): void {
   pool.emit({ x, y, count: 1, angle: UP, spread: 0.5, vmin: 0.6, vmax: 1.8, life: 0.3, size: 0.12, gravity: 2, drag: 3, colors: side ? colors.spark.concat(colors.dust) : colors.dust, jitter: 0.3 });
+}
+
+/** Lot JM2 : le frottement lent d'un mur accrocheur (une particule de moins, plus douce et plus lente que `slideSpark`) ; `flip` : la tête en bas (elles montent au lieu de retomber). */
+export const GRIP_EVERY = 0.12;
+export function gripSpark(pool: Particles, colors: FeelColors, x: number, y: number, flip = false): void {
+  pool.emit({ x, y, count: 1, angle: flip ? -UP : UP, spread: 0.4, vmin: 0.3, vmax: 0.9, life: 0.35, size: 0.1, gravity: flip ? -1 : 1, drag: 3, colors: colors.grip, jitter: 0.2 });
 }
 
 /**

@@ -953,7 +953,7 @@ const GRAVITY_SALT = 0x67726176;
 /** Les morceaux de découverte de chaque capacité (le premier est celui du tutoriel) : seuls, sans mécanique en plus, et l'exigence au plus de la variante qu'on en prend. */
 export const GRAVITY_DISCOVERY: Readonly<Record<"gravite" | "accroche", readonly string[]>> = {
   gravite: ["envers-decouverte", "envers-fosses", "envers-pics"],
-  accroche: ["grimpe-douce", "grimpe-haute", "descente-accroche"],
+  accroche: ["grimpe-douce", "grimpe-haute"],
 };
 export const GRAVITY_DISCOVERY_MAX_EXIGENCE = 3;
 

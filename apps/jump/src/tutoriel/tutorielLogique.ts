@@ -4,9 +4,9 @@ import { TUTORIEL_DONNEES as D } from "@cdj/jump-sim";
 // endroit du niveau (la colonne où il se trouve ; les repères viennent des morceaux du niveau figé, `TUTORIEL_DONNEES` de `@cdj/jump-sim`), et disparaît quand le geste est fait. Une consigne dont
 // l'endroit est passé sans geste est « passée » (on ne la montre plus). Présentation seule : rien ici ne touche à la simulation. Même patron que le tutoriel de Track (TCG3).
 
-export type IdConsigne = "courir" | "sauter" | "pointDePassage" | "maintenir" | "mur" | "danger" | "reprendre" | "voieLente" | "finir";
+export type IdConsigne = "courir" | "sauter" | "pointDePassage" | "maintenir" | "mur" | "accroche" | "gravite" | "danger" | "reprendre" | "voieLente" | "finir";
 /** Les consignes, dans l'ordre des pastilles de la barre « Tutoriel ». */
-export const CONSIGNES: readonly IdConsigne[] = ["courir", "sauter", "pointDePassage", "maintenir", "mur", "danger", "reprendre", "voieLente", "finir"];
+export const CONSIGNES: readonly IdConsigne[] = ["courir", "sauter", "pointDePassage", "maintenir", "mur", "accroche", "gravite", "danger", "reprendre", "voieLente", "finir"];
 export type Statut = "attente" | "montree" | "faite" | "passee";
 
 /** Ce que le tutoriel lit de la partie, à chaque image. */
@@ -32,6 +32,8 @@ export interface EtatCourse {
   /** Sauts et sauts muraux faits (événements du jeu). */
   sauts: number;
   murs: number;
+  /** Lot JM2 : la gravité est inversée (le personnage est au plafond, tête en bas). */
+  inverse: boolean;
   /** L'arrivée est franchie. */
   fini: boolean;
 }
@@ -46,7 +48,7 @@ export const ENTRE_DEUX = 0.5;
 export const COINCE = 3;
 
 /** Les repères du niveau (colonnes), tirés des morceaux de `TUTORIEL_DONNEES` : ils suivent le niveau s'il est reconstruit. */
-const [TROUS, CORNICHES, MUR, SCIE, GRANDE_SCIE] = D.pieces;
+const [TROUS, CORNICHES, MUR, GRIMPE, ENVERS, SCIE, GRANDE_SCIE] = D.pieces;
 const ROUTE = D.voiesLentes[0]!;
 /** Les points de passage `C` sont au début de chaque raccord : la colonne gauche du palier qui suit chaque morceau. */
 const POINT_1 = D.paliers[1]!.col0;
@@ -59,6 +61,11 @@ export const REPERES = {
   cornichesFin: CORNICHES!.col1,
   mur: MUR!.col0,
   murFin: MUR!.col1,
+  /** Lot JM2 : la cheminée au mur accrocheur (`grimpe-douce`) et le couloir à portiques (`envers-decouverte`). */
+  grimpe: GRIMPE!.col0,
+  grimpeFin: GRIMPE!.col1,
+  envers: ENVERS!.col0,
+  enversFin: ENVERS!.col1,
   scie: SCIE!.col0,
   scieFin: SCIE!.col1,
   /** La scie est « passée » quand le personnage est au milieu de la portion. */
@@ -73,6 +80,8 @@ const FENETRES: Partial<Record<IdConsigne, { de: number; a: number }>> = {
   pointDePassage: { de: REPERES.point1 - 6, a: REPERES.point1 + 4 },
   maintenir: { de: REPERES.corniches, a: REPERES.cornichesFin },
   mur: { de: REPERES.mur - 3, a: REPERES.murFin },
+  accroche: { de: REPERES.grimpe - 3, a: REPERES.grimpeFin },
+  gravite: { de: REPERES.envers - 3, a: REPERES.enversFin },
   danger: { de: REPERES.scie - 2, a: REPERES.scieFin },
   voieLente: { de: REPERES.voieLente - 6, a: REPERES.voieLente + 4 },
 };
@@ -100,6 +109,8 @@ export class LogiqueTutoriel {
   private reprisesAuDebut = 0;
   private sautsAuDebut = 0;
   private mursAuDebut = 0;
+  /** Lot JM2 : le portique d'inversion a été franchi (la consigne attend alors le retour). */
+  private retourne = false;
 
   constructor(private readonly dansOuverture: DansOuverture = () => false) {}
 
@@ -155,6 +166,7 @@ export class LogiqueTutoriel {
         this.reprisesAuDebut = e.reprises;
         this.sautsAuDebut = e.sauts;
         this.mursAuDebut = e.murs;
+        this.retourne = false;
         ev.montree = suivante;
       }
     }
@@ -182,7 +194,12 @@ export class LogiqueTutoriel {
         // Le saut tenu, d'un seul tenant : l'appui compte tant qu'il dure (le bouton relâché remet à zéro).
         return (this.tenu = e.saut ? this.tenu + dt : 0) >= TENUE_SAUT;
       case "mur":
+      case "accroche":
         return e.murs > this.mursAuDebut;
+      case "gravite":
+        // Franchir le premier portique (le plafond devient le sol), puis le second : la gravité revient.
+        if (e.inverse) this.retourne = true;
+        return this.retourne && !e.inverse;
       case "danger":
         return e.vivant && e.cx >= REPERES.sciePassee;
       case "reprendre":
@@ -204,7 +221,7 @@ export class LogiqueTutoriel {
     }
     // La première consigne se montre dès le décompte ; les autres, à leur endroit.
     if (s.courir === "attente") return "courir";
-    for (const id of ["sauter", "pointDePassage", "maintenir", "mur", "danger", "voieLente"] as const) {
+    for (const id of ["sauter", "pointDePassage", "maintenir", "mur", "accroche", "gravite", "danger", "voieLente"] as const) {
       const f = FENETRES[id]!;
       if (s[id] === "attente" && e.cx >= f.de && e.cx <= f.a) return id;
     }

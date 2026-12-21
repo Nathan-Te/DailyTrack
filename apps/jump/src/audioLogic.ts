@@ -64,6 +64,10 @@ export type SoundId =
   | "chuteLache"
   | "ascenseurPart"
   | "ascenseurArrive"
+  | "graviteInverse"
+  | "graviteRetablie"
+  | "accrocheDebut"
+  | "accrocheFin"
   // Lot JCG3 : les sons des sensations (recettes dans `sensationsSons.ts`, à la demande).
   | "bip"
   | "go"
@@ -244,6 +248,18 @@ export function soundFor(e: GameEvent, variation = 0.5): SoundSpec | null {
     case "ascenseurArrive":
       // Lot JM1 : il arrive en haut : un « ding » mat et un petit verrou.
       return spec("ascenseurArrive", 1, [tone("sine", noteFreq(12), 0.22, 0.09), tone("triangle", noteFreq(19), 0.16, 0.04, 0.03), tone("square", 120, 0.05, 0.05, 0, 80)]);
+    case "graviteInverse":
+      // Lot JM2 : le portique qui inverse : un souffle qui s'élève et un glissando clair vers l'aigu (le monde se retourne vers le haut).
+      return spec("graviteInverse", 2, [noise(500, 0.3, 0.09, 0, 2400, "bandpass", 1.1), tone("triangle", noteFreq(-5), 0.32, 0.1, 0, noteFreq(7)), tone("sine", noteFreq(12), 0.2, 0.05, 0.1, noteFreq(19))]);
+    case "graviteRetablie":
+      // Lot JM2 : le portique qui rétablit : le même souffle, qui retombe, et un glissando vers le grave.
+      return spec("graviteRetablie", 2, [noise(2400, 0.3, 0.09, 0, 500, "bandpass", 1.1), tone("triangle", noteFreq(7), 0.32, 0.1, 0, noteFreq(-5)), tone("sine", noteFreq(0), 0.2, 0.05, 0.1, noteFreq(-12))]);
+    case "accrocheDebut":
+      // Lot JM2 : on s'accroche au ruban : un « tchak » de crochets (un grain sec et un frottement mat) ; la glisse lente qui suit garde la boucle de la glisse ordinaire.
+      return spec("accrocheDebut", 1, [noise(3200, 0.03, 0.11, 0, 1800, "bandpass", 5), noise(900, 0.1, 0.07, 0.015, 500, "bandpass", 1.4), tone("triangle", 150 * (1 + 0.04 * v), 0.07, 0.05, 0, 110)]);
+    case "accrocheFin":
+      // Lot JM2 : on se décroche : un petit déchirement très doux (jamais bruyant : on saute souvent juste après).
+      return spec("accrocheFin", 0, [noise(1800, 0.06, 0.05, 0, 3200, "bandpass", 2.5)]);
     case "friableTombe":
       // La chute : un éboulis grave qui s'éloigne.
       return spec("friableTombe", 1, [noise(700, 0.3, 0.16, 0, 160, "bandpass", 1), tone("sine", 90, 0.22, 0.1, 0.02, 50)]);

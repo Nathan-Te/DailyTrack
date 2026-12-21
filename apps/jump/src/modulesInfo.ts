@@ -260,9 +260,32 @@ export const BAC_PLATEFORMES: readonly { id: string; variant: number }[] = [
   { id: "lift-travers", variant: 2 },
 ];
 
+/**
+ * Lot JM2 : les quinze morceaux du **mur accrocheur** (étiquette `accroche`) et de l'**inversion de gravité** (étiquette `gravite`), **découverte d'abord** : le morceau où l'on découvre la gravité (`envers-decouverte`), puis celui où
+ * l'on découvre le mur marqué (`grimpe-douce`), puis du plus simple au plus retors (exigences mesurées de 1 à 5 ; l'exigence ne baisse plus après les deux morceaux de découverte). Ce sont exactement les morceaux étiquetés
+ * `gravite` ou `accroche` du catalogue (un test le vérifie). Le canon est placé tôt : sa ligne de tir va jusqu'au bas de la grille (24 tuiles au plus), et un niveau qui grandit sous lui la refuserait.
+ */
+export const BAC_GRAVITE: readonly { id: string; variant: number }[] = [
+  { id: "envers-decouverte", variant: 0 },
+  { id: "grimpe-douce", variant: 0 },
+  { id: "envers-canon", variant: 0 },
+  { id: "envers-pics", variant: 0 },
+  { id: "envers-fosses", variant: 0 },
+  { id: "envers-vent", variant: 0 },
+  { id: "envers-radeau", variant: 0 },
+  { id: "grimpe-alternee", variant: 2 },
+  { id: "grimpe-pics", variant: 0 },
+  { id: "envers-alternance", variant: 0 },
+  { id: "grimpe-haute", variant: 1 },
+  { id: "envers-scie", variant: 2 },
+  { id: "descente-accroche", variant: 0 },
+  { id: "envers-chute", variant: 0 },
+  { id: "grimpe-scie", variant: 0 },
+];
+
 /** Les bacs d'essai connus, par nom (`?bac=`). */
-export type BacName = "canons" | "desert" | "plateformes";
-export const BACS: Readonly<Record<BacName, readonly { id: string; variant: number }[]>> = { canons: BAC_CANONS, desert: BAC_DESERT, plateformes: BAC_PLATEFORMES };
+export type BacName = "canons" | "desert" | "plateformes" | "gravite";
+export const BACS: Readonly<Record<BacName, readonly { id: string; variant: number }[]>> = { canons: BAC_CANONS, desert: BAC_DESERT, plateformes: BAC_PLATEFORMES, gravite: BAC_GRAVITE };
 
 /** Un bac assemblé : son niveau (points de passage entre les morceaux), son identifiant (clé de la mémoire) et ses morceaux (colonnes, exigence). */
 export interface BuiltBac {

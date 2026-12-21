@@ -70,6 +70,7 @@
     "docs/jump/lots/lot-jcg8-relecture.md": "2026-12-18",
     "docs/jump/lots/lot-jcg9-etoiles.md": "2026-12-19",
     "docs/jump/lots/lot-jm1-plateformes-mobiles.md": "2026-12-20",
+    "docs/jump/lots/lot-jm2-saut-mural-et-gravite.md": "2026-12-21",
     "docs/lots/lot-0-socle.md": "2026-10-06",
     "docs/lots/lot-1-voiture.md": "2026-10-06",
     "docs/lots/lot-10-tactile.md": "2026-10-06",
@@ -336,7 +337,7 @@
   "passations": {
     "docs/blocks/passation.md": {"empreinte":"fe960f7a7f8f","jour":"2026-11-20"},
     "docs/gravity/passation.md": {"empreinte":"94ccd18c8ce8","jour":"2026-11-20"},
-    "docs/jump/passation.md": {"empreinte":"dc0655e87a70","jour":"2026-12-20"},
+    "docs/jump/passation.md": {"empreinte":"98afa90f7548","jour":"2026-12-21"},
     "docs/pilepoil/passation.md": {"empreinte":"4f5772d9630b","jour":"2026-11-22"},
     "docs/pinball/passation.md": {"empreinte":"c4e48fa922e4","jour":"2026-11-20"},
     "docs/plateforme/passation.md": {"empreinte":"01bfc2fde8a4","jour":"2026-12-19"},
