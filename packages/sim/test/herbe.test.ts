@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   AUTHOR_MAX_MS,
+  auteurMaxMs,
   AUTHOR_MIN_MS,
   FIGURES,
   THEMES,
@@ -349,7 +350,7 @@ describe("lot 48 : générateur v17, la Campagne sur l'herbe de course (jours de
       expect(c.track.id).toBe(`jour-${formatDay(d)}-g${generatorVersionOf(d)}`); // lot 49 : v18 depuis la même bascule ; l'herbe de course reste
       expect(hasTurf(c.spec), formatDay(d)).toBe(true);
       expect(c.authorMs).toBeGreaterThanOrEqual(AUTHOR_MIN_MS);
-      expect(c.authorMs).toBeLessThanOrEqual(AUTHOR_MAX_MS);
+      expect(c.authorMs).toBeLessThanOrEqual(auteurMaxMs(d));
       expect(c.figures.some((f) => (TURF_FIGURES as readonly string[]).includes(f.name))).toBe(true);
       turfBlocks += c.track.blocks.filter((b) => b.surface === "turf").length;
       blocks += c.track.blocks.length;

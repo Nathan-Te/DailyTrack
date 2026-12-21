@@ -4,6 +4,7 @@ import { runFictional, styleFor } from "../src/fictional";
 import {
   FIGURES,
   GENERATOR_VERSION,
+  auteurMaxMs,
   SIGNATURE_FIGURE,
   THEMES,
   THEMES_HORS_ROTATION,
@@ -105,7 +106,7 @@ describe("lot TT1 : les circuits du Volcan (thème imposé)", () => {
       expect(c.forcedTheme).toBe(true);
       expect(c.track.id).toContain("volcan");
       expect(c.authorMs).toBeGreaterThanOrEqual(30_000);
-      expect(c.authorMs).toBeLessThanOrEqual(40_000);
+      expect(c.authorMs).toBeLessThanOrEqual(auteurMaxMs(c.day, GENERATOR_VERSION));
     }
   });
 

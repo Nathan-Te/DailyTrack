@@ -9,6 +9,7 @@ import {
   createLargeursTrack,
   createPilotageTrack,
   createPlaquesTrack,
+  createObstaclesTrack,
   createReliefTrack,
   createSurfacesTrack,
   createTechniquesTrack,
@@ -20,6 +21,8 @@ import {
   figureByName,
   FIGURES_LOT49,
   FIGURES_PLAQUES_NOMS,
+  FIGURES_PLAQUES_DUO_NOMS,
+  FIGURES_OBSTACLES_NOMS,
   FIGURES_TC1_NOMS,
   PARTIES_LOT57,
   SAUTS_LOT57,
@@ -40,7 +43,7 @@ import { fr as textesFr } from "./catalogue.course.figures.fr";
 // secours du générateur est nécessaire (`circuitEngine.ts`).
 
 /** Les scénarios connus de l'adresse (`?scenario=`), sauf `figure` et `figure-<nom>` (une figure à part, voir `scenarioTrack`). */
-export const SCENARIOS = ["figures", "sauts", "blocs", "plat", "essai", "pilotage", "surfaces", "largeurs", "vitesse", "glace", "relief", "cuves", "air", "bas-cotes", "herbe", "techniques", "plaques"] as const;
+export const SCENARIOS = ["figures", "sauts", "blocs", "plat", "essai", "pilotage", "surfaces", "largeurs", "vitesse", "glace", "relief", "cuves", "air", "bas-cotes", "herbe", "techniques", "plaques", "obstacles"] as const;
 export type Scenario = (typeof SCENARIOS)[number] | "figure";
 
 /**
@@ -77,6 +80,9 @@ export function scenarioTrack(scenario: string, params: URLSearchParams): Track 
     case "plaques":
       // Lot TM1 : un circuit qui enchaîne chaque plaque spéciale (glissante, rebond, moteur coupé, direction bloquée).
       return createPlaquesTrack();
+    case "obstacles":
+      // Lot TM2 : les quatre obstacles animés à tour de rôle (barrière, pistons, portes coulissantes, pont-levis).
+      return createObstaclesTrack();
     case "figures":
       return createFiguresTrack();
     case "sauts":
@@ -115,7 +121,7 @@ export const TEXTES_FIGURES = { fr: textesFr, en: textesEn };
  * la bibliothèque (lot 20, en français).
  */
 export const figureLabel = (name: string | null, t?: (cle: string) => string): string =>
-  t && name && (FIGURES_LOT49.includes(name) || FIGURES_TC1_NOMS.includes(name) || FIGURES_PLAQUES_NOMS.includes(name) || elementGrammaire(name) || elementBloc(name)) ? t(`${cleFigure(name)}.titre`) : (figureByName(name)?.label ?? elementGrammaire(name)?.label ?? elementBloc(name)?.label ?? "");
+  t && name && (FIGURES_LOT49.includes(name) || FIGURES_TC1_NOMS.includes(name) || FIGURES_PLAQUES_NOMS.includes(name) || FIGURES_PLAQUES_DUO_NOMS.includes(name) || FIGURES_OBSTACLES_NOMS.includes(name) || elementGrammaire(name) || elementBloc(name)) ? t(`${cleFigure(name)}.titre`) : (figureByName(name)?.label ?? elementGrammaire(name)?.label ?? elementBloc(name)?.label ?? "");
 
 /** La palette d'une figure propre à un thème (`only`, lot 22) : on l'essaie contre son décor ; `null` pour une figure de tous les thèmes. */
 export function figurePalette(name: string | null): PaletteName | null {

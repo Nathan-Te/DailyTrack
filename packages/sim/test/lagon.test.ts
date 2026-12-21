@@ -4,6 +4,7 @@ import { runFictional, styleFor } from "../src/fictional";
 import {
   FIGURES,
   GENERATOR_VERSION,
+  auteurMaxMs,
   SIGNATURE_FIGURE,
   THEMES,
   THEMES_HORS_ROTATION,
@@ -102,7 +103,7 @@ describe("lot TT2 : les circuits du Lagon (thème imposé)", () => {
       expect(c.forcedTheme).toBe(true);
       expect(c.track.id).toContain("lagon");
       expect(c.authorMs).toBeGreaterThanOrEqual(30_000);
-      expect(c.authorMs).toBeLessThanOrEqual(40_000);
+      expect(c.authorMs).toBeLessThanOrEqual(auteurMaxMs(c.day, GENERATOR_VERSION));
     }
   });
 

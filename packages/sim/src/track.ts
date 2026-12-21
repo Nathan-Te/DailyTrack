@@ -93,6 +93,23 @@ export const FX_BOUNCE = 8;
 export const FX_JUSQUAU_POINT = -1;
 /** Lettres des blocs à effet : direction bloquée, freins coupés, régulateur, fragile, remise à zéro ; lot TM1 : glissante, rebond. */
 export const EFFECT_LETTERS: Record<string, number> = { Ed: FX_NO_STEER, Ef: FX_NO_BRAKE, Er: FX_CRUISE, Ex: FX_FRAGILE, E0: FX_RESET, Eg: FX_SLIPPERY, Eb: FX_BOUNCE };
+/**
+ * Lot TM2 — **les obstacles animés** (`Ob` barrière, `Op` pistons, `Oc` portes coulissantes, `Ol` pont-levis) : un bloc droit à plat dont l'obstacle suit l'horloge du circuit
+ * (`CarState.tick`, qui ne s'arrête pas à une reprise). `Ob/350` : le rythme (1 vif, 2 moyen, 3 lent), le décalage (0 à 9 dixièmes de période) puis **le côté du passage libre** (0 à gauche,
+ * 1 à droite : **un obstacle ne barre jamais toute la route**, un côté reste toujours ouvert, voir `obstacles.ts`). Le mouvement, la collision et le
+ * pilote sont dans `obstacles.ts` ; aucun ancien circuit n'en a (`SIM_VERSION` reste 14, règle du lot 48).
+ */
+export type ObstacleKind = "barriere" | "pistons" | "portes" | "levis";
+export const OBSTACLE_LETTERS: Record<string, ObstacleKind> = { Ob: "barriere", Op: "pistons", Oc: "portes", Ol: "levis" };
+export interface ObstacleSpec {
+  kind: ObstacleKind;
+  /** 1 vif, 2 moyen, 3 lent. */
+  rythme: 1 | 2 | 3;
+  /** Décalage de l'horloge, en dixièmes de période (0 à 9). */
+  phase: number;
+  /** Côté du passage libre en permanence : 0 à gauche, 1 à droite (le reste de la largeur est barré, par moments, par l'obstacle). */
+  libre: 0 | 1;
+}
 export const CROWN_SLOPE = 0.4;
 export const BANK_SLOPE_STEEP = 1;
 
@@ -171,6 +188,8 @@ export interface Block {
   steep?: true;
   /** Lot 58b — mur roulable (`ML/m`, `MR/m`) : un mur latéral sans fond — on roule sur la paroi, ou l'on tombe. */
   floorless?: true;
+  /** Lot TM2 — obstacle animé de ce bloc (`Ob`, `Op`, `Oc`, `Ol`) ; absent partout ailleurs. */
+  obstacle?: ObstacleSpec;
 }
 
 export interface Gate {
@@ -495,6 +514,7 @@ export interface ParsedToken {
   crown?: true;
   steep?: true;
   floorless?: true;
+  obstacle?: ObstacleSpec;
 }
 
 /**
@@ -509,7 +529,8 @@ export function parseToken(token: string, index = 0): ParsedToken {
   const shaped = RISE_LETTERS[letter];
   const cuveSides = CUVE_LETTERS[letter];
   const fx = EFFECT_LETTERS[letter];
-  const kind: BlockKind | undefined = shaped ? shaped.kind : cuveSides || fx ? "straight" : BLOCK_LETTERS[letter];
+  const obstacleKind = OBSTACLE_LETTERS[letter];
+  const kind: BlockKind | undefined = shaped ? shaped.kind : cuveSides || fx || obstacleKind ? "straight" : BLOCK_LETTERS[letter];
   if (!kind) throw new Error(`Bloc inconnu « ${token} » (position ${index})`);
   let mark: Mark | undefined;
   if (markName !== undefined) {
@@ -529,8 +550,12 @@ export function parseToken(token: string, index = 0): ParsedToken {
   let crown = false;
   let steep = false;
   let floorless = false;
+  const digits: number[] = [];
   for (const m of mods.match(/[enl]>[enl]|~.|./g) ?? []) {
-    if (m === "i" || m === "j") {
+    if (m >= "0" && m <= "9") {
+      if (!obstacleKind || digits.length >= 3) throw new Error(`Modificateur inconnu « ${m} » dans « ${token} » (position ${index})`);
+      digits.push(m.charCodeAt(0) - 48);
+    } else if (m === "i" || m === "j") {
       if (tilt) throw new Error(`Deux dévers : ${token}`);
       tilt = m === "i" ? -TILT_SLOPE : TILT_SLOPE;
     } else if (m === "k") ramp = true;
@@ -570,6 +595,10 @@ export function parseToken(token: string, index = 0): ParsedToken {
   if ((crown && (tilt || ramp || climb || banked || cuveSides || outerWall || bumpy || kind === "gap" || kind === "jump" || kind === "kick" || (width && width.w0 !== width.w1))) || (steep && (!isCurve(kind) || curveSize(kind) !== 3 || outerWall))) throw new Error(`Bloc impossible : ${token}`);
   // Lot 58b : un mur roulable est un mur latéral (`ML`, `MR`) sans fond, ni repère.
   if (floorless && (cuveSides !== CUVE_LEFT && cuveSides !== CUVE_RIGHT)) throw new Error(`Bloc impossible : ${token}`);
+  // Lot TM2 : un obstacle se pose sur une droite à plat, sans repère, sans rebords retirés, sans bosses ni dévers.
+  if (obstacleKind && (mark || open || bumpy || tilt || crown || (width && width.w0 !== width.w1))) throw new Error(`Bloc impossible : ${token}`);
+  if (obstacleKind && ((digits[0] ?? 2) < 1 || (digits[0] ?? 2) > 3)) throw new Error(`Rythme d'obstacle inconnu (1, 2 ou 3) : ${token}`);
+  if (obstacleKind && (digits[2] ?? 0) > 1) throw new Error(`Côté libre d'obstacle inconnu (0 gauche, 1 droite) : ${token}`);
   let cuve = cuveSides ?? 0;
   if (outerWall) cuve = turnsLeft(kind) ? CUVE_RIGHT : CUVE_LEFT; // le mur est du côté opposé au centre du virage
   if (cuve) {
@@ -583,6 +612,7 @@ export function parseToken(token: string, index = 0): ParsedToken {
     ...(edge ? { edge } : {}), ...(bumpy ? { bumpy: true as const } : {}),
     ...(tilt ? { tilt } : {}), ...(ramp ? { ramp: true as const, rise: SLOPE_RISE } : {}), ...(climb ? { rise: climb } : {}),
     ...(fx ? { fx } : {}), ...(crown ? { crown: true as const, open: true as const } : {}), ...(steep ? { steep: true as const } : {}), ...(floorless ? { floorless: true as const } : {}),
+    ...(obstacleKind ? { obstacle: { kind: obstacleKind, rythme: (digits[0] ?? 2) as 1 | 2 | 3, phase: digits[1] ?? 0, libre: (digits[2] ?? 0) === 1 ? 1 : 0 } } : {}),
   };
 }
 
@@ -808,7 +838,7 @@ export function parseTrack(id: string, spec: string): Track {
   let edgeChain: EdgeKind = "wall";
 
   tokens.forEach((token, index) => {
-    const { kind, surface, banked, mark, width: written, rise, open, cuve, edge: writtenEdge, bumpy, tilt, ramp, fx, crown, steep, floorless } = parseToken(token, index);
+    const { kind, surface, banked, mark, width: written, rise, open, cuve, edge: writtenEdge, bumpy, tilt, ramp, fx, crown, steep, floorless, obstacle } = parseToken(token, index);
     // Largeurs chaînées comme les hauteurs : un bloc sans largeur garde la sortie du précédent ; une largeur écrite doit
     // la prolonger exactement (seul le premier bloc la choisit), sinon la route aurait une marche.
     if (written && index > 0 && written.w0 !== width) {
@@ -826,7 +856,8 @@ export function parseTrack(id: string, spec: string): Track {
     // Bord (lot 21) : chaîné comme la largeur ; `o` met ce bloc seul sans rebords (le vide), quelle que soit la chaîne.
     if (writtenEdge) edgeChain = writtenEdge;
     const isLast = index === tokens.length - 1;
-    const edge = open ? "void" : effectiveEdge(edgeChain, ramp ? "kick" : kind, cuve ?? 0, banked, isLast ? (mark ?? "finish") : mark, delta);
+    // Lot TM2 : un obstacle garde ses rebords (on ne le contourne pas par un bas-côté ni par le vide).
+    const edge = open ? "void" : effectiveEdge(edgeChain, ramp || obstacle ? "kick" : kind, cuve ?? 0, banked, isLast ? (mark ?? "finish") : mark, delta);
     if (writtenEdge && writtenEdge !== "wall" && edge === "wall" && (mark === "start" || mark === "finish")) throw new Error(`Le départ et l'arrivée gardent leurs rebords (${token})`);
     const shoulder = edge === "grass" || edge === "gravel" || edge === "snow" || edge === "sand" ? edge : null;
     const block: Block = {
@@ -847,6 +878,7 @@ export function parseTrack(id: string, spec: string): Track {
     if (fx) block.fx = fx;
     if (steep) block.steep = true;
     if (floorless) block.floorless = true;
+    if (obstacle) block.obstacle = obstacle;
     const crownIn = prevBlock && prevBlock.kind !== "gap" ? (prevBlock.crown ?? 0) : 0;
     if (crown || crownIn) {
       if (isCurve(kind) && crownIn !== (crown ? CROWN_SLOPE : 0)) throw new Error(`La route bombée naît et meurt sur une droite : ${token}`);

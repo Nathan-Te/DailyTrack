@@ -7,6 +7,12 @@ export const en: Catalogues<typeof fr>["en"] = {
   "accueil.aria": "Track home",
   "accueil.circuitDuJour": "Track of the Day",
   "accueil.sousTitre": "Today's track · {theme}",
+  // Lot TM2: the featured mechanic of the day.
+  "accueil.mecanique": "Today: {mecanique}",
+  "mecanique.plaques": "special pads",
+  "mecanique.obstacles": "obstacles",
+  "mecanique.sauts": "big jumps",
+  "mecanique.techniques": "technical sequences",
   "accueil.apercu.aria": "Layout of the {theme} track",
   "accueil.meilleur": "Best time",
   "accueil.pasCourse": "You haven't raced yet today.",

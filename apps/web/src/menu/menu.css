@@ -535,3 +535,13 @@ body:has(#menu-principal:not([hidden])) #menu > :not(#btn-fullscreen) {
     transition: none;
   }
 }
+
+/* Lot TM2 : « Aujourd'hui : obstacles », l'icône de la mécanique devant le texte. */
+.menu-tuile__etat--mecanique {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.menu-tuile__etat--mecanique[hidden] {
+  display: none;
+}

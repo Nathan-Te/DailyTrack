@@ -11,6 +11,7 @@ import {
   SIGNATURE_FIGURE,
   SURFACES,
   THEMES,
+  themeOfVersion,
   THEME_NAMES,
   TOUS_LES_THEMES,
   TICK_RATE,
@@ -40,6 +41,9 @@ import {
   type SurfaceKind,
   type ThemeName,
   type World,
+  auteurMaxMs,
+  mecaniqueDuJour,
+  GENERATOR_VERSION,
 } from "../src/index";
 
 // Tests chiffrés du lot 22 : le sable, la rotation sur huit thèmes, Canyon, Col alpin et Ville. Seuils recopiés dans docs/lots/lot-22-nouveaux-themes.md.
@@ -68,7 +72,7 @@ const isTight = (kind: Parameters<typeof isCurve>[0]) => isCurve(kind) && !isWid
 const rythme24 = (day: number, theme: ThemeName) => (generatorVersionOf(day) >= GENERATOR_TECHNIQUES ? rythmeDuJour(day, generatorVersionOf(day), theme) : null);
 const serresEnPlus = (day: number, theme: ThemeName) => {
   const r = rythme24(day, theme);
-  return r ? SERRES_EN_PLUS_24[r] : 0;
+  return (r ? SERRES_EN_PLUS_24[r] : 0) + (mecaniqueDuJour(day) === "techniques" ? 2 : 0); // lot TM2 : deux de plus un jour des séquences techniques
 };
 const jourDe = (c: DailyCircuit) => parseDay(c.date)!;
 
@@ -153,7 +157,9 @@ describe("rotation sur huit thèmes", () => {
       for (const c of sample(name, 5)) {
         for (const p of c.figures) {
           const f = figureByName(p.name)!;
-          if (f.only) expect(f.only, `${name} : ${p.name}`).toContain(name);
+          // `aussi` : les figures d'un autre thème que celui-ci a le droit de poser (Canyon : la chicane d'angles droits de Ville, depuis la v21 ; lot TM2 : les plaques du jour des plaques).
+          const aussi = themeOfVersion(THEMES[name], GENERATOR_VERSION).figures.aussi ?? [];
+          if (f.only && !aussi.includes(p.name)) expect(f.only, `${name} : ${p.name}`).toContain(name);
         }
       }
     }
@@ -266,7 +272,7 @@ describe("Ville : des angles droits", () => {
       }
     }
     expect(composed).toBeGreaterThan(70);
-    expect(most).toBeLessThanOrEqual(4 + SERRES_EN_PLUS_24.technique);
+    expect(most).toBeLessThanOrEqual(4 + SERRES_EN_PLUS_24.technique + 2);
   });
 
   it("des murs sans bas-côté, et la chicane d'angles droits dans chaque circuit", () => {
@@ -284,7 +290,7 @@ describe("validation par le pilote (thèmes imposés)", () => {
       for (const c of sample(name)) {
         expect(c.fallback, c.spec).toBe(false);
         expect(c.authorMs, c.spec).toBeGreaterThanOrEqual(30_000);
-        expect(c.authorMs, c.spec).toBeLessThanOrEqual(40_000);
+        expect(c.authorMs, c.spec).toBeLessThanOrEqual(auteurMaxMs(c.day, GENERATOR_VERSION));
         const run = bestPilotRun(c.track)!;
         expect(run.respawns, c.spec).toBe(0);
         if (rythme24(jourDe(c), name) !== "technique") expect(run.maxSpeed, c.spec).toBeGreaterThanOrEqual(62.4);

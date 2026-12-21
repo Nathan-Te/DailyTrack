@@ -1,5 +1,5 @@
 import type { FigureCategory } from "./figures";
-import { GENERATOR_PLAQUES, GENERATOR_TECHNIQUES, RYTHME_DOMINANT, type Rythme } from "./rythmes";
+import { GENERATOR_MECANIQUES, GENERATOR_PLAQUES, GENERATOR_TECHNIQUES, RYTHME_DOMINANT, type Rythme } from "./rythmes";
 
 export { GENERATOR_PLAQUES, GENERATOR_TECHNIQUES };
 import { THEMES, type Theme, type ThemeName } from "./themes";
@@ -206,6 +206,34 @@ function themeV25(t: Theme): Theme {
   return blocs ? { ...t, figures: { ...t.figures, blocs } } : t;
 }
 
+/** Les plaques spéciales que chaque thème peut poser un jour des plaques : les figures dont l'une des plaques est la mécanique (lots 58 et TM1), en plus de ce que le thème avait déjà. */
+export const PLAQUES_V26: Readonly<Record<string, readonly string[]>> = {
+  // Une figure à `only` n'est que dans ses thèmes (test « les figures propres à un thème ne sortent chez aucun autre ») ; les figures « deux plaques » n'ont pas de `only`.
+  stade: ["effet-direction", "effet-freins", "effet-regulateur", "plaque-moteur-descente", "plaque-direction-saut", "plaques-direction-freins", "plaques-direction-regulateur", "plaque-moteur-direction"],
+  rallye: ["effet-fragile-crete", "plaque-direction-saut", "plaque-moteur-descente", "plaque-moteur-direction", "plaques-direction-freins"],
+  banquise: ["plaques-direction-regulateur"],
+  nuit: ["effet-direction", "plaque-direction-saut", "plaques-direction-regulateur"],
+  campagne: ["plaque-direction-saut", "plaque-moteur-descente", "plaque-moteur-direction", "plaques-direction-freins"],
+  canyon: ["effet-freins", "plaque-moteur-descente", "plaque-direction-saut", "plaques-direction-freins", "plaque-moteur-direction"],
+  col: ["plaque-moteur-descente", "plaques-direction-regulateur", "plaque-moteur-direction"],
+  ville: ["effet-regulateur", "effet-direction", "plaques-direction-regulateur"],
+  volcan: ["plaque-moteur-descente", "effet-freins", "plaques-direction-freins", "plaque-moteur-direction"],
+  lagon: ["effet-freins", "plaques-direction-freins", "plaques-direction-regulateur"],
+};
+
+/** Les plaques posées par les familles de blocs (`BLOCS_V25`) : sur un autre jour que celui des plaques, le tour du thème n'en exige pas (voir `composeFigures`). */
+export const NOMS_PLAQUES: ReadonlySet<string> = new Set(Object.values(PLAQUES_V26).flat());
+
+/**
+ * Lot TM2 (v26) : le thème tel que la v26 le complète — chaque thème peut poser les plaques spéciales de `PLAQUES_V26` un jour des plaques (`aussi` : même une figure propre à un autre
+ * thème). Les familles de blocs du tour (`blocs`) ne sont plus que celles que le jour demande (`composeFigures`, mécanique du jour) ; la liste du thème n'est pas touchée ici.
+ */
+function themeV26(t: Theme): Theme {
+  const plaques = PLAQUES_V26[t.name];
+  if (!plaques) return t;
+  return { ...t, figures: { ...t.figures, aussi: [...(t.figures.aussi ?? []), ...plaques.filter((n) => !t.figures.aussi?.includes(n))] } };
+}
+
 /** Les éléments de `b` glissés entre ceux de `a`, à intervalles réguliers (deux apparitions de suite ne tombent jamais sur le même, tant que `b` n'a pas deux fois le même nom de suite). */
 function entrelacer(a: readonly string[], b: readonly string[]): string[] {
   const out: string[] = [];
@@ -241,5 +269,6 @@ export function themeOfVersion(theme: Theme, generator: number): Theme {
   const vedettes = generator >= 22 ? BLOCS_VEDETTES_V22[t.name] : undefined;
   const t22 = vedettes ? { ...t21, figures: { ...t21.figures, vedettes: [...(t21.figures.vedettes ?? []), ...vedettes] } } : blocs ? { ...t21, figures: { ...t21.figures, blocs } } : t21;
   const t23 = generator >= GENERATOR_GRAMMAIRE ? themeV23(t22) : t22;
-  return generator >= GENERATOR_PLAQUES ? themeV25(t23) : t23;
+  const t25 = generator >= GENERATOR_PLAQUES ? themeV25(t23) : t23;
+  return generator >= GENERATOR_MECANIQUES ? themeV26(t25) : t25;
 }

@@ -2,7 +2,7 @@
 // date, numéro du circuit) et, dedans, l'étiquette Track agrandie : « TRACK », le circuit et son thème, le tracé, ton meilleur temps et ton rang, les
 // quatre médailles en cases, le fantôme à battre, « Courir » ; puis le classement du jour (cinq lignes et la tienne), le Salon et les liens (archives,
 // réglages, aide, profil). Le DOM seulement : les données viennent de `HomeHost` (main.ts), la logique de homeLogic.ts, profile.ts et boardView.ts.
-import type { Medal } from "@cdj/sim";
+import type { Mecanique, Medal } from "@cdj/sim";
 import { astuceIphone, bouton, formatDecompte, iconeFantome, medaille } from "@cdj/ui";
 import { avisDeNouveauDepart } from "./nouveauDepart";
 import type { ApiResult, Leaderboard } from "./api";
@@ -13,6 +13,7 @@ import { fEcart, fNombre, fRang, fTemps, messageErreur, nomTheme, onLangue, t, t
 import { remainingMs, type SalonLookup, type SalonProblem } from "./homeLogic";
 import { rememberRank } from "./profile";
 import { iconeTrack } from "./icones";
+import { iconeMecanique, texteMecanique } from "./mecaniqueUi";
 import { gameStorage } from "./storage";
 
 export interface HomeDaily {
@@ -20,6 +21,8 @@ export interface HomeDaily {
   date: string;
   /** Le thème du jour : son code (`rallye`, `col`…), traduit à l'affichage. */
   theme: string;
+  /** Lot TM2 : la mécanique à l'honneur du jour (`null` : un jour d'avant la v26). */
+  mecanique: Mecanique | null;
   medals: Record<Medal, number>;
 }
 
@@ -226,6 +229,12 @@ export function mountHome(root: HTMLElement, host: HomeHost): HomeUi {
   function renderTexts() {
     const d = host.daily;
     sousTitre.textContent = t("accueil.sousTitre", { theme: nomTheme(d.theme) });
+    // Lot TM2 : « Aujourd'hui : obstacles », avec son icône, sous le thème.
+    if (d.mecanique) {
+      const m = el("span", "home-mecanique");
+      m.append(iconeMecanique(d.mecanique), texteMecanique(d.mecanique));
+      sousTitre.append(m);
+    }
     boardTitleEl.textContent = t("palmares.titreJour");
     boardMore.textContent = t("palmares.tout");
     watch.textContent = t("palmares.revoir");

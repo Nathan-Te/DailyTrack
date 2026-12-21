@@ -182,6 +182,19 @@ export function createPlaquesTrack() {
 }
 
 /**
+ * Scénario `obstacles` (lot TM2) : les quatre obstacles animés à tour de rôle — la barrière, les pistons, les portes coulissantes puis le pont-levis —, chacun à un rythme et à un décalage
+ * différents (`Ob/200` : rythme 2, décalage 0, passage libre à gauche ; `Op/131` : rythme 1, décalage 3, passage libre à droite…), trois droites avant, un point de passage entre deux. **Une vitrine
+ * de test, pas un circuit du jour** : un circuit du jour a deux obstacles au plus, bien espacés (`fauteObstacles`) ; le passage libre est du côté intérieur du virage qui suit. Testé : `test/obstacles.test.ts` (le pilote le finit
+ * sans toucher un obstacle).
+ */
+export const OBSTACLES_TRACK_SPEC =
+  "S/n@start S S S Ob/200 S S L2 S S@cp S S S Op/131 S S R2 S S@cp S S S Oc/370 S S L2 S S@cp S S S Ol/251 S S R2 S S S S@finish";
+
+export function createObstaclesTrack() {
+  return parseTrack("obstacles", OBSTACLES_TRACK_SPEC);
+}
+
+/**
  * Scénario `herbe` (lot 48) : l'herbe de course (`S/z`). Longue ligne droite d'herbe bordée d'herbe haute (bas-côtés `~h` : celle-là
  * punit la sortie), virage ample en herbe, transition vers la route ; S large herbe-route ; virage serré en herbe sur la route étroite puis
  * grande courbe d'herbe ; ligne droite d'herbe entre deux virages larges. Un point de contrôle entre chaque épreuve.
