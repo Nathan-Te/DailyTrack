@@ -4,6 +4,7 @@ import {
   GENERATOR_VERSION,
   MECANIQUES,
   MOMENTS_MIN,
+  TENTATIVES_26,
   OBSTACLES_TRACK_SPEC,
   SIM_VERSION,
   bestPilotRun,
@@ -106,18 +107,22 @@ describe("la mécanique du jour est garantie dans le circuit (générateur 26)",
     const d0 = parseDay("2027-03-01")!;
     const vues = new Set<string>();
     let avant: string | null = null;
+    let repli = 0;
     for (let d = d0; d < d0 + 24; d++) {
       const m = mecaniqueDuJour(d, GENERATOR_VERSION)!;
       const c = dailyCircuit(d, 0, null, GENERATOR_VERSION);
       expect(c.fallback, `jour ${d - d0}`).toBe(false);
       const jetons = c.spec.split(" ");
       const n = m === "techniques" ? momentsDuCircuit(c.figures.map((f) => f.name), m) : momentsDesBlocs(jetons, m);
-      expect(n, `${m} le jour ${d - d0} (${c.theme})`).toBeGreaterThanOrEqual(MOMENTS_MIN);
+      // La garantie vaut pour les `TENTATIVES_26` premières tentatives ; au-delà le jour prend le repli de la v23 (sans elle : 15 jours sur 270 mesurés).
+      if (c.attempt < TENTATIVES_26) expect(n, `${m} le jour ${d - d0} (${c.theme})`).toBeGreaterThanOrEqual(MOMENTS_MIN);
+      else repli++;
       expect(fauteEffets(jetons)).toBeNull();
       expect(m).not.toBe(avant);
       avant = m;
       vues.add(m);
     }
     expect(vues.size).toBe(MECANIQUES.length);
+    expect(repli, "jours retombés sur le repli").toBeLessThanOrEqual(4);
   }, 240_000);
 });

@@ -5,7 +5,9 @@ import {
   PREMIER_JOUR,
   parseDay,
   formatDay,
+  GENERATOR_GRAMMAIRE,
   GENERATOR_VERSION,
+  TENTATIVES_26,
   auteurMaxMs,
   MAX_BRAKING_ADD,
   SIGNATURE_FIGURE,
@@ -121,7 +123,9 @@ describe("générateur v16 : la règle tient sur les circuits du jour d'après l
         const owner = c.figures.find((f) => i >= f.from && i < f.to)?.name;
         expect(theme.name === "ville" || owner === SIGNATURE_FIGURE[theme.signature], `${c.date} ${c.theme} : ${owner}`).toBe(true);
       }
-      const braking = composeFigures(day, c.attempt, theme, 0)!.braking;
+      // Lot TM2 : une tentative au-delà de `TENTATIVES_26` est celle du repli (règles de la v23), numérotée depuis zéro (comme `generateCircuit`).
+      const repli = c.attempt >= TENTATIVES_26;
+      const braking = composeFigures(day, repli ? c.attempt - TENTATIVES_26 : c.attempt, theme, 0, repli ? GENERATOR_GRAMMAIRE : undefined)!.braking;
       expect(braking.kept).toBeLessThanOrEqual(1);
     }
   }, 120_000);

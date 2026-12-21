@@ -155,9 +155,9 @@
     {
       "date": "2026-12-25",
       "number": 74,
-      "attempt": 151,
-      "spec": "S/e@start S/z~h R2/z L2 S S S/e>n S P S/~r S S S/~h L3 S@cp S/n>e~r S/t S/t R/t S/~h S P S K/~r G D S S K GD S S/~h@cp S R2 S L2 S/z U/z~r U/z U/z L2/b D/z~h D/z D/z S/z~r S/z S@finish",
-      "authorMs": 40492,
+      "attempt": 150,
+      "spec": "S/n@start S/t~h S/n>et S/t S/t L/t S/~r S S U2 GD D S/~h@cp S S P D D D D D D S@cp S L3 S S/e>n S U3/~r D3 S/~h S S@cp R2/b~r S/~h S B/~r S/~h S/z L3/z S/z S S/~r S@finish",
+      "authorMs": 37253,
       "palette": "campagne",
       "theme": "campagne",
       "trackId": "jour-2026-12-25-g26"

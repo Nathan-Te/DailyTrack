@@ -66,7 +66,7 @@ const maxAttempts = (generator: number): number => (generator >= GENERATOR_TECHN
  */
 export const TENTATIVES_24 = 130;
 /** Lot TM2 (v26) : les tentatives de la version courante avant le repli sur les règles de la v23 (la mécanique du jour exige plus de graines que la v25). */
-export const TENTATIVES_26 = 220;
+export const TENTATIVES_26 = 150;
 const tentativesNeuves = (generator: number): number => (generator >= GENERATOR_MECANIQUES ? TENTATIVES_26 : TENTATIVES_24);
 /**
  * Vitesse que le pilote doit dépasser au moins une fois (lot 15) : 30 % au-dessus de la pointe du plat. Un circuit sans
