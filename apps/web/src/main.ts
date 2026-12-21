@@ -76,8 +76,7 @@ import {
   themeForDay,
   raceElapsedMs,
   obstaclesOf,
-  TENTATIVES_26,
-  mecaniqueDuJour,
+  mecaniqueAnnoncee,
   stepCar,
   wrapAngle,
   type CarInput,
@@ -177,6 +176,11 @@ const params = new URLSearchParams(location.search);
 // Lot 50 : le banc d'essai du rendu (`?banc`, `?banc=court` pour les essais) — recette et aperçus seulement, jamais en production. Un module à la demande qui prend
 // la page : le jeu ne démarre pas (aucune course, rien d'enregistré).
 // Lot V2 : la galerie des circuits à venir (`?debug&galerie=30`) prend la page de la même façon (recette et aperçus seulement).
+// Lot TM3 : la page d'essai des loopings et des murs (`?scenario=looping`), recette et aperçus seulement ; elle prend la page de la même façon (rien de la course du jour ne démarre).
+if (params.get("scenario") === "looping" && !isRestricted(location.search)) {
+  await import("./looping/page").then((m) => m.lancerLooping(document.body, params, { voiture: () => new VoitureEnJeu({ choix: () => ({ ...CHOIX_DEFAUT }), numero: () => "50", palier: () => 1, nuit: () => false, peutChanger: () => false, adopter: () => undefined, materiaux2: chargerMateriaux2 }).voiture.group }));
+  await new Promise(() => undefined);
+}
 if ((params.has("banc") || params.has("galerie")) && !isRestricted(location.search)) {
   // Le banc reçoit les modules du premier chargement d'ici : les importer de son côté les ferait sortir du morceau principal (+1,3 ko mesuré pour tous les joueurs).
   // La galerie passe par le morceau du banc (`banc.ts` la réexporte) : le premier chargement ne connaît qu'un morceau de plus, pas deux.
@@ -1000,7 +1004,7 @@ function renderPause() {
   const circuitJour = daily ? (daily.number >= 1 ? t("pause.info.circuit", { numero: fNumero(daily.number), theme: nomTheme(daily.theme) }) : t("pause.info.circuitSansNumero", { theme: nomTheme(daily.theme) })) : $("meta").textContent ?? "";
   // Lot TM2 : la mécanique à l'honneur du jour (« obstacles ») à la suite du circuit.
   // Un jour qui n'a pas trouvé son circuit avec la mécanique (le repli, qui reprend la v25 : `attempt` au-delà de `TENTATIVES_26`) ne l'annonce pas.
-  const mecaniqueDuCircuit = daily && !daily.forcedTheme && daily.attempt < TENTATIVES_26 ? mecaniqueDuJour(daily.day) : null;
+  const mecaniqueDuCircuit = daily ? mecaniqueAnnoncee(daily.day, daily.attempt, !!daily.forcedTheme) : null;
   const circuit = mecaniqueDuCircuit ? `${circuitJour} · ${t(`mecanique.${mecaniqueDuCircuit}`)}` : circuitJour;
   const record = best && !salon ? makeEl("span", "", `${t("pause.info.record")} `) : null;
   if (record) record.append(makeEl("b", "", fTemps(best!.ms)));
@@ -1325,7 +1329,7 @@ const hoteAccueil: HomeHost = {
       return daily?.theme ?? "stade"; // sans circuit du jour (Salon, essai, rediffusion) l'accueil ne s'ouvre jamais : ses textes sont seulement montés
     },
     get mecanique() {
-      return daily ? mecaniqueDuJour(daily.day) : null; // lot TM2 : la mécanique à l'honneur (annoncée sans générer le circuit)
+      return daily ? mecaniqueAnnoncee(daily.day, daily.attempt, !!daily.forcedTheme) : null; // lot TM2 : la mécanique à l'honneur ; lot TM3 : la même règle que la pause (rien un jour de repli)
     },
     get medals() {
       return daily!.medals;
