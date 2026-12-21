@@ -21,9 +21,15 @@ const GRIMPE_TENU = 19;
 const DROITE_PAS = 72;
 /** Le grimpeur simulé est un peu moins habile que le joueur (mesuré : une tuile de moins sur une cheminée de 14) : on lui ajoute tant de tuiles de hauteur tant qu'il monte encore. */
 const GRIMPE_MARGE = 1.5;
+/** Retouche JM1 (2) : l'image ne s'élargit que si elle doit l'être d'au moins ce facteur, depuis au moins `ENTREE_PAS`, glisse à `LISSE` par seconde (`LISSE_Y` pour le décalage vertical, qui suit le personnage) et se garde `GARDE_PAS` après le besoin. */
+const ZOOM_MIN = 1.12;
+export const ENTREE_PAS = 48;
+export const GARDE_PAS = 72;
+const LISSE = 3;
+const LISSE_Y = 6;
 /** Sans élargissement, on ne vise l'image que si elle doit se décaler d'au moins tant de tuiles. */
-const DECALAGE_MIN = 2.5;
-/** Retouche JM1 : l'image ne s'élargit jamais de plus que ce facteur pour montrer où l'on retombe (le reste se voit en suivant la chute). Mesuré (`jour:aveugles`, 20 niveaux de la forêt et de l'usine, écran de téléphone) : image élargie de plus de 1,2 pendant 11 % du temps (31 % avant la retouche) ; sauts encore à l'aveugle 0,25 s après le décollage : 65 % (25 % avant, 88 % sans anticipation). */
+const DECALAGE_MIN = 3.5;
+/** Retouche JM1 : l'image ne s'élargit jamais de plus que ce facteur pour montrer où l'on retombe (le reste se voit en suivant la chute). Mesuré (`jour:aveugles`, 20 niveaux de la forêt et de l'usine, écran de téléphone), avec les adoucissements de la seconde retouche : image élargie de plus de 1,2 pendant 6 % du temps (31 % avant JM1), un élargissement toutes les 21 s (toutes les 8 s après la première retouche), jamais au-delà de ×1,5 ; contrepartie : l'anticipation est presque nulle (88 % des sauts sans leur arrivée à l'image 0,25 s après le décollage, comme sans anticipation). */
 export const ZOOM_BAS_MAX = 1.25;
 
 /** Une commande simple : une direction tenue (ou, contre un mur, le sens vers lui ou loin de lui), le saut tenu ou non. */
@@ -97,6 +103,15 @@ export class VueGeometrie {
   private extremes: Extremes | null = null;
   private pas = -1;
   private enAir = false;
+  // Retouche JM1 (2) : **la caméra ne saute plus toutes les deux secondes** (retour de Nathan : « trop de zoom / dézoom intempestifs, un délai »). Trois adoucissements, tous ici (la campagne et `camera.ts` ne changent pas) :
+  // 1. un délai d'entrée : l'image ne s'élargit que si le besoin dure `ENTREE_PAS` (0,4 s) ; un saut ordinaire n'a plus d'effet ;
+  // 2. une image qui ne se resserre pas en plein vol et que l'on garde `GARDE_PAS` (0,6 s) après le dernier besoin, atterrissage compris : deux sauts qui se suivent ne la font plus pomper ;
+  // 3. un glissement lent vers ce qu'il faut montrer (`LISSE`, par seconde), au lieu de suivre chaque estimation.
+  private depuis = -1;
+  private lisse: { y: number; demi: number } | null = null;
+  private vu = -1;
+  /** Dernier pas où l'image était demandée. */
+  private demande = -1;
 
   reset(): void {
     this.extremes = null;
@@ -104,11 +119,27 @@ export class VueGeometrie {
     this.enAir = false;
   }
 
+  /** À la reprise, au départ : plus rien n'est gardé. */
+  repartir(): void {
+    this.reset();
+    this.depuis = -1;
+    this.lisse = null;
+    this.vu = -1;
+    this.demande = -1;
+  }
+
   /** Ce que l'image doit montrer (`null` : l'image normale). `a.time` : le chrono de l'essai, en pas. */
   vue(level: Level, a: AttemptState, params: Readonly<JumpParams>, cx: number, cy: number, demi0: number, demiL0: number, camX: number): VueVisee | null {
+    if (a.time < this.vu) this.repartir();
+    const dt = this.vu < 0 ? 0 : Math.min(12, a.time - this.vu);
+    this.vu = a.time;
     const air = a.player.ground !== 1 && a.status === ATTEMPT_RUNNING;
     if (!air) {
       this.reset();
+      this.depuis = -1;
+      // Au sol : on garde l'image un moment (un second saut la retrouve telle quelle), centrée sur le personnage, puis on la relâche (elle se resserre doucement).
+      if (this.lisse && a.status === ATTEMPT_RUNNING && a.time - this.demande <= GARDE_PAS) return { y: cy + ELEVATION, demi: this.lisse.demi };
+      this.lisse = null;
       return null;
     }
     if (!this.enAir || a.time < this.pas || a.time - this.pas >= GEO_PAS) {
@@ -123,7 +154,23 @@ export class VueGeometrie {
     const haut = e ? Math.max(Math.max(e.ymax, cy) + ROUTE_MARGE, cy + Math.max(ROUTE_TETE, ROUTE_HUD * demi0 * ZOOM_BAS_MAX)) - cy : 0;
     const bas = e ? Math.max(e.ymin, cy + haut - 2 * demi0 * ZOOM_BAS_MAX + ROUTE_MARGE) : cy;
     const v = e ? cadre(Math.min(bas, cy), Math.max(e.ymax, cy), Math.max(e.xmax, cx), cx, cy, demi0, demiL0, camX) : null;
-    // Un saut ordinaire (même sol, quelques tuiles de haut) ne bouge pas l'image : la zone morte de la caméra s'en charge. On ne vise que ce qui élargit l'image ou la décale franchement.
-    return v && (v.demi > demi0 * 1.001 || v.x !== undefined || Math.abs(v.y - (cy + ELEVATION)) > DECALAGE_MIN) ? v : null;
+    // Un saut ordinaire (même sol, quelques tuiles de haut) ne bouge pas l'image : la zone morte de la caméra s'en charge. On ne vise que ce qui élargit nettement l'image ou la décale franchement.
+    const besoin = v && (v.demi > demi0 * ZOOM_MIN || v.x !== undefined || Math.abs(v.y - (cy + ELEVATION)) > DECALAGE_MIN) ? v : null;
+    if (besoin) {
+      if (this.depuis < 0) this.depuis = a.time;
+      this.demande = a.time;
+    } else this.depuis = -1;
+    const k = Math.min(1, (LISSE * dt) / 120); // une approche linéaire : pas de fonction transcendante dans la simulation (dt ≤ 12 pas : k ≤ 0,3)
+    const ky = Math.min(1, (LISSE_Y * dt) / 120);
+    if (besoin && (this.lisse || a.time - this.depuis >= ENTREE_PAS)) {
+      // Jamais plus étroite en plein vol que ce qu'on montrait déjà ; elle glisse vers ce qu'il faut montrer.
+      const demi = Math.max(besoin.demi, this.lisse?.demi ?? 0);
+      this.lisse = this.lisse ? { y: this.lisse.y + (besoin.y - this.lisse.y) * ky, demi: this.lisse.demi + (demi - this.lisse.demi) * k } : { y: cy + ELEVATION, demi: demi0 };
+      return { y: this.lisse.y, demi: this.lisse.demi, ...(besoin.x !== undefined ? { x: besoin.x } : {}) };
+    }
+    // Plus rien à montrer (ou pas encore assez longtemps) : on garde l'image un moment plutôt que de la refermer.
+    if (this.lisse && a.time - this.demande <= GARDE_PAS) return { y: Math.min(Math.max(this.lisse.y, cy - demi0 * 0.4), cy + demi0 * 0.4 + ELEVATION), demi: this.lisse.demi };
+    this.lisse = null;
+    return null;
   }
 }

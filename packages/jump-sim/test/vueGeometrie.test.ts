@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { ATTEMPT_RUNNING, DEFAULT_JUMP_PARAMS, INPUT_RIGHT, PLAYER_HEIGHT, PLAYER_WIDTH, UNITS_PER_TILE as T, initialAttempt, parseLevel, stepAttempt, type AttemptState, type Level } from "../src/index";
 import { ROUTE_HUD } from "../src/vueCadre";
-import { VueGeometrie, ZOOM_BAS_MAX, extremesGeometrie } from "../src/vueGeometrie";
+import { ENTREE_PAS, GARDE_PAS, VueGeometrie, ZOOM_BAS_MAX, extremesGeometrie } from "../src/vueGeometrie";
 
 // Lot JCG11 — la caméra du niveau du jour : elle anticipe d'après la grille et la vitesse du personnage, jamais d'après la preuve de l'auteur.
 const DEMI = 6.5;
@@ -48,16 +48,56 @@ describe("vueGeometrie : où l'on va retomber, d'après la grille (lot JCG11)", 
     expect(new VueGeometrie().vue(level, a, DEFAULT_JUMP_PARAMS, cx, cy, DEMI, DEMI_L, cx)).toBeNull();
   });
 
-  it("une chute au-dessus d'un puits de 24 rangées : l'image descend avec le personnage et ne s'élargit que de ZOOM_BAS_MAX (retouche JM1 : la chute ne dézoome plus constamment)", () => {
+  it("une chute au-dessus d'un puits de 24 rangées : après un court délai l'image descend avec le personnage et ne s'élargit que de ZOOM_BAS_MAX (retouche JM1)", () => {
     const level = puits();
-    const a = enAir(level, 7.1, 8.2, 0, 300);
-    const { cx, cy } = centre(a);
-    const v = new VueGeometrie().vue(level, a, DEFAULT_JUMP_PARAMS, cx, cy, DEMI, DEMI_L, cx);
-    expect(v).not.toBeNull();
-    expect(v!.demi).toBeLessThanOrEqual(DEMI * ZOOM_BAS_MAX + 1e-9);
-    // le personnage reste dans l'image, avec la marge de la bande des plaques au-dessus de lui, et on voit loin sous lui
-    expect(v!.y + v!.demi).toBeGreaterThan(cy + ROUTE_HUD * DEMI);
-    expect(v!.y - v!.demi).toBeLessThan(cy - 8);
+    let a = enAir(level, 7.1, 8.2, 0, 300);
+    const vue = new VueGeometrie();
+    let premier = -1;
+    let derniere: ReturnType<VueGeometrie["vue"]> = null;
+    let milieu: { v: ReturnType<VueGeometrie["vue"]>; cy: number } | null = null;
+    let c = centre(a);
+    for (let t = 0; t < 150; t++) {
+      a = stepAttempt(a, 0, level, DEFAULT_JUMP_PARAMS);
+      c = centre(a);
+      derniere = vue.vue(level, a, DEFAULT_JUMP_PARAMS, c.cx, c.cy, DEMI, DEMI_L, c.cx);
+      if (derniere && premier < 0) premier = t;
+      if (derniere) expect(derniere.demi).toBeLessThanOrEqual(DEMI * ZOOM_BAS_MAX + 1e-9);
+      if (t === 90) milieu = { v: derniere, cy: c.cy };
+    }
+    // le délai d'entrée : rien pendant les premiers pas, puis l'image arrive
+    expect(premier).toBeGreaterThanOrEqual(ENTREE_PAS - 1);
+    expect(milieu!.v).not.toBeNull();
+    // en pleine chute le personnage reste dans l'image, avec la marge de la bande des plaques au-dessus de lui, et on voit loin sous lui
+    expect(milieu!.v!.y + milieu!.v!.demi).toBeGreaterThan(milieu!.cy + ROUTE_HUD * DEMI);
+    expect(milieu!.v!.y - milieu!.v!.demi).toBeLessThan(milieu!.cy - 6);
+  });
+
+  it("l'image ne se resserre pas en plein vol, se garde après l'atterrissage, puis se relâche (retouche JM1 : plus de pompage d'un saut à l'autre)", () => {
+    const level = puits();
+    let a = enAir(level, 7.1, 8.2, 0, 300);
+    const vue = new VueGeometrie();
+    let demiMax = 0;
+    let atterri = -1;
+    let dernierVol: ReturnType<VueGeometrie["vue"]> = null;
+    for (let t = 0; t < 400; t++) {
+      a = stepAttempt(a, 0, level, DEFAULT_JUMP_PARAMS);
+      const { cx, cy } = centre(a);
+      const v = vue.vue(level, a, DEFAULT_JUMP_PARAMS, cx, cy, DEMI, DEMI_L, cx);
+      if (a.player.ground !== 1) {
+        dernierVol = v;
+        if (v) {
+          expect(v.demi, `pas ${t}`).toBeGreaterThanOrEqual(demiMax - 1e-9);
+          demiMax = v.demi;
+        }
+      } else {
+        if (atterri < 0) atterri = t;
+        // à la pose : l'image qu'on montrait en vol est gardée, centrée sur le personnage
+        if (t === atterri && dernierVol) expect(v, "gardée à la pose").not.toBeNull();
+        if (t - atterri > GARDE_PAS + 4) expect(v).toBeNull();
+      }
+    }
+    expect(atterri).toBeGreaterThan(0);
+    expect(demiMax).toBeGreaterThan(DEMI * 1.1);
   });
 
   it("l'estimation donne le plus bas où l'on se pose, avec la vraie physique", () => {
