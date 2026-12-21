@@ -53,6 +53,14 @@ export function mecaniqueDuJour(jour: number, generator = generatorVersionOf(jou
   return generator >= GENERATOR_MECANIQUES ? MECANIQUES_V26[indiceMecanique(jour)]! : null;
 }
 
+/**
+ * Ce que l'interface annonce (accueil, menu, pause) : la mécanique du jour **seulement si le circuit la porte**. Un jour de repli (la tentative retenue est au-delà de `TENTATIVES_26`) ou un circuit
+ * à thème imposé n'a pas sa mécanique garantie : on n'annonce rien. **Une seule règle pour tous les écrans** (lot TM3 : l'accueil l'annonçait encore ces jours-là, la pause non).
+ */
+export function mecaniqueAnnoncee(jour: number, attempt: number, themeImpose = false, generator = generatorVersionOf(jour)): Mecanique | null {
+  return !themeImpose && attempt < TENTATIVES_26 ? mecaniqueDuJour(jour, generator) : null;
+}
+
 /** Ce que le pilote d'auteur a de plus, en ms, un jour qui met une mécanique à l'honneur (la durée tolérée un peu plus haute de ces jours-là : `PLUS_MECANIQUE.pilote`, generator.ts). */
 export const PLUS_PILOTE_MECANIQUE_MS = 4000;
 
