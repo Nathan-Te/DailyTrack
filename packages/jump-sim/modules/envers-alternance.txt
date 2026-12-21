@@ -1,0 +1,20 @@
+id: envers-alternance
+intention: Alterner le sol et le plafond : chaque portique renverse le monde, et chaque face a son obstacle (pics au sol, bosses suspendues).
+etiquettes: gravite precision
+famille: envers-alternance
+format: 3
+paliers: 7 7
+repeter: paire colonnes 10-23
+variante: paire=0
+variante: paire=1
+variante: paire=2
+grille:
+.############################.
+.############################.
+..U...#..D......U...#..D......
+..U......D......U......D......
+..U......D......U......D......
+..U......D......U......D......
+..U......D..^...U......D...#..
+##############################
+##############################

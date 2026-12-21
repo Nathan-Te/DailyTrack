@@ -96,15 +96,47 @@ export function flatsOf(m: BuiltModule): Flat[] {
     for (let k = 1; k <= FLAT_CLEARANCE && r - k >= 0; k++) if (danger[(r - k) * W + c]) return false;
     return true;
   };
+  // Lot JM2 : la gravité inversée — entre un portique `U` et le `D` suivant, on court au **plafond** : le sol n'y compte plus, le plafond oui (plat sans défi : une tuile pleine, vide en dessous, rien de dangereux dans les `FLAT_CLEARANCE` rangées sous elle).
+  const inverted = new Uint8Array(W);
+  if (L.gates.length > 0) {
+    const gateAt = new Uint8Array(W);
+    for (const g of L.gates) gateAt[g.col] = g.inverted ? 1 : 2;
+    let on = false;
+    for (let c = 0; c < W; c++) {
+      if (gateAt[c] === 1) on = true;
+      inverted[c] = on && gateAt[c] === 0 ? 1 : 0;
+      if (gateAt[c] === 2) on = false;
+    }
+  }
+  const calmCeiling = (c: number, r: number) => {
+    const t = tile(c, r);
+    if (t !== TILE_SOLID && t !== TILE_CRUMBLE) return false;
+    if (r + 1 >= L.height || isSolidTile(tile(c, r + 1))) return false;
+    for (let k = 1; k <= FLAT_CLEARANCE && r + k < L.height; k++) if (danger[(r + k) * W + c]) return false;
+    return true;
+  };
   const out: Flat[] = [];
   for (let r = 1; r < L.height; r++) {
     let start = -1;
     for (let c = m.lead; c <= m.lead + m.width; c++) {
-      const ok = c < m.lead + m.width && calmFloor(c, r);
+      const ok = c < m.lead + m.width && !inverted[c] && calmFloor(c, r);
       if (ok && start < 0) start = c;
       if (!ok && start >= 0) {
         out.push({ col: start, length: c - start, row: r });
         start = -1;
+      }
+    }
+  }
+  if (L.gates.length > 0) {
+    for (let r = 0; r < L.height; r++) {
+      let start = -1;
+      for (let c = m.lead; c <= m.lead + m.width; c++) {
+        const ok = c < m.lead + m.width && inverted[c] === 1 && calmCeiling(c, r);
+        if (ok && start < 0) start = c;
+        if (!ok && start >= 0) {
+          out.push({ col: start, length: c - start, row: r });
+          start = -1;
+        }
       }
     }
   }

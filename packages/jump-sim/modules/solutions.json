@@ -8276,6 +8276,934 @@
     }
    ]
   },
+  "envers-alternance": {
+   "variants": [
+    {
+     "grid": "ed0f2461",
+     "arret": {
+      "code": "AQMabW9kdWxlOmVudmVycy1hbHRlcm5hbmNlOjAAIj5qMLoF1gE6NvIE",
+      "ticks": 234,
+      "entryTick": 0,
+      "exitTick": 227,
+      "fastest": 227,
+      "gigue": [
+       1000,
+       965,
+       940
+      ],
+      "raccord": null,
+      "exigence": 2,
+      "press": 6
+     },
+     "elan": {
+      "code": "AQMabW9kdWxlOmVudmVycy1hbHRlcm5hbmNlOjAEigHGATI2ggP2ATI26gQ",
+      "ticks": 220,
+      "entryTick": 17,
+      "exitTick": 213,
+      "fastest": 196,
+      "gigue": [
+       1000,
+       1000,
+       985
+      ],
+      "raccord": 1000,
+      "exigence": 1,
+      "press": 6
+     }
+    },
+    {
+     "grid": "a7d04219",
+     "arret": {
+      "code": "AQMabW9kdWxlOmVudmVycy1hbHRlcm5hbmNlOjEAIkaiARiCBE6yAo4B-gWWATI2kgY",
+      "ticks": 386,
+      "entryTick": 0,
+      "exitTick": 379,
+      "fastest": 380,
+      "gigue": [
+       845,
+       785,
+       755
+      ],
+      "raccord": null,
+      "exigence": 3,
+      "press": 6
+     },
+     "elan": {
+      "code": "AQMabW9kdWxlOmVudmVycy1hbHRlcm5hbmNlOjEEigHGATI2ggOWATKmAfoGflI2sgU",
+      "ticks": 373,
+      "entryTick": 17,
+      "exitTick": 366,
+      "fastest": 349,
+      "gigue": [
+       990,
+       1000,
+       975
+      ],
+      "raccord": 1000,
+      "exigence": 1,
+      "press": 6
+     }
+    },
+    {
+     "grid": "7c5c5a26",
+     "arret": {
+      "code": "AQMabW9kdWxlOmVudmVycy1hbHRlcm5hbmNlOjIAXtIG_gEiZiKGBiLmASKGASKGBiKGAiJG4gQ",
+      "ticks": 540,
+      "entryTick": 0,
+      "exitTick": 533,
+      "fastest": 533,
+      "gigue": [
+       940,
+       865,
+       810
+      ],
+      "raccord": null,
+      "exigence": 3,
+      "press": 8
+     },
+     "elan": {
+      "code": "AQMabW9kdWxlOmVudmVycy1hbHRlcm5hbmNlOjIEkgGuATI2kgOWASq2AfIG_gE6XrIGZnJWmgU",
+      "ticks": 526,
+      "entryTick": 17,
+      "exitTick": 519,
+      "fastest": 502,
+      "gigue": [
+       995,
+       980,
+       930
+      ],
+      "raccord": 1000,
+      "exigence": 2,
+      "press": 6
+     }
+    }
+   ]
+  },
+  "envers-canon": {
+   "variants": [
+    {
+     "grid": "be166fce",
+     "arret": {
+      "code": "AQMVbW9kdWxlOmVudmVycy1jYW5vbjowADo2WjDSBZYB4gOWB0o",
+      "ticks": 321,
+      "entryTick": 0,
+      "exitTick": 314,
+      "fastest": 311,
+      "gigue": [
+       1000,
+       1000,
+       990
+      ],
+      "raccord": null,
+      "exigence": 1,
+      "press": 6
+     },
+     "elan": {
+      "code": "AQMVbW9kdWxlOmVudmVycy1jYW5vbjowBKoBXnJekgPGAeID5gZK",
+      "ticks": 308,
+      "entryTick": 17,
+      "exitTick": 301,
+      "fastest": 284,
+      "gigue": [
+       1000,
+       1000,
+       1000
+      ],
+      "raccord": 1000,
+      "exigence": 1,
+      "press": 11
+     }
+    },
+    {
+     "grid": "1ba141da",
+     "arret": {
+      "code": "AQMVbW9kdWxlOmVudmVycy1jYW5vbjoxAFI2QjDSBZYB4gOWB0I",
+      "ticks": 320,
+      "entryTick": 0,
+      "exitTick": 313,
+      "fastest": 311,
+      "gigue": [
+       1000,
+       1000,
+       1000
+      ],
+      "raccord": null,
+      "exigence": 1,
+      "press": 6
+     },
+     "elan": {
+      "code": "AQMVbW9kdWxlOmVudmVycy1jYW5vbjoxBJoBvgFKPooDxgHiA-YGSg",
+      "ticks": 308,
+      "entryTick": 17,
+      "exitTick": 301,
+      "fastest": 284,
+      "gigue": [
+       1000,
+       980,
+       950
+      ],
+      "raccord": 1000,
+      "exigence": 1,
+      "press": 7
+     }
+    },
+    {
+     "grid": "6400e6a4",
+     "arret": {
+      "code": "AQMVbW9kdWxlOmVudmVycy1jYW5vbjoyAIIGpgUi5gdS",
+      "ticks": 318,
+      "entryTick": 0,
+      "exitTick": 311,
+      "fastest": 311,
+      "gigue": [
+       1000,
+       1000,
+       1000
+      ],
+      "raccord": null,
+      "exigence": 1,
+      "press": 84
+     },
+     "elan": {
+      "code": "AQMVbW9kdWxlOmVudmVycy1jYW5vbjoyBKoFxgUixgda",
+      "ticks": 308,
+      "entryTick": 17,
+      "exitTick": 301,
+      "fastest": 284,
+      "gigue": [
+       1000,
+       1000,
+       1000
+      ],
+      "raccord": 1000,
+      "exigence": 1,
+      "press": 88
+     }
+    },
+    {
+     "grid": "27b6b85a",
+     "arret": {
+      "code": "AQMVbW9kdWxlOmVudmVycy1jYW5vbjozADI2YjDSBZYB4gOWB0o",
+      "ticks": 321,
+      "entryTick": 0,
+      "exitTick": 314,
+      "fastest": 311,
+      "gigue": [
+       1000,
+       1000,
+       985
+      ],
+      "raccord": null,
+      "exigence": 1,
+      "press": 6
+     },
+     "elan": {
+      "code": "AQMVbW9kdWxlOmVudmVycy1jYW5vbjozBJIBlgFSVpIDzgHiA-YGSg",
+      "ticks": 308,
+      "entryTick": 17,
+      "exitTick": 301,
+      "fastest": 284,
+      "gigue": [
+       1000,
+       1000,
+       990
+      ],
+      "raccord": 1000,
+      "exigence": 1,
+      "press": 10
+     }
+    }
+   ]
+  },
+  "envers-chute": {
+   "variants": [
+    {
+     "grid": "d39cb526",
+     "arret": {
+      "code": "AQMVbW9kdWxlOmVudmVycy1jaHV0ZTowANoBJCUZvgFgGVgaEEFSaEoIrgUilgMizgG6BA",
+      "ticks": 372,
+      "entryTick": 0,
+      "exitTick": 365,
+      "fastest": 366,
+      "gigue": [
+       970,
+       835,
+       650
+      ],
+      "raccord": null,
+      "exigence": 4,
+      "press": 8
+     },
+     "elan": {
+      "code": "AQMVbW9kdWxlOmVudmVycy1jaHV0ZTowBOIBNboD-QForgHKA84BmgNuggU",
+      "ticks": 380,
+      "entryTick": 17,
+      "exitTick": 373,
+      "fastest": 356,
+      "rapide": 342,
+      "gigue": [
+       1000,
+       1000,
+       945
+      ],
+      "raccord": 1000,
+      "exigence": 2,
+      "press": 6
+     }
+    },
+    {
+     "grid": "e61f6ccd",
+     "arret": {
+      "code": "AQMVbW9kdWxlOmVudmVycy1jaHV0ZToxALIBxgORAcABwgHGAcIFlgQydooF",
+      "ticks": 423,
+      "entryTick": 0,
+      "exitTick": 416,
+      "fastest": 416,
+      "rapide": 409,
+      "gigue": [
+       1000,
+       1000,
+       970
+      ],
+      "raccord": null,
+      "exigence": 1,
+      "press": 14
+     },
+     "elan": {
+      "code": "AQMVbW9kdWxlOmVudmVycy1jaHV0ZToxBJoBCEXKA7kBCqgBlgaSAc4EMj7SBQ",
+      "ticks": 422,
+      "entryTick": 17,
+      "exitTick": 415,
+      "fastest": 398,
+      "rapide": 386,
+      "gigue": [
+       955,
+       900,
+       865
+      ],
+      "raccord": 1000,
+      "exigence": 2,
+      "press": 7
+     }
+    },
+    {
+     "grid": "ff5d3939",
+     "arret": {
+      "code": "AQMVbW9kdWxlOmVudmVycy1jaHV0ZToyAIIDCCQdGcYBaCkgIkBBEkBSxgHqA6YFGoYB8gJukgU",
+      "ticks": 474,
+      "entryTick": 0,
+      "exitTick": 467,
+      "fastest": 467,
+      "rapide": 453,
+      "gigue": [
+       1000,
+       995,
+       925
+      ],
+      "raccord": null,
+      "exigence": 2,
+      "press": 7
+     },
+     "elan": {
+      "code": "AQMVbW9kdWxlOmVudmVycy1jaHV0ZToyBJoBcNID6QEyWM4FMqYFMoYDOo4BsgU",
+      "ticks": 480,
+      "entryTick": 17,
+      "exitTick": 473,
+      "fastest": 456,
+      "rapide": 430,
+      "gigue": [
+       1000,
+       990,
+       955
+      ],
+      "raccord": 1000,
+      "exigence": 1,
+      "press": 17
+     }
+    }
+   ]
+  },
+  "envers-decouverte": {
+   "variants": [
+    {
+     "grid": "d68c4855",
+     "arret": {
+      "code": "AQMabW9kdWxlOmVudmVycy1kZWNvdXZlcnRlOjAAQkYiYKIFhgdK",
+      "ticks": 237,
+      "entryTick": 0,
+      "exitTick": 231,
+      "fastest": 227,
+      "gigue": [
+       1000,
+       1000,
+       1000
+      ],
+      "raccord": null,
+      "exigence": 1,
+      "press": 8
+     },
+     "elan": {
+      "code": "AQMabW9kdWxlOmVudmVycy1kZWNvdXZlcnRlOjAEigHGATJm0gLmBlo",
+      "ticks": 220,
+      "entryTick": 17,
+      "exitTick": 213,
+      "fastest": 196,
+      "gigue": [
+       1000,
+       1000,
+       1000
+      ],
+      "raccord": 1000,
+      "exigence": 1,
+      "press": 12
+     }
+    },
+    {
+     "grid": "16df4ac3",
+     "arret": {
+      "code": "AQMabW9kdWxlOmVudmVycy1kZWNvdXZlcnRlOjEAKj5iMJoFPrIDhgZC",
+      "ticks": 278,
+      "entryTick": 0,
+      "exitTick": 271,
+      "fastest": 271,
+      "gigue": [
+       830,
+       795,
+       810
+      ],
+      "raccord": null,
+      "exigence": 3,
+      "press": 7
+     },
+     "elan": {
+      "code": "AQMabW9kdWxlOmVudmVycy1kZWNvdXZlcnRlOjEEogG2ASKOAfICRoIDxgVa",
+      "ticks": 264,
+      "entryTick": 17,
+      "exitTick": 257,
+      "fastest": 240,
+      "gigue": [
+       845,
+       870,
+       880
+      ],
+      "raccord": 1000,
+      "exigence": 2,
+      "press": 8
+     }
+    },
+    {
+     "grid": "58707162",
+     "arret": {
+      "code": "AQMabW9kdWxlOmVudmVycy1kZWNvdXZlcnRlOjIAMjZiMJIEpgVS",
+      "ticks": 190,
+      "entryTick": 0,
+      "exitTick": 183,
+      "fastest": 183,
+      "gigue": [
+       1000,
+       1000,
+       990
+      ],
+      "raccord": null,
+      "exigence": 1,
+      "press": 6
+     },
+     "elan": {
+      "code": "AQMabW9kdWxlOmVudmVycy1kZWNvdXZlcnRlOjIEigHGATLGB1I",
+      "ticks": 177,
+      "entryTick": 17,
+      "exitTick": 170,
+      "fastest": 153,
+      "gigue": [
+       1000,
+       1000,
+       1000
+      ],
+      "raccord": 1000,
+      "exigence": 1,
+      "press": 24
+     }
+    }
+   ]
+  },
+  "envers-fosses": {
+   "variants": [
+    {
+     "grid": "789a077a",
+     "arret": {
+      "code": "AQMWbW9kdWxlOmVudmVycy1mb3NzZXM6MACSBlbaA-4IUg",
+      "ticks": 318,
+      "entryTick": 0,
+      "exitTick": 311,
+      "fastest": 311,
+      "gigue": [
+       1000,
+       1000,
+       1000
+      ],
+      "raccord": null,
+      "exigence": 1,
+      "press": 10
+     },
+     "elan": {
+      "code": "AQMWbW9kdWxlOmVudmVycy1mb3NzZXM6MASKBoYFIqYHWg",
+      "ticks": 308,
+      "entryTick": 17,
+      "exitTick": 301,
+      "fastest": 284,
+      "gigue": [
+       1000,
+       1000,
+       1000
+      ],
+      "raccord": 1000,
+      "exigence": 1,
+      "press": 80
+     }
+    },
+    {
+     "grid": "c7d12e58",
+     "arret": {
+      "code": "AQMWbW9kdWxlOmVudmVycy1mb3NzZXM6MQCyBkbKA64MSg",
+      "ticks": 373,
+      "entryTick": 0,
+      "exitTick": 366,
+      "fastest": 366,
+      "gigue": [
+       1000,
+       1000,
+       995
+      ],
+      "raccord": null,
+      "exigence": 1,
+      "press": 8
+     },
+     "elan": {
+      "code": "AQMWbW9kdWxlOmVudmVycy1mb3NzZXM6MQSKAcYBMp4BigRmsgP2BDLGBEo",
+      "ticks": 362,
+      "entryTick": 17,
+      "exitTick": 355,
+      "fastest": 338,
+      "gigue": [
+       1000,
+       1000,
+       970
+      ],
+      "raccord": 1000,
+      "exigence": 1,
+      "press": 12
+     }
+    },
+    {
+     "grid": "6ea3dab5",
+     "arret": {
+      "code": "AQMWbW9kdWxlOmVudmVycy1mb3NzZXM6MgCCBoYBwgPGBUI",
+      "ticks": 264,
+      "entryTick": 0,
+      "exitTick": 257,
+      "fastest": 257,
+      "gigue": [
+       1000,
+       1000,
+       1000
+      ],
+      "raccord": null,
+      "exigence": 1,
+      "press": 16
+     },
+     "elan": {
+      "code": "AQMWbW9kdWxlOmVudmVycy1mb3NzZXM6MgTKBYYBwgOmBUI",
+      "ticks": 253,
+      "entryTick": 17,
+      "exitTick": 246,
+      "fastest": 229,
+      "gigue": [
+       1000,
+       1000,
+       1000
+      ],
+      "raccord": 1000,
+      "exigence": 1,
+      "press": 16
+     }
+    }
+   ]
+  },
+  "envers-pics": {
+   "variants": [
+    {
+     "grid": "902ba168",
+     "arret": {
+      "code": "AQMUbW9kdWxlOmVudmVycy1waWNzOjAAggaGAcIDpgUi5gRC",
+      "ticks": 340,
+      "entryTick": 0,
+      "exitTick": 333,
+      "fastest": 333,
+      "gigue": [
+       1000,
+       1000,
+       990
+      ],
+      "raccord": null,
+      "exigence": 1,
+      "press": 16
+     },
+     "elan": {
+      "code": "AQMUbW9kdWxlOmVudmVycy1waWNzOjAEqgWmBSJmogOmBUo",
+      "ticks": 330,
+      "entryTick": 17,
+      "exitTick": 323,
+      "fastest": 306,
+      "gigue": [
+       1000,
+       1000,
+       1000
+      ],
+      "raccord": 1000,
+      "exigence": 1,
+      "press": 12
+     }
+    },
+    {
+     "grid": "b8bf9000",
+     "arret": {
+      "code": "AQMUbW9kdWxlOmVudmVycy1waWNzOjEAigZu8gOmBSJmogOmBUo",
+      "ticks": 417,
+      "entryTick": 0,
+      "exitTick": 410,
+      "fastest": 410,
+      "gigue": [
+       1000,
+       1000,
+       985
+      ],
+      "raccord": null,
+      "exigence": 1,
+      "press": 12
+     },
+     "elan": {
+      "code": "AQMUbW9kdWxlOmVudmVycy1waWNzOjEEigY-4gOOBSKGAaIDhgVK",
+      "ticks": 406,
+      "entryTick": 17,
+      "exitTick": 399,
+      "fastest": 382,
+      "gigue": [
+       1000,
+       1000,
+       995
+      ],
+      "raccord": 1000,
+      "exigence": 1,
+      "press": 7
+     }
+    },
+    {
+     "grid": "90c47ee9",
+     "arret": {
+      "code": "AQMUbW9kdWxlOmVudmVycy1waWNzOjIAggaGAcIDxgVC",
+      "ticks": 264,
+      "entryTick": 0,
+      "exitTick": 257,
+      "fastest": 257,
+      "gigue": [
+       1000,
+       1000,
+       1000
+      ],
+      "raccord": null,
+      "exigence": 1,
+      "press": 16
+     },
+     "elan": {
+      "code": "AQMUbW9kdWxlOmVudmVycy1waWNzOjIEygWGAcIDpgVC",
+      "ticks": 253,
+      "entryTick": 17,
+      "exitTick": 246,
+      "fastest": 229,
+      "gigue": [
+       1000,
+       1000,
+       1000
+      ],
+      "raccord": 1000,
+      "exigence": 1,
+      "press": 16
+     }
+    }
+   ]
+  },
+  "envers-scie": {
+   "variants": [
+    {
+     "grid": "4b7707b0",
+     "arret": {
+      "code": "AQMUbW9kdWxlOmVudmVycy1zY2llOjAAUj5KKLIE1gHaA7YGUg",
+      "ticks": 298,
+      "entryTick": 0,
+      "exitTick": 291,
+      "fastest": 290,
+      "gigue": [
+       985,
+       985,
+       915
+      ],
+      "raccord": null,
+      "exigence": 2,
+      "press": 7
+     },
+     "elan": {
+      "code": "AQMUbW9kdWxlOmVudmVycy1zY2llOjAEigWGBSKGB0o",
+      "ticks": 286,
+      "entryTick": 17,
+      "exitTick": 279,
+      "fastest": 262,
+      "gigue": [
+       1000,
+       1000,
+       1000
+      ],
+      "raccord": 1000,
+      "exigence": 1,
+      "press": 80
+     }
+    },
+    {
+     "grid": "51f909fe",
+     "arret": {
+      "code": "AQMUbW9kdWxlOmVudmVycy1zY2llOjEAOkZ6GKIE9gHaA5YGUg",
+      "ticks": 298,
+      "entryTick": 0,
+      "exitTick": 291,
+      "fastest": 290,
+      "gigue": [
+       1000,
+       995,
+       1000
+      ],
+      "raccord": null,
+      "exigence": 1,
+      "press": 8
+     },
+     "elan": {
+      "code": "AQMUbW9kdWxlOmVudmVycy1zY2llOjEEigWGBSKGB0o",
+      "ticks": 286,
+      "entryTick": 17,
+      "exitTick": 279,
+      "fastest": 262,
+      "gigue": [
+       1000,
+       1000,
+       1000
+      ],
+      "raccord": 1000,
+      "exigence": 1,
+      "press": 80
+     }
+    },
+    {
+     "grid": "e3c34543",
+     "arret": {
+      "code": "AQMUbW9kdWxlOmVudmVycy1zY2llOjIAUjZSILoEjgKiA7YGSg",
+      "ticks": 297,
+      "entryTick": 0,
+      "exitTick": 291,
+      "fastest": 290,
+      "gigue": [
+       1000,
+       1000,
+       1000
+      ],
+      "raccord": null,
+      "exigence": 1,
+      "press": 6
+     },
+     "elan": {
+      "code": "AQMUbW9kdWxlOmVudmVycy1zY2llOjIEigGOASJ2ggOuAaoK",
+      "ticks": 286,
+      "entryTick": 17,
+      "exitTick": 279,
+      "fastest": 262,
+      "gigue": [
+       1000,
+       980,
+       970
+      ],
+      "raccord": 1000,
+      "exigence": 1,
+      "press": 14
+     }
+    },
+    {
+     "grid": "1c6bc78b",
+     "arret": {
+      "code": "AQMUbW9kdWxlOmVudmVycy1zY2llOjMA4gWGBSKGB0I",
+      "ticks": 296,
+      "entryTick": 0,
+      "exitTick": 290,
+      "fastest": 290,
+      "gigue": [
+       1000,
+       1000,
+       1000
+      ],
+      "raccord": null,
+      "exigence": 1,
+      "press": 80
+     },
+     "elan": {
+      "code": "AQMUbW9kdWxlOmVudmVycy1zY2llOjMEigWGBSKGB0o",
+      "ticks": 286,
+      "entryTick": 17,
+      "exitTick": 279,
+      "fastest": 262,
+      "gigue": [
+       1000,
+       1000,
+       1000
+      ],
+      "raccord": 1000,
+      "exigence": 1,
+      "press": 80
+     }
+    }
+   ]
+  },
+  "envers-vent": {
+   "variants": [
+    {
+     "grid": "6a9c4211",
+     "arret": {
+      "code": "AQMUbW9kdWxlOmVudmVycy12ZW50OjAAggamASKGAyJlZuID5gVa",
+      "ticks": 359,
+      "entryTick": 0,
+      "exitTick": 352,
+      "fastest": 352,
+      "gigue": [
+       1000,
+       1000,
+       1000
+      ],
+      "raccord": null,
+      "exigence": 1,
+      "press": 20
+     },
+     "elan": {
+      "code": "AQMUbW9kdWxlOmVudmVycy12ZW50OjAEigHGATL2BDLmAzLmAzKWBGI",
+      "ticks": 341,
+      "entryTick": 17,
+      "exitTick": 334,
+      "fastest": 317,
+      "gigue": [
+       1000,
+       1000,
+       1000
+      ],
+      "raccord": 1000,
+      "exigence": 1,
+      "press": 24
+     }
+    },
+    {
+     "grid": "8ccdc827",
+     "arret": {
+      "code": "AQMUbW9kdWxlOmVudmVycy12ZW50OjEA4gWmBSKGAcIDhgdS",
+      "ticks": 374,
+      "entryTick": 0,
+      "exitTick": 367,
+      "fastest": 367,
+      "gigue": [
+       1000,
+       1000,
+       1000
+      ],
+      "raccord": null,
+      "exigence": 1,
+      "press": 16
+     },
+     "elan": {
+      "code": "AQMUbW9kdWxlOmVudmVycy12ZW50OjEEigWGBSKmAcIDhgdS",
+      "ticks": 363,
+      "entryTick": 17,
+      "exitTick": 356,
+      "fastest": 339,
+      "gigue": [
+       1000,
+       1000,
+       1000
+      ],
+      "raccord": 1000,
+      "exigence": 1,
+      "press": 20
+     }
+    },
+    {
+     "grid": "2a76ee75",
+     "arret": {
+      "code": "AQMUbW9kdWxlOmVudmVycy12ZW50OjIAggaGAaICRaIEpgMihgdC",
+      "ticks": 400,
+      "entryTick": 0,
+      "exitTick": 393,
+      "fastest": 393,
+      "gigue": [
+       1000,
+       1000,
+       1000
+      ],
+      "raccord": null,
+      "exigence": 1,
+      "press": 8
+     },
+     "elan": {
+      "code": "AQMUbW9kdWxlOmVudmVycy12ZW50OjIEqgWGAaICIYYBwgOmAyKGB0I",
+      "ticks": 389,
+      "entryTick": 17,
+      "exitTick": 382,
+      "fastest": 365,
+      "gigue": [
+       1000,
+       1000,
+       1000
+      ],
+      "raccord": 1000,
+      "exigence": 1,
+      "press": 16
+     }
+    },
+    {
+     "grid": "097d25d8",
+     "arret": {
+      "code": "AQMUbW9kdWxlOmVudmVycy12ZW50OjMAggamAcIDpgHCA8YGUg",
+      "ticks": 362,
+      "entryTick": 0,
+      "exitTick": 355,
+      "fastest": 355,
+      "gigue": [
+       1000,
+       1000,
+       1000
+      ],
+      "raccord": null,
+      "exigence": 1,
+      "press": 20
+     },
+     "elan": {
+      "code": "AQMUbW9kdWxlOmVudmVycy12ZW50OjMEygWGAcIDxgHiA4YGUg",
+      "ticks": 351,
+      "entryTick": 17,
+      "exitTick": 344,
+      "fastest": 327,
+      "gigue": [
+       1000,
+       1000,
+       1000
+      ],
+      "raccord": 1000,
+      "exigence": 1,
+      "press": 16
+     }
+    }
+   ]
+  },
   "escalier-friable": {
    "variants": [
     {

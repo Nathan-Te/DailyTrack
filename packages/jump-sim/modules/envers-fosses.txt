@@ -1,0 +1,20 @@
+id: envers-fosses
+intention: Courir au plafond au-dessus de trous : l'inversion y fait « tomber » vers le haut, où des pics attendent ; il faut les enjamber en sautant.
+etiquettes: gravite precision
+famille: envers-fosses
+format: 3
+paliers: 7 7
+repeter: seg colonnes 10-14
+variante: seg=1
+variante: seg=2
+variante: seg=0
+grille:
+.######vv####vv########.
+.######..####..########.
+..U.................D...
+..U.................D...
+..U.................D...
+..U.................D...
+..U.................D...
+########################
+########################

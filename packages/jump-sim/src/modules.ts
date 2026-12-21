@@ -129,7 +129,7 @@ import { LevelError, MAX_SAW_CYCLE, TILE_EMPTY, TILE_SOLID, cannonLane, enemyBox
 // L'entrée *élan* d'un morceau seul part du même départ, au sol, à pleine vitesse (drapeau « élan » de la rediffusion) : elle court jusqu'au
 // bord du palier (`entryTick` pas, droite tenue) puis joue.
 
-export const MODULE_TAGS = ["mural", "precision", "vertical", "scie", "friable", "ressort", "respiration", "tapis", "glace", "clignotant", "alterne", "vent", "plateforme", "presse", "champignon", "stalactite", "laser", "pont", "canon", "ennemi", "sable", "tourbillon", "dard", "scorpion", "mobile"] as const;
+export const MODULE_TAGS = ["mural", "precision", "vertical", "scie", "friable", "ressort", "respiration", "tapis", "glace", "clignotant", "alterne", "vent", "plateforme", "presse", "champignon", "stalactite", "laser", "pont", "canon", "ennemi", "sable", "tourbillon", "dard", "scorpion", "mobile", "gravite", "accroche"] as const;
 /** Les mutateurs (lot 7 ; `surface` : lot 11 ; `clignotant` et `alterne` : lot 12 ; `vent` : lot 13 ; lot 19, silhouette : `hausse`, `ecart`, `decale`, `echange`). */
 export const MUTATORS = ["plafond", "fosse", "sol-friable", "patrouille", "garde", "ressort", "denivele", "surface", "clignotant", "alterne", "vent", "hausse", "ecart", "decale", "echange"] as const;
 export type MutatorName = (typeof MUTATORS)[number];
@@ -292,7 +292,7 @@ function parseZone(words: readonly string[], width: number, height: number, fail
       return zone([0, width - 1], [0, height - 1], words.slice(2).join(" "));
   }
 }
-const MODULE_GRID = /^[#.^v<>oOx*[\]~bdABmw()%]+$/;
+const MODULE_GRID = /^[#.^v<>oOx*[\]~bdABmw()%WUD]+$/;
 
 /**
  * Lot 12 : les profils de clignotement des mutations `+clignotant:<profil>` — cycle, pas solides de `b`, décalage (pas). `lent` : 3 s, solide
@@ -402,6 +402,9 @@ export function parseModule(text: string): ModuleDef {
   const newKindLine = annex.some((l) => /^plateforme\s+\S+\s+\S+\s+(cercle|chute|ascenseur)\s/.test(l));
   if (tags.includes("mobile") !== newKindLine) throw new ModuleError(where("l'étiquette « mobile » et une plateforme « cercle », « chute » ou « ascenseur » du bloc annexe vont ensemble"));
   if (newKindLine && !tags.includes("plateforme")) throw new ModuleError(where("un morceau à plateforme « cercle », « chute » ou « ascenseur » porte aussi l'étiquette « plateforme »"));
+  // Lot JM2 : l'étiquette `gravite` (réservée aux niveaux en version 19) va avec un portique `U` ou `D` de la grille, l'étiquette `accroche` avec un mur accrocheur `W`.
+  if (tags.includes("gravite") !== grid.some((l) => /[UD]/.test(l))) throw new ModuleError(where("l'étiquette « gravite » et un portique « U » ou « D » de la grille vont ensemble"));
+  if (tags.includes("accroche") !== grid.some((l) => l.includes("W"))) throw new ModuleError(where("l'étiquette « accroche » et un mur accrocheur « W » de la grille vont ensemble"));
   // Lot 22 : de même pour les presses.
   if (tags.includes("presse") !== annex.some((l) => l.startsWith("presse "))) throw new ModuleError(where("l'étiquette « presse » et une ligne « presse » du bloc annexe vont ensemble"));
   // Lot 24 : de même pour les stalactites.

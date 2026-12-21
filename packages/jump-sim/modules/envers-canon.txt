@@ -1,0 +1,23 @@
+id: envers-canon
+intention: Courir au plafond sous deux canons qui tirent vers le sol : franchir chaque colonne de tir entre deux boulets.
+etiquettes: gravite canon
+famille: envers-canon
+format: 3
+paliers: 7 7
+variante: cy1=300 cy2=450 s1=0 s2=100
+variante: cy1=360 cy2=360 s1=0 s2=180
+variante: cy1=420 cy2=300 s1=60 s2=0
+variante: cy1=240 cy2=480 s1=0 s2=120
+grille:
+.######################.
+.######################.
+..U.................D...
+..U.................D...
+..U.................D...
+..U.................D...
+..U.................D...
+########################
+########################
+
+canon un b 8,1 {cy1} {s1}
+canon deux b 14,1 {cy2} {s2}

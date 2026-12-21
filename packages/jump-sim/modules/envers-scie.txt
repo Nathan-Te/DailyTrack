@@ -1,0 +1,22 @@
+id: envers-scie
+intention: Courir au plafond vers une scie qui balaie toute la hauteur du couloir : attendre le bon moment, ou la passer par en dessous quand elle remonte.
+etiquettes: gravite scie
+famille: envers-scie
+format: 3
+paliers: 7 7
+variante: cycle=420
+variante: cycle=480
+variante: cycle=540
+variante: cycle=360
+grille:
+.####################.
+.####################.
+..U...............D...
+..U...............D...
+..U...............D...
+..U...............D...
+..U...............D...
+######################
+######################
+
+scie rail o {cycle} aller-retour 10,2 10,6

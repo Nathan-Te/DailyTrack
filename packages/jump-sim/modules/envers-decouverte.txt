@@ -1,0 +1,20 @@
+id: envers-decouverte
+intention: Découvrir l'inversion de gravité : franchir un portique, courir au plafond la tête en bas, passer sous des bosses suspendues, puis repasser par le portique pour retrouver le sol.
+etiquettes: gravite
+famille: envers-decouverte
+format: 3
+paliers: 7 7
+repeter: seg colonnes 7-10
+variante: seg=1
+variante: seg=2
+variante: seg=0
+grille:
+.##############.
+.##############.
+..U...#..#..D...
+..U...#.....D...
+..U.........D...
+..U.........D...
+..U.........D...
+################
+################
