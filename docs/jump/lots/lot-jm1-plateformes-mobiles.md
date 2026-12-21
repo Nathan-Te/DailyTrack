@@ -50,6 +50,7 @@ Orbite en pointillés du cercle, fissures de la dalle (tremblement 0,06 tuile av
 
 ## Retouche : caméra en chute
 Image élargie de plus de 1,2 pendant 31 % → 6 % du temps, un élargissement toutes les 21 s (`vueGeometrie.ts` : ×1,25 vers le bas, délai de 0,4 s, glissement lent, garde de 0,6 s) ; contrepartie : l'anticipation est presque nulle (88 % des sauts sans arrivée à l'image 0,25 s après le décollage). Détail : `docs/jump/camera-jour-lot-jcg11.md`.
+Montée rapide : bornée à ×1,25 comme la chute, personnage gardé dans l'image visée (max ×1,48 → ×1,25).
 
 ## Pour les joueurs
 - [Jump] Des plateformes mobiles : rails, ascenseurs, plateformes qui tombent. // Moving platforms: rails, lifts and falling platforms.

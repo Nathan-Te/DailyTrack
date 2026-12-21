@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { ATTEMPT_RUNNING, DEFAULT_JUMP_PARAMS, INPUT_RIGHT, PLAYER_HEIGHT, PLAYER_WIDTH, UNITS_PER_TILE as T, initialAttempt, parseLevel, stepAttempt, type AttemptState, type Level } from "../src/index";
+import { ATTEMPT_RUNNING, DEFAULT_JUMP_PARAMS, INPUT_JUMP, INPUT_RIGHT, PLAYER_HEIGHT, PLAYER_WIDTH, UNITS_PER_TILE as T, initialAttempt, parseLevel, stepAttempt, type AttemptState, type Level } from "../src/index";
 import { ROUTE_HUD } from "../src/vueCadre";
 import { ENTREE_PAS, GARDE_PAS, VueGeometrie, ZOOM_BAS_MAX, extremesGeometrie } from "../src/vueGeometrie";
 
@@ -98,6 +98,27 @@ describe("vueGeometrie : où l'on va retomber, d'après la grille (lot JCG11)", 
     }
     expect(atterri).toBeGreaterThan(0);
     expect(demiMax).toBeGreaterThan(DEMI * 1.1);
+  });
+
+  it("une montée rapide dans une cheminée (sauts muraux enchaînés) : l'image ne s'élargit que de ZOOM_BAS_MAX et le personnage reste dans l'image visée (retouche JM1 : la montée est bornée comme la chute)", () => {
+    const rows: string[] = ["#".repeat(8)];
+    for (let r = 1; r < 44; r++) rows.push(r === 42 ? "#S....F#" : "#" + ".".repeat(6) + "#");
+    rows.push("#".repeat(8));
+    const level = parseLevel(rows.join("\n"));
+    let a = enAir(level, 3, 40, 0, -2000);
+    const vue = new VueGeometrie();
+    let vues = 0;
+    for (let t = 0; t < 200; t++) {
+      a = stepAttempt(a, INPUT_RIGHT | INPUT_JUMP, level, DEFAULT_JUMP_PARAMS);
+      const { cx, cy } = centre(a);
+      const v = vue.vue(level, a, DEFAULT_JUMP_PARAMS, cx, cy, DEMI, DEMI_L, cx);
+      if (!v) continue;
+      vues++;
+      expect(v.demi, `pas ${t}`).toBeLessThanOrEqual(DEMI * ZOOM_BAS_MAX + 1e-9);
+      expect(cy, `pas ${t} : personnage sous le haut de l'image`).toBeLessThan(v.y + v.demi);
+      expect(cy, `pas ${t} : personnage au-dessus du bas de l'image`).toBeGreaterThan(v.y - v.demi);
+    }
+    expect(vues).toBeGreaterThan(0);
   });
 
   it("l'estimation donne le plus bas où l'on se pose, avec la vraie physique", () => {

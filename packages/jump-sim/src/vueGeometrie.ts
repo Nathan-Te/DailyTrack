@@ -2,7 +2,7 @@ import { ATTEMPT_RUNNING, stepAttempt, type AttemptState } from "./attempt";
 import { UNITS_PER_TILE as T } from "./constants";
 import { INPUT_JUMP, INPUT_LEFT, INPUT_RIGHT, PLAYER_HEIGHT, PLAYER_WIDTH, stepPlayer, type JumpParams } from "./player";
 import type { Level } from "./level";
-import { ELEVATION, ROUTE_HUD, ROUTE_MARGE, ROUTE_TETE, cadre, ROUTE_PAS, type VueVisee } from "./vueCadre";
+import { ELEVATION, ROUTE_HUD, ROUTE_MARGE, ROUTE_PIEDS, ROUTE_TETE, cadre, ROUTE_PAS, type VueVisee } from "./vueCadre";
 
 // Lot JCG11 — **la caméra qui regarde où l'on va retomber, sans connaître la solution** (affichage seul : rien ici n'entre dans la simulation, parties, rediffusions et jours figés sont identiques). Dans le niveau du jour, la preuve de
 // l'auteur ne quitte jamais le serveur : la caméra ne la lit pas. Elle ne sait que ce que le joueur voit : **la grille du niveau, la position et la vitesse du personnage**. Tant qu'il est en l'air, on le laisse continuer sur la
@@ -47,6 +47,14 @@ function commandes(dir: number, monte: boolean): readonly Commande[] {
 /** Lâcher la direction, ou la reprendre en sens inverse (un puits hérissé de pics se descend en se retenant) ; il n'y a rien à reprendre sans direction. */
 function LACHERS(dir: number): readonly Commande[] {
   return [{ dir: 0, saut: false, mur: 0 }];
+}
+
+/**
+ * Retouche JM1 (3) : le centre de l'image glisse, mais le personnage reste toujours dans l'image visée, avec la bande des plaques au-dessus de lui et ses pieds au-dessus du bord bas : en montant vite (ressort, murs enchaînés) le centre
+ * qui glisse ne le laisse jamais derrière, et la caméra ne bascule plus d'un mode de suivi à l'autre.
+ */
+function gardeDansImage(y: number, cy: number, demi: number): number {
+  return Math.min(Math.max(y, cy - (1 - ROUTE_HUD) * demi), cy + demi - ROUTE_PIEDS);
 }
 
 export interface Extremes {
@@ -151,9 +159,13 @@ export class VueGeometrie {
     // Retouche JM1 : **la chute dézoome peu** (retour de Nathan : l'image s'élargissait « constamment » en tombant et pendant la redescente d'un saut). Vers le bas, on décale l'image et on ne l'élargit que de `ZOOM_BAS_MAX` au plus : le plus bas qu'on
     // cadre est borné pour que, avec ce qu'il faut montrer au-dessus (la montée prévue, la bande des plaques), tout tienne dans cette image. Une chute plus profonde se voit en la suivant (l'image descend avec le personnage,
     // qui garde plus de 8 tuiles sous lui sur un téléphone) ; l'élargissement reste pour les montées et les sauts vers la droite.
-    const haut = e ? Math.max(Math.max(e.ymax, cy) + ROUTE_MARGE, cy + Math.max(ROUTE_TETE, ROUTE_HUD * demi0 * ZOOM_BAS_MAX)) - cy : 0;
-    const bas = e ? Math.max(e.ymin, cy + haut - 2 * demi0 * ZOOM_BAS_MAX + ROUTE_MARGE) : cy;
-    const v = e ? cadre(Math.min(bas, cy), Math.max(e.ymax, cy), Math.max(e.xmax, cx), cx, cy, demi0, demiL0, camX) : null;
+    // Retouche JM1 (3) : **la montée est bornée comme la chute** (retour de Nathan : en prenant de la hauteur vite, la caméra « fait n'importe quoi ») : on ne cadre pas au-delà de ce que l'image élargie de `ZOOM_BAS_MAX` peut tenir au-dessus du personnage
+    // (en gardant sous lui de quoi voir ses pieds) ; une montée plus longue se voit en la suivant.
+    const total = 2 * demi0 * ZOOM_BAS_MAX;
+    const ymax = e ? Math.min(Math.max(e.ymax, cy), cy + total - ROUTE_PIEDS - ROUTE_MARGE) : cy;
+    const haut = e ? Math.max(ymax + ROUTE_MARGE, cy + Math.max(ROUTE_TETE, ROUTE_HUD * demi0 * ZOOM_BAS_MAX)) - cy : 0;
+    const bas = e ? Math.max(e.ymin, cy + haut - total + ROUTE_MARGE) : cy;
+    const v = e ? cadre(Math.min(bas, cy), ymax, Math.max(e.xmax, cx), cx, cy, demi0, demiL0, camX) : null;
     // Un saut ordinaire (même sol, quelques tuiles de haut) ne bouge pas l'image : la zone morte de la caméra s'en charge. On ne vise que ce qui élargit nettement l'image ou la décale franchement.
     const besoin = v && (v.demi > demi0 * ZOOM_MIN || v.x !== undefined || Math.abs(v.y - (cy + ELEVATION)) > DECALAGE_MIN) ? v : null;
     if (besoin) {
@@ -166,10 +178,10 @@ export class VueGeometrie {
       // Jamais plus étroite en plein vol que ce qu'on montrait déjà ; elle glisse vers ce qu'il faut montrer.
       const demi = Math.max(besoin.demi, this.lisse?.demi ?? 0);
       this.lisse = this.lisse ? { y: this.lisse.y + (besoin.y - this.lisse.y) * ky, demi: this.lisse.demi + (demi - this.lisse.demi) * k } : { y: cy + ELEVATION, demi: demi0 };
-      return { y: this.lisse.y, demi: this.lisse.demi, ...(besoin.x !== undefined ? { x: besoin.x } : {}) };
+      return { y: gardeDansImage(this.lisse.y, cy, this.lisse.demi), demi: this.lisse.demi, ...(besoin.x !== undefined ? { x: besoin.x } : {}) };
     }
     // Plus rien à montrer (ou pas encore assez longtemps) : on garde l'image un moment plutôt que de la refermer.
-    if (this.lisse && a.time - this.demande <= GARDE_PAS) return { y: Math.min(Math.max(this.lisse.y, cy - demi0 * 0.4), cy + demi0 * 0.4 + ELEVATION), demi: this.lisse.demi };
+    if (this.lisse && a.time - this.demande <= GARDE_PAS) return { y: gardeDansImage(this.lisse.y, cy, this.lisse.demi), demi: this.lisse.demi };
     this.lisse = null;
     return null;
   }
