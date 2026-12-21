@@ -95,16 +95,51 @@ describe("le roulage sur le ruban", () => {
     }
   });
 
-  it("tient le mur dès environ 22 m/s sans gaz, glisse et retombe en dessous", () => {
+  it("tient le mur dès environ 22 m/s (vitesse tenue au pied), glisse et retombe en dessous", () => {
     const texte = "S/n@start S WL WL WL S S S S S S S@finish";
-    // Mesuré (lot TM4) : entrée à 23,7 m/s et au-dessus, le mur tient (les rampes de 32 m lissent la montée) ; à 21,2 m/s la voiture glisse, décroche par le bord et retombe dans le vide : une reprise.
-    const lent = traverse(texte, 28, 0);
-    expect(lent.entree).toBeGreaterThan(19);
-    expect(lent.entree).toBeLessThan(22);
-    expect(lent.reprises).toBe(1);
-    const juste = traverse(texte, 31, 0);
-    expect(juste.entree).toBeGreaterThan(23.5);
-    expect(juste.reprises).toBe(0);
+    // Mesuré (lot TM4, modèle dynamique) : la vitesse tenue au pied, le mur tient dès 21 m/s ; à 20 m/s et en dessous la voiture perd son adhérence, glisse vers le bas du mur, décroche par le bord et retombe : une reprise.
+    const tenue = (v0: number) => {
+      const race = createRace(parseTrack("m", texte));
+      race.car.vz = v0;
+      for (let i = 0; i < 4000 && race.finishMs < 0 && race.respawns === 0; i++) {
+        const m = race.murs!;
+        const steer = m.section >= 0 && m.car.mode === 0 ? Math.round(volantRuban(m.car, m.rubans[m.section]!) * 1000) : 0;
+        stepRace(race, { ...NO_INPUT, throttle: Math.hypot(race.car.vx, race.car.vz) < v0 ? 1000 : 0, steer } as CarInput);
+      }
+      return race;
+    };
+    expect(tenue(16).respawns).toBe(1);
+    expect(tenue(19).respawns).toBe(1);
+    for (const v0 of [22, 26, 32]) {
+      const r = tenue(v0);
+      expect(r.respawns, `${v0} m/s`).toBe(0);
+      expect(r.finishMs, `${v0} m/s`).toBeGreaterThan(0);
+    }
+  });
+
+  it("roule sur le mur comme sur la route : le même braquage fait tourner la voiture presque pareil (à 10 % près)", () => {
+    const pied = (sp: number, v0: number) => ({ ...NO_INPUT, throttle: sp < v0 ? 1000 : 0 });
+    for (const v0 of [26, 32, 40]) {
+      const plat = createRace(parseTrack("p", "S/n@start S S S S S S S S S@finish"));
+      plat.car.vz = v0;
+      for (let i = 0; i < 100; i++) stepRace(plat, pied(Math.hypot(plat.car.vx, plat.car.vz), v0) as CarInput);
+      const cap0 = plat.car.yaw;
+      for (let i = 0; i < 60; i++) stepRace(plat, { ...pied(Math.hypot(plat.car.vx, plat.car.vz), v0), steer: 1000 } as CarInput);
+      const route = (plat.car.yaw - cap0) / 0.5;
+
+      const mur = createRace(parseTrack("m", "S/n@start S WL WL WL WL WL S S S S@finish"));
+      mur.car.vz = v0;
+      const m = mur.murs!;
+      for (let n = 0; (m.section < 0 || n < 400) && n < 3000; n++) {
+        const st = m.section >= 0 ? Math.round(volantRuban(m.car, m.rubans[m.section]!) * 1000) : 0;
+        stepRace(mur, { ...pied(Math.hypot(mur.car.vx, mur.car.vz), v0), steer: st } as CarInput);
+      }
+      const cap1 = m.car.psi;
+      for (let i = 0; i < 60; i++) stepRace(mur, { ...pied(m.car.v, v0), steer: 1000 } as CarInput);
+      const sur = (m.car.psi - cap1) / 0.5;
+      expect(m.section).toBe(0);
+      expect(Math.abs(sur / route - 1), `${v0} m/s`).toBeLessThan(0.1);
+    }
   });
 
   it("passe de la route au mur et en revient sans à-coup : jamais plus d'un pas de vitesse d'écart", () => {

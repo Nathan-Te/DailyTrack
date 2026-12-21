@@ -1,5 +1,5 @@
 import { DT } from "./constants";
-import { AXIS_MAX, DEFAULT_CAR_PARAMS, steerLimit, type CarInput, type CarParams } from "./car";
+import { AXIS_MAX, AXLE_FRONT, AXLE_REAR, DEFAULT_CAR_PARAMS, SUBSTEPS, steerLimit, tireCurve, type CarInput, type CarParams } from "./car";
 import { HALF_PI, PI, TWO_PI, clamp, cos, sin } from "./math";
 import { dirX, dirZ, type Dir } from "./track";
 
@@ -37,8 +37,19 @@ const EMPATTEMENT = 2.6;
 export interface ParamsRuban {
   appui: number;
   adherence: number;
+  /**
+   * Lot TM4 — **le modèle dynamique** (les murs) : vrai, la voiture au sol roule comme sur la route et sur les parois du jeu (`substepShell`, car.ts) : mêmes pneus (angles de glissement,
+   * `tireCurve`), même dérapage, mêmes moteur et freins ; la pesanteur dans le plan du ruban s'efface avec la vitesse (la voiture « colle »). Faux (le défaut, l'essai des loopings) : le
+   * modèle bicyclette sans glisse du lot TM3.
+   */
+  dyn?: boolean;
+  /** Modèle dynamique : vitesses (m/s) entre lesquelles la voiture se colle au ruban (0 en dessous : la pesanteur la fait glisser vers le bas, 1 au-dessus : elle roule comme à plat). */
+  collageBas?: number;
+  collageHaut?: number;
 }
 export const PARAMS_RUBAN: Readonly<ParamsRuban> = Object.freeze({ appui: 0.025, adherence: 1.6 });
+/** Lot TM4 : les réglages des murs — le modèle dynamique, collé dès ≈ 22 m/s (la voiture glisse et retombe en dessous). */
+export const PARAMS_MUR: Readonly<ParamsRuban> = Object.freeze({ appui: 0.025, adherence: 1.6, dyn: true, collageBas: 19, collageHaut: 23 });
 
 /** Pesanteur du jeu (m/s²) : 24,6, soit 2,5 g — c'est elle qui fixe la vitesse minimale d'un looping (√(5 g R) sans appui). */
 export const PESANTEUR = DEFAULT_CAR_PARAMS.gravity;
@@ -529,10 +540,14 @@ export interface VoitureRuban {
   appui: number;
   /** Raison du dernier décrochage : 0 aucune, 1 appui négatif (trop lent), 2 bord de la route, 3 bout du ruban. */
   decroche: number;
+  /** Modèle dynamique (lot TM4) : la vitesse latérale (m/s, positive vers la gauche de la voiture), la vitesse de lacet (rad/s) et le dérapage (0 à 1). Nuls dans le modèle de l'essai. */
+  vl: number;
+  r: number;
+  drift: number;
 }
 
 export function creerVoiture(): VoitureRuban {
-  return { mode: 0, s: 0, w: 0, psi: 0, v: 0, steer: 0, tick: 0, boost: 0, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, fx: 0, fy: 0, fz: 1, nx: 0, ny: 1, nz: 0, air: 0, appui: PESANTEUR, decroche: 0 };
+  return { mode: 0, s: 0, w: 0, psi: 0, v: 0, steer: 0, tick: 0, boost: 0, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, fx: 0, fy: 0, fz: 1, nx: 0, ny: 1, nz: 0, air: 0, appui: PESANTEUR, decroche: 0, vl: 0, r: 0, drift: 0 };
 }
 
 const pt = creerPoint();
@@ -549,17 +564,24 @@ function poser(car: VoitureRuban, r: Ruban, p: Point = pt): void {
   car.fx = c * p.tx + s * p.lx;
   car.fy = c * p.ty + s * p.ly;
   car.fz = c * p.tz + s * p.lz;
-  car.vx = car.v * car.fx;
-  car.vy = car.v * car.fy;
-  car.vz = car.v * car.fz;
+  // La vitesse : le long du cap, plus la glisse (vers la gauche de la voiture).
+  const gx = -s * p.tx + c * p.lx;
+  const gy = -s * p.ty + c * p.ly;
+  const gz = -s * p.tz + c * p.lz;
+  car.vx = car.v * car.fx + car.vl * gx;
+  car.vy = car.v * car.fy + car.vl * gy;
+  car.vz = car.v * car.fz + car.vl * gz;
   car.nx = p.nx;
   car.ny = p.ny;
   car.nz = p.nz;
 }
 
 /** Place la voiture sur le ruban, à `s`, au milieu, dans l'axe, à la vitesse `v` (le départ, une reprise, un point de départ d'essai). */
-export function poserSur(car: VoitureRuban, r: Ruban, s: number, v: number, w = 0, psi = 0): void {
+export function poserSur(car: VoitureRuban, r: Ruban, s: number, v: number, w = 0, psi = 0, vl = 0, lacet = 0, derapage = 0): void {
   car.mode = 0;
+  car.vl = vl;
+  car.r = lacet;
+  car.drift = derapage;
   car.s = s;
   car.w = w;
   car.psi = psi;
@@ -705,6 +727,10 @@ export function pasRuban(car: VoitureRuban, input: CarInput, r: Ruban, params: R
     return;
   }
 
+  if (par.dyn === true) {
+    pasSol(car, cible, thr, frein, r, params, par);
+    return;
+  }
   pointRuban(r, car.s, car.w, pt);
   const c = cos(car.psi);
   const s = sin(car.psi);
@@ -779,6 +805,142 @@ export function pasRuban(car: VoitureRuban, input: CarInput, r: Ruban, params: R
   if (car.w > bord || car.w < -bord) decrocher(car, 2);
 }
 
+const YAW_INERTIA = 1.6;
+const DRIFT_SPRING = 60;
+const DRIFT_DAMPING = 14;
+const MIN_SLIP_SPEED = 3;
+const SHELL_PUSH_SPAN = 4;
+const H = DT / SUBSTEPS;
+const ptd = creerPoint();
+
+/**
+ * Lot TM4 — **un pas au sol du modèle dynamique** : les formules de `substepShell` (car.ts), posées sur le repère du ruban. La voiture a une vitesse le long de son cap `u` et une vitesse
+ * latérale `vl` ; les deux essieux donnent leur force latérale par l'angle de glissement (`tireCurve`), le dérapage (frein + volant, à plus de `driftMinSpeed`) fait décrocher l'arrière,
+ * le moteur et les freins sont ceux de la route. **La pesanteur dans le plan du ruban** (la descente du mur, le côté d'un virage) **s'efface avec la vitesse** : de `collageBas` à
+ * `collageHaut` la voiture se colle (comme `shellStickLo` / `shellStickHi` dans une cuve) ; en dessous, elle perd son adhérence et glisse vers le bas du mur (l'appui, lui, tient).
+ */
+function pasSol(car: VoitureRuban, cible: number, thr: number, frein: number, r: Ruban, params: Readonly<CarParams>, par: Readonly<ParamsRuban>): void {
+  const bas = par.collageBas ?? 19;
+  const haut = par.collageHaut ?? 23;
+  if (frein > 0 && car.v > params.driftMinSpeed && (cible > 0.5 || cible < -0.5)) car.drift = 1;
+  if (surPlaque(r, car.s)) car.boost = params.boostTicks;
+  for (let k = 0; k < SUBSTEPS; k++) {
+    pointRuban(r, car.s, car.w, ptd);
+    const c = cos(car.psi);
+    const s = sin(car.psi);
+    let u = car.v;
+    let vl = car.vl;
+    const lacet = car.r;
+    const vit2 = u * u + vl * vl;
+    const vit = Math.sqrt(vit2);
+    const ds = u * c - vl * s;
+    const dw = u * s + vl * c;
+    // La force normale que le ruban doit donner (courbure, vrille, pesanteur, appui) : négative, la voiture décolle (looping : elle ne tient plus la boucle).
+    const normale = ds * (ptd.kn * ds - ptd.tau * dw) + par.appui * vit2 * ptd.colle + PESANTEUR * ptd.ny;
+    car.appui = normale;
+    if (normale < 0) {
+      poser(car, r, ptd);
+      decrocher(car, 1);
+      return;
+    }
+    const colle = lisse((vit - bas) / (haut - bas));
+    const tilt = Math.sqrt(Math.max(0, 1 - ptd.ny * ptd.ny));
+    const charge = (ptd.ny > 0 ? ptd.ny : 0) + params.shellDown * colle * tilt;
+    const ls = params.loadSensitivity + (1 - params.loadSensitivity) * tilt * tilt;
+    const kCharge = charge > 0 ? clamp(1 + ls * (charge - 1), 0, 1.6) : 0;
+
+    // Pneus (modèle bicyclette, comme `substep`).
+    const U = u > MIN_SLIP_SPEED ? u : u < -MIN_SLIP_SPEED ? -u : MIN_SLIP_SPEED;
+    const delta = -car.steer * steerLimit(u, params);
+    const slipF = (vl + AXLE_FRONT * lacet - delta * u) / U;
+    const slipR = (vl - AXLE_REAR * lacet) / U;
+    if (car.drift > 0) {
+      const tenu = (cible > 0.2 || cible < -0.2) && (slipR > 0.06 || slipR < -0.06);
+      car.drift -= (tenu ? 1 / params.driftHold : 6) * H;
+      if (car.drift < 0) car.drift = 0;
+    }
+    const empattement = AXLE_FRONT + AXLE_REAR;
+    const arriere = params.gripRear * (1 - (1 - params.driftGrip) * car.drift);
+    const forceF = -((params.gripFront * AXLE_REAR) / empattement) * kCharge * tireCurve(slipF / params.slipPeak, params.slideGrip);
+    const forceR = -((arriere * AXLE_FRONT) / empattement) * kCharge * tireCurve(slipR / params.slipPeak, params.slideGrip);
+    let ay = forceF + forceR;
+    let ax = -forceF * delta;
+    let yawAcc = (AXLE_FRONT * forceF - AXLE_REAR * forceR) / YAW_INERTIA;
+    if (car.drift > 0) {
+      const beta = vl / U;
+      const dBeta = (ay - u * lacet) / U;
+      yawAcc += car.drift * (-DRIFT_SPRING * (cible * params.driftAngle - beta) + DRIFT_DAMPING * dBeta);
+      ay -= car.drift * params.driftPull * beta;
+    }
+
+    // Moteur et freins (ceux de la route) ; sur la paroi, la pointe monte et le gaz pousse un peu (comme `substepShell`).
+    const sur = lisse((0.8 - ptd.ny) / 0.4);
+    const pointe = params.maxSpeed * (1 + (params.shellTop - 1) * sur);
+    const sommet = car.boost > 0 ? params.boostMaxSpeed : pointe;
+    let drive = 0;
+    if (thr > 0) {
+      if (u < -0.5) drive += params.brake * thr;
+      else {
+        const ratio = u > 0 ? u / sommet : 0;
+        drive += params.accel * thr * (ratio < 1 ? 1 - ratio : 0) * (1 + params.accelCurve * ratio);
+      }
+    }
+    if (frein > 0) {
+      if (u > 0.5) drive -= params.brake * frein;
+      else if (u > -params.reverseMax) drive -= params.reverseAccel * frein;
+    }
+    if (thr === 0 && frein === 0) drive -= u > 0 ? params.coast : u < 0 ? -params.coast : 0;
+    if (car.boost > 0 && u < params.boostMaxSpeed) drive += params.boostAccel;
+    if (thr > 0 && sur > 0) drive += params.shellPush * sur * thr * clamp((pointe - u) / SHELL_PUSH_SPAN, 0, 1);
+    ax += drive * clamp(1 + ls * (charge - 1), 0, 1);
+    if (u > pointe) {
+      const ratio = u / pointe;
+      ax -= params.overspeedDrag * (ratio * ratio * ratio - 1);
+    }
+    // La pesanteur dans le plan du ruban, effacée par la vitesse : le long du cap (côte) et sur le côté (le bas du mur, le dévers).
+    const pese = 1 - colle;
+    ax -= params.slopeGravity * (c * ptd.ty + s * ptd.ly) * pese;
+    ay -= params.gravity * (-s * ptd.ty + c * ptd.ly) * pese;
+    const glisse = vl / U;
+    ax -= params.slideDrag * (glisse < 0 ? -glisse : glisse) * (u > 0 ? 1 : u < 0 ? -1 : 0);
+
+    // Intégration : les vitesses du repère de la voiture tournent avec son lacet ; le cap se lit contre l'axe du ruban, qui tourne lui-même (kg).
+    const avant = u;
+    u += (ax + lacet * vl) * H;
+    vl += (ay - lacet * avant) * H;
+    if ((avant > 0 && u < 0 && thr === 0) || (avant < 0 && u > 0 && frein === 0)) u = 0;
+    if (avant < -params.reverseMax && frein > 0 && u > -params.reverseMax) u = -params.reverseMax;
+    car.v = u;
+    car.vl = vl;
+    car.r = lacet + yawAcc * H;
+    car.psi = angle(car.psi + (lacet - ptd.kg * ds) * H);
+    car.s += ds * H;
+    car.w += dw * H;
+  }
+  if (car.boost > 0) car.boost -= 1;
+  if (car.s >= r.longueur || car.s <= 0) {
+    car.s = clamp(car.s, 0, r.longueur);
+    poser(car, r);
+    decrocher(car, 3);
+    return;
+  }
+  pointRuban(r, car.s, car.w, ptd);
+  const bord = r.largeur / 2 - BORD;
+  if ((car.w > bord || car.w < -bord) && ptd.ny > REBORD_NY) {
+    // Rebord (route à peu près horizontale) : la voiture reste sur le bord et son cap se redresse vers l'axe, la glisse s'éteint.
+    const cote = car.w > 0 ? 1 : -1;
+    car.w = cote * bord;
+    if (sin(car.psi) * cote > 0) {
+      car.v -= car.v * REBORD_PERTE * sin(car.psi) * cote;
+      car.psi = -car.psi * REBORD_RESSORT;
+      car.vl = 0;
+      car.r = 0;
+    }
+  }
+  poser(car, r);
+  if (car.w > bord || car.w < -bord) decrocher(car, 2);
+}
+
 /**
  * Lot TM4 — le volant du pilote sur le ruban : il suit la courbure en travers du ruban (anticipée de 0,12 s, sans quoi la voiture part au bord d'un looping ou d'un virage-mur), puis ramène
  * l'écart et le cap à zéro. Pas de mémoire : une fonction de l'état, comme le pilote du jeu. Renvoie le volant, de −1 à 1 (positif : à droite).
@@ -787,7 +949,9 @@ const pilote = creerPoint();
 export function volantRuban(car: VoitureRuban, r: Ruban, params: Readonly<CarParams> = DEFAULT_CAR_PARAMS): number {
   pointRuban(r, car.s + car.v * 0.12, car.w, pilote);
   const lim = steerLimit(car.v > 1 ? car.v : 1, params) || 1;
-  return clamp((-pilote.kg * 2.6) / lim + 0.35 * car.w + 2.2 * car.psi, -1, 1);
+  // Le cap visé est celui de la vitesse (le modèle dynamique glisse un peu : `vl` ÷ `v`), pas celui du nez.
+  const cap = car.psi + (car.v > 3 ? car.vl / car.v : 0);
+  return clamp((-pilote.kg * 2.6) / lim + 0.35 * car.w + 2.2 * cap, -1, 1);
 }
 
 /** La voiture quitte le ruban : elle continue en vol avec sa vitesse (déjà posée dans l'état monde par `poser`). */

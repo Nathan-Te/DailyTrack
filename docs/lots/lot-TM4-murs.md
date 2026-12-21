@@ -9,7 +9,7 @@ rien
 `/track/?scenario=murs` : un circuit d'essai à plusieurs murs (droits, virages relevés, entre deux sauts). Prendre chaque mur vite, puis un trop lentement (sous ≈ 22 m/s la voiture glisse, décroche et retombe : une reprise). À l'arrivée, la ligne « Temps accepté par le serveur » dit que le serveur a rejoué la course.
 
 ## Ce qui est livré
-- **Murs = blocs de la grille** (`WL`, `WR`, `L2/w`…) ; la voiture passe de la route au ruban et revient sans à-coup (< 0,12 m, < 0,6 m/s par pas) ; le mur tient dès ≈ 23,7 m/s sans gaz.
+- **Murs = blocs de la grille** (`WL`, `WR`, `L2/w`…) ; la voiture passe de la route au ruban et revient sans à-coup (< 0,12 m, < 0,6 m/s par pas) ; le mur tient dès 21 m/s tenus au pied (glisse et retombe à 20 et en dessous). **Retour de Nathan** : le premier modèle (bicyclette sans glisse) sortait le joueur de la conduite de Track ; le ruban roule désormais avec **les pneus, le dérapage et le moteur du jeu** (`substepShell` posé sur le ruban), et le même braquage tourne comme sur la route à 10 % près.
 - **Serveur** : `apps/api/src/cdj.ts` installe le moteur et rejoue ; `POST /api/essai-murs` rejoue le circuit d'essai.
 - **Pilote** : `volantRuban` fusionné à `autopilot.ts` ; l'essai et chaque figure sont finis sans reprise (`packages/sim/test/murs.test.ts`).
 - **Figures** `mur-virage`, `mur-vide`, `mur-entre-sauts` (`figuresMurs.ts`), validées par le pilote, **hors du générateur**.
@@ -22,8 +22,8 @@ rien
 ## Coût du rejeu (mesuré, Node)
 | circuit | pas | temps | par pas |
 |---|---|---|---|
-| `essai-murs` (murs) | 5 098 | ≈ 27,9 ms | **5,48 µs** |
-| circuit droit sans mur | 6 305 | ≈ 44 ms | 7,01 µs |
+| `essai-murs` (murs, modèle dynamique) | 4 746 | ≈ 18,8 ms | **3,96 µs** |
+| circuit droit sans mur | 2 705 | ≈ 13,6 ms | 5,03 µs |
 Un mur ne coûte pas plus qu'une route ; un circuit sans mur ne touche pas au moteur (`race.murs === null`).
 
 ## Premier chargement

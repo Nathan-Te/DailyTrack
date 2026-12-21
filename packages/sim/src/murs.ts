@@ -1,8 +1,9 @@
 import { DT } from "./constants";
+import { cos, sin } from "./math";
 import type { CarInput, CarState } from "./car";
 import { installerMoteurMurs, type MursCourse } from "./moteurMurs";
 import type { RaceState } from "./race";
-import { atan2, construireRuban, creerVoiture, pasRuban, poserSur, volantRuban, type Ruban, type VoitureRuban } from "./ruban";
+import { PARAMS_MUR, atan2, construireRuban, creerVoiture, pasRuban, poserSur, volantRuban, type Ruban, type VoitureRuban } from "./ruban";
 import { NO_GROUND, dirX, dirZ, type Dir, type SectionMur, type Track } from "./track";
 import { createSurface } from "./world";
 
@@ -60,7 +61,7 @@ function versLaCourse(v: VoitureRuban, car: CarState): void {
   car.rollRate = 0;
   car.grounded = v.mode === 0 ? 1 : 0;
   car.air = v.mode === 0 ? 0 : v.air;
-  car.drift = 0;
+  car.drift = v.drift;
   car.nx = v.nx;
   car.ny = v.ny;
   car.nz = v.nz;
@@ -105,7 +106,7 @@ function creer(track: Track): MursCourse {
           return false;
         }
       }
-      pasRuban(v, input, r, race.params);
+      pasRuban(v, input, r, race.params, PARAMS_MUR);
       if (v.mode === 1 && v.decroche === 3) {
         // Le bout du ruban : la route plate continue (le roulis est nul) ; `stepCar` prend la voiture au sol.
         sortie(v, car, true);
@@ -132,9 +133,14 @@ function creer(track: Track): MursCourse {
         if (Math.abs(car.y - m.y) > ENTREE_HAUTEUR) continue;
         const vt = car.vx * fx + car.vz * fz;
         if (vt <= 0) continue;
-        const vl = car.vx * lx + car.vz * lz;
+        // La voiture garde son nez et sa glisse : vitesse le long du nez `u` et vers sa gauche `vl`, cap contre l'axe de la section, lacet et dérapage.
+        const nx = sin(car.yaw);
+        const nz = cos(car.yaw);
+        const u = car.vx * nx + car.vz * nz;
+        const vl = car.vx * nz - car.vz * nx;
+        const psi = atan2(nx * lx + nz * lz, nx * fx + nz * fz);
         // la pose (position, repère, vitesse) se lit sur le ruban ; le volant, le chrono et la plaque en cours viennent de la voiture
-        poserSur(v, rubans[k]!, s1, Math.sqrt(vt * vt + vl * vl), w, atan2(vl, vt));
+        poserSur(v, rubans[k]!, s1, u, w, psi, vl, car.yawRate, car.drift);
         v.steer = car.steer;
         v.tick = car.tick;
         v.boost = car.boost;
