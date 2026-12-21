@@ -3,7 +3,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { parseDay } from "@cdj/core";
 import { describe, expect, it } from "vitest";
-import { ALT_KEPT_VERSION, CANNON_GENERATOR, CANNON_VERSION, DESERT_VERSION, CHECKPOINT_ZONE_GENERATOR, CHECKPOINT_ZONE_VERSION, calendrierDuCodePartout, generatorOfSim, LAME_GENERATOR, MIN_HOLD_VERSION, THEME_BAG_GENERATOR, BRIDGE_GENERATOR, BRIDGE_VERSION, JUMP_GENERATOR_VERSION, RESTART_GENERATOR, RESTART_VERSION, LASER_GENERATOR, MUSHROOM_GENERATOR, LASER_VERSION, MUSHROOM_VERSION, PLATFORM_GENERATOR, PLATFORM_VERSION, PRESS_GENERATOR, PRESS_VERSION, SECTION_CLOCK_GENERATOR, SECTION_CLOCK_VERSION, SINGLE_CLOCK_GENERATOR, SINGLE_CLOCK_VERSION, STALACTITE_GENERATOR, STALACTITE_VERSION, dailyLevel } from "../src/index";
+import { ALT_KEPT_VERSION, CANNON_GENERATOR, CANNON_VERSION, DESERT_GENERATOR, DESERT_VERSION, MOBILE_VERSION, CHECKPOINT_ZONE_GENERATOR, CHECKPOINT_ZONE_VERSION, calendrierDuCodePartout, generatorOfSim, LAME_GENERATOR, MIN_HOLD_VERSION, THEME_BAG_GENERATOR, BRIDGE_GENERATOR, BRIDGE_VERSION, JUMP_GENERATOR_VERSION, RESTART_GENERATOR, RESTART_VERSION, LASER_GENERATOR, MUSHROOM_GENERATOR, LASER_VERSION, MUSHROOM_VERSION, PLATFORM_GENERATOR, PLATFORM_VERSION, PRESS_GENERATOR, PRESS_VERSION, SECTION_CLOCK_GENERATOR, SECTION_CLOCK_VERSION, SINGLE_CLOCK_GENERATOR, SINGLE_CLOCK_VERSION, STALACTITE_GENERATOR, STALACTITE_VERSION, dailyLevel } from "../src/index";
 
 // Référence du générateur (lot 5) : pour des dates fixes, l'empreinte du niveau du jour, ses morceaux et variantes, le temps de l'auteur et
 // les médailles, figés dans `fixtures/daily-golden.json`. Tout changement qui modifie le niveau d'une date (règles, seuils, catalogue,
@@ -38,7 +38,8 @@ const FILE_V12 = join(import.meta.dirname, "fixtures/daily-golden-v12.json");
 const FILE_V13 = join(import.meta.dirname, "fixtures/daily-golden-v13.json");
 const FILE_V14 = join(import.meta.dirname, "fixtures/daily-golden-v14.json");
 const FILE_V15 = join(import.meta.dirname, "fixtures/daily-golden-v15.json");
-const FILE = join(import.meta.dirname, "fixtures/daily-golden-v16.json");
+const FILE_V16 = join(import.meta.dirname, "fixtures/daily-golden-v16.json");
+const FILE = join(import.meta.dirname, "fixtures/daily-golden-v18.json");
 /** Le premier jour, un jour ordinaire, un changement d'heure, un jour de fête, l'année suivante. */
 const DATES = ["2026-10-16", "2026-10-25", "2026-11-03", "2026-12-25", "2027-03-28", "2027-06-21"];
 
@@ -62,7 +63,7 @@ interface Golden {
   days: Record<string, GoldenDay>;
 }
 
-function snapshot(date: string, simVersion = DESERT_VERSION): GoldenDay {
+function snapshot(date: string, simVersion = MOBILE_VERSION): GoldenDay {
   // Lot JC1 : depuis la bascule vers g27, un jour d'avant elle ne se génère plus avec g27 (il vient de son fichier figé) : la référence rend le générateur de sa version à toutes ses dates.
   calendrierDuCodePartout(generatorOfSim(simVersion));
   const L = dailyLevel(parseDay(date)!, null, simVersion);
@@ -82,11 +83,12 @@ function snapshot(date: string, simVersion = DESERT_VERSION): GoldenDay {
 }
 
 if (process.env.UPDATE_GOLDEN) {
-  const golden: Golden = { jumpSimVersion: DESERT_VERSION, jumpGeneratorVersion: JUMP_GENERATOR_VERSION, days: Object.fromEntries(DATES.map((d) => [d, snapshot(d)])) };
+  const golden: Golden = { jumpSimVersion: MOBILE_VERSION, jumpGeneratorVersion: JUMP_GENERATOR_VERSION, days: Object.fromEntries(DATES.map((d) => [d, snapshot(d)])) };
   writeFileSync(FILE, JSON.stringify(golden, null, 2) + "\n");
 }
 
 const golden = JSON.parse(readFileSync(FILE, "utf8")) as Golden;
+const goldenV16 = JSON.parse(readFileSync(FILE_V16, "utf8")) as Golden;
 const goldenV15 = JSON.parse(readFileSync(FILE_V15, "utf8")) as Golden;
 const goldenV14 = JSON.parse(readFileSync(FILE_V14, "utf8")) as Golden;
 const goldenV13 = JSON.parse(readFileSync(FILE_V13, "utf8")) as Golden;
@@ -104,7 +106,7 @@ const goldenV3 = JSON.parse(readFileSync(FILE_V3, "utf8")) as Golden;
 describe("référence du générateur (niveau du jour)", () => {
   it("versions de la référence", () => {
     expect(golden.jumpGeneratorVersion, "JUMP_GENERATOR_VERSION a changé : régénérer la référence (UPDATE_GOLDEN=1)").toBe(JUMP_GENERATOR_VERSION);
-    expect(golden.jumpSimVersion, "la version des niveaux du jour a changé : JUMP_GENERATOR_VERSION +1 puis UPDATE_GOLDEN=1").toBe(DESERT_VERSION);
+    expect(golden.jumpSimVersion, "la version des niveaux du jour a changé : JUMP_GENERATOR_VERSION +1 puis UPDATE_GOLDEN=1").toBe(MOBILE_VERSION);
     expect(Object.keys(golden.days)).toEqual(DATES);
   });
 
@@ -112,6 +114,20 @@ describe("référence du générateur (niveau du jour)", () => {
     it(`${date} : même niveau, mêmes morceaux, même temps de l'auteur`, () => {
       const ref = golden.days[date]!;
       expect(snapshot(date), "le niveau de cette date a changé : JUMP_GENERATOR_VERSION +1 puis UPDATE_GOLDEN=1").toEqual(ref);
+    });
+  }
+});
+
+describe("lot JM1 : la référence v16 du générateur est intacte (g28, le Désert ; sans plateformes mobiles)", () => {
+  it("versions de la référence v16", () => {
+    expect(goldenV16.jumpGeneratorVersion).toBe(DESERT_GENERATOR);
+    expect(goldenV16.jumpSimVersion).toBe(DESERT_VERSION);
+    expect(Object.keys(goldenV16.days)).toEqual(DATES);
+  });
+
+  for (const date of DATES) {
+    it(`${date} : dailyLevel(jour, thème, 16) rend le niveau g28 au bit près`, () => {
+      expect(snapshot(date, DESERT_VERSION)).toEqual(goldenV16.days[date]!);
     });
   }
 });

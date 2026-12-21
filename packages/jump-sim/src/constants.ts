@@ -5,7 +5,7 @@ export const TICK_RATE = 120;
  * Version de la simulation du saut. À incrémenter dès que la physique, un élément de niveau ou un niveau d'essai change le résultat d'un essai
  * (même règle que `SIM_VERSION` de DailyTrack) : les rediffusions d'une autre version ne sont plus rejouables.
  */
-export const JUMP_SIM_VERSION = 16;
+export const JUMP_SIM_VERSION = 18;
 
 /**
  * Lot 15 : **la version de la simulation est inscrite dans chaque niveau** (`Level.simVersion`, ligne `version 4` du bloc annexe ; absente : 3).
@@ -125,8 +125,16 @@ export const DESERT_VERSION = 16;
  * est la plus haute version que le code sait jouer (niveau et rediffusion).
  */
 export const STAR_VERSION = 17;
-/** Lot JCG9 : la plus haute version de la simulation que ce code joue (niveaux de la campagne en v17) ; `JUMP_SIM_VERSION` reste celle des niveaux du jour. */
-export const JUMP_SIM_VERSION_MAX = STAR_VERSION;
+/**
+ * Lot JM1 : **version 18 = version 17 + les plateformes mobiles nouvelles** (annexe `plateforme … cercle | chute | ascenseur`). Trois façons de plus de se déplacer : une plateforme qui tourne **en cercle** autour d'un
+ * axe (sur l'horloge de sa section, comme un rail), une plateforme qui **tombe** quelques pas après qu'on s'y est posé (état `AttemptState.mobiles`, remis à intact à la reprise comme les blocs friables), un **ascenseur** qui
+ * ne part que lorsqu'on monte dessus (même état : les pas écoulés depuis qu'on y est monté), attend en haut puis redescend. Tout est entier, calé sur l'horloge du niveau ou sur l'instant où l'on monte : déterministe et
+ * rejouable. Un niveau sans rien de tout cela se joue **exactement** comme en v17 / v16 : les golden n'ont pas bougé. Les niveaux du jour depuis le générateur g29 sont en v18 ; les morceaux joués seuls restent en v3
+ * (`MODULE_SIM_VERSION`). Le numéro 17 est celui des niveaux de la campagne (étoiles, `STAR_VERSION`) : un niveau v18 peut porter des étoiles comme un v17.
+ */
+export const MOBILE_VERSION = 18;
+/** Lot JCG9 : la plus haute version de la simulation que ce code joue (niveaux du jour en v18, campagne en v17) ; `JUMP_SIM_VERSION` est celle des niveaux du jour. */
+export const JUMP_SIM_VERSION_MAX = MOBILE_VERSION;
 /** Lot JCG9 : nombre d'étoiles d'un niveau de la campagne. */
 export const STARS_PER_LEVEL = 3;
 /** Lot 32 : largeur de la zone d'un point de passage (colonnes, à partir de la colonne du fanion) : le palier standard, `PALIER_LENGTH`. */
@@ -177,9 +185,10 @@ export const JUMP_MICRO_MAX = 4;
  * 26 depuis le lot 32 (niveaux en sim v14 : un point de passage ne se valide que sur son palier ; règle « aucun raccourci par point de passage » : le puits d'un palier est fermé à
  * `PALIER_HEADROOM_ROWS` rangées, une zone ne s'atteint que par la portion qui la précède ou par sa voie lente ; un niveau g25 se rejoue tel quel en v13) ;
  * 27 depuis le lot JC1 (niveaux en sim v15 : canons, boulets et patrouilleurs écrasables ; morceaux qui les utilisent, jours « à canons ou ennemis », règles du générateur ; un niveau g26 se rejoue tel quel en v14) ;
- * 28 depuis le lot JC2 (niveaux en sim v16 : le Désert, 6ᵉ thème du sac ; ses morceaux à sables mouvants, tourbillons, statues à dards et scorpions ; un niveau g27 se rejoue tel quel en v15).
+ * 28 depuis le lot JC2 (niveaux en sim v16 : le Désert, 6ᵉ thème du sac ; ses morceaux à sables mouvants, tourbillons, statues à dards et scorpions ; un niveau g27 se rejoue tel quel en v15) ;
+ * 29 depuis le lot JM1 (niveaux en sim v18 : plateformes en cercle, qui tombent, ascenseurs ; leurs morceaux, les jours « à plateformes mobiles », les règles du générateur ; un niveau g28 se rejoue tel quel en v16).
  */
-export const JUMP_GENERATOR_VERSION = 28;
+export const JUMP_GENERATOR_VERSION = 29;
 
 /** Unités entières par tuile : 16 px × 256 sous-pixels. Tout l'état de la simulation (positions, vitesses par tick) est en unités. */
 export const UNITS_PER_TILE = 4096;

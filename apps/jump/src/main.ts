@@ -2673,7 +2673,7 @@ const info: JumpDebug = {
   },
   geometrie(on: boolean) {
     geometrieOn = on;
-    vueGeo.reset();
+    vueGeo.repartir();
   },
   advance(n: number) {
     for (let i = 0; i < n; i++) stepOnce();

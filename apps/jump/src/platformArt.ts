@@ -1,12 +1,16 @@
 import { BufferGeometry, Group, Line, LineDashedMaterial, Mesh, MeshBasicMaterial, Path, Shape, ShapeGeometry, Vector3 } from "three";
 import { UNITS_PER_TILE, platformAt, sectionClock, type AttemptState, type Level, type Platform } from "@cdj/jump-sim";
-import { platformLook } from "./announce";
+import { circleLook, fallLook, liftLook, platformLook } from "./announce";
 
 // Le dessin des plateformes mobiles (lot 20), **affichage seul** : une dalle crème cernée d'encre (`PLATFORM_LOOK`, couleurs neutres de la charte « Cartouches » :
 // jamais le rouge des dangers, jamais le jaune du personnage), qui ne ressemble à aucun bloc fixe (eux sont des tuiles de thème, sans cerne ni chevrons) ; sur
 // sa face, un chevron par tuile qui montre le sens du déplacement et **s'efface avec la vitesse** (le ralenti de la table de la simulation : le signe annonce le
 // demi-tour, continu, sans clignotement). Le trajet : un pointillé neutre (crème et encre en alternance, lisible sur n'importe quel fond) entre les deux
 // extrémités, et l'empreinte de la plateforme à chacune. Rien n'est rouge.
+//   - Lot JM1 : trois sortes de plus, **sur la même dalle** (même couleurs, même cerne). Une plateforme **en cercle** montre son orbite (un pointillé rond autour d'un axe marqué) et ses chevrons suivent
+//     la tangente ; **un ascenseur** montre son rail (pointillé droit) et ses deux empreintes, ses chevrons annoncent sa destination au repos, s'éteignent en haut ; **une dalle qui tombe** porte des
+//     fissures à la place des chevrons, tremble de plus en plus avant de lâcher (jamais de secousse de caméra : un tremblement du dessin, de 6 centièmes de tuile au plus), puis tombe et disparaît ;
+//     son empreinte reste en pointillé : elle est là de nouveau à l'essai suivant. Rien n'est rouge.
 //   - Lot 17 (principe) : pendant le carnage, une plateforme est un élément à horloge, donc **estompée** (`setFade`) comme les scies mobiles. Ses pièces (cerne en
 //     anneau, face trouée des chevrons, chevrons) **ne se recouvrent pas** : estompées, elles ne s'additionnent pas ; opaques et sans mélange tant qu'on n'estompe pas.
 
@@ -48,6 +52,23 @@ const CHEVRON: [number, number][] = [
   [0.03, 0],
 ];
 
+/** Lot JM1 : une fissure (la dalle qui tombe), centrée, de 0,26 de haut : un zigzag épais de 0,05. */
+const CRACK: [number, number][] = [
+  [-0.125, 0.13],
+  [-0.025, 0.03],
+  [-0.085, -0.03],
+  [0.055, -0.13],
+  [0.105, -0.13],
+  [-0.035, -0.03],
+  [0.025, 0.03],
+  [-0.075, 0.13],
+];
+
+/** Une plateforme qui tombe disparaît à l'écran quand elle est descendue d'autant de tuiles (elle est alors hors de tout trajet). */
+export const FALL_HIDE_TILES = 3;
+/** Les segments du pointillé de l'orbite d'un cercle. */
+const ORBIT_SEGMENTS = 96;
+
 export interface PlatformStats {
   /** Pour chaque plateforme (ordre de `level.platforms`) : sa vitesse en part de sa pointe (0 à 1) et son sens, tels que dessinés. */
   speed: number[];
@@ -57,6 +78,11 @@ export interface PlatformStats {
   y: number[];
   /** L'opacité dessinée (1 : normale). */
   opacity: number;
+  /** Lot JM1 : la sorte de chacune (`rail`, `cercle`, `chute`, `ascenseur`), l'angle de ses marques (radians, y vers le haut), son tremblement (tuiles) et si elle est visible (une chute lâchée disparaît). */
+  kind: string[];
+  angle: number[];
+  shake: number[];
+  visible: boolean[];
 }
 
 export interface PlatformArt {
@@ -72,7 +98,7 @@ export function createPlatformArt(world: Group, level: Level): PlatformArt | nul
   const rimMat = new MeshBasicMaterial({ color: PLATFORM_LOOK.edge });
   // Un matériau de chevron par plateforme : sa couleur va de la face (à l'arrêt) à l'encre (à pleine vitesse).
   const mats = [faceMat, rimMat];
-  const stats: PlatformStats = { speed: level.platforms.map(() => 0), dir: level.platforms.map(() => 0), x: level.platforms.map(() => 0), y: level.platforms.map(() => 0), opacity: 1 };
+  const stats: PlatformStats = { speed: level.platforms.map(() => 0), dir: level.platforms.map(() => 0), x: level.platforms.map(() => 0), y: level.platforms.map(() => 0), opacity: 1, kind: level.platforms.map((p) => p.kind ?? "rail"), angle: level.platforms.map(() => 0), shake: level.platforms.map(() => 0), visible: level.platforms.map(() => true) };
   const groups = level.platforms.map((p) => {
     const w = p.width;
     const g = new Group();
@@ -83,14 +109,16 @@ export function createPlatformArt(world: Group, level: Level): PlatformArt | nul
     rimShape.holes.push(polygon(inner, new Path()));
     const faceShape = polygon(inner, new Shape());
     const chevrons: Mesh[] = [];
-    const chevronMat = new MeshBasicMaterial({ color: PLATFORM_LOOK.face });
+    const chevronMat = new MeshBasicMaterial({ color: p.kind === "chute" ? PLATFORM_LOOK.edge : PLATFORM_LOOK.face });
     mats.push(chevronMat);
+    // Lot JM1 : une dalle qui tombe porte des fissures (la face troue exactement leur forme, comme pour les chevrons) ; les autres, un chevron par tuile.
+    const mark = p.kind === "chute" ? CRACK : CHEVRON;
     for (let k = 0; k < w; k++) {
       const cx = k + 0.5;
       const cy = -SLAB / 2;
-      const hole = CHEVRON.map(([x, y]) => [cx + x, cy + y] as [number, number]);
+      const hole = mark.map(([x, y]) => [cx + x, cy + y] as [number, number]);
       faceShape.holes.push(polygon(hole, new Path()));
-      const chev = new Mesh(new ShapeGeometry(polygon(CHEVRON, new Shape())), chevronMat);
+      const chev = new Mesh(new ShapeGeometry(polygon(mark, new Shape())), chevronMat);
       chev.position.set(cx, cy, 0.002);
       chevrons.push(chev);
     }
@@ -117,6 +145,10 @@ export function createPlatformArt(world: Group, level: Level): PlatformArt | nul
     }
     world.add(line);
   };
+  const both = (pts: Vector3[]) => {
+    dashed(pts, pathMats[0]!, 0);
+    dashed(pts, pathMats[1]!, dash);
+  };
   for (const p of level.platforms) {
     const at = (cell: Platform["a"]) => ({ x: cell.col, y: cell.row });
     const a = at(p.a);
@@ -124,10 +156,16 @@ export function createPlatformArt(world: Group, level: Level): PlatformArt | nul
     // Le centre de la dalle à chaque extrémité (milieu de sa largeur, milieu de son épaisseur visible).
     const ca = new Vector3(a.x + p.width / 2, -a.y - SLAB / 2, 0.011);
     const cb = new Vector3(b.x + p.width / 2, -b.y - SLAB / 2, 0.011);
-    dashed([ca, cb], pathMats[0]!, 0);
-    dashed([ca, cb], pathMats[1]!, dash);
-    // L'empreinte de la dalle à chaque extrémité (un rectangle pointillé).
-    for (const e of [a, b]) {
+    if (p.kind === "cercle") {
+      // Lot JM1 : l'orbite (un pointillé rond) et son axe (une petite croix) ; la dalle part de `a`, son empreinte y est dessinée.
+      const c = new Vector3((ca.x + cb.x) / 2, (ca.y + cb.y) / 2, 0.011);
+      const r = p.radius ?? Math.abs(ca.x - cb.x) / 2;
+      both(Array.from({ length: ORBIT_SEGMENTS + 1 }, (_, k) => new Vector3(c.x + r * Math.cos((2 * Math.PI * k) / ORBIT_SEGMENTS), c.y + r * Math.sin((2 * Math.PI * k) / ORBIT_SEGMENTS), 0.011)));
+      both([new Vector3(c.x - 0.18, c.y, 0.011), new Vector3(c.x + 0.18, c.y, 0.011)]);
+      both([new Vector3(c.x, c.y - 0.18, 0.011), new Vector3(c.x, c.y + 0.18, 0.011)]);
+    } else if (p.kind !== "chute") both([ca, cb]);
+    // L'empreinte de la dalle à chaque extrémité (un rectangle pointillé) ; une dalle qui tombe n'en a qu'une (sa place), un cercle n'a que celle de départ.
+    for (const e of p.kind === "chute" || p.kind === "cercle" ? [a] : [a, b]) {
       const loop = [new Vector3(e.x, -e.y, 0.011), new Vector3(e.x + p.width, -e.y, 0.011), new Vector3(e.x + p.width, -e.y - SLAB, 0.011), new Vector3(e.x, -e.y - SLAB, 0.011), new Vector3(e.x, -e.y, 0.011)];
       dashed(loop, pathMats[0]!, 0);
       dashed(loop, pathMats[1]!, dash);
@@ -149,25 +187,58 @@ export function createPlatformArt(world: Group, level: Level): PlatformArt | nul
         stats.opacity = v;
       }
       level.platforms.forEach((p, i) => {
-        const pa = platformAt(level, prev.sections, prev.time, i);
-        const pb = platformAt(level, state.sections, state.time, i);
-        // Pas d'interpolation à travers un saut de position (réapparition d'une section en v3).
+        // Lot JM1 : une chute et un ascenseur se lisent sur leur compteur (`mobiles`), les autres sur l'horloge de leur section.
+        const pa = platformAt(level, prev.sections, prev.time, i, prev.mobiles);
+        const pb = platformAt(level, state.sections, state.time, i, state.mobiles);
+        // Pas d'interpolation à travers un saut de position (réapparition d'une section en v3, remise à zéro d'une chute ou d'un ascenseur).
         const far = Math.abs(pb.x - pa.x) + Math.abs(pb.y - pa.y) > T;
-        const x = (far ? pb.x : pa.x + (pb.x - pa.x) * alpha) / T;
+        let x = (far ? pb.x : pa.x + (pb.x - pa.x) * alpha) / T;
         const y = (far ? pb.y : pa.y + (pb.y - pa.y) * alpha) / T;
         const g = groups[i]!;
+        let angle = 0;
+        let speed = 0;
+        let shake = 0;
+        let visible = true;
+        if (p.kind === "cercle") {
+          const look = circleLook(p, sectionClock(level, state.sections, state.time, p.section));
+          angle = look.angle;
+          speed = look.speed;
+          lastDir[i] = look.dir;
+        } else if (p.kind === "ascenseur") {
+          const look = liftLook(p, state.mobiles?.[i] ?? 0);
+          // L'angle de a vers b (y vers le haut), retourné quand il revient.
+          const toward = Math.atan2(-(p.b.row - p.a.row), p.b.col - p.a.col);
+          angle = look.dir > 0 ? toward : toward + Math.PI;
+          speed = look.speed;
+          lastDir[i] = look.dir;
+        } else if (p.kind === "chute") {
+          const look = fallLook(p, state.mobiles?.[i] ?? 0);
+          shake = look.shake;
+          x += shake;
+          // Lâchée, elle tombe puis disparaît (elle revient, à sa place, à l'essai suivant).
+          visible = y - p.a.row < FALL_HIDE_TILES;
+        } else {
+          const look = platformLook(p, sectionClock(level, state.sections, state.time, p.section));
+          if (look.dir !== 0) lastDir[i] = look.dir;
+          speed = look.speed;
+          // Le chevron : sens du déplacement (droite/gauche, bas/haut).
+          angle = p.axis === "h" ? (lastDir[i]! > 0 ? 0 : Math.PI) : lastDir[i]! > 0 ? -Math.PI / 2 : Math.PI / 2;
+        }
         g.position.x = x;
         g.position.y = -y;
+        g.visible = visible;
         stats.x[i] = x;
         stats.y[i] = y;
-        const look = platformLook(p, sectionClock(level, state.sections, state.time, p.section));
-        if (look.dir !== 0) lastDir[i] = look.dir;
-        stats.speed[i] = look.speed;
+        stats.speed[i] = speed;
         stats.dir[i] = lastDir[i]!;
-        // Le chevron : sens du déplacement (droite/gauche, bas/haut) ; sa couleur va de la face (à l'arrêt) à l'encre (à pleine vitesse).
-        const rot = p.axis === "h" ? (lastDir[i]! > 0 ? 0 : Math.PI) : lastDir[i]! > 0 ? -Math.PI / 2 : Math.PI / 2;
-        for (const c of g.userData.chevrons as Mesh[]) c.rotation.z = rot;
-        (g.userData.chevronMat as MeshBasicMaterial).color.setHex(mix(PLATFORM_LOOK.face, PLATFORM_LOOK.edge, look.speed));
+        stats.angle[i] = angle;
+        stats.shake[i] = shake;
+        stats.visible[i] = visible;
+        // La couleur des marques va de la face (à l'arrêt) à l'encre (à pleine vitesse) ; les fissures d'une chute restent à l'encre.
+        if (p.kind !== "chute") {
+          for (const c of g.userData.chevrons as Mesh[]) c.rotation.z = angle;
+          (g.userData.chevronMat as MeshBasicMaterial).color.setHex(mix(PLATFORM_LOOK.face, PLATFORM_LOOK.edge, speed));
+        }
       });
     },
   };

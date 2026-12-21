@@ -23,6 +23,7 @@ import {
   moduleSolutions,
   palierProblems,
   platformModuleIds,
+  mobileModuleIds,
   platformProblems,
   respawnProblems,
   variantExigence,
@@ -545,13 +546,14 @@ describe("lot 20 — le point de passage reste sûr à toute phase", () => {
 
 // ——— Les morceaux à plateformes ———
 
-const PLATFORM_MODULES = MODULES.filter((m) => m.tags.includes("plateforme"));
+// Lot JM1 : les morceaux à plateformes en cercle, qui tombent ou ascenseurs (`mobile`) ont leurs règles dans `plateformesMobiles.test.ts` ; ceux-ci sont les rails du lot 20.
+const PLATFORM_MODULES = MODULES.filter((m) => m.tags.includes("plateforme") && !m.tags.includes("mobile"));
 
 describe("lot 20 — les morceaux à plateformes du catalogue", () => {
   it("de 6 à 8 morceaux de base, tous étiquetés `plateforme` et déclarés réservés à la version 5", () => {
     expect(PLATFORM_MODULES.length).toBeGreaterThanOrEqual(6);
     expect(PLATFORM_MODULES.length).toBeLessThanOrEqual(8);
-    expect([...platformModuleIds()].sort()).toEqual(PLATFORM_MODULES.map((m) => m.id).sort());
+    expect([...platformModuleIds()].filter((id) => !mobileModuleIds().has(id)).sort()).toEqual(PLATFORM_MODULES.map((m) => m.id).sort());
     expect(new Set(PLATFORM_MODULES.map((m) => m.family)).size).toBe(PLATFORM_MODULES.length);
   });
 

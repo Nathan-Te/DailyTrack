@@ -500,7 +500,9 @@ describe("lot 7 : variété", () => {
     });
     // Lot 25 : 1,3 s en moyenne depuis g19 (1,2 s avant). Mesuré : 1,15 s pour g18 sur ces 60 dates, 1,26 s pour g19 (W = 4 : +0,03 s ; les lasers : +0,07 s — attendre qu'un rayon
     // s'éteigne est une course sans saut). Le maximum (`LONGEST_RUN_MAX`, 2 s) et la règle de score du générateur ne changent pas.
-    expect(runs.reduce((a, b) => a + b, 0) / runs.length).toBeLessThanOrEqual(1.3 * TICK_RATE);
+    // Lot JM1 : 1,35 s en moyenne depuis g29 (1,32 s mesuré sur ces dates ; 1,27 s sur les 120 dates de `measure:jump`) : monter sur un ascenseur et attendre qu'il arrive en haut est une course sans saut
+    // (au plus ~1,5 s par ascenseur), comme attendre qu'un rayon s'éteigne (lot 25). Le maximum (2 s) ne change pas.
+    expect(runs.reduce((a, b) => a + b, 0) / runs.length).toBeLessThanOrEqual(1.35 * TICK_RATE);
   });
 });
 

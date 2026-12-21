@@ -1,6 +1,6 @@
 {
  "rule": 1,
- "catalog": "bd5bb29e",
+ "catalog": "89305ccb",
  "modules": {
   "balancier": {
    "4": {
@@ -1056,6 +1056,129 @@
     "costMin": 360,
     "precise": [],
     "boxes": [],
+    "detour": null,
+    "verdict": "sans-detour"
+   }
+  },
+  "chute-vent": {
+   "0": {
+    "grid": "1ea1517a",
+    "fast": 368,
+    "costMin": 360,
+    "precise": [
+     23,
+     75,
+     174,
+     180
+    ],
+    "boxes": [
+     {
+      "c0": 2,
+      "c1": 4,
+      "r0": 6,
+      "r1": 10
+     },
+     {
+      "c0": 6,
+      "c1": 8,
+      "r0": 6,
+      "r1": 10
+     },
+     {
+      "c0": 13,
+      "c1": 15,
+      "r0": 7,
+      "r1": 11
+     },
+     {
+      "c0": 14,
+      "c1": 16,
+      "r0": 6,
+      "r1": 10
+     }
+    ],
+    "detour": null,
+    "verdict": "sans-detour"
+   }
+  },
+  "dalle-radeau": {
+   "1": {
+    "grid": "366fb406",
+    "fast": 256,
+    "costMin": 360,
+    "precise": [
+     102,
+     111
+    ],
+    "boxes": [
+     {
+      "c0": 9,
+      "c1": 11,
+      "r0": 7,
+      "r1": 11
+     },
+     {
+      "c0": 10,
+      "c1": 12,
+      "r0": 6,
+      "r1": 10
+     }
+    ],
+    "detour": null,
+    "verdict": "sans-detour"
+   }
+  },
+  "dalles": {
+   "1": {
+    "grid": "c5a11321",
+    "fast": 306,
+    "costMin": 360,
+    "precise": [
+     80,
+     86,
+     137,
+     143,
+     191,
+     197
+    ],
+    "boxes": [
+     {
+      "c0": 7,
+      "c1": 9,
+      "r0": 7,
+      "r1": 11
+     },
+     {
+      "c0": 8,
+      "c1": 10,
+      "r0": 7,
+      "r1": 11
+     },
+     {
+      "c0": 13,
+      "c1": 15,
+      "r0": 7,
+      "r1": 11
+     },
+     {
+      "c0": 13,
+      "c1": 15,
+      "r0": 6,
+      "r1": 10
+     },
+     {
+      "c0": 17,
+      "c1": 19,
+      "r0": 7,
+      "r1": 11
+     },
+     {
+      "c0": 18,
+      "c1": 20,
+      "r0": 6,
+      "r1": 10
+     }
+    ],
     "detour": null,
     "verdict": "sans-detour"
    }
@@ -2660,6 +2783,102 @@
     "verdict": "sans-detour"
    }
   },
+  "lift-travers": {
+   "1": {
+    "grid": "addaea50",
+    "fast": 291,
+    "costMin": 360,
+    "precise": [],
+    "boxes": [],
+    "detour": null,
+    "verdict": "sans-detour"
+   },
+   "2": {
+    "grid": "9c979323",
+    "fast": 279,
+    "costMin": 360,
+    "precise": [],
+    "boxes": [],
+    "detour": null,
+    "verdict": "sans-detour"
+   }
+  },
+  "manege-double": {
+   "1": {
+    "grid": "645bc891",
+    "fast": 345,
+    "costMin": 360,
+    "precise": [
+     150,
+     163
+    ],
+    "boxes": [
+     {
+      "c0": 13,
+      "c1": 15,
+      "r0": 7,
+      "r1": 11
+     },
+     {
+      "c0": 14,
+      "c1": 16,
+      "r0": 5,
+      "r1": 9
+     }
+    ],
+    "detour": null,
+    "verdict": "sans-detour"
+   },
+   "2": {
+    "grid": "99c88686",
+    "fast": 344,
+    "costMin": 360,
+    "precise": [
+     163
+    ],
+    "boxes": [
+     {
+      "c0": 15,
+      "c1": 17,
+      "r0": 7,
+      "r1": 11
+     }
+    ],
+    "detour": null,
+    "verdict": "sans-detour"
+   }
+  },
+  "manege-montant": {
+   "1": {
+    "grid": "68c49dae",
+    "fast": 318,
+    "costMin": 360,
+    "precise": [],
+    "boxes": [],
+    "detour": null,
+    "verdict": "sans-detour"
+   }
+  },
+  "manege-radeau": {
+   "0": {
+    "grid": "6227f449",
+    "fast": 610,
+    "costMin": 360,
+    "precise": [],
+    "boxes": [],
+    "detour": null,
+    "verdict": "sans-detour"
+   },
+   "1": {
+    "grid": "c35c85ab",
+    "fast": 362,
+    "costMin": 360,
+    "precise": [],
+    "boxes": [],
+    "detour": null,
+    "verdict": "sans-detour"
+   }
+  },
   "monte-charge": {
    "1": {
     "grid": "e9ae6563",
@@ -2689,6 +2908,47 @@
      "code": "AQMVbW9kdWxlOm1vbnRlLWNoYXJnZToxBKoBhgHiAqABZKACQUVGYmCCASYkRsoG"
     },
     "verdict": "fermee"
+   }
+  },
+  "monte-et-dalles": {
+   "0": {
+    "grid": "20d0d17b",
+    "fast": 479,
+    "costMin": 360,
+    "precise": [
+     151,
+     154,
+     263,
+     266
+    ],
+    "boxes": [
+     {
+      "c0": 14,
+      "c1": 16,
+      "r0": 5,
+      "r1": 9
+     },
+     {
+      "c0": 14,
+      "c1": 16,
+      "r0": 5,
+      "r1": 9
+     },
+     {
+      "c0": 19,
+      "c1": 21,
+      "r0": 3,
+      "r1": 7
+     },
+     {
+      "c0": 19,
+      "c1": 21,
+      "r0": 3,
+      "r1": 7
+     }
+    ],
+    "detour": null,
+    "verdict": "sans-detour"
    }
   },
   "mur-friable": {

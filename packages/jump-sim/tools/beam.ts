@@ -10,6 +10,7 @@ import {
   SAW_SMALL_RADIUS,
   SINGLE_CLOCK_VERSION,
   UNITS_PER_TILE,
+  isClockPlatform,
   isDynamicTile,
   isSolidTile,
   isSpikeTile,
@@ -146,7 +147,8 @@ export function sectionClocks(level: Level): number[][] {
     ...(level.blinkCycles[i] ? [level.blinkCycles[i]!.cycle] : []),
     ...level.winds.filter((w) => w.section === i && w.gust !== null).map((w) => w.gust!.cycle),
     // Lot 20 : une plateforme mobile a son cycle (la phase d'une plateforme décide où elle sera au prochain saut).
-    ...level.platforms.filter((q) => q.section === i).map((q) => q.cycle),
+    // Lot JM1 : seuls un rail et un cercle suivent l'horloge ; une chute et un ascenseur n'ont que leur compteur (dans la clé des états).
+    ...level.platforms.filter((q) => q.section === i && isClockPlatform(q)).map((q) => q.cycle),
     // Lot 22 : une presse a son cycle (la phase d'une presse décide du moment où il faut passer).
     ...level.presses.filter((q) => q.section === i).map((q) => q.cycle),
     // Lot 25 : un laser fixe et une barre coulissante ont leur cycle (la phase d'un rayon décide du moment où il faut passer).
@@ -188,7 +190,7 @@ function key(level: Level, clocks: readonly (readonly number[])[], s: AttemptSta
     dyn = `|${s.alt ?? 0}|${phases}|${codes}`;
   }
   // Lot 20 : la plateforme qui porte le personnage compte (deux états au même endroit, l'un porté et l'autre non, n'ont pas le même avenir).
-  return `${on}|${off}|${p.x >> 8}|${p.y >> 8}|${p.vx >> 4}|${p.vy >> 4}|${p.ground}|${p.held}|${p.wallSide}|${Math.min(p.wallAir, 8)}|${p.jumping}|${s.crumbles.join("")}|${s.springCell}|${s.ride ?? ""}${s.stalactites ? `|${s.stalactites.join(",")}` : ""}${s.bridges ? `|${s.bridges.map((a) => (a > 0 ? a >> 2 : a)).join(",")}` : ""}${s.enemies ? `|e${s.enemies.join("")}` : ""}${s.sink === undefined ? "" : `|s${s.sink >> 3}`}${dyn}`;
+  return `${on}|${off}|${p.x >> 8}|${p.y >> 8}|${p.vx >> 4}|${p.vy >> 4}|${p.ground}|${p.held}|${p.wallSide}|${Math.min(p.wallAir, 8)}|${p.jumping}|${s.crumbles.join("")}|${s.springCell}|${s.ride ?? ""}${s.stalactites ? `|${s.stalactites.join(",")}` : ""}${s.mobiles ? `|m${s.mobiles.map((a) => (a > 0 ? a >> 2 : a)).join(",")}` : ""}${s.bridges ? `|${s.bridges.map((a) => (a > 0 ? a >> 2 : a)).join(",")}` : ""}${s.enemies ? `|e${s.enemies.join("")}` : ""}${s.sink === undefined ? "" : `|s${s.sink >> 3}`}${dyn}`;
 }
 
 /**
@@ -278,7 +280,7 @@ function beamSearch(level: Level, options: BeamOptions, reserve: boolean): numbe
     const take = (n: Node): boolean => {
       const p = n.state.player;
       // Lot 12 : avec des blocs qui clignotent ou s'alternent, deux branches à la même case mais à des phases différentes n'ont pas le même avenir.
-      const dyn = reserve ? `|${n.state.alt ?? 0}|${clockKey(level, clocks, n.state, 4)}${n.state.stalactites ? `|${n.state.stalactites.map((a) => (a > 0 ? a >> 3 : a)).join(",")}` : ""}${n.state.bridges ? `|${n.state.bridges.map((a) => (a > 0 ? a >> 3 : a)).join(",")}` : ""}${n.state.enemies ? `|e${n.state.enemies.join("")}` : ""}` : "";
+      const dyn = reserve ? `|${n.state.alt ?? 0}|${clockKey(level, clocks, n.state, 4)}${n.state.stalactites ? `|${n.state.stalactites.map((a) => (a > 0 ? a >> 3 : a)).join(",")}` : ""}${n.state.bridges ? `|${n.state.bridges.map((a) => (a > 0 ? a >> 3 : a)).join(",")}` : ""}${n.state.enemies ? `|e${n.state.enemies.join("")}` : ""}${n.state.mobiles ? `|m${n.state.mobiles.map((a) => (a > 0 ? a >> 3 : a)).join(",")}` : ""}` : "";
       const cell = `${p.x >> 10}|${p.y >> 10}|${p.vx >> 7}|${p.ground}|${p.vy < 0 ? 1 : 0}|${p.wallAir === 0 ? p.wallSide : 0}|${p.held}|${Math.min(n.on, pressMin)}${dyn}`;
       const used = cells.get(cell) ?? 0;
       if (used >= perCell) return false;
