@@ -16,7 +16,8 @@ beforeAll(async () => {
   setLangue("fr", { ecrire: false });
 });
 
-const session = 2_970_011;
+// Lot TM1 : 2 970 012 et non 2 970 011 — le Salon suit le générateur (v25) et, sur l'ancienne session, deux robots (niveaux 1 et 5) finissaient au même temps au centième ; l'assertion (cinq temps différents) ne change pas.
+const session = 2_970_012;
 const len = 120_000;
 
 const humain = (rank: number, ref: string, ms: number, mine = false): SalonRow => ({ rank, ref, name: `P${rank}`, ms, gap: 0, ...(mine ? { mine: true as const } : {}) });

@@ -143,4 +143,8 @@ export const fr = {
   "figures.blocTube.quoi": "Façon bobsleigh : des demi-tubes sur la glace de piste. Monte sur la paroi extérieure des virages, redescends dans le tube. Variante 2 : des virages plus serrés.",
   "figures.blocMur.titre": "Mur roulable",
   "figures.blocMur.quoi": "Le fond disparaît : monte sur la paroi avant le vide et longe-la à pleine vitesse. Trop bas tu tombes, trop haut tu passes par-dessus. Variante 2 : plus long.",
+  "figures.plaqueMoteurDescente.titre": "Moteur coupé avant une descente",
+  "figures.plaqueMoteurDescente.quoi": "Plus d'accélération : tu gardes ton élan, la descente te le rend. Freine et tourne ; la plaque verte rallume le moteur.",
+  "figures.plaqueDirectionSaut.titre": "Direction bloquée avant un saut",
+  "figures.plaqueDirectionSaut.quoi": "Volant droit sur la ligne qui mène au saut : accélère, ne tourne pas. La plaque verte rend la direction après la réception.",
 };

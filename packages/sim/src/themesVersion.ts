@@ -1,7 +1,7 @@
 import type { FigureCategory } from "./figures";
-import { GENERATOR_TECHNIQUES, RYTHME_DOMINANT, type Rythme } from "./rythmes";
+import { GENERATOR_PLAQUES, GENERATOR_TECHNIQUES, RYTHME_DOMINANT, type Rythme } from "./rythmes";
 
-export { GENERATOR_TECHNIQUES };
+export { GENERATOR_PLAQUES, GENERATOR_TECHNIQUES };
 import { THEMES, type Theme, type ThemeName } from "./themes";
 
 // Les thèmes tels que chaque version du générateur les connaît (lots 48 et 49) : à part de `themes.ts` (lot 49), qui est dans le premier chargement du jeu
@@ -183,6 +183,29 @@ export const GRAMMAIRE_V23: Readonly<Record<ThemeName, { sauts: readonly string[
   lagon: { sauts: ["saut-angle", "saut-courbe", "saut-biais"], transitions: ["transition-crete", "transition-devers", "transition-compression"], vedettes: ["saut-angle", "saut-courbe"] },
 };
 
+/**
+ * Lot TM1 (générateur v25) — **les plaques spéciales**, par thème, dans l'ordre de leur tour : elles remplacent la liste `blocs` du lot 58 (celle de la v22, de la v23 et de la v24 ne
+ * change pas : les jours déjà servis gardent leurs circuits). Chaque circuit prend la famille de son tour (`selectFigures`) ; **un tour vide (`""`) n'en exige aucune : le circuit n'a
+ * aucune plaque spéciale** (un circuit sur quatre à six selon le thème : « certains jours n'en ont aucune »). Une famille ne pose jamais plus de deux plaques (la figure en a une, deux
+ * avec la plaque verte) : le circuit en a deux ou trois au plus. Le Col alpin et la Campagne n'avaient aucune famille : ils en ont ; la Banquise (le tube de glace est sa vedette) et
+ * le Lagon, hors rotation, gardent la leur.
+ */
+export const BLOCS_V25: Readonly<Partial<Record<ThemeName, readonly string[]>>> = {
+  stade: ["effet-direction", "effet-freins", "effet-regulateur", "route-bombee", "plaque-moteur-descente", "releve-fort", "plaque-direction-saut", "mur-roulable", ""],
+  nuit: ["route-bombee", "effet-direction", ""],
+  canyon: ["effet-freins", "plaque-moteur-descente", "releve-fort", "plaque-direction-saut", ""],
+  ville: ["effet-regulateur", "effet-direction", ""],
+  rallye: ["effet-fragile-crete", "plaque-direction-saut", "plaque-moteur-descente", ""],
+  col: ["plaque-moteur-descente", ""],
+  campagne: ["plaque-direction-saut", "plaque-moteur-descente", ""],
+};
+
+/** Lot TM1 (v25) : le thème tel que la v25 le complète — ses familles de blocs sont les plaques spéciales de `BLOCS_V25`. */
+function themeV25(t: Theme): Theme {
+  const blocs = BLOCS_V25[t.name];
+  return blocs ? { ...t, figures: { ...t.figures, blocs } } : t;
+}
+
 /** Les éléments de `b` glissés entre ceux de `a`, à intervalles réguliers (deux apparitions de suite ne tombent jamais sur le même, tant que `b` n'a pas deux fois le même nom de suite). */
 function entrelacer(a: readonly string[], b: readonly string[]): string[] {
   const out: string[] = [];
@@ -217,5 +240,6 @@ export function themeOfVersion(theme: Theme, generator: number): Theme {
   const blocs = generator >= 22 ? BLOCS_V22[t.name] : undefined;
   const vedettes = generator >= 22 ? BLOCS_VEDETTES_V22[t.name] : undefined;
   const t22 = vedettes ? { ...t21, figures: { ...t21.figures, vedettes: [...(t21.figures.vedettes ?? []), ...vedettes] } } : blocs ? { ...t21, figures: { ...t21.figures, blocs } } : t21;
-  return generator >= GENERATOR_GRAMMAIRE ? themeV23(t22) : t22;
+  const t23 = generator >= GENERATOR_GRAMMAIRE ? themeV23(t22) : t22;
+  return generator >= GENERATOR_PLAQUES ? themeV25(t23) : t23;
 }

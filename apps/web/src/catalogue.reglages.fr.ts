@@ -121,7 +121,7 @@ export const fr = {
   "aide.schema.legende": "En haut à gauche : pause, dernier point de contrôle, recommencer. Le centre reste libre.",
   "aide.point.tourner.doigts": "Tourne avec ← → en bas à gauche.",
   "aide.point.pedales.doigts": "Gaz et frein en bas à droite.",
-  "aide.point.but": "Passe tous les points de contrôle, bats ton record.",
+  "aide.point.but": "Passe les points. Plaques de couleur : lis le panneau, la verte annule.",
   "aide.point.tourner.clavier": "Tourne avec {gauche} · {droite}.",
   "aide.point.pedales.clavier": "Accélère avec {accelerer}, freine avec {freiner} (dérapage en virage).",
   "aide.zone.frein": "Frein",

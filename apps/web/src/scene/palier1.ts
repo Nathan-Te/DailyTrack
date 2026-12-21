@@ -8,7 +8,7 @@
 // Nuit qui suivent l'éclairage de piste qu'on pose. Lot 43 : **l'orange est à la voiture seule** (vibreurs, rebords et panneaux rouges passent au
 // cramoisi `ROUGE_PISTE` : ΔE 2000 > 12 avec l'orange de Track, test `scene.test.ts`), feux de départ qui suivent le décompte, panneaux de distance
 // avant les virages serrés, sponsors fictifs (`sponsors.ts`), textes des portiques tirés du catalogue (`Contexte.textes`).
-import { CELL, CUT_HALF_LENGTH, FX_HALF_LENGTH, FX_RESET, SHOULDER_EDGE, WALL_HEIGHT, blockHalfWidth, cellKey, isCurve, type Block, type PaletteName, type Track } from "@cdj/sim";
+import { CELL, CUT_HALF_LENGTH, FX_BOUNCE, FX_HALF_LENGTH, FX_RESET, FX_SLIPPERY, SHOULDER_EDGE, WALL_HEIGHT, blockHalfWidth, cellKey, isCurve, type Block, type PaletteName, type Track } from "@cdj/sim";
 import { Builder, mix, shade, type V3 } from "../meshKit";
 import { distanceSigns, type DistanceSpec, type SignSpec } from "../signage";
 import { CHAPEAU, PASSAGE_HAUT, placed, type PoseKind, type PoseMeta } from "../decorPose";
@@ -222,14 +222,27 @@ export function arriveeP(c: Calques, x: Contexte, b: Block, q: number) {
 }
 
 /**
- * Lot 58 — les couleurs des blocs à effet (indice : le code `FX_…`) : direction bloquée violet, freins coupés cyan, régulateur bleu, voiture fragile rose,
- * remise à zéro crème. Jamais l'orange (ΔE 2000 > 12, `test/blocsEffet.test.ts`), chacune loin des autres.
+ * Lot 58 — les couleurs des blocs à effet (indice : le code `FX_…`) : direction bloquée violet, freins coupés cyan, régulateur bleu, voiture fragile rose. Jamais l'orange
+ * (ΔE 2000 > 12, `test/blocsEffet.test.ts`), chacune loin des autres. Lot TM1 : **la plaque de fin d'effet (`E0`) est verte** (elle était crème : le vert dit « c'est fini »,
+ * comme le feu de départ), la glissante blanc glacé, le rebond jaune ; l'indice 6 (`FX_BROKEN`) n'est jamais une bande.
  */
-export const COULEURS_EFFET: readonly number[] = [0, 0x8b5cf6, 0x16b8d4, 0x2f6fe8, 0xff5fa8, MARQUE.creme];
+export const VERT_FIN = 0x2bd94a;
+export const COULEURS_EFFET: readonly number[] = [0, 0x8b5cf6, 0x16b8d4, 0x2f6fe8, 0xff5fa8, VERT_FIN, 0, 0xc6ecff, 0xffd83a];
+
+/** Un trait épais posé au sol entre deux points (latéral, avance), de l'épaisseur `e`. */
+function traitSol(b: Builder, r: Repere, g0: number, a0: number, g1: number, a1: number, e: number, h: number, couleur: number) {
+  const dg = g1 - g0;
+  const da = a1 - a0;
+  const l = Math.sqrt(dg * dg + da * da) || 1;
+  const ng = ((-da / l) * e) / 2;
+  const na = ((dg / l) * e) / 2;
+  b.quad(pt(r, g0 + ng, h, a0 + na), pt(r, g1 + ng, h, a1 + na), pt(r, g1 - ng, h, a1 - na), pt(r, g0 - ng, h, a0 - na), couleur);
+}
 
 /**
  * Lot 58 — un bloc à effet : un portique de sa couleur au-dessus de la bande, son nom sur la poutre (lu de loin, avant d'y être), et la bande peinte
- * en travers (chevrons d'encre ; damier pour la remise à zéro).
+ * en travers (chevrons d'encre ; damier pour la plaque verte). Lot TM1 : **une icône au sol par plaque** — la glissante deux traînées en zigzag (une voiture qui chasse),
+ * le rebond deux arches (un saut).
  */
 export function effetP(c: Calques, x: Contexte, b: Block) {
   const fx = b.fx!;
@@ -237,8 +250,26 @@ export function effetP(c: Calques, x: Contexte, b: Block) {
   const { r } = portiqueP(c, x, b, CELL / 2, { kind: "arche-effet", texte: x.textes?.effets?.[fx] ?? "", pilier: MARQUE.encre, interieur: couleur, bande: [couleur, MARQUE.encre], fond: couleur, encre: MARQUE.encre });
   const hw = blockHalfWidth(b, CELL / 2);
   const L = FX_HALF_LENGTH;
-  if (fx === FX_RESET) damierSol(c.route, r, hw, 2, L, 0.05, MARQUE.encre, MARQUE.creme);
-  else {
+  if (fx === FX_RESET) damierSol(c.route, r, hw, 2, L, 0.05, MARQUE.encre, couleur);
+  else if (fx === FX_SLIPPERY) {
+    sol(c.route, r, -hw, hw, -L, L, 0.04, couleur);
+    for (const g of [-0.45, 0.45]) {
+      const gc = g * hw;
+      const z = [-0.9, 0.9, -0.9, 0.9];
+      for (let i = 0; i < 3; i++) traitSol(c.route, r, gc + z[i]!, -L + 0.5 + i * ((2 * L - 1) / 3), gc + z[i + 1]!, -L + 0.5 + (i + 1) * ((2 * L - 1) / 3), 0.5, 0.05, MARQUE.encre);
+    }
+  } else if (fx === FX_BOUNCE) {
+    sol(c.route, r, -hw, hw, -L, L, 0.04, couleur);
+    for (const [rayon, base] of [[0.62, -1.3], [0.34, -0.5]] as const) {
+      const g = hw * rayon;
+      const n = 6;
+      for (let i = 0; i < n; i++) {
+        const u0 = -1 + (2 * i) / n;
+        const u1 = -1 + (2 * (i + 1)) / n;
+        traitSol(c.route, r, u0 * g, base + 2.2 * (1 - u0 * u0), u1 * g, base + 2.2 * (1 - u1 * u1), 0.45, 0.05, MARQUE.encre);
+      }
+    }
+  } else {
     sol(c.route, r, -hw, hw, -L, L, 0.04, couleur);
     for (const a of [-0.4, 1.6]) chevronSol(c.route, r, a, 2.4, 0.6, 0.05, MARQUE.encre);
   }

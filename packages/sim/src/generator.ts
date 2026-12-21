@@ -10,13 +10,13 @@ import { CAMPAGNE_SEED_BASE, SALON_SEED_BASE } from "./salon";
 import { medalsFor, type Medals } from "./medals";
 import { MAX_BRAKING_ADD, secureBraking } from "./braking";
 import { MAX_TIGHT, estDeRotation, maxTightOf, themeAncien, themeByName, themeForDay, type PaletteName, type Signature, type Theme, type ThemeName } from "./themes";
-import { FICHES_V21, GENERATOR_GRAMMAIRE, GENERATOR_TECHNIQUES, POIDS_RYTHME, POIDS_RYTHME_V24, POIDS_V24, themeOfVersion, type Etiquette, type Poids } from "./themesVersion";
+import { FICHES_V21, GENERATOR_GRAMMAIRE, GENERATOR_PLAQUES, GENERATOR_TECHNIQUES, POIDS_RYTHME, POIDS_RYTHME_V24, POIDS_V24, themeOfVersion, type Etiquette, type Poids } from "./themesVersion";
 import { GENERATOR_RYTHMES, rythmeDuJour, type Rythme } from "./rythmes";
 import { motifsBoostSerre } from "./variete";
 import { classerSauts, combinaison, sautDansLAxe } from "./sautsClasse";
 import { sautsDansLAxe, sautsLongsDeLaFigure, sautsLongsDesBlocs, technicite } from "./technicite";
 import { FIGURES, buildFigure, estimateSeconds, minTightTurns, figureByName, figureSeconds, hillRise, surfaceMod, transition, widthAfter, withMod, type Figure, type FigureCategory } from "./figures";
-import { FX_CRUISE, FX_FRAGILE, FX_NO_BRAKE, FX_NO_STEER, FX_RESET, blockCells, cellKey, curveSize, exitDelta, isCurve, isWide, parseTokenLu, parseTrack, turnsLeft, type BlockSurface, type Dir, type Track, type WidthLetter } from "./track";
+import { FX_BOUNCE, FX_CRUISE, FX_FRAGILE, FX_NO_BRAKE, FX_NO_STEER, FX_RESET, FX_SLIPPERY, blockCells, cellKey, curveSize, exitDelta, isCurve, isWide, parseTokenLu, parseTrack, turnsLeft, type BlockSurface, type Dir, type Track, type WidthLetter } from "./track";
 
 // Le circuit du jour : généré à partir de la date (graine = jour UTC), identique pour tout le monde.
 //
@@ -1114,10 +1114,14 @@ export function composeFigures(day: number, attempt: number, themeAsked?: Theme 
   // Lot TC1 (v24) : pas de point de contrôle dans une séquence technique ni sur le bloc qui la précède (« pas de point de passage juste avant une difficulté » :
   // mesuré, `S@cp R2/+` tombait devant les virages en pente ; le point de contrôle se pose avant la séquence ou après sa droite de sortie).
   const dansSequence = (i: number) => rules24 && placed.some((p) => figureByName(p.name)?.enchainement && i >= p.from - 1 && i < p.to - 1);
-  const eligible = (i: number) => i > 0 && i < n - 1 && w.tokens[i] === "S" && !(rules23 && /\/[ij]/.test(w.tokens[i - 1]!)) && !dansSequence(i);
-  const used2 = new Set<number>();
+  // Lot TM1 (v25) : un moteur coupé que la plaque verte (`E0`) rend, dans sa figure (le moteur coupé avant une descente), n'a pas son point de contrôle deux blocs plus loin : la plaque verte
+  // est sa fin, et aucun point de contrôle ne se pose entre les deux (il rendrait le moteur avant la descente).
   const cutAt = w.tokens.indexOf("C");
-  if (cutAt >= 0) {
+  const finCoupe = generator >= GENERATOR_PLAQUES && cutAt >= 0 && placed.some((p) => p.name === "plaque-moteur-descente") ? w.tokens.indexOf("E0", cutAt) : -1;
+  const sousCoupe = (i: number) => finCoupe > 0 && i >= cutAt && i <= finCoupe;
+  const eligible = (i: number) => i > 0 && i < n - 1 && w.tokens[i] === "S" && !(rules23 && /\/[ij]/.test(w.tokens[i - 1]!)) && !dansSequence(i) && !sousCoupe(i);
+  const used2 = new Set<number>();
+  if (cutAt >= 0 && finCoupe < 0) {
     if (w.tokens[cutAt + 1] !== "S" || w.tokens[cutAt + 2] !== "S" || cutAt + 2 >= n - 1) return null;
     used2.add(cutAt + 2);
   }
@@ -1168,6 +1172,8 @@ const TENTATIVES_SEQUENCES_2 = 60;
 /** Lot 58 (v22) : tentatives d'un jour avec la même famille (son tour), avant de passer à la suivante. */
 const TOUR_BLOCS = 10;
 
+/** Lot TM1 : ce qui ne suit pas un rebond (la réception demande le volant) et ne se prend pas sous la glissante (l'adhérence manque). */
+const PAS_DE_REBOND = new Set<string>(["kick", "gap", "jump", "boost", "turbo", "cut"]);
 /**
  * Lot 58 (v22) — **les règles d'équité des blocs à effet**, sur un circuit écrit (`null` s'il les tient, sinon la faute) : un effet (bande `Ed`, `Ef`, `Er`,
  * `Ex`) est toujours éteint par une remise à zéro (`E0`) **avant** un autre effet et avant l'arrivée (jamais deux effets qui se cumulent, jamais d'effet sur
@@ -1184,6 +1190,16 @@ export function fauteEffets(tokens: readonly string[]): string | null {
     const p = parseTokenLu(tokens[i]!);
     if (p.fx === FX_RESET) {
       actif = 0;
+      continue;
+    }
+    // Lot TM1 : le rebond est un instant, pas un état — il ne s'ajoute à aucun effet (la voiture qu'on lance en l'air n'est ni fragile ni sans freins), et trois blocs libres le suivent :
+    // ni virage, ni rampe, ni vide, ni plaque (la réception demande le volant et l'élan d'avant).
+    if (p.fx === FX_BOUNCE) {
+      if (actif) return `rebond sous un effet (bloc ${i})`;
+      for (let j = i + 1; j <= i + 3 && j < tokens.length; j++) {
+        const k = parseTokenLu(tokens[j]!);
+        if (isCurve(k.kind) || PAS_DE_REBOND.has(k.kind) || k.cuve) return `rebond trop près (bloc ${j})`;
+      }
       continue;
     }
     if (p.fx) {
@@ -1204,6 +1220,8 @@ export function fauteEffets(tokens: readonly string[]): string | null {
     if (actif === FX_NO_STEER && isCurve(p.kind)) return `virage sous la direction bloquée (bloc ${i})`;
     if (actif === FX_NO_BRAKE && serre) return `virage serré sans frein (bloc ${i})`;
     if (actif === FX_CRUISE && isCurve(p.kind) && curveSize(p.kind) < entree) return `virage plus serré que la vitesse tenue (bloc ${i})`;
+    // Lot TM1 : sous la plaque glissante, ni virage serré, ni saut, ni plaque ni cuve (l'adhérence manque pour les prendre).
+    if (actif === FX_SLIPPERY && (serre || PAS_DE_REBOND.has(p.kind) || p.cuve)) return `glissante : bloc ${i}`;
     if (actif === FX_FRAGILE && (p.kind === "boost" || p.kind === "turbo" || (p.kind === "gap" && (p.rise ?? 0) <= -8))) return `élan ou chute qui casse la voiture fragile (bloc ${i})`;
   }
   return actif ? "un effet jusqu'à l'arrivée" : null;

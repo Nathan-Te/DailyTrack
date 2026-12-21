@@ -42,7 +42,7 @@ export interface AudioFrame {
 }
 
 /** Lot TCG3 : `ding` (consigne du tutoriel réussie) n'est joué que par le nouveau son (`son/extension.ts`, à la demande) : ce fichier ne grossit pas. */
-export type OneShot = "countdown" | "go" | "checkpoint" | "finish" | "medal" | "impact" | "land" | "turbo" | "cut" | "fall" | "respawn" | "foule" | "ding" | "depasse" | "lave" | "eau";
+export type OneShot = "countdown" | "go" | "checkpoint" | "finish" | "medal" | "impact" | "land" | "turbo" | "cut" | "rebond" | "glisse" | "fall" | "respawn" | "foule" | "ding" | "depasse" | "lave" | "eau";
 
 export class GameAudio {
   settings: AudioSettings;
@@ -338,6 +338,15 @@ export class GameAudio {
         break;
       case "cut":
         this.tone(300, 0.5, "sawtooth", 0.14, 0, 60);
+        break;
+      // Lot TM1 : le rebond (un « boing » qui monte) et la plaque glissante (un chuintement aigu qui descend, comme un pneu sur le verglas).
+      case "rebond":
+        this.tone(180, 0.32, "sine", 0.2, 0, 640);
+        this.burst(0.14, 1200, 0.2, 0, 400);
+        break;
+      case "glisse":
+        this.burst(0.5, 3200, 0.22, 0, 900);
+        this.tone(1500, 0.45, "triangle", 0.07, 0, 500);
         break;
       case "fall":
       case "lave":

@@ -111,7 +111,7 @@ export const en: Catalogues<typeof fr>["en"] = {
   "aide.schema.legende": "Top left: pause, last checkpoint, restart. The centre stays clear.",
   "aide.point.tourner.doigts": "Steer with ← → at the bottom left.",
   "aide.point.pedales.doigts": "Gas and brake at the bottom right.",
-  "aide.point.but": "Hit every checkpoint, beat your record.",
+  "aide.point.but": "Hit the checkpoints. Coloured pads: read the sign, green cancels.",
   "aide.point.tourner.clavier": "Steer with {gauche} · {droite}.",
   "aide.point.pedales.clavier": "Accelerate with {accelerer}, brake with {freiner} (drift in turns).",
   "aide.zone.frein": "Brake",

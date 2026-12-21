@@ -34,6 +34,9 @@ export interface FxFrame {
   braking: boolean;
   boost: boolean;
   turbo: boolean;
+  /** Lot TM1 : la plaque glissante agit (éclats pâles aux roues arrière) ; le moteur est coupé (l'échappement tousse). Absents : faux. */
+  glisse?: boolean;
+  coupe?: boolean;
   /** Course en cours (pas de décompte, pas de pause). */
   racing: boolean;
 }
@@ -350,7 +353,7 @@ export class Effects {
   skidMarksOn = true;
   /** Particules émises (outil de test : pour vérifier qu'un effet se déclenche). */
   readonly emitted = { smoke: 0, surface: 0, spark: 0, flame: 0, land: 0, confetti: 0, flash: 0, skid: 0 };
-  private acc = { smoke: 0, surface: 0, spark: 0, flame: 0 };
+  private acc = { smoke: 0, surface: 0, spark: 0, flame: 0, glisse: 0, tousse: 0 };
 
   constructor(scene: Scene) {
     this.attach(scene);
@@ -456,6 +459,22 @@ export class Effects {
       }
     }
 
+    // Lot TM1 — plaque glissante : des éclats bleu pâle quittent les roues arrière (la route n'accroche plus) ; moteur coupé : l'échappement tousse (un petit nuage sombre, par à-coups).
+    if (f.glisse && grounded && speed > 4) {
+      for (let k = this.rate("glisse", 80 * Math.min(1, speed / 30), dt); k > 0; k--) {
+        const wheel = rear[k % 2]!;
+        this.emitted.spark++;
+        this.glow.spawn(wheel.x, wheel.ground + 0.1, wheel.z, rnd(-1.6, 1.6) - sinY * speed * 0.1, rnd(0.3, 1.8), rnd(-1.6, 1.6) - cosY * speed * 0.1, rnd(0.3, 0.55), 0.22, -0.2, 0.72, 0.9, 1, 0.85, 3, 0.8);
+      }
+    }
+    if (f.coupe && speed > 4) {
+      const back = -AXLE_REAR - 0.8;
+      for (let k = this.rate("tousse", 5, dt); k > 0; k--) {
+        this.emitted.smoke++;
+        this.smoke.spawn(f.x + sinY * back + cosY * 0.42, f.y + 0.5, f.z + cosY * back - sinY * 0.42, -sinY * 4 + rnd(-0.4, 0.4), rnd(0.2, 0.8), -cosY * 4 + rnd(-0.4, 0.4), rnd(0.5, 0.8), 0.5, 1.6, 0.22, 0.21, 0.2, 0.6, 0, 1.4);
+      }
+    }
+
     // Flammes : plaque (orange) et super turbo (bleu-blanc), à l'échappement.
     if (f.boost || f.turbo) {
       const c = f.turbo ? [0.55, 0.85, 1] : [1, 0.6, 0.16];
@@ -468,6 +487,19 @@ export class Effects {
         this.glow.spawn(wx, f.y + 0.6, wz, -sinY * (speed * 0.45 + 5) + rnd(-0.5, 0.5), rnd(-0.2, 0.7), -cosY * (speed * 0.45 + 5) + rnd(-0.5, 0.5), rnd(0.16, 0.3), f.turbo ? 0.8 : 0.6, -1.4, c[0]!, c[1]!, c[2]!, 0.9, 0, 1.5);
       }
     }
+  }
+
+  /** Lot TM1 : la plaque rebond — une gerbe jaune sous la voiture et une couronne de poussière, à l'instant de l'impulsion. */
+  rebond(x: number, y: number, z: number) {
+    if (!this.particlesOn) return;
+    const n = Math.round(24 * QUALITY_RATE[this.quality]) + 6;
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * Math.PI * 2;
+      const v = rnd(2, 6);
+      this.emitted.flash++;
+      this.glow.spawn(x + Math.cos(a) * 0.6, y + 0.2, z + Math.sin(a) * 0.6, Math.cos(a) * v * 0.5, rnd(3, 8), Math.sin(a) * v * 0.5, rnd(0.4, 0.8), 0.3, -0.2, 1, 0.84, 0.23, 0.9, 9, 0.8);
+    }
+    this.landing(x, y, z, 0.4);
   }
 
   /** Réception d'un saut : couronne de poussière, d'autant plus grande que l'impact est fort ∈ [0, 1]. */

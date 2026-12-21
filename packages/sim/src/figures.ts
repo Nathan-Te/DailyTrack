@@ -3,6 +3,7 @@ import { reach, transition } from "./figuresOutils";
 import { FIGURES_TC1 } from "./figuresTechniques";
 import { FIGURES_VOLCAN } from "./figuresVolcan";
 import { FIGURES_LAGON } from "./figuresLagon";
+import { FIGURES_PLAQUES } from "./figuresPlaques";
 import { exitDelta, parseTokenLu, type BlockSurface, type WidthLetter } from "./track";
 
 // Lot 57b : `transition` et `reach` vivent dans `figuresOutils.ts` (la grammaire des sauts les lit, et `figures.ts` lit la grammaire : pas d'import circulaire).
@@ -947,13 +948,17 @@ export const FIGURES: readonly Figure[] = [
   ...FIGURES_VOLCAN,
   // Lot TT2 : les figures du Lagon (figuresLagon.ts ; `only: ["lagon"]`, thème hors rotation).
   ...FIGURES_LAGON,
+  // Lot TM1 (générateur v25) : les plaques spéciales (figuresPlaques.ts).
+  ...FIGURES_PLAQUES,
 ];
 
 export const FIGURE_NAMES: readonly string[] = FIGURES.map((f) => f.name);
 /** Les nouveautés du lot 49 (générateur v18) : la page `?scenario=figures` les liste, chacune a son scénario `?scenario=figure-<nom>`. */
 export const FIGURES_LOT49: readonly string[] = FIGURES.filter((f) => f.since === 18).map((f) => f.name);
 /** Lot 58 : les familles de blocs nouveaux (générateur v22). */
-export const FIGURES_LOT58: readonly string[] = FIGURES.filter((f) => f.bloc).map((f) => f.name);
+export const FIGURES_LOT58: readonly string[] = FIGURES.filter((f) => f.bloc && f.since === 22).map((f) => f.name);
+/** Lot TM1 : les figures des plaques spéciales (générateur v25) ; chacune a son scénario `?scenario=figure-<nom>`, et `?scenario=plaques` les enchaîne. */
+export const FIGURES_PLAQUES_NOMS: readonly string[] = FIGURES_PLAQUES.map((f) => f.name);
 /** Lot TC1 : les séquences techniques (générateur v24) ; chacune a son scénario `?scenario=figure-<nom>`, et `?scenario=techniques` les enchaîne. */
 export const FIGURES_TC1_NOMS: readonly string[] = FIGURES.filter((f) => f.enchainement).map((f) => f.name);
 const BY_NAME = new Map(FIGURES.map((f) => [f.name, f] as const));
