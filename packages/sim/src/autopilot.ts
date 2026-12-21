@@ -535,7 +535,8 @@ function planObstacles(track: Track, line: RacingLine): PlanObstacle[] {
     const b = o.b;
     let entree = -1;
     let sortie = -1;
-    let pire = 0;
+    let bas = Infinity;
+    let haut = -Infinity;
     for (let i = 0; i < line.x.length; i++) {
       const u = line.x[i]! - b.cx * CELL;
       const v = line.z[i]! - b.cz * CELL;
@@ -545,13 +546,14 @@ function planObstacles(track: Track, line: RacingLine): PlanObstacle[] {
       if (q >= o.q0 - COLLIDER_RADIUS && entree < 0) entree = i;
       if (q <= o.q1 + COLLIDER_RADIUS) sortie = i;
       if (q >= o.q0 - COLLIDER_RADIUS && q <= o.q1 + COLLIDER_RADIUS) {
-        if (Math.abs(d) >= Math.abs(pire)) pire = d;
+        if (d < bas) bas = d;
+        if (d > haut) haut = d;
       }
     }
     if (entree < 0 || sortie < entree) continue;
-    // La voiture se décale un peu autour de la trajectoire : le pire écart de la zone, plus une marge de braquage.
-    const d = pire + (pire >= 0 ? 0.5 : -0.5);
-    plans.push({ o, entree, sortie, longueur: o.q1 - o.q0 + 2 * COLLIDER_RADIUS, courses: creneauxSurs(o, d, 0) });
+    // La voiture se décale un peu autour de la trajectoire : les écarts extrêmes de la zone, plus une marge de braquage. Si la trajectoire reste dans le passage libre (jamais barré), il n'y a
+    // rien à attendre : `creneauxSurs` rend un cycle entièrement sûr.
+    plans.push({ o, entree, sortie, longueur: o.q1 - o.q0 + 2 * COLLIDER_RADIUS, courses: creneauxSurs(o, bas - 0.5, 0, haut + 0.5) });
   }
   return plans;
 }

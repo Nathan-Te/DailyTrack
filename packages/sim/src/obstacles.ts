@@ -10,17 +10,23 @@ import { CELL, blockPoint, blockWidth, canonP, canonQ, type Block, type Obstacle
 // un seuil du niveau (`seuil`, en %) : au-dessus, on touche. La fenêtre sûre d'un cycle est donc un intervalle d'entiers (`[debut, fin[` dans le cycle), sans aucun flottant dans la
 // décision : la fenêtre de la collision, celle du pilote et celle des lumières sont la même.
 //
-// **Quatre obstacles** (`Block.obstacle`, notation `Ob/35` : le rythme 1 vif, 2 moyen, 3 lent, puis le décalage) :
-// - **barrière** (`Ob`) : une barre en travers de toute la route, qui se lève et s'abaisse ;
-// - **pistons** (`Op`) : trois pistons côte à côte qui sortent du sol, décalés d'un tiers de période — un seul est levé à la fois, le balayage passe d'une voie à l'autre ;
-// - **portes coulissantes** (`Oc`) : deux vantaux qui se referment des deux bords ; l'ouverture rétrécit jusqu'à ne plus laisser passer la voiture (plus la voiture est décentrée, moins
-//   la fenêtre est longue) ;
-// - **pont-levis** (`Ol`) : le tablier d'une cellule entière se lève au-dessus d'un vide ; fermé (levé), c'est un mur suivi d'un trou.
+// **Un passage libre, toujours** (retour de Nathan) : **un obstacle ne barre jamais toute la route**. Il n'occupe qu'une part de la largeur, `COUVERTURE` (60 %) à partir d'un bord ; l'autre
+// côté (`ObstacleSpec.libre`, 0 gauche, 1 droite) est ouvert en permanence, sans aucune attente : le générateur le met **du côté intérieur du virage qui suit** (la bonne trajectoire), donc
+// la voie libre est aussi la plus courte ; le créneau du rythme sert à couper par la part barrée. Une voiture n'est jamais enfermée : elle ne s'arrête pas sans solution de repli.
+//
+// **Quatre obstacles** (`Block.obstacle`, notation `Ob/350` : le rythme 1 vif, 2 moyen, 3 lent, le décalage, puis le côté libre) :
+// - **barrière** (`Ob`) : une barre sur la part barrée de la route, qui se lève et s'abaisse ;
+// - **pistons** (`Op`) : deux pistons côte à côte (les deux tiers de la largeur) qui sortent du sol, décalés d'un tiers de période — un seul est levé à la fois ; le troisième tiers est libre ;
+// - **portes coulissantes** (`Oc`) : un vantail qui coulisse du bord barré vers l'autre, sur 60 % de la largeur au plus ; plus la voiture roule près du passage libre, moins il la gêne ;
+// - **pont-levis** (`Ol`) : le tablier de la part barrée, sur une cellule entière, se lève au-dessus d'un vide ; fermé (levé), c'est un mur suivi d'un trou ; le reste du tablier est fixe.
 // Toucher un obstacle dangereux **arrête net** la voiture (vitesse nulle, replacée juste avant l'obstacle) : la perte est le temps de repartir, la même où qu'on soit sur le circuit
 // (une reprise au point de contrôle coûtait selon la distance depuis lui). Aucun obstacle n'a de collision en l'air ni dans le vide : ils ne sont posés que sur une droite à plat.
 
 /** Demi-largeur utile de la voiture (m) pour la collision latérale : le disque de la simulation plus une marge. */
 export const OBSTACLE_MARGE = COLLIDER_RADIUS + 0.5;
+/** Part de la largeur de la route qu'un obstacle occupe (le reste est le passage libre) : 60 % ; deux pistons sur trois (les deux tiers). */
+export const COUVERTURE = 0.6;
+export const COUVERTURE_PISTONS = 2 / 3;
 
 interface Reglage {
   /** Période (secondes) du rythme 1, 2 et 3. */
@@ -62,8 +68,10 @@ export interface Obstacle {
   q0: number;
   q1: number;
   largeur: number;
-  /** Nombre de voies : 3 pour les pistons, 1 sinon. */
+  /** Nombre de voies barrées : 2 pistons (sur trois voies, la troisième est libre), 1 sinon. */
   voies: number;
+  /** Côté du passage libre : 0 à gauche, 1 à droite. */
+  libre: 0 | 1;
 }
 
 const modulo = (n: number, m: number) => ((n % m) + m) % m;
@@ -90,7 +98,8 @@ function creerObstacle(b: Block): Obstacle {
     q0: r.q0,
     q1: r.q1,
     largeur: blockWidth(b, CELL / 2),
-    voies: spec.kind === "pistons" ? 3 : 1,
+    voies: spec.kind === "pistons" ? 2 : 1,
+    libre: spec.libre,
   };
 }
 
@@ -121,45 +130,72 @@ export function obstacleLevel(o: Obstacle, tick: number, voie = 0): number {
   return (u - (o.P - o.Tm)) / o.Tm;
 }
 
-/** La fenêtre sûre `[debut, fin[` d'un cycle pour un seuil de danger (%) : le niveau n'y dépasse pas le seuil. Vide (`fin <= debut`) si le seuil est nul. */
+/** La fenêtre sûre `[debut, fin[` d'un cycle pour un seuil de danger (%) : le niveau n'y dépasse pas le seuil. Vide (`fin <= debut`) si le seuil est nul ; tout le cycle à 100 % (jamais dangereux : le passage libre). */
 export function fenetreSure(o: Obstacle, seuil: number): { debut: number; fin: number } {
   if (seuil <= 0) return { debut: 0, fin: 0 };
+  if (seuil >= 100) return { debut: 0, fin: o.P };
   const debut = o.Hc + Math.ceil((o.Tm * (100 - seuil)) / 100);
   const fin = o.P - o.Tm + Math.floor((o.Tm * seuil) / 100) + 1;
   return { debut, fin: Math.min(fin, o.P) };
 }
 
+/** Part de la largeur barrée (`COUVERTURE`, ou les deux tiers pour les pistons). */
+const couverture = (o: Obstacle): number => (o.kind === "pistons" ? COUVERTURE_PISTONS : COUVERTURE);
+
 /**
- * Seuil de danger (%) d'une voiture décalée de `d` m de l'axe : celui de l'obstacle, sauf les portes, dont l'ouverture (`(1 − niveau) × largeur`) doit laisser passer la voiture et
- * sa marge de chaque côté de son centre.
+ * Écarts de l'axe ramenés « côté barré » : la part barrée est toujours du côté négatif (le bord barré à `-largeur / 2`), que le passage libre soit à gauche (écarts inchangés) ou à droite
+ * (miroir). `lo` et `hi` : les écarts extrêmes du centre de la voiture (positif = à gauche).
  */
-export function seuilDe(o: Obstacle, d: number): number {
-  if (o.kind !== "portes") return o.seuil;
-  const e = Math.abs(d) + OBSTACLE_MARGE;
-  return Math.max(0, Math.min(99, Math.floor(100 * (1 - (2 * e) / o.largeur))));
+const coteBarre = (o: Obstacle, lo: number, hi: number): [number, number] => (o.libre === 0 ? [lo, hi] : [-hi, -lo]);
+
+/** La part barrée en écarts « côté barré » : de `-largeur / 2` à `-largeur / 2 + couverture × largeur`. */
+function zoneBarree(o: Obstacle): { de: number; a: number } {
+  return { de: -o.largeur / 2, a: -o.largeur / 2 + couverture(o) * o.largeur };
 }
 
-/** Demi-largeur d'une voie de pistons (voies de gauche à droite : 0 à 2) : l'écart (m) de ses bords à l'axe, positif vers la gauche. */
+/** La part barrée en écarts de l'axe réels (positif = à gauche), `de` < `a` : pour le rendu. Le reste de la largeur est le passage libre. */
+export function partBarree(o: Obstacle): { de: number; a: number } {
+  const w = o.largeur;
+  const c = couverture(o) * w;
+  return o.libre === 0 ? { de: -w / 2, a: -w / 2 + c } : { de: w / 2 - c, a: w / 2 };
+}
+
+/**
+ * Seuil de danger (%) d'une voiture dont le centre se tient entre `lo` et `hi` m de l'axe (positif = à gauche) : celui de l'obstacle là où il barre la route, **100 (jamais dangereux) dans le
+ * passage libre**. Les portes : le vantail va du bord barré jusqu'à `niveau × couverture × largeur` ; la voiture passe quand son bord le plus proche du vantail reste au-delà de sa pointe.
+ * Les pistons se jugent voie par voie (`obstacleDanger`).
+ */
+export function seuilDe(o: Obstacle, lo: number, hi = lo): number {
+  const [l, h] = coteBarre(o, lo, hi);
+  const z = zoneBarree(o);
+  if (o.kind === "portes") {
+    const r = (l - OBSTACLE_MARGE - z.de) / (couverture(o) * o.largeur);
+    return Math.max(1, Math.min(100, Math.floor(100 * r)));
+  }
+  return l - OBSTACLE_MARGE < z.a && h + OBSTACLE_MARGE > z.de ? o.seuil : 100;
+}
+
+/** Les deux voies de pistons (0 et 1, à partir du bord barré) : l'écart (m) de leurs bords à l'axe, positif vers la gauche (`de` < `a`). */
 export function voieDePiston(o: Obstacle, voie: number): { de: number; a: number } {
   const w = o.largeur / 3;
-  const droite = -o.largeur / 2 + voie * w;
-  return { de: droite, a: droite + w };
+  const depuis = -o.largeur / 2 + voie * w;
+  return o.libre === 0 ? { de: depuis, a: depuis + w } : { de: -(depuis + w), a: -depuis };
 }
 
 /**
- * Vrai si une voiture dont le centre est à `d` m de l'axe (positif = à gauche) est touchée au pas `tick` : l'obstacle est sorti au-delà de son seuil à l'endroit où elle passe. Les
- * pistons ne comptent que les voies que la voiture recouvre.
+ * Vrai si une voiture dont le centre se tient entre `d` et `dHaut` m de l'axe (positif = à gauche) est touchée au pas `tick` : l'obstacle est sorti au-delà de son seuil à l'endroit où
+ * elle passe. **Jamais dans le passage libre.** Les pistons ne comptent que les voies que la voiture recouvre.
  */
-export function obstacleDanger(o: Obstacle, tick: number, d: number): boolean {
+export function obstacleDanger(o: Obstacle, tick: number, d: number, dHaut = d): boolean {
   if (o.kind === "pistons") {
-    for (let v = 0; v < 3; v++) {
+    for (let v = 0; v < 2; v++) {
       const { de, a } = voieDePiston(o, v);
-      if (d + OBSTACLE_MARGE <= de || d - OBSTACLE_MARGE >= a) continue;
+      if (d - OBSTACLE_MARGE >= a || dHaut + OBSTACLE_MARGE <= de) continue;
       if (!dansLaFenetre(o, obstacleCycle(o, tick, v), o.seuil)) return true;
     }
     return false;
   }
-  return !dansLaFenetre(o, obstacleCycle(o, tick), seuilDe(o, d));
+  return !dansLaFenetre(o, obstacleCycle(o, tick), seuilDe(o, d, dHaut));
 }
 
 function dansLaFenetre(o: Obstacle, u: number, seuil: number): boolean {
@@ -167,7 +203,7 @@ function dansLaFenetre(o: Obstacle, u: number, seuil: number): boolean {
   return u >= f.debut && u < f.fin;
 }
 
-/** Les lumières : 0 vert (on passe), 1 orange (ça va se refermer : moins de `ORANGE_PAS`), 2 rouge (dangereux). Calculées pour la voiture au centre de la route (les voies des pistons : `voie`). */
+/** Les lumières : 0 vert (on passe), 1 orange (ça va se refermer : moins de `ORANGE_PAS`), 2 rouge (dangereux). Elles disent l'état de la part barrée (voiture au centre de la route ; les voies des pistons : `voie`). */
 export const ORANGE_PAS = 72;
 export type Signal = 0 | 1 | 2;
 export function obstacleSignal(o: Obstacle, tick: number, voie = 0): Signal {
@@ -178,7 +214,7 @@ export function obstacleSignal(o: Obstacle, tick: number, voie = 0): Signal {
   return f.fin - u <= ORANGE_PAS ? 1 : 0;
 }
 
-/** Pas avant le prochain danger (centre de la route) à partir de `tick`, ou 0 s'il est déjà dangereux : pour le son et le panneau. */
+/** Pas avant le prochain danger (part barrée, voiture au centre) à partir de `tick`, ou 0 s'il est déjà dangereux : pour le son et le panneau. */
 export function pasAvantDanger(o: Obstacle, tick: number, voie = 0): number {
   const f = fenetreSure(o, o.kind === "pistons" ? o.seuil : seuilDe(o, 0));
   const u = obstacleCycle(o, tick, voie);
@@ -236,10 +272,10 @@ export function arreterContre(car: CarState, o: Obstacle): void {
  * Les pas sûrs d'une voiture décalée de `d` m de l'axe, sur un cycle : `courses[u]` = le nombre de pas consécutifs sûrs à partir de la position `u` du cycle (0 si `u` est dangereux ;
  * au plus `P`) moins `marge` pas (la marge de sortie). Le pilote y lit en quelques accès le prochain créneau où passer.
  */
-export function creneauxSurs(o: Obstacle, d: number, marge: number): Int32Array {
+export function creneauxSurs(o: Obstacle, d: number, marge: number, dHaut = d): Int32Array {
   const P = o.P;
   const sur = new Uint8Array(P);
-  for (let u = 0; u < P; u++) sur[u] = obstacleDanger(o, u - o.phase, d) ? 0 : 1;
+  for (let u = 0; u < P; u++) sur[u] = obstacleDanger(o, u - o.phase, d, dHaut) ? 0 : 1;
   const courses = new Int32Array(P);
   // Une passe en arrière, circulaire : la course commençant en `u` est 1 + celle de `u + 1`.
   let tout = true;

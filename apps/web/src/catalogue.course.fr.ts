@@ -94,11 +94,7 @@ export const fr = {
   "course.annonce.remise": "Remise à zéro",
   "course.annonce.casse": "Voiture cassée !",
   "course.annonce.finEffet": "Effet terminé",
-  // Lot TM2 : les obstacles animés (annoncés à 110 m, une fois ; la collision arrête la voiture net).
-  "course.obstacle.barriere": "Barrière devant : suis les feux",
-  "course.obstacle.pistons": "Pistons devant : prends la voie rentrée",
-  "course.obstacle.portes": "Portes coulissantes : vise l'ouverture",
-  "course.obstacle.levis": "Pont-levis : passe quand il est baissé",
+  // Lot TM2 : les obstacles animés (aucun texte à l'approche : les feux, le son et le panneau du bord de route suffisent ; la collision arrête la voiture net).
   "course.obstacle.touche": "Obstacle ! On repart",
   "course.sol.dirt": "Terre",
   "course.sol.ice": "Glace",

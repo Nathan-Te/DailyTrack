@@ -91,11 +91,7 @@ export const en: Catalogues<typeof fr>["en"] = {
   "course.annonce.remise": "Reset",
   "course.annonce.casse": "Car broken!",
   "course.annonce.finEffet": "Effect over",
-  // Lot TM2: the moving obstacles (announced at 110 m, once; a hit stops the car dead).
-  "course.obstacle.barriere": "Barrier ahead: follow the lights",
-  "course.obstacle.pistons": "Pistons ahead: take the lane that is down",
-  "course.obstacle.portes": "Sliding doors: aim for the gap",
-  "course.obstacle.levis": "Drawbridge: cross it when it is down",
+  // Lot TM2: the moving obstacles (no text on approach: the lamps, the sound and the roadside sign are enough; a hit stops the car dead).
   "course.obstacle.touche": "Obstacle! Back on your way",
   "course.sol.dirt": "Dirt",
   "course.sol.ice": "Ice",

@@ -12,6 +12,9 @@ import { GENERATOR_MECANIQUES } from "./rythmes";
 // **Ajouter une mécanique** (les loopings, les murs : lots suivants) change la longueur du cycle, donc la mécanique de chaque jour à venir : une nouvelle version du générateur, qui garde
 // l'ancienne liste (`MECANIQUES_V26`).
 
+/** Lot TM2 (v26) : les tentatives de la version courante avant le repli sur les règles de la v23 (la mécanique du jour exige plus de graines que la v25). Un circuit dont `attempt` est au-delà est un repli : il n'a pas sa mécanique garantie. */
+export const TENTATIVES_26 = 150;
+
 export type Mecanique = "plaques" | "obstacles" | "sauts" | "techniques";
 /** Les mécaniques de la v26, dans l'ordre du sac (l'indice sert au tirage : ne pas réordonner). */
 export const MECANIQUES_V26: readonly Mecanique[] = ["plaques", "obstacles", "sauts", "techniques"];

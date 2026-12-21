@@ -4,9 +4,10 @@
 //
 // La lisibilité (règle du lot) : **le rythme se lit avant d'y arriver** — un portique au-dessus de la route porte des feux (rouge : dangereux ; orange : ça va se refermer ; vert : on passe),
 // un panneau jaune, 48 m avant, dit de quel obstacle il s'agit et son rythme (un à trois points : vif, moyen, lent) ; **les pièces se dessinent à la hauteur où elles blessent** (`niveauVisible` :
-// la barre est à 1,8 m du sol au seuil de danger, le piston dépasse de 0,5 m, le tablier est à 40° — la voiture n'est jamais touchée par un objet qui paraît loin d'elle).
+// la barre est à 1,8 m du sol au seuil de danger, le piston dépasse de 0,5 m, le tablier est à 40° — la voiture n'est jamais touchée par un objet qui paraît loin d'elle). **Un obstacle ne barre
+// qu'une part de la route** (`partBarree`) : le passage libre est vide, sans rien dessiné dessus. Aucun texte à l'écran : les feux, le son et le panneau suffisent.
 import { BoxGeometry, CanvasTexture, Group, Mesh, MeshBasicMaterial, PlaneGeometry, RepeatWrapping, SRGBColorSpace, type BufferGeometry } from "three";
-import { CELL, canonP, obstacleLevel, obstacleSignal, obstaclesOf, voieDePiston, type Obstacle, type Signal, type Track } from "@cdj/sim";
+import { CELL, canonP, obstacleLevel, obstacleSignal, obstaclesOf, partBarree, voieDePiston, type Obstacle, type Signal, type Track } from "@cdj/sim";
 import { repereBloc } from "./outils";
 
 /** Couleurs : jaune de chantier et noir (la voiture est orange, les plaques d'effet violette, cyan, bleue, rose, verte : jamais ces teintes), acier, feux. */
@@ -67,29 +68,25 @@ function textureSigne(o: Obstacle): CanvasTexture {
   g.lineCap = "round";
   g.beginPath();
   switch (o.kind) {
-    case "barriere": // une barre entre deux poteaux
+    case "barriere": // une barre entre deux poteaux, qui ne ferme pas toute la route
       g.moveTo(26, 94);
       g.lineTo(26, 36);
-      g.moveTo(102, 94);
-      g.lineTo(102, 36);
+      g.moveTo(80, 94);
+      g.lineTo(80, 36);
       g.moveTo(26, 52);
-      g.lineTo(102, 52);
+      g.lineTo(80, 52);
       break;
-    case "pistons": // trois colonnes de hauteurs différentes
-      for (const [x, h] of [[34, 30], [64, 52], [94, 22]] as const) {
+    case "pistons": // deux colonnes de hauteurs différentes, et le passage libre à côté
+      for (const [x, h] of [[34, 30], [64, 52]] as const) {
         g.moveTo(x, 94);
         g.lineTo(x, 94 - h);
       }
       break;
-    case "portes": // deux vantaux qui se rejoignent
+    case "portes": // un vantail qui coulisse, le passage libre à côté
       g.moveTo(22, 90);
       g.lineTo(22, 34);
-      g.lineTo(54, 34);
-      g.lineTo(54, 90);
-      g.moveTo(106, 90);
-      g.lineTo(106, 34);
-      g.lineTo(74, 34);
-      g.lineTo(74, 90);
+      g.lineTo(70, 34);
+      g.lineTo(70, 90);
       break;
     case "levis": // un tablier levé
       g.moveTo(24, 92);
@@ -172,7 +169,10 @@ export function creerObstacles(track: Track): ObstaclesVue | null {
     pose(groupe, boite, mSombre, -(w / 2 + 0.7), 3.1, zp, 0.5, 6.2, 0.5);
     pose(groupe, boite, mSombre, w / 2 + 0.7, 3.1, zp, 0.5, 6.2, 0.5);
     pose(groupe, boite, matBandes, 0, 6.2, zp, w + 2.2, 0.55, 0.6);
-    const centres = o.voies === 3 ? [0, 1, 2].map((v) => (voieDePiston(o, v).de + voieDePiston(o, v).a) / 2) : [0];
+    const barre = partBarree(o);
+    const milieu = (barre.de + barre.a) / 2;
+    const longueurBarre = barre.a - barre.de;
+    const centres = o.kind === "pistons" ? [0, 1].map((v) => (voieDePiston(o, v).de + voieDePiston(o, v).a) / 2) : [milieu];
     for (const cx of centres) {
       const lot = rond();
       feux.push(lot);
@@ -192,14 +192,14 @@ export function creerObstacles(track: Track): ObstaclesVue | null {
     // --- La pièce qui bouge ---
     let anime: (tick: number) => void;
     if (o.kind === "barriere") {
-      pose(groupe, boite, mAcier, -(w / 2 + 0.5), 1.6, (o.q0 + o.q1) / 2, 0.5, 3.2, 0.7);
-      pose(groupe, boite, mAcier, w / 2 + 0.5, 1.6, (o.q0 + o.q1) / 2, 0.5, 3.2, 0.7);
-      const barre = pose(groupe, boite, matBandes, 0, 3, (o.q0 + o.q1) / 2, w + 0.4, 0.55, o.q1 - o.q0);
+      pose(groupe, boite, mAcier, barre.de - 0.1, 1.6, (o.q0 + o.q1) / 2, 0.5, 3.2, 0.7);
+      pose(groupe, boite, mAcier, barre.a + 0.1, 1.6, (o.q0 + o.q1) / 2, 0.5, 3.2, 0.7);
+      const barreMobile = pose(groupe, boite, matBandes, milieu, 3, (o.q0 + o.q1) / 2, longueurBarre + 0.4, 0.55, o.q1 - o.q0);
       anime = (tick) => {
-        barre.position.y = niveauVisible(obstacleLevel(o, tick), o.seuil, 6, 1.8, 0.9);
+        barreMobile.position.y = niveauVisible(obstacleLevel(o, tick), o.seuil, 6, 1.8, 0.9);
       };
     } else if (o.kind === "pistons") {
-      const colonnes = [0, 1, 2].map((v) => {
+      const colonnes = [0, 1].map((v) => {
         const { de, a } = voieDePiston(o, v);
         const l = a - de - 0.4;
         pose(groupe, boite, mFosse, (de + a) / 2, 0.03, (o.q0 + o.q1) / 2, l + 0.3, 0.06, o.q1 - o.q0);
@@ -217,25 +217,28 @@ export function creerObstacles(track: Track): ObstaclesVue | null {
       };
     } else if (o.kind === "portes") {
       const z = (o.q0 + o.q1) / 2;
-      const vantailG = pose(groupe, boite, matBandes, 0, 1.4, z, 1, 2.8, o.q1 - o.q0);
-      const vantailD = pose(groupe, boite, matBandes, 0, 1.4, z, 1, 2.8, o.q1 - o.q0);
-      pose(groupe, boite, mSombre, w / 2 + 0.6, 1.5, z, 1.2, 3, o.q1 - o.q0 + 0.6);
-      pose(groupe, boite, mSombre, -(w / 2 + 0.6), 1.5, z, 1.2, 3, o.q1 - o.q0 + 0.6);
+      const vantail = pose(groupe, boite, matBandes, 0, 1.4, z, 1, 2.8, o.q1 - o.q0);
+      // Le bord d'où le vantail coulisse : du côté barré (à droite si le passage libre est à gauche).
+      const bord = o.libre === 0 ? barre.de : barre.a;
+      const sens = o.libre === 0 ? 1 : -1;
+      pose(groupe, boite, mSombre, bord - sens * 0.6, 1.5, z, 1.2, 3, o.q1 - o.q0 + 0.6);
       anime = (tick) => {
-        // Chaque vantail avance du bord vers l'axe de `niveau × w / 2` : l'ouverture restante est `(1 − niveau) × w`, celle que lit la collision.
-        const n = Math.max(0.02, obstacleLevel(o, tick)) * (w / 2);
-        vantailG.scale.x = n;
-        vantailG.position.x = w / 2 - n / 2;
-        vantailD.scale.x = n;
-        vantailD.position.x = -w / 2 + n / 2;
+        // Le vantail avance du bord barré de `niveau × la part barrée` : sa pointe est là où la collision la lit (`seuilDe`) ; le reste de la route est libre.
+        const n = Math.max(0.02, obstacleLevel(o, tick)) * longueurBarre;
+        vantail.scale.x = n;
+        vantail.position.x = bord + (sens * n) / 2;
       };
     } else {
       // Pont-levis : le tablier est charnière au bord d'entrée de sa cellule (q = 0) ; il se lève devant la voiture. Dessous, un fossé noir que le tablier cache quand il est baissé.
-      pose(groupe, boite, mFosse, 0, 0.04, CELL / 2, w - 0.3, 0.08, CELL - 0.4);
+      pose(groupe, boite, mFosse, milieu, 0.04, CELL / 2, longueurBarre - 0.3, 0.08, CELL - 0.4);
+      // Le reste du tablier est fixe : c'est le passage libre.
+      const libreLong = w - longueurBarre;
+      const libreMilieu = o.libre === 0 ? barre.a + libreLong / 2 : barre.de - libreLong / 2;
+      pose(groupe, boite, mAcier, libreMilieu, 0.1, CELL / 2, libreLong - 0.1, 0.2, CELL - 0.3);
       const charniere = new Group();
       charniere.position.set(0, 0.16, 0);
       groupe.add(charniere);
-      const tablier = pose(charniere, boite, matBandes, 0, 0.18, CELL / 2, w - 0.2, 0.36, CELL - 0.3);
+      const tablier = pose(charniere, boite, matBandes, milieu, 0.18, CELL / 2, longueurBarre - 0.2, 0.36, CELL - 0.3);
       jetables.push(matBandes);
       anime = (tick) => {
         charniere.rotation.x = -niveauVisible(obstacleLevel(o, tick), o.seuil, 0, 0.7, 1.35);

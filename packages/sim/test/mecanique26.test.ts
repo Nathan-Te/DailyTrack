@@ -4,6 +4,9 @@ import {
   GENERATOR_VERSION,
   MECANIQUES,
   MOMENTS_MIN,
+  MAX_OBSTACLES,
+  ECART_OBSTACLES,
+  fauteObstacles,
   TENTATIVES_26,
   OBSTACLES_TRACK_SPEC,
   SIM_VERSION,
@@ -57,8 +60,8 @@ describe("le sac de la mécanique du jour", () => {
 });
 
 describe("les figures des obstacles", () => {
-  it("sept figures, `bloc`, de la v26, connues du catalogue des noms", () => {
-    expect(FIGURES_OBSTACLES.map((f) => f.name)).toEqual(["obstacle-barriere", "obstacle-pistons", "obstacle-portes", "obstacle-levis", "obstacle-double", "obstacle-virage", "obstacle-descente"]);
+  it("six figures, `bloc`, de la v26, connues du catalogue des noms", () => {
+    expect(FIGURES_OBSTACLES.map((f) => f.name)).toEqual(["obstacle-barriere", "obstacle-pistons", "obstacle-portes", "obstacle-levis", "obstacle-virage", "obstacle-descente"]);
     for (const f of FIGURES_OBSTACLES) {
       expect(f.bloc, f.name).toBe(true);
       expect(f.since, f.name).toBe(26);
@@ -125,4 +128,39 @@ describe("la mécanique du jour est garantie dans le circuit (générateur 26)",
     expect(vues.size).toBe(MECANIQUES.length);
     expect(repli, "jours retombés sur le repli").toBeLessThanOrEqual(4);
   }, 240_000);
+});
+
+describe("les obstacles d'un circuit : deux au plus, bien espacés, jamais toute la route (retour de Nathan)", () => {
+  it("`fauteObstacles` : plus de deux obstacles, ou deux obstacles à moins de ECART_OBSTACLES blocs, est une faute", () => {
+    const rien = (n: number) => Array<string>(n).fill("S");
+    expect(fauteObstacles(rien(30))).toBe(false);
+    // Entre deux obstacles : au moins `ECART_OBSTACLES` blocs d'écart (l'indice du second moins celui du premier).
+    expect(fauteObstacles(["Ob/2", ...rien(ECART_OBSTACLES - 2), "Op/2"])).toBe(true);
+    expect(fauteObstacles(["Ob/2", ...rien(ECART_OBSTACLES - 1), "Op/2"])).toBe(false);
+    // Un troisième est de trop, même bien espacé.
+    expect(fauteObstacles(["Ob/2", ...rien(ECART_OBSTACLES - 1), "Op/2", ...rien(ECART_OBSTACLES - 1), "Oc/2"])).toBe(true);
+    expect(MAX_OBSTACLES).toBe(2);
+  });
+
+  it("jours d'obstacles : au plus 2 obstacles, espacés, chacun avec son passage libre du côté intérieur du virage qui suit", () => {
+    const d0 = parseDay("2027-03-01")!;
+    let vus = 0;
+    for (let d = d0; vus < 8 && d < d0 + 120; d++) {
+      if (mecaniqueDuJour(d, GENERATOR_VERSION) !== "obstacles") continue;
+      vus++;
+      const c = dailyCircuit(d, 0, null, GENERATOR_VERSION);
+      const jetons = c.spec.split(" ");
+      const place = jetons.flatMap((t, i) => (/^O[bpcl]\//.test(t) ? [i] : []));
+      expect(place.length, c.date).toBeLessThanOrEqual(MAX_OBSTACLES);
+      expect(fauteObstacles(jetons), c.date).toBe(false);
+      for (let k = 1; k < place.length; k++) expect(place[k]! - place[k - 1]!, c.date).toBeGreaterThanOrEqual(ECART_OBSTACLES);
+      for (const i of place) {
+        const chiffres = /^O[bpcl]\/(\d)(\d)(\d)$/.exec(jetons[i]!);
+        expect(chiffres, `${c.date} ${jetons[i]}`).not.toBeNull();
+        const virage = jetons.slice(i + 1).find((t) => /^[LR]/.test(t));
+        if (virage) expect(Number(chiffres![3]), `${c.date} ${jetons[i]} avant ${virage}`).toBe(virage.startsWith("L") ? 0 : 1);
+      }
+    }
+    expect(vus).toBe(8);
+  }, 120_000);
 });

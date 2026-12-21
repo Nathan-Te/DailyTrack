@@ -106,7 +106,6 @@ export const FIGURE_INTENTS: Readonly<Record<string, string>> = {
   "obstacle-pistons": "Des pistons sortent du sol par trois files : passer par la file rentrée, à la cadence des feux.",
   "obstacle-portes": "Deux portes coulissantes ouvrent une brèche à tour de rôle : arriver quand elle est ouverte, au milieu de la route.",
   "obstacle-levis": "Un pont-levis se lève au-dessus du vide : le franchir pendant qu'il est baissé, sans freiner devant.",
-  "obstacle-double": "Deux obstacles animés différents à quelques blocs d'écart : régler la vitesse pour le premier et le second.",
   "obstacle-virage": "Un virage, l'obstacle, puis un virage inverse : le rythme se prend dans l'élan de la sortie.",
   "obstacle-descente": "La descente prend de la vitesse et l'obstacle est au bas : freiner dans la pente pour le franchir au vert.",
   // Lot TM2 (v26) : les figures « deux plaques », pour les jours où les plaques sont à l'honneur.

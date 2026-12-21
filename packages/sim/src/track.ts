@@ -95,7 +95,8 @@ export const FX_JUSQUAU_POINT = -1;
 export const EFFECT_LETTERS: Record<string, number> = { Ed: FX_NO_STEER, Ef: FX_NO_BRAKE, Er: FX_CRUISE, Ex: FX_FRAGILE, E0: FX_RESET, Eg: FX_SLIPPERY, Eb: FX_BOUNCE };
 /**
  * Lot TM2 — **les obstacles animés** (`Ob` barrière, `Op` pistons, `Oc` portes coulissantes, `Ol` pont-levis) : un bloc droit à plat dont l'obstacle suit l'horloge du circuit
- * (`CarState.tick`, qui ne s'arrête pas à une reprise). `Ob/35` : le rythme (1 vif, 2 moyen, 3 lent) puis le décalage (0 à 9 dixièmes de période). Le mouvement, la collision et le
+ * (`CarState.tick`, qui ne s'arrête pas à une reprise). `Ob/350` : le rythme (1 vif, 2 moyen, 3 lent), le décalage (0 à 9 dixièmes de période) puis **le côté du passage libre** (0 à gauche,
+ * 1 à droite : **un obstacle ne barre jamais toute la route**, un côté reste toujours ouvert, voir `obstacles.ts`). Le mouvement, la collision et le
  * pilote sont dans `obstacles.ts` ; aucun ancien circuit n'en a (`SIM_VERSION` reste 14, règle du lot 48).
  */
 export type ObstacleKind = "barriere" | "pistons" | "portes" | "levis";
@@ -106,6 +107,8 @@ export interface ObstacleSpec {
   rythme: 1 | 2 | 3;
   /** Décalage de l'horloge, en dixièmes de période (0 à 9). */
   phase: number;
+  /** Côté du passage libre en permanence : 0 à gauche, 1 à droite (le reste de la largeur est barré, par moments, par l'obstacle). */
+  libre: 0 | 1;
 }
 export const CROWN_SLOPE = 0.4;
 export const BANK_SLOPE_STEEP = 1;
@@ -550,7 +553,7 @@ export function parseToken(token: string, index = 0): ParsedToken {
   const digits: number[] = [];
   for (const m of mods.match(/[enl]>[enl]|~.|./g) ?? []) {
     if (m >= "0" && m <= "9") {
-      if (!obstacleKind || digits.length >= 2) throw new Error(`Modificateur inconnu « ${m} » dans « ${token} » (position ${index})`);
+      if (!obstacleKind || digits.length >= 3) throw new Error(`Modificateur inconnu « ${m} » dans « ${token} » (position ${index})`);
       digits.push(m.charCodeAt(0) - 48);
     } else if (m === "i" || m === "j") {
       if (tilt) throw new Error(`Deux dévers : ${token}`);
@@ -595,6 +598,7 @@ export function parseToken(token: string, index = 0): ParsedToken {
   // Lot TM2 : un obstacle se pose sur une droite à plat, sans repère, sans rebords retirés, sans bosses ni dévers.
   if (obstacleKind && (mark || open || bumpy || tilt || crown || (width && width.w0 !== width.w1))) throw new Error(`Bloc impossible : ${token}`);
   if (obstacleKind && ((digits[0] ?? 2) < 1 || (digits[0] ?? 2) > 3)) throw new Error(`Rythme d'obstacle inconnu (1, 2 ou 3) : ${token}`);
+  if (obstacleKind && (digits[2] ?? 0) > 1) throw new Error(`Côté libre d'obstacle inconnu (0 gauche, 1 droite) : ${token}`);
   let cuve = cuveSides ?? 0;
   if (outerWall) cuve = turnsLeft(kind) ? CUVE_RIGHT : CUVE_LEFT; // le mur est du côté opposé au centre du virage
   if (cuve) {
@@ -608,7 +612,7 @@ export function parseToken(token: string, index = 0): ParsedToken {
     ...(edge ? { edge } : {}), ...(bumpy ? { bumpy: true as const } : {}),
     ...(tilt ? { tilt } : {}), ...(ramp ? { ramp: true as const, rise: SLOPE_RISE } : {}), ...(climb ? { rise: climb } : {}),
     ...(fx ? { fx } : {}), ...(crown ? { crown: true as const, open: true as const } : {}), ...(steep ? { steep: true as const } : {}), ...(floorless ? { floorless: true as const } : {}),
-    ...(obstacleKind ? { obstacle: { kind: obstacleKind, rythme: (digits[0] ?? 2) as 1 | 2 | 3, phase: digits[1] ?? 0 } } : {}),
+    ...(obstacleKind ? { obstacle: { kind: obstacleKind, rythme: (digits[0] ?? 2) as 1 | 2 | 3, phase: digits[1] ?? 0, libre: (digits[2] ?? 0) === 1 ? 1 : 0 } } : {}),
   };
 }
 

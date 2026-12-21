@@ -6,6 +6,8 @@ import {
   parseDay,
   formatDay,
   GENERATOR_GRAMMAIRE,
+  GENERATOR_PLAQUES,
+  TENTATIVES_24,
   GENERATOR_VERSION,
   TENTATIVES_26,
   auteurMaxMs,
@@ -33,6 +35,12 @@ import { JOUR_V16, jourAbsentDuRegistre } from "./helpers/versions";
 // Lot 34 — freinage possible après un boost. Règles du générateur v16 (à partir du 28/10/2026), chacune comptée ici et mesurée par
 // `npm run measure:generator` (section 3 : virages-pièges et contacts du pilote « humain correct », v15 contre v16 ; README du lot).
 
+/** Recompose la tentative `attempt` d'un jour comme `generateCircuit` : v26 ; au-delà de `TENTATIVES_26`, la v25 ; au-delà de `TENTATIVES_24` de celle-ci, la v23. */
+function recompose(day: number, attempt: number, theme: ReturnType<typeof themeByName> & object) {
+  if (attempt < TENTATIVES_26) return composeFigures(day, attempt, theme, 0);
+  const interne = attempt - TENTATIVES_26;
+  return interne < TENTATIVES_24 ? composeFigures(day, interne, theme, 0, GENERATOR_PLAQUES) : composeFigures(day, interne - TENTATIVES_24, theme, 0, GENERATOR_GRAMMAIRE);
+}
 const AFTER = Array.from({ length: 24 }, (_, i) => JOUR_V16 + 4 + i * 5);
 const circuits = new Map<number, DailyCircuit>();
 const circuit = (day: number) => {
@@ -123,9 +131,8 @@ describe("générateur v16 : la règle tient sur les circuits du jour d'après l
         const owner = c.figures.find((f) => i >= f.from && i < f.to)?.name;
         expect(theme.name === "ville" || owner === SIGNATURE_FIGURE[theme.signature], `${c.date} ${c.theme} : ${owner}`).toBe(true);
       }
-      // Lot TM2 : une tentative au-delà de `TENTATIVES_26` est celle du repli (règles de la v23), numérotée depuis zéro (comme `generateCircuit`).
-      const repli = c.attempt >= TENTATIVES_26;
-      const braking = composeFigures(day, repli ? c.attempt - TENTATIVES_26 : c.attempt, theme, 0, repli ? GENERATOR_GRAMMAIRE : undefined)!.braking;
+      // Lot TM2 : une tentative au-delà de `TENTATIVES_26` est celle du repli, qui reprend la recherche de la v25 (numérotée depuis zéro, avec son propre repli sur la v23).
+      const braking = recompose(day, c.attempt, theme)!.braking;
       expect(braking.kept).toBeLessThanOrEqual(1);
     }
   }, 120_000);

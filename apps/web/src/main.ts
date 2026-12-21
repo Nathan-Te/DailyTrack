@@ -76,6 +76,7 @@ import {
   themeForDay,
   raceElapsedMs,
   obstaclesOf,
+  TENTATIVES_26,
   mecaniqueDuJour,
   stepCar,
   wrapAngle,
@@ -998,7 +999,8 @@ function renderPause() {
   const info = $("pause-info");
   const circuitJour = daily ? (daily.number >= 1 ? t("pause.info.circuit", { numero: fNumero(daily.number), theme: nomTheme(daily.theme) }) : t("pause.info.circuitSansNumero", { theme: nomTheme(daily.theme) })) : $("meta").textContent ?? "";
   // Lot TM2 : la mécanique à l'honneur du jour (« obstacles ») à la suite du circuit.
-  const mecaniqueDuCircuit = daily && !daily.forcedTheme ? mecaniqueDuJour(daily.day) : null;
+  // Un jour qui n'a pas trouvé son circuit avec la mécanique (le repli, qui reprend la v25 : `attempt` au-delà de `TENTATIVES_26`) ne l'annonce pas.
+  const mecaniqueDuCircuit = daily && !daily.forcedTheme && daily.attempt < TENTATIVES_26 ? mecaniqueDuJour(daily.day) : null;
   const circuit = mecaniqueDuCircuit ? `${circuitJour} · ${t(`mecanique.${mecaniqueDuCircuit}`)}` : circuitJour;
   const record = best && !salon ? makeEl("span", "", `${t("pause.info.record")} `) : null;
   if (record) record.append(makeEl("b", "", fTemps(best!.ms)));
@@ -1043,7 +1045,6 @@ let lastHits = 0;
 let obstaclesVue: import("./scene/obstaclesJeu").ObstaclesVue | null = null;
 let obstaclesPour: Track | null = null;
 let obstaclesDemandes: Track | null = null;
-const obstaclesAnnonces = new Set<number>();
 const obstaclesSignaux = new Map<number, number>();
 let obstaclesFeuAt = 0;
 
@@ -1585,7 +1586,6 @@ function startAttempt(force = false) {
   shownSplits = 0;
   lastRespawns = 0;
   lastHits = 0;
-  obstaclesAnnonces.clear();
   obstaclesSignaux.clear();
   snapCamera = true;
   effects.reset();
@@ -2168,7 +2168,6 @@ function restartWatch(tick: number) {
   shownSplits = race.splits.length;
   lastRespawns = race.respawns;
   lastHits = race.hits;
-  obstaclesAnnonces.clear();
   obstaclesSignaux.clear();
   wasFalling = false;
   fallVeil = 0;
@@ -2516,7 +2515,7 @@ function suivreAnnonce(): void {
 
 /**
  * Lot TM2 — les obstacles animés : leur rendu se charge à la demande (un circuit qui en porte), se rattache à la scène qui change (palier, qualité), s'anime sur l'horloge du circuit ;
- * à 110 m on annonce l'obstacle (une fois) et un « tic » marque le changement de feu des obstacles proches. Présentation seule.
+ * un « tic » marque le changement de feu des obstacles proches (aucun texte à l'écran à l'approche : il cachait la route sur téléphone). Présentation seule.
  */
 function suivreObstacles(tick: number) {
   if (!track) return;
@@ -2543,11 +2542,6 @@ function suivreObstacles(tick: number) {
   const now = performance.now();
   vue.obstacles.forEach((e, i) => {
     const d = Math.hypot(e.x - car.x, e.z - car.z);
-    if (d < 110 && !obstaclesAnnonces.has(i)) {
-      obstaclesAnnonces.add(i);
-      // Seulement l'obstacle devant : la voiture revient parfois vers un obstacle franchi (reprise), on ne le ré-annonce pas.
-      if ((car.x - e.x) * Math.sin(car.yaw) + (car.z - e.z) * Math.cos(car.yaw) < 0) showBanner(t(`course.obstacle.${e.o.kind}`), 2.4);
-    }
     if (d < 80) {
       const avant = obstaclesSignaux.get(i);
       obstaclesSignaux.set(i, e.signal);

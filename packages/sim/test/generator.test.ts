@@ -26,6 +26,7 @@ import {
   GENERATOR_RYTHMES,
   GENERATOR_TECHNIQUES,
   MAX_ATTEMPTS_23,
+  TENTATIVES_26,
   SERRES_EN_PLUS_24,
   rythmeDuJour,
   medalFor,
@@ -166,7 +167,8 @@ describe("circuit du jour : construction", () => {
     expect(attempts.some((a) => a > 0)).toBe(true);
     // Lot V1 (v20) : avec le sac de thèmes, la Banquise du 02/12/2026 demande 51 tentatives (le budget de la v20 est de 120, `MAX_ATTEMPTS_SAC`) ; avant, aucun jour de la fenêtre ne passait 25.
     // Lot 57b (v23) : les 120 premières tentatives exigent la grammaire, les 60 suivantes une transition seule, puis le jour reprend les graines du début sans rien exiger : un jour difficile passe 120 (mesuré : 183 pour un jour de cette fenêtre).
-    expect(Math.max(...attempts)).toBeLessThan(MAX_ATTEMPTS_23);
+    // Lot TM2 (v26) : au-delà de `TENTATIVES_26`, le jour reprend toute la recherche de la v25 : le rang d'ensemble en compte les `TENTATIVES_26` de plus, la borne vaut pour la recherche reprise.
+    expect(Math.max(...attempts.map((a) => (a >= TENTATIVES_26 ? a - TENTATIVES_26 : a)))).toBeLessThan(MAX_ATTEMPTS_23);
     // composeSpec est lui-même déterministe et peut échouer proprement (null) sans lever d'erreur.
     expect(composeSpec(JOUR_TEST, 0)).toBe(composeSpec(JOUR_TEST, 0));
   });

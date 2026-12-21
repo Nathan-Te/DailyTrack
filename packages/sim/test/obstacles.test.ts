@@ -45,8 +45,11 @@ describe("notation et versions (lot TM2)", () => {
     const o = obstaclesOf(t);
     expect(o).toHaveLength(1);
     expect(o[0]!.rythme).toBe(3);
-    expect(t.blocks[5]!.obstacle).toEqual({ kind: "barriere", rythme: 3, phase: 5 });
-    expect(track("Op").blocks[5]!.obstacle).toEqual({ kind: "pistons", rythme: 2, phase: 0 });
+    expect(t.blocks[5]!.obstacle).toEqual({ kind: "barriere", rythme: 3, phase: 5, libre: 0 });
+    expect(track("Op").blocks[5]!.obstacle).toEqual({ kind: "pistons", rythme: 2, phase: 0, libre: 0 });
+    // Le troisième chiffre est le côté du passage libre (0 à gauche, 1 à droite).
+    expect(track("Oc/121").blocks[5]!.obstacle).toEqual({ kind: "portes", rythme: 1, phase: 2, libre: 1 });
+    expect(() => track("Ob/352")).toThrow(/Côté libre/);
   });
   it("refuse ce qui n'a pas de sens : repère, rythme inconnu, chiffre sur un autre bloc, transition de largeur", () => {
     expect(() => parseTrack("x", "S@start Ob@cp S@finish")).toThrow();
@@ -107,16 +110,41 @@ describe("horloge et fenêtre sûre", () => {
       expect(touche / o.P).toBeLessThan(0.55);
     }
   });
-  it("les portes : plus la voiture est décentrée, moins la fenêtre est longue ; une route large en laisse davantage", () => {
+  it("les portes : plus la voiture roule du côté barré, moins la fenêtre est longue ; vers le passage libre elle n'attend plus ; une route large en laisse davantage", () => {
     const fen = (d: number, w: string) => {
       const o = obstaclesOf(track("Oc/20", w))[0]!;
       let sur = 0;
       for (let t = 0; t < o.P; t++) if (!obstacleDanger(o, t, d)) sur++;
       return sur / o.P;
     };
-    expect(fen(0, "n")).toBeGreaterThan(fen(3, "n"));
+    // Passage libre à gauche (le défaut) : les écarts positifs vont vers lui.
+    expect(fen(-3, "n")).toBeLessThan(fen(0, "n"));
+    expect(fen(0, "n")).toBeLessThan(fen(3, "n"));
+    expect(fen(8, "n")).toBe(1);
     expect(fen(0, "e")).toBeLessThan(fen(0, "l"));
     expect(fen(0, "e")).toBeGreaterThan(0.3);
+  });
+  it("un passage libre, toujours : à toute heure, sur toute largeur, de chaque côté, une voiture qui longe le passage libre n'est jamais touchée ; la part barrée, elle, l'est", () => {
+    for (const k of KINDS) {
+      for (const w of ["e", "n", "l"]) {
+        for (const libre of [0, 1]) {
+          const o = obstaclesOf(track(`${k}/2${libre === 0 ? "00" : "01"}`, w))[0]!;
+          expect(o.libre).toBe(libre);
+          const cote = libre === 0 ? 1 : -1; // positif = à gauche
+          const dLibre = cote * (o.largeur / 2 - 2.5);
+          const dBarre = -cote * (o.largeur / 2 - 2.5);
+          let barre = 0;
+          for (let t = 0; t < 2 * o.P; t++) {
+            expect(obstacleDanger(o, t, dLibre), `${k} ${w} libre ${libre} pas ${t}`).toBe(false);
+            if (obstacleDanger(o, t, dBarre)) barre++;
+          }
+          expect(barre, `${k} ${w} libre ${libre} : la part barrée l'est parfois`).toBeGreaterThan(0);
+          // Le passage libre reste assez large pour la voiture et sa marge, de chaque côté de son centre.
+          const libreM = o.largeur * (1 - (o.kind === "pistons" ? 2 / 3 : 0.6));
+          expect(libreM, `${k} ${w}`).toBeGreaterThanOrEqual(2 * (COLLIDER_RADIUS + 0.5) + 1);
+        }
+      }
+    }
   });
   it("les lumières : rouge quand c'est dangereux, orange juste avant, vert sinon ; jamais plus de trois changements par cycle", () => {
     for (const o of tous) {

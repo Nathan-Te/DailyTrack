@@ -4,7 +4,7 @@ import { GENERATOR_MECANIQUES } from "./rythmes";
 // Lot TM2 (générateur v26) — **les obstacles animés** (`obstacles.ts`), en figures. Chaque figure est une famille de blocs nouveaux (`bloc: true` : protégée des retouches du circuit fini — ni
 // bosses, ni bas-côtés, ni revêtement, ni pente —, jamais tirée au poids : elle vient de la mécanique du jour ou du tour du thème) et **commence par trois droites** : jamais d'obstacle caché
 // après un virage ni après un point de passage, le rythme se lit sur 100 m au moins (les lumières et le panneau, côté jeu). Un obstacle est toujours suivi de deux droites avant un virage large
-// (jamais un serré : la voiture le quitte à pleine vitesse). **Le rythme est écrit ici** (`Ob/2`, 1 vif, 2 moyen, 3 lent) **et le décalage par le générateur** (un chiffre de plus, tiré à la pose) :
+// (jamais un serré : la voiture le quitte à pleine vitesse). **Une figure ne porte qu'un obstacle** (un circuit en a deux au plus, bien espacés : `fauteObstacles`, generator.ts) ; **le rythme est écrit ici** (`Ob/2`, 1 vif, 2 moyen, 3 lent) **et le décalage par le générateur** (un chiffre de plus, tiré à la pose, puis le côté libre : un obstacle ne barre jamais toute la route) :
 // le pilote attend son créneau (`autopilot.ts`), la fenêtre de passage ne dépend jamais de lui.
 // Règle entière : `docs/regles/web/obstacles-et-mecanique-du-jour-lot-tm2.md`.
 
@@ -47,18 +47,6 @@ export const FIGURES_OBSTACLES: readonly Figure[] = [
     off: 1.6,
     variants: 3,
     build: (c) => ["S", "S", "S", ob("Ol", c.variant), "S", "S", `${c.L}2`, "S"],
-  }),
-  // Deux obstacles différents à trois droites d'écart : deux moments de la mécanique dans une seule figure (le second se lit pendant qu'on passe le premier).
-  obstacle({
-    name: "obstacle-double",
-    label: "Deux obstacles",
-    category: "technique",
-    off: 2.4,
-    variants: 3,
-    build: (c) => {
-      const [a, b] = [["Ob", "Oc"], ["Op", "Ob"], ["Oc", "Op"]][c.variant % 3]!;
-      return ["S", "S", "S", ob(a!, 0), "S", "S", "S", ob(b!, 1), "S", "S", `${c.L}2`, "S"];
-    },
   }),
   // Un virage large juste avant : on sort du virage, on lit l'obstacle sur les trois droites, puis le virage large part dans l'autre sens.
   obstacle({
