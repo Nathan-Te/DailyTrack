@@ -1,8 +1,9 @@
 import { TICK_RATE, ticksToMs } from "./constants";
 import { AXIS_MAX, DEFAULT_CAR_PARAMS, steerLimit, type CarInput, type CarParams } from "./car";
+import { Rng, mixSeed } from "@cdj/core";
 import { clamp } from "./math";
 import { ReplayPlayer, ReplayRecorder, type Replay } from "./replay";
-import { PARAMS_RUBAN, construireRuban, creerPoint, creerVoiture, debutsDesPieces, pasRuban, poserSur, repereEn, type Marqueur, type ParamsRuban, type Piece, type Repere, type Ruban, type VoitureRuban } from "./ruban";
+import { PARAMS_RUBAN, vitesseMinLooping, vitesseMinMur, construireRuban, creerPoint, creerVoiture, debutsDesPieces, pasRuban, poserSur, repereEn, type Marqueur, type ParamsRuban, type Piece, type Repere, type Ruban, type VoitureRuban } from "./ruban";
 
 // Lot TM3 — la course d'essai sur le ruban : le circuit de `?scenario=looping`, la course (points de passage, chrono, reprises, chute), la rediffusion (les mêmes commandes entières
 // qu'une course du jeu : `ReplayRecorder`/`ReplayPlayer`), le pilote automatique du ruban et les mesures de vitesse minimale. Léger, hors de `index.ts`.
@@ -57,6 +58,69 @@ export function circuitEssai(vminLooping = 0, vminMur = 0): CircuitRuban {
 export function circuitEssaiMesure(): CircuitRuban {
   const brut = circuitEssai();
   return circuitEssai(Math.ceil(vitesseMinimale(brut, "looping")), Math.ceil(vitesseMinimaleMur(brut)));
+}
+
+// ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+// Un circuit tiré d'une graine (retour de Nathan : « des portions plus longues de cette mécanique sur un vrai seed »). Même grammaire que le circuit d'essai, composée par le tirage du
+// jour : un élan, puis cinq ou six figures (au moins deux loopings et deux murs, jamais deux figures pareilles de suite, au moins un virage), chacune précédée de sa droite d'élan (la
+// plaque avant un looping : sans elle la vitesse minimale n'est pas tenue), un point de passage derrière chaque looping et chaque mur, une arrivée franche. Ce n'est PAS le générateur
+// du jour : le ruban n'est lu par aucun circuit de Track (verdict du lot TM3).
+
+const SEL_RUBAN = 0x7a11;
+type Figure = "looping" | "mur" | "virage";
+
+export interface CircuitDeGraine {
+  circuit: CircuitRuban;
+  /** Les figures dans l'ordre, pour l'affichage et les tests. */
+  figures: Figure[];
+}
+
+export function circuitDeGraine(jour: number): CircuitDeGraine {
+  const rng = new Rng(mixSeed(jour, SEL_RUBAN));
+  const bassin: Figure[] = ["looping", "looping", "mur", "mur", "virage", (["looping", "mur", "virage"] as const)[rng.int(3)]!];
+  if (rng.chance(50)) bassin.push("virage");
+  let figures = bassin;
+  for (let essai = 0; essai < 60; essai++) {
+    const m = rng.shuffle([...bassin]);
+    if (m.every((f, i) => i === 0 || f !== m[i - 1])) {
+      figures = m;
+      break;
+    }
+  }
+  const signe = () => (rng.chance(50) ? 1 : -1);
+  const entre = (a: number, b: number) => a + rng.int(b - a + 1);
+  const pieces: Piece[] = [{ t: "droit", l: 140 }];
+  // Pour chaque figure : début de sa pièce principale (repère) et fin ; les points de passage sont posés au milieu de la droite qui suit looping et mur.
+  const reperes: { nom: "looping" | "mur"; piece: number; vmin: number }[] = [];
+  const points: number[] = [];
+  for (const f of figures) {
+    if (f === "looping") {
+      const rayon = entre(16, 20);
+      pieces.push({ t: "droit", l: 40 }, { t: "droit", l: 8, plaque: true }, { t: "droit", l: 70 });
+      reperes.push({ nom: "looping", piece: pieces.length, vmin: Math.ceil(vitesseMinLooping(rayon) + 1.5) });
+      pieces.push({ t: "looping", rayon, decalage: signe() * entre(20, 26) }, { t: "droit", l: 80 });
+      points.push(pieces.length - 1);
+    } else if (f === "mur") {
+      const angle = (signe() * Math.PI) / 2;
+      const montee = entre(36, 44);
+      pieces.push({ t: "droit", l: 60 });
+      reperes.push({ nom: "mur", piece: pieces.length, vmin: Math.ceil(vitesseMinMur(Math.abs(angle))) });
+      pieces.push({ t: "mur", montee, tenue: entre(50, 110), descente: montee, angle }, { t: "droit", l: 80 });
+      points.push(pieces.length - 1);
+    } else {
+      pieces.push({ t: "droit", l: 30 }, { t: "virage", l: entre(70, 110), angle: (signe() * entre(35, 80) * Math.PI) / 180 }, { t: "droit", l: 40 });
+    }
+  }
+  pieces.push({ t: "droit", l: 160 });
+  const d = debutsDesPieces(pieces);
+  const marqueurs: Marqueur[] = [];
+  for (const r of reperes) marqueurs.push({ nom: r.nom, s: d[r.piece]!, fin: d[r.piece + 1]!, vmin: r.vmin });
+  const portes = points.map((i) => d[i]! + 40);
+  for (const s of portes) marqueurs.push({ nom: "point", s });
+  const arrivee = d[pieces.length - 1]! + 120;
+  marqueurs.push({ nom: "arrivee", s: arrivee });
+  marqueurs.sort((a, b) => a.s - b.s);
+  return { circuit: { ruban: construireRuban(pieces, marqueurs), portes: [...portes, arrivee], depart: 2 }, figures };
 }
 
 // ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------

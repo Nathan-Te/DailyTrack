@@ -52,9 +52,11 @@ const sans = (a: V3, d: V3): V3 => {
 };
 
 /** Rapidités de rattrapage (1/s) : la normale de la route (un quart de seconde), l'avance, la position. */
-const SUIT_NORMALE = 6;
-const SUIT_AVANCE = 9;
+const SUIT_NORMALE = 8;
+const SUIT_AVANCE = 5;
 const SUIT_POSITION = 22;
+/** Le point visé est lissé (1/s) : le regard n'a pas d'à-coup aux entrées et sorties du looping (là où la courbure change). */
+const SUIT_VISEE = 5;
 
 export class CameraRuban {
   mode: ModeCamera = "mixte";
@@ -63,6 +65,7 @@ export class CameraRuban {
   private f: V3 = [0, 0, 1];
   private p: V3 = [0, 3, -6];
   private pret = false;
+  private c: V3 = [0, 1, 0];
 
   reinit(): void {
     this.pret = false;
@@ -78,7 +81,7 @@ export class CameraRuban {
     const n = this.n;
     const r = sans([0, 1, 0], f);
     const lr = Math.sqrt(dot(r, r));
-    const poids = Math.min(1, lr / 0.35);
+    const poids = Math.min(1, lr / 0.8);
     if (poids < 1e-3) return n;
     const rr: V3 = [r[0] / lr, r[1] / lr, r[2] / lr];
     const sv: V3 = [f[1] * rr[2] - f[2] * rr[1], f[2] * rr[0] - f[0] * rr[2], f[0] * rr[1] - f[1] * rr[0]];
@@ -116,10 +119,18 @@ export class CameraRuban {
     u = norme(u);
     const recul = 6.2 + Math.min(3, car.v * 0.045);
     const but: V3 = [car.x - this.f[0] * recul + u[0] * 2.7, car.y - this.f[1] * recul + u[1] * 2.7, car.z - this.f[2] * recul + u[2] * 2.7];
+    const visePrete = this.pret;
     if (!this.pret) this.p = but;
     else this.p = [this.p[0] + (but[0] - this.p[0]) * kp, this.p[1] + (but[1] - this.p[1]) * kp, this.p[2] + (but[2] - this.p[2]) * kp];
     this.pret = true;
     const c: V3 = [car.x + this.f[0] * 9 + this.n[0] * 0.9, car.y + this.f[1] * 9 + this.n[1] * 0.9, car.z + this.f[2] * 9 + this.n[2] * 0.9];
+    // Le point visé, lissé (sauf à la première image et en changeant de mode).
+    const kv = 1 - Math.exp(-SUIT_VISEE * dt);
+    if (!visePrete) this.c = c;
+    else this.c = [this.c[0] + (c[0] - this.c[0]) * kv, this.c[1] + (c[1] - this.c[1]) * kv, this.c[2] + (c[2] - this.c[2]) * kv];
+    c[0] = this.c[0];
+    c[1] = this.c[1];
+    c[2] = this.c[2];
     const d = norme([c[0] - this.p[0], c[1] - this.p[1], c[2] - this.p[2]]);
     const uu = norme(sans(u, d));
     const v = this.vue;

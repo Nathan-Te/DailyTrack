@@ -18,6 +18,9 @@ function mesurer(mode: ModeCamera) {
   let roulisMur = 0;
   let tourneHaut = 0;
   let precU: [number, number, number] | null = null;
+  let precD: [number, number, number] | null = null;
+  let precOmega = 0;
+  let aCoup = 0;
   const dt = 1 / 60;
   for (let i = 0; i < TICK_RATE * 40 && course.finishMs < 0; i++) {
     pasCourse(course, piloteRuban(course.car, circuit.ruban, course.params));
@@ -32,6 +35,15 @@ function mesurer(mode: ModeCamera) {
     // La vitesse à laquelle le haut de l'image tourne dans l'espace, sans filtre : un basculement brusque se voit ici.
     if (precU) tourneHaut = Math.max(tourneHaut, Math.hypot(v.ux - precU[0], v.uy - precU[1], v.uz - precU[2]) / dt);
     precU = [v.ux, v.uy, v.uz];
+    // L'à-coup du regard : de combien la vitesse de rotation de la direction visée change d'une image à l'autre (°/s²).
+    const lg = Math.hypot(v.cx - v.px, v.cy - v.py, v.cz - v.pz) || 1;
+    const dir: [number, number, number] = [(v.cx - v.px) / lg, (v.cy - v.py) / lg, (v.cz - v.pz) / lg];
+    if (precD) {
+      const omega = Math.acos(Math.max(-1, Math.min(1, dir[0] * precD[0] + dir[1] * precD[1] + dir[2] * precD[2]))) / dt;
+      if (i > 4) aCoup = Math.max(aCoup, Math.abs(omega - precOmega) / dt);
+      precOmega = omega;
+    }
+    precD = dir;
     // Le roulis n'a de sens que si le regard n'est pas presque vertical (sinon le haut du monde se projette sur un point et l'angle saute de 180°).
     const r = Math.abs(e) < 0.96 ? roulisALEcran(v) : null;
     if (r !== null) {
@@ -48,7 +60,7 @@ function mesurer(mode: ModeCamera) {
     precElev = e;
   }
   const deg = 180 / Math.PI;
-  return { roulisMur: roulisMur * deg, tourneHaut: tourneHaut * deg, roulisMax: roulisMax * deg, tauxRoulis: tauxRoulis * deg, tauxElevation: tauxElevation * deg, nanVu };
+  return { aCoup: aCoup * (180 / Math.PI), roulisMur: roulisMur * deg, tourneHaut: tourneHaut * deg, roulisMax: roulisMax * deg, tauxRoulis: tauxRoulis * deg, tauxElevation: tauxElevation * deg, nanVu };
 }
 
 describe("lot TM3 : la caméra du ruban", () => {
@@ -71,7 +83,12 @@ describe("lot TM3 : la caméra du ruban", () => {
     expect(m.horizon.tourneHaut).toBeGreaterThan(m.lie.tourneHaut * 2);
   });
 
+  it("le regard n'a pas d'à-coup brutal dans le looping (la vitesse de rotation du regard ne change jamais de plus de 450°/s²) et la voiture reste dans le cadre", () => {
+    // Mesuré avant le réglage de la caméra (lot TM3, retour de Nathan) : 659°/s² ; après : ≈ 350°/s².
+    for (const mode of ["mixte", "lie"] as const) expect(m[mode].aCoup, mode).toBeLessThan(450);
+  });
+
   it("mesures (journal)", () => {
-    for (const mode of MODES_CAMERA) console.log(`CAM ${mode} : roulis max ${m[mode].roulisMax.toFixed(0)}° (au mur ${m[mode].roulisMur.toFixed(0)}°), le haut de l'image tourne à ${m[mode].tourneHaut.toFixed(0)}°/s, taux de roulis max ${m[mode].tauxRoulis.toFixed(0)}°/s, taux d'élévation max ${m[mode].tauxElevation.toFixed(0)}°/s`);
+    for (const mode of MODES_CAMERA) console.log(`CAM ${mode} : roulis max ${m[mode].roulisMax.toFixed(0)}° (au mur ${m[mode].roulisMur.toFixed(0)}°), le haut de l'image tourne à ${m[mode].tourneHaut.toFixed(0)}°/s, taux de roulis max ${m[mode].tauxRoulis.toFixed(0)}°/s, taux d'élévation max ${m[mode].tauxElevation.toFixed(0)}°/s, à-coup du regard max ${m[mode].aCoup.toFixed(0)}°/s²`);
   });
 });

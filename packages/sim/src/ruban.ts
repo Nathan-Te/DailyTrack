@@ -18,6 +18,14 @@ export const LARGEUR = 20;
 const DEMI = LARGEUR / 2;
 /** Marge (m) au bord : au-delà de `DEMI − BORD`, une roue est dans le vide. */
 const BORD = 0.9;
+/**
+ * Les rebords (retour de Nathan : « la voiture doit mieux suivre le sol en sortie de mur ou de looping ») : là où la route est à peu près horizontale (`n.y` au-dessus de ce seuil), le bord est
+ * un rebord, comme sur les routes du jeu : la voiture y est retenue (elle perd un peu de vitesse et repart vers l'axe) au lieu de tomber dans le vide. Sur un mur ou en haut d'un looping, pas de
+ * rebord : le bas du mur est le vide, et c'est ce qui rend la vitesse minimale du mur juste.
+ */
+const REBORD_NY = 0.25;
+const REBORD_PERTE = 0.35;
+const REBORD_RESSORT = 0.3;
 /** Empattement (m), comme car.ts. */
 const EMPATTEMENT = 2.6;
 
@@ -135,7 +143,7 @@ interface Profil {
 const zero = () => 0;
 
 /** Rampe de courbure : linéaire sur `r` m, palier, linéaire : l'intégrale vaut `k × (l − r)`. */
-const trapeze = (k: number, l: number, r: number) => (u: number) => k * (u < r ? u / r : u > l - r ? (l - u) / r : 1);
+const trapeze = (k: number, l: number, r: number) => (u: number) => k * (u < r ? lisse(u / r) : u > l - r ? lisse((l - u) / r) : 1);
 
 /** Toute longueur est un multiple de `PAS` : les points de la table tombent exactement sur les bords des pièces. */
 const multiple = (l: number) => Math.max(PAS, Math.round(l / PAS) * PAS);
@@ -149,10 +157,11 @@ function profil(p: Piece): Profil {
       return { l, kn: zero, kg: () => p.angle / l, tau: zero, colle: false, plaque: false, decal: 0 };
     }
     case "looping": {
-      // Courbure verticale en trapèze (la rampe de R m évite le coup de volant à l'entrée) dont l'intégrale vaut exactement 2π ; la boucle est plane, puis décalée en travers
+      // Courbure verticale en trapèze (la rampe lissée de 2 R évite le coup de volant et l'à-coup d'entrée : retour de Nathan sur la caméra) dont l'intégrale vaut exactement 2π ; la boucle est plane, puis décalée en travers
       // par une courbe lisse (`decal`) : la sortie est d'une largeur plus loin, les deux branches ne se croisent jamais.
-      const rampe = multiple(p.rayon);
+      const rampe = multiple(p.rayon * 2);
       const l = multiple(TWO_PI * p.rayon + rampe);
+      // une rampe lissée (smoothstep) vaut, comme une rampe droite, la moitié de sa longueur de palier : l'intégrale reste k × (l − rampe) = 2π
       const k = TWO_PI / (l - rampe);
       return { l, kn: trapeze(k, l, rampe), kg: zero, tau: zero, colle: true, plaque: false, decal: p.decalage };
     }
@@ -710,8 +719,19 @@ export function pasRuban(car: VoitureRuban, input: CarInput, r: Ruban, params: R
     decrocher(car, 3);
     return;
   }
+  const bord = DEMI - BORD;
+  if ((car.w > bord || car.w < -bord) && pt.ny > REBORD_NY) {
+    // Rebord : la voiture reste sur le bord, son cap se redresse vers l'axe (un petit rebond), un peu de vitesse perdue selon l'angle d'attaque.
+    const cote = car.w > 0 ? 1 : -1;
+    car.w = cote * bord;
+    const sortant = sin(car.psi) * cote;
+    if (sortant > 0) {
+      car.v -= car.v * REBORD_PERTE * sortant;
+      car.psi = -car.psi * REBORD_RESSORT;
+    }
+  }
   poser(car, r);
-  if (car.w > DEMI - BORD || car.w < -(DEMI - BORD)) decrocher(car, 2);
+  if (car.w > bord || car.w < -bord) decrocher(car, 2);
 }
 
 /** La voiture quitte le ruban : elle continue en vol avec sa vitesse (déjà posée dans l'état monde par `poser`). */
