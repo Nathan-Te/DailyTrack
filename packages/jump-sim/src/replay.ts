@@ -594,6 +594,7 @@ export function replayFingerprint(level: Level, replay: JumpReplay): { hash: str
     if (s.bridges) for (const v of s.bridges) h = fnv(h, v);
     // Lot JM1 : les compteurs des plateformes qui tombent et des ascenseurs (absents sans elles : les empreintes des autres niveaux ne changent pas).
     if (s.mobiles) for (const v of s.mobiles) h = fnv(h, v);
+    if (s.gravity !== undefined) h = fnv(h, s.gravity + 1);
     // Lot 28 (version 12) : la parité des blocs alternés (A ou B), qui peut désormais passer une reprise ; avant, elle se déduisait du reste (les versions d'avant gardent leurs empreintes).
     if (level.simVersion >= ALT_KEPT_VERSION && s.alt !== undefined) h = fnv(h, s.alt);
     if (s.status === ATTEMPT_DEAD && runner.prev.status !== ATTEMPT_DEAD) deaths++;

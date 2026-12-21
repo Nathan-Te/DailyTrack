@@ -18,7 +18,10 @@ export function tileOf(v: number): number {
 }
 
 /** Ce que les collisions lisent d'un niveau : sa grille (celle de l'essai en cours, blocs friables tombés compris). */
-export type Grid = Pick<Level, "width" | "height" | "tiles">;
+export type Grid = Pick<Level, "width" | "height" | "tiles"> & {
+  /** Lot JM2 : 1 pour la vue **miroir** d'une grille (gravité inversée : les rangées sont lues de bas en haut, `tileAt`). Absent ou 0 : la grille telle quelle. */
+  flip?: number;
+};
 
 /** Vrai si une tuile pleine (bloc, friable pas encore tombé, ressort) se trouve dans les colonnes [c0, c1] × rangées [r0, r1]. */
 export function solidIn(level: Grid, c0: number, c1: number, r0: number, r1: number): boolean {
