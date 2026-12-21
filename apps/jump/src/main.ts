@@ -1,4 +1,5 @@
 import type { DesertStats } from "./course-desert";
+import type { GraviteStats } from "./course-gravite";
 import "./generationInit";
 import "./interrupteurInit";
 import { activerManette } from "@cdj/ui/src/manetteLien"; // lot M1 : les menus à la manette (chargés à la première manette)
@@ -28,6 +29,7 @@ import {
   TICK_RATE,
   TILE_BELT_LEFT,
   TILE_BELT_RIGHT,
+  TILE_GRIP,
   UNITS_PER_TILE,
   decodeReplay,
   encodeReplay,
@@ -86,6 +88,7 @@ import { CARNAGE, followCamera, snapCamera, type CameraView, type Follow } from 
 import { commandes } from "./commandes";
 import { Controls } from "./input";
 import { LOOK, animateLook, motionOf, onSkid, onStep, restLook, stridePhase, type FeetPose, type Look } from "./look";
+import { flipOf, lookPlayers, stepFlip } from "./graviteLook";
 import { PLAYER } from "@cdj/visuels/plateformes";
 import { creerPersonnage } from "@cdj/visuels/plateformes/three";
 import { tenueDuJoueur } from "./tenueJoueur";
@@ -159,7 +162,7 @@ import { arrivalRankView, classesText, homeRankText, rowsOf } from "./rankView";
 import { DEMO_TODAY, DemoRankSource } from "./demoRank";
 import { brancherMusique } from "@cdj/musique/branche";
 import { BUILD_API_URL, BUILD_RESTRICTED, demoStorage, gameStorage } from "./storage";
-import { BELT_EVERY, Blink, ParticleMesh, Particles, SLIDE_EVERY, Trail, Vibrator, beltSpark, feelColors, feelEvent, slideSpark } from "./feel";
+import { BELT_EVERY, Blink, ParticleMesh, Particles, GRIP_EVERY, SLIDE_EVERY, Trail, Vibrator, beltSpark, feelColors, feelEvent, gripSpark, slideSpark } from "./feel";
 import { feelLevels, loadSettings, saveSettings, type FeelLevels, type PlayerSettings } from "./settings";
 import type { ReglagesFx } from "./sensationsLogique";
 import type { Sensations } from "./sensations";
@@ -403,6 +406,8 @@ export interface JumpDebug {
   readonly bac: { id: string; pieces: { id: string; variant: number; col0: number; col1: number }[] } | null;
   /** Lot 26 : les ponts à interrupteur (null : le niveau n'en a pas). */
   readonly bridges: BridgesDebug | null;
+  /** Lot JM2 : le mur accrocheur et les portiques (null : le niveau n'en a ni l'un ni l'autre) : le dessin, la liste de la simulation et l'état courant (`gravity` : 0 à l'endroit, 1 la tête en bas ; `flip` : le retournement dessiné ; `grip` : on glisse contre un mur accrocheur). */
+  readonly gravite: { gravity: number; flip: number; scaleY: number; grip: boolean; gates: { col: number; row: number; inverted: boolean }[]; art: GraviteStats | null } | null;
   /** Lot 13 : les courants d'air (null : le niveau n'en a pas). */
   readonly wind: WindDebug | null;
   phase: Phase;
@@ -1168,6 +1173,10 @@ const carnageFilter = new CarnageFilter();
 let eventTick = 0;
 /** Glisse en cours (côté du mur), d'après les événements : le frottement en sort. */
 let slideSide = 0;
+/** Lot JM2 : on glisse lentement contre un mur accrocheur (événements `accrocheDebut` / `accrocheFin`). */
+let gripOn = false;
+/** Lot JM2 : le retournement du personnage à l'écran (0 à l'endroit, 1 la tête en bas), qui glisse vers la gravité de la partie. */
+let flipValue = 0;
 let slideClock = 0;
 let scene: JumpScene | null = null;
 try {
@@ -1183,9 +1192,11 @@ try {
   const cannonArt = level.cannons.length > 0 || level.patrollers.length > 0 ? (await import("./course-canons")).createCannonArt : undefined;
   // Lot JC2 : de même pour les sables mouvants, les tourbillons et les statues.
   const desertArt = level.sand || level.whirls.length > 0 || level.statues.length > 0 ? (await import("./course-desert")).createDesertArt : undefined;
+  // Lot JM2 : de même pour le mur accrocheur (`W`) et les portiques de gravité (`U`, `D`) : le niveau du jour sans eux ne charge rien de plus.
+  const graviteArt = level.gates.length > 0 || level.tiles.includes(TILE_GRIP) ? (await import("./course-gravite")).createGraviteArt : undefined;
   // Lot JCG9 : de même pour les étoiles de campagne (un niveau de campagne en version 17 en a trois).
   const starArt = level.stars.length > 0 ? (await import("./course-etoiles")).createStarArt : undefined;
-  scene = createScene(document.body, level, theme, { hitbox: options.hitbox, burst, pieces, levelId, detail: sceneDetail(levels), slowRoutes, slowDebug, cannonArt, desertArt, starArt });
+  scene = createScene(document.body, level, theme, { hitbox: options.hitbox, burst, pieces, levelId, detail: sceneDetail(levels), slowRoutes, slowDebug, cannonArt, desertArt, graviteArt, starArt });
   scene.animate = levels.animate;
   scene.showStars = !watching; // lot JCG9 : une lecture (`?watch`) ne montre pas les étoiles
   scene.windParticles = levels.particles;
@@ -1253,7 +1264,7 @@ const tuto = tutorielMod
       actif: () => gameReady && !menuOpen && !panelOpen && !homeOpen() && !tutoFin!.visible,
     })
   : null;
-const etatTuto: EtatCourse = { enCourse: false, parti: false, cx: 0, cy: 0, vx: 0, vivant: true, saut: false, points: 0, morts: 0, reprises: 0, sauts: 0, murs: 0, fini: false };
+const etatTuto: EtatCourse = { enCourse: false, parti: false, cx: 0, cy: 0, vx: 0, vivant: true, saut: false, points: 0, morts: 0, reprises: 0, sauts: 0, murs: 0, inverse: false, fini: false };
 /** À chaque image : l'état de la partie, lu en lecture seule (un seul objet réutilisé : rien n'est créé en jeu). */
 function imageTutoriel(): void {
   if (!tuto || !tutoFin) return;
@@ -1273,6 +1284,7 @@ function imageTutoriel(): void {
   e.reprises = tutoCompte.reprises;
   e.sauts = tutoCompte.sauts;
   e.murs = tutoCompte.murs;
+  e.inverse = session.state.gravity === 1; // lot JM2
   e.fini = session.state.status === ATTEMPT_FINISHED;
   tuto.image(e, dt);
 }
@@ -1653,6 +1665,7 @@ function startCarnage(hero: JumpReplay, others: JumpReplay[], demo: boolean, bit
   carnageFilter.reset();
   audio.stopLoops();
   slideSide = 0;
+  gripOn = false;
   trail.clear();
   hud.hideFinish();
   ghostMesh?.hide();
@@ -1662,7 +1675,7 @@ function startCarnage(hero: JumpReplay, others: JumpReplay[], demo: boolean, bit
   showOthers();
   scene.zoom = CARNAGE_ZOOM;
   scene.resize(touchOn);
-  camera = snapCamera(follow(run.hero.state.player), scene.frame);
+  camera = snapCamera(follow(run.hero.state.player, flipOf(run.hero.state)), scene.frame);
   stepper.reset();
   phase = "carnage";
   heroLook = restLook();
@@ -1702,7 +1715,7 @@ function seekCarnage(target: number): void {
   while (c.run.tick < target && !c.run.done) for (const e of c.run.step()) if (e.kind === "death") stains?.add(stainFor(level, e.x, e.y));
   carnageFilter.reset();
   heroLook = restLook();
-  camera = snapCamera(follow(c.run.hero.state.player), scene.frame);
+  camera = snapCamera(follow(c.run.hero.state.player, flipOf(c.run.hero.state)), scene.frame);
   stepper.reset();
   showCarnageBar(c);
   if (c.run.done) endCarnage();
@@ -1730,6 +1743,7 @@ function endCarnage(): void {
   carnageBurst?.pool.clear();
   audio.stopLoops();
   slideSide = 0;
+  gripOn = false;
   hud.carnage(null);
   c.course?.ui?.hide();
   stains?.reset(storedStains());
@@ -1743,17 +1757,17 @@ function endCarnage(): void {
   } else if (c.course) {
     // Lot 31 : retour sur l'écran d'où l'on est parti (accueil, arrivée) ou sur la scène, puis le classement — sauf depuis le bouton de l'accueil : l'accueil seul.
     phase = phaseOf(session.state);
-    camera = snapCamera(followDepart(session.state.player), scene.frame);
+    camera = snapCamera(followDepart(session.state.player, flipOf(session.state)), scene.frame);
     if (c.course.from === "home" || c.course.from === "accueil") goHome();
     else if (c.course.from === "arrival") showFinish();
     if (c.course.from !== "accueil") openBoard();
   } else if (c.fromHome) {
     phase = phaseOf(session.state);
-    camera = snapCamera(followDepart(session.state.player), scene.frame);
+    camera = snapCamera(followDepart(session.state.player, flipOf(session.state)), scene.frame);
     goHome();
   } else {
     phase = phaseOf(session.state);
-    camera = snapCamera(followDepart(session.state.player), scene.frame);
+    camera = snapCamera(followDepart(session.state.player, flipOf(session.state)), scene.frame);
     showFinish();
   }
 }
@@ -1787,7 +1801,7 @@ function stepCarnage(): void {
     if (carnageFilter.admit(ev)) lifeEvents.push(ev);
   }
   const h = c.run.hero;
-  if (h.state.status !== ATTEMPT_DEAD && h.prev.status !== ATTEMPT_DEAD && h.state !== h.prev) heroLook = onStep(heroLook, h.prev.player, h.state.player, DEFAULT_JUMP_PARAMS.fallSpeed);
+  if (h.state.status !== ATTEMPT_DEAD && h.prev.status !== ATTEMPT_DEAD && h.state !== h.prev) heroLook = onStep(heroLook, lookPlayers(level, h.prev, h.state).prev, lookPlayers(level, h.prev, h.state).cur, DEFAULT_JUMP_PARAMS.fallSpeed);
   else if (h.state.status === ATTEMPT_DEAD) heroLook = restLook();
   dispatch([...eventsBetween(h.prev, h.state, level, DEFAULT_JUMP_PARAMS, tick, "heros"), ...lifeEvents]);
   showCarnageBar(c);
@@ -1830,6 +1844,8 @@ function dispatch(events: readonly GameEvent[]): void {
     if (e.source !== "vie") {
       if (e.kind === "glisseDebut") slideSide = e.side;
       else if (e.kind === "glisseFin" || e.kind === "mort" || e.kind === "reapparition" || e.kind === "arrivee") slideSide = 0;
+      if (e.kind === "accrocheDebut") gripOn = true;
+      else if (e.kind === "accrocheFin" || e.kind === "mort" || e.kind === "reapparition" || e.kind === "arrivee") gripOn = false;
       if (e.kind === "reapparition") trail.clear();
     }
     // Lot 23 : un champignon rebondit : il s'écrase (les autres vies du carnage ne passent pas ici : seuls la mort et l'arrivée de ces vies sont gardées).
@@ -1840,6 +1856,8 @@ function dispatch(events: readonly GameEvent[]): void {
     }
     // Lot JC1 : un patrouilleur est écrasé : il s'aplatit puis disparaît jusqu'à la reprise (les autres vies du carnage ne passent pas ici).
     if (e.kind === "ennemiEcrase" && e.source !== "vie") scene?.stompEnemy(e.index);
+    // Lot JM2 : le portique traversé éclate (le voile de sa colonne) ; aucune secousse de caméra.
+    if ((e.kind === "graviteInverse" || e.kind === "graviteRetablie") && e.source !== "vie") scene?.flashGate(Math.floor(e.x), Math.floor(e.y));
     // Lot 12 : un éclat bref sur les blocs alternés à chaque bascule (le rendu ne le joue pas sans mouvement).
     if (e.kind === "bascule" && e.source !== "vie") scene?.flashBlocks(e.reset ? 1 : 0.8);
     if (e.kind === "derapage") {
@@ -1909,7 +1927,7 @@ function onEvent(e: SessionEvent): void {
     // Lot 27 : « respawn » sans point = un nouvel essai à zéro (v11 : la mort avant le premier point), « resume » = la reprise volontaire au dernier point (le chrono continue).
     if (e.kind === "respawn" && !e.checkpoint) hud.setProgress(-1, level.checkpoints.length, null);
     look = restLook();
-    if (scene) camera = snapCamera(followDepart(session.state.player), scene.frame);
+    if (scene) camera = snapCamera(followDepart(session.state.player, flipOf(session.state)), scene.frame);
     stepper.reset();
     sensations?.reapparition(); // lot JCG3 : la mort est finie, plus d'image figée ni de ralenti
   } else if (e.kind === "finish") {
@@ -2256,7 +2274,11 @@ function stepOnce(): void {
   const prev = session.state;
   const event = session.step(bits);
   dispatch(eventsBetween(prev, session.state, level, session.params, eventTick++, "jeu", { bits, prevBits }));
-  if (session.state.status !== ATTEMPT_DEAD && prev.status !== ATTEMPT_DEAD) look = onStep(look, prev.player, session.state.player, session.params.fallSpeed);
+  if (session.state.status !== ATTEMPT_DEAD && prev.status !== ATTEMPT_DEAD) {
+    // Lot JM2 : la tête en bas, l'allure se lit dans le repère où le personnage tombe (le miroir) : elle est « juste à l'envers », rien d'autre ne change.
+    const lp = lookPlayers(level, prev, session.state);
+    look = onStep(look, lp.prev, lp.cur, session.params.fallSpeed);
+  }
   ghost?.sync(session.state.time);
   firstGhost?.sync(session.state.time);
   campagneCtl?.sync(session.state.time, session.state.stars ?? 0);
@@ -2265,8 +2287,9 @@ function stepOnce(): void {
   if (!carnage) drainEssais();
 }
 
-function follow(s: PlayerState): Follow {
-  return { cx: (s.x + PLAYER_WIDTH / 2) / T, cy: -(s.y + PLAYER_HEIGHT / 2) / T, vx: (s.vx * TICK_RATE) / T, ground: s.ground === 1 };
+function follow(s: PlayerState, flip = false): Follow {
+  // Lot JM2 : la tête en bas, l'image se recentre un peu au-dessous du personnage (c'est vers le bas qu'il saute).
+  return { cx: (s.x + PLAYER_WIDTH / 2) / T, cy: -(s.y + PLAYER_HEIGHT / 2) / T, vx: (s.vx * TICK_RATE) / T, ground: s.ground === 1, ...(flip ? { flip } : {}) };
 }
 
 /**
@@ -2279,8 +2302,8 @@ function viseeCampagne(cx: number, cy: number, camX: number, depart: boolean): F
   return geometrieOn ? vueGeo.vue(level, session.state, session.params, cx, cy, scene.frame.halfH, scene.frame.halfW, camX) : null;
 }
 /** Le personnage vient d'être posé (départ, reprise, nouvel essai) : sa caméra se pose d'un coup, sur ce que la campagne veut montrer. */
-function followDepart(s: PlayerState): Follow {
-  const f = follow(s);
+function followDepart(s: PlayerState, flip = false): Follow {
+  const f = follow(s, flip);
   return { ...f, cible: viseeCampagne(f.cx, f.cy, f.cx, true) };
 }
 
@@ -2340,6 +2363,7 @@ function restart(): void {
   drainEssais();
   audio.stopLoops();
   slideSide = 0;
+  gripOn = false;
   trail.clear();
   if (watchReplay) {
     watchIndex = 0;
@@ -2356,7 +2380,7 @@ function restart(): void {
   hud.setProgress(session.state.checkpoint, level.checkpoints.length, null);
   arrival.hide();
   syncMessage(); // lot N2 : un nouvel essai commence, plus de message ni de lecture
-  if (scene) camera = snapCamera(followDepart(session.state.player), scene.frame);
+  if (scene) camera = snapCamera(followDepart(session.state.player, flipOf(session.state)), scene.frame);
   if (phase !== "loading" && phase !== "no-webgl") phase = phaseOf(session.state);
 }
 
@@ -2959,6 +2983,12 @@ const info: JumpDebug = {
   get bac() {
     return bac ? { id: bac.levelId, pieces: bac.pieces.map((p) => ({ id: p.id, variant: p.variant, col0: p.col0, col1: p.col1 })) } : null;
   },
+  /** Lot JM2 : le mur accrocheur et les portiques (null sans eux). */
+  get gravite() {
+    const grip = level.tiles.includes(TILE_GRIP);
+    if (!grip && level.gates.length === 0) return null;
+    return { gravity: session.state.gravity ?? 0, flip: scene?.flipped.value ?? 0, scaleY: scene?.flipped.scale ?? 1, grip: gripOn, gates: level.gates.map((g) => ({ ...g })), art: scene?.gravite ?? null };
+  },
   /** Lot 26 : les ponts à interrupteur (null sans eux) : ce que le dessin a posé, et l'état de la simulation. */
   get bridges() {
     if (level.bridges.length === 0) return null;
@@ -3459,9 +3489,13 @@ function draw(alpha: number, dt: number): void {
   const b = sb.player;
   const x = (a.x + (b.x - a.x) * alpha) / T;
   const y = (a.y + (b.y - a.y) * alpha) / T;
-  look = animateLook(look, dt, motionOf(b, session.params.runSpeed, session.params.fallSpeed), levels.body);
+  look = animateLook(look, dt, motionOf(lookPlayers(level, sa, sb).cur, session.params.runSpeed, session.params.fallSpeed), levels.body);
+  // Lot JM2 : le retournement (instantané après une mort, un recommencer ou sans mouvement : seul le passage d'un portique le fait glisser).
+  const teleport = sb.status === ATTEMPT_DEAD || Math.abs(b.x - a.x) + Math.abs(b.y - a.y) > T;
+  flipValue = stepFlip(flipValue, flipOf(sb) ? 1 : 0, dt, teleport ? false : levels.animate);
+  document.body.classList.toggle("envers", flipValue > 0.5);
   const alive = sb.status !== ATTEMPT_DEAD;
-  scene.setPlayer({ x, y, look, visible: alive, blink: blink.update(dt), squashAmount: levels.squash });
+  scene.setPlayer({ x, y, look, visible: alive, blink: blink.update(dt), squashAmount: levels.squash, flip: flipValue });
   lookJeu?.image(dt, x, y, alive, vueDuChamp());
   scene.setWorld(sa, sb, alpha, clock);
   feelFrame(scene, sb, x, y, alive, dt, session.params.runSpeed);
@@ -3470,7 +3504,7 @@ function draw(alpha: number, dt: number): void {
   campagneCtl?.dessiner(alpha);
   // Mort : la caméra reste où l'on est mort (l'éclatement se voit) ; le nouvel essai la repose au départ.
   if (sb.status !== ATTEMPT_DEAD) {
-    const f = follow(b);
+    const f = follow(b, flipOf(sb));
     const [cx, cy] = [x + PLAYER_WIDTH / T / 2, -(y + PLAYER_HEIGHT / T / 2)];
     camera = followCamera(camera, { ...f, cx, cy, cible: viseeCampagne(cx, cy, camera.x, false) }, scene.frame, dt);
   }
@@ -3511,15 +3545,20 @@ function feelFrame(sc: JumpScene, st: Readonly<AttemptState>, x: number, y: numb
   else trail.clear();
   sc.setTrail(trail.points);
   slideClock += dt;
-  if (slideSide !== 0 && alive && levels.continuous && slideClock >= SLIDE_EVERY) {
+  const flipped = flipOf(st);
+  // Lot JM2 : contre un mur accrocheur, un frottement plus lent et plus doux ; la tête en bas, le point de contact est au haut de la boîte et les étincelles montent.
+  if (slideSide !== 0 && alive && levels.continuous && slideClock >= (gripOn ? GRIP_EVERY : SLIDE_EVERY)) {
     slideClock = 0;
-    slideSpark(particles, colors, x + PLAYER_WIDTH / T / 2 + (slideSide * PLAYER_WIDTH) / T / 2, -(y + (PLAYER_HEIGHT / T) * 0.85), slideSide);
+    const cx = x + PLAYER_WIDTH / T / 2 + (slideSide * PLAYER_WIDTH) / T / 2;
+    const cy = -(y + (PLAYER_HEIGHT / T) * (flipped ? 0.15 : 0.85));
+    if (gripOn) gripSpark(particles, colors, cx, cy, flipped);
+    else slideSpark(particles, colors, cx, cy, slideSide);
   }
   // Lot 11 : sur un tapis roulant, des étincelles de rouage (lues de l'état : la tuile sous les pieds ; rien n'est écrit dans la simulation).
   beltClock += dt;
   if (belts.length > 0 && alive && levels.continuous && beltClock >= BELT_EVERY) {
     beltClock = 0;
-    const under = st.player.ground === 1 ? groundTile(level, st.player.x, st.player.y) : 0;
+    const under = st.player.ground === 1 && !flipped ? groundTile(level, st.player.x, st.player.y) : 0; // lot JM2 : pas de tapis lu à l envers
     const side = under === TILE_BELT_LEFT ? -1 : under === TILE_BELT_RIGHT ? 1 : 0;
     if (side !== 0) beltSpark(particles, colors, x + PLAYER_WIDTH / T / 2, -(y + PLAYER_HEIGHT / T), side);
   }
@@ -3580,8 +3619,10 @@ function drawCarnage(sc: NonNullable<typeof scene>, c: CarnageRun, alpha: number
   const h = c.run.hero;
   const hero = poseBetween(h.prev.player, h.state.player, alpha);
   const heroAlive = h.state.status !== ATTEMPT_DEAD;
-  heroLook = animateLook(heroLook, dt, motionOf(h.state.player, DEFAULT_JUMP_PARAMS.runSpeed, DEFAULT_JUMP_PARAMS.fallSpeed), levels.body);
-  sc.setPlayer({ ...hero, look: heroLook, visible: heroAlive, blink: blink.update(dt), squashAmount: levels.squash });
+  heroLook = animateLook(heroLook, dt, motionOf(lookPlayers(level, h.prev, h.state).cur, DEFAULT_JUMP_PARAMS.runSpeed, DEFAULT_JUMP_PARAMS.fallSpeed), levels.body);
+  flipValue = stepFlip(flipValue, flipOf(h.state) ? 1 : 0, dt, !heroAlive ? false : levels.animate);
+  document.body.classList.toggle("envers", flipValue > 0.5);
+  sc.setPlayer({ ...hero, look: heroLook, visible: heroAlive, blink: blink.update(dt), squashAmount: levels.squash, flip: flipValue });
   sc.setWorld(h.prev, h.state, alpha, clock);
   feelFrame(sc, h.state, hero.x, hero.y, heroAlive, dt, DEFAULT_JUMP_PARAMS.runSpeed);
   const lives = c.run.lives;
@@ -3600,7 +3641,7 @@ function drawCarnage(sc: NonNullable<typeof scene>, c: CarnageRun, alpha: number
     carnageBurst.mesh.sync();
   }
   if (h.state.status !== ATTEMPT_DEAD) {
-    const f = follow(h.state.player);
+    const f = follow(h.state.player, flipOf(h.state));
     camera = followCamera(camera, { ...f, cx: hero.x + PLAYER_WIDTH / T / 2, cy: -(hero.y + PLAYER_HEIGHT / T / 2) }, sc.frame, dt);
   }
   sc.setView(camera.x, camera.y);
@@ -3618,7 +3659,7 @@ if (!scene) {
 } else {
   const s = scene;
   s.resize(touchOn);
-  camera = snapCamera(followDepart(session.state.player), s.frame);
+  camera = snapCamera(followDepart(session.state.player, flipOf(session.state)), s.frame);
   const onResize = () => {
     s.resize(touchOn);
     draw(manual ? 1 : stepper.alpha, 0);

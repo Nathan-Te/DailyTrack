@@ -296,6 +296,28 @@ export interface AttemptState {
    * s'arrête de compter à `fallLastCounter`, un ascenseur revient à 0 après `liftLastCounter`. **Remis à 0 à la reprise** (comme les blocs friables).
    */
   mobiles?: readonly number[];
+  /**
+   * Lot JM2, **seulement dans un niveau qui a des portiques de gravité** (absent sinon : les empreintes des autres niveaux ne changent pas) : le sens de la gravité, `GRAVITY_NORMAL` (0) ou `GRAVITY_INVERTED` (1 : le personnage
+   * « tombe » vers le haut). Part à 0, change quand le centre du personnage entre dans un portique (`U` : 1, `D` : 0) ; **revient à 0 à la mort et à la reprise** (les points de passage sont sur des paliers à l'endroit).
+   */
+  gravity?: number;
+}
+
+/** Lot JM2 : les deux sens de la gravité (`AttemptState.gravity`). */
+export const GRAVITY_NORMAL = 0;
+export const GRAVITY_INVERTED = 1;
+
+/** Lot JM2 : l'épaisseur de la dalle d'une plateforme mobile (≈ 0,42 tuile, comme son dessin) : le personnage à l'envers s'accroche à son **dessous**, à cette distance sous son dessus. */
+export const PLATFORM_THICKNESS = 1720;
+
+/** Lot JM2 : le personnage vu dans le **repère miroir** (haut et bas échangés : la boîte et la vitesse verticale se reflètent), une involution — `mirrorPlayer(mirrorPlayer(p))` rend `p`. */
+export function mirrorPlayer(level: Pick<Level, "height">, p: Readonly<PlayerState>): PlayerState {
+  return { ...p, y: level.height * UNITS_PER_TILE - p.y - PLAYER_HEIGHT, vy: -p.vy + 0 };
+}
+
+/** Lot JM2 : une boîte vue dans le repère miroir. */
+export function mirrorBox(level: Pick<Level, "height">, b: Readonly<Box>): Box {
+  return { x: b.x, y: level.height * UNITS_PER_TILE - b.y - b.h, w: b.w, h: b.h };
 }
 
 /** État au départ (et après chaque mort, et après « recommencer ») : rien n'a bougé. */
@@ -325,6 +347,7 @@ export function initialAttempt(level: Level): AttemptState {
     ...(level.sand ? { sink: 0 } : {}),
     ...(level.stars.length > 0 ? { stars: 0 } : {}),
     ...(hasEventPlatforms(level) ? { mobiles: level.platforms.map(() => 0) } : {}),
+    ...(level.gates.length > 0 ? { gravity: GRAVITY_NORMAL } : {}),
   };
 }
 
@@ -1063,26 +1086,44 @@ export function stepAttempt(state: Readonly<AttemptState>, input: number, level:
 
   // ——— Personnage ———
   const flags: JumpFlags | null = level.alts.length > 0 ? { jumped: 0, wall: 0 } : null;
-  let player = stepPlayerJump(from, input, gridOf(level, tiles), params, flags, level.winds.length > 0 || level.whirls.length > 0 ? windPush(level, state) : null, platformVx, params.jumpMinHold ?? level.minHold, params.jumpMicroMax ?? level.microMax);
+  // Lot JM2 : gravité inversée — tout le personnage est joué dans le repère miroir (mêmes réglages, même code : il « tombe » vers le plafond, y court, y saute vers le sol) puis rendu à l'endroit. Un courant
+  // d'air montant ne souffle pas à l'envers (il n'a pas de sens miroir) ; un vent latéral souffle de la même façon.
+  const inv = state.gravity === GRAVITY_INVERTED;
+  let wind = level.winds.length > 0 || level.whirls.length > 0 ? windPush(level, state) : null;
+  if (inv && wind !== null && wind.dir === WIND_UP) wind = null;
+  let player: PlayerState;
+  if (inv) {
+    const g = gridOf(level, tiles);
+    const mirrored: Grid = { width: g.width, height: g.height, tiles: g.tiles, flip: 1 };
+    player = mirrorPlayer(level, stepPlayerJump(mirrorPlayer(level, from), input, mirrored, params, flags, wind, platformVx, params.jumpMinHold ?? level.minHold, params.jumpMicroMax ?? level.microMax));
+  } else player = stepPlayerJump(from, input, gridOf(level, tiles), params, flags, wind, platformVx, params.jumpMinHold ?? level.minHold, params.jumpMicroMax ?? level.microMax);
   // Se poser sur une plateforme : la plus haute dont le personnage était au-dessus (son pied au plus au niveau de son dessus au pas précédent) et que
   // son pied atteint ou dépasse maintenant, en recouvrement horizontal ; sans y entrer dans un plein (alors on la traverse).
   let landedOn = -1;
   if (hasPlatforms) {
     const wasBottom = state.player.y + PLAYER_HEIGHT;
     const nowBottom = player.y + PLAYER_HEIGHT;
+    const wasTop = state.player.y;
+    const nowTop = player.y;
     let top = 0;
     for (let i = 0; i < level.platforms.length; i++) {
       const at = platAfter![i]!;
       const reach = level.platforms[i]!.width * UNITS_PER_TILE;
       if (mobAfter && !platformSolid(level.platforms[i]!, mobAfter[i]!)) continue;
       if (player.x >= at.x + reach || at.x >= player.x + PLAYER_WIDTH) continue;
-      if (wasBottom > platBefore![i]!.y || nowBottom < at.y) continue;
-      if (landedOn >= 0 && at.y >= top) continue;
+      if (inv) {
+        // Lot JM2 : à l'envers, on s'accroche au **dessous** de la dalle, en la rejoignant par en dessous (le miroir exact de l'atterrissage).
+        if (wasTop < platBefore![i]!.y + PLATFORM_THICKNESS || nowTop > at.y + PLATFORM_THICKNESS) continue;
+        if (landedOn >= 0 && at.y <= top) continue;
+      } else {
+        if (wasBottom > platBefore![i]!.y || nowBottom < at.y) continue;
+        if (landedOn >= 0 && at.y >= top) continue;
+      }
       landedOn = i;
       top = at.y;
     }
     if (landedOn >= 0) {
-      const y = top - PLAYER_HEIGHT;
+      const y = inv ? top + PLATFORM_THICKNESS : top - PLAYER_HEIGHT;
       if (boxHits(gridOf(level, tiles), player.x, y, PLAYER_WIDTH, PLAYER_HEIGHT)) landedOn = -1;
       else {
         const { carry: _belt, ...rest } = player;
@@ -1091,13 +1132,15 @@ export function stepAttempt(state: Readonly<AttemptState>, input: number, level:
     }
   }
   const landed = player.ground === 1;
+  // Lot JM2 : ressorts, blocs friables et sables mouvants ne jouent que posé sur le sol, gravité normale (à l'envers, ce ne sont que des blocs).
+  const landedFloor = landed && !inv;
   const c0 = tileOf(player.x);
   const c1 = tileOf(player.x + PLAYER_WIDTH - 1);
 
   // ——— Ressort : posé dessus (par le haut), lancé vers le haut ; ce saut ne se coupe pas (`jumping` reste à 0) ———
   let springCell = state.springCell;
   let springTime = state.springTime;
-  if (landed && params.springSpeed > 0) {
+  if (landedFloor && params.springSpeed > 0) {
     const below = tileOf(player.y + PLAYER_HEIGHT);
     const mid = tileOf(player.x + idiv(PLAYER_WIDTH, 2));
     let hit = -1;
@@ -1134,10 +1177,13 @@ export function stepAttempt(state: Readonly<AttemptState>, input: number, level:
       // Lot JC2 : le dard dressé d'un scorpion ne s'écrase pas (il tue).
       const p = level.patrollers[i]!;
       if (p.scorpion && scorpionStinging(p, sectionClock(level, state.sections, state.time + 1, p.section))) continue;
-      if (!enemyStomped(state.player, player, enemyAt(level, state.sections, state.time, i), enemyAt(level, state.sections, state.time + 1, i))) continue;
+      const eb = enemyAt(level, state.sections, state.time, i);
+      const ea = enemyAt(level, state.sections, state.time + 1, i);
+      // Lot JM2 : à l'envers, on écrase dans le repère miroir (en « tombant » vers le haut sur la tête, côté plafond, du patrouilleur).
+      if (!(inv ? enemyStomped(mirrorPlayer(level, state.player), mirrorPlayer(level, player), mirrorBox(level, eb), mirrorBox(level, ea)) : enemyStomped(state.player, player, eb, ea))) continue;
       if (enemies === state.enemies) enemies = [...enemies];
       (enemies as number[])[i] = ENEMY_STOMPED;
-      player = enemyBounce(player, jump === 1);
+      player = inv ? mirrorPlayer(level, enemyBounce(mirrorPlayer(level, player), jump === 1)) : enemyBounce(player, jump === 1);
       if (events && events.stomp < 0) {
         events.stomp = i;
         events.stompBoost = jump;
@@ -1156,15 +1202,30 @@ export function stepAttempt(state: Readonly<AttemptState>, input: number, level:
       if (crumbles === state.crumbles) crumbles = [...crumbles];
       (crumbles as number[])[i] = params.crumbleDelay > 1 ? params.crumbleDelay : 1;
     };
-    if (landed) {
+    if (landedFloor) {
       const below = tileOf(player.y + PLAYER_HEIGHT);
       for (let c = c0; c <= c1; c++) touch(c, below);
-    } else {
+    } else if (!landed) {
       const dir = (input & INPUT_RIGHT ? 1 : 0) - (input & INPUT_LEFT ? 1 : 0);
       const r0 = tileOf(player.y);
       const r1 = tileOf(player.y + PLAYER_HEIGHT - 1);
       if (dir > 0 && (player.x + PLAYER_WIDTH) % T === 0) for (let r = r0; r <= r1; r++) touch(tileOf(player.x + PLAYER_WIDTH), r);
       if (dir < 0 && player.x % T === 0) for (let r = r0; r <= r1; r++) touch(tileOf(player.x) - 1, r);
+    }
+  }
+
+  // ——— Lot JM2 : portiques de gravité — le centre du personnage dans un `U` inverse la gravité, dans un `D` la rétablit (au pas suivant) ; à la bascule, plus de sol sous les pieds (il « tombe » dans l'autre sens) ———
+  let gravity = state.gravity;
+  let flipped = false;
+  if (gravity !== undefined && level.gateIndex.length > 0) {
+    const gc = tileOf(player.x + idiv(PLAYER_WIDTH, 2));
+    const gr = tileOf(player.y + idiv(PLAYER_HEIGHT, 2));
+    const gate = gc >= 0 && gc < level.width && gr >= 0 && gr < level.height ? level.gateIndex[gr * level.width + gc]! : 0;
+    const want = gate === 1 ? GRAVITY_INVERTED : gate === 2 ? GRAVITY_NORMAL : gravity;
+    if (want !== gravity) {
+      gravity = want;
+      flipped = true;
+      player = { ...player, ground: 0, air: COUNTER_CAP, jumping: 0 };
     }
   }
 
@@ -1208,6 +1269,7 @@ export function stepAttempt(state: Readonly<AttemptState>, input: number, level:
   };
   if (state.alt !== undefined) next.alt = state.alt;
   if (state.ride !== undefined) next.ride = state.ride;
+  if (gravity !== undefined) next.gravity = gravity;
   if (state.stalactites !== undefined) next.stalactites = state.stalactites;
   if (state.bridges !== undefined) next.bridges = state.bridges;
   if (enemies !== undefined) next.enemies = enemies;
@@ -1226,7 +1288,7 @@ export function stepAttempt(state: Readonly<AttemptState>, input: number, level:
   }
   // Lot JC2 : sables mouvants — posé sur le sable et presque immobile, on s'enfonce ; en courant on remonte ; en l'air (ou sur un autre sol) on est dégagé.
   if (state.sink !== undefined) {
-    const onSand = player.ground === 1 && groundTile(gridOf(level, tiles), player.x, player.y) === TILE_QUICKSAND;
+    const onSand = player.ground === 1 && !inv && groundTile(gridOf(level, tiles), player.x, player.y) === TILE_QUICKSAND;
     const still = player.vx < SINK_STILL_SPEED && player.vx > -SINK_STILL_SPEED;
     next.sink = !onSand ? 0 : still ? state.sink + 1 : state.sink > SINK_RECOVER ? state.sink - SINK_RECOVER : 0;
   }
@@ -1239,7 +1301,7 @@ export function stepAttempt(state: Readonly<AttemptState>, input: number, level:
     next.tiles = settleBridges(level, tiles, next.bridges, player);
   }
   // Lot 20 : la plateforme qui porte le personnage (gardée pendant le coyote après avoir quitté son bord).
-  if (hasPlatforms) next.ride = landedOn >= 0 ? landedOn : player.ground !== 1 && ride >= 0 && player.air <= params.coyote ? ride : -1;
+  if (hasPlatforms) next.ride = flipped ? -1 : landedOn >= 0 ? landedOn : player.ground !== 1 && ride >= 0 && player.air <= params.coyote ? ride : -1;
   // Lot JM1 : les compteurs avancent ; se poser sur une plateforme qui tombe ou sur un ascenseur au repos la déclenche (compteur à 1 : elle n'a pas encore bougé).
   if (mobAfter) {
     next.mobiles = mobAfter;

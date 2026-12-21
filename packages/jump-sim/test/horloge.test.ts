@@ -32,6 +32,9 @@ import {
   CANNON_VERSION,
   DESERT_GENERATOR,
   DESERT_VERSION,
+  GRAVITY_GENERATOR,
+  TILE_GRIP,
+  GRAVITY_VERSION,
   MOBILE_GENERATOR,
   MOBILE_VERSION,
   JUMP_SIM_VERSION,
@@ -127,7 +130,7 @@ describe("lot 15 — lecture d'un niveau v4 (bloc annexe)", () => {
 
   it("une phase n'existe qu'en version 4 ; une version inconnue est refusée", () => {
     expect(() => parseLevel(V4_ASCII.replace("version 4\n", ""))).toThrow(LevelError);
-    expect(() => parseLevel(V4_ASCII.replace("version 4", "version 19"))).toThrow(/version/);
+    expect(() => parseLevel(V4_ASCII.replace("version 4", "version 20"))).toThrow(/version/);
     expect(() => parseLevel(V4_ASCII.replace("version 4", "version 2"))).toThrow(/version/);
     expect(() => parseLevel(V4_ASCII.replace("version 4", "version 4\nversion 4"))).toThrow(/déjà/);
   });
@@ -220,6 +223,7 @@ const GENERATORS = [
   { version: CANNON_VERSION, generator: CANNON_GENERATOR },
   { version: DESERT_VERSION, generator: DESERT_GENERATOR },
   { version: MOBILE_VERSION, generator: MOBILE_GENERATOR },
+  { version: GRAVITY_VERSION, generator: GRAVITY_GENERATOR },
 ] as const;
 
 /** Les jours régénérés du générateur en vigueur (g24, version 13). */
@@ -369,6 +373,7 @@ const GOLDEN_FILES = {
   [CANNON_VERSION]: join(import.meta.dirname, "fixtures/replay-golden-v15.json"),
   [DESERT_VERSION]: join(import.meta.dirname, "fixtures/replay-golden-v16.json"),
   [MOBILE_VERSION]: join(import.meta.dirname, "fixtures/replay-golden-v18.json"),
+  [GRAVITY_VERSION]: join(import.meta.dirname, "fixtures/replay-golden-v19.json"),
 } as const;
 // Lot 18 (g13) : le 25/10 n'a plus de mort avant le premier point de passage parmi les 24 essais fictifs (la couverture « reprise au départ » du test
 // manquerait) ; le 31/10, une nuit aussi, en a 28. La couverture exigée ci-dessous ne change pas. Lot 19 (g14) : le 31/10 n'en a plus aucune ; le 09/11,
@@ -384,7 +389,7 @@ const GOLDEN_FILES = {
 // Lot 26 : la journée de référence v10 est le 17/12 (une nuit à deux morceaux à ponts et clignotants : `pont-clignotant-escalier` et `pont-clignotant-relais`).
 // Lot 25 : la journée de référence v9 est le 14/11 (un néon à trois morceaux à lasers : `laser-alterne-portes` et ses portails sur des blocs alternés, `laser-barre-sol` et `laser-balayage`, deux barres coulissantes).
 // Lot 23 : la journée de référence v7 est le 28/11 (une forêt à champignons de sol et de mur, un courant d'air et un puits en zigzag : 19 reprises au départ et 10 sur un point parmi les 24 essais fictifs). La v6 (g16, 03/12) est intacte.
-const GOLDEN_DAYS = { [SINGLE_CLOCK_VERSION]: parseDay("2026-11-09")!, [PLATFORM_VERSION]: parseDay("2026-11-08")!, [PRESS_VERSION]: parseDay("2026-12-03")!, [MUSHROOM_VERSION]: parseDay("2026-11-28")!, [STALACTITE_VERSION]: parseDay("2026-12-08")!, [LASER_VERSION]: parseDay("2026-11-14")!, [BRIDGE_VERSION]: parseDay("2026-12-17")!, [RESTART_VERSION]: parseDay("2026-12-19")!, [ALT_KEPT_VERSION]: parseDay("2026-12-19")!, [MIN_HOLD_VERSION]: parseDay("2026-12-06")!, [CHECKPOINT_ZONE_VERSION]: parseDay("2026-12-13")!, [CANNON_VERSION]: parseDay("2026-12-19")!, [DESERT_VERSION]: parseDay("2026-12-30")!, [MOBILE_VERSION]: parseDay("2027-02-11")! } as const; // lot JC2 : un néon à canons (les reprises « en B » demandent des blocs alternés ; le Désert a sa référence à part, plus bas)
+const GOLDEN_DAYS = { [SINGLE_CLOCK_VERSION]: parseDay("2026-11-09")!, [PLATFORM_VERSION]: parseDay("2026-11-08")!, [PRESS_VERSION]: parseDay("2026-12-03")!, [MUSHROOM_VERSION]: parseDay("2026-11-28")!, [STALACTITE_VERSION]: parseDay("2026-12-08")!, [LASER_VERSION]: parseDay("2026-11-14")!, [BRIDGE_VERSION]: parseDay("2026-12-17")!, [RESTART_VERSION]: parseDay("2026-12-19")!, [ALT_KEPT_VERSION]: parseDay("2026-12-19")!, [MIN_HOLD_VERSION]: parseDay("2026-12-06")!, [CHECKPOINT_ZONE_VERSION]: parseDay("2026-12-13")!, [CANNON_VERSION]: parseDay("2026-12-19")!, [DESERT_VERSION]: parseDay("2026-12-30")!, [MOBILE_VERSION]: parseDay("2027-02-11")!, [GRAVITY_VERSION]: parseDay("2027-01-28")! } as const; // lot JC2 : un néon à canons (les reprises « en B » demandent des blocs alternés ; le Désert a sa référence à part, plus bas)
 /** Lot JC2 : la référence d'un jour de Désert (tourbillon, statue à dards, scorpion, canon), pour figer les nouvelles mécaniques au bit près. */
 const FILE_DESERT = join(import.meta.dirname, "fixtures/replay-golden-desert-v16.json");
 const DESERT_DAY = parseDay("2026-12-22")!;
@@ -392,6 +397,10 @@ const DESERT_DAY = parseDay("2026-12-22")!;
 /** Lot JM1 : la référence d'un jour à deux plateformes en cercle (`manege-double`) et à un radeau (`manege-radeau`) ; le jour de référence v18 (11/02/2027, un néon) exerce, lui, un cercle, une chute et un ascenseur. */
 const FILE_MOBILE = join(import.meta.dirname, "fixtures/replay-golden-mobile-v18.json");
 const MOBILE_DAY = parseDay("2027-02-17")!;
+
+/** Lot JM2 : la référence d'un jour à portiques de gravité (le jour de référence v19 exerce, lui, un mur accrocheur et une inversion). */
+const FILE_GRAVITY = join(import.meta.dirname, "fixtures/replay-golden-gravite-v19.json");
+const GRAVITY_DAY = parseDay("2027-01-26")!;
 
 interface GoldenV4 {
   jumpSimVersion: number;
@@ -402,7 +411,7 @@ interface GoldenV4 {
   replays: { name: string; code: string; hash: string; finished: boolean; ticks: number; time: number; deaths: number }[];
 }
 
-function goldenReplays(version: 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 18, day: number = GOLDEN_DAYS[version]): GoldenV4["replays"] {
+function goldenReplays(version: 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 18 | 19, day: number = GOLDEN_DAYS[version]): GoldenV4["replays"] {
   const L = dl(day, null, version);
   const codes: { name: string; code: string }[] = [{ name: "preuve de l'auteur", code: L.code }];
   const essais = demoAttempts(L.level, L.replay, 15, { attempts: 24, maxLives: 8 });
@@ -442,16 +451,16 @@ function withVoluntaryResume(level: Level, inputs: readonly number[]): number[] 
 }
 
 if (process.env.UPDATE_GOLDEN) {
-  // Lot JM1 : seule la référence v18 (g29) s'écrit ; les v16 et du Désert (g28) sont intactes et ne se régénèrent jamais.
-  const L = dl(GOLDEN_DAYS[MOBILE_VERSION], null, MOBILE_VERSION);
-  const golden: GoldenV4 = { jumpSimVersion: MOBILE_VERSION, jumpGeneratorVersion: JUMP_GENERATOR_VERSION, level: L.hash, ascii: L.ascii, replays: goldenReplays(MOBILE_VERSION) };
-  writeFileSync(GOLDEN_FILES[MOBILE_VERSION], JSON.stringify(golden, null, 2) + "\n");
-  const M = dl(MOBILE_DAY, null, MOBILE_VERSION);
-  const mobile: GoldenV4 = { jumpSimVersion: MOBILE_VERSION, jumpGeneratorVersion: JUMP_GENERATOR_VERSION, level: M.hash, ascii: M.ascii, replays: goldenReplays(MOBILE_VERSION, MOBILE_DAY) };
-  writeFileSync(FILE_MOBILE, JSON.stringify(mobile, null, 2) + "\n");
+  // Lot JM2 : seule la référence v19 (g30) s'écrit ; les v18 (g29), v16 et du Désert (g28) sont intactes et ne se régénèrent jamais.
+  const L = dl(GOLDEN_DAYS[GRAVITY_VERSION], null, GRAVITY_VERSION);
+  const golden: GoldenV4 = { jumpSimVersion: GRAVITY_VERSION, jumpGeneratorVersion: JUMP_GENERATOR_VERSION, level: L.hash, ascii: L.ascii, replays: goldenReplays(GRAVITY_VERSION) };
+  writeFileSync(GOLDEN_FILES[GRAVITY_VERSION], JSON.stringify(golden, null, 2) + "\n");
+  const G = dl(GRAVITY_DAY, null, GRAVITY_VERSION);
+  const gravity: GoldenV4 = { jumpSimVersion: GRAVITY_VERSION, jumpGeneratorVersion: JUMP_GENERATOR_VERSION, level: G.hash, ascii: G.ascii, replays: goldenReplays(GRAVITY_VERSION, GRAVITY_DAY) };
+  writeFileSync(FILE_GRAVITY, JSON.stringify(gravity, null, 2) + "\n");
 }
 
-for (const [version, generator] of [[SINGLE_CLOCK_VERSION, SINGLE_CLOCK_GENERATOR], [PLATFORM_VERSION, PLATFORM_GENERATOR], [PRESS_VERSION, PRESS_GENERATOR], [MUSHROOM_VERSION, MUSHROOM_GENERATOR], [STALACTITE_VERSION, STALACTITE_GENERATOR], [LASER_VERSION, LASER_GENERATOR], [BRIDGE_VERSION, BRIDGE_GENERATOR], [RESTART_VERSION, RESTART_GENERATOR], [ALT_KEPT_VERSION, THEME_BAG_GENERATOR], [MIN_HOLD_VERSION, LAME_GENERATOR], [CHECKPOINT_ZONE_VERSION, CHECKPOINT_ZONE_GENERATOR], [CANNON_VERSION, CANNON_GENERATOR], [DESERT_VERSION, DESERT_GENERATOR], [MOBILE_VERSION, MOBILE_GENERATOR]] as const) {
+for (const [version, generator] of [[SINGLE_CLOCK_VERSION, SINGLE_CLOCK_GENERATOR], [PLATFORM_VERSION, PLATFORM_GENERATOR], [PRESS_VERSION, PRESS_GENERATOR], [MUSHROOM_VERSION, MUSHROOM_GENERATOR], [STALACTITE_VERSION, STALACTITE_GENERATOR], [LASER_VERSION, LASER_GENERATOR], [BRIDGE_VERSION, BRIDGE_GENERATOR], [RESTART_VERSION, RESTART_GENERATOR], [ALT_KEPT_VERSION, THEME_BAG_GENERATOR], [MIN_HOLD_VERSION, LAME_GENERATOR], [CHECKPOINT_ZONE_VERSION, CHECKPOINT_ZONE_GENERATOR], [CANNON_VERSION, CANNON_GENERATOR], [DESERT_VERSION, DESERT_GENERATOR], [MOBILE_VERSION, MOBILE_GENERATOR], [GRAVITY_VERSION, GRAVITY_GENERATOR]] as const) {
   describe(`lot 15/20/22/23/24/25/26/27 — déterminisme v${version} (fixtures/replay-golden-v${version}.json)`, () => {
     const golden = JSON.parse(readFileSync(GOLDEN_FILES[version], "utf8")) as GoldenV4;
     const day = GOLDEN_DAYS[version];
@@ -520,5 +529,27 @@ describe("lot JM1 — déterminisme d'un jour à plateformes en cercle (fixtures
     expect(M.theme).toBe("neon");
     for (const kind of ["chute", "ascenseur"] as const) expect(L.level.platforms.some((p) => p.kind === kind), `11/02 : ${kind}`).toBe(true);
     for (const kind of ["cercle", "ascenseur"] as const) expect(M.level.platforms.some((p) => p.kind === kind), `17/02 : ${kind}`).toBe(true);
+  });
+});
+
+describe("lot JM2 — déterminisme d'un jour à portiques de gravité et à murs accrocheurs (fixtures/replay-golden-gravite-v19.json)", () => {
+  it(`le niveau du ${formatDay(GRAVITY_DAY)} et ses rediffusions rejouent les mêmes états`, () => {
+    const golden = JSON.parse(readFileSync(FILE_GRAVITY, "utf8")) as GoldenV4;
+    const L = dl(GRAVITY_DAY, null, GRAVITY_VERSION);
+    expect(L.level.simVersion).toBe(GRAVITY_VERSION);
+    expect(L.hash).toBe(golden.level);
+    expect(L.ascii).toBe(golden.ascii);
+    expect(goldenReplays(GRAVITY_VERSION, GRAVITY_DAY)).toEqual(golden.replays);
+    // La journée exerce bien la nouveauté : des portiques.
+    expect(L.level.gates.length).toBeGreaterThanOrEqual(2);
+    expect(golden.replays.some((r) => r.deaths >= 2)).toBe(true);
+  }, 60_000);
+
+  it("les jours de référence v19 exercent ensemble un portique de gravité et un mur accrocheur", () => {
+    const L = dl(GOLDEN_DAYS[GRAVITY_VERSION], null, GRAVITY_VERSION);
+    const G = dl(GRAVITY_DAY, null, GRAVITY_VERSION);
+    const grips = (lv: DailyLevel) => lv.level.tiles.includes(TILE_GRIP);
+    expect(L.level.gates.length > 0 || G.level.gates.length > 0).toBe(true);
+    expect(grips(L) || grips(G)).toBe(true);
   });
 });

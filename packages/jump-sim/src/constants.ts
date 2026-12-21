@@ -5,7 +5,7 @@ export const TICK_RATE = 120;
  * Version de la simulation du saut. À incrémenter dès que la physique, un élément de niveau ou un niveau d'essai change le résultat d'un essai
  * (même règle que `SIM_VERSION` de DailyTrack) : les rediffusions d'une autre version ne sont plus rejouables.
  */
-export const JUMP_SIM_VERSION = 18;
+export const JUMP_SIM_VERSION = 19;
 
 /**
  * Lot 15 : **la version de la simulation est inscrite dans chaque niveau** (`Level.simVersion`, ligne `version 4` du bloc annexe ; absente : 3).
@@ -133,8 +133,17 @@ export const STAR_VERSION = 17;
  * (`MODULE_SIM_VERSION`). Le numéro 17 est celui des niveaux de la campagne (étoiles, `STAR_VERSION`) : un niveau v18 peut porter des étoiles comme un v17.
  */
 export const MOBILE_VERSION = 18;
-/** Lot JCG9 : la plus haute version de la simulation que ce code joue (niveaux du jour en v18, campagne en v17) ; `JUMP_SIM_VERSION` est celle des niveaux du jour. */
-export const JUMP_SIM_VERSION_MAX = MOBILE_VERSION;
+/**
+ * Lot JM2 : **version 19 = version 18 + l'inversion de gravité et le mur accrocheur.** Des **portiques** (`U` : la gravité s'inverse, `D` : elle revient) fixent le sens de la gravité quand le centre du personnage les
+ * traverse (`AttemptState.gravity`, 0 normale, 1 inversée) : inversée, le personnage « tombe » vers le plafond, y court la tête en bas, y saute vers le sol ; toute la physique du personnage est jouée dans le repère
+ * miroir (même code, mêmes réglages). Le **mur accrocheur** (`W`) est un bloc plein dont les flancs retiennent : le personnage y glisse bien plus lentement (`GRIP_SLIDE_SPEED`). Le saut mural lui-même, lui, existe depuis le lot 1
+ * sur tous les murs et n'est pas changé. Un niveau sans portique ni mur accrocheur se joue **exactement** comme en v18 : les golden d'avant n'ont pas bougé. Les niveaux du jour depuis le générateur g30 sont en v19.
+ */
+export const GRAVITY_VERSION = 19;
+/** Lot JCG9 : la plus haute version de la simulation que ce code joue (niveaux du jour en v19, campagne en v17) ; `JUMP_SIM_VERSION` est celle des niveaux du jour. */
+export const JUMP_SIM_VERSION_MAX = GRAVITY_VERSION;
+/** Lot JM2 : vitesse de glisse (unités/pas, ≈ 1,9 tuile/s) le long d'un mur accrocheur ; un mur ordinaire garde `slideSpeed` (5 tuiles/s). */
+export const GRIP_SLIDE_SPEED = 64;
 /** Lot JCG9 : nombre d'étoiles d'un niveau de la campagne. */
 export const STARS_PER_LEVEL = 3;
 /** Lot 32 : largeur de la zone d'un point de passage (colonnes, à partir de la colonne du fanion) : le palier standard, `PALIER_LENGTH`. */
@@ -186,9 +195,10 @@ export const JUMP_MICRO_MAX = 4;
  * `PALIER_HEADROOM_ROWS` rangées, une zone ne s'atteint que par la portion qui la précède ou par sa voie lente ; un niveau g25 se rejoue tel quel en v13) ;
  * 27 depuis le lot JC1 (niveaux en sim v15 : canons, boulets et patrouilleurs écrasables ; morceaux qui les utilisent, jours « à canons ou ennemis », règles du générateur ; un niveau g26 se rejoue tel quel en v14) ;
  * 28 depuis le lot JC2 (niveaux en sim v16 : le Désert, 6ᵉ thème du sac ; ses morceaux à sables mouvants, tourbillons, statues à dards et scorpions ; un niveau g27 se rejoue tel quel en v15) ;
- * 29 depuis le lot JM1 (niveaux en sim v18 : plateformes en cercle, qui tombent, ascenseurs ; leurs morceaux, les jours « à plateformes mobiles », les règles du générateur ; un niveau g28 se rejoue tel quel en v16).
+ * 29 depuis le lot JM1 (niveaux en sim v18 : plateformes en cercle, qui tombent, ascenseurs ; leurs morceaux, les jours « à plateformes mobiles », les règles du générateur ; un niveau g28 se rejoue tel quel en v16) ;
+ * 30 depuis le lot JM2 (niveaux en sim v19 : inversion de gravité, mur accrocheur ; leurs morceaux, les jours « à gravité », les règles du générateur ; un niveau g29 se rejoue tel quel en v18).
  */
-export const JUMP_GENERATOR_VERSION = 29;
+export const JUMP_GENERATOR_VERSION = 30;
 
 /** Unités entières par tuile : 16 px × 256 sous-pixels. Tout l'état de la simulation (positions, vitesses par tick) est en unités. */
 export const UNITS_PER_TILE = 4096;

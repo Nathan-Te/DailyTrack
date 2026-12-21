@@ -18,6 +18,8 @@ export interface Follow {
   /** Vitesse horizontale, en tuiles/s. */
   vx: number;
   ground: boolean;
+  /** Lot JM2 : la gravité est inversée (le personnage court au plafond) : au « sol », l'image se recentre un peu **au-dessous** de lui (c'est vers le bas qu'il va sauter). Absent : la gravité normale. */
+  flip?: boolean;
   /** Lot JCG10 : ce que vise l'image pour montrer la prochaine surface (`vueAnticipee`), `null`/absent : le suivi habituel. */
   cible?: { y: number; demi: number; x?: number } | null;
 }
@@ -75,7 +77,7 @@ function clampView(view: CameraView, frame: Frame): CameraView {
 
 /** Caméra posée d'un coup sur le personnage (départ, « recommencer »). */
 export function snapCamera(p: Follow, frame: Frame): CameraView {
-  return clampView({ x: p.cx, y: p.cible ? p.cible.y : p.cy + CAMERA.groundLift, ahead: 0, zoom: p.cible ? p.cible.demi / frame.halfH : 1 }, frame);
+  return clampView({ x: p.cx, y: p.cible ? p.cible.y : p.cy + (p.flip ? -CAMERA.groundLift : CAMERA.groundLift), ahead: 0, zoom: p.cible ? p.cible.demi / frame.halfH : 1 }, frame);
 }
 
 const ease = (rate: number, dt: number) => 1 - Math.exp(-rate * dt);
@@ -92,7 +94,7 @@ export function followCamera(view: CameraView, p: Follow, frame: Frame, dt: numb
   if (p.cible && Math.abs(p.cy - view.y) < frame.halfH * view.zoom - 1) (targetY = p.cible.y), (rate = CAMERA.anticipeRate);
   else if (p.cy > view.y + CAMERA.deadZone) targetY = p.cy - CAMERA.deadZone;
   else if (p.cy < view.y - CAMERA.deadZone) targetY = p.cy + CAMERA.deadZone;
-  else if (p.ground) rate = CAMERA.settleRate, targetY = p.cy + CAMERA.groundLift;
+  else if (p.ground) rate = CAMERA.settleRate, targetY = p.cy + (p.flip ? -CAMERA.groundLift : CAMERA.groundLift);
   const y = view.y + (targetY - view.y) * ease(rate, dt);
   return clampView({ x, y, ahead, zoom }, frame);
 }

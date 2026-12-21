@@ -230,3 +230,4 @@ Chaque ligne : où la règle était, son titre, sa nouvelle place. Le texte est 
 | `CLAUDE.md` | « Commandes » : Relecture du site (lot QA1), lot O1 | `docs/regles/racine/relecture-du-site.md` |
 | `CLAUDE.md` | « Commandes » : Mise en ligne (lot 28) et Scénario du lot 21 (lot CG0) | `docs/regles/racine/commandes-mise-en-ligne-et-scenario.md` |
 | `CLAUDE.md` | « Mentions légales et confidentialité » : règle de fidélité (détail) (lot CG0) | `docs/regles/racine/mentions-legales-fidelite.md` |
+| `apps/jump/CLAUDE.md` | « Commandes réglables (lot M2) » (détail) (lot JM2) | `docs/regles/jump/commandes-reglables-lot-m2.md` |

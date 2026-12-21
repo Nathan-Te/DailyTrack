@@ -296,6 +296,25 @@ body:has(#arrival:not([hidden])) :is(#hud-gauche, #chrono, #hud-droite, #dayline
 body.touch #astuces {
   display: none;
 }
+/* Lot JM2 — la gravité est inversée (`body.envers`, posé par `main.ts` quand le personnage est la tête en bas) : un liseré papier sur le bord de l'image, **plus épais en haut** (c'est là le nouveau sol). Sobre : un trait, pas de
+   couleur nouvelle (`--dj-papier` de la charte, jamais le rouge des dangers), sans texte, hors du toucher, sans translucidité (règle de la charte : il apparaît ou non). Il s'efface sous les écrans posés par-dessus. */
+#envers {
+  position: fixed;
+  z-index: var(--z-hud);
+  inset: 0;
+  box-sizing: border-box;
+  border: 3px solid var(--dj-papier);
+  border-top-width: 10px;
+  visibility: hidden;
+  pointer-events: none;
+}
+body.envers #envers {
+  visibility: visible;
+}
+body.envers.home-open #envers,
+body.envers:has(#arrival:not([hidden])) #envers {
+  visibility: hidden;
+}
 #modname {
   position: fixed;
   z-index: var(--z-hud);

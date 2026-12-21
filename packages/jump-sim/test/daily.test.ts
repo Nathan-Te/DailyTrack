@@ -60,6 +60,7 @@ import {
   laserModuleIds,
   stalactiteModuleIds,
   platformModuleIds,
+  gravityModuleIds,
   pressModuleIds,
   dailyLevel,
   dailyLevelId,
@@ -238,7 +239,7 @@ describe("niveau du jour : quotas et budget", () => {
   it("repos (référence v3) : chaque morceau d'un groupe au repos est absent ce jour-là ; groupes non vides, de tailles égales à un près ; REST_OPEN groupes ouverts par jour", () => {
     const sizes = new Array<number>(REST_GROUPS).fill(0);
     // Lot 20 : les morceaux à plateformes (lot JC2 : ni ceux du Désert ; lot JC1 : ni ceux à canons ou à ennemis ; lot 22 : ni ceux à presses ; lot 23 : ni ceux à champignons ; lot 24 : ni ceux à stalactites) ne sont pas dans la référence v3 (ni ses groupes).
-    for (const m of MODULES.filter((d) => !platformModuleIds().has(d.id) && !pressModuleIds().has(d.id) && !mushroomModuleIds().has(d.id) && !stalactiteModuleIds().has(d.id) && !laserModuleIds().has(d.id) && !bridgeModuleIds().has(d.id) && !cannonModuleIds().has(d.id) && !desertModuleIds().has(d.id))) sizes[restGroup(m.id)]!++;
+    for (const m of MODULES.filter((d) => !gravityModuleIds().has(d.id) && !platformModuleIds().has(d.id) && !pressModuleIds().has(d.id) && !mushroomModuleIds().has(d.id) && !stalactiteModuleIds().has(d.id) && !laserModuleIds().has(d.id) && !bridgeModuleIds().has(d.id) && !cannonModuleIds().has(d.id) && !desertModuleIds().has(d.id))) sizes[restGroup(m.id)]!++;
     for (const n of sizes) expect(n).toBeGreaterThan(0);
     expect(Math.max(...sizes) - Math.min(...sizes)).toBeLessThanOrEqual(1);
     for (const L of levels) {

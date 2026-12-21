@@ -1,0 +1,23 @@
+id: envers-vent
+intention: Courir au plafond dans un vent de face : les bosses suspendues demandent des sauts, et le vent raccourcit les bonds.
+etiquettes: gravite vent
+famille: envers-vent
+theme: foret
+format: 3
+paliers: 7 7
+variante: force=40
+variante: force=60
+variante: force=80
+variante: force=50
+grille:
+.######################.
+.######################.
+..U.....#....#......D...
+..U.....#....#......D...
+..U.................D...
+..U.................D...
+..U.................D...
+########################
+########################
+
+vent 5-18 2-6 gauche {force}

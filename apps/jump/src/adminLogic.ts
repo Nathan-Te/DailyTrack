@@ -6,10 +6,10 @@ import { MODULE_INDEX } from "./moduleIndex";
 // `readUrlOptions`). Le module n'importe ni `urlOptions.ts` ni `themes.ts` (la palette de chaque thème) : la page d'outils ne tire pas le jeu avec elle.
 
 /** Ce que la page ouvre : le niveau du jour, un niveau écrit à la main (`?scenario=`), un morceau, la galerie des morceaux, le bac des canons (lot JC1) ou l'outil de la variété. */
-export type Cible = "jour" | "essai" | "dangers" | "bac-a-sable" | "vent" | "morceau" | "galerie" | "bac-canons" | "bac-desert" | "bac-plateformes" | "semaine" | "tutoriel";
+export type Cible = "jour" | "essai" | "dangers" | "bac-a-sable" | "vent" | "morceau" | "galerie" | "bac-canons" | "bac-desert" | "bac-plateformes" | "bac-gravite" | "semaine" | "tutoriel";
 /** Les niveaux écrits à la main (`SCENARIOS` de `urlOptions.ts` : un test vérifie que ce sont les mêmes). */
 export const SCENARIOS_ADMIN = ["essai", "dangers", "bac-a-sable", "vent"] as const;
-export const CIBLES: readonly Cible[] = ["jour", "essai", "dangers", "bac-a-sable", "vent", "morceau", "galerie", "bac-canons", "bac-desert", "bac-plateformes", "semaine", "tutoriel"];
+export const CIBLES: readonly Cible[] = ["jour", "essai", "dangers", "bac-a-sable", "vent", "morceau", "galerie", "bac-canons", "bac-desert", "bac-plateformes", "bac-gravite", "semaine", "tutoriel"];
 
 /** Le nom de chaque thème (le jeu lit `theme.<code>` de son catalogue ; la page d'outils, en français seulement, a le sien : un test vérifie la liste). */
 export const NOMS_THEMES: Readonly<Record<JumpThemeName, string>> = { foret: "Forêt", usine: "Usine", glace: "Glace", nuit: "Nuit", neon: "Néon", desert: "Désert" };
@@ -136,6 +136,8 @@ export function buildQuery(s: Readonly<AdminJumpState>, c: ContexteAdmin): strin
     p.set("bac", "desert"); // lot JC2 : les quatorze morceaux du Désert
   } else if (cible === "bac-plateformes") {
     p.set("bac", "plateformes"); // lot JM1 : les quatorze morceaux à plateformes en cercle, qui tombent ou qui montent
+  } else if (cible === "bac-gravite") {
+    p.set("bac", "gravite"); // lot JM2 : les quinze morceaux du mur accrocheur et de l'inversion de gravité
   } else if (cible !== "jour") {
     p.set("scenario", cible);
   } else {
@@ -228,6 +230,7 @@ export const PRESETS: { label: string; hint: string; state: Partial<AdminJumpSta
   { label: "Galerie des morceaux", hint: "intention, étiquettes, exigence et durée de chaque variante (?modules)", state: { cible: "galerie" } },
   { label: "Canons et ennemis", hint: "les onze morceaux à canons et à ennemis, du plus simple au plus retors (?bac=canons)", state: { cible: "bac-canons" } },
   { label: "Plateformes mobiles", hint: "les quatorze morceaux à plateformes en cercle, qui tombent ou qui montent, du plus simple au plus retors (?bac=plateformes)", state: { cible: "bac-plateformes" } },
+  { label: "Mur accrocheur et gravité", hint: "les quinze morceaux du mur accrocheur (glisse lente) et de l'inversion de gravité (portiques), découverte d'abord, du plus simple au plus retors (?bac=gravite)", state: { cible: "bac-gravite" } },
   { label: "Désert", hint: "les quatorze morceaux du Désert, du plus simple au plus retors (?bac=desert)", state: { cible: "bac-desert" } },
   { label: "Niveau du jour, outils de test", hint: "le niveau du jour avec window.__jump (?debug)", state: { debug: true } },
   { label: "Classement de démonstration", hint: "des joueurs fictifs sur 14 jours, rien n'est envoyé (?api=demo)", state: { api: "demo" } },

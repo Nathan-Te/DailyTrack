@@ -1,0 +1,22 @@
+id: envers-radeau
+intention: Traverser, au plafond, un grand trou : il n'y a plus de plafond, seulement un radeau suspendu qui va et vient, et on s'y accroche par en dessous.
+etiquettes: gravite precision plateforme
+famille: envers-radeau
+format: 3
+paliers: 7 7
+variante: rail=480
+variante: rail=540
+variante: rail=600
+variante: rail=720
+grille:
+.#######............#######.
+.#######............#######.
+..U.....................D...
+..U.....................D...
+..U.....................D...
+..U.....................D...
+..U.....................D...
+############################
+############################
+
+plateforme radeau 3 h {rail} 9,2 17,2

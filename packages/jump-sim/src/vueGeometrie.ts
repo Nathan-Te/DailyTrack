@@ -1,4 +1,4 @@
-import { ATTEMPT_RUNNING, stepAttempt, type AttemptState } from "./attempt";
+import { ATTEMPT_RUNNING, GRAVITY_INVERTED, stepAttempt, type AttemptState } from "./attempt";
 import { UNITS_PER_TILE as T } from "./constants";
 import { INPUT_JUMP, INPUT_LEFT, INPUT_RIGHT, PLAYER_HEIGHT, PLAYER_WIDTH, stepPlayer, type JumpParams } from "./player";
 import type { Level } from "./level";
@@ -63,10 +63,15 @@ export interface Extremes {
   xmax: number;
 }
 
-/** Le plus bas, le plus haut (tuiles, y vers le haut) et le plus loin à droite où mènent les commandes simples depuis l'état `a`, jusqu'au prochain sol. `null` au sol ou hors partie. */
+/**
+ * Le plus bas, le plus haut (tuiles, y vers le haut) et le plus loin à droite où mènent les commandes simples depuis l'état `a`, jusqu'au prochain sol. `null` au sol ou hors partie.
+ * Lot JM2 : **gravité inversée** — tout est calculé dans le repère miroir (`y' = −hauteur − y` : le plafond y est le sol), où le personnage tombe vers « le bas » comme d'habitude : `cy` et le résultat sont dans ce repère (`VueGeometrie` convertit),
+ * la montée est celle qui s'éloigne du plafond (`vy > 0` en vrai), le vide est au-dessus de la grille ; un portique traversé arrête l'estimation (la gravité change, on ne devine pas la suite).
+ */
 export function extremesGeometrie(level: Level, a: AttemptState, params: Readonly<JumpParams>, cx: number, cy: number): Extremes | null {
   const p = a.player;
   if (p.ground === 1 || a.status !== ATTEMPT_RUNNING) return null;
+  const inv = a.gravity === GRAVITY_INVERTED;
   const dir = p.vx > 0 ? INPUT_RIGHT : p.vx < 0 ? INPUT_LEFT : 0;
   const e: Extremes = { ymin: cy, ymax: cy, xmax: cx };
   /**
@@ -81,14 +86,17 @@ export function extremesGeometrie(level: Level, a: AttemptState, params: Readonl
       const w = pl.wallSide;
       const d = w === 0 || c.mur === 0 ? c.dir : (c.mur === 1 ? w : -w) === 1 ? INPUT_RIGHT : INPUT_LEFT;
       const cmd = d | (c.saut && (c.mur === 0 || t % GRIMPE_CYCLE < GRIMPE_TENU) ? INPUT_JUMP : 0);
-      if (mort) pl = stepPlayer(pl, cmd, level, params);
-      else {
+      if (mort) {
+        if (inv) return; // la grille seule ne sait pas jouer à l'envers : on s'arrête à la mort
+        pl = stepPlayer(pl, cmd, level, params);
+      } else {
         s = stepAttempt(s, cmd, level, params);
         pl = s.player;
         mort = s.status !== ATTEMPT_RUNNING;
       }
-      const y = -(pl.y + PLAYER_HEIGHT / 2) / T;
-      const fin = pl.ground === 1 || pl.y > level.height * T;
+      const vrai = -(pl.y + PLAYER_HEIGHT / 2) / T;
+      const y = inv ? -level.height - vrai : vrai;
+      const fin = pl.ground === 1 || (inv ? pl.y + PLAYER_HEIGHT < 0 : pl.y > level.height * T) || s.gravity !== a.gravity;
       if (fin || t % ROUTE_PAS === 0) {
         if (y < e.ymin) e.ymin = y;
         const haut = c.mur !== 0 && !fin ? y + GRIMPE_MARGE : y;
@@ -100,7 +108,7 @@ export function extremesGeometrie(level: Level, a: AttemptState, params: Readonl
       }
     }
   };
-  for (const c of commandes(dir, p.vy < 0)) jouer(c);
+  for (const c of commandes(dir, inv ? p.vy > 0 : p.vy < 0)) jouer(c);
   return e;
 }
 
@@ -121,6 +129,9 @@ export class VueGeometrie {
   /** Dernier pas où l'image était demandée. */
   private demande = -1;
 
+  /** Lot JM2 : la gravité de l'état vu en dernier (le repère de ce qui est gardé : un portique traversé change tout, on repart de zéro). */
+  private inv = false;
+
   reset(): void {
     this.extremes = null;
     this.pas = -1;
@@ -136,8 +147,23 @@ export class VueGeometrie {
     this.demande = -1;
   }
 
-  /** Ce que l'image doit montrer (`null` : l'image normale). `a.time` : le chrono de l'essai, en pas. */
+  /**
+   * Ce que l'image doit montrer (`null` : l'image normale). `a.time` : le chrono de l'essai, en pas.
+   * Lot JM2 : à l'envers (`a.gravity`), toute l'estimation se fait dans le repère miroir (le plafond y est le sol) puis la cible revient dans le repère du monde : « le bas » de l'anticipation devient « le haut ».
+   */
   vue(level: Level, a: AttemptState, params: Readonly<JumpParams>, cx: number, cy: number, demi0: number, demiL0: number, camX: number): VueVisee | null {
+    const inv = a.gravity === GRAVITY_INVERTED;
+    if (inv !== this.inv) {
+      // La gravité vient de changer (portique) : ce qui était gardé (image élargie, estimation) est dans l'autre repère.
+      this.inv = inv;
+      this.repartir();
+    }
+    if (!inv) return this.vueMiroir(level, a, params, cx, cy, demi0, demiL0, camX);
+    const v = this.vueMiroir(level, a, params, cx, -level.height - cy, demi0, demiL0, camX);
+    return v ? { ...v, y: -level.height - v.y } : null;
+  }
+
+  private vueMiroir(level: Level, a: AttemptState, params: Readonly<JumpParams>, cx: number, cy: number, demi0: number, demiL0: number, camX: number): VueVisee | null {
     if (a.time < this.vu) this.repartir();
     const dt = this.vu < 0 ? 0 : Math.min(12, a.time - this.vu);
     this.vu = a.time;

@@ -39,6 +39,7 @@ const CIBLES_TEXTE: Record<Cible, string> = {
   "bac-canons": "Canons et ennemis (bac d'essai)",
   "bac-desert": "Désert (bac d'essai)",
   "bac-plateformes": "Plateformes mobiles (bac d'essai)",
+  "bac-gravite": "Mur accrocheur et gravité (bac d'essai)",
   semaine: "Variété de la semaine",
   tutoriel: "Tutoriel d'arrivée",
 };

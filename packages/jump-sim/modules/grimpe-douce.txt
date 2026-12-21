@@ -1,0 +1,39 @@
+id: grimpe-douce
+intention: Découvrir le mur accrocheur : monter une cheminée dont les deux murs sont marqués ; on y glisse lentement, on a le temps de viser avant de rebondir.
+etiquettes: mural accroche vertical
+famille: grimpe-douce
+mutateurs: plafond fosse denivele vent
+format: 3
+paliers: 17 7
+repeter: large colonnes 4-4
+repeter: haut rangees 10-10
+variante: large=2 haut=1
+variante: large=2 haut=3
+variante: large=2 haut=4
+variante: large=2 haut=5
+grille:
+##W...........
+##W...........
+##W...........
+##W...........
+##W...........
+##W...........
+##W..W##......
+##W..W##...###
+##W..W##...###
+##W..W##...###
+##W..W##...###
+##W..W##...###
+##W..W##...###
+.#W..W##...###
+.#W..W##...###
+.....W##...###
+.....W##...###
+########...###
+########...###
+########...###
+
+zone plafond 6-13 2
+zone fosse 8-10 16
+zone denivele 11-13
+zone vent 3-4 1-16

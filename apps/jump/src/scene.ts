@@ -61,6 +61,8 @@ import { createStalactiteArt, type StalactiteStats } from "./stalactiteArt";
 import { createLaserArt, type LaserStats } from "./laserArt";
 import type { createCannonArt, CannonStats } from "./course-canons";
 import type { createDesertArt, DesertStats } from "./course-desert";
+import type { createGraviteArt, GraviteStats } from "./course-gravite";
+import { flipScale } from "./graviteLook";
 import { createBridgeArt, type BridgeStats } from "./bridgeArt";
 import { SLOW_DEBUG, SLOW_MARK, slowMarkQuads, type SlowDebugPath } from "./slowRoute";
 
@@ -78,6 +80,8 @@ export interface PlayerPose {
   /** Lot 8 : yeux fermés (0 ouverts … 1 fermés) et part de l'écrasement affichée (réglages). */
   blink?: number;
   squashAmount?: number;
+  /** Lot JM2 : le retournement du personnage (affichage seul) : 0 à l'endroit, 1 la tête en bas (gravité inversée), entre les deux pendant le retournement ; absent : 0. */
+  flip?: number;
 }
 
 export interface SceneOptions {
@@ -87,6 +91,8 @@ export interface SceneOptions {
   starArt?: typeof createStarArt;
   /** Lot JC2 : le dessin des sables mouvants, des tourbillons et des statues, chargé à la demande. */
   desertArt?: typeof createDesertArt;
+  /** Lot JM2 : le dessin du mur accrocheur et des portiques de gravité (`course-gravite.ts`), chargé à la demande par `main.ts` seulement pour un niveau qui a un `W` ou un portique. */
+  graviteArt?: typeof createGraviteArt;
   /** `?debug&hitbox` : boîtes de collision et sections dessinées. */
   hitbox?: boolean;
   /** Éclats de la mort (absent avec `?fx=off`). */
@@ -199,6 +205,12 @@ export interface JumpScene {
   readonly cannons: CannonStats | null;
   /** Lot JC2 : les sables, les tourbillons, les statues et les dards à la dernière image ; null : le niveau n'en a pas. */
   readonly desert: DesertStats | null;
+  /** Lot JM2 : le mur accrocheur et les portiques à la dernière image (tuiles marquées, éclat de chaque colonne) ; null : le niveau n'en a pas. */
+  readonly gravite: GraviteStats | null;
+  /** Lot JM2 : le personnage vient de traverser un portique (la tuile, en colonne et rangée) : son voile éclate. Aucune secousse de caméra. */
+  flashGate(col: number, row: number): void;
+  /** Lot JM2 : le retournement du personnage tel que posé à la dernière image (0 à l'endroit, 1 la tête en bas) et l'échelle verticale qui en résulte (1 … −1). */
+  readonly flipped: { value: number; scale: number };
   /** Lot JC1 : un patrouilleur vient d'être écrasé (indice dans `Level.patrollers`) : il s'aplatit puis disparaît jusqu'à la reprise. Aucune secousse de caméra. */
   stompEnemy(index: number): void;
   /** Lot 26 : les ponts à interrupteur à la dernière image (tuiles allumées ou pointillées, jauges, plaques d'interrupteur, opacité) ; null : le niveau n'en a pas. */
@@ -428,6 +440,8 @@ export function createScene(canvasParent: HTMLElement, level: Level, theme: Them
   const cannonArt = options.cannonArt ? options.cannonArt(world, level, theme.name, !!options.hitbox) : null;
   // ——— Lot JC2 : sables mouvants, tourbillons, statues et dards ; estompés dans le carnage ———
   const desertArt = options.desertArt ? options.desertArt(world, level, !!options.hitbox) : null;
+  // ——— Lot JM2 : mur accrocheur (rubans sur les flancs `W`) et portiques de gravité (montants, arcs, flèches, voile qui éclate à la traversée) ; chargé à la demande, rien pour un niveau sans eux ———
+  const graviteArt = options.graviteArt ? options.graviteArt(world, level) : null;
   // ——— Lot 26 : ponts à interrupteur (contour pointillé éteint, face lumineuse allumée qui se vide en jauge avant de s'éteindre, plaque qui s'enfonce ; allumés et estompés dans le carnage) ———
   const bridgeArt = createBridgeArt(world, level);
 
@@ -507,6 +521,7 @@ export function createScene(canvasParent: HTMLElement, level: Level, theme: Them
   // ——— Personnage : un carré et deux yeux ; lot 8b : deux pieds sous le corps (corps + pieds remplissent exactement la boîte au repos) ———
   // Lot DA2 : dessiné par `@cdj/visuels/plateformes/three` ; `player` = bas-milieu de la boîte, posé ici.
   // Lot JCG8 : sur le Désert (thème clair), un cerne sombre derrière le corps et les pieds ; la tenue ne le montre que pour un corps qui n'est pas le jaune de départ (`cerneVisible`, `tenueJoueur.ts`).
+  const flipped = { value: 0, scale: 1 };
   const personnage = creerPersonnage({ couleur: palette.player, largeur: PW, hauteur: PH, contour: theme.contour });
   const player = personnage.groupe;
   player.position.z = 0.2;
@@ -711,6 +726,13 @@ export function createScene(canvasParent: HTMLElement, level: Level, theme: Them
     get bridges() {
       return bridgeArt ? bridgeArt.stats : null;
     },
+    get gravite() {
+      return graviteArt ? graviteArt.stats : null;
+    },
+    flashGate(col, row) {
+      graviteArt?.flash(col, row, lastClock);
+    },
+    flipped,
     stompEnemy(index) {
       cannonArt?.squash(index, lastClock);
     },
@@ -761,7 +783,13 @@ export function createScene(canvasParent: HTMLElement, level: Level, theme: Them
     setPlayer(pose) {
       player.visible = pose.visible !== false;
       player.position.x = pose.x + PW / 2;
-      player.position.y = -(pose.y + PH);
+      // Lot JM2 : la tête en bas se retourne autour du centre de la boîte (l'origine du groupe est le bas de la boîte : elle glisse au haut quand l'échelle verticale passe de 1 à −1).
+      const flip = pose.flip ?? 0;
+      const sy = flipScale(flip);
+      flipped.value = flip;
+      flipped.scale = sy;
+      player.scale.y = sy;
+      player.position.y = -(pose.y + PH / 2) - (sy * PH) / 2;
       personnage.poser(pose);
       if (hitPlayer) {
         hitPlayer.visible = player.visible;
@@ -808,6 +836,8 @@ export function createScene(canvasParent: HTMLElement, level: Level, theme: Them
       }
       // Lot 20 : plateformes mobiles (estompées dans le carnage, comme les scies mobiles).
       platformArt?.update(prev, state, alpha, fade);
+      // Lot JM2 : l'éclat des portiques traversés (rien sans mouvement).
+      graviteArt?.update(clock, animate);
       // Lot 22 : presses (estompées dans le carnage).
       pressArt?.update(prev, state, alpha, fade, clock);
       // Lot 23 : champignons (écrasement au contact, retour tout droit sans mouvement).

@@ -1,5 +1,5 @@
 import { daysFromCivil, formatDay } from "@cdj/core";
-import { ALT_KEPT_VERSION, BRIDGE_VERSION, CANNON_VERSION, DESERT_VERSION, MOBILE_VERSION, CHECKPOINT_ZONE_VERSION, JUMP_GENERATOR_VERSION, JUMP_SIM_VERSION, LASER_VERSION, MIN_HOLD_VERSION, MUSHROOM_VERSION, PLATFORM_VERSION, PRESS_VERSION, RESTART_VERSION, SINGLE_CLOCK_VERSION, STALACTITE_VERSION } from "./constants";
+import { ALT_KEPT_VERSION, BRIDGE_VERSION, CANNON_VERSION, DESERT_VERSION, GRAVITY_VERSION, MOBILE_VERSION, CHECKPOINT_ZONE_VERSION, JUMP_GENERATOR_VERSION, JUMP_SIM_VERSION, LASER_VERSION, MIN_HOLD_VERSION, MUSHROOM_VERSION, PLATFORM_VERSION, PRESS_VERSION, RESTART_VERSION, SINGLE_CLOCK_VERSION, STALACTITE_VERSION } from "./constants";
 import { idiv } from "./idiv";
 import { DESERT_GENERATOR, jumpThemeOfSim, type JumpThemeName } from "./themes";
 import type { SlowRoute } from "./voies";
@@ -17,7 +17,7 @@ export function levelNumber(day: number): number {
 
 /** Lot JC1 : le générateur des niveaux d'une version de simulation (g27 pour la 15, g26 pour la 14, etc.) : celui dont `dailyLevelId` écrit le numéro. */
 export function generatorOfSim(simVersion: number): number {
-  return simVersion >= MOBILE_VERSION ? MOBILE_GENERATOR : simVersion >= DESERT_VERSION ? DESERT_GENERATOR : simVersion >= CANNON_VERSION ? CANNON_GENERATOR : simVersion >= CHECKPOINT_ZONE_VERSION ? CHECKPOINT_ZONE_GENERATOR : simVersion >= MIN_HOLD_VERSION ? LAME_GENERATOR : simVersion >= ALT_KEPT_VERSION ? THEME_BAG_GENERATOR : simVersion >= RESTART_VERSION ? RESTART_GENERATOR : simVersion >= BRIDGE_VERSION ? BRIDGE_GENERATOR : simVersion >= LASER_VERSION ? LASER_GENERATOR : simVersion >= STALACTITE_VERSION ? STALACTITE_GENERATOR : simVersion >= MUSHROOM_VERSION ? MUSHROOM_GENERATOR : simVersion >= PRESS_VERSION ? PRESS_GENERATOR : simVersion >= PLATFORM_VERSION ? PLATFORM_GENERATOR : simVersion >= SINGLE_CLOCK_VERSION ? SINGLE_CLOCK_GENERATOR : SECTION_CLOCK_GENERATOR;
+  return simVersion >= GRAVITY_VERSION ? GRAVITY_GENERATOR : simVersion >= MOBILE_VERSION ? MOBILE_GENERATOR : simVersion >= DESERT_VERSION ? DESERT_GENERATOR : simVersion >= CANNON_VERSION ? CANNON_GENERATOR : simVersion >= CHECKPOINT_ZONE_VERSION ? CHECKPOINT_ZONE_GENERATOR : simVersion >= MIN_HOLD_VERSION ? LAME_GENERATOR : simVersion >= ALT_KEPT_VERSION ? THEME_BAG_GENERATOR : simVersion >= RESTART_VERSION ? RESTART_GENERATOR : simVersion >= BRIDGE_VERSION ? BRIDGE_GENERATOR : simVersion >= LASER_VERSION ? LASER_GENERATOR : simVersion >= STALACTITE_VERSION ? STALACTITE_GENERATOR : simVersion >= MUSHROOM_VERSION ? MUSHROOM_GENERATOR : simVersion >= PRESS_VERSION ? PRESS_GENERATOR : simVersion >= PLATFORM_VERSION ? PLATFORM_GENERATOR : simVersion >= SINGLE_CLOCK_VERSION ? SINGLE_CLOCK_GENERATOR : SECTION_CLOCK_GENERATOR;
 }
 
 /**
@@ -107,6 +107,12 @@ export { DESERT_GENERATOR };
  * version 18 exige un générateur ≥ 29 et réciproquement (`frozen.ts`) ; g28 reste celui des niveaux en version 16.
  */
 export const MOBILE_GENERATOR = 29;
+
+/**
+ * Lot JM2 : g30, le premier générateur des niveaux en version 19 (les portiques de gravité, les murs accrocheurs et leurs morceaux ; la règle des jours à capacité nouvelle, avec un morceau de découverte d'abord). Un jour figé
+ * de la version 19 exige un générateur ≥ 30 et réciproquement (`frozen.ts`) ; g29 reste celui des niveaux en version 18.
+ */
+export const GRAVITY_GENERATOR = 30;
 
 /** Médailles : facteurs (en pour cent) du temps de l'auteur, arrondis au pas supérieur. À calibrer sur de vraies parties (seed § 5). */
 export const MEDAL_PERCENT = { gold: 110, silver: 130, bronze: 160 } as const;

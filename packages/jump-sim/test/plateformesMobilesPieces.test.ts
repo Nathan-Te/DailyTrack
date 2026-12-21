@@ -91,7 +91,10 @@ describe("lot JM1 — les morceaux du catalogue", () => {
 describe("lot JM1 — les jours de la version 18", () => {
   const start = parseDay("2026-12-23")!; // la bascule vers g29
   const DAYS = 50;
-  const levels = Array.from({ length: DAYS }, (_, k) => dailyLevel(start + k));
+  // Lot JM2 : le code courant est g30 (bascule au 25/12/2026) ; la référence de ces jours est la version 18 (g29), générée avec son calendrier.
+  calendrierDuCodePartout(MOBILE_GENERATOR);
+  const levels = Array.from({ length: DAYS }, (_, k) => dailyLevel(start + k, null, MOBILE_VERSION));
+  calendrierDuCodePartout(null as never);
 
   it("g29 : l'identifiant, la version, aucun secours, aucun problème (règles, plateformes, reprises)", () => {
     expect(generatorOfSim(MOBILE_VERSION)).toBe(MOBILE_GENERATOR);

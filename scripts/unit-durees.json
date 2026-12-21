@@ -91,6 +91,7 @@
   "apps/jump/test/palette.test.ts": 1,
   "apps/jump/test/plagesJours.test.ts": 1,
   "apps/jump/test/plateformes.test.ts": 1,
+  "apps/jump/test/murAccrocheur.test.ts": 0,
   "apps/jump/test/plateformesMobiles.test.ts": 0,
   "apps/jump/test/ponts.test.ts": 2,
   "apps/jump/test/presses.test.ts": 1,

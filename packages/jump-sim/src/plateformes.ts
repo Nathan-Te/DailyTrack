@@ -1,4 +1,4 @@
-import { circleHitsBox } from "./attempt";
+import { PLATFORM_THICKNESS, circleHitsBox } from "./attempt";
 import { tileOf } from "./collide";
 import { UNITS_PER_TILE } from "./constants";
 import { TILE_EMPTY, platformPos, sawCenter, type Level, type Platform } from "./level";
@@ -38,6 +38,13 @@ export function platformExtent(p: Platform): { x0: number; x1: number; y0: numbe
 
 const tileAtOrSolid = (level: Level, col: number, row: number): number => (col < 0 || row < 0 || col >= level.width ? 1 : row >= level.height ? TILE_EMPTY : level.tiles[row * level.width + col]!);
 
+/** Lot JM2 : la gravité est-elle inversée à cette colonne ? (le dernier portique à sa gauche ou sur elle décide : `U` inverse, `D` rétablit). */
+function invertedAt(level: Level, col: number): boolean {
+  let inv = false;
+  for (const g of [...level.gates].sort((a, b) => a.col - b.col)) if (g.col <= col) inv = g.inverted;
+  return inv;
+}
+
 /** Ce qui ne va pas dans les plateformes d'un niveau (vide : conformes). */
 export function platformProblems(level: Level): string[] {
   const out: string[] = [];
@@ -58,6 +65,9 @@ export function platformProblems(level: Level): string[] {
     }
     // 1 et 2. Pour chaque pas du cycle : le dégagement au-dessus de la plateforme, et la place du personnage porté.
     const sidesX = p.axis === "h" ? PLAYER_WIDTH : 0;
+    // Lot JM2 : dans une zone à l'envers le personnage est suspendu sous la plateforme : le dégagement se mesure en dessous.
+    const inverted = level.gates.length > 0 && invertedAt(level, c0);
+    if (level.gates.length > 0 && invertedAt(level, c1) !== inverted) out.push(`${where} : son trajet traverse un portique`);
     let blocked: string | null = null;
     const seen = new Set<string>();
     for (let t = 0; t < p.cycle && blocked === null; t++) {
@@ -67,8 +77,8 @@ export function platformProblems(level: Level): string[] {
       seen.add(key);
       const colA = tileOf(at.x - sidesX);
       const colB = tileOf(at.x + w + sidesX - 1);
-      const rowA = tileOf(at.y - PLATFORM_HEADROOM_ROWS * T);
-      const rowB = tileOf(at.y - 1);
+      const rowA = inverted ? tileOf(at.y + PLATFORM_THICKNESS) : tileOf(at.y - PLATFORM_HEADROOM_ROWS * T);
+      const rowB = inverted ? tileOf(at.y + PLATFORM_THICKNESS + PLATFORM_HEADROOM_ROWS * T - 1) : tileOf(at.y - 1);
       for (let r = rowA; r <= rowB && blocked === null; r++) {
         for (let c = colA; c <= colB; c++) {
           if (tileAtOrSolid(level, c, r) !== TILE_EMPTY) {
@@ -80,7 +90,9 @@ export function platformProblems(level: Level): string[] {
     }
     if (blocked) out.push(`${where} : ${blocked}`);
     // 2 (suite). Les scies : sur leur cycle entier contre la place que le personnage porté peut prendre sur tout le trajet.
-    const zone = { x: e.x0 - PLAYER_WIDTH, y: e.y0 - PLATFORM_HEADROOM_ROWS * T, w: e.x1 - e.x0 + w + 2 * PLAYER_WIDTH, h: e.y1 - e.y0 + PLATFORM_HEADROOM_ROWS * T };
+    const zone = inverted
+      ? { x: e.x0 - PLAYER_WIDTH, y: e.y0, w: e.x1 - e.x0 + w + 2 * PLAYER_WIDTH, h: e.y1 - e.y0 + PLATFORM_THICKNESS + PLATFORM_HEADROOM_ROWS * T }
+      : { x: e.x0 - PLAYER_WIDTH, y: e.y0 - PLATFORM_HEADROOM_ROWS * T, w: e.x1 - e.x0 + w + 2 * PLAYER_WIDTH, h: e.y1 - e.y0 + PLATFORM_HEADROOM_ROWS * T };
     for (const saw of level.saws) {
       const steps = saw.cycle === 0 ? 1 : saw.cycle;
       for (let t = 0; t < steps; t++) {
