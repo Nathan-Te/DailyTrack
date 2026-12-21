@@ -135,9 +135,12 @@ describe("le roulage sur le ruban", () => {
         stepRace(mur, { ...pied(Math.hypot(mur.car.vx, mur.car.vz), v0), steer: st } as CarInput);
       }
       const cap1 = m.car.psi;
+      const yaw1 = mur.car.yaw;
       for (let i = 0; i < 60; i++) stepRace(mur, { ...pied(m.car.v, v0), steer: 1000 } as CarInput);
       const sur = (m.car.psi - cap1) / 0.5;
       expect(m.section).toBe(0);
+      // Le cap que voit le rendu (`car.yaw`, avant l'inclinaison de la route) tourne avec le volant : sans cela le nez de la voiture ne tournerait pas sur le mur (retour de Nathan : « je ne fais que décaler la voiture »).
+      expect(Math.abs((mur.car.yaw - yaw1) / 0.5 / route - 1), `cap affiché à ${v0} m/s`).toBeLessThan(0.1);
       expect(Math.abs(sur / route - 1), `${v0} m/s`).toBeLessThan(0.1);
     }
   });

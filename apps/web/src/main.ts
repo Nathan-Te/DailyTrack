@@ -2749,7 +2749,7 @@ function frame(now: number) {
   // Voiture : tangage et roulis de la caisse calculés par la simulation (suspension), en pentes → angles ;
   // roues : chacune suit le sol sous elle (lecture seule du monde), tourne avec la vitesse et braque.
   readTelemetry(car, race ? race.world : FLAT_WORLD, tel);
-  if (mursMod && race?.murs && race.murs.section >= 0) mursMod.telemetrie(car, tel);
+  if (mursMod && race?.murs && race.murs.section >= 0) mursMod.telemetrie(car, tel, race.murs.car);
   // Vibreur (lot 21) : petite vibration (téléphone) et frémissement de la caméra tant qu'une roue roule dessus ; présentation seule.
   if (tel.kerb > 0 && tel.speed > 8 && phase === "racing" && !frozen) {
     shake = Math.max(shake, 0.08 + 0.03 * tel.kerb);

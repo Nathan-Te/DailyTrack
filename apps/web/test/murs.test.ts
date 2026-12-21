@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { Box3, Scene } from "three";
-import { createMursTrack, parseTrack, type PaletteName } from "@cdj/sim";
-import { rubansDuCircuit } from "@cdj/sim/src/murs";
+import { Box3, Object3D, Scene, Vector3 } from "three";
+import { NO_INPUT, createMursTrack, createRace, parseTrack, stepRace, type CarInput, type PaletteName } from "@cdj/sim";
+import { installerMurs, rubansDuCircuit } from "@cdj/sim/src/murs";
+import { volantRuban } from "@cdj/sim/src/ruban";
 import { CAMERA_ROLL_FOLLOW, CAMERA_ROLL_FOLLOW_MUR, CarPose } from "../src/carPose";
 import { poserMurs } from "../src/murs/rendu";
 import { vueSansMurs } from "../src/scene/vueMurs";
@@ -94,5 +95,37 @@ describe("le décor autour des murs (règles de pose : rien dans le passage, rie
         }
       }
     }
+  });
+});
+
+describe("le nez de la voiture sur un mur", () => {
+  it("la pose du rendu (normale, puis cap) met le nez où la simulation le met, y compris quand le volant le fait monter ou descendre le mur", () => {
+    installerMurs();
+    const race = createRace(parseTrack("m", "S/n@start S WL WL WL WL WL S S S S@finish"));
+    race.car.vz = 30;
+    const m = race.murs!;
+    const pied = (): CarInput => ({ ...NO_INPUT, throttle: Math.hypot(race.car.vx, race.car.vz) < 30 ? 1000 : 0 }) as CarInput;
+    for (let n = 0; (m.section < 0 || n < 400) && n < 3000; n++) {
+      const st = m.section >= 0 ? Math.round(volantRuban(m.car, m.rubans[m.section]!) * 1000) : 0;
+      stepRace(race, { ...pied(), steer: st } as CarInput);
+    }
+    expect(m.section).toBe(0);
+    const pose = new CarPose();
+    const objet = new Object3D();
+    const nez = new Vector3();
+    let pireEcart = 0;
+    let capMax = 0;
+    for (let i = 0; i < 80; i++) {
+      stepRace(race, { ...pied(), steer: i < 40 ? 1000 : -1000 } as CarInput);
+      if (m.section < 0) break;
+      pose.follow(race.car.nx, race.car.ny, race.car.nz, 1, true);
+      pose.apply(objet, 0, race.car.yaw, 0);
+      nez.set(0, 0, 1).applyQuaternion(objet.quaternion);
+      const f = m.car;
+      pireEcart = Math.max(pireEcart, Math.hypot(nez.x - f.fx, nez.y - f.fy, nez.z - f.fz));
+      capMax = Math.max(capMax, Math.abs(m.car.psi));
+    }
+    expect(capMax).toBeGreaterThan(0.1); // la voiture a bien tourné sur le mur
+    expect(pireEcart).toBeLessThan(0.02); // et le nez affiché est celui de la simulation
   });
 });

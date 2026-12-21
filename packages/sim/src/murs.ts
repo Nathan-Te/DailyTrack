@@ -3,7 +3,7 @@ import { cos, sin } from "./math";
 import type { CarInput, CarState } from "./car";
 import { installerMoteurMurs, type MursCourse } from "./moteurMurs";
 import type { RaceState } from "./race";
-import { PARAMS_MUR, atan2, construireRuban, creerVoiture, pasRuban, poserSur, volantRuban, type Ruban, type VoitureRuban } from "./ruban";
+import { PARAMS_MUR, atan2, construireRuban, creerPoint, creerVoiture, pointRuban, pasRuban, poserSur, volantRuban, type Ruban, type VoitureRuban } from "./ruban";
 import { NO_GROUND, dirX, dirZ, type Dir, type SectionMur, type Track } from "./track";
 import { createSurface } from "./world";
 
@@ -39,8 +39,18 @@ export function rubansDuCircuit(track: Track): readonly Ruban[] {
 }
 
 /** De la voiture du ruban à celle de la course (la position, la vitesse et la caisse : `race.car` reste la seule voiture que voient le rendu, le chrono et l'empreinte). */
-function versLaCourse(v: VoitureRuban, car: CarState): void {
-  const yaw = atan2(v.fx, v.fz);
+const point = creerPoint();
+
+function versLaCourse(v: VoitureRuban, car: CarState, r?: Ruban): void {
+  // Au sol, le cap de la voiture est celui qu'elle a **avant** l'inclinaison de la route : le cap de la route (sa tangente, horizontale) plus le cap sur le ruban. Le rendu couche la voiture
+  // sur le mur par la normale, puis tourne le nez dans ce plan par ce cap : projeter l'avance réelle sur l'horizontale perdrait le virage (le nez ne tournerait plus quand il monte ou descend le mur).
+  let yaw = atan2(v.fx, v.fz);
+  if (r !== undefined && v.mode === 0) {
+    pointRuban(r, v.s, 0, point);
+    yaw = atan2(point.tx, point.tz) + v.psi;
+    if (yaw > Math.PI) yaw -= 2 * Math.PI;
+    else if (yaw < -Math.PI) yaw += 2 * Math.PI;
+  }
   let dy = yaw - car.yaw;
   if (dy > Math.PI) dy -= 2 * Math.PI;
   else if (dy < -Math.PI) dy += 2 * Math.PI;
@@ -113,7 +123,7 @@ function creer(track: Track): MursCourse {
         etat.section = -1;
         return true;
       }
-      versLaCourse(v, car);
+      versLaCourse(v, car, r);
       return true;
     },
     entree(race: RaceState, px: number, pz: number): void {
@@ -145,7 +155,7 @@ function creer(track: Track): MursCourse {
         v.tick = car.tick;
         v.boost = car.boost;
         etat.section = k;
-        versLaCourse(v, car);
+        versLaCourse(v, car, rubans[k]!);
         return;
       }
     },

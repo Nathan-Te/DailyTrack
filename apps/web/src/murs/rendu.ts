@@ -4,7 +4,7 @@ import type { Telemetry } from "../telemetry";
 import { DEMO_BASE, apiBase } from "../api";
 import { ajouterTextes, fTemps, t } from "../i18n";
 import { installerMurs, rubansDuCircuit } from "@cdj/sim/src/murs";
-import type { Ruban } from "@cdj/sim/src/ruban";
+import type { Ruban, VoitureRuban } from "@cdj/sim/src/ruban";
 import { call } from "@cdj/profile";
 import type { Palette } from "../trackMesh";
 
@@ -140,18 +140,13 @@ export function verifierArrivee(boite: HTMLElement, replay: string | null): void
  * La télémétrie d'une voiture sur un mur : le champ de hauteurs ne voit pas le mur (un vide), donc `readTelemetry` n'y trouve ni sol ni normale. Les roues sont posées dans le plan
  * de la voiture couchée (sa normale, son cap projeté dans ce plan) : traces, fumée et néons suivent le mur. Lecture seule, rendu seul.
  */
-export function telemetrie(car: CarState, tel: Telemetry): void {
+export function telemetrie(car: CarState, tel: Telemetry, v: VoitureRuban): void {
   const { nx, ny, nz } = car;
-  const fx = Math.sin(car.yaw);
-  const fz = Math.cos(car.yaw);
-  const d = fx * nx + fz * nz;
-  let ax = fx - nx * d;
-  let ay = -ny * d;
-  let az = fz - nz * d;
-  const n = Math.sqrt(ax * ax + ay * ay + az * az) || 1;
-  ax /= n;
-  ay /= n;
-  az /= n;
+  // L'avance réelle de la voiture (dans le plan du ruban) : `car.yaw` est le cap d'avant l'inclinaison, pas la direction du nez dans le monde.
+  const n = Math.sqrt(v.fx * v.fx + v.fy * v.fy + v.fz * v.fz) || 1;
+  const ax = v.fx / n;
+  const ay = v.fy / n;
+  const az = v.fz / n;
   const bx = ny * az - nz * ay;
   const by = nz * ax - nx * az;
   const bz = nx * ay - ny * ax;
