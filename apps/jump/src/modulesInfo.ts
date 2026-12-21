@@ -61,6 +61,8 @@ export const TAG_LABELS: Record<ModuleTag, string> = {
   tourbillon: "tourbillon",
   dard: "totem à boules de feu",
   scorpion: "scorpion",
+  gravite: "gravité inversée",
+  accroche: "mur accrocheur",
 };
 
 /**

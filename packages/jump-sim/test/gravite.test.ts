@@ -147,7 +147,7 @@ describe("lot JM2 — la gravité s'inverse et revient", () => {
     const a = parseLevel(["######################", "#....................#", "#....................#", "#....................#", "#....................#", "#.S.................F#", "######################", "", "version 19"].join("\n"));
     const b = parseLevel(["######################", "#.S.................F#", "#....................#", "#....................#", "#....................#", "#....................#", "######################", "", "version 19"].join("\n").replace("#.S.", "#.S."));
     let sa = initialAttempt(a);
-    let sb = { ...initialAttempt(b), gravity: GRAVITY_INVERTED };
+    let sb: AttemptState = { ...initialAttempt(b), gravity: GRAVITY_INVERTED };
     // On place le personnage de `b` comme le miroir de celui de `a` (même x, rangée symétrique).
     sb = { ...sb, player: mirrorPlayer(b, sa.player) };
     expect(sb.player.y).toBe(T); // accroché au plafond, comme `a` est posé au sol

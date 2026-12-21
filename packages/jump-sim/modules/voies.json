@@ -1,6 +1,6 @@
 {
  "rule": 1,
- "catalog": "89305ccb",
+ "catalog": "85f046eb",
  "modules": {
   "balancier": {
    "4": {
@@ -1183,6 +1183,48 @@
     "verdict": "sans-detour"
    }
   },
+  "descente-accroche": {
+   "2": {
+    "grid": "f298278e",
+    "fast": 249,
+    "costMin": 360,
+    "precise": [
+     97
+    ],
+    "boxes": [
+     {
+      "c0": 7,
+      "c1": 9,
+      "r0": 6,
+      "r1": 10
+     }
+    ],
+    "detour": {
+     "ticks": 260,
+     "note": 0,
+     "code": "AQMabW9kdWxlOmRlc2NlbnRlLWFjY3JvY2hlOjIEigNYaagDqgEYlgIyhgVy"
+    },
+    "verdict": "injouable"
+   },
+   "3": {
+    "grid": "7dc551a8",
+    "fast": 265,
+    "costMin": 360,
+    "precise": [
+     227
+    ],
+    "boxes": [
+     {
+      "c0": 13,
+      "c1": 15,
+      "r0": 19,
+      "r1": 23
+     }
+    ],
+    "detour": null,
+    "verdict": "sans-detour"
+   }
+  },
   "descente-scies": {
    "1": {
     "grid": "991522ae",
@@ -1620,6 +1662,17 @@
     "verdict": "sans-detour"
    }
   },
+  "envers-chute": {
+   "0": {
+    "grid": "d39cb526",
+    "fast": 356,
+    "costMin": 360,
+    "precise": [],
+    "boxes": [],
+    "detour": null,
+    "verdict": "sans-detour"
+   }
+  },
   "escalier": {
    "0": {
     "grid": "a3b06f5b",
@@ -1850,6 +1903,276 @@
      {
       "c0": 11,
       "c1": 13,
+      "r0": 6,
+      "r1": 10
+     }
+    ],
+    "detour": null,
+    "verdict": "sans-detour"
+   }
+  },
+  "grimpe-alternee": {
+   "0": {
+    "grid": "5f499091",
+    "fast": 355,
+    "costMin": 360,
+    "precise": [
+     131,
+     134,
+     257,
+     263
+    ],
+    "boxes": [
+     {
+      "c0": 7,
+      "c1": 9,
+      "r0": 6,
+      "r1": 10
+     },
+     {
+      "c0": 7,
+      "c1": 9,
+      "r0": 5,
+      "r1": 9
+     },
+     {
+      "c0": 8,
+      "c1": 10,
+      "r0": 3,
+      "r1": 7
+     },
+     {
+      "c0": 9,
+      "c1": 11,
+      "r0": 3,
+      "r1": 7
+     }
+    ],
+    "detour": null,
+    "verdict": "sans-detour"
+   },
+   "1": {
+    "grid": "2657e117",
+    "fast": 281,
+    "costMin": 360,
+    "precise": [
+     47,
+     70,
+     73,
+     120,
+     123,
+     161
+    ],
+    "boxes": [
+     {
+      "c0": 4,
+      "c1": 6,
+      "r0": 17,
+      "r1": 21
+     },
+     {
+      "c0": 6,
+      "c1": 8,
+      "r0": 14,
+      "r1": 18
+     },
+     {
+      "c0": 7,
+      "c1": 9,
+      "r0": 14,
+      "r1": 18
+     },
+     {
+      "c0": 7,
+      "c1": 9,
+      "r0": 8,
+      "r1": 12
+     },
+     {
+      "c0": 7,
+      "c1": 9,
+      "r0": 8,
+      "r1": 12
+     },
+     {
+      "c0": 6,
+      "c1": 8,
+      "r0": 4,
+      "r1": 8
+     }
+    ],
+    "detour": null,
+    "verdict": "sans-detour"
+   }
+  },
+  "grimpe-douce": {
+   "3": {
+    "grid": "b209e9c0",
+    "fast": 290,
+    "costMin": 360,
+    "precise": [
+     74,
+     77,
+     124,
+     127
+    ],
+    "boxes": [
+     {
+      "c0": 7,
+      "c1": 9,
+      "r0": 14,
+      "r1": 18
+     },
+     {
+      "c0": 7,
+      "c1": 9,
+      "r0": 14,
+      "r1": 18
+     },
+     {
+      "c0": 7,
+      "c1": 9,
+      "r0": 9,
+      "r1": 13
+     },
+     {
+      "c0": 7,
+      "c1": 9,
+      "r0": 9,
+      "r1": 13
+     }
+    ],
+    "detour": null,
+    "verdict": "sans-detour"
+   }
+  },
+  "grimpe-haute": {
+   "0": {
+    "grid": "d6cf1f97",
+    "fast": 326,
+    "costMin": 360,
+    "precise": [
+     71,
+     74,
+     145,
+     148,
+     167,
+     170
+    ],
+    "boxes": [
+     {
+      "c0": 7,
+      "c1": 9,
+      "r0": 19,
+      "r1": 23
+     },
+     {
+      "c0": 7,
+      "c1": 9,
+      "r0": 18,
+      "r1": 22
+     },
+     {
+      "c0": 5,
+      "c1": 7,
+      "r0": 10,
+      "r1": 14
+     },
+     {
+      "c0": 5,
+      "c1": 7,
+      "r0": 10,
+      "r1": 14
+     },
+     {
+      "c0": 7,
+      "c1": 9,
+      "r0": 8,
+      "r1": 12
+     },
+     {
+      "c0": 7,
+      "c1": 9,
+      "r0": 8,
+      "r1": 12
+     }
+    ],
+    "detour": null,
+    "verdict": "sans-detour"
+   }
+  },
+  "grimpe-scie": {
+   "0": {
+    "grid": "86061242",
+    "fast": 281,
+    "costMin": 360,
+    "precise": [
+     50,
+     74,
+     77
+    ],
+    "boxes": [
+     {
+      "c0": 5,
+      "c1": 7,
+      "r0": 15,
+      "r1": 19
+     },
+     {
+      "c0": 7,
+      "c1": 9,
+      "r0": 12,
+      "r1": 16
+     },
+     {
+      "c0": 7,
+      "c1": 9,
+      "r0": 11,
+      "r1": 15
+     }
+    ],
+    "detour": null,
+    "verdict": "sans-detour"
+   },
+   "1": {
+    "grid": "11523f28",
+    "fast": 279,
+    "costMin": 360,
+    "precise": [
+     46,
+     73,
+     76,
+     126,
+     129
+    ],
+    "boxes": [
+     {
+      "c0": 4,
+      "c1": 6,
+      "r0": 15,
+      "r1": 19
+     },
+     {
+      "c0": 7,
+      "c1": 9,
+      "r0": 11,
+      "r1": 15
+     },
+     {
+      "c0": 7,
+      "c1": 9,
+      "r0": 11,
+      "r1": 15
+     },
+     {
+      "c0": 7,
+      "c1": 9,
+      "r0": 6,
+      "r1": 10
+     },
+     {
+      "c0": 7,
+      "c1": 9,
       "r0": 6,
       "r1": 10
      }
