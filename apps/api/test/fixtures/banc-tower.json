@@ -1299,10 +1299,10 @@
      "numero": 26,
      "theme": "nuit",
      "seuils": {
-      "author": 31000,
-      "gold": 33842,
-      "silver": 40442,
-      "bronze": 50183
+      "author": 30117,
+      "gold": 32983,
+      "silver": 39292,
+      "bronze": 48750
      }
     },
     {
@@ -1365,10 +1365,10 @@
      "numero": 26,
      "theme": "nuit",
      "seuils": {
-      "author": 31000,
-      "gold": 33842,
-      "silver": 40442,
-      "bronze": 50183
+      "author": 30117,
+      "gold": 32983,
+      "silver": 39292,
+      "bronze": 48750
      },
      "etat": {
       "statut": "pas_joue"
@@ -3509,10 +3509,10 @@
      "numero": 26,
      "theme": "nuit",
      "seuils": {
-      "author": 31000,
-      "gold": 33842,
-      "silver": 40442,
-      "bronze": 50183
+      "author": 30117,
+      "gold": 32983,
+      "silver": 39292,
+      "bronze": 48750
      },
      "etat": {
       "statut": "pas_joue"
@@ -5517,10 +5517,10 @@
      "numero": 23,
      "theme": "neon",
      "seuils": {
-      "author": 31167,
-      "gold": 33742,
-      "silver": 40658,
-      "bronze": 50450
+      "author": 30158,
+      "gold": 32900,
+      "silver": 39350,
+      "bronze": 48825
      },
      "etat": {
       "statut": "pas_joue"

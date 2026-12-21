@@ -3,6 +3,7 @@ import { blockEvents } from "./blocks";
 import { CANNON_SIGHT, CANNON_WARN, cannonQ, cannonVolume, mouth } from "./cannon";
 import { windEvents } from "./wind";
 import { desertEvents, hasDesertEvents } from "./desertEvents";
+import { flipOf, gripContact } from "./graviteLook";
 import {
   ATTEMPT_DEAD,
   ATTEMPT_FINISHED,
@@ -27,6 +28,7 @@ import {
   TICK_RATE,
   TILE_BELT_LEFT,
   TILE_BELT_RIGHT,
+  TILE_GRIP,
   TILE_ICE,
   UNITS_PER_TILE,
   ENEMY_ALIVE,
@@ -35,6 +37,7 @@ import {
   groundTile,
   isEventPlatform,
   isResume,
+  mirrorPlayer,
   platformAt,
   mushroomHit,
   mushroomPad,
@@ -73,6 +76,10 @@ import {
 //     devient 0 (le pas où le boulet part), lus sur deux pas qui se suivent (le chrono avance de 1) ; position : la bouche. **Ils portent `vol`** (0 à 1, la distance du personnage à la bouche :
 //     `cannonVolume`) : le son ne joue que les canons proches ; un canon à plus de `CANNON_SIGHT` tuiles n'a pas d'événement. `ennemiEcrase` quand l'état d'un patrouilleur (`AttemptState.enemies`)
 //     passe de vivant à écrasé (`boost` : le saut était tenu, rebond renforcé) ; position : le haut de sa boîte. Aucune secousse de caméra (règle du lot 14), jamais gardés pour les autres vies du carnage.
+//   - gravité inversée et mur accrocheur (lot JM2) : `graviteInverse` / `graviteRetablie` quand `AttemptState.gravity` change (le centre du personnage vient d'entrer dans un portique `U` / `D`) ;
+//     `accrocheDebut` / `accrocheFin` quand la glisse murale (`slide`) commence ou finit **contre un mur `W`** (la glisse lente : `gripContact` pose la même question que la simulation ; la mort et l'arrivée ferment
+//     l'état). **À l'envers, tout ce qui suit se lit dans le repère miroir** (`mirrorPlayer`) : le personnage y « tombe » comme d'habitude, donc saut, atterrissage, pas, dérapage, glisse, tapis et glace se disent comme
+//     à l'endroit ; les positions des événements restent celles du monde (les pieds sont au plafond), et chaque événement du personnage porte `flip` (les particules partent vers le bas). Aucune secousse de caméra (règle du lot 14).
 //   - blocs (lot 12) : voir `blocks.ts` — `blocApparait` / `blocDisparait` (un par section et par sens, comparaison des grilles), `blocVacille` (le
 //     groupe plein d'une section passe sous 0,25 s avant de s'éteindre), `bascule` (la parité des alternés change, ou remise à A au point de
 //     passage), `metronome` (un des quatre temps du cycle de la section courante). Aucun n'est gardé pour les autres vies du carnage.
@@ -101,6 +108,8 @@ interface Base {
   /** Centre, en tuiles (y vers le bas). */
   x: number;
   y: number;
+  /** Lot JM2 : l'événement survient la tête en bas (gravité inversée) : les particules partent vers le bas. Absent à l'endroit. */
+  flip?: boolean;
 }
 
 export type GameEvent =
@@ -141,6 +150,12 @@ export type GameEvent =
   /** Lot JM1 : un ascenseur part (on vient de monter dessus) / arrive en haut de son trajet. `index` : dans `Level.platforms`. Position : le milieu de son dessus. */
   | (Base & { kind: "ascenseurPart"; index: number })
   | (Base & { kind: "ascenseurArrive"; index: number })
+  /** Lot JM2 : le personnage traverse un portique `U` (la gravité s'inverse) / `D` (elle se rétablit). Position : le centre du personnage. */
+  | (Base & { kind: "graviteInverse" })
+  | (Base & { kind: "graviteRetablie" })
+  /** Lot JM2 : la glisse murale commence / finit contre un mur accrocheur `W` (glisse lente). `side` : le côté du mur (−1 gauche, 1 droite). */
+  | (Base & { kind: "accrocheDebut"; side: number })
+  | (Base & { kind: "accrocheFin" })
   | (Base & { kind: "sableSort" })
   | (Base & { kind: "tourbillonEntre" })
   /** Lot 26 : un pont s'allume (ou se rallume) : le personnage vient de se poser sur son interrupteur. `index` : dans `Level.bridges`. Position : le haut de l'interrupteur. */
@@ -231,6 +246,10 @@ export const EVENT_KINDS: readonly GameEventKind[] = [
   "chuteLache",
   "ascenseurPart",
   "ascenseurArrive",
+  "graviteInverse",
+  "graviteRetablie",
+  "accrocheDebut",
+  "accrocheFin",
 ];
 
 /** Distance au sol entre deux bruits de pas (tuiles) : à pleine course (11 tuiles/s), un peu plus de 7 pas par seconde. */
@@ -269,6 +288,17 @@ const beltSide = (tile: number): number => (tile === TILE_BELT_LEFT ? -1 : tile 
 const centerX = (p: Readonly<PlayerState>) => (p.x + PLAYER_WIDTH / 2) / T;
 const centerY = (p: Readonly<PlayerState>) => (p.y + PLAYER_HEIGHT / 2) / T;
 const feetY = (p: Readonly<PlayerState>) => (p.y + PLAYER_HEIGHT) / T;
+
+/** Lot JM2 : le niveau a-t-il un mur accrocheur ? (lu une fois par niveau : l'événement n'a rien à chercher sans `W`) */
+const gripLevels = new WeakMap<object, boolean>();
+function hasGrip(level: Level): boolean {
+  let v = gripLevels.get(level);
+  if (v === undefined) {
+    v = level.tiles.includes(TILE_GRIP);
+    gripLevels.set(level, v);
+  }
+  return v;
+}
 
 /** Lot 24 : les stalactites déclenchées ou brisées entre deux états successifs (vide pour un niveau sans stalactite). */
 function stalactiteEvents(level: Level, prev: Readonly<AttemptState>, cur: Readonly<AttemptState>, tick: number, source: EventSource): GameEvent[] {
@@ -394,7 +424,13 @@ export function eventsBetween(
   if (prev === cur) return out;
   const p = prev.player;
   const c = cur.player;
-  const at = (s: Readonly<PlayerState>) => ({ tick, source, x: centerX(s), y: centerY(s) });
+  // Lot JM2 : à l'envers, le personnage est lu dans le repère miroir (`pm`, `cm` : il y tombe vers le bas) ; `p` et `c` restent ceux du monde (positions, champignons, canons, plateformes).
+  const inv = flipOf(cur);
+  const pm = inv ? mirrorPlayer(level, p) : p;
+  const cm = inv ? mirrorPlayer(level, c) : c;
+  const at = (s: Readonly<PlayerState>) => (inv ? { tick, source, x: centerX(s), y: centerY(s), flip: true } : { tick, source, x: centerX(s), y: centerY(s) });
+  // Les pieds, dans le monde : le bas de la boîte, ou son haut quand on marche au plafond.
+  const feet = (s: Readonly<PlayerState>) => (inv ? s.y / T : feetY(s));
 
   // Lot 27 : la reprise volontaire au dernier point de passage (quatrième bit de la commande) : le personnage est reposé sur le point, comme après une mort — rien d'autre à comparer.
   if (inputs && isResume(level, prev, inputs.bits)) return [{ ...at(c), kind: "reapparition", checkpoint: true }];
@@ -409,10 +445,12 @@ export function eventsBetween(
   if (cur.status === ATTEMPT_READY || prev.status === ATTEMPT_FINISHED) return out; // le monde attend (ou la course est finie)
 
   const spring = cur.springCell >= 0 && (cur.springTime !== prev.springTime || cur.springCell !== prev.springCell);
-  if (jumpedBetween(p, c, params, spring)) {
-    const ground = p.ground === 1 || p.air <= params.coyote;
-    if (ground) out.push({ ...at(c), kind: "saut", x: centerX(c), y: feetY(p) });
-    else out.push({ ...at(c), kind: "sautMural", side: c.vx > 0 ? -1 : c.vx < 0 ? 1 : p.wallSide || 1 });
+  // Lot JM2 : la bascule d'un portique (la gravité change entre les deux états).
+  if (prev.gravity !== undefined && cur.gravity !== undefined && prev.gravity !== cur.gravity) out.push({ ...at(c), kind: inv ? "graviteInverse" : "graviteRetablie" });
+  if (jumpedBetween(pm, cm, params, spring)) {
+    const ground = pm.ground === 1 || pm.air <= params.coyote;
+    if (ground) out.push({ ...at(c), kind: "saut", x: centerX(c), y: feet(p) });
+    else out.push({ ...at(c), kind: "sautMural", side: cm.vx > 0 ? -1 : cm.vx < 0 ? 1 : pm.wallSide || 1 });
   }
   if (spring) {
     const col = cur.springCell % level.width;
@@ -436,45 +474,53 @@ export function eventsBetween(
   if (level.cannons.length > 0 || level.patrollers.length > 0) out.push(...cannonEvents(level, prev, cur, tick, source, c));
   // Lot JC2 : salves, queue du scorpion, sables, tourbillons (rien pour un niveau sans eux).
   if (hasDesertEvents(level)) out.push(...desertEvents(level, prev, cur, tick, source, c));
-  if (p.ground === 0 && c.ground === 1) {
-    const fall = Math.max(0, p.vy);
+  if (pm.ground === 0 && cm.ground === 1) {
+    const fall = Math.max(0, pm.vy);
     const intensity = Math.min(1, params.fallSpeed > 0 ? fall / params.fallSpeed : 0);
-    out.push({ ...at(c), kind: "atterrissage", y: feetY(c), intensity });
+    out.push({ ...at(c), kind: "atterrissage", y: feet(c), intensity });
   }
-  if (p.ground === 1 && c.ground === 1 && c.vx !== 0) {
-    const a = Math.floor((p.x + PLAYER_WIDTH / 2) / STRIDE);
-    const b = Math.floor((c.x + PLAYER_WIDTH / 2) / STRIDE);
+  if (pm.ground === 1 && cm.ground === 1 && cm.vx !== 0) {
+    const a = Math.floor((pm.x + PLAYER_WIDTH / 2) / STRIDE);
+    const b = Math.floor((cm.x + PLAYER_WIDTH / 2) / STRIDE);
     if (a !== b) {
-      const speed = (Math.abs(c.vx) * TICK_RATE) / T;
-      out.push({ ...at(c), kind: "pas", y: feetY(c), speed, cadence: speed / STRIDE_TILES, full: Math.abs(c.vx) >= params.runSpeed * FULL_SPEED });
+      const speed = (Math.abs(cm.vx) * TICK_RATE) / T;
+      out.push({ ...at(c), kind: "pas", y: feet(c), speed, cadence: speed / STRIDE_TILES, full: Math.abs(cm.vx) >= params.runSpeed * FULL_SPEED });
     }
   }
   const ends = cur.status === ATTEMPT_DEAD || cur.status === ATTEMPT_FINISHED;
   // Lot 11 : la surface sous les pieds, avant et après le pas (0 en l'air) ; la fin d'un essai ferme l'état.
-  const under = (s: Readonly<PlayerState>): number => (s.ground === 1 ? groundTile(level, s.x, s.y) : 0);
-  const before = under(p);
-  const after = ends ? 0 : under(c);
-  if (inputs && p.ground === 1 && c.ground === 1 && p.vx !== 0) {
-    const moving = p.vx > 0 ? 1 : -1;
+  const grid = inv ? { width: level.width, height: level.height, tiles: level.tiles, flip: 1 } : level;
+  const under = (s: Readonly<PlayerState>): number => (s.ground === 1 ? groundTile(grid, s.x, s.y) : 0);
+  const before = under(pm);
+  const after = ends ? 0 : under(cm);
+  if (inputs && pm.ground === 1 && cm.ground === 1 && pm.vx !== 0) {
+    const moving = pm.vx > 0 ? 1 : -1;
     const dir = dirOf(inputs.bits);
-    if (dir === -moving && dirOf(inputs.prevBits) !== dir && Math.abs(p.vx) >= params.runSpeed * SKID_SPEED) {
-      out.push({ ...at(c), kind: "derapage", y: feetY(c), side: moving, speed: (Math.abs(p.vx) * TICK_RATE) / T, ice: before === TILE_ICE && after === TILE_ICE });
+    if (dir === -moving && dirOf(inputs.prevBits) !== dir && Math.abs(pm.vx) >= params.runSpeed * SKID_SPEED) {
+      out.push({ ...at(c), kind: "derapage", y: feet(c), side: moving, speed: (Math.abs(pm.vx) * TICK_RATE) / T, ice: before === TILE_ICE && after === TILE_ICE });
     }
   }
   const beltBefore = beltSide(before);
   const beltAfter = beltSide(after);
   if (beltBefore !== beltAfter) {
-    if (beltBefore !== 0) out.push({ ...at(c), kind: "tapisFin", y: feetY(p), side: beltBefore });
-    if (beltAfter !== 0) out.push({ ...at(c), kind: "tapisDebut", y: feetY(c), side: beltAfter });
+    if (beltBefore !== 0) out.push({ ...at(c), kind: "tapisFin", y: feet(p), side: beltBefore });
+    if (beltAfter !== 0) out.push({ ...at(c), kind: "tapisDebut", y: feet(c), side: beltAfter });
   }
-  if ((before === TILE_ICE) !== (after === TILE_ICE)) out.push({ ...at(c), kind: before === TILE_ICE ? "glaceFin" : "glaceDebut", y: feetY(before === TILE_ICE ? p : c) });
-  if (before === TILE_ICE && after === TILE_ICE && Math.abs(p.vx) >= params.runSpeed * ICE_BRAKE_SPEED && Math.abs(c.vx) < Math.abs(p.vx)) {
-    const a = Math.floor((p.x + PLAYER_WIDTH / 2) / ICE_STRIDE);
-    const b = Math.floor((c.x + PLAYER_WIDTH / 2) / ICE_STRIDE);
-    if (a !== b) out.push({ ...at(c), kind: "glaceFrein", y: feetY(c), side: p.vx > 0 ? 1 : -1, speed: (Math.abs(p.vx) * TICK_RATE) / T });
+  if ((before === TILE_ICE) !== (after === TILE_ICE)) out.push({ ...at(c), kind: before === TILE_ICE ? "glaceFin" : "glaceDebut", y: feet(before === TILE_ICE ? p : c) });
+  if (before === TILE_ICE && after === TILE_ICE && Math.abs(pm.vx) >= params.runSpeed * ICE_BRAKE_SPEED && Math.abs(cm.vx) < Math.abs(pm.vx)) {
+    const a = Math.floor((pm.x + PLAYER_WIDTH / 2) / ICE_STRIDE);
+    const b = Math.floor((cm.x + PLAYER_WIDTH / 2) / ICE_STRIDE);
+    if (a !== b) out.push({ ...at(c), kind: "glaceFrein", y: feet(c), side: pm.vx > 0 ? 1 : -1, speed: (Math.abs(pm.vx) * TICK_RATE) / T });
   }
-  if (p.slide === 0 && c.slide !== 0 && !ends) out.push({ ...at(c), kind: "glisseDebut", side: c.slide });
-  else if (p.slide !== 0 && (c.slide === 0 || ends)) out.push({ ...at(c), kind: "glisseFin" });
+  if (pm.slide === 0 && cm.slide !== 0 && !ends) out.push({ ...at(c), kind: "glisseDebut", side: cm.slide });
+  else if (pm.slide !== 0 && (cm.slide === 0 || ends)) out.push({ ...at(c), kind: "glisseFin" });
+  // Lot JM2 : la glisse contre un mur accrocheur (la glisse lente) : on l'annonce à part de la glisse ordinaire (qui, elle, a toujours son événement).
+  if (hasGrip(level)) {
+    const before = pm.slide !== 0 && gripContact(level, pm, pm.slide, inv);
+    const now = !ends && cm.slide !== 0 && gripContact(level, cm, cm.slide, inv);
+    if (!before && now) out.push({ ...at(c), kind: "accrocheDebut", side: cm.slide });
+    else if (before && !now) out.push({ ...at(c), kind: "accrocheFin" });
+  }
 
   if (cur.crumbles !== prev.crumbles) {
     for (let i = 0; i < cur.crumbles.length; i++) {

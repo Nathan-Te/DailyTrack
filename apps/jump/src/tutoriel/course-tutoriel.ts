@@ -50,6 +50,8 @@ const DESSINS: Record<IdConsigne, { actions: readonly string[]; tactile: string;
   pointDePassage: { actions: [], tactile: "", forme: "commun" },
   maintenir: { actions: ["sauter"], tactile: "#tbuttons .tbtn--jump", forme: "par-appareil" },
   mur: { actions: ["sauter"], tactile: "#tbuttons .tbtn--jump", forme: "par-appareil" },
+  accroche: { actions: [], tactile: "", forme: "commun" },
+  gravite: { actions: [], tactile: "", forme: "commun" },
   danger: { actions: [], tactile: "", forme: "commun" },
   reprendre: { actions: ["reprendre"], tactile: "#btn-respawn", forme: "par-appareil" },
   voieLente: { actions: [], tactile: "", forme: "commun" },
@@ -65,6 +67,8 @@ const TRACES = {
   stick: "M20 7a8 8 0 1 0 0.1 0M3 15h6M31 15h6", // le stick gauche de la manette
   fanion: "M9 28V4M9 5h20l-5 6 5 6H9", // le point de passage
   scie: "M20 8a7 7 0 1 0 0.1 0M20 1v4M20 25v4M5 15h4M31 15h4M9 4l3 3M28 23l3 3M31 4l-3 3M12 23l-3 3", // la scie
+  accroche: "M12 3v24M12 8l8 5M12 15l8 5M12 22l8 5", // le mur accrocheur : les hachures du ruban
+  portique: "M8 28V6h24v22M20 12v13M14 19l6-7 6 7", // le portique de gravité : deux montants, un arc, une flèche
   voie: "M8 27h8V15h8V4", // la seconde voie : l'escalier qui monte dans le mur
   damier: "M8 28V4h24v14H8M8 11h24M15 4v14M23 4v14", // l'arrivée
 };
@@ -107,7 +111,7 @@ export function monterTutoriel(h: HoteTutoriel): ControleTutoriel {
     const d = el("div", { classe: "tuto__dessin" });
     const actions = DESSINS[id].actions;
     const langue = langueCourante();
-    if (actions.length === 0) d.append(trace(id === "pointDePassage" ? TRACES.fanion : id === "danger" ? TRACES.scie : id === "voieLente" ? TRACES.voie : TRACES.damier));
+    if (actions.length === 0) d.append(trace(id === "pointDePassage" ? TRACES.fanion : id === "danger" ? TRACES.scie : id === "voieLente" ? TRACES.voie : id === "accroche" ? TRACES.accroche : id === "gravite" ? TRACES.portique : TRACES.damier));
     else if (appareil === "clavier") for (const a of actions) d.append(touche(commandes.nomsTouches(a, langue)[0] ?? "—"));
     else if (appareil === "manette") d.append(id === "courir" ? trace(TRACES.stick) : touche(commandes.nomLiaison(actions[0]!, langue)));
     else if (id === "courir") d.append(bouton3(trace(TRACES.droite)));

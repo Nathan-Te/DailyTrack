@@ -1,4 +1,4 @@
-import { JUMP_MICRO_MAX, JUMP_MIN_HOLD, JUMP_SIM_VERSION_MAX, MIN_HOLD_VERSION, MOBILE_VERSION, SECTION_CLOCK_VERSION, SINGLE_CLOCK_VERSION, STARS_PER_LEVEL, STAR_VERSION, UNITS_PER_TILE } from "./constants";
+import { JUMP_MICRO_MAX, JUMP_MIN_HOLD, JUMP_SIM_VERSION_MAX, GRAVITY_VERSION, MIN_HOLD_VERSION, MOBILE_VERSION, SECTION_CLOCK_VERSION, SINGLE_CLOCK_VERSION, STARS_PER_LEVEL, STAR_VERSION, UNITS_PER_TILE } from "./constants";
 import { idiv } from "./idiv";
 
 // Un niveau est une grille ASCII, une ligne de texte par rangée de tuiles, la rangée 0 en haut, suivie (après une ligne vide) d'un
@@ -26,6 +26,11 @@ import { idiv } from "./idiv";
 //       sol (le chapeau regarde vers le haut), `w` sous un plafond (vers le bas), `)` contre un mur à sa gauche (le chapeau regarde vers la droite), `(` contre un mur
 //       à sa droite (vers la gauche) : le renflement du signe est du côté du chapeau. **Au contact** de son chapeau (la moitié de la tuile du côté du chapeau, `mushroomPad`),
 //       quand la boîte du personnage commence à la chevaucher, il donne une impulsion entière dans la direction du chapeau (`mushroomBounce`, constantes `MUSHROOM_*`)
+//   `W` **mur accrocheur** (lot JM2, version 19) : un bloc plein dont les flancs **retiennent** : le personnage qui s'y appuie en l'air y glisse à `GRIP_SLIDE_SPEED` (≈ 1,9 tuile/s) au lieu de `slideSpeed`.
+//       Le saut mural, lui, marche sur tout mur plein (depuis le lot 1) ; le `W` est le mur **marqué**, celui sur lequel on a le temps de réagir.
+//   `U` `D` **portiques de gravité** (lot JM2, version 19) : tuiles **vides** (traversables). Quand le **centre** du personnage entre dans un `U`, la gravité s'**inverse** (il « tombe » vers le haut, la tête en bas) ;
+//       dans un `D`, elle redevient normale. Idempotent : traverser deux `U` de suite n'a pas d'autre effet. Un portique est une colonne de tuiles qui barre toute la hauteur libre ; la gravité est normale au départ
+//       d'un essai et à chaque reprise (`AttemptState.gravity`).
 //   `C` point de passage (tuile vide repérée, posée sur un sol sûr ; un seul par colonne) : le centre du personnage qui **franchit sa colonne**
 //       vers la droite, vivant, à n'importe quelle hauteur, l'active (lot 4) ; à la mort, on reprend sur lui, au sol, chrono qui continue
 //
@@ -158,11 +163,13 @@ export const TILE_ALT_OFF = 14;
 export const TILE_BRIDGE_ON = 15;
 /** Lot JC2 : les sables mouvants (`%`) : un bloc plein dont la face du dessus engloutit celui qui s'y tient sans avancer (voir `SINK_TICKS`). */
 export const TILE_QUICKSAND = 16;
-export type Tile = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16;
+/** Lot JM2 : le mur accrocheur (`W`) : un bloc plein dont les flancs retiennent (glisse lente). */
+export const TILE_GRIP = 17;
+export type Tile = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17;
 
 /** Vrai pour une tuile qui arrête le personnage : bloc plein, bloc friable (pas encore tombé), ressort, tapis, glace, bloc clignotant ou alterné présent. */
 export function isSolidTile(t: number): boolean {
-  return (t >= TILE_SOLID && t <= TILE_SPRING) || (t >= TILE_BELT_LEFT && t <= TILE_ICE) || t === TILE_BLINK_ON || t === TILE_ALT_ON || t === TILE_BRIDGE_ON || t === TILE_QUICKSAND;
+  return (t >= TILE_SOLID && t <= TILE_SPRING) || (t >= TILE_BELT_LEFT && t <= TILE_ICE) || t === TILE_BLINK_ON || t === TILE_ALT_ON || t === TILE_BRIDGE_ON || t === TILE_QUICKSAND || t === TILE_GRIP;
 }
 
 /** Vrai pour un bloc clignotant ou alterné (présent ou absent). */
@@ -270,6 +277,13 @@ export interface BlinkBlock {
   row: number;
   group: number;
   section: number;
+}
+
+/** Lot JM2 : un portique de gravité (tuile `U` ou `D`, vide). `inverted` : vrai pour `U` (la gravité s'inverse), faux pour `D` (elle revient). */
+export interface Gate {
+  col: number;
+  row: number;
+  inverted: boolean;
 }
 
 /** Lot 12 : un bloc alterné. `set` : 0 pour `A` (solide au départ), 1 pour `B`. */
@@ -813,6 +827,10 @@ export interface Level {
   stars: readonly Star[];
   /** Lot JC2 : vrai si la grille a des sables mouvants (l'état de l'essai porte alors `sink`). */
   sand: boolean;
+  /** Lot JM2 : les portiques de gravité (ordre de lecture) ; vide sans portique (l'état de l'essai porte alors `gravity`). Leur tuile est vide dans `tiles`. */
+  gates: readonly Gate[];
+  /** Lot JM2 : `gateIndex[row * width + col]` = 0 sans portique, 1 pour un `U` (inverse), 2 pour un `D` (rétablit) ; tableau vide sans portique. */
+  gateIndex: readonly number[];
 }
 
 export class LevelError extends Error {
@@ -826,6 +844,9 @@ const GRID_CODES: Record<string, number> = {
   "#": TILE_SOLID,
   ".": TILE_EMPTY,
   "%": TILE_QUICKSAND,
+  W: TILE_GRIP,
+  U: TILE_EMPTY,
+  D: TILE_EMPTY,
   S: TILE_EMPTY,
   F: TILE_EMPTY,
   C: TILE_EMPTY,
@@ -912,6 +933,8 @@ export function parseLevel(text: string): Level {
   const blinkCells: { col: number; row: number; group: number }[] = [];
   const alts: AltBlock[] = [];
   const mushrooms: Mushroom[] = [];
+  const gates: Gate[] = [];
+  let hasGrip = false;
   for (let row = 0; row < height; row++) {
     const line = lines[row]!;
     if (line.length !== width) throw new LevelError(`Ligne ${row + 1} : ${line.length} colonnes au lieu de ${width}`);
@@ -922,6 +945,8 @@ export function parseLevel(text: string): Level {
       tiles.push(code);
       crumbleIndex.push(code === TILE_CRUMBLE ? crumbles.length : -1);
       if (code === TILE_CRUMBLE) crumbles.push({ col, row });
+      if (c === "W") hasGrip = true;
+      if (c === "U" || c === "D") gates.push({ col, row, inverted: c === "U" });
       if (c === "S") starts.push({ col, row });
       if (c === "F") finishes.push({ col, row });
       if (c === "C") checkpoints.push({ col, row });
@@ -1522,16 +1547,25 @@ export function parseLevel(text: string): Level {
     if (section < 0) throw new LevelError(`${where} : la statue (colonne ${col}) n'est dans aucune section`);
     statues.push({ id, dir: dirText, col, row, cycle, shift, flight, lane: { x: x0, y: y0, w: x1 - x0, h: y1 - y0 }, section });
   }
+  // Lot JM2 : le mur accrocheur et les portiques n'existent qu'en version 19 (un texte sans ligne de version — un morceau seul, un assemblage — les accepte).
+  if (simVersion < GRAVITY_VERSION && versionLine !== 0 && (hasGrip || gates.length > 0)) throw new LevelError(`Le mur accrocheur « W » et les portiques « U » « D » n'existent qu'en version ${GRAVITY_VERSION}`);
+  const gateIndex: number[] = [];
+  if (gates.length > 0) {
+    for (let k = 0; k < width * height; k++) gateIndex.push(0);
+    for (const g of gates) gateIndex[g.row * width + g.col] = g.inverted ? 1 : 2;
+  }
   const minHold = holdDeclared >= 0 ? holdDeclared : simVersion >= MIN_HOLD_VERSION ? JUMP_MIN_HOLD : 0;
   const microMax = minHold > 0 ? JUMP_MICRO_MAX : 0;
-  return { simVersion, minHold, microMax, width, height, tiles, start: starts[0]!, finish: finishes[0]!, sections, saws, crumbles, crumbleIndex, checkpoints, blinks, blinkCycles, alts, winds, platforms, presses, mushrooms, stalactites, lasers, laserBars, bridges, cannons, patrollers, whirls, statues, stars, sand: tiles.includes(TILE_QUICKSAND) };
+  return { simVersion, minHold, microMax, width, height, tiles, start: starts[0]!, finish: finishes[0]!, sections, saws, crumbles, crumbleIndex, checkpoints, blinks, blinkCycles, alts, winds, platforms, presses, mushrooms, stalactites, lasers, laserBars, bridges, cannons, patrollers, whirls, statues, stars, sand: tiles.includes(TILE_QUICKSAND), gates, gateIndex };
 }
 
 /**
  * La tuile en (col, row), dans la grille `level.tiles`. Hors de la grille : plein à gauche, à droite et en haut (le monde est clos) ;
  * **vide sous la dernière rangée** (lot 2) : le personnage qui sort par le bas meurt (`attempt.ts`).
  */
-export function tileAt(level: Pick<Level, "width" | "height" | "tiles">, col: number, row: number): number {
+export function tileAt(level: Pick<Level, "width" | "height" | "tiles"> & { flip?: number }, col: number, row: number): number {
+  // Lot JM2 : la vue **miroir** (gravité inversée) lit la grille à l'envers : la rangée r est la rangée `height − 1 − r` (le plafond devient le sol, le bas ouvert devient le haut).
+  if (level.flip === 1) row = level.height - 1 - row;
   if (row >= level.height) return TILE_EMPTY;
   if (col < 0 || row < 0 || col >= level.width) return TILE_SOLID;
   return level.tiles[row * level.width + col]!;

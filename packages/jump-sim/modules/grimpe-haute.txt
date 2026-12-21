@@ -1,0 +1,39 @@
+id: grimpe-haute
+intention: Grimper une haute cheminée aux murs accrocheurs, puis franchir le trou du sommet : la glisse lente laisse reprendre son souffle entre deux rebonds.
+etiquettes: mural accroche vertical
+famille: grimpe-haute
+mutateurs: plafond fosse denivele vent
+format: 3
+paliers: 17 7
+repeter: large colonnes 4-4
+repeter: haut rangees 10-10
+variante: large=2 haut=9
+variante: large=2 haut=8
+variante: large=2 haut=8 +fosse +denivele:3
+variante: large=2 haut=8 +vent:haut
+grille:
+##W...........
+##W...........
+##W...........
+##W...........
+##W...........
+##W...........
+##W..W##......
+##W..W##...###
+##W..W##...###
+##W..W##...###
+##W..W##...###
+##W..W##...###
+##W..W##...###
+.#W..W##...###
+.#W..W##...###
+.....W##...###
+.....W##...###
+########...###
+########...###
+########...###
+
+zone plafond 6-13 2
+zone fosse 8-10 16
+zone denivele 11-13
+zone vent 3-4 1-16

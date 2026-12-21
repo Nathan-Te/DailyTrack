@@ -1,7 +1,7 @@
-import { UNITS_PER_TILE } from "./constants";
+import { GRIP_SLIDE_SPEED, UNITS_PER_TILE } from "./constants";
 import { boxHits, sweep, tileOf, type Grid } from "./collide";
 import { idiv } from "./idiv";
-import { TILE_BELT_LEFT, TILE_BELT_RIGHT, TILE_ICE, WIND_LEFT, WIND_RIGHT, WIND_UP, isSolidTile, tileAt, type Level } from "./level";
+import { TILE_BELT_LEFT, TILE_BELT_RIGHT, TILE_GRIP, TILE_ICE, WIND_LEFT, WIND_RIGHT, WIND_UP, isSolidTile, tileAt, type Level } from "./level";
 
 // Le personnage (lot 1) : course à l'élan, saut à hauteur variable, glisse et saut muraux, tolérances (coyote, tampon, coin).
 // `stepPlayer` est pur et avance d'un pas de 1/120 s. Tout l'état est entier : positions en unités (1 tuile = 4 096), vitesses en unités
@@ -340,6 +340,14 @@ function wallGap(level: Grid, x: number, y: number, side: number, reach: number)
   return -1;
 }
 
+/** Lot JM2 : le mur contre lequel on est appuyé (le plein collé au bord de la boîte, de ce côté) est-il un **mur accrocheur** ? Sans `W` dans la grille, toujours faux (aucun calcul de plus). */
+function gripWall(level: Grid, x: number, y: number, side: number): boolean {
+  const col = side < 0 ? tileOf(x) - 1 : tileOf(x + PLAYER_WIDTH - 1) + 1;
+  const r1 = tileOf(y + PLAYER_HEIGHT - 1);
+  for (let r = tileOf(y); r <= r1; r++) if (tileAt(level, col, r) === TILE_GRIP) return true;
+  return false;
+}
+
 /**
  * Un pas de simulation (1/120 s). Pur : `state` n'est pas modifié, le nouvel état est renvoyé. `input` = bits `INPUT_*`.
  * Ordre : commande horizontale → gravité ou glisse → saut (sol, coyote, mur, tampon) → coupe de saut → plafond de vitesse →
@@ -441,7 +449,8 @@ export function stepPlayerJump(state: Readonly<PlayerState>, input: number, leve
     vy = vy < rise ? (vy + p.gravity > rise ? rise : vy + p.gravity) : approach(vy, rise, windAcc);
   } else {
     if (!grounded && vy >= 0 && dir !== 0 && wallGap(level, state.x, state.y, dir, 1) === 0) slide = dir;
-    const fall = slide !== 0 ? p.slideSpeed : p.fallSpeed;
+    // Lot JM2 : un mur accrocheur retient : la glisse y est bien plus lente (jamais plus rapide que celle d'un mur ordinaire).
+    const fall = slide !== 0 ? (GRIP_SLIDE_SPEED < p.slideSpeed && gripWall(level, state.x, state.y, slide) ? GRIP_SLIDE_SPEED : p.slideSpeed) : p.fallSpeed;
     vy = vy < fall ? (vy + p.gravity > fall ? fall : vy + p.gravity) : vy - p.gravity < fall ? fall : vy - p.gravity;
   }
 

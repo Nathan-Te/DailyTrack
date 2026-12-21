@@ -9,8 +9,13 @@ import { lier, onLangue, t } from "./i18n";
 
 export { HELP_SEEN_KEY, helpSeen, markHelpSeen } from "./homeLogic";
 
-/** Les trois points de « Comment jouer » (catalogue). */
-export const HOWTO_POINTS = ["aide.point1", "aide.point2", "aide.point3"] as const;
+/** Les points de « Comment jouer » (catalogue). Lot JM2 : deux de plus, un par capacité nouvelle (le mur accrocheur, le portique de gravité), chacun avec son petit dessin. */
+export const HOWTO_POINTS = ["aide.point1", "aide.point2", "aide.point3", "aide.point4", "aide.point5"] as const;
+/** Les dessins au trait (SVG, `currentColor`) des points qui en ont un : le ruban hachuré du mur accrocheur, le portique (deux montants, un arc, une flèche). */
+export const HOWTO_DESSINS: Partial<Record<(typeof HOWTO_POINTS)[number], string>> = {
+  "aide.point4": "M9 3v24M9 7l9 5M9 14l9 5M9 21l9 5",
+  "aide.point5": "M5 27V5h20v22M15 11v13M10 17l5-6 5 6",
+};
 /** Les commandes, par appareil (« Comment jouer » au clavier, Réglages › Commandes). */
 export const COMMANDES = {
   clavier: ["commandes.clavier.courir", "commandes.clavier.sauter", "commandes.clavier.reprendre", "commandes.clavier.recommencer", "commandes.clavier.pause", "commandes.clavier.fantome"],
@@ -39,6 +44,13 @@ function schemaTactile(): HTMLElement {
   );
 }
 
+/** Le petit dessin d'un point (vide pour ceux qui n'en ont pas). */
+function dessinDuPoint(cle: (typeof HOWTO_POINTS)[number]): SVGSVGElement[] {
+  const d = HOWTO_DESSINS[cle];
+  if (!d) return [];
+  return [svg("svg", { classe: "point__trace", attrs: { viewBox: "0 0 30 30", width: 22, height: 22, "aria-hidden": "true", focusable: "false" } }, svg("path", { attrs: { d, fill: "none", stroke: "currentColor", "stroke-width": 3, "stroke-linecap": "square" } }))];
+}
+
 export interface HowtoUi {
   /** Ouvre l'aide ; `onClose` (facultatif) est appelé une fois, à la fermeture. */
   open(onClose?: () => void): void;
@@ -55,7 +67,7 @@ export function mountHowto(device: "touch" | "keys", hooks: { onChange?: () => v
 
   function render(): void {
     dialogue.setAttribute("aria-label", t("aide.aria"));
-    const points = el("ol", { classe: "points" }, ...HOWTO_POINTS.map((cle, i) => el("li", { classe: "point" }, el("span", { classe: "point__n", texte: String(i + 1) }), el("span", { classe: "point__texte", texte: t(cle) }))));
+    const points = el("ol", { classe: "points" }, ...HOWTO_POINTS.map((cle, i) => el("li", { classe: "point" }, el("span", { classe: "point__n", texte: String(i + 1) }), ...dessinDuPoint(cle), el("span", { classe: "point__texte", texte: t(cle) }))));
     const aside = el("div", { classe: "aide__schema" });
     if (device === "touch") aside.append(schemaTactile(), el("p", { classe: "aide__legende", texte: t("aide.schema.legende") }));
     else aside.append(listeCommandes(COMMANDES.clavier));

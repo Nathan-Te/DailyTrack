@@ -230,7 +230,7 @@ S....#....
   it("recopie le pas et la source ; la liste des noms est complète", () => {
     const { events } = play(FLAT, [[R | J, 2]]);
     expect(events[0]).toMatchObject({ kind: "saut", tick: 0, source: "jeu" });
-    expect(EVENT_KINDS).toHaveLength(46); // lot JM1 : `chuteSecoue`, `chuteLache`, `ascenseurPart`, `ascenseurArrive` ; lot JCG9 : `etoile` ; lot JC1 : `canonAmorce`, `canonTir`, `ennemiEcrase` ; lot 26 : `pontAllume` ; lot 24 : `stalactiteTremble`, `stalactiteCasse` ; lot 23 : `champignon` ; lot 8b : `derapage` ; lot 11 : `tapisDebut`, `tapisFin`, `glaceDebut`, `glaceFin`, `glaceFrein` ; lot 12 : `blocVacille`, `blocApparait`, `blocDisparait`, `bascule`, `metronome` ; lot 13 : `ventDebut`, `ventFin`, `rafale`
+    expect(EVENT_KINDS).toHaveLength(50); // lot JM2 : `graviteInverse`, `graviteRetablie`, `accrocheDebut`, `accrocheFin` ; lot JM1 : `chuteSecoue`, `chuteLache`, `ascenseurPart`, `ascenseurArrive` ; lot JCG9 : `etoile` ; lot JC1 : `canonAmorce`, `canonTir`, `ennemiEcrase` ; lot 26 : `pontAllume` ; lot 24 : `stalactiteTremble`, `stalactiteCasse` ; lot 23 : `champignon` ; lot 8b : `derapage` ; lot 11 : `tapisDebut`, `tapisFin`, `glaceDebut`, `glaceFin`, `glaceFrein` ; lot 12 : `blocVacille`, `blocApparait`, `blocDisparait`, `bascule`, `metronome` ; lot 13 : `ventDebut`, `ventFin`, `rafale`
   });
 });
 
@@ -736,7 +736,7 @@ describe("lot JCG4 : le tutoriel d'arrivée", () => {
   // Lot JCG4 : le tutoriel d'arrivée. Ce qui ne demande pas de navigateur : la logique des consignes (une à la fois, par la position, validée par le geste), les adresses, la règle du premier
   // passage, les textes (parité fr / en) et le réglage gardé. Le parcours dans le navigateur est `e2e/tutoriel.spec.ts`.
 
-  const base = (): EtatCourse => ({ enCourse: true, parti: true, cx: 1, cy: 20, vx: 8, vivant: true, saut: false, points: 0, morts: 0, reprises: 0, sauts: 0, murs: 0, fini: false });
+  const base = (): EtatCourse => ({ enCourse: true, parti: true, cx: 1, cy: 20, vx: 8, vivant: true, saut: false, points: 0, morts: 0, reprises: 0, sauts: 0, murs: 0, inverse: false, fini: false });
   const DT = 0.05;
 
   /** Un joueur qui réussit tout : il avance colonne par colonne, saute avant le vide, passe le fanion, tient son saut, rebondit sur le mur, traverse la scie, arrive. */
@@ -752,6 +752,8 @@ describe("lot JCG4 : le tutoriel d'arrivée", () => {
       if (cx >= REPERES.point1 && e.points === 0) e.points = 1;
       if (cx >= REPERES.corniches + 2 && cx <= REPERES.corniches + 6) e.saut = true;
       if (cx >= REPERES.mur + 1 && e.murs === 0) e.murs = 1;
+      if (cx >= REPERES.grimpe + 1 && e.murs === 1) e.murs = 2; // lot JM2 : le rebond contre le mur accrocheur
+      e.inverse = cx >= REPERES.envers + 3 && cx < REPERES.envers + 10; // lot JM2 : entre les deux portiques
       if (cx >= TUTORIEL_DONNEES.arrivee.col - 0.5) e.fini = true;
       for (let k = 0; k < 4; k++) {
         const ev = logique.pas(e, DT);
@@ -767,8 +769,8 @@ describe("lot JCG4 : le tutoriel d'arrivée", () => {
       const l = new LogiqueTutoriel(() => false);
       const { montrees, faites } = jouerParfait(l);
       expect(new Set(montrees).size).toBe(montrees.length);
-      for (const id of ["courir", "sauter", "pointDePassage", "maintenir", "mur", "danger", "finir"] as const) expect(montrees, id).toContain(id);
-      const ordre = ["courir", "sauter", "pointDePassage", "maintenir", "mur", "danger", "finir"].map((id) => montrees.indexOf(id as IdConsigne));
+      for (const id of ["courir", "sauter", "pointDePassage", "maintenir", "mur", "accroche", "gravite", "danger", "finir"] as const) expect(montrees, id).toContain(id);
+      const ordre = ["courir", "sauter", "pointDePassage", "maintenir", "mur", "accroche", "gravite", "danger", "finir"].map((id) => montrees.indexOf(id as IdConsigne));
       expect([...ordre].sort((a, b) => a - b)).toEqual(ordre);
       expect(faites).toContain("finir");
       // « Reprendre » ne sert qu'après une mort (ou coincé) : un joueur parfait ne la voit pas ; la seconde voie est facultative.
@@ -819,12 +821,12 @@ describe("lot JCG4 : le tutoriel d'arrivée", () => {
 
     it("« Reprendre au dernier fanion » vient après une mort, avec un fanion franchi ; avant le fanion une mort ne la déclenche pas", () => {
       const l = new LogiqueTutoriel();
-      const e = { ...base(), cx: REPERES.murFin + 0.5, sauts: 1, murs: 1, points: 0 };
+      const e = { ...base(), cx: REPERES.enversFin + 0.5, sauts: 1, murs: 1, points: 0 };
       for (let i = 0; i < 30; i++) l.pas(e, DT);
       e.morts = 1; // une mort sans fanion : l'essai recommence à zéro
       for (let i = 0; i < 30; i++) expect(l.pas(e, DT).montree).not.toBe("reprendre");
       const l2 = new LogiqueTutoriel();
-      const f = { ...base(), cx: REPERES.murFin + 0.5, sauts: 1, murs: 1, points: 1 };
+      const f = { ...base(), cx: REPERES.enversFin + 0.5, sauts: 1, murs: 1, points: 1 };
       for (let i = 0; i < 30; i++) l2.pas(f, DT);
       f.morts = 1;
       let vue: IdConsigne | undefined;
@@ -843,7 +845,7 @@ describe("lot JCG4 : le tutoriel d'arrivée", () => {
 
     it("les repères viennent du niveau figé et sont dans l'ordre", () => {
       const r = REPERES;
-      expect([r.trous, r.point1, r.corniches, r.mur, r.scie, r.grandeScie].every((c, i, t) => i === 0 || c > t[i - 1]!)).toBe(true);
+      expect([r.trous, r.point1, r.corniches, r.mur, r.grimpe, r.envers, r.scie, r.grandeScie].every((c, i, t) => i === 0 || c > t[i - 1]!)).toBe(true);
     });
   });
 

@@ -3,6 +3,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { ATTEMPT_RUNNING, DEFAULT_JUMP_PARAMS, INPUT_JUMP, INPUT_RIGHT, PLAYER_HEIGHT, PLAYER_WIDTH, UNITS_PER_TILE as T, initialAttempt, parseLevel, stepAttempt, type AttemptState, type Level } from "../src/index";
+import { GRAVITY_INVERTED, mirrorPlayer } from "../src/index";
 import { ROUTE_HUD } from "../src/vueCadre";
 import { ENTREE_PAS, GARDE_PAS, VueGeometrie, ZOOM_BAS_MAX, extremesGeometrie } from "../src/vueGeometrie";
 
@@ -22,6 +23,19 @@ function puits(): Level {
     else rows.push("#######....#####");
   }
   return parseLevel(rows.join("\n"));
+}
+
+/** Le texte du puits (rangées de haut en bas), pour en faire le miroir. */
+function puitsTexte(): string[] {
+  const rows: string[] = [];
+  for (let r = 0; r < 34; r++) {
+    if (r === 0 || r === 33) rows.push("#".repeat(16));
+    else if (r === 8) rows.push("#S.............#");
+    else if (r < 8) rows.push("#" + ".".repeat(14) + "#");
+    else if (r === 32) rows.push("#######.F..#####");
+    else rows.push("#######....#####");
+  }
+  return rows;
 }
 
 /** Une salle plate et large : un sol, un plafond à 12 rangées, départ au milieu, rien d'autre (aucun mur à portée de saut). */
@@ -145,6 +159,52 @@ describe("vueGeometrie : où l'on va retomber, d'après la grille (lot JCG11)", 
     }
     expect(enL).toBeGreaterThan(20); // il a bien sauté
     expect(vues).toBe(0);
+  });
+
+  // Lot JM2 — la gravité inversée : la caméra regarde au-dessus du plafond comme elle regarde sous le sol, c'est le même calcul dans le repère miroir.
+  it("gravité inversée : la même chute, retournée, donne exactement les mêmes images visées, retournées (le plafond est le sol)", () => {
+    const normal = puits();
+    // Le puits retourné : les rangées dans l'ordre inverse (départ en bas, vide au-dessus), et un portique `U` posé hors de portée du personnage pour que le niveau soit un niveau de gravité.
+    const texte = [...puitsTexte()].reverse();
+    const miroir = parseLevel(texte.join("\n") + "\n\nversion 19");
+    expect(miroir.height).toBe(normal.height);
+    const H = normal.height;
+    let a = enAir(normal, 7.1, 8.2, 0, 300);
+    // L'état inversé : le miroir exact du personnage, la gravité à l'envers.
+    let b: AttemptState = { ...a, gravity: GRAVITY_INVERTED, player: mirrorPlayer(miroir, a.player) };
+    const vn = new VueGeometrie();
+    const vi = new VueGeometrie();
+    let vus = 0;
+    for (let t = 0; t < 160; t++) {
+      a = stepAttempt(a, 0, normal, DEFAULT_JUMP_PARAMS);
+      b = stepAttempt(b, 0, miroir, DEFAULT_JUMP_PARAMS);
+      const cn = centre(a);
+      const ci = centre(b);
+      expect(ci.cy).toBeCloseTo(-H - cn.cy, 6);
+      const n = vn.vue(normal, a, DEFAULT_JUMP_PARAMS, cn.cx, cn.cy, DEMI, DEMI_L, cn.cx);
+      const i = vi.vue(miroir, b, DEFAULT_JUMP_PARAMS, ci.cx, ci.cy, DEMI, DEMI_L, ci.cx);
+      expect(i === null, `pas ${t}`).toBe(n === null);
+      if (n && i) {
+        vus++;
+        expect(i.y).toBeCloseTo(-H - n.y, 6);
+        expect(i.demi).toBeCloseTo(n.demi, 6);
+        // Le personnage au plafond reste dans l'image visée.
+        expect(Math.abs(ci.cy - i.y)).toBeLessThan(i.demi);
+      }
+    }
+    expect(vus).toBeGreaterThan(20);
+  });
+
+  it("gravité inversée : un portique traversé repart de zéro (aucune estimation gardée d'un repère à l'autre)", () => {
+    const miroir = parseLevel([...puitsTexte()].reverse().join("\n") + "\n\nversion 19");
+    const a0 = enAir(miroir, 7.1, 20.2, 0, -300);
+    const b: AttemptState = { ...a0, gravity: GRAVITY_INVERTED, player: mirrorPlayer(miroir, a0.player) };
+    const vue = new VueGeometrie();
+    const c = centre(b);
+    for (let t = 0; t < 90; t++) vue.vue(miroir, b, DEFAULT_JUMP_PARAMS, c.cx, c.cy, DEMI, DEMI_L, c.cx);
+    // Retour à l'endroit : la vue ne garde rien de ce qui a été visé à l'envers (au premier pas, aucun délai d'entrée n'est déjà écoulé).
+    const retour = vue.vue(miroir, { ...b, gravity: 0 }, DEFAULT_JUMP_PARAMS, c.cx, c.cy, DEMI, DEMI_L, c.cx);
+    expect(retour).toBeNull();
   });
 
   it("déterministe : la même partie donne exactement les mêmes images visées", () => {

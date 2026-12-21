@@ -102,6 +102,8 @@ export const fr = {
   "aide.point1": "Va jusqu'au drapeau. Le chrono part à ta première commande.",
   "aide.point2": "Tu vas mourir. C'est gratuit : on repart aussitôt, depuis le dernier fanion — ou de zéro avant le premier.",
   "aide.point3": "Tiens le saut pour monter plus haut. Contre un mur, saute : tu rebondis.",
+  "aide.point4": "Un mur marqué (rayé) t'accroche : tu y glisses lentement, le temps de viser, puis tu rebondis.",
+  "aide.point5": "Traverse un portique : le plafond devient ton sol, tout se joue la tête en bas. Un second portique te rend le sol.",
   "aide.parti": "C'est parti",
   "aide.tutoriel": "Essayer le tutoriel",
   "aide.schema.legende": "À gauche, la direction ; à droite, le saut. Le milieu de l'écran reste au jeu.",

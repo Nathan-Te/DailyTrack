@@ -1,0 +1,232 @@
+{
+  "jumpSimVersion": 19,
+  "jumpGeneratorVersion": 30,
+  "days": {
+    "2026-10-16": {
+      "id": "jour-2026-10-16-g30",
+      "number": 1,
+      "hash": "7a47f559",
+      "width": 307,
+      "height": 54,
+      "pieces": [
+        "canon-gouttiere:2",
+        "saut-long:3",
+        "cheminee:1",
+        "tapis-lance:1",
+        "tunnel-scies:0",
+        "tapis-contraire:2",
+        "presse-promenade:7",
+        "piliers:3",
+        "presse-couloir:4",
+        "canon-couloir:3",
+        "quinconce:0"
+      ],
+      "authorTicks": 3596,
+      "medals": {
+        "author": 3776,
+        "gold": 4040,
+        "silver": 4927,
+        "bronze": 6114
+      },
+      "exigence": {
+        "sum": 27,
+        "rate": 540,
+        "thirds": [
+          11,
+          23,
+          41
+        ]
+      },
+      "chosen": 11,
+      "code": "ARMTam91ci0yMDI2LTEwLTE2LWczMACSB3ayB9YC4hpm0hGGAzIWROUBRDLWAjIUlQJEMuYC4gNmghSmA5IOlghi5gZi5gZi5gZixghylgditgIyxAFhxgJglAFBZmBmYbYCJVKlAoIB5gFgNGXEAYIPlgKiB9YD4gR2kgeGAsIPhgGCCoYBog6GA-IHZtIEZsIHZrIGZqISpgLCDGbiA5UENjAihgPSFWbiBtYB4gZmggZm0gaGAYIBhgYipgKyCGayB2aSDg"
+    },
+    "2026-10-25": {
+      "id": "jour-2026-10-25-g30",
+      "number": 10,
+      "hash": "24ca2cc2",
+      "width": 273,
+      "height": 55,
+      "pieces": [
+        "desert-ilots:3",
+        "ressort-mur-iles:1",
+        "scie-sol:1",
+        "desert-idole:3",
+        "desert-dunes:2",
+        "desert-sanctuaire:2",
+        "grimpe-douce:1",
+        "scies-jumelles:2",
+        "chaland:2",
+        "mur-seul:6"
+      ],
+      "authorTicks": 3525,
+      "medals": {
+        "author": 3702,
+        "gold": 3958,
+        "silver": 4830,
+        "bronze": 5993
+      },
+      "exigence": {
+        "sum": 26,
+        "rate": 531,
+        "thirds": [
+          15,
+          20,
+          41
+        ]
+      },
+      "chosen": 62,
+      "code": "ARMTam91ci0yMDI2LTEwLTI1LWczMACCA4YC0gd2ogZmsgrGBkLGBkLGBjKWBjLGClKGAYIGdsIFtgGyB2aSBYYB0gG2BIIBhgGiFoYIQoYRMsYDkgZ2ogeGDcIBZpINdoIItgHiBvYB4gbGAbIL8AeCAbAB0gSGAYINxguCBJYDQjaVAlC2AlJkxQFSZtIEZuIW5gOyB8YP0gjGCYQBtgEy9gPiBeYRsgn2AqABtgZC1gZgpgN18gg"
+    },
+    "2026-11-03": {
+      "id": "jour-2026-11-03-g30",
+      "number": 19,
+      "hash": "9c05f4d2",
+      "width": 294,
+      "height": 49,
+      "pieces": [
+        "canon-sol:3",
+        "vent-piliers:0",
+        "quinconce:2",
+        "puits:0",
+        "tunnel-scies:1",
+        "vent-brise:0",
+        "champignon-chapelet:1",
+        "manege-montant:1",
+        "vent-pont:5",
+        "balancier:4"
+      ],
+      "authorTicks": 3576,
+      "medals": {
+        "author": 3755,
+        "gold": 3971,
+        "silver": 4900,
+        "bronze": 6080
+      },
+      "exigence": {
+        "sum": 26,
+        "rate": 523,
+        "thirds": [
+          13,
+          20,
+          46
+        ]
+      },
+      "chosen": 2,
+      "code": "ARMTam91ci0yMDI2LTExLTAzLWczMACCFMYVEpQBwgZmwgfGAeIJpgKSD6YB0gpm4hFm4gOhBWLAAWJhwgMh4gPWCpIHdtIGZtIGxgZCxg5ChghihgRClgJixAElQoYBQoQBVTKGAUDEAUDGAkGGCjLGApIFdoIFlgKyCZYH8jWABqIEQKICIBL2A6IFhgLCF5AB8gSGAfIFdkLGA1LWAZIG9gHCFGbCA8QDlQLGBIQCkgOGApIM"
+    },
+    "2026-12-25": {
+      "id": "jour-2026-12-25-g30",
+      "number": 71,
+      "hash": "14b85226",
+      "width": 287,
+      "height": 50,
+      "pieces": [
+        "ressort-scie:1",
+        "glace-freinage:1",
+        "dalle-radeau:2",
+        "cheminee:1",
+        "glace-mur:2",
+        "piliers-scie:5",
+        "descente:3",
+        "glace-corniches:2",
+        "mur-seul:8",
+        "plafond-pics:4",
+        "dalles:1"
+      ],
+      "authorTicks": 3495,
+      "medals": {
+        "author": 3670,
+        "gold": 3942,
+        "silver": 4789,
+        "bronze": 5942
+      },
+      "exigence": {
+        "sum": 22,
+        "rate": 453,
+        "thirds": [
+          12,
+          17,
+          35
+        ]
+      },
+      "chosen": 224,
+      "code": "ARMTam91ci0yMDI2LTEyLTI1LWczMADCBcYGQYIShgKCCnbSC2aCCWbCCmaCDYYDMhZE5QFEMtYCMhSVAkQy5gLiA2aiEKYEsgHGBUKmBzKmAvIU5glihhtChgGyBvYCogj2AsIRxiSiCYYB0hvGAXKGBkKGB0LWAzKGA9IMZoIGZoIGdoIGZsIWxgGiBmayBmaCBmaiDw"
+    },
+    "2027-03-28": {
+      "id": "jour-2027-03-28-g30",
+      "number": 164,
+      "hash": "ff151299",
+      "width": 271,
+      "height": 54,
+      "pieces": [
+        "grande-scie:4",
+        "quinconce:2",
+        "demi-tour:6",
+        "tunnel-rase:4",
+        "tunnel:5",
+        "desert-temple:0",
+        "desert-scorpion:1",
+        "desert-puits:1",
+        "ennemi-promenade:0",
+        "desert-ilots:1",
+        "scies-jumelles:1"
+      ],
+      "authorTicks": 3442,
+      "medals": {
+        "author": 3615,
+        "gold": 3865,
+        "silver": 4716,
+        "bronze": 5852
+      },
+      "exigence": {
+        "sum": 25,
+        "rate": 522,
+        "thirds": [
+          14,
+          20,
+          33
+        ]
+      },
+      "chosen": 16,
+      "code": "ARMTam91ci0yMDI3LTAzLTI4LWczMACiBmayBXayDaYCkg-mAdIKZuIRRsUCYPYGMJYJggFm8hSGAYIG1gdCxgdChgGiBaYHQqYHUtYDMmZEQJQBQKYBQpYBUMQBQsQCQJYCQrQBQYYKogH2AbIG9griAqYCogvmCWKmArIKxgKSB2byBWbyBWbCEyaVAqQDMdAGggdgUqYFoAFR1gFgZrACYmGSAqYJIrYCkgdmgg92ognGAaIGZpIGZtILhgpCpg8"
+    },
+    "2027-06-21": {
+      "id": "jour-2027-06-21-g30",
+      "number": 249,
+      "hash": "b685f905",
+      "width": 303,
+      "height": 56,
+      "pieces": [
+        "va-et-vient:1",
+        "dalles-escalier:1",
+        "cheminee-vide:0",
+        "monte-nacelle:0",
+        "neon-relais:0",
+        "ennemi-promenade:2",
+        "neon-respiration:0",
+        "cheminee-scie:9",
+        "canon-croises:0",
+        "piliers:3",
+        "scie-ronde:3"
+      ],
+      "authorTicks": 3543,
+      "medals": {
+        "author": 3721,
+        "gold": 3988,
+        "silver": 4854,
+        "bronze": 6024
+      },
+      "exigence": {
+        "sum": 22,
+        "rate": 447,
+        "thirds": [
+          14,
+          14,
+          30
+        ]
+      },
+      "chosen": 100,
+      "code": "ARMTam91ci0yMDI3LTA2LTIxLWczMADCAWbCCmbSELYB0grmCTK2AvIFpghyxgryAfYCMmYyhAFBpgFCZkRR9glChgtChgVAhhLiApYIMuYEcrYCwgPWBGLmAqIDxgRitgLSA6YFYoYPYoYJYoYGUqYCoghmkg6WAeIK9ghitgGCBmbCGNYCMqQCkQG2AnK2A8IEhgdSpgLSCdYSUoYCsgf2CGKGA-IHZtIEZsIHZrIGZsIj"
+    }
+  }
+}

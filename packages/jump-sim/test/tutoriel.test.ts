@@ -15,7 +15,7 @@ describe("niveau du tutoriel", () => {
     expect(TUTORIEL_DONNEES.pieces.map((p) => `${p.id}:${p.variant}`)).toEqual(TUTORIEL_PIECES.map((p) => `${p.id}:${p.variant}`));
   });
 
-  it("se finit : la preuve rejouée arrive, sans une mort, en 9 à 18 s", () => {
+  it("se finit : la preuve rejouée arrive, sans une mort, en 9 à 22 s", () => {
     const rejeu = decodeReplay(TUTORIEL_DONNEES.preuve);
     expect(rejeu.levelId).toBe(TUTORIEL_ID);
     const r = replayAttempt(level, rejeu, TUTORIEL_ID);
@@ -23,7 +23,7 @@ describe("niveau du tutoriel", () => {
     expect(r.deaths).toHaveLength(0);
     expect(r.time).toBe(TUTORIEL_DONNEES.auteurTicks);
     expect(r.time / TICK_RATE).toBeGreaterThan(9);
-    expect(r.time / TICK_RATE).toBeLessThan(18);
+    expect(r.time / TICK_RATE).toBeLessThan(22);
   });
 
   it("a ses points de passage et une reprise saine", () => {
