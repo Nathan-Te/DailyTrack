@@ -1,0 +1,39 @@
+id: grimpe-alternee
+intention: Monter une cheminée dont un seul mur est accrocheur : à gauche on s'agrippe, à droite on glisse vite, il faut enchaîner les rebonds sans s'attarder du mauvais côté.
+etiquettes: mural accroche vertical
+famille: grimpe-alternee
+mutateurs: plafond fosse denivele vent
+format: 3
+paliers: 17 7
+repeter: large colonnes 4-4
+repeter: haut rangees 10-10
+variante: large=2 haut=2
+variante: large=2 haut=4
+variante: large=2 haut=4 +fosse +denivele:3
+variante: large=2 haut=6
+grille:
+##W...........
+##W...........
+##W...........
+##W...........
+##W...........
+##W...........
+##W..###......
+##W..###...###
+##W..###...###
+##W..###...###
+##W..###...###
+##W..###...###
+##W..###...###
+.#W..###...###
+.#W..###...###
+.....###...###
+.....###...###
+########...###
+########...###
+########...###
+
+zone plafond 6-13 2
+zone fosse 8-10 16
+zone denivele 11-13
+zone vent 3-4 1-16
