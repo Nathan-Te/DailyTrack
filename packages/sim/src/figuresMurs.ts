@@ -44,7 +44,7 @@ export const FIGURES_MURS_NOMS: readonly string[] = FIGURES_MURS.map((f) => f.na
 
 /**
  * Le circuit de `?scenario=murs` (id `essai-murs`) : un mur droit à gauche, un virage-mur à gauche, un mur long, un virage-mur à droite, un mur entre deux sauts. Un point de passage entre deux. **Un circuit d'essai, pas un
- * circuit du jour** : le serveur le rejoue (`POST /api/essai/murs`, rien n'est stocké), son classement viendra avec le lot suivant.
+ * circuit du jour** : le serveur le rejoue (`POST /api/essai-murs`, rien n'est stocké), son classement viendra avec le lot suivant.
  */
 export const MURS_ID = "essai-murs";
 export const MURS_TRACK_SPEC =

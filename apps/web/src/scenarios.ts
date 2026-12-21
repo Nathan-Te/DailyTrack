@@ -85,7 +85,7 @@ export function scenarioTrack(scenario: string, params: URLSearchParams): Track 
       // Lot TM2 : les quatre obstacles animés à tour de rôle (barrière, pistons, portes coulissantes, pont-levis).
       return createObstaclesTrack();
     case "murs":
-      // Lot TM4 : les murs en essai (un mur droit, deux virages relevés en mur, un mur long, un mur entre deux sauts) ; le serveur rejoue la course (`POST /api/essai/murs`), rien n'est classé.
+      // Lot TM4 : les murs en essai (un mur droit, deux virages relevés en mur, un mur long, un mur entre deux sauts) ; le serveur rejoue la course (`POST /api/essai-murs`), rien n'est classé.
       return createMursTrack();
     case "figures":
       return createFiguresTrack();

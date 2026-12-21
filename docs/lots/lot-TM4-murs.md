@@ -10,7 +10,7 @@ rien
 
 ## Ce qui est livré
 - **Murs = blocs de la grille** (`WL`, `WR`, `L2/w`…) ; la voiture passe de la route au ruban et revient sans à-coup (< 0,12 m, < 0,6 m/s par pas) ; le mur tient dès ≈ 23,7 m/s sans gaz.
-- **Serveur** : `apps/api/src/cdj.ts` installe le moteur et rejoue ; `POST /api/essai/murs` rejoue le circuit d'essai.
+- **Serveur** : `apps/api/src/cdj.ts` installe le moteur et rejoue ; `POST /api/essai-murs` rejoue le circuit d'essai.
 - **Pilote** : `volantRuban` fusionné à `autopilot.ts` ; l'essai et chaque figure sont finis sans reprise (`packages/sim/test/murs.test.ts`).
 - **Figures** `mur-virage`, `mur-vide`, `mur-entre-sauts` (`figuresMurs.ts`), validées par le pilote, **hors du générateur**.
 - **Rendu** : route couchée, vibreurs, parapets, caméra ≈ 51°, décor sans faute de pose sur 4 palettes, roues de la télémétrie dans le plan du mur (traces, fumée, néons).

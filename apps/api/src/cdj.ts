@@ -1163,7 +1163,7 @@ export function createCdj(platform: Platform, options: CdjOptions): CdjInstance 
       if (req.method !== "POST") throw new HttpError(405, "method_not_allowed", "POST attendu");
       return await submit(req, info);
     }
-    if (path === "/api/essai/murs") {
+    if (path === "/api/essai-murs") {
       if (req.method !== "POST") throw new HttpError(405, "method_not_allowed", "POST attendu");
       return await essaiMurs(req, info);
     }
@@ -1355,8 +1355,8 @@ export function createCdj(platform: Platform, options: CdjOptions): CdjInstance 
     admin,
     dailyLevel: (day) => getCircuit(day),
     validate: async (day, code) => ({ ms: (await validateRun(day, code)).result.finishMs }),
-    // Lot P (interrupteur des jeux) : en aperçu, seul l'envoi du circuit du jour range ses résultats à part ; ils sont effacés quand le jeu passe `on` (jamais publics).
-    ecrituresApercu: ["/api/submit"],
+    // Lot P (interrupteur des jeux) : en aperçu, seul l'envoi du circuit du jour range ses résultats à part ; ils sont effacés quand le jeu passe `on` (jamais publics). Lot TM4 : la vérification du circuit d'essai des murs n'écrit rien : elle est permise.
+    ecrituresApercu: ["/api/submit", "/api/essai-murs"],
     viderApercu: (): Statement[] => [{ sql: "DELETE FROM results WHERE apercu = 1" }],
     profile,
     // Pseudo changé : le Salon en cours montre le même pseudo.

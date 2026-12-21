@@ -96,7 +96,7 @@ export function poserMurs(scene: Scene, track: Track, pal: Palette): Mesh | null
   return maillage;
 }
 
-/** La réponse du serveur à l'essai des murs (`POST /api/essai/murs`). */
+/** La réponse du serveur à l'essai des murs (`POST /api/essai-murs`). */
 export interface VerificationMurs {
   accepted: true;
   ms: number;
@@ -131,7 +131,7 @@ export function verifierArrivee(boite: HTMLElement, replay: string | null): void
     return;
   }
   ligne.textContent = t("course.murs.verification");
-  void call<VerificationMurs>(base, "POST", "/api/essai/murs", { replay }, 20_000).then((r) => {
+  void call<VerificationMurs>(base, "POST", "/api/essai-murs", { replay }, 20_000).then((r) => {
     ligne.textContent = r.ok ? t("course.murs.acceptee", { temps: fTemps(r.data.ms) }) : t("course.murs.refusee", { code: r.code });
   });
 }
