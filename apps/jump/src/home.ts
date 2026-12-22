@@ -1,9 +1,11 @@
+import type { MecaniqueDuJour } from "@cdj/jump-sim";
 import { lireNouveauDepart } from "@cdj/profile";
 import { astuceIphone, avisNouveauDepart, bouton, el, icone, medaille, suivreDialogue } from "@cdj/ui";
 import { barreDuJour, onJour } from "./cadre";
 import { MEDAL_TYPE } from "./dailyInfo";
 import type { EtatDuJour } from "./homeLogic";
 import { fNombre, lier, onLangue, t, traducteurDuSocle } from "./i18n";
+import { ligneMecanique } from "./mecaniqueUi";
 import type { RankRowView } from "./rankView";
 
 // L'accueil (lot 10, **refait au lot I5** : maquettes `jump-accueil.html` — ordinateur, deux colonnes — et `jump.html` — téléphone, une colonne ; charte
@@ -18,6 +20,8 @@ export interface HomeView {
   title: string;
   subtitle: string;
   replique: string;
+  /** Lot JM4 : la mécanique à l'honneur du niveau chargé (`null` : un jour de repli, rien n'est annoncé). */
+  mecanique: MecaniqueDuJour | null;
   /** La tuile « Ton record » : le temps (ou « Pas encore ») et la médaille à viser. */
   record: { valeur: string; sous: string };
   /** La tuile « Série Jump » : « 3 jours », « 5 médailles ». Lot JCG5 : `jours`, la série en nombre (le menu n'en montre la pastille qu'au-delà de zéro). */
@@ -104,6 +108,7 @@ export function mountHome(opts: HomeOptions): Home {
   const title = el("h1", { classe: "accueil__titre" });
   const subtitle = el("p", { classe: "accueil__niveau" });
   const replique = el("p", { classe: "accueil__replique" });
+  const mecanique = ligneMecanique("accueil__mecanique");
   const recordValeur = el("span", { classe: "tuile__valeur" });
   const recordSous = el("span", { classe: "tuile__sous" });
   const serieValeur = el("span", { classe: "tuile__valeur" });
@@ -141,7 +146,7 @@ export function mountHome(opts: HomeOptions): Home {
   const depart = opts.store && lireNouveauDepart(opts.store) ? avisNouveauDepart(traducteurDuSocle()) : null;
   // Lot Q1 : « Ton appareil limite l'affichage à 30 images par seconde… » — une ligne discrète, une fois par session, jamais en partie.
   const bridageNote = el("p", { classe: "accueil__bridage", attrs: { id: "home-bridage", hidden: true } });
-  const gauche = el("div", { classe: "accueil__gauche" }, el("div", { classe: "accueil__tete" }, title, subtitle), depart, astuce, bridageNote, replique, tuiles, status, play, el("div", { classe: "accueil__actions" }, archives, help, settings), revoked);
+  const gauche = el("div", { classe: "accueil__gauche" }, el("div", { classe: "accueil__tete" }, title, subtitle, mecanique.element), depart, astuce, bridageNote, replique, tuiles, status, play, el("div", { classe: "accueil__actions" }, archives, help, settings), revoked);
 
   // ——— Colonne de droite : le carnage du jour, le classement, le compte à rebours, le profil ———
   const carnageMorts = el("span", { classe: "carnage-jour__morts" });
@@ -207,6 +212,7 @@ export function mountHome(opts: HomeOptions): Home {
     root.setAttribute("aria-label", t("accueil.aria"));
     title.textContent = v.title;
     subtitle.textContent = v.subtitle;
+    mecanique.maj(v.mecanique);
     replique.textContent = v.replique ? t("commun.citation", { texte: v.replique }) : "";
     recordValeur.textContent = v.record.valeur;
     recordSous.textContent = v.record.sous;

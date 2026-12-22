@@ -1,5 +1,7 @@
 import { bouton, boutonPleinEcran, el, icone } from "@cdj/ui";
 import { lier, lierMentions, onLangue, t } from "./i18n";
+import { ligneMecanique } from "./mecaniqueUi";
+import type { MecaniqueDuJour } from "@cdj/jump-sim";
 
 // La pause (lot 8, **refaite au lot I5** : maquette `jump-pause.html`, charte rév. 7 § 9). Posée **sur la scène, sous le voile à rayures** (motif net, ni flou
 // ni transparence) : l'étiquette jaune avec « PAUSE », le niveau et l'état de la partie (morts, point de passage), la réplique du thème, **REPRENDRE**,
@@ -16,6 +18,8 @@ export interface PauseView {
   etat: string;
   /** La réplique du thème (une seule par écran). */
   replique: string;
+  /** Lot JM4 : la mécanique à l'honneur (`null` : rien n'est annoncé). */
+  mecanique: MecaniqueDuJour | null;
   /** Lot G1 : le fantôme choisi, par son nom (« le tien », « le premier », « aucun ») : l'entrée dit « Fantôme : {nom} » et fait tourner le choix. */
   fantome: string;
   sound: boolean;
@@ -58,6 +62,7 @@ export function mountPauseMenu(opts: PauseMenuOptions): PauseMenu {
   const niveau = el("span", { classe: "pause__niveau" });
   const etat = el("span", { classe: "pause__etat" });
   const replique = el("p", { classe: "pause__replique" });
+  const mecanique = ligneMecanique("pause__mecanique");
   const tete = el("div", { classe: "pause__tete" }, titre, el("span", { classe: "pause__infos" }, niveau, etat));
 
   const resume = bouton({ texte: t("pause.reprendre"), variante: "jump", pleineLargeur: true, onClick: () => opts.onResume() }) as HTMLButtonElement;
@@ -91,7 +96,7 @@ export function mountPauseMenu(opts: PauseMenuOptions): PauseMenu {
   const version = el("span", { classe: "pause__version", attrs: { id: "menu-version" } });
   const actions = el("div", { classe: "pause__actions" }, respawn, restart, ghost, sound, settings, help, full, home, portail);
   const hoteMessage = el("div", { classe: ["message-direct", "message-direct--pause"] });
-  dialog.append(hoteMessage, tete, replique, resume, actions, el("div", { classe: "pause__pied" }, mentions, retours, version));
+  dialog.append(hoteMessage, tete, mecanique.element, replique, resume, actions, el("div", { classe: "pause__pied" }, mentions, retours, version));
   document.body.append(root);
 
   let open = false;
@@ -102,6 +107,7 @@ export function mountPauseMenu(opts: PauseMenuOptions): PauseMenu {
     niveau.textContent = v.niveau;
     niveau.hidden = v.niveau === "";
     etat.textContent = v.etat;
+    mecanique.maj(v.mecanique);
     replique.textContent = v.replique ? t("commun.citation", { texte: v.replique }) : "";
     replique.hidden = v.replique === "";
     ghost.textContent = t("fantome.bouton", { nom: v.fantome });

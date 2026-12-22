@@ -116,7 +116,8 @@ describe("lot 31 — la règle de la place autour de la lame", () => {
       for (const p of L.pieces) expect(bladeTooTight()[p.id]?.includes(p.variant) ?? false, `${L.date} ${p.id} v${p.variant}`).toBe(false);
       expect(bladeRoomProblems(L.level), L.date).toEqual([]);
     }
-  }, 120_000);
+    // Lot JM4 : le générateur g32 compose puis range (73 dates espacées, chacune avec ses voisines) : mesuré 86 s avant, 138 s après sur la même machine ; le délai passe de 120 à 240 s.
+  }, 240_000);
 
   it("la tuile est de 4 096 unités (le 1,06 du rapport est 4 352 / 4 096)", () => {
     expect(UNITS_PER_TILE).toBe(4096);

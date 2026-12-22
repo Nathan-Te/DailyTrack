@@ -5,7 +5,7 @@ export const TICK_RATE = 120;
  * Version de la simulation du saut. À incrémenter dès que la physique, un élément de niveau ou un niveau d'essai change le résultat d'un essai
  * (même règle que `SIM_VERSION` de DailyTrack) : les rediffusions d'une autre version ne sont plus rejouables.
  */
-export const JUMP_SIM_VERSION = 20;
+export const JUMP_SIM_VERSION = 21;
 
 /**
  * Lot 15 : **la version de la simulation est inscrite dans chaque niveau** (`Level.simVersion`, ligne `version 4` du bloc annexe ; absente : 3).
@@ -145,8 +145,10 @@ export const GRAVITY_VERSION = 19;
  * générateur g31 sont en v20 ; les morceaux joués seuls restent en v3 (`MODULE_SIM_VERSION`).
  */
 export const HAZARD_VERSION = 20;
+/** Lot JM4 (g32) : la mécanique à l'honneur et les formes de niveau (`dispositions.ts`). La physique ne change pas : la version 21 sépare les niveaux d'après des niveaux v20 (g31), qui se génèrent et se rejouent comme avant. */
+export const LAYOUT_VERSION = 21;
 /** Lot JCG9 : la plus haute version de la simulation que ce code joue (niveaux du jour en v19, campagne en v17) ; `JUMP_SIM_VERSION` est celle des niveaux du jour. */
-export const JUMP_SIM_VERSION_MAX = HAZARD_VERSION;
+export const JUMP_SIM_VERSION_MAX = LAYOUT_VERSION;
 /** Lot JM2 : vitesse de glisse (unités/pas, ≈ 1,9 tuile/s) le long d'un mur accrocheur ; un mur ordinaire garde `slideSpeed` (5 tuiles/s). */
 export const GRIP_SLIDE_SPEED = 64;
 /** Lot JCG9 : nombre d'étoiles d'un niveau de la campagne. */
@@ -203,7 +205,7 @@ export const JUMP_MICRO_MAX = 4;
  * 29 depuis le lot JM1 (niveaux en sim v18 : plateformes en cercle, qui tombent, ascenseurs ; leurs morceaux, les jours « à plateformes mobiles », les règles du générateur ; un niveau g28 se rejoue tel quel en v16) ;
  * 30 depuis le lot JM2 (niveaux en sim v19 : inversion de gravité, mur accrocheur ; leurs morceaux, les jours « à gravité », les règles du générateur ; un niveau g29 se rejoue tel quel en v18).
  */
-export const JUMP_GENERATOR_VERSION = 31;
+export const JUMP_GENERATOR_VERSION = 32;
 
 /** Unités entières par tuile : 16 px × 256 sous-pixels. Tout l'état de la simulation (positions, vitesses par tick) est en unités. */
 export const UNITS_PER_TILE = 4096;
