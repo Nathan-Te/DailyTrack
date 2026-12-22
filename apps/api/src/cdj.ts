@@ -61,6 +61,8 @@ import {
   piecesGagneesDuJour,
   piecesLues,
   voituresCrazyGames,
+  MURS_ID,
+  createMursTrack,
   type EtatVoiture,
   type PiecesEquipees,
   type ProgresCampagne,
@@ -73,11 +75,15 @@ import {
   type Track,
   type VoitureDeCourse,
 } from "@cdj/sim";
+import { installerMurs } from "@cdj/sim/src/murs";
 import { inputsHash, trackInputs } from "./copies";
 import { replayUnits } from "./replayCost";
 import type { CircuitCalcule, ExecuteurNiveaux } from "./niveauxFil";
 import { HttpError } from "./errors";
 import type { AdminDuJeu, GameDefinition, GameInstance, Platform, PortailDuJeu, RequestInfo, Statement } from "./games";
+
+// Lot TM4 : le serveur rejoue des circuits à murs (le jour du lot suivant, l'essai `?scenario=murs` dès maintenant) : le moteur des murs est branché une fois, au chargement.
+installerMurs();
 import { DEFAULT_SALON_LIMITS, createSalon, salonSessionMs, type SalonLimits } from "./salon";
 import { REF_LENGTH } from "./players";
 import { CAMPAGNE_SCHEMA, createCampagne } from "./cdjCampagne";
@@ -478,6 +484,29 @@ export function createCdj(platform: Platform, options: CdjOptions): CdjInstance 
 
     // Lot R9 : l'empreinte des entrées effectivement jouées (jusqu'à l'arrivée) : la base du refus des copies.
     return { result, circuit, inputsHash: await inputsHash(trackInputs(replay.runs, result.ticks)) };
+  }
+
+  /**
+   * Lot TM4 — **la vérification de `?scenario=murs`** : un circuit d'essai fixe (`MURS_ID`, `@cdj/sim`) dont le serveur rejoue la rediffusion, comme pour un jour, et rend le temps du rejeu. **Rien n'est stocké** (ni table,
+   * ni résultat, ni pseudo : aucune donnée de joueur de plus, donc rien pour la remise à zéro ni les mentions légales) ; mêmes limites qu'un envoi (adresse, plafond global de rejeux). Le classement du circuit « murs » viendra avec le
+   * lot suivant, quand les murs entreront dans le jour.
+   */
+  async function essaiMurs(req: Request, info: RequestInfo): Promise<unknown> {
+    const body = await readJson(req);
+    if (typeof body.replay !== "string" || body.replay.length === 0) throw new HttpError(400, "invalid_replay", "Rediffusion manquante");
+    await platform.hitAddress(info, "ip", limits.perClient);
+    let replay;
+    try {
+      replay = decodeReplay(body.replay);
+    } catch (e) {
+      throw new HttpError(400, "invalid_replay", e instanceof ReplayError ? e.message : "Rediffusion illisible");
+    }
+    if (replay.simVersion !== SIM_VERSION) throw new HttpError(409, "sim_version", `Course enregistrée avec une autre version du jeu (simulation v${replay.simVersion}, serveur v${SIM_VERSION}) : recharge la page`);
+    if (replay.trackId !== MURS_ID) throw new HttpError(409, "track_mismatch", "Cette rediffusion n'est pas celle du circuit d'essai des murs");
+    platform.spendReplays(replayUnits(replay.runs));
+    const result = replayRace(createMursTrack(), replay);
+    if (!result.finished) throw new HttpError(422, "not_finished", "Cette rediffusion ne franchit pas la ligne d'arrivée");
+    return { accepted: true, ms: result.finishMs, splits: result.splits, respawns: result.respawns };
   }
 
   async function submit(req: Request, info: RequestInfo): Promise<unknown> {
@@ -1134,6 +1163,10 @@ export function createCdj(platform: Platform, options: CdjOptions): CdjInstance 
       if (req.method !== "POST") throw new HttpError(405, "method_not_allowed", "POST attendu");
       return await submit(req, info);
     }
+    if (path === "/api/essai-murs") {
+      if (req.method !== "POST") throw new HttpError(405, "method_not_allowed", "POST attendu");
+      return await essaiMurs(req, info);
+    }
     if (path === "/api/planning") {
       if (req.method !== "GET") throw new HttpError(405, "method_not_allowed", "GET attendu");
       return await publicPlanning();
@@ -1322,8 +1355,8 @@ export function createCdj(platform: Platform, options: CdjOptions): CdjInstance 
     admin,
     dailyLevel: (day) => getCircuit(day),
     validate: async (day, code) => ({ ms: (await validateRun(day, code)).result.finishMs }),
-    // Lot P (interrupteur des jeux) : en aperçu, seul l'envoi du circuit du jour range ses résultats à part ; ils sont effacés quand le jeu passe `on` (jamais publics).
-    ecrituresApercu: ["/api/submit"],
+    // Lot P (interrupteur des jeux) : en aperçu, seul l'envoi du circuit du jour range ses résultats à part ; ils sont effacés quand le jeu passe `on` (jamais publics). Lot TM4 : la vérification du circuit d'essai des murs n'écrit rien : elle est permise.
+    ecrituresApercu: ["/api/submit", "/api/essai-murs"],
     viderApercu: (): Statement[] => [{ sql: "DELETE FROM results WHERE apercu = 1" }],
     profile,
     // Pseudo changé : le Salon en cours montre le même pseudo.

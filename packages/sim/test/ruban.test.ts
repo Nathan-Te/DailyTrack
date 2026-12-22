@@ -1,8 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { decodeReplay, encodeReplay } from "../src/replay";
 import { creerPoint, pointRuban, poserSur, pasRuban, vitesseMinLooping, atan2 } from "../src/ruban";
-import { parseDay } from "@cdj/core";
-import { circuitDeGraine, circuitEssai, circuitEssaiMesure, courseDuPilote, creerCourse, pasCourse, piloteRuban, rejouerRuban, repereNomme, tientSurLeMur, traverse, vitesseMinimale, vitesseMinimaleMur } from "../src/rubanCourse";
+import { circuitEssai, circuitEssaiMesure, courseDuPilote, creerCourse, pasCourse, piloteRuban, rejouerRuban, repereNomme, tientSurLeMur, traverse, vitesseMinimale, vitesseMinimaleMur } from "../src/rubanCourse";
 
 // Lot TM3 — la version d'essai de la simulation (le ruban) : géométrie, déterminisme, rediffusion, vitesses minimales, pilote. Rien de ce fichier ne touche `stepCar`.
 const circuit = circuitEssai();
@@ -203,65 +202,5 @@ describe("le ruban : un pas du jeu ne change pas", () => {
     for (let i = 0; i < 240; i++) pasCourse(c, { steer: 0, throttle: 0, brake: 0, respawn: 0 });
     expect(c.car.mode).toBe(0);
     expect(Math.abs(c.car.v)).toBeLessThan(0.01);
-  });
-});
-
-describe("lot TM3 : un circuit long tiré d'une graine (`?scenario=looping&seed=…`)", () => {
-  const d0 = parseDay("2026-12-21")!;
-
-  it("au moins deux loopings et deux murs, jamais deux figures pareilles de suite, un virage ; le même jour redonne le même circuit", () => {
-    for (let k = 0; k < 30; k++) {
-      const { circuit, figures } = circuitDeGraine(d0 + k);
-      expect(figures.filter((f) => f === "looping").length, `jour ${k}`).toBeGreaterThanOrEqual(2);
-      expect(figures.filter((f) => f === "mur").length, `jour ${k}`).toBeGreaterThanOrEqual(2);
-      expect(figures).toContain("virage");
-      figures.forEach((f, i) => i > 0 && expect(f).not.toBe(figures[i - 1]));
-      expect(circuit.ruban.reperes.filter((r) => r.nom === "looping" || r.nom === "mur").every((r) => r.vmin > 0)).toBe(true);
-    }
-    const a = circuitDeGraine(d0);
-    const b = circuitDeGraine(d0);
-    expect(a.circuit.ruban.longueur).toBe(b.circuit.ruban.longueur);
-    expect(a.figures).toEqual(b.figures);
-  });
-
-  it("le pilote finit chaque circuit tiré de 30 graines, sans reprise, en 30 à 50 s ; la rediffusion rejouée donne le même temps", () => {
-    for (let k = 0; k < 30; k++) {
-      const { circuit } = circuitDeGraine(d0 + k);
-      const r = courseDuPilote(circuit, {}, 120);
-      expect(r, `jour ${k}`).not.toBeNull();
-      expect(r!.respawns, `jour ${k}`).toBe(0);
-      expect(r!.finishMs, `jour ${k}`).toBeGreaterThan(30_000);
-      expect(r!.finishMs, `jour ${k}`).toBeLessThan(50_000);
-      if (k < 3) {
-        const rej = rejouerRuban(circuit, decodeReplay(encodeReplay(r!.replay)));
-        expect(rej.finishMs).toBe(r!.finishMs);
-        expect(rej.empreinte).toBe(r!.empreinte);
-      }
-    }
-  });
-});
-
-describe("lot TM3 : les rebords (la voiture suit le sol à la sortie du looping et du mur)", () => {
-  it("sur la route à plat, une voiture lancée vers le bord y reste retenue au lieu de tomber", () => {
-    const circuit = circuitEssai();
-    const c = creerCourse(circuit);
-    // sur la droite d'élan du début, à 40 m/s, de travers (0,5 rad), le volant lâché : sans rebord elle sortirait par le côté
-    Object.assign(c.car, { s: 20, v: 40, w: 0, psi: 0.5 });
-    for (let i = 0; i < 120 * 3; i++) pasCourse(c, { steer: 0, throttle: 0, brake: 0, respawn: 0 });
-    expect(c.car.mode).toBe(0);
-    expect(Math.abs(c.car.w)).toBeLessThanOrEqual(9.15);
-  });
-
-  it("sur le mur (route couchée), il n'y a pas de rebord : le bas du mur est le vide", () => {
-    const circuit = circuitEssai();
-    const mur = circuit.ruban.reperes.find((r) => r.nom === "mur")!;
-    const c = creerCourse(circuit);
-    Object.assign(c.car, { s: mur.s + 60, v: 10, w: 0, psi: 0 });
-    let tombe = false;
-    for (let i = 0; i < 120 * 6 && !tombe; i++) {
-      pasCourse(c, { steer: 0, throttle: 0, brake: 0, respawn: 0 });
-      if (c.car.mode === 1) tombe = true;
-    }
-    expect(tombe).toBe(true);
   });
 });

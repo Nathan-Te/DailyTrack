@@ -42,6 +42,7 @@ export const fr = {
   "course.scenario.blocs": "Blocs plus complexes",
   "course.scenario.figures": "Les figures",
   "course.scenario.figure": "Figure : {nom}",
+  "course.scenario.murs": "Les murs (essai)",
   "course.scenario.essai": "Circuit d'essai",
   "course.objectif.aria": "Objectif de médaille : {medaille}, {temps}",
   "course.pc": "PC {n}/{total}",

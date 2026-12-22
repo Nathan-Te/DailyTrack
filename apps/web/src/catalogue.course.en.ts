@@ -39,6 +39,7 @@ export const en: Catalogues<typeof fr>["en"] = {
   "course.scenario.blocs": "More complex blocks",
   "course.scenario.figures": "The figures",
   "course.scenario.figure": "Figure: {nom}",
+  "course.scenario.murs": "Walls (test)",
   "course.scenario.essai": "Test track",
   "course.objectif.aria": "Medal target: {medaille}, {temps}",
   "course.pc": "CP {n}/{total}",
