@@ -12,7 +12,7 @@ import {
   CRUMBLE_INTACT,
   DEATH_BALL,
   DEATH_DART,
-  DEATH_SAND,
+  DEATH_SAND, DEATH_FLYER, DEATH_HOPPER, DEATH_SPIKY, DEATH_BOULDER, HAZARD_WARN_TICKS, CHAIN_DELAY, CHAIN_STEP, cycleAt,
   DEATH_SCORPION,
   DEATH_ENEMY,
   DEATH_FALL,
@@ -96,7 +96,7 @@ import {
 //     met à souffler, et l'inverse ; la mort et l'arrivée ferment l'état), `rafale` (une rafale de la section courante part, position : le
 //     centre de la zone). Jamais gardés pour les autres vies du carnage.
 
-export type DeathCauseName = "pic" | "scie" | "chute" | "presse" | "stalactite" | "laser" | "boulet" | "ennemi" | "dard" | "scorpion" | "sable";
+export type DeathCauseName = "pic" | "scie" | "chute" | "presse" | "stalactite" | "laser" | "boulet" | "ennemi" | "dard" | "scorpion" | "sable" | "volant" | "sauteur" | "epineux" | "rocher";
 
 /** D'où vient un événement : la partie (ou une lecture), le héros du carnage, une autre vie du carnage (filtrée). */
 export type EventSource = "jeu" | "heros" | "vie";
@@ -137,6 +137,14 @@ export type GameEvent =
   | (Base & { kind: "canonTir"; index: number; dir: CannonDir; vol: number })
   /** Lot JC1 : un patrouilleur est écrasé. `index` : dans `Level.patrollers` ; `boost` : le saut était tenu (rebond renforcé). Position : le haut de sa boîte. */
   | (Base & { kind: "ennemiEcrase"; index: number; boost: boolean })
+  /** Lot JM3 : un volant va plonger (`index` dans `Level.patrollers`), un sauteur va bondir, une trappe va lâcher son boulet puis le lâche (`index` dans `Level.boulders`) ; `vol` : volume à l'écoute. */
+  | (Base & { kind: "piqueAmorce"; index: number; vol: number })
+  | (Base & { kind: "bondAmorce"; index: number; vol: number })
+  | (Base & { kind: "rocherAmorce"; index: number; vol: number })
+  | (Base & { kind: "rocherLache"; index: number; vol: number })
+  /** Lot JM3 : un sol en chaîne part (on vient de s'y poser), puis chacune de ses tuiles tombe (`index` : la chaîne ; `tile` : sa tuile). */
+  | (Base & { kind: "chaineCraque"; index: number })
+  | (Base & { kind: "chaineTombe"; index: number; tile: number })
   /** Lot JC2 : une statue commence son avertissement / crache sa salve. `index` : dans `Level.statues`. */
   | (Base & { kind: "dardAmorce"; index: number; dir: "g" | "d"; vol: number })
   | (Base & { kind: "dardTir"; index: number; dir: "g" | "d"; vol: number })
@@ -218,6 +226,12 @@ export const EVENT_KINDS: readonly GameEventKind[] = [
   "canonAmorce",
   "canonTir",
   "ennemiEcrase",
+  "piqueAmorce",
+  "bondAmorce",
+  "rocherAmorce",
+  "rocherLache",
+  "chaineCraque",
+  "chaineTombe",
   "dardAmorce",
   "dardTir",
   "scorpionDard",
@@ -276,7 +290,7 @@ export interface EventInputs {
 const dirOf = (bits: number) => (bits & INPUT_RIGHT ? 1 : 0) - (bits & INPUT_LEFT ? 1 : 0);
 
 const T = UNITS_PER_TILE;
-const CAUSES: Record<number, DeathCauseName> = { [DEATH_SPIKE]: "pic", [DEATH_SAW]: "scie", [DEATH_FALL]: "chute", [DEATH_PRESS]: "presse", [DEATH_STALACTITE]: "stalactite", [DEATH_LASER]: "laser", [DEATH_BALL]: "boulet", [DEATH_ENEMY]: "ennemi", [DEATH_DART]: "dard", [DEATH_SCORPION]: "scorpion", [DEATH_SAND]: "sable" };
+const CAUSES: Record<number, DeathCauseName> = { [DEATH_SPIKE]: "pic", [DEATH_SAW]: "scie", [DEATH_FALL]: "chute", [DEATH_PRESS]: "presse", [DEATH_STALACTITE]: "stalactite", [DEATH_LASER]: "laser", [DEATH_BALL]: "boulet", [DEATH_ENEMY]: "ennemi", [DEATH_DART]: "dard", [DEATH_SCORPION]: "scorpion", [DEATH_SAND]: "sable", [DEATH_FLYER]: "volant", [DEATH_HOPPER]: "sauteur", [DEATH_SPIKY]: "epineux", [DEATH_BOULDER]: "rocher" };
 
 export function causeName(cause: number): DeathCauseName {
   return CAUSES[cause] ?? "pic";
@@ -380,6 +394,52 @@ function cannonEvents(level: Level, prev: Readonly<AttemptState>, cur: Readonly<
   return out;
 }
 
+/** Lot JM3 : les annonces des volants piqueurs, des sauteurs et des trappes à boulet, et les sols en chaîne, entre deux états successifs (vide pour un niveau sans eux). */
+function beastEvents(level: Level, prev: Readonly<AttemptState>, cur: Readonly<AttemptState>, tick: number, source: EventSource, player: Readonly<PlayerState>): GameEvent[] {
+  const out: GameEvent[] = [];
+  const near = (x: number, y: number): number => {
+    const distance = Math.hypot(x - centerX(player), y - centerY(player));
+    return distance > CANNON_SIGHT ? -1 : cannonVolume(distance);
+  };
+  if (cur.time - prev.time === 1) {
+    for (let i = 0; i < level.patrollers.length; i++) {
+      const p = level.patrollers[i]!;
+      if ((p.kind !== "pique" && p.kind !== "sauteur") || (cur.enemies && cur.enemies[i] !== ENEMY_ALIVE)) continue;
+      const q = cycleAt(p, sectionClock(level, cur.sections, cur.time, p.section));
+      if (q !== p.cycle - HAZARD_WARN_TICKS || q === cycleAt(p, sectionClock(level, prev.sections, prev.time, p.section))) continue;
+      const b = enemyAt(level, cur.sections, cur.time, i);
+      const x = (b.x + b.w / 2) / T;
+      const y = (b.y + b.h / 2) / T;
+      const vol = near(x, y);
+      if (vol >= 0) out.push({ tick, source, kind: p.kind === "pique" ? "piqueAmorce" : "bondAmorce", index: i, vol, x, y });
+    }
+    for (let i = 0; i < level.boulders.length; i++) {
+      const b = level.boulders[i]!;
+      const before = cycleAt(b, sectionClock(level, prev.sections, prev.time, b.section));
+      const after = cycleAt(b, sectionClock(level, cur.sections, cur.time, b.section));
+      const kind = after === 0 && before !== 0 ? "rocherLache" : after === b.cycle - HAZARD_WARN_TICKS && before !== after ? "rocherAmorce" : null;
+      if (kind === null) continue;
+      const vol = near(b.col + 0.5, b.row + 0.5);
+      if (vol >= 0) out.push({ tick, source, kind, index: i, vol, x: b.col + 0.5, y: b.row + 0.5 });
+    }
+  }
+  if (cur.chains) {
+    for (let i = 0; i < level.chains.length; i++) {
+      const age = cur.chains[i]!;
+      const was = prev.chains?.[i] ?? 0;
+      if (age === was || age === 0) continue;
+      const tiles = level.chains[i]!.tiles;
+      if (was === 0) out.push({ tick, source, kind: "chaineCraque", index: i, x: tiles[0]!.col + 0.5, y: tiles[0]!.row });
+      const k = age - CHAIN_DELAY;
+      if (k >= 0 && k % CHAIN_STEP === 0 && k / CHAIN_STEP < tiles.length) {
+        const cell = tiles[k / CHAIN_STEP]!;
+        out.push({ tick, source, kind: "chaineTombe", index: i, tile: k / CHAIN_STEP, x: cell.col + 0.5, y: cell.row + 0.5 });
+      }
+    }
+  }
+  return out;
+}
+
 /** Un saut a-t-il eu lieu pendant ce pas ? (voir l'en-tête) */
 export function jumpedBetween(prev: Readonly<PlayerState>, cur: Readonly<PlayerState>, params: Readonly<JumpParams>, spring: boolean): boolean {
   if (spring) return false;
@@ -472,6 +532,7 @@ export function eventsBetween(
   if (level.stars.length > 0) out.push(...starEvents(level, prev, cur, tick, source));
   // Lot JC1 : canons (amorce, tir) et patrouilleurs écrasés (rien pour un niveau sans eux).
   if (level.cannons.length > 0 || level.patrollers.length > 0) out.push(...cannonEvents(level, prev, cur, tick, source, c));
+  if (level.patrollers.length > 0 || level.boulders.length > 0 || level.chains.length > 0) out.push(...beastEvents(level, prev, cur, tick, source, c));
   // Lot JC2 : salves, queue du scorpion, sables, tourbillons (rien pour un niveau sans eux).
   if (hasDesertEvents(level)) out.push(...desertEvents(level, prev, cur, tick, source, c));
   if (pm.ground === 0 && cm.ground === 1) {

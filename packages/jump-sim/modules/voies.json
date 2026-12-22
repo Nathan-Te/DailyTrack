@@ -1,6 +1,6 @@
 {
  "rule": 1,
- "catalog": "85f046eb",
+ "catalog": "df71b7e6",
  "modules": {
   "balancier": {
    "4": {
@@ -50,6 +50,17 @@
       "r1": 9
      }
     ],
+    "detour": null,
+    "verdict": "sans-detour"
+   }
+  },
+  "bestiaire": {
+   "1": {
+    "grid": "a860435b",
+    "fast": 328,
+    "costMin": 360,
+    "precise": [],
+    "boxes": [],
     "detour": null,
     "verdict": "sans-detour"
    }
@@ -1728,6 +1739,17 @@
       "r1": 15
      }
     ],
+    "detour": null,
+    "verdict": "sans-detour"
+   }
+  },
+  "epineux-ilots": {
+   "1": {
+    "grid": "312a3c1f",
+    "fast": 317,
+    "costMin": 360,
+    "precise": [],
+    "boxes": [],
     "detour": null,
     "verdict": "sans-detour"
    }
@@ -5459,6 +5481,62 @@
     "verdict": "sans-detour"
    }
   },
+  "rocher-marches": {
+   "0": {
+    "grid": "71f9cee0",
+    "fast": 317,
+    "costMin": 360,
+    "precise": [
+     125,
+     203,
+     209
+    ],
+    "boxes": [
+     {
+      "c0": 11,
+      "c1": 13,
+      "r0": 6,
+      "r1": 10
+     },
+     {
+      "c0": 19,
+      "c1": 21,
+      "r0": 4,
+      "r1": 8
+     },
+     {
+      "c0": 19,
+      "c1": 21,
+      "r0": 3,
+      "r1": 7
+     }
+    ],
+    "detour": null,
+    "verdict": "sans-detour"
+   }
+  },
+  "rocher-nacelle": {
+   "2": {
+    "grid": "60004186",
+    "fast": 317,
+    "costMin": 360,
+    "precise": [],
+    "boxes": [],
+    "detour": null,
+    "verdict": "sans-detour"
+   }
+  },
+  "sauteur-plafond": {
+   "2": {
+    "grid": "fcd4ba4a",
+    "fast": 284,
+    "costMin": 360,
+    "precise": [],
+    "boxes": [],
+    "detour": null,
+    "verdict": "sans-detour"
+   }
+  },
   "scies-jumelles": {
    "2": {
     "grid": "98750758",
@@ -6239,6 +6317,122 @@
     "grid": "b67192c8",
     "fast": 745,
     "costMin": 373,
+    "precise": [],
+    "boxes": [],
+    "detour": null,
+    "verdict": "sans-detour"
+   }
+  },
+  "volant-cheminee": {
+   "1": {
+    "grid": "af9c096b",
+    "fast": 238,
+    "costMin": 360,
+    "precise": [
+     35,
+     98,
+     101
+    ],
+    "boxes": [
+     {
+      "c0": 3,
+      "c1": 5,
+      "r0": 14,
+      "r1": 18
+     },
+     {
+      "c0": 4,
+      "c1": 6,
+      "r0": 7,
+      "r1": 11
+     },
+     {
+      "c0": 4,
+      "c1": 6,
+      "r0": 7,
+      "r1": 11
+     }
+    ],
+    "detour": null,
+    "verdict": "sans-detour"
+   },
+   "2": {
+    "grid": "0c8aae37",
+    "fast": 238,
+    "costMin": 360,
+    "precise": [
+     35,
+     68,
+     71,
+     98,
+     101
+    ],
+    "boxes": [
+     {
+      "c0": 3,
+      "c1": 5,
+      "r0": 14,
+      "r1": 18
+     },
+     {
+      "c0": 6,
+      "c1": 8,
+      "r0": 10,
+      "r1": 14
+     },
+     {
+      "c0": 6,
+      "c1": 8,
+      "r0": 10,
+      "r1": 14
+     },
+     {
+      "c0": 4,
+      "c1": 6,
+      "r0": 7,
+      "r1": 11
+     },
+     {
+      "c0": 4,
+      "c1": 6,
+      "r0": 7,
+      "r1": 11
+     }
+    ],
+    "detour": null,
+    "verdict": "sans-detour"
+   }
+  },
+  "volant-fosse": {
+   "0": {
+    "grid": "f64d958b",
+    "fast": 289,
+    "costMin": 360,
+    "precise": [
+     120,
+     127
+    ],
+    "boxes": [
+     {
+      "c0": 8,
+      "c1": 10,
+      "r0": 4,
+      "r1": 8
+     },
+     {
+      "c0": 8,
+      "c1": 10,
+      "r0": 3,
+      "r1": 7
+     }
+    ],
+    "detour": null,
+    "verdict": "sans-detour"
+   },
+   "2": {
+    "grid": "a1d24b2b",
+    "fast": 304,
+    "costMin": 360,
     "precise": [],
     "boxes": [],
     "detour": null,

@@ -741,7 +741,7 @@ describe("événements, secousse, particules, son", () => {
   const levels = feelLevels(defaultSettings());
 
   it("les lasers n'ajoutent aucun évènement (la liste est celle du lot 24) : seule la mort dit « laser »", () => {
-    expect(EVENT_KINDS).toHaveLength(50); // lot JM2 : `graviteInverse`, `graviteRetablie`, `accrocheDebut`, `accrocheFin` ; lot JM1 : `chuteSecoue`, `chuteLache`, `ascenseurPart`, `ascenseurArrive` ; lot JCG9 : `etoile` ; lot JC1 : `canonAmorce`, `canonTir`, `ennemiEcrase` s'ajoutent (35) ; lot 26 : `pontAllume` ; les lasers, eux, n'ont toujours aucun événement
+    expect(EVENT_KINDS).toHaveLength(56); // lot JM3 : `piqueAmorce`, `bondAmorce`, `rocherAmorce`, `rocherLache`, `chaineCraque`, `chaineTombe` ; lot JM2 : `graviteInverse`, `graviteRetablie`, `accrocheDebut`, `accrocheFin` ; lot JM1 : `chuteSecoue`, `chuteLache`, `ascenseurPart`, `ascenseurArrive` ; lot JCG9 : `etoile` ; lot JC1 : `canonAmorce`, `canonTir`, `ennemiEcrase` s'ajoutent (35) ; lot 26 : `pontAllume` ; les lasers, eux, n'ont toujours aucun événement
     expect(EVENT_KINDS.some((k) => /laser/i.test(k))).toBe(false);
     expect(causeName(DEATH_LASER)).toBe("laser");
   });

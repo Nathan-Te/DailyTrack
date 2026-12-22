@@ -1341,6 +1341,295 @@
     }
    ]
   },
+  "bestiaire": {
+   "variants": [
+    {
+     "grid": "96ebee7d",
+     "period": 560,
+     "phases": [
+      {
+       "phase": 0,
+       "code": "AQQSbW9kdWxlOmJlc3RpYWlyZTowAKghogM2kgtmkgc",
+       "exitTick": 888,
+       "gigue": [
+        885,
+        915,
+        810
+       ],
+       "exigence": 3
+      },
+      {
+       "phase": 70,
+       "code": "AQQSbW9kdWxlOmJlc3RpYWlyZTowAPgcogM2kgtmkgc",
+       "exitTick": 818,
+       "gigue": [
+        885,
+        915,
+        810
+       ],
+       "exigence": 3
+      },
+      {
+       "phase": 140,
+       "code": "AQQSbW9kdWxlOmJlc3RpYWlyZTowAMgYogM2kgtmkgc",
+       "exitTick": 748,
+       "gigue": [
+        885,
+        915,
+        810
+       ],
+       "exigence": 3
+      },
+      {
+       "phase": 210,
+       "code": "AQQSbW9kdWxlOmJlc3RpYWlyZTowAJgUogM2kgtmkgc",
+       "exitTick": 678,
+       "gigue": [
+        885,
+        915,
+        810
+       ],
+       "exigence": 3
+      },
+      {
+       "phase": 280,
+       "code": "AQQSbW9kdWxlOmJlc3RpYWlyZTowAOgPogM2kgtmkgc",
+       "exitTick": 608,
+       "gigue": [
+        885,
+        915,
+        810
+       ],
+       "exigence": 3
+      },
+      {
+       "phase": 350,
+       "code": "AQQSbW9kdWxlOmJlc3RpYWlyZTowALgLogM2kgtmkgc",
+       "exitTick": 538,
+       "gigue": [
+        885,
+        915,
+        810
+       ],
+       "exigence": 3
+      },
+      {
+       "phase": 420,
+       "code": "AQQSbW9kdWxlOmJlc3RpYWlyZTowAIgHogM2kgtmkgc",
+       "exitTick": 468,
+       "gigue": [
+        885,
+        915,
+        810
+       ],
+       "exigence": 3
+      },
+      {
+       "phase": 490,
+       "code": "AQQSbW9kdWxlOmJlc3RpYWlyZTowANgCogM2kgtmkgc",
+       "exitTick": 398,
+       "gigue": [
+        885,
+        915,
+        810
+       ],
+       "exigence": 3
+      }
+     ],
+     "ok": true
+    },
+    {
+     "grid": "a860435b",
+     "period": 560,
+     "phases": [
+      {
+       "phase": 0,
+       "code": "AQQSbW9kdWxlOmJlc3RpYWlyZToxAKgh6gc22gI2ggM2ggg",
+       "exitTick": 888,
+       "gigue": [
+        765,
+        745,
+        655
+       ],
+       "exigence": 4
+      },
+      {
+       "phase": 70,
+       "code": "AQQSbW9kdWxlOmJlc3RpYWlyZToxAPgc6gc22gI2ggM2ggg",
+       "exitTick": 818,
+       "gigue": [
+        765,
+        745,
+        655
+       ],
+       "exigence": 4
+      },
+      {
+       "phase": 140,
+       "code": "AQQSbW9kdWxlOmJlc3RpYWlyZToxAMgY6gc22gI2ggM2ggg",
+       "exitTick": 748,
+       "gigue": [
+        765,
+        745,
+        655
+       ],
+       "exigence": 4
+      },
+      {
+       "phase": 210,
+       "code": "AQQSbW9kdWxlOmJlc3RpYWlyZToxAJgU6gc22gI2ggM2ggg",
+       "exitTick": 678,
+       "gigue": [
+        765,
+        745,
+        655
+       ],
+       "exigence": 4
+      },
+      {
+       "phase": 280,
+       "code": "AQQSbW9kdWxlOmJlc3RpYWlyZToxAOgP6gc22gI2ggM2ggg",
+       "exitTick": 608,
+       "gigue": [
+        765,
+        745,
+        655
+       ],
+       "exigence": 4
+      },
+      {
+       "phase": 350,
+       "code": "AQQSbW9kdWxlOmJlc3RpYWlyZToxALgL6gc22gI2ggM2ggg",
+       "exitTick": 538,
+       "gigue": [
+        765,
+        745,
+        655
+       ],
+       "exigence": 4
+      },
+      {
+       "phase": 420,
+       "code": "AQQSbW9kdWxlOmJlc3RpYWlyZToxAIgH6gc22gI2ggM2ggg",
+       "exitTick": 468,
+       "gigue": [
+        765,
+        745,
+        655
+       ],
+       "exigence": 4
+      },
+      {
+       "phase": 490,
+       "code": "AQQSbW9kdWxlOmJlc3RpYWlyZToxANgC6gc22gI2ggM2ggg",
+       "exitTick": 398,
+       "gigue": [
+        765,
+        745,
+        655
+       ],
+       "exigence": 4
+      }
+     ],
+     "ok": true
+    },
+    {
+     "grid": "a7fe6fcc",
+     "period": 560,
+     "phases": [
+      {
+       "phase": 0,
+       "code": "AQQSbW9kdWxlOmJlc3RpYWlyZToyAKghugg28gI2ggNe8gY",
+       "exitTick": 888,
+       "gigue": [
+        995,
+        950,
+        940
+       ],
+       "exigence": 2
+      },
+      {
+       "phase": 70,
+       "code": "AQQSbW9kdWxlOmJlc3RpYWlyZToyAPgcugg28gI2ggNe8gY",
+       "exitTick": 818,
+       "gigue": [
+        995,
+        950,
+        940
+       ],
+       "exigence": 2
+      },
+      {
+       "phase": 140,
+       "code": "AQQSbW9kdWxlOmJlc3RpYWlyZToyAMgYugg28gI2ggNe8gY",
+       "exitTick": 748,
+       "gigue": [
+        995,
+        950,
+        940
+       ],
+       "exigence": 2
+      },
+      {
+       "phase": 210,
+       "code": "AQQSbW9kdWxlOmJlc3RpYWlyZToyAJgUugg28gI2ggNe8gY",
+       "exitTick": 678,
+       "gigue": [
+        995,
+        950,
+        940
+       ],
+       "exigence": 2
+      },
+      {
+       "phase": 280,
+       "code": "AQQSbW9kdWxlOmJlc3RpYWlyZToyAOgPugg28gI2ggNe8gY",
+       "exitTick": 608,
+       "gigue": [
+        995,
+        950,
+        940
+       ],
+       "exigence": 2
+      },
+      {
+       "phase": 350,
+       "code": "AQQSbW9kdWxlOmJlc3RpYWlyZToyALgLugg28gI2ggNe8gY",
+       "exitTick": 538,
+       "gigue": [
+        995,
+        950,
+        940
+       ],
+       "exigence": 2
+      },
+      {
+       "phase": 420,
+       "code": "AQQSbW9kdWxlOmJlc3RpYWlyZToyAIgHugg28gI2ggNe8gY",
+       "exitTick": 468,
+       "gigue": [
+        995,
+        950,
+        940
+       ],
+       "exigence": 2
+      },
+      {
+       "phase": 490,
+       "code": "AQQSbW9kdWxlOmJlc3RpYWlyZToyANgCugg28gI2ggNe8gY",
+       "exitTick": 398,
+       "gigue": [
+        995,
+        950,
+        940
+       ],
+       "exigence": 2
+      }
+     ],
+     "ok": true
+    }
+   ]
+  },
   "canon-barrage": {
    "variants": [
     {
@@ -4411,6 +4700,309 @@
      ],
      "ok": true
     }
+   ]
+  },
+  "chaine-canon": {
+   "variants": [
+    {
+     "grid": "ae59dea9",
+     "period": 240,
+     "phases": [
+      {
+       "phase": 0,
+       "code": "AQQVbW9kdWxlOmNoYWluZS1jYW5vbjowAKgN8hM",
+       "exitTick": 524,
+       "gigue": [
+        1000,
+        1000,
+        1000
+       ],
+       "exigence": 1
+      },
+      {
+       "phase": 30,
+       "code": "AQQVbW9kdWxlOmNoYWluZS1jYW5vbjowALgL8hM",
+       "exitTick": 494,
+       "gigue": [
+        1000,
+        1000,
+        1000
+       ],
+       "exigence": 1
+      },
+      {
+       "phase": 60,
+       "code": "AQQVbW9kdWxlOmNoYWluZS1jYW5vbjowAMgJ8hM",
+       "exitTick": 464,
+       "gigue": [
+        1000,
+        1000,
+        1000
+       ],
+       "exigence": 1
+      },
+      {
+       "phase": 90,
+       "code": "AQQVbW9kdWxlOmNoYWluZS1jYW5vbjowANgH8hM",
+       "exitTick": 434,
+       "gigue": [
+        1000,
+        1000,
+        1000
+       ],
+       "exigence": 1
+      },
+      {
+       "phase": 120,
+       "code": "AQQVbW9kdWxlOmNoYWluZS1jYW5vbjowAOgF8hM",
+       "exitTick": 404,
+       "gigue": [
+        1000,
+        1000,
+        1000
+       ],
+       "exigence": 1
+      },
+      {
+       "phase": 150,
+       "code": "AQQVbW9kdWxlOmNoYWluZS1jYW5vbjowAPgD8hM",
+       "exitTick": 374,
+       "gigue": [
+        1000,
+        1000,
+        1000
+       ],
+       "exigence": 1
+      },
+      {
+       "phase": 180,
+       "code": "AQQVbW9kdWxlOmNoYWluZS1jYW5vbjowAIgC8hM",
+       "exitTick": 344,
+       "gigue": [
+        1000,
+        1000,
+        1000
+       ],
+       "exigence": 1
+      },
+      {
+       "phase": 210,
+       "code": "AQQVbW9kdWxlOmNoYWluZS1jYW5vbjowABjyEw",
+       "exitTick": 314,
+       "gigue": [
+        1000,
+        1000,
+        1000
+       ],
+       "exigence": 1
+      }
+     ],
+     "ok": true
+    },
+    {
+     "grid": "7608e3b4",
+     "period": 200,
+     "phases": [
+      {
+       "phase": 0,
+       "code": "AQQVbW9kdWxlOmNoYWluZS1jYW5vbjoxAOgK8hM",
+       "exitTick": 484,
+       "gigue": [
+        1000,
+        1000,
+        1000
+       ],
+       "exigence": 1
+      },
+      {
+       "phase": 25,
+       "code": "AQQVbW9kdWxlOmNoYWluZS1jYW5vbjoxAKAJ8hM",
+       "exitTick": 459,
+       "gigue": [
+        1000,
+        1000,
+        1000
+       ],
+       "exigence": 1
+      },
+      {
+       "phase": 50,
+       "code": "AQQVbW9kdWxlOmNoYWluZS1jYW5vbjoxANgH8hM",
+       "exitTick": 434,
+       "gigue": [
+        1000,
+        1000,
+        1000
+       ],
+       "exigence": 1
+      },
+      {
+       "phase": 75,
+       "code": "AQQVbW9kdWxlOmNoYWluZS1jYW5vbjoxAJAG8hM",
+       "exitTick": 409,
+       "gigue": [
+        1000,
+        1000,
+        1000
+       ],
+       "exigence": 1
+      },
+      {
+       "phase": 100,
+       "code": "AQQVbW9kdWxlOmNoYWluZS1jYW5vbjoxAMgE8hM",
+       "exitTick": 384,
+       "gigue": [
+        1000,
+        1000,
+        1000
+       ],
+       "exigence": 1
+      },
+      {
+       "phase": 125,
+       "code": "AQQVbW9kdWxlOmNoYWluZS1jYW5vbjoxAIAD8hM",
+       "exitTick": 359,
+       "gigue": [
+        1000,
+        1000,
+        1000
+       ],
+       "exigence": 1
+      },
+      {
+       "phase": 150,
+       "code": "AQQVbW9kdWxlOmNoYWluZS1jYW5vbjoxALgB8hM",
+       "exitTick": 334,
+       "gigue": [
+        1000,
+        1000,
+        1000
+       ],
+       "exigence": 1
+      },
+      {
+       "phase": 175,
+       "code": "AQQVbW9kdWxlOmNoYWluZS1jYW5vbjoxALAM8hM",
+       "exitTick": 509,
+       "gigue": [
+        1000,
+        1000,
+        1000
+       ],
+       "exigence": 1
+      }
+     ],
+     "ok": true
+    },
+    {
+     "grid": "a8dc3c28",
+     "period": 180,
+     "phases": [
+      {
+       "phase": 0,
+       "code": "AQQVbW9kdWxlOmNoYWluZS1jYW5vbjoyAMgJ8hM",
+       "exitTick": 464,
+       "gigue": [
+        1000,
+        1000,
+        1000
+       ],
+       "exigence": 1
+      },
+      {
+       "phase": 22,
+       "code": "AQQVbW9kdWxlOmNoYWluZS1jYW5vbjoyAJgI8hM",
+       "exitTick": 442,
+       "gigue": [
+        1000,
+        1000,
+        1000
+       ],
+       "exigence": 1
+      },
+      {
+       "phase": 45,
+       "code": "AQQVbW9kdWxlOmNoYWluZS1jYW5vbjoyAOAG8hM",
+       "exitTick": 419,
+       "gigue": [
+        1000,
+        1000,
+        1000
+       ],
+       "exigence": 1
+      },
+      {
+       "phase": 67,
+       "code": "AQQVbW9kdWxlOmNoYWluZS1jYW5vbjoyALAF8hM",
+       "exitTick": 397,
+       "gigue": [
+        1000,
+        1000,
+        1000
+       ],
+       "exigence": 1
+      },
+      {
+       "phase": 90,
+       "code": "AQQVbW9kdWxlOmNoYWluZS1jYW5vbjoyAPgD8hM",
+       "exitTick": 374,
+       "gigue": [
+        1000,
+        1000,
+        1000
+       ],
+       "exigence": 1
+      },
+      {
+       "phase": 112,
+       "code": "AQQVbW9kdWxlOmNoYWluZS1jYW5vbjoyAMgC8hM",
+       "exitTick": 352,
+       "gigue": [
+        1000,
+        1000,
+        1000
+       ],
+       "exigence": 1
+      },
+      {
+       "phase": 135,
+       "code": "AQQVbW9kdWxlOmNoYWluZS1jYW5vbjoyAJAB8hM",
+       "exitTick": 329,
+       "gigue": [
+        1000,
+        1000,
+        1000
+       ],
+       "exigence": 1
+      },
+      {
+       "phase": 157,
+       "code": "AQQVbW9kdWxlOmNoYWluZS1jYW5vbjoyAIAL8hM",
+       "exitTick": 487,
+       "gigue": [
+        1000,
+        1000,
+        1000
+       ],
+       "exigence": 1
+      }
+     ],
+     "ok": true
+    }
+   ]
+  },
+  "chaine-decouverte": {
+   "variants": [
+    null,
+    null,
+    null
+   ]
+  },
+  "chaine-escalier": {
+   "variants": [
+    null,
+    null,
+    null
    ]
   },
   "chaland": {
@@ -14524,6 +15116,584 @@
     null,
     null,
     null
+   ]
+  },
+  "epineux-decouverte": {
+   "variants": [
+    {
+     "grid": "b7a786c0",
+     "period": 432,
+     "phases": [
+      {
+       "phase": 0,
+       "code": "AQQbbW9kdWxlOmVwaW5ldXgtZGVjb3V2ZXJ0ZTowAKgZ6gSmAYoJ",
+       "exitTick": 640,
+       "gigue": [
+        975,
+        945,
+        870
+       ],
+       "exigence": 2
+      },
+      {
+       "phase": 54,
+       "code": "AQQbbW9kdWxlOmVwaW5ldXgtZGVjb3V2ZXJ0ZTowAPgV6gSmAYoJ",
+       "exitTick": 586,
+       "gigue": [
+        975,
+        945,
+        870
+       ],
+       "exigence": 2
+      },
+      {
+       "phase": 108,
+       "code": "AQQbbW9kdWxlOmVwaW5ldXgtZGVjb3V2ZXJ0ZTowAMgS6gSmAYoJ",
+       "exitTick": 532,
+       "gigue": [
+        975,
+        945,
+        870
+       ],
+       "exigence": 2
+      },
+      {
+       "phase": 162,
+       "code": "AQQbbW9kdWxlOmVwaW5ldXgtZGVjb3V2ZXJ0ZTowAJgP6gSmAYoJ",
+       "exitTick": 478,
+       "gigue": [
+        975,
+        945,
+        870
+       ],
+       "exigence": 2
+      },
+      {
+       "phase": 216,
+       "code": "AQQbbW9kdWxlOmVwaW5ldXgtZGVjb3V2ZXJ0ZTowAOgL6gSmAYoJ",
+       "exitTick": 424,
+       "gigue": [
+        975,
+        945,
+        870
+       ],
+       "exigence": 2
+      },
+      {
+       "phase": 270,
+       "code": "AQQbbW9kdWxlOmVwaW5ldXgtZGVjb3V2ZXJ0ZTowALgI6gSmAYoJ",
+       "exitTick": 370,
+       "gigue": [
+        975,
+        945,
+        870
+       ],
+       "exigence": 2
+      },
+      {
+       "phase": 324,
+       "code": "AQQbbW9kdWxlOmVwaW5ldXgtZGVjb3V2ZXJ0ZTowAIgF6gSmAYoJ",
+       "exitTick": 316,
+       "gigue": [
+        975,
+        945,
+        870
+       ],
+       "exigence": 2
+      },
+      {
+       "phase": 378,
+       "code": "AQQbbW9kdWxlOmVwaW5ldXgtZGVjb3V2ZXJ0ZTowANgB6gSmAYoJ",
+       "exitTick": 262,
+       "gigue": [
+        975,
+        945,
+        870
+       ],
+       "exigence": 2
+      }
+     ],
+     "ok": true
+    },
+    {
+     "grid": "462ab49e",
+     "period": 432,
+     "phases": [
+      {
+       "phase": 0,
+       "code": "AQQbbW9kdWxlOmVwaW5ldXgtZGVjb3V2ZXJ0ZToxAKgZ6gS-AfII",
+       "exitTick": 640,
+       "gigue": [
+        1000,
+        995,
+        975
+       ],
+       "exigence": 1
+      },
+      {
+       "phase": 54,
+       "code": "AQQbbW9kdWxlOmVwaW5ldXgtZGVjb3V2ZXJ0ZToxAPgV6gS-AfII",
+       "exitTick": 586,
+       "gigue": [
+        1000,
+        995,
+        975
+       ],
+       "exigence": 1
+      },
+      {
+       "phase": 108,
+       "code": "AQQbbW9kdWxlOmVwaW5ldXgtZGVjb3V2ZXJ0ZToxAMgS6gS-AfII",
+       "exitTick": 532,
+       "gigue": [
+        1000,
+        995,
+        975
+       ],
+       "exigence": 1
+      },
+      {
+       "phase": 162,
+       "code": "AQQbbW9kdWxlOmVwaW5ldXgtZGVjb3V2ZXJ0ZToxAJgP6gS-AfII",
+       "exitTick": 478,
+       "gigue": [
+        1000,
+        995,
+        975
+       ],
+       "exigence": 1
+      },
+      {
+       "phase": 216,
+       "code": "AQQbbW9kdWxlOmVwaW5ldXgtZGVjb3V2ZXJ0ZToxAOgL6gS-AfII",
+       "exitTick": 424,
+       "gigue": [
+        1000,
+        995,
+        975
+       ],
+       "exigence": 1
+      },
+      {
+       "phase": 270,
+       "code": "AQQbbW9kdWxlOmVwaW5ldXgtZGVjb3V2ZXJ0ZToxALgI6gS-AfII",
+       "exitTick": 370,
+       "gigue": [
+        1000,
+        995,
+        975
+       ],
+       "exigence": 1
+      },
+      {
+       "phase": 324,
+       "code": "AQQbbW9kdWxlOmVwaW5ldXgtZGVjb3V2ZXJ0ZToxAIgF6gS-AfII",
+       "exitTick": 316,
+       "gigue": [
+        1000,
+        995,
+        975
+       ],
+       "exigence": 1
+      },
+      {
+       "phase": 378,
+       "code": "AQQbbW9kdWxlOmVwaW5ldXgtZGVjb3V2ZXJ0ZToxANgB6gS-AfII",
+       "exitTick": 262,
+       "gigue": [
+        1000,
+        995,
+        975
+       ],
+       "exigence": 1
+      }
+     ],
+     "ok": true
+    },
+    {
+     "grid": "85e90d29",
+     "period": 432,
+     "phases": [
+      {
+       "phase": 0,
+       "code": "AQQbbW9kdWxlOmVwaW5ldXgtZGVjb3V2ZXJ0ZToyAKgZ2gTOAfII",
+       "exitTick": 640,
+       "gigue": [
+        1000,
+        1000,
+        1000
+       ],
+       "exigence": 1
+      },
+      {
+       "phase": 54,
+       "code": "AQQbbW9kdWxlOmVwaW5ldXgtZGVjb3V2ZXJ0ZToyAPgV2gTOAfII",
+       "exitTick": 586,
+       "gigue": [
+        1000,
+        1000,
+        1000
+       ],
+       "exigence": 1
+      },
+      {
+       "phase": 108,
+       "code": "AQQbbW9kdWxlOmVwaW5ldXgtZGVjb3V2ZXJ0ZToyAMgS2gTOAfII",
+       "exitTick": 532,
+       "gigue": [
+        1000,
+        1000,
+        1000
+       ],
+       "exigence": 1
+      },
+      {
+       "phase": 162,
+       "code": "AQQbbW9kdWxlOmVwaW5ldXgtZGVjb3V2ZXJ0ZToyAJgP2gTOAfII",
+       "exitTick": 478,
+       "gigue": [
+        1000,
+        1000,
+        1000
+       ],
+       "exigence": 1
+      },
+      {
+       "phase": 216,
+       "code": "AQQbbW9kdWxlOmVwaW5ldXgtZGVjb3V2ZXJ0ZToyAOgL2gTOAfII",
+       "exitTick": 424,
+       "gigue": [
+        1000,
+        1000,
+        1000
+       ],
+       "exigence": 1
+      },
+      {
+       "phase": 270,
+       "code": "AQQbbW9kdWxlOmVwaW5ldXgtZGVjb3V2ZXJ0ZToyALgI2gTOAfII",
+       "exitTick": 370,
+       "gigue": [
+        1000,
+        1000,
+        1000
+       ],
+       "exigence": 1
+      },
+      {
+       "phase": 324,
+       "code": "AQQbbW9kdWxlOmVwaW5ldXgtZGVjb3V2ZXJ0ZToyAIgF2gTOAfII",
+       "exitTick": 316,
+       "gigue": [
+        1000,
+        1000,
+        1000
+       ],
+       "exigence": 1
+      },
+      {
+       "phase": 378,
+       "code": "AQQbbW9kdWxlOmVwaW5ldXgtZGVjb3V2ZXJ0ZToyANgB2gTOAfII",
+       "exitTick": 262,
+       "gigue": [
+        1000,
+        1000,
+        1000
+       ],
+       "exigence": 1
+      }
+     ],
+     "ok": true
+    }
+   ]
+  },
+  "epineux-ilots": {
+   "variants": [
+    {
+     "grid": "517f1f60",
+     "period": 432,
+     "phases": [
+      {
+       "phase": 0,
+       "code": "AQQWbW9kdWxlOmVwaW5ldXgtaWxvdHM6MACoGeIFTrIITtoG",
+       "exitTick": 749,
+       "gigue": [
+        990,
+        920,
+        735
+       ],
+       "exigence": 3
+      },
+      {
+       "phase": 54,
+       "code": "AQQWbW9kdWxlOmVwaW5ldXgtaWxvdHM6MAD4FeIFTrIITtoG",
+       "exitTick": 695,
+       "gigue": [
+        990,
+        920,
+        735
+       ],
+       "exigence": 3
+      },
+      {
+       "phase": 108,
+       "code": "AQQWbW9kdWxlOmVwaW5ldXgtaWxvdHM6MADIEuIFTrIITtoG",
+       "exitTick": 641,
+       "gigue": [
+        990,
+        920,
+        735
+       ],
+       "exigence": 3
+      },
+      {
+       "phase": 162,
+       "code": "AQQWbW9kdWxlOmVwaW5ldXgtaWxvdHM6MACYD-IFTrIITtoG",
+       "exitTick": 587,
+       "gigue": [
+        990,
+        920,
+        735
+       ],
+       "exigence": 3
+      },
+      {
+       "phase": 216,
+       "code": "AQQWbW9kdWxlOmVwaW5ldXgtaWxvdHM6MADoC-IFTrIITtoG",
+       "exitTick": 533,
+       "gigue": [
+        990,
+        920,
+        735
+       ],
+       "exigence": 3
+      },
+      {
+       "phase": 270,
+       "code": "AQQWbW9kdWxlOmVwaW5ldXgtaWxvdHM6MAC4COIFTrIITtoG",
+       "exitTick": 479,
+       "gigue": [
+        990,
+        920,
+        735
+       ],
+       "exigence": 3
+      },
+      {
+       "phase": 324,
+       "code": "AQQWbW9kdWxlOmVwaW5ldXgtaWxvdHM6MACIBeIFTrIITtoG",
+       "exitTick": 425,
+       "gigue": [
+        990,
+        920,
+        735
+       ],
+       "exigence": 3
+      },
+      {
+       "phase": 378,
+       "code": "AQQWbW9kdWxlOmVwaW5ldXgtaWxvdHM6MADYAeIFTrIITtoG",
+       "exitTick": 371,
+       "gigue": [
+        990,
+        920,
+        735
+       ],
+       "exigence": 3
+      }
+     ],
+     "ok": true
+    },
+    {
+     "grid": "312a3c1f",
+     "period": 432,
+     "phases": [
+      {
+       "phase": 0,
+       "code": "AQQWbW9kdWxlOmVwaW5ldXgtaWxvdHM6MQCoGeIFRmoh-gXWAUqOBkI",
+       "exitTick": 750,
+       "gigue": [
+        745,
+        660,
+        620
+       ],
+       "exigence": 4
+      },
+      {
+       "phase": 54,
+       "code": "AQQWbW9kdWxlOmVwaW5ldXgtaWxvdHM6MQD4FeIFRmoh-gXWAUqOBkI",
+       "exitTick": 696,
+       "gigue": [
+        745,
+        660,
+        620
+       ],
+       "exigence": 4
+      },
+      {
+       "phase": 108,
+       "code": "AQQWbW9kdWxlOmVwaW5ldXgtaWxvdHM6MQDIEuIFRmoh-gXWAUqOBkI",
+       "exitTick": 642,
+       "gigue": [
+        745,
+        660,
+        620
+       ],
+       "exigence": 4
+      },
+      {
+       "phase": 162,
+       "code": "AQQWbW9kdWxlOmVwaW5ldXgtaWxvdHM6MQCYD-IFRmoh-gXWAUqOBkI",
+       "exitTick": 588,
+       "gigue": [
+        745,
+        660,
+        620
+       ],
+       "exigence": 4
+      },
+      {
+       "phase": 216,
+       "code": "AQQWbW9kdWxlOmVwaW5ldXgtaWxvdHM6MQDoC-IFRmoh-gXWAUqOBkI",
+       "exitTick": 534,
+       "gigue": [
+        745,
+        660,
+        620
+       ],
+       "exigence": 4
+      },
+      {
+       "phase": 270,
+       "code": "AQQWbW9kdWxlOmVwaW5ldXgtaWxvdHM6MQC4COIFRmoh-gXWAUqOBkI",
+       "exitTick": 480,
+       "gigue": [
+        745,
+        660,
+        620
+       ],
+       "exigence": 4
+      },
+      {
+       "phase": 324,
+       "code": "AQQWbW9kdWxlOmVwaW5ldXgtaWxvdHM6MQCIBeIFRmoh-gXWAUqOBkI",
+       "exitTick": 426,
+       "gigue": [
+        745,
+        660,
+        620
+       ],
+       "exigence": 4
+      },
+      {
+       "phase": 378,
+       "code": "AQQWbW9kdWxlOmVwaW5ldXgtaWxvdHM6MQDYAeIFRmoh-gXWAUqOBkI",
+       "exitTick": 372,
+       "gigue": [
+        745,
+        660,
+        620
+       ],
+       "exigence": 4
+      }
+     ],
+     "ok": true
+    },
+    {
+     "grid": "362d128d",
+     "period": 432,
+     "phases": [
+      {
+       "phase": 0,
+       "code": "AQQWbW9kdWxlOmVwaW5ldXgtaWxvdHM6MgCoGeIFVrIDRsIDngGCBw",
+       "exitTick": 749,
+       "gigue": [
+        975,
+        920,
+        830
+       ],
+       "exigence": 3
+      },
+      {
+       "phase": 54,
+       "code": "AQQWbW9kdWxlOmVwaW5ldXgtaWxvdHM6MgD4FeIFVrIDRsIDngGCBw",
+       "exitTick": 695,
+       "gigue": [
+        975,
+        920,
+        830
+       ],
+       "exigence": 3
+      },
+      {
+       "phase": 108,
+       "code": "AQQWbW9kdWxlOmVwaW5ldXgtaWxvdHM6MgDIEuIFVrIDRsIDngGCBw",
+       "exitTick": 641,
+       "gigue": [
+        975,
+        920,
+        830
+       ],
+       "exigence": 3
+      },
+      {
+       "phase": 162,
+       "code": "AQQWbW9kdWxlOmVwaW5ldXgtaWxvdHM6MgCYD-IFVrIDRsIDngGCBw",
+       "exitTick": 587,
+       "gigue": [
+        975,
+        920,
+        830
+       ],
+       "exigence": 3
+      },
+      {
+       "phase": 216,
+       "code": "AQQWbW9kdWxlOmVwaW5ldXgtaWxvdHM6MgDoC-IFVrIDRsIDngGCBw",
+       "exitTick": 533,
+       "gigue": [
+        975,
+        920,
+        830
+       ],
+       "exigence": 3
+      },
+      {
+       "phase": 270,
+       "code": "AQQWbW9kdWxlOmVwaW5ldXgtaWxvdHM6MgC4COIFVrIDRsIDngGCBw",
+       "exitTick": 479,
+       "gigue": [
+        975,
+        920,
+        830
+       ],
+       "exigence": 3
+      },
+      {
+       "phase": 324,
+       "code": "AQQWbW9kdWxlOmVwaW5ldXgtaWxvdHM6MgCIBeIFVrIDRsIDngGCBw",
+       "exitTick": 425,
+       "gigue": [
+        975,
+        920,
+        830
+       ],
+       "exigence": 3
+      },
+      {
+       "phase": 378,
+       "code": "AQQWbW9kdWxlOmVwaW5ldXgtaWxvdHM6MgDYAeIFVrIDRsIDngGCBw",
+       "exitTick": 371,
+       "gigue": [
+        975,
+        920,
+        830
+       ],
+       "exigence": 3
+      }
+     ],
+     "ok": true
+    }
    ]
   },
   "escalier-friable": {
@@ -38659,6 +39829,873 @@
     null
    ]
   },
+  "rocher-decouverte": {
+   "variants": [
+    {
+     "grid": "794b1b2d",
+     "period": 360,
+     "phases": [
+      {
+       "phase": 0,
+       "code": "AQQabW9kdWxlOnJvY2hlci1kZWNvdXZlcnRlOjAA6BT6BI4B6gM22gk",
+       "exitTick": 644,
+       "gigue": [
+        1000,
+        970,
+        915
+       ],
+       "exigence": 2
+      },
+      {
+       "phase": 45,
+       "code": "AQQabW9kdWxlOnJvY2hlci1kZWNvdXZlcnRlOjAAgBL6BI4B6gM22gk",
+       "exitTick": 599,
+       "gigue": [
+        1000,
+        970,
+        915
+       ],
+       "exigence": 2
+      },
+      {
+       "phase": 90,
+       "code": "AQQabW9kdWxlOnJvY2hlci1kZWNvdXZlcnRlOjAAmA_6BI4B6gM22gk",
+       "exitTick": 554,
+       "gigue": [
+        1000,
+        970,
+        915
+       ],
+       "exigence": 2
+      },
+      {
+       "phase": 135,
+       "code": "AQQabW9kdWxlOnJvY2hlci1kZWNvdXZlcnRlOjAAsAz6BI4B6gM22gk",
+       "exitTick": 509,
+       "gigue": [
+        1000,
+        970,
+        915
+       ],
+       "exigence": 2
+      },
+      {
+       "phase": 180,
+       "code": "AQQabW9kdWxlOnJvY2hlci1kZWNvdXZlcnRlOjAAyAn6BI4B6gM22gk",
+       "exitTick": 464,
+       "gigue": [
+        1000,
+        970,
+        915
+       ],
+       "exigence": 2
+      },
+      {
+       "phase": 225,
+       "code": "AQQabW9kdWxlOnJvY2hlci1kZWNvdXZlcnRlOjAA4Ab6BI4B6gM22gk",
+       "exitTick": 419,
+       "gigue": [
+        1000,
+        970,
+        915
+       ],
+       "exigence": 2
+      },
+      {
+       "phase": 270,
+       "code": "AQQabW9kdWxlOnJvY2hlci1kZWNvdXZlcnRlOjAA-AP6BI4B6gM22gk",
+       "exitTick": 374,
+       "gigue": [
+        1000,
+        970,
+        915
+       ],
+       "exigence": 2
+      },
+      {
+       "phase": 315,
+       "code": "AQQabW9kdWxlOnJvY2hlci1kZWNvdXZlcnRlOjAAkAH6BI4B6gM22gk",
+       "exitTick": 329,
+       "gigue": [
+        1000,
+        970,
+        915
+       ],
+       "exigence": 2
+      }
+     ],
+     "ok": true
+    },
+    {
+     "grid": "c343d191",
+     "period": 480,
+     "phases": [
+      {
+       "phase": 0,
+       "code": "AQQabW9kdWxlOnJvY2hlci1kZWNvdXZlcnRlOjEAqBzCA0aCBkayCQ",
+       "exitTick": 764,
+       "gigue": [
+        1000,
+        1000,
+        1000
+       ],
+       "exigence": 1
+      },
+      {
+       "phase": 60,
+       "code": "AQQabW9kdWxlOnJvY2hlci1kZWNvdXZlcnRlOjEAyBjCA0aCBkayCQ",
+       "exitTick": 704,
+       "gigue": [
+        1000,
+        1000,
+        1000
+       ],
+       "exigence": 1
+      },
+      {
+       "phase": 120,
+       "code": "AQQabW9kdWxlOnJvY2hlci1kZWNvdXZlcnRlOjEA6BTCA0aCBkayCQ",
+       "exitTick": 644,
+       "gigue": [
+        1000,
+        1000,
+        1000
+       ],
+       "exigence": 1
+      },
+      {
+       "phase": 180,
+       "code": "AQQabW9kdWxlOnJvY2hlci1kZWNvdXZlcnRlOjEAiBHCA0aCBkayCQ",
+       "exitTick": 584,
+       "gigue": [
+        1000,
+        1000,
+        1000
+       ],
+       "exigence": 1
+      },
+      {
+       "phase": 240,
+       "code": "AQQabW9kdWxlOnJvY2hlci1kZWNvdXZlcnRlOjEAqA3CA0aCBkayCQ",
+       "exitTick": 524,
+       "gigue": [
+        1000,
+        1000,
+        1000
+       ],
+       "exigence": 1
+      },
+      {
+       "phase": 300,
+       "code": "AQQabW9kdWxlOnJvY2hlci1kZWNvdXZlcnRlOjEAyAnCA0aCBkayCQ",
+       "exitTick": 464,
+       "gigue": [
+        1000,
+        1000,
+        1000
+       ],
+       "exigence": 1
+      },
+      {
+       "phase": 360,
+       "code": "AQQabW9kdWxlOnJvY2hlci1kZWNvdXZlcnRlOjEA6AXCA0aCBkayCQ",
+       "exitTick": 404,
+       "gigue": [
+        1000,
+        1000,
+        1000
+       ],
+       "exigence": 1
+      },
+      {
+       "phase": 420,
+       "code": "AQQabW9kdWxlOnJvY2hlci1kZWNvdXZlcnRlOjEAiALCA0aCBkayCQ",
+       "exitTick": 344,
+       "gigue": [
+        1000,
+        1000,
+        1000
+       ],
+       "exigence": 1
+      }
+     ],
+     "ok": true
+    },
+    {
+     "grid": "3c52404d",
+     "period": 300,
+     "phases": [
+      {
+       "phase": 0,
+       "code": "AQQabW9kdWxlOnJvY2hlci1kZWNvdXZlcnRlOjIAiBG6BDaiAzaKA0byBw",
+       "exitTick": 584,
+       "gigue": [
+        1000,
+        995,
+        965
+       ],
+       "exigence": 1
+      },
+      {
+       "phase": 37,
+       "code": "AQQabW9kdWxlOnJvY2hlci1kZWNvdXZlcnRlOjIA4A66BDaiAzaKA0byBw",
+       "exitTick": 547,
+       "gigue": [
+        1000,
+        995,
+        965
+       ],
+       "exigence": 1
+      },
+      {
+       "phase": 75,
+       "code": "AQQabW9kdWxlOnJvY2hlci1kZWNvdXZlcnRlOjIAsAy6BDaiAzaKA0byBw",
+       "exitTick": 509,
+       "gigue": [
+        1000,
+        995,
+        965
+       ],
+       "exigence": 1
+      },
+      {
+       "phase": 112,
+       "code": "AQQabW9kdWxlOnJvY2hlci1kZWNvdXZlcnRlOjIAiAq6BDaiAzaKA0byBw",
+       "exitTick": 472,
+       "gigue": [
+        1000,
+        995,
+        965
+       ],
+       "exigence": 1
+      },
+      {
+       "phase": 150,
+       "code": "AQQabW9kdWxlOnJvY2hlci1kZWNvdXZlcnRlOjIA2Ae6BDaiAzaKA0byBw",
+       "exitTick": 434,
+       "gigue": [
+        1000,
+        995,
+        965
+       ],
+       "exigence": 1
+      },
+      {
+       "phase": 187,
+       "code": "AQQabW9kdWxlOnJvY2hlci1kZWNvdXZlcnRlOjIAsAW6BDaiAzaKA0byBw",
+       "exitTick": 397,
+       "gigue": [
+        1000,
+        995,
+        965
+       ],
+       "exigence": 1
+      },
+      {
+       "phase": 225,
+       "code": "AQQabW9kdWxlOnJvY2hlci1kZWNvdXZlcnRlOjIAgAO6BDaiAzaKA0byBw",
+       "exitTick": 359,
+       "gigue": [
+        1000,
+        995,
+        965
+       ],
+       "exigence": 1
+      },
+      {
+       "phase": 262,
+       "code": "AQQabW9kdWxlOnJvY2hlci1kZWNvdXZlcnRlOjIAWLoENqIDNooDRvIH",
+       "exitTick": 322,
+       "gigue": [
+        1000,
+        995,
+        965
+       ],
+       "exigence": 1
+      }
+     ],
+     "ok": true
+    }
+   ]
+  },
+  "rocher-marches": {
+   "variants": [
+    {
+     "grid": "71f9cee0",
+     "period": 420,
+     "phases": [
+      {
+       "phase": 0,
+       "code": "AQQXbW9kdWxlOnJvY2hlci1tYXJjaGVzOjAAwBiKAb4BwgPWAdICNtICVooI",
+       "exitTick": 736,
+       "gigue": [
+        865,
+        730,
+        720
+       ],
+       "exigence": 3
+      },
+      {
+       "phase": 52,
+       "code": "AQQXbW9kdWxlOnJvY2hlci1tYXJjaGVzOjAAoBWKAb4BwgPWAdICNtICVooI",
+       "exitTick": 684,
+       "gigue": [
+        865,
+        730,
+        720
+       ],
+       "exigence": 3
+      },
+      {
+       "phase": 105,
+       "code": "AQQXbW9kdWxlOnJvY2hlci1tYXJjaGVzOjAA-BGKAb4BwgPWAdICNtICVooI",
+       "exitTick": 631,
+       "gigue": [
+        865,
+        730,
+        720
+       ],
+       "exigence": 3
+      },
+      {
+       "phase": 157,
+       "code": "AQQXbW9kdWxlOnJvY2hlci1tYXJjaGVzOjAA2A6KAb4BwgPWAdICNtICVooI",
+       "exitTick": 579,
+       "gigue": [
+        865,
+        730,
+        720
+       ],
+       "exigence": 3
+      },
+      {
+       "phase": 210,
+       "code": "AQQXbW9kdWxlOnJvY2hlci1tYXJjaGVzOjAAsAuKAb4BwgPWAdICNtICVooI",
+       "exitTick": 526,
+       "gigue": [
+        865,
+        730,
+        720
+       ],
+       "exigence": 3
+      },
+      {
+       "phase": 262,
+       "code": "AQQXbW9kdWxlOnJvY2hlci1tYXJjaGVzOjAAkAiKAb4BwgPWAdICNtICVooI",
+       "exitTick": 474,
+       "gigue": [
+        865,
+        730,
+        720
+       ],
+       "exigence": 3
+      },
+      {
+       "phase": 315,
+       "code": "AQQXbW9kdWxlOnJvY2hlci1tYXJjaGVzOjAA6ASKAb4BwgPWAdICNtICVooI",
+       "exitTick": 421,
+       "gigue": [
+        865,
+        730,
+        720
+       ],
+       "exigence": 3
+      },
+      {
+       "phase": 367,
+       "code": "AQQXbW9kdWxlOnJvY2hlci1tYXJjaGVzOjAAyAGKAb4BwgPWAdICNtICVooI",
+       "exitTick": 369,
+       "gigue": [
+        865,
+        730,
+        720
+       ],
+       "exigence": 3
+      }
+     ],
+     "ok": true
+    },
+    {
+     "grid": "2c64d29a",
+     "period": 480,
+     "phases": [
+      {
+       "phase": 0,
+       "code": "AQQXbW9kdWxlOnJvY2hlci1tYXJjaGVzOjEAoBx61gGyA07yAr4FGoYB-gU",
+       "exitTick": 796,
+       "gigue": [
+        1000,
+        1000,
+        990
+       ],
+       "exigence": 1
+      },
+      {
+       "phase": 60,
+       "code": "AQQXbW9kdWxlOnJvY2hlci1tYXJjaGVzOjEAwBh61gGyA07yAr4FGoYB-gU",
+       "exitTick": 736,
+       "gigue": [
+        1000,
+        1000,
+        990
+       ],
+       "exigence": 1
+      },
+      {
+       "phase": 120,
+       "code": "AQQXbW9kdWxlOnJvY2hlci1tYXJjaGVzOjEA4BR61gGyA07yAr4FGoYB-gU",
+       "exitTick": 676,
+       "gigue": [
+        1000,
+        1000,
+        990
+       ],
+       "exigence": 1
+      },
+      {
+       "phase": 180,
+       "code": "AQQXbW9kdWxlOnJvY2hlci1tYXJjaGVzOjEAgBF61gGyA07yAr4FGoYB-gU",
+       "exitTick": 616,
+       "gigue": [
+        1000,
+        1000,
+        990
+       ],
+       "exigence": 1
+      },
+      {
+       "phase": 240,
+       "code": "AQQXbW9kdWxlOnJvY2hlci1tYXJjaGVzOjEAoA161gGyA07yAr4FGoYB-gU",
+       "exitTick": 556,
+       "gigue": [
+        1000,
+        1000,
+        990
+       ],
+       "exigence": 1
+      },
+      {
+       "phase": 300,
+       "code": "AQQXbW9kdWxlOnJvY2hlci1tYXJjaGVzOjEAwAl61gGyA07yAr4FGoYB-gU",
+       "exitTick": 496,
+       "gigue": [
+        1000,
+        1000,
+        990
+       ],
+       "exigence": 1
+      },
+      {
+       "phase": 360,
+       "code": "AQQXbW9kdWxlOnJvY2hlci1tYXJjaGVzOjEA4AV61gGyA07yAr4FGoYB-gU",
+       "exitTick": 436,
+       "gigue": [
+        1000,
+        1000,
+        990
+       ],
+       "exigence": 1
+      },
+      {
+       "phase": 420,
+       "code": "AQQXbW9kdWxlOnJvY2hlci1tYXJjaGVzOjEAgAJ61gGyA07yAr4FGoYB-gU",
+       "exitTick": 376,
+       "gigue": [
+        1000,
+        1000,
+        990
+       ],
+       "exigence": 1
+      }
+     ],
+     "ok": true
+    },
+    {
+     "grid": "d1de5ddd",
+     "period": 360,
+     "phases": [
+      {
+       "phase": 0,
+       "code": "AQQXbW9kdWxlOnJvY2hlci1tYXJjaGVzOjIA4BSKAa4FIr4EIv4JWg",
+       "exitTick": 676,
+       "gigue": [
+        1000,
+        975,
+        885
+       ],
+       "exigence": 2
+      },
+      {
+       "phase": 45,
+       "code": "AQQXbW9kdWxlOnJvY2hlci1tYXJjaGVzOjIA-BGKAa4FIr4EIv4JWg",
+       "exitTick": 631,
+       "gigue": [
+        1000,
+        975,
+        885
+       ],
+       "exigence": 2
+      },
+      {
+       "phase": 90,
+       "code": "AQQXbW9kdWxlOnJvY2hlci1tYXJjaGVzOjIAkA-KAa4FIr4EIv4JWg",
+       "exitTick": 586,
+       "gigue": [
+        1000,
+        975,
+        885
+       ],
+       "exigence": 2
+      },
+      {
+       "phase": 135,
+       "code": "AQQXbW9kdWxlOnJvY2hlci1tYXJjaGVzOjIAqAyKAa4FIr4EIv4JWg",
+       "exitTick": 541,
+       "gigue": [
+        1000,
+        975,
+        885
+       ],
+       "exigence": 2
+      },
+      {
+       "phase": 180,
+       "code": "AQQXbW9kdWxlOnJvY2hlci1tYXJjaGVzOjIAwAmKAa4FIr4EIv4JWg",
+       "exitTick": 496,
+       "gigue": [
+        1000,
+        975,
+        885
+       ],
+       "exigence": 2
+      },
+      {
+       "phase": 225,
+       "code": "AQQXbW9kdWxlOnJvY2hlci1tYXJjaGVzOjIA2AaKAa4FIr4EIv4JWg",
+       "exitTick": 451,
+       "gigue": [
+        1000,
+        975,
+        885
+       ],
+       "exigence": 2
+      },
+      {
+       "phase": 270,
+       "code": "AQQXbW9kdWxlOnJvY2hlci1tYXJjaGVzOjIA8AOKAa4FIr4EIv4JWg",
+       "exitTick": 406,
+       "gigue": [
+        1000,
+        975,
+        885
+       ],
+       "exigence": 2
+      },
+      {
+       "phase": 315,
+       "code": "AQQXbW9kdWxlOnJvY2hlci1tYXJjaGVzOjIAiAGKAa4FIr4EIv4JWg",
+       "exitTick": 361,
+       "gigue": [
+        1000,
+        975,
+        885
+       ],
+       "exigence": 2
+      }
+     ],
+     "ok": true
+    }
+   ]
+  },
+  "rocher-nacelle": {
+   "variants": [
+    {
+     "grid": "1652a94c",
+     "period": 480,
+     "phases": [
+      {
+       "phase": 0,
+       "code": "AQQXbW9kdWxlOnJvY2hlci1uYWNlbGxlOjAAqByiB54BwgM20gk",
+       "exitTick": 797,
+       "gigue": [
+        1000,
+        1000,
+        915
+       ],
+       "exigence": 2
+      },
+      {
+       "phase": 60,
+       "code": "AQQXbW9kdWxlOnJvY2hlci1uYWNlbGxlOjAAyBiiB54BwgM20gk",
+       "exitTick": 737,
+       "gigue": [
+        1000,
+        1000,
+        915
+       ],
+       "exigence": 2
+      },
+      {
+       "phase": 120,
+       "code": "AQQXbW9kdWxlOnJvY2hlci1uYWNlbGxlOjAA6BSiB54BwgM20gk",
+       "exitTick": 677,
+       "gigue": [
+        1000,
+        1000,
+        915
+       ],
+       "exigence": 2
+      },
+      {
+       "phase": 180,
+       "code": "AQQXbW9kdWxlOnJvY2hlci1uYWNlbGxlOjAAiBGiB54BwgM20gk",
+       "exitTick": 617,
+       "gigue": [
+        1000,
+        1000,
+        915
+       ],
+       "exigence": 2
+      },
+      {
+       "phase": 240,
+       "code": "AQQXbW9kdWxlOnJvY2hlci1uYWNlbGxlOjAAqA2iB54BwgM20gk",
+       "exitTick": 557,
+       "gigue": [
+        1000,
+        1000,
+        915
+       ],
+       "exigence": 2
+      },
+      {
+       "phase": 300,
+       "code": "AQQXbW9kdWxlOnJvY2hlci1uYWNlbGxlOjAAyAmiB54BwgM20gk",
+       "exitTick": 497,
+       "gigue": [
+        1000,
+        1000,
+        915
+       ],
+       "exigence": 2
+      },
+      {
+       "phase": 360,
+       "code": "AQQXbW9kdWxlOnJvY2hlci1uYWNlbGxlOjAA6AWiB54BwgM20gk",
+       "exitTick": 437,
+       "gigue": [
+        1000,
+        1000,
+        915
+       ],
+       "exigence": 2
+      },
+      {
+       "phase": 420,
+       "code": "AQQXbW9kdWxlOnJvY2hlci1uYWNlbGxlOjAAiAKiB54BwgM20gk",
+       "exitTick": 377,
+       "gigue": [
+        1000,
+        1000,
+        915
+       ],
+       "exigence": 2
+      }
+     ],
+     "ok": true
+    },
+    {
+     "grid": "2f9eb414",
+     "period": 600,
+     "phases": [
+      {
+       "phase": 0,
+       "code": "AQQXbW9kdWxlOnJvY2hlci1uYWNlbGxlOjEA6CO6BjaqAzayAzaCCA",
+       "exitTick": 922,
+       "gigue": [
+        1000,
+        970,
+        955
+       ],
+       "exigence": 1
+      },
+      {
+       "phase": 75,
+       "code": "AQQXbW9kdWxlOnJvY2hlci1uYWNlbGxlOjEAkB-6BjaqAzayAzaCCA",
+       "exitTick": 847,
+       "gigue": [
+        1000,
+        970,
+        955
+       ],
+       "exigence": 1
+      },
+      {
+       "phase": 150,
+       "code": "AQQXbW9kdWxlOnJvY2hlci1uYWNlbGxlOjEAuBq6BjaqAzayAzaCCA",
+       "exitTick": 772,
+       "gigue": [
+        1000,
+        970,
+        955
+       ],
+       "exigence": 1
+      },
+      {
+       "phase": 225,
+       "code": "AQQXbW9kdWxlOnJvY2hlci1uYWNlbGxlOjEA4BW6BjaqAzayAzaCCA",
+       "exitTick": 697,
+       "gigue": [
+        1000,
+        970,
+        955
+       ],
+       "exigence": 1
+      },
+      {
+       "phase": 300,
+       "code": "AQQXbW9kdWxlOnJvY2hlci1uYWNlbGxlOjEAiBG6BjaqAzayAzaCCA",
+       "exitTick": 622,
+       "gigue": [
+        1000,
+        970,
+        955
+       ],
+       "exigence": 1
+      },
+      {
+       "phase": 375,
+       "code": "AQQXbW9kdWxlOnJvY2hlci1uYWNlbGxlOjEAsAy6BjaqAzayAzaCCA",
+       "exitTick": 547,
+       "gigue": [
+        1000,
+        970,
+        955
+       ],
+       "exigence": 1
+      },
+      {
+       "phase": 450,
+       "code": "AQQXbW9kdWxlOnJvY2hlci1uYWNlbGxlOjEA2Ae6BjaqAzayAzaCCA",
+       "exitTick": 472,
+       "gigue": [
+        1000,
+        970,
+        955
+       ],
+       "exigence": 1
+      },
+      {
+       "phase": 525,
+       "code": "AQQXbW9kdWxlOnJvY2hlci1uYWNlbGxlOjEAgAO6BjaqAzayAzaCCA",
+       "exitTick": 397,
+       "gigue": [
+        1000,
+        970,
+        955
+       ],
+       "exigence": 1
+      }
+     ],
+     "ok": true
+    },
+    {
+     "grid": "60004186",
+     "period": 480,
+     "phases": [
+      {
+       "phase": 0,
+       "code": "AQQXbW9kdWxlOnJvY2hlci1uYWNlbGxlOjIAqByyB26CAzaSA44BmgY",
+       "exitTick": 797,
+       "gigue": [
+        675,
+        590,
+        530
+       ],
+       "exigence": 5
+      },
+      {
+       "phase": 60,
+       "code": "AQQXbW9kdWxlOnJvY2hlci1uYWNlbGxlOjIAyBiyB26CAzaSA44BmgY",
+       "exitTick": 737,
+       "gigue": [
+        675,
+        590,
+        530
+       ],
+       "exigence": 5
+      },
+      {
+       "phase": 120,
+       "code": "AQQXbW9kdWxlOnJvY2hlci1uYWNlbGxlOjIA6BSyB26CAzaSA44BmgY",
+       "exitTick": 677,
+       "gigue": [
+        675,
+        590,
+        530
+       ],
+       "exigence": 5
+      },
+      {
+       "phase": 180,
+       "code": "AQQXbW9kdWxlOnJvY2hlci1uYWNlbGxlOjIAiBGyB26CAzaSA44BmgY",
+       "exitTick": 617,
+       "gigue": [
+        675,
+        590,
+        530
+       ],
+       "exigence": 5
+      },
+      {
+       "phase": 240,
+       "code": "AQQXbW9kdWxlOnJvY2hlci1uYWNlbGxlOjIAqA2yB26CAzaSA44BmgY",
+       "exitTick": 557,
+       "gigue": [
+        675,
+        590,
+        530
+       ],
+       "exigence": 5
+      },
+      {
+       "phase": 300,
+       "code": "AQQXbW9kdWxlOnJvY2hlci1uYWNlbGxlOjIAyAmyB26CAzaSA44BmgY",
+       "exitTick": 497,
+       "gigue": [
+        675,
+        590,
+        530
+       ],
+       "exigence": 5
+      },
+      {
+       "phase": 360,
+       "code": "AQQXbW9kdWxlOnJvY2hlci1uYWNlbGxlOjIA6AWyB26CAzaSA44BmgY",
+       "exitTick": 437,
+       "gigue": [
+        675,
+        590,
+        530
+       ],
+       "exigence": 5
+      },
+      {
+       "phase": 420,
+       "code": "AQQXbW9kdWxlOnJvY2hlci1uYWNlbGxlOjIAiAKyB26CAzaSA44BmgY",
+       "exitTick": 377,
+       "gigue": [
+        675,
+        590,
+        530
+       ],
+       "exigence": 5
+      }
+     ],
+     "ok": true
+    }
+   ]
+  },
   "saut-long": {
    "variants": [
     null,
@@ -38679,6 +40716,873 @@
     null,
     null,
     null
+   ]
+  },
+  "sauteur-couloir": {
+   "variants": [
+    {
+     "grid": "3bc1133e",
+     "period": 300,
+     "phases": [
+      {
+       "phase": 0,
+       "code": "AQQYbW9kdWxlOnNhdXRldXItY291bG9pcjowAIgR4gZGogs",
+       "exitTick": 563,
+       "gigue": [
+        1000,
+        1000,
+        1000
+       ],
+       "exigence": 1
+      },
+      {
+       "phase": 37,
+       "code": "AQQYbW9kdWxlOnNhdXRldXItY291bG9pcjowAOAO4gZGogs",
+       "exitTick": 526,
+       "gigue": [
+        1000,
+        1000,
+        1000
+       ],
+       "exigence": 1
+      },
+      {
+       "phase": 75,
+       "code": "AQQYbW9kdWxlOnNhdXRldXItY291bG9pcjowALAM4gZGogs",
+       "exitTick": 488,
+       "gigue": [
+        1000,
+        1000,
+        1000
+       ],
+       "exigence": 1
+      },
+      {
+       "phase": 112,
+       "code": "AQQYbW9kdWxlOnNhdXRldXItY291bG9pcjowAIgK4gZGogs",
+       "exitTick": 451,
+       "gigue": [
+        1000,
+        1000,
+        1000
+       ],
+       "exigence": 1
+      },
+      {
+       "phase": 150,
+       "code": "AQQYbW9kdWxlOnNhdXRldXItY291bG9pcjowANgH4gZGogs",
+       "exitTick": 413,
+       "gigue": [
+        1000,
+        1000,
+        1000
+       ],
+       "exigence": 1
+      },
+      {
+       "phase": 187,
+       "code": "AQQYbW9kdWxlOnNhdXRldXItY291bG9pcjowALAF4gZGogs",
+       "exitTick": 376,
+       "gigue": [
+        1000,
+        1000,
+        1000
+       ],
+       "exigence": 1
+      },
+      {
+       "phase": 225,
+       "code": "AQQYbW9kdWxlOnNhdXRldXItY291bG9pcjowAIAD4gZGogs",
+       "exitTick": 338,
+       "gigue": [
+        1000,
+        1000,
+        1000
+       ],
+       "exigence": 1
+      },
+      {
+       "phase": 262,
+       "code": "AQQYbW9kdWxlOnNhdXRldXItY291bG9pcjowAFjiBkaiCw",
+       "exitTick": 301,
+       "gigue": [
+        1000,
+        1000,
+        1000
+       ],
+       "exigence": 1
+      }
+     ],
+     "ok": true
+    },
+    {
+     "grid": "20217440",
+     "period": 360,
+     "phases": [
+      {
+       "phase": 0,
+       "code": "AQQYbW9kdWxlOnNhdXRldXItY291bG9pcjoxAOgUkgi-AcIC1gVq",
+       "exitTick": 623,
+       "gigue": [
+        1000,
+        950,
+        850
+       ],
+       "exigence": 2
+      },
+      {
+       "phase": 45,
+       "code": "AQQYbW9kdWxlOnNhdXRldXItY291bG9pcjoxAIASkgi-AcIC1gVq",
+       "exitTick": 578,
+       "gigue": [
+        1000,
+        950,
+        850
+       ],
+       "exigence": 2
+      },
+      {
+       "phase": 90,
+       "code": "AQQYbW9kdWxlOnNhdXRldXItY291bG9pcjoxAJgPkgi-AcIC1gVq",
+       "exitTick": 533,
+       "gigue": [
+        1000,
+        950,
+        850
+       ],
+       "exigence": 2
+      },
+      {
+       "phase": 135,
+       "code": "AQQYbW9kdWxlOnNhdXRldXItY291bG9pcjoxALAMkgi-AcIC1gVq",
+       "exitTick": 488,
+       "gigue": [
+        1000,
+        950,
+        850
+       ],
+       "exigence": 2
+      },
+      {
+       "phase": 180,
+       "code": "AQQYbW9kdWxlOnNhdXRldXItY291bG9pcjoxAMgJkgi-AcIC1gVq",
+       "exitTick": 443,
+       "gigue": [
+        1000,
+        950,
+        850
+       ],
+       "exigence": 2
+      },
+      {
+       "phase": 225,
+       "code": "AQQYbW9kdWxlOnNhdXRldXItY291bG9pcjoxAOAGkgi-AcIC1gVq",
+       "exitTick": 398,
+       "gigue": [
+        1000,
+        950,
+        850
+       ],
+       "exigence": 2
+      },
+      {
+       "phase": 270,
+       "code": "AQQYbW9kdWxlOnNhdXRldXItY291bG9pcjoxAPgDkgi-AcIC1gVq",
+       "exitTick": 353,
+       "gigue": [
+        1000,
+        950,
+        850
+       ],
+       "exigence": 2
+      },
+      {
+       "phase": 315,
+       "code": "AQQYbW9kdWxlOnNhdXRldXItY291bG9pcjoxAJABkgi-AcIC1gVq",
+       "exitTick": 308,
+       "gigue": [
+        1000,
+        950,
+        850
+       ],
+       "exigence": 2
+      }
+     ],
+     "ok": true
+    },
+    {
+     "grid": "be36c4f0",
+     "period": 300,
+     "phases": [
+      {
+       "phase": 0,
+       "code": "AQQYbW9kdWxlOnNhdXRldXItY291bG9pcjoyAIgRwgo20gc",
+       "exitTick": 563,
+       "gigue": [
+        1000,
+        1000,
+        1000
+       ],
+       "exigence": 1
+      },
+      {
+       "phase": 37,
+       "code": "AQQYbW9kdWxlOnNhdXRldXItY291bG9pcjoyAOAOwgo20gc",
+       "exitTick": 526,
+       "gigue": [
+        1000,
+        1000,
+        1000
+       ],
+       "exigence": 1
+      },
+      {
+       "phase": 75,
+       "code": "AQQYbW9kdWxlOnNhdXRldXItY291bG9pcjoyALAMwgo20gc",
+       "exitTick": 488,
+       "gigue": [
+        1000,
+        1000,
+        1000
+       ],
+       "exigence": 1
+      },
+      {
+       "phase": 112,
+       "code": "AQQYbW9kdWxlOnNhdXRldXItY291bG9pcjoyAIgKwgo20gc",
+       "exitTick": 451,
+       "gigue": [
+        1000,
+        1000,
+        1000
+       ],
+       "exigence": 1
+      },
+      {
+       "phase": 150,
+       "code": "AQQYbW9kdWxlOnNhdXRldXItY291bG9pcjoyANgHwgo20gc",
+       "exitTick": 413,
+       "gigue": [
+        1000,
+        1000,
+        1000
+       ],
+       "exigence": 1
+      },
+      {
+       "phase": 187,
+       "code": "AQQYbW9kdWxlOnNhdXRldXItY291bG9pcjoyALAFwgo20gc",
+       "exitTick": 376,
+       "gigue": [
+        1000,
+        1000,
+        1000
+       ],
+       "exigence": 1
+      },
+      {
+       "phase": 225,
+       "code": "AQQYbW9kdWxlOnNhdXRldXItY291bG9pcjoyAIADwgo20gc",
+       "exitTick": 338,
+       "gigue": [
+        1000,
+        1000,
+        1000
+       ],
+       "exigence": 1
+      },
+      {
+       "phase": 262,
+       "code": "AQQYbW9kdWxlOnNhdXRldXItY291bG9pcjoyAFjCCjbSBw",
+       "exitTick": 301,
+       "gigue": [
+        1000,
+        1000,
+        1000
+       ],
+       "exigence": 1
+      }
+     ],
+     "ok": true
+    }
+   ]
+  },
+  "sauteur-decouverte": {
+   "variants": [
+    {
+     "grid": "4d396705",
+     "period": 360,
+     "phases": [
+      {
+       "phase": 0,
+       "code": "AQQbbW9kdWxlOnNhdXRldXItZGVjb3V2ZXJ0ZTowAOgU4g0",
+       "exitTick": 546,
+       "gigue": [
+        1000,
+        1000,
+        1000
+       ],
+       "exigence": 1
+      },
+      {
+       "phase": 45,
+       "code": "AQQbbW9kdWxlOnNhdXRldXItZGVjb3V2ZXJ0ZTowAIAS4g0",
+       "exitTick": 501,
+       "gigue": [
+        1000,
+        1000,
+        1000
+       ],
+       "exigence": 1
+      },
+      {
+       "phase": 90,
+       "code": "AQQbbW9kdWxlOnNhdXRldXItZGVjb3V2ZXJ0ZTowAJgP4g0",
+       "exitTick": 456,
+       "gigue": [
+        1000,
+        1000,
+        1000
+       ],
+       "exigence": 1
+      },
+      {
+       "phase": 135,
+       "code": "AQQbbW9kdWxlOnNhdXRldXItZGVjb3V2ZXJ0ZTowALAM4g0",
+       "exitTick": 411,
+       "gigue": [
+        1000,
+        1000,
+        1000
+       ],
+       "exigence": 1
+      },
+      {
+       "phase": 180,
+       "code": "AQQbbW9kdWxlOnNhdXRldXItZGVjb3V2ZXJ0ZTowAMgJ4g0",
+       "exitTick": 366,
+       "gigue": [
+        1000,
+        1000,
+        1000
+       ],
+       "exigence": 1
+      },
+      {
+       "phase": 225,
+       "code": "AQQbbW9kdWxlOnNhdXRldXItZGVjb3V2ZXJ0ZTowAOAG4g0",
+       "exitTick": 321,
+       "gigue": [
+        1000,
+        1000,
+        1000
+       ],
+       "exigence": 1
+      },
+      {
+       "phase": 270,
+       "code": "AQQbbW9kdWxlOnNhdXRldXItZGVjb3V2ZXJ0ZTowAPgD4g0",
+       "exitTick": 276,
+       "gigue": [
+        1000,
+        1000,
+        1000
+       ],
+       "exigence": 1
+      },
+      {
+       "phase": 315,
+       "code": "AQQbbW9kdWxlOnNhdXRldXItZGVjb3V2ZXJ0ZTowAJAB4g0",
+       "exitTick": 231,
+       "gigue": [
+        1000,
+        1000,
+        1000
+       ],
+       "exigence": 1
+      }
+     ],
+     "ok": true
+    },
+    {
+     "grid": "b3de3194",
+     "period": 300,
+     "phases": [
+      {
+       "phase": 0,
+       "code": "AQQbbW9kdWxlOnNhdXRldXItZGVjb3V2ZXJ0ZToxAIgR4gVGwgc",
+       "exitTick": 486,
+       "gigue": [
+        1000,
+        1000,
+        1000
+       ],
+       "exigence": 1
+      },
+      {
+       "phase": 37,
+       "code": "AQQbbW9kdWxlOnNhdXRldXItZGVjb3V2ZXJ0ZToxAOAO4gVGwgc",
+       "exitTick": 449,
+       "gigue": [
+        1000,
+        1000,
+        1000
+       ],
+       "exigence": 1
+      },
+      {
+       "phase": 75,
+       "code": "AQQbbW9kdWxlOnNhdXRldXItZGVjb3V2ZXJ0ZToxALAM4gVGwgc",
+       "exitTick": 411,
+       "gigue": [
+        1000,
+        1000,
+        1000
+       ],
+       "exigence": 1
+      },
+      {
+       "phase": 112,
+       "code": "AQQbbW9kdWxlOnNhdXRldXItZGVjb3V2ZXJ0ZToxAIgK4gVGwgc",
+       "exitTick": 374,
+       "gigue": [
+        1000,
+        1000,
+        1000
+       ],
+       "exigence": 1
+      },
+      {
+       "phase": 150,
+       "code": "AQQbbW9kdWxlOnNhdXRldXItZGVjb3V2ZXJ0ZToxANgH4gVGwgc",
+       "exitTick": 336,
+       "gigue": [
+        1000,
+        1000,
+        1000
+       ],
+       "exigence": 1
+      },
+      {
+       "phase": 187,
+       "code": "AQQbbW9kdWxlOnNhdXRldXItZGVjb3V2ZXJ0ZToxALAF4gVGwgc",
+       "exitTick": 299,
+       "gigue": [
+        1000,
+        1000,
+        1000
+       ],
+       "exigence": 1
+      },
+      {
+       "phase": 225,
+       "code": "AQQbbW9kdWxlOnNhdXRldXItZGVjb3V2ZXJ0ZToxAIAD4gVGwgc",
+       "exitTick": 261,
+       "gigue": [
+        1000,
+        1000,
+        1000
+       ],
+       "exigence": 1
+      },
+      {
+       "phase": 262,
+       "code": "AQQbbW9kdWxlOnNhdXRldXItZGVjb3V2ZXJ0ZToxAFjiBUbCBw",
+       "exitTick": 224,
+       "gigue": [
+        1000,
+        1000,
+        1000
+       ],
+       "exigence": 1
+      }
+     ],
+     "ok": true
+    },
+    {
+     "grid": "a6debd66",
+     "period": 420,
+     "phases": [
+      {
+       "phase": 0,
+       "code": "AQQbbW9kdWxlOnNhdXRldXItZGVjb3V2ZXJ0ZToyAMgY4gVGwgc",
+       "exitTick": 606,
+       "gigue": [
+        1000,
+        1000,
+        1000
+       ],
+       "exigence": 1
+      },
+      {
+       "phase": 52,
+       "code": "AQQbbW9kdWxlOnNhdXRldXItZGVjb3V2ZXJ0ZToyAKgV4gVGwgc",
+       "exitTick": 554,
+       "gigue": [
+        1000,
+        1000,
+        1000
+       ],
+       "exigence": 1
+      },
+      {
+       "phase": 105,
+       "code": "AQQbbW9kdWxlOnNhdXRldXItZGVjb3V2ZXJ0ZToyAIAS4gVGwgc",
+       "exitTick": 501,
+       "gigue": [
+        1000,
+        1000,
+        1000
+       ],
+       "exigence": 1
+      },
+      {
+       "phase": 157,
+       "code": "AQQbbW9kdWxlOnNhdXRldXItZGVjb3V2ZXJ0ZToyAOAO4gVGwgc",
+       "exitTick": 449,
+       "gigue": [
+        1000,
+        1000,
+        1000
+       ],
+       "exigence": 1
+      },
+      {
+       "phase": 210,
+       "code": "AQQbbW9kdWxlOnNhdXRldXItZGVjb3V2ZXJ0ZToyALgL4gVGwgc",
+       "exitTick": 396,
+       "gigue": [
+        1000,
+        1000,
+        1000
+       ],
+       "exigence": 1
+      },
+      {
+       "phase": 262,
+       "code": "AQQbbW9kdWxlOnNhdXRldXItZGVjb3V2ZXJ0ZToyAJgI4gVGwgc",
+       "exitTick": 344,
+       "gigue": [
+        1000,
+        1000,
+        1000
+       ],
+       "exigence": 1
+      },
+      {
+       "phase": 315,
+       "code": "AQQbbW9kdWxlOnNhdXRldXItZGVjb3V2ZXJ0ZToyAPAE4gVGwgc",
+       "exitTick": 291,
+       "gigue": [
+        1000,
+        1000,
+        1000
+       ],
+       "exigence": 1
+      },
+      {
+       "phase": 367,
+       "code": "AQQbbW9kdWxlOnNhdXRldXItZGVjb3V2ZXJ0ZToyANAB4gVGwgc",
+       "exitTick": 239,
+       "gigue": [
+        1000,
+        1000,
+        1000
+       ],
+       "exigence": 1
+      }
+     ],
+     "ok": true
+    }
+   ]
+  },
+  "sauteur-plafond": {
+   "variants": [
+    {
+     "grid": "20917caa",
+     "period": 360,
+     "phases": [
+      {
+       "phase": 0,
+       "code": "AQQYbW9kdWxlOnNhdXRldXItcGxhZm9uZDowAOgU6gWWBSqGCFI",
+       "exitTick": 644,
+       "gigue": [
+        1000,
+        950,
+        815
+       ],
+       "exigence": 3
+      },
+      {
+       "phase": 45,
+       "code": "AQQYbW9kdWxlOnNhdXRldXItcGxhZm9uZDowAIAS6gWWBSqGCFI",
+       "exitTick": 599,
+       "gigue": [
+        1000,
+        950,
+        815
+       ],
+       "exigence": 3
+      },
+      {
+       "phase": 90,
+       "code": "AQQYbW9kdWxlOnNhdXRldXItcGxhZm9uZDowAJgP6gWWBSqGCFI",
+       "exitTick": 554,
+       "gigue": [
+        1000,
+        950,
+        815
+       ],
+       "exigence": 3
+      },
+      {
+       "phase": 135,
+       "code": "AQQYbW9kdWxlOnNhdXRldXItcGxhZm9uZDowALAM6gWWBSqGCFI",
+       "exitTick": 509,
+       "gigue": [
+        1000,
+        950,
+        815
+       ],
+       "exigence": 3
+      },
+      {
+       "phase": 180,
+       "code": "AQQYbW9kdWxlOnNhdXRldXItcGxhZm9uZDowAMgJ6gWWBSqGCFI",
+       "exitTick": 464,
+       "gigue": [
+        1000,
+        950,
+        815
+       ],
+       "exigence": 3
+      },
+      {
+       "phase": 225,
+       "code": "AQQYbW9kdWxlOnNhdXRldXItcGxhZm9uZDowAOAG6gWWBSqGCFI",
+       "exitTick": 419,
+       "gigue": [
+        1000,
+        950,
+        815
+       ],
+       "exigence": 3
+      },
+      {
+       "phase": 270,
+       "code": "AQQYbW9kdWxlOnNhdXRldXItcGxhZm9uZDowAPgD6gWWBSqGCFI",
+       "exitTick": 374,
+       "gigue": [
+        1000,
+        950,
+        815
+       ],
+       "exigence": 3
+      },
+      {
+       "phase": 315,
+       "code": "AQQYbW9kdWxlOnNhdXRldXItcGxhZm9uZDowAJAB6gWWBSqGCFI",
+       "exitTick": 329,
+       "gigue": [
+        1000,
+        950,
+        815
+       ],
+       "exigence": 3
+      }
+     ],
+     "ok": true
+    },
+    {
+     "grid": "96380a22",
+     "period": 420,
+     "phases": [
+      {
+       "phase": 0,
+       "code": "AQQYbW9kdWxlOnNhdXRldXItcGxhZm9uZDoxAMgY6gWWBSqGCFI",
+       "exitTick": 704,
+       "gigue": [
+        1000,
+        910,
+        770
+       ],
+       "exigence": 3
+      },
+      {
+       "phase": 52,
+       "code": "AQQYbW9kdWxlOnNhdXRldXItcGxhZm9uZDoxAKgV6gWWBSqGCFI",
+       "exitTick": 652,
+       "gigue": [
+        1000,
+        910,
+        770
+       ],
+       "exigence": 3
+      },
+      {
+       "phase": 105,
+       "code": "AQQYbW9kdWxlOnNhdXRldXItcGxhZm9uZDoxAIAS6gWWBSqGCFI",
+       "exitTick": 599,
+       "gigue": [
+        1000,
+        910,
+        770
+       ],
+       "exigence": 3
+      },
+      {
+       "phase": 157,
+       "code": "AQQYbW9kdWxlOnNhdXRldXItcGxhZm9uZDoxAOAO6gWWBSqGCFI",
+       "exitTick": 547,
+       "gigue": [
+        1000,
+        910,
+        770
+       ],
+       "exigence": 3
+      },
+      {
+       "phase": 210,
+       "code": "AQQYbW9kdWxlOnNhdXRldXItcGxhZm9uZDoxALgL6gWWBSqGCFI",
+       "exitTick": 494,
+       "gigue": [
+        1000,
+        910,
+        770
+       ],
+       "exigence": 3
+      },
+      {
+       "phase": 262,
+       "code": "AQQYbW9kdWxlOnNhdXRldXItcGxhZm9uZDoxAJgI6gWWBSqGCFI",
+       "exitTick": 442,
+       "gigue": [
+        1000,
+        910,
+        770
+       ],
+       "exigence": 3
+      },
+      {
+       "phase": 315,
+       "code": "AQQYbW9kdWxlOnNhdXRldXItcGxhZm9uZDoxAPAE6gWWBSqGCFI",
+       "exitTick": 389,
+       "gigue": [
+        1000,
+        910,
+        770
+       ],
+       "exigence": 3
+      },
+      {
+       "phase": 367,
+       "code": "AQQYbW9kdWxlOnNhdXRldXItcGxhZm9uZDoxANAB6gWWBSqGCFI",
+       "exitTick": 337,
+       "gigue": [
+        1000,
+        910,
+        770
+       ],
+       "exigence": 3
+      }
+     ],
+     "ok": true
+    },
+    {
+     "grid": "fcd4ba4a",
+     "period": 300,
+     "phases": [
+      {
+       "phase": 0,
+       "code": "AQQYbW9kdWxlOnNhdXRldXItcGxhZm9uZDoyAPgQQmZCMNIEtgUqjgdC",
+       "exitTick": 584,
+       "gigue": [
+        995,
+        800,
+        655
+       ],
+       "exigence": 4
+      },
+      {
+       "phase": 37,
+       "code": "AQQYbW9kdWxlOnNhdXRldXItcGxhZm9uZDoyANAOQmZCMNIEtgUqjgdC",
+       "exitTick": 547,
+       "gigue": [
+        995,
+        800,
+        655
+       ],
+       "exigence": 4
+      },
+      {
+       "phase": 75,
+       "code": "AQQYbW9kdWxlOnNhdXRldXItcGxhZm9uZDoyAKAMQmZCMNIEtgUqjgdC",
+       "exitTick": 509,
+       "gigue": [
+        995,
+        800,
+        655
+       ],
+       "exigence": 4
+      },
+      {
+       "phase": 112,
+       "code": "AQQYbW9kdWxlOnNhdXRldXItcGxhZm9uZDoyAPgJQmZCMNIEtgUqjgdC",
+       "exitTick": 472,
+       "gigue": [
+        995,
+        800,
+        655
+       ],
+       "exigence": 4
+      },
+      {
+       "phase": 150,
+       "code": "AQQYbW9kdWxlOnNhdXRldXItcGxhZm9uZDoyAMgHQmZCMNIEtgUqjgdC",
+       "exitTick": 434,
+       "gigue": [
+        995,
+        800,
+        655
+       ],
+       "exigence": 4
+      },
+      {
+       "phase": 187,
+       "code": "AQQYbW9kdWxlOnNhdXRldXItcGxhZm9uZDoyAKAFQmZCMNIEtgUqjgdC",
+       "exitTick": 397,
+       "gigue": [
+        995,
+        800,
+        655
+       ],
+       "exigence": 4
+      },
+      {
+       "phase": 225,
+       "code": "AQQYbW9kdWxlOnNhdXRldXItcGxhZm9uZDoyAPACQmZCMNIEtgUqjgdC",
+       "exitTick": 359,
+       "gigue": [
+        995,
+        800,
+        655
+       ],
+       "exigence": 4
+      },
+      {
+       "phase": 262,
+       "code": "AQQYbW9kdWxlOnNhdXRldXItcGxhZm9uZDoyAEhCZkIw0gS2BSqOB0I",
+       "exitTick": 322,
+       "gigue": [
+        995,
+        800,
+        655
+       ],
+       "exigence": 4
+      }
+     ],
+     "ok": true
+    }
    ]
   },
   "scie-ronde": {
@@ -43087,6 +45991,1162 @@
     null,
     null,
     null
+   ]
+  },
+  "volant-cheminee": {
+   "variants": [
+    {
+     "grid": "b36e8fdc",
+     "period": 480,
+     "phases": [
+      {
+       "phase": 0,
+       "code": "AQQYbW9kdWxlOnZvbGFudC1jaGVtaW5lZTowAKgcigNYhQFRRYYBGlYtZGkaRcICRroG",
+       "exitTick": 761,
+       "gigue": [
+        1000,
+        925,
+        775
+       ],
+       "exigence": 3
+      },
+      {
+       "phase": 60,
+       "code": "AQQYbW9kdWxlOnZvbGFudC1jaGVtaW5lZTowAMgYigNYhQFRRYYBGlYtZGkaRcICRroG",
+       "exitTick": 701,
+       "gigue": [
+        1000,
+        925,
+        775
+       ],
+       "exigence": 3
+      },
+      {
+       "phase": 120,
+       "code": "AQQYbW9kdWxlOnZvbGFudC1jaGVtaW5lZTowAOgUigNYhQFRRYYBGlYtZGkaRcICRroG",
+       "exitTick": 641,
+       "gigue": [
+        1000,
+        925,
+        775
+       ],
+       "exigence": 3
+      },
+      {
+       "phase": 180,
+       "code": "AQQYbW9kdWxlOnZvbGFudC1jaGVtaW5lZTowAIgRigNYhQFRRYYBGlYtZGkaRcICRroG",
+       "exitTick": 581,
+       "gigue": [
+        1000,
+        925,
+        775
+       ],
+       "exigence": 3
+      },
+      {
+       "phase": 240,
+       "code": "AQQYbW9kdWxlOnZvbGFudC1jaGVtaW5lZTowAKgNigNYhQFRRYYBGlYtZGkaRcICRroG",
+       "exitTick": 521,
+       "gigue": [
+        1000,
+        925,
+        775
+       ],
+       "exigence": 3
+      },
+      {
+       "phase": 300,
+       "code": "AQQYbW9kdWxlOnZvbGFudC1jaGVtaW5lZTowAMgJigNYhQFRRYYBGlYtZGkaRcICRroG",
+       "exitTick": 461,
+       "gigue": [
+        1000,
+        925,
+        775
+       ],
+       "exigence": 3
+      },
+      {
+       "phase": 360,
+       "code": "AQQYbW9kdWxlOnZvbGFudC1jaGVtaW5lZTowAOgFigNYhQFRRYYBGlYtZGkaRcICRroG",
+       "exitTick": 401,
+       "gigue": [
+        1000,
+        925,
+        775
+       ],
+       "exigence": 3
+      },
+      {
+       "phase": 420,
+       "code": "AQQYbW9kdWxlOnZvbGFudC1jaGVtaW5lZTowAIgCigNYhQFRRYYBGlYtZGkaRcICRroG",
+       "exitTick": 341,
+       "gigue": [
+        1000,
+        925,
+        775
+       ],
+       "exigence": 3
+      }
+     ],
+     "ok": true
+    },
+    {
+     "grid": "af9c096b",
+     "period": 600,
+     "phases": [
+      {
+       "phase": 0,
+       "code": "AQQYbW9kdWxlOnZvbGFudC1jaGVtaW5lZToxAOgj-gKeAhpWhQEYnAGuASKuAYoG",
+       "exitTick": 842,
+       "gigue": [
+        1000,
+        985,
+        880
+       ],
+       "exigence": 2
+      },
+      {
+       "phase": 75,
+       "code": "AQQYbW9kdWxlOnZvbGFudC1jaGVtaW5lZToxAJAf-gKeAhpWhQEYnAGuASKuAYoG",
+       "exitTick": 767,
+       "gigue": [
+        1000,
+        985,
+        880
+       ],
+       "exigence": 2
+      },
+      {
+       "phase": 150,
+       "code": "AQQYbW9kdWxlOnZvbGFudC1jaGVtaW5lZToxALga-gKeAhpWhQEYnAGuASKuAYoG",
+       "exitTick": 692,
+       "gigue": [
+        1000,
+        985,
+        880
+       ],
+       "exigence": 2
+      },
+      {
+       "phase": 225,
+       "code": "AQQYbW9kdWxlOnZvbGFudC1jaGVtaW5lZToxAOAV-gKeAhpWhQEYnAGuASKuAYoG",
+       "exitTick": 617,
+       "gigue": [
+        1000,
+        985,
+        880
+       ],
+       "exigence": 2
+      },
+      {
+       "phase": 300,
+       "code": "AQQYbW9kdWxlOnZvbGFudC1jaGVtaW5lZToxAIgR-gKeAhpWhQEYnAGuASKuAYoG",
+       "exitTick": 542,
+       "gigue": [
+        1000,
+        985,
+        880
+       ],
+       "exigence": 2
+      },
+      {
+       "phase": 375,
+       "code": "AQQYbW9kdWxlOnZvbGFudC1jaGVtaW5lZToxALAM-gKeAhpWhQEYnAGuASKuAYoG",
+       "exitTick": 467,
+       "gigue": [
+        1000,
+        985,
+        880
+       ],
+       "exigence": 2
+      },
+      {
+       "phase": 450,
+       "code": "AQQYbW9kdWxlOnZvbGFudC1jaGVtaW5lZToxANgH-gKeAhpWhQEYnAGuASKuAYoG",
+       "exitTick": 392,
+       "gigue": [
+        1000,
+        985,
+        880
+       ],
+       "exigence": 2
+      },
+      {
+       "phase": 525,
+       "code": "AQQYbW9kdWxlOnZvbGFudC1jaGVtaW5lZToxAIAD-gKeAhpWhQEYnAGuASKuAYoG",
+       "exitTick": 317,
+       "gigue": [
+        1000,
+        985,
+        880
+       ],
+       "exigence": 2
+      }
+     ],
+     "ok": true
+    },
+    {
+     "grid": "0c8aae37",
+     "period": 360,
+     "phases": [
+      {
+       "phase": 0,
+       "code": "AQQYbW9kdWxlOnZvbGFudC1jaGVtaW5lZToyAOgU-gKGAjJWhQEYnAGmASKmAZoG",
+       "exitTick": 602,
+       "gigue": [
+        1000,
+        975,
+        855
+       ],
+       "exigence": 2
+      },
+      {
+       "phase": 45,
+       "code": "AQQYbW9kdWxlOnZvbGFudC1jaGVtaW5lZToyAIAS-gKGAjJWhQEYnAGmASKmAZoG",
+       "exitTick": 557,
+       "gigue": [
+        1000,
+        975,
+        855
+       ],
+       "exigence": 2
+      },
+      {
+       "phase": 90,
+       "code": "AQQYbW9kdWxlOnZvbGFudC1jaGVtaW5lZToyAJgP-gKGAjJWhQEYnAGmASKmAZoG",
+       "exitTick": 512,
+       "gigue": [
+        1000,
+        975,
+        855
+       ],
+       "exigence": 2
+      },
+      {
+       "phase": 135,
+       "code": "AQQYbW9kdWxlOnZvbGFudC1jaGVtaW5lZToyALAM-gKGAjJWhQEYnAGmASKmAZoG",
+       "exitTick": 467,
+       "gigue": [
+        1000,
+        975,
+        855
+       ],
+       "exigence": 2
+      },
+      {
+       "phase": 180,
+       "code": "AQQYbW9kdWxlOnZvbGFudC1jaGVtaW5lZToyAMgJ-gKGAjJWhQEYnAGmASKmAZoG",
+       "exitTick": 422,
+       "gigue": [
+        1000,
+        975,
+        855
+       ],
+       "exigence": 2
+      },
+      {
+       "phase": 225,
+       "code": "AQQYbW9kdWxlOnZvbGFudC1jaGVtaW5lZToyAOAG-gKGAjJWhQEYnAGmASKmAZoG",
+       "exitTick": 377,
+       "gigue": [
+        1000,
+        975,
+        855
+       ],
+       "exigence": 2
+      },
+      {
+       "phase": 270,
+       "code": "AQQYbW9kdWxlOnZvbGFudC1jaGVtaW5lZToyAPgD-gKGAjJWhQEYnAGmASKmAZoG",
+       "exitTick": 332,
+       "gigue": [
+        1000,
+        975,
+        855
+       ],
+       "exigence": 2
+      },
+      {
+       "phase": 315,
+       "code": "AQQYbW9kdWxlOnZvbGFudC1jaGVtaW5lZToyAJAB-gKGAjJWhQEYnAGmASKmAZoG",
+       "exitTick": 287,
+       "gigue": [
+        1000,
+        975,
+        855
+       ],
+       "exigence": 2
+      }
+     ],
+     "ok": true
+    }
+   ]
+  },
+  "volant-decouverte": {
+   "variants": [
+    {
+     "grid": "f65c04bf",
+     "period": 480,
+     "phases": [
+      {
+       "phase": 0,
+       "code": "AQQabW9kdWxlOnZvbGFudC1kZWNvdXZlcnRlOjAAqByaEQ",
+       "exitTick": 721,
+       "gigue": [
+        1000,
+        1000,
+        1000
+       ],
+       "exigence": 1
+      },
+      {
+       "phase": 60,
+       "code": "AQQabW9kdWxlOnZvbGFudC1kZWNvdXZlcnRlOjAAyBiaEQ",
+       "exitTick": 661,
+       "gigue": [
+        1000,
+        1000,
+        1000
+       ],
+       "exigence": 1
+      },
+      {
+       "phase": 120,
+       "code": "AQQabW9kdWxlOnZvbGFudC1kZWNvdXZlcnRlOjAA6BSaEQ",
+       "exitTick": 601,
+       "gigue": [
+        1000,
+        1000,
+        1000
+       ],
+       "exigence": 1
+      },
+      {
+       "phase": 180,
+       "code": "AQQabW9kdWxlOnZvbGFudC1kZWNvdXZlcnRlOjAAiBGaEQ",
+       "exitTick": 541,
+       "gigue": [
+        1000,
+        1000,
+        1000
+       ],
+       "exigence": 1
+      },
+      {
+       "phase": 240,
+       "code": "AQQabW9kdWxlOnZvbGFudC1kZWNvdXZlcnRlOjAAqA2aEQ",
+       "exitTick": 481,
+       "gigue": [
+        1000,
+        1000,
+        1000
+       ],
+       "exigence": 1
+      },
+      {
+       "phase": 300,
+       "code": "AQQabW9kdWxlOnZvbGFudC1kZWNvdXZlcnRlOjAAyAmaEQ",
+       "exitTick": 421,
+       "gigue": [
+        1000,
+        1000,
+        1000
+       ],
+       "exigence": 1
+      },
+      {
+       "phase": 360,
+       "code": "AQQabW9kdWxlOnZvbGFudC1kZWNvdXZlcnRlOjAA6AWaEQ",
+       "exitTick": 361,
+       "gigue": [
+        1000,
+        1000,
+        1000
+       ],
+       "exigence": 1
+      },
+      {
+       "phase": 420,
+       "code": "AQQabW9kdWxlOnZvbGFudC1kZWNvdXZlcnRlOjAAiAKaEQ",
+       "exitTick": 301,
+       "gigue": [
+        1000,
+        1000,
+        1000
+       ],
+       "exigence": 1
+      }
+     ],
+     "ok": true
+    },
+    {
+     "grid": "32e14b0a",
+     "period": 600,
+     "phases": [
+      {
+       "phase": 0,
+       "code": "AQQabW9kdWxlOnZvbGFudC1kZWNvdXZlcnRlOjEA6COaEQ",
+       "exitTick": 841,
+       "gigue": [
+        1000,
+        1000,
+        1000
+       ],
+       "exigence": 1
+      },
+      {
+       "phase": 75,
+       "code": "AQQabW9kdWxlOnZvbGFudC1kZWNvdXZlcnRlOjEAkB-aEQ",
+       "exitTick": 766,
+       "gigue": [
+        1000,
+        1000,
+        1000
+       ],
+       "exigence": 1
+      },
+      {
+       "phase": 150,
+       "code": "AQQabW9kdWxlOnZvbGFudC1kZWNvdXZlcnRlOjEAuBqaEQ",
+       "exitTick": 691,
+       "gigue": [
+        1000,
+        1000,
+        1000
+       ],
+       "exigence": 1
+      },
+      {
+       "phase": 225,
+       "code": "AQQabW9kdWxlOnZvbGFudC1kZWNvdXZlcnRlOjEA4BWaEQ",
+       "exitTick": 616,
+       "gigue": [
+        1000,
+        1000,
+        1000
+       ],
+       "exigence": 1
+      },
+      {
+       "phase": 300,
+       "code": "AQQabW9kdWxlOnZvbGFudC1kZWNvdXZlcnRlOjEAiBGaEQ",
+       "exitTick": 541,
+       "gigue": [
+        1000,
+        1000,
+        1000
+       ],
+       "exigence": 1
+      },
+      {
+       "phase": 375,
+       "code": "AQQabW9kdWxlOnZvbGFudC1kZWNvdXZlcnRlOjEAsAyaEQ",
+       "exitTick": 466,
+       "gigue": [
+        1000,
+        1000,
+        1000
+       ],
+       "exigence": 1
+      },
+      {
+       "phase": 450,
+       "code": "AQQabW9kdWxlOnZvbGFudC1kZWNvdXZlcnRlOjEA2AeaEQ",
+       "exitTick": 391,
+       "gigue": [
+        1000,
+        1000,
+        1000
+       ],
+       "exigence": 1
+      },
+      {
+       "phase": 525,
+       "code": "AQQabW9kdWxlOnZvbGFudC1kZWNvdXZlcnRlOjEAgAOaEQ",
+       "exitTick": 316,
+       "gigue": [
+        1000,
+        1000,
+        1000
+       ],
+       "exigence": 1
+      }
+     ],
+     "ok": true
+    },
+    {
+     "grid": "b995c0b9",
+     "period": 480,
+     "phases": [
+      {
+       "phase": 0,
+       "code": "AQQabW9kdWxlOnZvbGFudC1kZWNvdXZlcnRlOjIAqByaEQ",
+       "exitTick": 721,
+       "gigue": [
+        1000,
+        1000,
+        1000
+       ],
+       "exigence": 1
+      },
+      {
+       "phase": 60,
+       "code": "AQQabW9kdWxlOnZvbGFudC1kZWNvdXZlcnRlOjIAyBiaEQ",
+       "exitTick": 661,
+       "gigue": [
+        1000,
+        1000,
+        1000
+       ],
+       "exigence": 1
+      },
+      {
+       "phase": 120,
+       "code": "AQQabW9kdWxlOnZvbGFudC1kZWNvdXZlcnRlOjIA6BSaEQ",
+       "exitTick": 601,
+       "gigue": [
+        1000,
+        1000,
+        1000
+       ],
+       "exigence": 1
+      },
+      {
+       "phase": 180,
+       "code": "AQQabW9kdWxlOnZvbGFudC1kZWNvdXZlcnRlOjIAiBGaEQ",
+       "exitTick": 541,
+       "gigue": [
+        1000,
+        1000,
+        1000
+       ],
+       "exigence": 1
+      },
+      {
+       "phase": 240,
+       "code": "AQQabW9kdWxlOnZvbGFudC1kZWNvdXZlcnRlOjIAqA2aEQ",
+       "exitTick": 481,
+       "gigue": [
+        1000,
+        1000,
+        1000
+       ],
+       "exigence": 1
+      },
+      {
+       "phase": 300,
+       "code": "AQQabW9kdWxlOnZvbGFudC1kZWNvdXZlcnRlOjIAyAmaEQ",
+       "exitTick": 421,
+       "gigue": [
+        1000,
+        1000,
+        1000
+       ],
+       "exigence": 1
+      },
+      {
+       "phase": 360,
+       "code": "AQQabW9kdWxlOnZvbGFudC1kZWNvdXZlcnRlOjIA6AWaEQ",
+       "exitTick": 361,
+       "gigue": [
+        1000,
+        1000,
+        1000
+       ],
+       "exigence": 1
+      },
+      {
+       "phase": 420,
+       "code": "AQQabW9kdWxlOnZvbGFudC1kZWNvdXZlcnRlOjIAiAKaEQ",
+       "exitTick": 301,
+       "gigue": [
+        1000,
+        1000,
+        1000
+       ],
+       "exigence": 1
+      }
+     ],
+     "ok": true
+    }
+   ]
+  },
+  "volant-fosse": {
+   "variants": [
+    {
+     "grid": "f64d958b",
+     "period": 480,
+     "phases": [
+      {
+       "phase": 0,
+       "code": "AQQVbW9kdWxlOnZvbGFudC1mb3NzZTowAKgc6gUJvQGSAki6CQ",
+       "exitTick": 757,
+       "gigue": [
+        930,
+        700,
+        625
+       ],
+       "exigence": 4
+      },
+      {
+       "phase": 60,
+       "code": "AQQVbW9kdWxlOnZvbGFudC1mb3NzZTowAMgY6gUJvQGSAki6CQ",
+       "exitTick": 697,
+       "gigue": [
+        930,
+        700,
+        625
+       ],
+       "exigence": 4
+      },
+      {
+       "phase": 120,
+       "code": "AQQVbW9kdWxlOnZvbGFudC1mb3NzZTowAOgU6gUJvQGSAki6CQ",
+       "exitTick": 637,
+       "gigue": [
+        930,
+        700,
+        625
+       ],
+       "exigence": 4
+      },
+      {
+       "phase": 180,
+       "code": "AQQVbW9kdWxlOnZvbGFudC1mb3NzZTowAIgR6gUJvQGSAki6CQ",
+       "exitTick": 577,
+       "gigue": [
+        930,
+        700,
+        625
+       ],
+       "exigence": 4
+      },
+      {
+       "phase": 240,
+       "code": "AQQVbW9kdWxlOnZvbGFudC1mb3NzZTowAKgN6gUJvQGSAki6CQ",
+       "exitTick": 517,
+       "gigue": [
+        930,
+        700,
+        625
+       ],
+       "exigence": 4
+      },
+      {
+       "phase": 300,
+       "code": "AQQVbW9kdWxlOnZvbGFudC1mb3NzZTowAMgJ6gUJvQGSAki6CQ",
+       "exitTick": 457,
+       "gigue": [
+        930,
+        700,
+        625
+       ],
+       "exigence": 4
+      },
+      {
+       "phase": 360,
+       "code": "AQQVbW9kdWxlOnZvbGFudC1mb3NzZTowAOgF6gUJvQGSAki6CQ",
+       "exitTick": 397,
+       "gigue": [
+        930,
+        700,
+        625
+       ],
+       "exigence": 4
+      },
+      {
+       "phase": 420,
+       "code": "AQQVbW9kdWxlOnZvbGFudC1mb3NzZTowAIgC6gUJvQGSAki6CQ",
+       "exitTick": 337,
+       "gigue": [
+        930,
+        700,
+        625
+       ],
+       "exigence": 4
+      }
+     ],
+     "ok": true
+    },
+    {
+     "grid": "4c7669d0",
+     "period": 360,
+     "phases": [
+      {
+       "phase": 0,
+       "code": "AQQVbW9kdWxlOnZvbGFudC1mb3NzZToxAOgU2gU24gs",
+       "exitTick": 612,
+       "gigue": [
+        1000,
+        920,
+        905
+       ],
+       "exigence": 2
+      },
+      {
+       "phase": 45,
+       "code": "AQQVbW9kdWxlOnZvbGFudC1mb3NzZToxAIAS2gU24gs",
+       "exitTick": 567,
+       "gigue": [
+        1000,
+        920,
+        905
+       ],
+       "exigence": 2
+      },
+      {
+       "phase": 90,
+       "code": "AQQVbW9kdWxlOnZvbGFudC1mb3NzZToxAJgP2gU24gs",
+       "exitTick": 522,
+       "gigue": [
+        1000,
+        920,
+        905
+       ],
+       "exigence": 2
+      },
+      {
+       "phase": 135,
+       "code": "AQQVbW9kdWxlOnZvbGFudC1mb3NzZToxALAM2gU24gs",
+       "exitTick": 477,
+       "gigue": [
+        1000,
+        920,
+        905
+       ],
+       "exigence": 2
+      },
+      {
+       "phase": 180,
+       "code": "AQQVbW9kdWxlOnZvbGFudC1mb3NzZToxAMgJ2gU24gs",
+       "exitTick": 432,
+       "gigue": [
+        1000,
+        920,
+        905
+       ],
+       "exigence": 2
+      },
+      {
+       "phase": 225,
+       "code": "AQQVbW9kdWxlOnZvbGFudC1mb3NzZToxAOAG2gU24gs",
+       "exitTick": 387,
+       "gigue": [
+        1000,
+        920,
+        905
+       ],
+       "exigence": 2
+      },
+      {
+       "phase": 270,
+       "code": "AQQVbW9kdWxlOnZvbGFudC1mb3NzZToxAPgD2gU24gs",
+       "exitTick": 342,
+       "gigue": [
+        1000,
+        920,
+        905
+       ],
+       "exigence": 2
+      },
+      {
+       "phase": 315,
+       "code": "AQQVbW9kdWxlOnZvbGFudC1mb3NzZToxAJAB2gU24gs",
+       "exitTick": 297,
+       "gigue": [
+        1000,
+        920,
+        905
+       ],
+       "exigence": 2
+      }
+     ],
+     "ok": true
+    },
+    {
+     "grid": "a1d24b2b",
+     "period": 600,
+     "phases": [
+      {
+       "phase": 0,
+       "code": "AQQVbW9kdWxlOnZvbGFudC1mb3NzZToyALIFMGJu6go",
+       "exitTick": 283,
+       "gigue": [
+        495,
+        480,
+        505
+       ],
+       "exigence": 5
+      },
+      {
+       "phase": 75,
+       "code": "AQQVbW9kdWxlOnZvbGFudC1mb3NzZToyALoGNoIL",
+       "exitTick": 279,
+       "gigue": [
+        1000,
+        1000,
+        990
+       ],
+       "exigence": 1
+      },
+      {
+       "phase": 150,
+       "code": "AQQVbW9kdWxlOnZvbGFudC1mb3NzZToyALoFgAGCATayCw",
+       "exitTick": 300,
+       "gigue": [
+        795,
+        770,
+        700
+       ],
+       "exigence": 4
+      },
+      {
+       "phase": 225,
+       "code": "AQQVbW9kdWxlOnZvbGFudC1mb3NzZToyAKoFNpIM",
+       "exitTick": 279,
+       "gigue": [
+        1000,
+        1000,
+        975
+       ],
+       "exigence": 1
+      },
+      {
+       "phase": 300,
+       "code": "AQQVbW9kdWxlOnZvbGFudC1mb3NzZToyANoEgAEJ6gEZNYgB-go",
+       "exitTick": 315,
+       "gigue": [
+        820,
+        720,
+        660
+       ],
+       "exigence": 4
+      },
+      {
+       "phase": 375,
+       "code": "AQQVbW9kdWxlOnZvbGFudC1mb3NzZToyAIoFNrIM",
+       "exitTick": 279,
+       "gigue": [
+        1000,
+        1000,
+        995
+       ],
+       "exigence": 1
+      },
+      {
+       "phase": 450,
+       "code": "AQQVbW9kdWxlOnZvbGFudC1mb3NzZToyAMoFvQGSDA",
+       "exitTick": 299,
+       "gigue": [
+        950,
+        935,
+        865
+       ],
+       "exigence": 2
+      },
+      {
+       "phase": 525,
+       "code": "AQQVbW9kdWxlOnZvbGFudC1mb3NzZToyAKIGNpoL",
+       "exitTick": 279,
+       "gigue": [
+        1000,
+        1000,
+        1000
+       ],
+       "exigence": 1
+      }
+     ],
+     "ok": true
+    }
+   ]
+  },
+  "volant-pique": {
+   "variants": [
+    {
+     "grid": "727efb4f",
+     "period": 360,
+     "phases": [
+      {
+       "phase": 0,
+       "code": "AQQVbW9kdWxlOnZvbGFudC1waXF1ZTowAOgUkgW-AcIDTsoG",
+       "exitTick": 601,
+       "gigue": [
+        1000,
+        995,
+        945
+       ],
+       "exigence": 2
+      },
+      {
+       "phase": 45,
+       "code": "AQQVbW9kdWxlOnZvbGFudC1waXF1ZTowAIASkgW-AcIDTsoG",
+       "exitTick": 556,
+       "gigue": [
+        1000,
+        995,
+        945
+       ],
+       "exigence": 2
+      },
+      {
+       "phase": 90,
+       "code": "AQQVbW9kdWxlOnZvbGFudC1waXF1ZTowAJgPkgW-AcIDTsoG",
+       "exitTick": 511,
+       "gigue": [
+        1000,
+        995,
+        945
+       ],
+       "exigence": 2
+      },
+      {
+       "phase": 135,
+       "code": "AQQVbW9kdWxlOnZvbGFudC1waXF1ZTowALAMkgW-AcIDTsoG",
+       "exitTick": 466,
+       "gigue": [
+        1000,
+        995,
+        945
+       ],
+       "exigence": 2
+      },
+      {
+       "phase": 180,
+       "code": "AQQVbW9kdWxlOnZvbGFudC1waXF1ZTowAMgJkgW-AcIDTsoG",
+       "exitTick": 421,
+       "gigue": [
+        1000,
+        995,
+        945
+       ],
+       "exigence": 2
+      },
+      {
+       "phase": 225,
+       "code": "AQQVbW9kdWxlOnZvbGFudC1waXF1ZTowAOAGkgW-AcIDTsoG",
+       "exitTick": 376,
+       "gigue": [
+        1000,
+        995,
+        945
+       ],
+       "exigence": 2
+      },
+      {
+       "phase": 270,
+       "code": "AQQVbW9kdWxlOnZvbGFudC1waXF1ZTowAPgDkgW-AcIDTsoG",
+       "exitTick": 331,
+       "gigue": [
+        1000,
+        995,
+        945
+       ],
+       "exigence": 2
+      },
+      {
+       "phase": 315,
+       "code": "AQQVbW9kdWxlOnZvbGFudC1waXF1ZTowAJABkgW-AcIDTsoG",
+       "exitTick": 286,
+       "gigue": [
+        1000,
+        995,
+        945
+       ],
+       "exigence": 2
+      }
+     ],
+     "ok": true
+    },
+    {
+     "grid": "e43a3c8d",
+     "period": 420,
+     "phases": [
+      {
+       "phase": 0,
+       "code": "AQQVbW9kdWxlOnZvbGFudC1waXF1ZToxAMgYkgXOAaoDRtoG",
+       "exitTick": 661,
+       "gigue": [
+        1000,
+        1000,
+        915
+       ],
+       "exigence": 2
+      },
+      {
+       "phase": 52,
+       "code": "AQQVbW9kdWxlOnZvbGFudC1waXF1ZToxAKgVkgXOAaoDRtoG",
+       "exitTick": 609,
+       "gigue": [
+        1000,
+        1000,
+        915
+       ],
+       "exigence": 2
+      },
+      {
+       "phase": 105,
+       "code": "AQQVbW9kdWxlOnZvbGFudC1waXF1ZToxAIASkgXOAaoDRtoG",
+       "exitTick": 556,
+       "gigue": [
+        1000,
+        1000,
+        915
+       ],
+       "exigence": 2
+      },
+      {
+       "phase": 157,
+       "code": "AQQVbW9kdWxlOnZvbGFudC1waXF1ZToxAOAOkgXOAaoDRtoG",
+       "exitTick": 504,
+       "gigue": [
+        1000,
+        1000,
+        915
+       ],
+       "exigence": 2
+      },
+      {
+       "phase": 210,
+       "code": "AQQVbW9kdWxlOnZvbGFudC1waXF1ZToxALgLkgXOAaoDRtoG",
+       "exitTick": 451,
+       "gigue": [
+        1000,
+        1000,
+        915
+       ],
+       "exigence": 2
+      },
+      {
+       "phase": 262,
+       "code": "AQQVbW9kdWxlOnZvbGFudC1waXF1ZToxAJgIkgXOAaoDRtoG",
+       "exitTick": 399,
+       "gigue": [
+        1000,
+        1000,
+        915
+       ],
+       "exigence": 2
+      },
+      {
+       "phase": 315,
+       "code": "AQQVbW9kdWxlOnZvbGFudC1waXF1ZToxAPAEkgXOAaoDRtoG",
+       "exitTick": 346,
+       "gigue": [
+        1000,
+        1000,
+        915
+       ],
+       "exigence": 2
+      },
+      {
+       "phase": 367,
+       "code": "AQQVbW9kdWxlOnZvbGFudC1waXF1ZToxANABkgXOAaoDRtoG",
+       "exitTick": 294,
+       "gigue": [
+        1000,
+        1000,
+        915
+       ],
+       "exigence": 2
+      }
+     ],
+     "ok": true
+    },
+    {
+     "grid": "fbd2516e",
+     "period": 360,
+     "phases": [
+      {
+       "phase": 0,
+       "code": "AQQVbW9kdWxlOnZvbGFudC1waXF1ZToyAOgU2gU2sgRu-gU",
+       "exitTick": 601,
+       "gigue": [
+        1000,
+        960,
+        905
+       ],
+       "exigence": 2
+      },
+      {
+       "phase": 45,
+       "code": "AQQVbW9kdWxlOnZvbGFudC1waXF1ZToyAIAS2gU2sgRu-gU",
+       "exitTick": 556,
+       "gigue": [
+        1000,
+        960,
+        905
+       ],
+       "exigence": 2
+      },
+      {
+       "phase": 90,
+       "code": "AQQVbW9kdWxlOnZvbGFudC1waXF1ZToyAJgP2gU2sgRu-gU",
+       "exitTick": 511,
+       "gigue": [
+        1000,
+        960,
+        905
+       ],
+       "exigence": 2
+      },
+      {
+       "phase": 135,
+       "code": "AQQVbW9kdWxlOnZvbGFudC1waXF1ZToyALAM2gU2sgRu-gU",
+       "exitTick": 466,
+       "gigue": [
+        1000,
+        960,
+        905
+       ],
+       "exigence": 2
+      },
+      {
+       "phase": 180,
+       "code": "AQQVbW9kdWxlOnZvbGFudC1waXF1ZToyAMgJ2gU2sgRu-gU",
+       "exitTick": 421,
+       "gigue": [
+        1000,
+        960,
+        905
+       ],
+       "exigence": 2
+      },
+      {
+       "phase": 225,
+       "code": "AQQVbW9kdWxlOnZvbGFudC1waXF1ZToyAOAG2gU2sgRu-gU",
+       "exitTick": 376,
+       "gigue": [
+        1000,
+        960,
+        905
+       ],
+       "exigence": 2
+      },
+      {
+       "phase": 270,
+       "code": "AQQVbW9kdWxlOnZvbGFudC1waXF1ZToyAPgD2gU2sgRu-gU",
+       "exitTick": 331,
+       "gigue": [
+        1000,
+        960,
+        905
+       ],
+       "exigence": 2
+      },
+      {
+       "phase": 315,
+       "code": "AQQVbW9kdWxlOnZvbGFudC1waXF1ZToyAJAB2gU2sgRu-gU",
+       "exitTick": 286,
+       "gigue": [
+        1000,
+        960,
+        905
+       ],
+       "exigence": 2
+      }
+     ],
+     "ok": true
+    }
    ]
   }
  }

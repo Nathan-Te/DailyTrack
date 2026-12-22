@@ -19,6 +19,9 @@ import {
   TILE_ALT_OFF,
   TILE_ALT_ON,
   TILE_BRIDGE_ON,
+  TILE_CHAIN,
+  boulderAges,
+  boulderBox,
   TILE_BLINK_OFF,
   TILE_BLINK_ON,
   TILE_EMPTY,
@@ -67,6 +70,7 @@ import {
   type Level,
   type Point,
 } from "./level";
+import { CHAIN_DELAY, CHAIN_STEP } from "./bestiaire";
 import { COUNTER_CAP, INPUT_ATTEMPT_MASK, INPUT_JUMP, INPUT_LEFT, INPUT_MASK, INPUT_RESPAWN, INPUT_RIGHT, MAX_SPEED, PLAYER_HEIGHT, PLAYER_WIDTH, groundTile, initialPlayer, stepPlayerJump, type JumpFlags, type JumpParams, type PlayerState, type WindPush } from "./player";
 
 // Un essai (lot 2) : le personnage plus tout l'état dynamique du niveau (scies, sections en marche, blocs friables, ressort), un chrono
@@ -163,8 +167,13 @@ export const DEATH_ENEMY = 8;
 export const DEATH_DART = 9;
 export const DEATH_SCORPION = 10;
 export const DEATH_SAND = 11;
+/** Lot JM3 : un volant (de côté ou par en dessous), un sauteur, un épineux (de partout), un rocher qui roule. */
+export const DEATH_FLYER = 12;
+export const DEATH_HOPPER = 13;
+export const DEATH_SPIKY = 14;
+export const DEATH_BOULDER = 15;
 /** Noms des causes de mort, pour l'affichage (indice = code). */
-export const DEATH_NAMES = ["aucune", "pic", "scie", "chute", "presse", "stalactite", "laser", "boulet", "ennemi", "dard", "scorpion", "sable"] as const;
+export const DEATH_NAMES = ["aucune", "pic", "scie", "chute", "presse", "stalactite", "laser", "boulet", "ennemi", "dard", "scorpion", "sable", "volant", "sauteur", "épineux", "rocher"] as const;
 
 /** Lot 24 : état d'une stalactite intacte (jamais déclenchée) et brisée ; un nombre > 0 = pas écoulés depuis son déclenchement. */
 export const STALACTITE_INTACT = 0;
@@ -301,6 +310,11 @@ export interface AttemptState {
    * « tombe » vers le haut). Part à 0, change quand le centre du personnage entre dans un portique (`U` : 1, `D` : 0) ; **revient à 0 à la mort et à la reprise** (les points de passage sont sur des paliers à l'endroit).
    */
   gravity?: number;
+  /**
+   * Lot JM3, **seulement dans un niveau qui a un sol qui s'effondre** (absent sinon) : une valeur par chaîne (`Level.chains`) — 0 intacte, sinon les pas écoulés depuis qu'on s'y est posé (1 à ce pas). La tuile
+   * de rang `k` tombe à `CHAIN_DELAY + k × CHAIN_STEP`. **Remis à 0 à la reprise.**
+   */
+  chains?: readonly number[];
 }
 
 /** Lot JM2 : les deux sens de la gravité (`AttemptState.gravity`). */
@@ -348,6 +362,7 @@ export function initialAttempt(level: Level): AttemptState {
     ...(level.stars.length > 0 ? { stars: 0 } : {}),
     ...(hasEventPlatforms(level) ? { mobiles: level.platforms.map(() => 0) } : {}),
     ...(level.gates.length > 0 ? { gravity: GRAVITY_NORMAL } : {}),
+    ...(level.chains.length > 0 ? { chains: level.chains.map(() => 0) } : {}),
   };
 }
 
@@ -769,6 +784,12 @@ export function sawReach(saw: Level["saws"][number]): { x0: number; y0: number; 
   return r;
 }
 
+/** Lot JM3 : la cause de la mort au contact d'un ennemi. */
+export function enemyDeath(p: Pick<Level["patrollers"][number], "scorpion" | "kind">): number {
+  if (p.scorpion) return DEATH_SCORPION;
+  return p.kind === "volant" || p.kind === "pique" ? DEATH_FLYER : p.kind === "sauteur" ? DEATH_HOPPER : p.kind === "epineux" ? DEATH_SPIKY : DEATH_ENEMY;
+}
+
 /** Ce qui tue le personnage dans cet état (`DEATH_*`), arrivée non comprise. */
 export function deathAt(level: Level, state: Readonly<AttemptState>): number {
   const p = state.player;
@@ -839,10 +860,16 @@ export function deathAt(level: Level, state: Readonly<AttemptState>): number {
     if (!boxesOverlap(box, c.lane)) continue;
     for (const age of statueDartAges(level, state.sections, state.time, i)) if (boxesOverlap(box, dartBox(c, age))) return DEATH_DART;
   }
+  // Lot JM3 : un rocher qui roule tue au contact.
+  for (let i = 0; i < level.boulders.length; i++) {
+    const b = level.boulders[i]!;
+    if (!boxesOverlap(box, b.lane)) continue;
+    for (const age of boulderAges(b, sectionClock(level, state.sections, state.time, b.section))) if (boxesOverlap(box, boulderBox(b, age))) return DEATH_BOULDER;
+  }
   const enemies = state.enemies;
   if (enemies) {
     for (let i = 0; i < level.patrollers.length; i++) {
-      if (enemies[i] === ENEMY_ALIVE && boxesOverlap(box, enemyAt(level, state.sections, state.time, i))) return level.patrollers[i]!.scorpion ? DEATH_SCORPION : DEATH_ENEMY;
+      if (enemies[i] === ENEMY_ALIVE && boxesOverlap(box, enemyAt(level, state.sections, state.time, i))) return enemyDeath(level.patrollers[i]!);
     }
   }
   // Lot JC2 : enlisé.
@@ -1174,8 +1201,9 @@ export function stepAttempt(state: Readonly<AttemptState>, input: number, level:
   if (enemies) {
     for (let i = 0; i < level.patrollers.length; i++) {
       if (enemies[i] !== ENEMY_ALIVE) continue;
-      // Lot JC2 : le dard dressé d'un scorpion ne s'écrase pas (il tue).
+      // Lot JC2 : le dard dressé d'un scorpion ne s'écrase pas (il tue). Lot JM3 : un épineux ne s'écrase jamais.
       const p = level.patrollers[i]!;
+      if (p.kind === "epineux") continue;
       if (p.scorpion && scorpionStinging(p, sectionClock(level, state.sections, state.time + 1, p.section))) continue;
       const eb = enemyAt(level, state.sections, state.time, i);
       const ea = enemyAt(level, state.sections, state.time + 1, i);
@@ -1229,6 +1257,30 @@ export function stepAttempt(state: Readonly<AttemptState>, input: number, level:
     }
   }
 
+  // ——— Lot JM3 : les sols qui s'effondrent — les chaînes parties avancent et perdent leurs tuiles ; s'y poser (au sol, ou au plafond à l'envers) en déclenche une ———
+  let chains: readonly number[] | undefined = state.chains;
+  if (chains) {
+    const under = !landed ? -1 : inv ? tileOf(player.y - 1) : tileOf(player.y + PLAYER_HEIGHT);
+    for (let i = 0; i < level.chains.length; i++) {
+      const cells = level.chains[i]!.tiles;
+      const age: number = chains[i]!;
+      let next: number = age > 0 && age < CHAIN_DELAY + (cells.length - 1) * CHAIN_STEP ? age + 1 : age;
+      if (age === 0 && under === cells[0]!.row && cells[0]!.col <= tileOf(player.x + PLAYER_WIDTH - 1) && cells[cells.length - 1]!.col >= tileOf(player.x)) next = 1;
+      if (next === age) continue;
+      if (chains === state.chains) chains = [...chains];
+      (chains as number[])[i] = next;
+      const k = next - CHAIN_DELAY;
+      if (k >= 0 && k % CHAIN_STEP === 0) {
+        const cell = cells[idiv(k, CHAIN_STEP)]!;
+        const at = cell.row * level.width + cell.col;
+        if (tiles[at] === TILE_CHAIN) {
+          if (tiles === state.tiles) tiles = [...tiles];
+          (tiles as number[])[at] = TILE_EMPTY;
+        }
+      }
+    }
+  }
+
   // ——— Chrono et sections : une section se met en marche au premier pas où le centre du personnage y entre ———
   const time = state.time + 1;
   let sections = state.sections;
@@ -1270,6 +1322,7 @@ export function stepAttempt(state: Readonly<AttemptState>, input: number, level:
   if (state.alt !== undefined) next.alt = state.alt;
   if (state.ride !== undefined) next.ride = state.ride;
   if (gravity !== undefined) next.gravity = gravity;
+  if (chains !== undefined) next.chains = chains;
   if (state.stalactites !== undefined) next.stalactites = state.stalactites;
   if (state.bridges !== undefined) next.bridges = state.bridges;
   if (enemies !== undefined) next.enemies = enemies;

@@ -1,0 +1,23 @@
+id: volant-pique
+intention: Deux volants perchés plongent à tour de rôle sur le couloir : passer juste après le piqué, ou les écraser pendant qu'ils sont en bas.
+etiquettes: volant
+famille: volant-pique
+format: 3
+paliers: 7 7
+variante: cy=360 s=0 t=180
+variante: cy=420 s=0 t=210
+variante: cy=360 s=90 t=270
+grille:
+....................
+....................
+....................
+....................
+....................
+....................
+..........#.........
+######..#####...####
+######..#####...####
+######..#####...####
+
+volant un pique 6,2 4 {cy} {s}
+volant deux pique 14,2 4 {cy} {t}

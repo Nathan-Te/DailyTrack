@@ -198,7 +198,7 @@ export class TempsVu {
 }
 
 /** Les trois moments qu'on ne regarde pas deux fois : la cause d'une mort lisible, son nom court (clé de catalogue `fx.mort.<cause>`). */
-export const CAUSES_MORT = ["pic", "scie", "chute", "presse", "stalactite", "laser", "boulet", "ennemi", "dard", "scorpion", "sable"] as const;
+export const CAUSES_MORT = ["pic", "scie", "chute", "presse", "stalactite", "laser", "boulet", "ennemi", "dard", "scorpion", "sable", "volant", "sauteur", "epineux", "rocher"] as const;
 
 /**
  * Le passage d'une section à une autre : vrai quand la section du personnage **augmente** (un retour en arrière, une mort puis la reprise n'en font pas un). `derniere` : la plus avancée
