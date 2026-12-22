@@ -13,6 +13,7 @@ import type { PaletteName, Track } from "@cdj/sim";
 import type { TrackScene, TrackSceneOptions } from "../trackMesh";
 import type { PasScene } from "./types";
 import { composerP1 } from "./composerP1";
+import { vueSansMurs } from "./vueMurs";
 
 /** Les paliers de qualité de la scène. « P1 » est la scène par défaut (lot 43) ; « existant » se charge à la demande ; « P2 » et « P3 » : le palier 1 et leurs pas. */
 export type Palier = "existant" | "P1" | "P2" | "P3";
@@ -37,7 +38,8 @@ export const palierBranche = (palier: Palier): boolean => !!COMPOSEURS[palier];
  * **La** construction de la scène d'un circuit au palier demandé, avec les pas de ce palier et ceux demandés en plus (`plus` : le groupe « vie et ciel »
  * sur le palier 2 d'un téléphone récent, `GROUPE_VIE_CIEL`). Un palier ou un pas pas encore branché est une erreur (on charge ses modules d'abord : `chargerPas`).
  */
-export function composer(track: Track, palette: PaletteName, palier: Palier = PALIER_DEFAUT, options: TrackSceneOptions = {}, plus: readonly string[] = []): TrackScene {
+export function composer(piste: Track, palette: PaletteName, palier: Palier = PALIER_DEFAUT, options: TrackSceneOptions = {}, plus: readonly string[] = []): TrackScene {
+  const track = vueSansMurs(piste); // lot TM4 : les murs ne sont pas des blocs de route pour la scène (`murs/rendu.ts` les dessine)
   const composeur = COMPOSEURS[palier];
   if (!composeur) throw new Error(`palier « ${palier} » pas branché : charger ses pas d'abord`);
   if (palier === PALIER_EXISTANT) return composeur(track, palette, options);

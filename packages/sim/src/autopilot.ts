@@ -53,6 +53,8 @@ export interface RacingLine {
   bank: number[];
   /** Part de glace sous chaque point (0 = aucune, 1 = glace) : le pilote lâche l'accélérateur pour tourner dessus. */
   slick: number[];
+  /** Lot TM4 : le bloc de chaque point (le pilote retrouve sa place à la sortie d'un mur). */
+  blk: number[];
 }
 
 const SPACING = 2;
@@ -154,7 +156,7 @@ function denseCenterline(track: Track, wall: boolean, cut = 0): Centerline {
     out.roomR.push(roomR);
     out.half.push(half);
     out.blk.push(b.index);
-    out.mur.push(false);
+    out.mur.push(!!b.mur); // lot TM4 : un bloc de mur est roulé sur le ruban, sans limite de vitesse de virage ni freinage (le ruban tient la voiture)
     if (hasLift(b) && isCurve(b.kind)) {
       // Lot 57 : virage en pente ou virage-tremplin — la pente dans le sens de la marche (gradient · tangente de l'arc).
       const { cp } = curveCenter(b.kind);
@@ -194,7 +196,8 @@ function denseCenterline(track: Track, wall: boolean, cut = 0): Centerline {
     // Sur un tremplin, une rampe de saut, un vide et la réception qui suit, on reste au milieu : en l'air, on ne tourne pas.
     const prev = track.blocks[b.index - 1];
     // Lot 57 : tout bloc d'appel (montée devant un vide) compte comme une rampe.
-    const calm = b.kind === "jump" || b.kind === "kick" || b.kind === "gap" || prev?.kind === "jump" || prev?.kind === "gap" || appelSlope(b, track.blocks[b.index + 1]) > 0;
+    // Lot TM4 : au milieu aussi aux deux bouts d'un mur (la voiture y passe du sol au ruban, et inversement : dans l'axe).
+    const calm = !!b.mur || !!prev?.mur || !!track.blocks[b.index + 1]?.mur || b.kind === "jump" || b.kind === "kick" || b.kind === "gap" || prev?.kind === "jump" || prev?.kind === "gap" || appelSlope(b, track.blocks[b.index + 1]) > 0;
     const open = b.open ? OPEN_EXTRA_MARGIN : 0;
     // Bas-côtés (lot 21) : le bord de la route n'est pas un mur, la marge est plus petite.
     const margin = b.shoulder ? SHOULDER_MARGIN : WALL_MARGIN;
@@ -361,6 +364,7 @@ interface Path {
   /** Vrai là où la voiture est (ou peut être) en l'air à cause d'un saut : on n'y freine pas, la vitesse doit être bonne avant. */
   airborne: boolean[];
   mur: boolean[];
+  blk: number[];
 }
 const pathCaches = new Map<string, WeakMap<Track, Path>>();
 
@@ -437,8 +441,9 @@ function racingPath(track: Track, wall = false, cut = 0): Path {
   // Zone de saut : de la rampe à la fin du bloc qui suit la réception. Elle commence au bloc `K` et finit un bloc après la réception.
   const zone = new Set<number>();
   for (const j of trackJumps(track)) for (let i = j.kick; i <= j.landing + 1; i++) zone.add(i);
+  for (const b of track.blocks) if (b.mur) zone.add(b.index); // lot TM4 : pas de freinage sur un mur
   const airborne = c.blk.map((b, i) => zone.has(b) || c.wallExit[i]!);
-  const path = { x, z, s, grip, traction, rolling, bank, slick, slope: c.slope, airborne, mur: c.mur };
+  const path = { x, z, s, grip, traction, rolling, bank, slick, slope: c.slope, airborne, mur: c.mur, blk: c.blk };
   cache.set(track, path);
   return path;
 }
@@ -459,7 +464,7 @@ export function racingLine(
   wall = false,
   cut = 0,
 ): RacingLine {
-  const { x, z, s, grip, traction, rolling, bank, slick, slope, airborne, mur } = racingPath(track, wall, cut);
+  const { x, z, s, grip, traction, rolling, bank, slick, slope, airborne, mur, blk } = racingPath(track, wall, cut);
   const n = x.length;
   // Vitesse de passage : courbure sur une corde de ±2 points (≈ 8 m), v = √(adhérence / courbure).
   const speed = new Array<number>(n).fill(topSpeed);
@@ -489,7 +494,7 @@ export function racingLine(
     const reach = Math.sqrt(speed[i + 1]! * speed[i + 1]! + 2 * (decel > 2 ? decel : 2) * ds);
     if (reach < speed[i]!) speed[i] = reach;
   }
-  return { x, z, s, speed, bank, slick };
+  return { x, z, s, speed, bank, slick, blk };
 }
 
 /** Pilote : renvoie, à chaque pas, la commande à appliquer. */
@@ -606,6 +611,26 @@ export function createAutopilot(track: Track, opts: AutopilotOptions = {}) {
 
   return function drive(race: RaceState): CarInput {
     const car = race.car;
+    // Lot TM4 : sur un mur, la voiture roule sur le ruban : le volant du pilote du ruban (le suivi de sa courbure), plein gaz ; la trajectoire reprend à la sortie de la section.
+    const murs = race.murs;
+    if (murs && murs.section >= 0) {
+      const m = race.track.murs![murs.section]!;
+      let proche = idx;
+      let plusPres = Infinity;
+      for (let i = idx; i < n && line.blk[i]! <= m.a + 1; i++) {
+        if (line.blk[i]! < m.de - 1) continue;
+        const dx = line.x[i]! - car.x;
+        const dz = line.z[i]! - car.z;
+        const d = dx * dx + dz * dz;
+        if (d < plusPres) {
+          plusPres = d;
+          proche = i;
+        }
+      }
+      idx = proche;
+      const volant = murs.volant(params);
+      return makeInput(volant === null ? 0 : volant, gaz, 0);
+    }
     // Point le plus proche sur la trajectoire, en n'avançant que dans le sens du circuit.
     let best = idx;
     let bestD = Infinity;

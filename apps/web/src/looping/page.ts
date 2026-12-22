@@ -2,9 +2,8 @@
 // prend la page : le jeu ne démarre pas (aucune course du jour, rien d'enregistré, rien envoyé). Un circuit court sur le **ruban** (`@cdj/sim/src/ruban`, version d'essai de la
 // simulation) : un looping, un mur, une sortie franche. Outil interne de Nathan, en français, jamais montré à un joueur.
 import { AmbientLight, Color, DirectionalLight, Fog, GridHelper, HemisphereLight, Matrix4, NeutralToneMapping, Object3D, PerspectiveCamera, Scene, Vector3, WebGLRenderer } from "three";
-import { parseDay } from "@cdj/core";
 import { decodeReplay, encodeReplay, ReplayRecorder } from "@cdj/sim/src/replay";
-import { circuitDeGraine, circuitEssaiMesure, creerCourse, pasCourse, piloteRuban, rejouerRuban, repereNomme, RUBAN_ID, type CourseRuban } from "@cdj/sim/src/rubanCourse";
+import { circuitEssaiMesure, creerCourse, pasCourse, piloteRuban, rejouerRuban, repereNomme, RUBAN_ID, type CourseRuban } from "@cdj/sim/src/rubanCourse";
 import { poserSur } from "@cdj/sim/src/ruban";
 import { CameraRuban, MODES_CAMERA, type ModeCamera } from "./cameraRuban";
 import { maillageRuban, panneau, portique } from "./rubanMesh";
@@ -37,10 +36,7 @@ export async function lancerLooping(racine: HTMLElement, params: URLSearchParams
   Object.assign(page.style, { position: "fixed", inset: "0", background: "#7fb2e5", zIndex: "60", touchAction: "none", userSelect: "none" });
   racine.append(page);
 
-  // `&seed=AAAA-MM-JJ` : un circuit long tiré de la graine (cinq ou six figures) ; sans lui, le court circuit d'essai.
-  const jour = params.get("seed") ? parseDay(params.get("seed")!) : null;
-  const deGraine = jour !== null ? circuitDeGraine(jour) : null;
-  const circuit = deGraine ? deGraine.circuit : circuitEssaiMesure();
+  const circuit = circuitEssaiMesure();
   const ruban = circuit.ruban;
   const loop = repereNomme(ruban, "looping");
   const mur = repereNomme(ruban, "mur");
@@ -290,7 +286,6 @@ export async function lancerLooping(racine: HTMLElement, params: URLSearchParams
       `${FRANCE(c.tick / 120, 2)} s${course.finishMs >= 0 ? `  ·  ARRIVÉE ${FRANCE(course.finishMs / 1000, 2)} s` : ""}  ·  reprises ${course.respawns}${course.splits.length ? `  ·  point ${FRANCE(course.splits[0]! / 1000, 2)} s` : ""}`,
       etat.verification ? `Rejeu du serveur : ${FRANCE(etat.verification.finishMs / 1000, 2)} s — ${etat.verification.identique ? "IDENTIQUE ✔" : "DIFFÉRENT ✘"} (${FRANCE(etat.verification.ms, 1)} ms)` : enregistreur ? "course propre (rejouable)" : "départ d'essai : pas de rejeu",
     ];
-    if (deGraine) lignes.unshift(`graine ${params.get("seed")} : ${deGraine.figures.map((f) => (f === "looping" ? "looping" : f === "mur" ? "mur" : "virage")).join(" · ")}`);
     hud.textContent = lignes.join("\n");
     hud.style.whiteSpace = "pre";
     if (suivant && suivant.vmin > 0) {

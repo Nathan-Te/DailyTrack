@@ -1409,8 +1409,8 @@ export function trackGeometry(track: Track, paletteName: PaletteName = "desert",
       if (eout < SHOULDER_EDGE) addBandEnd(g, pal, b, 1, eout);
     }
     // Au bord d'un vide : la route se termine par une face pleine (jusqu'au sol, ou la dalle d'une route sur piliers).
-    if (rows.length > 0 && next?.kind === "gap") addEndFace(g, rows[rows.length - 1]!, floorY, shade(pal.skirt, 1.25), pillars);
-    if (rows.length > 0 && prev?.kind === "gap") {
+    if (rows.length > 0 && next?.kind === "gap" && !next.mur) addEndFace(g, rows[rows.length - 1]!, floorY, shade(pal.skirt, 1.25), pillars);
+    if (rows.length > 0 && prev?.kind === "gap" && !prev.mur) {
       addEndFace(g, rows[0]!, floorY, shade(pal.skirt, 1.25), pillars);
       addLandingMarks(g, b);
     }
