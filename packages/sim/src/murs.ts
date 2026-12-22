@@ -67,7 +67,7 @@ function versLaCourse(v: VoitureRuban, car: CarState, r?: Ruban): void {
   car.boost = v.boost;
   car.pitch = 0;
   car.pitchRate = 0;
-  car.roll = 0;
+  car.roll = v.roulis;
   car.rollRate = 0;
   car.grounded = v.mode === 0 ? 1 : 0;
   car.air = v.mode === 0 ? 0 : v.air;
@@ -152,6 +152,8 @@ function creer(track: Track): MursCourse {
         // la pose (position, repère, vitesse) se lit sur le ruban ; le volant, le chrono et la plaque en cours viennent de la voiture
         poserSur(v, rubans[k]!, s1, u, w, psi, vl, car.yawRate, car.drift);
         v.steer = car.steer;
+        v.dyn = true;
+        v.roulis = car.roll;
         v.tick = car.tick;
         v.boost = car.boost;
         etat.section = k;

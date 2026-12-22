@@ -544,10 +544,14 @@ export interface VoitureRuban {
   vl: number;
   r: number;
   drift: number;
+  /** Modèle dynamique (`pasSol`) : le pilote (`volantRuban`) en tient compte. */
+  dyn: boolean;
+  /** Roulis de la caisse (pente), qui suit la force latérale avec un retard, comme les ressorts de la route : la voiture se penche vers l'extérieur du virage. Présentation, et départ du roulis à la sortie. */
+  roulis: number;
 }
 
 export function creerVoiture(): VoitureRuban {
-  return { mode: 0, s: 0, w: 0, psi: 0, v: 0, steer: 0, tick: 0, boost: 0, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, fx: 0, fy: 0, fz: 1, nx: 0, ny: 1, nz: 0, air: 0, appui: PESANTEUR, decroche: 0, vl: 0, r: 0, drift: 0 };
+  return { mode: 0, s: 0, w: 0, psi: 0, v: 0, steer: 0, tick: 0, boost: 0, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, fx: 0, fy: 0, fz: 1, nx: 0, ny: 1, nz: 0, air: 0, appui: PESANTEUR, decroche: 0, vl: 0, r: 0, drift: 0, dyn: false, roulis: 0 };
 }
 
 const pt = creerPoint();
@@ -727,6 +731,7 @@ export function pasRuban(car: VoitureRuban, input: CarInput, r: Ruban, params: R
     return;
   }
 
+  car.dyn = par.dyn === true;
   if (par.dyn === true) {
     pasSol(car, cible, thr, frein, r, params, par);
     return;
@@ -810,6 +815,12 @@ const DRIFT_SPRING = 60;
 const DRIFT_DAMPING = 14;
 const MIN_SLIP_SPEED = 3;
 const SHELL_PUSH_SPAN = 4;
+// Le poids d'une paroi (mêmes valeurs que `substepShell`, car.ts : `SHELL_HOLD_CLIMB`, `SHELL_LIMIT_DRAG`).
+const TENUE_MONTEE = 3;
+const TENUE_MONTEE_LARGEUR = 6;
+const TRAINEE_GAIN = 3;
+const ROULIS_PAR_ACCELERATION = 0.00164;
+const ROULIS_SUIVI = 0.04;
 const H = DT / SUBSTEPS;
 const ptd = creerPoint();
 
@@ -897,8 +908,12 @@ function pasSol(car: VoitureRuban, cible: number, thr: number, frein: number, r:
       const ratio = u / pointe;
       ax -= params.overspeedDrag * (ratio * ratio * ratio - 1);
     }
-    // La pesanteur dans le plan du ruban, effacée par la vitesse : le long du cap (côte) et sur le côté (le bas du mur, le dévers).
-    const pese = 1 - colle;
+    // La pesanteur dans le plan du ruban, effacée par la vitesse tant que la voiture ne monte ni ne descend franchement (la tenue d'une paroi de Track, `substepShell`) : au-delà de `TENUE_MONTEE`
+    // m/s de vitesse verticale elle revient, une voiture lancée vers le haut ralentit et retombe, une voiture qui plonge vers le bas du mur est tirée plus bas. Sans cela le mur n'avait aucun poids :
+    // la voiture le montait et le descendait comme à plat (retour de Nathan : « trop légère »). Pas l'asymétrie montée / descente de la paroi du jeu (`shellClimb`, `shellDescent` : mesuré, elle
+    // lançait la voiture à 55 m/s vers le bas du mur et le pilote n'y tenait plus en virage).
+    const monte = lisse((Math.abs(car.vy) - TENUE_MONTEE) / TENUE_MONTEE_LARGEUR);
+    const pese = 1 - colle * (1 - monte);
     ax -= params.slopeGravity * (c * ptd.ty + s * ptd.ly) * pese;
     ay -= params.gravity * (-s * ptd.ty + c * ptd.ly) * pese;
     const glisse = vl / U;
@@ -910,6 +925,13 @@ function pasSol(car: VoitureRuban, cible: number, thr: number, frein: number, r:
     vl += (ay - lacet * avant) * H;
     if ((avant > 0 && u < 0 && thr === 0) || (avant < 0 && u > 0 && frein === 0)) u = 0;
     if (avant < -params.reverseMax && frein > 0 && u > -params.reverseMax) u = -params.reverseMax;
+    // Le gain d'une paroi est borné (comme `substepShell`) : au-delà de `shellGainTop`, une traînée ramène la voiture.
+    const plan = Math.sqrt(u * u + vl * vl);
+    if (plan > params.shellGainTop) {
+      const k = 1 - Math.min(0.5, (TRAINEE_GAIN * (plan - params.shellGainTop) * H) / plan);
+      u *= k;
+      vl *= k;
+    }
     car.v = u;
     car.vl = vl;
     car.r = lacet + yawAcc * H;
@@ -918,6 +940,8 @@ function pasSol(car: VoitureRuban, cible: number, thr: number, frein: number, r:
     car.w += dw * H;
   }
   if (car.boost > 0) car.boost -= 1;
+  // Roulis : la pente que la route donne à ce virage (−0,073 à 32 m/s avec 1,39 rad/s de lacet, mesuré à plat), atteinte avec le retard des ressorts (≈ 0,2 s).
+  car.roulis += (ROULIS_PAR_ACCELERATION * car.v * car.r - car.roulis) * ROULIS_SUIVI;
   if (car.s >= r.longueur || car.s <= 0) {
     car.s = clamp(car.s, 0, r.longueur);
     poser(car, r);
@@ -951,7 +975,8 @@ export function volantRuban(car: VoitureRuban, r: Ruban, params: Readonly<CarPar
   const lim = steerLimit(car.v > 1 ? car.v : 1, params) || 1;
   // Le cap visé est celui de la vitesse (le modèle dynamique glisse un peu : `vl` ÷ `v`), pas celui du nez.
   const cap = car.psi + (car.v > 3 ? car.vl / car.v : 0);
-  return clamp((-pilote.kg * 2.6) / lim + 0.35 * car.w + 2.2 * cap, -1, 1);
+  // Le modèle dynamique a du poids (la pesanteur revient quand la voiture monte ou descend vite) : le pilote ramène l'écart plus doucement (mesuré : 0 reprise de 22 à 46 m/s sur toutes les figures).
+  return clamp((-pilote.kg * 2.6) / lim + (car.dyn ? 0.15 : 0.35) * car.w + 2.2 * cap, -1, 1);
 }
 
 /** La voiture quitte le ruban : elle continue en vol avec sa vitesse (déjà posée dans l'état monde par `poser`). */

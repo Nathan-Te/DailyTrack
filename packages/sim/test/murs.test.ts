@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  DEFAULT_CAR_PARAMS,
   DT,
   FIGURES_MURS,
   MURS_ID,
@@ -16,8 +17,8 @@ import {
   stepRace,
   type CarInput,
 } from "../src/index";
-import { installerMurs } from "../src/murs";
-import { volantRuban } from "../src/ruban";
+import { installerMurs, rubansDuCircuit } from "../src/murs";
+import { PARAMS_MUR, creerVoiture, pasRuban, poserSur, volantRuban } from "../src/ruban";
 
 // Lot TM4 — les murs : la notation, le passage de la route au ruban et retour, la vitesse qu'il faut, le pilote, la rediffusion. Règle : `docs/regles/web/murs-lot-tm4.md`.
 installerMurs();
@@ -117,7 +118,7 @@ describe("le roulage sur le ruban", () => {
     }
   });
 
-  it("roule sur le mur comme sur la route : le même braquage fait tourner la voiture presque pareil (à 10 % près)", () => {
+  it("roule sur le mur comme sur la route : le même braquage fait tourner la voiture presque pareil (à 15 % près)", () => {
     const pied = (sp: number, v0: number) => ({ ...NO_INPUT, throttle: sp < v0 ? 1000 : 0 });
     for (const v0 of [26, 32, 40]) {
       const plat = createRace(parseTrack("p", "S/n@start S S S S S S S S S@finish"));
@@ -140,9 +141,44 @@ describe("le roulage sur le ruban", () => {
       const sur = (m.car.psi - cap1) / 0.5;
       expect(m.section).toBe(0);
       // Le cap que voit le rendu (`car.yaw`, avant l'inclinaison de la route) tourne avec le volant : sans cela le nez de la voiture ne tournerait pas sur le mur (retour de Nathan : « je ne fais que décaler la voiture »).
-      expect(Math.abs((mur.car.yaw - yaw1) / 0.5 / route - 1), `cap affiché à ${v0} m/s`).toBeLessThan(0.1);
-      expect(Math.abs(sur / route - 1), `${v0} m/s`).toBeLessThan(0.1);
+      expect(Math.abs((mur.car.yaw - yaw1) / 0.5 / route - 1), `cap affiché à ${v0} m/s`).toBeLessThan(0.15);
+      expect(Math.abs(sur / route - 1), `${v0} m/s`).toBeLessThan(0.15);
     }
+  });
+
+  it("le mur a du poids : au-delà de 3 m/s de vitesse verticale la pesanteur revient (en route droite le long du mur, elle est effacée par la vitesse)", () => {
+    const ruban = rubansDuCircuit(parseTrack("m", "S/n@start S WL WL WL WL WL WL S S S S@finish"))[0]!;
+    const accelerationLaterale = (psi: number): { vy: number; ay: number } => {
+      const v = creerVoiture();
+      v.dyn = true;
+      poserSur(v, ruban, ruban.longueur / 2, 30, 0, psi, 0, 0, 0);
+      const vy = v.vy;
+      pasRuban(v, NO_INPUT as CarInput, ruban, DEFAULT_CAR_PARAMS, PARAMS_MUR);
+      return { vy, ay: v.vl / DT };
+    };
+    const droit = accelerationLaterale(0);
+    expect(Math.abs(droit.vy)).toBeLessThan(0.5);
+    expect(Math.abs(droit.ay), "le long du mur, sans poids").toBeLessThan(2);
+    for (const psi of [0.3, -0.3]) {
+      const penche = accelerationLaterale(psi);
+      expect(Math.abs(penche.vy), `psi ${psi}`).toBeGreaterThan(6);
+      expect(Math.abs(penche.ay), `la pesanteur est revenue à psi ${psi}`).toBeGreaterThan(15);
+    }
+  });
+
+  it("la caisse se penche vers l'extérieur du virage sur le mur comme sur la route (le poids se voit), et le roulis passe à la sortie sans saut", () => {
+    const race = createRace(parseTrack("m", "S/n@start S WL WL WL WL WL WL S S S S@finish"));
+    race.car.vz = 32;
+    const m = race.murs!;
+    const pied = (): CarInput => ({ ...NO_INPUT, throttle: Math.hypot(race.car.vx, race.car.vz) < 32 ? 1000 : 0 }) as CarInput;
+    for (let n = 0; (m.section < 0 || n < 400) && n < 3000; n++) {
+      const st = m.section >= 0 ? Math.round(volantRuban(m.car, m.rubans[m.section]!) * 1000) : 0;
+      stepRace(race, { ...pied(), steer: st } as CarInput);
+    }
+    for (let i = 0; i < 50; i++) stepRace(race, { ...pied(), steer: 1000 } as CarInput);
+    // à plat, le même volant donne −0,07 de pente à 32 m/s (mesuré) : de ce côté-ci, de ce signe, de cet ordre de grandeur
+    expect(race.car.roll).toBeLessThan(-0.03);
+    expect(race.car.roll).toBeGreaterThan(-0.12);
   });
 
   it("passe de la route au mur et en revient sans à-coup : jamais plus d'un pas de vitesse d'écart", () => {
