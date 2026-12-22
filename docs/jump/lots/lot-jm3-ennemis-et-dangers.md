@@ -35,7 +35,7 @@ Fiche de référence (règles, formats, mesures) : [ennemis-et-dangers-lot-jm3.m
 - **Bascule du 27/12/2026** : à décaler si la mise en production a lieu après le 26/12. Jours 25 et 26/12 figés dans cette PR avec le code d'avant le lot (comme JM1 et JM2).
 - **Les morceaux trop faciles pour sortir** (voir la mesure) : les durcir dans un petit lot, ou les laisser au bac.
 - `HAZARD_DAY_PERMILLE` 650 : à ajuster si c'est trop ou pas assez.
-- **Hors zones Jump, comme JM2** : les trois bancs `apps/api/test/fixtures/banc-*.json` régénérés (`UPDATE_BANC=1`, non relus : la version 20 et les niveaux g31 changent les réponses), `niveauxFil.test.ts` (dates après le 27/12), `scripts/unit-durees.json`, démo `apps/jump/public/demo` (`jump:seed`), `budgets.md` : la PR est traitée comme une PR de la plateforme.
+- **Hors zones Jump, comme JM2** : les trois bancs `apps/api/test/fixtures/banc-*.json` régénérés (`UPDATE_BANC=1`, non relus : la version 20 et les niveaux g31 changent les réponses), `niveauxFil.test.ts` (dates après le 27/12), `scripts/unit-durees.json`, `ciZones.test.ts` (tests d'une PR de Jump : seuil 65 → 66 s, mesuré), démo `apps/jump/public/demo` (`jump:seed`), `budgets.md` : la PR est traitée comme une PR de la plateforme.
 
 ## Pour les joueurs
 - [Jump] Nouveaux ennemis (volants, sauteurs, épineux) et nouveaux dangers (boulets, sols qui s'effondrent). // New enemies (flyers, hoppers, spikies) and new hazards (rolling boulders, collapsing floors).
