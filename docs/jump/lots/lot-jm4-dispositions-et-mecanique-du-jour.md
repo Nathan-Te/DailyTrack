@@ -45,7 +45,7 @@ Ces dates à venir s'ouvrent sur la scène, sans accueil (comportement d'avant) 
 ## À décider, à savoir
 - **La bascule du 29/12 est à décaler si la mise en production a lieu après le 28/12** (les jours 27 et 28/12 sont figés dans la PR).
 - **Génération** : 0,34 → 0,57 s par jour (machine de développement), sensible seulement pour un jour sans fichier figé. Le test des 73 dates de `lame.test.ts` passe de 86 à 138 s : son délai est porté de 120 à 240 s.
-- **Le job `zones` est rouge sur cette PR** : la branche contient « jump », elle est donc jugée comme un lot de jeu, et quatre fichiers d'`apps/api` sortent de ses zones — `banc-jump.json` (régénération acceptée par Nathan), `banc-track.json` et `banc-tower.json` (seuls les seuils de Jump dans la réponse du portail changent), `niveauxFil.test.ts` (dates après la bascule, comme à JM3).
+- **Branche « plateforme »** (à la demande de Nathan, PR qui remplace la #440) : quatre fichiers d'`apps/api` sortent des zones de Jump — `banc-jump.json` (régénération acceptée par Nathan), `banc-track.json` et `banc-tower.json` (seuls les seuils de Jump changent), `niveauxFil.test.ts` (dates après la bascule, comme à JM3).
 - **L'ajout du banc aux zones dans `config/jeux/jump.json` n'a pas pu être fait** : la validation des fiches (`packages/core/src/fiche.ts`, partagé) refuse un chemin hors des zones propres du jeu. **À un lot de la plateforme** s'il doit être permis.
 - Corrigé en route : le menu principal n'affichait pas la mécanique, et l'accueil se dessinait avant que le niveau soit connu ; test dans `e2e/menu.spec.ts`.
 - Le README vise 80 lignes (demande du lot), sous les 150 du dépôt.
