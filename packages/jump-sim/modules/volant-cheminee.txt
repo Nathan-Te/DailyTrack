@@ -1,0 +1,32 @@
+id: volant-cheminee
+intention: Monter une cheminée en rebondissant de mur en mur pendant qu'un volant la traverse : attendre son passage ou rebondir sur lui.
+etiquettes: volant mural vertical
+famille: volant-cheminee
+format: 3
+paliers: 17 7
+variante: cy=480 s=360
+variante: cy=600 s=200
+variante: cy=360 s=90
+grille:
+##............
+##............
+##............
+##............
+##............
+##............
+##............
+##...##....###
+##...##....###
+##...##....###
+##...##....###
+##...##....###
+##...##....###
+##...##....###
+##...##....###
+.....##....###
+.....##....###
+#######....###
+#######....###
+#######....###
+
+volant un vague 2-4 10 1 {cy} {s}

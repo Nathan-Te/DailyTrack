@@ -1,0 +1,23 @@
+id: sauteur-couloir
+intention: Trois sauteurs à contretemps dans un couloir : enchaîner les passages dessous.
+etiquettes: sauteur precision
+famille: sauteur-couloir
+format: 3
+paliers: 7 7
+variante: cy=300 a=100 b=200
+variante: cy=360 a=240 b=120
+variante: cy=300 a=200 b=100
+grille:
+....##############....
+....##############....
+....##############....
+......................
+......................
+......................
+......................
+######################
+######################
+
+sauteur un 6,6 2 {cy} 0
+sauteur deux 11,6 2 {cy} {a}
+sauteur trois 16,6 2 {cy} {b}

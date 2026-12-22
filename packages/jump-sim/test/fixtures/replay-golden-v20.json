@@ -1,0 +1,296 @@
+{
+  "jumpSimVersion": 20,
+  "jumpGeneratorVersion": 31,
+  "level": "39f93241",
+  "ascii": "###################################################################################################################################################################################################################################################################################################################\n###################################################################################################################################################################################################################################################################################################################\n#############################################################################################################################################################################################################################################################################################.....................#\n#############################################################################################################################################################################################################################################################################################.....................#\n#############################################################################################################################################################################################################################################################################################.....................#\n#############################################################################################################################################################################################################################################################################################.##################..#\n#############################################################################################################################################################################################################################################################################################..#################..#\n#############################################################################################################################################################################################################################################################################################..#################..#\n###################################################################################################################################################################################################################.....................................#...................................##.#..###..............\n###################################################################################################################################################################################################################.....................................#...................................#..#..###..............\n###################################################################################################################################################################################################################.....................................#...................................#..#..###..............\n###################################################################################################################################################################################################################.##################################..#.################################..#.##..###..............\n###################################################################################################################################################################################################################..#################################..#..###############################..#..#..###..............\n###################################################################################################################################################################################################################..#################################..#..###############################..#..#..###..............\n####################################################################################################################################################################################################################.#################################..##.###############################..##.#..###..###........F\n###########################################################################################################################################################################################.....................###..#................................#.#..###############################..#..#..###..###...######\n####################################################################################################################################################################.....................##.....................###..#................................#.#..###############################..#..#..###..###...######\n####################################################################################################################################################################.....................##.....................###.##................................#.#.################################..#.##..###..###...######\n####################################################################################################################################################################.....................##.....................###..#................................#.#..#..............................#.#..#..###..###...######\n####################################################################################################################################################################..............................................#..#..................................#..#................................#..#..###..###...######\n####################################################################################################################################################################...............................................#.#...................................#.#.................................#.#..###..###...######\n####################################################################################################################################################################.................................................#.....................................#...................................#...##..###...######\n##################################################################################################################################################################...................................................#.....................................#...................................#...##..###...######\n##################################################################################################################################################################................................................####..................................####................................####.......###...######\n####################################################################################################################..######################################.............................C......................C.....................................C...................................C............###...######\n####################################################################################################################..######################################..........................BBB#######..........###################....................#################........#..#############################...######\n####################################################################################################################..######################################.....................AAA.....#######..........###################....................#################........#..#############################...######\n####################################################################################################################..######################################......C.........BBB..........#######..........###################....................#################........#..#############################...######\n####################################################################################################################..######################################..########AAA................#######..........###################....................#################........#..#############################...######\n####################################################################################################################..######################################..########^^^^^^^^^^^^^^^^^^^#######..........###################....................#################........#..#############################...######\n####################################################################################################################..######################################..##################################..........###################....................#################........#..#############################...######\n####################################################################################################################..######################################..##################################..........###################....................#################........#..#############################...######\n####################################################################################################################..######################################..##################################..........###################....................#################........#..#############################...######\n####################################################################################################################..######################################..##################################..........###################....................#################........#..#############################...######\n####################################################################################################################..######################################..##################################..........###################....................#################........#..#############################...######\n####################################################################################################################..######################################..##################################..........###################....................#################........#..#############################...######\n###################################...############################..################################################..######################################..##################################..........###################....................#################........#..#############################...######\n###################################...############################..################################################..######################################..##################################..........###################....................#################........#..#############################...######\n###################################...############################..############################..................##..######################################..##################################..........###################....................#################........#..#############################...######\n###################################...############################..############################..................##..######################################..##################################..........###################....................#################........#..#############################...######\n###################################...############################..##........................##..................##..######################################..##################################..........###################....................#################........#..#############################...######\n......................................############################....................................................######################################..##################################..........###################....................#################........#..#############################...######\n......................................................................................................................######################################..##################################..........###################....................#################........#..#############################...######\n..............................................................................................................................................................##################################..........###################....................#################........#..#############################...######\n............................................o.........o.........o.............................................................................................##################################..........###################....................#################........#..#############################...######\n..............................................................................................................................................................##################################..........###################....................#################........#..#############################...######\n.................................C.....o.........o.........o........C.........................C...................C.......o.....o.....o.......................##################################..........###################....................#################........#..#############################...######\n..............................############################################..##########################......####################################################################################..........###################....................#################........#..#############################...######\n.........................===..############################################..##########################......####################################################################################..........###################....................#################........#..#############################...######\n.S...............====.........############################################..##########################^^^^^^####################################################################################..........###################....................#################........#..#############################...######\n########=====.................############################################..####################################################################################################################..........###################....................#################........#..#############################...######\n########......................############################################..####################################################################################################################..........###################....................#################........#..#############################...######\n########......................############################################..####################################################################################################################..........###################....................#################........#..#############################...######\n\nversion 20\nsection chaine-escalier 3-32\nsection quinconce 35-67\nsection rocher-decouverte 70-93 phase 201\nrocher rocher-decouverte/un g 89,46 480 100\nsection laser-balayage 96-113 phase 37\nbarre laser-balayage/balai h 4 360 103,41 103,44\nsection tunnel-rase 116-161 phase 358\nscie tunnel-rase/roule o 540 aller-retour 153,46 140,46\nsection neon-respiration 164-184\nsection manege 187-207 phase 353\nplateforme manege/manege 3 cercle 360 197,23 2\nsection manege-double 216-245 phase 35\nplateforme manege-double/roue 3 cercle 360 225,23 2\nplateforme manege-double/roue2 3 cercle 360 235,23 2 anti\nsection rocher-nacelle 254-281 phase 463\nplateforme rocher-nacelle/navette 3 h 480 258,25 262,25\nrocher rocher-nacelle/un g 276,24 240 60\nsection laser-cheminee 290-303 phase 21\nlaser laser-cheminee/bas h 293,20 2 330 90 30\nlaser laser-cheminee/haut h 293,17 2 330 90 120\n",
+  "replays": [
+    {
+      "name": "preuve de l'auteur",
+      "code": "ARQTam91ci0yMDI3LTA0LTA5LWczMQDiDMYLMsYDwgW2AZIMpgKSD6YB0gpm4hGGAoIMhgGCHmbyF5YBwgaGB3KGB0KGAZIG9gYylgcy9gNCJkRAhAFAhgNAxAJChAJAhgFCxAFBhgqiAvYIYrYBggZmghSmAaIGdrIedtII1gHyCnbSIOYBwgbWB4IZRMUBMrYCMpYBQpQCQlSGAaIEZqIK",
+      "hash": "375d6a80",
+      "finished": true,
+      "ticks": 3523,
+      "time": 3523,
+      "deaths": 0
+    },
+    {
+      "name": "essai fictif 0 (abandon)",
+      "code": "ARQTam91ci0yMDI3LTA0LTA5LWczMQDiDMYLMsYDwgW2AZIMpgKSD6YB0gpm4hGGAoIMhgHCC8UCghBmkgrwbsIKxwPyAWSwdsIKxwPyAWSwdsIKxwPyAWSwdqIBswTyBMcDsgdk8HCiAbME8gTHA7IHZPBwogGzBPIExwOyB2TwcKIBswTiBOYCd5IG",
+      "hash": "6234e861",
+      "finished": false,
+      "ticks": 8734,
+      "time": 8734,
+      "deaths": 8
+    },
+    {
+      "name": "essai fictif 1 (abandon)",
+      "code": "ARQTam91ci0yMDI3LTA0LTA5LWczMQDiDMYLMsYDwgW2AZIMpgKSD6YB0gX0AyLwhQGiBLYBkgymApIPpgHSBfQDIvCFAaIEtgGSDKYCkg-mAdIF9AMi8IUBogSGAcIMpgKSD6YB0gX0AyLwhQGiAxDUASbCDKYCkg-mAdIF9AMi8IUBogMQ1AEmwgymApIB0QKSBZCXAaIDENQBJoIHgAHCBKYCggGAnwGiAxDUASaCB4ABwgSmAoIB",
+      "hash": "20affcb9",
+      "finished": false,
+      "ticks": 10483,
+      "time": 10483,
+      "deaths": 8
+    },
+    {
+      "name": "essai fictif 2 (abandon)",
+      "code": "ARQTam91ci0yMDI3LTA0LTA5LWczMQDiDMYLMsYDwgW2AZIMpgLCCPYBwgFksJMBogS2AZIMpgLCCPYBsgFkwJMBogS2AZIMpgLyA8UCkgL2AcICZLCSAaIEtgGSDKYC8gPFApIC9gHCAmSwkgGiBLYBkgymAvIDRVC1AZIC9gGSAmTgkgGiBLYBkgymAvIDRVC1AZIC9gGyAWNk4JIBogS2AZIMpgLyA0VQtQGSAvYBsgFjZOCSAaIEtgGSDKYC8gNFULUBkgL2AbIBYw",
+      "hash": "b8aed2ed",
+      "finished": false,
+      "ticks": 10575,
+      "time": 10575,
+      "deaths": 8
+    },
+    {
+      "name": "essai fictif 3 (abandon)",
+      "code": "ARQTam91ci0yMDI3LTA0LTA5LWczMQDiDMYLMsYDwgW2AZIMpgKSD6YB0gjwBIIIZLB5ogS2AZIMpgKSD6YB0gjwBNIPdtCsAcIGdmc2ggyGAYIeZtIBZNAcog1m8heWAcIGhgdyhgdChgGSBvYGMpYHMvYDQiZEQIQBQIYDQMQCQoQCQIYBQsQBQYYKogL2CGK2AYIGZoIUpgGiBnayHnbSCNYB8gp20iDmAcIG1geCGUTFATK2AjKWAUKUAkJUhgGiBFbwNrIX5gHCBtYHghlExQEytgIylgFClAJCVIYBogRmwgU",
+      "hash": "0df71968",
+      "finished": false,
+      "ticks": 7805,
+      "time": 7805,
+      "deaths": 4
+    },
+    {
+      "name": "essai fictif 4 (abandon)",
+      "code": "ARQTam91ci0yMDI3LTA0LTA5LWczMQDiDMYLMsYDwgW2AZIMpgKSD6YB0gpm4hGGAoIMhgGCHmbyF5YBwgaGB3KGB0KGAZIG9gYylgcy9gNCJkRAhAFAhgNAxAJChAJAhgFCxAFBhgqiAvYIYrYBggZmghSmAaIGdrIedtII1gHyCnbSIOYBwgKQA3LWB4IZRMUBMrYCMpYBQpQCQlSGAaIEZqIIEPIQRMUBMrYCMiaAE_IQRMUBMkbyA5QCQlSGAaIEZqIKkCI",
+      "hash": "80789230",
+      "finished": false,
+      "ticks": 4456,
+      "time": 4456,
+      "deaths": 2
+    },
+    {
+      "name": "essai fictif 5 (arrivée)",
+      "code": "ARQTam91ci0yMDI3LTA0LTA5LWczMQDiDMYLMsYDwgW2AZIMpgKSD6YB0gpm4hGGAoIMhgGCHmbyF5YBwgaGB3KGB0KGAZIG9gYylgcy9gNCJkRAhAFAhgNAxAJChAJAhgFCxAFBhgqiAvYIYrYBggZmghSmAaIGdrIedtII1gHyCnbSIOYBcvYEYtYHghlExQEytgIylgFClAJCVIYBogRmogo",
+      "hash": "94647207",
+      "finished": true,
+      "ticks": 3523,
+      "time": 3523,
+      "deaths": 0
+    },
+    {
+      "name": "essai fictif 6 (mort)",
+      "code": "ARQTam91ci0yMDI3LTA0LTA5LWczMQDiDLYEsQHmBTLGA8IFtgGSDKYCkg-mAdIKZpIG",
+      "hash": "b34607d3",
+      "finished": false,
+      "ticks": 666,
+      "time": 666,
+      "deaths": 1
+    },
+    {
+      "name": "essai fictif 7 (arrivée)",
+      "code": "ARQTam91ci0yMDI3LTA0LTA5LWczMQDiDMYLMsYDwgW2AZIMpgKSD6YB0gpm4hGGAoIMhgGCHmbyF5YBwgaGB3KGB0KGAZIG9gYylgcy9gNCJkRAhAFAhgNAxAJChAJAhgFCxAFBhgqiAvYIYrYBggZmghSmAaIGdrIedtII1gHyCnbSIOYBwgbWB4IZRMUBMrYCMpYBQpQCQlSGAaIEZqIGlALyAcAD",
+      "hash": "4aa73742",
+      "finished": true,
+      "ticks": 3551,
+      "time": 3551,
+      "deaths": 0
+    },
+    {
+      "name": "essai fictif 8 (abandon)",
+      "code": "ARQTam91ci0yMDI3LTA0LTA5LWczMQDiDMYLMsYDwgW2AZIMpgKSD6YBsgnVBLIIoHmiBLYBkgymApIPpgGyCdUEkg_WAfCrAcIGhgKCDIYBggfmAqIUZtIBZNAcog1m8heWAcIGhgdyhgdChgGSBvYGMpYHMvYDQiZEQIQBQIYDQMQCQoQCQIYBQsQBQYYKogL2CGK2AYIGZoIUpgGiBnayHnbSCNYB8gp20iDmAcIG1geCGUTFATK2AjKWAUKUAkJUhgGiBFbwNrIX5gHCBtYHghlExQEytgIylgFClAJCVIYBogRmwgU",
+      "hash": "4797087b",
+      "finished": false,
+      "ticks": 7805,
+      "time": 7805,
+      "deaths": 4
+    },
+    {
+      "name": "essai fictif 9 (abandon)",
+      "code": "ARQTam91ci0yMDI3LTA0LTA5LWczMQDiDMYLMsYDwgW2AZIMpgKSD6YB0gpm4hGGAoIMhgGCHmbyF5YBwgaGB3KGB0KGAZIG9gYylgcy9gNCJkRAhAFAhgNAxAJChAJAhgFCxAFBhgqiAvYIYrYBggZmghSmAaIGdrIedtII1gGyBcACggN20iDmAcIG1geCGUTFATK2AjKWAUKUAkJUhgGiBGayAbAmshfmAcIG1gHAA8YCghlExQEytgIylgFClAJCVIYBogRmwgU",
+      "hash": "ae00fbd5",
+      "finished": false,
+      "ticks": 4445,
+      "time": 4445,
+      "deaths": 1
+    },
+    {
+      "name": "essai fictif 10 (abandon)",
+      "code": "ARQTam91ci0yMDI3LTA0LTA5LWczMQDiDMYLMsYDwgW2AZIMpgLiCIUCsgFkkJMBogS2AaIEkQLiBaYC4giFAqICZKCSAbIDFmK2AaIEcWTAqAGyAxZitgGiBHFkwKgBsgMWYrYBogRxZMCoAbIDFmK2AaIEcWTAqAGyAxZitgGiBHFkwKgBsgMWYrYBogRx",
+      "hash": "dda54a60",
+      "finished": false,
+      "ticks": 10401,
+      "time": 10401,
+      "deaths": 8
+    },
+    {
+      "name": "essai fictif 11 (arrivée)",
+      "code": "ARQTam91ci0yMDI3LTA0LTA5LWczMQDiDMYLMsYDwgW2AZIMpgKSD6YB0gpm0gFjsg-GAoIMhgGCHmbyF5YBwgaGB3KGB0KGAZIG9gYylgcy9gNCJkRAhAFAhgNAxAJChAJAhgFCxAFBhgqiAvYIYrYBggZmghSmAaIGdrIedtII1gHyCnbSIOYBwgbWB4IZRMUBMrYCMpYBQpQCQlSGAaIEZqIK",
+      "hash": "7510db31",
+      "finished": true,
+      "ticks": 3523,
+      "time": 3523,
+      "deaths": 0
+    },
+    {
+      "name": "essai fictif 12 (abandon)",
+      "code": "ARQTam91ci0yMDI3LTA0LTA5LWczMQDiDMYLMsYDwgW2AZIMpgKSD6YB0gpm4hGGAoIMhgGCHmbyF5YBwgaGB3KGB0KGAZIG9gYy9gP3BNYCQiZEQIQBQIYDQMQCQoQCQIYBQsQBQYYKogL2CGK2AYIGZsIS",
+      "hash": "07753681",
+      "finished": false,
+      "ticks": 2220,
+      "time": 2220,
+      "deaths": 0
+    },
+    {
+      "name": "essai fictif 13 (abandon)",
+      "code": "ARQTam91ci0yMDI3LTA0LTA5LWczMQDiDMYLMsYDwgW2AZIMpgKSD6YB0gpm4hGGAsIIhQLCAYYBsgaQmAHCBoYCwgiFAsIBhgGCHmaCA4BJog1m8heWAcIGhgdyhgdChgGSBvYGMpYHMvYDQiZEQIQBQIYDQMQCQoQCQIYBQsQBQYYKogL2CGK2AYIGZoIUpgGiBnayHnbSCNYB8gp20iDmAcIG1geCGUTFATK2AjKWAUKUAkJUhgGiBFbwCbIX5gHCBtYHghlExQEytgIylgFClAJCVIYBogRmwgU",
+      "hash": "31826d09",
+      "finished": false,
+      "ticks": 6365,
+      "time": 6365,
+      "deaths": 3
+    },
+    {
+      "name": "essai fictif 14 (mort)",
+      "code": "ARQTam91ci0yMDI3LTA0LTA5LWczMQCyCLEExgsyxgPCBbYBogk",
+      "hash": "660f48e4",
+      "finished": false,
+      "ticks": 354,
+      "time": 354,
+      "deaths": 1
+    },
+    {
+      "name": "essai fictif 15 (abandon)",
+      "code": "ARQTam91ci0yMDI3LTA0LTA5LWczMQDiDMYLMsYDwgW2AZIMpgKSD6YB0gpm4hGGAoIMhgGCHmbyF5YBwgaGB3KGB0KGAZIG9gYylgcy9gNCJkRAhAFAhgNAxAJChAJAhgFCxAFBhgqiAvYIYrYBggZmghSmAaIGdrIedtII1gHyCnaSINECkgbWB4IZRMUBMrYCMpYBQpQCQlSGAaIEZvIH",
+      "hash": "308e24fd",
+      "finished": false,
+      "ticks": 3504,
+      "time": 3504,
+      "deaths": 0
+    },
+    {
+      "name": "essai fictif 16 (abandon)",
+      "code": "ARQTam91ci0yMDI3LTA0LTA5LWczMQDiDMYLMsYDwgW2AZIMpgKSD6YB0gpmkg6zAyKGAoIMhgHyFNCJAfICswMihgKCDIYBgh5mogpkgEGiDWbyF5YBwgaGB3KGB0KGAZIG9gYylgcy9gNCJkRAhAFAhgNAxAJChAJAhgFCxAFBhgqiAvYIYrYBggZmghSmAaIGdrIedtII1gHyCnbSIOYBwgbWB4IZRMUBMrYCMpYBQpQCQlSGAaIEVvAJshfmAcIG1geCGUTFATK2AjKWAUKUAkJUhgGiBGbCBQ",
+      "hash": "3755efe2",
+      "finished": false,
+      "ticks": 6365,
+      "time": 6365,
+      "deaths": 3
+    },
+    {
+      "name": "essai fictif 17 (arrivée)",
+      "code": "ARQTam91ci0yMDI3LTA0LTA5LWczMQDiDMYLMsYDwgW2AZIMpgKSD6YB0gpm4hGGAoIMhgGCHmbyF5YBwgaGB3KGB0KGAZIG9gYylgcy9gNCJkRAhAFAhgNAxAJChAJAhgFCxAFBhgqiAvYIYrYBggZmghSmAaIGdrIedtII1gHyCnbSIOYBwgbWB4IZRMUBMrYCMpYBQpQCQlSGAaIEZqIK",
+      "hash": "375d6a80",
+      "finished": true,
+      "ticks": 3523,
+      "time": 3523,
+      "deaths": 0
+    },
+    {
+      "name": "essai fictif 18 (arrivée)",
+      "code": "ARQTam91ci0yMDI3LTA0LTA5LWczMQDiDMYLMsYDwgW2AZIMpgKSD6YB0gpm4hGGAoIMhgGCHmbyF5YBwgaGB3KGB0KGAZIG9gYylgcy9gNCJkRAhAFAhgNAxAJChAJAhgFCxAFBhgqiAvYIYrYBggZmghSmAaIGdrIedtII1gHyCnbSIOYBwgbWB4IZRMUBMrYCMpYBQpQCQlSGAaIEZqIK",
+      "hash": "375d6a80",
+      "finished": true,
+      "ticks": 3523,
+      "time": 3523,
+      "deaths": 0
+    },
+    {
+      "name": "essai fictif 19 (abandon)",
+      "code": "ARQTam91ci0yMDI3LTA0LTA5LWczMQDiDMYLMsYDwgW2AZIMpgKSD6YBogOTA6IEZpIHkH2iBLYBkgymAuIGsAGCB6YBogOTA6IEZuIRhgKCDIYBkhCwjgFC4wSiAYYCggyGAcIKgJQBQuMEogGGAoIMhgHSA-ECggOQlQFC4wSiAYYCggyGAdID4QKCA5CVAULjBKIBhgKiBsQBogSGAdID4QLiArCVAULjBKIBhgKiBsQBogSGAdIDsQLAAlKwlQFC4wSiAYYCogbEAaIEhgHSA7ECwAJS",
+      "hash": "da6b50c0",
+      "finished": false,
+      "ticks": 11032,
+      "time": 11032,
+      "deaths": 8
+    },
+    {
+      "name": "essai fictif 20 (abandon)",
+      "code": "ARQTam91ci0yMDI3LTA0LTA5LWczMQDiDMYLMsYDwgW2AZIMpgKSD6YB0gpm4hGGAoIMhgGCHmbyF5YBcrEEogGGB3K2AdBrwgqWAXKxBKIBhgdypgHga8IKlgFysQSiAYYHcqYB4GvCCpYBcrEEogGGB3KmAeBrwgqWAXKxBKIBhgdypgHga8IKlgFysQSiAYYHcqYB4GvCCpYBcoECgAGxAaIBhgdypgHga8IKlgFygQKAAbEBogGGB3KmAQ",
+      "hash": "80f37179",
+      "finished": false,
+      "ticks": 9010,
+      "time": 9010,
+      "deaths": 8
+    },
+    {
+      "name": "essai fictif 21 (arrivée)",
+      "code": "ARQTam91ci0yMDI3LTA0LTA5LWczMQDiDLYFUcYFMsYDwgW2AZIMpgKSD6YB0gpm4hGGAoIMhgGCHmbyF5YBwgaGB3KGB0KGAZIG9gYylgcy9gNCJkRAhAFAhgNAxAJChAJAhgFCxAFBhgqiAvYIYrYBggZmghSmAaIGdrIedtII1gHyCnbSIOYBwgbWB4IZRMUBMrYCMpYBQpQCQlSGAaIEZqIK",
+      "hash": "3eeb35cb",
+      "finished": true,
+      "ticks": 3523,
+      "time": 3523,
+      "deaths": 0
+    },
+    {
+      "name": "essai fictif 22 (abandon)",
+      "code": "ARQTam91ci0yMDI3LTA0LTA5LWczMQDiDMYLMsYDwgW2AZIMpgKSD6YB0gpm4hGGAoIMhgHSCEXyFGbyF5YBwgaGB3KGB0KGAZIG9gYylgcy9gNCJkRAhAFAhgNAxAJChAJAhgFCxAFBhgqiAvYIYrYBggPAkgFkQoQB4wQhhgqiAvYIYrYB8gJk8JEBZEJ0kgNTlwEhhgqiApYBsJ8BZEJ00gGDAULjASGGCqIC5gHgngFkQnTSAYMBQuMBIZYG0ATCAfYIYrYB8gJk8JEBZEJ00gGDAULjASGWBtAEwgH2CGK2AfICZPCRAWRCdNIBgwFC4wEhlgZgxwMwwgH2CGK2AfICZPCRAWRCdNIBgwFCowP2BGDHAzDCAfYIYrYBggM",
+      "hash": "999a6e88",
+      "finished": false,
+      "ticks": 12122,
+      "time": 12122,
+      "deaths": 8
+    },
+    {
+      "name": "essai fictif 23 (arrivée)",
+      "code": "ARQTam91ci0yMDI3LTA0LTA5LWczMQDiDMYLMsYDwgW2AZIMpgKSD6YB0gpm4hGGAoIMhgGCHmbyF5YBwgaGB3KGB0KGAZIG9gYylgcy9gNCJkRAhAFAhgNAxAJChAJAhgFCxAFBhgqiAvYIYrYBggZmghSmAaIGdrIedtII1gHyCnbSIOYBwgbWB4IZRMUBMrYCMpYBQpQCQlSGAaIEZqIK",
+      "hash": "375d6a80",
+      "finished": true,
+      "ticks": 3523,
+      "time": 3523,
+      "deaths": 0
+    },
+    {
+      "name": "vie 0 (reprise : point 2, mort)",
+      "code": "ARQTam91ci0yMDI3LTA0LTA5LWczMQICtgkA8G7CCpcD",
+      "hash": "676ec46e",
+      "finished": false,
+      "ticks": 996,
+      "time": 2202,
+      "deaths": 1
+    },
+    {
+      "name": "vie 1 (reprise : point 2 en B, mort)",
+      "code": "ARQTam91ci0yMDI3LTA0LTA5LWczMRICrBEAZLB2wgqXAw",
+      "hash": "90f9b9b3",
+      "finished": false,
+      "ticks": 1062,
+      "time": 3282,
+      "deaths": 1
+    },
+    {
+      "name": "vie 2 (reprise : point 2 en B, mort)",
+      "code": "ARQTam91ci0yMDI3LTA0LTA5LWczMRIC5BkAZLB2wgqXAw",
+      "hash": "22ccce93",
+      "finished": false,
+      "ticks": 1062,
+      "time": 4362,
+      "deaths": 1
+    },
+    {
+      "name": "vie 3 (reprise : point 2 en B, mort)",
+      "code": "ARQTam91ci0yMDI3LTA0LTA5LWczMRICnCIAZLB2ogGzBPIExwOSBQ",
+      "hash": "18562ff6",
+      "finished": false,
+      "ticks": 1106,
+      "time": 5486,
+      "deaths": 1
+    },
+    {
+      "name": "vie 4 (reprise : point 0, mort)",
+      "code": "ARQTam91ci0yMDI3LTA0LTA5LWczMQIA3AQA8IUBogS2AZIMpgKSD6YB0gX0AQ",
+      "hash": "58fe20a1",
+      "finished": false,
+      "ticks": 1422,
+      "time": 2026,
+      "deaths": 1
+    },
+    {
+      "name": "vie 5 (reprise : point 0, mort)",
+      "code": "ARQTam91ci0yMDI3LTA0LTA5LWczMQIA_A8A8IUBogS2AZIMpgKSD6YB0gX0AQ",
+      "hash": "7102f1e1",
+      "finished": false,
+      "ticks": 1422,
+      "time": 3466,
+      "deaths": 1
+    },
+    {
+      "name": "reprise volontaire au point 0 (preuve de l'auteur)",
+      "code": "ARQTam91ci0yMDI3LTA0LTA5LWczMQDiDMYLMsYDwgW2AZIMlgIekg-mAdIKZuIRhgKCDIYBgh5m8heWAcIGhgdyhgdChgGSBvYGMpYHMvYDQiZEQIQBQIYDQMQCQoQCQIYBQsQBQYYKogL2CGK2AYIGZoIUpgGiBnayHnbSCNYB8gp20iDmAcIG1geCGUTFATK2AjKWAUKUAkJUhgGiBGaiCg",
+      "hash": "3d393a79",
+      "finished": false,
+      "ticks": 3523,
+      "time": 3523,
+      "deaths": 28
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+id: epineux-ilots
+intention: Deux îlots au-dessus du vide : l'un porte un patrouilleur, qu'on écrase pour rebondir, l'autre un épineux, qu'il ne faut surtout pas toucher.
+etiquettes: epineux ennemi precision
+famille: epineux-ilots
+format: 3
+paliers: 7 7
+variante: s=0 t=0
+variante: s=200 t=120
+variante: s=250 t=80
+grille:
+...........................
+...........................
+...........................
+...........................
+...........................
+...........................
+...........................
+#####....####....####...###
+#####....####....####...###
+#####....####....####...###
+
+patrouilleur proie 10,6 {s}
+epineux piege 18,6 {t}

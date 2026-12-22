@@ -1,6 +1,6 @@
 import { circleHitsBox } from "./attempt";
 import { PALIER_LENGTH, UNITS_PER_TILE } from "./constants";
-import { cannonLane, laserBarBox, laserBox, platformPos, pressBox, sawCenter, type Level } from "./level";
+import { cannonLane, enemyBounds, laserBarBox, laserBox, platformPos, pressBox, sawCenter, type Level } from "./level";
 
 // Les règles du générateur pour les canons et les patrouilleurs (lot JC1) — ce qu'un morceau ou un niveau du jour doit tenir pour que le rythme reste lisible.
 // Fonctions pures (le générateur les applique à chaque niveau v15, les tests au catalogue) :
@@ -20,7 +20,7 @@ type Box = { x: number; y: number; w: number; h: number };
 const overlaps = (a: Box, b: Box) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
 
 interface Course {
-  kind: "canon" | "patrouilleur" | "statue";
+  kind: "canon" | "patrouilleur" | "statue" | "rocher";
   id: string;
   section: number;
   box: Box;
@@ -41,9 +41,15 @@ function courses(level: Level): Course[] {
     const box = s.lane;
     out.push({ kind: "statue", id: s.id, section: s.section, box, c0: Math.floor(box.x / T), c1: Math.floor((box.x + box.w - 1) / T), r0: Math.floor(box.y / T), r1: Math.floor((box.y + box.h - 1) / T) });
   }
+  // Lot JM3 : un volant et un sauteur balaient plus d'une rangée (`enemyBounds`) ; un rocher, toute sa course.
+  for (const b of level.boulders) {
+    const box = b.lane;
+    out.push({ kind: "rocher", id: b.id, section: b.section, box, c0: Math.floor(box.x / T), c1: Math.floor((box.x + box.w - 1) / T), r0: Math.floor(box.y / T), r1: Math.floor((box.y + box.h - 1) / T) });
+  }
   for (const e of level.patrollers) {
-    const box = { x: e.c0 * T, y: e.row * T, w: (e.c1 - e.c0 + 1) * T, h: T };
-    out.push({ kind: "patrouilleur", id: e.id, section: e.section, box, c0: e.c0, c1: e.c1, r0: e.row, r1: e.row });
+    const at = enemyBounds(e);
+    const box = { x: at.c0 * T, y: at.r0 * T, w: (at.c1 - at.c0 + 1) * T, h: (at.r1 - at.r0 + 1) * T };
+    out.push({ kind: "patrouilleur", id: e.id, section: e.section, box, ...at });
   }
   return out;
 }
@@ -51,7 +57,7 @@ function courses(level: Level): Course[] {
 /** Ce qui ne va pas dans les canons et les patrouilleurs d'un niveau (vide : conformes). */
 export function cannonProblems(level: Level): string[] {
   const out: string[] = [];
-  if (level.cannons.length === 0 && level.patrollers.length === 0 && level.statues.length === 0) return out;
+  if (level.cannons.length === 0 && level.patrollers.length === 0 && level.statues.length === 0 && level.boulders.length === 0) return out;
   const all = courses(level);
   for (const c of all) {
     const where = `${c.kind} ${c.id}`;
@@ -72,6 +78,7 @@ export function cannonProblems(level: Level): string[] {
     for (const q of level.presses) {
       if (overlaps(c.box, { x: q.col * T, y: q.row * T, w: q.width * T, h: (q.travel + 2) * T })) out.push(`${where} : la course de la presse ${q.id} recoupe la sienne`);
     }
+    // Lot JM3 : un rocher ne roule jamais sur une plateforme mobile : la règle refuse qu'une plateforme passe dans sa course (comme dans celle d'un canon).
     for (const q of level.platforms) {
       for (let t = 0; t < q.cycle; t++) {
         const at = platformPos(q, t);

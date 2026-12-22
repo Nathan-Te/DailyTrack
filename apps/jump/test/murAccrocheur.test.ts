@@ -21,6 +21,7 @@ import {
   variantExigence,
   type AttemptState,
   type Level,
+  isHazardPiece,
 } from "@cdj/jump-sim";
 import { Group } from "three";
 import { describe, expect, it } from "vitest";
@@ -341,7 +342,8 @@ describe("caméra : le plafond ne perd pas le joueur", () => {
 });
 
 describe("`?bac=gravite`", () => {
-  const nouveaux = MODULES.filter((m) => (m.tags as string[]).some((t) => t === "gravite" || t === "accroche"));
+  const nouveaux = MODULES.filter((m) => (m.tags as string[]).some((t) => t === "gravite" || t === "accroche") && !isHazardPiece(m.tags));
+  // Lot JM3 : `sauteur-plafond` (un sauteur au plafond) est dans `?bac=ennemis`.
 
   it("les quinze morceaux étiquetés `gravite` ou `accroche`, et eux seuls", () => {
     expect(nouveaux).toHaveLength(15);
@@ -367,7 +369,7 @@ describe("`?bac=gravite`", () => {
   it("s'assemble en un niveau jouable avec des portiques et des murs accrocheurs, dans la version courante", () => {
     const bac = buildBac("gravite");
     expect(bac.pieces.map((p) => p.id)).toEqual(BAC_GRAVITE.map((b) => b.id));
-    expect(bac.level.simVersion).toBe(GRAVITY_VERSION);
+    expect(bac.level.simVersion).toBe(JUMP_SIM_VERSION);
     expect(bac.level.gates.some((g) => g.inverted)).toBe(true);
     expect(bac.level.gates.some((g) => !g.inverted)).toBe(true);
     expect(bac.level.tiles.includes(17)).toBe(true);

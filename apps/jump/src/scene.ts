@@ -62,6 +62,7 @@ import { createLaserArt, type LaserStats } from "./laserArt";
 import type { createCannonArt, CannonStats } from "./course-canons";
 import type { createDesertArt, DesertStats } from "./course-desert";
 import type { createGraviteArt, GraviteStats } from "./course-gravite";
+import type { createBeastArt, BeastStats } from "./course-ennemis";
 import { flipScale } from "./graviteLook";
 import { createBridgeArt, type BridgeStats } from "./bridgeArt";
 import { SLOW_DEBUG, SLOW_MARK, slowMarkQuads, type SlowDebugPath } from "./slowRoute";
@@ -93,6 +94,8 @@ export interface SceneOptions {
   desertArt?: typeof createDesertArt;
   /** Lot JM2 : le dessin du mur accrocheur et des portiques de gravité (`course-gravite.ts`), chargé à la demande par `main.ts` seulement pour un niveau qui a un `W` ou un portique. */
   graviteArt?: typeof createGraviteArt;
+  /** Lot JM3 : le dessin des volants, sauteurs, épineux, boulets qui roulent et sols en chaîne (`course-ennemis.ts`), chargé à la demande par `main.ts` seulement pour un niveau qui en a. */
+  beastArt?: typeof createBeastArt;
   /** `?debug&hitbox` : boîtes de collision et sections dessinées. */
   hitbox?: boolean;
   /** Éclats de la mort (absent avec `?fx=off`). */
@@ -207,6 +210,8 @@ export interface JumpScene {
   readonly desert: DesertStats | null;
   /** Lot JM2 : le mur accrocheur et les portiques à la dernière image (tuiles marquées, éclat de chaque colonne) ; null : le niveau n'en a pas. */
   readonly gravite: GraviteStats | null;
+  /** Lot JM3 : les nouveaux ennemis, boulets qui roulent et sols en chaîne à la dernière image ; null : le niveau n'en a pas. */
+  readonly beasts: BeastStats | null;
   /** Lot JM2 : le personnage vient de traverser un portique (la tuile, en colonne et rangée) : son voile éclate. Aucune secousse de caméra. */
   flashGate(col: number, row: number): void;
   /** Lot JM2 : le retournement du personnage tel que posé à la dernière image (0 à l'endroit, 1 la tête en bas) et l'échelle verticale qui en résulte (1 … −1). */
@@ -442,6 +447,8 @@ export function createScene(canvasParent: HTMLElement, level: Level, theme: Them
   const desertArt = options.desertArt ? options.desertArt(world, level, !!options.hitbox) : null;
   // ——— Lot JM2 : mur accrocheur (rubans sur les flancs `W`) et portiques de gravité (montants, arcs, flèches, voile qui éclate à la traversée) ; chargé à la demande, rien pour un niveau sans eux ———
   const graviteArt = options.graviteArt ? options.graviteArt(world, level) : null;
+  // ——— Lot JM3 : nouveaux ennemis et dangers (chargé à la demande) ; estompés dans le carnage ———
+  const beastArt = options.beastArt ? options.beastArt(world, level, theme.name, !!options.hitbox) : null;
   // ——— Lot 26 : ponts à interrupteur (contour pointillé éteint, face lumineuse allumée qui se vide en jauge avant de s'éteindre, plaque qui s'enfonce ; allumés et estompés dans le carnage) ———
   const bridgeArt = createBridgeArt(world, level);
 
@@ -729,12 +736,16 @@ export function createScene(canvasParent: HTMLElement, level: Level, theme: Them
     get gravite() {
       return graviteArt ? graviteArt.stats : null;
     },
+    get beasts() {
+      return beastArt ? beastArt.stats : null;
+    },
     flashGate(col, row) {
       graviteArt?.flash(col, row, lastClock);
     },
     flipped,
     stompEnemy(index) {
       cannonArt?.squash(index, lastClock);
+      beastArt?.squash(index, lastClock);
     },
     bounceMushroom(index, boost) {
       mushroomArt?.bounce(index, boost, lastClock);
@@ -850,6 +861,7 @@ export function createScene(canvasParent: HTMLElement, level: Level, theme: Them
       laserArt?.update(prev, state, alpha, fade);
       // Lot JC1 : canons, boulets et patrouilleurs (horloge de la simulation ; estompés dans le carnage).
       cannonArt?.update(prev, state, alpha, fade, clock, animate);
+      beastArt?.update(prev, state, alpha, fade, clock, animate);
       // Lot JC2 : sables mouvants, tourbillons, statues et dards (horloge de la simulation ; estompés dans le carnage).
       desertArt?.update(prev, state, alpha, fade, clock, animate);
       // Lot 26 : ponts à interrupteur (état de la simulation ; allumés et estompés dans le carnage).

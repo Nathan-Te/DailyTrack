@@ -12,6 +12,8 @@ import {
   DESERT_GENERATOR,
   GRAVITY_GENERATOR,
   GRAVITY_VERSION,
+  HAZARD_GENERATOR,
+  HAZARD_VERSION,
   MOBILE_GENERATOR,
   MOBILE_VERSION,
   DESERT_VERSION,
@@ -87,13 +89,14 @@ function trace(level: Level, plan: (s: AttemptState, t: number) => number, steps
 describe("lot 32 — versions", () => {
   it("la simulation passe à 14, le générateur à 26 ; la zone d'un point est le palier standard", () => {
     // Lot JC2 : la version 16 (le Désert) et g28 sont les courantes ; lot JC1 : la version 15 (canons et patrouilleurs) est g27 ; la version 14 reste g26 (`CHECKPOINT_ZONE_GENERATOR`), la zone d'un point y est la même.
-    expect(JUMP_SIM_VERSION).toBe(GRAVITY_VERSION); // lot JM2 : v19 et g30 ; lot JM1 : v18 et g29 (le Désert : v16 et g28)
+    expect(JUMP_SIM_VERSION).toBe(HAZARD_VERSION); // lot JM3 : v20 et g31 ; lot JM2 : v19 et g30 ; lot JM1 : v18 et g29 (le Désert : v16 et g28)
     expect(GRAVITY_VERSION).toBeGreaterThan(MOBILE_VERSION);
     expect(MOBILE_VERSION).toBeGreaterThan(DESERT_VERSION);
     expect(DESERT_VERSION).toBe(CANNON_VERSION + 1);
     expect(CANNON_VERSION).toBe(CHECKPOINT_ZONE_VERSION + 1);
     expect(CHECKPOINT_ZONE_VERSION).toBe(MIN_HOLD_VERSION + 1);
-    expect(JUMP_GENERATOR_VERSION).toBe(GRAVITY_GENERATOR);
+    expect(JUMP_GENERATOR_VERSION).toBe(HAZARD_GENERATOR);
+    expect(HAZARD_GENERATOR).toBe(GRAVITY_GENERATOR + 1);
     expect(GRAVITY_GENERATOR).toBe(MOBILE_GENERATOR + 1);
     expect(MOBILE_GENERATOR).toBe(DESERT_GENERATOR + 1);
     expect(DESERT_GENERATOR).toBe(CANNON_GENERATOR + 1);

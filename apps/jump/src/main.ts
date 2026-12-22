@@ -1189,14 +1189,15 @@ try {
   const slowRoutes = daily ? daily.slowRoutes : campagneNiveau ? campagneNiveau.niveau.slowRoutes : tutorielMod ? tutorielMod.TUTORIEL_DONNEES.voiesLentes : undefined; // lot JCG4 : le tutoriel a la sienne (le repère d'entrée)
   const slowDebug = options.pieces && daily && daily.replay ? slowDebugPaths({ level: daily.level, replay: daily.replay, slowRoutes: daily.slowRoutes, pieces: daily.pieces }) : undefined; // lot R9 : sans preuve (fichier publié), pas de trajets de débogage
   // Lot JC1 : le dessin des canons et des ennemis n'est chargé que pour un niveau qui en a (`course-` : à la demande, hors de la mesure du premier chargement).
-  const cannonArt = level.cannons.length > 0 || level.patrollers.length > 0 ? (await import("./course-canons")).createCannonArt : undefined;
+  const beastArt = level.patrollers.some((p) => p.kind) || level.boulders.length > 0 || level.chains.length > 0 ? (await import("./course-ennemis")).createBeastArt : undefined;
+  const cannonArt = level.cannons.length > 0 || level.patrollers.some((p) => !p.kind) ? (await import("./course-canons")).createCannonArt : undefined;
   // Lot JC2 : de même pour les sables mouvants, les tourbillons et les statues.
   const desertArt = level.sand || level.whirls.length > 0 || level.statues.length > 0 ? (await import("./course-desert")).createDesertArt : undefined;
   // Lot JM2 : de même pour le mur accrocheur (`W`) et les portiques de gravité (`U`, `D`) : le niveau du jour sans eux ne charge rien de plus.
   const graviteArt = level.gates.length > 0 || level.tiles.includes(TILE_GRIP) ? (await import("./course-gravite")).createGraviteArt : undefined;
   // Lot JCG9 : de même pour les étoiles de campagne (un niveau de campagne en version 17 en a trois).
   const starArt = level.stars.length > 0 ? (await import("./course-etoiles")).createStarArt : undefined;
-  scene = createScene(document.body, level, theme, { hitbox: options.hitbox, burst, pieces, levelId, detail: sceneDetail(levels), slowRoutes, slowDebug, cannonArt, desertArt, graviteArt, starArt });
+  scene = createScene(document.body, level, theme, { hitbox: options.hitbox, burst, pieces, levelId, detail: sceneDetail(levels), slowRoutes, slowDebug, cannonArt, desertArt, graviteArt, beastArt, starArt });
   scene.animate = levels.animate;
   scene.showStars = !watching; // lot JCG9 : une lecture (`?watch`) ne montre pas les étoiles
   scene.windParticles = levels.particles;

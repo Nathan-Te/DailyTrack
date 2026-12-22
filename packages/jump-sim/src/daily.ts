@@ -1,7 +1,8 @@
 import { Rng, daysFromCivil, formatDay, mixSeed } from "@cdj/core";
+import { BEAST_WORDS, beastPointWord } from "./bestiaire";
 import { ATTEMPT_DEAD, ATTEMPT_FINISHED, ATTEMPT_RUNNING, checkpointAttempt, circleHitsBox, initialAttempt, sawReach, stepAttempt, type AttemptState, type Box } from "./attempt";
-import { ALT_KEPT_VERSION, BRIDGE_VERSION, CANNON_VERSION, CHECKPOINT_ZONE_VERSION, DESERT_VERSION, GRAVITY_VERSION, MOBILE_VERSION, PALIER_HEADROOM_ROWS, JUMP_GENERATOR_VERSION, JUMP_SIM_VERSION, LASER_VERSION, JUMP_MIN_HOLD, MIN_HOLD_VERSION, MUSHROOM_VERSION, PLATFORM_VERSION, PRESS_VERSION, RESTART_VERSION, SECTION_CLOCK_VERSION, SINGLE_CLOCK_VERSION, STALACTITE_VERSION, TICK_RATE, UNITS_PER_TILE } from "./constants";
-import { ALT_KEPT_GENERATOR, CANNON_GENERATOR, CHECKPOINT_ZONE_GENERATOR, LAME_GENERATOR, MIN_HOLD_GENERATOR, THEME_BAG_GENERATOR, MEDAILLES_ASSOUPLIES_VERSION, MEDAL_PERCENT, MEDAL_PERCENT_G1, MUSHROOM_GENERATOR, MOBILE_GENERATOR, GRAVITY_GENERATOR, PLATFORM_GENERATOR, PREMIER_JOUR_JUMP, PRESS_GENERATOR, SECTION_CLOCK_GENERATOR, SINGLE_CLOCK_GENERATOR, SLOW_BRONZE_MARGIN, STALACTITE_GENERATOR, LASER_GENERATOR, BRIDGE_GENERATOR, RESTART_GENERATOR, dailyLevelId, jumpMedalFor, jumpMedalsFor, levelNumber, medalsWithSlow, generatorOfSim, type JumpMedal, type JumpMedals } from "./jours";
+import { ALT_KEPT_VERSION, BRIDGE_VERSION, CANNON_VERSION, CHECKPOINT_ZONE_VERSION, DESERT_VERSION, GRAVITY_VERSION, HAZARD_VERSION, MOBILE_VERSION, PALIER_HEADROOM_ROWS, JUMP_GENERATOR_VERSION, JUMP_SIM_VERSION, LASER_VERSION, JUMP_MIN_HOLD, MIN_HOLD_VERSION, MUSHROOM_VERSION, PLATFORM_VERSION, PRESS_VERSION, RESTART_VERSION, SECTION_CLOCK_VERSION, SINGLE_CLOCK_VERSION, STALACTITE_VERSION, TICK_RATE, UNITS_PER_TILE } from "./constants";
+import { ALT_KEPT_GENERATOR, CANNON_GENERATOR, CHECKPOINT_ZONE_GENERATOR, LAME_GENERATOR, MIN_HOLD_GENERATOR, THEME_BAG_GENERATOR, MEDAILLES_ASSOUPLIES_VERSION, MEDAL_PERCENT, MEDAL_PERCENT_G1, MUSHROOM_GENERATOR, MOBILE_GENERATOR, GRAVITY_GENERATOR, HAZARD_GENERATOR, PLATFORM_GENERATOR, PREMIER_JOUR_JUMP, PRESS_GENERATOR, SECTION_CLOCK_GENERATOR, SINGLE_CLOCK_GENERATOR, SLOW_BRONZE_MARGIN, STALACTITE_GENERATOR, LASER_GENERATOR, BRIDGE_GENERATOR, RESTART_GENERATOR, dailyLevelId, jumpMedalFor, jumpMedalsFor, levelNumber, medalsWithSlow, generatorOfSim, type JumpMedal, type JumpMedals } from "./jours";
 import { idiv } from "./idiv";
 import { PRESS_HEIGHT_TILES, TILE_EMPTY, TILE_SOLID, cannonLane, cycleMod, enemyBox, laserBarBox, laserBox, mushroomPad, parseLevel, platformPos, pressBox, sawCenter, sectionPeriod, withSingleClock, type Level } from "./level";
 import { FROZEN_BASE_IDS } from "./figes";
@@ -30,7 +31,7 @@ import { decodeReplay, encodeReplay, fromRuns, replayAttempt, toRuns, type JumpR
 import { SLOW_MAX_EXTRA, SLOW_MIN_EXIGENCE, SLOW_REACH_ROWS, SLOW_ZONE_WIDTH, carveSlowRoute, slowCostMin, slowGalleryRow, slowHeadroom, slowLedges, slowScript, type SlowRoute } from "./voies";
 
 // Lot 21 : le numéro et l'identifiant d'un niveau, ses médailles et les numéros de générateur de référence sont dans `jours.ts` ; réexportés ici.
-export { ALT_KEPT_GENERATOR, CANNON_GENERATOR, MOBILE_GENERATOR, GRAVITY_GENERATOR, CHECKPOINT_ZONE_GENERATOR, LAME_GENERATOR, MIN_HOLD_GENERATOR, THEME_BAG_GENERATOR, MEDAILLES_ASSOUPLIES_VERSION, MEDAL_PERCENT, MEDAL_PERCENT_G1, MUSHROOM_GENERATOR, PLATFORM_GENERATOR, PREMIER_JOUR_JUMP, PRESS_GENERATOR, SECTION_CLOCK_GENERATOR, SINGLE_CLOCK_GENERATOR, SLOW_BRONZE_MARGIN, STALACTITE_GENERATOR, LASER_GENERATOR, BRIDGE_GENERATOR, RESTART_GENERATOR, dailyLevelId, generatorOfSim, jumpMedalFor, jumpMedalsFor, levelNumber, medalsWithSlow, type JumpMedal, type JumpMedals };
+export { ALT_KEPT_GENERATOR, CANNON_GENERATOR, MOBILE_GENERATOR, GRAVITY_GENERATOR, HAZARD_GENERATOR, CHECKPOINT_ZONE_GENERATOR, LAME_GENERATOR, MIN_HOLD_GENERATOR, THEME_BAG_GENERATOR, MEDAILLES_ASSOUPLIES_VERSION, MEDAL_PERCENT, MEDAL_PERCENT_G1, MUSHROOM_GENERATOR, PLATFORM_GENERATOR, PREMIER_JOUR_JUMP, PRESS_GENERATOR, SECTION_CLOCK_GENERATOR, SINGLE_CLOCK_GENERATOR, SLOW_BRONZE_MARGIN, STALACTITE_GENERATOR, LASER_GENERATOR, BRIDGE_GENERATOR, RESTART_GENERATOR, dailyLevelId, generatorOfSim, jumpMedalFor, jumpMedalsFor, levelNumber, medalsWithSlow, type JumpMedal, type JumpMedals };
 
 // Le niveau du jour (lot 5) : `dailyLevel(jour)` assemble des morceaux du catalogue (lot 4) qui **portent leur solution**, puis **rejoue** la
 // suite de ces solutions sur le niveau assemblé. Si elle arrive au bout sans mourir, le niveau est valide et ce rejeu donne le temps de
@@ -199,6 +200,8 @@ const DAILY_SALT_G28 = 0x6a6f759b;
 const DAILY_SALT_G29 = 0x6a6f75a1;
 /** Lot JM2 : le sel des jours g30 (niveaux en version 19), choisi à la mesure (voir la fiche du lot) : tient le test de variété (365 dates, aucun secours, aucun morceau de base avant 4 jours) et celui des voies lentes. */
 const DAILY_SALT_G30 = 0x6a6f75a1;
+/** Lot JM3 (g31) : le sel des niveaux en version 20. */
+const DAILY_SALT_G31 = 0x6a6f75a3;
 
 /**
  * **Course à vide** (lot 6) : le temps passé au sol **sans appui de saut** quand le centre du personnage est au-dessus d'un palier de
@@ -511,7 +514,7 @@ const isHard = (c: Pick<Choice, "id" | "variant" | "exigence">, simVersion: numb
 
 /** Lot 27 : cette variante existe-t-elle pour cette version de la simulation ? (g21 : ni rafale ; avant : pas les variantes à vent continu ajoutées.) */
 const knownTo = (c: Pick<Choice, "id" | "variant">, simVersion: number): boolean =>
-  (simVersion >= DESERT_VERSION || !desertModuleIds().has(c.id)) && (simVersion >= MOBILE_VERSION || !mobileModuleIds().has(c.id)) && (simVersion >= GRAVITY_VERSION || !gravityModuleIds().has(c.id)) && (simVersion >= RESTART_VERSION ? !gustyVariants()[c.id]?.includes(c.variant) : !V11_ONLY_VARIANTS[c.id]?.includes(c.variant));
+  (simVersion >= DESERT_VERSION || !desertModuleIds().has(c.id)) && (simVersion >= MOBILE_VERSION || !mobileModuleIds().has(c.id)) && (simVersion >= GRAVITY_VERSION || !gravityModuleIds().has(c.id)) && (simVersion >= HAZARD_VERSION || !hazardModuleIds().has(c.id)) && (simVersion >= RESTART_VERSION ? !gustyVariants()[c.id]?.includes(c.variant) : !V11_ONLY_VARIANTS[c.id]?.includes(c.variant));
 
 /** Lot JC2 : les morceaux du Désert (`theme: desert`) : réservés aux niveaux en version 16 ; les catalogues des versions d'avant ne les connaissent pas (golden au bit près). */
 let desertIds: ReadonlySet<string> | null = null;
@@ -524,6 +527,12 @@ let gravityIds: ReadonlySet<string> | null = null;
 /** Lot JM2 : les morceaux à portiques de gravité (étiquette `gravite`) ou à murs accrocheurs (étiquette `accroche`) : réservés aux niveaux en version 19 ; les catalogues des versions d'avant ne les connaissent pas (golden au bit près). */
 export function gravityModuleIds(): ReadonlySet<string> {
   return (gravityIds ??= new Set(MODULES.filter((def) => def.tags.includes("gravite") || def.tags.includes("accroche")).map((def) => def.id)));
+}
+
+let hazardIds: ReadonlySet<string> | null = null;
+/** Lot JM3 : les morceaux à volant, sauteur, épineux, boulet qui roule ou sol en chaîne : réservés aux niveaux en version 20 ; les catalogues des versions d'avant ne les connaissent pas (golden au bit près). */
+export function hazardModuleIds(): ReadonlySet<string> {
+  return (hazardIds ??= new Set(MODULES.filter((def) => isHazardPiece(def.tags)).map((def) => def.id)));
 }
 
 let mobileIds: ReadonlySet<string> | null = null;
@@ -547,6 +556,7 @@ let catalogV14: Choice[][] | null = null;
 let catalogV16: Choice[][] | null = null;
 let catalogV18: Choice[][] | null = null;
 let catalogV19: Choice[][] | null = null;
+let catalogV20: Choice[][] | null = null;
 let catalogAllLegacy: Choice[][] | null = null;
 
 /**
@@ -621,6 +631,11 @@ function choices(simVersion = SECTION_CLOCK_VERSION): Choice[][] {
       // Lot 31 (g25) : en plus, jamais une scie mobile qui ne laisse pas 2 tuiles libres entre la lame et la paroi d'une cheminée (`bladeTooTight`).
       // Lot JC1 (g27) : en plus, les morceaux à canons et à patrouilleurs ; les catalogues des versions 13 et 14 (g24 à g26) ne les connaissent pas.
       const kept = (list: Choice[]) => usable(list).filter((c) => !refused.altB[c.id]?.includes(c.variant) && !bladeTooTight()[c.id]?.includes(c.variant));
+      if (simVersion >= HAZARD_VERSION) {
+        // Lot JM3 (g31) : en plus, les ennemis et dangers nouveaux (`isHazardPiece`) ; le catalogue de la version 19 ne les connaît pas (`knownTo`).
+        catalogV20 ??= everything().map(kept).filter((list) => list.length > 0);
+        return catalogV20;
+      }
       if (simVersion >= GRAVITY_VERSION) {
         // Lot JM2 (g30) : en plus, les morceaux à portiques de gravité et à murs accrocheurs ; le catalogue de la version 18 ne les connaît pas (`knownTo`).
         catalogV19 ??= everything().map(kept).filter((list) => list.length > 0);
@@ -967,6 +982,41 @@ export const gravityCapacity = (tags: readonly ModuleTag[]): "gravite" | "accroc
 /** Un morceau (ou une variante) porte-t-il un portique de gravité ou un mur accrocheur ? */
 export const isGravityPiece = (tags: readonly ModuleTag[]): boolean => gravityCapacity(tags) !== null;
 
+// ——— Les jours à ennemis et dangers nouveaux (lot JM3, niveaux en version 20) ———
+// Cinq familles (volant, sauteur, épineux, boulet qui roule, sol en chaîne) : un tirage de la date seule dit si le jour en contient ; un jour avec en pose d'un à trois, et la première apparition
+// d'une famille est un morceau simple d'elle seule (exigence au plus `GRAVITY_DISCOVERY_MAX_EXIGENCE`). Seul le morceau final (`bestiaire`, plusieurs familles) peut en introduire une de plus, si le
+// jour en connaît déjà deux des siennes. Pas un seul morceau de découverte imposé : la règle de variété l'écartait souvent (mesuré : des jours sans aucune nouveauté).
+
+/** Les familles du lot JM3, dans l'ordre des fiches. */
+export const HAZARD_FAMILIES = ["volant", "sauteur", "epineux", "rocher", "chaine"] as const;
+export type HazardFamily = (typeof HAZARD_FAMILIES)[number];
+/** Au plus ce nombre de morceaux à ennemi ou danger nouveau sur un jour. */
+export const HAZARD_MAX_PIECES = 3;
+/** À partir de ce tirage, un jour à dangers nouveaux se compose sans : la décision ne dépend que de l'indice du tirage. */
+export const HAZARD_RELAX_AT = 300;
+/** Part des jours à ennemis ou dangers nouveaux (‰) : mesurée au lot JM3 (fiche). */
+export const HAZARD_DAY_PERMILLE = 650;
+/** Tant que le jour n'a pas encore son morceau nouveau, leur poids dans le tirage : posé tôt, il n'est pas imposé à la fin avec les autres quotas. */
+export const HAZARD_WEIGHT = 4;
+/** Le sel du tirage de ces jours (`0x62657374` : « best »). */
+const HAZARD_SALT = 0x62657374;
+/** Ce jour a-t-il un ennemi ou un danger du lot JM3 ? Pur, tiré de la date seule. */
+export function hasHazardDay(day: number): boolean {
+  return new Rng(mixSeed(day, HAZARD_SALT)).int(1000) < HAZARD_DAY_PERMILLE;
+}
+
+/** Les familles du lot JM3 qu'un morceau demande (vide : aucune). */
+export const hazardFamilies = (tags: readonly ModuleTag[]): HazardFamily[] => HAZARD_FAMILIES.filter((f) => tags.includes(f));
+/** Un morceau (ou une variante) porte-t-il un ennemi ou un danger du lot JM3 ? */
+export const isHazardPiece = (tags: readonly ModuleTag[]): boolean => hazardFamilies(tags).length > 0;
+
+/** Ce morceau peut-il venir après ceux qui ont montré les familles `known` ? (Une seule famille : toujours ; plusieurs : au plus une de nouvelle, et au moins deux déjà vues.) */
+function hazardAllowed(tags: readonly ModuleTag[], known: ReadonlySet<HazardFamily>): boolean {
+  const families = hazardFamilies(tags);
+  const unknown = families.filter((f) => !known.has(f)).length;
+  return families.length <= 1 || unknown === 0 || (unknown === 1 && families.length >= 3);
+}
+
 /** Compose une suite de morceaux (sans l'assembler). Rend la raison de l'échec si elle n'aboutit pas. */
 function compose(day: number, rng: Rng, theme: JumpThemeName, simVersion: number, excluded: ReadonlySet<string> | null, index = 0): Slot[] | string {
   // Lot 11 : les variantes réservées à un autre thème sortent du catalogue ; pour un thème sans mécanique, ce qui reste est exactement le
@@ -985,6 +1035,9 @@ function compose(day: number, rng: Rng, theme: JumpThemeName, simVersion: number
   // Lot JM2 (v19) : les jours à capacité nouvelle — un jour sans n'en pose aucune ; un jour avec en pose une ou deux, la première de chaque espèce étant son morceau de découverte.
   const gravs = simVersion >= GRAVITY_VERSION;
   const wantGravity = gravs && hasGravityDay(day) && index < GRAVITY_RELAX_AT;
+  // Lot JM3 (v20) : les jours à ennemis et dangers nouveaux — un jour sans n'en pose aucun ; un jour avec en pose un à trois.
+  const hazards = simVersion >= HAZARD_VERSION;
+  const wantHazard = hazards && hasHazardDay(day) && index < HAZARD_RELAX_AT;
   const pool = choices(simVersion)
     .map((list) => list.filter((c) => c.theme === null || c.theme === theme))
     // Lot 19 (v4) : les morceaux de base des jours voisins sont écartés (`varietyExcluded`) ; la référence v3 garde le repos par groupes.
@@ -992,7 +1045,8 @@ function compose(day: number, rng: Rng, theme: JumpThemeName, simVersion: number
     .filter((list) => !balance || wantElement || !isElementPiece(list[0]!.tags, theme))
     .filter((list) => !cannons || wantCannon || !isCannonPiece(list[0]!.tags))
     .filter((list) => !mobiles || wantMobile || !isMobilePiece(list[0]!.tags))
-    .filter((list) => !gravs || wantGravity || !isGravityPiece(list[0]!.tags));
+    .filter((list) => !gravs || wantGravity || !isGravityPiece(list[0]!.tags))
+    .filter((list) => !hazards || wantHazard || !isHazardPiece(list[0]!.tags));
   const picks: Slot[] = [];
   const used = new Set<string>();
   const families = new Set<string>();
@@ -1040,6 +1094,9 @@ function compose(day: number, rng: Rng, theme: JumpThemeName, simVersion: number
     const forceMobile = wantMobile && mobileCount < 1 && p >= FORCE_MECH_AT;
     const gravityCount = gravs ? picks.filter((q) => isGravityPiece(q.choice.tags)).length : 0;
     const forceGravity = wantGravity && gravityCount < 1 && p >= FORCE_MECH_AT;
+    const hazardCount = hazards ? picks.filter((q) => isHazardPiece(q.choice.tags)).length : 0;
+    const forceHazard = wantHazard && hazardCount < 1 && p >= FORCE_MECH_AT;
+    const knownHazards = new Set(picks.flatMap((q) => hazardFamilies(q.choice.tags)));
     const knownCapacities = new Set(picks.map((q) => gravityCapacity(q.choice.tags)));
     const mechOk = (picked: readonly Slot[], total: number) => {
       const mine = picked.filter((q) => q.choice.mechanic !== null);
@@ -1065,13 +1122,15 @@ function compose(day: number, rng: Rng, theme: JumpThemeName, simVersion: number
       if (cannons && cannonCount >= CANNON_MAX_PIECES && isCannonPiece(tags)) continue;
       if (mobiles && mobileCount >= MOBILE_MAX_PIECES && isMobilePiece(tags)) continue;
       if (gravs && gravityCount >= GRAVITY_MAX_PIECES && isGravityPiece(tags)) continue;
+      if (hazards && hazardCount >= HAZARD_MAX_PIECES && isHazardPiece(tags)) continue;
+      if (hazards && !hazardAllowed(tags, knownHazards)) continue;
       // Lot JM2 : la première apparition d'une capacité est son morceau de découverte, avant toute combinaison.
       const capacity = gravs ? gravityCapacity(tags) : null;
       if (capacity !== null && !knownCapacities.has(capacity) && !GRAVITY_DISCOVERY[capacity].includes(list[0]!.id)) continue;
       if (precisionRun && tags.includes("precision")) continue;
       if (tags.includes("respiration") && !needRest) continue;
       if (forceRest && !tags.includes("respiration")) continue;
-      if ((forceMural || forceScie || forceMech || forceOrigin || forceElement || forceCannon || forceMobile || forceGravity) && !((forceGravity && isGravityPiece(tags)) || (forceMobile && isMobilePiece(tags)) || (forceCannon && isCannonPiece(tags)) || (forceMural && tags.includes("mural")) || (forceScie && tags.includes("scie")) || (forceMech && list.some((c) => c.mechanic !== null)) || (forceOrigin && list.some((c) => isOriginPiece(c, theme))) || (forceElement && isElementPiece(tags, theme)))) continue;
+      if ((forceMural || forceScie || forceMech || forceOrigin || forceElement || forceCannon || forceMobile || forceGravity || forceHazard) && !((forceHazard && isHazardPiece(tags)) || (forceGravity && isGravityPiece(tags)) || (forceMobile && isMobilePiece(tags)) || (forceCannon && isCannonPiece(tags)) || (forceMural && tags.includes("mural")) || (forceScie && tags.includes("scie")) || (forceMech && list.some((c) => c.mechanic !== null)) || (forceOrigin && list.some((c) => isOriginPiece(c, theme))) || (forceElement && isElementPiece(tags, theme)))) continue;
       // Variantes qui tiennent : hauteur, durée, respiration au milieu, pointe d'exigence imposée.
       const ok = list.filter((c) => {
         const pick = { choice: c, entry };
@@ -1080,8 +1139,10 @@ function compose(day: number, rng: Rng, theme: JumpThemeName, simVersion: number
         if (forcePeak && c.exigence < EXIGENCE_PEAK) return false;
         // Lot JM2 : un morceau de découverte se prend dans ses variantes faciles.
         if (gravs && (GRAVITY_DISCOVERY.gravite.includes(c.id) || GRAVITY_DISCOVERY.accroche.includes(c.id)) && !knownCapacities.has(gravityCapacity(c.tags)) && c.exigence > GRAVITY_DISCOVERY_MAX_EXIGENCE) return false;
-        if (forceMech && !forceOrigin && !forceElement && c.mechanic === null && !(forceGravity && isGravityPiece(c.tags)) && !(forceMobile && isMobilePiece(c.tags)) && !(forceCannon && isCannonPiece(c.tags)) && !((forceMural && tags.includes("mural")) || (forceScie && tags.includes("scie")))) return false;
-        if (forceOrigin && !forceElement && !isOriginPiece(c, theme) && !(forceGravity && isGravityPiece(c.tags)) && !(forceMobile && isMobilePiece(c.tags)) && !(forceCannon && isCannonPiece(c.tags)) && !((forceMural && tags.includes("mural")) || (forceScie && tags.includes("scie")))) return false;
+        // Lot JM3 : de même pour ceux des ennemis et dangers nouveaux.
+        if (hazards && isHazardPiece(c.tags) && hazardFamilies(c.tags).some((f) => !knownHazards.has(f)) && c.exigence > GRAVITY_DISCOVERY_MAX_EXIGENCE) return false;
+        if (forceMech && !forceOrigin && !forceElement && c.mechanic === null && !(forceHazard && isHazardPiece(c.tags)) && !(forceGravity && isGravityPiece(c.tags)) && !(forceMobile && isMobilePiece(c.tags)) && !(forceCannon && isCannonPiece(c.tags)) && !((forceMural && tags.includes("mural")) || (forceScie && tags.includes("scie")))) return false;
+        if (forceOrigin && !forceElement && !isOriginPiece(c, theme) && !(forceHazard && isHazardPiece(c.tags)) && !(forceGravity && isGravityPiece(c.tags)) && !(forceMobile && isMobilePiece(c.tags)) && !(forceCannon && isCannonPiece(c.tags)) && !((forceMural && tags.includes("mural")) || (forceScie && tags.includes("scie")))) return false;
         const end = est + ticks;
         // Lot 11 : la mécanique ne dépasse pas sa part (ni ne s'installe seule : 40 % du temps au plus).
         if (c.mechanic !== null && (mechTicks + ticks) * 1000 > SIGNATURE_SHARE_MAX * ESTIMATE_MAX_TICKS) return false;
@@ -1113,6 +1174,11 @@ function compose(day: number, rng: Rng, theme: JumpThemeName, simVersion: number
             const gs = [...picks, pick].filter((q) => isGravityPiece(q.choice.tags)).length;
             if (gs > GRAVITY_MAX_PIECES || (wantGravity && gs < 1)) return false;
           }
+          // Lot JM3 : un jour à dangers nouveaux en pose au moins un, et jamais plus de `HAZARD_MAX_PIECES`.
+          if (hazards) {
+            const hs = [...picks, pick].filter((q) => isHazardPiece(q.choice.tags)).length;
+            if (hs > HAZARD_MAX_PIECES || (wantHazard && hs < 1)) return false;
+          }
         }
         return stack([...picks, pick]).height <= maxDailyHeight(simVersion);
       });
@@ -1135,10 +1201,11 @@ function compose(day: number, rng: Rng, theme: JumpThemeName, simVersion: number
       if (has(choice, "respiration")) weight *= REST_WEIGHT;
       // Lot 11 : tant que la mécanique est sous sa part visée, ses morceaux sont préférés.
       if (choice.mechanic !== null && mechTicks * 1000 < SIGNATURE_SHARE_TARGET * (est + ticksOf({ choice, entry }))) weight *= MECH_WEIGHT;
+      if (wantHazard && hazardCount === 0 && isHazardPiece(tags)) weight *= HAZARD_WEIGHT;
       cands.push({ pick: { choice, entry }, weight });
     }
     if (cands.length === 0) {
-      const forced = [forceRest && "respiration", forceLong && !forceRest && "long", forceMural && "mural", forceScie && "scie", forcePeak && "pointe", forceOrigin && "origine", forceElement && "élément", forceCannon && "canon", forceMobile && "plateforme mobile", forceGravity && "gravité ou mur accrocheur"].filter(Boolean);
+      const forced = [forceRest && "respiration", forceLong && !forceRest && "long", forceMural && "mural", forceScie && "scie", forcePeak && "pointe", forceOrigin && "origine", forceElement && "élément", forceCannon && "canon", forceMobile && "plateforme mobile", forceHazard && "ennemi ou danger nouveau", forceGravity && "gravité ou mur accrocheur"].filter(Boolean);
       return `impasse au morceau ${picks.length + 1}${forced.length ? ` (imposés : ${forced.join(", ")})` : ""}`;
     }
     let total = 0;
@@ -1296,8 +1363,13 @@ export function assemble(picks: readonly { id: string; variant: number }[], opti
         continue;
       }
       // Lot JC1 : un canon (sa tuile, 4e mot) ou un patrouilleur (sa tuile, 3e mot), identifiant préfixé du morceau, décalés comme les points d'une scie. Lot JC2 : de même statue et scorpion.
-      if (words[0] === "canon" || words[0] === "patrouilleur" || words[0] === "statue" || words[0] === "scorpion") {
-        const at = words[0] === "canon" || words[0] === "statue" ? 3 : 2;
+      if (words[0] === "volant" && words[2] === "vague") {
+        const [c0, c1] = words[3]!.split("-").map((v) => Number(v) - built.lead + col);
+        annex.push([words[0], `${p.choice.id}/${words[1]}`, words[2], `${c0}-${c1}`, String(Number(words[4]) + top), ...words.slice(5)].join(" "));
+        continue;
+      }
+      if (words[0] === "canon" || words[0] === "patrouilleur" || words[0] === "statue" || words[0] === "scorpion" || BEAST_WORDS.includes(words[0]!)) {
+        const at = BEAST_WORDS.includes(words[0]!) ? beastPointWord(words) : words[0] === "canon" || words[0] === "statue" ? 3 : 2;
         annex.push(
           words
             .map((w, i) => {
@@ -1695,6 +1767,10 @@ export function respawnProblems(level: Level): string[] {
     for (const w of level.whirls) {
       if (boxesOverlapUnits(box, { x: w.c0 * UNITS_PER_TILE, y: w.r0 * UNITS_PER_TILE, w: (w.c1 - w.c0 + 1) * UNITS_PER_TILE, h: (w.r1 - w.r0 + 1) * UNITS_PER_TILE })) out.push(`${name} : le tourbillon ${w.id} y passe`);
     }
+    // Lot JM3 : ni la course d'un rocher.
+    for (const b of level.boulders) {
+      if (boxesOverlapUnits(box, b.lane)) out.push(`${name} : le rocher ${b.id} y roule`);
+    }
     for (const enemy of level.patrollers) {
       for (let t = 0; t < enemy.cycle; t++) {
         if (boxesOverlapUnits(box, enemyBox(enemy, t))) {
@@ -1977,7 +2053,7 @@ function proveOnce(picks: readonly { id: string; variant: number }[], id: string
     const v3Time = result.time;
     let ascii: string;
     try {
-      ascii = withSingleClock(asm.ascii, phasesFromEntries(asm.level, result.final.sections), simVersion >= GRAVITY_VERSION ? GRAVITY_VERSION : simVersion >= MOBILE_VERSION ? MOBILE_VERSION : simVersion >= DESERT_VERSION ? DESERT_VERSION : simVersion >= CANNON_VERSION ? CANNON_VERSION : simVersion >= CHECKPOINT_ZONE_VERSION ? CHECKPOINT_ZONE_VERSION : simVersion >= MIN_HOLD_VERSION ? MIN_HOLD_VERSION : simVersion >= ALT_KEPT_VERSION ? ALT_KEPT_VERSION : simVersion >= RESTART_VERSION ? RESTART_VERSION : simVersion >= BRIDGE_VERSION ? BRIDGE_VERSION : simVersion >= LASER_VERSION ? LASER_VERSION : simVersion >= STALACTITE_VERSION ? STALACTITE_VERSION : simVersion >= MUSHROOM_VERSION ? MUSHROOM_VERSION : simVersion >= PRESS_VERSION ? PRESS_VERSION : simVersion >= PLATFORM_VERSION ? PLATFORM_VERSION : SINGLE_CLOCK_VERSION);
+      ascii = withSingleClock(asm.ascii, phasesFromEntries(asm.level, result.final.sections), simVersion >= HAZARD_VERSION ? HAZARD_VERSION : simVersion >= GRAVITY_VERSION ? GRAVITY_VERSION : simVersion >= MOBILE_VERSION ? MOBILE_VERSION : simVersion >= DESERT_VERSION ? DESERT_VERSION : simVersion >= CANNON_VERSION ? CANNON_VERSION : simVersion >= CHECKPOINT_ZONE_VERSION ? CHECKPOINT_ZONE_VERSION : simVersion >= MIN_HOLD_VERSION ? MIN_HOLD_VERSION : simVersion >= ALT_KEPT_VERSION ? ALT_KEPT_VERSION : simVersion >= RESTART_VERSION ? RESTART_VERSION : simVersion >= BRIDGE_VERSION ? BRIDGE_VERSION : simVersion >= LASER_VERSION ? LASER_VERSION : simVersion >= STALACTITE_VERSION ? STALACTITE_VERSION : simVersion >= MUSHROOM_VERSION ? MUSHROOM_VERSION : simVersion >= PRESS_VERSION ? PRESS_VERSION : simVersion >= PLATFORM_VERSION ? PLATFORM_VERSION : SINGLE_CLOCK_VERSION);
       asm = { ...asm, ascii, level: parseLevel(ascii) };
     } catch (e) {
       return `horloge unique : ${(e as Error).message}`;
@@ -2408,7 +2484,7 @@ function calculerNiveau(day: number, forced: JumpThemeName | null, simVersion: n
   const hit = cache.get(key);
   if (hit) return hit;
   const id = dailyLevelId(day, theme, simVersion);
-  const seed = mixSeed(day, simVersion >= GRAVITY_VERSION ? DAILY_SALT_G30 : simVersion >= MOBILE_VERSION ? DAILY_SALT_G29 : simVersion >= DESERT_VERSION ? DAILY_SALT_G28 : simVersion >= CHECKPOINT_ZONE_VERSION ? DAILY_SALT_G26 : DAILY_SALT);
+  const seed = mixSeed(day, simVersion >= HAZARD_VERSION ? DAILY_SALT_G31 : simVersion >= GRAVITY_VERSION ? DAILY_SALT_G30 : simVersion >= MOBILE_VERSION ? DAILY_SALT_G29 : simVersion >= DESERT_VERSION ? DAILY_SALT_G28 : simVersion >= CHECKPOINT_ZONE_VERSION ? DAILY_SALT_G26 : DAILY_SALT);
   const attempts: DailyAttempt[] = [];
   let best: { built: Built; index: number; score: number } | null = null;
   /** Prouve un tirage composé, l'inscrit dans `attempts` et rend son résultat s'il est valide. */

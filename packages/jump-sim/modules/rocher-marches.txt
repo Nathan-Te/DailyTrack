@@ -1,0 +1,25 @@
+id: rocher-marches
+intention: Monter des marches que dévalent des rochers : sauter par-dessus ou attendre sur le replat.
+etiquettes: rocher precision
+famille: rocher-marches
+format: 3
+paliers: 10 6
+variante: cy=420 s=0
+variante: cy=480 s=260
+variante: cy=360 s=80
+grille:
+...........................
+...........................
+...........................
+...........................
+...........................
+...........................
+.....................######
+.................##########
+.............##############
+.........##################
+####..#####################
+####..#####################
+####..#####################
+
+rocher un g 23,5 {cy} {s}

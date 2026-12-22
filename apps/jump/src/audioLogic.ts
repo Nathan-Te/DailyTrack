@@ -40,6 +40,12 @@ export type SoundId =
   | "canonAmorce"
   | "canonTir"
   | "ennemiEcrase"
+  | "piqueAmorce"
+  | "bondAmorce"
+  | "rocherAmorce"
+  | "rocherLache"
+  | "chaineCraque"
+  | "chaineTombe"
   | "dardAmorce"
   | "dardTir"
   | "scorpionDard"
@@ -175,6 +181,11 @@ export function soundFor(e: GameEvent, variation = 0.5): SoundSpec | null {
       else if (e.cause === "dard") base.push(noise(4200, 0.04, 0.14, 0, 2600, "highpass", 1.5), tone("triangle", 700, 0.1, 0.07, 0.01, 300));
       else if (e.cause === "scorpion") base.push(noise(2600, 0.04, 0.13, 0, 1800, "bandpass", 5), tone("sawtooth", 260, 0.16, 0.05, 0.02, 130));
       else if (e.cause === "sable") base.push(noise(700, 0.45, 0.12, 0, 140, "lowpass", 0.8), tone("sine", 110, 0.35, 0.16, 0, 45));
+      // Lot JM3 : un volant : un battement aigu ; un sauteur : un « boing » qui écrase ; un épineux : une piqûre sèche ; un boulet qui roule : un choc de pierre.
+      else if (e.cause === "volant") base.push(tone("square", 640, 0.14, 0.05, 0, 240), noise(1800, 0.1, 0.06, 0, 900, "bandpass", 2));
+      else if (e.cause === "sauteur") base.push(tone("triangle", 420, 0.2, 0.1, 0, 90), noise(600, 0.1, 0.08, 0, 260, "lowpass", 1));
+      else if (e.cause === "epineux") base.push(noise(5600, 0.05, 0.14, 0, 3200, "highpass", 2), tone("sawtooth", 900, 0.09, 0.06, 0.01, 420));
+      else if (e.cause === "rocher") base.push(tone("sine", 85, 0.24, 0.2, 0, 42), noise(900, 0.14, 0.12, 0, 260, "lowpass", 0.9));
       else if (e.cause === "ennemi") base.push(tone("triangle", 230, 0.18, 0.09, 0, 110), noise(700, 0.12, 0.07, 0.01, 300, "bandpass", 1.4));
       else base.push(noise(4200, 0.05, 0.07, 0, 2500, "highpass", 0.8));
       return spec("mort", 3, base);
@@ -233,6 +244,28 @@ export function soundFor(e: GameEvent, variation = 0.5): SoundSpec | null {
     case "ennemiEcrase":
       // Lot JC1 : l'écrasement : un « splat » mou qui s'aplatit, puis un « boing » qui renvoie le personnage, plus haut quand le saut est tenu.
       return spec("ennemiEcrase", 2, [noise(1400, 0.1, 0.12, 0, 500, "bandpass", 1.2), tone("sine", 220, 0.12, 0.14, 0, 90), tone("triangle", 300, e.boost ? 0.2 : 0.14, 0.09, 0.05, e.boost ? 760 : 560)]);
+    case "piqueAmorce":
+      // Lot JM3 : le volant va plonger : deux piaillements qui montent ; plus ou moins fort selon la distance.
+      if (e.vol <= 0) return null;
+      return spec("piqueAmorce", 0, scaled([tone("square", 900, 0.07, 0.03, 0, 1500), tone("square", 1100, 0.08, 0.03, 0.12, 1800)], cannonGain(e.vol)));
+    case "bondAmorce":
+      // Lot JM3 : le sauteur se ramasse : une note grave qui se tend.
+      if (e.vol <= 0) return null;
+      return spec("bondAmorce", 0, scaled([tone("triangle", 130, 0.3, 0.06, 0, 320)], cannonGain(e.vol)));
+    case "rocherAmorce":
+      // Lot JM3 : la trappe s'arme : un raclement de pierre et deux coups sourds.
+      if (e.vol <= 0) return null;
+      return spec("rocherAmorce", 0, scaled([noise(360, 0.3, 0.07, 0, 700, "bandpass", 3), tone("sine", 110, 0.06, 0.07, 0.1, 80), tone("sine", 110, 0.06, 0.07, 0.26, 80)], cannonGain(e.vol)));
+    case "rocherLache":
+      // Lot JM3 : le boulet part : un choc et un grondement qui roule.
+      if (e.vol <= 0) return null;
+      return spec("rocherLache", 1, scaled([tone("sine", 120, 0.14, 0.14, 0, 55), noise(300, 0.35, 0.1, 0.02, 180, "lowpass", 1.1)], cannonGain(e.vol)));
+    case "chaineCraque":
+      // Lot JM3 : la rangée se fend : trois grains secs qui s'enchaînent.
+      return spec("chaineCraque", 1, [noise(2600, 0.04, 0.11, 0, 1600, "bandpass", 4), noise(2000, 0.04, 0.1, 0.06, 1300, "bandpass", 4), noise(1500, 0.05, 0.09, 0.13, 900, "bandpass", 4)]);
+    case "chaineTombe":
+      // Lot JM3 : une tuile lâche : un « toc » bref, un peu plus grave à chaque fois.
+      return spec("chaineTombe", 0, [tone("sine", Math.max(90, 260 - 8 * e.tile), 0.07, 0.08, 0, 70), noise(1100, 0.06, 0.05, 0, 400, "lowpass", 1)]);
     case "friableCraque":
       // Craquement : deux grains secs.
       return spec("friableCraque", 1, [noise(2400, 0.04, 0.12, 0, 1500, "bandpass", 4), noise(1700, 0.05, 0.1, 0.05, 1100, "bandpass", 4)]);

@@ -1,0 +1,23 @@
+id: chaine-escalier
+intention: Trois sols qui s'effondrent, de plus en plus haut : sauter de l'un à l'autre sans s'arrêter.
+etiquettes: chaine precision
+famille: chaine-escalier
+format: 3
+paliers: 9 6
+repeter: long colonnes 16-16
+variante: long=1
+variante: long=2
+variante: long=0
+grille:
+..............................
+..............................
+..............................
+..............................
+..............................
+..............................
+...........................###
+......................===..###
+..............====.........###
+#####=====.................###
+#####......................###
+#####......................###
