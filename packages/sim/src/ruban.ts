@@ -46,10 +46,12 @@ export interface ParamsRuban {
   /** Modèle dynamique : vitesses (m/s) entre lesquelles la voiture se colle au ruban (0 en dessous : la pesanteur la fait glisser vers le bas, 1 au-dessus : elle roule comme à plat). */
   collageBas?: number;
   collageHaut?: number;
+  /** Modèle dynamique : l'inertie de lacet de la route (`YAW_INERTIA`) × ce facteur (défaut 1) : plus grand, la voiture tourne plus lourdement. */
+  lourdeur?: number;
 }
 export const PARAMS_RUBAN: Readonly<ParamsRuban> = Object.freeze({ appui: 0.025, adherence: 1.6 });
 /** Lot TM4 : les réglages des murs — le modèle dynamique, collé dès ≈ 22 m/s (la voiture glisse et retombe en dessous). */
-export const PARAMS_MUR: Readonly<ParamsRuban> = Object.freeze({ appui: 0.025, adherence: 1.6, dyn: true, collageBas: 19, collageHaut: 23 });
+export const PARAMS_MUR: Readonly<ParamsRuban> = Object.freeze({ appui: 0.025, adherence: 1.6, dyn: true, collageBas: 19, collageHaut: 23, lourdeur: 1.15 });
 
 /** Pesanteur du jeu (m/s²) : 24,6, soit 2,5 g — c'est elle qui fixe la vitesse minimale d'un looping (√(5 g R) sans appui). */
 export const PESANTEUR = DEFAULT_CAR_PARAMS.gravity;
@@ -548,10 +550,14 @@ export interface VoitureRuban {
   dyn: boolean;
   /** Roulis de la caisse (pente), qui suit la force latérale avec un retard, comme les ressorts de la route : la voiture se penche vers l'extérieur du virage. Présentation, et départ du roulis à la sortie. */
   roulis: number;
+  /** Tangage de la caisse (pente) : le nez se lève au gaz et plonge au freinage, avec le retard des ressorts. */
+  tangage: number;
+  /** Accélération le long du nez du dernier pas (m/s²), lue pour le tangage. */
+  acc: number;
 }
 
 export function creerVoiture(): VoitureRuban {
-  return { mode: 0, s: 0, w: 0, psi: 0, v: 0, steer: 0, tick: 0, boost: 0, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, fx: 0, fy: 0, fz: 1, nx: 0, ny: 1, nz: 0, air: 0, appui: PESANTEUR, decroche: 0, vl: 0, r: 0, drift: 0, dyn: false, roulis: 0 };
+  return { mode: 0, s: 0, w: 0, psi: 0, v: 0, steer: 0, tick: 0, boost: 0, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, fx: 0, fy: 0, fz: 1, nx: 0, ny: 1, nz: 0, air: 0, appui: PESANTEUR, decroche: 0, vl: 0, r: 0, drift: 0, dyn: false, roulis: 0, tangage: 0, acc: 0 };
 }
 
 const pt = creerPoint();
@@ -816,11 +822,12 @@ const DRIFT_DAMPING = 14;
 const MIN_SLIP_SPEED = 3;
 const SHELL_PUSH_SPAN = 4;
 // Le poids d'une paroi (mêmes valeurs que `substepShell`, car.ts : `SHELL_HOLD_CLIMB`, `SHELL_LIMIT_DRAG`).
-const TENUE_MONTEE = 3;
-const TENUE_MONTEE_LARGEUR = 6;
+const TENUE_MONTEE = 2;
+const TENUE_MONTEE_LARGEUR = 5;
 const TRAINEE_GAIN = 3;
 const ROULIS_PAR_ACCELERATION = 0.00164;
 const ROULIS_SUIVI = 0.04;
+const TANGAGE_PAR_ACCELERATION = 0.00084;
 const H = DT / SUBSTEPS;
 const ptd = creerPoint();
 
@@ -876,7 +883,7 @@ function pasSol(car: VoitureRuban, cible: number, thr: number, frein: number, r:
     const forceR = -((arriere * AXLE_FRONT) / empattement) * kCharge * tireCurve(slipR / params.slipPeak, params.slideGrip);
     let ay = forceF + forceR;
     let ax = -forceF * delta;
-    let yawAcc = (AXLE_FRONT * forceF - AXLE_REAR * forceR) / YAW_INERTIA;
+    let yawAcc = (AXLE_FRONT * forceF - AXLE_REAR * forceR) / (YAW_INERTIA * (par.lourdeur ?? 1));
     if (car.drift > 0) {
       const beta = vl / U;
       const dBeta = (ay - u * lacet) / U;
@@ -920,6 +927,7 @@ function pasSol(car: VoitureRuban, cible: number, thr: number, frein: number, r:
     ax -= params.slideDrag * (glisse < 0 ? -glisse : glisse) * (u > 0 ? 1 : u < 0 ? -1 : 0);
 
     // Intégration : les vitesses du repère de la voiture tournent avec son lacet ; le cap se lit contre l'axe du ruban, qui tourne lui-même (kg).
+    car.acc = ax;
     const avant = u;
     u += (ax + lacet * vl) * H;
     vl += (ay - lacet * avant) * H;
@@ -942,6 +950,7 @@ function pasSol(car: VoitureRuban, cible: number, thr: number, frein: number, r:
   if (car.boost > 0) car.boost -= 1;
   // Roulis : la pente que la route donne à ce virage (−0,073 à 32 m/s avec 1,39 rad/s de lacet, mesuré à plat), atteinte avec le retard des ressorts (≈ 0,2 s).
   car.roulis += (ROULIS_PAR_ACCELERATION * car.v * car.r - car.roulis) * ROULIS_SUIVI;
+  car.tangage += (TANGAGE_PAR_ACCELERATION * car.acc - car.tangage) * ROULIS_SUIVI;
   if (car.s >= r.longueur || car.s <= 0) {
     car.s = clamp(car.s, 0, r.longueur);
     poser(car, r);
@@ -950,15 +959,21 @@ function pasSol(car: VoitureRuban, cible: number, thr: number, frein: number, r:
   }
   pointRuban(r, car.s, car.w, ptd);
   const bord = r.largeur / 2 - BORD;
-  if ((car.w > bord || car.w < -bord) && ptd.ny > REBORD_NY) {
-    // Rebord (route à peu près horizontale) : la voiture reste sur le bord et son cap se redresse vers l'axe, la glisse s'éteint.
+  if (car.w > bord || car.w < -bord) {
     const cote = car.w > 0 ? 1 : -1;
-    car.w = cote * bord;
-    if (sin(car.psi) * cote > 0) {
-      car.v -= car.v * REBORD_PERTE * sin(car.psi) * cote;
-      car.psi = -car.psi * REBORD_RESSORT;
-      car.vl = 0;
-      car.r = 0;
+    // Un rebord tient la voiture sur la route à peu près horizontale, et **sur un mur, le long de son bord haut** (la voiture ne passe pas par-dessus : retour de Nathan, « les murs laissent tomber
+    // la voiture ») ; le bord bas ne la tient que tant que le mur la tient (collée : vers 21 m/s et au-delà) — plus lente, elle glisse vers lui et retombe, comme voulu.
+    const haut = cote * ptd.ly > 0.3;
+    const colle = lisse((Math.sqrt(car.v * car.v + car.vl * car.vl) - (par.collageBas ?? 19)) / ((par.collageHaut ?? 23) - (par.collageBas ?? 19)));
+    if (ptd.ny > REBORD_NY || haut || colle > 0.5) {
+      // la voiture reste sur le bord et son cap se redresse vers l'axe, la glisse s'éteint.
+      car.w = cote * bord;
+      if (sin(car.psi) * cote > 0) {
+        car.v -= car.v * REBORD_PERTE * sin(car.psi) * cote;
+        car.psi = -car.psi * REBORD_RESSORT;
+        car.vl = 0;
+        car.r = 0;
+      }
     }
   }
   poser(car, r);

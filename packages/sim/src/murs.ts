@@ -65,7 +65,7 @@ function versLaCourse(v: VoitureRuban, car: CarState, r?: Ruban): void {
   car.steer = v.steer;
   car.tick = v.tick;
   car.boost = v.boost;
-  car.pitch = 0;
+  car.pitch = v.tangage;
   car.pitchRate = 0;
   car.roll = v.roulis;
   car.rollRate = 0;
@@ -154,6 +154,7 @@ function creer(track: Track): MursCourse {
         v.steer = car.steer;
         v.dyn = true;
         v.roulis = car.roll;
+        v.tangage = car.pitch;
         v.tick = car.tick;
         v.boost = car.boost;
         etat.section = k;

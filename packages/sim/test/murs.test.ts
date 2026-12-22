@@ -96,6 +96,26 @@ describe("le roulage sur le ruban", () => {
     }
   });
 
+  it("les murs ne laissent pas tomber la voiture : un volant tenu vers le haut ou le bas du mur la garde sur le bord (retour de Nathan)", () => {
+    // Avant, le bord d'un mur n'avait aucun rebord : un volant tenu un peu trop longtemps vers le haut (ou le bas) du mur faisait passer la voiture par-dessus, une reprise. Le bord haut tient toujours ;
+    // le bord bas tient la voiture tant qu'elle est collée (au-delà de 21 m/s) ; plus lente, elle glisse vers lui et retombe (test voisin).
+    for (const texte of ["S/n@start S S WL WL WL S S S S S@finish", "S/n@start S S WR WR WR S S S S S@finish"]) {
+      for (const v0 of [26, 34, 44]) {
+        for (const steer of [-400, 400, -1000, 1000]) {
+          const race = createRace(parseTrack("m", texte));
+          race.car.vz = v0;
+          const m = race.murs!;
+          let surLeMur = 0;
+          for (let n = 0; n < 2500 && race.finishMs < 0 && race.respawns === 0; n++) {
+            if (m.section >= 0) surLeMur++;
+            stepRace(race, { ...NO_INPUT, throttle: 1000, steer: surLeMur === 0 ? 0 : steer } as CarInput);
+          }
+          expect(race.respawns, `${texte.slice(15, 33)} ${v0} m/s volant ${steer}`).toBe(0);
+        }
+      }
+    }
+  });
+
   it("tient le mur dès environ 22 m/s (vitesse tenue au pied), glisse et retombe en dessous", () => {
     const texte = "S/n@start S WL WL WL S S S S S S S@finish";
     // Mesuré (lot TM4, modèle dynamique) : la vitesse tenue au pied, le mur tient dès 21 m/s ; à 20 m/s et en dessous la voiture perd son adhérence, glisse vers le bas du mur, décroche par le bord et retombe : une reprise.
@@ -179,6 +199,22 @@ describe("le roulage sur le ruban", () => {
     // à plat, le même volant donne −0,07 de pente à 32 m/s (mesuré) : de ce côté-ci, de ce signe, de cet ordre de grandeur
     expect(race.car.roll).toBeLessThan(-0.03);
     expect(race.car.roll).toBeGreaterThan(-0.12);
+  });
+
+  it("le nez se lève au gaz et plonge au freinage sur le mur comme sur la route", () => {
+    const sur = (input: Partial<CarInput>): number => {
+      const race = createRace(parseTrack("m", "S/n@start S WL WL WL WL WL WL S S S S@finish"));
+      race.car.vz = 24;
+      const m = race.murs!;
+      for (let n = 0; m.section < 0 && n < 3000; n++) stepRace(race, { ...NO_INPUT, throttle: 1000 } as CarInput);
+      for (let i = 0; i < 40; i++) {
+        const st = m.section >= 0 ? Math.round(volantRuban(m.car, m.rubans[m.section]!) * 1000) : 0;
+        stepRace(race, { ...NO_INPUT, steer: st, ...input } as CarInput);
+      }
+      return race.car.pitch;
+    };
+    expect(sur({ throttle: 1000 })).toBeGreaterThan(0.002);
+    expect(sur({ brake: 1000 })).toBeLessThan(-0.01);
   });
 
   it("passe de la route au mur et en revient sans à-coup : jamais plus d'un pas de vitesse d'écart", () => {
