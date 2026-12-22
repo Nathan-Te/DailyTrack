@@ -6,6 +6,7 @@ import type { ModuleDecor } from "./scene/types";
 import { paletteP1 } from "./scene/palier1";
 import { SHOULDER_EDGE } from "@cdj/sim";
 import { pickFocus, type Focus } from "./thumbFocus";
+import { moduleMurs } from "./murs/charge";
 
 // Miniatures de circuits (lot 13) : une vue aérienne d'une portion marquante. Présentation seule : on lit un `Track` déjà
 // construit, jamais rien n'est écrit dans `sim`. Un seul moteur de rendu, créé à la demande et partagé hors écran.
@@ -159,6 +160,7 @@ function render3d(circuit: ThumbnailCircuit, focus: Focus, out: HTMLCanvasElemen
   const t0 = performance.now();
   const { scene, dispose, followGround, look } = buildTrackScene(circuit.track, circuit.palette, { aerial: true, near: { from: focus.from, to: focus.to }, decor: decor ?? null });
   followGround(focus.center[0], focus.center[1]); // le sol suit la portion montrée (les circuits s'éloignent de l'origine)
+  moduleMurs()?.poserMurs(scene, circuit.track, paletteP1(circuit.palette, PALETTE_DEFS[circuit.palette]), undefined, true); // lot TM5 : la route couchée (l'appelant a attendu `chargerMurs`), sans panneaux
   const t1 = performance.now();
   try {
     renderer.setSize(out.width, out.height, false);
@@ -264,6 +266,8 @@ function render2d(circuit: ThumbnailCircuit, focus: Focus, out: HTMLCanvasElemen
     if (b.kind === "gap") continue;
     stroke(r.from, r.to, css(b.surface === "road" ? pal.road[b.index % 2]! : SURFACE_COLORS[b.surface][b.index % 2]!), widthOf(r.b) * k * 0.98);
   }
+  // Lot TM5 : un mur se voit vu de dessus — une bande bleue au milieu de la route.
+  for (const r of ranges) if (circuit.track.blocks[r.b]!.mur) stroke(r.from, r.to, "#1257c4", widthOf(r.b) * k * 0.45);
   // Blocs à effet et portes : une barre en travers de la route, au milieu du bloc.
   const bar = (i: number, color: string, half: number, width: number) => {
     const j = Math.min(line.x.length - 1, i + 1);

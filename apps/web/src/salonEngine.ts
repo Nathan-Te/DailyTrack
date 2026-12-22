@@ -1,4 +1,5 @@
 import { parseTrack, type PaletteName, type ThemeName, type Track } from "@cdj/sim";
+import { chargerMurs } from "./murs/charge";
 import type { CircuitData, PilotRunData, RobotRunData } from "./salonJobs";
 import type { SalonReply, SalonRequest } from "./salonWorker";
 
@@ -27,6 +28,12 @@ const later = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
 export function loadCircuit(d: CircuitData): LoadedSalonCircuit | null {
   if (d.fallback || !d.spec) return null;
   return { session: d.session, id: d.id, track: parseTrack(d.id, d.spec), palette: d.palette, theme: d.theme, authorMs: d.authorMs, figures: d.figures };
+}
+
+/** Lot TM5 : un circuit à murs n'est prêt qu'avec le moteur du ruban chargé (la course, le rejeu et la scène de la page en ont besoin). */
+async function pret(c: LoadedSalonCircuit | null): Promise<LoadedSalonCircuit | null> {
+  await chargerMurs(c?.track);
+  return c;
 }
 
 /**
@@ -84,13 +91,13 @@ export function createSalonEngine(onMainThread?: () => void, theme?: ThemeName):
     async circuit(session) {
       try {
         const reply = await ask((id) => ({ seq: id, type: "circuit", session }));
-        if (reply && !reply.error && reply.circuit) return loadCircuit(reply.circuit);
+        if (reply && !reply.error && reply.circuit) return await pret(loadCircuit(reply.circuit));
       } catch {
         // le fil de travail est tombé : on continue sur le fil principal
       }
       onMainThread?.();
       await later();
-      return loadCircuit((await jobs()).computeCircuit(session)); // le calcul (générateur, pilotes) n'est chargé que sans fil de travail
+      return pret(loadCircuit((await jobs()).computeCircuit(session))); // le calcul (générateur, pilotes) n'est chargé que sans fil de travail
     },
     async pilotRun(session, sessionMs, pilot, attempt) {
       try {

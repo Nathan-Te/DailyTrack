@@ -203,7 +203,8 @@ describe("Canyon", () => {
 });
 
 describe("Col alpin", () => {
-  const circuits = sample("col");
+  // Lot TM5 : seize circuits (huit auparavant), mêmes proportions : huit étaient trop peu pour une part mesurée à 74 % sur 80 jours (v27).
+  const circuits = sample("col", 16);
 
   it("une descente en lacets (signature), neige en bas-côté, grosses descentes, au moins une section au-dessus du vide", () => {
     let open = 0;
@@ -293,7 +294,8 @@ describe("validation par le pilote (thèmes imposés)", () => {
         expect(c.authorMs, c.spec).toBeLessThanOrEqual(auteurMaxMs(c.day, GENERATOR_VERSION));
         const run = bestPilotRun(c.track)!;
         expect(run.respawns, c.spec).toBe(0);
-        if (rythme24(jourDe(c), name) !== "technique") expect(run.maxSpeed, c.spec).toBeGreaterThanOrEqual(62.4);
+        // Lot TM5 : ni un jour « murs » (le mur est son moment fort, à la vitesse du plat).
+        if (rythme24(jourDe(c), name) !== "technique" && mecaniqueDuJour(jourDe(c)) !== "murs") expect(run.maxSpeed, c.spec).toBeGreaterThanOrEqual(62.4);
       }
     });
 

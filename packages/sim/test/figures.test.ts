@@ -40,6 +40,9 @@ import {
   OLDEST_GENERATOR,
 } from "../src/index";
 import { FIGURE_INTENTS } from "../src/figureIntents";
+import { installerMurs } from "../src/murs";
+
+installerMurs(); // lot TM5 : les figures de mur sont dans la bibliothèque
 
 
 // Lot 20 : la bibliothèque de figures et le générateur qui les assemble.

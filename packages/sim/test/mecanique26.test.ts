@@ -3,6 +3,7 @@ import {
   GENERATOR_MECANIQUES,
   GENERATOR_VERSION,
   MECANIQUES,
+  MECANIQUES_V26,
   MOMENTS_MIN,
   MAX_OBSTACLES,
   ECART_OBSTACLES,
@@ -48,8 +49,8 @@ describe("le sac de la mécanique du jour", () => {
     }
     for (let k = 0; k < 100; k++) {
       const cycle = new Set<string>();
-      for (let j = 0; j < MECANIQUES.length; j++) cycle.add(mecaniqueDuJour(k * MECANIQUES.length + j, 26)!);
-      expect(cycle.size, `cycle ${k}`).toBe(MECANIQUES.length);
+      for (let j = 0; j < MECANIQUES_V26.length; j++) cycle.add(mecaniqueDuJour(k * MECANIQUES_V26.length + j, 26)!);
+      expect(cycle.size, `cycle ${k}`).toBe(MECANIQUES_V26.length); // lot TM5 : le sac de la v26 garde ses quatre mécaniques
     }
   });
 

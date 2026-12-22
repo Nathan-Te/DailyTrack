@@ -5,7 +5,7 @@ import type { Mecanique } from "./mecaniques";
 import { NOMS_PLAQUES, PLAQUES_V26 } from "./themesVersion";
 
 // Lot TM2 — **ce qui compte comme un moment de la mécanique du jour** (fichier lourd : il lit les figures). Un moment = un passage où la mécanique se joue : un obstacle animé, une plaque spéciale
-// (un effet de bloc `Ed`, `Ef`, `Er`, `Ex`, ou un moteur coupé `C`), un vol au-dessus du vide, une séquence technique. Une figure compte ses moments sur sa variante d'ordre 0
+// (un effet de bloc `Ed`, `Ef`, `Er`, `Ex`, ou un moteur coupé `C`), un vol au-dessus du vide, une séquence technique, une section de mur (lot TM5 : des `WL` / `WR` de suite, ou un virage `/w`). Une figure compte ses moments sur sa variante d'ordre 0
 // (`momentsDeLaFigure`) ; le circuit fini les recompte sur ses figures posées (`momentsDuCircuit`).
 
 export { PLAQUES_V26, NOMS_PLAQUES };
@@ -28,11 +28,16 @@ export function momentsDeLaFigure(f: Figure, m: Mecanique): number {
 export function momentsDesBlocs(tokens: readonly string[], m: Mecanique, f?: Figure): number {
   let n = 0;
   let enVide = false;
+  let mur = 0; // le côté du mur droit en cours (0 : aucun)
   for (const token of tokens) {
     const p = parseTokenLu(token);
     if (m === "obstacles" && p.obstacle) n++;
     else if (m === "plaques" && ((p.fx && p.fx !== FX_RESET) || p.kind === "cut")) n++;
-    else if (m === "sauts") {
+    else if (m === "murs") {
+      const cote = p.mur && !p.mur.virage ? p.mur.cote : 0;
+      if (p.mur?.virage || (cote !== 0 && cote !== mur)) n++;
+      mur = cote;
+    } else if (m === "sauts") {
       if (p.kind === "gap" && !enVide) n++;
       enVide = p.kind === "gap";
     }

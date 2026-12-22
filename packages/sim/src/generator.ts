@@ -11,11 +11,12 @@ import { medalsFor, type Medals } from "./medals";
 import { MAX_BRAKING_ADD, secureBraking } from "./braking";
 import { MAX_TIGHT, estDeRotation, maxTightOf, themeAncien, themeByName, themeForDay, type PaletteName, type Signature, type Theme, type ThemeName } from "./themes";
 import { FICHES_V21, GENERATOR_GRAMMAIRE, GENERATOR_PLAQUES, GENERATOR_TECHNIQUES, POIDS_RYTHME, POIDS_RYTHME_V24, POIDS_V24, themeOfVersion, type Etiquette, type Poids } from "./themesVersion";
-import { GENERATOR_MECANIQUES, GENERATOR_RYTHMES, rythmeDuJour, type Rythme } from "./rythmes";
+import { GENERATOR_MECANIQUES, GENERATOR_MURS, GENERATOR_RYTHMES, rythmeDuJour, type Rythme } from "./rythmes";
 import { MOMENTS_MIN, PLUS_PILOTE_MECANIQUE_MS, TENTATIVES_26, mecaniqueDuJour, type Mecanique } from "./mecaniques";
 import { NOMS_PLAQUES, PLAQUES_V26 } from "./themesVersion";
 import { figuresDeLaMecanique, momentsDeLaFigure, momentsDesBlocs, momentsDuCircuit } from "./mecaniquesFigures";
 import { motifsBoostSerre } from "./variete";
+import { installerMurs } from "./murs";
 import { classerSauts, combinaison, sautDansLAxe } from "./sautsClasse";
 import { sautsDansLAxe, sautsLongsDeLaFigure, sautsLongsDesBlocs, technicite } from "./technicite";
 import { FIGURES, buildFigure, estimateSeconds, minTightTurns, figureByName, figureSeconds, hillRise, surfaceMod, transition, widthAfter, withMod, type Figure, type FigureCategory } from "./figures";
@@ -158,11 +159,13 @@ export const PLUS_MECANIQUE = { budget: 4, totalMax: 4, estime: 4, pilote: PLUS_
 /** Les bornes d'un jour qui exige sa mécanique. */
 export function limitesMecanique(lim: Limites, m?: Mecanique): Limites {
   // Un jour d'obstacles a deux figures d'obstacle (huit blocs chacune, attente comprise) : la durée estimée a quatre secondes de plus ; la durée du pilote, elle, reste celle des autres jours de mécanique.
-  const estime = PLUS_MECANIQUE.estime + (m === "obstacles" ? PLUS_ESTIME_OBSTACLES : 0);
+  const estime = PLUS_MECANIQUE.estime + (m === "obstacles" ? PLUS_ESTIME_OBSTACLES : m === "murs" ? PLUS_ESTIME_MURS : 0);
   return { ...lim, budget: lim.budget + PLUS_MECANIQUE.budget, totalMax: lim.totalMax + PLUS_MECANIQUE.totalMax, estimeMax: lim.estimeMax + estime, estimeMax23: lim.estimeMax23 + estime, piloteMax: lim.piloteMax + PLUS_MECANIQUE.pilote };
 }
 /** Lot TM2 : secondes d'estimation en plus un jour d'obstacles (mesuré : avec la marge des autres jours, 1 tirage sur 10 tenait). */
 const PLUS_ESTIME_OBSTACLES = 4;
+/** Lot TM5 : de même un jour de murs (l'estimation compte un bloc de mur comme une droite, le pilote le prend à plein gaz : deux figures de mur sortaient presque toujours de la durée estimée). */
+const PLUS_ESTIME_MURS = 5;
 /**
  * Lot TM2 (v26) : les tentatives où la mécanique du jour est exigée. Une session du Salon n'en a que `TENTATIVES_SALON` : le circuit se génère pendant que les joueurs attendent (mesuré : une session
  * d'obstacles qui épuise 150 tentatives coûte 3 s au lieu de 1,4 s à 60) ; au-delà, la recherche de la v25.
@@ -581,20 +584,23 @@ function selectFigures(rng: Rng, theme: Theme, day: number, count: number, wants
     const seq = (f: Figure) => !!f.enchainement && (!sansRapide || !f.jump) && (premiere || posees + secondesFigure(f, generator) <= budget);
     if (!add(pick(seq)) && !add(pick(seq, rested))) break;
   }
+  // Lot TM5 (v27) : un jour d'obstacles ou de grands sauts, une technique de moins et pas de favorite imposée en plus — leurs deux moments tiennent mal dans la durée (mesuré : 83 % et 87 % des jours).
+  const allege27 = generator >= GENERATOR_MURS && (meca?.m === "obstacles" || meca?.m === "sauts");
   // Une figure favorite du thème (en plus de la signature), si elle tient dans le budget : c'est ce qui donne au thème sa couleur.
   const seconds = () => chosen.reduce((sum, f) => sum + secondesFigure(f, generator), 0);
   // Lot 58 (v22) : la famille de blocs nouveaux en tient lieu.
-  if (!chosen.some((f) => f !== signature && (theme.figures.favor.includes(f.name) || !!blocs?.includes(f.name)))) add(pick((f) => theme.figures.favor.includes(f.name) && seconds() + secondesFigure(f, generator) <= budget + FAVORITE_SLACK));
+  if (!allege27 && !chosen.some((f) => f !== signature && (theme.figures.favor.includes(f.name) || !!blocs?.includes(f.name)))) add(pick((f) => theme.figures.favor.includes(f.name) && seconds() + secondesFigure(f, generator) <= budget + FAVORITE_SLACK));
   // Lot TM2 (v26) : un jour qui met une mécanique à l'honneur remplit le circuit de figures qui ne sont pas celles du thème ; une figure propre au thème (`only`, parmi ses favorites) y garde sa place
   // quand le thème en a une et qu'elle tient dans la durée (sans elle, le Lagon n'avait plus la sienne que dans un circuit sur vingt).
-  if (generator >= GENERATOR_MECANIQUES && meca && !chosen.some((f) => f !== signature && !!f.only?.includes(theme.name))) {
+  // Lot TM5 (v27) : pas un jour d'obstacles (mesuré : deux jours de plus ont leurs deux obstacles).
+  if (generator >= GENERATOR_MECANIQUES && meca && !(generator >= GENERATOR_MURS && meca.m === "obstacles") && !chosen.some((f) => f !== signature && !!f.only?.includes(theme.name))) {
     const propre = (f: Figure) => theme.figures.favor.includes(f.name) && !!f.only?.includes(theme.name) && seconds() + secondesFigure(f, generator) <= budget + FAVORITE_SLACK + 2 * PLUS_MECANIQUE.budget;
     if (!add(pick(propre))) add(pick(propre, rested));
   }
   // Lot 49 (v18) : la vedette tient lieu d'une des deux techniques (elle est le moment fort du thème ; sans cela le circuit sort trop long).
   // Lot 57b (v23) : la vedette ne tient lieu d'une technique que si elle n'en est pas une (sinon un circuit dont la vedette est la seule technique n'en avait qu'une).
   const vedetteTechnique = regles23 && !!vedette && figureByName(vedette)?.category === "technique";
-  const minTechniques = vedette && !vedetteTechnique ? MIN_TECHNIQUES - 1 : MIN_TECHNIQUES;
+  const minTechniques = (vedette && !vedetteTechnique ? MIN_TECHNIQUES - 1 : MIN_TECHNIQUES) - (allege27 ? 1 : 0);
   while (count_((f) => f.category === "technique") < minTechniques) if (!add(pick((f) => f.category === "technique"))) return null;
   // Le reste, au poids : jusqu'à cinq figures quoi qu'il arrive (les plus courtes si le budget est dépassé), puis tant que le budget le permet.
   const total = () => chosen.reduce((sum, f) => sum + secondesFigure(f, generator), 0);
@@ -975,12 +981,17 @@ export function composeFigures(day: number, attempt: number, themeAsked?: Theme 
   const graine = rules23 && theme.figures.sauts ? (attempt >= TENTATIVES_GRAMMAIRE ? attempt - TENTATIVES_GRAMMAIRE : attempt) : rules58 && theme.figures.blocs && attempt >= TENTATIVES_BLOCS ? attempt - TENTATIVES_BLOCS : attempt;
   const rng = new Rng(mixSeed(day, graine + 1 + variant * 1000));
   // Lot TM2 (v26) : un jour d'obstacles a deux figures d'obstacle (huit blocs chacune) : une figure de moins au minimum et au tirage, sinon la durée estimée dépasse presque toujours la fenêtre.
-  if (meca === "obstacles") lim = { ...lim, figuresMin: lim.figuresMin - 1 };
+  if (meca === "obstacles" || meca === "murs") lim = { ...lim, figuresMin: lim.figuresMin - 1 };
   const count = lim.figuresMin + rng.int(FIGURES_SPAN);
   // Plusieurs tirages de figures, le premier dont la durée estimée tient dans le budget l'emporte (sinon le plus court) : les figures
   // obligatoires d'un thème (saut, cuve, signature) pèsent lourd, et sept tirages sur dix donneraient un circuit trop long.
   // Un saut et une cuve, selon les chances du thème : tirés une fois pour toutes (les tirages de figures ne les écartent pas).
   const wants = { jump: rng.chance(theme.jumpChance), cuve: theme.cuveChance > 0 && rng.chance(theme.cuveChance) };
+  // Lot TM5 (v27) : un jour d'obstacles, ni saut ni cuve tirés au sort (deux figures d'obstacle remplissent déjà la durée) ; un thème qui en a toujours un (Stade, Nuit) le garde.
+  if (generator >= GENERATOR_MURS && meca === "obstacles") {
+    wants.jump &&= theme.jumpChance >= 100;
+    wants.cuve &&= theme.cuveChance >= 100;
+  }
   // Lot V2 (v21) : un jour aérien a toujours un saut ; un jour technique en tire deux fois moins (sauf thème qui en a toujours un).
   if (rythme === "aerien") wants.jump = true;
   else if (rythme === "technique" && theme.jumpChance < 100 && wants.jump) wants.jump = rng.chance(50);
@@ -995,7 +1006,7 @@ export function composeFigures(day: number, attempt: number, themeAsked?: Theme 
   const figuresMeca = meca ? figuresDeLaMecanique(meca, theme, generator) : null;
   for (let tries = 0; tries < (rules23 ? SELECTION_TRIES_23 : SELECTION_TRIES); tries++) {
     const sequencesExigees = meca === "techniques" ? 2 : !exigeSequences ? 0 : rythme === "technique" ? (attempt < TENTATIVES_SEQUENCES_2 ? 2 : 1) : tries % 2 === 0 ? 1 : 0;
-    const candidate = selectFigures(rng, theme, restDay, count, wants, (rules34 ? lim.budget - BRAKING_BUDGET : lim.budget) - (rules24 ? LIAISONS_BUDGET : 0), generator, vedette, poids, rules21 && motifPermis === 0, rythme === "vertical" || rythme === "aerien" || rythme === "technique", blocs, tourBloc, tour23, varietes, rules24 ? rythme !== "technique" && tries % 2 === 1 : attempt < TENTATIVES_BLOCS ? tries % 4 !== 3 : tries % 2 === 0, lim, capLongs, sequencesExigees, rules24 && rythme === "technique", meca && figuresMeca ? { m: meca, pool: figuresMeca } : null);
+    const candidate = selectFigures(rng, theme, restDay, count, wants, (rules34 ? lim.budget - BRAKING_BUDGET : lim.budget) - (rules24 ? LIAISONS_BUDGET : 0), generator, vedette, poids, rules21 && motifPermis === 0, rythme === "vertical" || rythme === "aerien" || rythme === "technique" || meca === "murs", blocs, tourBloc, tour23, varietes, rules24 ? rythme !== "technique" && tries % 2 === 1 : attempt < TENTATIVES_BLOCS ? tries % 4 !== 3 : tries % 2 === 0, lim, capLongs, sequencesExigees, rules24 && (rythme === "technique" || meca === "murs"), meca && figuresMeca ? { m: meca, pool: figuresMeca } : null);
     if (!candidate) continue;
     const seconds = candidate.reduce((sum, f) => sum + secondesFigure(f, generator), 0);
     // Hors budget : on garde le plus court seulement faute de mieux ; dans le budget : celui où l'on lâche le plus le gaz (somme des `off` des figures).
@@ -1067,7 +1078,7 @@ export function composeFigures(day: number, attempt: number, themeAsked?: Theme 
       const prev = placed.length > 0 ? placed[placed.length - 1]!.name : null;
       const next = i + 1 < order.length ? order[i + 1]!.name : null;
       const keepsOrder = (f: Figure) => !order49 || ((prev === null || may(order49, prev, f.name)) && (next === null || may(order49, f.name, next)));
-      const subs = FIGURES.filter((f) => !f.bloc && !f.grammaire && f.category === f0.category && !!f.jump === !!f0.jump && !!f.cuve === !!f0.cuve && !!f.cut === !!f0.cut && !names.has(f.name) && !banned.has(f.name) && ownedBy(f, theme) && knownBy(f, generator) && !isRested(f.name, restDay) && !otherVedette(f, theme, vedette) && keepsOrder(f) && !(rules21 && motifPermis === 0 && toujoursMotif(f)));
+      const subs = FIGURES.filter((f) => !f.bloc && !f.grammaire && !!f.mur === !!f0.mur && f.category === f0.category && !!f.jump === !!f0.jump && !!f.cuve === !!f0.cuve && !!f.cut === !!f0.cut && !names.has(f.name) && !banned.has(f.name) && ownedBy(f, theme) && knownBy(f, generator) && !isRested(f.name, restDay) && !otherVedette(f, theme, vedette) && keepsOrder(f) && !(rules21 && motifPermis === 0 && toujoursMotif(f)));
       alternatives.push(...rng.shuffle(subs).slice(0, 3));
     }
     let done: { figure: Figure; tokens: string[]; variant: number; left: boolean; before: number; fix: ReturnType<typeof secureBraking>; liaison: number } | null = null;
@@ -1089,7 +1100,7 @@ export function composeFigures(day: number, attempt: number, themeAsked?: Theme 
       }
       // Lot V2 (v21) : la signature et la vedette gardent leur dessin ; les autres figures prennent les traits du biome (`tournures`).
       // Lot 58 (v22) : une famille de blocs nouveaux non plus (un virage serré après la direction bloquée, une pente sous la route bombée : interdits).
-      const traits = rules21 && fiche && figure.name !== signatureName && figure.name !== vedette && !figure.cuve && !figure.bloc && !figure.grammaire;
+      const traits = rules21 && fiche && figure.name !== signatureName && figure.name !== vedette && !figure.cuve && !figure.bloc && !figure.grammaire && !figure.mur;
       for (const connector of liaisons) {
       outer: for (const withChange of target ? [true, false] : [false]) {
         const entry = withChange ? target! : width;
@@ -1098,7 +1109,7 @@ export function composeFigures(day: number, attempt: number, themeAsked?: Theme 
           for (const left of mirrors) {
             const plain = buildFigure(figure, left, entry, v, theme.name);
             if (!plain || (noTurbo && plain.some((t) => /^T(\/|@|$)/.test(t)))) continue;
-            const banked_ = banked && !figure.cuve ? bankTurns(plain) : plain;
+            const banked_ = banked && !figure.cuve && !figure.mur ? bankTurns(plain) : plain;
             const shaped = traits ? tournures(banked_, rng, fiche!, entry, theme.bankChance > 0, (((day + variant) % 3) + 3) % 3) : banked_;
             for (const body of shaped.join(" ") === banked_.join(" ") ? [banked_] : [shaped, banked_]) {
             // La droite d'amorce d'une figure est celle qui termine la précédente (ou le départ) : on ne la pose pas deux fois.
@@ -1119,7 +1130,7 @@ export function composeFigures(day: number, attempt: number, themeAsked?: Theme 
               const motif = motifsBoostSerre([...w.tokens, ...tokens]);
               // Lot TM2 (v26) : les trois droites qui annoncent un obstacle animé ne sont pas une ligne droite libre (le rythme se lit, on y règle sa vitesse) : le plafond de la fiche du biome compte deux droites
               // de plus pour une figure d'obstacle (mesuré : le Rallye et le Canyon, plafonnés à trois, refusaient la pose de ces figures 60 fois sur 100), sans que la droite qui en résulte ne ferme la pose des suivantes.
-              const droiteMax = generator >= GENERATOR_MECANIQUES ? (figure.name.startsWith("obstacle") ? maxDroite + 2 : Math.max(maxDroite, longestFreeStraight(w.tokens, rules23))) : maxDroite;
+              const droiteMax = generator >= GENERATOR_MECANIQUES ? (figure.name.startsWith("obstacle") || figure.mur ? maxDroite + 2 : Math.max(maxDroite, longestFreeStraight(w.tokens, rules23))) : maxDroite;
               if (motif > motifPermis || longestFreeStraight([...w.tokens, ...tokens], rules23) > droiteMax) continue;
               // Lot TC1 (v24) : le motif qui apparaît avec cette figure garde une zone de freinage lisible, du boost au virage : route sans revêtement, sans bosses ni bord ouvert.
               // Mesuré : une liaison à plaque suivie de l'étranglement sur terre (son revêtement vient de la figure, pas des retouches) un jour rapide de la Campagne (11/05/2028).
@@ -1167,7 +1178,7 @@ export function composeFigures(day: number, attempt: number, themeAsked?: Theme 
     placed.push({ name: done.figure.name, variant: done.variant, left: done.left, from: done.before, to: w.tokens.length, ...(done.liaison > 0 ? { liaison: done.liaison } : {}) });
     // Lot 58 (v22) : les blocs d'une famille nouvelle sont protégés des retouches du circuit fini (revêtement, bosses, rebords retirés, pente du biome).
     // Ni bas-côté sur elle ni sur les deux blocs qui la suivent (mesuré : un bas-côté de vide juste après le mur roulable, et la voiture qui en redescend tombait).
-    if (rules58 && (done.figure.bloc || done.figure.grammaire)) {
+    if (rules58 && (done.figure.bloc || done.figure.grammaire || done.figure.mur)) {
       // Lot 57b (v23) : un saut ou une transition de la grammaire protège ses blocs spéciaux et sa route jusqu'à l'envol (la vitesse du bord est sa fenêtre), mais laisse libres les droites
       // ordinaires de sa sortie : sans cela, le Rallye n'avait plus de place pour sa route bosselée (la marque du thème).
       let fin = w.tokens.length;
@@ -1176,7 +1187,7 @@ export function composeFigures(day: number, attempt: number, themeAsked?: Theme 
         fin = dernierVide >= 0 ? dernierVide + 2 : done.before;
       }
       for (let k = done.before; k < w.tokens.length; k++) if (k < fin || !isPlainStraight(w.tokens[k]!)) shielded.add(k);
-      if (done.figure.bloc) for (let k = done.before; k < w.tokens.length + 2; k++) sansBord.add(k);
+      if (done.figure.bloc || done.figure.mur) for (let k = done.before; k < w.tokens.length + 2; k++) sansBord.add(k);
     }
     width = widthAfter(done.tokens, width);
     usedWidths.add(width);
@@ -1209,7 +1220,9 @@ export function composeFigures(day: number, attempt: number, themeAsked?: Theme 
   const cutAt = w.tokens.indexOf("C");
   const finCoupe = generator >= GENERATOR_PLAQUES && cutAt >= 0 && placed.some((p) => p.name.startsWith("plaque-moteur")) ? w.tokens.indexOf("E0", cutAt) : -1;
   const sousCoupe = (i: number) => finCoupe > 0 && i >= cutAt && i <= finCoupe;
-  const eligible = (i: number) => i > 0 && i < n - 1 && w.tokens[i] === "S" && !(rules23 && /\/[ij]/.test(w.tokens[i - 1]!)) && !dansSequence(i) && !sousCoupe(i);
+  // Lot TM5 (v27) : ni point de contrôle juste avant un mur (`PAS_DE_REPRISE_AVANT_MUR` droites au moins entre les deux) : la reprise repart à l'arrêt, et le mur ne tient qu'au-delà de 21 m/s.
+  const avantMur = (i: number) => w.tokens.slice(i + 1, i + 1 + PAS_DE_REPRISE_AVANT_MUR).some(estMur);
+  const eligible = (i: number) => i > 0 && i < n - 1 && w.tokens[i] === "S" && !avantMur(i) && !(rules23 && /\/[ij]/.test(w.tokens[i - 1]!)) && !dansSequence(i) && !sousCoupe(i);
   const used2 = new Set<number>();
   if (cutAt >= 0 && finCoupe < 0) {
     if (w.tokens[cutAt + 1] !== "S" || w.tokens[cutAt + 2] !== "S" || cutAt + 2 >= n - 1) return null;
@@ -1266,6 +1279,11 @@ export function composeFigures(day: number, attempt: number, themeAsked?: Theme 
   }
   return { spec: w.tokens.join(" "), figures: placed, braking };
 }
+
+/** Lot TM5 (v27) : blocs de droite au moins entre un point de contrôle et le mur qui le suit. */
+export const PAS_DE_REPRISE_AVANT_MUR = 2;
+/** Un bloc de mur de la notation (`WL`, `WR`, `L2/w`…). */
+const estMur = (token: string) => !!parseTokenLu(token).mur;
 
 /** Lot 58 : première version du générateur qui pose les familles de blocs nouveaux (`Figure.bloc`, `Theme.figures.blocs`). */
 export const GENERATOR_BLOCS = 22;
@@ -1595,6 +1613,8 @@ function zoneMotifLisible(tokens: readonly string[]): boolean {
  */
 export function generateCircuit(seed: number, theme: Theme, variant: number, id: string, generator = generatorVersionOf(seed), format: FormatCircuit = FORMAT_JOUR): GeneratedCircuit | null {
   const limBase = limites(format);
+  // Lot TM5 (v27) : le pilote roule sur les murs ; le moteur du ruban s'installe ici (et non au chargement du module : rien de lui dans le premier chargement du jeu).
+  if (generator >= GENERATOR_MURS) installerMurs();
   // Lot TM2 (v26) : la v26 n'a que ses `TENTATIVES_26` premières tentatives ; au-delà, le jour reprend **toute la recherche de la v25** (sans la mécanique du jour, mais avec les figures propres
   // des thèmes : le Lagon n'en a aucune en v23), qui garde elle-même son repli sur la v23. `attempt` reste le rang d'ensemble (≥ `TENTATIVES_26` : repli).
   const total = generator >= GENERATOR_MECANIQUES ? tentativesMecanique(seed) : maxAttempts(generator);
@@ -1621,7 +1641,8 @@ export function generateCircuit(seed: number, theme: Theme, variant: number, id:
     if (generator >= GENERATOR_GRAMMAIRE && first && first.valid && !first.jumpsOk) continue;
     // La coupe par le bas-côté (lot 21) n'est essayée que sur la tentative retenue : une course de plus, pas une par tentative.
     const uncut = bestPilotRun(track, { cut: false, first });
-    if (!uncut || uncut.finishMs < lim.piloteMin || uncut.finishMs > lim.piloteMax || (uncut.maxSpeed < FAST_PEAK && !(g >= GENERATOR_TECHNIQUES && rythmeDuJour(seed, g, theme.name) === "technique"))) continue;
+    // Lot TM5 : ni un jour de murs (le mur est son moment fort, à vitesse de plat : exiger la pointe faisait refuser un circuit sur cinq).
+    if (!uncut || uncut.finishMs < lim.piloteMin || uncut.finishMs > lim.piloteMax || (uncut.maxSpeed < FAST_PEAK && mecaDuJour !== "murs" && !(g >= GENERATOR_TECHNIQUES && rythmeDuJour(seed, g, theme.name) === "technique"))) continue;
     const pilot = withCut(track, uncut, lim.piloteMin);
     return { attempt: essai, spec, figures: composed.figures, track, authorMs: pilot.finishMs, authorReplay: pilot.replay, medals: medalsFor(pilot.finishMs, seed, generator) };
   }

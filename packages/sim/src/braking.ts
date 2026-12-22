@@ -177,7 +177,7 @@ export function secureBraking(before: readonly string[], tokens: readonly string
   let approach = from - before.length;
   for (const token of tokens) {
     const p = parseTokenLu(token);
-    if (isCurve(p.kind) && !p.cuve) {
+    if (isCurve(p.kind) && !p.cuve && !p.mur) {
       const deficit = brakingDeficit(a, token);
       const fast = deficit > -Infinity && (a.boosted || Math.max(a.peak, a.v) > FAST_APPROACH);
       const escape = o.escape && !p.banked && !p.open && (prev === undefined || parseTokenLu(prev).kind !== "gap");

@@ -12,8 +12,8 @@ export interface Focus {
   /** Premier et dernier bloc de la portion (inclus). */
   from: number;
   to: number;
-  /** Pourquoi cette portion : une cuve (lot 18), le passage signature du thème, un vrai saut (lot 17), ou la zone la plus sinueuse. */
-  reason: "signature" | "jump" | "cuve" | "winding";
+  /** Pourquoi cette portion : un mur (lot TM5, avant tout), une cuve (lot 18), le passage signature du thème, un vrai saut (lot 17), ou la zone la plus sinueuse. */
+  reason: "mur" | "signature" | "jump" | "cuve" | "winding";
   /** Points (x, y, z) de la route de la portion, élargis de la marge : tout doit entrer dans l'image. */
   points: [number, number, number][];
   /** Centre de la portion (x, z). */
@@ -164,7 +164,10 @@ export function pickFocus(track: Track, theme: ThemeName, size = FOCUS_BLOCKS): 
     while (track.blocks[end + 1]?.cuve) end++;
     cuve = [Math.max(0, firstCuve - 1), Math.min(n - 1, end + 1)];
   }
-  const pick = cuve ?? sig ?? jump;
+  // Lot TM5 : un mur passe avant tout (c'est ce qui distingue le circuit) — la première section, avec la route qui y mène.
+  const section = track.murs?.[0];
+  const mur: [number, number] | null = section ? [section.de, section.a] : null;
+  const pick = mur ?? cuve ?? sig ?? jump;
   const [from, to] = pick ? windowAround(n, pick[0], pick[1], size) : windiestWindow(track, size);
   const line = trackCenterline(track);
   const points: [number, number, number][] = [];
@@ -179,6 +182,7 @@ export function pickFocus(track: Track, theme: ThemeName, size = FOCUS_BLOCKS): 
     const z = line.z[k]!;
     path.push([x, z]);
     points.push([x - m, y, z - m], [x + m, y, z - m], [x - m, y, z + m], [x + m, y, z + m]);
+    if (blk.mur) points.push([x, y + m, z]); // le mur monte à la largeur de la route : il doit tenir dans l'image
   }
   // Axe principal (moindres carrés) du tracé, orienté du premier au dernier point : il devient l'horizontale de l'écran,
   // le format 16:9 est fait pour ça.
@@ -213,5 +217,5 @@ export function pickFocus(track: Track, theme: ThemeName, size = FOCUS_BLOCKS): 
     rx = -rx;
     rz = -rz;
   }
-  return { from, to, reason: cuve ? "cuve" : sig ? "signature" : jump ? "jump" : "winding", points, center: [cx, cz], right: [rx, rz] };
+  return { from, to, reason: mur ? "mur" : cuve ? "cuve" : sig ? "signature" : jump ? "jump" : "winding", points, center: [cx, cz], right: [rx, rz] };
 }

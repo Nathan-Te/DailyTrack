@@ -5,6 +5,7 @@ import { FIGURES_VOLCAN } from "./figuresVolcan";
 import { FIGURES_LAGON } from "./figuresLagon";
 import { FIGURES_PLAQUES, FIGURES_PLAQUES_DUO } from "./figuresPlaques";
 import { FIGURES_OBSTACLES } from "./figuresObstacles";
+import { FIGURES_MURS } from "./figuresMurs";
 import { exitDelta, parseTokenLu, type BlockSurface, type WidthLetter } from "./track";
 
 // Lot 57b : `transition` et `reach` vivent dans `figuresOutils.ts` (la grammaire des sauts les lit, et `figures.ts` lit la grammaire : pas d'import circulaire).
@@ -72,6 +73,11 @@ export interface Figure {
    * qu'elle est écrite (ni traits du biome, ni revêtement, ni bosses, ni rebords retirés, ni pente : ses blocs sont protégés).
    */
   bloc?: boolean;
+  /**
+   * Lot TM5 (v27) : une figure à mur (`WL` / `WR`, `/w`). Protégée comme une famille de blocs nouveaux (un mur n'a ni revêtement, ni bosses, ni bas-côté, ni pente, et ses voisins sont des droites
+   * ordinaires) ; tirée au poids les autres jours (rarement), exigée les jours « murs ».
+   */
+  mur?: boolean;
   /**
    * Lot 57b (v23) : un saut ou une transition de la grammaire (grammaire.ts). Protégée comme une famille de blocs nouveaux (ni traits du biome, ni revêtement, ni bosses,
    * ni rebords retirés, ni pente) ; tirée par son tour (`Theme.figures.sauts` / `.transitions`), jamais au poids.
@@ -954,6 +960,8 @@ export const FIGURES: readonly Figure[] = [
   ...FIGURES_PLAQUES_DUO,
   // Lot TM2 (générateur v26) : les obstacles animés (figuresObstacles.ts).
   ...FIGURES_OBSTACLES,
+  // Lot TM5 (générateur v27) : les murs (figuresMurs.ts).
+  ...FIGURES_MURS,
 ];
 
 export const FIGURE_NAMES: readonly string[] = FIGURES.map((f) => f.name);

@@ -13,6 +13,7 @@ export const en: Catalogues<typeof fr>["en"] = {
   "mecanique.obstacles": "obstacles",
   "mecanique.sauts": "big jumps",
   "mecanique.techniques": "technical sequences",
+  "mecanique.murs": "walls",
   "accueil.apercu.aria": "Layout of the {theme} track",
   "accueil.meilleur": "Best time",
   "accueil.pasCourse": "You haven't raced yet today.",

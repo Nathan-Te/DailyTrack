@@ -1,24 +1,28 @@
 import { Rng, mixSeed } from "@cdj/core";
 import { generatorVersionOf } from "./dailyId";
-import { GENERATOR_MECANIQUES } from "./rythmes";
+import { GENERATOR_MECANIQUES, GENERATOR_MURS } from "./rythmes";
 
 // Lot TM2 — **la mécanique à l'honneur** (générateur v26, fichier léger : l'écran d'accueil et le panneau du jour l'annoncent sans générer le circuit). Chaque jour met une mécanique en
 // avant, **garantie au moins deux fois dans le circuit**, avec une figure qui la met en valeur ; le générateur (`composeFigures`, generator.ts) l'exige (`MOMENTS_MIN`).
 //
 // **La règle** : un sac, comme celui des thèmes (lot V1) mais à part (le sac commun demande au moins cinq éléments, il y en a quatre) : les jours se découpent en cycles de
-// `MECANIQUES.length` jours alignés sur le numéro de jour ; dans chaque cycle, chaque mécanique sort une fois, dans un ordre tiré de la graine du cycle ; **la dernière mécanique d'un cycle
+// cinq jours (quatre avant la v27 : `MECANIQUES_V26`) alignés sur le numéro de jour ; dans chaque cycle, chaque mécanique sort une fois, dans un ordre tiré de la graine du cycle ; **la dernière mécanique d'un cycle
 // n'ouvre jamais le suivant** (on échange alors ses deux premières places) : jamais deux jours de suite la même. Le calcul est direct, sans histoire (le cycle d'avant ne
 // compte que par sa dernière place, qui ne dépend que de lui) : quelques microsecondes. Un jour d'une version d'avant la v26 (le registre des jours) n'a pas de mécanique.
-// **Ajouter une mécanique** (les loopings, les murs : lots suivants) change la longueur du cycle, donc la mécanique de chaque jour à venir : une nouvelle version du générateur, qui garde
-// l'ancienne liste (`MECANIQUES_V26`).
+// **Ajouter une mécanique** change la longueur du cycle, donc la mécanique de chaque jour à venir : une nouvelle version du générateur, qui garde l'ancienne liste (lot TM5 : les murs,
+// v27, `MECANIQUES_V26` gardée pour les jours de la v26 ; les loopings ne viendront pas dans ce sac, ils sont posés à la main dans la campagne).
 
 /** Lot TM2 (v26) : les tentatives de la version courante avant le repli sur les règles de la v23 (la mécanique du jour exige plus de graines que la v25). Un circuit dont `attempt` est au-delà est un repli : il n'a pas sa mécanique garantie. */
 export const TENTATIVES_26 = 150;
 
-export type Mecanique = "plaques" | "obstacles" | "sauts" | "techniques";
+export type Mecanique = "plaques" | "obstacles" | "sauts" | "techniques" | "murs";
 /** Les mécaniques de la v26, dans l'ordre du sac (l'indice sert au tirage : ne pas réordonner). */
 export const MECANIQUES_V26: readonly Mecanique[] = ["plaques", "obstacles", "sauts", "techniques"];
-export const MECANIQUES: readonly Mecanique[] = MECANIQUES_V26;
+/** Lot TM5 : les mécaniques de la v27, les murs en cinquième. */
+export const MECANIQUES_V27: readonly Mecanique[] = [...MECANIQUES_V26, "murs"];
+export const MECANIQUES: readonly Mecanique[] = MECANIQUES_V27;
+/** La liste du sac d'une version du générateur (la v26 garde la sienne : ses jours ne changent pas). */
+export const mecaniquesDe = (generator: number): readonly Mecanique[] => (generator >= GENERATOR_MURS ? MECANIQUES_V27 : MECANIQUES_V26);
 
 /** Le moins de moments de la mécanique du jour qu'un circuit contient. */
 export const MOMENTS_MIN = 2;
@@ -38,9 +42,8 @@ function ordre(k: number, n: number): number[] {
   return o;
 }
 
-/** L'indice (dans `MECANIQUES_V26`) de la mécanique d'un jour, quelle que soit sa version. */
-export function indiceMecanique(jour: number): number {
-  const n = MECANIQUES_V26.length;
+/** La place d'un jour dans le sac de `n` mécaniques. */
+function indiceMecanique(jour: number, n: number): number {
   const k = Math.floor(jour / n);
   return ordre(k, n)[jour - k * n]!;
 }
@@ -50,7 +53,9 @@ export function indiceMecanique(jour: number): number {
  * mesure peut l'imposer).
  */
 export function mecaniqueDuJour(jour: number, generator = generatorVersionOf(jour)): Mecanique | null {
-  return generator >= GENERATOR_MECANIQUES ? MECANIQUES_V26[indiceMecanique(jour)]! : null;
+  if (generator < GENERATOR_MECANIQUES) return null;
+  const liste = mecaniquesDe(generator);
+  return liste[indiceMecanique(jour, liste.length)]!;
 }
 
 /**
