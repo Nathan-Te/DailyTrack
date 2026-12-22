@@ -115,7 +115,6 @@ import { bridgeTileLooks } from "./bridge";
 import { JumpSession, decompteDigit, formatTicks, readyTicks, type SessionEvent } from "./session";
 import { wantsTouch } from "./touch";
 import { mountTouchUi, type TouchUi } from "./touchUi";
-import { loadCameraTune, loadTuned, mountTunePanel } from "./tune";
 import { accueilHref, archiveHref, campagneHref, campagneMenuHref, dailyHref, homeHref, jourHref, menuHref, moduleHref, readUrlOptions, tutorielHref, watchFirstHref, type Scenario } from "./urlOptions";
 import { menuPrincipalJump } from "./menuOption";
 import { FIRST_GHOST_COLOR, FIRST_GHOST_COLOR_CLAIR, OWN_GHOST_COLOR, OWN_GHOST_COLOR_CLAIR, checkFirstGhost, firstGhostLabel, showFirstGhost, type FirstGhost } from "./firstGhost";
@@ -937,6 +936,8 @@ const home: Home | null = homeHere
     ? menuMod.monterMenu({ ...optionsAccueil, variante: MENU_CRAZYGAMES ? "crazygames" : "dujour", onSaut: () => (audio.unlock(), audio.preview()), extras: menuDuJourMod ? menuDuJourMod.extrasDuJour(optionsAccueil) : null, campagne: CAMPAGNE ? { ouvrirAuDepart: options.campagneOuverte, toutOuvert: options.toutOuvert, jouer: (p) => location.assign(location.pathname + campagneHref(p, options)), serveur: serveurNiveaux() } : undefined, look: lookHote ? { hote: lookHote, reduit: () => !effetsDuLook(), onEquipe: (l) => lookJeu?.porter(l) } : undefined })
     : mountHome(optionsAccueil)
   : null;
+/** Lot JM4 : la mécanique que l'accueil annonce — celle du niveau **d'aujourd'hui**, connue une fois ce niveau chargé (l'accueil s'ouvre avant) ; `null` d'ici là et les jours de repli. */
+let mecaniqueAnnoncee: PublicDailyLevel["mecanique"] = null;
 if (home && homeAtStart) {
   home.open(homeView());
   if (options.archives) home.update(homeView()), archivesUi.open(() => archiveDays(gameDay()).map((d) => archiveRow(d, themeForDay(d).name, history.forDate(formatDay(d)))));
@@ -963,6 +964,7 @@ function homeView(): HomeView {
   return {
     ...heading,
     replique: repliqueTheme(homeTheme.name),
+    mecanique: mecaniqueAnnoncee,
     record: recordTile(rec?.best ?? null, accueilDonnees.medals),
     serie: { valeur: streakText(history.streak(gameDay(now))), sous: t("accueil.serie.medailles", { n: medals }), jours: history.streak(gameDay(now)) },
     etat: etatDuJour(rec),
@@ -999,6 +1001,10 @@ const loaded: DailyLoad | null = choice
     })
   : null;
 const daily: PublicDailyLevel | null = loaded ? loaded.level : null;
+if (daily && daily.date === formatDay(today)) {
+  mecaniqueAnnoncee = daily.mecanique;
+  if (home?.isOpen) home.update(homeView());
+}
 accueilDonnees.medals = daily?.medals ?? null;
 // Lot 4 : un morceau du catalogue (`?module=<id>&variante=<n>&entree=arret|elan[&solution]`). En jeu humain avec l'entrée en élan, un
 // couloir de lancement est ajouté devant le palier d'entrée ; la solution, elle, part lancée du départ du morceau (sans couloir).
@@ -1054,9 +1060,11 @@ if (mod && built) {
 document.documentElement.style.background = `#${palette.background.toString(16).padStart(6, "0")}`;
 
 // Réglages : les défauts, sauf en `?debug&tune` où le panneau reprend ceux qu'on avait laissés (`jump:tune`).
-const params: JumpParams = options.tune ? loadTuned() : { ...DEFAULT_JUMP_PARAMS };
+// Lot JM4 : l'outil n'est chargé qu'avec `?debug&tune` (hors du premier chargement).
+const tuneOutil = options.tune ? await import("./tune") : null;
+const params: JumpParams = tuneOutil ? tuneOutil.loadTuned() : { ...DEFAULT_JUMP_PARAMS };
 // Lot 15 : la durée du « Prêt… » (section Caméra de `?debug&tune`) vaut dès le premier départ.
-if (options.tune) loadCameraTune();
+tuneOutil?.loadCameraTune();
 // Lot 8b : `?debug&tune&sprint=1` : l'essai d'élan progressif, aux valeurs de départ (la partie est `tuned`).
 if (options.sprint) Object.assign(params, SPRINT_TRIAL_PARAMS);
 
@@ -1197,7 +1205,9 @@ try {
   const graviteArt = level.gates.length > 0 || level.tiles.includes(TILE_GRIP) ? (await import("./course-gravite")).createGraviteArt : undefined;
   // Lot JCG9 : de même pour les étoiles de campagne (un niveau de campagne en version 17 en a trois).
   const starArt = level.stars.length > 0 ? (await import("./course-etoiles")).createStarArt : undefined;
-  scene = createScene(document.body, level, theme, { hitbox: options.hitbox, burst, pieces, levelId, detail: sceneDetail(levels), slowRoutes, slowDebug, cannonArt, desertArt, graviteArt, beastArt, starArt });
+  // Lot JM4 : de même pour le vent, les plateformes mobiles, les presses, les champignons, les stalactites, les lasers et les ponts.
+  const elements = [level.winds, level.platforms, level.presses, level.mushrooms, level.stalactites, level.lasers, level.laserBars, level.bridges].some((l) => l.length > 0) ? await import("./course-elements") : undefined;
+  scene = createScene(document.body, level, theme, { hitbox: options.hitbox, burst, pieces, levelId, detail: sceneDetail(levels), slowRoutes, slowDebug, cannonArt, desertArt, graviteArt, beastArt, starArt, elements });
   scene.animate = levels.animate;
   scene.showStars = !watching; // lot JCG9 : une lecture (`?watch`) ne montre pas les étoiles
   scene.windParticles = levels.particles;
@@ -3248,6 +3258,7 @@ function pauseView(): PauseView {
     niveau: daily ? (daily.number >= 1 ? t("accueil.niveau", { numero: fNumero(daily.number), theme: nomTheme(daily.theme) }) : nomTheme(daily.theme)) : "",
     etat: total > 0 ? t("pause.etat", { morts, pc: `${Math.max(0, cp + 1)}/${total}` }) : morts,
     replique: daily ? repliqueTheme(daily.theme) : "",
+    mecanique: daily?.mecanique ?? null,
     fantome: ghostName(ghostChoice),
     sound: settings.sound,
     version: t("commun.version", { sim: JUMP_SIM_VERSION, jour: dayText }),
@@ -3464,9 +3475,9 @@ const flushEssai = () => {
 };
 window.addEventListener("pagehide", flushEssai);
 
-if (options.tune) {
+if (tuneOutil) {
   const panel = document.getElementById("tune")!;
-  mountTunePanel(panel, params, () => updateOverlay(), touchOn ? { onClose: () => setPanel(false) } : {});
+  tuneOutil.mountTunePanel(panel, params, () => updateOverlay(), touchOn ? { onClose: () => setPanel(false) } : {});
 }
 
 /** Dessine l'image : personnage interpolé entre l'état précédent et l'état courant (`alpha`), caméra lissée sur `dt` secondes. */

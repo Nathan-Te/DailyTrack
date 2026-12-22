@@ -51,20 +51,20 @@ import { CHUNK_COLUMNS, buildTileArt, sensDuPic } from "./tileArt";
 import { BELT_FRAGMENT, BELT_VERTEX, beltRuns, beltTime, buildBeltArt, iceRuns } from "./surfaceArt";
 import { HAZARD_OUTLINE, backdropColors, type Theme } from "./themes";
 import { createDynamicBlocks, type DynamicStats } from "./dynamicArt";
-import { createWindArt, type WindStats } from "./windArt";
+import type { WindStats } from "./windArt";
 import { createSawArt } from "./sawArt";
-import { createPlatformArt, type PlatformStats } from "./platformArt";
-import { createMushroomArt, type MushroomStats } from "./mushroomArt";
+import type { PlatformStats } from "./platformArt";
+import type { MushroomStats } from "./mushroomArt";
 import type { createStarArt, StarStats } from "./starArt";
-import { createPressArt, type PressStats } from "./pressArt";
-import { createStalactiteArt, type StalactiteStats } from "./stalactiteArt";
-import { createLaserArt, type LaserStats } from "./laserArt";
+import type { PressStats } from "./pressArt";
+import type { StalactiteStats } from "./stalactiteArt";
+import type { LaserStats } from "./laserArt";
 import type { createCannonArt, CannonStats } from "./course-canons";
 import type { createDesertArt, DesertStats } from "./course-desert";
 import type { createGraviteArt, GraviteStats } from "./course-gravite";
 import type { createBeastArt, BeastStats } from "./course-ennemis";
 import { flipScale } from "./graviteLook";
-import { createBridgeArt, type BridgeStats } from "./bridgeArt";
+import type { BridgeStats } from "./bridgeArt";
 import { SLOW_DEBUG, SLOW_MARK, slowMarkQuads, type SlowDebugPath } from "./slowRoute";
 
 // Rendu 2D vue de côté : caméra orthographique, formes géométriques, zéro asset. Monde en tuiles : x vers la droite, y vers le haut,
@@ -94,6 +94,8 @@ export interface SceneOptions {
   desertArt?: typeof createDesertArt;
   /** Lot JM2 : le dessin du mur accrocheur et des portiques de gravité (`course-gravite.ts`), chargé à la demande par `main.ts` seulement pour un niveau qui a un `W` ou un portique. */
   graviteArt?: typeof createGraviteArt;
+  /** Lot JM4 : le dessin des éléments de niveau (`course-elements.ts`), chargé pour un niveau qui en porte. */
+  elements?: typeof import("./course-elements");
   /** Lot JM3 : le dessin des volants, sauteurs, épineux, boulets qui roulent et sols en chaîne (`course-ennemis.ts`), chargé à la demande par `main.ts` seulement pour un niveau qui en a. */
   beastArt?: typeof createBeastArt;
   /** `?debug&hitbox` : boîtes de collision et sections dessinées. */
@@ -398,7 +400,7 @@ export function createScene(canvasParent: HTMLElement, level: Level, theme: Them
   // ——— Lot 12 : blocs clignotants (nuit) et alternés (néon), dessinés d'après l'état de l'essai (`dynamicArt.ts`) ———
   const dynamic = createDynamicBlocks(world, level, !!options.hitbox);
   // ——— Lot 13 : courants d'air (forêt) : contour discret, feuilles et pollen, ou flèches fixes (`windArt.ts`) ———
-  const windArt = createWindArt(world, level, !!options.hitbox);
+  const windArt = options.elements?.createWindArt(world, level, !!options.hitbox) ?? null;
 
   // ——— Ressorts : socle sombre, ressort en zigzag, plateau de couleur qui se comprime à l'impact ———
   const springMat = new MeshBasicMaterial({ color: palette.spring });
@@ -430,17 +432,17 @@ export function createScene(canvasParent: HTMLElement, level: Level, theme: Them
   const sawArt = createSawArt(world, level, { body: palette.hazard, outline: HAZARD_OUTLINE });
   const saws = sawArt.saws;
   // ——— Lot 20 : plateformes mobiles (dalle crème, chevrons qui s'effacent avec la vitesse, trajet en pointillés neutres) ———
-  const platformArt = createPlatformArt(world, level);
+  const platformArt = options.elements?.createPlatformArt(world, level) ?? null;
   // ——— Lot 22 : presses (corps sombre, face basse rouge, frémissement avant la chute, empreinte qui s'assombrit, poussière à l'impact, aucune secousse) ———
-  const pressArt = createPressArt(world, level, { hazard: palette.hazard });
+  const pressArt = options.elements?.createPressArt(world, level, { hazard: palette.hazard }) ?? null;
   // ——— Lot 23 : champignons rebonds (dôme violet, tourné vers où il lance, qui s'écrase au contact ; statique : jamais estompé dans le carnage) ———
-  const mushroomArt = createMushroomArt(world, level);
+  const mushroomArt = options.elements?.createMushroomArt(world, level) ?? null;
   // ——— Lot JCG9 : étoiles de campagne (or cerné de sombre, flotte et scintille ; éclat au ramassage ; aucune pour un niveau sans étoile) ———
   const starArt = options.starArt ? options.starArt(world, level) : null;
   // ——— Lot 24 : stalactites (pic de glace, pointe rouge ; tremble et laisse tomber de fines gouttes pendant 0,5 s, tombe, se brise ; estompée et intacte dans le carnage) ———
-  const stalactiteArt = createStalactiteArt(world, level, { hazard: palette.hazard });
+  const stalactiteArt = options.elements?.createStalactiteArt(world, level, { hazard: palette.hazard }) ?? null;
   // ——— Lot 25 : lasers (rayon rouge à cœur clair, visée neutre 0,5 s avant l'allumage, émetteurs du néon, barres coulissantes et leur trajet ; estompés dans le carnage) ———
-  const laserArt = createLaserArt(world, level, { hazard: palette.hazard });
+  const laserArt = options.elements?.createLaserArt(world, level, { hazard: palette.hazard }) ?? null;
   // ——— Lot JC1 : canons (tube qui se charge, lueur de la bouche), boulets, patrouilleurs ; une peau par thème (`cannonSkins.ts`) ; estompés dans le carnage ———
   const cannonArt = options.cannonArt ? options.cannonArt(world, level, theme.name, !!options.hitbox) : null;
   // ——— Lot JC2 : sables mouvants, tourbillons, statues et dards ; estompés dans le carnage ———
@@ -450,7 +452,7 @@ export function createScene(canvasParent: HTMLElement, level: Level, theme: Them
   // ——— Lot JM3 : nouveaux ennemis et dangers (chargé à la demande) ; estompés dans le carnage ———
   const beastArt = options.beastArt ? options.beastArt(world, level, theme.name, !!options.hitbox) : null;
   // ——— Lot 26 : ponts à interrupteur (contour pointillé éteint, face lumineuse allumée qui se vide en jauge avant de s'éteindre, plaque qui s'enfonce ; allumés et estompés dans le carnage) ———
-  const bridgeArt = createBridgeArt(world, level);
+  const bridgeArt = options.elements?.createBridgeArt(world, level) ?? null;
 
   // ——— Arrivée : une tuile cerclée qui pulse, un mât et un grand drapeau en damier ———
   const finishCell = cellOrigin(level.finish);

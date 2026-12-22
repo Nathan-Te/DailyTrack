@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { parseDay } from "@cdj/core";
 import {
-  GRAVITY_GENERATOR,
+  HAZARD_GENERATOR, HAZARD_VERSION, LAYOUT_GENERATOR, LAYOUT_VERSION, GRAVITY_GENERATOR,
   GRAVITY_VERSION,
   MOBILE_GENERATOR,
   MOBILE_VERSION,
@@ -56,6 +56,8 @@ describe("niveaux figés (public/levels)", () => {
   /** La version de la simulation d'un niveau du jour selon la version du générateur qui l'a fait. */
   const simVersionDuGenerateur = (g: number): number => {
     const seuils: readonly [number, number][] = [
+      [LAYOUT_GENERATOR, LAYOUT_VERSION],
+      [HAZARD_GENERATOR, HAZARD_VERSION],
       [GRAVITY_GENERATOR, GRAVITY_VERSION],
       [MOBILE_GENERATOR, MOBILE_VERSION],
       [CHECKPOINT_ZONE_GENERATOR, CHECKPOINT_ZONE_VERSION],

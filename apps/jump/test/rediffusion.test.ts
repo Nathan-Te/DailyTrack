@@ -155,7 +155,7 @@ describe("mémoire du jour", () => {
     // Ce que la version 2 a réellement écrit : la solution de l'essai codée avec `JUMP_SIM_VERSION` = 2, une vie, une mort.
     const V2_SOLUTION = "AQIFZXNzYWkAygU-6gQewgJm4gEmogNGwgMgQUIhIOIChgGiBSbiAiZCJEVGJSQiZUQhZkQiJSQiISIhIKYBqgOeAeoDHuoCfsoEXsoFXqIEJoIDJoIEpgGiAyaqBb4BogImogMgCh4kogNAKT2GASJEJqoDPiAhIOIBQCIg6gEewgKGAcoDPsIIICIgogUgQSDqBD6qAz6qBB7qAj6qAz66Aw";
     // Lot 15 : le code est en v4, le niveau d'essai reste en v3 (sa version est celle de la mémoire).
-    expect(JUMP_SIM_VERSION).toBe(20);
+    expect(JUMP_SIM_VERSION).toBe(21);
     expect(ESSAI_LEVEL.simVersion).toBe(3);
     expect(decodeReplay(V2_SOLUTION).simVersion).toBe(2);
     const store = new MemStore();
@@ -728,6 +728,6 @@ describe("lot 27 — le décompte « 3, 2, 1, Partez ! »", () => {
   });
 
   it("les versions : JUMP_SIM_VERSION est celle des niveaux de la version 12 (lot 28 ; la 11 : lot 27)", () => {
-    expect(JUMP_SIM_VERSION).toBe(RESTART_VERSION + 9); // lot JM3 : la version 20 (ennemis et dangers nouveaux) ; lot JM2 : la version 19 (mur accrocheur, portiques de gravité) ; lot JM1 : la version 18 (plateformes mobiles : cercle, dalle qui tombe, ascenseur) ; la 17 : lot JC2 (suite) ; lot JC2 : la version 16 (le Désert) ; lot JC1 : la version 15 (canons et patrouilleurs) ; lot 32 : la version 14 (un point de passage ne se valide que sur son palier) ; lot 30 : la version 13 (le maintien minimal du saut) ; lot 28 : la 12
+    expect(JUMP_SIM_VERSION).toBe(RESTART_VERSION + 10); // lot JM4 : la version 21 (mécanique du jour et formes) ; lot JM3 : la version 20 (ennemis et dangers nouveaux) ; lot JM2 : la version 19 (mur accrocheur, portiques de gravité) ; lot JM1 : la version 18 (plateformes mobiles : cercle, dalle qui tombe, ascenseur) ; la 17 : lot JC2 (suite) ; lot JC2 : la version 16 (le Désert) ; lot JC1 : la version 15 (canons et patrouilleurs) ; lot 32 : la version 14 (un point de passage ne se valide que sur son palier) ; lot 30 : la version 13 (le maintien minimal du saut) ; lot 28 : la 12
   });
 });

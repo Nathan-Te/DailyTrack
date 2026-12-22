@@ -44,6 +44,8 @@ import {
   HAZARD_RELAX_AT,
   type AttemptState,
   type Level,
+  calendrierDuCodePartout,
+  generatorOfSim,
 } from "../src/index";
 
 // Lot JM3 : les nouveaux ennemis (volant, sauteur, épineux), les boulets qui roulent et les sols qui s'effondrent en chaîne, sim v20.
@@ -279,6 +281,7 @@ describe("lot JM3 — le niveau du jour", () => {
   });
 
   it("un jour sans n'en pose aucun ; un jour avec en pose un à trois", () => {
+    calendrierDuCodePartout(generatorOfSim(HAZARD_VERSION)); // la version 20 est rendue telle quelle, quelle que soit la bascule courante
     let avec = 0;
     for (const day of days) {
       const L = dailyLevel(day, null, HAZARD_VERSION);

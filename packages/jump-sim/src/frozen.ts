@@ -1,7 +1,7 @@
 import { formatDay, parseDay } from "@cdj/core";
-import { ALT_KEPT_VERSION, CANNON_VERSION, DESERT_VERSION, GRAVITY_VERSION, HAZARD_VERSION, MOBILE_VERSION, CHECKPOINT_ZONE_VERSION, MIN_HOLD_VERSION, BRIDGE_VERSION, JUMP_GENERATOR_VERSION, JUMP_SIM_VERSION, LASER_VERSION, MUSHROOM_VERSION, PLATFORM_VERSION, PRESS_VERSION, RESTART_VERSION, SECTION_CLOCK_VERSION, SINGLE_CLOCK_VERSION, STALACTITE_VERSION } from "./constants";
+import { ALT_KEPT_VERSION, CANNON_VERSION, DESERT_VERSION, GRAVITY_VERSION, HAZARD_VERSION, LAYOUT_VERSION, MOBILE_VERSION, CHECKPOINT_ZONE_VERSION, MIN_HOLD_VERSION, BRIDGE_VERSION, JUMP_GENERATOR_VERSION, JUMP_SIM_VERSION, LASER_VERSION, MUSHROOM_VERSION, PLATFORM_VERSION, PRESS_VERSION, RESTART_VERSION, SECTION_CLOCK_VERSION, SINGLE_CLOCK_VERSION, STALACTITE_VERSION } from "./constants";
 import type { DailyExigence, DailyLevel, DailyPiece } from "./daily";
-import { ALT_KEPT_GENERATOR, CANNON_GENERATOR, DESERT_GENERATOR, GRAVITY_GENERATOR, HAZARD_GENERATOR, MOBILE_GENERATOR, CHECKPOINT_ZONE_GENERATOR, MIN_HOLD_GENERATOR, BRIDGE_GENERATOR, LASER_GENERATOR, RESTART_GENERATOR, MUSHROOM_GENERATOR, PLATFORM_GENERATOR, PRESS_GENERATOR, SECTION_CLOCK_GENERATOR, STALACTITE_GENERATOR, levelNumber, type JumpMedals } from "./jours";
+import { ALT_KEPT_GENERATOR, CANNON_GENERATOR, DESERT_GENERATOR, GRAVITY_GENERATOR, HAZARD_GENERATOR, LAYOUT_GENERATOR, MOBILE_GENERATOR, CHECKPOINT_ZONE_GENERATOR, MIN_HOLD_GENERATOR, BRIDGE_GENERATOR, LASER_GENERATOR, RESTART_GENERATOR, MUSHROOM_GENERATOR, PLATFORM_GENERATOR, PRESS_GENERATOR, SECTION_CLOCK_GENERATOR, STALACTITE_GENERATOR, levelNumber, type JumpMedals } from "./jours";
 import { parseLevel } from "./level";
 import type { Palier } from "./modules";
 import { textHash } from "./texthash";
@@ -25,6 +25,8 @@ import type { SlowRoute } from "./voies";
 // rejeu) ; `thawLevel`, lui, exige la preuve (le serveur). **Limite** : un niveau figé sous une physique que le code ne joue plus ne se rejoue plus : il est refusé (décision pour Nathan : voir
 // docs/jump/lots/lot-10-arrivee.md). Lot 15 : le code joue la version 3 **et** la version 4 (`Level.simVersion`) : les jours figés en v3
 // (jusqu'au 22/10/2026, générateurs g4 à g9) se rejouent tels quels ; un jour figé en v4 vient d'un générateur g10 ou plus.
+
+import { FORMES, MECANIQUES_DU_JOUR, type Forme, type MecaniqueDuJour } from "./dispositions";
 
 export const FROZEN_FORMAT = 1;
 
@@ -58,6 +60,9 @@ export interface FrozenLevel {
   /** Lot 16 (g11) : les voies lentes et le temps « toutes voies lentes » (absents avant). */
   voies?: SlowRoute[];
   lent?: number;
+  /** Lot JM4 (g32) : la mécanique du jour quand elle est bien là (annoncée à l'accueil et à la pause) et les formes tenues ; absents avant et les jours de repli. */
+  mecanique?: MecaniqueDuJour;
+  formes?: Forme[];
 }
 
 /** Le niveau d'un fichier figé publié aux joueurs (lot R9) : `replay` et `code` (la preuve de l'auteur) n'y sont que si le fichier la portait encore. */
@@ -133,6 +138,8 @@ export function freezeLevel(d: DailyLevel): FrozenLevel {
     exigence: { sum: d.exigence.sum, rate: d.exigence.rate, thirds: [...d.exigence.thirds] as [number, number, number] },
     tirage: d.chosen,
     secours: d.fallback,
+    ...(d.mecanique ? { mecanique: d.mecanique } : {}),
+    ...(d.formes.length > 0 ? { formes: [...d.formes] } : {}),
     ...(d.slowRoutes.length > 0 ? { voies: d.slowRoutes.map((r) => ({ ...r, ledges: r.ledges.map((l) => ({ ...l })) })), lent: d.slowTicks } : {}),
   };
 }
@@ -209,6 +216,8 @@ function thaw(raw: unknown, day: number, proofRequired: boolean): PublicDailyLev
   if ((f.simVersion >= GRAVITY_VERSION) !== (f.generatorVersion >= GRAVITY_GENERATOR)) return "versions incohérentes";
   // Lot JM3 : la version 20 (ennemis et dangers nouveaux) est celle du générateur g31 et des suivants ; la version 19 celle de g30 seulement.
   if ((f.simVersion >= HAZARD_VERSION) !== (f.generatorVersion >= HAZARD_GENERATOR)) return "versions incohérentes";
+  // Lot JM4 : la version 21 (mécanique à l'honneur et formes) est celle du générateur g32 et des suivants ; la version 20 celle de g31 seulement.
+  if ((f.simVersion >= LAYOUT_VERSION) !== (f.generatorVersion >= LAYOUT_GENERATOR)) return "versions incohérentes";
   const id = `jour-${date}-g${f.generatorVersion}`;
   if (f.id !== id) return "autre identifiant";
   if (!isStrings(f.grille) || !isStrings(f.annexe) || typeof f.hash !== "string" || !isInt(f.auteur)) return "fichier incomplet";
@@ -264,5 +273,7 @@ function thaw(raw: unknown, day: number, proofRequired: boolean): PublicDailyLev
     // Lot 16 : les voies lentes du niveau (absentes avant g11). Données d'affichage et de mesure : la preuve seule fait foi.
     slowRoutes: Array.isArray(f.voies) ? (f.voies as SlowRoute[]) : [],
     slowTicks: isInt(f.lent) ? f.lent : f.auteur,
+    mecanique: MECANIQUES_DU_JOUR.find((m) => m === f.mecanique) ?? null,
+    formes: Array.isArray(f.formes) ? FORMES.filter((x) => (f.formes as unknown[]).includes(x)) : [],
   };
 }
