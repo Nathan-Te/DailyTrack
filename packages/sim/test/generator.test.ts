@@ -39,6 +39,9 @@ import {
 } from "../src/index";
 import { jourAbsentDuRegistre } from "./helpers/versions";
 
+/** Lot TM5 : un jour « murs » n'exige pas de portion rapide (le mur est son moment fort, à la vitesse du plat : avec l'exigence, un jour « murs » sur trois perdait ses deux murs). */
+const jourDeMurs = (day: number) => mecaniqueDuJour(day) === "murs";
+
 // Jours de test : ancrés sur le 06/10/2026, la date des essais des lots 4 à 8 (60 jours consécutifs validés par le pilote).
 // Ils ne suivent pas `PREMIER_JOUR`, qui ne change que la numérotation : les circuits testés restent les mêmes.
 const JOUR_TEST = daysFromCivil(2026, 10, 6);
@@ -402,7 +405,7 @@ describe("circuit du jour : portions rapides (lot 15)", () => {
     for (const day of DAYS.slice(0, 60)) {
       const c = circuit(day);
       const run = bestPilotRun(c.track)!;
-      if (rythme24(day, c.theme) !== "technique") expect(run.maxSpeed, `${c.date} ${c.spec}`).toBeGreaterThanOrEqual(FAST_PEAK);
+      if (rythme24(day, c.theme) !== "technique" && !jourDeMurs(day)) expect(run.maxSpeed, `${c.date} ${c.spec}`).toBeGreaterThanOrEqual(FAST_PEAK);
       expect(run.finishMs, c.date).toBe(c.authorMs);
     }
   }, 120_000);
@@ -411,7 +414,7 @@ describe("circuit du jour : portions rapides (lot 15)", () => {
   it("chaque circuit porte une portion rapide dans son texte : un super turbo ou une plaque (66 m/s, +37 % de la pointe), sauf un jour technique de la v24", () => {
     for (const day of DAYS) {
       const c = circuit(day);
-      if (rythme24(day, c.theme) === "technique") continue;
+      if (rythme24(day, c.theme) === "technique" || jourDeMurs(day)) continue;
       const tokens = c.spec.split(" ").map((t) => t.split("@")[0]!.split("/")[0]!);
       expect(tokens.includes("T") || tokens.includes("P"), c.spec).toBe(true);
     }

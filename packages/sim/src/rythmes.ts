@@ -35,6 +35,12 @@ export const GENERATOR_PLAQUES = 25;
  */
 export const GENERATOR_MECANIQUES = 26;
 
+/**
+ * Lot TM5 : la première version du générateur qui pose des **murs** (`figuresMurs.ts`) dans les circuits du jour et du Salon : les murs sont la cinquième mécanique du sac
+ * (`mecaniques.ts`). Ici et non dans mecaniques.ts : les figures la lisent.
+ */
+export const GENERATOR_MURS = 27;
+
 /** Le rythme dominant de chaque biome (sa fiche, `docs/track/biomes.md`). */
 export const RYTHME_DOMINANT: Readonly<Record<ThemeName, Rythme>> = {
   stade: "rapide",

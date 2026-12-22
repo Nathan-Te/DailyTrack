@@ -140,6 +140,7 @@ import type { CompteurImages } from "./compteurImages";
 import type { SalonController, SalonHost, SalonRunResult } from "./salonMode";
 import { modeHref, sessionMsFromParams } from "./salonLien";
 import type { LoadedSalonCircuit } from "./salonEngine";
+import { chargerMurs, moduleMurs } from "./murs/charge";
 import { listDayBests, loadBest, saveBest, type BestRun } from "./records";
 import { MEDAL_ICON, shareLine, shareUrl, type ShareResult } from "./share";
 import { RunSession } from "./session";
@@ -348,8 +349,7 @@ if (params.has("home")) {
 }
 let track: Track | null = tutorielMod ? tutorielMod.createTutorielTrack() : campagne ? campagne.track : salon ? salon.circuit.track : scenario === "plat" ? null : daily ? daily.track : customTrack ?? (scenario === "figure" ? figureTrack! : scenarios!.scenarioTrack(scenario, params)!);
 // Lot TM4 : un circuit à murs charge à la demande le moteur du ruban et le dessin de la route couchée (`murs/rendu.ts`) ; un circuit sans mur n'y touche pas (budget du premier chargement).
-const mursMod = track?.murs ? await import("./murs/rendu") : null;
-mursMod?.installer();
+await chargerMurs(track);
 // Réglages de la voiture : ceux du classement, sauf avec le panneau `?debug&tune` (courses alors jamais classées).
 const tuning = params.has("debug") && params.has("tune");
 // L'outil de réglage (`?debug&tune`, interne) n'est chargé que s'il est demandé : il ne pèse pas sur le premier chargement (lot I4, budget).
@@ -478,8 +478,8 @@ function composerOuDefaut(t0: Track, palette: PaletteName, palier: Palier, plus:
   // Lot 44 : le décor du thème, s'il est déjà chargé ; sinon la scène s'affiche sans lui (piste, rebords, éléments de course) et il s'ajoute hors course.
   void chargerDecor(palette).catch(() => undefined);
   const options = { ...optionsScene(), decor: decorPret(palette) };
-  const avecMurs = <T extends { scene: Parameters<NonNullable<typeof mursMod>["poserMurs"]>[0] }>(v: T): T => {
-    if (mursMod && t0.murs) mursMod.poserMurs(v.scene, t0, paletteP1(palette, PALETTE_DEFS[palette])); // lot TM4 : la route couchée des murs, d'après le ruban
+  const avecMurs = <T extends { scene: Parameters<NonNullable<ReturnType<typeof moduleMurs>>["poserMurs"]>[0] }>(v: T): T => {
+    moduleMurs()?.poserMurs(v.scene, t0, paletteP1(palette, PALETTE_DEFS[palette]), loadSettings().unit); // `settings` est déclaré plus bas : la première scène se construit avant lui // lot TM4 : la route couchée des murs, d'après le ruban
     return v;
   };
   try {
@@ -2073,7 +2073,7 @@ function finishRun() {
     const onlineBox = zones.classement;
     const showOnline = online.enabled && counted && scenario !== "murs"; // lot TM4 : le circuit d'essai des murs n'a pas de classement : le serveur le vérifie seulement (`verifierMurs`)
     // Sans classement, on le dit : la course n'est pas perdue, elle n'est simplement pas envoyée.
-    if (scenario === "murs" && counted) mursMod?.verifierArrivee(onlineBox, session ? encodeReplay(session.toReplay()) : null);
+    if (scenario === "murs" && counted) moduleMurs()?.verifierArrivee(onlineBox, session ? encodeReplay(session.toReplay()) : null);
     else if (counted && !online.enabled) onlineBox.append(Object.assign(document.createElement("div"), { className: "status", textContent: apiBase() === null ? t("arrivee.sansServeur") : t("arrivee.horsLigne") }));
     else if (!counted) zones.classement.hidden = true;
     // Ligne à partager (circuits du jour) et boutons : tout est cliquable, pour le tactile.
@@ -2749,7 +2749,7 @@ function frame(now: number) {
   // Voiture : tangage et roulis de la caisse calculés par la simulation (suspension), en pentes → angles ;
   // roues : chacune suit le sol sous elle (lecture seule du monde), tourne avec la vitesse et braque.
   readTelemetry(car, race ? race.world : FLAT_WORLD, tel);
-  if (mursMod && race?.murs && race.murs.section >= 0) mursMod.telemetrie(car, tel, race.murs.car);
+  if (race?.murs && race.murs.section >= 0) moduleMurs()?.telemetrie(car, tel, race.murs.car);
   // Vibreur (lot 21) : petite vibration (téléphone) et frémissement de la caméra tant qu'une roue roule dessus ; présentation seule.
   if (tel.kerb > 0 && tel.speed > 8 && phase === "racing" && !frozen) {
     shake = Math.max(shake, 0.08 + 0.03 * tel.kerb);
@@ -3590,6 +3590,7 @@ if (params.has("debug")) {
         const c = await engine.daily(parseDay(date)!, themeByName(options.theme ?? null)?.name ?? null, 0);
         const timing = { build: 0, draw: 0 };
         const decor = options.webgl === false ? null : await chargerDecor(c.palette).catch(() => null);
+        await chargerMurs(c.track);
         const url = renderThumbnail({ track: c.track, palette: c.palette, theme: c.theme }, { ...options, timing, decor }).toDataURL("image/png");
         return { url, timing };
       },

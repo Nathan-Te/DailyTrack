@@ -16,6 +16,7 @@ export const fr = {
   "mecanique.obstacles": "obstacles",
   "mecanique.sauts": "grands sauts",
   "mecanique.techniques": "séquences techniques",
+  "mecanique.murs": "murs",
   "accueil.apercu.aria": "Tracé du circuit {theme}",
   "accueil.meilleur": "Meilleur temps",
   "accueil.pasCourse": "Tu n'as pas encore couru aujourd'hui.",

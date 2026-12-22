@@ -30,6 +30,6 @@ export const SIM_VERSION = 14;
  * seuils changent, `GENERATOR_MEDAILLES_G1` de medals.ts), 20 (lot V1 de la plateforme : le sac de thèmes, jamais deux jours de suite le même thème ; les circuits ne changent que par leur
  * thème : `GENERATOR_SAC_THEMES`, dailyId.ts), 21 (variété : rythmes et fiches de biomes, lot V2), 22 (blocs plus complexes, lot 58), 23 (les sauts et les transitions de la grammaire du lot 57, lot 57b : `GENERATOR_GRAMMAIRE`, grammaire.ts), 24 (les séquences techniques du lot TC1 : figures, transitions
  * courtes, plafond des sauts longs, rythmes ; `GENERATOR_TECHNIQUES`, rythmes.ts), 25 (les plaques spéciales du lot TM1 : glissante, rebond, moteur coupé avant une descente, direction bloquée avant un
- * saut ; `GENERATOR_PLAQUES`, rythmes.ts — `SIM_VERSION` reste 14 : aucun ancien circuit n'a ces plaques, la règle du lot 48 vaut ici), 26 (les obstacles animés et la mécanique du jour du lot TM2 : `GENERATOR_MECANIQUES`, rythmes.ts — `SIM_VERSION` reste 14 : aucun ancien circuit n'a d'obstacle).
+ * saut ; `GENERATOR_PLAQUES`, rythmes.ts — `SIM_VERSION` reste 14 : aucun ancien circuit n'a ces plaques, la règle du lot 48 vaut ici), 26 (les obstacles animés et la mécanique du jour du lot TM2 : `GENERATOR_MECANIQUES`, rythmes.ts — `SIM_VERSION` reste 14 : aucun ancien circuit n'a d'obstacle), 27 (les murs dans le sac de la mécanique du jour, lot TM5 : `GENERATOR_MURS`, rythmes.ts — `SIM_VERSION` reste 14 : aucun ancien circuit n'a de mur).
  */
-export const GENERATOR_VERSION = 26;
+export const GENERATOR_VERSION = 27;

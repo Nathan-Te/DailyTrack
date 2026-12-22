@@ -1,6 +1,6 @@
 # Les murs : le ruban en production (lot TM4)
 
-Règle en vigueur ; l'essai qui l'a décidé : [essai-loopings-murs-lot-tm3.md](essai-loopings-murs-lot-tm3.md). **Murs partout, loopings dans la campagne seulement** (décision de Nathan). Ce lot : un circuit à murs est jouable, classable, rejoué par le serveur. Pas encore tiré par le générateur du jour (lot suivant).
+Règle en vigueur ; l'essai qui l'a décidé : [essai-loopings-murs-lot-tm3.md](essai-loopings-murs-lot-tm3.md). **Murs partout, loopings dans la campagne seulement** (décision de Nathan). Ce lot : un circuit à murs est jouable, classable, rejoué par le serveur. **Depuis le lot TM5 (générateur v27) les murs sont dans le circuit du jour** (voir « Les murs dans le circuit du jour » ci-dessous).
 
 ## Deux modèles de roulage, un seul circuit
 - **La route** : `stepCar` sur le champ de hauteurs (tout ce qui existait). **Le ruban** : `ruban.ts` (table de repères tous les 0,5 m, force normale, décrochage), pour les seules sections de mur.
@@ -27,10 +27,20 @@ Un premier modèle (bicyclette sans glisse, celui de l'essai TM3) sortait le jou
 
 ## Pilote, figures, essai
 - **Pilote** (`autopilot.ts`) : sur un mur, le volant est `volantRuban` (`ruban.ts`, fusionné de l'essai) et le gaz plein ; `calm` autour des murs. Tout circuit à murs de `murs.test.ts` est fini sans reprise.
-- **Figures** (`figuresMurs.ts`, **hors `FIGURES`** : le générateur ne les tire pas) : `mur-virage` (`L2/w` ou `L3/w`), `mur-vide` (4 ou 6 cellules dont l'empreinte est du vide), `mur-entre-sauts`. Circuit d'essai `essai-murs` (`createMursTrack`), adresse **`?scenario=murs`** ; à l'arrivée, la rediffusion part en `POST /api/essai-murs` (le serveur la rejoue et rend le temps ; **rien n'est stocké ni classé** ; le chemin est `/api/essai-murs` et non `/api/essai/…` : le préfixe `/api/essai` est celui du jeu fictif de la CI (`scripts/jeu-fictif.mjs`), qui aurait pris la route : un classement imposerait table, remise à zéro, effacement d'un joueur et mentions légales, donc le lot du classement des murs).
+- **Figures** (`figuresMurs.ts`, dans `FIGURES` depuis la v27, `since` 27, `mur: true`) : `mur-virage` (`L2/w` ou `L3/w`), `mur-vide` (4 ou 6 cellules dont l'empreinte est du vide), `mur-entre-sauts`. Circuit d'essai `essai-murs` (`createMursTrack`), adresse **`?scenario=murs`** ; à l'arrivée, la rediffusion part en `POST /api/essai-murs` (le serveur la rejoue et rend le temps ; **rien n'est stocké ni classé** ; le chemin est `/api/essai-murs` et non `/api/essai/…` : le préfixe `/api/essai` est celui du jeu fictif de la CI (`scripts/jeu-fictif.mjs`), qui aurait pris la route : un classement imposerait table, remise à zéro, effacement d'un joueur et mentions légales, donc le lot du classement des murs).
+
+## Les murs dans le circuit du jour (lot TM5, générateur v27)
+- **Cinquième mécanique du sac** (`MECANIQUES_V27`, `mecaniques.ts` ; la v26 garde `MECANIQUES_V26`). Un jour « murs » a **deux moments au moins** (un moment : un virage-mur, ou une série de mur d'un côté) ; les autres jours un mur sort au poids 3 sur 10 (mesuré : 6 % de ces jours).
+- **Règles de pose** : une figure de mur n'est remplacée à la pose que par une autre figure de mur, ne reçoit ni traits du biome, ni relevé, ni revêtement, ni bosses, ni rebords retirés ; la limite de droites des biomes compte deux de plus ; **aucun point de passage dans les deux blocs avant un mur** (`PAS_DE_REPRISE_AVANT_MUR` : une reprise garde l'élan) ; le freinage sûr ne touche pas un virage-mur. Mesuré sur le robot le plus prudent : il finit les trois figures, des deux côtés.
+- **Durée des jours « murs »** : sans saut de la grammaire imposé, une figure de moins au minimum (`figuresMin`), +5 s d'estimation (`PLUS_ESTIME_MURS`) et **pas d'exigence de portion rapide** (`FAST_PEAK`) : la pointe d'un tel circuit reste à 55 m/s ; avec l'exigence, 68 % seulement des jours avaient leurs deux murs (100 % sans).
+- **Robots** (`fictional.ts`) : plein gaz dans les quatre blocs avant un mur et sur lui.
+- **Vitesse lisible** : devant chaque section, un panneau bleu de vitesse minimale **80** (50 en mph) sous une plaque « route qui se relève », du côté du mur (virage-mur : côté intérieur, le panneau du virage est dehors). **Pas d'indication au HUD** (le panneau suffit, à valider par Nathan).
+- **Rien ne flotte** : un pilier tous les 16 m sous le bord bas de la route couchée, jusqu'au sol lointain.
+- **Miniatures** : la portion montrée est la première section de mur ; la partie couchée y est bleue (vue de dessus elle se verrait par la tranche), comme au tracé 2D.
+- **Chargement** : `murs/charge.ts` (`chargerMurs`) est le seul code du premier chargement ; il est attendu avant la scène, la course, une session du Salon et une miniature.
 
 ## Rendu
 La scène voit un bloc de mur comme un vide (`vueMurs.ts`) ; la route couchée est un maillage dessiné d'après le ruban (`murs/rendu.ts`, à la demande : vibreurs, route, pointillés, parapets de 1,2 m, dalle) sur la palette P1 du thème. Caméra : `CAMERA_ROLL_FOLLOW_MUR` 0,55 (≈ 51°, retenu à l'essai) contre 0,6 ailleurs. Télémétrie sur mur (`telemetrie` de `murs/rendu.ts`) : les roues dans le plan de la voiture couchée, donc traces, fumée, néons et flammes suivent le mur. `turbo`, `fx` et `cut` de `CarState` sont figés pendant un mur ; pas de plaque ni d'obstacle sur un mur.
 
 ## Limites connues
-Pas de collision entre couches (une route peut en croiser une autre) ; la miniature d'un circuit à murs n'a pas de mur ; ressenti sur téléphone non mesuré.
+Pas de collision entre couches (une route peut en croiser une autre) ; ressenti sur téléphone non mesuré.
