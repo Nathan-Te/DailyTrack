@@ -3,6 +3,13 @@
 
 export const fr = {
   "accueil.aria": "Accueil de Jump",
+  "accueil.mecanique": "Aujourd'hui : {mecanique}",
+  "mecanique.mobile": "plateformes mobiles",
+  "mecanique.mural": "saut mural",
+  "mecanique.gravite": "gravité",
+  "mecanique.canon": "canons et patrouilleurs",
+  "mecanique.ennemi": "nouveaux ennemis",
+  "mecanique.danger": "dangers du thème",
   "accueil.niveau": "Niveau {numero} · {theme}",
   "accueil.niveauDate": "Niveau du {date} · {theme}",
   "accueil.accroche": "Un niveau de plateformes par jour, le même pour tous.",

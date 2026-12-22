@@ -41,7 +41,7 @@ describe("l'option menuPrincipal", () => {
 });
 
 const vue = (p: Partial<HomeView> = {}): HomeView => ({
-  title: "Daily Jump", subtitle: "Niveau n° 60 · Nuit", replique: "", record: { valeur: "", sous: "" }, serie: { valeur: "3 jours", sous: "", jours: 3 }, etat: "pasJoue" as HomeView["etat"], status: "Pas encore joué",
+  title: "Daily Jump", subtitle: "Niveau n° 60 · Nuit", replique: "", mecanique: null, record: { valeur: "", sous: "" }, serie: { valeur: "3 jours", sous: "", jours: 3 }, etat: "pasJoue" as HomeView["etat"], status: "Pas encore joué",
   finished: false, countdown: "05:12:00", rank: "", carnage: null, board: null, revoked: false, fantome: { nom: "" }, ...p,
 });
 

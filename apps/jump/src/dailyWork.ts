@@ -18,8 +18,7 @@ import {
   type DailyPiece,
   type JumpThemeName,
   type Palier,
-  type SlowRoute,
-} from "@cdj/jump-sim";
+  MECANIQUES_DU_JOUR, type Forme, type MecaniqueDuJour, type SlowRoute } from "@cdj/jump-sim";
 
 // Le niveau du jour sous une forme qui se transporte (lot 7b) : du JSON, sans le `Level` (tableaux typés, rangs) ni ce qu'un calcul rend
 // de toute façon (médailles, rediffusion décodée, date, numéro). Le **même** chemin sert au worker (qui renvoie une `DailyPayload`) et au
@@ -29,9 +28,9 @@ import {
 /**
  * Version du format de la charge (à monter si ses champs changent : l'ancien cache est alors ignoré). Lot 11 : 2 (la charge porte le thème du
  * niveau — celui de la date ou un thème **forcé** : un essai, dont l'identifiant est suffixé `-t<thème>`). Lot 16 : 3 (les voies lentes et le
- * temps « toutes voies lentes » ; les médailles en dépendent).
+ * temps « toutes voies lentes » ; les médailles en dépendent). Lot JM4 : 4 (la mécanique du jour et les formes).
  */
-export const PAYLOAD_FORMAT = 3;
+export const PAYLOAD_FORMAT = 4;
 
 export interface DailyPayload {
   format: number;
@@ -59,6 +58,9 @@ export interface DailyPayload {
   /** Lot 16 : les voies lentes et le temps « toutes voies lentes ». */
   slowRoutes: SlowRoute[];
   slowTicks: number;
+  /** Lot JM4 : la mécanique annoncée et les formes du niveau. */
+  mecanique: MecaniqueDuJour | null;
+  formes: Forme[];
 }
 
 /** Ce qu'il y a de transportable dans un `DailyLevel`. */
@@ -85,6 +87,8 @@ export function toPayload(d: DailyLevel): DailyPayload {
     fallback: d.fallback,
     slowRoutes: d.slowRoutes.map((r) => ({ ...r, ledges: r.ledges.map((l) => ({ ...l })) })),
     slowTicks: d.slowTicks,
+    mecanique: d.mecanique,
+    formes: [...d.formes],
   };
 }
 
@@ -117,6 +121,8 @@ export function isPayload(v: unknown): v is DailyPayload {
     typeof p.fallback === "boolean" &&
     Array.isArray(p.slowRoutes) &&
     isInt(p.slowTicks) &&
+    (p.mecanique === null || (MECANIQUES_DU_JOUR as readonly unknown[]).includes(p.mecanique)) &&
+    Array.isArray(p.formes) &&
     Array.isArray(t) &&
     t.length === 3
   );
@@ -177,5 +183,7 @@ export function fromPayload(p: unknown, day: number, options: { proof: boolean; 
     fallback: p.fallback,
     slowRoutes: p.slowRoutes,
     slowTicks: p.slowTicks,
+    mecanique: p.mecanique,
+    formes: p.formes,
   };
 }

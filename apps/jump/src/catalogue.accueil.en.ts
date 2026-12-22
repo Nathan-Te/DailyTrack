@@ -4,6 +4,13 @@ import type { fr } from "./catalogue.accueil.fr";
 // L'anglais de la zone « accueil » (lot I5) : l'accueil sur la scène, les archives, l'écran du classement du jour.
 export const en: Catalogues<typeof fr>["en"] = {
   "accueil.aria": "Jump home",
+  "accueil.mecanique": "Today: {mecanique}",
+  "mecanique.mobile": "moving platforms",
+  "mecanique.mural": "wall jumps",
+  "mecanique.gravite": "gravity",
+  "mecanique.canon": "cannons and patrollers",
+  "mecanique.ennemi": "new enemies",
+  "mecanique.danger": "theme hazards",
   "accueil.niveau": "Level {numero} · {theme}",
   "accueil.niveauDate": "Level of {date} · {theme}",
   "accueil.accroche": "One platform level a day, the same for everyone.",

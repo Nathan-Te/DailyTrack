@@ -109,3 +109,21 @@ test("tutoriel → menu → niveau du jour → menu : le jour fini se lit sur le
     await expect(page.locator("#menu-jour-statut")).not.toContainText("Pas encore joué");
   });
 });
+
+// Lot JM4 : la tuile « Défi du jour » annonce la mécanique du jour. Le menu s'ouvre **avant** que le niveau soit chargé : sans serveur, rien d'autre ne le redessine.
+test("menu : la mécanique du jour est annoncée une fois le niveau prêt, et tue les jours d'avant", async ({ browser }) => {
+  test.setTimeout(120_000);
+  for (const [instant, mecanique] of [
+    [Date.parse("2027-01-06T12:00:00Z"), "gravite"],
+    [FIXED_NOW, ""],
+  ] as const) {
+    await atInstant(browser, instant, async (page) => {
+      await page.goto("/?menu&debug");
+      test.skip(!(await hasWebGL(page)), SKIP);
+      await prete(page);
+      const ligne = page.locator(".menu-tuile__mecanique");
+      await expect(ligne).toHaveAttribute("data-mecanique", mecanique);
+      await expect(ligne).toBeVisible({ visible: mecanique !== "" });
+    });
+  }
+});

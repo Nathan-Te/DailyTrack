@@ -268,7 +268,7 @@ describe("lot JM2 — intégrité (fuzz) et rediffusion", () => {
     void a;
     void b;
   });
-  it("la version 19 est celle des portiques ; la courante est la suivante (lot JM3)", () => {
-    expect(JUMP_SIM_VERSION).toBe(GRAVITY_VERSION + 1);
+  it("la version 19 est celle des portiques ; les courantes viennent après (lots JM3 et JM4)", () => {
+    expect(JUMP_SIM_VERSION).toBe(GRAVITY_VERSION + 2);
   });
 });

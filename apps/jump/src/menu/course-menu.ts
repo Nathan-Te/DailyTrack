@@ -1,6 +1,7 @@
 import { el, icone, suivreDialogue, svg } from "@cdj/ui";
 import { fNombre, lier, onLangue, t } from "../i18n";
 import type { Home, HomeOptions, HomeView } from "../home";
+import { ligneMecanique } from "../mecaniqueUi";
 import "./menu.css";
 import { SautDuHeros, etatDesTuiles, type VarianteMenu } from "./menuLogique";
 import { NIVEAUX_CAMPAGNE, chargerProgression, niveauCourant, totalMedailles, type PlaceCampagne } from "../campagne/campagneLogique";
@@ -162,7 +163,8 @@ export function monterMenu(opts: OptionsMenu): Home {
   const jourCompte = ligne("menu-jour-compte");
   const jourStatut = ligne("menu-jour-statut");
   const jourSerie = el("span", { classe: "menu-tuile__serie", attrs: { id: "menu-jour-serie", hidden: true } }, icone("flamme", { taille: 16 }), el("span", { attrs: { id: "menu-jour-serie-valeur" } }));
-  const jour = tuile({ id: "menu-jour", classe: "menu-tuile--jour", icone: icone("horloge", { taille: 24 }), nom: "menu.jour", onClick: () => pret && opts.onPlay(), suite: true }, jourNiveau, jourCompte, jourStatut, jourSerie);
+  const jourMecanique = ligneMecanique("menu-tuile__mecanique"); // lot JM4 : la mécanique du jour, cachée les jours de repli
+  const jour = tuile({ id: "menu-jour", classe: "menu-tuile--jour", icone: icone("horloge", { taille: 24 }), nom: "menu.jour", onClick: () => pret && opts.onPlay(), suite: true }, jourNiveau, jourMecanique.element, jourCompte, jourStatut, jourSerie);
   jour.disabled = true;
 
   // Carnage : les morts de tout le monde ; ouvert après l'arrivée du jour (ton meilleur essai du jour en héros).
@@ -303,6 +305,7 @@ export function monterMenu(opts: OptionsMenu): Home {
     jourNiveau.textContent = e.jour.niveau;
     jourCompte.textContent = pret ? e.jour.compte : t("page.preparation");
     jourStatut.textContent = e.jour.statut;
+    jourMecanique.maj(v.mecanique);
     majCampagne();
     majLook();
     jour.dataset.etat = e.jour.etat;

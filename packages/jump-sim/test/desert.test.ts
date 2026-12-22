@@ -45,6 +45,7 @@ import {
   whirlBox,
   type AttemptState,
   type Level,
+  calendrierDuCodePartout,
 } from "../src/index";
 
 // Lot JC2 : le Désert — sables mouvants, tourbillons de sable, statues à dards et scorpions (sim v16, générateur g28). Les niveaux sont de petits textes écrits ici.
@@ -277,6 +278,7 @@ describe("lot JC2 — les jours du Désert", () => {
   });
 
   it("un jour de Désert pose des morceaux du Désert ; les autres thèmes et les versions d'avant n'en posent aucun", () => {
+    calendrierDuCodePartout(); // lot JM4 : la bascule vers g32 vient après ces dates
     let desert = 0;
     // Lot JM3 : le code courant (g31) ne génère que depuis sa bascule (2026-12-27) ; les jours d'avant (g28 à g30) se rendent en version 16, 18 et 19.
     for (let i = 0; i < 24; i++) {

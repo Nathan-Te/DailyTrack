@@ -39,6 +39,7 @@
     "rebonds:modules": "esbuild tools/rebonds.ts --bundle --platform=node --format=esm --target=node22 --outfile=dist/rebonds.mjs --log-level=warning && node dist/rebonds.mjs",
     "raccourcis:jump": "esbuild tools/raccourcis.ts --bundle --platform=node --format=esm --target=node22 --outfile=dist/raccourcis.mjs --log-level=warning && node dist/raccourcis.mjs",
     "campagne:planches": "esbuild tools/campagne-planches.ts --bundle --platform=node --format=esm --target=node22 --outfile=dist/campagne-planches.mjs --log-level=warning && node dist/campagne-planches.mjs",
-    "campagne:relire": "esbuild tools/campagne-relire.ts --bundle --platform=node --format=esm --target=node22 --outfile=dist/campagne-relire.mjs --log-level=warning && node dist/campagne-relire.mjs"
+    "campagne:relire": "esbuild tools/campagne-relire.ts --bundle --platform=node --format=esm --target=node22 --outfile=dist/campagne-relire.mjs --log-level=warning && node dist/campagne-relire.mjs",
+    "measure:dispositions": "esbuild tools/dispositions.ts --bundle --platform=node --format=esm --target=node22 --outfile=dist/dispositions.mjs --log-level=warning && node dist/dispositions.mjs"
   }
 }
