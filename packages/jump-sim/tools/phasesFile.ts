@@ -1,6 +1,6 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { GRAVITY_VERSION, MOBILE_VERSION, TILE_GRIP, SINGLE_CLOCK_VERSION, SLOW_MIN_EXIGENCE, TICK_RATE, decodeReplay, fromRuns, parseLevel, sectionPeriod, withSingleClock, type BuiltModule } from "../src/index";
+import { GRAVITY_VERSION, HAZARD_VERSION, MOBILE_VERSION, TILE_GRIP, SINGLE_CLOCK_VERSION, SLOW_MIN_EXIGENCE, TICK_RATE, decodeReplay, fromRuns, parseLevel, sectionPeriod, withSingleClock, type BuiltModule } from "../src/index";
 import { modulesDir, packageDir } from "./files";
 
 // Lot 15 — la **validation toutes phases** des morceaux (fichiers et règles communes à `phases:modules` et aux tests). Dans un niveau à une
@@ -85,7 +85,8 @@ export function modulePeriod(m: BuiltModule): number {
 /** Le morceau seul passé à l'horloge unique (version 4), sa section à la phase `phase` au chrono 0. */
 export function singleClockModule(m: BuiltModule, phase: number): BuiltModule {
   // Lot JM1 : un morceau à plateforme en cercle, qui tombe ou ascenseur n'existe qu'à partir de la version 18 ; lot JM2 : un portique ou un mur accrocheur, de la 19.
-  const ascii = withSingleClock(m.ascii, [phase], m.level.gates.length > 0 || m.level.tiles.includes(TILE_GRIP) ? GRAVITY_VERSION : /^plateforme \S+ \d+ (cercle|chute|ascenseur) /m.test(m.ascii) ? MOBILE_VERSION : SINGLE_CLOCK_VERSION);
+  const hazard = m.level.boulders.length > 0 || m.level.chains.length > 0 || m.level.patrollers.some((q) => q.kind !== undefined);
+  const ascii = withSingleClock(m.ascii, [phase], hazard ? HAZARD_VERSION : m.level.gates.length > 0 || m.level.tiles.includes(TILE_GRIP) ? GRAVITY_VERSION : /^plateforme \S+ \d+ (cercle|chute|ascenseur) /m.test(m.ascii) ? MOBILE_VERSION : SINGLE_CLOCK_VERSION);
   return { ...m, ascii, level: parseLevel(ascii) };
 }
 

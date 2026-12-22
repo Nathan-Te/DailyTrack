@@ -1,0 +1,22 @@
+id: sauteur-plafond
+intention: La tête en bas sous un portique : les sauteurs accrochés au plafond bondissent vers le sol, filer entre eux et le plafond.
+etiquettes: sauteur gravite
+famille: sauteur-plafond
+format: 3
+paliers: 7 7
+variante: cy=360 s=0 t=180
+variante: cy=420 s=0 t=210
+variante: cy=300 s=50 t=200
+grille:
+.######################.
+.######################.
+..U.................D...
+..U.................D...
+..U.................D...
+..U.................D...
+..U.................D...
+########################
+########################
+
+sauteur un 8,2 3 {cy} {s} plafond
+sauteur deux 15,2 3 {cy} {t} plafond

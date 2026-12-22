@@ -590,6 +590,7 @@ export function replayFingerprint(level: Level, replay: JumpReplay): { hash: str
     if (s.stalactites) for (const v of s.stalactites) h = fnv(h, v);
     // Lot JC1 : les patrouilleurs écrasés (absent sans patrouilleur : les empreintes des autres niveaux ne changent pas).
     if (s.enemies) for (const v of s.enemies) h = fnv(h, v);
+    if (s.chains) for (const v of s.chains) h = fnv(h, v);
     // Lot 26 : l'état des ponts (absent sans pont : les empreintes des autres niveaux ne changent pas).
     if (s.bridges) for (const v of s.bridges) h = fnv(h, v);
     // Lot JM1 : les compteurs des plateformes qui tombent et des ascenseurs (absents sans elles : les empreintes des autres niveaux ne changent pas).

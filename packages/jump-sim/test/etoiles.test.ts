@@ -68,8 +68,8 @@ function play(level: Level, bits: number, n: number, from: AttemptState = initia
 describe("étoiles (sim v17, lot JCG9)", () => {
   it("la version 17 est celle des niveaux de la campagne ; les jours restent en v16", () => {
     expect(STAR_VERSION).toBe(17);
-    expect(JUMP_SIM_VERSION).toBe(19);
-    expect(JUMP_SIM_VERSION_MAX).toBe(19);
+    expect(JUMP_SIM_VERSION).toBe(20);
+    expect(JUMP_SIM_VERSION_MAX).toBe(20);
     expect(STARS_PER_LEVEL).toBe(3);
     expect(STAR_SIZE).toBe((T * 3) / 4);
   });
@@ -100,7 +100,7 @@ describe("étoiles (sim v17, lot JCG9)", () => {
     // Avant la version 17, une étoile n'existe pas.
     const r = rows();
     expect(() => parseLevel(text(r, ["version 16", "section salle 0-29", "etoile 1 5,9"]))).toThrow(/version 17/);
-    expect(() => parseLevel(text(r, ["version 20", "section salle 0-29"]))).toThrow(LevelError);
+    expect(() => parseLevel(text(r, ["version 21", "section salle 0-29"]))).toThrow(LevelError);
   });
 
   it("toucher une étoile la ramasse, une fois, au pas où la boîte du personnage chevauche la sienne", () => {

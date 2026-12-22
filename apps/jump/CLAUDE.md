@@ -283,3 +283,6 @@ Rendu des cercles, des dalles qui tombent et des ascenseurs, annonces, sons, `?b
 
 ## Mur accrocheur et gravité (lot JM2)
 Dessin chargé **à la demande** (`course-gravite.ts`, seulement pour un niveau à `W` ou portique), liseré `#envers`, `?bac=gravite`. **→ Détail : [docs/jump/saut-mural-et-gravite-lot-jm2.md](../../docs/jump/saut-mural-et-gravite-lot-jm2.md)**
+
+## Ennemis et dangers nouveaux (lot JM3)
+Dessin chargé **à la demande** (`course-ennemis.ts`, formes dans `ennemiSkins.ts`), annonce 0,4 s avant chaque piqué, bond et lâcher, `?bac=ennemis`. Les formes à pointes passent par `fan` de `ennemiSkins.ts` (le sens des triangles, testé). **→ Détail : [docs/jump/ennemis-et-dangers-lot-jm3.md](../../docs/jump/ennemis-et-dangers-lot-jm3.md)**

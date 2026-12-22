@@ -1,4 +1,4 @@
-import { PRESS_HEIGHT_TILES, barCourse, cannonLane, laserCourse, TILE_CRUMBLE, TILE_QUICKSAND, TILE_SOLID, UNITS_PER_TILE, circleHitsBox, isSolidTile, isSpikeTile, sawCenter, stalactiteFloorRow, stalactiteZone, type BuiltModule, type Level } from "../src/index";
+import { PRESS_HEIGHT_TILES, enemyBounds, barCourse, cannonLane, laserCourse, TILE_CRUMBLE, TILE_QUICKSAND, TILE_SOLID, UNITS_PER_TILE, circleHitsBox, isSolidTile, isSpikeTile, sawCenter, stalactiteFloorRow, stalactiteZone, type BuiltModule, type Level } from "../src/index";
 
 // La **règle des plats** (lot 7), hors de la simulation : dans un morceau, un plat de plus de `FLAT_MAX` tuiles **sans défi** est interdit,
 // sauf si l'élan est le défi lui-même (métadonnée `elan: oui`, `saut-long`) : alors `ELAN_FLAT_MAX` tuiles au plus.
@@ -54,14 +54,19 @@ function dangerMap(level: Level): Uint8Array {
   }
   // Lot JC1 : le couloir d'un boulet (de la bouche au premier bloc plein) et tout l'enclos d'un patrouilleur sont un danger.
   // Lot JC2 : de même la trajectoire des dards d'une statue.
-  for (const lane of [...level.cannons.map(cannonLane), ...level.statues.map((st) => st.lane)]) {
+  for (const lane of [...level.cannons.map(cannonLane), ...level.statues.map((st) => st.lane), ...level.boulders.map((b) => b.lane)]) {
     const c0 = Math.max(0, Math.floor(lane.x / T));
     const c1 = Math.min(W - 1, Math.floor((lane.x + lane.w - 1) / T));
     const r0 = Math.max(0, Math.floor(lane.y / T));
     const r1 = Math.min(level.height - 1, Math.floor((lane.y + lane.h - 1) / T));
     for (let r = r0; r <= r1; r++) for (let col = c0; col <= c1; col++) d[r * W + col] = 1;
   }
-  for (const p of level.patrollers) for (let col = p.c0; col <= p.c1; col++) d[p.row * W + col] = 1;
+  for (const p of level.patrollers) {
+    // Lot JM3 : un volant et un sauteur menacent toutes les rangées qu'ils balaient ; un piqué et un bond, aussi la tuile d'à côté (on ne s'y arrête pas).
+    const b = enemyBounds(p);
+    const side = p.kind === "pique" || p.kind === "sauteur" ? 1 : 0;
+    for (let r = Math.max(0, b.r0); r <= Math.min(level.height - 1, b.r1); r++) for (let col = Math.max(0, b.c0 - side); col <= Math.min(W - 1, b.c1 + side); col++) d[r * W + col] = 1;
+  }
   // Lot 23 : un champignon est un défi (on rebondit en y entrant) : la tuile où il pousse n'est jamais un plat sans défi.
   for (const m of level.mushrooms) d[m.row * W + m.col] = 1;
   // Lot 24 : une stalactite est un défi sur toute sa colonne (de son corps jusqu'au bloc plein où elle se brise) et sur toute sa zone de déclenchement (le sol de

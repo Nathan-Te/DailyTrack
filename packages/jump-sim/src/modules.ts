@@ -1,4 +1,5 @@
 import { ATTEMPT_DEAD, ATTEMPT_FINISHED, boxesOverlap, circleHitsBox, stepAttempt, type AttemptState } from "./attempt";
+import { BEAST_WORDS, beastPointWord } from "./bestiaire";
 import { tileOf } from "./collide";
 import { idiv } from "./idiv";
 import { COUNTER_CAP, DEFAULT_JUMP_PARAMS, INPUT_JUMP, INPUT_RIGHT, PLAYER_WIDTH, type PlayerState } from "./player";
@@ -129,7 +130,7 @@ import { LevelError, MAX_SAW_CYCLE, TILE_EMPTY, TILE_SOLID, cannonLane, enemyBox
 // L'entrée *élan* d'un morceau seul part du même départ, au sol, à pleine vitesse (drapeau « élan » de la rediffusion) : elle court jusqu'au
 // bord du palier (`entryTick` pas, droite tenue) puis joue.
 
-export const MODULE_TAGS = ["mural", "precision", "vertical", "scie", "friable", "ressort", "respiration", "tapis", "glace", "clignotant", "alterne", "vent", "plateforme", "presse", "champignon", "stalactite", "laser", "pont", "canon", "ennemi", "sable", "tourbillon", "dard", "scorpion", "mobile", "gravite", "accroche"] as const;
+export const MODULE_TAGS = ["mural", "precision", "vertical", "scie", "friable", "ressort", "respiration", "tapis", "glace", "clignotant", "alterne", "vent", "plateforme", "presse", "champignon", "stalactite", "laser", "pont", "canon", "ennemi", "sable", "tourbillon", "dard", "scorpion", "mobile", "gravite", "accroche", "volant", "sauteur", "epineux", "rocher", "chaine"] as const;
 /** Les mutateurs (lot 7 ; `surface` : lot 11 ; `clignotant` et `alterne` : lot 12 ; `vent` : lot 13 ; lot 19, silhouette : `hausse`, `ecart`, `decale`, `echange`). */
 export const MUTATORS = ["plafond", "fosse", "sol-friable", "patrouille", "garde", "ressort", "denivele", "surface", "clignotant", "alterne", "vent", "hausse", "ecart", "decale", "echange"] as const;
 export type MutatorName = (typeof MUTATORS)[number];
@@ -292,7 +293,7 @@ function parseZone(words: readonly string[], width: number, height: number, fail
       return zone([0, width - 1], [0, height - 1], words.slice(2).join(" "));
   }
 }
-const MODULE_GRID = /^[#.^v<>oOx*[\]~bdABmw()%WUD]+$/;
+const MODULE_GRID = /^[#.^v<>oOx*[\]~bdABmw()%WUD=]+$/;
 
 /**
  * Lot 12 : les profils de clignotement des mutations `+clignotant:<profil>` — cycle, pas solides de `b`, décalage (pas). `lent` : 3 s, solide
@@ -405,6 +406,11 @@ export function parseModule(text: string): ModuleDef {
   // Lot JM2 : l'étiquette `gravite` (réservée aux niveaux en version 19) va avec un portique `U` ou `D` de la grille, l'étiquette `accroche` avec un mur accrocheur `W`.
   if (tags.includes("gravite") !== grid.some((l) => /[UD]/.test(l))) throw new ModuleError(where("l'étiquette « gravite » et un portique « U » ou « D » de la grille vont ensemble"));
   if (tags.includes("accroche") !== grid.some((l) => l.includes("W"))) throw new ModuleError(where("l'étiquette « accroche » et un mur accrocheur « W » de la grille vont ensemble"));
+  // Lot JM3 : les ennemis et dangers de la version 20.
+  for (const word of ["volant", "sauteur", "epineux", "rocher"] as const) {
+    if (tags.includes(word) !== annex.some((l) => l.startsWith(`${word} `))) throw new ModuleError(where(`l'étiquette « ${word} » et une ligne « ${word} » du bloc annexe vont ensemble`));
+  }
+  if (tags.includes("chaine") !== grid.some((l) => l.includes("="))) throw new ModuleError(where("l'étiquette « chaine » et un sol « = » de la grille vont ensemble"));
   // Lot 22 : de même pour les presses.
   if (tags.includes("presse") !== annex.some((l) => l.startsWith("presse "))) throw new ModuleError(where("l'étiquette « presse » et une ligne « presse » du bloc annexe vont ensemble"));
   // Lot 24 : de même pour les stalactites.
@@ -1021,10 +1027,20 @@ export function buildModuleDef(def: ModuleDef, variant: number, options: BuildOp
       annex.push(words.map((w, k) => (k === 2 ? span(w, cols, lead) : k === 3 ? span(w, rows, 0) : w)).join(" "));
       continue;
     }
-    if (words[0] === "canon" || words[0] === "patrouilleur" || words[0] === "statue" || words[0] === "scorpion") {
+    if (words[0] === "volant" && words[2] === "vague") {
+      // Lot JM3 : un volant qui ondule — sa plage de colonnes (mot 3) et sa rangée (mot 4) traduites comme celles d'une zone de vent.
+      const span = /^(\d+)('?)-(\d+)('?)$/.exec(words[3]!);
+      const c0 = span ? (span[2] ? cols.last : cols.first)[Number(span[1])] : undefined;
+      const c1 = span ? (span[4] ? cols.last : cols.first)[Number(span[3])] : undefined;
+      const row = rows.first[Number(words[4])];
+      if (c0 === undefined || c1 === undefined || row === undefined || c0 < 0 || c1 < 0 || row < 0) throw new ModuleError(where(`volant hors de la grille ou retiré par la variante`));
+      annex.push(words.map((w, k) => (k === 3 ? `${c0 + lead}-${c1 + lead}` : k === 4 ? String(row) : w)).join(" "));
+      continue;
+    }
+    if (words[0] === "canon" || words[0] === "patrouilleur" || words[0] === "statue" || words[0] === "scorpion" || BEAST_WORDS.includes(words[0]!)) {
       // Lot JC1 : un canon (`canon <id> <sens> <c,r> <cycle> <décalage>` : sa tuile, 4e mot) ou un patrouilleur (`patrouilleur <id> <c,r> <décalage>` : sa tuile, 3e mot) : le point traduit
       // comme ceux d'une scie (première copie d'une plage répétée, ou dernière avec une apostrophe).
-      const at = words[0] === "canon" || words[0] === "statue" ? 3 : 2;
+      const at = BEAST_WORDS.includes(words[0]!) ? beastPointWord(words) : words[0] === "canon" || words[0] === "statue" ? 3 : 2;
       annex.push(
         words
           .map((w, k) => {
@@ -1039,7 +1055,7 @@ export function buildModuleDef(def: ModuleDef, variant: number, options: BuildOp
       );
       continue;
     }
-    if (words[0] !== "scie") throw new ModuleError(where(`bloc annexe : seules les scies, « clignote », « vent », « plateforme », « presse », « stalactite », « laser », « barre », « pont », « canon », « patrouilleur », « scorpion », « statue » et « tourbillon » sont permis (« ${words[0]} »)`));
+    if (words[0] !== "scie") throw new ModuleError(where(`bloc annexe : seules les scies, « clignote », « vent », « plateforme », « presse », « stalactite », « laser », « barre », « pont », « canon », « patrouilleur », « scorpion », « statue », « tourbillon », « volant », « sauteur », « epineux » et « rocher » sont permis (« ${words[0]} »)`));
     annex.push(
       words
         .map((w, k) => {
@@ -1162,6 +1178,9 @@ export function palierProblems(m: BuiltModule): string[] {
     }
     for (const w of L.whirls) {
       if (boxesOverlap(box, { x: w.c0 * T, y: w.r0 * T, w: (w.c1 - w.c0 + 1) * T, h: (w.r1 - w.r0 + 1) * T })) out.push(`palier d'${name} : le tourbillon ${w.id} y passe`);
+    }
+    for (const b of L.boulders) {
+      if (boxesOverlap(box, b.lane)) out.push(`palier d'${name} : le rocher ${b.id} y roule`);
     }
     for (const e of L.patrollers) {
       for (let t = 0; t < e.cycle; t++) {

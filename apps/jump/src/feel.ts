@@ -385,6 +385,14 @@ export function feelEvent(e: GameEvent, base: Particles, colors: FeelColors, lev
     case "tourbillonEntre":
       pool.emit({ ...dust, x, y, count: 10, angle: UP, spread: 1.6, vmin: 2, vmax: 5, life: 0.6, size: 0.12, gravity: 4, drag: 2, jitter: 0.6 });
       break;
+    case "rocherLache":
+      // Lot JM3 : un nuage de poussière à la trappe ; aucune secousse de caméra.
+      pool.emit({ ...dust, x, y, count: 7, angle: UP, spread: Math.PI, vmin: 0.8, vmax: 2.5, life: 0.4, size: 0.18, gravity: 2, drag: 4, jitter: 0.3 });
+      break;
+    case "chaineTombe":
+      // Lot JM3 : quelques éclats sous la tuile qui lâche.
+      pool.emit({ ...dust, x, y, count: 4, angle: -UP, spread: 1.1, vmin: 1, vmax: 3, life: 0.45, size: 0.12, gravity: -14, drag: 2, jitter: 0.35 });
+      break;
     case "ennemiEcrase":
       // Lot JC1 : des étoiles (le blanc et le jaune clair du personnage) et un nuage de poussière à l'écrasement, plus fournis quand le rebond est renforcé ; **aucune secousse de caméra** (règle du lot 14).
       pool.emit({ x, y, count: e.boost ? 14 : 9, angle: UP, spread: 1.2, vmin: 3, vmax: e.boost ? 8 : 6, life: 0.45, size: 0.11, gravity: -10, drag: 2, colors: colors.spark, jitter: 0.4 });
@@ -433,7 +441,7 @@ export function feelEvent(e: GameEvent, base: Particles, colors: FeelColors, lev
       else if (e.cause === "boulet") {
         pool.emit({ x, y, count: 8, angle: UP, spread: Math.PI, vmin: 2, vmax: 6, life: 0.35, size: 0.08, gravity: -6, drag: 2.5, colors: colors.muzzle, jitter: 0.5 });
         pool.emit({ ...dust, x, y, count: 5, angle: UP, spread: Math.PI, vmin: 1, vmax: 3, life: 0.45, size: 0.18, gravity: 2, drag: 3, jitter: 0.4 });
-      } else if (e.cause === "ennemi" || e.cause === "dard" || e.cause === "scorpion" || e.cause === "sable") pool.emit({ ...dust, x, y, count: e.cause === "sable" ? 14 : 8, angle: UP, spread: Math.PI, vmin: 1.5, vmax: 4, life: 0.45, size: 0.17, gravity: e.cause === "sable" ? -10 : 2, drag: 3, jitter: 0.5 });
+      } else if (e.cause === "ennemi" || e.cause === "dard" || e.cause === "scorpion" || e.cause === "sable" || e.cause === "volant" || e.cause === "sauteur" || e.cause === "epineux" || e.cause === "rocher") pool.emit({ ...dust, x, y, count: e.cause === "sable" ? 14 : 8, angle: UP, spread: Math.PI, vmin: 1.5, vmax: 4, life: 0.45, size: 0.17, gravity: e.cause === "sable" ? -10 : 2, drag: 3, jitter: 0.5 });
       if (e.source === "jeu") (out.shake = SHAKES.mortAmp), (out.shakeDuration = SHAKES.mortDur);
       break;
     default:

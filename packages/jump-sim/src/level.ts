@@ -1,4 +1,28 @@
-import { JUMP_MICRO_MAX, JUMP_MIN_HOLD, JUMP_SIM_VERSION_MAX, GRAVITY_VERSION, MIN_HOLD_VERSION, MOBILE_VERSION, SECTION_CLOCK_VERSION, SINGLE_CLOCK_VERSION, STARS_PER_LEVEL, STAR_VERSION, UNITS_PER_TILE } from "./constants";
+import { JUMP_MICRO_MAX, JUMP_MIN_HOLD, JUMP_SIM_VERSION_MAX, GRAVITY_VERSION, HAZARD_VERSION, MIN_HOLD_VERSION, MOBILE_VERSION, SECTION_CLOCK_VERSION, SINGLE_CLOCK_VERSION, STARS_PER_LEVEL, STAR_VERSION, UNITS_PER_TILE } from "./constants";
+import {
+  BOULDER_MAX_CYCLE,
+  BOULDER_MAX_FLIGHT,
+  BOULDER_MIN_CYCLE,
+  BOULDER_MIN_FLIGHT,
+  BOULDER_SIZE,
+  CHAIN_MAX_TILES,
+  CHAIN_MIN_TILES,
+  DIVE_DOWN,
+  DIVE_HOLD,
+  DIVE_MAX_DEPTH,
+  DIVE_MIN_DEPTH,
+  DIVE_UP,
+  FLYER_MAX_AMPLITUDE,
+  FLYER_MAX_CYCLE,
+  FLYER_MIN_CYCLE,
+  HOP_MAX_CYCLE,
+  HOP_MAX_HEIGHT,
+  HOP_MIN_CYCLE,
+  HOP_MIN_HEIGHT,
+  boulderPath,
+  diveOffset,
+  hopOffset,
+} from "./bestiaire";
 import { idiv } from "./idiv";
 
 // Un niveau est une grille ASCII, une ligne de texte par rangée de tuiles, la rangée 0 en haut, suivie (après une ligne vide) d'un
@@ -28,6 +52,12 @@ import { idiv } from "./idiv";
 //       quand la boîte du personnage commence à la chevaucher, il donne une impulsion entière dans la direction du chapeau (`mushroomBounce`, constantes `MUSHROOM_*`)
 //   `W` **mur accrocheur** (lot JM2, version 19) : un bloc plein dont les flancs **retiennent** : le personnage qui s'y appuie en l'air y glisse à `GRIP_SLIDE_SPEED` (≈ 1,9 tuile/s) au lieu de `slideSpeed`.
 //       Le saut mural, lui, marche sur tout mur plein (depuis le lot 1) ; le `W` est le mur **marqué**, celui sur lequel on a le temps de réagir.
+//   `=` **sol qui s'effondre en chaîne** (lot JM3, version 20) : une rangée d'au moins 3 `=` côte à côte est **une** chaîne ; pleine tant qu'on ne s'y est pas posé, puis elle tombe tuile après tuile,
+//       de gauche à droite (`bestiaire.ts`).
+//   Lot JM3 (version 20), bloc annexe :
+//   volant <id> vague <c0>-<c1> <rangée> <amplitude> <cycle> <décalage>   ·   volant <id> pique <col,rangée> <profondeur> <cycle> <décalage>
+//   sauteur <id> <col,rangée> <hauteur> <cycle> <décalage> [plafond]      ·   epineux <id> <col,rangée> <décalage> [plafond]
+//   rocher <id> <g|d> <col,rangée> <cycle> <décalage> [plafond]
 //   `U` `D` **portiques de gravité** (lot JM2, version 19) : tuiles **vides** (traversables). Quand le **centre** du personnage entre dans un `U`, la gravité s'**inverse** (il « tombe » vers le haut, la tête en bas) ;
 //       dans un `D`, elle redevient normale. Idempotent : traverser deux `U` de suite n'a pas d'autre effet. Un portique est une colonne de tuiles qui barre toute la hauteur libre ; la gravité est normale au départ
 //       d'un essai et à chaque reprise (`AttemptState.gravity`).
@@ -165,11 +195,13 @@ export const TILE_BRIDGE_ON = 15;
 export const TILE_QUICKSAND = 16;
 /** Lot JM2 : le mur accrocheur (`W`) : un bloc plein dont les flancs retiennent (glisse lente). */
 export const TILE_GRIP = 17;
-export type Tile = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17;
+/** Lot JM3 : une tuile (`=`) d'un sol qui s'effondre en chaîne. */
+export const TILE_CHAIN = 18;
+export type Tile = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18;
 
 /** Vrai pour une tuile qui arrête le personnage : bloc plein, bloc friable (pas encore tombé), ressort, tapis, glace, bloc clignotant ou alterné présent. */
 export function isSolidTile(t: number): boolean {
-  return (t >= TILE_SOLID && t <= TILE_SPRING) || (t >= TILE_BELT_LEFT && t <= TILE_ICE) || t === TILE_BLINK_ON || t === TILE_ALT_ON || t === TILE_BRIDGE_ON || t === TILE_QUICKSAND || t === TILE_GRIP;
+  return (t >= TILE_SOLID && t <= TILE_SPRING) || (t >= TILE_BELT_LEFT && t <= TILE_ICE) || t === TILE_BLINK_ON || t === TILE_ALT_ON || t === TILE_BRIDGE_ON || t === TILE_QUICKSAND || t === TILE_GRIP || t === TILE_CHAIN;
 }
 
 /** Vrai pour un bloc clignotant ou alterné (présent ou absent). */
@@ -705,6 +737,39 @@ export interface Patroller {
   section: number;
   /** Lot JC2 : présent (1) pour un scorpion ; son cycle compte alors les deux arrêts. */
   scorpion?: 1;
+  /**
+   * Lot JM3 : la sorte, absente pour un patrouilleur ou un scorpion. `volant` (vague d'un bord à l'autre) et `pique` (plonge puis remonte) volent ; `sauteur` bondit sur place ; `epineux` patrouille et ne s'écrase pas.
+   * `row` est la tuile de repos (la ligne médiane d'un volant « vague », le perchoir d'un « pique »).
+   */
+  kind?: EnemyKind;
+  /** Lot JM3 : en tuiles — l'amplitude d'un volant « vague », la profondeur d'un « pique », la hauteur d'un sauteur. */
+  amp?: number;
+  /** Lot JM3 : présent (1) pour un sauteur ou un épineux posé **au plafond** (un plein au-dessus ; il bondit vers le bas). */
+  ceil?: 1;
+}
+
+export type EnemyKind = "volant" | "pique" | "sauteur" | "epineux";
+
+/** Lot JM3 : un rocher : à chaque cycle il est lâché en `col,row` et suit `path` (une position par pas). */
+export interface Boulder {
+  id: string;
+  dir: "g" | "d";
+  col: number;
+  row: number;
+  cycle: number;
+  shift: number;
+  /** Pas de vol (`path` a `2 × flight` nombres). */
+  flight: number;
+  path: readonly number[];
+  /** Le rectangle (unités) que balaie toute sa course. */
+  lane: { x: number; y: number; w: number; h: number };
+  section: number;
+  ceil?: 1;
+}
+
+/** Lot JM3 : une chaîne : ses tuiles de gauche à droite. */
+export interface Chain {
+  tiles: readonly { col: number; row: number }[];
 }
 
 /**
@@ -827,6 +892,10 @@ export interface Level {
   stars: readonly Star[];
   /** Lot JC2 : vrai si la grille a des sables mouvants (l'état de l'essai porte alors `sink`). */
   sand: boolean;
+  /** Lot JM3 : rochers (ordre du bloc annexe) ; vide sans rocher. */
+  boulders: readonly Boulder[];
+  /** Lot JM3 : les sols qui s'effondrent ; vide sans chaîne. */
+  chains: readonly Chain[];
   /** Lot JM2 : les portiques de gravité (ordre de lecture) ; vide sans portique (l'état de l'essai porte alors `gravity`). Leur tuile est vide dans `tiles`. */
   gates: readonly Gate[];
   /** Lot JM2 : `gateIndex[row * width + col]` = 0 sans portique, 1 pour un `U` (inverse), 2 pour un `D` (rétablit) ; tableau vide sans portique. */
@@ -846,6 +915,7 @@ const GRID_CODES: Record<string, number> = {
   "%": TILE_QUICKSAND,
   W: TILE_GRIP,
   U: TILE_EMPTY,
+  "=": TILE_CHAIN,
   D: TILE_EMPTY,
   S: TILE_EMPTY,
   F: TILE_EMPTY,
@@ -983,6 +1053,8 @@ export function parseLevel(text: string): Level {
   const bridgeLines: { line: number; words: string[] }[] = [];
   const cannonLines: { line: number; words: string[] }[] = [];
   const patrolLines: { line: number; words: string[] }[] = [];
+  const beastLines: { line: number; words: string[] }[] = [];
+  const boulderLines: { line: number; words: string[] }[] = [];
   const whirlLines: { line: number; words: string[] }[] = [];
   const statueLines: { line: number; words: string[] }[] = [];
   const starLines: { line: number; words: string[] }[] = [];
@@ -1025,10 +1097,12 @@ export function parseLevel(text: string): Level {
     else if (words[0] === "pont") bridgeLines.push({ line: end + i + 1, words });
     else if (words[0] === "canon") cannonLines.push({ line: end + i + 1, words });
     else if (words[0] === "patrouilleur" || words[0] === "scorpion") patrolLines.push({ line: end + i + 1, words });
+    else if (words[0] === "volant" || words[0] === "sauteur" || words[0] === "epineux") beastLines.push({ line: end + i + 1, words });
+    else if (words[0] === "rocher") boulderLines.push({ line: end + i + 1, words });
     else if (words[0] === "tourbillon") whirlLines.push({ line: end + i + 1, words });
     else if (words[0] === "statue") statueLines.push({ line: end + i + 1, words });
     else if (words[0] === "etoile") starLines.push({ line: end + i + 1, words });
-    else throw new LevelError(`${where} : déclaration « ${words[0]} » inconnue (version, maintien, section, scie, clignote, vent, plateforme, presse, stalactite, laser, barre, pont, canon, patrouilleur, scorpion, tourbillon, statue, etoile)`);
+    else throw new LevelError(`${where} : déclaration « ${words[0]} » inconnue (version, maintien, section, scie, clignote, vent, plateforme, presse, stalactite, laser, barre, pont, canon, patrouilleur, scorpion, tourbillon, statue, etoile, volant, sauteur, epineux, rocher)`);
   }
   if (simVersion < SINGLE_CLOCK_VERSION && sections.some((s) => s.phase !== 0)) throw new LevelError("Une phase de section n'existe qu'en version 4 (une seule horloge)");
   // ——— Lot 12 : les cycles des blocs clignotants, par section ———
@@ -1417,7 +1491,7 @@ export function parseLevel(text: string): Level {
     for (let c = col + dc, r = row + dr; ; c += dc, r += dr) {
       if (c < 0 || r < 0 || c >= width || r >= height) break;
       const t = tiles[r * width + c]!;
-      if (t === TILE_CRUMBLE || isDynamicTile(t)) throw new LevelError(`${where} : le trajet du boulet traverse un bloc qui change (${c},${r})`);
+      if (t === TILE_CRUMBLE || t === TILE_CHAIN || isDynamicTile(t)) throw new LevelError(`${where} : le trajet du boulet traverse un bloc qui change (${c},${r})`);
       if (isSolidTile(t)) break;
       if (bridgeCells.has(r * width + c)) throw new LevelError(`${where} : le trajet du boulet traverse un pont (${c},${r})`);
       reach++;
@@ -1451,6 +1525,125 @@ export function parseLevel(text: string): Level {
     const section = sections.findIndex((q) => range.c0 >= q.c0 && range.c1 <= q.c1);
     if (section < 0) throw new LevelError(`${where} : la patrouille (colonnes ${range.c0}-${range.c1}) n'est pas dans une seule section`);
     patrollers.push({ id, col, row, c0: range.c0, c1: range.c1, shift, cycle, section, ...(scorpion ? { scorpion: 1 as const } : {}) });
+  }
+  // ——— Lot JM3 : volants, sauteurs, épineux ; rochers ———
+  const at = (c: number, r: number): number => (c < 0 || c >= width || r < 0 || r >= height ? TILE_SOLID : tiles[r * width + c]!);
+  const sectionOf = (c0: number, c1: number): number => sections.findIndex((q) => c0 >= q.c0 && c1 <= q.c1);
+  const requireHazardVersion = (where: string, word: string): void => {
+    if (simVersion < HAZARD_VERSION && versionLine !== 0) throw new LevelError(`${where} : « ${word} » n'existe qu'en version ${HAZARD_VERSION}`);
+  };
+  const emptyBox = (where: string, c0: number, c1: number, r0: number, r1: number): void => {
+    for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) if (at(c, r) !== TILE_EMPTY) throw new LevelError(`${where} : sa course traverse une tuile qui n'est pas vide (${c},${r})`);
+  };
+  const cell = (where: string, text: string): [number, number] => {
+    const m = /^(\d+),(\d+)$/.exec(text);
+    if (!m) throw new LevelError(`${where} : « col,rangée » attendu (« ${text} »)`);
+    return [Number(m[1]), Number(m[2])];
+  };
+  const int = (where: string, text: string | undefined, lo: number, hi: number, name: string): number => {
+    const v = Number(text);
+    if (text === undefined || !/^\d+$/.test(text) || v < lo || v > hi) throw new LevelError(`${where} : « ${name} » vaut de ${lo} à ${hi}`);
+    return v;
+  };
+  const ceilWord = (where: string, words: readonly string[], n: number): 1 | undefined => {
+    if (words.length === n) return undefined;
+    if (words.length !== n + 1 || words[n] !== "plafond") throw new LevelError(`${where} : seul « plafond » peut suivre`);
+    return 1;
+  };
+  for (const { line, words } of beastLines) {
+    const where = `Annexe, ligne ${line}`;
+    const word = words[0]!;
+    requireHazardVersion(where, word);
+    const id = words[1] ?? "";
+    if (patrollers.some((q) => q.id === id)) throw new LevelError(`${where} : ennemi « ${id} » déjà déclaré`);
+    let beast: Omit<Patroller, "section">;
+    if (word === "volant" && words[2] === "vague") {
+      const m = /^(\d+)-(\d+)$/.exec(words[3] ?? "");
+      if (words.length !== 8 || !m) throw new LevelError(`${where} : « volant <id> vague <c0>-<c1> <rangée> <amplitude> <cycle> <décalage> » attendu`);
+      const c0 = Number(m[1]);
+      const c1 = Number(m[2]);
+      const row = int(where, words[4], 0, height - 1, "rangée");
+      const amp = int(where, words[5], 0, FLYER_MAX_AMPLITUDE, "amplitude");
+      const cycle = int(where, words[6], FLYER_MIN_CYCLE, FLYER_MAX_CYCLE, "cycle");
+      if (cycle % 2 !== 0) throw new LevelError(`${where} : le cycle d'un volant est pair`);
+      if (c1 - c0 + 1 < ENEMY_MIN_TILES || c1 - c0 + 1 > ENEMY_MAX_TILES) throw new LevelError(`${where} : une course de ${ENEMY_MIN_TILES} à ${ENEMY_MAX_TILES} tuiles`);
+      emptyBox(where, c0, c1, row - amp, row + amp);
+      beast = { id, kind: "volant", col: c0, row, c0, c1, amp, cycle, shift: int(where, words[7], 0, cycle - 1, "décalage") };
+    } else if (word === "volant") {
+      if (words.length !== 7 || words[2] !== "pique") throw new LevelError(`${where} : « volant <id> pique <col,rangée> <profondeur> <cycle> <décalage> » attendu`);
+      const [col, row] = cell(where, words[3]!);
+      const amp = int(where, words[4], DIVE_MIN_DEPTH, DIVE_MAX_DEPTH, "profondeur");
+      const cycle = int(where, words[5], DIVE_DOWN + DIVE_HOLD + DIVE_UP + 48, FLYER_MAX_CYCLE, "cycle");
+      emptyBox(where, col, col, row, row + amp);
+      beast = { id, kind: "pique", col, row, c0: col, c1: col, amp, cycle, shift: int(where, words[6], 0, cycle - 1, "décalage") };
+    } else if (word === "sauteur") {
+      const ceil = ceilWord(where, words, 6);
+      const [col, row] = cell(where, words[2] ?? "");
+      const amp = int(where, words[3], HOP_MIN_HEIGHT, HOP_MAX_HEIGHT, "hauteur");
+      const cycle = int(where, words[4], HOP_MIN_CYCLE, HOP_MAX_CYCLE, "cycle");
+      if (ceil) emptyBox(where, col, col, row, row + amp);
+      else emptyBox(where, col, col, row - amp, row);
+      if (!isPatrolFloor(at(col, ceil ? row - 1 : row + 1))) throw new LevelError(`${where} : le sauteur (${col},${row}) n'a pas d'appui plein`);
+      beast = { id, kind: "sauteur", col, row, c0: col, c1: col, amp, cycle, shift: int(where, words[5], 0, cycle - 1, "décalage"), ...(ceil ? { ceil } : {}) };
+    } else {
+      const ceil = ceilWord(where, words, 4);
+      const [col, row] = cell(where, words[2] ?? "");
+      const range = patrolRange({ width, height, tiles }, col, row, ceil ? -1 : 1);
+      if (typeof range === "string") throw new LevelError(`${where} : ${range}`);
+      const n = range.c1 - range.c0 + 1;
+      if (n < ENEMY_MIN_TILES || n > ENEMY_MAX_TILES) throw new LevelError(`${where} : une patrouille de ${n} tuiles (de ${ENEMY_MIN_TILES} à ${ENEMY_MAX_TILES})`);
+      const cycle = enemyCycle(n);
+      beast = { id, kind: "epineux", col, row, c0: range.c0, c1: range.c1, cycle, shift: int(where, words[3], 0, cycle - 1, "décalage"), ...(ceil ? { ceil } : {}) };
+    }
+    const section = sectionOf(beast.c0, beast.c1);
+    if (section < 0) throw new LevelError(`${where} : la course (colonnes ${beast.c0}-${beast.c1}) n'est pas dans une seule section`);
+    patrollers.push({ ...beast, section });
+  }
+  const boulders: Boulder[] = [];
+  for (const { line, words } of boulderLines) {
+    const where = `Annexe, ligne ${line}`;
+    requireHazardVersion(where, "rocher");
+    const ceil = ceilWord(where, words, 6);
+    const [, id, dirText] = words as [string, string, string];
+    if (boulders.some((q) => q.id === id)) throw new LevelError(`${where} : rocher « ${id} » déjà déclaré`);
+    if (dirText !== "g" && dirText !== "d") throw new LevelError(`${where} : sens « ${dirText} » inconnu (g, d)`);
+    const [col, row] = cell(where, words[3] ?? "");
+    const cycle = int(where, words[4], BOULDER_MIN_CYCLE, BOULDER_MAX_CYCLE, "cycle");
+    const shift = int(where, words[5], 0, cycle - 1, "décalage");
+    if (at(col, row) !== TILE_EMPTY) throw new LevelError(`${where} : la tuile (${col},${row}) du rocher n'est pas vide`);
+    const solid = (c: number, r: number): boolean => {
+      const t = at(c, r);
+      if (t === TILE_CRUMBLE || t === TILE_CHAIN || isDynamicTile(t) || bridgeCells.has(r * width + c)) throw new LevelError(`${where} : la course du rocher passe par un bloc qui change (${c},${r})`);
+      return isSolidTile(t);
+    };
+    const path = boulderPath({ width, height, solid }, col, row, dirText === "d" ? 1 : -1, ceil === 1);
+    const flight = path.length / 2;
+    if (flight < BOULDER_MIN_FLIGHT || flight >= BOULDER_MAX_FLIGHT) throw new LevelError(`${where} : le rocher roule ${flight} pas (de ${BOULDER_MIN_FLIGHT} à ${BOULDER_MAX_FLIGHT - 1})`);
+    let x0 = path[0]!;
+    let x1 = x0;
+    let y0 = path[1]!;
+    let y1 = y0;
+    for (let k = 0; k < path.length; k += 2) {
+      x0 = Math.min(x0, path[k]!);
+      x1 = Math.max(x1, path[k]!);
+      y0 = Math.min(y0, path[k + 1]!);
+      y1 = Math.max(y1, path[k + 1]!);
+    }
+    const section = sectionOf(col, col);
+    if (section < 0) throw new LevelError(`${where} : le rocher (colonne ${col}) n'est dans aucune section`);
+    boulders.push({ id, dir: dirText, col, row, cycle, shift, flight, path, lane: { x: x0, y: y0, w: x1 - x0 + BOULDER_SIZE, h: y1 - y0 + BOULDER_SIZE }, section, ...(ceil ? { ceil } : {}) });
+  }
+  // ——— Lot JM3 : les chaînes, une par rangée de `=` côte à côte ———
+  const chains: Chain[] = [];
+  for (let row = 0; row < height; row++) {
+    for (let col = 0; col < width; col++) {
+      if (tiles[row * width + col] !== TILE_CHAIN) continue;
+      const run: { col: number; row: number }[] = [];
+      while (col < width && tiles[row * width + col] === TILE_CHAIN) run.push({ col: col++, row });
+      requireHazardVersion(`Rangée ${row}`, "=");
+      if (run.length < CHAIN_MIN_TILES || run.length > CHAIN_MAX_TILES) throw new LevelError(`Rangée ${row} : un sol qui s'effondre fait de ${CHAIN_MIN_TILES} à ${CHAIN_MAX_TILES} tuiles (${run.length})`);
+      chains.push({ tiles: run });
+    }
   }
   // ——— Lot JCG9 : les étoiles de la campagne (version 17) ———
   const stars: Star[] = [];
@@ -1531,7 +1724,7 @@ export function parseLevel(text: string): Level {
           else if (r >= height) continue;
           else {
             const t = tiles[r * width + c]!;
-            if (t === TILE_CRUMBLE || isDynamicTile(t) || bridgeCells.has(r * width + c)) throw new LevelError(`${where} : la trajectoire des dards traverse un bloc qui change (${c},${r})`);
+            if (t === TILE_CRUMBLE || t === TILE_CHAIN || isDynamicTile(t) || bridgeCells.has(r * width + c)) throw new LevelError(`${where} : la trajectoire des dards traverse un bloc qui change (${c},${r})`);
             hit = isSolidTile(t);
           }
         }
@@ -1556,7 +1749,7 @@ export function parseLevel(text: string): Level {
   }
   const minHold = holdDeclared >= 0 ? holdDeclared : simVersion >= MIN_HOLD_VERSION ? JUMP_MIN_HOLD : 0;
   const microMax = minHold > 0 ? JUMP_MICRO_MAX : 0;
-  return { simVersion, minHold, microMax, width, height, tiles, start: starts[0]!, finish: finishes[0]!, sections, saws, crumbles, crumbleIndex, checkpoints, blinks, blinkCycles, alts, winds, platforms, presses, mushrooms, stalactites, lasers, laserBars, bridges, cannons, patrollers, whirls, statues, stars, sand: tiles.includes(TILE_QUICKSAND), gates, gateIndex };
+  return { simVersion, minHold, microMax, width, height, tiles, start: starts[0]!, finish: finishes[0]!, sections, saws, crumbles, crumbleIndex, checkpoints, blinks, blinkCycles, alts, winds, platforms, presses, mushrooms, stalactites, lasers, laserBars, bridges, cannons, patrollers, boulders, chains, whirls, statues, stars, sand: tiles.includes(TILE_QUICKSAND), gates, gateIndex };
 }
 
 /**
@@ -1872,14 +2065,15 @@ function isPatrolFloor(t: number): boolean {
  * Lot JC1 : l'aller-retour d'un patrouilleur posé dans la tuile `col,row` : de proche en proche, tant que la tuile voisine est **vide** et que le sol dessous est plein, la patrouille
  * s'étend ; elle s'arrête au bord (le sol manque) ou contre un mur (la tuile n'est pas vide). La tuile de départ elle-même doit être vide, sur un sol plein. Rend les colonnes extrêmes ou la raison du refus.
  */
-export function patrolRange(grid: Pick<Level, "width" | "height" | "tiles">, col: number, row: number): { c0: number; c1: number } | string {
+/** `under` : 1 pour une patrouille au sol, −1 au plafond (lot JM3). */
+export function patrolRange(grid: Pick<Level, "width" | "height" | "tiles">, col: number, row: number, under: 1 | -1 = 1): { c0: number; c1: number } | string {
   const at = (c: number, r: number): number => (c < 0 || c >= grid.width || r < 0 || r >= grid.height ? TILE_SOLID : grid.tiles[r * grid.width + c]!);
   if (at(col, row) !== TILE_EMPTY) return `la tuile (${col},${row}) du patrouilleur n'est pas vide`;
-  if (!isPatrolFloor(at(col, row + 1))) return `le patrouilleur (${col},${row}) n'a pas de sol plein sous lui`;
+  if (!isPatrolFloor(at(col, row + under))) return `le patrouilleur (${col},${row}) n'a pas de sol plein sous lui`;
   let c0 = col;
-  while (at(c0 - 1, row) === TILE_EMPTY && isPatrolFloor(at(c0 - 1, row + 1))) c0--;
+  while (at(c0 - 1, row) === TILE_EMPTY && isPatrolFloor(at(c0 - 1, row + under))) c0--;
   let c1 = col;
-  while (at(c1 + 1, row) === TILE_EMPTY && isPatrolFloor(at(c1 + 1, row + 1))) c1++;
+  while (at(c1 + 1, row) === TILE_EMPTY && isPatrolFloor(at(c1 + 1, row + under))) c1++;
   return { c0, c1 };
 }
 
@@ -1914,10 +2108,20 @@ export function scorpionStinging(p: Pick<Patroller, "c0" | "c1" | "cycle" | "shi
 }
 
 /** Lot JC1 : le coin haut-gauche d'un patrouilleur à la phase `phase` de sa section (unités) : triangle entre ses deux extrémités, `ENEMY_SPEED` par pas, retour exact à chaque période. Pure, entière. Lot JC2 : un scorpion s'arrête à chaque bout. */
-export function enemyPos(p: Pick<Patroller, "c0" | "c1" | "row" | "cycle" | "shift" | "scorpion">, phase: number): Point {
+export function enemyPos(p: Pick<Patroller, "c0" | "c1" | "row" | "cycle" | "shift" | "scorpion" | "kind" | "amp" | "ceil">, phase: number): Point {
   const T = UNITS_PER_TILE;
   const travel = (p.c1 - p.c0 + 1) * T - ENEMY_SIZE;
   let q = cycleMod(phase + p.shift, p.cycle);
+  const inset = idiv(T - ENEMY_SIZE, 2);
+  // Lot JM3 : volants et sauteurs ; un épineux marche comme un patrouilleur.
+  if (p.kind === "pique") return { x: p.c0 * T + inset, y: p.row * T + inset + diveOffset(p.amp!, q) };
+  if (p.kind === "sauteur") return { x: p.c0 * T + inset, y: p.ceil ? p.row * T + hopOffset(p.amp!, q) : (p.row + 1) * T - ENEMY_SIZE - hopOffset(p.amp!, q) };
+  if (p.kind === "volant") {
+    const half = idiv(p.cycle, 2);
+    const x = p.c0 * T + idiv(travel * (q <= half ? q : p.cycle - q), half);
+    // Deux ondulations par aller et retour.
+    return { x, y: p.row * T + inset + idiv(p.amp! * T * circleWave((q * 4) % p.cycle, p.cycle).sin, 4096) };
+  }
   if (p.scorpion) {
     // Le temps de marche : le temps du cycle moins les arrêts déjà passés (arrêté au bout, puis au départ).
     const stop = scorpionStop(p);
@@ -1926,13 +2130,31 @@ export function enemyPos(p: Pick<Patroller, "c0" | "c1" | "row" | "cycle" | "shi
   }
   const s = q * ENEMY_SPEED;
   const off = s <= travel ? s : 2 * travel - s;
-  return { x: p.c0 * T + off, y: (p.row + 1) * T - ENEMY_SIZE };
+  return { x: p.c0 * T + off, y: p.ceil ? p.row * T : (p.row + 1) * T - ENEMY_SIZE };
 }
 
 /** Lot JC1 : la boîte d'un patrouilleur à la phase `phase` (unités) : un carré de `ENEMY_SIZE` posé sur son sol. Elle tue de côté et se laisse écraser par le dessus. Lot JC2 : le dard dressé d'un scorpion la prolonge de `SCORPION_STING` vers le haut. */
-export function enemyBox(p: Pick<Patroller, "c0" | "c1" | "row" | "cycle" | "shift" | "scorpion">, phase: number): { x: number; y: number; w: number; h: number } {
+export function enemyBox(p: Pick<Patroller, "c0" | "c1" | "row" | "cycle" | "shift" | "scorpion" | "kind" | "amp" | "ceil">, phase: number): { x: number; y: number; w: number; h: number } {
   const at = enemyPos(p, phase);
   return scorpionStinging(p, phase) ? { x: at.x, y: at.y - SCORPION_STING, w: ENEMY_SIZE, h: ENEMY_SIZE + SCORPION_STING } : { x: at.x, y: at.y, w: ENEMY_SIZE, h: ENEMY_SIZE };
+}
+
+/** Lot JM3 : les tuiles (bornes comprises) que peut occuper un ennemi sur tout son cycle (règles du générateur, dessin, caméra). */
+export function enemyBounds(p: Pick<Patroller, "c0" | "c1" | "row" | "kind" | "amp" | "ceil">): { c0: number; c1: number; r0: number; r1: number } {
+  const a = p.amp ?? 0;
+  const r0 = p.kind === "volant" || (p.kind === "sauteur" && !p.ceil) ? p.row - a : p.row;
+  const r1 = p.kind === "volant" || p.kind === "pique" || (p.kind === "sauteur" && p.ceil) ? p.row + a : p.row;
+  return { c0: p.c0, c1: p.c1, r0, r1 };
+}
+
+/** Lot JM3 : les âges (pas depuis le lâcher) des rochers qui roulent à la phase `phase`. */
+export function boulderAges(b: Pick<Boulder, "cycle" | "shift" | "flight">, phase: number): number[] {
+  return cannonAges(b, phase);
+}
+
+/** Lot JM3 : la boîte mortelle d'un rocher d'âge `age`. */
+export function boulderBox(b: Pick<Boulder, "path">, age: number): { x: number; y: number; w: number; h: number } {
+  return { x: b.path[2 * age]!, y: b.path[2 * age + 1]!, w: BOULDER_SIZE, h: BOULDER_SIZE };
 }
 
 /** Lot 15 : plus grand commun diviseur (entiers positifs). */
@@ -1962,6 +2184,7 @@ export function sectionPeriod(level: Level, i: number): number {
   for (const q of level.cannons) if (q.section === i) cycles.push(q.cycle);
   for (const q of level.patrollers) if (q.section === i) cycles.push(q.cycle);
   for (const q of level.statues) if (q.section === i) cycles.push(q.cycle);
+  for (const q of level.boulders) if (q.section === i) cycles.push(q.cycle);
   for (const q of level.whirls) if (q.section === i) cycles.push(q.cycle);
   let l = 0;
   for (const c of cycles) {

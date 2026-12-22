@@ -7,6 +7,7 @@ export * from "./level";
 export * from "./collide";
 export * from "./player";
 export * from "./attempt";
+export * from "./bestiaire";
 export * from "./sandbox";
 export * from "./levels";
 export * from "./replay";

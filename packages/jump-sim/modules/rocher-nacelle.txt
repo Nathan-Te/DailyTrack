@@ -1,0 +1,23 @@
+id: rocher-nacelle
+intention: Une navette traverse le vide ; sur l'autre rive, des rochers roulent vers le bord : débarquer entre deux.
+etiquettes: rocher plateforme precision
+famille: rocher-nacelle
+format: 3
+paliers: 7 7
+variante: rail=480 cy=480 s=0
+variante: rail=600 cy=300 s=100
+variante: rail=480 cy=240 s=60
+grille:
+............................
+............................
+............................
+............................
+............................
+............................
+............................
+####........#..#############
+####........#..#############
+####........#..#############
+
+plateforme navette 3 h {rail} 4,7 8,7
+rocher un g 22,6 {cy} {s}

@@ -75,7 +75,8 @@ const geometryOf = (art: Art): BufferGeometry => {
 
 /** Les canons, les boulets et les patrouilleurs d'un niveau, dans la peau de `theme` ; `null` s'il n'en a pas. */
 export function createCannonArt(world: Group, level: Level, theme: ThemeName, hitbox = false): CannonArt | null {
-  if (level.cannons.length === 0 && level.patrollers.length === 0) return null;
+  // Lot JM3 : les volants, sauteurs et épineux sont dessinés par `course-ennemis.ts` ; ici, leur place reste vide (mêmes indices).
+  if (level.cannons.length === 0 && level.patrollers.every((p) => p.kind)) return null;
   const cs = CANNON_SKINS[theme];
   const es = ENEMY_SKINS[theme];
   const plateMat = new MeshBasicMaterial({ vertexColors: true });
@@ -167,7 +168,7 @@ export function createCannonArt(world: Group, level: Level, theme: ThemeName, hi
       body.add(new Mesh(scorpion.body, enemyMat), curled, raised);
       tails.push({ curled, raised, pale, armed });
     } else {
-      body.add(new Mesh(enemyGeometry, enemyMat));
+      if (!p.kind) body.add(new Mesh(enemyGeometry, enemyMat));
       tails.push(null);
     }
     group.add(body);
@@ -280,7 +281,7 @@ export function createCannonArt(world: Group, level: Level, theme: ThemeName, hi
           sx = shape.sx;
           sy = shape.sy;
         } else squashedAt[i] = -1;
-        u.group.visible = visible;
+        u.group.visible = visible && !p.kind;
         u.group.position.set(x + ENEMY_TILES / 2, -(y + ENEMY_TILES), Z_ENEMY);
         u.group.scale.x = dir;
         u.body.scale.set(sx, sy * (1 + 0.04 * bob), 1);
@@ -304,7 +305,7 @@ export function createCannonArt(world: Group, level: Level, theme: ThemeName, hi
         stats.enemyBob[i] = bob;
         const hit = hitEnemies[i];
         if (hit) {
-          hit.visible = alive;
+          hit.visible = alive && !p.kind;
           hit.position.set(x + ENEMY_TILES / 2, -(y + ENEMY_TILES / 2), 0.5);
         }
       });

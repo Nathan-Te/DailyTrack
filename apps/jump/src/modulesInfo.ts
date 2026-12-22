@@ -63,6 +63,11 @@ export const TAG_LABELS: Record<ModuleTag, string> = {
   scorpion: "scorpion",
   gravite: "gravité inversée",
   accroche: "mur accrocheur",
+  volant: "ennemi volant",
+  sauteur: "ennemi sauteur",
+  epineux: "ennemi épineux",
+  rocher: "boulet qui roule",
+  chaine: "sol qui s'effondre",
 };
 
 /**
@@ -283,9 +288,32 @@ export const BAC_GRAVITE: readonly { id: string; variant: number }[] = [
   { id: "grimpe-scie", variant: 0 },
 ];
 
+/**
+ * Lot JM3 : les seize morceaux des **ennemis et dangers nouveaux** (étiquettes `volant`, `sauteur`, `epineux`, `rocher`, `chaine`), **les cinq découvertes d'abord**, puis du plus simple au plus retors
+ * (exigences mesurées de 1 à 5 ; un test le vérifie, et que ce sont exactement les morceaux étiquetés ainsi).
+ */
+export const BAC_ENNEMIS: readonly { id: string; variant: number }[] = [
+  { id: "volant-decouverte", variant: 0 },
+  { id: "sauteur-decouverte", variant: 0 },
+  { id: "epineux-decouverte", variant: 1 },
+  { id: "rocher-decouverte", variant: 0 },
+  { id: "chaine-decouverte", variant: 0 },
+  { id: "sauteur-couloir", variant: 0 },
+  { id: "chaine-canon", variant: 0 },
+  { id: "volant-pique", variant: 0 },
+  { id: "sauteur-plafond", variant: 2 },
+  { id: "epineux-ilots", variant: 2 },
+  { id: "chaine-escalier", variant: 1 },
+  { id: "rocher-nacelle", variant: 0 },
+  { id: "bestiaire", variant: 1 },
+  { id: "volant-cheminee", variant: 1 },
+  { id: "volant-fosse", variant: 2 },
+  { id: "rocher-marches", variant: 0 },
+];
+
 /** Les bacs d'essai connus, par nom (`?bac=`). */
-export type BacName = "canons" | "desert" | "plateformes" | "gravite";
-export const BACS: Readonly<Record<BacName, readonly { id: string; variant: number }[]>> = { canons: BAC_CANONS, desert: BAC_DESERT, plateformes: BAC_PLATEFORMES, gravite: BAC_GRAVITE };
+export type BacName = "canons" | "desert" | "plateformes" | "gravite" | "ennemis";
+export const BACS: Readonly<Record<BacName, readonly { id: string; variant: number }[]>> = { canons: BAC_CANONS, desert: BAC_DESERT, plateformes: BAC_PLATEFORMES, gravite: BAC_GRAVITE, ennemis: BAC_ENNEMIS };
 
 /** Un bac assemblé : son niveau (points de passage entre les morceaux), son identifiant (clé de la mémoire) et ses morceaux (colonnes, exigence). */
 export interface BuiltBac {

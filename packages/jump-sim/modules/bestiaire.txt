@@ -1,0 +1,23 @@
+id: bestiaire
+intention: Un volant qui plonge, un sauteur sous un plafond, un épineux : lire chacun et ne rien écraser à l'aveugle.
+etiquettes: volant sauteur epineux precision
+famille: bestiaire
+format: 3
+paliers: 7 7
+variante: cy=280 s=0 a=120 t=0
+variante: cy=280 s=140 a=0 t=280
+variante: cy=560 s=100 a=300 t=60
+grille:
+........########............
+........########............
+........########............
+............................
+............................
+............................
+.................#.....#....
+############################
+############################
+
+volant guet pique 6,2 4 {cy} {s}
+sauteur ressort 12,6 3 {cy} {a}
+epineux boule 19,6 {t}

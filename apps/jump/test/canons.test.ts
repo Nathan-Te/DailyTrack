@@ -19,6 +19,7 @@ import {
   sectionClock,
   type AttemptState,
   type Level,
+  isHazardPiece,
 } from "@cdj/jump-sim";
 import { Group, MeshBasicMaterial, type Mesh } from "three";
 import { describe, expect, it } from "vitest";
@@ -91,9 +92,10 @@ describe("le bac d'essai `?bac=canons`", () => {
   });
 
   it("les onze morceaux à canons et à ennemis, et eux seuls, du plus simple au plus retors (l'exigence ne baisse jamais)", () => {
+    // Lot JM3 : `chaine-canon` et `epineux-ilots` sont dans `?bac=ennemis`.
     // Lot JM2 : `envers-canon` (étiquette `gravite`) est dans `?bac=gravite`.
     // Lot JM1 : `manege-canon` et `lift-patrouilleur` (étiquette `mobile`) sont des morceaux à plateformes qui gardent leur canon ou leur patrouilleur : ils sont dans `?bac=plateformes`.
-    const attendus = MODULES.filter((m) => m.tags.some((t) => (t as string) === "canon" || (t as string) === "ennemi") && !(m.tags as string[]).includes("mobile") && !(m.tags as string[]).includes("gravite")).map((m) => m.id).sort();
+    const attendus = MODULES.filter((m) => m.tags.some((t) => (t as string) === "canon" || (t as string) === "ennemi") && !(m.tags as string[]).includes("mobile") && !(m.tags as string[]).includes("gravite") && !isHazardPiece(m.tags)).map((m) => m.id).sort();
     expect(attendus).toHaveLength(11);
     expect(BAC_CANONS.map((b) => b.id).sort()).toEqual(attendus);
     expect(BACS.canons).toBe(BAC_CANONS);
@@ -279,7 +281,7 @@ describe("les événements", () => {
     expect(causeName(DEATH_BALL)).toBe("boulet");
     expect(causeName(DEATH_ENEMY)).toBe("ennemi");
     for (const k of ["canonAmorce", "canonTir", "ennemiEcrase"]) expect(EVENT_KINDS).toContain(k);
-    expect(EVENT_KINDS).toHaveLength(50); // lot JM2 : `graviteInverse`, `graviteRetablie`, `accrocheDebut`, `accrocheFin` ; lot JM1 : `chuteSecoue`, `chuteLache`, `ascenseurPart`, `ascenseurArrive` ; lot JCG9 : `etoile` ; lot JC2 : six évènements du Désert
+    expect(EVENT_KINDS).toHaveLength(56); // lot JM3 : `piqueAmorce`, `bondAmorce`, `rocherAmorce`, `rocherLache`, `chaineCraque`, `chaineTombe` ; lot JM2 : `graviteInverse`, `graviteRetablie`, `accrocheDebut`, `accrocheFin` ; lot JM1 : `chuteSecoue`, `chuteLache`, `ascenseurPart`, `ascenseurArrive` ; lot JCG9 : `etoile` ; lot JC2 : six évènements du Désert
   });
 });
 
