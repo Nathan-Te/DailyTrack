@@ -19,12 +19,12 @@ import {
   themeOccurrence,
 } from "../src/index";
 
-// Lot TCG4 — la forme du registre de la campagne (`campagne-track.json`) et ses petites fonctions. La reconstruction des 40 circuits : `campagne-a` … `campagne-e`.
+// Lot TCG4 — la forme du registre de la campagne (`campagne-track.json`) et ses petites fonctions. La reconstruction des 50 circuits : `campagne-a` … `campagne-e`.
 
 const tous = REGISTRE_CAMPAGNE.coupes.flatMap((c) => c.circuits);
 
 describe("registre de la campagne", () => {
-  it("8 coupes de 5 circuits, un thème différent par coupe", () => {
+  it("10 coupes de 5 circuits, un thème différent par coupe", () => {
     expect(REGISTRE_CAMPAGNE.format).toBe(1);
     expect(REGISTRE_CAMPAGNE.coupes).toHaveLength(COUPES);
     for (const c of REGISTRE_CAMPAGNE.coupes) expect(c.circuits).toHaveLength(CIRCUITS_PAR_COUPE);
@@ -43,13 +43,13 @@ describe("registre de la campagne", () => {
     expect(themeOccurrence(CAMPAGNE_SEED_BASE + 15, "campagne")).toBe(15);
   });
 
-  it("la difficulté monte : coupe 1 courte, coupe 8 longue, et dans chaque coupe du circuit 1 au circuit 5", () => {
+  it("la difficulté monte : coupe 1 courte, coupe 10 longue, et dans chaque coupe du circuit 1 au circuit 5", () => {
     const premier = circuitCampagne({ coupe: 0, circuit: 0 })!;
     expect(premier.pilote).toBeGreaterThanOrEqual(25_000);
     expect(premier.pilote).toBeLessThanOrEqual(35_000);
     for (const e of REGISTRE_CAMPAGNE.coupes[COUPES - 1]!.circuits) {
       expect(e.pilote).toBeGreaterThanOrEqual(50_000);
-      expect(e.pilote).toBeLessThanOrEqual(70_000);
+      expect(e.pilote).toBeLessThanOrEqual(e.spec ? 90_000 : 75_000); // 70 s de format, plus la mécanique ; un circuit à looping (posé à la main) est plus long
     }
     for (const c of REGISTRE_CAMPAGNE.coupes) {
       const d = c.circuits.map((e) => e.mesure.difficulte);
@@ -83,16 +83,18 @@ describe("format du circuit du jour", () => {
 });
 
 describe("places et identifiants", () => {
-  it("lit « 1-1 » … « 8-5 », refuse le reste", () => {
+  it("lit « 1-1 » … « 10-5 », refuse le reste", () => {
     expect(lirePlace("1-1")).toEqual({ coupe: 0, circuit: 0 });
     expect(lirePlace("8-5")).toEqual({ coupe: 7, circuit: 4 });
-    for (const t of ["", "0-1", "1-6", "9-1", "1-1x", "a-b", null]) expect(lirePlace(t)).toBeNull();
+    expect(lirePlace("10-5")).toEqual({ coupe: 9, circuit: 4 });
+    for (const t of ["", "0-1", "1-6", "11-1", "01-1", "1-1x", "a-b", null]) expect(lirePlace(t)).toBeNull();
   });
 
   it("le circuit suivant, puis la coupe suivante, puis rien", () => {
     expect(placeSuivante({ coupe: 0, circuit: 0 })).toEqual({ coupe: 0, circuit: 1 });
     expect(placeSuivante({ coupe: 0, circuit: 4 })).toEqual({ coupe: 1, circuit: 0 });
-    expect(placeSuivante({ coupe: 7, circuit: 4 })).toBeNull();
+    expect(placeSuivante({ coupe: 7, circuit: 4 })).toEqual({ coupe: 8, circuit: 0 });
+    expect(placeSuivante({ coupe: 9, circuit: 4 })).toBeNull();
   });
 
   it("un identifiant qui ne ressemble jamais à celui d'un jour", () => {

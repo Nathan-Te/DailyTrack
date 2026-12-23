@@ -1,6 +1,6 @@
 // Lot TCG8 (plateforme et Track) — la partie « simulation » de l'outil des vidéos (`scripts/crazygames-video.mjs`, qui la construit par esbuild et la lance avec Node) :
 // refait les circuits de la campagne depuis le registre figé, rejoue leur fantôme Diamant (une vraie course de la simulation, publique : `campagne-fantomes/coupe-<n>.json`) et :
-//   --choisir : écrit le choix automatique dans le fichier de montage (les 40 circuits sont refaits : ≈ 1 min) ;
+//   --choisir : écrit le choix automatique dans le fichier de montage (les 50 circuits sont refaits : ≈ 1 min) ;
 //   --circuits 2-1,7-4 : ajoute à la sortie les rediffusions de ces circuits (les couvertures : `scripts/crazygames-couvertures.mjs`) ;
 //   sans eux  : vérifie le fichier de montage (circuits de la campagne, thème, rediffusion du Diamant valide, passages dans la course, durée totale).
 // Rend sur la sortie standard le montage retenu et le code de chaque rediffusion (JSON) : le rendu les joue dans la page (`__cdj.autoplay`).
@@ -23,7 +23,7 @@ if (!fichier) {
 }
 
 const place = (circuit: string): PlaceCampagne | null => {
-  const m = /^([1-8])-([1-5])$/.exec(circuit);
+  const m = /^(10|[1-9])-([1-5])$/.exec(circuit);
   return m ? { coupe: Number(m[1]) - 1, circuit: Number(m[2]) - 1 } : null;
 };
 

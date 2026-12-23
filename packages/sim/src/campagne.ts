@@ -1,11 +1,12 @@
 import registre from "./campagne-track.json" with { type: "json" };
+import type { Mecanique } from "./mecaniques";
 import type { Medals } from "./medals";
 import type { ThemeName } from "./themes";
 
-// Lot TCG4 — **la campagne** : 8 coupes de 5 circuits, tirés du générateur puis **figés** dans un registre (`campagne-track.json`), comme les jours protégés
+// Lots TCG4 et TCG11 — **la campagne** : 10 coupes de 5 circuits, tirés du générateur puis **figés** dans un registre (`campagne-track.json`), comme les jours protégés
 // (`jours-track.json`) : graine, version du générateur (`g`) et de la simulation (`sim`), format (longueur), et ce qui en découle (temps du pilote, médailles, empreinte du
 // texte). Fichier **léger** (premier écran de la campagne : liste, médailles, verrous) : il n'importe ni le générateur ni le pilote ; le circuit lui-même se calcule à la
-// demande (`campagneCircuit.ts`, dans le fil de travail du jeu). Choix des 40 circuits : `npm run campagne:choisir -w @cdj/sim` (hors CI).
+// demande (`campagneCircuit.ts`, dans le fil de travail du jeu). Choix des 50 circuits : `npm run campagne:choisir -w @cdj/sim` (hors CI).
 
 /**
  * Graines de la campagne : au-delà de tous les jours (≈ 20 000 aujourd'hui), en deçà du Salon (`SALON_SEED_BASE` = 2³⁰ + le numéro d'une session) — une graine de la
@@ -29,6 +30,10 @@ export interface CircuitCampagne {
   medailles: Medals;
   /** Empreinte (FNV-1a, 8 chiffres hexadécimaux) du texte du circuit : le test la recalcule. */
   empreinte: string;
+  /** Lot TCG11 : la mécanique exigée à la génération (`FormatCircuit.mecanique`) ; absente sur les circuits qui n'en exigent aucune. */
+  mecanique?: Mecanique;
+  /** Lot TCG11 : un circuit **posé à la main** (les loopings) : son texte fait foi, le générateur n'intervient plus. */
+  spec?: string;
   /** Mesures de l'outil de choix (pour le rapport et le README ; rien du jeu ne les lit). */
   mesure: { technicite: number; figures: number; difficulte: number };
 }
@@ -42,10 +47,10 @@ export interface RegistreCampagne {
 }
 
 export const REGISTRE_CAMPAGNE = registre as RegistreCampagne;
-export const COUPES = 8;
+export const COUPES = 10;
 export const CIRCUITS_PAR_COUPE = 5;
 
-/** Une place dans la campagne : coupe (0 à 7) et circuit (0 à 4). */
+/** Une place dans la campagne : coupe (0 à 9) et circuit (0 à 4). */
 export interface PlaceCampagne {
   coupe: number;
   circuit: number;
@@ -58,7 +63,7 @@ export function circuitCampagne(p: PlaceCampagne): CircuitCampagne | null {
 /** Le thème d'une coupe. */
 export const themeDeCoupe = (coupe: number): ThemeName | null => REGISTRE_CAMPAGNE.coupes[coupe]?.theme ?? null;
 
-/** Le nom affiché (provisoire) d'un circuit : « 1-1 » … « 8-5 ». */
+/** Le nom affiché (provisoire) d'un circuit : « 1-1 » … « 10-5 ». */
 export const nomCircuitCampagne = (p: PlaceCampagne): string => `${p.coupe + 1}-${p.circuit + 1}`;
 
 /** L'identifiant d'un circuit de la campagne (records, rediffusions) : sa place et sa version du générateur, comme celui d'un jour. */
@@ -66,7 +71,7 @@ export const campagneTrackId = (p: PlaceCampagne, g: number): string => `campagn
 
 /** Lit une place écrite « 1-1 » (adresse `?campagne=1-1`), ou `null`. */
 export function lirePlace(texte: string | null): PlaceCampagne | null {
-  const m = /^([1-9])-([1-9])$/.exec(texte ?? "");
+  const m = /^(10|[1-9])-([1-5])$/.exec(texte ?? "");
   if (!m) return null;
   const p = { coupe: Number(m[1]) - 1, circuit: Number(m[2]) - 1 };
   return circuitCampagne(p) ? p : null;

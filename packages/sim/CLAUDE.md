@@ -98,6 +98,9 @@ Champs **optionnels** de `Block` et de `ParsedToken` (absents des blocs d'avant)
 ## Sac de thèmes : jamais deux jours de suite le même thème (lot V1)
 **Générateur 20** (`GENERATOR_VERSION`, `GENERATOR_SAC_THEMES` de `dailyId.ts`) ; `SIM_VERSION` inchangée (14) ; les circuits ne changent que par leur thème (et `MAX_ATTEMPTS_SAC`, plus bas). **→ Détail : [docs/regles/sim/sac-de-themes-jamais-deux-jours-de-suite-le-meme-theme-l.md](../../docs/regles/sim/sac-de-themes-jamais-deux-jours-de-suite-le-meme-theme-l.md)**
 
+## Volcan et Lagon dans la rotation, campagne à 10 coupes, loopings (lot TCG11)
+**Générateur 28** (`GENERATOR_DIX_THEMES`) : le sac du jour a dix thèmes (`THEMES_HORS_ROTATION` vide) ; les jours « obstacles » du Stade, de la Nuit et du Rallye peuvent monter à 46 s (`longObstacles`). **Loopings** (`QL`, `QR`, une plaque avant, cinq cellules) : sur les circuits de la campagne posés à la main seulement. Campagne figée une fois publiée. **→ Détail : [docs/track/campagne-lot-tcg4.md](../../docs/track/campagne-lot-tcg4.md)**
+
 ## Nouveaux thèmes : Canyon, Col alpin, Ville (lot 22)
 **Sable** (`SURFACES.sand` `0,8 / 0,7 / 6` : adhérence, motricité, roulement ; pointe à plat ≈ 35 m/s) : **revêtement de bloc** (`S/s`, `SURFACE_LETTERS`, `surfaceMod`) **et bas-côté** (`~s`, `ShoulderKind`). **→ Détail : [docs/regles/sim/nouveaux-themes-canyon-col-alpin-ville-lot-22.md](../../docs/regles/sim/nouveaux-themes-canyon-col-alpin-ville-lot-22.md)**
 

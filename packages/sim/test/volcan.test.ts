@@ -25,21 +25,22 @@ import {
   themeOfVersion,
 } from "../src/index";
 
-// Lot TT1 : le thème Volcan, hors de la rotation du jour tant que Nathan ne l'a pas validé. La lave est le vide (aucune physique nouvelle) ; ses figures sont
+// Lot TT1 : le thème Volcan, dans la rotation du jour depuis le lot TCG11 (Nathan a validé ses planches). La lave est le vide (aucune physique nouvelle) ; ses figures sont
 // propres au thème (`only: ["volcan"]`) et le pilote les finit toutes. Fiche : docs/track/theme-volcan-lot-tt1.md.
 
 const JOUR = daysFromCivil(2026, 12, 19);
 
-describe("lot TT1 : le Volcan reste hors de la rotation", () => {
-  it("le sac du jour et le Salon ne le tirent jamais ; le planning ne l'accepte pas ; un essai par l'adresse le trouve", () => {
-    expect(THEME_NAMES).not.toContain("volcan");
-    expect(THEMES_HORS_ROTATION).toEqual(["volcan", "lagon"]);
-    expect(TOUS_LES_THEMES).toEqual([...THEME_NAMES, "volcan", "lagon"]);
-    for (let d = JOUR - 400; d < JOUR + 800; d++) expect(themeForDay(d).name).not.toBe("volcan");
-    for (let s = 2_900_000; s < 2_904_000; s++) expect(salonTheme(s)).not.toBe("volcan");
+describe("lot TT1 : le Volcan entre dans la rotation (lot TCG11)", () => {
+  it("le sac du jour le tire à partir du 07/12/2026, jamais avant ; le Salon et le planning l'acceptent ; un essai par l'adresse le trouve", () => {
+    expect(THEME_NAMES).toContain("volcan");
+    expect(THEMES_HORS_ROTATION).toEqual([]);
+    expect(TOUS_LES_THEMES).toContain("volcan");
+    const premier = daysFromCivil(2026, 12, 7); // le lendemain du dernier jour figé (lot TCG11)
+    for (let d = daysFromCivil(2026, 10, 13); d < premier; d++) expect(themeForDay(d).name).not.toBe("volcan");
+    expect(Array.from({ length: 60 }, (_, i) => themeForDay(premier + i).name)).toContain("volcan");
+    expect(Array.from({ length: 200 }, (_, i) => salonTheme(2_900_000 + i))).toContain("volcan");
     expect(themeByName("volcan")?.name).toBe("volcan");
-    expect(themeDeRotation("volcan")).toBeNull();
-    expect(themeDeRotation("canyon")?.name).toBe("canyon");
+    expect(themeDeRotation("volcan")?.name).toBe("volcan");
     // Le Salon d'essai (`?theme=volcan`, hors production) : la session garde sa graine, le thème est imposé, l'identifiant le dit (jamais celui de la session).
     const essai = salonCircuit(2_946_000, "volcan");
     expect(essai.theme).toBe("volcan");

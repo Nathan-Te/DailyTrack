@@ -68,7 +68,9 @@
     "campagne",
     "canyon",
     "col",
-    "ville"
+    "ville",
+    "volcan",
+    "lagon"
   ],
   "nomsThemes": {
     "fr": {
@@ -79,7 +81,9 @@
       "campagne": "Campagne",
       "canyon": "Canyon",
       "col": "Col alpin",
-      "ville": "Ville"
+      "ville": "Ville",
+      "volcan": "Volcan",
+      "lagon": "Lagon"
     },
     "en": {
       "stade": "Stadium",
@@ -89,7 +93,9 @@
       "campagne": "Countryside",
       "canyon": "Canyon",
       "col": "Mountain pass",
-      "ville": "City"
+      "ville": "City",
+      "volcan": "Volcano",
+      "lagon": "Lagoon"
     }
   },
   "versions": {
@@ -172,7 +178,9 @@
       "theme:campagne",
       "theme:canyon",
       "theme:col",
-      "theme:ville"
+      "theme:ville",
+      "theme:volcan",
+      "theme:lagon"
     ]
   },
   "admin": {

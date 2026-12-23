@@ -115,7 +115,8 @@ describe("circuits de référence du générateur", () => {
       expect(signatureBlocks(t, THEMES[c.theme].signature), "le générateur place toujours le passage signature du thème").not.toBeNull();
       const f = pickFocus(t, c.theme);
       // Une cuve (lot 18) passe avant le passage signature : Stade et Nuit en ont toujours une.
-      expect(f.reason).toBe(t.blocks.some((b) => b.cuve) ? "cuve" : "signature");
+      // Lot TM5 : un mur, présent les jours « murs », passe avant tout.
+      expect(f.reason).toBe(t.murs?.length ? "mur" : t.blocks.some((b) => b.cuve) ? "cuve" : "signature");
       expect(f.from).toBeGreaterThanOrEqual(0);
       expect(f.to).toBeLessThan(t.blocks.length);
       expect(f.to - f.from + 1).toBe(Math.min(FOCUS_BLOCKS, t.blocks.length));

@@ -1,6 +1,6 @@
 {
   "simVersion": 14,
-  "generatorVersion": 27,
+  "generatorVersion": 28,
   "circuits": [
     {
       "date": "2026-10-06",
@@ -80,7 +80,7 @@
       "authorMs": 42732,
       "palette": "desert",
       "theme": "rallye",
-      "trackId": "jour-2026-11-04-g27"
+      "trackId": "jour-2026-11-04-g28"
     },
     {
       "date": "2026-11-05",
@@ -90,7 +90,7 @@
       "authorMs": 41516,
       "palette": "ville",
       "theme": "ville",
-      "trackId": "jour-2026-11-05-g27"
+      "trackId": "jour-2026-11-05-g28"
     },
     {
       "date": "2026-11-08",
@@ -100,7 +100,7 @@
       "authorMs": 43790,
       "palette": "campagne",
       "theme": "campagne",
-      "trackId": "jour-2026-11-08-g27"
+      "trackId": "jour-2026-11-08-g28"
     },
     {
       "date": "2026-11-10",
@@ -110,7 +110,7 @@
       "authorMs": 42921,
       "palette": "nuit",
       "theme": "nuit",
-      "trackId": "jour-2026-11-10-g27"
+      "trackId": "jour-2026-11-10-g28"
     },
     {
       "date": "2026-11-15",
@@ -120,7 +120,7 @@
       "authorMs": 37585,
       "palette": "neige",
       "theme": "banquise",
-      "trackId": "jour-2026-11-15-g27"
+      "trackId": "jour-2026-11-15-g28"
     },
     {
       "date": "2026-11-16",
@@ -130,67 +130,97 @@
       "authorMs": 40826,
       "palette": "alpin",
       "theme": "col",
-      "trackId": "jour-2026-11-16-g27"
+      "trackId": "jour-2026-11-16-g28"
     },
     {
       "date": "2026-12-10",
       "number": 59,
-      "attempt": 14,
-      "spec": "S/n@start S/g L2/g R2/g L2/g S/g S/g@cp S/n>l~p S/g L2/g R2/g S/g S R2 S/l>n S/n>e L S R S/~r L2/g S U U U S@cp D D D S R2/-~p L/+ S S S/~r@finish",
-      "authorMs": 43350,
-      "palette": "neige",
-      "theme": "banquise",
-      "trackId": "jour-2026-12-10-g27"
+      "attempt": 1,
+      "spec": "S/e@start U U U S D D D S R/- S L/+ S R2 S S/j S/j S R S L S@cp S S/e>n S L S R S@cp S L3 S S K GD S S S L2 R S S S@finish",
+      "authorMs": 39894,
+      "palette": "ville",
+      "theme": "ville",
+      "trackId": "jour-2026-12-10-g28"
     },
     {
       "date": "2026-12-17",
       "number": 66,
-      "attempt": 8,
-      "spec": "S/l@start U U U S/~h D D D S S/l>n S L S R/~r S@cp R2/c S/~h S S S L2/b~r R2/b S/~h S@cp K/~r GD S S/~h S S/n>l S/l>n S L2/b~r L3/b R/~h S R S@cp T S S S S S L2/b~r S S S@finish",
-      "authorMs": 42881,
-      "palette": "stade",
-      "theme": "stade",
-      "trackId": "jour-2026-12-17-g27"
+      "attempt": 90,
+      "spec": "S/e@start L S R S L2 R2/~v S S/o~r L2/o R2/o S/o S T S S S@cp S S S S S R2/b S/~v S/e>n S S/~r K GD S S S@cp L2/~v S L2 S/n>e~r R S L/s S/s U/s U U S D D D S S@finish",
+      "authorMs": 43602,
+      "palette": "lagon",
+      "theme": "lagon",
+      "trackId": "jour-2026-12-17-g28"
+    },
+    {
+      "date": "2026-12-23",
+      "number": 72,
+      "attempt": 0,
+      "spec": "S/l@start S S L2/w S S S/l>n S S@cp K GD S S S R2 S S/o L2/o R2/o S/o S@cp S/n>e S D D D R2 S@cp U U U L2 S@cp S S WR WR WR WR WR WR S S S S@finish",
+      "authorMs": 38387,
+      "palette": "lagon",
+      "theme": "lagon",
+      "trackId": "jour-2026-12-23-g28"
     },
     {
       "date": "2026-12-25",
       "number": 74,
-      "attempt": 280,
-      "spec": "S/n@start S/t~h S/n>et S/t S/t L/t S/~r S S U2 GD D S/~h@cp S S P D D D D D D S@cp S L3 S S/e>n S U3/~r D3 S/~h S S@cp R2/b~r S/~h S B/~r S/~h S/z L3/z S/z S S/~r S@finish",
-      "authorMs": 37253,
-      "palette": "campagne",
-      "theme": "campagne",
-      "trackId": "jour-2026-12-25-g27"
+      "attempt": 51,
+      "spec": "S/l@start S S Op/341 S S R2 S S S/l>n S/~p P D D D D D D S@cp S L3 S/g S/g L2/g R2/g S/g S/t S/n>l~r S/g S S@cp K GD S S/l>n S/n>e S S S Ol/290 S S L2 S S S@finish",
+      "authorMs": 40239,
+      "palette": "neige",
+      "theme": "banquise",
+      "trackId": "jour-2026-12-25-g28"
+    },
+    {
+      "date": "2026-12-26",
+      "number": 75,
+      "attempt": 11,
+      "spec": "S/l@start U2 U L2/o R2/o D D2 S S S@cp K GD S S S L2/b S R2 S@cp P S S S S@cp R2/b L2 S S/l>n S R S R S L2 L2 S/u S/u S/n>l S/l>n S L2/- R/+ S@cp S S@finish",
+      "authorMs": 43363,
+      "palette": "volcan",
+      "theme": "volcan",
+      "trackId": "jour-2026-12-26-g28"
+    },
+    {
+      "date": "2026-12-28",
+      "number": 77,
+      "attempt": 1,
+      "spec": "S/e@start L3/f S R3/f S R S S/~s K/~r GD S S S L S@cp S S U3 D3 S@cp S S L/~s S S/e>n~r S/~s ML/~r ML ML S@cp P S K G GD D S/~s S@cp S S D R2/b-~r L2/b- D/~s S S S/~r@finish",
+      "authorMs": 42088,
+      "palette": "canyon",
+      "theme": "canyon",
+      "trackId": "jour-2026-12-28-g28"
     },
     {
       "date": "2027-02-28",
       "number": 139,
-      "attempt": 1,
-      "spec": "S/l@start S S Ol/191 S S R2 S S/l>n S ML ML ML S/~s@cp T S S K/~r G G D S/~s S S@cp S S L2 S/n>e R S L S P S S S@cp S L2 S S S U/~r U U S/~s@cp D D D S/e>n~r S S S Ob/260 S S L2/~s S S/~r S@finish",
-      "authorMs": 43998,
-      "palette": "canyon",
-      "theme": "canyon",
-      "trackId": "jour-2027-02-28-g27"
+      "attempt": 7,
+      "spec": "S/l@start S/l>n S S S Ol/360 S S L2/b S S MR MR MR MR MR S/~h@cp K/~r GD S S/~h S S/n>l S T S S S S@cp S R3/b~r S/~h P D D D D D D S/~r S R2/~h S@cp S/~r P S S S S S Op/341 S S R2/b S S S@finish",
+      "authorMs": 43742,
+      "palette": "stade",
+      "theme": "stade",
+      "trackId": "jour-2027-02-28-g28"
     },
     {
       "date": "2028-02-29",
       "number": 505,
-      "attempt": 270,
-      "spec": "S/n@start P/~p S S S S R2 S/t S/t~r@cp S/n>l S/t S/l>n~p S/n>e S L S/~r@cp U U U S/g D/g D/g D/~p S S S@cp K/~r GD S/g S/g S/g S/g L2/g S/g S/~p@cp S/g L2/g R2/g S/g S S S/~r@finish",
-      "authorMs": 39637,
-      "palette": "neige",
-      "theme": "banquise",
-      "trackId": "jour-2028-02-29-g27"
+      "attempt": 31,
+      "spec": "S/l@start S/l>n~t S R2 R2 S P D D D D D D S@cp S L2 R2/t S/~r@cp S/t S/t~t S/t K/t~r GD S/tu S/tu~t S/t L2 S S/~r@cp Ed S S E0 S Ef S S R2 S@cp E0 S L R2 L/~t S S S/~r@finish",
+      "authorMs": 41332,
+      "palette": "desert",
+      "theme": "rallye",
+      "trackId": "jour-2028-02-29-g28"
     },
     {
       "date": "2030-01-01",
       "number": 1177,
-      "attempt": 5,
-      "spec": "S/n@start S/n>e S P S S S S L S@cp S/e>n S P D D D D D D S@cp S L2 R2 S S B S S R L2 R S@cp S B S S L S@cp R S L2 S/n>e R S L S S S@finish",
-      "authorMs": 39534,
-      "palette": "ville",
-      "theme": "ville",
-      "trackId": "jour-2030-01-01-g27"
+      "attempt": 3,
+      "spec": "S/e@start R/~h L2 R S/z S/z S/z R/- S L/+ S@cp S/t S/t S/t R/t S@cp S/~r S/e>n S P S S/~h S S@cp L2 S S/z L3/z S/z S@cp U3/~r D3 S/~h S S R2 S S S/~r@finish",
+      "authorMs": 38207,
+      "palette": "campagne",
+      "theme": "campagne",
+      "trackId": "jour-2030-01-01-g28"
     }
   ]
 }

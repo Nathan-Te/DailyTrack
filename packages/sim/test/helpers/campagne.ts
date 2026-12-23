@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { AXIS_MAX, GENERATOR_VERSION, OLDEST_GENERATOR, REGISTRE_CAMPAGNE, ReplayPlayer, SIM_VERSION, TICK_RATE, campagneCircuit, createRace, decodeReplay, empreinteTexte, makeInput, nomCircuitCampagne, parseTrack, replayRace, stepRace, type CarInput, type Medal, type Replay, type Track } from "../../src/index";
+import { limites, limitesMecanique, type CircuitCampagne, type ThemeName, GENERATOR_VERSION, OLDEST_GENERATOR, REGISTRE_CAMPAGNE, ReplayPlayer, SIM_VERSION, campagneCircuit, decodeReplay, empreinteTexte, nomCircuitCampagne, replayRace, type Medal } from "../../src/index";
+import { cheminAuDepart, pleinGaz, premierExces } from "../../src/pleinGaz";
 import { fantomesDuCircuit } from "../../src/campagneFantomes";
+import { defautsDeLisibilite, mecaniquesDe } from "../../src/campagneRelecture";
 
 /**
  * Lot TCG4 — le registre figé de la campagne : chaque circuit se reconstruit **à l'identique** depuis sa graine, sa version du générateur et son format (même texte, même temps
@@ -10,44 +12,19 @@ import { fantomesDuCircuit } from "../../src/campagneFantomes";
  * (`pleinGaz` : la plus lointaine de deux courses plein gaz, en ligne droite sur le plat et sur le même circuit avec le même volant — sur un circuit qui part sur une plaque,
  * un turbo ou une descente, la seconde va plus loin que la première) : la preuve qu'aucun fantôme n'accélère mieux que la voiture (le bug du lot TCG4, où le Diamant partait
  * 8 % plus vite que le pilote : `campagne-a.test.ts` vérifie que ce test le voit).
- * Les 40 circuits sont répartis en cinq fichiers (`campagne-a` … `campagne-e`, une ou deux coupes chacun) pour rester sous ~10 s par fichier.
+ * Les 50 circuits sont répartis en cinq fichiers (`campagne-a` … `campagne-e`, deux coupes chacun) pour rester sous ~10 s par fichier.
  */
+export { cheminAuDepart, pleinGaz, premierExces };
+
 const MEDAILLES: readonly Medal[] = ["author", "gold", "silver", "bronze"];
-/** Les 3 premières secondes. */
-const DEPART = 3 * TICK_RATE;
 
-/** Le chemin parcouru (m, dans le plan) après chacun des `pas` premiers pas, commandes données par `suivante`. */
-export function cheminAuDepart(track: Track, suivante: () => CarInput, pas = DEPART): number[] {
-  const race = createRace(track);
-  const out: number[] = [];
-  let d = 0;
-  for (let t = 0; t < pas; t++) {
-    const x = race.car.x;
-    const z = race.car.z;
-    stepRace(race, suivante());
-    d += Math.hypot(race.car.x - x, race.car.z - z);
-    out.push(d);
-  }
-  return out;
-}
+/** Lot TCG11 : la coupe (comptée depuis 0) où chaque mécanique apparaît (`docs/track/campagne-lot-tcg4.md`). */
+export const COUPE_PLAQUES = 2;
+export const COUPE_OBSTACLES = 3;
+export const COUPE_MURS = 4;
+export const COUPE_LOOPINGS = 7;
 
-/** La ligne droite à plat (15 blocs de 32 m : la voiture plein gaz n'en voit pas le bout en 3 s). */
-const PLAT = parseTrack("plat", `S@start ${"S ".repeat(14)}S@finish`);
-const PLEIN_GAZ = makeInput(0, 1, 0);
-const CHEMIN_PLAT = cheminAuDepart(PLAT, () => PLEIN_GAZ);
-
-/**
- * Le plus loin que la voiture puisse être à chaque pas des 3 premières secondes, pour une course de ce volant : le plus grand des deux chemins plein gaz (ligne droite à plat ;
- * même circuit, même volant, gaz à fond, sans frein).
- */
-export function pleinGaz(track: Track, replay: Replay): number[] {
-  const player = new ReplayPlayer(replay);
-  const memeVolant = cheminAuDepart(track, () => ({ steer: player.next().steer, throttle: AXIS_MAX, brake: 0, respawn: 0 }));
-  return memeVolant.map((d, t) => Math.max(d, CHEMIN_PLAT[t]!));
-}
-
-/** Le premier pas où `chemin` va plus loin que `limite` (`-1` : jamais). */
-export const premierExces = (chemin: readonly number[], limite: readonly number[]): number => chemin.findIndex((d, t) => d > limite[t]! + 1e-9);
+export const piloteMaxDe = (e: CircuitCampagne, theme: ThemeName): number => (e.spec ? e.piloteMax : limitesMecanique(limites({ echelle: e.echelle, piloteMin: e.piloteMin, piloteMax: e.piloteMax }), e.mecanique, theme).piloteMax);
 
 export function verifierCoupes(coupes: number[]): void {
   for (const c of coupes)
@@ -65,8 +42,18 @@ export function verifierCoupes(coupes: number[]): void {
           expect(circuit!.authorMs).toBe(e.pilote);
           expect(circuit!.medals).toEqual(e.medailles);
           expect(e.pilote).toBeGreaterThanOrEqual(e.piloteMin);
-          expect(e.pilote).toBeLessThanOrEqual(e.piloteMax);
+          // un circuit qui porte une mécanique a la fenêtre du pilote un peu plus large (`limitesMecanique`)
+          expect(e.pilote).toBeLessThanOrEqual(piloteMaxDe(e, REGISTRE_CAMPAGNE.coupes[c]!.theme));
           expect(circuit!.track.id).toBe(`campagne-${c + 1}-${n + 1}-g${e.g}`);
+
+          // Lot TCG11, « prêt à figer » : ni saut à l'aveugle ni piège après un point de passage ; chaque mécanique n'arrive qu'à sa coupe.
+          expect(defautsDeLisibilite(circuit!.track)).toEqual([]);
+          const meca = mecaniquesDe(circuit!.track);
+          if (c < COUPE_PLAQUES) expect(meca.plaques, "plaques trop tôt").toBe(0);
+          if (c < COUPE_OBSTACLES) expect(meca.obstacles, "obstacles trop tôt").toBe(0);
+          if (c < COUPE_MURS) expect(meca.murs, "murs trop tôt").toBe(0);
+          if (c < COUPE_LOOPINGS) expect(meca.boucles, "looping trop tôt").toBe(0);
+          expect(meca.boucles > 0, "un looping est posé à la main").toBe(e.spec !== undefined);
 
           // Les fantômes : l'ordre des seuils, puis chaque rediffusion rejouée.
           expect(e.medailles.author).toBeLessThan(e.medailles.gold);

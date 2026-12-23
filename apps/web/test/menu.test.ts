@@ -25,7 +25,7 @@ afterEach(() => {
 describe("progression de la campagne pour les déblocages", () => {
   it("compte les circuits finis par coupe et les Diamants ; une coupe compte finie quand son dernier circuit l'est", () => {
     const s = stockage([...coupe(0), [{ coupe: 1, circuit: 0 }, 0.9], [{ coupe: 1, circuit: 1 }, 1.2]]);
-    expect(progresDe(lireProgression(s))).toEqual({ finis: [5, 2, 0, 0, 0, 0, 0, 0], diamants: 1 });
+    expect(progresDe(lireProgression(s))).toEqual({ finis: [5, 2, 0, 0, 0, 0, 0, 0, 0, 0], diamants: 1 });
     // `&debug&ouverte` : finir le 1-5 seul (recette) compte la coupe 1 comme finie ; quatre circuits sans le dernier : 4 sur 5.
     expect(progresDe(lireProgression(stockage([[{ coupe: 0, circuit: 4 }, 1.2]]))).finis[0]).toBe(5);
     expect(progresDe(lireProgression(stockage(coupe(0).slice(0, 4)))).finis[0]).toBe(4);

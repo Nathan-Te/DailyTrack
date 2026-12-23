@@ -27,6 +27,7 @@ export * from "./fictional";
 export * from "./salon";
 export * from "./salonCircuit";
 export * from "./campagneCircuit";
+export * from "./campagnePose";
 export * from "./traps";
 export * from "./braking";
 export * from "./medalStats";

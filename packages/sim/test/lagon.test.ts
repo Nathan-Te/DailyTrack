@@ -24,20 +24,22 @@ import {
   themeOfVersion,
 } from "../src/index";
 
-// Lot TT2 : le thème Lagon, hors de la rotation du jour tant que Nathan ne l'a pas validé. La mer est le vide (aucune physique nouvelle) ; le sable est le revêtement d'avant ;
+// Lot TT2 : le thème Lagon, dans la rotation du jour depuis le lot TCG11 (Nathan a validé ses planches). La mer est le vide (aucune physique nouvelle) ; le sable est le revêtement d'avant ;
 // ses figures sont propres au thème (`only: ["lagon"]`) et le pilote les finit toutes. Fiche : docs/track/theme-lagon-lot-tt2.md.
 
 const JOUR = daysFromCivil(2026, 12, 19);
 
-describe("lot TT2 : le Lagon reste hors de la rotation", () => {
-  it("le sac du jour et le Salon ne le tirent jamais ; le planning ne l'accepte pas ; un essai par l'adresse le trouve", () => {
-    expect(THEME_NAMES).not.toContain("lagon");
-    expect(THEMES_HORS_ROTATION).toContain("lagon");
+describe("lot TT2 : le Lagon entre dans la rotation (lot TCG11)", () => {
+  it("le sac du jour le tire à partir du 07/12/2026, jamais avant ; le Salon et le planning l'acceptent ; un essai par l'adresse le trouve", () => {
+    expect(THEME_NAMES).toContain("lagon");
+    expect(THEMES_HORS_ROTATION).toEqual([]);
     expect(TOUS_LES_THEMES).toContain("lagon");
-    for (let d = JOUR - 400; d < JOUR + 800; d++) expect(themeForDay(d).name).not.toBe("lagon");
-    for (let s = 2_900_000; s < 2_904_000; s++) expect(salonTheme(s)).not.toBe("lagon");
+    const premier = daysFromCivil(2026, 12, 7); // le lendemain du dernier jour figé (lot TCG11)
+    for (let d = daysFromCivil(2026, 10, 13); d < premier; d++) expect(themeForDay(d).name).not.toBe("lagon");
+    expect(Array.from({ length: 60 }, (_, i) => themeForDay(premier + i).name)).toContain("lagon");
+    expect(Array.from({ length: 200 }, (_, i) => salonTheme(2_900_000 + i))).toContain("lagon");
     expect(themeByName("lagon")?.name).toBe("lagon");
-    expect(themeDeRotation("lagon")).toBeNull();
+    expect(themeDeRotation("lagon")?.name).toBe("lagon");
     // Le Salon d'essai (`?theme=lagon`, hors production) : la session garde sa graine, le thème est imposé, l'identifiant le dit (jamais celui de la session).
     const essai = salonCircuit(2_946_000, "lagon");
     expect(essai.theme).toBe("lagon");
@@ -107,17 +109,21 @@ describe("lot TT2 : les circuits du Lagon (thème imposé)", () => {
     }
   });
 
-  it("chaque circuit a son saut d'îlot, de l'eau au bord (bas-côté de vide ou route sans rebords) et une figure propre du thème pour au moins 30 % d'entre eux", () => {
+  // Lot TCG11 : le Lagon est dans la rotation ; la variété se mesure sur les jours **réellement servis** (un thème imposé des jours de suite garde la même figure vedette).
+  it("chaque circuit a son saut d'îlot ; une figure propre du thème pour au moins 30 % ; les quatre figures de la demande sortent", { timeout: 300_000 }, () => {
+    const servis: ReturnType<typeof dailyCircuit>[] = [];
+    for (let d = JOUR; servis.length < 60; d++) if (themeForDay(d).name === "lagon") servis.push(dailyCircuit(d));
     let propres = 0;
     const quatre = new Set<string>();
-    for (const c of circuits) {
+    for (const [i, c] of servis.entries()) {
       const noms = c.figures.map((f) => f.name);
+      expect(c.fallback, c.date).toBe(false);
       expect(noms, c.date).toContain("saut-d-ilot");
-      if (noms.some((n) => n === "jetee-etroite" || n === "virages-pont" || n === "sous-l-arche")) propres++;
+      if (i < 24 && noms.some((n) => n === "jetee-etroite" || n === "virages-pont" || n === "sous-l-arche")) propres++;
       for (const n of noms) quatre.add(n);
     }
-    expect(propres / JOURS).toBeGreaterThanOrEqual(0.3);
-    // Les quatre figures de la demande sortent toutes sur ces 24 jours.
+    expect(propres / 24).toBeGreaterThanOrEqual(0.3);
+    // « jetee-etroite » est la plus rare (environ un jour du Lagon sur vingt) : 60 jours servis, 600 jours de calendrier.
     expect([...quatre]).toEqual(expect.arrayContaining(FIGURES_LAGON.map((f) => f.name)));
   });
 

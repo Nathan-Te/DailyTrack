@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   AUTHOR_MAX_MS,
   auteurMaxMs,
+  mecaniqueDuJour,
   AUTHOR_MIN_MS,
   FIGURES,
   THEMES,
@@ -351,7 +352,8 @@ describe("lot 48 : générateur v17, la Campagne sur l'herbe de course (jours de
       expect(hasTurf(c.spec), formatDay(d)).toBe(true);
       expect(c.authorMs).toBeGreaterThanOrEqual(AUTHOR_MIN_MS);
       expect(c.authorMs).toBeLessThanOrEqual(auteurMaxMs(d));
-      expect(c.figures.some((f) => (TURF_FIGURES as readonly string[]).includes(f.name))).toBe(true);
+      // Un jour d'obstacles (v26), la mécanique prend la place de la figure d'herbe exigée (`requireAlso`) : l'herbe de course reste posée (`hasTurf` plus haut).
+      if (mecaniqueDuJour(d) !== "obstacles") expect(c.figures.some((f) => (TURF_FIGURES as readonly string[]).includes(f.name)), formatDay(d)).toBe(true);
       turfBlocks += c.track.blocks.filter((b) => b.surface === "turf").length;
       blocks += c.track.blocks.length;
       found++;

@@ -28,7 +28,7 @@ import type { EnvoiCircuit, OutilsClassement } from "./classementCircuit";
 import "./modeCampagne.css";
 import { regle } from "../voiture/choix";
 
-// Lot TCG4 — **la campagne** (`?campagne`, l'option `campagne` du futur build CrazyGames) : 8 coupes de 5 circuits figés (`campagne-track.json`, `@cdj/sim`), l'écran des
+// Lot TCG4 — **la campagne** (`?campagne`, l'option `campagne` du futur build CrazyGames) : 10 coupes de 5 circuits figés (`campagne-track.json`, `@cdj/sim`), l'écran des
 // coupes (médailles, verrous, temps des médailles), la course avec les **fantômes des médailles** (« Dépassé ! » / “Overtake!”, la liste des cibles), et l'arrivée (la
 // médaille qui tombe, « Nouveau record ! », Rejouer / Suivant / Menu). Chargé à la demande (`import()` de `main.ts`) : rien au premier écran de Du Jour. **Lot PCG2 : l'arrivée envoie
 // la course au serveur quand le joueur a un compte (un pseudo) et que le serveur répond** — le classement du circuit (« #87 / 4 102 ») et le bouton « Classement » (`classementCircuit.ts`,
@@ -67,7 +67,7 @@ export async function chargerCampagne(valeur: string | null, toutOuvert: boolean
   const th = themeByName(theme)!;
   // Le circuit (fil de travail), le morceau du Salon (l'étiquette) et les fantômes de la coupe (un fichier par coupe, à la demande) : en même temps.
   const [data, salon, fantomes] = await Promise.all([
-    engine.campagne({ id: campagneTrackId(place, entree.g), graine: entree.graine, g: entree.g, echelle: entree.echelle, piloteMin: entree.piloteMin, piloteMax: entree.piloteMax, theme }),
+    engine.campagne({ id: campagneTrackId(place, entree.g), graine: entree.graine, g: entree.g, echelle: entree.echelle, piloteMin: entree.piloteMin, piloteMax: entree.piloteMax, theme, mecanique: entree.mecanique, spec: entree.spec, medailles: entree.medailles }),
     import("../salonBundle"),
     fantomesDuCircuit(place).catch(() => null),
   ]);

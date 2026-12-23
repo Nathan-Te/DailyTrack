@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { FALL_DEPTH, FIGURES_LOT49, THEMES, THEME_NAMES, THEMES_HORS_ROTATION, createFigureTrack, dailyCircuit, daysFromCivil, figureByName, parseTrack, type ThemeName } from "@cdj/sim";
+import { FALL_DEPTH, FIGURES_LOT49, THEMES, THEME_NAMES, THEME_NAMES_27, createFigureTrack, dailyCircuit, daysFromCivil, figureByName, parseTrack, type ThemeName } from "@cdj/sim";
 import { PoseLog, ROLES, type Pose } from "../src/decorPose";
 import { trackGeometry } from "../src/scene/existant";
 import { circuitsDuTest, compter, inventaire, relever, releverP1, verifier, type Circuit, type Faute, } from "./decorChecks";
@@ -8,9 +8,9 @@ import { circuitsDuTest, compter, inventaire, relever, releverP1, verifier, type
 // 15/12/2026, chaque thème imposé 8 fois. `DECOR_RAPPORT=1 npx vitest run apps/web/test/decorPose.test.ts` imprime les fautes par type et par thème
 // (c'est ce qui a chiffré `main` : voir docs/lots/lot-37-decor-propre.md).
 
-// Lot TT1 : les 64 circuits des thèmes du jour (le même échantillon qu'avant), plus 8 circuits de chaque thème hors rotation (le Volcan), imposés sur les mêmes jours.
-const THEMES_NOMS: readonly ThemeName[] = [...THEME_NAMES, ...THEMES_HORS_ROTATION];
-const circuitsDeLaPose = () => [...circuitsDuTest(THEME_NAMES), ...circuitsDuTest(THEMES_HORS_ROTATION)];
+// Lot TT1 : les 64 circuits des thèmes du jour (le même échantillon qu'avant), plus 8 circuits du Volcan et du Lagon (entrés dans la rotation au lot TCG11), imposés sur les mêmes jours.
+const THEMES_NOMS: readonly ThemeName[] = THEME_NAMES;
+const circuitsDeLaPose = () => [...circuitsDuTest(THEME_NAMES_27), ...circuitsDuTest(["volcan", "lagon"])];
 
 describe("l'outil de vérification lui-même", () => {
   const track = parseTrack("pose-test", "S/n@start S S L2 S S R S S@finish");

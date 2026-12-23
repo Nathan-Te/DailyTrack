@@ -214,12 +214,12 @@ const TUTORIEL_AU_LANCEMENT = (import.meta.env.VITE_TUTORIEL_AU_LANCEMENT as str
 const parcoursMod = PARCOURS ? await import("./menu/parcoursDuJour") : null; // (les textes, le joueur nouveau, la copie de la campagne : un module à part, jamais chargé hors de l'option)
 const tutorielMod = wantsTutoriel(params, TUTORIEL_AU_LANCEMENT, loadSettings().tutoriel || (!!parcoursMod && !parcoursMod.joueurNouveau(gameStorage()))) ? await import("./tutoriel/tutoriel") : null;
 if (tutorielMod) ajouterTextes(tutorielMod.TEXTES_TUTORIEL);
-// Lot TCG4 : la campagne (`?campagne` : son écran ; `?campagne=1-2` : un circuit ; `&debug&ouverte` hors production : tout ouvert). Ses 40 circuits figés, ses fantômes des
+// Lot TCG4 : la campagne (`?campagne` : son écran ; `?campagne=1-2` : un circuit ; `&debug&ouverte` hors production : tout ouvert). Ses 50 circuits figés, ses fantômes des
 // médailles et ses écrans sont chargés à la demande ; le circuit se calcule dans le fil de travail. Rien n'est envoyé au serveur. L'option `campagne` (le futur build
 // CrazyGames) montre son entrée à l'accueil ; sur Du Jour elle est éteinte et seule l'adresse y mène.
 const CAMPAGNE_OPTION = (import.meta.env.VITE_CAMPAGNE as string | undefined) === "1";
 // Lot TCG10 : le module de la campagne ne porte plus que **la course et l'arrivée** ; `?campagne=1-2` (un circuit) le charge, `?campagne` (sans circuit) ouvre le menu sur le panneau de la campagne.
-const campagneMod = !tutorielMod && /^[1-8]-[1-5]$/.test(params.get("campagne") ?? "") ? await import("./campagne/modeCampagne") : null;
+const campagneMod = !tutorielMod && /^(10|[1-9])-[1-5]$/.test(params.get("campagne") ?? "") ? await import("./campagne/modeCampagne") : null;
 if (campagneMod) ajouterTextes(campagneMod.TEXTES_CAMPAGNE);
 const campagneOuverte = params.has("debug") && params.has("ouverte") && !isRestricted(location.search);
 // Lot PDJ1 : avec le parcours, la progression de la campagne suit le joueur (copie du serveur sur l'appareil) : relue avant de charger l'écran (court : 1,5 s au plus, hors ligne on garde les records).
@@ -2763,6 +2763,7 @@ function frame(now: number) {
   carMesh.position.set(x, y, z);
   carPose.follow(car.nx, car.ny, car.nz, elapsed, snapCamera, race?.murs && race.murs.section >= 0 ? CAMERA_ROLL_FOLLOW_MUR : undefined);
   carPose.apply(carMesh, pitchS, yaw, rollS);
+  if (race?.murs) moduleMurs()?.orienterDansLaBoucle(race.track, carMesh, car, carPose); // lot TCG11 : la caisse à l'envers dans un looping
   const wheelFollow = 1 - Math.exp(-30 * elapsed);
   for (let i = 0; i < 4; i++) {
     const ground = tel.wheels[i]!.ground;
@@ -2805,6 +2806,7 @@ function frame(now: number) {
     ghostMesh.position.set(lerp(gp.x, gc.x, alpha), lerp(gp.y, gc.y, alpha), lerp(gp.z, gc.z, alpha));
     ghostPose3d.follow(gc.nx, gc.ny, gc.nz, elapsed);
     ghostPose3d.apply(ghostMesh, lerp(gp.pitch, gc.pitch, alpha), gp.yaw + wrapAngle(gc.yaw - gp.yaw) * alpha, lerp(gp.roll, gc.roll, alpha));
+    if (ghost.race.murs) moduleMurs()?.orienterDansLaBoucle(ghost.race.track, ghostMesh, gc, ghostPose3d);
     ghostPose.forward = forwardSpeed(gc);
     ghostPose.steerAngle = -gc.steer * steerLimit(ghostPose.forward, carParams);
     ghostPose.dt = elapsed;
@@ -2899,6 +2901,8 @@ function frame(now: number) {
   } else {
     camera.lookAt(x + Math.sin(camYaw) * rig.ahead + camUp.x * rig.lookHeight, camBaseY + camUp.y * rig.lookHeight, z + Math.cos(camYaw) * rig.ahead + camUp.z * rig.lookHeight);
   }
+
+  if (race?.murs && !freeActive) moduleMurs()?.cameraBoucle(race.track, camera, car, x, y, z, elapsed, !!mount); // lot TCG11
 
   if (ralenti >= 0) {
     // Lot TCG1 : le ralenti de l'arrivée — la caméra part de derrière la voiture et tourne autour d'elle en s'éloignant un peu.

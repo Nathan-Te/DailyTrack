@@ -100,7 +100,7 @@ const lisse = (u: number) => (u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u));
 
 /** Une pièce du circuit d'essai. Une pièce n'est qu'un profil de courbures (`kn` : vers le haut, `kg` : vers la gauche, `tau` : vrille autour de l'avance). */
 export type Piece =
-  | { t: "droit"; l: number; plaque?: boolean }
+  | { t: "droit"; l: number; plaque?: boolean; decal?: number }
   /** Looping : rayon (m), décalage en travers de la sortie (m, à gauche) pour que les deux branches ne se croisent pas. */
   | { t: "looping"; rayon: number; decalage: number }
   /** Mur : la route bascule de `angle` rad en `montee` m, y reste `tenue` m, revient en `descente` m. */
@@ -171,7 +171,7 @@ const multiple = (l: number) => Math.max(PAS, Math.round(l / PAS) * PAS);
 function profil(p: Piece): Profil {
   switch (p.t) {
     case "droit":
-      return { l: multiple(p.l), kn: zero, kg: zero, tau: zero, colle: false, plaque: !!p.plaque, decal: 0 };
+      return { l: multiple(p.l), kn: zero, kg: zero, tau: zero, colle: false, plaque: !!p.plaque, decal: p.decal ?? 0 };
     case "virage": {
       const l = multiple(p.l);
       return { l, kn: zero, kg: () => p.angle / l, tau: zero, colle: false, plaque: false, decal: 0 };

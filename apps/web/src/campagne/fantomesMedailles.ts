@@ -2,6 +2,7 @@ import { Group } from "three";
 import { DEFAULT_CAR_PARAMS, forwardSpeed, steerLimit, wrapAngle, type Medal, type Track } from "@cdj/sim";
 import type { CarModel, WheelPose } from "../carMesh";
 import type { CarPose } from "../carPose";
+import { moduleMurs } from "../murs/charge";
 import type { NameLabel } from "../salonGhosts";
 import { MEDAILLES } from "./campagneLogique";
 import { CoursesMedailles } from "./coursesMedailles";
@@ -139,6 +140,7 @@ export class FantomesMedailles {
       g.position.set(p.x + (a.x - p.x) * alpha, p.y + (a.y - p.y) * alpha, p.z + (a.z - p.z) * alpha);
       f.pose.follow(a.nx, a.ny, a.nz, dt);
       f.pose.apply(g, p.pitch + (a.pitch - p.pitch) * alpha, p.yaw + wrapAngle(a.yaw - p.yaw) * alpha, p.roll + (a.roll - p.roll) * alpha);
+      if (c.race.murs) moduleMurs()?.orienterDansLaBoucle(c.race.track, g, a, f.pose); // lot TCG11
       f.roue.forward = forwardSpeed(a);
       f.roue.steerAngle = -a.steer * steerLimit(f.roue.forward, DEFAULT_CAR_PARAMS);
       f.roue.dt = dt;

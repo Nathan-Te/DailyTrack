@@ -29,9 +29,11 @@ const COUPES_FANTOMES: readonly (() => Promise<{ default: unknown }>)[] = [
   () => import("./campagne-fantomes/coupe-6.json"),
   () => import("./campagne-fantomes/coupe-7.json"),
   () => import("./campagne-fantomes/coupe-8.json"),
+  () => import("./campagne-fantomes/coupe-9.json"),
+  () => import("./campagne-fantomes/coupe-10.json"),
 ];
 
-/** Les fantômes d'une coupe (0 à 7), chargés à la demande ; `null` hors de la campagne. */
+/** Les fantômes d'une coupe (0 à 9), chargés à la demande ; `null` hors de la campagne. */
 export async function fantomesDeCoupe(coupe: number): Promise<FantomesCoupe | null> {
   const charger = COUPES_FANTOMES[coupe];
   return charger ? ((await charger()).default as FantomesCoupe) : null;

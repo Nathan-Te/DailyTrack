@@ -7,7 +7,7 @@ import {
   OLDEST_GENERATOR,
   PREMIER_JOUR,
   SIM_VERSION,
-  THEME_NAMES,
+  THEME_NAMES, THEME_NAMES_27,
   dailyCircuit,
   dailyTrackId,
   generatorVersionOf,
@@ -79,7 +79,8 @@ describe("le registre des jours de Track (lot R11)", () => {
 
 describe("lot R11 : l'ancre de la rotation des vedettes (v18) ne dépend d'aucune date de bascule", () => {
   it("les apparitions d'un thème se suivent (+1) de part et d'autre de l'ancre, négatives avant elle ; la vedette change à chaque apparition", () => {
-    for (const name of THEME_NAMES) {
+    // La v18 ne connaît que les huit thèmes d'avant (Volcan et Lagon sont entrés à la v28).
+    for (const name of THEME_NAMES_27) {
       const days: number[] = [];
       for (let d = ANCRE_V18 - 60; d < ANCRE_V18 + 60; d++) if (themeForDay(d, 18).name === name) days.push(d); // la v18 imposée : l'ancienne règle des thèmes (lot V1 : le sac est la v20)
       expect(days.some((d) => d < ANCRE_V18) && days.some((d) => d >= ANCRE_V18), name).toBe(true);
@@ -100,7 +101,8 @@ describe("lot R11 : l'ancre de la rotation des vedettes (v18) ne dépend d'aucun
 
   it("lot V1 (v20, le sac de thèmes) : après le dernier jour du registre, les apparitions d'un thème se suivent aussi (+1) et la vedette change à chaque apparition", () => {
     const premier = parseDay(registre.jusqua)! + 1;
-    for (const name of THEME_NAMES) {
+    // La v18 ne connaît que les huit thèmes d'avant (Volcan et Lagon sont entrés à la v28).
+    for (const name of THEME_NAMES_27) {
       const days: number[] = [];
       for (let d = premier; d < premier + 120; d++) if (themeForDay(d).name === name) days.push(d);
       expect(days.length, name).toBeGreaterThanOrEqual(10);

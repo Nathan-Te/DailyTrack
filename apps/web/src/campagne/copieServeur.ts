@@ -17,7 +17,7 @@ export function fusionnerCopie(copie: readonly { coupe: number; circuit: number;
     if (!(meilleurs.get(k)! <= ms)) meilleurs.set(k, ms);
   };
   for (const t of copie) noter(`${t.coupe + 1}-${t.circuit + 1}`, t.ms);
-  for (const t of serveur) if (typeof t.circuit === "string" && /^[1-8]-[1-5]$/.test(t.circuit) && typeof t.ms === "number" && Number.isFinite(t.ms) && t.ms > 0) noter(t.circuit, t.ms);
+  for (const t of serveur) if (typeof t.circuit === "string" && /^(10|[1-9])-[1-5]$/.test(t.circuit) && typeof t.ms === "number" && Number.isFinite(t.ms) && t.ms > 0) noter(t.circuit, t.ms);
   return [...meilleurs].sort(([a], [b]) => (a < b ? -1 : 1)).map(([circuit, ms]) => ({ circuit, ms }));
 }
 

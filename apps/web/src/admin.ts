@@ -1,4 +1,4 @@
-import { FIGURES, PREMIER_JOUR, THEMES, TOUS_LES_THEMES, estDeRotation, formatDay } from "@cdj/sim";
+import { FIGURES, PREMIER_JOUR, THEMES, TOUS_LES_THEMES, THEMES_HORS_ROTATION, formatDay } from "@cdj/sim";
 import { RANDOM_SPAN } from "./archive";
 import { LIEN_CONNEXION, TEXTES_ACCES, verifierAcces, type Acces } from "./adminAcces";
 import { oublierAncienJeton } from "./adminBackend";
@@ -82,7 +82,7 @@ for (const [value, label] of SCENARIOS) {
 // Thèmes
 const theme = $<HTMLSelectElement>("theme");
 theme.append(new Option("Thème du jour", ""));
-for (const name of TOUS_LES_THEMES) theme.append(new Option(estDeRotation(name) ? THEMES[name].label : `${THEMES[name].label} (hors rotation)`, name)); // lot TT1 : le Volcan, à l'essai
+for (const name of TOUS_LES_THEMES) theme.append(new Option((THEMES_HORS_ROTATION as readonly string[]).includes(name) ? `${THEMES[name].label} (hors rotation)` : THEMES[name].label, name)); // lot TT1 : le Volcan, à l'essai
 theme.addEventListener("change", () => set({ theme: theme.value }));
 
 // Figures (lot 20)
