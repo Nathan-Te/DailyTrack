@@ -33,13 +33,14 @@ const fichier = join(sortie, "circuit-worker-telephone.js");
 await build({
   stdin: {
     contents: `
-      import { dailyCircuit, themeForDay, parseDay, resumeRegistreTrack, THEME_NAMES } from "@cdj/sim";
+      import { dailyCircuit, themeForDay, parseDay, resumeRegistreTrack, THEME_NAMES, THEME_NAMES_27 } from "@cdj/sim";
       const traiter = (m) => {
         if (m.cmd === "temoin") { const t0 = performance.now(); let x = 0; for (let i = 0; i < 4e7; i++) x += i % 7; return { cmd: "temoin", ms: performance.now() - t0, x }; }
         if (m.cmd === "jours") {
           const debut = parseDay(resumeRegistreTrack().jusqua) + 1;
-          const jours = Object.fromEntries(THEME_NAMES.map((t) => [t, []]));
-          for (let d = debut; THEME_NAMES.some((t) => jours[t].length < m.n); d++) { const t = themeForDay(d, m.g).name; if (jours[t].length < m.n) jours[t].push(d); }
+          const noms = m.g >= 28 ? THEME_NAMES : THEME_NAMES_27; // Volcan et Lagon : en rotation depuis la v28
+          const jours = Object.fromEntries(noms.map((t) => [t, []]));
+          for (let d = debut; noms.some((t) => jours[t].length < m.n); d++) { const t = themeForDay(d, m.g).name; if (jours[t].length < m.n) jours[t].push(d); }
           return { cmd: "jours", jours };
         }
         const t0 = performance.now();

@@ -11,7 +11,7 @@ import { medalsFor, type Medals } from "./medals";
 import { MAX_BRAKING_ADD, secureBraking } from "./braking";
 import { MAX_TIGHT, estDeRotation, maxTightOf, themeAncien, themeByName, themeForDay, type PaletteName, type Signature, type Theme, type ThemeName } from "./themes";
 import { FICHES_V21, GENERATOR_GRAMMAIRE, GENERATOR_PLAQUES, GENERATOR_TECHNIQUES, POIDS_RYTHME, POIDS_RYTHME_V24, POIDS_V24, themeOfVersion, type Etiquette, type Poids } from "./themesVersion";
-import { GENERATOR_MECANIQUES, GENERATOR_MURS, GENERATOR_RYTHMES, rythmeDuJour, type Rythme } from "./rythmes";
+import { GENERATOR_DIX_THEMES, GENERATOR_MECANIQUES, GENERATOR_MURS, GENERATOR_RYTHMES, rythmeDuJour, type Rythme } from "./rythmes";
 import { MOMENTS_MIN, PLUS_OBSTACLES_LONGS_MS, PLUS_PILOTE_MECANIQUE_MS, TENTATIVES_26, longObstacles, mecaniqueDuJour, type Mecanique } from "./mecaniques";
 import { NOMS_PLAQUES, PLAQUES_V26 } from "./themesVersion";
 import { figuresDeLaMecanique, momentsDeLaFigure, momentsDesBlocs, momentsDuCircuit } from "./mecaniquesFigures";
@@ -645,11 +645,13 @@ export function themeOccurrence(day: number, theme: ThemeName, generator = gener
   // Lot V1 : un jour d'avant le sac de thèmes compte les apparitions avec l'ancienne règle de tous les jours (comme toujours : son circuit ne change pas) ; un jour du sac
   // les compte avec le thème que chaque jour a réellement servi (`themeForDay(d)`, qui lit la version de d dans le registre).
   const ancien = generator < GENERATOR_SAC_THEMES;
-  const key = `${theme}:${day}:${ancien ? "a" : "s"}`;
+  // Lot TCG11 : une version d'avant la v28 compte avec le sac à huit thèmes (un jour hors du registre prendrait sinon le sac à dix, et ses circuits changeraient).
+  const huit = generator < GENERATOR_DIX_THEMES;
+  const key = `${theme}:${day}:${ancien ? "a" : huit ? "h" : "s"}`;
   let k = occurrences.get(key);
   if (k === undefined) {
     k = 0;
-    const themeDe = (d: number): ThemeName => (ancien ? themeAncien(d) : themeForDay(d)).name;
+    const themeDe = (d: number): ThemeName => (ancien ? themeAncien(d) : themeForDay(d, huit ? Math.min(generatorVersionOf(d), GENERATOR_DIX_THEMES - 1) : generatorVersionOf(d))).name;
     // L'ancre fait partie de la v18 (jamais une date de bascule) : avant elle, les apparitions se comptent à rebours (…, −2, −1) pour que deux circuits consécutifs
     // d'un même thème gardent leur vedette, leur repos et leur ordre différents quel que soit le premier jour servi par la v18.
     if (day >= ANCRE_V18) {

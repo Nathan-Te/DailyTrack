@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { THEME_NAMES, empreinte, ressemblance, sautDansLAxe, themeForDay } from "../src/index";
+// Lot TCG11 : des versions d'avant la v28 sont éprouvées ici : leurs huit thèmes (Volcan et Lagon n'y sortent jamais, une recherche de leurs jours ne finirait pas).
+import { THEME_NAMES_27 as THEME_NAMES, empreinte, ressemblance, sautDansLAxe, themeForDay } from "../src/index";
 import { V23, circuit23, genMs23, noms23, sautsDe, themeDays23 } from "./helpers/grammaire23";
 
 // Lot 57b : avant (v22) et après (v23), sur les mêmes jours (le thème de chaque jour est celui de la v23) — la part des sauts « droite → tremplin → axe », la ressemblance des
