@@ -1209,8 +1209,8 @@ Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts
 | `campagne.fantome` | Fantôme {medaille} | {medaille} ghost |
 | `campagne.depasse` | Dépassé ! | Overtake! |
 | `campagne.depasse.detail` | Fantôme {medaille} dépassé | {medaille} ghost passed |
-| `campagne.fantomes.oui` | Fantômes des médailles : oui | Medal ghosts: on |
-| `campagne.fantomes.non` | Fantômes des médailles : non | Medal ghosts: off |
+| `campagne.fantomes.oui` | Fantômes : affichés | Ghosts: shown |
+| `campagne.fantomes.non` | Fantômes : masqués | Ghosts: hidden |
 | `campagne.arrivee.medaille` | Médaille {medaille} | {medaille} medal |
 | `campagne.arrivee.diamant` | Médaille Diamant | Diamond medal |
 | `campagne.arrivee.aucune` | Pas encore de médaille | No medal yet |
