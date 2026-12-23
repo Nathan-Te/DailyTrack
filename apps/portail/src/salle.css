@@ -1,5 +1,6 @@
 @import "../../../packages/ui/src/ambiances.css";
 @import "./ambianceBouton.css";
+@import "./composantsDoux.css";
 /* Lot U1 (charte rév. 19, § 1 et § 9) : l'accueil devient une salle de jeux — la barre et sa navigation, la barre d'onglets du téléphone, le fronton et ses lampes, deux colonnes sur grand écran, la salle d'arcade.
    Mobile d'abord (390 px, marges de 16 px) ; à partir de 760 px, deux colonnes (contenu de 1 208 px au plus, la colonne de droite fait 360 px). Valeurs : jetons de @cdj/ui seulement. */
 
@@ -30,6 +31,11 @@ body {
 }
 
 /* --- La barre ------------------------------------------------------------------------------------------------------------------ */
+/* Lot U8 : la barre et le pied s'alignent sur le contenu (1 208 px au plus, comme la maquette). */
+.salle .salle-barre,
+.salle .salle-pied {
+  padding-inline: max(var(--salle-x), env(safe-area-inset-left, 0px), calc((100% - 1208px) / 2)) max(var(--salle-x), env(safe-area-inset-right, 0px), calc((100% - 1208px) / 2));
+}
 .salle-barre {
   display: flex;
   align-items: center;
@@ -199,7 +205,7 @@ body {
   min-height: var(--dj-cible);
   box-sizing: border-box;
   padding: var(--dj-espace-3) var(--dj-espace-6) var(--dj-espace-3) var(--dj-espace-4);
-  border: var(--dj-trait) solid var(--dj-texte);
+  border: 0;
   border-radius: var(--dj-rayon-tuile);
   background: var(--dj-creux);
   color: var(--dj-texte);
@@ -465,6 +471,10 @@ body {
   font-size: 18px;
 }
 
+.salle .portail-pied__lien {
+  color: var(--dj-doux);
+  text-decoration-thickness: 1px;
+}
 .salle-pied {
   margin-top: auto;
   /* Lot 53 : rien sous la barre d'accueil de l'iPhone (le pied est le dernier bloc de la page). */
@@ -680,7 +690,7 @@ body {
   width: 52px;
   height: 52px;
   overflow: hidden;
-  border: var(--dj-trait-fort) solid var(--dj-texte);
+  border: 0;
   border-radius: var(--dj-rayon-afficheur);
   background: var(--dj-pastille-fond);
   color: var(--dj-texte);

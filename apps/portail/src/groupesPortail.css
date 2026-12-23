@@ -25,7 +25,7 @@
   align-items: center;
   gap: var(--dj-espace-3);
   min-height: var(--dj-cible);
-  border-bottom: var(--dj-trait) solid var(--dj-creme-2);
+  border-bottom: 1px solid var(--dj-bord);
 }
 .groupe-rang {
   justify-content: space-between;
@@ -44,22 +44,27 @@
 }
 .groupe-membre__chef {
   padding: 0 var(--dj-espace-3);
-  border: var(--dj-trait) solid var(--dj-encre);
-  border-radius: var(--dj-rayon-avatar);
+  border: 0;
+  border-radius: var(--dj-rayon-pastille);
   font-size: var(--dj-taille-12);
+  background: var(--dj-creux);
 }
 .groupe-invitation {
   padding: var(--dj-espace-5);
-  border: var(--dj-trait-fort) solid var(--dj-encre);
-  border-radius: var(--dj-rayon-tuile);
-  background: var(--dj-papier);
-  box-shadow: 0 var(--dj-espace-1) 0 var(--dj-encre);
+  border: 0;
+  border-radius: var(--dj-rayon-carte);
+  background: var(--dj-carte);
+  box-shadow: var(--dj-ombre-douce);
 }
 .groupe-actions {
   flex-wrap: wrap;
 }
 .groupes-ligne--moi {
-  background: var(--dj-moutarde);
+  background: var(--dj-pastille-fond);
+  color: var(--dj-pastille-texte);
+  border-radius: var(--dj-rayon-doux);
+  padding-inline: var(--dj-espace-4);
+  border-bottom: 0;
 }
 .groupes-ligne__rang {
   min-width: 2.5em;
@@ -77,7 +82,8 @@
   margin: var(--dj-espace-3) 0;
 }
 .groupes-bascule button[aria-checked="true"] {
-  background: var(--dj-moutarde);
+  background: var(--dj-onglet);
+  color: var(--dj-onglet-texte);
 }
 .groupe-gestion {
   display: grid;
@@ -87,7 +93,6 @@
 /* --- Lot U6 : le podium des groupes (chargé à la demande avec la vue « Groupes » et le panneau : le premier chargement de `/classement/` ne le paie pas) --------------------------------------------------- */
 /* Ce qui n'est pas (encore) classé : une ligne pâle, en pointillés. */
 .classement-ligne--pale {
-  border-style: dashed;
   background: transparent;
 }
 
@@ -167,7 +172,7 @@
 }
 .classement-trio .dj-avatar {
   margin-left: -6px;
-  border-width: var(--dj-trait);
+  border-width: 0;
 }
 .classement-trio .dj-avatar:first-child {
   margin-left: 0;

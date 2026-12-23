@@ -45,7 +45,7 @@
   place-items: center;
   width: var(--dj-cible);
   height: var(--dj-cible);
-  border: var(--dj-trait-fort) solid var(--dj-encre);
+  border: 2px solid var(--dj-carte);
   border-radius: 50%;
   background: var(--dj-moutarde);
   color: var(--dj-encre);
@@ -73,7 +73,7 @@
 .profil-meta .salle-embleme {
   width: 34px;
   height: 34px;
-  border-width: 2.5px;
+  border-width: 0;
   border-radius: 6px;
   font-size: var(--dj-taille-12);
 }
@@ -117,7 +117,7 @@
   gap: var(--dj-espace-4);
   margin-bottom: var(--dj-espace-7);
   padding-bottom: 5px;
-  border-bottom: var(--dj-trait-fort) solid var(--dj-encre);
+  border-bottom: 1px solid var(--dj-bord);
 }
 .profil-titre-s h2 {
   margin: 0;
@@ -144,10 +144,10 @@
 .profil-tuile-medailles {
   grid-column: 1 / -1;
   padding: var(--dj-espace-5);
-  border: var(--dj-trait-fort) solid var(--dj-encre);
-  border-radius: var(--dj-rayon-tuile);
-  background: var(--dj-papier);
-  box-shadow: 3px 3px 0 var(--dj-encre);
+  border: 0;
+  border-radius: var(--dj-rayon-carte);
+  background: var(--dj-carte);
+  box-shadow: var(--dj-ombre-douce);
 }
 @media (min-width: 760px) {
   /* Trois tuiles de chiffres côte à côte, les médailles dessous sur toute la largeur (quatre colonnes serraient la série et les cases de médailles). */
@@ -178,8 +178,8 @@
   padding: var(--dj-espace-2) var(--dj-espace-3);
   background: var(--medaille);
   color: var(--medaille-texte);
-  border: var(--dj-trait-fort) solid var(--dj-encre);
-  border-radius: 0;
+  border: 0;
+  border-radius: var(--dj-rayon-pastille);
 }
 .profil-medailles--tous > .dj-medaille--case[role="group"] > .dj-medaille__nom {
   color: inherit;
@@ -226,7 +226,7 @@
   height: 100%;
   min-height: 120px;
   object-fit: cover;
-  border-right: var(--dj-trait-fort) solid var(--dj-encre);
+  border-right: 1px solid var(--dj-bord);
 }
 .profil-jeu__corps {
   display: flex;
@@ -260,7 +260,7 @@
   margin-right: var(--dj-espace-3);
   padding: 2px 8px;
   border-radius: 10px;
-  background: var(--dj-terre);
+  background: var(--dj-alerte);
   color: var(--dj-terre-texte);
   font-family: var(--dj-police-marque);
   font-size: var(--dj-taille-12);
@@ -293,4 +293,18 @@
   box-sizing: border-box;
   width: 100%;
   min-width: 0;
+}
+/* Lot U8 : les deux liens du profil font au moins 44 × 44 px. */
+.profil-amis {
+  justify-content: center;
+  min-width: var(--dj-cible);
+}
+.salle .groupe-nom-lien {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--dj-cible);
+}
+/* La fiche d'un jeu peut donner un contour à son étiquette : pas sur sa carte du profil. */
+.salle .profil-jeu {
+  border: 0;
 }

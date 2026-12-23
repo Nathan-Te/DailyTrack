@@ -60,7 +60,7 @@ body {
 .introuvable-en {
   margin-top: var(--dj-espace-9);
   padding-top: var(--dj-espace-5);
-  border-top: var(--dj-trait-fort) solid var(--dj-encre);
+  border-top: 1px solid var(--dj-bord);
 }
 
 .introuvable-barre {

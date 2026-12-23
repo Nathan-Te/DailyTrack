@@ -15,7 +15,6 @@
   --dj-image-plaque: rgba(12, 18, 30, 0.84);
   --dj-image-ombre-texte: 0 1px 4px rgba(0, 0, 0, 0.75);
   --dj-clair-texte: #1A1F2B;
-  --dj-clair-voile: linear-gradient(90deg, rgba(255, 250, 240, 0.92) 0, rgba(255, 250, 240, 0.78) 45%, rgba(255, 250, 240, 0) 78%);
   --dj-clair-bouton: #FFFAF0;
   --dj-clair-bouton-ombre: 0 2px 0 rgba(0, 0, 0, 0.22);
   --dj-rejouer-ombre: #C9B690;
@@ -69,7 +68,7 @@
     --dj-ombre-cartouche-enfoncee: 2px 2px 0 var(--dj-encre);
     --dj-ombre-bouton: 2px 2px 0 var(--dj-encre);
   }
-  :root:not([data-ambiance="claire"]) :is(.dj-etiquette, .dj-cartouche:not(.carte), [class*='jeu-etiquette--']:not(.carte), .dj-medaille--case.dj-medaille--obtenue, .dj-medaille__pastille, .dj-badge-nouveau, .dj-badge-brouillon, .portail-pastille-fini, .dj-communaute__lien--kofi, .salle-rang--moi, .salle-embleme, .nouveautes-zone--jump, .groupe-page .groupe-invitation, .amis-ruban, .amis-pastilles i.f, .profil-crayon, .groupes-ligne--moi, .groupes-bascule button[aria-checked="true"], .messages-bulle--joueur, .classement-badge, .classement-marche, .classement-ligne--moi:not(.classement-place), .classement-place.classement-ligne--moi .classement-pseudo) {
+  :root:not([data-ambiance="claire"]) :is(.dj-etiquette, .dj-cartouche:not(.carte), [class*='jeu-etiquette--']:not(.carte), .dj-medaille--case.dj-medaille--obtenue, .dj-medaille__pastille, .dj-badge-nouveau, .dj-badge-brouillon, .portail-pastille-fini, .dj-communaute__lien--kofi, .salle-rang--moi, .salle-embleme, .nouveautes-zone--jump, .groupe-page .groupe-invitation, .amis-ruban, .amis-pastilles i.f, .profil-crayon, .groupes-ligne--moi, .messages-bulle--joueur, .classement-badge, .classement-marche, .classement-ligne--moi:not(.classement-place), .classement-place.classement-ligne--moi .classement-pseudo) {
     --dj-creme: #EDE3CF;
     --dj-creme-2: #E3D6BC;
     --dj-papier: #FFF6E0;
@@ -85,7 +84,7 @@
     --dj-doux: var(--dj-encre-douce);
     --dj-bord: var(--dj-encre);
   }
-  :where(:root:not([data-ambiance="claire"]) :is(.dj-etiquette, .dj-cartouche:not(.carte), [class*='jeu-etiquette--']:not(.carte), .dj-medaille--case.dj-medaille--obtenue, .dj-medaille__pastille, .dj-badge-nouveau, .dj-badge-brouillon, .portail-pastille-fini, .dj-communaute__lien--kofi, .salle-rang--moi, .salle-embleme, .nouveautes-zone--jump, .groupe-page .groupe-invitation, .amis-ruban, .amis-pastilles i.f, .profil-crayon, .groupes-ligne--moi, .groupes-bascule button[aria-checked="true"], .messages-bulle--joueur, .classement-badge, .classement-marche, .classement-ligne--moi:not(.classement-place), .classement-place.classement-ligne--moi .classement-pseudo)) {
+  :where(:root:not([data-ambiance="claire"]) :is(.dj-etiquette, .dj-cartouche:not(.carte), [class*='jeu-etiquette--']:not(.carte), .dj-medaille--case.dj-medaille--obtenue, .dj-medaille__pastille, .dj-badge-nouveau, .dj-badge-brouillon, .portail-pastille-fini, .dj-communaute__lien--kofi, .salle-rang--moi, .salle-embleme, .nouveautes-zone--jump, .groupe-page .groupe-invitation, .amis-ruban, .amis-pastilles i.f, .profil-crayon, .groupes-ligne--moi, .messages-bulle--joueur, .classement-badge, .classement-marche, .classement-ligne--moi:not(.classement-place), .classement-place.classement-ligne--moi .classement-pseudo)) {
     color: var(--dj-encre);
   }
   :root:not([data-ambiance="claire"]) :is(.classement-podium, .classement-liste) {
@@ -137,7 +136,7 @@
   --dj-ombre-cartouche-enfoncee: 2px 2px 0 var(--dj-encre);
   --dj-ombre-bouton: 2px 2px 0 var(--dj-encre);
 }
-:root[data-ambiance="nuit"] :is(.dj-etiquette, .dj-cartouche:not(.carte), [class*='jeu-etiquette--']:not(.carte), .dj-medaille--case.dj-medaille--obtenue, .dj-medaille__pastille, .dj-badge-nouveau, .dj-badge-brouillon, .portail-pastille-fini, .dj-communaute__lien--kofi, .salle-rang--moi, .salle-embleme, .nouveautes-zone--jump, .groupe-page .groupe-invitation, .amis-ruban, .amis-pastilles i.f, .profil-crayon, .groupes-ligne--moi, .groupes-bascule button[aria-checked="true"], .messages-bulle--joueur, .classement-badge, .classement-marche, .classement-ligne--moi:not(.classement-place), .classement-place.classement-ligne--moi .classement-pseudo) {
+:root[data-ambiance="nuit"] :is(.dj-etiquette, .dj-cartouche:not(.carte), [class*='jeu-etiquette--']:not(.carte), .dj-medaille--case.dj-medaille--obtenue, .dj-medaille__pastille, .dj-badge-nouveau, .dj-badge-brouillon, .portail-pastille-fini, .dj-communaute__lien--kofi, .salle-rang--moi, .salle-embleme, .nouveautes-zone--jump, .groupe-page .groupe-invitation, .amis-ruban, .amis-pastilles i.f, .profil-crayon, .groupes-ligne--moi, .messages-bulle--joueur, .classement-badge, .classement-marche, .classement-ligne--moi:not(.classement-place), .classement-place.classement-ligne--moi .classement-pseudo) {
   --dj-creme: #EDE3CF;
   --dj-creme-2: #E3D6BC;
   --dj-papier: #FFF6E0;
@@ -153,7 +152,7 @@
   --dj-doux: var(--dj-encre-douce);
   --dj-bord: var(--dj-encre);
 }
-:where(:root[data-ambiance="nuit"] :is(.dj-etiquette, .dj-cartouche:not(.carte), [class*='jeu-etiquette--']:not(.carte), .dj-medaille--case.dj-medaille--obtenue, .dj-medaille__pastille, .dj-badge-nouveau, .dj-badge-brouillon, .portail-pastille-fini, .dj-communaute__lien--kofi, .salle-rang--moi, .salle-embleme, .nouveautes-zone--jump, .groupe-page .groupe-invitation, .amis-ruban, .amis-pastilles i.f, .profil-crayon, .groupes-ligne--moi, .groupes-bascule button[aria-checked="true"], .messages-bulle--joueur, .classement-badge, .classement-marche, .classement-ligne--moi:not(.classement-place), .classement-place.classement-ligne--moi .classement-pseudo)) {
+:where(:root[data-ambiance="nuit"] :is(.dj-etiquette, .dj-cartouche:not(.carte), [class*='jeu-etiquette--']:not(.carte), .dj-medaille--case.dj-medaille--obtenue, .dj-medaille__pastille, .dj-badge-nouveau, .dj-badge-brouillon, .portail-pastille-fini, .dj-communaute__lien--kofi, .salle-rang--moi, .salle-embleme, .nouveautes-zone--jump, .groupe-page .groupe-invitation, .amis-ruban, .amis-pastilles i.f, .profil-crayon, .groupes-ligne--moi, .messages-bulle--joueur, .classement-badge, .classement-marche, .classement-ligne--moi:not(.classement-place), .classement-place.classement-ligne--moi .classement-pseudo)) {
   color: var(--dj-encre);
 }
 :root[data-ambiance="nuit"] :is(.classement-podium, .classement-liste) {

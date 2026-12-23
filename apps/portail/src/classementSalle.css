@@ -7,14 +7,13 @@
 }
 .classement-fronton__titre {
   margin: 0;
-  color: var(--dj-moutarde);
+  color: var(--dj-bande-texte);
   font-family: var(--dj-police-marque);
   font-weight: 400;
   font-size: var(--dj-taille-24);
   line-height: 1.05;
   letter-spacing: 1px;
   text-transform: uppercase;
-  text-shadow: 3px 3px 0 var(--dj-terre);
 }
 .classement-fronton__date {
   margin-top: var(--dj-espace-3);
@@ -34,6 +33,7 @@
 @media (min-width: 760px) {
   .classement-fronton__titre {
     font-size: var(--dj-taille-32);
+    color: var(--dj-bande-texte);
   }
   .classement-fronton__date {
     font-size: var(--dj-taille-14);
@@ -114,14 +114,13 @@
   gap: var(--dj-espace-3);
   min-height: var(--dj-cible);
   padding: 0 var(--dj-espace-5);
-  border: var(--dj-trait) solid var(--dj-encre);
-  border-radius: 8px 8px 3px 3px;
-  background: var(--dj-papier);
-  color: var(--dj-encre);
+  border: 0;
+  border-radius: var(--dj-rayon-pastille);
+  background: var(--dj-creux);
+  color: var(--dj-texte);
   font: inherit;
   font-size: var(--dj-taille-15);
   cursor: pointer;
-  box-shadow: 2px 2px 0 var(--dj-encre);
 }
 .classement-vue b {
   font-weight: 700;
@@ -129,18 +128,15 @@
 .classement-vue i {
   display: inline-block;
   flex: none;
-  width: 14px;
-  height: 14px;
-  border: var(--dj-trait) solid var(--dj-encre);
-  border-radius: 3px;
+  width: 10px;
+  height: 10px;
+  border: 0;
+  border-radius: 50%;
   background: var(--vue-teinte, var(--dj-moutarde));
 }
 .classement-vue.ici {
-  background: var(--dj-encre);
-  color: var(--dj-creme);
-}
-.classement-vue.ici i {
-  border-color: var(--dj-creme);
+  background: var(--dj-onglet);
+  color: var(--dj-onglet-texte);
 }
 @media (max-width: 759px) {
   .classement-vues {
@@ -280,7 +276,7 @@
     align-items: end;
     gap: 12px;
     margin: 0 0 var(--dj-espace-3);
-    padding: 0 calc(12px + var(--dj-trait));
+    padding: 0 12px;
     color: var(--dj-encre-douce);
     font-size: var(--dj-taille-12);
     font-weight: 700;
@@ -344,9 +340,7 @@
   .classement-page .classement-course {
     grid-template-columns: auto minmax(0, 1fr);
     padding: 16px;
-    box-shadow:
-      0 0 0 2px var(--dj-moutarde),
-      5px 5px 0 var(--dj-encre);
+    box-shadow: var(--dj-ombre-douce);
   }
   .classement-page .classement-course .classement-course__ou {
     font-size: 34px;
@@ -371,7 +365,7 @@
   padding: 0;
   border: 0;
   background: none;
-  color: var(--dj-encre);
+  color: var(--dj-texte);
   font: inherit;
   font-size: var(--dj-taille-14);
   font-weight: 700;
@@ -398,4 +392,93 @@
   width: 72px;
   height: 72px;
   font-size: var(--dj-taille-22);
+}
+
+/* --- Lot U8 : la grammaire de l'accueil (charte rév. 22). La liste est **une seule surface**, ses lignes séparées par un trait fin ; ta ligne en ambre, qui reste à l'écran sur ordinateur (sous 1100 px la barre
+   « Ta course » la rappelle). Le composant commun (`@cdj/ui/src/classement.css`, lu aussi par les jeux) n'est pas touché : ces règles ne visent que la salle. ------------------------------------------- */
+.salle :is(.classement-podium, .classement-liste) {
+  --cl-carte: transparent;
+  --cl-trait: var(--dj-bord);
+  --cl-doux: var(--dj-doux);
+}
+.salle .classement-liste {
+  gap: 0;
+  padding: var(--dj-espace-2);
+  border-radius: var(--dj-rayon-carte);
+  background: var(--dj-carte);
+  box-shadow: var(--dj-ombre-douce);
+}
+.salle .classement-liste:empty {
+  display: none;
+}
+.salle .salle-panneau .classement-liste {
+  padding: 0;
+  background: none;
+  box-shadow: none;
+}
+.salle .classement-liste > .classement-ligne {
+  border: 0;
+  border-radius: 0;
+}
+.salle .classement-liste > .classement-ligne + .classement-ligne {
+  border-top: 1px solid var(--dj-bord);
+}
+.salle .classement-liste > .classement-ligne--moi:not(.classement-place) {
+  border-color: transparent;
+  border-radius: var(--dj-rayon-doux);
+  background: var(--dj-moutarde);
+  color: var(--dj-pastille-texte);
+  box-shadow: none;
+}
+.salle .classement-ligne--moi + .classement-ligne {
+  border-top-color: transparent;
+}
+@media (min-width: 1100px) {
+  .salle #classement-liste .classement-liste > .classement-ligne--moi {
+    position: sticky;
+    top: var(--dj-espace-3);
+    bottom: var(--dj-espace-3);
+    z-index: 2;
+  }
+}
+/* Le podium adouci : des marches sans contour, les chiffres des médailles en texte foncé (les deux ambiances). */
+.salle .classement-podium::after {
+  height: 1px;
+}
+.salle .classement-badge {
+  border: 2px solid var(--dj-carte);
+  color: var(--dj-pastille-texte);
+}
+.salle .classement-marche {
+  border: 0;
+  border-radius: var(--dj-rayon-doux) var(--dj-rayon-doux) 0 0;
+  color: var(--dj-pastille-texte);
+  text-shadow: none;
+}
+.salle .classement-place--libre .classement-marche {
+  border: 1.5px dashed var(--dj-bord);
+  border-bottom: 0;
+  color: var(--dj-doux);
+}
+.salle .classement-libre__visuel {
+  border: 1.5px dashed var(--dj-bord);
+}
+
+/* Les filtres : sur téléphone chaque rangée défile au lieu de passer à la ligne ou de déborder (les onglets de vue des joueurs et des groupes). */
+.salle :is(.classement-vues, #groupes-vues) {
+  min-width: 0;
+}
+@media (max-width: 759px) {
+  .salle #groupes-vues {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: var(--dj-espace-3);
+    overflow-x: auto;
+    margin-inline: calc(-1 * var(--salle-x));
+    padding: 2px var(--salle-x) 6px;
+  }
+  .salle #groupes-vues > * {
+    flex: none;
+  }
 }

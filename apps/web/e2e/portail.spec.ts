@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, rmSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import type { Server } from "node:http";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
@@ -279,9 +279,9 @@ test("vitrine /ui/ › Blocs : les pièces Canvas 2D et celles de Tower sont les
   expect(nonVides).toBe(true);
 });
 
-// Lot DA2 : la planche « Plateformes » de la vitrine — les cinq thèmes, les poses du personnage et les blocs à mécanique, dessinés par le dessinateur Three.js commun (`@cdj/visuels/plateformes/three`, celui de Jump).
+// Lot DA2 : la planche « Plateformes » de la vitrine — les thèmes de la fiche de Jump, les poses du personnage et les blocs à mécanique, dessinés par le dessinateur Three.js commun (`@cdj/visuels/plateformes/three`, celui de Jump).
 // Chromium seulement (WebGL). Régression (la nuit) : la parité du dessin de Jump est gardée par `apps/jump/test/dessinFige.test.ts`, la structure du module par les unitaires de `packages/visuels`.
-test("vitrine /ui/ › Plateformes : cinq thèmes, cinq poses du personnage et les blocs à mécanique, non vides", { tag: "@regression" }, async ({ browser }) => {
+test("vitrine /ui/ › Plateformes : les thèmes de la fiche, cinq poses du personnage et les blocs à mécanique, non vides", { tag: "@regression" }, async ({ browser }) => {
   const page = await (await newClockedContext(browser, { viewport: { width: 1280, height: 900 }, locale: "fr-FR" })).newPage();
   await page.goto(`${SITE}/ui/`);
   await page.waitForSelector("[data-plateformes][data-pret=true]", { timeout: 60_000 });
@@ -290,7 +290,9 @@ test("vitrine /ui/ › Plateformes : cinq thèmes, cinq poses du personnage et l
     poses: document.querySelectorAll("[data-pose] canvas").length,
     blocs: [...document.querySelectorAll<HTMLElement>("[data-bloc]")].map((c) => c.dataset.bloc!),
   }));
-  expect(new Set(compte.themes)).toEqual(new Set(["foret", "usine", "glace", "nuit", "neon"]));
+  // Les thèmes viennent de la fiche de Jump : la vitrine suit le jeu sans que ce test change.
+  const fiche = JSON.parse(readFileSync(join(ROOT, "config/jeux/jump.json"), "utf8")) as { themes: string[] };
+  expect(new Set(compte.themes)).toEqual(new Set(fiche.themes));
   expect(compte.poses).toBe(5);
   expect(compte.blocs).toEqual(expect.arrayContaining(["clignotant", "absent", "alterneA", "alterneB", "vent"]));
   // Aucun canvas ne montre que son fond : le dessinateur a bien posé des tuiles et le personnage.
