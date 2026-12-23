@@ -1,6 +1,6 @@
 # Lot JCG12 (Jump) — la campagne avec les nouvelles mécaniques
 
-47 niveaux tirés à nouveau en simulation v21 (le **1-1 ne change pas**). Règles : `docs/jump/campagne-lot-jcg6.md`. **Tableau de synthèse complet : [`docs/jump/relecture-campagne/README.md`](../relecture-campagne/README.md)**, une planche par niveau. Le générateur du jour, la physique, les jours figés et leurs golden ne sont pas touchés.
+47 niveaux tirés à nouveau en simulation v21 (deux fois : voir « La caméra ») (le **1-1 ne change pas**). Règles : `docs/jump/campagne-lot-jcg6.md`. **Tableau de synthèse complet : [`docs/jump/relecture-campagne/README.md`](../relecture-campagne/README.md)**, une planche par niveau. Le générateur du jour, la physique, les jours figés et leurs golden ne sont pas touchés.
 
 ## La mécanique de chaque monde
 | monde | découvertes (seules, niveau doux) puis formes |
@@ -15,28 +15,31 @@
 Écarts avec la proposition, justifiés dans la fiche : les canons passent de la Forêt à l'Usine (la Forêt garde le patrouilleur) ; l'Usine reçoit le boulet, la Nuit l'épineux ; au Désert, scorpion et tourbillon se découvrent avec des mécaniques déjà connues (aucun morceau ne les porte seuls).
 
 ## Les 48 niveaux (difficulté composite, temps de l'auteur)
-**1 Forêt** — 1 Marches de Mousse (21, 15.6 s) · 2 Trou des Fougères (24, 17.8 s) · 3 Ronde des Souches (27, 22.0 s) · 4 Saut-Champignon (27, 23.5 s) · 5 Sentier du Guet (28, 24.7 s) · 6 Voie des Racines (31, 26.5 s) · 7 Crête des Rafales (36, 30.1 s) · 8 Vieux Chêne (38, 34.1 s)
+**1 Forêt** — 1 Marches de Mousse (21, 15.6 s) · 2 Trou des Fougères (24, 17.8 s) · 3 Ronde des Souches (26, 21.7 s) · 4 Saut-Champignon (27, 22.6 s) · 5 Sentier du Guet (29, 25.8 s) · 6 Voie des Racines (28, 26.8 s) · 7 Crête des Rafales (33, 29.7 s) · 8 Vieux Chêne (37, 34.6 s)
 
-**2 Glace** — 1 Premier Givre (24, 17.4 s) · 2 Murs de Givre (27, 19.1 s) · 3 Salle des Stalactites (28, 21.9 s) · 4 Ruban de Glace (32, 23.7 s) · 5 Glissade (35, 28.8 s) · 6 Bonnet de Neige (36, 28.7 s) · 7 Grotte de Cristal (38, 32.5 s) · 8 Pic Polaire (39, 34.8 s)
+**2 Glace** — 1 Premier Givre (24, 17.4 s) · 2 Murs de Givre (28, 18.8 s) · 3 Salle des Stalactites (31, 21.8 s) · 4 Ruban de Glace (34, 24.7 s) · 5 Glissade (32, 29.1 s) · 6 Bonnet de Neige (37, 31.7 s) · 7 Grotte de Cristal (39, 33.7 s) · 8 Pic Polaire (43, 35.3 s)
 
-**3 Usine** — 1 Tapis Un (33, 17.7 s) · 2 Salle des Canons (37, 20.6 s) · 3 Rangée des Presses (36, 23.3 s) · 4 Plancher Fragile (34, 29.3 s) · 5 Ruée des Tapis (39, 25.3 s) · 6 Bille en Tête (39, 34.8 s) · 7 Chaîne de Montage (42, 29.5 s) · 8 Fonderie (44, 38.7 s)
+**3 Usine** — 1 Tapis Un (33, 17.8 s) · 2 Salle des Canons (37, 20.6 s) · 3 Rangée des Presses (36, 24.1 s) · 4 Plancher Fragile (38, 31.8 s) · 5 Ruée des Tapis (39, 25.3 s) · 6 Bille en Tête (41, 34.0 s) · 7 Chaîne de Montage (46, 31.9 s) · 8 Fonderie (46, 37.0 s)
 
-**4 Nuit** — 1 Crépuscule (39, 18.4 s) · 2 Ailes de Nuit (39, 21.5 s) · 3 Allée des Lanternes (43, 26.0 s) · 4 Pont Bondissant (41, 28.0 s) · 5 Pas de Lune (43, 29.3 s) · 6 Dos Piquants (46, 37.1 s) · 7 Tour du Hibou (49, 34.4 s) · 8 Minuit (50, 39.9 s)
+**4 Nuit** — 1 Crépuscule (39, 18.4 s) · 2 Ailes de Nuit (39, 21.5 s) · 3 Allée des Lanternes (38, 25.8 s) · 4 Pont Bondissant (41, 28.7 s) · 5 Pas de Lune (41, 28.9 s) · 6 Dos Piquants (46, 37.1 s) · 7 Tour du Hibou (53, 38.0 s) · 8 Minuit (51, 42.0 s)
 
-**5 Néon** — 1 Départ Lumineux (41, 20.4 s) · 2 Tête en Bas (39, 24.2 s) · 3 Salle des Lasers (44, 26.3 s) · 4 Bascule (47, 26.9 s) · 5 Pulsation (46, 32.0 s) · 6 Coureur de Grille (48, 37.8 s) · 7 Synthwave (50, 38.1 s) · 8 Couronne Néon (52, 35.5 s)
+**5 Néon** — 1 Départ Lumineux (41, 20.4 s) · 2 Tête en Bas (39, 24.2 s) · 3 Salle des Lasers (42, 28.2 s) · 4 Bascule (49, 25.6 s) · 5 Pulsation (47, 34.9 s) · 6 Coureur de Grille (50, 39.7 s) · 7 Synthwave (50, 38.5 s) · 8 Couronne Néon (49, 36.6 s)
 
-**6 Désert** — 1 Gué des Sables (47, 25.2 s) · 2 Allée des Idoles (45, 26.9 s) · 3 Nid du Scorpion (47, 27.9 s) · 4 Tourbillon de Poussière (49, 34.5 s) · 5 Garde du Temple (51, 43.1 s) · 6 Sanctuaire Perdu (49, 41.2 s) · 7 Vent de Sable (50, 42.4 s) · 8 Tombeau du Pharaon (58, 47.5 s)
+**6 Désert** — 1 Gué des Sables (47, 25.2 s) · 2 Allée des Idoles (45, 26.9 s) · 3 Nid du Scorpion (45, 28.0 s) · 4 Tourbillon de Poussière (48, 33.3 s) · 5 Garde du Temple (49, 40.5 s) · 6 Sanctuaire Perdu (47, 43.6 s) · 7 Vent de Sable (55, 44.0 s) · 8 Tombeau du Pharaon (58, 45.7 s)
 
 Noms changés (FR ; EN dans le catalogue) : 1-3, 1-5, 2-2, 2-4, 3-2, 3-4, 3-6, 4-2, 4-4, 4-6, 5-2. Les autres sont gardés.
 
+## La caméra : celle du niveau du jour
+Décision de Nathan après le premier essai (« la même que pour le niveau du jour ») : la caméra JCG10, qui suivait la preuve de l'auteur et zoomait jusqu'à ×2,5, est retirée (`vueAnticipee.ts` **et son test supprimés** ; `vueGeometrie.ts` et `vueCadre.ts` gardent leurs tests). Les 48 niveaux d'avant auraient alors eu 98 sauts à l'aveugle sur 36 niveaux : **ils ont été recomposés**, la composition tient seule « zéro saut à l'aveugle ». Des cibles du programme ont bougé pour que la courbe reste juste (surtout au Désert, plus long : 6-7 et 6-8 à 44 et 46 s).
+
 ## Relecture mesurée
-- Zéro saut à l'aveugle sur les 48 niveaux (test). Courbe et médailles sans problème, aucun ✘.
-- Restent des ⚠ : courbe 3-3, 3-4, 4-4, 5-2, 5-5, 6-2, 6-6, 6-8 ; lisibilité 2-2, 6-1, 6-7 (une reprise tendue).
-- Anti-copie des fantômes remesurée : le seuil reste 0,9.
-- Budgets : `jump.campagne` 117 014 o (plafond 121 Ko), `jump.jsCss` 428 341 o (plafond 438 Ko).
+- Zéro saut à l'aveugle sur les 48 niveaux (test, inchangé). Courbe des mondes et médailles sans problème, aucun ✘.
+- Restent des ⚠ (15 niveaux) : courbe 1-6, 2-5, 3-3, 4-3, 4-7, 4-8, 5-2, 5-4, 5-5, 5-8, 6-2, 6-6, 6-7 ; lisibilité 2-5, 6-1, 6-6, 6-7, 6-8 (danger surgi ou reprise tendue).
+- Anti-copie des fantômes remesurée : le seuil reste 0,9 (retouche à 2 % : 0,902 au plus bas, juste au-dessus).
+- Budgets : voir `npm run budgets` ; aucun plafond touché.
 
 ## La preuve des étoiles
-144 étoiles, 3 par niveau (les paliers du look restent justes). Pour chaque niveau, `packages/jump-sim/test/fixtures/campagne-etoiles-preuves.json` contient une partie qui prend les trois sans mourir et une partie finie par étoile ; `campagnePretAFiger.test.ts` les rejoue toutes. Trois étoiles seulement n'ont pas de partie « seule » (1-8 n°1, 5-4 n°1 et n°2 ; liste fermée du test ; sept avant).
+144 étoiles, 3 par niveau (les paliers du look restent justes). Pour chaque niveau, `packages/jump-sim/test/fixtures/campagne-etoiles-preuves.json` contient une partie qui prend les trois sans mourir et une partie finie par étoile ; `campagnePretAFiger.test.ts` les rejoue toutes. Quatre étoiles seulement n'ont pas de partie « seule » (1-8 n°1 et n°2, 6-5 n°1, 6-8 n°2 ; liste fermée du test ; sept avant).
 
 ## Test « prêt à figer »
 Courbe, médailles, étoiles prouvées, zéro saut à l'aveugle, chaque mécanique présentée avant d'être combinée, une montée et un choix par monde. L'ancien test « canons et patrouilleurs dès la Forêt » est **remplacé** : la décision de Nathan place les canons à l'Usine ; la partie sur le Désert est gardée.
@@ -56,7 +59,7 @@ Programme avec `interdits` et `forme` ; `campagne:choisir` écrit après chaque 
 - Non vérifié : jeu sur téléphone, difficulté ressentie, lisibilité des formes montée et choix.
 
 ## Scénario de test (aperçu de la PR)
-`/jump/?menu&debug&ouverte` puis Campagne : 1-1, 2-2 (saut mural), 5-2 (gravité), 3-7 (choix de chemin), 6-8.
+`/jump/?menu&debug&ouverte` puis Campagne : 1-1, 2-2 (saut mural), 5-2 (gravité), 3-7 (choix de chemin), 6-8. **La caméra ne doit plus zoomer par portions.**
 
 ## Pour les joueurs
 rien

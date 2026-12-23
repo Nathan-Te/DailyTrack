@@ -2304,21 +2304,20 @@ function follow(s: PlayerState, flip = false): Follow {
 }
 
 /**
- * Ce que la caméra vise pour montrer où l'on va retomber, `null` : le suivi habituel. **Campagne** (lot JCG10) : le trajet de la preuve de l'auteur (voir `vue` du contrôle de la campagne). **Partout ailleurs, niveau du jour compris**
- * (lot JCG11) : la grille et la vitesse du personnage seulement, jamais la preuve (`vueGeometrie.ts`) — et rien tant qu'il est au sol.
+ * Ce que la caméra vise pour montrer où l'on va retomber, `null` : le suivi habituel. **La même règle partout, campagne comprise** (lot JCG12, décision de Nathan) : la grille et la vitesse du personnage seulement, jamais la preuve
+ * (`vueGeometrie.ts`, lot JCG11) — et rien tant qu'il est au sol.
  */
-function viseeCampagne(cx: number, cy: number, camX: number, depart: boolean): Follow["cible"] {
-  if (!scene) return null;
-  if (campagneCtl) return campagneCtl.vue(cx, cy, camX, scene.frame.halfH, scene.frame.halfW, depart);
-  return geometrieOn ? vueGeo.vue(level, session.state, session.params, cx, cy, scene.frame.halfH, scene.frame.halfW, camX) : null;
+function visee(cx: number, cy: number, camX: number): Follow["cible"] {
+  if (!scene || !geometrieOn) return null;
+  return vueGeo.vue(level, session.state, session.params, cx, cy, scene.frame.halfH, scene.frame.halfW, camX);
 }
-/** Le personnage vient d'être posé (départ, reprise, nouvel essai) : sa caméra se pose d'un coup, sur ce que la campagne veut montrer. */
+/** Le personnage vient d'être posé (départ, reprise, nouvel essai) : sa caméra se pose d'un coup. */
 function followDepart(s: PlayerState, flip = false): Follow {
   const f = follow(s, flip);
-  return { ...f, cible: viseeCampagne(f.cx, f.cy, f.cx, true) };
+  return { ...f, cible: visee(f.cx, f.cy, f.cx) };
 }
 
-/** Lot JCG11 : la caméra qui anticipe d'après la grille (hors campagne). */
+/** Lot JCG11 : la caméra qui anticipe d'après la grille (partout, lot JCG12). */
 const vueGeo = new VueGeometrie();
 let geometrieOn = true;
 let camera: CameraView = { x: 0, y: 0, ahead: 0, zoom: 1 };
@@ -3518,11 +3517,11 @@ function draw(alpha: number, dt: number): void {
   if (sb.status !== ATTEMPT_DEAD) {
     const f = follow(b, flipOf(sb));
     const [cx, cy] = [x + PLAYER_WIDTH / T / 2, -(y + PLAYER_HEIGHT / T / 2)];
-    camera = followCamera(camera, { ...f, cx, cy, cible: viseeCampagne(cx, cy, camera.x, false) }, scene.frame, dt);
+    camera = followCamera(camera, { ...f, cx, cy, cible: visee(cx, cy, camera.x) }, scene.frame, dt);
   }
   const jolt = shake.offset(dt);
   // Lot JCG3 : le coup de zoom du départ et le zoom de l'arrivée resserrent le champ le temps de l'image (rien d'autre ne lit `frame` entre-temps).
-  const zoom = (sensations ? sensations.zoom() : 1) * camera.zoom; // lot JCG10 : l'image s'élargit sur les chutes et les montées de la campagne (`camera.zoom` ≥ 1)
+  const zoom = (sensations ? sensations.zoom() : 1) * camera.zoom; // lot JCG11 : l'image s'élargit un peu sur les grandes chutes et montées (`camera.zoom` ≥ 1)
   const fr = scene.frame;
   const [hw, hh] = [fr.halfW, fr.halfH];
   if (zoom !== 1) {

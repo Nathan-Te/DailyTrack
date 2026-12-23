@@ -140,6 +140,11 @@ for (const place of places) {
     const ecart = Math.abs(exigenceMoyenne(niveau) - exigenceBut) * 6 + Math.abs(duree - programme.duree) / 3;
     // Les morceaux revus : un morceau déjà dans la campagne coûte 0,5 par emploi (plafonné à 3), la même variante autant de plus.
     const repetes = niveau.pieces.reduce((s, p) => s + Math.min(3, (dejaVus.get(p.id) ?? 0)) * 0.5, 0);
+    // Lot JCG12 : la mesure de la caméra est chère et ne fait qu'ajouter au coût : inutile pour un candidat qui ne peut plus entrer parmi les finalistes.
+    if (id !== "1-1" && valides.length >= finalistes) {
+      valides.sort((x, y) => x.cout - y.cout || x.tirage - y.tirage);
+      if (ecart + repetes >= valides[finalistes - 1]!.cout) continue;
+    }
     const lis = lisibilite(niveau, id === "1-1", zeroAveugle.includes(id) || zeroAveugle.includes("tout"));
     valides.push({ tirage, picks: c.picks, niveau, cout: ecart + repetes + lis.penalite, detail: `aveugles ${lis.aveugles} surgis ${lis.surgis} tendues ${lis.tendues}` });
   }

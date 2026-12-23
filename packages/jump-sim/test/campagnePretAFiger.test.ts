@@ -57,8 +57,8 @@ describe("la campagne est prête à figer (lot JCG8)", () => {
 });
 
 // Lot JCG9 — **chaque niveau a ses trois étoiles, prouvées**. Les preuves (`test/fixtures/campagne-etoiles-preuves.json`, produites par `npm run campagne:etoiles -w @cdj/jump-sim`, hors CI) sont **rejouées** : ce test ne croit rien sur parole.
-// Trois étoiles (lot JCG12) ne se prennent pas « seules » jusqu'à l'arrivée : leur passage (une chute, un couloir) ne se quitte qu'en prenant une voisine ; leur preuve est alors la partie aux trois étoiles (finie, sans mort), et le solveur a prouvé l'étoile atteignable seule (la partie qui s'arrête à son ramassage). Liste fermée : toute autre étoile doit se prendre seule.
-const SANS_SOLO_STRICT = new Set(["1-8#1", "5-4#1", "5-4#2"]);
+// Quatre étoiles (lot JCG12) ne se prennent pas « seules » jusqu'à l'arrivée : leur passage (une chute, un couloir) ne se quitte qu'en prenant une voisine ; leur preuve est alors la partie aux trois étoiles (finie, sans mort), et le solveur a prouvé l'étoile atteignable seule (la partie qui s'arrête à son ramassage). Liste fermée : toute autre étoile doit se prendre seule.
+const SANS_SOLO_STRICT = new Set(["1-8#1", "1-8#2", "6-5#1", "6-8#2"]);
 
 describe("les trois étoiles de chaque niveau (lot JCG9)", () => {
   const fichier = preuves as Record<string, { toutes: string; seules: string[] }>;
@@ -70,7 +70,7 @@ describe("les trois étoiles de chaque niveau (lot JCG9)", () => {
   });
 
   for (const monde of [0, 1, 2, 3, 4, 5]) {
-    it(`monde ${monde + 1} : le niveau a trois étoiles ; la preuve de l'auteur n'en ramasse aucune et passe à 2 tuiles au moins de chacune ; la partie qui prend les trois est finie sans une mort ; chaque étoile a sa partie finie (seule, sauf trois passages listés)`, async () => {
+    it(`monde ${monde + 1} : le niveau a trois étoiles ; la preuve de l'auteur n'en ramasse aucune et passe à 2 tuiles au moins de chacune ; la partie qui prend les trois est finie sans une mort ; chaque étoile a sa partie finie (seule, sauf quatre passages listés)`, async () => {
       for (let niveau = 0; niveau < NIVEAUX_PAR_MONDE; niveau++) {
         const place = { monde, niveau };
         const id = placeId(place);
@@ -119,7 +119,7 @@ describe("les trois étoiles de chaque niveau (lot JCG9)", () => {
 });
 
 
-// Lot JCG10 — **aucun saut à l'aveugle dans la campagne** : sur l'image d'un téléphone (16:9, 13 tuiles de haut), avec la caméra du jeu (celle qui regarde où l'on va retomber, `src/vueAnticipee.ts`), le point de retombée de chaque saut
+// Lot JCG10 — **aucun saut à l'aveugle dans la campagne** : sur l'image d'un téléphone (16:9, 13 tuiles de haut), avec la caméra du jeu (celle du niveau du jour, `src/vueGeometrie.ts`, depuis le lot JCG12), le point de retombée de chaque saut
 // est dans l'image — ou à moins de 0,5 tuile de son bord — dès le décollage. « Un danger peut être retors, jamais invisible. » La mesure est celle des planches de la relecture (`tools/relecture-mesures.ts`, `sautsAveugles`).
 describe("zéro saut à l'aveugle sur les 48 niveaux (lot JCG10)", () => {
   for (let monde = 0; monde < MONDES_CAMPAGNE.length; monde++) {

@@ -24,76 +24,76 @@
   "fantomes": "aca5c102"
  },
  "1-3": {
-  "hash": "15175385",
-  "auteur": 2643,
+  "hash": "5f46d5a0",
+  "auteur": 2605,
   "medailles": [
-   2643,
-   2886,
-   3603,
-   4323
+   2605,
+   2863,
+   3209,
+   3807
   ],
-  "preuve": "13bc93cb",
-  "fantomes": "d299b55d"
+  "preuve": "cef605ee",
+  "fantomes": "09ffbbc0"
  },
  "1-4": {
-  "hash": "5d85a5a9",
-  "auteur": 2819,
+  "hash": "034cd18f",
+  "auteur": 2711,
   "medailles": [
-   2819,
-   3236,
-   3780,
-   4739
+   2711,
+   3190,
+   3431,
+   4159
   ],
-  "preuve": "320d383c",
-  "fantomes": "74d9ffb4"
+  "preuve": "b314594d",
+  "fantomes": "8a45066b"
  },
  "1-5": {
-  "hash": "1748c6b1",
-  "auteur": 2963,
+  "hash": "c936eddc",
+  "auteur": 3099,
   "medailles": [
-   2963,
-   3323,
-   4082,
-   4943
+   3099,
+   3503,
+   4011,
+   4923
   ],
-  "preuve": "321ee657",
-  "fantomes": "8a13bf23"
+  "preuve": "efd40256",
+  "fantomes": "375cfd30"
  },
  "1-6": {
-  "hash": "f841854f",
-  "auteur": 3177,
+  "hash": "eb169d21",
+  "auteur": 3212,
   "medailles": [
-   3177,
-   3642,
-   4362,
-   5348
+   3212,
+   3685,
+   4410,
+   5212
   ],
-  "preuve": "0fafa96f",
-  "fantomes": "890e1741"
+  "preuve": "55a9e8da",
+  "fantomes": "2dd06ab6"
  },
  "1-7": {
-  "hash": "2e824ff8",
-  "auteur": 3609,
+  "hash": "cc1ed679",
+  "auteur": 3559,
   "medailles": [
-   3609,
-   4086,
-   4869,
-   6132
+   3559,
+   3930,
+   4526,
+   5378
   ],
-  "preuve": "98511a36",
-  "fantomes": "ad0f830e"
+  "preuve": "df56fc9a",
+  "fantomes": "4e6231f7"
  },
  "1-8": {
-  "hash": "e5aa231b",
-  "auteur": 4095,
+  "hash": "9c64948e",
+  "auteur": 4158,
   "medailles": [
-   4095,
-   4709,
-   5598,
-   6964
+   4158,
+   4703,
+   5607,
+   7038
   ],
-  "preuve": "f80ec8c4",
-  "fantomes": "abe75717"
+  "preuve": "ec0d82a7",
+  "fantomes": "9f2506da"
  },
  "2-1": {
   "hash": "a383a9be",
@@ -108,100 +108,100 @@
   "fantomes": "d862ffb7"
  },
  "2-2": {
-  "hash": "17e20faf",
-  "auteur": 2296,
+  "hash": "da8a5aaa",
+  "auteur": 2261,
   "medailles": [
-   2296,
-   2538,
-   2893,
-   3424
+   2261,
+   2622,
+   3102,
+   3881
   ],
-  "preuve": "9b219d4b",
-  "fantomes": "c4b0bfa5"
+  "preuve": "1b50e022",
+  "fantomes": "3d20c7d9"
  },
  "2-3": {
-  "hash": "0a860b33",
-  "auteur": 2632,
+  "hash": "419985d5",
+  "auteur": 2613,
   "medailles": [
-   2632,
-   3001,
-   3517,
-   4353
+   2613,
+   2917,
+   3379,
+   4053
   ],
-  "preuve": "59c45d99",
-  "fantomes": "e63f4eae"
+  "preuve": "c24c826d",
+  "fantomes": "c01af43b"
  },
  "2-4": {
-  "hash": "f98ef070",
-  "auteur": 2848,
+  "hash": "d02511ef",
+  "auteur": 2962,
   "medailles": [
-   2848,
-   3157,
-   3897,
-   5005
+   2962,
+   3315,
+   3842,
+   4642
   ],
-  "preuve": "c2f2a2c8",
-  "fantomes": "fb140e88"
+  "preuve": "f6ca887d",
+  "fantomes": "6cb9c668"
  },
  "2-5": {
-  "hash": "13402f47",
-  "auteur": 3453,
+  "hash": "57d85cd0",
+  "auteur": 3494,
   "medailles": [
-   3453,
-   3986,
-   4587,
-   5613
+   3494,
+   3786,
+   4302,
+   4862
   ],
-  "preuve": "9c3af9e8",
-  "fantomes": "e4ca2cab"
+  "preuve": "bb2ce53b",
+  "fantomes": "25212e15"
  },
  "2-6": {
-  "hash": "c087a69f",
-  "auteur": 3449,
+  "hash": "47c474a6",
+  "auteur": 3803,
   "medailles": [
-   3449,
-   3775,
-   4281,
-   4977
+   3803,
+   4344,
+   5489,
+   6466
   ],
-  "preuve": "65ab1742",
-  "fantomes": "688b1f72"
+  "preuve": "ad071ad1",
+  "fantomes": "412c1fc8"
  },
  "2-7": {
-  "hash": "3164615b",
-  "auteur": 3897,
+  "hash": "2daa694c",
+  "auteur": 4043,
   "medailles": [
-   3897,
-   4384,
-   5155,
-   6415
+   4043,
+   4583,
+   5306,
+   6566
   ],
-  "preuve": "a7923743",
-  "fantomes": "f1da636b"
+  "preuve": "cb43cfe6",
+  "fantomes": "95472be8"
  },
  "2-8": {
-  "hash": "8bafb624",
-  "auteur": 4170,
+  "hash": "06ff1c84",
+  "auteur": 4234,
   "medailles": [
-   4170,
-   4909,
-   5715,
-   6919
+   4234,
+   4799,
+   5902,
+   7249
   ],
-  "preuve": "57346fc1",
-  "fantomes": "8dadcfb6"
+  "preuve": "e1ed246f",
+  "fantomes": "f33897d5"
  },
  "3-1": {
-  "hash": "d28a4774",
-  "auteur": 2126,
+  "hash": "8a953596",
+  "auteur": 2141,
   "medailles": [
-   2126,
-   2445,
+   2141,
+   2497,
    2913,
-   3596
+   3629
   ],
-  "preuve": "74d6c9b0",
-  "fantomes": "798b568c"
+  "preuve": "09f7f8cf",
+  "fantomes": "6663c47f"
  },
  "3-2": {
   "hash": "d6cc298c",
@@ -216,28 +216,28 @@
   "fantomes": "9a6d0e9b"
  },
  "3-3": {
-  "hash": "76fdc7f1",
-  "auteur": 2800,
+  "hash": "59870137",
+  "auteur": 2887,
   "medailles": [
-   2800,
-   3179,
-   3789,
-   4600
+   2887,
+   3313,
+   3895,
+   4909
   ],
-  "preuve": "76082347",
-  "fantomes": "a86cdc20"
+  "preuve": "e0b0e13d",
+  "fantomes": "f0700110"
  },
  "3-4": {
-  "hash": "69430237",
-  "auteur": 3512,
+  "hash": "dfd99c27",
+  "auteur": 3817,
   "medailles": [
-   3512,
-   4112,
-   4714,
-   5912
+   3817,
+   4306,
+   5253,
+   6464
   ],
-  "preuve": "7e2cd0b3",
-  "fantomes": "391d773c"
+  "preuve": "3ef38443",
+  "fantomes": "2457c039"
  },
  "3-5": {
   "hash": "4e8621eb",
@@ -252,40 +252,40 @@
   "fantomes": "3adab12e"
  },
  "3-6": {
-  "hash": "b6a052b4",
-  "auteur": 4174,
+  "hash": "83f4c31b",
+  "auteur": 4085,
   "medailles": [
-   4174,
-   4954,
-   5734,
-   6904
+   4085,
+   4806,
+   5766,
+   6965
   ],
-  "preuve": "a8de9f9d",
-  "fantomes": "89042855"
+  "preuve": "25db1034",
+  "fantomes": "d7888af4"
  },
  "3-7": {
-  "hash": "46a1e24a",
-  "auteur": 3545,
+  "hash": "ee03981f",
+  "auteur": 3833,
   "medailles": [
-   3545,
-   4061,
-   4956,
-   5984
+   3833,
+   4404,
+   5272,
+   6766
   ],
-  "preuve": "881f4834",
-  "fantomes": "50c74c26"
+  "preuve": "8bac4705",
+  "fantomes": "34884b3e"
  },
  "3-8": {
-  "hash": "ba68ab52",
-  "auteur": 4642,
+  "hash": "e2c35acc",
+  "auteur": 4437,
   "medailles": [
-   4642,
-   5319,
-   6249,
-   8002
+   4437,
+   5009,
+   6030,
+   7636
   ],
-  "preuve": "f4cb1b4e",
-  "fantomes": "6c46b078"
+  "preuve": "142602c9",
+  "fantomes": "34bf7697"
  },
  "4-1": {
   "hash": "d4de5041",
@@ -312,40 +312,40 @@
   "fantomes": "027c0a59"
  },
  "4-3": {
-  "hash": "22d5d41e",
-  "auteur": 3117,
+  "hash": "bf6198a6",
+  "auteur": 3101,
   "medailles": [
-   3117,
-   3626,
-   4232,
-   5340
+   3101,
+   3562,
+   4263,
+   5254
   ],
-  "preuve": "2e78575c",
-  "fantomes": "f8e100f4"
+  "preuve": "a2f54da5",
+  "fantomes": "9e43454e"
  },
  "4-4": {
-  "hash": "e5c79b84",
-  "auteur": 3360,
+  "hash": "51e4deda",
+  "auteur": 3444,
   "medailles": [
-   3360,
-   3864,
-   4603,
-   5744
+   3444,
+   3835,
+   4880,
+   5960
   ],
-  "preuve": "c5a7471c",
-  "fantomes": "2991e1f9"
+  "preuve": "e6d1ed53",
+  "fantomes": "728bb3ef"
  },
  "4-5": {
-  "hash": "62c8c54b",
-  "auteur": 3519,
+  "hash": "f94f6c79",
+  "auteur": 3472,
   "medailles": [
-   3519,
-   3999,
-   4914,
-   5996
+   3472,
+   3918,
+   4521,
+   5571
   ],
-  "preuve": "462c6e4e",
-  "fantomes": "b0dd2e68"
+  "preuve": "68e3220b",
+  "fantomes": "ac417b7e"
  },
  "4-6": {
   "hash": "dd1bd6a1",
@@ -360,28 +360,28 @@
   "fantomes": "8b75df5c"
  },
  "4-7": {
-  "hash": "e5d90de5",
-  "auteur": 4131,
+  "hash": "4c8c4782",
+  "auteur": 4566,
   "medailles": [
-   4131,
-   4539,
-   5086,
-   6032
+   4566,
+   5136,
+   6013,
+   7986
   ],
-  "preuve": "20065c5c",
-  "fantomes": "b4c99cdd"
+  "preuve": "9fb173fc",
+  "fantomes": "903fee33"
  },
  "4-8": {
-  "hash": "9e38dcf6",
-  "auteur": 4787,
+  "hash": "a5f706e8",
+  "auteur": 5046,
   "medailles": [
-   4787,
-   5508,
-   6587,
-   8028
+   5046,
+   5713,
+   6686,
+   8145
   ],
-  "preuve": "e8d086aa",
-  "fantomes": "62162c1f"
+  "preuve": "0b39518a",
+  "fantomes": "d86b55f5"
  },
  "5-1": {
   "hash": "86de7b1e",
@@ -408,76 +408,76 @@
   "fantomes": "95e1d298"
  },
  "5-3": {
-  "hash": "bc4a9bd0",
-  "auteur": 3159,
+  "hash": "926e4767",
+  "auteur": 3385,
   "medailles": [
-   3159,
-   3636,
-   4479,
-   5143
+   3385,
+   3746,
+   4525,
+   5950
   ],
-  "preuve": "38bf3108",
-  "fantomes": "00177921"
+  "preuve": "1db03daf",
+  "fantomes": "c2002677"
  },
  "5-4": {
-  "hash": "3b322d11",
-  "auteur": 3228,
+  "hash": "170bdec9",
+  "auteur": 3066,
   "medailles": [
-   3228,
-   3713,
-   4243,
-   5628
+   3066,
+   3666,
+   4266,
+   4866
   ],
-  "preuve": "4b2dc10f",
-  "fantomes": "808c617b"
+  "preuve": "464411e0",
+  "fantomes": "30b63dfc"
  },
  "5-5": {
-  "hash": "fe2fec86",
-  "auteur": 3835,
+  "hash": "d71142a2",
+  "auteur": 4193,
   "medailles": [
-   3835,
-   4435,
-   5275,
-   6520
+   4193,
+   4911,
+   5634,
+   7073
   ],
-  "preuve": "85d318d9",
-  "fantomes": "047e9043"
+  "preuve": "3efdd32e",
+  "fantomes": "d5748d7c"
  },
  "5-6": {
-  "hash": "730f3ffa",
-  "auteur": 4535,
+  "hash": "63f0d2e4",
+  "auteur": 4764,
   "medailles": [
-   4535,
-   5394,
-   6234,
-   7895
+   4764,
+   5250,
+   5962,
+   7029
   ],
-  "preuve": "f89fc741",
-  "fantomes": "c08135d4"
+  "preuve": "6198c6c9",
+  "fantomes": "42b47cbd"
  },
  "5-7": {
-  "hash": "03b09247",
-  "auteur": 4572,
+  "hash": "1118d6e0",
+  "auteur": 4626,
   "medailles": [
-   4572,
-   5290,
-   6012,
-   7452
+   4626,
+   5187,
+   6351,
+   7986
   ],
-  "preuve": "c9f6083a",
-  "fantomes": "dc11ff4c"
+  "preuve": "9f4c00d9",
+  "fantomes": "4c7d8f28"
  },
  "5-8": {
-  "hash": "43f0d6c7",
-  "auteur": 4262,
+  "hash": "968e6384",
+  "auteur": 4390,
   "medailles": [
-   4262,
-   4982,
-   5702,
-   7142
+   4390,
+   5050,
+   6022,
+   7414
   ],
-  "preuve": "a0c60a78",
-  "fantomes": "63beb875"
+  "preuve": "56cd8206",
+  "fantomes": "bc9f3ee5"
  },
  "6-1": {
   "hash": "657b70af",
@@ -504,75 +504,75 @@
   "fantomes": "285f49c9"
  },
  "6-3": {
-  "hash": "90d1adfc",
-  "auteur": 3343,
+  "hash": "fb300ea6",
+  "auteur": 3362,
   "medailles": [
-   3343,
-   3898,
-   4454,
-   5844
+   3362,
+   4022,
+   4682,
+   5587
   ],
-  "preuve": "01c9295a",
-  "fantomes": "f7382af6"
+  "preuve": "a5cac844",
+  "fantomes": "ebe39fe4"
  },
  "6-4": {
-  "hash": "0db5ad0b",
-  "auteur": 4144,
+  "hash": "45ac9d56",
+  "auteur": 3996,
   "medailles": [
-   4144,
-   4744,
-   5606,
-   6944
+   3996,
+   4536,
+   5107,
+   5944
   ],
-  "preuve": "1486defa",
-  "fantomes": "43878242"
+  "preuve": "a54ad4c2",
+  "fantomes": "3a5223c4"
  },
  "6-5": {
-  "hash": "9d6ae110",
-  "auteur": 5178,
+  "hash": "3a26d3e1",
+  "auteur": 4862,
   "medailles": [
-   5178,
-   5860,
-   6983,
-   8538
+   4862,
+   5522,
+   6842,
+   8162
   ],
-  "preuve": "2313caa1",
-  "fantomes": "b1e820be"
+  "preuve": "6befe9d4",
+  "fantomes": "810c7322"
  },
  "6-6": {
-  "hash": "ae65d23e",
-  "auteur": 4939,
+  "hash": "b0c426f2",
+  "auteur": 5233,
   "medailles": [
-   4939,
-   5576,
-   6767,
-   8256
+   5233,
+   6135,
+   7154,
+   9071
   ],
-  "preuve": "c09492c8",
-  "fantomes": "df548a39"
+  "preuve": "2a779cd2",
+  "fantomes": "66454909"
  },
  "6-7": {
-  "hash": "4be90ffe",
-  "auteur": 5089,
+  "hash": "0b78638f",
+  "auteur": 5283,
   "medailles": [
-   5089,
-   5676,
-   6876,
-   8676
+   5283,
+   6124,
+   7441,
+   8885
   ],
-  "preuve": "76e77921",
-  "fantomes": "ec0c1893"
+  "preuve": "69987545",
+  "fantomes": "4f8e4b65"
  },
  "6-8": {
-  "hash": "673cb539",
-  "auteur": 5700,
+  "hash": "9fc2bc16",
+  "auteur": 5481,
   "medailles": [
-   5700,
-   6690,
-   7680,
-   9660
+   5481,
+   6336,
+   7290,
+   9471
   ],
-  "preuve": "c7802af7",
-  "fantomes": "8c624b4a"
+  "preuve": "6f8babf7",
+  "fantomes": "1ac6e14c"
  }
 }
