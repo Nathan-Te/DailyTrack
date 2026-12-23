@@ -29,7 +29,7 @@ Images, à part : cartes du jour 13 Ko (400) ou 26 Ko (784) ; arcade (3) 4,5 ou 
 - Ni vrai téléphone ni Safari : Chromium seulement.
 - `vitrine /ui/ › Plateformes` (`portail.spec.ts`, famille Régression, la nuit) attend cinq thèmes de Jump ; il y en a six (`desert`). Hors de ce lot, non corrigé : il rougira au prochain run de nuit.
 - La relecture du portail garde des constats de taille de cible sur Amis et Profil et un débordement de 21 px sur « Classements — Groupes » à 390 px : la mise en page de ces pages ne change pas dans ce lot.
-- `cdj:ambiance` ajoute quelques octets aux jeux (liste des clés gardées) ; leur apparence ne change pas.
+- **« Jeux et zips CrazyGames inchangés » : à un détail près.** `cdj:ambiance` entre dans la liste des clés gardées (`CLES_GARDEES`, demandé par la décision 2), que les jeux embarquent : leurs fichiers, et donc le zip de Jump, changent de quelques octets. Ni leur code ni leur apparence ne changent ; le zip n'a pas été reconstruit ni comparé.
 
 ## Captures
 Accueil clair : ![](img/lot-U7-accueil-clair-ordinateur.jpg) ![](img/lot-U7-accueil-clair-telephone.jpg)
