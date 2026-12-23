@@ -2319,7 +2319,7 @@ function followDepart(s: PlayerState, flip = false): Follow {
 
 /** Lot JCG11 : la caméra qui anticipe d'après la grille (partout, lot JCG12). */
 const vueGeo = new VueGeometrie();
-let geometrieOn = true;
+let geometrieOn = false; // Lot JCG12 : anticipation coupée (sursauts) ; `__jump.geometrie(true)` la rend pour comparer
 let camera: CameraView = { x: 0, y: 0, ahead: 0, zoom: 1 };
 /** Lot JCG3 : le champ affiché (caméra et demi-tailles, en tuiles, y vers le haut), un objet réutilisé à chaque image (rien n'est créé en jeu). */
 const champ = { x: 0, y: 0, halfW: 1, halfH: 1 };

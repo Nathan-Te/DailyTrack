@@ -34,7 +34,7 @@ import { CAMERA, followCamera, snapCamera, type CameraView, type Frame } from ".
 // **rien n'écrit dans la simulation**. La caméra est celle du jeu (`camera.ts`) sur **l'écran le plus serré qu'on joue** : un téléphone en paysage 16:9 (13 tuiles de haut, 23,1 de large).
 
 const T = UNITS_PER_TILE;
-/** La caméra mesurée : « geometrie » (celle du jeu, jour et campagne) ou « ancienne » (suivi seul, sans anticipation). */
+/** La caméra mesurée : « ancienne » (celle du jeu, jour et campagne : suivi seul, lot JCG12) ou « geometrie » (l'anticipation d'après la grille, coupée). */
 export type ModeCamera = "ancienne" | "geometrie";
 /** L'écran de référence : téléphone en paysage 16:9 (13 tuiles de haut). */
 export const ECRAN = { halfH: 6.5, halfW: (6.5 * 16) / 9 } as const;
@@ -62,7 +62,7 @@ export interface Course {
   frame: Frame;
 }
 
-export function parcourir(level: Level, replay: JumpReplay, mode: ModeCamera = "geometrie"): Course {
+export function parcourir(level: Level, replay: JumpReplay, mode: ModeCamera = "ancienne"): Course {
   const frame: Frame = { width: level.width, height: level.height, halfW: ECRAN.halfW, halfH: ECRAN.halfH };
   const runner = new ReplayRunner(level, replay);
   const geo = new VueGeometrie();

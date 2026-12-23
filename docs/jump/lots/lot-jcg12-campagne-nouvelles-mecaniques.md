@@ -15,9 +15,9 @@
 Écarts avec la proposition, justifiés dans la fiche : les canons passent de la Forêt à l'Usine (la Forêt garde le patrouilleur) ; l'Usine reçoit le boulet, la Nuit l'épineux ; au Désert, scorpion et tourbillon se découvrent avec des mécaniques déjà connues (aucun morceau ne les porte seuls).
 
 ## Les 48 niveaux (difficulté composite, temps de l'auteur)
-**1 Forêt** — 1 Marches de Mousse (21, 15.6 s) · 2 Trou des Fougères (24, 17.8 s) · 3 Ronde des Souches (26, 21.7 s) · 4 Saut-Champignon (27, 22.6 s) · 5 Sentier du Guet (29, 25.8 s) · 6 Voie des Racines (28, 26.8 s) · 7 Crête des Rafales (33, 29.7 s) · 8 Vieux Chêne (37, 34.6 s)
+**1 Forêt** — 1 Marches de Mousse (21, 15.6 s) · 2 Trou des Fougères (24, 17.7 s) · 3 Ronde des Souches (26, 21.7 s) · 4 Saut-Champignon (27, 22.6 s) · 5 Sentier du Guet (29, 25.8 s) · 6 Voie des Racines (28, 26.8 s) · 7 Crête des Rafales (33, 29.0 s) · 8 Vieux Chêne (37, 33.2 s)
 
-**2 Glace** — 1 Premier Givre (24, 17.4 s) · 2 Murs de Givre (28, 18.8 s) · 3 Salle des Stalactites (31, 21.8 s) · 4 Ruban de Glace (34, 24.7 s) · 5 Glissade (32, 29.1 s) · 6 Bonnet de Neige (37, 31.7 s) · 7 Grotte de Cristal (39, 33.7 s) · 8 Pic Polaire (43, 35.3 s)
+**2 Glace** — 1 Premier Givre (24, 17.4 s) · 2 Murs de Givre (28, 18.8 s) · 3 Salle des Stalactites (31, 21.8 s) · 4 Ruban de Glace (34, 24.7 s) · 5 Glissade (32, 29.1 s) · 6 Bonnet de Neige (37, 31.7 s) · 7 Grotte de Cristal (39, 33.7 s) · 8 Pic Polaire (37, 35.7 s)
 
 **3 Usine** — 1 Tapis Un (33, 17.8 s) · 2 Salle des Canons (37, 20.6 s) · 3 Rangée des Presses (36, 24.1 s) · 4 Plancher Fragile (38, 31.8 s) · 5 Ruée des Tapis (39, 25.3 s) · 6 Bille en Tête (41, 34.0 s) · 7 Chaîne de Montage (46, 31.9 s) · 8 Fonderie (46, 37.0 s)
 
@@ -29,17 +29,17 @@
 
 Noms changés (FR ; EN dans le catalogue) : 1-3, 1-5, 2-2, 2-4, 3-2, 3-4, 3-6, 4-2, 4-4, 4-6, 5-2. Les autres sont gardés.
 
-## La caméra : celle du niveau du jour
-Décision de Nathan après le premier essai (« la même que pour le niveau du jour ») : la caméra JCG10, qui suivait la preuve de l'auteur et zoomait jusqu'à ×2,5, est retirée (`vueAnticipee.ts` **et son test supprimés** ; `vueGeometrie.ts` et `vueCadre.ts` gardent leurs tests). Les 48 niveaux d'avant auraient alors eu 98 sauts à l'aveugle sur 36 niveaux : **ils ont été recomposés**, la composition tient seule « zéro saut à l'aveugle ». Des cibles du programme ont bougé pour que la courbe reste juste (surtout au Désert, plus long : 6-7 et 6-8 à 44 et 46 s).
+## La caméra : elle suit, sans anticiper (jour et campagne)
+Retours de Nathan après essai : d'abord les zooms de la caméra JCG10 (guidée par la preuve, ×2,5 : retirée, `vueAnticipee.ts` et son test supprimés), puis des **sursauts au-dessus des ressorts** (1-1). Cause : l'anticipation JCG11, qui partait de la hauteur du personnage et non de celle de l'image. Elle est **coupée** (code gardé, `__jump.geometrie(true)` en `?debug`). **Cela change aussi la caméra du niveau du jour.** Mesure sur les 48 niveaux : changements brusques de sens 293 → 59, vitesse verticale maximale 46 → 20 tuiles/s (test : 20 au plus). Zéro saut à l'aveugle vient de la composition : les niveaux ont été recomposés.
 
 ## Relecture mesurée
 - Zéro saut à l'aveugle sur les 48 niveaux (test, inchangé). Courbe des mondes et médailles sans problème, aucun ✘.
-- Restent des ⚠ (15 niveaux) : courbe 1-6, 2-5, 3-3, 4-3, 4-7, 4-8, 5-2, 5-4, 5-5, 5-8, 6-2, 6-6, 6-7 ; lisibilité 2-5, 6-1, 6-6, 6-7, 6-8 (danger surgi ou reprise tendue).
-- Anti-copie des fantômes remesurée : le seuil reste 0,9 (retouche à 2 % : 0,902 au plus bas, juste au-dessus).
+- Restent des ⚠ (17 niveaux) : courbe 1-6, 2-5, 2-8, 3-3, 4-3, 4-7, 4-8, 5-2, 5-4, 5-5, 5-8, 6-2, 6-6, 6-7 ; lisibilité 1-2, 2-5, 6-1, 6-6, 6-7, 6-8 (danger surgi ou reprise tendue).
+- Anti-copie des fantômes remesurée : le seuil reste 0,9. Copies exactes, retardées ou à pause ≥ 0,996 ; une retouche à 2 % des pas peut descendre à 0,775, mais aucune de ces copies retouchées ne finit le niveau (le serveur la refuse alors comme partie non finie).
 - Budgets : voir `npm run budgets` ; aucun plafond touché.
 
 ## La preuve des étoiles
-144 étoiles, 3 par niveau (les paliers du look restent justes). Pour chaque niveau, `packages/jump-sim/test/fixtures/campagne-etoiles-preuves.json` contient une partie qui prend les trois sans mourir et une partie finie par étoile ; `campagnePretAFiger.test.ts` les rejoue toutes. Quatre étoiles seulement n'ont pas de partie « seule » (1-8 n°1 et n°2, 6-5 n°1, 6-8 n°2 ; liste fermée du test ; sept avant).
+144 étoiles, 3 par niveau (les paliers du look restent justes). Pour chaque niveau, `packages/jump-sim/test/fixtures/campagne-etoiles-preuves.json` contient une partie qui prend les trois sans mourir et une partie finie par étoile ; `campagnePretAFiger.test.ts` les rejoue toutes. Deux étoiles seulement n'ont pas de partie « seule » (6-5 n°1, 6-8 n°2 ; liste fermée du test ; sept avant).
 
 ## Test « prêt à figer »
 Courbe, médailles, étoiles prouvées, zéro saut à l'aveugle, chaque mécanique présentée avant d'être combinée, une montée et un choix par monde. L'ancien test « canons et patrouilleurs dès la Forêt » est **remplacé** : la décision de Nathan place les canons à l'Usine ; la partie sur le Désert est gardée.
@@ -59,7 +59,7 @@ Programme avec `interdits` et `forme` ; `campagne:choisir` écrit après chaque 
 - Non vérifié : jeu sur téléphone, difficulté ressentie, lisibilité des formes montée et choix.
 
 ## Scénario de test (aperçu de la PR)
-`/jump/?menu&debug&ouverte` puis Campagne : 1-1, 2-2 (saut mural), 5-2 (gravité), 3-7 (choix de chemin), 6-8. **La caméra ne doit plus zoomer par portions.**
+`/jump/?menu&debug&ouverte` puis Campagne : 1-1, 2-2 (saut mural), 5-2 (gravité), 3-7 (choix de chemin), 6-8. **La caméra ne doit ni zoomer ni sursauter** (le 1-1 sur les ressorts, puis le niveau du jour).
 
 ## Pour les joueurs
 rien

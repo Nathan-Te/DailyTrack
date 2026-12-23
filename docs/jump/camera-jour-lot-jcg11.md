@@ -1,5 +1,7 @@
 # Caméra du niveau du jour (lot JCG11)
 
+> **Lot JCG12 : l'anticipation est coupée** (`geometrieOn = false`, jour et campagne). Retour de Nathan : sursauts de la caméra au-dessus des ressorts. Mesure sur les 48 niveaux de la campagne : 293 changements brusques de sens et 46 tuiles/s avec elle, 59 et 20 sans. La suite décrit le code, gardé mais inactif.
+
 Règle : `apps/jump/CLAUDE.md`, « Caméra du niveau du jour (lot JCG11) ». Chiffres du lot : `docs/jump/lots/lot-jcg11-camera-du-jour.md`.
 
 ## Ce que fait la caméra

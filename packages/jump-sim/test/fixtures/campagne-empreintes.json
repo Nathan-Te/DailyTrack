@@ -12,16 +12,16 @@
   "fantomes": "9737c252"
  },
  "1-2": {
-  "hash": "dff00219",
-  "auteur": 2131,
+  "hash": "82d21027",
+  "auteur": 2124,
   "medailles": [
-   2131,
-   2529,
-   2949,
-   3796
+   2124,
+   2433,
+   2871,
+   3592
   ],
-  "preuve": "608dcdfb",
-  "fantomes": "aca5c102"
+  "preuve": "4d1152cb",
+  "fantomes": "037911eb"
  },
  "1-3": {
   "hash": "5f46d5a0",
@@ -72,28 +72,28 @@
   "fantomes": "2dd06ab6"
  },
  "1-7": {
-  "hash": "cc1ed679",
-  "auteur": 3559,
+  "hash": "aed52807",
+  "auteur": 3481,
   "medailles": [
-   3559,
-   3930,
-   4526,
-   5378
+   3481,
+   4200,
+   4625,
+   6000
   ],
-  "preuve": "df56fc9a",
-  "fantomes": "4e6231f7"
+  "preuve": "ba56b108",
+  "fantomes": "1e1135d4"
  },
  "1-8": {
-  "hash": "9c64948e",
-  "auteur": 4158,
+  "hash": "1aef0a6c",
+  "auteur": 3989,
   "medailles": [
-   4158,
-   4703,
-   5607,
-   7038
+   3989,
+   4589,
+   5433,
+   6758
   ],
-  "preuve": "ec0d82a7",
-  "fantomes": "9f2506da"
+  "preuve": "b064d402",
+  "fantomes": "323162ed"
  },
  "2-1": {
   "hash": "a383a9be",
@@ -180,16 +180,16 @@
   "fantomes": "95472be8"
  },
  "2-8": {
-  "hash": "06ff1c84",
-  "auteur": 4234,
+  "hash": "e7ff47fa",
+  "auteur": 4282,
   "medailles": [
-   4234,
-   4799,
-   5902,
-   7249
+   4282,
+   5122,
+   5841,
+   6986
   ],
-  "preuve": "e1ed246f",
-  "fantomes": "f33897d5"
+  "preuve": "0b403637",
+  "fantomes": "0743d09e"
  },
  "3-1": {
   "hash": "8a953596",
