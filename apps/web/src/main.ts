@@ -179,8 +179,10 @@ const params = new URLSearchParams(location.search);
 // la page : le jeu ne démarre pas (aucune course, rien d'enregistré).
 // Lot V2 : la galerie des circuits à venir (`?debug&galerie=30`) prend la page de la même façon (recette et aperçus seulement).
 // Lot TM3 : la page d'essai des loopings et des murs (`?scenario=looping`), recette et aperçus seulement ; elle prend la page de la même façon (rien de la course du jour ne démarre).
+/** La voiture des pages d'essai (looping, banc) : la civile, au palier 1. */
+const voitureCivile = () => new VoitureEnJeu({ choix: () => ({ ...CHOIX_DEFAUT }), numero: () => "50", palier: () => 1, nuit: () => false, peutChanger: () => false, adopter: () => undefined, materiaux2: chargerMateriaux2 }).voiture.group;
 if (params.get("scenario") === "looping" && !isRestricted(location.search)) {
-  await import("./looping/page").then((m) => m.lancerLooping(document.body, params, { voiture: () => new VoitureEnJeu({ choix: () => ({ ...CHOIX_DEFAUT }), numero: () => "50", palier: () => 1, nuit: () => false, peutChanger: () => false, adopter: () => undefined, materiaux2: chargerMateriaux2 }).voiture.group }));
+  await import("./looping/page").then((m) => m.lancerLooping(document.body, params, { voiture: voitureCivile }));
   await new Promise(() => undefined);
 }
 if ((params.has("banc") || params.has("galerie")) && !isRestricted(location.search)) {
@@ -195,7 +197,7 @@ if ((params.has("banc") || params.has("galerie")) && !isRestricted(location.sear
       qualite: { lireMemoire, palierAuChargement, passesPermises },
       socle: { PAS_DU_JEU, chargerPas, composer, pasVoulus },
       decor: { chargerDecor, decorPret },
-      voiture: () => new VoitureEnJeu({ choix: () => ({ ...CHOIX_DEFAUT }), numero: () => "50", palier: () => 1, nuit: () => false, peutChanger: () => false, adopter: () => undefined, materiaux2: chargerMateriaux2 }).voiture.group,
+      voiture: voitureCivile,
     }),
   );
   await new Promise(() => undefined); // le reste de la page (le jeu) ne s'exécute pas
@@ -386,6 +388,9 @@ PAS_DU_JEU.vie = () => import("./scene/vieJeu");
 PAS_DU_JEU.ciel = () => import("./scene/cielJeu");
 PAS_DU_JEU.ombres = () => import("./scene/ombres3");
 PAS_DU_JEU.bord = () => import("./scene/bordJeu"); // lot TCG2 : le bord de route vivant (paliers 2 et 3)
+// Lot TR1 : l'essai « rendu doux » du Canyon (`?rendu=doux`, jamais en production : `VITE_PRODUCTION` écrit en clair, l'empaqueteur supprime l'import).
+const rendu = (import.meta.env.VITE_PRODUCTION as string | undefined) !== "1" && !restricted && params.get("rendu") === "doux" ? await import("./scene/doux") : null;
+rendu?.avant(params);
 // Lot 47 : le post-traitement du palier 3 (halo, étalonnage, FXAA ; ordinateur seulement, jamais sans demi-flottants) : un module à la demande, demandé avec le palier 3
 // là où les passes plein écran sont permises (`passesPermises`) et nulle part ailleurs ; `?reglages=3-post` (recette et aperçus) le coupe.
 let moduleCible: typeof import("./scene/postJeu") | null = null;
@@ -3051,11 +3056,15 @@ if (demo && track) {
 // podium du Salon : `peutReconstruire`) ; la voiture, les fantômes et les effets passent dans la nouvelle (`adopterScene`), l'ancienne est libérée.
 let scenePalette = paletteDepart ?? salon?.circuit.palette ?? daily?.palette ?? paletteEssai;
 
+/** La scène du circuit affiché, refaite telle qu'elle est (autre langue ; lot TR1 : « Avant / Après »). */
+const recomposer = () => track && adopterScene(composerOuDefaut(track, scenePalette, reconstructeur.palier(), reconstructeur.plus()));
+rendu?.apres(carShadow, recomposer);
+
 /** Lot TCG9 : avec le menu de CrazyGames, la scène suit l'écran — le décor fixe du menu à l'accueil, celui du circuit en course (refaite à l'arrêt, comme celle du Salon). */
 function sceneDe(palette: PaletteName | undefined) {
   if (!menuMod || !daily || track !== daily.track || !palette || palette === scenePalette) return;
   scenePalette = palette;
-  adopterScene(composerOuDefaut(daily.track, palette, reconstructeur.palier(), reconstructeur.plus()));
+  recomposer();
   suivreDecor(palette);
 }
 
@@ -3274,7 +3283,7 @@ function suivreQualite(frameMs: number) {
 }
 // Lot 43 : les bandeaux des portiques sont peints dans la langue du joueur ; une autre langue choisie (Réglages : le jeu est à l'arrêt) repeint la scène.
 onLangue(() => {
-  if (track && (isFrozen() || phase === "finished")) adopterScene(composerOuDefaut(track, scenePalette, reconstructeur.palier(), reconstructeur.plus()));
+  if (isFrozen() || phase === "finished") recomposer();
 });
 
 // --- Le Salon : changement de circuit sans recharger la page (lot 26) ---------------------------------------------------------
