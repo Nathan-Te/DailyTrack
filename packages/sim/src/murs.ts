@@ -20,6 +20,8 @@ const REPRISE_HAUTEUR = 1;
 const VOL_MAX = 240;
 /** Décalage de hauteur (m) toléré entre la voiture et la route à l'entrée d'un mur. */
 const ENTREE_HAUTEUR = 0.6;
+/** La même, pour une voiture en l'air (m) : plus haut, elle survole vraiment la section. */
+const ENTREE_VOL = 2.5;
 
 const surface = createSurface();
 
@@ -149,7 +151,6 @@ function creer(track: Track): MursCourse {
     },
     entree(race: RaceState, px: number, pz: number): void {
       const car = race.car;
-      if (car.grounded === 0) return;
       for (let k = 0; k < sections.length; k++) {
         const m = sections[k]!;
         const fx = dirX(m.dir);
@@ -161,7 +162,9 @@ function creer(track: Track): MursCourse {
         if (s0 >= 0 || s1 < 0) continue;
         const w = (car.x - m.x) * lx + (car.z - m.z) * lz;
         if (w > m.largeur / 2 || w < -m.largeur / 2) continue;
-        if (Math.abs(car.y - m.y) > ENTREE_HAUTEUR) continue;
+        // Lot TCG11 : une voiture encore en l'air après une bosse est prise aussi (sinon elle traverse la section, sans route sous elle).
+        const hauteur = car.y - m.y;
+        if (hauteur < -ENTREE_HAUTEUR || hauteur > (car.grounded === 0 ? ENTREE_VOL : ENTREE_HAUTEUR)) continue;
         const vt = car.vx * fx + car.vz * fz;
         if (vt <= 0) continue;
         // La voiture garde son nez et sa glisse : vitesse le long du nez `u` et vers sa gauche `vl`, cap contre l'axe de la section, lacet et dérapage.

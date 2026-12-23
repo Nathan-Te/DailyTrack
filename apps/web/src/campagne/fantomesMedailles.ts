@@ -66,7 +66,7 @@ interface Fantome {
   roue: WheelPose;
   etiquette: NameLabel;
   couleur: number;
-  /** Le fantôme roule (médaille pas encore gagnée, fantômes voulus). */
+  /** Le fantôme roule (médaille pas encore gagnée, fantômes montrés). */
   actif: boolean;
 }
 
@@ -116,10 +116,14 @@ export class FantomesMedailles {
     return this.fantomes.filter((f) => f.actif).map((f) => f.medaille);
   }
 
-  /** La voiture d'un fantôme (position interpolée) au dernier `place`, ou `null`. */
+  /** Le fantôme de cette médaille existe (sa course est lisible). */
+  a(m: Medal): boolean {
+    return !!this.courses.course(m);
+  }
+
+  /** La voiture de la course d'un fantôme (au dernier `place`), visible ou non. */
   position(m: Medal): { x: number; y: number; z: number } | null {
-    const f = this.fantomes.find((x) => x.medaille === m);
-    return f ? f.modele.group.position : null;
+    return this.courses.course(m)?.race.car ?? null;
   }
 
   /**

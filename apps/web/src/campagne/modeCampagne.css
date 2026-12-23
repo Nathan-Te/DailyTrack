@@ -270,3 +270,8 @@
   text-transform: uppercase;
   color: var(--track-texte);
 }
+
+/* Lot TCG11 — le bouton fantôme quand les fantômes sont masqués. */
+#btn-ghost[aria-pressed="false"] {
+  opacity: 0.5;
+}

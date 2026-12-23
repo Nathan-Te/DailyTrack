@@ -41,6 +41,13 @@ Six loopings sur cinq circuits, posés à la main sur un circuit du générateur
 ## Versions anciennes du générateur
 Sur un jour que le registre ne nomme pas, les versions 21 à 27 donnaient d'autres circuits que sur `main` (les numéros d'apparition des thèmes passaient par le sac à dix). Corrigé, gardé par `anciennesVersions.test.ts`. Les tests de ces versions cherchent leurs jours parmi les huit thèmes d'alors (avec dix, la recherche ne finissait pas). `campagnePose` rejoint les fichiers lourds de `legerete.test.ts`.
 
+## Retour de Nathan : parapets solides et fantômes à la demande
+
+- **On passait au travers des loopings et de certains murs** : le bord bas (et, en vol, tout bord) laissait sortir la voiture. Mesuré avant : 130 sorties sur 600 essais de mur droit, 54 sur 360 de looping ; après : 0.
+- Sur un mur, le parapet du bas sert de sol : une voiture lente descend au pied du mur et le traverse en roulant, au lieu de tomber (règle : `docs/regles/web/murs-lot-tm4.md`).
+- Trois tests qui attendaient la chute attendent maintenant le parapet (`ruban.test.ts`, `murs.test.ts`) : changement de règle voulu, pas un test affaibli.
+- **Fantômes de campagne masqués par défaut** (médailles et record) ; le bouton fantôme les montre ou les masque. Montrés, seules roulent les médailles meilleures que celle déjà gagnée.
+
 ## À trancher par Nathan
 - **Budgets, proposés** : `track.js` 306 → 308 Ko, `track.horsThree` 171 → 173, `track.menu` 9 → 11 (`main` n'avait que 0,1 Ko de marge sur les deux premiers). Refusés : ne pas fusionner. `track.miniatures` 54 et `track.salon` 56 sont notés acceptés.
 - **Garage** : les déblocages n'ont pas changé (pièces de coupe sur les coupes 1 à 8, seuils pensés pour 40 circuits). Les coupes 9 et 10 ne débloquent aucune pièce propre.

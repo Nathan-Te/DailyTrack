@@ -7,7 +7,7 @@ import { CIRCUITS_PAR_COUPE, COUPES, REGISTRE_CAMPAGNE, THEME_NAMES, empreinteTe
 // **La règle** (`docs/track/campagne-lot-tcg4.md`) : une fois la campagne publiée, aucun circuit ne change plus. `EMPREINTE_FIGEE` en est le verrou : ne la changer que dans un lot
 // qui le décide **avant** la publication.
 
-const EMPREINTE_FIGEE = "eff7ddca";
+const EMPREINTE_FIGEE = "17e9a847"; // lot TCG11, avant publication : parapets solides, fantômes du 7-5 refaits
 
 const coupes = REGISTRE_CAMPAGNE.coupes;
 const tous = coupes.flatMap((c) => c.circuits);

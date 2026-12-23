@@ -860,9 +860,13 @@ const ghostBtn = boutonFantome({ id: "btn-ghost", classe: ["plaque", "plaque--bo
 $("hud-droite").prepend(ghostBtn);
 let ghostShown = "";
 function syncGhostButton() {
-  const key = `${salon ? salon.ghostMode : `${ghostTag.mode}|${ghostTag.name ?? ""}|${ghostTag.custom ?? ""}`}|${langueCourante()}`;
+  const key = `${salon ? salon.ghostMode : `${ghostTag.mode}|${ghostTag.name ?? ""}|${ghostTag.custom ?? ""}`}|${langueCourante()}|${campagneCtl ? settings.fantomesCampagne : ""}`;
   if (key === ghostShown) return;
   ghostShown = key;
+  if (campagneCtl) {
+    ghostBtn.setAttribute("aria-label", t(settings.fantomesCampagne ? "campagne.fantomes.oui" : "campagne.fantomes.non"));
+    return ghostBtn.setAttribute("aria-pressed", String(settings.fantomesCampagne));
+  }
   ghostBtn.setAttribute("aria-label", t("fantome.bouton", { nom: salon ? t(`salon.fantomes.${salon.ghostMode}`) : ghostText(ghostTag) }));
   fantomes?.bouton(ghostBtn, ghostTag); // lot 55 : le mode en badge sur le bouton (le dessin et le code sont à la demande)
 }
@@ -1024,7 +1028,7 @@ function renderPause() {
   info.replaceChildren(makeEl("span", "", circuit), ...(record ? [record] : []));
   const ghostBtn = $("pause-ghost");
   ghostBtn.textContent = t("pause.fantome", { nom: ghostText(ghostTag) });
-  ghostBtn.hidden = !track;
+  ghostBtn.hidden = !track || !!campagneCtl; // la campagne a son propre bouton dans la pause
   syncSoundButton();
 }
 let best: BestRun | null = track && !salon && !tutorielMod ? loadBest(track.id) : null; // le tutoriel n'a jamais de record
@@ -1178,8 +1182,8 @@ if (campagne && campagneMod) {
       toutOuvert: campagneOuverte,
       aller: (place, carte) => location.assign(campagneHref(location.search, place, carte)),
       son: () => gameAudio.play("depasse"),
-      fantomesVoulus: () => settings.fantomesMedailles,
-      basculerFantomes: () => applySettings({ fantomesMedailles: !settings.fantomesMedailles }),
+      fantomesVoulus: () => settings.fantomesCampagne,
+      basculerFantomes: () => applySettings({ fantomesCampagne: !settings.fantomesCampagne }),
       pieces: hotePieces,
       cibles: $("medals"),
       actionsPause: $("pause-sound").parentElement,
@@ -1656,7 +1660,7 @@ function showBanner(text: string, seconds: number, small = false) {
 function updateGhostInfo() {
   const el = $("ghostinfo");
   if (watch) return el.replaceChildren(watchTitle(watch.entry.name, watch.entry.ms));
-  if (!activeGhost && !pendingGhost) return el.replaceChildren();
+  if ((!activeGhost && !pendingGhost) || (campagneCtl && !settings.fantomesCampagne)) return el.replaceChildren();
   const now = activeGhost ? `${ghostText(activeGhost.tag)}${activeGhost.ms !== null ? ` · ${fTemps(activeGhost.ms)}` : ""}` : t("course.fantome.aucun");
   const text = pendingGhost ? t("course.fantome.vsPuis", { nom: now, suivant: ghostText(pendingGhost.tag) }) : t("course.fantome.vs", { nom: now });
   if (el.textContent !== text) el.textContent = text;
@@ -1770,6 +1774,12 @@ function autoShowBoard() {
 
 /** `G` / bouton Fantôme : dans le Salon, les fantômes de la session ; sinon, le fantôme suivant du circuit du jour. */
 function ghostAction() {
+  if (campagneCtl) {
+    // Lot TCG11 : en campagne, le bouton montre ou masque les fantômes (médailles et record).
+    campagneCtl.basculerFantomes();
+    updateGhostInfo();
+    return void showBanner(t(settings.fantomesCampagne ? "campagne.fantomes.oui" : "campagne.fantomes.non"), 1.6, true);
+  }
   if (salon && ghostField) ghostField.setMode(salon.cycleGhostMode());
   else void cycleGhost();
 }
@@ -2804,7 +2814,7 @@ function frame(now: number) {
 
   // Fantôme : la rediffusion du meilleur temps, interpolée comme la voiture.
   const ghost = session?.ghost;
-  ghostMesh.visible = !!ghost;
+  ghostMesh.visible = !!ghost && (!campagneCtl || settings.fantomesCampagne);
   if (ghost) {
     const gc = ghost.race.car;
     const gp = ghost.previous;

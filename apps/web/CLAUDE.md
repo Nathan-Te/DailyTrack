@@ -162,6 +162,8 @@ Rapport : `docs/plateforme/audit-securite-2026-10.md`. **`?api=` sur la producti
 ## Bouton fantôme (lot G1 de la plateforme)
 **Cycle (refait au lot 55)** : Rien → Le mien → Le premier → **Ma sélection** → Rien, en sautant ce qui n'existe pas (`modeSuivant`, `fantomesChoix.ts` ; « le joueur devant » n'a plus de […] **→ Détail : [docs/regles/web/bouton-fantome-lot-g1-de-la-plateforme.md](../../docs/regles/web/bouton-fantome-lot-g1-de-la-plateforme.md)**
 
+**En campagne (lot TCG11)** le bouton ne fait pas ce cycle : il montre ou masque les fantômes, masqués par défaut (`docs/track/campagne-lot-tcg4.md`).
+
 ## Les menus à la manette (lot M1)
 moteur : `packages/ui/CLAUDE.md`, « La manette dans les menus ». **Tout écran de Track se pilote à la manette ; il déclare son action principale ; un appui ne sert jamais deux fois.** `src/manette.ts` (chargé à la première manette par `main.ts`) : `ECRANS_MANETTE`, **une ligne par écran** (`#home` → `#home-daily`, `#pause` → `#pause-resume`, `#finish` → le bouton principal, B → `#finish-home`…) ; un nouvel écran s'y ajoute (`test/manette.test.ts`). En partie la manette est celle du jeu (`Controls.poll` lit `padPourLeJeu(pad)`) : un menu ouvert la lui cache, sauf Start (la pause, comme avant le lot). Test navigateur : `e2e/manette.spec.ts` (Régression, ports 4199 et 8819 réservés).
 
