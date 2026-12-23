@@ -1,6 +1,6 @@
 # Essai « rendu doux » du Canyon (lot TR1)
 
-> Fiche d'essai, renvoyée par [`apps/web/CLAUDE.md`](../../../apps/web/CLAUDE.md). **Aucune règle nouvelle tant que Nathan n'a pas tranché** ; rapport : [`docs/lots/lot-TR1-rendu-doux.md`](../../lots/lot-TR1-rendu-doux.md).
+> Fiche d'essai, renvoyée par [`apps/web/CLAUDE.md`](../../../apps/web/CLAUDE.md). **Décision de Nathan (23/12) : on garde tout** ; les règles en vigueur viendront avec les lots de généralisation, d'ici là l'essai reste derrière son adresse ; rapport : [`docs/lots/lot-TR1-rendu-doux.md`](../../lots/lot-TR1-rendu-doux.md).
 
 - **Adresse** : `?theme=canyon&rendu=doux` (recette et aperçus ; jamais la production : l'import est sous `VITE_PRODUCTION`, et `?prod` le coupe). `&debug` : bouton « Avant / Après ». `&etape=1…4` : lumière, matières, formes, voiture.
 - **Code** : tout est dans `apps/web/src/scene/doux.ts`, chargé à la demande. Il n'écrit dans aucun module de la scène : il enveloppe le compositeur du palier 1 (`brancherComposeur`), remplace le temps de la construction `THEMES_C.canyon`, `PALETTE_DEFS.canyon` et la route de `ROUTE_SOUS_LUMIERE_CHAUDE`, puis les remet ; ajoute un pas (`DOUX`) et adapte le module de décor (dégradés, sol sans grain).

@@ -53,7 +53,7 @@ L'étiquette de `#home` **garde toute sa hauteur** (`flex-shrink: 0`, `overflow:
 **Lot 45 : chaque joueur a la scène que son appareil tient** — le palier vient de **la règle de qualité automatique** (`src/qualite.ts`, premier chargement : le palier au chargement ; […] **→ Détail : [docs/regles/web/scene-lots-39-43-44-45-46-et-47.md](../../docs/regles/web/scene-lots-39-43-44-45-46-et-47.md)**
 
 ## Essai « rendu doux » (lot TR1)
-`?theme=canyon&rendu=doux` (essai, jamais en production) ; pas de règle tant que Nathan n'a pas tranché. **→ Détail : [docs/regles/web/essai-rendu-doux-lot-tr1.md](../../docs/regles/web/essai-rendu-doux-lot-tr1.md)**
+`?theme=canyon&rendu=doux` (essai, jamais en production) ; Nathan garde tout (23/12), la généralisation reste à faire. **→ Détail : [docs/regles/web/essai-rendu-doux-lot-tr1.md](../../docs/regles/web/essai-rendu-doux-lot-tr1.md)**
 
 ## Herbe de course (lot 48)
 La surface (`turf`, `S/z`) est décrite dans `packages/sim/CLAUDE.md`, « Herbe de course (lot 48) ». **→ Détail : [docs/regles/web/herbe-de-course-lot-48.md](../../docs/regles/web/herbe-de-course-lot-48.md)**

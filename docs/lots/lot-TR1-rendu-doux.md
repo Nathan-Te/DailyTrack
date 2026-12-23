@@ -34,6 +34,8 @@ Lisibilité : bords de piste, marquage, portiques et panneaux ressortent au moin
 **À vérifier sur un vrai téléphone** (même adresse) : fluidité aux niveaux 1 à 3, lecture en plein soleil, dureté du ciel bleu, pâleur des mesas lointaines, position du bouton.
 
 ## Verdict
+**Décision de Nathan (23/12) : on garde tout** (lumière, matières, formes, reflets). La généralisation est l'affaire de lots à venir ; rien n'est activé pour les joueurs par ce lot.
+
 **Recommandation : la lumière et les couleurs (étapes 1 et 2), pas les formes, les reflets en option.** C'est là qu'est l'écart avec aujourd'hui, pour un coût de rendu nul.
 
 Généraliser (estimation, non mesurée) : 1 lot pour passer les réglages dans les tables de la scène (l'enveloppe disparaît, le premier chargement retrouve ses octets), 2 à 3 lots pour les 9 autres thèmes réglés à l'œil (la nuit, le néon et le Volcan à part), 1 lot pour les 10 voitures, 1 lot pour les images : **5 à 6 lots**.
