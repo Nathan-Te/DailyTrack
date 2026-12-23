@@ -31,6 +31,9 @@ Images, à part : cartes du jour 13 Ko (400) ou 26 Ko (784) ; arcade (3) 4,5 ou 
 - La relecture du portail garde des constats de taille de cible sur Amis et Profil et un débordement de 21 px sur « Classements — Groupes » à 390 px : la mise en page de ces pages ne change pas dans ce lot.
 - **« Jeux et zips CrazyGames inchangés » : à un détail près.** `cdj:ambiance` entre dans la liste des clés gardées (`CLES_GARDEES`, demandé par la décision 2), que les jeux embarquent : leurs fichiers, et donc le zip de Jump, changent de quelques octets. Ni leur code ni leur apparence ne changent ; le zip n'a pas été reconstruit ni comparé.
 
+## CI
+Un échec hors de la zone du lot, une fois (run du 23/12, `e2e-pr (2/4)`) : `tactile.spec.ts` « Android (Pixel 7) › pause, reprise au point de contrôle… » (attendu > 145, reçu 125). Il passe en local (3 répétitions). Non corrigé ; relancé par ce commit.
+
 ## Captures
 Accueil clair : ![](img/lot-U7-accueil-clair-ordinateur.jpg) ![](img/lot-U7-accueil-clair-telephone.jpg)
 Accueil de nuit : ![](img/lot-U7-accueil-nuit-ordinateur.jpg) ![](img/lot-U7-accueil-nuit-telephone.jpg)
