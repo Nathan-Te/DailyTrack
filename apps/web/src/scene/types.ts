@@ -217,6 +217,8 @@ export interface DecorTheme {
   /** Lot TT2b : la forme du sol relevé (le Lagon : une plage étroite qui plonge dans la mer) et la teinte de ses triangles (sable, roche, sable mouillé). */
   terrain?: FormeTerrain;
   teinte?: Teinte;
+  /** Lot TR2 : le petit décor près de la piste, à la place des éboulis et des buissons communs (`plein.ts`). */
+  petits?(g: Builder, p: PlaceDecor, rnd: () => number): void;
 }
 
 /** Lot 44 : ce que rend le chargement du décor d'un thème : de quoi le construire dans des calques (le sol relevé est rendu, pour les tests). */
@@ -311,7 +313,7 @@ export interface PasScene {
    * Lot 45 : avant la piste — ce que le pas apporte aux éléments par le contexte (`finition`, `varie`, `varierDecor`) et aux calques (`drapeaux`, `rebords`) ;
    * rend le style de la route s'il le change (rebords complets, virages deux fois plus fins).
    */
-  avant?(c: Calques, x: Contexte, coupes: ReadonlySet<string>): { style: StyleRoute; options: OptionsRoute } | void;
+  avant?(c: Calques, x: Contexte, coupes: ReadonlySet<string>, route?: { style: StyleRoute; options: OptionsRoute }): { style: StyleRoute; options: OptionsRoute } | void;
   /** Lot 45 : après les éléments et les pièces des autres pas (traces, variété par morceau). */
   apres?(c: Calques, x: Contexte, coupes: ReadonlySet<string>): void;
   /** Avant les maillages et les éléments posés : ses pièces dans les calques (drapeaux, écrans, caissons) ; ce qui tient au décor vient par `decor`. */

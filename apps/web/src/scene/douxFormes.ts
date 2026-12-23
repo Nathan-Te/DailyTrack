@@ -1,0 +1,182 @@
+// Lot TR2 — les formes du rendu doux, à la demande : rochers arrondis, rebords de gros galets, boîtes aux arêtes adoucies, mesas d'horizon, nuages, touffes et
+// buissons. De la vraie géométrie, dans des budgets de triangles fixés ici (`docs/regles/web/rendu-doux.md`). Présentation seule.
+import { mix, shade, type Builder, type V3 } from "../meshKit";
+import { pt, repereSol, type Repere } from "./outils";
+import type { TronconRebord } from "./route";
+
+/** Une bande d'une paroi : hauteur (part de la hauteur), largeur (part de la largeur), ton (facteur de la couleur). */
+type Bande = readonly [h: number, l: number, ton: number];
+/** Larges strates douces : un pied évasé, deux ressauts arrondis, un chapeau biseauté. */
+export const STRATES_DOUCES: readonly Bande[] = [
+  [0, 1.07, 0.92], [0.14, 1, 1], [0.44, 0.98, 1], [0.5, 0.9, 1.16], [0.56, 0.95, 1.08], [0.84, 0.9, 1.08], [0.95, 0.82, 1.2], [1, 0.66, 1.2],
+];
+
+/**
+ * Un rocher à section de super-ellipse (un rectangle aux coins ronds) : `cotes` pans, les bandes de `bandes`, un dessus. ≈ `cotes × (2 × bandes - 1)`
+ * triangles (10 pans, 8 bandes : 150 ; 8 pans, 5 bandes : 72). `w` et `d` : largeur et profondeur (m), `ride` : l'irrégularité, tirée de `rnd`.
+ */
+export function rocheRonde(g: Builder, r: Repere, w: number, d: number, h: number, couleur: number, rnd: () => number, cotes = 10, bandes: readonly Bande[] = STRATES_DOUCES, ride = 0.1): void {
+  const phase = rnd() * 6;
+  const bosses = Array.from({ length: cotes }, () => 1 + (rnd() - 0.5) * 2 * ride);
+  const anneaux = bandes.map(([y, l]) =>
+    bosses.map((b, k) => {
+      const a = (k / cotes) * Math.PI * 2 + Math.PI / cotes;
+      const cs = Math.cos(a);
+      const sn = Math.sin(a);
+      // Super-ellipse d'exposant 4 : entre l'ellipse et le rectangle.
+      const m = (cs ** 4 + sn ** 4) ** -0.25;
+      return pt(r, cs * m * (w / 2) * l * b, y * h + Math.sin(a * 2 + phase) * ride * 0.6 * (y > 0 && y < 1 ? 1 : 0), sn * m * (d / 2) * l * b);
+    }),
+  );
+  for (let i = 1; i < bandes.length; i++) {
+    const c = shade(couleur, bandes[i]![2]);
+    for (let k = 0; k < cotes; k++) g.quad(anneaux[i - 1]![k]!, anneaux[i - 1]![(k + 1) % cotes]!, anneaux[i]![(k + 1) % cotes]!, anneaux[i]![k]!, c);
+  }
+  const haut = anneaux[anneaux.length - 1]!;
+  const centre = pt(r, 0, h * 1.03, 0);
+  for (let k = 0; k < cotes; k++) g.tri(centre, haut[k]!, haut[(k + 1) % cotes]!, shade(couleur, bandes[bandes.length - 1]![2]));
+}
+
+/** Un galet des rebords, vu en coupe : [au-delà du bord (m), hauteur (part), ton]. Le premier point est le pied côté piste. */
+const COUPE_FINE: readonly (readonly [number, number, number])[] = [[0.08, -0.5, 0.94], [0.05, 0.5, 1], [0.2, 0.86, 1.14], [0.55, 1, 1.14], [1.0, 0.92, 1.05], [1.35, 0.4, 0.9]];
+const COUPE_SIMPLE: readonly (readonly [number, number, number])[] = [[0.08, -0.5, 0.94], [0.06, 0.66, 1], [0.45, 1, 1.14], [1.3, 0.6, 0.95]];
+/** Longueur d'un galet (m) : plus long que les blocs d'avant (4,4 m), donc moins d'éléments. */
+export const GALET = 6;
+
+/**
+ * Le rebord « roche » adouci : des galets de 6 m aux bouts arrondis. Fin (palier 2 et plus) : 38 triangles par galet (6,3 par mètre de rebord) ; simple
+ * (palier 1) : 22 (3,7 par mètre). La face tournée vers la piste reste au bord, comme les blocs d'avant : rien n'avance sur la route.
+ */
+export function rebordDoux(g: Builder, t: TronconRebord, couleurs: readonly [number, number], fin: boolean): void {
+  const coupe = fin ? COUPE_FINE : COUPE_SIMPLE;
+  const [ox, oz] = t.dehors;
+  let u = 0;
+  while (u < 1 - 1e-6) {
+    const n = Math.floor((t.s + u * t.longueur) / GALET + 1e-6);
+    const u1 = Math.min(1, ((n + 1) * GALET - t.s) / t.longueur);
+    const k = ((n * 2654435761) >>> 0) / 4294967296;
+    const hh = t.hauteur * (0.95 + k * 0.4);
+    const base = couleurs[k < 0.55 ? 0 : 1];
+    const L = u1 - u;
+    const bout = Math.min(L / 3, 0.9 / t.longueur);
+    const anneaux = ([[u, 0.72], [u + bout, 1], [u1 - bout, 1], [u1, 0.72]] as const).map(([v, e]) =>
+      coupe.map(([out, up]): V3 => {
+        const o = 0.05 + k * 0.15 + 0.6 + (out - 0.6) * e; // les bouts rentrent vers le cœur du galet
+        const y = up < 0 ? up : up * hh * e;
+        return [t.a[0] + (t.b[0] - t.a[0]) * v + ox * o, t.a[1] + (t.b[1] - t.a[1]) * v + y, t.a[2] + (t.b[2] - t.a[2]) * v + oz * o];
+      }),
+    );
+    for (let i = 1; i < anneaux.length; i++) for (let j = 1; j < coupe.length; j++) g.quad(anneaux[i - 1]![j - 1]!, anneaux[i]![j - 1]!, anneaux[i]![j]!, anneaux[i - 1]![j]!, shade(base, coupe[j]![2]));
+    for (const a of [anneaux[0]!, anneaux[3]!]) for (let j = 2; j < coupe.length; j++) g.tri(a[0]!, a[j - 1]!, a[j]!, base);
+    u = u1;
+  }
+}
+
+/**
+ * La boîte aux arêtes biseautées, à la place de `boite` pour les portiques, panneaux, tribunes et barrières d'un thème doux : 6 faces, 12 biseaux, 8 coins
+ * (44 triangles au lieu de 12), entièrement dans la boîte d'origine. Une pièce mince (moins de 25 cm) garde ses arêtes.
+ */
+export function boiteDouce(this: Builder, r: Repere, g0: number, g1: number, h0: number, h1: number, a0: number, a1: number, couleur: number, cotes = couleur, dessous = false): void {
+  const lim = [[Math.min(g0, g1), Math.max(g0, g1)], [Math.min(h0, h1), Math.max(h0, h1)], [Math.min(a0, a1), Math.max(a0, a1)]] as const;
+  const mince = Math.min(...lim.map(([x, y]) => y - x));
+  if (mince < 0.25) {
+    const P = (i: number, j: number, k: number) => pt(r, lim[0][i]!, lim[1][j]!, lim[2][k]!);
+    this.quad(P(0, 1, 0), P(1, 1, 0), P(1, 1, 1), P(0, 1, 1), couleur);
+    this.quad(P(0, 0, 0), P(1, 0, 0), P(1, 1, 0), P(0, 1, 0), cotes);
+    this.quad(P(1, 0, 1), P(0, 0, 1), P(0, 1, 1), P(1, 1, 1), cotes);
+    this.quad(P(0, 0, 1), P(0, 0, 0), P(0, 1, 0), P(0, 1, 1), cotes);
+    this.quad(P(1, 0, 0), P(1, 0, 1), P(1, 1, 1), P(1, 1, 0), cotes);
+    if (dessous) this.quad(P(0, 0, 1), P(1, 0, 1), P(1, 0, 0), P(0, 0, 0), cotes);
+    return;
+  }
+  const c = Math.min(0.18, mince * 0.28);
+  // Un point d'un coin : sur la face `axe`, les deux autres coordonnées rentrées de `c`. `s` : 0 ou 1 par axe.
+  const P = (axe: number, s: readonly number[]) => {
+    const v = [0, 1, 2].map((i) => lim[i]![s[i]!]! + (i === axe ? 0 : s[i] ? -c : c));
+    return pt(r, v[0]!, v[1]!, v[2]!);
+  };
+  const s3 = (axe: number, val: number, i: number, a: number, j: number, b: number) => {
+    const s = [0, 0, 0];
+    s[axe] = val;
+    s[i] = a;
+    s[j] = b;
+    return s;
+  };
+  for (let axe = 0; axe < 3; axe++) {
+    const [i, j] = [(axe + 1) % 3, (axe + 2) % 3];
+    for (const val of [0, 1]) {
+      if (axe === 1 && val === 0 && !dessous) continue;
+      this.quad(P(axe, s3(axe, val, i, 0, j, 0)), P(axe, s3(axe, val, i, 1, j, 0)), P(axe, s3(axe, val, i, 1, j, 1)), P(axe, s3(axe, val, i, 0, j, 1)), axe === 1 && val === 1 ? couleur : cotes);
+    }
+    // Les biseaux le long de l'axe : entre la face `i` et la face `j`.
+    for (const a of [0, 1]) {
+      for (const b of [0, 1]) {
+        if (!dessous && ((i === 1 && a === 0) || (j === 1 && b === 0))) continue;
+        const bas = s3(axe, 0, i, a, j, b);
+        const haut = s3(axe, 1, i, a, j, b);
+        this.quad(P(i, bas), P(i, haut), P(j, haut), P(j, bas), (i === 1 && a === 1) || (j === 1 && b === 1) ? mix(couleur, cotes, 0.5) : cotes);
+      }
+    }
+  }
+  for (const a of [0, 1]) for (const b of dessous ? [0, 1] : [1]) for (const d of [0, 1]) this.tri(P(0, [a, b, d]), P(1, [a, b, d]), P(2, [a, b, d]), b ? mix(couleur, cotes, 0.5) : cotes);
+}
+
+/** Une boule à facettes aplatie (`n` pans, trois anneaux) : buisson (6 pans : 24 triangles) ou bouffée de nuage (8 pans : 32 triangles). */
+export function boule(g: Builder, x: number, y: number, z: number, rx: number, ry: number, n: number, bas: number, haut: number): void {
+  const anneau = (h: number, l: number): V3[] => Array.from({ length: n }, (_, k) => [x + Math.cos((k / n) * Math.PI * 2 + h) * rx * l, y + h * ry, z + Math.sin((k / n) * Math.PI * 2 + h) * rx * l]);
+  const a = anneau(-0.55, 0.82);
+  const b = anneau(0.15, 1);
+  const c = anneau(0.75, 0.62);
+  const sommet: V3 = [x, y + ry, z];
+  for (let k = 0; k < n; k++) {
+    const k1 = (k + 1) % n;
+    g.quad(a[k]!, a[k1]!, b[k1]!, b[k]!, bas);
+    g.quad(b[k]!, b[k1]!, c[k1]!, c[k]!, mix(bas, haut, 0.6));
+    g.tri(sommet, c[k]!, c[k1]!, haut);
+  }
+}
+
+/** Une touffe d'herbe sèche : sept brins (7 triangles). */
+export function touffe(g: Builder, x: number, y: number, z: number, h: number, couleur: number, rnd: () => number): void {
+  for (let i = 0; i < 7; i++) {
+    const a = (i / 7) * Math.PI * 2 + rnd();
+    const [cs, sn] = [Math.cos(a), Math.sin(a)];
+    const l = h * (0.7 + rnd() * 0.5);
+    g.tri([x - sn * 0.09, y, z + cs * 0.09], [x + sn * 0.09, y, z - cs * 0.09], [x + cs * l * 0.55, y + l, z + sn * l * 0.55], i % 2 ? couleur : shade(couleur, 1.12));
+  }
+}
+
+/** Trois plans de mesas rondes à l'horizon, à la place des prismes (autour de l'origine : le groupe suit la caméra). ≈ 6 800 triangles. */
+export function mesasHorizon(g: Builder, teintes: readonly [proche: number, moyen: number, loin: number], rnd: () => number): void {
+  const plans = [
+    { n: 22, r: 230, h: 14, sh: 16, w: 40, sw: 34, c: teintes[0] },
+    { n: 26, r: 320, h: 34, sh: 46, w: 52, sw: 50, c: teintes[1] },
+    { n: 20, r: 430, h: 60, sh: 70, w: 90, sw: 70, c: teintes[2] },
+  ];
+  const bandes: readonly Bande[] = [[0, 1.12, 0.95], [0.45, 1, 1], [0.55, 0.9, 1.1], [0.9, 0.86, 1.06], [1, 0.7, 1.12]];
+  for (const p of plans) {
+    for (let i = 0; i < p.n; i++) {
+      const t = ((i + rnd() * 0.7) / p.n) * Math.PI * 2;
+      const r = p.r + rnd() * 35;
+      const w = p.w + rnd() * p.sw;
+      const rep = repereSol(Math.cos(t) * r, -12, Math.sin(t) * r, -t); // large le long de l'horizon
+      rocheRonde(g, rep, w * 0.55, w, p.h + rnd() * p.sh, shade(p.c, 0.94 + rnd() * 0.12), rnd, 9, bandes, 0.14);
+    }
+  }
+}
+
+/** De gros nuages doux : sept amas de cinq bouffées (≈ 1 100 triangles), peints à plat (blanc dessus, lavande dessous). */
+export function nuagesDoux(g: Builder, clair: number, sombre: number, rnd: () => number): void {
+  for (let i = 0; i < 7; i++) {
+    const t = ((i + rnd() * 0.8) / 7) * Math.PI * 2;
+    const r = 300 + rnd() * 80;
+    const [x, z] = [Math.cos(t) * r, Math.sin(t) * r];
+    const y = 95 + rnd() * 70;
+    const s = 13 + rnd() * 10;
+    for (let k = 0; k < 5; k++) {
+      const d = (k - 2) * s * 0.95;
+      const gros = 1 - Math.abs(k - 2) * 0.22 + rnd() * 0.15;
+      boule(g, x - Math.sin(t) * d, y + (k === 2 ? s * 0.25 : 0), z + Math.cos(t) * d, s * 1.25 * gros, s * 0.75 * gros, 8, sombre, clair);
+    }
+  }
+}

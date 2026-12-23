@@ -33,6 +33,8 @@ export interface BuilderMark {
 }
 
 export class Builder {
+  /** Lot TR2 : la boîte d'un thème doux, à la place de `boite` (`scene/outils.ts`) ; posée par le pas `doux`. */
+  declare adouci?: (r: { o: V3; f: V3; l: V3 }, g0: number, g1: number, h0: number, h1: number, a0: number, a1: number, couleur: number, cotes?: number, dessous?: boolean) => void;
   /** Halos à dessiner (lot 23) : lampadaires, néons, turbos, portes. */
   readonly halos: HaloSpec[] = [];
   halo(x: number, y: number, z: number, color: number, size: number) {

@@ -41,6 +41,7 @@ export function pt(r: Repere, g: number, h: number, a: number): V3 {
 /** Boîte du repère : de `g0` à `g1` (gauche), `h0` à `h1` (haut), `a0` à `a1` (avant). `dessous` : la face du dessous (souvent invisible : omise). */
 export function boite(b: Builder, r: Repere, g0: number, g1: number, h0: number, h1: number, a0: number, a1: number, couleur: number, cotes = couleur, dessous = false) {
   if (b.mute) return;
+  if (b.adouci) return b.adouci(r, g0, g1, h0, h1, a0, a1, couleur, cotes, dessous); // lot TR2 : arêtes biseautées d'un thème doux
   // Les huit coins, calculés une fois (lot 44 : la construction du décor en pose des milliers) ; mêmes points, même ordre qu'avant.
   const P = (g: number, h: number, a: number) => pt(r, g, h, a);
   const b00 = P(g0, h0, a0), b10 = P(g1, h0, a0), b01 = P(g0, h0, a1), b11 = P(g1, h0, a1);
