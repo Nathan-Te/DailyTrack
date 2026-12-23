@@ -8,7 +8,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" /><!-- i18n-ok -->
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" /><!-- i18n-ok -->
     <meta name="apple-mobile-web-app-title" data-t-content="marque.nom" />
-    <meta name="theme-color" data-jeton-content="dj-creme" />
+    <meta name="theme-color" data-ambiance-content />
     <meta name="description" data-t-content="portail.description" />
     <!-- Lot I6 : aperçu de partage (scripts/site.mjs pose l'origine, scripts/images-partage.mjs l'image) ; icônes et manifeste. -->
     <meta property="og:type" content="website" /><!-- i18n-ok -->
@@ -32,7 +32,7 @@
   <body>
     <!-- Lot I1 : le portail est construit par src/portail.ts avec les composants de @cdj/ui ; les textes viennent des catalogues (pré-remplis
          en français à la construction : packages/ui/outils/vite.ts). Sans JavaScript, les liens restent là. -->
-    <main id="portail" class="portail salle"></main>
+    <main id="portail" class="portail salle accueil"></main>
     <noscript>
       <nav class="portail-sans-script">
         <a href="track/" data-t="jeu.track.nom"></a>

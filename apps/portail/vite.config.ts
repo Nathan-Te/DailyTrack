@@ -1,7 +1,9 @@
+import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { defineConfig, type Plugin } from "vite";
 import { CATALOGUE_COMMUN } from "../../packages/ui/src/catalogue";
+import { AMBIANCES } from "../../packages/ui/src/ambiances";
 import { pagesDuSocle } from "../../packages/ui/outils/vite";
 import { CATALOGUE_PORTAIL } from "./src/catalogue";
 import { CATALOGUE_PAGES } from "./src/cataloguePages";
@@ -58,6 +60,36 @@ function introuvableAbsolue(): Plugin {
   };
 }
 
+/**
+ * Lot U7 : les deux ambiances. Chaque page des joueurs (`<meta name="theme-color" data-ambiance-content>`) reçoit la couleur claire et, juste après, le script de `src/ambiance.js` émis comme fichier du site
+ * (classique, dans <head>, bloquant : aucun éclair de la mauvaise ambiance ; ni script ni style en ligne). La page d'administration n'a pas la marque : elle reste claire.
+ */
+function ambiances(): Plugin {
+  const source = resolve(import.meta.dirname, "src/ambiance.js");
+  // Servi sans ses commentaires ni son retrait (le fichier n'a aucune chaîne qui les imite) : il compte dans `portail.premier`.
+  const code = () => readFileSync(source, "utf8").replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*\n/gm, "").replace(/^\s+/gm, "");
+  const nom = () => `assets/ambiance-${createHash("sha256").update(code()).digest("base64url").slice(0, 8)}.js`;
+  let construction = true;
+  return {
+    name: "cdj-ambiances",
+    configResolved: (c) => void (construction = c.command === "build"),
+    buildStart() {
+      if (construction) this.emitFile({ type: "asset", fileName: nom(), source: code() });
+    },
+    transformIndexHtml: {
+      order: "post",
+      handler: (html, ctx) => {
+        if (!html.includes("data-ambiance-content")) return html;
+        // La page 404 et celle d'un groupe sont servies à toute profondeur : chemin absolu (comme leurs autres ressources).
+        const profondeur = ctx.path.split("/").length - 2;
+        const racine = ctx.path === "/404.html" || ctx.path === "/groupe/index.html" ? "/" : profondeur > 0 ? "../".repeat(profondeur) : "./";
+        const adresse = construction ? `${racine}${nom()}` : "/src/ambiance.js";
+        return html.replace(/<meta name="theme-color" data-ambiance-content\s*\/>/, `<meta name="theme-color" content="${AMBIANCES.claire["dj-fond"]}" />\n    <script src="${adresse}"></script>`);
+      },
+    },
+  };
+}
+
 export default defineConfig({
   root: import.meta.dirname,
   base: "./",
@@ -72,6 +104,7 @@ export default defineConfig({
       prechargees: ["archivo-black-latin-400-normal", "archivo-latin-400-normal"],
     }),
     introuvableAbsolue(),
+    ambiances(),
   ],
   build: {
     target: "es2022",

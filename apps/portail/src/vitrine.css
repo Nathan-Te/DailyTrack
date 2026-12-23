@@ -1,3 +1,4 @@
+@import "../../../packages/ui/src/ambiances.css";
 /* Mise en page de la vitrine des composants (`/ui/`, lot I1). Valeurs : jetons de @cdj/ui seulement. */
 .vitrine {
   display: flex;
