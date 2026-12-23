@@ -30,6 +30,9 @@ Les pages de la salle prennent environ 0,5 Ko (la variante des composants), plus
 - `npm run relecture -- --seulement portail`, fr et en, claire et nuit : aucun débordement, aucune cible trop petite, aucun contraste en défaut, sur le portail. Les constats de `/admin/` (hors périmètre) restent.
 - `npm run verifier -- --sans-e2e` vert ; specs e2e du portail, des amis, des groupes, du profil et de la diffusion verts.
 
+## Rouge déjà présent sur `main`
+« Kit de bout en bout » : `track.horsThree` à 171,03 Ko pour 171 (30 o de trop, dans la copie à deux jeux générés), même message sur le run CI de `main` 51281557064. Le lot ne touche pas Track : non corrigé, à trancher.
+
 ## Non vérifié
 - Un vrai iPhone ; la manette ; les e2e des jeux (laissés à la CI).
 - Les fenêtres (feuille d'un joueur, « Un bug ? Une idée ? ») et le bandeau ne sont pas photographiés par la relecture : à regarder sur l'aperçu.
