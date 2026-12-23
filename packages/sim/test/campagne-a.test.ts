@@ -3,7 +3,7 @@ import { ReplayPlayer, campagneCircuit, medalsFor } from "../src/index";
 import { cheminAuDepart, pleinGaz, premierExces, verifierCoupes } from "./helpers/campagne";
 
 // Lot TCG4 : le registre figé de la campagne, coupe 0 (comptée depuis 0) — voir `helpers/campagne.ts`.
-verifierCoupes([0]);
+verifierCoupes([0, 1]);
 
 describe("le bug des fantômes du lot TCG4 (témoin du test « plein gaz »)", () => {
   it("l'ancien fantôme Diamant du 1-1 (la course du pilote accélérée au temps de la formule du jour) va plus loin que la voiture plein gaz : le test le voit", () => {

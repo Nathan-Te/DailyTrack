@@ -1,5 +1,5 @@
 /* Lot TCG10 — le panneau de la campagne dans le menu (variante B de la maquette `docs/track/maquettes/campagne-dans-le-menu.html`) : en haut la barre (retour, prochaine voiture, ton compte),
-   les huit coupes en bandeau ; en bas les cinq circuits de la coupe choisie en cartes et le panneau du circuit (quatre temps, record, place, « Jouer »). Le décor est la vignette du circuit
+   les dix coupes en bandeau ; en bas les cinq circuits de la coupe choisie en cartes et le panneau du circuit (quatre temps, record, place, « Jouer »). Le décor est la vignette du circuit
    choisi (deux images en fondu). Plaques opaques comme le menu ; jetons seulement ; marges de l'iPhone (`env(safe-area-inset-*)`) ; chargée avec le panneau (à la demande). */
 
 .cp[hidden] {
@@ -216,10 +216,10 @@
   gap: 5px;
 }
 
-/* --- Les huit coupes ----------------------------------------------------------------------------------------------------------------------------------- */
+/* --- Les dix coupes ----------------------------------------------------------------------------------------------------------------------------------- */
 .cp-coupes {
   display: grid;
-  grid-template-columns: repeat(8, minmax(0, 1fr));
+  grid-template-columns: repeat(10, minmax(0, 1fr));
   gap: 10px;
   padding-top: 4px;
 }
@@ -269,9 +269,11 @@
   font-style: italic;
   font-weight: 800;
   line-height: 1.05;
-  text-overflow: ellipsis;
   text-transform: uppercase;
-  white-space: nowrap;
+  /* Lot TCG11 : dix coupes sur une ligne ; le nom tient sur deux lignes au plus. */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 .cp-coupe__meds {
   display: flex;
@@ -635,7 +637,7 @@
     font-size: 9px;
   }
   .cp-coupe__texte b {
-    font-size: 12px;
+    font-size: 11px;
   }
   .cp-coupe__meds {
     display: none;

@@ -17,7 +17,7 @@ import { versionDeReference } from "./helpers/versions";
 // 27/10/2026, v16 : du 28/10 au 03/11) sont les anciennes versions du générateur, gardées bit pour bit (texte, temps de l'auteur, identifiant) : **la régénération refuse de les
 // réécrire**. Les autres suivent la dernière version (v18 : herbe de course du lot 48 et identité des thèmes du lot 49).
 const FILE = join(import.meta.dirname, "fixtures/daily-golden.json");
-const DATES = ["2026-10-06", "2026-10-07", "2026-10-08", "2026-10-21", "2026-10-27", "2026-10-28", "2026-11-03", "2026-11-04", "2026-11-05", "2026-11-08", "2026-11-10", "2026-11-15", "2026-11-16", "2026-12-10", "2026-12-17", "2026-12-25", "2027-02-28", "2028-02-29", "2030-01-01"];
+const DATES = ["2026-10-06", "2026-10-07", "2026-10-08", "2026-10-21", "2026-10-27", "2026-10-28", "2026-11-03", "2026-11-04", "2026-11-05", "2026-11-08", "2026-11-10", "2026-11-15", "2026-11-16", "2026-12-10", "2026-12-17", "2026-12-23", "2026-12-25", "2026-12-26", "2026-12-28", "2027-02-28", "2028-02-29", "2030-01-01"];
 
 interface Entry {
   date: string;
@@ -105,7 +105,7 @@ describe("circuits du jour de référence", () => {
 
   it("lot 49 : au moins un jour de la dernière version par thème", () => {
     const themes = new Set(golden.circuits.filter((c) => !frozen(golden, c.date)).map((c) => c.theme));
-    expect([...themes].sort()).toEqual(["banquise", "campagne", "canyon", "col", "nuit", "rallye", "stade", "ville"]);
+    expect([...themes].sort()).toEqual(["banquise", "campagne", "canyon", "col", "lagon", "nuit", "rallye", "stade", "ville", "volcan"]);
   });
 
   for (const entry of golden.circuits) {

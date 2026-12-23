@@ -1,4 +1,4 @@
-// Lot PDJ1 — **l'option `parcoursDailyTrack`** : le parcours de Daily Track (tutoriel au premier passage, menu à grandes tuiles, campagne de 40 circuits, Garage enrichi) sur Du Jour,
+// Lot PDJ1 — **l'option `parcoursDailyTrack`** : le parcours de Daily Track (tutoriel au premier passage, menu à grandes tuiles, campagne de 50 circuits, Garage enrichi) sur Du Jour,
 // **en recette d'abord**. Une seule option les commande toutes : active quand le site est construit **sans** `VITE_PRODUCTION` (la recette, les aperçus de PR, le serveur de développement,
 // les tests), **coupée en production** (`isRestricted`, `access.ts` : `VITE_PRODUCTION=1`, ou `?prod` aux essais — comme tout ce qui est restreint, l'adresse ne peut que la couper).
 // Le build CrazyGames a ses propres options (`VITE_MENU_PRINCIPAL`…) : il garde son menu, pas celui de Du Jour. Règle écrite dans `docs/track/parcours-du-jour-lot-pdj1.md` ; test : `test/parcours.test.ts`.

@@ -656,7 +656,7 @@ export function createCdj(platform: Platform, options: CdjOptions): CdjInstance 
 
   /**
    * Lot TCG9 — **sur le service CrazyGames** : la GT (et la civile) sont permises d'office, sans lecture ; les autres voitures se gagnent dans la campagne (`DEBLOCAGES_CRAZYGAMES`) : le serveur
-   * lit les meilleurs temps du joueur (`campaign_runs`, index `campaign_by_player`, au plus 40 lignes) et refait le calcul du jeu (`progresCampagneDesTemps`). Sans cela, un fantôme sur une GT
+   * lit les meilleurs temps du joueur (`campaign_runs`, index `campaign_by_player`, au plus 50 lignes) et refait le calcul du jeu (`progresCampagneDesTemps`). Sans cela, un fantôme sur une GT
    * apparaissait aux autres en Sparrow orange (le Garage de Du Jour ne la donne qu'après des jours joués).
    */
   async function voitureCrazyGames(id: string, annoncee: unknown): Promise<VoitureDeCourse> {
@@ -670,7 +670,7 @@ export function createCdj(platform: Platform, options: CdjOptions): CdjInstance 
   /**
    * Lot PDJ1 — **la campagne débloque aussi des voitures sur Du Jour** (`gagneeParLaCampagne`, `packages/sim/src/garageCrazyGames.ts` : une coupe finie, des Diamants ; la GT offerte d'office
    * à CrazyGames n'en est pas une). La voiture est permise si le Garage de Du Jour la donne **ou** si la campagne la donne. **Lecture paresseuse** : les meilleurs temps de la campagne
-   * (`campaign_runs`, index `campaign_by_player`, au plus 40 lignes) ne sont lus que pour une voiture que le Garage de Du Jour ne donne pas : un joueur qui n'utilise pas ce chemin ne coûte rien de plus.
+   * (`campaign_runs`, index `campaign_by_player`, au plus 50 lignes) ne sont lus que pour une voiture que le Garage de Du Jour ne donne pas : un joueur qui n'utilise pas ce chemin ne coûte rien de plus.
    */
   async function campagneDonne(id: string, voiture: VoitureDeCourse["id"]): Promise<boolean> {
     const temps = await db.all<{ circuit: string; ms: number }>("SELECT circuit, ms FROM campaign_runs WHERE player_id = ?", [id]);
@@ -690,14 +690,14 @@ export function createCdj(platform: Platform, options: CdjOptions): CdjInstance 
   /** Toutes les pièces à gagner (la recette : le joueur de démonstration les a toutes). */
   const TOUTES_LES_PIECES: string[] = CATEGORIES_PIECES.flatMap((cat) => PIECES[cat].filter((id) => !estDeDepart(cat, id)).map((id) => clePiece(cat, id)));
 
-  /** Les meilleurs temps de la campagne de ce joueur (`campaign_runs`, index `campaign_by_player`, au plus 40 lignes), refaits en progression comme le jeu (`progresCampagneDesTemps`). */
+  /** Les meilleurs temps de la campagne de ce joueur (`campaign_runs`, index `campaign_by_player`, au plus 50 lignes), refaits en progression comme le jeu (`progresCampagneDesTemps`). */
   async function progresCampagneDe(id: string): Promise<ProgresCampagne> {
     return progresCampagneDesTemps(await db.all<{ circuit: string; ms: number }>("SELECT circuit, ms FROM campaign_runs WHERE player_id = ?", [id]));
   }
 
   /**
    * Les pièces **gagnées** : celles que **le serveur** calcule depuis les parties qu'il a rejouées, jamais ce que le jeu annonce. Du Jour : la règle de Du Jour (`results`) **ou** celle de la campagne
-   * (`campaign_runs`) ; le service CrazyGames : la campagne seule. `ouvert` : la recette, joueur de démonstration. Une requête indexée de plus que le Garage d'avant (la campagne), au plus 40 lignes.
+   * (`campaign_runs`) ; le service CrazyGames : la campagne seule. `ouvert` : la recette, joueur de démonstration. Une requête indexée de plus que le Garage d'avant (la campagne), au plus 50 lignes.
    */
   async function piecesGagnees(id: string, progres: ProgresGarage, ouvert: boolean): Promise<string[]> {
     if (ouvert) return TOUTES_LES_PIECES;

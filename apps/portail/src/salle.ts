@@ -20,7 +20,9 @@ export interface ItemNav {
 }
 
 // Les icônes de la navigation (grille de 24, trait de 2,2 px, extrémités carrées) : à elles seules, un `aria-hidden` ; le mot est écrit à côté.
-const TRACES: Record<PageNav | "cloche" | "fermer", readonly string[]> = {
+const TRACES: Record<PageNav | "cloche" | "fermer" | "lune" | "soleil", readonly string[]> = {
+  lune: ["M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"],
+  soleil: ["M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z", "M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M5 5l1.7 1.7M17.3 17.3 19 19M19 5l-1.7 1.7M6.7 17.3 5 19"],
   fermer: ["M5 5l14 14M19 5L5 19"],
   aujourdhui: ["M3 5h18v16H3z", "M3 10h18M8 3v4M16 3v4"],
   classements: ["M6 21V11M12 21V5M18 21v-7"],
@@ -60,13 +62,31 @@ export interface OptionsBarre {
   logo: HTMLElement;
   navigation: HTMLElement;
   langue: HTMLElement;
+  /** Lot U7 : les libellés du bouton lune / soleil (ce qu'il fait depuis l'ambiance claire, depuis la nuit). */
+  ambiance: LibellesAmbiance;
   cloche: HTMLElement;
   avatar: HTMLElement;
 }
 
+export interface LibellesAmbiance {
+  versNuit: string;
+  versClaire: string;
+}
+
+/** Lot U7 : le bouton lune / soleil. Il ne fait rien lui-même : `ambiance.js` écoute `[data-ambiance-bouton]`, et la feuille montre l'une des deux icônes selon `data-ambiance`. */
+export function boutonAmbiance(l: LibellesAmbiance): HTMLButtonElement {
+  const nuit = document.documentElement.getAttribute("data-ambiance") === "nuit";
+  return el(
+    "button",
+    { classe: "salle-ambiance", attrs: { type: "button", "data-ambiance-bouton": "", "data-cle": "ambiance", "data-label-nuit": l.versNuit, "data-label-claire": l.versClaire, "aria-label": nuit ? l.versClaire : l.versNuit } },
+    pictogramme("lune", 22),
+    pictogramme("soleil", 22),
+  ) as HTMLButtonElement;
+}
+
 /** La barre du portail : logo à gauche, navigation, puis à droite la langue (cachée sur téléphone : elle est dans le profil), la cloche et l'avatar. */
 export function barreSalle(o: OptionsBarre): HTMLElement {
-  return el("header", { classe: "salle-barre" }, o.logo, o.navigation, el("div", { classe: "salle-barre__outils" }, o.langue, o.cloche, o.avatar));
+  return el("header", { classe: "salle-barre" }, o.logo, o.navigation, el("div", { classe: "salle-barre__outils" }, o.langue, boutonAmbiance(o.ambiance), o.cloche, o.avatar));
 }
 
 export interface LigneCloche {

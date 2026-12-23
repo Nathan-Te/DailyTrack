@@ -118,6 +118,16 @@ export const BANK_SLOPE_STEEP = 1;
  * ou ample **relevé en mur du côté extérieur** (rampe sur 30 % de l'arc de chaque côté). **Le marqueur de modèle est le circuit** : la rediffusion ne change pas (voir `docs/regles/web/murs-lot-tm4.md`).
  */
 export const MUR_LETTERS: Record<string, 1 | -1> = { WL: 1, WR: -1 };
+/**
+ * Lot TCG11 — **les loopings posés à la main** (campagne) : `QL` / `QR`, une cellule de section de looping dont la sortie se décale vers la gauche / la droite.
+ * La section fait **exactement `LOOPING_CELLULES` cellules** de large `LOOPING_LARGEUR` m (`/e`), roulées sur le ruban de l'essai TM3 (`murs.ts`) : la voiture entre décalée
+ * d'un côté et ressort sur l'axe. **Une plaque (`P`) est obligatoire** dans les trois blocs d'avant, sans point de passage entre elle et la section.
+ */
+export const LOOPING_LETTERS: Record<string, 1 | -1> = { QL: 1, QR: -1 };
+export const LOOPING_CELLULES = 5;
+export const LOOPING_LARGEUR = 14;
+/** Rayon (m) de la boucle : celui de l'essai TM3 (37,7 m de haut). */
+export const LOOPING_RAYON = 18;
 /** Longueur (m) de chaque rampe d'un mur droit (une cellule) ; la rampe d'un virage est `MUR_RAMPE_ARC` de l'arc. */
 export const MUR_RAMPE = CELL;
 export const MUR_RAMPE_ARC = 0.3;
@@ -209,6 +219,8 @@ export interface Block {
 export interface MurBloc {
   cote: 1 | -1;
   virage: boolean;
+  /** Lot TCG11 : un bloc de looping (`QL`, `QR`). */
+  boucle?: true;
   section: number;
   premier: boolean;
   dernier: boolean;
@@ -234,6 +246,8 @@ export interface SectionMur {
   rayon: number;
   montee: number;
   descente: number;
+  /** Lot TCG11 : un looping ; 1 : la boucle se décale vers la gauche, −1 vers la droite. */
+  boucle?: 1 | -1;
 }
 
 export interface Gate {
@@ -562,7 +576,7 @@ export interface ParsedToken {
   floorless?: true;
   obstacle?: ObstacleSpec;
   /** Lot TM4 : un bloc de mur (`WL`, `WR`) ou un virage relevé en mur (`/w`) ; `cote` : 1 gauche, −1 droite. */
-  mur?: { cote: 1 | -1; virage: boolean };
+  mur?: { cote: 1 | -1; virage: boolean; boucle?: true };
 }
 
 /**
@@ -579,7 +593,8 @@ export function parseToken(token: string, index = 0): ParsedToken {
   const fx = EFFECT_LETTERS[letter];
   const obstacleKind = OBSTACLE_LETTERS[letter];
   const murCote = MUR_LETTERS[letter];
-  const kind: BlockKind | undefined = shaped ? shaped.kind : cuveSides || fx || obstacleKind || murCote ? "straight" : BLOCK_LETTERS[letter];
+  const loopingCote = LOOPING_LETTERS[letter];
+  const kind: BlockKind | undefined = shaped ? shaped.kind : cuveSides || fx || obstacleKind || murCote || loopingCote ? "straight" : BLOCK_LETTERS[letter];
   if (!kind) throw new Error(`Bloc inconnu « ${token} » (position ${index})`);
   let mark: Mark | undefined;
   if (markName !== undefined) {
@@ -652,7 +667,7 @@ export function parseToken(token: string, index = 0): ParsedToken {
   if (obstacleKind && (digits[2] ?? 0) > 1) throw new Error(`Côté libre d'obstacle inconnu (0 gauche, 1 droite) : ${token}`);
   // Lot TM4 : un mur (`WL`, `WR`, ou `/w` sur un virage large ou ample) n'a ni revêtement, ni bord, ni dénivelé, ni effet : seule la largeur se choisit.
   if (virageMur && (!isCurve(kind) || curveSize(kind) < 2)) throw new Error(`« /w » : virage L2 R2 L3 R3 seulement (${token})`);
-  if ((murCote || virageMur) && (surface !== "road" || bumpy || banked || open || mark || tilt || ramp || climb || crown || steep || floorless || outerWall || edge || cuveSides || fx || shaped || (width && width.w0 !== width.w1))) throw new Error(`Bloc impossible : ${token}`);
+  if ((murCote || virageMur || loopingCote) && (surface !== "road" || bumpy || banked || open || mark || tilt || ramp || climb || crown || steep || floorless || outerWall || edge || cuveSides || fx || shaped || (width && width.w0 !== width.w1))) throw new Error(`Bloc impossible : ${token}`);
   let cuve = cuveSides ?? 0;
   if (outerWall) cuve = turnsLeft(kind) ? CUVE_RIGHT : CUVE_LEFT; // le mur est du côté opposé au centre du virage
   if (cuve) {
@@ -668,7 +683,7 @@ export function parseToken(token: string, index = 0): ParsedToken {
     ...(fx ? { fx } : {}), ...(crown ? { crown: true as const, open: true as const } : {}), ...(steep ? { steep: true as const } : {}), ...(floorless ? { floorless: true as const } : {}),
     ...(obstacleKind ? { obstacle: { kind: obstacleKind, rythme: (digits[0] ?? 2) as 1 | 2 | 3, phase: digits[1] ?? 0, libre: (digits[2] ?? 0) === 1 ? 1 : 0 } } : {}),
     // Lot TM4 : le mur d'un virage est du côté extérieur (comme `/c`) : à droite d'un virage à gauche.
-    ...(murCote ? { mur: { cote: murCote, virage: false } } : virageMur ? { mur: { cote: (turnsLeft(kind) ? -1 : 1) as 1 | -1, virage: true } } : {}),
+    ...(loopingCote ? { mur: { cote: loopingCote, virage: false, boucle: true as const } } : murCote ? { mur: { cote: murCote, virage: false } } : virageMur ? { mur: { cote: (turnsLeft(kind) ? -1 : 1) as 1 | -1, virage: true } } : {}),
   };
 }
 
@@ -936,7 +951,7 @@ export function parseTrack(id: string, spec: string): Track {
     if (steep) block.steep = true;
     if (floorless) block.floorless = true;
     if (obstacle) block.obstacle = obstacle;
-    if (mur) block.mur = { cote: mur.cote, virage: mur.virage, section: -1, premier: true, dernier: true };
+    if (mur) block.mur = { cote: mur.cote, virage: mur.virage, ...(mur.boucle ? { boucle: true as const } : {}), section: -1, premier: true, dernier: true };
     const crownIn = prevBlock && prevBlock.kind !== "gap" ? (prevBlock.crown ?? 0) : 0;
     if (crown || crownIn) {
       if (isCurve(kind) && crownIn !== (crown ? CROWN_SLOPE : 0)) throw new Error(`La route bombée naît et meurt sur une droite : ${token}`);
@@ -1022,9 +1037,12 @@ function construireSectionsMur(blocks: Block[]): SectionMur[] {
       continue;
     }
     let j = i;
-    if (!b.mur.virage) while (blocks[j + 1]?.mur && !blocks[j + 1]!.mur!.virage && blocks[j + 1]!.mur!.cote === b.mur.cote) j++;
+    if (!b.mur.virage) while (blocks[j + 1]?.mur && !blocks[j + 1]!.mur!.virage && blocks[j + 1]!.mur!.boucle === b.mur.boucle && blocks[j + 1]!.mur!.cote === b.mur.cote) j++;
     const n = j - i + 1;
-    if (!b.mur.virage && n < 3) throw new Error(`Mur : 3 cellules au moins (bloc ${i})`);
+    if (b.mur.boucle) {
+      if (n !== LOOPING_CELLULES || b.w0 !== LOOPING_LARGEUR) throw new Error(`Looping : ${LOOPING_CELLULES} cellules de ${LOOPING_LARGEUR} m exactement (bloc ${i})`);
+      verifierPlaqueAvantLooping(blocks, i);
+    } else if (!b.mur.virage && n < 3) throw new Error(`Mur : 3 cellules au moins (bloc ${i})`);
     const prev = blocks[i - 1];
     const next = blocks[j + 1];
     if (!prev || !next) throw new Error(`Mur : ni début ni fin de circuit (bloc ${i})`);
@@ -1040,8 +1058,10 @@ function construireSectionsMur(blocks: Block[]): SectionMur[] {
       c.mur!.dernier = k === j;
     }
     blockPoint(b, CELL / 2, 0, pt);
-    const roulis = b.mur.virage ? (turnsLeft(b.kind) ? HALF_PI : -HALF_PI) : b.mur.cote === 1 ? -HALF_PI : HALF_PI;
-    if (b.mur.virage) {
+    const roulis = b.mur.boucle ? 0 : b.mur.virage ? (turnsLeft(b.kind) ? HALF_PI : -HALF_PI) : b.mur.cote === 1 ? -HALF_PI : HALF_PI;
+    if (b.mur.boucle) {
+      murs.push({ de: i, a: j, dir: b.dir, x: pt.x, y: b.y0, z: pt.z, largeur: b.w0, l: n * CELL, virage: 0, roulis: 0, rayon: LOOPING_RAYON, montee: 0, descente: 0, boucle: b.mur.cote });
+    } else if (b.mur.virage) {
       const r = curveCenter(b.kind).r;
       const l = r * HALF_PI;
       murs.push({ de: i, a: j, dir: b.dir, x: pt.x, y: b.y0, z: pt.z, largeur: b.w0, l, virage: turnsLeft(b.kind) ? HALF_PI : -HALF_PI, roulis, rayon: r, montee: l * MUR_RAMPE_ARC, descente: l * MUR_RAMPE_ARC });
@@ -1049,6 +1069,16 @@ function construireSectionsMur(blocks: Block[]): SectionMur[] {
     i = j + 1;
   }
   return murs;
+}
+
+/** Lot TCG11 — la plaque obligatoire avant un looping : un bloc `P` dans les trois blocs d'avant, rien que des droites jusqu'à la section, aucun point de passage après elle. */
+function verifierPlaqueAvantLooping(blocks: Block[], de: number): void {
+  for (let k = de - 1; k >= 0 && k >= de - 3; k--) {
+    const b = blocks[k]!;
+    if (b.kind === "boost" && !b.mark) return;
+    if (b.kind !== "straight" || b.mark || b.mur) break;
+  }
+  throw new Error(`Looping : une plaque (P) est obligatoire juste avant (bloc ${de})`);
 }
 
 /**

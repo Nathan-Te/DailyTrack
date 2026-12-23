@@ -1,4 +1,5 @@
 import { campagneTrackId, circuitCampagne, themeDeCoupe, type CircuitCampagne, type PlaceCampagne } from "./campagne";
+import { circuitPose } from "./campagnePose";
 import { generateCircuit, type FormatCircuit, type GeneratedCircuit } from "./generator";
 import { themeByName, type PaletteName, type ThemeName } from "./themes";
 
@@ -15,7 +16,7 @@ export interface CampagneCircuit extends GeneratedCircuit {
 }
 
 /** Le format d'une entrée du registre. */
-export const formatDe = (e: CircuitCampagne): FormatCircuit => ({ echelle: e.echelle, piloteMin: e.piloteMin, piloteMax: e.piloteMax });
+export const formatDe = (e: CircuitCampagne): FormatCircuit => ({ echelle: e.echelle, piloteMin: e.piloteMin, piloteMax: e.piloteMax, ...(e.mecanique ? { mecanique: e.mecanique } : {}) });
 
 /** Le circuit d'une place, tel que le registre l'a figé ; `null` hors de la campagne (ou si le générateur n'en trouve plus : le test du registre l'interdit). */
 export function campagneCircuit(place: PlaceCampagne): CampagneCircuit | null {
@@ -24,7 +25,7 @@ export function campagneCircuit(place: PlaceCampagne): CampagneCircuit | null {
   const theme = nom ? themeByName(nom) : null;
   if (!entree || !theme) return null;
   const id = campagneTrackId(place, entree.g);
-  const found = generateCircuit(entree.graine, theme, 0, id, entree.g, formatDe(entree));
+  const found = entree.spec ? circuitPose(id, entree.spec, entree.medailles) : generateCircuit(entree.graine, theme, 0, id, entree.g, formatDe(entree));
   if (!found) return null;
   // Les seuils figés font foi (règle des jours figés : un calcul qui changerait ne change jamais un circuit déjà servi).
   return { ...found, medals: { ...entree.medailles }, place, id, theme: theme.name, palette: theme.palette, entree };

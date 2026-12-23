@@ -1,4 +1,4 @@
-import { ReplayPlayer, createRace, dailyCircuit, generateCircuit, stepRace, themeByName, type Medals, type PaletteName, type ThemeName, type Track, type Replay } from "@cdj/sim";
+import { ReplayPlayer, circuitPose, createRace, dailyCircuit, generateCircuit, stepRace, themeByName, type Mecanique, type Medals, type PaletteName, type ThemeName, type Track, type Replay } from "@cdj/sim";
 
 // Le calcul d'un circuit du jour (générateur, figures, pilote de validation) : lot 36. Il ne tourne jamais dans le paquet du premier chargement : le fil de
 // travail des circuits (`circuitWorker.ts`) l'appelle, et `circuitEngine.ts` ne le charge (`import()`) que si le navigateur n'a pas de fil de travail. Le même
@@ -45,6 +45,10 @@ export interface RecetteCampagne {
   piloteMin: number;
   piloteMax: number;
   theme: ThemeName;
+  /** Lot TCG11 : la mécanique exigée à la génération, et le texte d'un circuit posé à la main (les loopings) : sans eux, le jeu tirerait un autre circuit que le serveur. */
+  mecanique?: Mecanique;
+  spec?: string;
+  medailles: Medals;
 }
 /** Valeurs par pas du tracé du pilote (`trajectoire`) : la position (x, y, z). */
 export const PAS_TRAJECTOIRE = 3;
@@ -85,7 +89,9 @@ export function trajectoirePilote(track: Track, replay: Replay): Float32Array {
 export function computeCampagne(r: RecetteCampagne): CampagneData | null {
   const theme = themeByName(r.theme);
   if (!theme) return null;
-  const c = generateCircuit(r.graine, theme, 0, r.id, r.g, { echelle: r.echelle, piloteMin: r.piloteMin, piloteMax: r.piloteMax });
+  const c = r.spec
+    ? circuitPose(r.id, r.spec, r.medailles)
+    : generateCircuit(r.graine, theme, 0, r.id, r.g, { echelle: r.echelle, piloteMin: r.piloteMin, piloteMax: r.piloteMax, ...(r.mecanique ? { mecanique: r.mecanique } : {}) });
   if (!c) return null;
   return { id: c.track.id, spec: c.spec, theme: theme.name, palette: theme.palette, authorMs: c.authorMs, trajectoire: trajectoirePilote(c.track, c.authorReplay), pas: PAS_TRAJECTOIRE };
 }

@@ -41,6 +41,12 @@ export const GENERATOR_MECANIQUES = 26;
  */
 export const GENERATOR_MURS = 27;
 
+/**
+ * Lot TCG11 : la première version du générateur dont **la rotation compte Volcan et Lagon** (dix thèmes dans le sac et au Salon), et dont un jour « obstacles » au Stade, à la Nuit
+ * ou au Rallye peut monter à 46 s (ces thèmes gardent leurs figures).
+ */
+export const GENERATOR_DIX_THEMES = 28;
+
 /** Le rythme dominant de chaque biome (sa fiche, `docs/track/biomes.md`). */
 export const RYTHME_DOMINANT: Readonly<Record<ThemeName, Rythme>> = {
   stade: "rapide",

@@ -1,4 +1,5 @@
 import { BufferAttribute, BufferGeometry, Color, DoubleSide, Mesh, MeshBasicMaterial, MeshLambertMaterial, type Scene } from "three";
+export { boucleEn, cameraBoucle, orienterDansLaBoucle } from "./boucle";
 import { AXLE_FRONT, AXLE_REAR, CELL, HALF_TRACK, type CarState, type Track } from "@cdj/sim";
 import type { Telemetry } from "../telemetry";
 import { DEMO_BASE, apiBase } from "../api";
@@ -48,7 +49,7 @@ function point(r: Ruban, i: number, w: number, h: number): [number, number, numb
 }
 
 /** La route couchée d'une section : le dessus (vibreurs, route, pointillés), les parapets, la dalle dessous. */
-function dessinerRuban(r: Ruban, pal: Palette, s: Soupe, miniature: boolean): void {
+function dessinerRuban(r: Ruban, pal: Palette, s: Soupe, miniature: boolean, lueur: Soupe = s): void {
   const bleu = new Color(0x1257c4);
   const bleuClair = new Color(0x3f86e8);
   const demi = r.largeur / 2;
@@ -68,18 +69,18 @@ function dessinerRuban(r: Ruban, pal: Palette, s: Soupe, miniature: boolean): vo
     const sol = couche ? bleu : route[Math.floor(m / 4) % 2]!;
     const dos = couche ? bleu : jupe;
     const chapeau = couche ? bleuClair : jupeClaire;
-    const bande = (de: number, a: number, levee: number, c: Color) => s.quad(point(r, i0, de, levee), point(r, i0, a, levee), point(r, i1, a, levee), point(r, i1, de, levee), c);
+    const bande = (de: number, a: number, levee: number, c: Color, dans: Soupe = s) => dans.quad(point(r, i0, de, levee), point(r, i0, a, levee), point(r, i1, a, levee), point(r, i1, de, levee), c);
     // dessus : vibreurs alternés sur les bords, route, pointillés d'axe (au-dessus de la route d'un centimètre et demi : jamais au même endroit)
-    bande(-demi, -demi + VIBREUR, 0.01, v);
-    bande(demi - VIBREUR, demi, 0.01, v);
+    bande(-demi, -demi + VIBREUR, 0.01, v, lueur);
+    bande(demi - VIBREUR, demi, 0.01, v, lueur);
     bande(-demi + VIBREUR, demi - VIBREUR, 0, sol);
-    if (Math.floor(m / 3) % 2 === 0) bande(-0.15, 0.15, 0.02, trait);
+    if (Math.floor(m / 3) % 2 === 0) bande(-0.15, 0.15, 0.02, trait, lueur);
     // parapets : face intérieure, chapeau et face extérieure de chaque bord, le long de la normale
     for (const cote of [-1, 1] as const) {
       const bord = cote * demi;
       const dehors = cote * (demi + 0.35);
       s.quad(point(r, i0, bord, 0), point(r, i0, bord, PARAPET), point(r, i1, bord, PARAPET), point(r, i1, bord, 0), v); // face intérieure
-      s.quad(point(r, i0, bord, PARAPET), point(r, i0, dehors, PARAPET), point(r, i1, dehors, PARAPET), point(r, i1, bord, PARAPET), chapeau); // chapeau
+      lueur.quad(point(r, i0, bord, PARAPET), point(r, i0, dehors, PARAPET), point(r, i1, dehors, PARAPET), point(r, i1, bord, PARAPET), chapeau); // chapeau
       s.quad(point(r, i0, dehors, PARAPET), point(r, i0, dehors, -DALLE), point(r, i1, dehors, -DALLE), point(r, i1, dehors, PARAPET), dos); // face extérieure
     }
     // dalle : le dessous
@@ -89,6 +90,8 @@ function dessinerRuban(r: Ruban, pal: Palette, s: Soupe, miniature: boolean): vo
 
 /** La vitesse annoncée par le panneau d'un mur : 80 km/h, 50 en mph (le mur tient vers 21 à 23 m/s, soit 76 à 83 km/h). */
 export const VITESSE_PANNEAU: Readonly<Record<"kmh" | "mph", number>> = { kmh: 80, mph: 50 };
+/** Lot TCG11 : le panneau d'un looping (mesuré : 169 km/h plein gaz à l'entrée de la section, une plaque donne 238 km/h). */
+export const VITESSE_LOOPING: Readonly<Record<"kmh" | "mph", number>> = { kmh: 180, mph: 115 };
 
 /** Écart (m) entre deux piliers sous la route couchée. */
 const PAS_PILIER = 16;
@@ -104,25 +107,27 @@ function pilier(s: Soupe, x: number, z: number, bas: number, haut: number, demi:
 }
 
 /** Les piliers d'une section : sous le bord le plus bas de la route, jusqu'au sol lointain (rien ne flotte). */
-function dessinerPiliers(r: Ruban, sol: number, c: Color, s: Soupe): void {
+function dessinerPiliers(r: Ruban, sol: number, c: Color, s: Soupe, plafond?: number): void {
   const demi = r.largeur / 2;
   const n = Math.floor(r.n / SAUT);
   for (let k = PAS_PILIER / 2; k < n; k += PAS_PILIER) {
     const bords = [point(r, k * SAUT, -demi, -DALLE), point(r, k * SAUT, demi, -DALLE)];
     const bas = bords[0]![1] <= bords[1]![1] ? bords[0]! : bords[1]!;
+    // Lot TCG11 : sous un looping, des piliers seulement sous la route à plat (ceux de la boucle traverseraient la route d'en bas).
+    if (plafond !== undefined && (bas[1] > plafond || r.d[k * SAUT * 12 + 10]! < 0.9)) continue;
     pilier(s, bas[0], bas[2], sol, bas[1], 0.6, c);
   }
 }
 
 /** Les sept segments d'un chiffre (haut, haut droit, bas droit, bas, bas gauche, haut gauche, milieu) : [x0, y0, x1, y1] dans une case de 1 × 2. */
 const SEGMENTS: readonly (readonly [number, number, number, number])[] = [[0, 1.75, 1, 2], [0.75, 1, 1, 2], [0.75, 0, 1, 1], [0, 0, 1, 0.25], [0, 0, 0.25, 1], [0, 1, 0.25, 2], [0, 0.875, 1, 1.125]];
-const CHIFFRES: Readonly<Record<string, string>> = { "0": "1111110", "5": "1011011", "8": "1111111" };
+const CHIFFRES: Readonly<Record<string, string>> = { "0": "1111110", "1": "0110000", "5": "1011011", "8": "1111111" };
 
 /**
  * Le panneau d'un mur, un peu avant son entrée, du côté du mur : un disque bleu de **vitesse minimale** (le code de la route), sous un chevron qui monte. Son poteau part du sol lointain.
  * Tout est en géométrie (ni texture ni texte) et non éclairé : il se lit la nuit.
  */
-function dessinerPanneau(r: Ruban, cote: number, vitesse: number, sol: number, s: Soupe): void {
+function dessinerPanneau(r: Ruban, cote: number, vitesse: number, sol: number, s: Soupe, boucle = false): void {
   const d = r.d;
   const [fx, fz, lx, lz] = [d[3]!, d[5]!, d[6]!, d[8]!];
   const ecart = cote * (r.largeur / 2 + 1.8);
@@ -156,7 +161,11 @@ function dessinerPanneau(r: Ruban, cote: number, vitesse: number, sol: number, s
   const jaune = new Color(0xffc21f);
   const encre = new Color(0x161a22);
   s.quad(pt(-1.45, 1.6, 0), pt(1.45, 1.6, 0), pt(1.45, 3.2, 0), pt(-1.45, 3.2, 0), jaune);
-  const trace: readonly (readonly [number, number])[] = [[-1.1, 1.95], [-0.2, 1.95], [0.35, 2.15], [0.7, 2.55], [0.8, 3]];
+  // Un mur : la route qui se relève ; un looping : la route qui fait la boucle.
+  const rondeur = (i: number): [number, number] => [0.62 * Math.sin((i * Math.PI) / 6), 2.48 - 0.55 * Math.cos((i * Math.PI) / 6)];
+  const trace: readonly (readonly [number, number])[] = boucle
+    ? [[-1.2, 1.93], ...Array.from({ length: 13 }, (_, i) => rondeur(i)), [1.2, 1.93]]
+    : [[-1.1, 1.95], [-0.2, 1.95], [0.35, 2.15], [0.7, 2.55], [0.8, 3]];
   for (let i = 0; i + 1 < trace.length; i++) {
     const [a, b] = [trace[i]!, trace[i + 1]!];
     const long = Math.hypot(b[0] - a[0], b[1] - a[1]);
@@ -187,18 +196,21 @@ export function poserMurs(scene: Scene, track: Track, pal: Palette, unite?: "kmh
   const route = new Soupe();
   const panneaux = new Soupe();
   const piliers = new Soupe();
+  // Lot TCG11 : les bordures et les pointillés d'un looping ne sont pas éclairés (au haut de la boucle, la route regarde vers le bas : à la Nuit, on ne la voyait pas).
+  const lueur = new Soupe();
   const sol = solLointain(track);
   const jupe = new Color(pal.skirt);
   rubansDuCircuit(track).forEach((r, i) => {
     const m = track.murs![i]!;
-    dessinerRuban(r, pal, route, miniature);
-    dessinerPiliers(r, sol, jupe, piliers);
+    dessinerRuban(r, pal, route, miniature, m.boucle !== undefined ? lueur : route);
+    dessinerPiliers(r, sol, jupe, piliers, m.boucle !== undefined ? m.y + 1 : undefined);
     // Un virage-mur : le panneau du côté intérieur du virage (le panneau du virage est à l'extérieur) ; un mur droit : du côté du mur.
     const cote = m.virage !== 0 ? Math.sign(m.virage) : (track.blocks[m.de]!.mur?.cote ?? 1);
-    if (unite) dessinerPanneau(r, cote, VITESSE_PANNEAU[unite], sol, panneaux);
+    if (unite) dessinerPanneau(r, cote, (m.boucle !== undefined ? VITESSE_LOOPING : VITESSE_PANNEAU)[unite], sol, panneaux, m.boucle !== undefined);
   });
   maillage(scene, "piliers-murs", piliers, new MeshLambertMaterial({ vertexColors: true, side: DoubleSide }));
   if (unite) maillage(scene, "panneaux-murs", panneaux, new MeshBasicMaterial({ vertexColors: true, side: DoubleSide }));
+  if (lueur.pos.length) maillage(scene, "lueur-boucles", lueur, new MeshBasicMaterial({ vertexColors: true, side: DoubleSide }));
   return maillage(scene, "murs", route, new MeshLambertMaterial({ vertexColors: true, side: DoubleSide }));
 }
 

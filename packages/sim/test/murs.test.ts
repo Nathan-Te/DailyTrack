@@ -116,25 +116,30 @@ describe("le roulage sur le ruban", () => {
     }
   });
 
-  it("tient le mur dès environ 22 m/s (vitesse tenue au pied), glisse et retombe en dessous", () => {
+  it("tient le mur dès environ 22 m/s (vitesse tenue au pied) ; en dessous, glisse jusqu'au parapet du bas, qui la retient", () => {
     const texte = "S/n@start S WL WL WL S S S S S S S@finish";
-    // Mesuré (lot TM4, modèle dynamique) : la vitesse tenue au pied, le mur tient dès 21 m/s ; à 20 m/s et en dessous la voiture perd son adhérence, glisse vers le bas du mur, décroche par le bord et retombe : une reprise.
+    // Mesuré (lot TM4) : la vitesse tenue au pied, le mur tient dès 21 m/s ; à 20 m/s et en dessous la voiture glisse vers le bas du mur. Lot TCG11 : elle ne passe plus par le bord (aucune reprise).
     const tenue = (v0: number) => {
       const race = createRace(parseTrack("m", texte));
       race.car.vz = v0;
-      for (let i = 0; i < 4000 && race.finishMs < 0 && race.respawns === 0; i++) {
+      let ecart = 0;
+      for (let i = 0; i < 8000 && race.finishMs < 0 && race.respawns === 0; i++) {
         const m = race.murs!;
-        const steer = m.section >= 0 && m.car.mode === 0 ? Math.round(volantRuban(m.car, m.rubans[m.section]!) * 1000) : 0;
+        const sur = m.section >= 0 && m.car.mode === 0;
+        const steer = sur ? Math.round(volantRuban(m.car, m.rubans[m.section]!) * 1000) : 0;
         stepRace(race, { ...NO_INPUT, throttle: Math.hypot(race.car.vx, race.car.vz) < v0 ? 1000 : 0, steer } as CarInput);
+        if (sur) {
+          ecart = Math.max(ecart, Math.abs(m.car.w));
+          expect(Math.abs(m.car.w), `${v0} m/s`).toBeLessThanOrEqual(m.rubans[0]!.largeur / 2 - 0.9 + 1e-9);
+        }
       }
-      return race;
+      return { race, bord: ecart > race.murs!.rubans[0]!.largeur / 2 - 2 };
     };
-    expect(tenue(16).respawns).toBe(1);
-    expect(tenue(19).respawns).toBe(1);
-    for (const v0 of [22, 26, 32]) {
+    for (const v0 of [8, 16, 19, 22, 26, 32]) {
       const r = tenue(v0);
-      expect(r.respawns, `${v0} m/s`).toBe(0);
-      expect(r.finishMs, `${v0} m/s`).toBeGreaterThan(0);
+      expect(r.race.respawns, `${v0} m/s`).toBe(0);
+      expect(r.race.finishMs, `${v0} m/s`).toBeGreaterThan(0);
+      expect(r.bord, `${v0} m/s`).toBe(v0 < 20);
     }
   });
 

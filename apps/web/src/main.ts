@@ -179,8 +179,10 @@ const params = new URLSearchParams(location.search);
 // la page : le jeu ne démarre pas (aucune course, rien d'enregistré).
 // Lot V2 : la galerie des circuits à venir (`?debug&galerie=30`) prend la page de la même façon (recette et aperçus seulement).
 // Lot TM3 : la page d'essai des loopings et des murs (`?scenario=looping`), recette et aperçus seulement ; elle prend la page de la même façon (rien de la course du jour ne démarre).
+/** La voiture des pages d'essai (looping, banc) : la civile, au palier 1. */
+const voitureCivile = () => new VoitureEnJeu({ choix: () => ({ ...CHOIX_DEFAUT }), numero: () => "50", palier: () => 1, nuit: () => false, peutChanger: () => false, adopter: () => undefined, materiaux2: chargerMateriaux2 }).voiture.group;
 if (params.get("scenario") === "looping" && !isRestricted(location.search)) {
-  await import("./looping/page").then((m) => m.lancerLooping(document.body, params, { voiture: () => new VoitureEnJeu({ choix: () => ({ ...CHOIX_DEFAUT }), numero: () => "50", palier: () => 1, nuit: () => false, peutChanger: () => false, adopter: () => undefined, materiaux2: chargerMateriaux2 }).voiture.group }));
+  await import("./looping/page").then((m) => m.lancerLooping(document.body, params, { voiture: voitureCivile }));
   await new Promise(() => undefined);
 }
 if ((params.has("banc") || params.has("galerie")) && !isRestricted(location.search)) {
@@ -195,7 +197,7 @@ if ((params.has("banc") || params.has("galerie")) && !isRestricted(location.sear
       qualite: { lireMemoire, palierAuChargement, passesPermises },
       socle: { PAS_DU_JEU, chargerPas, composer, pasVoulus },
       decor: { chargerDecor, decorPret },
-      voiture: () => new VoitureEnJeu({ choix: () => ({ ...CHOIX_DEFAUT }), numero: () => "50", palier: () => 1, nuit: () => false, peutChanger: () => false, adopter: () => undefined, materiaux2: chargerMateriaux2 }).voiture.group,
+      voiture: voitureCivile,
     }),
   );
   await new Promise(() => undefined); // le reste de la page (le jeu) ne s'exécute pas
@@ -214,12 +216,12 @@ const TUTORIEL_AU_LANCEMENT = (import.meta.env.VITE_TUTORIEL_AU_LANCEMENT as str
 const parcoursMod = PARCOURS ? await import("./menu/parcoursDuJour") : null; // (les textes, le joueur nouveau, la copie de la campagne : un module à part, jamais chargé hors de l'option)
 const tutorielMod = wantsTutoriel(params, TUTORIEL_AU_LANCEMENT, loadSettings().tutoriel || (!!parcoursMod && !parcoursMod.joueurNouveau(gameStorage()))) ? await import("./tutoriel/tutoriel") : null;
 if (tutorielMod) ajouterTextes(tutorielMod.TEXTES_TUTORIEL);
-// Lot TCG4 : la campagne (`?campagne` : son écran ; `?campagne=1-2` : un circuit ; `&debug&ouverte` hors production : tout ouvert). Ses 40 circuits figés, ses fantômes des
+// Lot TCG4 : la campagne (`?campagne` : son écran ; `?campagne=1-2` : un circuit ; `&debug&ouverte` hors production : tout ouvert). Ses 50 circuits figés, ses fantômes des
 // médailles et ses écrans sont chargés à la demande ; le circuit se calcule dans le fil de travail. Rien n'est envoyé au serveur. L'option `campagne` (le futur build
 // CrazyGames) montre son entrée à l'accueil ; sur Du Jour elle est éteinte et seule l'adresse y mène.
 const CAMPAGNE_OPTION = (import.meta.env.VITE_CAMPAGNE as string | undefined) === "1";
 // Lot TCG10 : le module de la campagne ne porte plus que **la course et l'arrivée** ; `?campagne=1-2` (un circuit) le charge, `?campagne` (sans circuit) ouvre le menu sur le panneau de la campagne.
-const campagneMod = !tutorielMod && /^[1-8]-[1-5]$/.test(params.get("campagne") ?? "") ? await import("./campagne/modeCampagne") : null;
+const campagneMod = !tutorielMod && /^(10|[1-9])-[1-5]$/.test(params.get("campagne") ?? "") ? await import("./campagne/modeCampagne") : null;
 if (campagneMod) ajouterTextes(campagneMod.TEXTES_CAMPAGNE);
 const campagneOuverte = params.has("debug") && params.has("ouverte") && !isRestricted(location.search);
 // Lot PDJ1 : avec le parcours, la progression de la campagne suit le joueur (copie du serveur sur l'appareil) : relue avant de charger l'écran (court : 1,5 s au plus, hors ligne on garde les records).
@@ -386,6 +388,9 @@ PAS_DU_JEU.vie = () => import("./scene/vieJeu");
 PAS_DU_JEU.ciel = () => import("./scene/cielJeu");
 PAS_DU_JEU.ombres = () => import("./scene/ombres3");
 PAS_DU_JEU.bord = () => import("./scene/bordJeu"); // lot TCG2 : le bord de route vivant (paliers 2 et 3)
+// Lot TR1 : l'essai « rendu doux » du Canyon (`?rendu=doux`, jamais en production : `VITE_PRODUCTION` écrit en clair, l'empaqueteur supprime l'import).
+const rendu = (import.meta.env.VITE_PRODUCTION as string | undefined) !== "1" && !restricted && params.get("rendu") === "doux" ? await import("./scene/doux") : null;
+rendu?.avant(params);
 // Lot 47 : le post-traitement du palier 3 (halo, étalonnage, FXAA ; ordinateur seulement, jamais sans demi-flottants) : un module à la demande, demandé avec le palier 3
 // là où les passes plein écran sont permises (`passesPermises`) et nulle part ailleurs ; `?reglages=3-post` (recette et aperçus) le coupe.
 let moduleCible: typeof import("./scene/postJeu") | null = null;
@@ -855,9 +860,13 @@ const ghostBtn = boutonFantome({ id: "btn-ghost", classe: ["plaque", "plaque--bo
 $("hud-droite").prepend(ghostBtn);
 let ghostShown = "";
 function syncGhostButton() {
-  const key = `${salon ? salon.ghostMode : `${ghostTag.mode}|${ghostTag.name ?? ""}|${ghostTag.custom ?? ""}`}|${langueCourante()}`;
+  const key = `${salon ? salon.ghostMode : `${ghostTag.mode}|${ghostTag.name ?? ""}|${ghostTag.custom ?? ""}`}|${langueCourante()}|${campagneCtl ? settings.fantomesCampagne : ""}`;
   if (key === ghostShown) return;
   ghostShown = key;
+  if (campagneCtl) {
+    ghostBtn.setAttribute("aria-label", t(settings.fantomesCampagne ? "campagne.fantomes.oui" : "campagne.fantomes.non"));
+    return ghostBtn.setAttribute("aria-pressed", String(settings.fantomesCampagne));
+  }
   ghostBtn.setAttribute("aria-label", t("fantome.bouton", { nom: salon ? t(`salon.fantomes.${salon.ghostMode}`) : ghostText(ghostTag) }));
   fantomes?.bouton(ghostBtn, ghostTag); // lot 55 : le mode en badge sur le bouton (le dessin et le code sont à la demande)
 }
@@ -1019,7 +1028,7 @@ function renderPause() {
   info.replaceChildren(makeEl("span", "", circuit), ...(record ? [record] : []));
   const ghostBtn = $("pause-ghost");
   ghostBtn.textContent = t("pause.fantome", { nom: ghostText(ghostTag) });
-  ghostBtn.hidden = !track;
+  ghostBtn.hidden = !track || !!campagneCtl; // la campagne a son propre bouton dans la pause
   syncSoundButton();
 }
 let best: BestRun | null = track && !salon && !tutorielMod ? loadBest(track.id) : null; // le tutoriel n'a jamais de record
@@ -1173,8 +1182,8 @@ if (campagne && campagneMod) {
       toutOuvert: campagneOuverte,
       aller: (place, carte) => location.assign(campagneHref(location.search, place, carte)),
       son: () => gameAudio.play("depasse"),
-      fantomesVoulus: () => settings.fantomesMedailles,
-      basculerFantomes: () => applySettings({ fantomesMedailles: !settings.fantomesMedailles }),
+      fantomesVoulus: () => settings.fantomesCampagne,
+      basculerFantomes: () => applySettings({ fantomesCampagne: !settings.fantomesCampagne }),
       pieces: hotePieces,
       cibles: $("medals"),
       actionsPause: $("pause-sound").parentElement,
@@ -1651,7 +1660,7 @@ function showBanner(text: string, seconds: number, small = false) {
 function updateGhostInfo() {
   const el = $("ghostinfo");
   if (watch) return el.replaceChildren(watchTitle(watch.entry.name, watch.entry.ms));
-  if (!activeGhost && !pendingGhost) return el.replaceChildren();
+  if ((!activeGhost && !pendingGhost) || (campagneCtl && !settings.fantomesCampagne)) return el.replaceChildren();
   const now = activeGhost ? `${ghostText(activeGhost.tag)}${activeGhost.ms !== null ? ` · ${fTemps(activeGhost.ms)}` : ""}` : t("course.fantome.aucun");
   const text = pendingGhost ? t("course.fantome.vsPuis", { nom: now, suivant: ghostText(pendingGhost.tag) }) : t("course.fantome.vs", { nom: now });
   if (el.textContent !== text) el.textContent = text;
@@ -1765,6 +1774,12 @@ function autoShowBoard() {
 
 /** `G` / bouton Fantôme : dans le Salon, les fantômes de la session ; sinon, le fantôme suivant du circuit du jour. */
 function ghostAction() {
+  if (campagneCtl) {
+    // Lot TCG11 : en campagne, le bouton montre ou masque les fantômes (médailles et record).
+    campagneCtl.basculerFantomes();
+    updateGhostInfo();
+    return void showBanner(t(settings.fantomesCampagne ? "campagne.fantomes.oui" : "campagne.fantomes.non"), 1.6, true);
+  }
   if (salon && ghostField) ghostField.setMode(salon.cycleGhostMode());
   else void cycleGhost();
 }
@@ -2763,6 +2778,7 @@ function frame(now: number) {
   carMesh.position.set(x, y, z);
   carPose.follow(car.nx, car.ny, car.nz, elapsed, snapCamera, race?.murs && race.murs.section >= 0 ? CAMERA_ROLL_FOLLOW_MUR : undefined);
   carPose.apply(carMesh, pitchS, yaw, rollS);
+  if (race?.murs) moduleMurs()?.orienterDansLaBoucle(race.track, carMesh, car, carPose); // lot TCG11 : la caisse à l'envers dans un looping
   const wheelFollow = 1 - Math.exp(-30 * elapsed);
   for (let i = 0; i < 4; i++) {
     const ground = tel.wheels[i]!.ground;
@@ -2798,13 +2814,14 @@ function frame(now: number) {
 
   // Fantôme : la rediffusion du meilleur temps, interpolée comme la voiture.
   const ghost = session?.ghost;
-  ghostMesh.visible = !!ghost;
+  ghostMesh.visible = !!ghost && (!campagneCtl || settings.fantomesCampagne);
   if (ghost) {
     const gc = ghost.race.car;
     const gp = ghost.previous;
     ghostMesh.position.set(lerp(gp.x, gc.x, alpha), lerp(gp.y, gc.y, alpha), lerp(gp.z, gc.z, alpha));
     ghostPose3d.follow(gc.nx, gc.ny, gc.nz, elapsed);
     ghostPose3d.apply(ghostMesh, lerp(gp.pitch, gc.pitch, alpha), gp.yaw + wrapAngle(gc.yaw - gp.yaw) * alpha, lerp(gp.roll, gc.roll, alpha));
+    if (ghost.race.murs) moduleMurs()?.orienterDansLaBoucle(ghost.race.track, ghostMesh, gc, ghostPose3d);
     ghostPose.forward = forwardSpeed(gc);
     ghostPose.steerAngle = -gc.steer * steerLimit(ghostPose.forward, carParams);
     ghostPose.dt = elapsed;
@@ -2899,6 +2916,8 @@ function frame(now: number) {
   } else {
     camera.lookAt(x + Math.sin(camYaw) * rig.ahead + camUp.x * rig.lookHeight, camBaseY + camUp.y * rig.lookHeight, z + Math.cos(camYaw) * rig.ahead + camUp.z * rig.lookHeight);
   }
+
+  if (race?.murs && !freeActive) moduleMurs()?.cameraBoucle(race.track, camera, car, x, y, z, elapsed, !!mount); // lot TCG11
 
   if (ralenti >= 0) {
     // Lot TCG1 : le ralenti de l'arrivée — la caméra part de derrière la voiture et tourne autour d'elle en s'éloignant un peu.
@@ -3047,11 +3066,15 @@ if (demo && track) {
 // podium du Salon : `peutReconstruire`) ; la voiture, les fantômes et les effets passent dans la nouvelle (`adopterScene`), l'ancienne est libérée.
 let scenePalette = paletteDepart ?? salon?.circuit.palette ?? daily?.palette ?? paletteEssai;
 
+/** La scène du circuit affiché, refaite telle qu'elle est (autre langue ; lot TR1 : « Avant / Après »). */
+const recomposer = () => track && adopterScene(composerOuDefaut(track, scenePalette, reconstructeur.palier(), reconstructeur.plus()));
+rendu?.apres(carShadow, recomposer);
+
 /** Lot TCG9 : avec le menu de CrazyGames, la scène suit l'écran — le décor fixe du menu à l'accueil, celui du circuit en course (refaite à l'arrêt, comme celle du Salon). */
 function sceneDe(palette: PaletteName | undefined) {
   if (!menuMod || !daily || track !== daily.track || !palette || palette === scenePalette) return;
   scenePalette = palette;
-  adopterScene(composerOuDefaut(daily.track, palette, reconstructeur.palier(), reconstructeur.plus()));
+  recomposer();
   suivreDecor(palette);
 }
 
@@ -3270,7 +3293,7 @@ function suivreQualite(frameMs: number) {
 }
 // Lot 43 : les bandeaux des portiques sont peints dans la langue du joueur ; une autre langue choisie (Réglages : le jeu est à l'arrêt) repeint la scène.
 onLangue(() => {
-  if (track && (isFrozen() || phase === "finished")) adopterScene(composerOuDefaut(track, scenePalette, reconstructeur.palier(), reconstructeur.plus()));
+  if (isFrozen() || phase === "finished") recomposer();
 });
 
 // --- Le Salon : changement de circuit sans recharger la page (lot 26) ---------------------------------------------------------

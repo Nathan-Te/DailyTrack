@@ -150,6 +150,7 @@
     "docs/lots/lot-TC1-sequences-techniques.md": "2026-12-15",
     "docs/lots/lot-TCG1-sensations-de-course.md": "2026-12-07",
     "docs/lots/lot-TCG10-campagne-dans-le-menu.md": "2026-12-15",
+    "docs/lots/lot-TCG11-campagne-dix-coupes.md": "2026-12-23",
     "docs/lots/lot-TCG2-bord-vivant-decors.md": "2026-12-08",
     "docs/lots/lot-TCG3-tutoriel-arrivee.md": "2026-12-10",
     "docs/lots/lot-TCG4-campagne.md": "2026-12-10",
@@ -160,6 +161,7 @@
     "docs/lots/lot-TM3-loopings-et-murs.md": "2026-12-21",
     "docs/lots/lot-TM4-murs.md": "2026-12-21",
     "docs/lots/lot-TM5-murs-dans-le-circuit-du-jour.md": "2026-12-22",
+    "docs/lots/lot-TR1-rendu-doux.md": "2026-12-23",
     "docs/lots/lot-TT1-volcan.md": "2026-12-19",
     "docs/lots/lot-TT1b-volcan-contraste.md": "2026-12-19",
     "docs/lots/lot-TT2-port-plage.md": "2026-12-19",
@@ -298,6 +300,8 @@
     "docs/plateforme/lots/lot-U4-donnees-du-portail.md": "2026-11-07",
     "docs/plateforme/lots/lot-U5-pages-finales.md": "2026-11-07",
     "docs/plateforme/lots/lot-U6-classements.md": "2026-11-18",
+    "docs/plateforme/lots/lot-U7-accueil-modernise.md": "2026-12-23",
+    "docs/plateforme/lots/lot-U8-pages-du-portail.md": "2026-12-23",
     "docs/plateforme/lots/lot-V1-themes-sans-repetition.md": "2026-10-29",
     "docs/plateforme/lots/lot-accueil-instantane.md": "2026-11-02",
     "docs/plateforme/lots/lot-blocks-b1-retours.md": "2026-11-04",
@@ -345,10 +349,10 @@
     "docs/jump/passation.md": {"empreinte":"7e0c8e3ae5ce","jour":"2026-12-23"},
     "docs/pilepoil/passation.md": {"empreinte":"4f5772d9630b","jour":"2026-11-22"},
     "docs/pinball/passation.md": {"empreinte":"c4e48fa922e4","jour":"2026-11-20"},
-    "docs/plateforme/passation.md": {"empreinte":"01bfc2fde8a4","jour":"2026-12-19"},
+    "docs/plateforme/passation.md": {"empreinte":"bf4d5e4dfac8","jour":"2026-12-23"},
     "docs/rush/passation.md": {"empreinte":"817af8b16644","jour":"2026-11-20"},
     "docs/tower/passation.md": {"empreinte":"4b7a8f30f3fe","jour":"2026-12-14"},
-    "docs/track/passation.md": {"empreinte":"521ec92880e8","jour":"2026-12-22"},
+    "docs/track/passation.md": {"empreinte":"1baffc6f4f4c","jour":"2026-12-23"},
     "docs/vertige/passation.md": {"empreinte":"5d1799a29bbb","jour":"2026-11-20"}
   }
 }

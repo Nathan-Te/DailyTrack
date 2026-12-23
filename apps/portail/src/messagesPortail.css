@@ -10,14 +10,14 @@
   list-style: none;
 }
 .messages-fil {
-  border: var(--dj-trait) solid var(--dj-encre);
-  border-radius: var(--dj-rayon-tuile);
-  background: var(--dj-creme-2);
+  border: 0;
+  border-radius: var(--dj-rayon-carte);
+  background: var(--dj-carte);
+  box-shadow: var(--dj-ombre-douce);
 }
 .messages-fil--nonlu {
-  background: var(--dj-papier);
-  border-width: var(--dj-trait-fort);
-  box-shadow: var(--dj-ombre-bouton);
+  background: var(--dj-carte);
+  box-shadow: inset 4px 0 0 var(--dj-pastille-fond), var(--dj-ombre-douce);
 }
 .messages-fil__ouvrir {
   display: flex;
@@ -42,7 +42,7 @@
 }
 .messages-fil__nonlu {
   padding: 1px var(--dj-espace-3);
-  border: var(--dj-trait) solid var(--dj-encre);
+  border: 0;
   border-radius: var(--dj-rayon-bouton);
   background: var(--dj-terre);
   color: var(--dj-terre-texte);
@@ -72,17 +72,18 @@
 .messages-bulle {
   max-width: 92%;
   padding: var(--dj-espace-3) var(--dj-espace-4);
-  border: var(--dj-trait) solid var(--dj-encre);
-  border-radius: var(--dj-rayon-tuile);
+  border: 0;
+  border-radius: var(--dj-rayon-bloc);
 }
 .messages-bulle--joueur {
   align-self: flex-end;
-  background: var(--dj-moutarde);
+  background: var(--dj-pastille-fond);
+  color: var(--dj-pastille-texte);
 }
 .messages-bulle--admin {
   align-self: flex-start;
-  background: var(--dj-papier);
-  box-shadow: var(--dj-ombre-bouton);
+  background: var(--dj-carte);
+  box-shadow: var(--dj-ombre-douce);
 }
 .messages-bulle__auteur {
   margin: 0 0 var(--dj-espace-1);
@@ -105,9 +106,9 @@
   width: 100%;
   min-height: 6rem;
   padding: var(--dj-espace-3) var(--dj-espace-4);
-  border: var(--dj-trait) solid var(--dj-encre);
-  border-radius: var(--dj-rayon-bouton);
-  background: var(--dj-papier);
+  border: 1.5px solid var(--dj-doux);
+  border-radius: var(--dj-rayon-pastille);
+  background: var(--dj-carte);
   color: var(--dj-encre);
   font-family: var(--dj-police-texte);
   font-size: 1rem;

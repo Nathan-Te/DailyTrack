@@ -44,6 +44,8 @@ export interface AdminState {
   ghostOff: boolean;
   /** Lot 43 : l'ancienne scène (`?palier=existant`, chargée à la demande, recette et aperçus seulement) pour la comparer au palier 1. */
   palierExistant: boolean;
+  /** Lot TR1 (essai) : le rendu doux du Canyon (`?rendu=doux`, recette et aperçus seulement). */
+  renduDoux: boolean;
   /** Lot 50 : le banc d'essai du rendu (`?banc`, recette et aperçus seulement) — il prend la page : les autres options n'y font rien. */
   banc: boolean;
   touch: "" | "1" | "0";
@@ -110,6 +112,7 @@ export const DEFAULT_ADMIN: Readonly<AdminState> = Object.freeze({
   shakeOff: false,
   ghostOff: false,
   palierExistant: false,
+  renduDoux: false,
   banc: false,
   touch: "",
   thumbs: "",
@@ -171,6 +174,7 @@ export function buildQuery(s: Readonly<AdminState>): string {
   if (s.shakeOff) p.set("shake", "0");
   if (s.ghostOff) p.set("ghost", "off");
   if (s.palierExistant) p.set("palier", "existant");
+  if (s.renduDoux) p.set("rendu", "doux");
   if (s.touch !== "") p.set("touch", s.touch);
   if (s.thumbs !== "") p.set("thumbs", s.thumbs);
   if (s.steer !== "") p.set("steer", s.steer);
@@ -206,7 +210,7 @@ export function parseAdmin(raw: string | null): AdminState {
     if (o.scenario === "jour" || o.scenario === "essai" || o.scenario === "pilotage" || o.scenario === "surfaces" || o.scenario === "largeurs" || o.scenario === "vitesse" || o.scenario === "glace" || o.scenario === "relief" || o.scenario === "cuves" || o.scenario === "air" || o.scenario === "bas-cotes" || o.scenario === "herbe" || o.scenario === "techniques" || o.scenario === "plaques" || o.scenario === "obstacles" || o.scenario === "figures" || o.scenario === "sauts" || o.scenario === "blocs" || o.scenario === "figure" || o.scenario === "plat" || o.scenario === "tutoriel" || o.scenario === "campagne") s.scenario = o.scenario;
     if (typeof o.date === "string" && /^(\d{4}-\d{2}-\d{2})?$/.test(o.date)) s.date = o.date;
     if (typeof o.theme === "string" && (["", ...TOUS_LES_THEMES] as readonly string[]).includes(o.theme)) s.theme = o.theme;
-    for (const k of ["tune", "debug", "fxPanneau", "demo", "fxOff", "shakeOff", "ghostOff", "palierExistant", "banc", "zones", "home", "howto", "menu", "robots", "sansRobots", "salon", "watch"] as const) if (typeof o[k] === "boolean") s[k] = o[k] as boolean;
+    for (const k of ["tune", "debug", "fxPanneau", "demo", "fxOff", "shakeOff", "ghostOff", "palierExistant", "renduDoux", "banc", "zones", "home", "howto", "menu", "robots", "sansRobots", "salon", "watch"] as const) if (typeof o[k] === "boolean") s[k] = o[k] as boolean;
     if (o.quality === "" || o.quality === "0" || o.quality === "1" || o.quality === "2") s.quality = o.quality;
     if (o.scene === "" || (SCENES_ADMIN as readonly unknown[]).includes(o.scene)) s.scene = o.scene as AdminState["scene"];
     if (typeof o.essaiQualite === "string" && (o.essaiQualite === "" || o.essaiQualite in ESSAIS_QUALITE)) s.essaiQualite = o.essaiQualite;
@@ -240,7 +244,7 @@ export function gameKeys(keys: string[]): string[] {
 export const PRESETS: { label: string; hint: string; state: Partial<AdminState> }[] = [
   { label: "Live Lobby de CrazyGames, sessions de 2 minutes", hint: "lot TCG6 : le Salon avec robots et l'habillage de Daily Track (?robots) ; la démonstration joue le serveur, sans joueur fictif (?mode=salon&robots&salonMinutes=2)", state: { salon: true, robots: true, salonMinutes: "2", menu: true } },
   { label: "Menu de CrazyGames", hint: "lot TCG5 : le menu à grandes tuiles (?menu) à la place de l'accueil, la GT au départ, les voitures gagnées dans la campagne ; ajoute « tutoriel » pour le parcours complet", state: { scenario: "jour", menu: true, home: true } },
-  { label: "Campagne", hint: "lot TCG4 : 8 coupes de 5 circuits figés (?campagne), fantômes des médailles, « Dépassé ! » ; rien n'est envoyé ; ajoute debug et « ouverte » à la main pour tout ouvrir", state: { scenario: "campagne" } },
+  { label: "Campagne", hint: "lots TCG4 et TCG11 : 10 coupes de 5 circuits figés (?campagne), fantômes des médailles, « Dépassé ! » ; rien n'est envoyé ; ajoute debug et « ouverte » à la main pour tout ouvrir", state: { scenario: "campagne" } },
   { label: "Tutoriel d'arrivée", hint: "lot TCG3 : le petit circuit guidé (?tutoriel), une consigne à la fois, jamais classé ; « Passer le tutoriel » (touche K, bouton B) ; ajoute le téléphone avec ?touch=1", state: { scenario: "tutoriel" } },
   { label: "Réglage de la voiture", hint: "circuit de pilotage + panneau de réglages", state: { scenario: "pilotage", tune: true } },
   { label: "Revêtements et blocs", hint: "terre, glace, herbe, turbo, relevés, plaque", state: { scenario: "surfaces" } },

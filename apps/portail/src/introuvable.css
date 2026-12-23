@@ -5,6 +5,8 @@
 @import "@cdj/ui/src/polices/archivo-400.css";
 @import "@cdj/ui/src/polices/archivo-700.css";
 @import "@cdj/ui/src/polices/jetbrains-mono-700.css";
+@import "../../../packages/ui/src/ambiances.css";
+@import "./ambianceBouton.css";
 
 body {
   /* Lot 53 : mode application (iPhone) : rien sous l'encoche, l'îlot ni la barre d'accueil. */
@@ -58,5 +60,11 @@ body {
 .introuvable-en {
   margin-top: var(--dj-espace-9);
   padding-top: var(--dj-espace-5);
-  border-top: var(--dj-trait-fort) solid var(--dj-encre);
+  border-top: 1px solid var(--dj-bord);
+}
+
+.introuvable-barre {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
 }

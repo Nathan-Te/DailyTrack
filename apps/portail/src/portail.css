@@ -15,51 +15,6 @@
   /* Lot 53 : en mode application (iPhone, barre d'état translucide) rien ne passe sous l'encoche, l'îlot ni la barre d'accueil. */
   padding: max(var(--dj-espace-6), env(safe-area-inset-top, 0px)) max(var(--dj-marge), env(safe-area-inset-right, 0px)) max(var(--dj-espace-6), env(safe-area-inset-bottom, 0px)) max(var(--dj-marge), env(safe-area-inset-left, 0px));
 }
-/* La date à gauche et (lot I3) « Journée n° 12 » à droite, sur la même ligne, sous un seul trait (maquette portail.html). */
-.portail-date {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: var(--dj-espace-4);
-  border-bottom: var(--dj-trait-fort) solid var(--dj-encre);
-  padding-bottom: var(--dj-espace-2);
-}
-.portail-date__jour {
-  font-family: var(--dj-police-marque);
-  font-size: var(--dj-taille-22);
-  line-height: 1.2;
-}
-.portail-date__journee {
-  flex: none;
-  font-family: var(--dj-police-chiffres);
-  font-weight: 700;
-  font-size: var(--dj-taille-13);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-.portail-jeux {
-  display: flex;
-  flex-direction: column;
-  gap: var(--dj-espace-5);
-}
-.portail-jeux__titre {
-  font-family: var(--dj-police-marque);
-  font-weight: 400;
-  font-size: var(--dj-taille-15);
-  letter-spacing: 1px;
-  text-transform: uppercase;
-}
-.portail-etagere {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--dj-espace-7);
-  align-items: start;
-}
-@media (min-width: 600px) {
-  .portail-etagere {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
 .portail-pied {
   margin-top: auto;
   padding-top: var(--dj-espace-8);
@@ -99,39 +54,6 @@
   display: inline-flex;
   align-items: center;
   min-height: var(--dj-cible);
-}
-
-/* --- Lot I2 : l'accueil riche ---------------------------------------------------------------------------------------------------- */
-/* Le titre des jeux et l'avancement (« 1 fini sur 2 ») sur la même ligne : l'avancement arrive sans rien décaler. */
-.portail-jeux__tete {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: var(--dj-espace-4);
-  min-height: 20px;
-}
-.portail-jeux__avancement {
-  font-size: var(--dj-taille-13);
-  font-weight: 600;
-  color: var(--dj-encre-douce);
-}
-/* Le numéro et le thème du jour sous le nom du jeu (une ligne à eux : le thème arrive sans faire passer le numéro à la ligne). */
-.portail-etagere .track-etiquette__tete,
-.portail-etagere .jump-etiquette__tete,
-.portail-etagere .tower-etiquette__tete {
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 2px;
-}
-/* Jump : la réplique du thème (deux lignes réservées). */
-.portail-etagere .jump-etiquette__texte {
-  min-height: calc(2 * 1.3em);
-  line-height: 1.3;
-}
-/* Tower : l'accroche réserve deux lignes (comme la réplique de Jump), la cartouche ne saute pas quand le thème arrive. */
-.portail-etagere .tower-etiquette__texte {
-  min-height: calc(2 * 1.3em);
-  line-height: 1.3;
 }
 /* Le statut du joueur : deux rangées réservées, vides tant que le serveur n'a pas répondu. */
 .portail-statut {
@@ -173,10 +95,6 @@
   letter-spacing: 1px;
   text-transform: uppercase;
 }
-/* Toutes les actions des cartouches ont la hauteur de l'action principale du portail : « Rejouer » (secondaire) ne fait rien sauter. */
-.portail-etagere .dj-cartouche__action .dj-bouton {
-  min-height: var(--dj-cible-portail);
-}
 /* Les tuiles (lot I3 : Série et Classement du jour, deux colonnes comme la maquette ; une tuile seule prend toute la largeur) et la place qu'elles
    réservent pendant le chargement. */
 .portail-tuiles {
@@ -217,8 +135,8 @@
 }
 /* Journée parfaite : sobre — une bordure épaisse et une ligne avec le drapeau, sans animation. */
 .portail-serie--parfaite {
-  border-width: var(--dj-trait-fort);
-  box-shadow: var(--dj-ombre-bouton);
+  border-width: 0;
+  box-shadow: inset 0 0 0 2px var(--dj-pastille-fond);
 }
 .portail-serie__parfaite {
   display: inline-flex;
@@ -263,17 +181,12 @@
   flex-direction: column;
   gap: var(--dj-espace-4);
 }
-
-/* --- Lot I2 : le profil commun (/profil/) ------------------------------------------------------------------------------------------ */
-.profil .dj-barre-jeu {
-  padding: 0;
-}
 .profil-titre {
   font-family: var(--dj-police-marque);
   font-weight: 400;
   font-size: var(--dj-taille-32);
   line-height: 1.1;
-  border-bottom: var(--dj-trait-fort) solid var(--dj-encre);
+  border-bottom: 1px solid var(--dj-bord);
   padding-bottom: var(--dj-espace-2);
 }
 .profil-section {
@@ -296,11 +209,6 @@
   font-size: var(--dj-taille-15);
   font-weight: 700;
 }
-.profil-pseudo {
-  font-family: var(--dj-police-marque);
-  font-size: var(--dj-taille-24);
-  overflow-wrap: anywhere;
-}
 .profil-formulaire {
   display: flex;
   flex-direction: column;
@@ -321,9 +229,9 @@
   min-width: 0;
   min-height: var(--dj-cible);
   padding: 0 var(--dj-espace-4);
-  border: var(--dj-trait) solid var(--dj-encre);
-  border-radius: var(--dj-rayon-bouton);
-  background: var(--dj-papier);
+  border: 1.5px solid var(--dj-doux);
+  border-radius: var(--dj-rayon-pastille);
+  background: var(--dj-carte);
   color: var(--dj-encre);
   font: inherit;
   font-size: var(--dj-taille-16);
@@ -337,9 +245,9 @@
   display: block;
   width: 100%;
   padding: var(--dj-espace-3) var(--dj-espace-4);
-  background: var(--dj-papier);
-  border: var(--dj-trait) solid var(--dj-encre);
-  border-radius: var(--dj-rayon-bouton);
+  background: var(--dj-creux);
+  border: 0;
+  border-radius: var(--dj-rayon-pastille);
   overflow-wrap: anywhere;
   user-select: all;
 }
@@ -359,9 +267,9 @@
   flex-direction: column;
   gap: var(--dj-espace-3);
   padding: var(--dj-espace-4);
-  background: var(--dj-creme-2);
-  border: var(--dj-trait) solid var(--dj-encre);
-  border-radius: var(--dj-rayon-tuile);
+  background: var(--dj-creux);
+  border: 0;
+  border-radius: var(--dj-rayon-bloc);
 }
 .profil-tuiles,
 .profil-jeux {
@@ -390,9 +298,9 @@
   overflow: hidden;
   background: var(--jeu-motif, var(--jeu-fond));
   color: var(--dj-encre);
-  border: var(--dj-trait-fort) solid var(--dj-encre);
-  border-radius: var(--dj-rayon-afficheur);
-  box-shadow: var(--dj-ombre-cartouche);
+  border: 0;
+  border-radius: var(--dj-rayon-carte);
+  box-shadow: var(--dj-ombre-douce);
 }
 .profil-jeu__tete {
   display: flex;
@@ -437,8 +345,8 @@
   padding: var(--dj-espace-2) var(--dj-espace-3);
   background: var(--medaille);
   color: var(--medaille-texte);
-  border: var(--dj-trait-fort) solid var(--dj-encre);
-  border-radius: 0;
+  border: 0;
+  border-radius: var(--dj-rayon-pastille);
 }
 .profil-jeux .profil-medailles > .dj-medaille--case[role="group"] > .dj-medaille__nom {
   color: inherit;
@@ -454,19 +362,6 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--dj-espace-2);
   margin-top: var(--dj-espace-2);
-}
-
-/* --- Lot I3 : le classement du jour (/classement/) ------------------------------------------------------------------------------------ */
-.classement .dj-barre-jeu {
-  padding: 0;
-}
-.classement-titre {
-  font-family: var(--dj-police-marque);
-  font-weight: 400;
-  font-size: var(--dj-taille-32);
-  line-height: 1.1;
-  border-bottom: var(--dj-trait-fort) solid var(--dj-encre);
-  padding-bottom: var(--dj-espace-2);
 }
 /* « ‹ Veille » · la date · « Lendemain › » : deux boutons de 44 px et la date au milieu. */
 .classement-jours {
@@ -501,7 +396,7 @@
 .classement-vues__sep {
   flex: 0 0 auto;
   padding-inline: var(--dj-espace-2);
-  border-inline-start: var(--dj-trait) dashed var(--dj-encre-douce);
+  border-inline-start: 1px solid var(--dj-bord);
   font-family: var(--dj-police-marque);
   font-size: var(--dj-taille-15);
   color: var(--dj-encre-douce);
@@ -511,7 +406,7 @@
 .classement-separation {
   margin: var(--dj-espace-5) 0 var(--dj-espace-3);
   padding-top: var(--dj-espace-3);
-  border-top: var(--dj-trait) dashed var(--dj-encre-douce);
+  border-top: 1px solid var(--dj-bord);
   font-family: var(--dj-police-marque);
   font-weight: 400;
   font-size: var(--dj-taille-15);
@@ -551,62 +446,6 @@
   text-align: center;
   color: var(--dj-encre-douce);
 }
-
-/* --- Lot N2 : la ligne « Nouveautés » de l'accueil et la page /nouveautes/ ----------------------------------------------------------- */
-.portail-nouveautes {
-  display: flex;
-  align-items: center;
-  gap: var(--dj-espace-3);
-  min-height: var(--dj-cible);
-  padding: var(--dj-espace-2) var(--dj-espace-4);
-  border: var(--dj-trait) solid var(--dj-encre);
-  border-radius: var(--dj-rayon-tuile);
-  background: var(--dj-creme-2);
-  color: var(--dj-encre);
-  text-decoration: none;
-  box-shadow: var(--dj-ombre-bouton);
-}
-.portail-nouveautes:active {
-  transform: translate(var(--dj-enfonce), var(--dj-enfonce));
-  box-shadow: none;
-}
-.portail-nouveautes__texte {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  min-width: 0;
-}
-.portail-nouveautes__legende {
-  font-family: var(--dj-police-chiffres);
-  font-weight: 700;
-  font-size: var(--dj-taille-12);
-  color: var(--dj-encre-douce);
-}
-.portail-nouveautes__titre {
-  font-weight: 700;
-  font-size: var(--dj-taille-15);
-  overflow-wrap: anywhere;
-}
-/* Le point « pas lu » : un disque terre plein, cerné d'encre (la couleur seule ne porte rien : « Nouveau » est dit au lecteur d'écran). */
-.portail-nouveautes__point {
-  flex: none;
-  width: 12px;
-  height: 12px;
-  border: var(--dj-trait) solid var(--dj-encre);
-  border-radius: 50%;
-  background: var(--dj-terre);
-}
-.nouveautes .dj-barre-jeu {
-  padding: 0;
-}
-.nouveautes-titre {
-  font-family: var(--dj-police-marque);
-  font-weight: 400;
-  font-size: var(--dj-taille-32);
-  line-height: 1.1;
-  border-bottom: var(--dj-trait-fort) solid var(--dj-encre);
-  padding-bottom: var(--dj-espace-2);
-}
 .nouveautes-etat {
   font-size: var(--dj-taille-13);
   color: var(--dj-encre-douce);
@@ -627,10 +466,10 @@
   flex-direction: column;
   gap: var(--dj-espace-3);
   padding: var(--dj-espace-4);
-  border: var(--dj-trait) solid var(--dj-encre);
-  border-radius: var(--dj-rayon-tuile);
-  background: var(--dj-papier);
-  box-shadow: var(--dj-ombre-bouton);
+  border: 0;
+  border-radius: var(--dj-rayon-carte);
+  background: var(--dj-carte);
+  box-shadow: var(--dj-ombre-douce);
 }
 .nouveautes-mise-a-jour__titre {
   font-weight: 700;
@@ -661,8 +500,8 @@
   flex: none;
   min-width: 56px;
   padding: 2px var(--dj-espace-2);
-  border: var(--dj-trait) solid var(--dj-encre);
-  border-radius: var(--dj-rayon-bouton);
+  border: 0;
+  border-radius: var(--dj-rayon-pastille);
   font-size: var(--dj-taille-12);
   font-weight: 800;
   text-align: center;
@@ -696,7 +535,7 @@
 .dj-badge-brouillon {
   display: inline-block;
   padding: 1px var(--dj-espace-2);
-  border: var(--dj-trait) solid var(--dj-encre);
+  border: 0;
   border-radius: var(--dj-rayon-bouton);
   background: var(--dj-moutarde);
   color: var(--dj-encre);
@@ -714,42 +553,12 @@
   font-size: var(--dj-taille-13);
   color: var(--dj-encre-douce);
 }
-/* « Les autres jeux » : des cartouches compactes d'une ligne, plus serrées que les pleines. Nom et numéro côte à côte (la pleine les empile), le nom un peu plus petit. */
-.portail-etagere--compacte {
-  gap: var(--dj-espace-4);
-}
-@media (min-width: 600px) {
-  .portail-etagere.portail-etagere--compacte {
-    grid-template-columns: minmax(0, 1fr); /* une ligne par jeu, jamais deux colonnes étroites */
-  }
-}
-.portail-etagere--compacte .track-etiquette__tete,
-.portail-etagere--compacte .jump-etiquette__tete,
-.portail-etagere--compacte .tower-etiquette__tete {
-  flex-direction: row;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0 var(--dj-espace-3);
-}
-.portail-etagere--compacte .track-etiquette__titre,
-.portail-etagere--compacte .jump-etiquette__titre,
-.portail-etagere--compacte .tower-etiquette__titre {
-  font-size: var(--dj-taille-22);
-}
-.portail-etagere--compacte .track-etiquette__numero,
-.portail-etagere--compacte .jump-etiquette__numero,
-.portail-etagere--compacte .tower-etiquette__numero {
-  white-space: nowrap; /* « n° 5 · Forêt » passe en entier sous le nom quand la ligne est étroite, jamais coupé au milieu */
-}
-.portail-etagere--compacte .dj-cartouche__action .dj-bouton {
-  min-height: var(--dj-cible);
-}
 /* La pastille « Nouveau » d'un jeu ouvert depuis moins de 7 jours : terre cuite, posée sur le haut de la cartouche pleine, en tête de ligne de la compacte. */
 .dj-badge-nouveau {
   flex: none;
   display: inline-block;
   padding: 1px var(--dj-espace-3);
-  border: var(--dj-trait) solid var(--dj-encre);
+  border: 0;
   border-radius: var(--dj-rayon-bouton);
   background: var(--dj-terre);
   color: var(--dj-terre-texte);

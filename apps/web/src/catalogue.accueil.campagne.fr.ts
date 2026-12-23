@@ -6,7 +6,7 @@ export const fr = {
   "cp.titre": "Campagne",
   "cp.retour": "Retour au menu",
   "cp.compte": "{n} / {total} circuits",
-  "cp.coupes.aria": "Les huit coupes",
+  "cp.coupes.aria": "Les dix coupes",
   "cp.circuits.aria": "Les cinq circuits de la coupe {n}",
   "cp.coupe.finie.aria": "Coupe {n}, {nom} : finie",
   "cp.coupe.encours.aria": "Coupe {n}, {nom} : {faits} circuits sur 5",
@@ -28,5 +28,5 @@ export const fr = {
   "cp.finie.voiture": "{nom} gagnée",
   "cp.finie.suite": "La coupe {n} est ouverte",
   "cp.finie.campagne": "Campagne finie !",
-  "cp.finie.cap": "Cap sur les Diamants : {n} / 40",
+  "cp.finie.cap": "Cap sur les Diamants : {n} / 50",
 };

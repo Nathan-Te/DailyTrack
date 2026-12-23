@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { THEME_NAMES, dailyCircuit, empreinte, ressemblance, themeForDay, type DailyCircuit } from "../src/index";
+// Lot TCG11 : des versions d'avant la v28 sont éprouvées ici : leurs huit thèmes (Volcan et Lagon n'y sortent jamais, une recherche de leurs jours ne finirait pas).
+import { THEME_NAMES_27 as THEME_NAMES, dailyCircuit, empreinte, ressemblance, themeForDay, type DailyCircuit } from "../src/index";
 import { genMs, names, themeDays, v18 } from "./helpers/identite";
 
 // Lot 49 : la ressemblance et le temps de génération, avant (v17) et après (v18) ; la mesure complète : `IDENTITE=1 npm run measure:generator`.

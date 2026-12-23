@@ -46,7 +46,7 @@ describe("vidéos CrazyGames : le montage de Track (lot TCG8)", () => {
     expect(dureeTotale(montage)).toBeGreaterThanOrEqual(15);
     expect(dureeTotale(montage)).toBeLessThanOrEqual(20);
     // Chaque passage montre le thème de sa coupe, et les cinq sont différents.
-    for (const p of montage.passages) expect(REGISTRE_CAMPAGNE.coupes[Number(p.circuit[0]) - 1]!.theme).toBe(p.theme);
+    for (const p of montage.passages) expect(REGISTRE_CAMPAGNE.coupes[Number.parseInt(p.circuit, 10) - 1]!.theme).toBe(p.theme);
     expect(new Set(montage.passages.map((p) => p.theme)).size).toBe(montage.passages.length);
   });
 

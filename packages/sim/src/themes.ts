@@ -1,5 +1,7 @@
 import { Rng, mixSeed, themeDuSac, type ReglesSac } from "@cdj/core";
+import { GENERATOR_VERSION } from "./constants";
 import { GENERATOR_SAC_THEMES, generatorVersionOf } from "./dailyId";
+import { GENERATOR_DIX_THEMES } from "./rythmes";
 import type { BlockSurface, ShoulderKind, WidthLetter } from "./track";
 
 // Les thèmes du jour (lot 8). Le thème est tiré de la date (même graine que la palette avant le lot 8) ; il règle :
@@ -21,19 +23,18 @@ import type { BlockSurface, ShoulderKind, WidthLetter } from "./track";
 export const PALETTES = ["desert", "neige", "nuit", "neon", "campagne", "stade", "canyon", "alpin", "ville", "volcan", "lagon"] as const;
 export type PaletteName = (typeof PALETTES)[number];
 
-/** Les thèmes du sac du jour (lot V1) et du Salon : **la rotation**. Changer cette liste change le thème de chaque jour à venir (`GENERATOR_VERSION` +1). */
-export const THEME_NAMES = ["stade", "rallye", "banquise", "nuit", "campagne", "canyon", "col", "ville"] as const;
-/**
- * Lot TT1 : les thèmes **hors de la rotation** — jouables par `?theme=<nom>` et le Salon d'essai, jamais tirés par le sac du jour ni par le Salon, jamais proposés
- * au planning (`themeDeRotation`). Un thème y attend la validation de Nathan ; un petit lot le fera entrer dans `THEME_NAMES` à partir d'un jour qui suit le dernier jour figé.
- */
-export const THEMES_HORS_ROTATION = ["volcan", "lagon"] as const;
+/** La rotation d'avant la v28 (huit thèmes) : celle de l'ancienne règle et du sac des jours d'avant `GENERATOR_DIX_THEMES`. Ne change jamais. */
+export const THEME_NAMES_27 = ["stade", "rallye", "banquise", "nuit", "campagne", "canyon", "col", "ville"] as const;
+/** Les thèmes du sac du jour (lot V1) et du Salon : **la rotation**. Changer cette liste change le thème de chaque jour à venir (`GENERATOR_VERSION` +1). Lot TCG11 : Volcan et Lagon. */
+export const THEME_NAMES = [...THEME_NAMES_27, "volcan", "lagon"] as const;
+/** Un thème de la rotation (sac du jour, Salon, planning). */
+export type ThemeDeRotation = (typeof THEME_NAMES)[number];
+/** Les thèmes **hors de la rotation** (jouables par `?theme=`, jamais tirés ni proposés au planning) : un thème neuf y attend la validation de Nathan. Vide depuis le lot TCG11 (Volcan et Lagon sont entrés). */
+export const THEMES_HORS_ROTATION = [] as const;
 /** Tous les thèmes jouables : la rotation, puis ceux qui attendent d'y entrer. */
 export const TOUS_LES_THEMES = [...THEME_NAMES, ...THEMES_HORS_ROTATION] as const;
 export type ThemeName = (typeof TOUS_LES_THEMES)[number];
-/** Un thème de la rotation (sac du jour, Salon, planning). */
-export type ThemeDeRotation = (typeof THEME_NAMES)[number];
-export const estDeRotation = (name: string): name is ThemeDeRotation => (THEME_NAMES as readonly string[]).includes(name);
+export const estDeRotation = (name: string, generator: number = GENERATOR_VERSION): name is ThemeDeRotation => ((generator < GENERATOR_DIX_THEMES ? THEME_NAMES_27 : THEME_NAMES) as readonly string[]).includes(name);
 
 /** Passages signature : voir `composeSpec` (generator.ts) pour les blocs de chacun. Lot TT1 : `lavaJump`, le saut au-dessus d'une coulée (Volcan) ; lot TT2 : `ilotJump`, le saut d'un îlot à l'autre au-dessus de l'eau (Lagon). */
 export type Signature = "turboBank" | "dirtJump" | "iceChicane" | "cutRun" | "dirtPinch" | "rockJump" | "switchbacks" | "rightAngles" | "lavaJump" | "ilotJump";
@@ -114,21 +115,27 @@ export const THEMES: Readonly<Record<ThemeName, Readonly<Theme>>> = {
 const SEL_THEMES = 0x70a1;
 
 /** L'indice du thème que l'ancienne règle donne à un jour (v19 et avant) : tiré de la date seule, un tirage indépendant par jour (il pouvait répéter la veille). Ne change jamais. */
-const indexAncien = (day: number): number => new Rng(mixSeed(day, SEL_THEMES)).int(THEME_NAMES.length);
+const indexAncien = (day: number): number => new Rng(mixSeed(day, SEL_THEMES)).int(THEME_NAMES_27.length);
 
 /** Le thème que l'ancienne règle donne à un jour (v19 et avant) : c'est celui de tout jour déjà servi. Ne change jamais. */
-export const themeAncien = (day: number): Theme => THEMES[THEME_NAMES[indexAncien(day)]!];
+export const themeAncien = (day: number): Theme => THEMES[THEME_NAMES_27[indexAncien(day)]!];
 
 /** Lot V1 : les règles du sac de thèmes de Track. Un jour est « ancien » quand le registre des jours (`generatorVersionOf`) lui donne une version d'avant le sac. */
-const REGLES_SAC: ReglesSac = { n: THEME_NAMES.length, sel: SEL_THEMES, ancien: indexAncien, estAncien: (day) => generatorVersionOf(day) < GENERATOR_SAC_THEMES };
+const REGLES_SAC: ReglesSac = { n: THEME_NAMES_27.length, sel: SEL_THEMES, ancien: indexAncien, estAncien: (day) => generatorVersionOf(day) < GENERATOR_SAC_THEMES };
+/**
+ * Lot TCG11 (v28) : le sac à dix thèmes (les huit d'avant, puis Volcan et Lagon). Un jour d'une version d'avant est « ancien » : il garde le thème du sac à huit (ou de l'ancienne
+ * règle), et le premier jour à dix évite de répéter la veille.
+ */
+const REGLES_SAC_10: ReglesSac = { n: THEME_NAMES.length, sel: SEL_THEMES, ancien: (day) => themeDuSac(day, REGLES_SAC), estAncien: (day) => generatorVersionOf(day) < GENERATOR_DIX_THEMES };
 
 /**
- * Thème de la journée, identique pour tout le monde. **Lot V1 (générateur 20)** : le sac de thèmes — chaque thème une fois par cycle de huit jours, dans un ordre tiré de la
+ * Thème de la journée, identique pour tout le monde. **Lot V1 (générateur 20)** : le sac de thèmes — chaque thème une fois par cycle de huit jours (dix depuis la v28), dans un ordre tiré de la
  * graine, jamais deux jours de suite le même (`themeDuSac`, `@cdj/core`, règle commune aux deux jeux) ; un jour que le registre nomme avec une version d'avant garde l'ancienne
  * règle (`themeAncien`), et le premier jour du sac lit le thème de la veille. `generator` : la version du jour (le registre par défaut ; un test ou une mesure peut l'imposer).
  */
 export function themeForDay(day: number, generator = generatorVersionOf(day)): Theme {
-  return generator < GENERATOR_SAC_THEMES ? themeAncien(day) : THEMES[THEME_NAMES[themeDuSac(day, REGLES_SAC)]!];
+  if (generator < GENERATOR_SAC_THEMES) return themeAncien(day);
+  return THEMES[THEME_NAMES[themeDuSac(day, generator < GENERATOR_DIX_THEMES ? REGLES_SAC : REGLES_SAC_10)]!];
 }
 
 export function paletteForDay(day: number, generator = generatorVersionOf(day)): PaletteName {
@@ -141,6 +148,6 @@ export function themeByName(name: string | null | undefined): Theme | null {
 }
 
 /** Lot TT1 : un thème de la rotation par son nom, ou `null` — ce que le planning et le serveur acceptent (un thème hors rotation n'y entre pas). */
-export function themeDeRotation(name: string | null | undefined): Theme | null {
-  return name && estDeRotation(name) ? THEMES[name] : null;
+export function themeDeRotation(name: string | null | undefined, generator: number = GENERATOR_VERSION): Theme | null {
+  return name && estDeRotation(name, generator) ? THEMES[name] : null;
 }

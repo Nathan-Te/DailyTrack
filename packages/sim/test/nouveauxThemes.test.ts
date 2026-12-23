@@ -131,17 +131,18 @@ describe("sable (revêtement de bloc et bas-côté)", () => {
   });
 });
 
-describe("rotation sur huit thèmes", () => {
-  it("chaque thème apparaît, tiré de la date, sur 80 jours consécutifs", () => {
-    expect(THEME_NAMES.length).toBe(8);
+describe("rotation sur dix thèmes", () => {
+  it("chaque thème apparaît, tiré de la date, sur 80 jours consécutifs de la v28", () => {
+    expect(THEME_NAMES.length).toBe(10);
     const seen = new Map<string, number>();
-    for (let d = 0; d < 80; d++) seen.set(themeForDay(JOUR + d).name, (seen.get(themeForDay(JOUR + d).name) ?? 0) + 1);
+    const debut = daysFromCivil(2026, 12, 7); // le premier jour après le dernier jour figé
+    for (let d = 0; d < 80; d++) seen.set(themeForDay(debut + d).name, (seen.get(themeForDay(debut + d).name) ?? 0) + 1);
     for (const name of THEME_NAMES) expect(seen.get(name) ?? 0, name).toBeGreaterThan(3);
   });
 
   it("chaque thème a sa palette et sa signature, et la signature est une figure qui n'appartient qu'à lui si elle est nouvelle", () => {
-    expect(new Set(THEME_NAMES.map((n) => THEMES[n].palette)).size).toBe(8);
-    // Lot TT1 : les thèmes hors rotation (Volcan) ont aussi leur signature, une figure à eux.
+    expect(new Set(THEME_NAMES.map((n) => THEMES[n].palette)).size).toBe(10);
+    // Un thème hors rotation (aucun depuis le lot TCG11) a aussi sa signature, une figure à lui.
     for (const name of TOUS_LES_THEMES) {
       const f = figureByName(SIGNATURE_FIGURE[THEMES[name].signature]);
       expect(f, name).not.toBeNull();

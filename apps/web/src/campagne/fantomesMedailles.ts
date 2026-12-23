@@ -2,6 +2,7 @@ import { Group } from "three";
 import { DEFAULT_CAR_PARAMS, forwardSpeed, steerLimit, wrapAngle, type Medal, type Track } from "@cdj/sim";
 import type { CarModel, WheelPose } from "../carMesh";
 import type { CarPose } from "../carPose";
+import { moduleMurs } from "../murs/charge";
 import type { NameLabel } from "../salonGhosts";
 import { MEDAILLES } from "./campagneLogique";
 import { CoursesMedailles } from "./coursesMedailles";
@@ -65,7 +66,7 @@ interface Fantome {
   roue: WheelPose;
   etiquette: NameLabel;
   couleur: number;
-  /** Le fantôme roule (médaille pas encore gagnée, fantômes voulus). */
+  /** Le fantôme roule (médaille pas encore gagnée, fantômes montrés). */
   actif: boolean;
 }
 
@@ -115,10 +116,14 @@ export class FantomesMedailles {
     return this.fantomes.filter((f) => f.actif).map((f) => f.medaille);
   }
 
-  /** La voiture d'un fantôme (position interpolée) au dernier `place`, ou `null`. */
+  /** Le fantôme de cette médaille existe (sa course est lisible). */
+  a(m: Medal): boolean {
+    return !!this.courses.course(m);
+  }
+
+  /** La voiture de la course d'un fantôme (au dernier `place`), visible ou non. */
   position(m: Medal): { x: number; y: number; z: number } | null {
-    const f = this.fantomes.find((x) => x.medaille === m);
-    return f ? f.modele.group.position : null;
+    return this.courses.course(m)?.race.car ?? null;
   }
 
   /**
@@ -139,6 +144,7 @@ export class FantomesMedailles {
       g.position.set(p.x + (a.x - p.x) * alpha, p.y + (a.y - p.y) * alpha, p.z + (a.z - p.z) * alpha);
       f.pose.follow(a.nx, a.ny, a.nz, dt);
       f.pose.apply(g, p.pitch + (a.pitch - p.pitch) * alpha, p.yaw + wrapAngle(a.yaw - p.yaw) * alpha, p.roll + (a.roll - p.roll) * alpha);
+      if (c.race.murs) moduleMurs()?.orienterDansLaBoucle(c.race.track, g, a, f.pose); // lot TCG11
       f.roue.forward = forwardSpeed(a);
       f.roue.steerAngle = -a.steer * steerLimit(f.roue.forward, DEFAULT_CAR_PARAMS);
       f.roue.dt = dt;

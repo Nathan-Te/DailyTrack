@@ -8,11 +8,12 @@ import {
   FAST_PEAK,
   GENERATOR_VERSION,
   GENERATOR_BEFORE_34,
-  daysFromCivil,
   figureByName,
   PALETTES,
   THEMES,
   THEME_NAMES,
+  THEME_NAMES_27,
+  daysFromCivil,
   bestPilotRun,
   isCurve,
   isWide,
@@ -327,9 +328,11 @@ describe("thèmes du jour", () => {
     }
   });
 
-  it("sur 60 jours consécutifs, chaque thème apparaît ; aucun circuit de secours, tous validés par le pilote dans la fenêtre", () => {
+  it("sur 60 jours consécutifs, chaque thème apparaît (huit avant le 07/12/2026, dix ensuite) ; aucun circuit de secours, tous validés par le pilote dans la fenêtre", () => {
     const seen = new Set(DAYS.slice(0, 60).map((d) => circuit(d).theme));
-    expect([...seen].sort()).toEqual([...THEME_NAMES].sort());
+    expect([...seen].sort()).toEqual([...THEME_NAMES_27].sort()); // ces 60 jours précèdent la v28
+    const dix = new Set(Array.from({ length: 60 }, (_, i) => themeForDay(daysFromCivil(2026, 12, 7) + i).name));
+    expect([...dix].sort()).toEqual([...THEME_NAMES].sort());
     for (const c of all) {
       expect(c.fallback, c.date).toBe(false);
       expect(c.authorMs, c.date).toBeGreaterThanOrEqual(AUTHOR_MIN_MS);
@@ -479,7 +482,7 @@ describe("identité des thèmes (lot 21)", () => {
       }
     }
     // La route bosselée est la marque du Rallye.
-    for (const name of THEME_NAMES.filter((n) => n !== "rallye")) for (const c of of(name)) expect(c.track.blocks.some((b) => b.bumpy)).toBe(false);
+    for (const name of THEME_NAMES.filter((n) => n !== "rallye" && n !== "volcan")) for (const c of of(name)) expect(c.track.blocks.some((b) => b.bumpy)).toBe(false);
   });
 
   it("Stade n'a plus la palette de Nuit : chaque thème a la sienne", () => {

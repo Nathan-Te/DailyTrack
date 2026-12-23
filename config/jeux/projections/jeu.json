@@ -28,7 +28,9 @@
         "campagne",
         "canyon",
         "col",
-        "ville"
+        "ville",
+        "volcan",
+        "lagon"
       ],
       "scenes": [
         "menu",
@@ -39,7 +41,9 @@
         "theme:campagne",
         "theme:canyon",
         "theme:col",
-        "theme:ville"
+        "theme:ville",
+        "theme:volcan",
+        "theme:lagon"
       ]
     },
     {

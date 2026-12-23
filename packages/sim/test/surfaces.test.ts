@@ -409,9 +409,9 @@ describe("virages relevés", () => {
 });
 
 describe("thèmes", () => {
-  it("huit thèmes (lot 22), chacun avec sa palette, et un nom affichable", () => {
-    expect([...THEME_NAMES].sort()).toEqual(["banquise", "campagne", "canyon", "col", "nuit", "rallye", "stade", "ville"]);
+  it("dix thèmes (lots 22 et TCG11), chacun avec sa palette, et un nom affichable", () => {
+    expect([...THEME_NAMES].sort()).toEqual(["banquise", "campagne", "canyon", "col", "lagon", "nuit", "rallye", "stade", "ville", "volcan"]);
     for (const name of THEME_NAMES) expect(THEMES[name].label.length).toBeGreaterThan(2);
-    expect(new Set(THEME_NAMES.map((n) => THEMES[n].palette)).size).toBe(8);
+    expect(new Set(THEME_NAMES.map((n) => THEMES[n].palette)).size).toBe(10);
   });
 });

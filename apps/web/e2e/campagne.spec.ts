@@ -41,6 +41,11 @@ test("finir le 1-1 (et dépasser le fantôme bronze) ouvre le 1-2 ; rien n'est e
   await expect(page.locator("#campagne-courir")).toHaveAttribute("data-circuit", "1-1");
   await page.locator("#campagne-courir").click();
   await page.waitForFunction(() => window.__cdj?.campagne?.place === "1-1" && window.__cdj.phase !== "finished", undefined, { timeout: 60_000 });
+  // Lot TCG11 : les fantômes sont masqués par défaut ; le bouton fantôme les montre.
+  expect((await page.evaluate(() => window.__cdj.campagne!.fantomes as { actif: boolean }[])).filter((f) => f.actif)).toEqual([]);
+  await expect(page.locator("#btn-ghost")).toHaveAttribute("aria-pressed", "false");
+  await page.locator("#btn-ghost").click();
+  await expect(page.locator("#btn-ghost")).toHaveAttribute("aria-pressed", "true");
   // Les quatre fantômes des médailles roulent (aucune médaille encore) ; la liste des cibles est en haut à droite.
   const fantomes = await page.evaluate(() => window.__cdj.campagne!.fantomes as { medaille: string; actif: boolean }[]);
   expect(fantomes.filter((f) => f.actif).map((f) => f.medaille)).toEqual(["bronze", "silver", "gold", "author"]);
@@ -75,5 +80,10 @@ test("finir le 1-1 (et dépasser le fantôme bronze) ouvre le 1-2 ; rien n'est e
   await page.waitForFunction(() => window.__cdj?.campagne?.place === "1-2" && window.__cdj.phase !== "finished", undefined, { timeout: 60_000 });
   // Le bronze du 1-1 est gagné : sur le 1-1, son fantôme ne roulerait plus (le 1-2, lui, n'a encore aucune médaille : quatre fantômes).
   expect((await page.evaluate(() => window.__cdj.campagne!.fantomes as { actif: boolean }[])).filter((f) => f.actif)).toHaveLength(4);
+  // De retour sur le 1-1, bronze en poche : seuls les fantômes meilleurs roulent (le choix « affichés » est gardé).
+  await page.goto(`/?campagne=1-1&debug&api=${encodeURIComponent(API)}`);
+  await page.waitForFunction(() => window.__cdj?.campagne?.place === "1-1", undefined, { timeout: 60_000 });
+  const restants = await page.evaluate(() => window.__cdj.campagne!.fantomes as { medaille: string; actif: boolean }[]);
+  expect(restants.filter((f) => f.actif).map((f) => f.medaille)).toEqual(["silver", "gold", "author"]);
   expect(vus).toEqual([]);
 });

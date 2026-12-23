@@ -13,6 +13,7 @@ import "@cdj/ui/src/polices/rubik-mono-one-400.css";
 import "@cdj/ui/src/polices-profil/bungee-400.css"; // lot U1 : le nom de Rush sur sa cartouche d'arcade (sous-ensemble réduit, quelques Ko)
 import "./portail.css";
 import "./salle.css";
+import "./accueil.css"; // lot U7 : les cartes illustrées et la colonne de l'accueil
 import { parisDay } from "@cdj/clock";
 import { formatDay, parseDay } from "@cdj/core";
 import { NAME_KEY, adresseAvatar, aReprendre, appliquerGeneration, basculer, ecrireFavorisLocaux, ecrireLangue, generationDeReponse, lireFavorisLocaux, lireLangue, lireNouveauDepart, listeAffichee, readIdentity, readPlayerId, surveillerAnnonce, texteDeAnnonce, type Langue } from "@cdj/profile";
@@ -24,10 +25,8 @@ import {
   avatar,
   bouton,
   boutonFavori,
-  cartouche,
   choixLangue,
   el,
-  etiquetteDe,
   formatDate,
   formatDateCourte,
   formatNombre,
@@ -54,6 +53,7 @@ import { choixPourDemain, epinglesEnTete } from "./mesJeux";
 import { barreSalle, cloche, compteDuFronton, emblemeDeGroupe, fronton, navigation, panneau, progression, selecteurDeVue, semaineEnLampes, titreDeZone, type Lampe } from "./salle";
 import { lignesDeCloche } from "./clocheLignes";
 import { boutonRetours } from "./retoursLien";
+import { illustrationDe } from "./illustrationsDuSite";
 import { categorieDuJeu, ficheDuJeu, titreDeCarte } from "./jeuxFiches";
 import { cartes, numeroDeJournee, type CarteJeu } from "./jours";
 import { construireOptions, nomDuJeu } from "./partageDuJour";
@@ -199,43 +199,40 @@ function pastillesDe(carte: HTMLElement, t: T, jeu: JeuDuJour | undefined, eping
   return carte;
 }
 
-/** Une cartouche des jeux du jour : l'étiquette du jeu (son dessin, sa police), l'accroche, le statut du joueur, puis le bouton sous l'étiquette. */
-function cartoucheDe(c: CarteJeu, t: T, jeu: JeuDuJour | undefined, opts: OptionsCarte = { epingle: false }): HTMLElement {
+/**
+ * Lot U7 — la carte d'un jeu : son illustration (celle du thème du jour si elle existe), son nom dans sa police, le numéro et le thème, l'accroche, l'étoile, puis le statut du joueur et le bouton.
+ * `jour` : les grandes cartes, seules à porter le bouton rouge ; `petite` : l'arcade et Party, bouton neutre, image chargée à l'approche.
+ * Elle garde les classes de la cartouche et de l'étiquette (`dj-cartouche`, `<jeu>-etiquette__titre`) : la manette et les tests les lisent.
+ */
+function carteDeJeu(c: CarteJeu, t: T, jeu: JeuDuJour | undefined, genre: "jour" | "petite", opts: OptionsCarte): HTMLElement {
   const etat = jeu?.etat;
-  // Lots K1, K1b et K1c : la fiche d'un jeu donne son accroche (celle du thème du jour quand elle en a une : Jump, une réplique par thème, la même que dans le jeu, catalogue commun de @cdj/ui),
-  // son titre et son étiquette.
+  // Lots K1, K1b et K1c : la fiche d'un jeu donne son accroche (celle du thème du jour quand elle en a une : Jump, une réplique par thème, la même que dans le jeu, catalogue commun de @cdj/ui).
   const fiche = ficheDuJeu(c.code)!;
   const parTheme = fiche.accrocheTheme && jeu?.theme ? cleConnue(fiche.accrocheTheme + jeu.theme) : null;
-  const texte = t.t(parTheme ?? (cleConnue(fiche.accroche) as Cle));
-  const titre = titreDeCarte(fiche, t, t.t(nomCleDe(c.code)));
-  const etiquette = etiquetteDe(c.code, { titre, numero: numeroEtTheme(c, t, jeu), texte, suite: statut(t, c, etat) });
-  const carte = cartouche({ jeu: c.code, etiquette, action: boutonDeCarte(c, t, etat), favori: etoileDe(c, t, opts.epingle), attrs: { "data-jeu": c.code, "data-epingle": opts.epingle ? "oui" : "non" } });
-  return pastillesDe(carte, t, jeu, opts.epingle);
-}
-
-/**
- * Lot U1 (charte rév. 19) — une cartouche de la salle d'arcade : l'illustration du jeu (son fichier `<jeu>/illustration.svg`, lot K5) sur le motif de son étiquette, son nom dans sa police, le numéro et
- * le thème, le statut, puis le bouton **dans l'étiquette**. Sur téléphone elle passe à l'horizontale (illustration à gauche) : la feuille `salle.css`, le même contenu.
- */
-function cartoucheArcade(c: CarteJeu, t: T, jeu: JeuDuJour | undefined, opts: OptionsCarte): HTMLElement {
-  const etat = jeu?.etat;
-  const fiche = ficheDuJeu(c.code)!;
+  const accroche = genre === "jour" ? t.t(parTheme ?? (cleConnue(fiche.accroche) as Cle)) : null;
   const numeroTheme = opts.party ? undefined : numeroEtTheme(c, t, jeu); // un jeu Party n'a pas de numéro : il dit son statut
-  const etiquette = el(
-    "div",
-    { classe: ["dj-etiquette", "salle-etiquette", `jeu-etiquette--${c.code}`] },
-    el("div", { classe: "salle-etiquette__art", attrs: { "aria-hidden": "true" } }, fiche.illustration ? el("img", { classe: "salle-etiquette__dessin", attrs: { src: `${c.code}/illustration.svg`, alt: "", decoding: "async" } }) : null),
+  const dessin = illustrationDe(c.code, jeu?.theme ?? null);
+  const image = dessin
+    ? el("img", { classe: "carte__image", attrs: { src: dessin.src, srcset: dessin.srcset, sizes: genre === "jour" ? "(min-width: 900px) 440px, (min-width: 640px) 50vw, 100vw" : "260px", alt: "", width: dessin.largeur, height: Math.round(dessin.largeur * 0.78), decoding: "async", loading: genre === "jour" ? "eager" : "lazy" } })
+    : fiche.illustration
+      ? el("img", { classe: ["carte__image", "carte__image--dessin"], attrs: { src: `${c.code}/illustration.svg`, alt: "", width: 120, height: 120, decoding: "async", loading: "lazy" } })
+      : null;
+  const favori = etoileDe(c, t, opts.epingle);
+  const carte = el(
+    "article",
+    { classe: ["dj-cartouche", "carte", `carte--${genre}`, `carte--${c.code}`, `jeu-etiquette--${c.code}`], attrs: { "data-jeu": c.code, "data-epingle": opts.epingle ? "oui" : "non" } },
+    image,
     el(
       "div",
-      { classe: "salle-etiquette__info" },
-      el("h3", { classe: "salle-etiquette__nom", texte: titreDeCarte(fiche, t, t.t(nomCleDe(c.code))) }),
-      numeroTheme ? el("span", { classe: "salle-etiquette__numero", texte: numeroTheme }) : null,
-      opts.party ? el("span", { classe: ["salle-etiquette__numero", "salle-etiquette__party"], attrs: { "data-party": opts.party.classe ? "classe" : "libre" }, texte: opts.party.texte }) : null,
-      statut(t, c, etat),
-      boutonDeCarte(c, t, etat),
+      { classe: "carte__tete" },
+      el("h3", { classe: ["carte__titre", `${c.code}-etiquette__titre`], texte: titreDeCarte(fiche, t, t.t(nomCleDe(c.code))) }),
+      numeroTheme ? el("p", { classe: ["carte__numero", `${c.code}-etiquette__numero`], texte: numeroTheme }) : null,
+      opts.party ? el("p", { classe: ["carte__numero", "carte__party"], attrs: { "data-party": opts.party.classe ? "classe" : "libre" }, texte: opts.party.texte }) : null,
+      accroche ? el("p", { classe: ["carte__accroche", `${c.code}-etiquette__texte`], texte: accroche }) : null,
     ),
+    el("div", { classe: "carte__pied" }, statut(t, c, etat), el("div", { classe: "dj-cartouche__action" }, boutonDeCarte(c, t, etat))),
+    favori,
   );
-  const carte = cartouche({ jeu: c.code, etiquette, favori: etoileDe(c, t, opts.epingle), attrs: { "data-jeu": c.code, "data-epingle": opts.epingle ? "oui" : "non" } });
   return pastillesDe(carte, t, jeu, opts.epingle);
 }
 
@@ -284,18 +281,25 @@ function tuileClassement(t: T, neuf: boolean): HTMLElement | null {
   return el("a", { classe: "portail-tuile-lien", attrs: { id: "classement", href: "classement/", "data-cle": "classement" } }, contenu);
 }
 
+/** Vrai quand chaque jeu du jour, épinglé ou non, est fini. */
+function toutFini(statuts: readonly JeuDuJour[]): boolean {
+  const { finis, total } = avancement(statuts);
+  return total > 0 && finis === total;
+}
+
 /** Lot I3 — « Partager ma journée » dès qu'au moins un jeu est fini aujourd'hui : un seul bouton qui partage ou copie la ligne (elle n'est plus montrée), puis le message. */
-function partage(t: T): HTMLElement | null {
+function partage(t: T, finie: boolean): HTMLElement | null {
   const jour = lecture?.jour;
   const options = jour ? construireOptions(t, jour, lienDuPortail(location)) : null;
   if (!options) return null;
   const texte = textePartage(options);
-  const bouton_ = bouton({ texte: t.t("portail.partager"), variante: "marque", pleineLargeur: true, onClick: () => void partager(texte) });
+  const bouton_ = bouton({ texte: t.t("portail.partager"), variante: "secondaire", pleineLargeur: true, onClick: () => void partager(texte) });
   bouton_.id = "partager";
   bouton_.setAttribute("data-cle", "partager");
   return el(
     "section",
-    { classe: "portail-partage", attrs: { "aria-label": t.t("portail.partager") } },
+    { classe: ["portail-partage", "suite"], attrs: { "aria-label": t.t("portail.partager") } },
+    finie ? el("p", { classe: "suite__texte" }, el("strong", { texte: t.t("portail.journee.finie") }), ` ${t.t("portail.journee.montrer")}`) : null,
     bouton_,
     messagePartage ? el("p", { classe: "portail-message", attrs: { id: "partage-message", role: "status" }, texte: messagePartage }) : null,
   );
@@ -393,7 +397,6 @@ function panneauJournee(t: T, o: { neuf: boolean; finis: number; total: number; 
     o.neuf ? el("p", { classe: "portail-accueil", attrs: { id: "accueil" }, texte: t.t("portail.accueil") }) : null,
     o.avecStatuts && o.total > 0 ? progression({ total: o.total, finis: o.finis, aria: t.t("portail.avancement", { n: o.finis, total: o.total }) }) : null,
     tuiles.childElementCount > 0 ? tuiles : null,
-    partage(t),
   );
 }
 
@@ -496,18 +499,18 @@ function panneauGroupe(t: T): HTMLElement | null {
   );
 }
 
-/** Une étagère de cartouches (celle des jeux du jour, ou celle de la salle d'arcade) : les jeux épinglés d'abord, tous de la même taille. */
+/** Les cartes d'une zone (les jeux du jour, ou la rangée de l'arcade et de Party) : les jeux épinglés d'abord. */
 function etagereDe(t: T, cartesMontrees: readonly CarteJeu[], parJeu: Map<string, JeuDuJour>, jour: Lecture["jour"] | undefined, neuf: boolean, o: { id: string; favoris: readonly string[]; arcade?: boolean; party?: (c: CarteJeu) => { texte: string; classe: boolean } }): HTMLElement {
   return el(
     "div",
-    { classe: ["portail-etagere", "salle-etagere", o.arcade && "salle-etagere--arcade"], attrs: { id: o.id } },
+    { classe: o.arcade ? "rangee" : "duo", attrs: { id: o.id } },
     ...cartesMontrees.map((c) => {
       const j = parJeu.get(c.jeu);
       // Un joueur inconnu du serveur n'a rien joué : « Pas encore joué » ; sans identité, pareil (rien à attendre).
       const etat = j?.etat ?? (jour && neuf && lecture?.erreur !== "code_revoked" ? ({ statut: "pas_joue" } as const) : undefined);
       const jeu = j ? { ...j, etat } : etat ? { jeu: c.jeu, numero: c.numero, theme: null, seuils: null, premierJour: "", etat } : undefined;
       const opts = { epingle: o.favoris.includes(c.code), ...(o.party ? { party: o.party(c) } : {}) };
-      return o.arcade ? cartoucheArcade(c, t, jeu, opts) : cartoucheDe(c, t, jeu, opts);
+      return carteDeJeu(c, t, jeu, o.arcade ? "petite" : "jour", opts);
     }),
   );
 }
@@ -640,6 +643,7 @@ function rendre(): void {
       logo: logo(t),
       navigation: navigation({ items, ici: "aujourdhui", aria: t.t("portail.nav.aria"), place: "haut" }),
       langue: choixLangue(t, { langue, onChange: changerLangue }),
+      ambiance: { versNuit: t.t("portail.ambiance.nuit"), versClaire: t.t("portail.ambiance.claire") },
       cloche: clocheDuPortail(t),
       avatar: avatar(t, {
         pseudo: identite.exists ? identite.name : null,
@@ -673,6 +677,8 @@ function rendre(): void {
           sansFavori && montrees.length > 1 ? el("p", { classe: "portail-favoris__note", attrs: { id: "favoris-invite" }, texte: t.t("portail.favoris.invite") }) : null,
           pourDemain ? el("p", { classe: "portail-favoris__note", attrs: { id: "favoris-demain", role: "status" }, texte: t.t("portail.favoris.demain") }) : null,
           etagereDe(t, duJour, parJeu, jour, neuf, { id: "jeux", favoris }),
+          // Lot U8 : « Journée terminée » attend **tous** les jeux du jour, même ceux qui ne sont pas épinglés (le compteur et la journée parfaite suivent, eux, les jeux du joueur).
+          partage(t, toutFini(statuts)),
         ),
         // Lot A3 (refait au lot U1) : la salle d'arcade — un fond rayé de deux tons sombres, les cartouches claires dessus ; sur téléphone elles passent à l'horizontale.
         ...(arcade.length > 0

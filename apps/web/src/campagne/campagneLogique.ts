@@ -54,7 +54,7 @@ export function lireCopieServeur(stockage: Pick<Storage, "getItem">): { coupe: n
     const brut = JSON.parse(stockage.getItem(CLE_COPIE_SERVEUR) ?? "null") as unknown;
     if (!Array.isArray(brut)) return out;
     for (const t of brut as { circuit?: unknown; ms?: unknown }[]) {
-      const m = typeof t?.circuit === "string" ? /^([1-8])-([1-5])$/.exec(t.circuit) : null;
+      const m = typeof t?.circuit === "string" ? /^(10|[1-9])-([1-5])$/.exec(t.circuit) : null;
       if (m && typeof t.ms === "number" && Number.isFinite(t.ms) && t.ms > 0) out.push({ coupe: Number(m[1]) - 1, circuit: Number(m[2]) - 1, ms: t.ms });
     }
   } catch {

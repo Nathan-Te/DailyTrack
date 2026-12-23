@@ -221,7 +221,7 @@ export function vitesseMinimale(circuit: CircuitRuban, nom: "looping" | "mur", g
 
 /**
  * Le mur tenu à vitesse constante : la voiture, posée au milieu de la partie à 90° à la vitesse `v`, qu'un régulateur (le pilote, `cible = v`) maintient, reste-t-elle collée jusqu'à
- * la fin de la partie à 90° ? C'est la vitesse qu'**il faut sur** le mur, indépendante du moteur (la traversée, elle, se fait en accélérant).
+ * la fin de la partie à 90°, sans glisser jusqu'au parapet (lot TCG11 : il la retient, elle ne tombe plus) ? C'est la vitesse qu'**il faut sur** le mur, indépendante du moteur (la traversée, elle, se fait en accélérant).
  */
 export function tientSurLeMur(circuit: CircuitRuban, v: number): boolean {
   const d = debutsDesPieces(PIECES_ESSAI);
@@ -233,7 +233,7 @@ export function tientSurLeMur(circuit: CircuitRuban, v: number): boolean {
   for (let i = 0; i < TICK_RATE * 10; i++) {
     const input = piloteRuban(c.car, circuit.ruban, c.params, { cible: v });
     pasRuban(c.car, input, circuit.ruban, c.params, c.par);
-    if (c.car.mode === 1) return false;
+    if (c.car.mode === 1 || Math.abs(c.car.w) > circuit.ruban.largeur / 2 - 1) return false;
     if (c.car.s >= fin) return true;
   }
   return false;

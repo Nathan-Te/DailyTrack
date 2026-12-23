@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, rmSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import type { Server } from "node:http";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
@@ -143,7 +143,7 @@ test("clavier : tout le portail joignable à la tabulation, dans l'ordre, avec u
   const page = await (await newClockedContext(browser, { viewport: { width: 1024, height: 768 }, locale: "fr-FR" })).newPage();
   await page.goto(`${SITE}/`);
   await expect(page.locator("#jeux .dj-cartouche")).toHaveCount(2);
-  const attendus = ['[data-cle="nav-haut-aujourdhui"]', '[data-cle="nav-haut-classements"]', '[data-cle="nav-haut-amis"]', '[data-cle="nav-haut-profil"]', '[data-langue="fr"]', '[data-langue="en"]', "#cloche", ".salle-barre .dj-avatar", '[data-jeu="track"] a.dj-bouton', '[data-cle="favori-track"]', '[data-jeu="jump"] a.dj-bouton', '[data-cle="favori-jump"]', "#retours", "#discord", "#kofi", "#mentions"]; // lot U1 : la navigation du haut, puis la langue, la cloche et l'avatar ; lot C1 : « Un bug ? Une idée ? » est un bouton visible avant le pied ; lot F1 : l'étoile de chaque cartouche suit son « Jouer » ; pied : Discord et Ko-fi (retouche) ; lot I3 : sans réponse du serveur (ici, aucun), la tuile « Classement du jour » n'est pas là
+  const attendus = ['[data-cle="nav-haut-aujourdhui"]', '[data-cle="nav-haut-classements"]', '[data-cle="nav-haut-amis"]', '[data-cle="nav-haut-profil"]', '[data-langue="fr"]', '[data-langue="en"]', '[data-cle="ambiance"]', "#cloche", ".salle-barre .dj-avatar", '[data-jeu="track"] a.dj-bouton', '[data-cle="favori-track"]', '[data-jeu="jump"] a.dj-bouton', '[data-cle="favori-jump"]', "#retours", "#discord", "#kofi", "#mentions"]; // lot U1 : la navigation du haut, puis la langue, (lot U7) le bouton lune / soleil, la cloche et l'avatar ; lot C1 : « Un bug ? Une idée ? » est un bouton visible avant le pied ; lot F1 : l'étoile de chaque cartouche suit son « Jouer » ; pied : Discord et Ko-fi (retouche) ; lot I3 : sans réponse du serveur (ici, aucun), la tuile « Classement du jour » n'est pas là
   for (const sel of attendus) {
     await page.keyboard.press("Tab");
     await expect(page.locator(sel), sel).toBeFocused();
@@ -159,6 +159,31 @@ test("clavier : tout le portail joignable à la tabulation, dans l'ordre, avec u
   const vers = page.waitForRequest((r) => r.isNavigationRequest() && r.url() === `${SITE}/jump/`);
   await page.keyboard.press("Enter");
   await vers;
+});
+
+test("ambiance (lot U7) : celle de l'appareil d'abord, puis le choix du joueur, gardé d'une page à l'autre ; la barre du navigateur suit", async ({ browser }) => {
+  const context = await newClockedContext(browser, { ...PORTRAIT, locale: "fr-FR", colorScheme: "light" });
+  const page = await context.newPage();
+  const html = page.locator("html");
+  const bouton = page.locator("[data-ambiance-bouton]");
+  await page.goto(`${SITE}/`);
+  await expect(html).toHaveAttribute("data-ambiance", "claire");
+  await page.emulateMedia({ colorScheme: "dark" });
+  await expect(html).toHaveAttribute("data-ambiance", "nuit");
+  expect(await page.evaluate(() => localStorage.getItem("cdj:ambiance"))).toBeNull(); // suivre l'appareil n'écrit rien
+  await page.emulateMedia({ colorScheme: "light" });
+  await expect(bouton).toHaveAccessibleName("Passer en ambiance nuit");
+  await bouton.click();
+  await expect(html).toHaveAttribute("data-ambiance", "nuit");
+  await expect(bouton).toHaveAccessibleName("Passer en ambiance claire");
+  await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute("content", /^#14233b$/i);
+  for (const chemin of ["/classement/", "/profil/", "/mentions-legales/", "/"]) {
+    await page.goto(`${SITE}${chemin}`);
+    await expect(html, chemin).toHaveAttribute("data-ambiance", "nuit");
+    await expect(page.locator('meta[name="theme-color"]'), chemin).toHaveAttribute("content", /^#14233b$/i);
+  }
+  await page.reload();
+  await expect(html).toHaveAttribute("data-ambiance", "nuit");
 });
 
 test("aucune cible tactile sous 44 px sur le portail, en portrait et en paysage", { tag: "@regression" }, async ({ browser }) => {
@@ -254,9 +279,9 @@ test("vitrine /ui/ › Blocs : les pièces Canvas 2D et celles de Tower sont les
   expect(nonVides).toBe(true);
 });
 
-// Lot DA2 : la planche « Plateformes » de la vitrine — les cinq thèmes, les poses du personnage et les blocs à mécanique, dessinés par le dessinateur Three.js commun (`@cdj/visuels/plateformes/three`, celui de Jump).
+// Lot DA2 : la planche « Plateformes » de la vitrine — les thèmes de la fiche de Jump, les poses du personnage et les blocs à mécanique, dessinés par le dessinateur Three.js commun (`@cdj/visuels/plateformes/three`, celui de Jump).
 // Chromium seulement (WebGL). Régression (la nuit) : la parité du dessin de Jump est gardée par `apps/jump/test/dessinFige.test.ts`, la structure du module par les unitaires de `packages/visuels`.
-test("vitrine /ui/ › Plateformes : cinq thèmes, cinq poses du personnage et les blocs à mécanique, non vides", { tag: "@regression" }, async ({ browser }) => {
+test("vitrine /ui/ › Plateformes : les thèmes de la fiche, cinq poses du personnage et les blocs à mécanique, non vides", { tag: "@regression" }, async ({ browser }) => {
   const page = await (await newClockedContext(browser, { viewport: { width: 1280, height: 900 }, locale: "fr-FR" })).newPage();
   await page.goto(`${SITE}/ui/`);
   await page.waitForSelector("[data-plateformes][data-pret=true]", { timeout: 60_000 });
@@ -265,7 +290,9 @@ test("vitrine /ui/ › Plateformes : cinq thèmes, cinq poses du personnage et l
     poses: document.querySelectorAll("[data-pose] canvas").length,
     blocs: [...document.querySelectorAll<HTMLElement>("[data-bloc]")].map((c) => c.dataset.bloc!),
   }));
-  expect(new Set(compte.themes)).toEqual(new Set(["foret", "usine", "glace", "nuit", "neon"]));
+  // Les thèmes viennent de la fiche de Jump : la vitrine suit le jeu sans que ce test change.
+  const fiche = JSON.parse(readFileSync(join(ROOT, "config/jeux/jump.json"), "utf8")) as { themes: string[] };
+  expect(new Set(compte.themes)).toEqual(new Set(fiche.themes));
   expect(compte.poses).toBe(5);
   expect(compte.blocs).toEqual(expect.arrayContaining(["clignotant", "absent", "alterneA", "alterneB", "vent"]));
   // Aucun canvas ne montre que son fond : le dessinateur a bien posé des tuiles et le personnage.
