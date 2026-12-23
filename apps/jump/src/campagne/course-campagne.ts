@@ -1,6 +1,5 @@
 import { ETOILES_PAR_NIVEAU, nombreEtoiles, type NiveauOuvert } from "@cdj/jump-sim/src/campagne";
 import type { JumpMedal, JumpMedals, JumpReplay, Level } from "@cdj/jump-sim";
-import { placeSurRoute, routeDe, vueRoute, type VueVisee } from "@cdj/jump-sim/src/vueAnticipee";
 import { bouton, el, medaille, suivreDialogue } from "@cdj/ui";
 import type { Object3D } from "three";
 import { GhostMesh } from "../actors";
@@ -98,7 +97,6 @@ interface Cible {
 
 export interface ControleCampagne {
   readonly progression: Progression;
-  /** Les fantômes sont voulus (le choix du fantôme de la partie : « médailles »). */
   voulus: boolean;
   /** Le chrono du joueur a avancé (chaque pas) : cale les fantômes. Lot JCG9 : `etoiles` = les étoiles prises dans l'essai (masque 0 à 7), pour les trois places du compteur de la partie. */
   sync(time: number, etoiles?: number): void;
@@ -116,7 +114,6 @@ export interface ControleCampagne {
    * Lot JCG10 : ce que la caméra doit montrer pour qu'on voie où l'on va retomber : le trajet de la preuve de l'auteur sur la seconde et demie qui vient (`vueRoute`), ou `null` s'il tient dans l'image normale (ou si le
    * joueur est parti loin du trajet). `depart` : le personnage vient d'être posé (départ, reprise) : on cherche sa place sur tout le trajet.
    */
-  vue(cx: number, cy: number, camX: number, demiHauteur: number, demiLargeur: number, depart: boolean): VueVisee | null;
   masquer(): void;
   /** `?debug` : l'état lu par les tests. */
   etat(): {
@@ -363,18 +360,8 @@ export function monterCampagne(h: HoteCampagne): ControleCampagne {
     }
   });
 
-  // Lot JCG10 : le trajet de la preuve (une rediffusion de plus, au montage) guide la caméra ; `indiceRoute` : où le joueur en est.
-  const route = routeDe(level, niveau.replay);
-  let indiceRoute = -1;
-
   return {
     progression,
-    vue(cx, cy, camX, demiHauteur, demiLargeur, depart) {
-      const i = placeSurRoute(route, depart ? -1 : indiceRoute, cx, cy);
-      if (i === null) return null;
-      indiceRoute = i;
-      return vueRoute(route, i, cx, cy, demiHauteur, demiLargeur, camX);
-    },
     get voulus() {
       return voulus;
     },

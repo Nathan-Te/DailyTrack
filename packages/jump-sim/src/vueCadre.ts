@@ -1,4 +1,4 @@
-// Lot JCG11 — **le cadre de la caméra qui anticipe** : une seule définition, lue par la campagne (le trajet de la preuve de l'auteur, `vueAnticipee.ts`) et par le niveau du jour (la grille et la vitesse, `vueGeometrie.ts`).
+// Lot JCG11 — **le cadre de la caméra qui anticipe** : lu par `vueGeometrie.ts` (la grille et la vitesse), la caméra du niveau du jour et, depuis le lot JCG12, de la campagne.
 // **Ce fichier n'importe rien** : en particulier aucune rediffusion (la preuve de l'auteur ne quitte pas le serveur, `test/vueGeometrie.test.ts`). Tuiles, y vers le haut. Affichage seul : rien ici n'entre dans la simulation.
 
 /** Un point du trajet tous les tant de pas. */

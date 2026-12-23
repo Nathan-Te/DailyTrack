@@ -20,9 +20,6 @@ import {
   pressBoxes,
   replayAttempt,
   repriseParPhase,
-  placeSurRoute,
-  routeDe,
-  vueRoute,
   sawCenters,
   type AttemptState,
   type JumpReplay,
@@ -37,8 +34,8 @@ import { CAMERA, followCamera, snapCamera, type CameraView, type Frame } from ".
 // **rien n'écrit dans la simulation**. La caméra est celle du jeu (`camera.ts`) sur **l'écran le plus serré qu'on joue** : un téléphone en paysage 16:9 (13 tuiles de haut, 23,1 de large).
 
 const T = UNITS_PER_TILE;
-/** Lot JCG11 : la caméra mesurée : « ancienne » (suivi seul, l'« avant » de JCG10), « route » (JCG10 : le trajet de la preuve, campagne), « geometrie » (JCG11 : la grille et la vitesse, niveau du jour). */
-export type ModeCamera = "ancienne" | "route" | "geometrie";
+/** La caméra mesurée : « ancienne » (celle du jeu, jour et campagne : suivi seul, lot JCG12) ou « geometrie » (l'anticipation d'après la grille, coupée). */
+export type ModeCamera = "ancienne" | "geometrie";
 /** L'écran de référence : téléphone en paysage 16:9 (13 tuiles de haut). */
 export const ECRAN = { halfH: 6.5, halfW: (6.5 * 16) / 9 } as const;
 /** Une marge dans l'image (tuiles) : un point à moins de ça du bord n'est pas vu. */
@@ -65,22 +62,15 @@ export interface Course {
   frame: Frame;
 }
 
-export function parcourir(level: Level, replay: JumpReplay, mode: ModeCamera = "route"): Course {
+export function parcourir(level: Level, replay: JumpReplay, mode: ModeCamera = "ancienne"): Course {
   const frame: Frame = { width: level.width, height: level.height, halfW: ECRAN.halfW, halfH: ECRAN.halfH };
   const runner = new ReplayRunner(level, replay);
-  const route = routeDe(level, replay);
-  let place = -1;
   const geo = new VueGeometrie();
-  /** Lot JCG10 : ce que la caméra vise (le trajet de la preuve sur 1,75 s) : `null` tant qu'il tient dans l'image normale. */
   const suivre = (s: AttemptState, camX: number) => {
     const cx = (s.player.x + PLAYER_WIDTH / 2) / T;
     const cy = -(s.player.y + PLAYER_HEIGHT / 2) / T;
     let cible = null;
     if (mode === "geometrie") cible = geo.vue(level, s, DEFAULT_JUMP_PARAMS, cx, cy, frame.halfH, frame.halfW, camX);
-    if (mode === "route") {
-      place = placeSurRoute(route, place, cx, cy) ?? place;
-      if (place >= 0) cible = vueRoute(route, place, cx, cy, frame.halfH, frame.halfW, camX);
-    }
     return { cx, cy, vx: (s.player.vx * TICK_RATE) / T, ground: s.player.ground === 1, cible };
   };
   const etats: AttemptState[] = [runner.state];

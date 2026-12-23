@@ -20,7 +20,7 @@ export interface Follow {
   ground: boolean;
   /** Lot JM2 : la gravité est inversée (le personnage court au plafond) : au « sol », l'image se recentre un peu **au-dessous** de lui (c'est vers le bas qu'il va sauter). Absent : la gravité normale. */
   flip?: boolean;
-  /** Lot JCG10 : ce que vise l'image pour montrer la prochaine surface (`vueAnticipee`), `null`/absent : le suivi habituel. */
+  /** Lot JCG10 : ce que vise l'image pour montrer la prochaine surface (`vueGeometrie`), `null`/absent : le suivi habituel. */
   cible?: { y: number; demi: number; x?: number } | null;
 }
 

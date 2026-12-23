@@ -1,4 +1,4 @@
-import { readFileSync, writeFileSync } from "node:fs";
+import { readFileSync, renameSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { JUMP_GENERATOR_VERSION, JUMP_SIM_VERSION, TICK_RATE } from "../src/constants";
 import { MONDES_CAMPAGNE, type FantomesDuMonde, type NiveauxDuMonde, type RegistreCampagne } from "../src/campagne";
@@ -43,7 +43,9 @@ export function ecrireFantomes(monde: number, f: FantomesDuMonde): void {
 /** Écrit le registre (une ligne par niveau : lisible dans une revue) et le rapport. */
 export function ecrireRegistre(registre: RegistreCampagne): void {
   const lignes = registre.mondes.map((mo) => `  { "theme": "${mo.theme}", "niveaux": [\n${mo.niveaux.map((e) => `    ${JSON.stringify(e)}`).join(",\n")}\n  ] }`);
-  writeFileSync(`${SRC}campagne-jump.json`, `{ "format": ${registre.format}, "mondes": [\n${lignes.join(",\n")}\n] }\n`);
+  // Écrit à côté puis renommé : les mondes se traitent en parallèle, un autre processus ne lit jamais un fichier à moitié écrit.
+  writeFileSync(`${SRC}campagne-jump.json.tmp`, `{ "format": ${registre.format}, "mondes": [\n${lignes.join(",\n")}\n] }\n`);
+  renameSync(`${SRC}campagne-jump.json.tmp`, `${SRC}campagne-jump.json`);
   const s = (v: number) => (v / TICK_RATE).toFixed(2);
   const l: string[] = [
     "# Daily Jump — la campagne : les 48 niveaux (lots JCG6 et JCG8)",

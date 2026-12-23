@@ -1,13 +1,13 @@
 import { CHECKPOINT_ZONE_VERSION, JUMP_GENERATOR_VERSION, JUMP_SIM_VERSION, TICK_RATE } from "../src/constants";
 import { campagneProuver, type NiveauCampagne } from "../src/daily";
 import { MONDES_CAMPAGNE, NIVEAUX_PAR_MONDE, figerNiveauCampagne, idCampagne, indiceCampagne, parsePlace, placeId, type EntreeRegistre, type PlaceCampagne } from "../src/campagne";
-import { composer, exigenceDeProgramme } from "./campagne-composer";
-import { PROGRAMMES, type ProgrammeJcg8 } from "./campagne-programme";
+import { composer, exigenceDeProgramme, type Programme } from "./campagne-composer";
+import { PROGRAMMES } from "./campagne-programme";
 import { chargerNiveaux, chargerRegistre, difficulteDe, ecrireNiveaux, ecrireRegistre } from "./campagne-fichiers";
 import { exigenceMoyenne, mortsDuBot, parcourir, reprises, sautsAveugles, surgissements } from "./relecture-mesures";
 
 // `npm run campagne:choisir -w @cdj/jump-sim -- --places 1-1,1-3,6-1` (lot JCG8, **hors CI**) — **choisit et fige les niveaux d'une liste de places de la campagne** (sans `--places` : toutes celles de `campagne-programme.ts`,
-// les niveaux remplacés et le monde du Désert). Les autres places ne sont jamais retouchées. Une place se tire **à la simulation courante** (`JUMP_SIM_VERSION` : canons, patrouilleurs et Désert au catalogue) selon
+// les 47 niveaux après le 1-1, lot JCG12). Les autres places ne sont jamais retouchées. Une place se tire **à la simulation courante** (`JUMP_SIM_VERSION` : toutes les mécaniques au catalogue) selon
 // son **programme** (difficulté visée, durée, nouveauté qu'on y découvre, plafonds : `campagne-programme.ts`).
 //
 // Pour chaque place : `--candidats` compositions (`campagne-composer.ts`), **assemblées et prouvées par le générateur** (`campagneProuver` : solutions mises bout à bout, rejouées, horloge unique, voies lentes), classées
@@ -85,9 +85,39 @@ const aRecomposer = new Set(places.map(placeId));
 const chosisDuRun = new Map<string, number>();
 const resultats: { place: PlaceCampagne; niveau: NiveauCampagne; picks: { id: string; variant: number }[]; mesure: Mesure }[] = [];
 
+/** Écrit les places choisies jusqu'ici (après chacune : un arrêt ne perd rien, `--places` reprend le reste). */
+function ecrire(): void {
+  if (!sansEcrire) {
+    // Écriture : chaque monde touché relit son fichier de niveaux et son registre, remplace seulement ses places.
+    const frais = chargerRegistre();
+    for (const m of new Set(resultats.map((r) => r.place.monde))) {
+      const fichier = chargerNiveaux(m);
+      const niveaux = [...fichier.niveaux];
+      const entrees: EntreeRegistre[] = [...(frais.mondes[m]?.niveaux ?? [])];
+      for (const r of resultats.filter((x) => x.place.monde === m)) {
+        const n = r.place.niveau;
+        niveaux[n] = figerNiveauCampagne(r.niveau);
+        entrees[n] = {
+          simVersion: r.niveau.level.simVersion,
+          generatorVersion: JUMP_GENERATOR_VERSION,
+          recette: r.picks.map((p) => [p.id, p.variant] as [string, number]),
+          hash: r.niveau.hash,
+          auteur: r.niveau.authorTicks,
+          medailles: provisoires(r.niveau.authorTicks),
+          mesure: { morceaux: r.niveau.pieces.length, hauteur: r.niveau.level.height, exigence: Math.round(r.mesure.exigence * 10), difficulte: r.mesure.difficulte, morts: Math.round(r.mesure.morts * 100) / 100, essais: r.mesure.essais },
+        };
+      }
+      if (entrees.length > NIVEAUX_PAR_MONDE || niveaux.length > NIVEAUX_PAR_MONDE) throw new Error(`monde ${m + 1} : trop de niveaux`);
+      ecrireNiveaux(m, { format: 1, niveaux });
+      frais.mondes[m] = { theme: MONDES_CAMPAGNE[m]!, niveaux: entrees };
+    }
+    ecrireRegistre(frais);
+  }
+}
+
 for (const place of places) {
   const id = placeId(place);
-  const programme: ProgrammeJcg8 = PROGRAMMES[id]!;
+  const programme: Programme = PROGRAMMES[id]!;
   const theme = MONDES_CAMPAGNE[place.monde]!;
   const t0 = Date.now();
   const dejaVus = usages(aRecomposer, chosisDuRun);
@@ -102,11 +132,19 @@ for (const place of places) {
       continue;
     }
     const niveau = campagneProuver(c.picks, idCampagne(place), theme, JUMP_SIM_VERSION);
-    if (typeof niveau === "string") continue;
+    if (typeof niveau === "string") {
+      if (process.env.JCG12_REFUS) console.log(`refus ${id} : ${niveau}`);
+      continue;
+    }
     const duree = niveau.authorTicks / TICK_RATE;
     const ecart = Math.abs(exigenceMoyenne(niveau) - exigenceBut) * 6 + Math.abs(duree - programme.duree) / 3;
     // Les morceaux revus : un morceau déjà dans la campagne coûte 0,5 par emploi (plafonné à 3), la même variante autant de plus.
     const repetes = niveau.pieces.reduce((s, p) => s + Math.min(3, (dejaVus.get(p.id) ?? 0)) * 0.5, 0);
+    // Lot JCG12 : la mesure de la caméra est chère et ne fait qu'ajouter au coût : inutile pour un candidat qui ne peut plus entrer parmi les finalistes.
+    if (id !== "1-1" && valides.length >= finalistes) {
+      valides.sort((x, y) => x.cout - y.cout || x.tirage - y.tirage);
+      if (ecart + repetes >= valides[finalistes - 1]!.cout) continue;
+    }
     const lis = lisibilite(niveau, id === "1-1", zeroAveugle.includes(id) || zeroAveugle.includes("tout"));
     valides.push({ tirage, picks: c.picks, niveau, cout: ecart + repetes + lis.penalite, detail: `aveugles ${lis.aveugles} surgis ${lis.surgis} tendues ${lis.tendues}` });
   }
@@ -133,34 +171,9 @@ for (const place of places) {
   console.log(
     `${id} ${theme}: ${valides.length}/${candidats} valides, retenu le tirage ${m.c.tirage} (${m.c.picks.length} morceaux, ${m.mesure.duree.toFixed(1)} s, exigence ${m.mesure.exigence.toFixed(2)}, morts ${m.mesure.morts.toFixed(2)}, difficulté ${m.mesure.difficulte} pour ${programme.difficulte} ; ${m.c.detail}) [${m.c.picks.map((p) => p.id).join(" ")}] en ${((Date.now() - t0) / 1000).toFixed(1)} s`,
   );
+  ecrire();
 }
 
-if (!sansEcrire) {
-  // Écriture : chaque monde touché relit son fichier de niveaux et son registre, remplace seulement ses places.
-  const frais = chargerRegistre();
-  for (const m of new Set(resultats.map((r) => r.place.monde))) {
-    const fichier = chargerNiveaux(m);
-    const niveaux = [...fichier.niveaux];
-    const entrees: EntreeRegistre[] = [...(frais.mondes[m]?.niveaux ?? [])];
-    for (const r of resultats.filter((x) => x.place.monde === m)) {
-      const n = r.place.niveau;
-      niveaux[n] = figerNiveauCampagne(r.niveau);
-      entrees[n] = {
-        simVersion: r.niveau.level.simVersion,
-        generatorVersion: JUMP_GENERATOR_VERSION,
-        recette: r.picks.map((p) => [p.id, p.variant] as [string, number]),
-        hash: r.niveau.hash,
-        auteur: r.niveau.authorTicks,
-        medailles: provisoires(r.niveau.authorTicks),
-        mesure: { morceaux: r.niveau.pieces.length, hauteur: r.niveau.level.height, exigence: Math.round(r.mesure.exigence * 10), difficulte: r.mesure.difficulte, morts: Math.round(r.mesure.morts * 100) / 100, essais: r.mesure.essais },
-      };
-    }
-    if (entrees.length > NIVEAUX_PAR_MONDE || niveaux.length > NIVEAUX_PAR_MONDE) throw new Error(`monde ${m + 1} : trop de niveaux`);
-    ecrireNiveaux(m, { format: 1, niveaux });
-    frais.mondes[m] = { theme: MONDES_CAMPAGNE[m]!, niveaux: entrees };
-  }
-  ecrireRegistre(frais);
-}
 void CHECKPOINT_ZONE_VERSION;
 void indiceCampagne;
 console.log(`terminé : ${resultats.map((r) => placeId(r.place)).join(", ")}${sansEcrire ? " (rien écrit)" : ""}`);

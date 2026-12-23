@@ -4,6 +4,8 @@ import { ETOILES_CAMPAGNE, MASQUE_ETOILES, MONDES_CAMPAGNE, NIVEAUX_CAMPAGNE, NI
 import preuves from "./fixtures/campagne-etoiles-preuves.json";
 import { bilanMedailles, noteCourbe, problemesCourbe } from "../tools/relecture-notes";
 import { parcourir, sautsAveugles } from "../tools/relecture-mesures";
+import { DECOUVERTES } from "../tools/campagne-programme";
+import { aUnChoix, aUneMontee } from "../src/dispositions";
 
 // Lot JCG8 — **la campagne est prête à être figée** : la courbe de difficulté et les écarts des médailles du registre final, relus avec les seuils de la relecture (`tools/relecture-notes.ts`, ceux des planches de
 // `docs/jump/relecture-campagne/`). Un futur changement du registre qui abîme la courbe, les médailles ou la place des nouveautés fait échouer ce test ; **une fois la campagne publiée, plus aucun niveau ne se remplace**
@@ -42,16 +44,8 @@ describe("la campagne est prête à figer (lot JCG8)", () => {
     }
   });
 
-  it("les nouveautés de JC1 et de JC2 : canons et patrouilleurs dès la Forêt, le Désert garde les siens", () => {
-    // Un canon et un patrouilleur se découvrent dans le premier monde ; le Désert pose ses morceaux dans chacun de ses huit niveaux.
-    expect(emploi("canon-").some((p) => p.monde === 0)).toBe(true);
-    expect(emploi("ennemi-").some((p) => p.monde === 0)).toBe(true);
-    expect(emploi("canon-").length).toBeGreaterThanOrEqual(8);
-    expect(emploi("ennemi-").length).toBeGreaterThanOrEqual(5);
-    for (const p of places.filter((x) => x.monde === 5)) expect(p.e.recette.some(([id]) => id.startsWith("desert-")), p.id).toBe(true);
-    // Les sables mouvants (le gué) se découvrent au premier niveau du Désert, et aucun morceau du Désert n'est posé dans un autre monde.
-    expect(registre.mondes[5]!.niveaux[0]!.recette.some(([id]) => id.startsWith("desert-"))).toBe(true);
-    for (const p of places.filter((x) => x.monde < 5)) expect(p.e.recette.some(([id]) => id.startsWith("desert-")), p.id).toBe(false);
+  it("le Désert garde les siens : ses morceaux dans chacun de ses huit niveaux, aucun ailleurs", () => {
+    for (const p of places) expect(p.e.recette.some(([id]) => id.startsWith("desert-")), p.id).toBe(p.monde === 5);
   });
 
   it("le premier niveau est court (17,5 s au plus) et sans morceau difficile : le meilleur premier contact", () => {
@@ -63,8 +57,8 @@ describe("la campagne est prête à figer (lot JCG8)", () => {
 });
 
 // Lot JCG9 — **chaque niveau a ses trois étoiles, prouvées**. Les preuves (`test/fixtures/campagne-etoiles-preuves.json`, produites par `npm run campagne:etoiles -w @cdj/jump-sim`, hors CI) sont **rejouées** : ce test ne croit rien sur parole.
-// Sept étoiles ne se prennent pas « seules » jusqu'à l'arrivée : leur passage (une chute, un couloir) ne se quitte qu'en prenant une voisine ; leur preuve est alors la partie aux trois étoiles (finie, sans mort), et le solveur a prouvé l'étoile atteignable seule (la partie qui s'arrête à son ramassage). Liste fermée : toute autre étoile doit se prendre seule.
-const SANS_SOLO_STRICT = new Set(["1-3#2", "1-8#3", "2-1#2", "3-6#2", "4-2#2", "6-6#1", "6-8#3"]);
+// Deux étoiles (lot JCG12) ne se prennent pas « seules » jusqu'à l'arrivée : leur passage (une chute, un couloir) ne se quitte qu'en prenant une voisine ; leur preuve est alors la partie aux trois étoiles (finie, sans mort), et le solveur a prouvé l'étoile atteignable seule (la partie qui s'arrête à son ramassage). Liste fermée : toute autre étoile doit se prendre seule.
+const SANS_SOLO_STRICT = new Set(["6-5#1", "6-8#2"]);
 
 describe("les trois étoiles de chaque niveau (lot JCG9)", () => {
   const fichier = preuves as Record<string, { toutes: string; seules: string[] }>;
@@ -72,11 +66,11 @@ describe("les trois étoiles de chaque niveau (lot JCG9)", () => {
   it("144 étoiles : trois par niveau, dans un niveau de la version des étoiles, et une preuve pour chaque niveau", () => {
     expect(ETOILES_CAMPAGNE).toBe(NIVEAUX_CAMPAGNE * STARS_PER_LEVEL);
     expect(Object.keys(fichier).sort()).toEqual(places.map((p) => p.id).sort());
-    for (const p of places) expect(p.e.simVersion, p.id).toBe(STAR_VERSION);
+    for (const p of places) expect(p.e.simVersion, p.id).toBeGreaterThanOrEqual(STAR_VERSION);
   });
 
   for (const monde of [0, 1, 2, 3, 4, 5]) {
-    it(`monde ${monde + 1} : le niveau a trois étoiles ; la preuve de l'auteur n'en ramasse aucune et passe à 2 tuiles au moins de chacune ; la partie qui prend les trois est finie sans une mort ; chaque étoile a sa partie finie (seule, sauf sept passages listés)`, async () => {
+    it(`monde ${monde + 1} : le niveau a trois étoiles ; la preuve de l'auteur n'en ramasse aucune et passe à 2 tuiles au moins de chacune ; la partie qui prend les trois est finie sans une mort ; chaque étoile a sa partie finie (seule, sauf deux passages listés)`, async () => {
       for (let niveau = 0; niveau < NIVEAUX_PAR_MONDE; niveau++) {
         const place = { monde, niveau };
         const id = placeId(place);
@@ -86,7 +80,7 @@ describe("les trois étoiles de chaque niveau (lot JCG9)", () => {
         const { level, replay } = ouvert.niveau;
         // Trois étoiles, numérotées de 1 à 3, rangées dans l'ordre de gauche à droite.
         expect(level.stars.map((e) => e.id), id).toEqual([1, 2, 3]);
-        expect(level.simVersion, id).toBe(STAR_VERSION);
+        expect(level.simVersion, id).toBeGreaterThanOrEqual(STAR_VERSION);
         // La preuve de l'auteur est le chemin le plus rapide : aucune étoile dessus, et à 2 tuiles au moins (le détour est un vrai détour).
         const auteur = new ReplayRunner(level, replay);
         let plusProche = Infinity;
@@ -125,7 +119,7 @@ describe("les trois étoiles de chaque niveau (lot JCG9)", () => {
 });
 
 
-// Lot JCG10 — **aucun saut à l'aveugle dans la campagne** : sur l'image d'un téléphone (16:9, 13 tuiles de haut), avec la caméra du jeu (celle qui regarde où l'on va retomber, `src/vueAnticipee.ts`), le point de retombée de chaque saut
+// Lot JCG10 — **aucun saut à l'aveugle dans la campagne** : sur l'image d'un téléphone (16:9, 13 tuiles de haut), avec la caméra du jeu (celle du niveau du jour : le suivi seul, sans anticipation, depuis le lot JCG12), le point de retombée de chaque saut
 // est dans l'image — ou à moins de 0,5 tuile de son bord — dès le décollage. « Un danger peut être retors, jamais invisible. » La mesure est celle des planches de la relecture (`tools/relecture-mesures.ts`, `sautsAveugles`).
 describe("zéro saut à l'aveugle sur les 48 niveaux (lot JCG10)", () => {
   for (let monde = 0; monde < MONDES_CAMPAGNE.length; monde++) {
@@ -134,9 +128,56 @@ describe("zéro saut à l'aveugle sur les 48 niveaux (lot JCG10)", () => {
         const place = { monde, niveau };
         const ouvert = await ouvrirNiveauCampagne(place);
         if (typeof ouvert === "string") throw new Error(`${placeId(place)} : ${ouvert}`);
-        const aveugles = sautsAveugles(ouvert.niveau.level, parcourir(ouvert.niveau.level, ouvert.niveau.replay));
+        const course = parcourir(ouvert.niveau.level, ouvert.niveau.replay);
+        const aveugles = sautsAveugles(ouvert.niveau.level, course);
         expect(aveugles.map((a) => `${a.pas} ${a.ou} manque ${a.manque.toFixed(1)}`), placeId(place)).toEqual([]);
+        // Lot JCG12 — **pas de sursaut** (retour de Nathan) : la hauteur de l'image ne file jamais à plus de 20 tuiles/s (mesuré sur 0,1 s ; 17 au plus avec le suivi seul, 46 avec l'anticipation coupée).
+        let vitesse = 0;
+        for (let t = 12; t < course.cameras.length; t++) vitesse = Math.max(vitesse, Math.abs(course.cameras[t]!.y - course.cameras[t - 12]!.y) * 10);
+        expect(vitesse, `${placeId(place)} : vitesse verticale de l'image`).toBeLessThanOrEqual(20);
       }
     }, 60_000);
   }
+});
+
+// Lot JCG12 — **les mécaniques nouvelles, présentées une à une**, et les formes de niveau de chaque monde. Lu sur les niveaux figés (les étiquettes et l'exigence de leurs morceaux), jamais sur le catalogue.
+describe("les mécaniques sont présentées avant d'être combinées (lot JCG12)", async () => {
+  const niveaux = await Promise.all(
+    places.map(async (p) => {
+      const ouvert = await ouvrirNiveauCampagne({ monde: p.monde, niveau: p.niveau });
+      if (typeof ouvert === "string") throw new Error(`${p.id} : ${ouvert}`);
+      return { id: p.id, monde: p.monde, morceaux: ouvert.niveau.pieces, voies: ouvert.niveau.slowRoutes };
+    }),
+  );
+  const rang = (id: string) => niveaux.findIndex((n) => n.id === id);
+  const nouvelles = Object.keys(DECOUVERTES);
+  /** Ce qui peut accompagner une découverte : le saut mural porte le mur accrocheur ; les deux dernières découvertes du Désert gardent les bases de la Forêt et de la Glace (le catalogue n'a pas assez d'autres morceaux). */
+  const AVEC: Record<string, readonly string[]> = { accroche: ["mural"], scorpion: ["mobile", "mural", "ennemi"], tourbillon: ["mobile", "mural", "ennemi"] };
+  const porte = (n: (typeof niveaux)[number], m: string) => n.morceaux.filter((q) => (q.tags as readonly string[]).includes(m));
+
+  it("chaque mécanique n'apparaît pas avant sa découverte, et s'y découvre seule, sur des morceaux faciles (exigence 3 au plus)", () => {
+    for (const [m, place] of Object.entries(DECOUVERTES)) {
+      for (const n of niveaux.slice(0, rang(place))) expect(porte(n, m).length, `${m} avant ${place} : ${n.id}`).toBe(0);
+      const n = niveaux[rang(place)]!;
+      expect(porte(n, m).length, `${m} en ${place}`).toBeGreaterThan(0);
+      for (const q of porte(n, m)) expect(q.exigence, `${m} en ${place} : ${q.id}`).toBeLessThanOrEqual(3);
+      const autres = nouvelles.filter((o) => o !== m && !(AVEC[m] ?? []).includes(o) && porte(n, o).length > 0);
+      expect(autres, `${m} en ${place}`).toEqual([]);
+    }
+  });
+
+  it("chaque mécanique revient ensuite combinée à une autre", () => {
+    for (const [m, place] of Object.entries(DECOUVERTES)) {
+      const apres = niveaux.slice(rang(place) + 1);
+      expect(apres.some((n) => porte(n, m).length > 0 && nouvelles.some((o) => o !== m && porte(n, o).length > 0)), m).toBe(true);
+    }
+  });
+
+  it("chaque monde a un niveau en montée et un niveau à choix de chemin (deux portions dures de suite, chacune avec sa voie lente)", () => {
+    for (let monde = 0; monde < MONDES_CAMPAGNE.length; monde++) {
+      const siens = niveaux.filter((n) => n.monde === monde);
+      expect(siens.some((n) => aUneMontee(n.morceaux.map((q) => ({ montee: q.entryRow - q.exitRow })))), `monde ${monde + 1} : montée`).toBe(true);
+      expect(siens.some((n) => aUnChoix(n.morceaux.map((_, k) => ({ dure: n.voies.some((v) => v.piece === k) })))), `monde ${monde + 1} : choix`).toBe(true);
+    }
+  });
 });

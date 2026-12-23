@@ -3,6 +3,7 @@ import { SLOW_ZONE_TICKS, campagneAlternesOk, campagneHauteur, campagnePool, max
 import { CHECKPOINT_ZONE_VERSION, JUMP_SIM_VERSION, TICK_RATE } from "../src/constants";
 import { MONDES_CAMPAGNE, NIVEAUX_PAR_MONDE, type PlaceCampagne } from "../src/campagne";
 import { ELEMENT_MAX_PIECES, ELEMENT_TAG, isElementPiece } from "../src/daily";
+import { MONTEE_PAR_MORCEAU, aUnChoix, aUneMontee } from "../src/dispositions";
 import type { JumpThemeName } from "../src/themes";
 
 // Lot JCG6 — **la composition d'un niveau de la campagne** (outil hors CI : `campagne:choisir`). Compose une suite de morceaux d'un thème visant une durée et un profil d'exigence, sous les règles de
@@ -51,6 +52,10 @@ export interface Programme {
   plafondForces?: number;
   /** Aucune variante propre au thème (la mécanique d'origine : le vent de la forêt, le givre…) : le premier contact n'a que des morceaux communs. */
   sansMecanique?: boolean;
+  /** Lot JCG12 : étiquettes écartées même dans les groupes `forcer` (les mécaniques pas encore présentées). */
+  interdits?: string[];
+  /** Lot JCG12 : la forme voulue (`dispositions.ts`) : une montée (trois morceaux qui grimpent à la suite) ou un choix de chemin (deux portions dures à la suite, chacune avec sa voie lente). */
+  forme?: "montee" | "choix";
   /** Ce qu'on y découvre (pour le rapport). */
   nouveaute?: string;
 }
@@ -96,6 +101,21 @@ export function composer(p: PlaceCampagne, tirage: number, dejaVus: ReadonlyMap<
   const eviter = new Set(programme?.eviter ?? []);
   const sans = programme?.sansEtiquettes ?? [];
   let estimation = 0;
+  // Lot JCG12 : un groupe écrit deux fois demande deux morceaux différents.
+  const restantsDe = (): string[][] => {
+    const pris = new Set<string>();
+    return groupes.filter((g) => {
+      const q = picks.find((x) => g.includes(x.id) && !pris.has(x.id));
+      if (q) pris.add(q.id);
+      return !q;
+    });
+  };
+  const groupesPoses = (): boolean => restantsDe().length === 0;
+  const hauteurMax = maxDailyHeight(programme ? JUMP_SIM_VERSION : CHECKPOINT_ZONE_VERSION);
+  const formeFaite = (): boolean =>
+    programme?.forme === "montee" ? aUneMontee(picks.map((q) => ({ montee: q.c.entryRow - q.c.exitRow }))) : programme?.forme === "choix" ? aUnChoix(picks.map((q, k) => ({ dure: k > 0 && q.c.hard }))) : true;
+  // La forme commence au hasard dans le premier tiers, et ses morceaux se suivent.
+  const debutForme = 1 + rng.int(3);
   for (;;) {
     if (picks.length >= 16) return null;
     const premier = picks.length === 0;
@@ -109,24 +129,27 @@ export function composer(p: PlaceCampagne, tirage: number, dejaVus: ReadonlyMap<
     // Le dernier morceau est celui qui franchit la cible : la mécanique du thème doit alors être là (sinon on la force dès que la place manque).
     const forcerMeca = mecaPosees < mecaniques && reste < 7 * TICK_RATE * (mecaniques - mecaPosees);
     // Les groupes de morceaux à poser : un de chaque ; on les force dès que la place manque.
-    const restants = groupes.filter((g) => !picks.some((q) => g.includes(q.id)));
+    const restants = restantsDe();
     const forcerGroupes = restants.length > 0 && reste < 9 * TICK_RATE * restants.length;
     const respirations = picks.filter((q) => q.c.tags.includes("respiration")).length;
     const precisionDeSuite = picks.length >= 2 && picks.slice(-2).every((q) => q.c.tags.includes("precision"));
+    const enForme = !formeFaite() && picks.length >= debutForme;
+    const convient = (c: CampagneVariante): boolean => !enForme || (programme?.forme === "montee" ? c.entryRow - c.exitRow >= (picks.length - debutForme >= 2 ? 6 : MONTEE_PAR_MORCEAU) : c.hard);
     const liste: { c: CampagneVariante; poids: number }[] = [];
     for (const variantes of candidats) {
       const c0 = variantes[0]!;
       if (ids.has(c0.id) || familles.has(c0.family)) continue;
       const dansGroupe = restants.some((g) => g.includes(c0.id));
       if (eviter.has(c0.id) || (!dansGroupe && sans.some((t) => c0.tags.includes(t as never)))) continue;
-      if (forcerGroupes && !dansGroupe) continue;
+      if (programme?.interdits?.some((t) => c0.tags.includes(t as never))) continue;
+      if (forcerGroupes && !enForme && !dansGroupe) continue;
       if (c0.tags.includes("respiration") && (respirations >= 1 || exigence > 3) && !dansGroupe) continue;
       if (precisionDeSuite && c0.tags.includes("precision")) continue;
       if (isElementPiece(c0.tags, theme) && elements >= ELEMENT_MAX_PIECES) continue;
       if (estCanon(c0) && canons >= (programme?.canonsMax ?? 2)) continue;
       // Sous la hauteur permise (les voies lentes des portions dures réservent de la place au-dessus d'elles).
       const permis = variantes.filter(
-        (c) => !(premier && c.hard) && (programme?.exigenceMax === undefined || c.exigence <= programme.exigenceMax) && (!programme?.sansMecanique || c.mechanic === null || dansGroupe) && (!dansGroupe || programme?.plafondForces === undefined || c.exigence <= programme.plafondForces) && campagneHauteur([...picks.map((q) => q.c), c]) <= maxDailyHeight(CHECKPOINT_ZONE_VERSION) && campagneAlternesOk([...picks, c]),
+        (c) => !(premier && c.hard) && convient(c) && (programme?.exigenceMax === undefined || (enForme && programme.forme === "choix") || c.exigence <= programme.exigenceMax) && (!programme?.sansMecanique || c.mechanic === null || dansGroupe) && (!dansGroupe || programme?.plafondForces === undefined || c.exigence <= programme.plafondForces) && campagneHauteur([...picks.map((q) => q.c), c]) <= hauteurMax && campagneAlternesOk([...picks, c]),
       );
       if (permis.length === 0) continue;
       const aMeca = permis.filter((c) => c.mechanic !== null);
@@ -170,7 +193,7 @@ export function composer(p: PlaceCampagne, tirage: number, dejaVus: ReadonlyMap<
     familles.add(choisi.c.family);
     estimation += ticksOf(choisi.c, premier);
     // La suite n'est finie que quand la cible est franchie **et** que tous les groupes sont posés (sinon un tirage de plus).
-    if (estimation >= cible && groupes.every((g) => picks.some((q) => g.includes(q.id)))) return { picks: picks.map(({ id, variant }) => ({ id, variant })), estimation };
+    if (estimation >= cible && formeFaite() && groupesPoses()) return { picks: picks.map(({ id, variant }) => ({ id, variant })), estimation };
   }
 }
 export { ELEMENT_TAG };
