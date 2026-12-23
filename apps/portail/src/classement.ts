@@ -450,6 +450,7 @@ function rendre(): void {
     navigation: navigation({ items, ici: "classements", aria: t.t("portail.nav.aria"), place: "haut", racine: "../" }),
     langue: choixLangue(t, { langue, onChange: changerLangue }),
     // Lot U4 : la cloche ouvre la même feuille que sur l'accueil (chargée à la demande, `clochePage.ts`) ; le point vient de la copie de l'accueil.
+    ambiance: { versNuit: t.t("portail.ambiance.nuit"), versClaire: t.t("portail.ambiance.claire") },
     cloche: clocheDePage({ nom: t.t(nouveaute || reponses > 0 ? "portail.cloche.nonLu" : "portail.cloche.nom"), nonLu: nouveaute || reponses > 0, contexte: { t, langue, stockage, identifiant, racine: "../" } }),
     avatar: avatar(t, { pseudo: identite.exists ? identite.name : null, href: "../profil/", image: adresseAvatar(baseApi(), c?.moi?.avatar ?? copie?.joueur?.avatar) }),
   });

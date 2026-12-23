@@ -8,7 +8,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" /><!-- i18n-ok -->
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" /><!-- i18n-ok -->
     <meta name="apple-mobile-web-app-title" content="Du Jour" /><!-- i18n-ok: nom de la marque -->
-    <meta name="theme-color" data-jeton-content="dj-creme" />
+    <meta name="theme-color" data-ambiance-content />
     <meta name="robots" content="noindex" />
     <link rel="icon" data-icone-du-jour />
     <title>Page introuvable · Page not found — Du Jour</title>
@@ -23,6 +23,7 @@
   <body>
     <header class="introuvable-barre">
       <a class="introuvable-logo" href="/" aria-label="Du Jour"><span class="dj-logo">DU JOUR</span></a>
+      <button type="button" class="salle-ambiance" data-ambiance-bouton data-label-nuit="Passer en ambiance nuit" data-label-claire="Passer en ambiance claire" aria-label="Passer en ambiance nuit"><svg class="dj-icone dj-icone--lune" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" aria-hidden="true" focusable="false"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" /></svg><svg class="dj-icone dj-icone--soleil" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" aria-hidden="true" focusable="false"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z" /><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M5 5l1.7 1.7M17.3 17.3 19 19M19 5l-1.7 1.7M6.7 17.3 5 19" /></svg></button>
     </header>
     <main class="introuvable">
       <p class="introuvable-code" aria-hidden="true">404</p>
