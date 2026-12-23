@@ -2,221 +2,228 @@
  "format": 1,
  "coupes": [
   {
-   "theme": "campagne",
-   "circuits": [
-    {
-     "graine": 805306383,
-     "g": 23,
-     "sim": 14,
-     "echelle": 0.8,
-     "piloteMin": 24000,
-     "piloteMax": 34000,
-     "pilote": 31831,
-     "medailles": {
-      "author": 31471,
-      "gold": 32873,
-      "silver": 33557,
-      "bronze": 35561
-     },
-     "empreinte": "f13677f2",
-     "mesure": {
-      "technicite": 0,
-      "figures": 4,
-      "difficulte": 11.2
-     }
-    },
-    {
-     "graine": 805306378,
-     "g": 23,
-     "sim": 14,
-     "echelle": 0.8,
-     "piloteMin": 24000,
-     "piloteMax": 34000,
-     "pilote": 32342,
-     "medailles": {
-      "author": 31924,
-      "gold": 33361,
-      "silver": 34174,
-      "bronze": 36190
-     },
-     "empreinte": "c3a840da",
-     "mesure": {
-      "technicite": 0,
-      "figures": 4,
-      "difficulte": 13.2
-     }
-    },
-    {
-     "graine": 805306413,
-     "g": 23,
-     "sim": 14,
-     "echelle": 0.8,
-     "piloteMin": 24000,
-     "piloteMax": 34000,
-     "pilote": 33834,
-     "medailles": {
-      "author": 33436,
-      "gold": 34938,
-      "silver": 35752,
-      "bronze": 37975
-     },
-     "empreinte": "c2fbb847",
-     "mesure": {
-      "technicite": 1,
-      "figures": 5,
-      "difficulte": 15.2
-     }
-    },
-    {
-     "graine": 805306377,
-     "g": 23,
-     "sim": 14,
-     "echelle": 0.8,
-     "piloteMin": 24000,
-     "piloteMax": 34000,
-     "pilote": 33864,
-     "medailles": {
-      "author": 33568,
-      "gold": 35074,
-      "silver": 35910,
-      "bronze": 37925
-     },
-     "empreinte": "514eaa79",
-     "mesure": {
-      "technicite": 2,
-      "figures": 5,
-      "difficulte": 15.7
-     }
-    },
-    {
-     "graine": 805306406,
-     "g": 23,
-     "sim": 14,
-     "echelle": 0.8,
-     "piloteMin": 24000,
-     "piloteMax": 34000,
-     "pilote": 33356,
-     "medailles": {
-      "author": 32634,
-      "gold": 34111,
-      "silver": 34782,
-      "bronze": 36936
-     },
-     "empreinte": "aba709b1",
-     "mesure": {
-      "technicite": 1,
-      "figures": 5,
-      "difficulte": 16.6
-     }
-    }
-   ]
-  },
-  {
    "theme": "stade",
    "circuits": [
     {
-     "graine": 805406383,
-     "g": 23,
+     "graine": 805306390,
+     "g": 28,
      "sim": 14,
-     "echelle": 0.95,
-     "piloteMin": 28000,
-     "piloteMax": 38000,
-     "pilote": 37110,
+     "echelle": 0.8,
+     "piloteMin": 24000,
+     "piloteMax": 34000,
+     "pilote": 33420,
      "medailles": {
-      "author": 36357,
-      "gold": 38003,
-      "silver": 38912,
-      "bronze": 41091
+      "author": 33041,
+      "gold": 34519,
+      "silver": 35344,
+      "bronze": 37387
      },
-     "empreinte": "1ae08b28",
+     "empreinte": "eb40c198",
      "mesure": {
       "technicite": 0,
-      "figures": 6,
-      "difficulte": 15.3
+      "figures": 4,
+      "difficulte": 12.1
      }
     },
     {
-     "graine": 805406368,
-     "g": 23,
+     "graine": 805316387,
+     "g": 28,
      "sim": 14,
-     "echelle": 0.95,
-     "piloteMin": 28000,
-     "piloteMax": 38000,
-     "pilote": 37509,
+     "echelle": 0.8,
+     "piloteMin": 24000,
+     "piloteMax": 34000,
+     "pilote": 31135,
      "medailles": {
-      "author": 35929,
-      "gold": 37549,
-      "silver": 38473,
-      "bronze": 40595
+      "author": 30195,
+      "gold": 31553,
+      "silver": 32279,
+      "bronze": 34123
      },
-     "empreinte": "08378ef9",
+     "empreinte": "478e44b0",
+     "mecanique": "sauts",
      "mesure": {
-      "technicite": 1,
+      "technicite": 0,
       "figures": 5,
-      "difficulte": 17.3
+      "difficulte": 15
      }
     },
     {
-     "graine": 805406386,
-     "g": 23,
+     "graine": 805306385,
+     "g": 28,
      "sim": 14,
-     "echelle": 0.95,
-     "piloteMin": 28000,
-     "piloteMax": 38000,
-     "pilote": 35522,
+     "echelle": 0.8,
+     "piloteMin": 24000,
+     "piloteMax": 34000,
+     "pilote": 32826,
      "medailles": {
-      "author": 34977,
-      "gold": 36570,
-      "silver": 37433,
-      "bronze": 39403
+      "author": 32380,
+      "gold": 33851,
+      "silver": 34616,
+      "bronze": 36596
      },
-     "empreinte": "e47b05a6",
+     "empreinte": "56ac8bd8",
      "mesure": {
-      "technicite": 3,
+      "technicite": 4,
+      "figures": 5,
+      "difficulte": 17.6
+     }
+    },
+    {
+     "graine": 805326381,
+     "g": 28,
+     "sim": 14,
+     "echelle": 0.8,
+     "piloteMin": 24000,
+     "piloteMax": 34000,
+     "pilote": 37899,
+     "medailles": {
+      "author": 36904,
+      "gold": 38562,
+      "silver": 39493,
+      "bronze": 41710
+     },
+     "empreinte": "66b4dc61",
+     "mecanique": "techniques",
+     "mesure": {
+      "technicite": 0,
       "figures": 5,
       "difficulte": 19.1
      }
     },
     {
-     "graine": 805406405,
-     "g": 23,
+     "graine": 805316381,
+     "g": 28,
      "sim": 14,
-     "echelle": 0.95,
-     "piloteMin": 28000,
-     "piloteMax": 38000,
-     "pilote": 34460,
+     "echelle": 0.8,
+     "piloteMin": 24000,
+     "piloteMax": 34000,
+     "pilote": 37599,
      "medailles": {
-      "author": 33901,
-      "gold": 35423,
-      "silver": 36268,
-      "bronze": 38330
+      "author": 36776,
+      "gold": 38420,
+      "silver": 39345,
+      "bronze": 41538
      },
-     "empreinte": "d25e012d",
+     "empreinte": "25ec655e",
+     "mecanique": "sauts",
      "mesure": {
-      "technicite": 4,
+      "technicite": 6,
       "figures": 5,
-      "difficulte": 20.4
+      "difficulte": 21.4
+     }
+    }
+   ]
+  },
+  {
+   "theme": "campagne",
+   "circuits": [
+    {
+     "graine": 805406384,
+     "g": 28,
+     "sim": 14,
+     "echelle": 0.9,
+     "piloteMin": 27000,
+     "piloteMax": 37000,
+     "pilote": 36708,
+     "medailles": {
+      "author": 36261,
+      "gold": 37890,
+      "silver": 38811,
+      "bronze": 40938
+     },
+     "empreinte": "2c957df4",
+     "mecanique": "techniques",
+     "mesure": {
+      "technicite": 1,
+      "figures": 6,
+      "difficulte": 17
      }
     },
     {
-     "graine": 805406375,
-     "g": 23,
+     "graine": 805416369,
+     "g": 28,
      "sim": 14,
-     "echelle": 0.95,
-     "piloteMin": 28000,
-     "piloteMax": 38000,
-     "pilote": 37776,
+     "echelle": 0.9,
+     "piloteMin": 27000,
+     "piloteMax": 37000,
+     "pilote": 36460,
      "medailles": {
-      "author": 36192,
-      "gold": 37820,
-      "silver": 38692,
-      "bronze": 40922
+      "author": 36284,
+      "gold": 37900,
+      "silver": 38840,
+      "bronze": 41012
      },
-     "empreinte": "2a8e50c0",
+     "empreinte": "e39ed90e",
+     "mecanique": "sauts",
      "mesure": {
-      "technicite": 5,
+      "technicite": 2,
+      "figures": 6,
+      "difficulte": 18.9
+     }
+    },
+    {
+     "graine": 805426369,
+     "g": 28,
+     "sim": 14,
+     "echelle": 0.9,
+     "piloteMin": 27000,
+     "piloteMax": 37000,
+     "pilote": 36921,
+     "medailles": {
+      "author": 36539,
+      "gold": 38174,
+      "silver": 39134,
+      "bronze": 41101
+     },
+     "empreinte": "68e9ee92",
+     "mesure": {
+      "technicite": 2,
       "figures": 5,
-      "difficulte": 24.8
+      "difficulte": 19
+     }
+    },
+    {
+     "graine": 805406382,
+     "g": 28,
+     "sim": 14,
+     "echelle": 0.9,
+     "piloteMin": 27000,
+     "piloteMax": 37000,
+     "pilote": 40274,
+     "medailles": {
+      "author": 39851,
+      "gold": 41631,
+      "silver": 42623,
+      "bronze": 45096
+     },
+     "empreinte": "40c0300f",
+     "mecanique": "techniques",
+     "mesure": {
+      "technicite": 0,
+      "figures": 6,
+      "difficulte": 19.5
+     }
+    },
+    {
+     "graine": 805416375,
+     "g": 28,
+     "sim": 14,
+     "echelle": 0.9,
+     "piloteMin": 27000,
+     "piloteMax": 37000,
+     "pilote": 40699,
+     "medailles": {
+      "author": 38628,
+      "gold": 40352,
+      "silver": 41328,
+      "bronze": 43671
+     },
+     "empreinte": "0c8f95a1",
+     "mecanique": "sauts",
+     "mesure": {
+      "technicite": 3,
+      "figures": 5,
+      "difficulte": 23.2
      }
     }
    ]
@@ -225,218 +232,113 @@
    "theme": "rallye",
    "circuits": [
     {
-     "graine": 805506395,
-     "g": 23,
+     "graine": 805506375,
+     "g": 28,
      "sim": 14,
-     "echelle": 1.1,
-     "piloteMin": 32000,
-     "piloteMax": 43000,
-     "pilote": 42699,
+     "echelle": 1,
+     "piloteMin": 30000,
+     "piloteMax": 40000,
+     "pilote": 39357,
      "medailles": {
-      "author": 42713,
-      "gold": 44643,
-      "silver": 45929,
-      "bronze": 48532
+      "author": 38713,
+      "gold": 40456,
+      "silver": 41422,
+      "bronze": 43754
      },
-     "empreinte": "bd633b4d",
+     "empreinte": "00814f0a",
+     "mecanique": "plaques",
      "mesure": {
-      "technicite": 1,
-      "figures": 6,
-      "difficulte": 18.4
+      "technicite": 2,
+      "figures": 5,
+      "difficulte": 20
      }
     },
     {
-     "graine": 805506396,
-     "g": 23,
+     "graine": 805516375,
+     "g": 28,
      "sim": 14,
-     "echelle": 1.1,
-     "piloteMin": 32000,
-     "piloteMax": 43000,
-     "pilote": 42439,
+     "echelle": 1,
+     "piloteMin": 30000,
+     "piloteMax": 40000,
+     "pilote": 38351,
      "medailles": {
-      "author": 41735,
-      "gold": 43623,
-      "silver": 44777,
-      "bronze": 46943
+      "author": 37744,
+      "gold": 39437,
+      "silver": 40369,
+      "bronze": 42780
      },
-     "empreinte": "224225c6",
+     "empreinte": "453cc73f",
+     "mecanique": "sauts",
+     "mesure": {
+      "technicite": 3,
+      "figures": 5,
+      "difficulte": 20.4
+     }
+    },
+    {
+     "graine": 805506373,
+     "g": 28,
+     "sim": 14,
+     "echelle": 1,
+     "piloteMin": 30000,
+     "piloteMax": 40000,
+     "pilote": 42549,
+     "medailles": {
+      "author": 42417,
+      "gold": 44202,
+      "silver": 45253,
+      "bronze": 48320
+     },
+     "empreinte": "0bae5992",
+     "mecanique": "plaques",
      "mesure": {
       "technicite": 2,
       "figures": 6,
-      "difficulte": 20.5
+      "difficulte": 20.6
      }
     },
     {
-     "graine": 805506371,
-     "g": 23,
+     "graine": 805526373,
+     "g": 28,
      "sim": 14,
-     "echelle": 1.1,
-     "piloteMin": 32000,
-     "piloteMax": 43000,
-     "pilote": 41967,
+     "echelle": 1,
+     "piloteMin": 30000,
+     "piloteMax": 40000,
+     "pilote": 43083,
      "medailles": {
-      "author": 40884,
-      "gold": 42702,
-      "silver": 43803,
-      "bronze": 46243
+      "author": 42884,
+      "gold": 44847,
+      "silver": 45826,
+      "bronze": 48464
      },
-     "empreinte": "1c1af619",
+     "empreinte": "ad9fb0d5",
+     "mecanique": "techniques",
      "mesure": {
-      "technicite": 3,
+      "technicite": 0,
       "figures": 6,
-      "difficulte": 21.3
-     }
-    },
-    {
-     "graine": 805506387,
-     "g": 23,
-     "sim": 14,
-     "echelle": 1.1,
-     "piloteMin": 32000,
-     "piloteMax": 43000,
-     "pilote": 42883,
-     "medailles": {
-      "author": 42538,
-      "gold": 44450,
-      "silver": 45485,
-      "bronze": 48306
-     },
-     "empreinte": "2c497f72",
-     "mesure": {
-      "technicite": 3,
-      "figures": 6,
-      "difficulte": 22.9
+      "difficulte": 21.1
      }
     },
     {
      "graine": 805506380,
-     "g": 23,
+     "g": 28,
      "sim": 14,
-     "echelle": 1.1,
-     "piloteMin": 32000,
-     "piloteMax": 43000,
-     "pilote": 40679,
+     "echelle": 1,
+     "piloteMin": 30000,
+     "piloteMax": 40000,
+     "pilote": 42838,
      "medailles": {
-      "author": 39539,
-      "gold": 41305,
-      "silver": 42306,
-      "bronze": 44688
+      "author": 42325,
+      "gold": 44254,
+      "silver": 45276,
+      "bronze": 47817
      },
-     "empreinte": "8b8f40db",
+     "empreinte": "93db5193",
+     "mecanique": "plaques",
      "mesure": {
-      "technicite": 5,
+      "technicite": 0,
       "figures": 6,
-      "difficulte": 24.7
-     }
-    }
-   ]
-  },
-  {
-   "theme": "nuit",
-   "circuits": [
-    {
-     "graine": 805606391,
-     "g": 23,
-     "sim": 14,
-     "echelle": 1.25,
-     "piloteMin": 36000,
-     "piloteMax": 48000,
-     "pilote": 46854,
-     "medailles": {
-      "author": 45627,
-      "gold": 47672,
-      "silver": 48894,
-      "bronze": 51829
-     },
-     "empreinte": "9081941d",
-     "mesure": {
-      "technicite": 2,
-      "figures": 6,
-      "difficulte": 20.8
-     }
-    },
-    {
-     "graine": 805606383,
-     "g": 23,
-     "sim": 14,
-     "echelle": 1.25,
-     "piloteMin": 36000,
-     "piloteMax": 48000,
-     "pilote": 45570,
-     "medailles": {
-      "author": 44972,
-      "gold": 47018,
-      "silver": 48054,
-      "bronze": 50792
-     },
-     "empreinte": "c768efe6",
-     "mesure": {
-      "technicite": 4,
-      "figures": 6,
-      "difficulte": 23.5
-     }
-    },
-    {
-     "graine": 805606368,
-     "g": 23,
-     "sim": 14,
-     "echelle": 1.25,
-     "piloteMin": 36000,
-     "piloteMax": 48000,
-     "pilote": 46525,
-     "medailles": {
-      "author": 45611,
-      "gold": 47657,
-      "silver": 48810,
-      "bronze": 51540
-     },
-     "empreinte": "16f3b78b",
-     "mesure": {
-      "technicite": 4,
-      "figures": 6,
-      "difficulte": 24.9
-     }
-    },
-    {
-     "graine": 805606395,
-     "g": 23,
-     "sim": 14,
-     "echelle": 1.25,
-     "piloteMin": 36000,
-     "piloteMax": 48000,
-     "pilote": 42505,
-     "medailles": {
-      "author": 41717,
-      "gold": 43604,
-      "silver": 44605,
-      "bronze": 47174
-     },
-     "empreinte": "6a2575ef",
-     "mesure": {
-      "technicite": 4,
-      "figures": 6,
-      "difficulte": 25.8
-     }
-    },
-    {
-     "graine": 805606371,
-     "g": 23,
-     "sim": 14,
-     "echelle": 1.25,
-     "piloteMin": 36000,
-     "piloteMax": 48000,
-     "pilote": 47882,
-     "medailles": {
-      "author": 47133,
-      "gold": 49250,
-      "silver": 50431,
-      "bronze": 53093
-     },
-     "empreinte": "b41bceb1",
-     "mesure": {
-      "technicite": 5,
-      "figures": 6,
-      "difficulte": 29.2
+      "difficulte": 24.6
      }
     }
    ]
@@ -445,218 +347,113 @@
    "theme": "ville",
    "circuits": [
     {
-     "graine": 805706371,
-     "g": 23,
+     "graine": 805606388,
+     "g": 28,
      "sim": 14,
-     "echelle": 1.4,
-     "piloteMin": 40000,
-     "piloteMax": 53000,
-     "pilote": 49842,
+     "echelle": 1.1,
+     "piloteMin": 33000,
+     "piloteMax": 44000,
+     "pilote": 40562,
      "medailles": {
-      "author": 49011,
-      "gold": 51235,
-      "silver": 52430,
-      "bronze": 55246
+      "author": 39618,
+      "gold": 40898,
+      "silver": 43689,
+      "bronze": 44601
      },
-     "empreinte": "65c43839",
+     "empreinte": "142063bb",
+     "mecanique": "obstacles",
      "mesure": {
-      "technicite": 1,
-      "figures": 7,
-      "difficulte": 24.8
+      "technicite": 0,
+      "figures": 5,
+      "difficulte": 21.6
      }
     },
     {
-     "graine": 805706405,
-     "g": 23,
+     "graine": 805616380,
+     "g": 28,
      "sim": 14,
-     "echelle": 1.4,
-     "piloteMin": 40000,
-     "piloteMax": 53000,
-     "pilote": 51341,
+     "echelle": 1.1,
+     "piloteMin": 33000,
+     "piloteMax": 44000,
+     "pilote": 45354,
      "medailles": {
-      "author": 50047,
-      "gold": 52298,
-      "silver": 53542,
-      "bronze": 56572
+      "author": 44155,
+      "gold": 46140,
+      "silver": 47271,
+      "bronze": 50012
      },
-     "empreinte": "e5267819",
+     "empreinte": "ef7d48fb",
+     "mecanique": "plaques",
      "mesure": {
-      "technicite": 3,
-      "figures": 7,
-      "difficulte": 26.9
+      "technicite": 0,
+      "figures": 6,
+      "difficulte": 23
      }
     },
     {
-     "graine": 805706410,
-     "g": 23,
+     "graine": 805606374,
+     "g": 28,
      "sim": 14,
-     "echelle": 1.4,
-     "piloteMin": 40000,
-     "piloteMax": 53000,
-     "pilote": 52076,
+     "echelle": 1.1,
+     "piloteMin": 33000,
+     "piloteMax": 44000,
+     "pilote": 44787,
      "medailles": {
-      "author": 50749,
-      "gold": 53017,
-      "silver": 54317,
-      "bronze": 57414
+      "author": 44258,
+      "gold": 46293,
+      "silver": 47360,
+      "bronze": 50151
      },
-     "empreinte": "6ff6aa71",
+     "empreinte": "643a9871",
+     "mecanique": "obstacles",
      "mesure": {
-      "technicite": 3,
-      "figures": 7,
-      "difficulte": 28
+      "technicite": 0,
+      "figures": 5,
+      "difficulte": 24.5
      }
     },
     {
-     "graine": 805706380,
-     "g": 23,
+     "graine": 805626375,
+     "g": 28,
      "sim": 14,
-     "echelle": 1.4,
-     "piloteMin": 40000,
-     "piloteMax": 53000,
-     "pilote": 50596,
+     "echelle": 1.1,
+     "piloteMin": 33000,
+     "piloteMax": 44000,
+     "pilote": 45703,
      "medailles": {
-      "author": 49695,
-      "gold": 51962,
-      "silver": 53162,
-      "bronze": 56267
+      "author": 44726,
+      "gold": 46742,
+      "silver": 47839,
+      "bronze": 50528
      },
-     "empreinte": "cbefb4c2",
+     "empreinte": "7db4c090",
+     "mecanique": "techniques",
      "mesure": {
-      "technicite": 4,
-      "figures": 8,
-      "difficulte": 29.4
+      "technicite": 0,
+      "figures": 6,
+      "difficulte": 27.6
      }
     },
     {
-     "graine": 805706400,
-     "g": 23,
+     "graine": 805606385,
+     "g": 28,
      "sim": 14,
-     "echelle": 1.4,
-     "piloteMin": 40000,
-     "piloteMax": 53000,
-     "pilote": 52135,
+     "echelle": 1.1,
+     "piloteMin": 33000,
+     "piloteMax": 44000,
+     "pilote": 44981,
      "medailles": {
-      "author": 50627,
-      "gold": 52920,
-      "silver": 54215,
-      "bronze": 57045
+      "author": 44686,
+      "gold": 45930,
+      "silver": 48602,
+      "bronze": 49745
      },
-     "empreinte": "5c560a1d",
+     "empreinte": "f2638315",
+     "mecanique": "obstacles",
      "mesure": {
-      "technicite": 3,
-      "figures": 7,
-      "difficulte": 32
-     }
-    }
-   ]
-  },
-  {
-   "theme": "banquise",
-   "circuits": [
-    {
-     "graine": 805806387,
-     "g": 23,
-     "sim": 14,
-     "echelle": 1.55,
-     "piloteMin": 44000,
-     "piloteMax": 58000,
-     "pilote": 55051,
-     "medailles": {
-      "author": 54098,
-      "gold": 56550,
-      "silver": 57921,
-      "bronze": 61092
-     },
-     "empreinte": "ea7b3722",
-     "mesure": {
-      "technicite": 3,
-      "figures": 8,
-      "difficulte": 28.5
-     }
-    },
-    {
-     "graine": 805806389,
-     "g": 23,
-     "sim": 14,
-     "echelle": 1.55,
-     "piloteMin": 44000,
-     "piloteMax": 58000,
-     "pilote": 53847,
-     "medailles": {
-      "author": 53213,
-      "gold": 55590,
-      "silver": 56733,
-      "bronze": 59866
-     },
-     "empreinte": "603ee814",
-     "mesure": {
-      "technicite": 3,
-      "figures": 8,
-      "difficulte": 29.7
-     }
-    },
-    {
-     "graine": 805806369,
-     "g": 23,
-     "sim": 14,
-     "echelle": 1.55,
-     "piloteMin": 44000,
-     "piloteMax": 58000,
-     "pilote": 55144,
-     "medailles": {
-      "author": 54135,
-      "gold": 56560,
-      "silver": 57897,
-      "bronze": 61184
-     },
-     "empreinte": "578d3cad",
-     "mesure": {
-      "technicite": 5,
-      "figures": 8,
-      "difficulte": 30.6
-     }
-    },
-    {
-     "graine": 805806384,
-     "g": 23,
-     "sim": 14,
-     "echelle": 1.55,
-     "piloteMin": 44000,
-     "piloteMax": 58000,
-     "pilote": 52220,
-     "medailles": {
-      "author": 51307,
-      "gold": 53699,
-      "silver": 54876,
-      "bronze": 58074
-     },
-     "empreinte": "d11414da",
-     "mesure": {
-      "technicite": 3,
-      "figures": 8,
-      "difficulte": 31.6
-     }
-    },
-    {
-     "graine": 805806388,
-     "g": 23,
-     "sim": 14,
-     "echelle": 1.55,
-     "piloteMin": 44000,
-     "piloteMax": 58000,
-     "pilote": 57549,
-     "medailles": {
-      "author": 57058,
-      "gold": 59620,
-      "silver": 61033,
-      "bronze": 64475
-     },
-     "empreinte": "1927983e",
-     "mesure": {
-      "technicite": 5,
-      "figures": 8,
-      "difficulte": 34.8
+      "technicite": 0,
+      "figures": 5,
+      "difficulte": 30
      }
     }
    ]
@@ -665,108 +462,573 @@
    "theme": "canyon",
    "circuits": [
     {
-     "graine": 805906389,
-     "g": 23,
+     "graine": 805706381,
+     "g": 28,
      "sim": 14,
-     "echelle": 1.7,
-     "piloteMin": 48000,
-     "piloteMax": 63000,
-     "pilote": 54248,
+     "echelle": 1.25,
+     "piloteMin": 36000,
+     "piloteMax": 48000,
+     "pilote": 44722,
      "medailles": {
-      "author": 53465,
-      "gold": 55869,
-      "silver": 57229,
-      "bronze": 60400
+      "author": 44278,
+      "gold": 46288,
+      "silver": 47436,
+      "bronze": 50093
      },
-     "empreinte": "02a651e2",
+     "empreinte": "de38024a",
+     "mecanique": "murs",
      "mesure": {
       "technicite": 4,
-      "figures": 9,
-      "difficulte": 33.3
+      "figures": 6,
+      "difficulte": 24.4
      }
     },
     {
-     "graine": 805906400,
-     "g": 23,
+     "graine": 805716384,
+     "g": 28,
+     "sim": 14,
+     "echelle": 1.25,
+     "piloteMin": 36000,
+     "piloteMax": 48000,
+     "pilote": 49951,
+     "medailles": {
+      "author": 49619,
+      "gold": 51857,
+      "silver": 53118,
+      "bronze": 56072
+     },
+     "empreinte": "15e4b32a",
+     "mecanique": "plaques",
+     "mesure": {
+      "technicite": 0,
+      "figures": 6,
+      "difficulte": 25
+     }
+    },
+    {
+     "graine": 805706373,
+     "g": 28,
+     "sim": 14,
+     "echelle": 1.25,
+     "piloteMin": 36000,
+     "piloteMax": 48000,
+     "pilote": 47491,
+     "medailles": {
+      "author": 46427,
+      "gold": 48515,
+      "silver": 49664,
+      "bronze": 52518
+     },
+     "empreinte": "e0b3c6fd",
+     "mecanique": "murs",
+     "mesure": {
+      "technicite": 0,
+      "figures": 7,
+      "difficulte": 25.3
+     }
+    },
+    {
+     "graine": 805726369,
+     "g": 28,
+     "sim": 14,
+     "echelle": 1.25,
+     "piloteMin": 36000,
+     "piloteMax": 48000,
+     "pilote": 50106,
+     "medailles": {
+      "author": 49792,
+      "gold": 51832,
+      "silver": 55174,
+      "bronze": 56203
+     },
+     "empreinte": "b7d074f0",
+     "mecanique": "obstacles",
+     "mesure": {
+      "technicite": 0,
+      "figures": 6,
+      "difficulte": 28.1
+     }
+    },
+    {
+     "graine": 805706383,
+     "g": 28,
+     "sim": 14,
+     "echelle": 1.25,
+     "piloteMin": 36000,
+     "piloteMax": 48000,
+     "pilote": 49644,
+     "medailles": {
+      "author": 49031,
+      "gold": 51241,
+      "silver": 52469,
+      "bronze": 55409
+     },
+     "empreinte": "d8593b23",
+     "mecanique": "murs",
+     "mesure": {
+      "technicite": 2,
+      "figures": 7,
+      "difficulte": 28.4
+     }
+    }
+   ]
+  },
+  {
+   "theme": "banquise",
+   "circuits": [
+    {
+     "graine": 805806381,
+     "g": 28,
+     "sim": 14,
+     "echelle": 1.35,
+     "piloteMin": 39000,
+     "piloteMax": 52000,
+     "pilote": 54125,
+     "medailles": {
+      "author": 54093,
+      "gold": 56509,
+      "silver": 57887,
+      "bronze": 61117
+     },
+     "empreinte": "a0461fa3",
+     "mecanique": "plaques",
+     "mesure": {
+      "technicite": 0,
+      "figures": 7,
+      "difficulte": 25.5
+     }
+    },
+    {
+     "graine": 805816375,
+     "g": 28,
+     "sim": 14,
+     "echelle": 1.35,
+     "piloteMin": 39000,
+     "piloteMax": 52000,
+     "pilote": 48800,
+     "medailles": {
+      "author": 48593,
+      "gold": 50778,
+      "silver": 52086,
+      "bronze": 55144
+     },
+     "empreinte": "8b888ed1",
+     "mecanique": "obstacles",
+     "mesure": {
+      "technicite": 0,
+      "figures": 6,
+      "difficulte": 27.5
+     }
+    },
+    {
+     "graine": 805826376,
+     "g": 28,
+     "sim": 14,
+     "echelle": 1.35,
+     "piloteMin": 39000,
+     "piloteMax": 52000,
+     "pilote": 55698,
+     "medailles": {
+      "author": 54617,
+      "gold": 57074,
+      "silver": 58434,
+      "bronze": 61675
+     },
+     "empreinte": "226f5cdf",
+     "mecanique": "murs",
+     "mesure": {
+      "technicite": 1,
+      "figures": 6,
+      "difficulte": 28.7
+     }
+    },
+    {
+     "graine": 805836381,
+     "g": 28,
+     "sim": 14,
+     "echelle": 1.35,
+     "piloteMin": 39000,
+     "piloteMax": 52000,
+     "pilote": 53624,
+     "medailles": {
+      "author": 52832,
+      "gold": 55222,
+      "silver": 56525,
+      "bronze": 59617
+     },
+     "empreinte": "a7466b5d",
+     "mecanique": "techniques",
+     "mesure": {
+      "technicite": 3,
+      "figures": 7,
+      "difficulte": 30.3
+     }
+    },
+    {
+     "graine": 805846380,
+     "g": 28,
+     "sim": 14,
+     "echelle": 1.35,
+     "piloteMin": 39000,
+     "piloteMax": 52000,
+     "pilote": 53762,
+     "medailles": {
+      "author": 52796,
+      "gold": 55187,
+      "silver": 56530,
+      "bronze": 59286
+     },
+     "empreinte": "8f8934a8",
+     "mecanique": "sauts",
+     "mesure": {
+      "technicite": 6,
+      "figures": 7,
+      "difficulte": 33.7
+     }
+    }
+   ]
+  },
+  {
+   "theme": "lagon",
+   "circuits": [
+    {
+     "graine": 805906384,
+     "g": 28,
+     "sim": 14,
+     "echelle": 1.5,
+     "piloteMin": 42000,
+     "piloteMax": 56000,
+     "pilote": 54116,
+     "medailles": {
+      "author": 53687,
+      "gold": 56136,
+      "silver": 57443,
+      "bronze": 60792
+     },
+     "empreinte": "15c785c2",
+     "mecanique": "murs",
+     "mesure": {
+      "technicite": 1,
+      "figures": 7,
+      "difficulte": 29.9
+     }
+    },
+    {
+     "graine": 805916386,
+     "g": 28,
+     "sim": 14,
+     "echelle": 1.5,
+     "piloteMin": 42000,
+     "piloteMax": 56000,
+     "pilote": 55366,
+     "medailles": {
+      "author": 54000,
+      "gold": 56454,
+      "silver": 57811,
+      "bronze": 60968
+     },
+     "empreinte": "0be78603",
+     "mecanique": "sauts",
+     "mesure": {
+      "technicite": 2,
+      "figures": 8,
+      "difficulte": 30.2
+     }
+    },
+    {
+     "graine": 805926386,
+     "g": 28,
+     "sim": 14,
+     "echelle": 1.5,
+     "piloteMin": 42000,
+     "piloteMax": 56000,
+     "pilote": 55661,
+     "medailles": {
+      "author": 54963,
+      "gold": 56618,
+      "silver": 60139,
+      "bronze": 61612
+     },
+     "empreinte": "0c091933",
+     "mecanique": "obstacles",
+     "mesure": {
+      "technicite": 0,
+      "figures": 7,
+      "difficulte": 32
+     }
+    },
+    {
+     "graine": 805936376,
+     "g": 28,
+     "sim": 14,
+     "echelle": 1.5,
+     "piloteMin": 42000,
+     "piloteMax": 56000,
+     "pilote": 59081,
+     "medailles": {
+      "author": 58690,
+      "gold": 61248,
+      "silver": 62837,
+      "bronze": 66581
+     },
+     "empreinte": "01b96d4a",
+     "mecanique": "plaques",
+     "mesure": {
+      "technicite": 3,
+      "figures": 8,
+      "difficulte": 33.8
+     }
+    },
+    {
+     "graine": 805906369,
+     "g": 28,
+     "sim": 14,
+     "echelle": 1.5,
+     "piloteMin": 42000,
+     "piloteMax": 56000,
+     "pilote": 54727,
+     "medailles": {
+      "author": 53708,
+      "gold": 56045,
+      "silver": 57465,
+      "bronze": 61159
+     },
+     "empreinte": "8980e320",
+     "mecanique": "murs",
+     "mesure": {
+      "technicite": 0,
+      "figures": 7,
+      "difficulte": 36.6
+     }
+    }
+   ]
+  },
+  {
+   "theme": "nuit",
+   "circuits": [
+    {
+     "graine": 806006384,
+     "g": 28,
+     "sim": 14,
+     "echelle": 1.6,
+     "piloteMin": 45000,
+     "piloteMax": 62000,
+     "pilote": 61059,
+     "medailles": {
+      "author": 60344,
+      "gold": 63061,
+      "silver": 64567,
+      "bronze": 67953
+     },
+     "empreinte": "86e58589",
+     "spec": "S/n@start S/n>l S S Ed S S E0 R3 Er S L3 S E0 S@cp L2/b K GD S S S S/l>n S S/i S/i S/~v R2 S P S S@cp S S R2/b~r S S/n>e L S S C S S@cp S P QL QL QL QL QL S S R2 S S S U U U/o S/o D/o D D S L3/c S S S S S S@finish",
+     "mesure": {
+      "technicite": 2,
+      "figures": 8,
+      "difficulte": 33.7
+     }
+    },
+    {
+     "graine": 806016372,
+     "g": 28,
+     "sim": 14,
+     "echelle": 1.6,
+     "piloteMin": 45000,
+     "piloteMax": 60000,
+     "pilote": 62876,
+     "medailles": {
+      "author": 62570,
+      "gold": 65381,
+      "silver": 66783,
+      "bronze": 70700
+     },
+     "empreinte": "c814267e",
+     "mecanique": "murs",
+     "mesure": {
+      "technicite": 1,
+      "figures": 7,
+      "difficulte": 34.2
+     }
+    },
+    {
+     "graine": 806026384,
+     "g": 28,
+     "sim": 14,
+     "echelle": 1.6,
+     "piloteMin": 45000,
+     "piloteMax": 60000,
+     "pilote": 63043,
+     "medailles": {
+      "author": 62770,
+      "gold": 65650,
+      "silver": 67171,
+      "bronze": 70724
+     },
+     "empreinte": "2ab2a01e",
+     "mecanique": "obstacles",
+     "mesure": {
+      "technicite": 2,
+      "figures": 7,
+      "difficulte": 35.2
+     }
+    },
+    {
+     "graine": 806036374,
+     "g": 28,
+     "sim": 14,
+     "echelle": 1.6,
+     "piloteMin": 45000,
+     "piloteMax": 60000,
+     "pilote": 60259,
+     "medailles": {
+      "author": 58993,
+      "gold": 61647,
+      "silver": 63116,
+      "bronze": 66495
+     },
+     "empreinte": "21cc0b0c",
+     "mecanique": "techniques",
+     "mesure": {
+      "technicite": 2,
+      "figures": 8,
+      "difficulte": 37.9
+     }
+    },
+    {
+     "graine": 806006376,
+     "g": 28,
+     "sim": 14,
+     "echelle": 1.6,
+     "piloteMin": 45000,
+     "piloteMax": 65000,
+     "pilote": 64007,
+     "medailles": {
+      "author": 63137,
+      "gold": 66002,
+      "silver": 67526,
+      "bronze": 71348
+     },
+     "empreinte": "13060185",
+     "spec": "S/n@start S/n>l~v S S/l>n S/n>e S/o~r S/o R2/o S/o S T S S S S@cp S P QL QL QL QL QL S S S S S S R2 S L2/~v S/e>n S S/i~r S/i S L2/b S/~v@cp S C S S@cp L2 R2 S S S/~r U U U/o S/o@cp D/o D D S L3/c S S S S S/n>l~v S S/j~r K/j GD S/j S S S R3 Ed S S E0 R2 S S S@finish",
+     "mesure": {
+      "technicite": 4,
+      "figures": 8,
+      "difficulte": 38.2
+     }
+    }
+   ]
+  },
+  {
+   "theme": "volcan",
+   "circuits": [
+    {
+     "graine": 806106388,
+     "g": 28,
      "sim": 14,
      "echelle": 1.7,
      "piloteMin": 48000,
-     "piloteMax": 63000,
-     "pilote": 59384,
+     "piloteMax": 65000,
+     "pilote": 64898,
      "medailles": {
-      "author": 58474,
-      "gold": 61101,
-      "silver": 62565,
-      "bronze": 66220
+      "author": 64285,
+      "gold": 67310,
+      "silver": 68441,
+      "bronze": 72168
      },
-     "empreinte": "8f1ea1fd",
+     "empreinte": "9d574055",
+     "mecanique": "plaques",
+     "mesure": {
+      "technicite": 0,
+      "figures": 9,
+      "difficulte": 34.6
+     }
+    },
+    {
+     "graine": 806116374,
+     "g": 28,
+     "sim": 14,
+     "echelle": 1.7,
+     "piloteMin": 48000,
+     "piloteMax": 65000,
+     "pilote": 61945,
+     "medailles": {
+      "author": 61036,
+      "gold": 63763,
+      "silver": 65306,
+      "bronze": 68211
+     },
+     "empreinte": "6e8626a7",
+     "mecanique": "obstacles",
+     "mesure": {
+      "technicite": 2,
+      "figures": 8,
+      "difficulte": 37.5
+     }
+    },
+    {
+     "graine": 806126369,
+     "g": 28,
+     "sim": 14,
+     "echelle": 1.7,
+     "piloteMin": 48000,
+     "piloteMax": 69000,
+     "pilote": 68785,
+     "medailles": {
+      "author": 68136,
+      "gold": 71176,
+      "silver": 72879,
+      "bronze": 77134
+     },
+     "empreinte": "bf7f240a",
+     "spec": "S/e@start R S L S R S U U U S D D D S S T S S T S@cp S S S S S/~v S S L2/b~r R2 S S/e>n S/n>l S S/i K/i GD S S S@cp S/l>e P QL QL QL QL QL S/e>l S S S/l>n S S/a S/a R2/a S/a S/a S U3 D3 S/~v S S R2 S S/n>e S U2/~r S/~v@cp D D D S S/~r K GD S S S R2 S R2/b L2/b R2/b S S S@finish",
      "mesure": {
       "technicite": 3,
       "figures": 9,
-      "difficulte": 34.7
+      "difficulte": 39
      }
     },
     {
-     "graine": 805906379,
-     "g": 23,
+     "graine": 806136380,
+     "g": 28,
      "sim": 14,
      "echelle": 1.7,
      "piloteMin": 48000,
-     "piloteMax": 63000,
-     "pilote": 56806,
+     "piloteMax": 65000,
+     "pilote": 61753,
      "medailles": {
-      "author": 55694,
-      "gold": 58195,
-      "silver": 59603,
-      "bronze": 62972
+      "author": 61477,
+      "gold": 64296,
+      "silver": 65802,
+      "bronze": 69550
      },
-     "empreinte": "fa276f1f",
+     "empreinte": "000474d6",
+     "mecanique": "murs",
      "mesure": {
-      "technicite": 5,
-      "figures": 9,
-      "difficulte": 35.6
+      "technicite": 1,
+      "figures": 8,
+      "difficulte": 41.4
      }
     },
     {
-     "graine": 805906415,
-     "g": 23,
+     "graine": 806146378,
+     "g": 28,
      "sim": 14,
      "echelle": 1.7,
      "piloteMin": 48000,
-     "piloteMax": 63000,
-     "pilote": 57497,
+     "piloteMax": 65000,
+     "pilote": 67313,
      "medailles": {
-      "author": 54678,
-      "gold": 57123,
-      "silver": 58521,
-      "bronze": 61934
+      "author": 66445,
+      "gold": 69390,
+      "silver": 70978,
+      "bronze": 75837
      },
-     "empreinte": "cf300d38",
+     "empreinte": "3cb926eb",
+     "mecanique": "sauts",
      "mesure": {
-      "technicite": 6,
+      "technicite": 2,
       "figures": 9,
-      "difficulte": 36.8
-     }
-    },
-    {
-     "graine": 805906403,
-     "g": 23,
-     "sim": 14,
-     "echelle": 1.7,
-     "piloteMin": 48000,
-     "piloteMax": 63000,
-     "pilote": 62382,
-     "medailles": {
-      "author": 61540,
-      "gold": 64310,
-      "silver": 65856,
-      "bronze": 69606
-     },
-     "empreinte": "5e93b65c",
-     "mesure": {
-      "technicite": 6,
-      "figures": 9,
-      "difficulte": 39.8
+      "difficulte": 47.8
      }
     }
    ]
@@ -775,108 +1037,113 @@
    "theme": "col",
    "circuits": [
     {
-     "graine": 806006390,
-     "g": 23,
+     "graine": 806206379,
+     "g": 28,
      "sim": 14,
      "echelle": 1.85,
      "piloteMin": 52000,
      "piloteMax": 70000,
-     "pilote": 59403,
+     "pilote": 58301,
      "medailles": {
-      "author": 58852,
-      "gold": 61499,
-      "silver": 62963,
-      "bronze": 66439
+      "author": 57397,
+      "gold": 59964,
+      "silver": 61409,
+      "bronze": 64848
      },
-     "empreinte": "00c48aeb",
+     "empreinte": "f8de3355",
+     "mecanique": "murs",
      "mesure": {
-      "technicite": 4,
-      "figures": 9,
-      "difficulte": 34
+      "technicite": 0,
+      "figures": 8,
+      "difficulte": 37.8
      }
     },
     {
-     "graine": 806006399,
-     "g": 23,
+     "graine": 806216388,
+     "g": 28,
      "sim": 14,
      "echelle": 1.85,
      "piloteMin": 52000,
-     "piloteMax": 70000,
-     "pilote": 65174,
+     "piloteMax": 73000,
+     "pilote": 72114,
      "medailles": {
-      "author": 64993,
-      "gold": 67905,
-      "silver": 69614,
-      "bronze": 72998
+      "author": 71849,
+      "gold": 75094,
+      "silver": 76888,
+      "bronze": 81014
      },
-     "empreinte": "54d9bf33",
+     "empreinte": "38fac4e2",
+     "spec": "S/e@start D2 U/go R3/bo D/go D/g~p S/e>n S/n>l S L3/k GD2/~r D S S S@cp U L2/~p U/~r R2 U L2/~p S S P S S S P D D D/~r D S@cp S R2/~p S S S/~r U2 S/~p S S D2 S/l>n S T S@cp S/n>e P QL QL QL QL QL S/e>n S S/~r S S S S S S R2/~p S P/~r S S S S R/~p S@cp U2/~r U R2/b D2/~p S L2 D L U/~r R/~p D L U/~r D S@finish",
      "mesure": {
-      "technicite": 4,
+      "technicite": 3,
       "figures": 9,
-      "difficulte": 37.2
+      "difficulte": 39.8
      }
     },
     {
-     "graine": 806006379,
-     "g": 23,
+     "graine": 806226379,
+     "g": 28,
      "sim": 14,
      "echelle": 1.85,
      "piloteMin": 52000,
      "piloteMax": 70000,
-     "pilote": 66275,
+     "pilote": 67912,
      "medailles": {
-      "author": 65604,
-      "gold": 68558,
-      "silver": 69983,
-      "bronze": 73987
+      "author": 67411,
+      "gold": 70462,
+      "silver": 72107,
+      "bronze": 76240
      },
-     "empreinte": "d96dd41a",
-     "mesure": {
-      "technicite": 4,
-      "figures": 9,
-      "difficulte": 39.9
-     }
-    },
-    {
-     "graine": 806006398,
-     "g": 23,
-     "sim": 14,
-     "echelle": 1.85,
-     "piloteMin": 52000,
-     "piloteMax": 70000,
-     "pilote": 64798,
-     "medailles": {
-      "author": 64593,
-      "gold": 67574,
-      "silver": 69114,
-      "bronze": 73041
-     },
-     "empreinte": "40a12598",
+     "empreinte": "8890d881",
+     "mecanique": "techniques",
      "mesure": {
       "technicite": 2,
       "figures": 9,
-      "difficulte": 43.5
+      "difficulte": 41.7
      }
     },
     {
-     "graine": 806006385,
-     "g": 23,
+     "graine": 806236371,
+     "g": 28,
      "sim": 14,
      "echelle": 1.85,
      "piloteMin": 52000,
      "piloteMax": 70000,
-     "pilote": 64705,
+     "pilote": 73759,
      "medailles": {
-      "author": 64019,
-      "gold": 66881,
-      "silver": 68439,
-      "bronze": 72262
+      "author": 72776,
+      "gold": 75943,
+      "silver": 77859,
+      "bronze": 81907
      },
-     "empreinte": "4e5a833b",
+     "empreinte": "3b389b01",
+     "mecanique": "obstacles",
      "mesure": {
-      "technicite": 5,
+      "technicite": 3,
+      "figures": 8,
+      "difficulte": 46.6
+     }
+    },
+    {
+     "graine": 806216383,
+     "g": 28,
+     "sim": 14,
+     "echelle": 1.85,
+     "piloteMin": 52000,
+     "piloteMax": 83000,
+     "pilote": 82263,
+     "medailles": {
+      "author": 81047,
+      "gold": 84684,
+      "silver": 86623,
+      "bronze": 91424
+     },
+     "empreinte": "1bd86c62",
+     "spec": "S/e@start R/-~p U/~r L/+ D R2 L2 U R3/b L2/~p D R2 S@cp U/~r D/go U/go R/go D/go L2/o S/e>n~p S D2 S R2 R2 D S@cp S S D D D L2 U/~r U U U S/~p@cp S/n>e P QR QR QR QR QR S/e>n S S S C S S@cp S/n>e P QL QL QL QL QL S/e>n S L2 S/~r S S D2/~p S L3/b~r D/~p D U/~r D/~p L R2 L U/~r U2 D/~p D2 U/~r S@finish",
+     "mesure": {
+      "technicite": 0,
       "figures": 9,
-      "difficulte": 52.8
+      "difficulte": 52.4
      }
     }
    ]

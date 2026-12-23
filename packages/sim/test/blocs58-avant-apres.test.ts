@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { THEME_NAMES, empreinte, ressemblance, themeForDay } from "../src/index";
+// Lot TCG11 : des versions d'avant la v28 sont éprouvées ici : leurs huit thèmes (Volcan et Lagon n'y sortent jamais, une recherche de leurs jours ne finirait pas).
+import { THEME_NAMES_27 as THEME_NAMES, empreinte, ressemblance, themeForDay } from "../src/index";
 import { V22, circuit, genMs, names, themeDays } from "./helpers/blocs58";
 
 // Lot 58 : la ressemblance et le temps de génération, avant (v21) et après (v22, les familles de blocs nouveaux), sur les mêmes jours (le thème de chaque

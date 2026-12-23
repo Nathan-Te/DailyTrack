@@ -28,7 +28,7 @@ import type { EnvoiCircuit, OutilsClassement } from "./classementCircuit";
 import "./modeCampagne.css";
 import { regle } from "../voiture/choix";
 
-// Lot TCG4 — **la campagne** (`?campagne`, l'option `campagne` du futur build CrazyGames) : 8 coupes de 5 circuits figés (`campagne-track.json`, `@cdj/sim`), l'écran des
+// Lot TCG4 — **la campagne** (`?campagne`, l'option `campagne` du futur build CrazyGames) : 10 coupes de 5 circuits figés (`campagne-track.json`, `@cdj/sim`), l'écran des
 // coupes (médailles, verrous, temps des médailles), la course avec les **fantômes des médailles** (« Dépassé ! » / “Overtake!”, la liste des cibles), et l'arrivée (la
 // médaille qui tombe, « Nouveau record ! », Rejouer / Suivant / Menu). Chargé à la demande (`import()` de `main.ts`) : rien au premier écran de Du Jour. **Lot PCG2 : l'arrivée envoie
 // la course au serveur quand le joueur a un compte (un pseudo) et que le serveur répond** — le classement du circuit (« #87 / 4 102 ») et le bouton « Classement » (`classementCircuit.ts`,
@@ -67,7 +67,7 @@ export async function chargerCampagne(valeur: string | null, toutOuvert: boolean
   const th = themeByName(theme)!;
   // Le circuit (fil de travail), le morceau du Salon (l'étiquette) et les fantômes de la coupe (un fichier par coupe, à la demande) : en même temps.
   const [data, salon, fantomes] = await Promise.all([
-    engine.campagne({ id: campagneTrackId(place, entree.g), graine: entree.graine, g: entree.g, echelle: entree.echelle, piloteMin: entree.piloteMin, piloteMax: entree.piloteMax, theme }),
+    engine.campagne({ id: campagneTrackId(place, entree.g), graine: entree.graine, g: entree.g, echelle: entree.echelle, piloteMin: entree.piloteMin, piloteMax: entree.piloteMax, theme, mecanique: entree.mecanique, spec: entree.spec, medailles: entree.medailles }),
     import("../salonBundle"),
     fantomesDuCircuit(place).catch(() => null),
   ]);
@@ -115,7 +115,7 @@ export interface HoteCampagne {
   aller: (place: string | null, carte?: string) => void;
   /** Le son du dépassement. */
   son: () => void;
-  /** Le réglage gardé « fantômes des médailles » (`GameSettings.fantomesMedailles`). */
+  /** Le réglage gardé « fantômes de la campagne » (`GameSettings.fantomesCampagne`, masqués par défaut). */
   fantomesVoulus: () => boolean;
   basculerFantomes: () => void;
   /** La plaque de l'objectif (`#medals`, en haut à droite) : la liste des cibles s'y pose. */
@@ -150,6 +150,8 @@ export interface ControleCampagne {
   /** Un nouveau départ : les fantômes des médailles déjà gagnées ne roulent plus, les dépassements repartent. */
   depart(meilleurMs: number | null): void;
   image(i: ImageCampagne): void;
+  /** Le bouton fantôme (course, touche G, pause) : montre ou masque les fantômes, tout de suite et pour les courses suivantes. */
+  basculerFantomes(): void;
   /** L'arrivée : remplit l'écran d'arrivée (le record est déjà enregistré par le jeu). Rend la médaille gagnée (pour le son et le feu d'arrivée). */
   arrivee(o: { zones: ZonesArrivee; ms: number; ancienMs: number | null; compte: boolean; rejouer: () => void; replay?: string | false }): Medal | null;
   titre(): string;
@@ -219,20 +221,24 @@ export function monterCampagne(h: HoteCampagne, course: CourseCampagne): Control
     avancee = 0;
     avanceesFantomes = new Map(MEDAILLES.map((m) => [m, 0]));
     suivis = new Map(MEDAILLES.map((m) => [m, nouveauSuivi()]));
-    fantomes.activer(new Set(h.fantomesVoulus() ? MEDAILLES.filter((m) => !avant.has(m)) : []));
+    activerFantomes();
     annonce.hidden = true;
     dessinerCibles();
   }
 
-  // Le bouton de la pause : « Fantômes des médailles : oui / non » (réglage gardé).
+  /** Seuls roulent les fantômes d'une médaille meilleure que celle que le joueur a déjà sur ce circuit (aucun s'ils sont masqués). */
+  const activerFantomes = () => fantomes.activer(new Set(h.fantomesVoulus() ? MEDAILLES.filter((m) => !avant.has(m)) : []));
+
+  // Le bouton de la pause : « Fantômes : affichés / masqués » (réglage gardé).
   const boutonPause = el("button", { classe: ["dj-bouton", "dj-bouton--secondaire"], attrs: { type: "button", id: "pause-medailles" } });
   const majBouton = () => (boutonPause.textContent = t(h.fantomesVoulus() ? "campagne.fantomes.oui" : "campagne.fantomes.non"));
-  boutonPause.addEventListener("click", () => {
+  // Le choix vaut tout de suite, sans relancer la course.
+  function basculer(): void {
     h.basculerFantomes();
     majBouton();
-    // Le choix vaut tout de suite : les fantômes des médailles pas encore gagnées reviennent (ou partent) sans relancer la course.
-    fantomes.activer(new Set(h.fantomesVoulus() ? MEDAILLES.filter((m) => !avant.has(m) && !depasses.includes(m)) : []));
-  });
+    activerFantomes();
+  }
+  boutonPause.addEventListener("click", basculer);
   majBouton();
   if (h.actionsPause) h.actionsPause.insertBefore(boutonPause, h.avant);
 
@@ -333,6 +339,7 @@ export function monterCampagne(h: HoteCampagne, course: CourseCampagne): Control
     course,
     fantomes: fantomes.group,
     depart,
+    basculerFantomes: basculer,
     image(i) {
       if (!annonce.hidden && performance.now() > annonceFin) annonce.hidden = true;
       if (i.caches) return fantomes.cacher();
@@ -341,11 +348,14 @@ export function monterCampagne(h: HoteCampagne, course: CourseCampagne): Control
       // L'avancée du joueur et celle de chaque fantôme : le pas le plus proche sur le tracé du pilote (la même règle pour tous).
       const tr = course.data.trajectoire;
       avancee = avanceeSurPilote(tr, course.data.pas, i.x, i.y, i.z, avancee);
-      for (const m of fantomes.actifs()) {
+      // Chaque fantôme est suivi même masqué (sa course avance) : le montrer en pleine course ne fausse pas les dépassements ; seuls les visibles s'annoncent.
+      const actifs = fantomes.actifs();
+      for (const m of MEDAILLES) {
+        if (!fantomes.a(m)) continue;
         const q = fantomes.position(m)!;
         const a = avanceeSurPilote(tr, course.data.pas, q.x, q.y, q.z, avanceesFantomes.get(m) ?? 0);
         avanceesFantomes.set(m, a);
-        if (suivreDepassement(suivis.get(m)!, avancee, a)) depasser(m);
+        if (suivreDepassement(suivis.get(m)!, avancee, a) && actifs.includes(m)) depasser(m);
       }
     },
     arrivee({ zones, ms, ancienMs, compte, rejouer, replay }) {

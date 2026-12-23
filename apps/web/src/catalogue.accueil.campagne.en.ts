@@ -4,7 +4,7 @@ export const en = {
   "cp.titre": "Campaign",
   "cp.retour": "Back to the menu",
   "cp.compte": "{n} / {total} tracks",
-  "cp.coupes.aria": "The eight cups",
+  "cp.coupes.aria": "The ten cups",
   "cp.circuits.aria": "The five tracks of cup {n}",
   "cp.coupe.finie.aria": "Cup {n}, {nom}: finished",
   "cp.coupe.encours.aria": "Cup {n}, {nom}: {faits} of 5 tracks",
@@ -26,5 +26,5 @@ export const en = {
   "cp.finie.voiture": "{nom} unlocked",
   "cp.finie.suite": "Cup {n} is open",
   "cp.finie.campagne": "Campaign finished!",
-  "cp.finie.cap": "Heading for the Diamonds: {n} / 40",
+  "cp.finie.cap": "Heading for the Diamonds: {n} / 50",
 };

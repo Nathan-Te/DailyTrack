@@ -14,7 +14,9 @@
           "campagne": "Campagne",
           "canyon": "Canyon",
           "col": "Col alpin",
-          "ville": "Ville"
+          "ville": "Ville",
+          "volcan": "Volcan",
+          "lagon": "Lagon"
         },
         "en": {
           "stade": "Stadium",
@@ -24,7 +26,9 @@
           "campagne": "Countryside",
           "canyon": "Canyon",
           "col": "Mountain pass",
-          "ville": "City"
+          "ville": "City",
+          "volcan": "Volcano",
+          "lagon": "Lagoon"
         }
       },
       "premierJour": "2026-10-13"

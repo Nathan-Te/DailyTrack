@@ -72,6 +72,7 @@ test("tutoriel → menu → Garage → campagne : finir le 1-1", async ({ page }
   await page.locator("#campagne-courir").click();
   await page.waitForFunction(() => window.__cdj?.campagne?.place === "1-1" && window.__cdj.phase !== "finished", undefined, { timeout: 60_000 });
   // Retouche de TCG4b : juste après le départ, les quatre fantômes roulent ensemble devant la voiture arrêtée ; leurs étiquettes s'empilent au lieu de se chevaucher.
+  await page.locator("#btn-ghost").click(); // lot TCG11 : les fantômes sont masqués par défaut
   await page.evaluate(() => window.__cdj.manual(true));
   let empilees = false;
   for (let i = 0; i < 16 && !empilees; i++) {

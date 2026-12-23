@@ -8,7 +8,7 @@ import type { Logger } from "./log";
 import { calculerNiveau, type CircuitCampagneCalcule, type ExecuteurNiveaux } from "./niveauxFil";
 import { replayUnits } from "./replayCost";
 
-// Lot PCG2 (plateforme et Track) — **le classement de chaque circuit de la campagne** (`campagne-track.json`, 8 coupes de 5 circuits). Routes (sous `/api`, comme le reste de Track) :
+// Lot PCG2 (plateforme et Track) — **le classement de chaque circuit de la campagne** (`campagne-track.json`, 10 coupes de 5 circuits). Routes (sous `/api`, comme le reste de Track) :
 //
 //   POST /api/campagne/submit { circuit: "1-1", replay, name?, voiture? }   rejoué par le serveur sur le circuit refait depuis le registre ; le meilleur temps de chaque joueur est gardé
 //   GET  /api/campagne/<circuit>/leaderboard?limit=10                      les premiers, ta ligne (ta place) et le nombre de joueurs classés du circuit
@@ -17,7 +17,7 @@ import { replayUnits } from "./replayCost";
 // **Comme pour le classement du jour, le serveur ne fait jamais confiance à un temps annoncé** : la rediffusion est décodée, sa version vérifiée, puis rejouée par `replayRace` sur le circuit
 // de la campagne (refait depuis sa graine, sa version du générateur et son format, comme le jeu : `campagneCircuit`, dans le fil de calcul). La médaille vient des seuils figés du registre.
 // **Anti-triche** : les fantômes des médailles et la course du pilote sont publics ; une course qui en reprend les commandes sur presque tous les pas est refusée (409 `campaign_ghost_copy`,
-// `copieFantome.ts` : seuil mesuré sur les 40 circuits). Table `campaign_runs` : **le temps seulement, jamais la rediffusion** (rien à rejouer ni à montrer ensuite). Règles :
+// `copieFantome.ts` : seuil mesuré sur les 40 circuits d'alors). Table `campaign_runs` : **le temps seulement, jamais la rediffusion** (rien à rejouer ni à montrer ensuite). Règles :
 // `docs/track/campagne-lot-tcg4.md`, « Classement des circuits (PCG2) ».
 
 /** Lecture du classement d'un circuit : lignes rendues au plus. */
@@ -27,7 +27,7 @@ export const CAMPAGNE_LECTURES_PAR_ADRESSE = 300;
 /** Le nombre de classés d'un circuit est gardé ce temps par instance (une lecture compte une ligne d'index par classé) ; un envoi accepté l'oublie. */
 export const CAMPAGNE_CLASSES_MEMO_MS = 30_000;
 
-/** La table de la campagne (jointe à `CDJ_SCHEMA`). `circuit` : « 1-1 » à « 8-5 ». `hidden` : copie du joueur masqué (comme `results.hidden`). */
+/** La table de la campagne (jointe à `CDJ_SCHEMA`). `circuit` : « 1-1 » à « 10-5 ». `hidden` : copie du joueur masqué (comme `results.hidden`). */
 export const CAMPAGNE_SCHEMA: string[] = [
   `CREATE TABLE IF NOT EXISTS campaign_runs (
      circuit TEXT NOT NULL,
@@ -72,7 +72,7 @@ export function createCampagne(kit: CampagneKit) {
   const servis = new Map<string, Promise<CircuitServi>>();
   const classesMemo = new Map<string, { at: number; n: number }>();
 
-  /** Le circuit d'une place : refait par le fil de calcul (le générateur coûte ≈ 0,4 s), gardé en mémoire (40 au plus), une seule fois par instance même sous requêtes simultanées. */
+  /** Le circuit d'une place : refait par le fil de calcul (le générateur coûte ≈ 0,4 s), gardé en mémoire (50 au plus), une seule fois par instance même sous requêtes simultanées. */
   function circuitServi(place: PlaceCampagne): Promise<CircuitServi> {
     const nom = nomDe(place);
     let p = servis.get(nom);

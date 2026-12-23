@@ -173,6 +173,40 @@
       "duree": 65.1
     },
     {
+      "id": "track-volcan",
+      "titre": "Coulée",
+      "artiste": "Du Jour (généré par le code)",
+      "credit": "« Coulée » — Du Jour (généré par le code)",
+      "fichier": "track-volcan-35fca724.m4a",
+      "jeux": [
+        "track"
+      ],
+      "scenes": [
+        "theme:volcan"
+      ],
+      "sha": "7a6ce366486db698a03604dfc67ba0d48e321ddfd82c5ff8534007693295c170",
+      "poids": 1,
+      "volumeDb": 0,
+      "duree": 56.5
+    },
+    {
+      "id": "track-lagon",
+      "titre": "Eau claire",
+      "artiste": "Du Jour (généré par le code)",
+      "credit": "« Eau claire » — Du Jour (généré par le code)",
+      "fichier": "track-lagon-faeef6cb.m4a",
+      "jeux": [
+        "track"
+      ],
+      "scenes": [
+        "theme:lagon"
+      ],
+      "sha": "d79cc0642388a01eaf4d76c85ecf8bc33cf415a7935635d05138545f554d8244",
+      "poids": 1,
+      "volumeDb": 0,
+      "duree": 67.4
+    },
+    {
       "id": "jump-menu",
       "titre": "Écran titre",
       "artiste": "Du Jour (généré par le code)",

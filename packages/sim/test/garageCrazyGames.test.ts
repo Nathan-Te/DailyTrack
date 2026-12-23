@@ -3,7 +3,7 @@ import { DEBLOCAGES, DEBLOCAGES_CRAZYGAMES, PROGRES_CAMPAGNE_VIDE, VOITURES_GARA
 
 // Lot TCG5 : les déblocages du Garage sur CrazyGames passent par la campagne (une table à part ; celle de Du Jour ne change pas).
 
-const progres = (finis: number[], diamants = 0): ProgresCampagne => ({ finis: [...finis, ...Array(8).fill(0)].slice(0, 8), diamants });
+const progres = (finis: number[], diamants = 0): ProgresCampagne => ({ finis: [...finis, ...Array(10).fill(0)].slice(0, 10), diamants });
 
 describe("DEBLOCAGES_CRAZYGAMES (décision de Nathan, lot TCG5)", () => {
   it("une ligne par voiture : la GT et la civile offertes, une voiture par coupe finie (sauf la 7), le proto pour 10 Diamants", () => {

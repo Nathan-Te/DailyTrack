@@ -65,8 +65,8 @@ describe("progression et déblocage", () => {
 
   it("« ouverte » (essai) ouvre tout", () => {
     const prog = lireProgression(stockage([]));
-    expect(circuitOuvert(p(7, 4), prog, true)).toBe(true);
-    expect(circuitOuvert(p(8, 0), prog, true)).toBe(false);
+    expect(circuitOuvert(p(9, 4), prog, true)).toBe(true);
+    expect(circuitOuvert(p(10, 0), prog, true)).toBe(false);
   });
 
   it("un record illisible ne compte pas", () => {
@@ -84,7 +84,7 @@ describe("progression et déblocage", () => {
     const c = compteMedailles(prog);
     expect(c.author).toBe(1);
     expect(c.bronze).toBe(2);
-    expect(c.possible).toBe(160);
+    expect(c.possible).toBe(200);
     expect([...gagnees("gold")]).toEqual(["bronze", "silver", "gold"]);
     expect(plusHaute("silver", "gold")).toBe("gold");
     expect(plusHaute(null, "bronze")).toBe("bronze");

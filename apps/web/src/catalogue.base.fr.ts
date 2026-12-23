@@ -19,8 +19,8 @@ export const fr = {
   "theme.canyon": "Canyon",
   "theme.col": "Col alpin",
   "theme.ville": "Ville",
-  "theme.lagon": "Lagon", // lots TT2 et TT2b : hors rotation (`THEMES_HORS_ROTATION`), jouable par `?theme=lagon`
-  "theme.volcan": "Volcan", // lot TT1 : hors rotation (`THEMES_HORS_ROTATION`), jouable par `?theme=volcan`
+  "theme.lagon": "Lagon", // lots TT2 et TT2b ; dans la rotation depuis le lot TCG11
+  "theme.volcan": "Volcan", // lot TT1 ; dans la rotation depuis le lot TCG11
   // Médailles de Track (les noms viennent du catalogue commun : medaille.auteur…) ; mot court pour les lignes de classement
   // Le cadre crème de Du Jour (barre des jeux)
   "cadre.retourTrack": "Retour à l'accueil de Track",

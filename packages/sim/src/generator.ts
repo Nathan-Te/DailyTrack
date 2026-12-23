@@ -1,7 +1,7 @@
 import { circuitNumber } from "./calendar";
 import { PILOT_GRIPS, bestPilotRun, runPilot, withCut } from "./autopilot";
 import { DEFAULT_CAR_PARAMS } from "./car";
-import { SIM_VERSION } from "./constants";
+import { GENERATOR_VERSION, SIM_VERSION } from "./constants";
 import type { Replay } from "./replay";
 import { createTestTrack } from "./circuits";
 import { Rng, daysFromCivil, formatDay, mixSeed } from "@cdj/core";
@@ -11,8 +11,8 @@ import { medalsFor, type Medals } from "./medals";
 import { MAX_BRAKING_ADD, secureBraking } from "./braking";
 import { MAX_TIGHT, estDeRotation, maxTightOf, themeAncien, themeByName, themeForDay, type PaletteName, type Signature, type Theme, type ThemeName } from "./themes";
 import { FICHES_V21, GENERATOR_GRAMMAIRE, GENERATOR_PLAQUES, GENERATOR_TECHNIQUES, POIDS_RYTHME, POIDS_RYTHME_V24, POIDS_V24, themeOfVersion, type Etiquette, type Poids } from "./themesVersion";
-import { GENERATOR_MECANIQUES, GENERATOR_MURS, GENERATOR_RYTHMES, rythmeDuJour, type Rythme } from "./rythmes";
-import { MOMENTS_MIN, PLUS_PILOTE_MECANIQUE_MS, TENTATIVES_26, mecaniqueDuJour, type Mecanique } from "./mecaniques";
+import { GENERATOR_DIX_THEMES, GENERATOR_MECANIQUES, GENERATOR_MURS, GENERATOR_RYTHMES, rythmeDuJour, type Rythme } from "./rythmes";
+import { MOMENTS_MIN, PLUS_OBSTACLES_LONGS_MS, PLUS_PILOTE_MECANIQUE_MS, TENTATIVES_26, longObstacles, mecaniqueDuJour, type Mecanique } from "./mecaniques";
 import { NOMS_PLAQUES, PLAQUES_V26 } from "./themesVersion";
 import { figuresDeLaMecanique, momentsDeLaFigure, momentsDesBlocs, momentsDuCircuit } from "./mecaniquesFigures";
 import { motifsBoostSerre } from "./variete";
@@ -101,6 +101,8 @@ export interface FormatCircuit {
   /** Fenêtre du temps du pilote (ms). */
   piloteMin: number;
   piloteMax: number;
+  /** Lot TCG11 : la mécanique qu'un circuit de la campagne met à l'honneur (v28, comme la mécanique d'un jour) ; absent : aucune n'est exigée. */
+  mecanique?: Mecanique;
 }
 /** Le format du circuit du jour et du Salon. */
 export const FORMAT_JOUR: FormatCircuit = { echelle: 1, piloteMin: AUTHOR_MIN_MS, piloteMax: AUTHOR_MAX_MS };
@@ -157,10 +159,11 @@ export function limites(f: FormatCircuit = FORMAT_JOUR): Limites {
  */
 export const PLUS_MECANIQUE = { budget: 4, totalMax: 4, estime: 4, pilote: PLUS_PILOTE_MECANIQUE_MS } as const;
 /** Les bornes d'un jour qui exige sa mécanique. */
-export function limitesMecanique(lim: Limites, m?: Mecanique): Limites {
+export function limitesMecanique(lim: Limites, m?: Mecanique, theme?: ThemeName, generator: number = GENERATOR_VERSION): Limites {
   // Un jour d'obstacles a deux figures d'obstacle (huit blocs chacune, attente comprise) : la durée estimée a quatre secondes de plus ; la durée du pilote, elle, reste celle des autres jours de mécanique.
-  const estime = PLUS_MECANIQUE.estime + (m === "obstacles" ? PLUS_ESTIME_OBSTACLES : m === "murs" ? PLUS_ESTIME_MURS : 0);
-  return { ...lim, budget: lim.budget + PLUS_MECANIQUE.budget, totalMax: lim.totalMax + PLUS_MECANIQUE.totalMax, estimeMax: lim.estimeMax + estime, estimeMax23: lim.estimeMax23 + estime, piloteMax: lim.piloteMax + PLUS_MECANIQUE.pilote };
+  const long = longObstacles(m, theme, generator) ? PLUS_OBSTACLES_LONGS_MS : 0;
+  const estime = PLUS_MECANIQUE.estime + (m === "obstacles" ? PLUS_ESTIME_OBSTACLES : m === "murs" ? PLUS_ESTIME_MURS : 0) + long / 1000;
+  return { ...lim, budget: lim.budget + PLUS_MECANIQUE.budget, totalMax: lim.totalMax + PLUS_MECANIQUE.totalMax, estimeMax: lim.estimeMax + estime, estimeMax23: lim.estimeMax23 + estime, piloteMax: lim.piloteMax + PLUS_MECANIQUE.pilote + long };
 }
 /** Lot TM2 : secondes d'estimation en plus un jour d'obstacles (mesuré : avec la marge des autres jours, 1 tirage sur 10 tenait). */
 const PLUS_ESTIME_OBSTACLES = 4;
@@ -174,7 +177,8 @@ export const TENTATIVES_SALON = 60;
 const tentativesMecanique = (day: number): number => (day >= SALON_SEED_BASE ? TENTATIVES_SALON : TENTATIVES_26);
 /** La mécanique que la tentative `attempt` du jour exige (`null` : version d'avant la v26, circuit qui n'est pas celui du jour ou du Salon, ou tentatives au-delà de `TENTATIVES_MECANIQUE`). */
 export function mecaniqueExigee(day: number, attempt: number, generator: number, format: FormatCircuit): Mecanique | null {
-  return generator >= GENERATOR_MECANIQUES && format === FORMAT_JOUR && attempt < tentativesMecanique(day) ? mecaniqueDuJour(day, generator) : null;
+  if (generator < GENERATOR_MECANIQUES || attempt >= tentativesMecanique(day)) return null;
+  return format === FORMAT_JOUR ? mecaniqueDuJour(day, generator) : (format.mecanique ?? null);
 }
 
 // --- Construction -----------------------------------------------------------------------------
@@ -637,15 +641,17 @@ export function themeOccurrence(day: number, theme: ThemeName, generator = gener
   // Lot TCG4 : une graine de la campagne (au-delà de tous les jours, en deçà du Salon) prend son numéro, comme une session du Salon.
   if (day >= CAMPAGNE_SEED_BASE) return day - CAMPAGNE_SEED_BASE;
   // Lot TT1 : un thème hors rotation (`?theme=volcan`) n'apparaît jamais dans le sac ; chaque jour est une apparition de plus (vedette, saut et ordre changent d'un jour à l'autre).
-  if (!estDeRotation(theme)) return day - ANCRE_V18;
+  if (!estDeRotation(theme, generator)) return day - ANCRE_V18;
   // Lot V1 : un jour d'avant le sac de thèmes compte les apparitions avec l'ancienne règle de tous les jours (comme toujours : son circuit ne change pas) ; un jour du sac
   // les compte avec le thème que chaque jour a réellement servi (`themeForDay(d)`, qui lit la version de d dans le registre).
   const ancien = generator < GENERATOR_SAC_THEMES;
-  const key = `${theme}:${day}:${ancien ? "a" : "s"}`;
+  // Lot TCG11 : une version d'avant la v28 compte avec le sac à huit thèmes (un jour hors du registre prendrait sinon le sac à dix, et ses circuits changeraient).
+  const huit = generator < GENERATOR_DIX_THEMES;
+  const key = `${theme}:${day}:${ancien ? "a" : huit ? "h" : "s"}`;
   let k = occurrences.get(key);
   if (k === undefined) {
     k = 0;
-    const themeDe = (d: number): ThemeName => (ancien ? themeAncien(d) : themeForDay(d)).name;
+    const themeDe = (d: number): ThemeName => (ancien ? themeAncien(d) : themeForDay(d, huit ? Math.min(generatorVersionOf(d), GENERATOR_DIX_THEMES - 1) : generatorVersionOf(d))).name;
     // L'ancre fait partie de la v18 (jamais une date de bascule) : avant elle, les apparitions se comptent à rebours (…, −2, −1) pour que deux circuits consécutifs
     // d'un même thème gardent leur vedette, leur repos et leur ordre différents quel que soit le premier jour servi par la v18.
     if (day >= ANCRE_V18) {
@@ -927,7 +933,7 @@ export function composeFigures(day: number, attempt: number, themeAsked?: Theme 
   // familles de plaques n'y sont pas (une figure de plaques ne sort que le jour des plaques).
   const mecaniqueDuJourBrute = generator >= GENERATOR_MECANIQUES ? mecaniqueDuJour(day, generator) : null;
   const meca = mecaniqueExigee(day, attempt, generator, format);
-  if (meca) lim = limitesMecanique(lim, meca);
+  if (meca) lim = limitesMecanique(lim, meca, theme.name, generator);
   const tourDuTheme = mecaniqueDuJourBrute === null ? theme.figures.blocs : mecaniqueDuJourBrute === "plaques" ? PLAQUES_V26[theme.name] : theme.figures.blocs?.map((n) => (NOMS_PLAQUES.has(n) ? "" : n));
   const blocsDuTheme = rules58 && attempt < TENTATIVES_BLOCS ? tourDuTheme : undefined;
   // À tour de rôle : la famille suit le numéro d'apparition du thème (deux circuits consécutifs d'un thème n'ont pas la même) ; une famille qui ne tient pas
@@ -1624,8 +1630,8 @@ export function generateCircuit(seed: number, theme: Theme, variant: number, id:
     const attempt = repli ? essai - tentativesNeuves(generator) : essai;
     // Lot TM2 (v26) : un jour qui exige sa mécanique a les bornes de `limitesMecanique`.
     const mecaDuJour = !repli ? mecaniqueExigee(seed, attempt, generator, format) : null;
-    const lim = mecaDuJour ? limitesMecanique(limBase, mecaDuJour) : limBase;
     const g = repli ? GENERATOR_GRAMMAIRE : generator;
+    const lim = mecaDuJour ? limitesMecanique(limBase, mecaDuJour, theme.name, g) : limBase;
     const composed = composeFigures(seed, attempt, theme, variant, g, format);
     if (!composed) continue;
     const { spec } = composed;

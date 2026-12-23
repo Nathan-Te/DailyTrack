@@ -2,7 +2,7 @@
 
 Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts/traductions.ts`) : ne pas le modifier à la main, modifier les catalogues puis relancer la commande (le test `packages/ui/test/traductions.test.ts` échoue si ce fichier n'est pas à jour). Pour Nathan : toutes les chaînes anglaises, la clé et le français en face, rangées par application puis par écran (le premier mot de la clé). Commencer par les **choix discutables** listés dans `docs/plateforme/lots/lot-I6-finitions.md`.
 
-3812 clés. Les paramètres (`{n}`, `{temps}`…) sont remplacés à l'affichage ; un pluriel s'écrit `one : …` · `other : …`. Les outils internes (`?debug&tune`, administration, galerie des morceaux) restent en français et ne sont pas ici ; les mentions légales anglaises sont une page statique (`apps/portail/legal/`), la page 404 porte les deux langues (`apps/portail/404.html`).
+3826 clés. Les paramètres (`{n}`, `{temps}`…) sont remplacés à l'affichage ; un pluriel s'écrit `one : …` · `other : …`. Les outils internes (`?debug&tune`, administration, galerie des morceaux) restent en français et ne sont pas ici ; les mentions légales anglaises sont une page statique (`apps/portail/legal/`), la page 404 porte les deux langues (`apps/portail/404.html`).
 
 ## Catalogue commun (`@cdj/ui` : composants, noms des jeux, médailles, erreurs du serveur, répliques de Jump)
 
@@ -793,6 +793,8 @@ Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts
 | `portail.theme.cdj.canyon` | Canyon | Canyon |
 | `portail.theme.cdj.col` | Col alpin | Mountain pass |
 | `portail.theme.cdj.ville` | Ville | City |
+| `portail.theme.cdj.volcan` | Volcan | Volcano |
+| `portail.theme.cdj.lagon` | Lagon | Lagoon |
 | `portail.theme.jump.foret` | Forêt | Forest |
 | `portail.theme.jump.usine` | Usine | Factory |
 | `portail.theme.jump.glace` | Glace | Ice |
@@ -1142,61 +1144,73 @@ Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts
 | `campagne.meta` | Campagne · {circuit} · {theme} | Campaign · {circuit} · {theme} |
 | `campagne.coupe` | Coupe {n} | Cup {n} |
 | `campagne.coupe.verrou` | Finis la coupe {n} pour l'ouvrir | Finish cup {n} to open it |
-| `campagne.coupe.nom.1` | Premiers Sillons | First Furrows |
-| `campagne.coupe.nom.2` | Grands Gradins | Big Bleachers |
+| `campagne.coupe.nom.1` | Grands Gradins | Big Bleachers |
+| `campagne.coupe.nom.2` | Premiers Sillons | First Furrows |
 | `campagne.coupe.nom.3` | Poussière Folle | Wild Dust |
-| `campagne.coupe.nom.4` | Néons Noirs | Black Neon |
-| `campagne.coupe.nom.5` | Rues Vives | Busy Streets |
+| `campagne.coupe.nom.4` | Rues Vives | Busy Streets |
+| `campagne.coupe.nom.5` | Feu des Mesas | Mesa Fire |
 | `campagne.coupe.nom.6` | Plein Gel | Deep Freeze |
-| `campagne.coupe.nom.7` | Feu des Mesas | Mesa Fire |
-| `campagne.coupe.nom.8` | Toit du Monde | Roof of the World |
-| `campagne.circuit.nom.1_1` | Chemin des Blés | Wheat Lane |
-| `campagne.circuit.nom.1_2` | Pré Fleuri | Meadow Run |
-| `campagne.circuit.nom.1_3` | Moulin Vieux | Old Mill |
-| `campagne.circuit.nom.1_4` | Haie Vive | Hedgerow |
-| `campagne.circuit.nom.1_5` | Grand Verger | Orchard Loop |
-| `campagne.circuit.nom.2_1` | Tribune Sud | South Stand |
-| `campagne.circuit.nom.2_2` | Pelouse Folle | Turf Rush |
-| `campagne.circuit.nom.2_3` | Chicane Haute | High Chicane |
-| `campagne.circuit.nom.2_4` | Tour d'Honneur | Victory Lap |
-| `campagne.circuit.nom.2_5` | Grande Finale | Grand Final |
+| `campagne.coupe.nom.7` | Eaux Turquoise | Turquoise Waters |
+| `campagne.coupe.nom.8` | Néons Noirs | Black Neon |
+| `campagne.coupe.nom.9` | Cœur de Braise | Heart of Embers |
+| `campagne.coupe.nom.10` | Toit du Monde | Roof of the World |
+| `campagne.circuit.nom.1_1` | Tribune Sud | South Stand |
+| `campagne.circuit.nom.1_2` | Pelouse Folle | Turf Rush |
+| `campagne.circuit.nom.1_3` | Chicane Haute | High Chicane |
+| `campagne.circuit.nom.1_4` | Tour d'Honneur | Victory Lap |
+| `campagne.circuit.nom.1_5` | Grande Finale | Grand Final |
+| `campagne.circuit.nom.2_1` | Chemin des Blés | Wheat Lane |
+| `campagne.circuit.nom.2_2` | Pré Fleuri | Meadow Run |
+| `campagne.circuit.nom.2_3` | Moulin Vieux | Old Mill |
+| `campagne.circuit.nom.2_4` | Haie Vive | Hedgerow |
+| `campagne.circuit.nom.2_5` | Grand Verger | Orchard Loop |
 | `campagne.circuit.nom.3_1` | Gravier Rouge | Red Gravel |
 | `campagne.circuit.nom.3_2` | Sous-Bois | Forest Cut |
 | `campagne.circuit.nom.3_3` | Pont de Bois | Timber Bridge |
 | `campagne.circuit.nom.3_4` | Épingle Sèche | Dry Hairpin |
 | `campagne.circuit.nom.3_5` | Étape Reine | Queen Stage |
-| `campagne.circuit.nom.4_1` | Phares Allumés | Headlights On |
-| `campagne.circuit.nom.4_2` | Néon Bleu | Blue Neon |
-| `campagne.circuit.nom.4_3` | Sillage Lunaire | Moon Trail |
-| `campagne.circuit.nom.4_4` | Minuit Pile | Midnight Mark |
-| `campagne.circuit.nom.4_5` | Aube Lointaine | Far Dawn |
-| `campagne.circuit.nom.5_1` | Place Centrale | Central Square |
-| `campagne.circuit.nom.5_2` | Rue des Toits | Rooftop Row |
-| `campagne.circuit.nom.5_3` | Grand Boulevard | Grand Avenue |
-| `campagne.circuit.nom.5_4` | Passerelle | Skybridge |
-| `campagne.circuit.nom.5_5` | Tour de Verre | Glass Tower |
+| `campagne.circuit.nom.4_1` | Place Centrale | Central Square |
+| `campagne.circuit.nom.4_2` | Rue des Toits | Rooftop Row |
+| `campagne.circuit.nom.4_3` | Grand Boulevard | Grand Avenue |
+| `campagne.circuit.nom.4_4` | Passerelle | Skybridge |
+| `campagne.circuit.nom.4_5` | Tour de Verre | Glass Tower |
+| `campagne.circuit.nom.5_1` | Piste des Cactus | Cactus Trail |
+| `campagne.circuit.nom.5_2` | Gorge Étroite | Narrow Gorge |
+| `campagne.circuit.nom.5_3` | Soleil Couchant | Sundown |
+| `campagne.circuit.nom.5_4` | Arche de Pierre | Stone Arch |
+| `campagne.circuit.nom.5_5` | Saut du Faucon | Falcon Leap |
 | `campagne.circuit.nom.6_1` | Blanc Total | Whiteout |
 | `campagne.circuit.nom.6_2` | Lac Gelé | Frozen Lake |
 | `campagne.circuit.nom.6_3` | Crête de Givre | Frost Ridge |
 | `campagne.circuit.nom.6_4` | Longue Glissade | Long Slide |
 | `campagne.circuit.nom.6_5` | Cap Polaire | Polar Cape |
-| `campagne.circuit.nom.7_1` | Piste des Cactus | Cactus Trail |
-| `campagne.circuit.nom.7_2` | Gorge Étroite | Narrow Gorge |
-| `campagne.circuit.nom.7_3` | Soleil Couchant | Sundown |
-| `campagne.circuit.nom.7_4` | Arche de Pierre | Stone Arch |
-| `campagne.circuit.nom.7_5` | Saut du Faucon | Falcon Leap |
-| `campagne.circuit.nom.8_1` | Premier Lacet | First Switchback |
-| `campagne.circuit.nom.8_2` | Neige Haute | High Snow |
-| `campagne.circuit.nom.8_3` | Mur de Roche | Rock Wall |
-| `campagne.circuit.nom.8_4` | Ciel Ouvert | Open Sky |
-| `campagne.circuit.nom.8_5` | Le Sommet | The Summit |
+| `campagne.circuit.nom.7_1` | Plage Blanche | White Beach |
+| `campagne.circuit.nom.7_2` | Récif | The Reef |
+| `campagne.circuit.nom.7_3` | Jetée Longue | Long Jetty |
+| `campagne.circuit.nom.7_4` | Palmier Penché | Leaning Palm |
+| `campagne.circuit.nom.7_5` | Grande Marée | High Tide |
+| `campagne.circuit.nom.8_1` | Phares Allumés | Headlights On |
+| `campagne.circuit.nom.8_2` | Néon Bleu | Blue Neon |
+| `campagne.circuit.nom.8_3` | Sillage Lunaire | Moon Trail |
+| `campagne.circuit.nom.8_4` | Minuit Pile | Midnight Mark |
+| `campagne.circuit.nom.8_5` | Aube Lointaine | Far Dawn |
+| `campagne.circuit.nom.9_1` | Coulée Noire | Black Flow |
+| `campagne.circuit.nom.9_2` | Pierre Ponce | Pumice Road |
+| `campagne.circuit.nom.9_3` | Bouche de Feu | Fire Mouth |
+| `campagne.circuit.nom.9_4` | Cendres Vives | Live Ashes |
+| `campagne.circuit.nom.9_5` | Grand Cratère | Great Crater |
+| `campagne.circuit.nom.10_1` | Premier Lacet | First Switchback |
+| `campagne.circuit.nom.10_2` | Neige Haute | High Snow |
+| `campagne.circuit.nom.10_3` | Mur de Roche | Rock Wall |
+| `campagne.circuit.nom.10_4` | Ciel Ouvert | Open Sky |
+| `campagne.circuit.nom.10_5` | Le Sommet | The Summit |
 | `campagne.circuit.sansMedaille` | fini, sans médaille | done, no medal |
 | `campagne.cibles.aria` | Les médailles à battre | Medals to beat |
 | `campagne.fantome` | Fantôme {medaille} | {medaille} ghost |
 | `campagne.depasse` | Dépassé ! | Overtake! |
 | `campagne.depasse.detail` | Fantôme {medaille} dépassé | {medaille} ghost passed |
-| `campagne.fantomes.oui` | Fantômes des médailles : oui | Medal ghosts: on |
-| `campagne.fantomes.non` | Fantômes des médailles : non | Medal ghosts: off |
+| `campagne.fantomes.oui` | Fantômes : affichés | Ghosts: shown |
+| `campagne.fantomes.non` | Fantômes : masqués | Ghosts: hidden |
 | `campagne.arrivee.medaille` | Médaille {medaille} | {medaille} medal |
 | `campagne.arrivee.diamant` | Médaille Diamant | Diamond medal |
 | `campagne.arrivee.aucune` | Pas encore de médaille | No medal yet |
@@ -1473,7 +1487,7 @@ Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts
 | `cp.titre` | Campagne | Campaign |
 | `cp.retour` | Retour au menu | Back to the menu |
 | `cp.compte` | {n} / {total} circuits | {n} / {total} tracks |
-| `cp.coupes.aria` | Les huit coupes | The eight cups |
+| `cp.coupes.aria` | Les dix coupes | The ten cups |
 | `cp.circuits.aria` | Les cinq circuits de la coupe {n} | The five tracks of cup {n} |
 | `cp.coupe.finie.aria` | Coupe {n}, {nom} : finie | Cup {n}, {nom}: finished |
 | `cp.coupe.encours.aria` | Coupe {n}, {nom} : {faits} circuits sur 5 | Cup {n}, {nom}: {faits} of 5 tracks |
@@ -1495,7 +1509,7 @@ Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts
 | `cp.finie.voiture` | {nom} gagnée | {nom} unlocked |
 | `cp.finie.suite` | La coupe {n} est ouverte | Cup {n} is open |
 | `cp.finie.campagne` | Campagne finie ! | Campaign finished! |
-| `cp.finie.cap` | Cap sur les Diamants : {n} / 40 | Heading for the Diamonds: {n} / 40 |
+| `cp.finie.cap` | Cap sur les Diamants : {n} / 50 | Heading for the Diamonds: {n} / 50 |
 
 ### Erreurs (`erreur.*`, `apps/web/src/catalogue.base.*.ts`, `apps/web/src/catalogue.course.*.ts`)
 

@@ -22,7 +22,7 @@ Chargé quand on lit un fichier de `apps/web`. Le jeu affiche ce que calcule `pa
 **Présentation seule** (décompte, portiques, écart, série, ralenti, champ de vision, flou, foule) ; dosage `?debug&fx`, réglage « Réduire les effets ». **→ Détail : [docs/regles/web/sensations-de-course-lot-tcg1.md](../../docs/regles/web/sensations-de-course-lot-tcg1.md)**
 
 ## Tutoriel, campagne, menu (TCG3 à TCG5)
-`?tutoriel` : ni classé ni envoyé ni enregistré. `?campagne` : classée par circuit si compte (PCG2). **Lot TCG10 : la campagne s'ouvre dans le menu (panneau en cartes, vignettes de chaque circuit, aucun chargement) ; `modeCampagne.ts` ne garde que la course et l'arrivée.** **→ [tutoriel](../../docs/track/tutoriel-lot-tcg3.md), [campagne](../../docs/track/campagne-lot-tcg4.md), [menu](../../docs/track/menu-lot-tcg5.md), [Du Jour](../../docs/track/parcours-du-jour-lot-pdj1.md)**
+`?tutoriel` : ni classé ni envoyé ni enregistré. `?campagne` : classée par circuit si compte (PCG2). **Campagne : 10 coupes de 5 circuits (lot TCG11), figée pour de bon une fois publiée** (`campagne-figer.test.ts`). **Lot TCG10 : la campagne s'ouvre dans le menu (panneau en cartes, vignettes de chaque circuit, aucun chargement) ; `modeCampagne.ts` ne garde que la course et l'arrivée.** **→ [tutoriel](../../docs/track/tutoriel-lot-tcg3.md), [campagne](../../docs/track/campagne-lot-tcg4.md), [menu](../../docs/track/menu-lot-tcg5.md), [Du Jour](../../docs/track/parcours-du-jour-lot-pdj1.md)**
 
 ## Graphismes, ambiance et caméras (lot 23)
 **Règle : rendu seul, `packages/sim` n'a pas bougé** (golden et versions inchangés). **→ Détail : [docs/regles/web/graphismes-ambiance-et-cameras-lot-23.md](../../docs/regles/web/graphismes-ambiance-et-cameras-lot-23.md)**

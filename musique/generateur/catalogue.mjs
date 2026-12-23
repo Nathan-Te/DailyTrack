@@ -37,6 +37,14 @@ export const TRACK = [
     id: "track-ville", bpm: 118, graine: 5007, tonique: 60, gamme: "min", prog: [0, 5, 2, 6], basse: "sync", hats: 2, stab: true,
     arp: { motif: "monte", wave: "pulse", gain: 0.05, duty: 0.5 }, lead: { wave: "saw", gain: 0.095, lp: [3800, 2000] }, pompe: 0.62, salle: 0.8, saturation: 1.35,
   }),
+  piece(electro, "track", ["theme:volcan"], "Coulée", {
+    id: "track-volcan", bpm: 136, graine: 5108, tonique: 50, gamme: "phr", prog: [0, 1, 3, 1], kicks: [0, 3, 8, 11], caisse: "snare", basse: "roll", hats: 2, stab: true, montee: true,
+    arp: { motif: "rebond", wave: "saw", gain: 0.044 }, lead: { wave: "saw", gain: 0.1, lp: [2600, 1400] }, nappe: { gain: 0.06, lp: [900, 600] }, pompe: 0.68, salle: 0.84, saturation: 1.55,
+  }),
+  piece(electro, "track", ["theme:lagon"], "Eau claire", {
+    id: "track-lagon", bpm: 114, graine: 5209, tonique: 57, gamme: "maj", prog: [0, 3, 1, 4], basse: "sync", hats: 1, stab: false,
+    arp: { motif: "large", wave: "tri", gain: 0.075 }, lead: { wave: "pulse", gain: 0.07, lp: [3600, 2200] }, nappe: { gain: 0.065, lp: [2000, 1300] }, pompe: 0.42, echo: 0.44, salle: 0.9,
+  }),
 ];
 
 // ——— Jump : chiptune rétro ———

@@ -34,8 +34,8 @@ test("menu → campagne sans écran de chargement → 1-1 → retour au panneau"
   const fond = panneau.locator(".cp-fond").first();
   await expect(fond).toHaveAttribute("src", /.+/);
 
-  // Huit coupes en bandeau, cinq cartes ; le 1-1 est la carte en cours, le 1-2 est fermé (mais se regarde : ses temps, « Finis le 1-1 pour l'ouvrir »).
-  await expect(panneau.locator("button[data-coupe]")).toHaveCount(8);
+  // Dix coupes en bandeau, cinq cartes ; le 1-1 est la carte en cours, le 1-2 est fermé (mais se regarde : ses temps, « Finis le 1-1 pour l'ouvrir »).
+  await expect(panneau.locator("button[data-coupe]")).toHaveCount(10);
   await expect(panneau.locator("button.cp-carte")).toHaveCount(5);
   await expect(panneau.locator('button.cp-carte[data-circuit="1-1"]')).toHaveAttribute("data-etat", "en-cours");
   await expect(panneau.locator('button.cp-carte[data-circuit="1-2"]')).toHaveAttribute("data-etat", "verrouille");

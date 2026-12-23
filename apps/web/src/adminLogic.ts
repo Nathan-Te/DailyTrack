@@ -244,7 +244,7 @@ export function gameKeys(keys: string[]): string[] {
 export const PRESETS: { label: string; hint: string; state: Partial<AdminState> }[] = [
   { label: "Live Lobby de CrazyGames, sessions de 2 minutes", hint: "lot TCG6 : le Salon avec robots et l'habillage de Daily Track (?robots) ; la démonstration joue le serveur, sans joueur fictif (?mode=salon&robots&salonMinutes=2)", state: { salon: true, robots: true, salonMinutes: "2", menu: true } },
   { label: "Menu de CrazyGames", hint: "lot TCG5 : le menu à grandes tuiles (?menu) à la place de l'accueil, la GT au départ, les voitures gagnées dans la campagne ; ajoute « tutoriel » pour le parcours complet", state: { scenario: "jour", menu: true, home: true } },
-  { label: "Campagne", hint: "lot TCG4 : 8 coupes de 5 circuits figés (?campagne), fantômes des médailles, « Dépassé ! » ; rien n'est envoyé ; ajoute debug et « ouverte » à la main pour tout ouvrir", state: { scenario: "campagne" } },
+  { label: "Campagne", hint: "lots TCG4 et TCG11 : 10 coupes de 5 circuits figés (?campagne), fantômes des médailles, « Dépassé ! » ; rien n'est envoyé ; ajoute debug et « ouverte » à la main pour tout ouvrir", state: { scenario: "campagne" } },
   { label: "Tutoriel d'arrivée", hint: "lot TCG3 : le petit circuit guidé (?tutoriel), une consigne à la fois, jamais classé ; « Passer le tutoriel » (touche K, bouton B) ; ajoute le téléphone avec ?touch=1", state: { scenario: "tutoriel" } },
   { label: "Réglage de la voiture", hint: "circuit de pilotage + panneau de réglages", state: { scenario: "pilotage", tune: true } },
   { label: "Revêtements et blocs", hint: "terre, glace, herbe, turbo, relevés, plaque", state: { scenario: "surfaces" } },

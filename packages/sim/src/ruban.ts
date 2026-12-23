@@ -18,13 +18,13 @@ export const PAS = 0.5;
 export const LARGEUR = 20;
 /** Marge (m) au bord : au-delà de `largeur / 2 − BORD`, une roue est dans le vide. */
 const BORD = 0.9;
-/**
- * Les rebords (retour de Nathan : « la voiture doit mieux suivre le sol en sortie de mur ou de looping ») : là où la route est à peu près horizontale (`n.y` au-dessus de ce seuil), le bord est
- * un rebord, comme sur les routes du jeu : la voiture y est retenue (elle perd un peu de vitesse et repart vers l'axe) au lieu de tomber dans le vide. Sur un mur ou en haut d'un looping, pas de
- * rebord : le bas du mur est le vide, et c'est ce qui rend la vitesse minimale du mur juste.
- */
-const REBORD_NY = 0.25;
+/** Le rebond sur un parapet (`buterAuParapet`) : la part de vitesse perdue et le cap rendu vers l'axe. */
 const REBORD_PERTE = 0.35;
+const CHOC = 3;
+/** Largeur (m) de la bande, au pied du parapet du bas, où il porte encore la voiture (assez large pour qu'elle n'en sorte pas à chaque secousse). */
+const APPUI_PARAPET = 3;
+/** En dessous de cette vitesse (m/s), contre le parapet du bas, la voiture est remise dans l'axe. */
+const CALE = 8;
 const REBORD_RESSORT = 0.3;
 /** Empattement (m), comme car.ts. */
 const EMPATTEMENT = 2.6;
@@ -100,7 +100,7 @@ const lisse = (u: number) => (u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u));
 
 /** Une pièce du circuit d'essai. Une pièce n'est qu'un profil de courbures (`kn` : vers le haut, `kg` : vers la gauche, `tau` : vrille autour de l'avance). */
 export type Piece =
-  | { t: "droit"; l: number; plaque?: boolean }
+  | { t: "droit"; l: number; plaque?: boolean; decal?: number }
   /** Looping : rayon (m), décalage en travers de la sortie (m, à gauche) pour que les deux branches ne se croisent pas. */
   | { t: "looping"; rayon: number; decalage: number }
   /** Mur : la route bascule de `angle` rad en `montee` m, y reste `tenue` m, revient en `descente` m. */
@@ -171,7 +171,7 @@ const multiple = (l: number) => Math.max(PAS, Math.round(l / PAS) * PAS);
 function profil(p: Piece): Profil {
   switch (p.t) {
     case "droit":
-      return { l: multiple(p.l), kn: zero, kg: zero, tau: zero, colle: false, plaque: !!p.plaque, decal: 0 };
+      return { l: multiple(p.l), kn: zero, kg: zero, tau: zero, colle: false, plaque: !!p.plaque, decal: p.decal ?? 0 };
     case "virage": {
       const l = multiple(p.l);
       return { l, kn: zero, kg: () => p.angle / l, tau: zero, colle: false, plaque: false, decal: 0 };
@@ -540,7 +540,7 @@ export interface VoitureRuban {
   air: number;
   /** Dernière force normale (par unité de masse), dernière part de l'appui, de quoi la lire à l'écran. */
   appui: number;
-  /** Raison du dernier décrochage : 0 aucune, 1 appui négatif (trop lent), 2 bord de la route, 3 bout du ruban. */
+  /** Raison du dernier décrochage : 0 aucune, 1 appui négatif (trop lent), 3 bout du ruban (le bord ne décroche plus : lot TCG11). */
   decroche: number;
   /** Modèle dynamique (lot TM4) : la vitesse latérale (m/s, positive vers la gauche de la voiture), la vitesse de lacet (rad/s) et le dérapage (0 à 1). Nuls dans le modèle de l'essai. */
   vl: number;
@@ -637,6 +637,50 @@ function surPlaque(r: Ruban, s: number): boolean {
   return false;
 }
 
+/** Hauteur (m) du parapet au-dessus de la route (celle du dessin). */
+const HAUT_PARAPET = 1.2;
+
+/** Lot TCG11 — **en vol aussi, on ne traverse pas un parapet** : une voiture qui, au ras de la route, en dépasse le bord est remise au bord, sa vitesse vers le dehors éteinte. */
+function retenirEnVol(car: VoitureRuban, r: Ruban): void {
+  const demi = r.largeur / 2;
+  const bord = demi - BORD;
+  const gx = Math.floor(car.x / CASE);
+  const gy = Math.floor(car.y / CASE);
+  const gz = Math.floor(car.z / CASE);
+  for (let a = -1; a <= 1; a++) {
+    for (let b = -1; b <= 1; b++) {
+      for (let c = -1; c <= 1; c++) {
+        const l = r.grille.get(cle(gx + a, gy + b, gz + c));
+        if (!l) continue;
+        for (const i of l) {
+          const o = i * P;
+          const dx = car.x - r.d[o]!;
+          const dy = car.y - r.d[o + 1]!;
+          const dz = car.z - r.d[o + 2]!;
+          const along = dx * r.d[o + 3]! + dy * r.d[o + 4]! + dz * r.d[o + 5]!;
+          if (along < -1.2 || along > 1.2) continue;
+          const h = dx * r.d[o + 9]! + dy * r.d[o + 10]! + dz * r.d[o + 11]!;
+          if (h < -0.5 || h > HAUT_PARAPET) continue;
+          const w = dx * r.d[o + 6]! + dy * r.d[o + 7]! + dz * r.d[o + 8]!;
+          const cote = w > 0 ? 1 : -1;
+          if (w * cote <= bord || w * cote > demi + 3) continue;
+          // ce qu'elle a de vitesse vers le dehors s'éteint (celle qui la ramène est gardée)
+          const v = (car.vx * r.d[o + 6]! + car.vy * r.d[o + 7]! + car.vz * r.d[o + 8]!) * cote;
+          const vers = v > 0 ? v : 0;
+          const trop = w - cote * bord;
+          car.x -= trop * r.d[o + 6]!;
+          car.y -= trop * r.d[o + 7]!;
+          car.z -= trop * r.d[o + 8]!;
+          car.vx -= vers * cote * r.d[o + 6]!;
+          car.vy -= vers * cote * r.d[o + 7]!;
+          car.vz -= vers * cote * r.d[o + 8]!;
+          return;
+        }
+      }
+    }
+  }
+}
+
 /** Une marche de vol : la voiture vole en 3D ; si elle retrouve le ruban (par au-dessus, en descendant), elle se pose. Renvoie vrai si posée. */
 function retrouver(car: VoitureRuban, r: Ruban): boolean {
   const gx = Math.floor(car.x / CASE);
@@ -657,7 +701,7 @@ function retrouver(car: VoitureRuban, r: Ruban): boolean {
           const along = dx * r.d[o + 3]! + dy * r.d[o + 4]! + dz * r.d[o + 5]!;
           if (along < -1.2 || along > 1.2) continue;
           const w = dx * r.d[o + 6]! + dy * r.d[o + 7]! + dz * r.d[o + 8]!;
-          if (w > r.largeur / 2 - BORD || w < -(r.largeur / 2 - BORD)) continue;
+          if (w > r.largeur / 2 || w < -(r.largeur / 2)) continue;
           const h = dx * r.d[o + 9]! + dy * r.d[o + 10]! + dz * r.d[o + 11]!;
           // au-dessus ou à la surface (h ≤ 0 : touchée), pas trop enfoncée (tunnel : on ne traverse pas la route par-dessous)
           if (h > 0 || h < -1.6) continue;
@@ -678,7 +722,7 @@ function retrouver(car: VoitureRuban, r: Ruban): boolean {
   const dx = car.x - pt.x;
   const dy = car.y - pt.y;
   const dz = car.z - pt.z;
-  const w = clamp(dx * pt.lx + dy * pt.ly + dz * pt.lz, -r.largeur / 2, r.largeur / 2);
+  const w = clamp(dx * pt.lx + dy * pt.ly + dz * pt.lz, -(r.largeur / 2 - BORD), r.largeur / 2 - BORD);
   const vn = car.vx * pt.nx + car.vy * pt.ny + car.vz * pt.nz;
   // vitesse tangentielle, vitesse normale absorbée (`absorption`), le reste est perdu
   const tx = car.vx - vn * pt.nx;
@@ -698,7 +742,7 @@ function retrouver(car: VoitureRuban, r: Ruban): boolean {
 
 /**
  * Un pas de 1/120 s. Au sol : moteur, frein, roue libre comme `stepCar` (mêmes réglages `CarParams`), pesanteur décomposée sur le repère du ruban, virage voulu borné par
- * l'adhérence × la force normale ; appui négatif ou bord franchi : décrochage. En vol : balistique, puis retrouvailles avec le ruban ou le vide.
+ * l'adhérence × la force normale ; appui négatif : décrochage ; au bord, le parapet retient. En vol : balistique, puis retrouvailles avec le ruban ou le vide.
  */
 export function pasRuban(car: VoitureRuban, input: CarInput, r: Ruban, params: Readonly<CarParams> = DEFAULT_CAR_PARAMS, par: Readonly<ParamsRuban> = PARAMS_RUBAN): void {
   const cible = clamp(input.steer, -AXIS_MAX, AXIS_MAX) / AXIS_MAX;
@@ -715,6 +759,7 @@ export function pasRuban(car: VoitureRuban, input: CarInput, r: Ruban, params: R
     car.x += car.vx * DT;
     car.y += car.vy * DT;
     car.z += car.vz * DT;
+    retenirEnVol(car, r);
     const vit = Math.sqrt(car.vx * car.vx + car.vy * car.vy + car.vz * car.vz);
     if (vit > 1) {
       car.fx = car.vx / vit;
@@ -801,19 +846,37 @@ export function pasRuban(car: VoitureRuban, input: CarInput, r: Ruban, params: R
     decrocher(car, 3);
     return;
   }
-  const bord = r.largeur / 2 - BORD;
-  if ((car.w > bord || car.w < -bord) && pt.ny > REBORD_NY) {
-    // Rebord : la voiture reste sur le bord, son cap se redresse vers l'axe (un petit rebond), un peu de vitesse perdue selon l'angle d'attaque.
-    const cote = car.w > 0 ? 1 : -1;
-    car.w = cote * bord;
-    const sortant = sin(car.psi) * cote;
-    if (sortant > 0) {
-      car.v -= car.v * REBORD_PERTE * sortant;
-      car.psi = -car.psi * REBORD_RESSORT;
-    }
-  }
+  buterAuParapet(car, r);
   poser(car, r);
-  if (car.w > bord || car.w < -bord) decrocher(car, 2);
+}
+
+/**
+ * Lot TCG11 — **le parapet retient la voiture des deux côtés, partout** (mur, virage-mur, looping, à toute vitesse) : il est dessiné, on ne passe pas au travers (retour de Nathan). La voiture
+ * reste au bord et seule sa vitesse vers le dehors est arrêtée : elle **glisse le long du parapet sans s'y coincer** (un mur à la verticale l'y appuie sans cesse). Un vrai choc
+ * (plus de `CHOC` m/s vers le dehors) coûte de la vitesse et la renvoie un peu vers l'axe.
+ */
+function buterAuParapet(car: VoitureRuban, r: Ruban): void {
+  const bord = r.largeur / 2 - BORD;
+  if (car.w <= bord && car.w >= -bord) return;
+  const cote = car.w > 0 ? 1 : -1;
+  car.w = cote * bord;
+  const c = cos(car.psi);
+  const s = sin(car.psi);
+  let long = car.v * c - car.vl * s;
+  const dehors = (car.v * s + car.vl * c) * cote;
+  if (dehors <= 0) return;
+  let travers = 0;
+  if (dehors > CHOC) {
+    long -= (long > 0 ? 1 : -1) * Math.min(long > 0 ? long : -long, REBORD_PERTE * dehors);
+    travers = -cote * REBORD_RESSORT * dehors;
+    car.r = 0;
+  }
+  // le nez se remet le long du parapet (le modèle de l'essai, sans glisse, s'aligne d'un coup)
+  if (s * cote > 0) car.psi = car.dyn ? car.psi * 0.9 : 0;
+  const c1 = cos(car.psi);
+  const s1 = sin(car.psi);
+  car.v = long * c1 + travers * s1;
+  car.vl = car.dyn ? -long * s1 + travers * c1 : 0;
 }
 
 const YAW_INERTIA = 1.6;
@@ -856,14 +919,18 @@ function pasSol(car: VoitureRuban, cible: number, thr: number, frein: number, r:
     // La force normale que le ruban doit donner (courbure, vrille, pesanteur, appui) : négative, la voiture décolle (looping : elle ne tient plus la boucle).
     const normale = ds * (ptd.kn * ds - ptd.tau * dw) + par.appui * vit2 * ptd.colle + PESANTEUR * ptd.ny;
     car.appui = normale;
-    if (normale < 0) {
+    // Lot TCG11 : appuyée sur le parapet du bas, c'est lui le sol : appui, motricité, pas de décrochage. Lente, elle roule le long et sort du mur au lieu de tomber ou d'y rester coincée.
+    const appuyee = (car.w > 0 ? car.w : -car.w) >= r.largeur / 2 - BORD - APPUI_PARAPET && (car.w > 0 ? ptd.ly : -ptd.ly) < -0.3;
+    // presque arrêtée contre lui, il lui remet le nez dans l'axe : nez vers le haut du mur, plein gaz, elle calait sans pouvoir tourner
+    if (appuyee && vit < CALE) car.psi *= 0.98;
+    if (normale < 0 && !appuyee) {
       poser(car, r, ptd);
       decrocher(car, 1);
       return;
     }
     const colle = lisse((vit - bas) / (haut - bas));
     const tilt = Math.sqrt(Math.max(0, 1 - ptd.ny * ptd.ny));
-    const charge = (ptd.ny > 0 ? ptd.ny : 0) + params.shellDown * colle * tilt;
+    const charge = appuyee ? 1 : (ptd.ny > 0 ? ptd.ny : 0) + params.shellDown * colle * tilt;
     const ls = params.loadSensitivity + (1 - params.loadSensitivity) * tilt * tilt;
     const kCharge = charge > 0 ? clamp(1 + ls * (charge - 1), 0, 1.6) : 0;
 
@@ -920,7 +987,7 @@ function pasSol(car: VoitureRuban, cible: number, thr: number, frein: number, r:
     // la voiture le montait et le descendait comme à plat (retour de Nathan : « trop légère »). Pas l'asymétrie montée / descente de la paroi du jeu (`shellClimb`, `shellDescent` : mesuré, elle
     // lançait la voiture à 55 m/s vers le bas du mur et le pilote n'y tenait plus en virage).
     const monte = lisse((Math.abs(car.vy) - TENUE_MONTEE) / TENUE_MONTEE_LARGEUR);
-    const pese = 1 - colle * (1 - monte);
+    const pese = appuyee ? 0 : 1 - colle * (1 - monte);
     ax -= params.slopeGravity * (c * ptd.ty + s * ptd.ly) * pese;
     ay -= params.gravity * (-s * ptd.ty + c * ptd.ly) * pese;
     const glisse = vl / U;
@@ -957,27 +1024,8 @@ function pasSol(car: VoitureRuban, cible: number, thr: number, frein: number, r:
     decrocher(car, 3);
     return;
   }
-  pointRuban(r, car.s, car.w, ptd);
-  const bord = r.largeur / 2 - BORD;
-  if (car.w > bord || car.w < -bord) {
-    const cote = car.w > 0 ? 1 : -1;
-    // Un rebord tient la voiture sur la route à peu près horizontale, et **sur un mur, le long de son bord haut** (la voiture ne passe pas par-dessus : retour de Nathan, « les murs laissent tomber
-    // la voiture ») ; le bord bas ne la tient que tant que le mur la tient (collée : vers 21 m/s et au-delà) — plus lente, elle glisse vers lui et retombe, comme voulu.
-    const haut = cote * ptd.ly > 0.3;
-    const colle = lisse((Math.sqrt(car.v * car.v + car.vl * car.vl) - (par.collageBas ?? 19)) / ((par.collageHaut ?? 23) - (par.collageBas ?? 19)));
-    if (ptd.ny > REBORD_NY || haut || colle > 0.5) {
-      // la voiture reste sur le bord et son cap se redresse vers l'axe, la glisse s'éteint.
-      car.w = cote * bord;
-      if (sin(car.psi) * cote > 0) {
-        car.v -= car.v * REBORD_PERTE * sin(car.psi) * cote;
-        car.psi = -car.psi * REBORD_RESSORT;
-        car.vl = 0;
-        car.r = 0;
-      }
-    }
-  }
+  buterAuParapet(car, r);
   poser(car, r);
-  if (car.w > bord || car.w < -bord) decrocher(car, 2);
 }
 
 /**

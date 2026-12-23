@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+// Lot TCG11 : des versions d'avant la v28 sont éprouvées ici : leurs huit thèmes (Volcan et Lagon n'y sortent jamais, une recherche de leurs jours ne finirait pas).
 import {
   AUTHOR_MAX_MS,
   AUTHOR_MIN_MS,
@@ -6,7 +7,7 @@ import {
   SALON_SEED_BASE,
   TECHNICITE_MAX,
   THEMES,
-  THEME_NAMES,
+  THEME_NAMES_27 as THEME_NAMES,
   classerSauts,
   combinaison,
   dailyCircuit,

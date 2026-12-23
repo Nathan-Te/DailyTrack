@@ -12,9 +12,9 @@ const PLAFOND_UNE = 40 * 1024;
 const PLAFOND_TOTAL = 1.2 * 1024 * 1024;
 
 describe("vignettes de la campagne", () => {
-  test("le registre a 8 coupes de 5 circuits : 40 places", () => {
-    expect(COUPES * CIRCUITS_PAR_COUPE).toBe(40);
-    expect(PLACES).toHaveLength(40);
+  test("le registre a 10 coupes de 5 circuits : 50 places", () => {
+    expect(COUPES * CIRCUITS_PAR_COUPE).toBe(50);
+    expect(PLACES).toHaveLength(50);
   });
 
   test("il y a une vignette par circuit du registre, et aucune de trop", () => {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CELL, FALL_DEPTH, NO_GROUND, THEME_NAMES, THEMES_HORS_ROTATION, cellKey, createSurface, parseTrack, trackWorld, type Block, type ThemeName, type Track } from "@cdj/sim";
+import { CELL, FALL_DEPTH, NO_GROUND, THEME_NAMES_27, cellKey, createSurface, parseTrack, trackWorld, type Block, type ThemeName, type Track } from "@cdj/sim";
 import { PAS_TERRAIN, REPLAT_VIDE, TALUS_SOUS_ROUTE, releve, terrainDe } from "../src/scene/decor/commun";
 import { circuitsDuTest } from "./decorChecks";
 
@@ -45,8 +45,8 @@ function proches(track: Track, x: number, z: number, d: number): [Block, number]
 }
 
 describe("le sol relevé (lot 44) : du décor, que la simulation ne voit pas", () => {
-  // Lot TT1 : les circuits des thèmes du jour (le même échantillon qu'avant), plus 8 du Volcan (hors rotation).
-  const circuits = [...circuitsDuTest(THEME_NAMES), ...circuitsDuTest(THEMES_HORS_ROTATION)];
+  // Lot TT1 : les circuits des thèmes du jour (le même échantillon qu'avant), plus 8 du Volcan et du Lagon (entrés dans la rotation au lot TCG11 : le découpage de l'échantillon reste le même).
+  const circuits = [...circuitsDuTest(THEME_NAMES_27), ...circuitsDuTest(["volcan", "lagon"])];
 
   it("rien dans une cellule de la piste, rien sous ce que la voiture roule (route, bas-côtés, parois de cuve)", () => {
     for (const c of circuits) {

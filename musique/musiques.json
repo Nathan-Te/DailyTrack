@@ -141,6 +141,34 @@
       "source": "généré par le code : musique/generateur/ (npm run musique:generer)"
     },
     {
+      "id": "track-volcan",
+      "titre": "Coulée",
+      "artiste": "Du Jour (généré par le code)",
+      "fichier": "track-volcan.wav",
+      "jeux": [
+        "track"
+      ],
+      "scenes": [
+        "theme:volcan"
+      ],
+      "licence": "mienne",
+      "source": "généré par le code : musique/generateur/ (npm run musique:generer)"
+    },
+    {
+      "id": "track-lagon",
+      "titre": "Eau claire",
+      "artiste": "Du Jour (généré par le code)",
+      "fichier": "track-lagon.wav",
+      "jeux": [
+        "track"
+      ],
+      "scenes": [
+        "theme:lagon"
+      ],
+      "licence": "mienne",
+      "source": "généré par le code : musique/generateur/ (npm run musique:generer)"
+    },
+    {
       "id": "jump-menu",
       "titre": "Écran titre",
       "artiste": "Du Jour (généré par le code)",

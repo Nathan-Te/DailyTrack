@@ -1,4 +1,4 @@
-// Lot TCG10 — les 40 vignettes de la campagne : une image de chaque circuit du registre figé (`vignettes/<coupe>-<n>.webp`, faites par `npm run campagne:vignettes -w @cdj/web`, l'outil
+// Lot TCG10 — les 50 vignettes de la campagne : une image de chaque circuit du registre figé (`vignettes/<coupe>-<n>.webp`, faites par `npm run campagne:vignettes -w @cdj/web`, l'outil
 // hors CI `outils/vignettes-campagne.mjs`). Ce module ne garde que les **adresses** (hachées par l'empaqueteur) : les images, elles, ne sont demandées qu'à l'affichage d'une carte ou du
 // décor du panneau, jamais au premier chargement. Importé par le panneau de la campagne seulement (`menu/panneauCampagne.ts`, à la demande).
 const ADRESSES = import.meta.glob("./vignettes/*.webp", { eager: true, query: "?url", import: "default" }) as Record<string, string>;

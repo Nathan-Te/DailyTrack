@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { GENERATOR_VERSION, SIM_VERSION } from "@cdj/sim";
+import { CIRCUITS_PAR_COUPE, COUPES, GENERATOR_VERSION, SIM_VERSION, circuitCampagne, nomCircuitCampagne } from "@cdj/sim";
 import { JUMP_GENERATOR_VERSION, JUMP_SIM_VERSION } from "@cdj/jump-sim";
 import type { SqlDb } from "./db";
 import { lireGeneration } from "./remiseAZero";
@@ -56,4 +56,28 @@ export async function lireMarqueurs(db: SqlDb): Promise<Marqueurs> {
       connus.set(PREFIXE + segment, valeur);
     },
   };
+}
+
+/**
+ * Lot TCG11 — **un circuit de campagne qui change efface les temps de la recette** (`campaign_runs`) : un temps fait sur l'ancien tracé ne veut plus rien dire. La campagne n'est pas
+ * publiée ; **une fois publiée, aucun circuit ne change** (`docs/track/campagne-lot-tcg4.md`), donc plus rien n'est effacé. Appelé par `recette:seed` seulement (garde « recette » :
+ * jamais la production). Un marqueur par circuit (empreinte de ce qui fait son tracé) ; inchangé, aucune requête de plus. Rend le nombre de circuits dont les temps ont été effacés.
+ */
+export async function purgerTempsDeCampagneChanges(db: SqlDb, marqueurs: Marqueurs): Promise<number> {
+  let purges = 0;
+  for (let coupe = 0; coupe < COUPES; coupe++) {
+    for (let circuit = 0; circuit < CIRCUITS_PAR_COUPE; circuit++) {
+      const place = { coupe, circuit };
+      const e = circuitCampagne(place);
+      if (!e) continue;
+      const nom = nomCircuitCampagne(place);
+      const segment = `campagne:${nom}`;
+      const empreinte = createHash("sha1").update(JSON.stringify([e.g, e.graine, e.echelle, e.piloteMin, e.piloteMax, e.mecanique ?? null, e.spec ?? null, e.empreinte])).digest("hex").slice(0, 16);
+      if (marqueurs.etat(segment, empreinte) === "fait") continue;
+      await db.run("DELETE FROM campaign_runs WHERE circuit = ?", [nom]);
+      await marqueurs.poser(segment, empreinte);
+      purges++;
+    }
+  }
+  return purges;
 }

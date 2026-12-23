@@ -123,7 +123,7 @@ describe("le ruban : vitesse minimale d'un looping, et on le comprend", () => {
 });
 
 describe("le ruban : le mur", () => {
-  it("on y tient à partir d'une vitesse minimale (≈ 22 m/s), moins : on glisse vers le bord et on tombe", () => {
+  it("on y tient à partir d'une vitesse minimale (≈ 22 m/s), moins : on glisse jusqu'au parapet du bas", () => {
     const v = vitesseMinimaleMur(circuit);
     expect(v).toBeGreaterThan(18);
     expect(v).toBeLessThan(28);
@@ -173,16 +173,19 @@ describe("le ruban : déterminisme et rediffusion (les garanties du modèle de D
 });
 
 describe("le ruban : le pilote et le volant", () => {
-  it("un pilote qui ne braque pas du tout ne passe pas le looping (la sortie est décalée d'une largeur : il faut conduire)", () => {
+  it("un pilote qui ne braque pas du tout frotte le parapet (la sortie du looping est décalée) sans jamais passer au travers", () => {
     const rp = repereNomme(ruban, "looping");
     const c = creerCourse(circuit);
     poserSur(c.car, ruban, rp.s - 10, 60);
-    let tombe = false;
-    for (let i = 0; i < 120 * 8 && !tombe; i++) {
+    const bord = ruban.largeur / 2 - 0.9;
+    let auBord = 0;
+    for (let i = 0; i < 120 * 8 && c.car.s < rp.fin; i++) {
       pasRuban(c.car, { steer: 0, throttle: 64, brake: 0, respawn: 0 }, ruban, c.params, c.par);
-      if (c.car.mode === 1 && c.car.decroche === 2) tombe = true;
+      expect(c.car.decroche).not.toBe(2);
+      if (c.car.mode === 0) expect(Math.abs(c.car.w)).toBeLessThanOrEqual(bord + 1e-9);
+      if (c.car.mode === 0 && Math.abs(c.car.w) > bord - 1e-6) auBord++;
     }
-    expect(tombe).toBe(true);
+    expect(auBord).toBeGreaterThan(0);
   });
 
   it("un pilote qui vise 30 m/s ne finit pas : la plaque ne suffit pas s'il lève avant le looping", () => {

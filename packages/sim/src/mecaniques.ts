@@ -1,6 +1,7 @@
 import { Rng, mixSeed } from "@cdj/core";
 import { generatorVersionOf } from "./dailyId";
-import { GENERATOR_MECANIQUES, GENERATOR_MURS } from "./rythmes";
+import { GENERATOR_DIX_THEMES, GENERATOR_MECANIQUES, GENERATOR_MURS } from "./rythmes";
+import { themeForDay, type ThemeName } from "./themes";
 
 // Lot TM2 — **la mécanique à l'honneur** (générateur v26, fichier léger : l'écran d'accueil et le panneau du jour l'annoncent sans générer le circuit). Chaque jour met une mécanique en
 // avant, **garantie au moins deux fois dans le circuit**, avec une figure qui la met en valeur ; le générateur (`composeFigures`, generator.ts) l'exige (`MOMENTS_MIN`).
@@ -69,10 +70,19 @@ export function mecaniqueAnnoncee(jour: number, attempt: number, themeImpose = f
 /** Ce que le pilote d'auteur a de plus, en ms, un jour qui met une mécanique à l'honneur (la durée tolérée un peu plus haute de ces jours-là : `PLUS_MECANIQUE.pilote`, generator.ts). */
 export const PLUS_PILOTE_MECANIQUE_MS = 4000;
 
+/** Lot TCG11 (v28) : les thèmes dont un jour « obstacles » peut monter à 46 s (ils gardent saut et paroi obligatoires, que la durée refusait). */
+export const THEMES_OBSTACLES_LONGS: readonly ThemeName[] = ["stade", "nuit", "rallye"];
+/** Ce que ces jours-là ont en plus des autres jours de mécanique (ms) : 44 s + 2 s. */
+export const PLUS_OBSTACLES_LONGS_MS = 2000;
+/** Vrai pour un jour « obstacles » d'un de ces thèmes, à partir de la v28. */
+export const longObstacles = (m: Mecanique | null | undefined, theme: ThemeName | undefined, generator: number): boolean =>
+  generator >= GENERATOR_DIX_THEMES && m === "obstacles" && !!theme && THEMES_OBSTACLES_LONGS.includes(theme);
+
 /**
- * La durée d'auteur la plus longue qu'un circuit du jour peut avoir : 40 s (`AUTHOR_MAX_MS`), **44 s** un jour qui met une mécanique à l'honneur (v26). Une graine du Salon ou un jour d'avant
- * la v26 : 40 s. Les tests de fenêtre de durée la lisent.
+ * La durée d'auteur la plus longue qu'un circuit du jour peut avoir : 40 s (`AUTHOR_MAX_MS`), **44 s** un jour qui met une mécanique à l'honneur (v26), **46 s** un jour « obstacles »
+ * du Stade, de la Nuit ou du Rallye (v28). Une graine du Salon ou un jour d'avant la v26 : 40 s. Les tests de fenêtre de durée la lisent. `theme` : celui du jour par défaut.
  */
-export function auteurMaxMs(jour: number, generator = generatorVersionOf(jour)): number {
-  return 40_000 + (mecaniqueDuJour(jour, generator) ? PLUS_PILOTE_MECANIQUE_MS : 0);
+export function auteurMaxMs(jour: number, generator = generatorVersionOf(jour), theme: ThemeName = themeForDay(jour, generator).name): number {
+  const m = mecaniqueDuJour(jour, generator);
+  return 40_000 + (m ? PLUS_PILOTE_MECANIQUE_MS : 0) + (longObstacles(m, theme, generator) ? PLUS_OBSTACLES_LONGS_MS : 0);
 }
