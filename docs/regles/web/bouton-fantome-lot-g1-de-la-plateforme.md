@@ -9,3 +9,5 @@ README : `docs/plateforme/lots/lot-G1-fantome-diamant.md` ; charte `docs/platefo
 - **Pause allégée** : Reprendre, puis `.pause__actions` (deux colonnes comme la pause de Jump : Recommencer, Dernier point de contrôle, Fantôme, Son, Réglages, Comment jouer, Plein écran, Accueil), puis `.pause__pied` (« ‹ DU JOUR » et Mentions légales). **Ne pas y remettre un bouton sans en retirer un.** **Rappel des touches** : la puce `#helpchip` (bas à gauche, ordinateur seulement : cachée au doigt et au spectateur) dit « Comment jouer · R : point de contrôle · Entrée : recommencer · C : caméra · G : fantôme · P : pause » (`course.aide.puce`) et ouvre toujours l'aide.
 - **Accueil et pause** : l'accueil montre le fantôme choisi dans une rangée (`#home-ghost`, un toucher le change) ; la pause garde son entrée (`#pause-ghost`).
 - **Budget** : plafonds relevés de 1 024 o (`e2e/perf.spec.ts`, `docs/plateforme/budgets.md`, « Lot G1 »). Captures `CAPTURES=1 npx playwright test captures-lot-g1 --project=chromium`.
+
+**En campagne (lot TCG11)** le bouton ne fait pas ce cycle : il montre ou masque les fantômes, masqués par défaut ([campagne](../../track/campagne-lot-tcg4.md)).

@@ -58,6 +58,7 @@ test("captures du lot TCG4 : la course, « Dépassé ! », l'arrivée", async ({
   const enRetard: Replay = { ...c.authorReplay, runs: [{ count: 60, steer: 0, throttle: 0, brake: 0, respawn: 0 }, ...c.authorReplay.runs] };
   await page.goto("/?campagne=1-1&debug&api=demo");
   await page.waitForFunction(() => window.__cdj?.phase === "racing" && !!window.__cdj.campagne, undefined, { timeout: 90_000 });
+  await page.locator("#btn-ghost").click(); // lot TCG11 : les fantômes sont masqués par défaut
   await page.evaluate((code) => {
     window.__cdj.manual(true);
     window.__cdj.autoplay(code);
