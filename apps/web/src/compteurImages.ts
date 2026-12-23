@@ -26,8 +26,12 @@ export class CompteurImages {
     this.el.setAttribute("aria-hidden", "true");
     Object.assign(this.el.style, {
       position: "fixed",
-      left: "max(8px, env(safe-area-inset-left))",
-      bottom: "max(8px, env(safe-area-inset-bottom))",
+      // Lot TR2 : en haut au centre, sous le chrono — en bas, « Copier » recouvrait la flèche « gauche » au toucher.
+      left: "50%",
+      top: "calc(56px + env(safe-area-inset-top))",
+      transform: "translateX(-50%)",
+      width: "max-content",
+      maxWidth: "90vw",
       zIndex: "50",
       padding: "2px 6px",
       font: "600 12px/1.3 'JetBrains Mono', monospace",
