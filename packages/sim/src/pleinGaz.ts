@@ -13,7 +13,9 @@ export function cheminAuDepart(track: Track, suivante: () => CarInput, pas = DEP
     const x = race.car.x;
     const z = race.car.z;
     stepRace(race, suivante());
-    d += Math.hypot(race.car.x - x, race.car.z - z);
+    const dx = race.car.x - x;
+    const dz = race.car.z - z;
+    d += Math.sqrt(dx * dx + dz * dz);
     out.push(d);
   }
   return out;
