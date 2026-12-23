@@ -62,9 +62,8 @@ export const COMMUNS = {
   "dj-image-voile": "linear-gradient(180deg, rgba(10, 14, 24, 0.82) 0, rgba(10, 14, 24, 0.62) 30%, rgba(10, 14, 24, 0.1) 62%, rgba(10, 14, 24, 0.5) 100%)",
   "dj-image-plaque": "rgba(12, 18, 30, 0.84)",
   "dj-image-ombre-texte": "0 1px 4px rgba(0, 0, 0, 0.75)",
-  // Les cartes d'arcade : texte sombre, dans les deux ambiances (leurs illustrations sont claires), sur un voile clair.
+  // Les cartes d'arcade : texte sombre, dans les deux ambiances (leurs illustrations sont claires), sans voile.
   "dj-clair-texte": "#1A1F2B",
-  "dj-clair-voile": "linear-gradient(90deg, rgba(255, 250, 240, 0.92) 0, rgba(255, 250, 240, 0.78) 45%, rgba(255, 250, 240, 0) 78%)",
   "dj-clair-bouton": "#FFFAF0",
   "dj-clair-bouton-ombre": "0 2px 0 rgba(0, 0, 0, 0.22)",
   "dj-rejouer-ombre": "#C9B690",
@@ -110,7 +109,6 @@ export const ILOTS_CLAIRS: readonly string[] = [
   ".amis-pastilles i.f",
   ".profil-crayon",
   ".groupes-ligne--moi",
-  '.groupes-bascule button[aria-checked="true"]',
   ".messages-bulle--joueur",
   ".classement-badge",
   ".classement-marche",

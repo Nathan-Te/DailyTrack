@@ -13,9 +13,6 @@
 .classement-ligne__bouton:focus-visible {
   outline-offset: calc(-1 * var(--dj-trait-fort));
 }
-.classement-ligne--absente {
-  border-style: dashed;
-}
 .classement-ligne--absente .classement-rang,
 .classement-pas-joue {
   color: var(--dj-encre-douce);

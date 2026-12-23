@@ -281,6 +281,12 @@ function tuileClassement(t: T, neuf: boolean): HTMLElement | null {
   return el("a", { classe: "portail-tuile-lien", attrs: { id: "classement", href: "classement/", "data-cle": "classement" } }, contenu);
 }
 
+/** Vrai quand chaque jeu du jour, épinglé ou non, est fini. */
+function toutFini(statuts: readonly JeuDuJour[]): boolean {
+  const { finis, total } = avancement(statuts);
+  return total > 0 && finis === total;
+}
+
 /** Lot I3 — « Partager ma journée » dès qu'au moins un jeu est fini aujourd'hui : un seul bouton qui partage ou copie la ligne (elle n'est plus montrée), puis le message. */
 function partage(t: T, finie: boolean): HTMLElement | null {
   const jour = lecture?.jour;
@@ -671,7 +677,8 @@ function rendre(): void {
           sansFavori && montrees.length > 1 ? el("p", { classe: "portail-favoris__note", attrs: { id: "favoris-invite" }, texte: t.t("portail.favoris.invite") }) : null,
           pourDemain ? el("p", { classe: "portail-favoris__note", attrs: { id: "favoris-demain", role: "status" }, texte: t.t("portail.favoris.demain") }) : null,
           etagereDe(t, duJour, parJeu, jour, neuf, { id: "jeux", favoris }),
-          partage(t, total > 0 && finis === total),
+          // Lot U8 : « Journée terminée » attend **tous** les jeux du jour, même ceux qui ne sont pas épinglés (le compteur et la journée parfaite suivent, eux, les jeux du joueur).
+          partage(t, toutFini(statuts)),
         ),
         // Lot A3 (refait au lot U1) : la salle d'arcade — un fond rayé de deux tons sombres, les cartouches claires dessus ; sur téléphone elles passent à l'horizontale.
         ...(arcade.length > 0

@@ -30,17 +30,17 @@
   gap: var(--dj-espace-4);
   margin-bottom: var(--dj-espace-7);
   padding-bottom: 5px;
-  border-bottom: var(--dj-trait-fort) solid var(--dj-encre);
+  border-bottom: 1px solid var(--dj-bord);
 }
 .amis-titre h2 {
   margin: 0;
   font-family: var(--dj-police-marque);
   font-weight: 400;
-  font-size: 17px;
+  font-size: 15px;
   text-transform: uppercase;
 }
 .amis-titre span {
-  color: var(--dj-encre-douce);
+  color: var(--dj-doux);
   font-size: var(--dj-taille-13);
   font-weight: 600;
   text-align: right;
@@ -74,14 +74,15 @@
   gap: var(--dj-espace-2);
   min-width: 0;
   padding: var(--dj-espace-7) var(--dj-espace-5) var(--dj-espace-5);
-  border: var(--dj-trait-fort) solid var(--dj-encre);
-  border-radius: 8px;
-  background: var(--dj-papier);
-  box-shadow: var(--dj-ombre-cartouche);
+  border: 0;
+  border-radius: var(--dj-rayon-carte);
+  background: var(--dj-carte);
+  box-shadow: var(--dj-ombre-douce);
   text-align: center;
 }
 .amis-carte--parfaite {
-  background: var(--dj-creme-2);
+  background: var(--dj-carte);
+  box-shadow: inset 0 0 0 2px var(--dj-pastille-fond), var(--dj-ombre-douce);
 }
 .amis-carte .dj-avatar--t88 {
   width: 88px;
@@ -90,6 +91,10 @@
 @media (max-width: 759px) {
   .amis-carte {
     padding-inline: var(--dj-espace-3);
+    border: 0;
+    border-radius: var(--dj-rayon-carte);
+    background: var(--dj-carte);
+    box-shadow: var(--dj-ombre-douce);
   }
   .amis-carte .dj-avatar--t88 {
     width: 76px;
@@ -107,7 +112,7 @@
 .amis-carte small {
   max-width: 100%;
   min-height: 18px;
-  color: var(--dj-encre-douce);
+  color: var(--dj-doux);
   font-size: var(--dj-taille-13);
   overflow-wrap: anywhere;
 }
@@ -127,10 +132,10 @@
   place-items: center;
   width: 26px;
   height: 26px;
-  border: 2.5px solid var(--dj-encre);
-  border-radius: 4px;
-  background: var(--dj-creme);
-  color: var(--dj-encre-douce);
+  border: 2px solid var(--dj-carte);
+  border-radius: 8px;
+  background: var(--dj-creux);
+  color: var(--dj-doux);
   font: normal 11px var(--dj-police-marque);
 }
 .amis-pastilles i.f {
@@ -139,19 +144,20 @@
 }
 .amis-ruban {
   padding: 2px 7px;
-  border: var(--dj-trait) solid var(--dj-encre);
-  border-radius: 3px;
-  background: var(--dj-moutarde);
+  border: 0;
+  border-radius: var(--dj-rayon-pastille);
+  background: var(--dj-pastille-fond);
   font-family: var(--dj-police-marque);
   font-size: 11px;
   letter-spacing: 0.6px;
   text-transform: uppercase;
+  color: var(--dj-pastille-texte);
 }
 .amis-vide {
   margin: 0;
   padding: var(--dj-espace-7);
-  border: 2.5px dashed var(--dj-encre);
-  border-radius: var(--dj-rayon-afficheur);
+  border: 1.5px dashed var(--dj-bord);
+  border-radius: var(--dj-rayon-carte);
   color: var(--dj-encre-douce);
   text-align: center;
 }
@@ -167,11 +173,13 @@
   min-width: 0;
 }
 .amis-groupe__nom {
-  display: block;
+  display: inline-flex;
   font-family: var(--dj-police-marque);
   font-size: 19px;
   overflow-wrap: anywhere;
   text-decoration: none;
+  min-height: var(--dj-cible);
+  align-items: center;
 }
 .amis-groupe__nom:hover {
   text-decoration: underline;

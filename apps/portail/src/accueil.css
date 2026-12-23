@@ -335,9 +335,10 @@
   color: var(--dj-doux);
   font-size: var(--dj-taille-14);
 }
+/* Lot U8 : la rangée remplit toujours la largeur, quel que soit le nombre de jeux (défilement sur téléphone, lignes qui s'étirent au-delà). */
 .rangee {
   display: grid;
-  grid-auto-columns: minmax(210px, 72%);
+  grid-auto-columns: minmax(210px, 1fr);
   grid-auto-flow: column;
   gap: 12px;
   overflow-x: auto;
@@ -347,10 +348,13 @@
 }
 @media (min-width: 760px) {
   .rangee {
-    grid-auto-flow: row;
-    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    display: flex;
+    flex-wrap: wrap;
     gap: 16px;
     overflow: visible;
+  }
+  .rangee > .carte--petite {
+    flex: 1 1 200px;
   }
 }
 .dj-cartouche.carte--petite {
@@ -358,13 +362,6 @@
   background: var(--jeu-fond, var(--dj-action-texte));
   color: var(--dj-clair-texte);
   scroll-snap-align: start;
-}
-.carte--petite::after {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  background: var(--dj-clair-voile);
 }
 .carte--petite .carte__image {
   object-position: right;
@@ -386,6 +383,9 @@
 }
 .carte--petite .dj-cartouche__action {
   flex: none;
+}
+.carte--petite .portail-statut[data-statut="pas_joue"] {
+  display: none;
 }
 .carte--petite .portail-statut {
   max-width: 100%;
@@ -417,6 +417,13 @@
   border: 0;
   background: transparent;
   box-shadow: none;
+}
+.accueil .salle-droite #serie {
+  padding-inline: 0;
+}
+.accueil .salle-droite #serie .dj-tuile__valeur {
+  font-size: var(--dj-taille-22);
+  white-space: nowrap;
 }
 .accueil .salle-droite .portail-tuile-lien .dj-tuile {
   background: var(--dj-creux);
