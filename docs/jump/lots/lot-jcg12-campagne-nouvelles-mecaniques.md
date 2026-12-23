@@ -62,4 +62,4 @@ Programme avec `interdits` et `forme` ; `campagne:choisir` écrit après chaque 
 `/jump/?menu&debug&ouverte` puis Campagne : 1-1, 2-2 (saut mural), 5-2 (gravité), 3-7 (choix de chemin), 6-8. **La caméra ne doit ni zoomer ni sursauter** (le 1-1 sur les ressorts, puis le niveau du jour).
 
 ## Pour les joueurs
-rien
+- [Jump] La caméra ne sursaute plus quand le personnage est en hauteur. // The camera no longer jolts when your character is high up.
