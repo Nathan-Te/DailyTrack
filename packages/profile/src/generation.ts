@@ -27,6 +27,7 @@ export const PREFIXES_DE_JEU = PREFIXES_DE_JEU_GENERES; // lot K1 : générés d
 export const CLES_GARDEES: readonly string[] = [
   "cdj:langue",
   "cdj:audio",
+  "cdj:ambiance",
   // Lot « musique » : le volume de la musique et le choix de la couper (communs à toute la plateforme) : un réglage de l'appareil, pas une donnée de joueur. (La reprise du morceau est dans le stockage de l'onglet, pas ici.)
   "cdj:musique",
   "cdj:touch",

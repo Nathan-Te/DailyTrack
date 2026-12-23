@@ -1,0 +1,177 @@
+/* Généré depuis packages/ui/src/ambiances.ts (lot U7) : ne pas modifier à la main.
+   MAJ_JETONS=1 npx vitest run packages/ui/test/ambiances.test.ts le réécrit. */
+:root {
+  color-scheme: light;
+  --dj-action: #C2401F;
+  --dj-action-survol: #B0391B;
+  --dj-action-bas: #8F2B12;
+  --dj-action-texte: #FFF4E0;
+  --dj-pastille-fond: #F2B544;
+  --dj-pastille-texte: #2A1E16;
+  --dj-alerte: #E0452A;
+  --dj-sur-image: #FFFFFF;
+  --dj-image-fond: #1B2333;
+  --dj-image-voile: linear-gradient(180deg, rgba(10, 14, 24, 0.82) 0, rgba(10, 14, 24, 0.62) 30%, rgba(10, 14, 24, 0.1) 62%, rgba(10, 14, 24, 0.5) 100%);
+  --dj-image-plaque: rgba(12, 18, 30, 0.84);
+  --dj-image-ombre-texte: 0 1px 4px rgba(0, 0, 0, 0.75);
+  --dj-clair-texte: #1A1F2B;
+  --dj-clair-voile: linear-gradient(90deg, rgba(255, 250, 240, 0.92) 0, rgba(255, 250, 240, 0.78) 45%, rgba(255, 250, 240, 0) 78%);
+  --dj-clair-bouton: #FFFAF0;
+  --dj-clair-bouton-ombre: 0 2px 0 rgba(0, 0, 0, 0.22);
+  --dj-rejouer-ombre: #C9B690;
+  --dj-rayon-carte: 18px;
+  --dj-rayon-bloc: 16px;
+  --dj-rayon-doux: 12px;
+  --dj-rayon-pastille: 10px;
+  --dj-fond: #FBF3E4;
+  --dj-bande: #2A1E16;
+  --dj-bande-texte: #FFF4E0;
+  --dj-bande-trait: #7B6F66;
+  --dj-carte: #FFFAF0;
+  --dj-creux: #F3E7D0;
+  --dj-texte: #2A1E16;
+  --dj-doux: #6B5847;
+  --dj-bord: #E4D5B9;
+  --dj-onglet: #2A1E16;
+  --dj-onglet-texte: #FFF4E0;
+  --dj-arcade: transparent;
+  --dj-logo-fond: #2A1E16;
+  --dj-logo-texte: #FFF4E0;
+  --dj-ombre-douce: 0 6px 18px rgba(74, 48, 20, 0.13);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-ambiance="claire"]) {
+    color-scheme: dark;
+    --dj-fond: #14233B;
+    --dj-bande: #0D1829;
+    --dj-bande-texte: #FFF4E0;
+    --dj-bande-trait: #53688A;
+    --dj-carte: #1C2E4A;
+    --dj-creux: #263B5B;
+    --dj-texte: #FFF4E0;
+    --dj-doux: #B4C1D6;
+    --dj-bord: #304666;
+    --dj-onglet: #F2B544;
+    --dj-onglet-texte: #1A1A1A;
+    --dj-arcade: #0F1C31;
+    --dj-logo-fond: #FFF4E0;
+    --dj-logo-texte: #14233B;
+    --dj-ombre-douce: 0 6px 18px rgba(0, 0, 0, 0.28);
+    --dj-creme: var(--dj-fond);
+    --dj-creme-2: var(--dj-creux);
+    --dj-papier: var(--dj-carte);
+    --dj-encre: var(--dj-texte);
+    --dj-encre-douce: var(--dj-doux);
+    --dj-medaille-texte: var(--dj-encre);
+    --jump-papier: var(--dj-papier);
+    --jump-encre: var(--dj-encre);
+    --dj-ombre-cartouche: 4px 4px 0 var(--dj-encre);
+    --dj-ombre-cartouche-enfoncee: 2px 2px 0 var(--dj-encre);
+    --dj-ombre-bouton: 2px 2px 0 var(--dj-encre);
+  }
+  :root:not([data-ambiance="claire"]) :is(.dj-etiquette, .dj-cartouche:not(.carte), [class*='jeu-etiquette--']:not(.carte), .dj-medaille--case.dj-medaille--obtenue, .dj-medaille__pastille, .dj-badge-nouveau, .dj-badge-brouillon, .portail-pastille-fini, .dj-communaute__lien--kofi, .salle-rang--moi, .salle-embleme, .nouveautes-zone--jump, .groupe-page .groupe-invitation, .amis-ruban, .amis-pastilles i.f, .profil-crayon, .groupes-ligne--moi, .groupes-bascule button[aria-checked="true"], .messages-bulle--joueur, .classement-badge, .classement-marche, .classement-ligne--moi:not(.classement-place), .classement-place.classement-ligne--moi .classement-pseudo) {
+    --dj-creme: #EDE3CF;
+    --dj-creme-2: #E3D6BC;
+    --dj-papier: #FFF6E0;
+    --dj-encre: #2A1E16;
+    --dj-encre-douce: #6B5847;
+    --dj-medaille-texte: var(--dj-encre);
+    --jump-papier: var(--dj-papier);
+    --jump-encre: var(--dj-encre);
+    --dj-ombre-cartouche: 4px 4px 0 var(--dj-encre);
+    --dj-ombre-cartouche-enfoncee: 2px 2px 0 var(--dj-encre);
+    --dj-ombre-bouton: 2px 2px 0 var(--dj-encre);
+    --dj-texte: var(--dj-encre);
+    --dj-doux: var(--dj-encre-douce);
+    --dj-bord: var(--dj-encre);
+  }
+  :where(:root:not([data-ambiance="claire"]) :is(.dj-etiquette, .dj-cartouche:not(.carte), [class*='jeu-etiquette--']:not(.carte), .dj-medaille--case.dj-medaille--obtenue, .dj-medaille__pastille, .dj-badge-nouveau, .dj-badge-brouillon, .portail-pastille-fini, .dj-communaute__lien--kofi, .salle-rang--moi, .salle-embleme, .nouveautes-zone--jump, .groupe-page .groupe-invitation, .amis-ruban, .amis-pastilles i.f, .profil-crayon, .groupes-ligne--moi, .groupes-bascule button[aria-checked="true"], .messages-bulle--joueur, .classement-badge, .classement-marche, .classement-ligne--moi:not(.classement-place), .classement-place.classement-ligne--moi .classement-pseudo)) {
+    color: var(--dj-encre);
+  }
+  :root:not([data-ambiance="claire"]) :is(.classement-podium, .classement-liste) {
+    --cl-ecart: #FF8A5C;
+  }
+  :root:not([data-ambiance="claire"]) :is(.dj-avatar, .classement-course, .profil-tuile--encre) {
+    --dj-creme: #EDE3CF;
+    --dj-creme-2: #E3D6BC;
+    --dj-papier: #FFF6E0;
+    --dj-encre: #2A1E16;
+    --dj-encre-douce: #6B5847;
+    --dj-medaille-texte: var(--dj-encre);
+    --jump-papier: var(--dj-papier);
+    --jump-encre: var(--dj-encre);
+    --dj-ombre-cartouche: 4px 4px 0 var(--dj-encre);
+    --dj-ombre-cartouche-enfoncee: 2px 2px 0 var(--dj-encre);
+    --dj-ombre-bouton: 2px 2px 0 var(--dj-encre);
+    --dj-texte: var(--dj-encre);
+    --dj-doux: var(--dj-encre-douce);
+    --dj-bord: var(--dj-encre);
+  }
+}
+:root[data-ambiance="nuit"] {
+  color-scheme: dark;
+  --dj-fond: #14233B;
+  --dj-bande: #0D1829;
+  --dj-bande-texte: #FFF4E0;
+  --dj-bande-trait: #53688A;
+  --dj-carte: #1C2E4A;
+  --dj-creux: #263B5B;
+  --dj-texte: #FFF4E0;
+  --dj-doux: #B4C1D6;
+  --dj-bord: #304666;
+  --dj-onglet: #F2B544;
+  --dj-onglet-texte: #1A1A1A;
+  --dj-arcade: #0F1C31;
+  --dj-logo-fond: #FFF4E0;
+  --dj-logo-texte: #14233B;
+  --dj-ombre-douce: 0 6px 18px rgba(0, 0, 0, 0.28);
+  --dj-creme: var(--dj-fond);
+  --dj-creme-2: var(--dj-creux);
+  --dj-papier: var(--dj-carte);
+  --dj-encre: var(--dj-texte);
+  --dj-encre-douce: var(--dj-doux);
+  --dj-medaille-texte: var(--dj-encre);
+  --jump-papier: var(--dj-papier);
+  --jump-encre: var(--dj-encre);
+  --dj-ombre-cartouche: 4px 4px 0 var(--dj-encre);
+  --dj-ombre-cartouche-enfoncee: 2px 2px 0 var(--dj-encre);
+  --dj-ombre-bouton: 2px 2px 0 var(--dj-encre);
+}
+:root[data-ambiance="nuit"] :is(.dj-etiquette, .dj-cartouche:not(.carte), [class*='jeu-etiquette--']:not(.carte), .dj-medaille--case.dj-medaille--obtenue, .dj-medaille__pastille, .dj-badge-nouveau, .dj-badge-brouillon, .portail-pastille-fini, .dj-communaute__lien--kofi, .salle-rang--moi, .salle-embleme, .nouveautes-zone--jump, .groupe-page .groupe-invitation, .amis-ruban, .amis-pastilles i.f, .profil-crayon, .groupes-ligne--moi, .groupes-bascule button[aria-checked="true"], .messages-bulle--joueur, .classement-badge, .classement-marche, .classement-ligne--moi:not(.classement-place), .classement-place.classement-ligne--moi .classement-pseudo) {
+  --dj-creme: #EDE3CF;
+  --dj-creme-2: #E3D6BC;
+  --dj-papier: #FFF6E0;
+  --dj-encre: #2A1E16;
+  --dj-encre-douce: #6B5847;
+  --dj-medaille-texte: var(--dj-encre);
+  --jump-papier: var(--dj-papier);
+  --jump-encre: var(--dj-encre);
+  --dj-ombre-cartouche: 4px 4px 0 var(--dj-encre);
+  --dj-ombre-cartouche-enfoncee: 2px 2px 0 var(--dj-encre);
+  --dj-ombre-bouton: 2px 2px 0 var(--dj-encre);
+  --dj-texte: var(--dj-encre);
+  --dj-doux: var(--dj-encre-douce);
+  --dj-bord: var(--dj-encre);
+}
+:where(:root[data-ambiance="nuit"] :is(.dj-etiquette, .dj-cartouche:not(.carte), [class*='jeu-etiquette--']:not(.carte), .dj-medaille--case.dj-medaille--obtenue, .dj-medaille__pastille, .dj-badge-nouveau, .dj-badge-brouillon, .portail-pastille-fini, .dj-communaute__lien--kofi, .salle-rang--moi, .salle-embleme, .nouveautes-zone--jump, .groupe-page .groupe-invitation, .amis-ruban, .amis-pastilles i.f, .profil-crayon, .groupes-ligne--moi, .groupes-bascule button[aria-checked="true"], .messages-bulle--joueur, .classement-badge, .classement-marche, .classement-ligne--moi:not(.classement-place), .classement-place.classement-ligne--moi .classement-pseudo)) {
+  color: var(--dj-encre);
+}
+:root[data-ambiance="nuit"] :is(.classement-podium, .classement-liste) {
+  --cl-ecart: #FF8A5C;
+}
+:root[data-ambiance="nuit"] :is(.dj-avatar, .classement-course, .profil-tuile--encre) {
+  --dj-creme: #EDE3CF;
+  --dj-creme-2: #E3D6BC;
+  --dj-papier: #FFF6E0;
+  --dj-encre: #2A1E16;
+  --dj-encre-douce: #6B5847;
+  --dj-medaille-texte: var(--dj-encre);
+  --jump-papier: var(--dj-papier);
+  --jump-encre: var(--dj-encre);
+  --dj-ombre-cartouche: 4px 4px 0 var(--dj-encre);
+  --dj-ombre-cartouche-enfoncee: 2px 2px 0 var(--dj-encre);
+  --dj-ombre-bouton: 2px 2px 0 var(--dj-encre);
+  --dj-texte: var(--dj-encre);
+  --dj-doux: var(--dj-encre-douce);
+  --dj-bord: var(--dj-encre);
+}

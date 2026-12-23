@@ -165,7 +165,7 @@ test("portail du 24/10 (journée n° 2) : la date et la journée, les deux tuile
   // Le bouton de partage et la ligne qu'il enverra (JetBrains Mono), sous les tuiles.
   const partager = page.locator("#partager");
   await expect(partager).toHaveText("Partager ma journée");
-  await expect(partager).toHaveClass(/dj-bouton--marque/);
+  await expect(partager).toHaveClass(/dj-bouton--secondaire/); // lot U7 : seules les grandes cartes des jeux du jour portent le bouton rouge
   expect((await partager.boundingBox())!.height).toBeGreaterThanOrEqual(46);
   // Lot C1 : la ligne n'est plus affichée sous le bouton (il la copie ou la partage tout seul) ; « Un bug ? Une idée ? » est un vrai bouton, visible, juste dessous.
   await expect(page.locator("#partage-apercu")).toHaveCount(0);
@@ -208,21 +208,34 @@ test("portail du 24/10 (journée n° 2) : la date et la journée, les deux tuile
   await capture(paysage, "portail-plein-paysage-en");
 });
 
-for (const [langue, locale] of [["fr", "fr-FR"], ["en", "en-US"]] as const) {
-  test(`lot I6 : accessibilité (axe) du portail plein, du profil commun et du classement du jour (${langue})`, { tag: "@regression" }, async ({ browser }) => {
-    const context = await newContextAt(browser, T24, { ...PORTRAIT, locale });
+// Lot U7 : hors « Régression » (elle tourne dans la CI d'une PR) : l'accueil et les mentions, dans les deux ambiances.
+for (const colorScheme of ["light", "dark"] as const) {
+  test(`accessibilité (axe) de l'accueil et des mentions, ambiance ${colorScheme === "dark" ? "nuit" : "claire"} (lot U7)`, async ({ browser }) => {
+    const page = await (await newContextAt(browser, T24, { ...PORTRAIT, locale: "fr-FR", colorScheme })).newPage();
+    await page.goto(`${SITE_24}/?demo=joueur`);
+    await expect(page.locator('[data-jeu="track"] .portail-statut')).toHaveAttribute("data-statut", "fini");
+    await auditAxe(page, `accueil-${colorScheme}`);
+    await page.goto(`${SITE_24}/mentions-legales/`);
+    await auditAxe(page, `mentions-${colorScheme}`);
+  });
+}
+
+// Lot U7 : la nuit suit le réglage de l'appareil (colorScheme) ; la passe se fait dans les deux ambiances.
+for (const [langue, locale, colorScheme] of [["fr", "fr-FR", "light"], ["en", "en-US", "light"], ["fr", "fr-FR", "dark"]] as const) {
+  test(`lot I6 : accessibilité (axe) du portail plein, du profil commun et du classement du jour (${langue}, ${colorScheme})`, { tag: "@regression" }, async ({ browser }) => {
+    const context = await newContextAt(browser, T24, { ...PORTRAIT, locale, colorScheme });
     const page = await context.newPage();
     await page.goto(`${SITE_24}/?demo=joueur`);
     await expect(page.locator('[data-jeu="track"] .portail-statut')).toHaveAttribute("data-statut", "fini");
     await expect(page.locator("html")).toHaveAttribute("lang", langue);
-    await auditAxe(page, `portail-${langue}`);
+    await auditAxe(page, `portail-${langue}-${colorScheme}`);
     await page.goto(`${SITE_24}/profil/`);
     await expect(page.locator("#pseudo-actuel")).not.toHaveText("—");
     await expect(page.locator("#code")).toBeVisible();
-    await auditAxe(page, `profil-${langue}`);
+    await auditAxe(page, `profil-${langue}-${colorScheme}`);
     await page.goto(`${SITE_24}/classement/`);
     await expect(page.locator("#classement-liste li")).not.toHaveCount(0);
-    await auditAxe(page, `classement-${langue}`);
+    await auditAxe(page, `classement-${langue}-${colorScheme}`);
   });
 }
 

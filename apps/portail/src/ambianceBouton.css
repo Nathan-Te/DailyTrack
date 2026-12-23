@@ -1,0 +1,24 @@
+/* Le bouton lune / soleil (lot U7) : la lune en ambiance claire, le soleil la nuit. */
+.salle-ambiance {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--dj-cible);
+  height: var(--dj-cible);
+  padding: 0;
+  border: 1.5px solid var(--dj-bord);
+  border-radius: var(--dj-rayon-avatar);
+  background: var(--dj-carte);
+  color: var(--dj-texte);
+  cursor: pointer;
+}
+.salle-ambiance:hover {
+  background: var(--dj-creux);
+}
+.salle-ambiance .dj-icone--soleil,
+:root[data-ambiance="nuit"] .salle-ambiance .dj-icone--lune {
+  display: none;
+}
+:root[data-ambiance="nuit"] .salle-ambiance .dj-icone--soleil {
+  display: block;
+}
