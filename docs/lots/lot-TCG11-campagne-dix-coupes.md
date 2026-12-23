@@ -35,6 +35,12 @@ Six loopings sur cinq circuits, posés à la main sur un circuit du générateur
 - Trouvé et corrigé en vérifiant : le jeu ne transmettait pas la mécanique ni le texte posé à son fil de calcul (il aurait joué un autre circuit que le serveur, test `campagneRecette.test.ts`) ; les 10 coupes passaient sur deux lignes et coupaient les cartes sur téléphone.
 - Test modifié : la borne du pilote de la dernière coupe passe de 70 à 75 s pour un circuit libre (90 s pour un looping), la marge des mécaniques allongeant les circuits.
 
+## Banc de réponses de Track : référence régénérée
+`apps/api/test/fixtures/banc-track.json` (`UPDATE_BANC=1`, avec l'accord de Nathan) : 266 réponses avant et après. Ce qui change, et rien d'autre : `generatorVersion` 27 → 28 ; l'identifiant de la session du Salon (`-g28`) ; les temps, écarts et rediffusions de cette session, parce qu'elle tire désormais parmi dix thèmes (Campagne au lieu de Col).
+
+## Versions anciennes du générateur
+Sur un jour que le registre ne nomme pas, les versions 21 à 27 donnaient d'autres circuits que sur `main` (les numéros d'apparition des thèmes passaient par le sac à dix). Corrigé, gardé par `anciennesVersions.test.ts`. Les tests de ces versions cherchent leurs jours parmi les huit thèmes d'alors (avec dix, la recherche ne finissait pas). `campagnePose` rejoint les fichiers lourds de `legerete.test.ts`.
+
 ## À trancher par Nathan
 - **Budgets, proposés** : `track.js` 306 → 308 Ko, `track.horsThree` 171 → 173, `track.menu` 9 → 11 (`main` n'avait que 0,1 Ko de marge sur les deux premiers). Refusés : ne pas fusionner. `track.miniatures` 54 et `track.salon` 56 sont notés acceptés.
 - **Garage** : les déblocages n'ont pas changé (pièces de coupe sur les coupes 1 à 8, seuils pensés pour 40 circuits). Les coupes 9 et 10 ne débloquent aucune pièce propre.

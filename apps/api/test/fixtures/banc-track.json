@@ -16,7 +16,7 @@
    "attempt": 0,
    "palette": "nuit",
    "simVersion": 14,
-   "generatorVersion": 27,
+   "generatorVersion": 28,
    "generation": 0
   }
  },
@@ -3123,7 +3123,7 @@
    "attempt": 0,
    "palette": "nuit",
    "simVersion": 14,
-   "generatorVersion": 27,
+   "generatorVersion": 28,
    "generation": 0
   }
  },
@@ -3219,7 +3219,7 @@
   "corps": {
    "today": "2026-10-14",
    "simVersion": 14,
-   "generatorVersion": 27,
+   "generatorVersion": 28,
    "plan": [
     {
      "date": "2026-10-15",
@@ -3278,7 +3278,7 @@
   "corps": {
    "today": "2026-10-14",
    "simVersion": 14,
-   "generatorVersion": 27,
+   "generatorVersion": 28,
    "factors": {
     "gold": 1.08,
     "silver": 1.2,
@@ -5058,7 +5058,7 @@
   "corps": {
    "today": "2026-10-14",
    "simVersion": 14,
-   "generatorVersion": 27,
+   "generatorVersion": 28,
    "plan": [
     {
      "date": "2026-10-15",
@@ -5334,7 +5334,7 @@
    "attempt": 3,
    "palette": "alpin",
    "simVersion": 14,
-   "generatorVersion": 27,
+   "generatorVersion": 28,
    "generation": 0
   }
  },
@@ -5773,7 +5773,7 @@
    "session": 2986632,
    "startMs": 1791979200000,
    "endMs": 1791979800000,
-   "trackId": "salon-2986632-g27",
+   "trackId": "salon-2986632-g28",
    "players": 1
   }
  },
@@ -5789,7 +5789,7 @@
    "session": 2986632,
    "startMs": 1791979200000,
    "endMs": 1791979800000,
-   "trackId": "salon-2986632-g27",
+   "trackId": "salon-2986632-g28",
    "players": 2
   }
  },
@@ -5805,7 +5805,7 @@
    "session": 2986632,
    "startMs": 1791979200000,
    "endMs": 1791979800000,
-   "trackId": "salon-2986632-g27",
+   "trackId": "salon-2986632-g28",
    "players": 2
   }
  },
@@ -5901,8 +5901,8 @@
   "corps": {
    "accepted": true,
    "improved": true,
-   "ms": 40353,
-   "bestMs": 40353,
+   "ms": 38592,
+   "bestMs": 38592,
    "rank": 1,
    "participants": 1,
    "board": {
@@ -5915,7 +5915,7 @@
       "rank": 1,
       "ref": "e81e916f8e90b7a5",
       "name": "Salon1",
-      "ms": 40353,
+      "ms": 38592,
       "gap": 0,
       "mine": true
      }
@@ -5924,7 +5924,7 @@
      "rank": 1,
      "ref": "e81e916f8e90b7a5",
      "name": "Salon1",
-     "ms": 40353,
+     "ms": 38592,
      "gap": 0,
      "mine": true
     }
@@ -5941,8 +5941,8 @@
   "corps": {
    "accepted": true,
    "improved": true,
-   "ms": 38998,
-   "bestMs": 38998,
+   "ms": 36408,
+   "bestMs": 36408,
    "rank": 1,
    "participants": 1,
    "board": {
@@ -5955,7 +5955,7 @@
       "rank": 1,
       "ref": "e81e916f8e90b7a5",
       "name": "Salon1",
-      "ms": 38998,
+      "ms": 36408,
       "gap": 0,
       "mine": true
      }
@@ -5964,7 +5964,7 @@
      "rank": 1,
      "ref": "e81e916f8e90b7a5",
      "name": "Salon1",
-     "ms": 38998,
+     "ms": 36408,
      "gap": 0,
      "mine": true
     }
@@ -5981,8 +5981,8 @@
   "corps": {
    "accepted": true,
    "improved": true,
-   "ms": 39428,
-   "bestMs": 39428,
+   "ms": 37288,
+   "bestMs": 37288,
    "rank": 2,
    "participants": 2,
    "board": {
@@ -5995,15 +5995,15 @@
       "rank": 1,
       "ref": "e81e916f8e90b7a5",
       "name": "Salon1",
-      "ms": 38998,
+      "ms": 36408,
       "gap": 0
      },
      {
       "rank": 2,
       "ref": "d75ccdfeba63c3f5",
       "name": "Salon2",
-      "ms": 39428,
-      "gap": 430,
+      "ms": 37288,
+      "gap": 880,
       "mine": true
      }
     ],
@@ -6011,8 +6011,8 @@
      "rank": 2,
      "ref": "d75ccdfeba63c3f5",
      "name": "Salon2",
-     "ms": 39428,
-     "gap": 430,
+     "ms": 37288,
+     "gap": 880,
      "mine": true
     }
    }
@@ -6028,8 +6028,8 @@
   "corps": {
    "accepted": true,
    "improved": true,
-   "ms": 38998,
-   "bestMs": 38998,
+   "ms": 36408,
+   "bestMs": 36408,
    "rank": 2,
    "participants": 3,
    "board": {
@@ -6042,14 +6042,14 @@
       "rank": 1,
       "ref": "e81e916f8e90b7a5",
       "name": "Salon1",
-      "ms": 38998,
+      "ms": 36408,
       "gap": 0
      },
      {
       "rank": 2,
       "ref": "c884706c86bb329c",
       "name": "Salon3",
-      "ms": 38998,
+      "ms": 36408,
       "gap": 0,
       "mine": true
      },
@@ -6057,15 +6057,15 @@
       "rank": 3,
       "ref": "d75ccdfeba63c3f5",
       "name": "Salon2",
-      "ms": 39428,
-      "gap": 430
+      "ms": 37288,
+      "gap": 880
      }
     ],
     "me": {
      "rank": 2,
      "ref": "c884706c86bb329c",
      "name": "Salon3",
-     "ms": 38998,
+     "ms": 36408,
      "gap": 0,
      "mine": true
     }
@@ -6089,22 +6089,22 @@
      "rank": 1,
      "ref": "e81e916f8e90b7a5",
      "name": "Salon1",
-     "ms": 38998,
+     "ms": 36408,
      "gap": 0
     },
     {
      "rank": 2,
      "ref": "c884706c86bb329c",
      "name": "Salon3",
-     "ms": 38998,
+     "ms": 36408,
      "gap": 0
     },
     {
      "rank": 3,
      "ref": "d75ccdfeba63c3f5",
      "name": "Salon2",
-     "ms": 39428,
-     "gap": 430,
+     "ms": 37288,
+     "gap": 880,
      "mine": true
     }
    ],
@@ -6112,8 +6112,8 @@
     "rank": 3,
     "ref": "d75ccdfeba63c3f5",
     "name": "Salon2",
-    "ms": 39428,
-    "gap": 430,
+    "ms": 37288,
+    "gap": 880,
     "mine": true
    }
   }
@@ -6135,7 +6135,7 @@
      "rank": 1,
      "ref": "e81e916f8e90b7a5",
      "name": "Salon1",
-     "ms": 38998,
+     "ms": 36408,
      "gap": 0,
      "mine": true
     },
@@ -6143,22 +6143,22 @@
      "rank": 2,
      "ref": "c884706c86bb329c",
      "name": "Salon3",
-     "ms": 38998,
+     "ms": 36408,
      "gap": 0
     },
     {
      "rank": 3,
      "ref": "d75ccdfeba63c3f5",
      "name": "Salon2",
-     "ms": 39428,
-     "gap": 430
+     "ms": 37288,
+     "gap": 880
     }
    ],
    "me": {
     "rank": 1,
     "ref": "e81e916f8e90b7a5",
     "name": "Salon1",
-    "ms": 38998,
+    "ms": 36408,
     "gap": 0,
     "mine": true
    }
@@ -6196,9 +6196,9 @@
     "player_id": "00000000000000000000000000000001",
     "ref": "e81e916f8e90b7a5",
     "name": "Salon1",
-    "ms": 38998,
-    "splits": "[8652,19667,28150]",
-    "replay": "3c5f567af5df7b03",
+    "ms": 36408,
+    "splits": "[10882,18233,25227]",
+    "replay": "bbedc23c156b2056",
     "submitted_at": 1791979212000,
     "car": "civile.0.course.0"
    },
@@ -6207,9 +6207,9 @@
     "player_id": "00000000000000000000000000000002",
     "ref": "d75ccdfeba63c3f5",
     "name": "Salon2",
-    "ms": 39428,
-    "splits": "[8833,20022,28653]",
-    "replay": "f28d182fbecf4ea1",
+    "ms": 37288,
+    "splits": "[11042,18552,25824]",
+    "replay": "1c96cdf26cafdb28",
     "submitted_at": 1791979218000,
     "car": "civile.0.course.0"
    },
@@ -6218,9 +6218,9 @@
     "player_id": "00000000000000000000000000000003",
     "ref": "c884706c86bb329c",
     "name": "Salon3",
-    "ms": 38998,
-    "splits": "[8652,19667,28150]",
-    "replay": "3c5f567af5df7b03",
+    "ms": 36408,
+    "splits": "[10882,18233,25227]",
+    "replay": "bbedc23c156b2056",
     "submitted_at": 1791979218000,
     "car": "civile.0.course.0"
    }
@@ -6236,8 +6236,8 @@
   "corps": {
    "accepted": true,
    "improved": true,
-   "ms": 40353,
-   "bestMs": 40353,
+   "ms": 38592,
+   "bestMs": 38592,
    "rank": 4,
    "participants": 4,
    "board": {
@@ -6250,29 +6250,29 @@
       "rank": 1,
       "ref": "e81e916f8e90b7a5",
       "name": "Salon1",
-      "ms": 38998,
+      "ms": 36408,
       "gap": 0
      },
      {
       "rank": 2,
       "ref": "c884706c86bb329c",
       "name": "Salon3",
-      "ms": 38998,
+      "ms": 36408,
       "gap": 0
      },
      {
       "rank": 3,
       "ref": "d75ccdfeba63c3f5",
       "name": "Salon2",
-      "ms": 39428,
-      "gap": 430
+      "ms": 37288,
+      "gap": 880
      },
      {
       "rank": 4,
       "ref": "46182137108b6263",
       "name": "Salon4",
-      "ms": 40353,
-      "gap": 1355,
+      "ms": 38592,
+      "gap": 2184,
       "mine": true
      }
     ],
@@ -6280,8 +6280,8 @@
      "rank": 4,
      "ref": "46182137108b6263",
      "name": "Salon4",
-     "ms": 40353,
-     "gap": 1355,
+     "ms": 38592,
+     "gap": 2184,
      "mine": true
     }
    }
@@ -6315,29 +6315,29 @@
      "rank": 1,
      "ref": "e81e916f8e90b7a5",
      "name": "Salon1",
-     "ms": 38998,
+     "ms": 36408,
      "gap": 0
     },
     {
      "rank": 2,
      "ref": "c884706c86bb329c",
      "name": "Salon3",
-     "ms": 38998,
+     "ms": 36408,
      "gap": 0
     },
     {
      "rank": 3,
      "ref": "d75ccdfeba63c3f5",
      "name": "Salon2",
-     "ms": 39428,
-     "gap": 430
+     "ms": 37288,
+     "gap": 880
     },
     {
      "rank": 4,
      "ref": "46182137108b6263",
      "name": "Salon4",
-     "ms": 40353,
-     "gap": 1355
+     "ms": 38592,
+     "gap": 2184
     }
    ],
    "me": null
@@ -6905,7 +6905,7 @@
    "attempt": 0,
    "palette": "nuit",
    "simVersion": 14,
-   "generatorVersion": 27,
+   "generatorVersion": 28,
    "generation": 0
   }
  },
@@ -7082,7 +7082,7 @@
    "attempt": 0,
    "palette": "nuit",
    "simVersion": 14,
-   "generatorVersion": 27,
+   "generatorVersion": 28,
    "generation": 0
   }
  },
@@ -7363,7 +7363,7 @@
    "attempt": 0,
    "palette": "nuit",
    "simVersion": 14,
-   "generatorVersion": 27,
+   "generatorVersion": 28,
    "generation": 0
   }
  },
@@ -7788,7 +7788,7 @@
    "attempt": 0,
    "palette": "nuit",
    "simVersion": 14,
-   "generatorVersion": 27,
+   "generatorVersion": 28,
    "generation": 0
   }
  },
@@ -7873,7 +7873,7 @@
    "attempt": 0,
    "palette": "alpin",
    "simVersion": 14,
-   "generatorVersion": 27,
+   "generatorVersion": 28,
    "generation": 0
   }
  },
@@ -8221,7 +8221,7 @@
    "attempt": 2,
    "palette": "desert",
    "simVersion": 14,
-   "generatorVersion": 27,
+   "generatorVersion": 28,
    "generation": 0
   }
  },
@@ -8568,7 +8568,7 @@
    "attempt": 0,
    "palette": "ville",
    "simVersion": 14,
-   "generatorVersion": 27,
+   "generatorVersion": 28,
    "generation": 0
   }
  },
