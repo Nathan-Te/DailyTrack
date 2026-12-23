@@ -114,9 +114,15 @@ function baseDe(ascii: string): { base: string; version: number } {
   return { base: sorties.join("\n"), version };
 }
 
-/** Le texte du niveau en version `STAR_VERSION` avec ces étoiles. */
+const versionAvecEtoiles = (version: number): number => Math.max(version, STAR_VERSION);
+
+/** Le texte du niveau (en version `STAR_VERSION` au moins) avec ces étoiles. */
 function avecEtoiles(base: string, etoiles: readonly Etoile[]): string {
-  const lignes = base.split("\n").map((l) => (/^version \d+$/.test(l) ? `version ${STAR_VERSION}` : l));
+  // Lot JCG12 : un niveau aux mécaniques nouvelles garde sa version (au moins celle des étoiles).
+  const lignes = base.split("\n").map((l) => {
+    const m = /^version (\d+)$/.exec(l);
+    return m ? `version ${versionAvecEtoiles(Number(m[1]))}` : l;
+  });
   if (!lignes.some((l) => /^version \d+$/.test(l))) throw new Error("le niveau n'a pas de ligne « version »");
   while (lignes.length > 0 && lignes[lignes.length - 1] === "") lignes.pop();
   for (const e of etoiles) lignes.push(`etoile ${e.id} ${e.col},${e.row}`);
@@ -157,12 +163,14 @@ interface Contexte {
   cameras: { x: number; y: number }[];
   pieces: { start: number; end: number; col0: number; col1: number }[];
   auteurTicks: number;
+  /** La version de la simulation du niveau avec ses étoiles. */
+  version: number;
 }
 
 const niveauAvec = (c: Contexte, etoiles: readonly Etoile[]): Level => parseLevel(avecEtoiles(c.base, etoiles));
 
 function repriseDe(c: Contexte, inputs: readonly number[]): JumpReplay {
-  return attemptReplay(c.id, inputs, c.replay.start.held, c.replay.start.elan, STAR_VERSION);
+  return attemptReplay(c.id, inputs, c.replay.start.held, c.replay.start.elan, c.version);
 }
 
 /** L'état d'un niveau (avec étoiles) après `n` pas de la preuve de l'auteur. */
@@ -402,11 +410,15 @@ function traiter(place: PlaceCampagne, c: Contexte): Resultat | string {
   combos.sort((x, y) => y.reduce((s, k) => s + k.note, 0) - x.reduce((s, k) => s + k.note, 0));
   let essais = 0;
   let meilleur: Resultat | null = null;
+  // Lot JCG12 : une étoile qui fait échouer trois combinaisons (un détour sans retour) est écartée, sinon la mieux notée occupe tous les essais.
+  const echecs = new Map<Candidat, number>();
   for (const combo of combos) {
+    if (combo.some((k) => (echecs.get(k) ?? 0) >= 3)) continue;
     if (++essais > 20) break;
     const inputs = preuveToutes(c, combo);
     if (!inputs) {
       console.log(`  ${id} : combinaison ${combo.map((k) => `${k.col},${k.row}`).join(" ")} : ne s'enchaîne pas`);
+      for (const k of combo) echecs.set(k, (echecs.get(k) ?? 0) + 1);
       continue;
     }
     const seules = combo.map((k) => prouves[k.id - 1]!.find((p) => p.cand === k)!.seule);
@@ -475,7 +487,7 @@ if (args.includes("--finir")) {
             s = jeu.final;
           }
           if (!ok) continue;
-          const rep = { ...repriseDe({ replay: niveau.replay } as Contexte, inputs), levelId: idCampagne(place) };
+          const rep = { ...repriseDe({ replay: niveau.replay, version: niveau.level.simVersion } as Contexte, inputs), levelId: idCampagne(place) };
           const r = rejouer(niveau.level, rep, idCampagne(place));
           if (r && r.finished && r.deaths.length === 0 && (etoilesDeLaPartie(r.final) & bit) !== 0 && (!strict || etoilesDeLaPartie(r.final) === bit)) {
             essai = { inputs, r };
@@ -490,7 +502,7 @@ if (args.includes("--finir")) {
           nouvelles.push(courant[id]!.toutes);
           continue;
         }
-        const rep = { ...repriseDe({ replay: niveau.replay } as Contexte, essai.inputs), levelId: idCampagne(place) };
+        const rep = { ...repriseDe({ replay: niveau.replay, version: niveau.level.simVersion } as Contexte, essai.inputs), levelId: idCampagne(place) };
         nouvelles.push(encodeReplay({ ...rep, levelId: idCampagne(place) }));
       }
       courant[id] = { toutes: courant[id]!.toutes, seules: nouvelles };
@@ -527,12 +539,12 @@ for (let m = 0; m < registre.mondes.length; m++) {
     if (fantomes.niveaux[n]) fantomesSortis[n] = fantomes.niveaux[n]!;
     if (niveauxVoulus && !niveauxVoulus.includes(id)) continue;
     const entree = entrees[n]!;
-    if (entree.simVersion === STAR_VERSION && !refaire) {
-      console.log(`${id} : déjà en v${STAR_VERSION} (--refaire pour replacer)`);
-      continue;
-    }
     const niveau = degelerNiveauCampagne(place, entree, niveaux.niveaux[n]!);
     if (typeof niveau === "string") throw new Error(`${id} : ${niveau}`);
+    if (niveau.level.stars.length > 0 && !refaire) {
+      console.log(`${id} : a déjà ses étoiles (--refaire pour replacer)`);
+      continue;
+    }
     const t0 = Date.now();
     const { base, version } = baseDe(niveau.ascii);
     // La base se rejoue en sa version d'origine (14 ou 16) : on mesure ses états telle qu'elle était.
@@ -551,6 +563,7 @@ for (let m = 0; m < registre.mondes.length; m++) {
       cameras: course.cameras.map((k) => ({ x: k.x, y: k.y })),
       pieces: niveau.pieces.map((p) => ({ start: p.start, end: p.end, col0: p.col0, col1: p.col1 })),
       auteurTicks: niveau.authorTicks,
+      version: versionAvecEtoiles(version),
     };
     console.log(`${id} (v${version}, ${niveau.pieces.length} morceaux, ${niveau.authorTicks} pas)`);
     const r = traiter(place, c);
@@ -559,20 +572,20 @@ for (let m = 0; m < registre.mondes.length; m++) {
       console.log(`${id} : ÉCHEC : ${r}`);
       continue;
     }
-    // Le niveau v17 : texte, empreinte, preuve de l'auteur et fantômes ré-encodés, tout rejoué.
+    // Le niveau avec ses étoiles : texte, empreinte, preuve de l'auteur et fantômes ré-encodés, tout rejoué.
     const ascii = avecEtoiles(base, r.etoiles);
     const level = parseLevel(ascii);
-    const proofV17: JumpReplay = { ...niveau.replay, simVersion: STAR_VERSION };
+    const proofV17: JumpReplay = { ...niveau.replay, simVersion: c.version };
     const ra = replayAttempt(level, proofV17, c.id);
     if (!ra.finished || ra.deaths.length > 0 || ra.time !== niveau.authorTicks) throw new Error(`${id} : la preuve de l'auteur ne se rejoue pas à l'identique en v${STAR_VERSION}`);
     if (etoilesDeLaPartie(ra.final) !== 0) throw new Error(`${id} : la preuve de l'auteur ramasse une étoile (elle doit rester hors du chemin le plus rapide)`);
-    const nouvelleEntree = { ...entree, simVersion: STAR_VERSION, hash: textHash(ascii) };
+    const nouvelleEntree = { ...entree, simVersion: c.version, hash: textHash(ascii) };
     const figeAscii = encodeAscii(ascii);
     niveaux.niveaux[n] = { ...niveaux.niveaux[n]!, grille: figeAscii.grille, annexe: figeAscii.annexe, preuve: encodeReplay(proofV17) };
     const f = fantomes.niveaux[n];
     if (f) {
       const recode = (g: { code: string; ticks: number; morts: number }) => {
-        const rep = { ...decodeReplay(g.code), simVersion: STAR_VERSION };
+        const rep = { ...decodeReplay(g.code), simVersion: c.version };
         const rr = replayAttempt(level, rep, c.id);
         if (!rr.finished || rr.time !== g.ticks || rr.deaths.length !== g.morts) throw new Error(`${id} : un fantôme ne se rejoue pas à l'identique en v${STAR_VERSION}`);
         return { ...g, code: encodeReplay(rep) };
@@ -582,7 +595,7 @@ for (let m = 0; m < registre.mondes.length; m++) {
     entrees[n] = nouvelleEntree;
     modifie = true;
     // Les preuves pour les tests.
-    const code = (inputs: number[]) => encodeReplay(attemptReplay(c.id, inputs, c.replay.start.held, c.replay.start.elan, STAR_VERSION));
+    const code = (inputs: number[]) => encodeReplay(attemptReplay(c.id, inputs, c.replay.start.held, c.replay.start.elan, c.version));
     mes[id] = { toutes: code(r.toutes), seules: r.seules.map(code) };
     tableau[id] = { etoiles: r.etoiles.map((e) => ({ col: e.col, row: e.row, distance: Math.round(e.distance * 10) / 10, danger: e.danger })), tempsAuteur: niveau.authorTicks, tempsToutes: r.tempsToutes };
     console.log(`${id} : étoiles ${r.etoiles.map((e) => `${e.col},${e.row} (${e.distance.toFixed(1)} t.)`).join(" ")} ; toutes en ${r.tempsToutes} pas (auteur ${niveau.authorTicks}) ; ${((Date.now() - t0) / 1000).toFixed(0)} s`);

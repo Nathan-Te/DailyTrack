@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { JUMP_SIM_VERSION_MAX, demoAttempts, decodeReplay, encodeReplay, jumpMedalFor, repriseParPhase, replayAttempt, toRuns, type JumpReplay } from "@cdj/jump-sim";
-import { ouvrirNiveauCampagne, placeDeIndice, type NiveauOuvert } from "@cdj/jump-sim/src/campagne";
+import { chargerRegistre, ouvrirNiveauCampagne, placeDeIndice, type NiveauOuvert } from "@cdj/jump-sim/src/campagne";
 import { crc32Hex } from "../src/identity";
 import { SEUIL_COPIE_FANTOME_JUMP, pasDeCommandes, plusProcheJump, ressemblanceJump } from "../src/jumpCopie";
 import { TEST_DB, makeApi, playerId, type TestApi } from "./helpers";
@@ -84,7 +84,9 @@ describe(`classement des niveaux de la campagne de Jump (${TEST_DB})`, () => {
     expect([(await envoyer(t, alice, "pas une rediffusion")).status, (await envoyer(t, alice, "pas une rediffusion")).body.error]).toEqual([400, "invalid_replay"]);
     expect((await t.call("POST", "/api/jump/campagne/submit", { niveau: NIVEAU }, de(alice))).body.error).toBe("invalid_replay");
     // D'un autre niveau (de la même version de simulation, sinon c'est la version qui est refusée : lot JCG8, les niveaux de la campagne n'ont plus tous la même) : le niveau de la rediffusion n'est pas celui de l'adresse.
-    const autre = await t.call("POST", "/api/jump/campagne/submit", { niveau: "1-3", replay: rapide.code, name: "A" }, de(alice));
+    // Lot JCG12 : plus aucun autre niveau n'est en version 17 ; la rediffusion prend la version du niveau visé, son identifiant reste celui du 1-1.
+    const visee = (await chargerRegistre()).mondes[0]!.niveaux[2]!.simVersion;
+    const autre = await t.call("POST", "/api/jump/campagne/submit", { niveau: "1-3", replay: encodeReplay({ ...rapide.replay, simVersion: visee }), name: "A" }, de(alice));
     expect([autre.status, autre.body.error]).toEqual([400, "invalid_replay"]);
     expect((await t.call("POST", "/api/jump/campagne/submit", { niveau: "9-9", replay: rapide.code }, de(alice))).body.error).toBe("not_found");
     const nonFinie = { ...rapide.replay, runs: toRuns([...rapide.replay.runs.flatMap((r) => Array<number>(r.count).fill(r.bits))].slice(0, 400)) };

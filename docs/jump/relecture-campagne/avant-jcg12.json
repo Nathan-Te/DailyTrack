@@ -1,0 +1,1333 @@
+{
+ "1-2": {
+  "auteur": 17.3,
+  "difficulte": 24,
+  "exigence": 1.35,
+  "morts": 0.41,
+  "concentration": 0.72,
+  "aveugles": 0,
+  "surgis": 0,
+  "tendues": 0,
+  "familles": 4,
+  "bronzePct": 169,
+  "ecarts": [
+   2.6,
+   3.9,
+   5.5
+  ],
+  "morceaux": [
+   "va-et-vient",
+   "saut-plafond",
+   "ressort-mur-iles",
+   "corniches",
+   "vent-puits"
+  ]
+ },
+ "1-3": {
+  "auteur": 21.0,
+  "difficulte": 27,
+  "exigence": 1.38,
+  "morts": 0.75,
+  "concentration": 0.27,
+  "aveugles": 0,
+  "surgis": 0,
+  "tendues": 0,
+  "familles": 5,
+  "bronzePct": 171,
+  "ecarts": [
+   3.1,
+   4.4,
+   7.5
+  ],
+  "morceaux": [
+   "ennemi-promenade",
+   "champignon-chapelet",
+   "radeau",
+   "vent-pont",
+   "vent-puits",
+   "puits",
+   "piliers-scie"
+  ]
+ },
+ "1-4": {
+  "auteur": 22.6,
+  "difficulte": 27,
+  "exigence": 1.31,
+  "morts": 0.96,
+  "concentration": 0.26,
+  "aveugles": 0,
+  "surgis": 0,
+  "tendues": 0,
+  "familles": 6,
+  "bronzePct": 164,
+  "ecarts": [
+   3.5,
+   4.1,
+   7.0
+  ],
+  "morceaux": [
+   "champignon-iles",
+   "champignon-chapelet",
+   "vent-brise",
+   "ressorts-escalier",
+   "pont-friable",
+   "quinconce",
+   "vent-pont",
+   "va-et-vient"
+  ]
+ },
+ "1-5": {
+  "auteur": 24.7,
+  "difficulte": 29,
+  "exigence": 1.48,
+  "morts": 0.42,
+  "concentration": 0.38,
+  "aveugles": 0,
+  "surgis": 0,
+  "tendues": 0,
+  "familles": 6,
+  "bronzePct": 167,
+  "ecarts": [
+   3.5,
+   6.5,
+   6.7
+  ],
+  "morceaux": [
+   "vent-colonne",
+   "demi-tour",
+   "champignon-balade",
+   "canon-gouttiere",
+   "ressorts-trous",
+   "tunnel-scies",
+   "pont-friable",
+   "paroi-friable"
+  ]
+ },
+ "1-6": {
+  "auteur": 26.2,
+  "difficulte": 30,
+  "exigence": 1.44,
+  "morts": 0.82,
+  "concentration": 0.32,
+  "aveugles": 0,
+  "surgis": 0,
+  "tendues": 0,
+  "familles": 4,
+  "bronzePct": 176,
+  "ecarts": [
+   5.0,
+   5.0,
+   10.0
+  ],
+  "morceaux": [
+   "piliers",
+   "vent-derive",
+   "lucarne",
+   "vent-pont",
+   "vent-planeur",
+   "mur-friable",
+   "ressorts-trous",
+   "vent-rafale",
+   "tunnel-rase"
+  ]
+ },
+ "1-7": {
+  "auteur": 28.7,
+  "difficulte": 33,
+  "exigence": 1.61,
+  "morts": 0.75,
+  "concentration": 0.57,
+  "aveugles": 0,
+  "surgis": 0,
+  "tendues": 0,
+  "familles": 5,
+  "bronzePct": 149,
+  "ecarts": [
+   3.0,
+   4.6,
+   6.4
+  ],
+  "morceaux": [
+   "canon-ennemi-ilot",
+   "champignon-falaise",
+   "vent-derive",
+   "puits",
+   "petits-trous",
+   "ennemi-promenade",
+   "lucarne",
+   "cheminee-quinconce",
+   "champignon-zigzag",
+   "vent-rafale",
+   "vent-piliers"
+  ]
+ },
+ "1-8": {
+  "auteur": 33.1,
+  "difficulte": 37,
+  "exigence": 1.88,
+  "morts": 0.46,
+  "concentration": 0.39,
+  "aveugles": 0,
+  "surgis": 0,
+  "tendues": 0,
+  "familles": 5,
+  "bronzePct": 140,
+  "ecarts": [
+   2.8,
+   4.2,
+   6.3
+  ],
+  "morceaux": [
+   "tunnel-scies",
+   "ascenseur",
+   "iles-scie",
+   "piliers-scie",
+   "descente",
+   "vent-piliers",
+   "pont-friable",
+   "chute-pics",
+   "cheminee-pics",
+   "champignon-tourbillon",
+   "marelle",
+   "ressort-plafond"
+  ]
+ },
+ "2-1": {
+  "auteur": 16.3,
+  "difficulte": 26,
+  "exigence": 1.73,
+  "morts": 0.4,
+  "concentration": 0.35,
+  "aveugles": 0,
+  "surgis": 0,
+  "tendues": 0,
+  "familles": 4,
+  "bronzePct": 170,
+  "ecarts": [
+   2.4,
+   3.9,
+   4.9
+  ],
+  "morceaux": [
+   "stalactite-glace-ilots",
+   "petits-trous",
+   "mur-trous",
+   "tour-mobile",
+   "chute-pics"
+  ]
+ },
+ "2-2": {
+  "auteur": 18.5,
+  "difficulte": 28,
+  "exigence": 1.72,
+  "morts": 0.52,
+  "concentration": 0.5,
+  "aveugles": 0,
+  "surgis": 0,
+  "tendues": 0,
+  "familles": 3,
+  "bronzePct": 170,
+  "ecarts": [
+   2.8,
+   4.1,
+   6.0
+  ],
+  "morceaux": [
+   "canon-sol",
+   "glace-mur",
+   "glace-relais",
+   "cheminee-quinconce",
+   "petits-trous"
+  ]
+ },
+ "2-3": {
+  "auteur": 21.8,
+  "difficulte": 30,
+  "exigence": 1.83,
+  "morts": 0.27,
+  "concentration": 0.45,
+  "aveugles": 0,
+  "surgis": 0,
+  "tendues": 0,
+  "familles": 4,
+  "bronzePct": 146,
+  "ecarts": [
+   2.1,
+   2.9,
+   5.0
+  ],
+  "morceaux": [
+   "stalactite-sentier",
+   "pendule",
+   "ressort-mur",
+   "cheminee-scie",
+   "tremplin",
+   "quinconce",
+   "rebonds-doux",
+   "plongeon",
+   "cheminee-vide",
+   "glace-mur"
+  ]
+ },
+ "2-4": {
+  "auteur": 23.5,
+  "difficulte": 34,
+  "exigence": 1.91,
+  "morts": 1.06,
+  "concentration": 0.34,
+  "aveugles": 0,
+  "surgis": 2,
+  "tendues": 1,
+  "familles": 4,
+  "bronzePct": 166,
+  "ecarts": [
+   3.5,
+   5.4,
+   6.6
+  ],
+  "morceaux": [
+   "ressort-plafond",
+   "puits",
+   "plafond-pics",
+   "descente-scies",
+   "scie-ronde",
+   "iles-scie",
+   "glace-saut-haut",
+   "ressort-scie",
+   "mur-seul",
+   "saut-plafond"
+  ]
+ },
+ "2-5": {
+  "auteur": 28.6,
+  "difficulte": 33,
+  "exigence": 1.65,
+  "morts": 0.68,
+  "concentration": 0.33,
+  "aveugles": 0,
+  "surgis": 0,
+  "tendues": 0,
+  "familles": 5,
+  "bronzePct": 136,
+  "ecarts": [
+   2.2,
+   3.3,
+   4.9
+  ],
+  "morceaux": [
+   "canon-barrage",
+   "glace-freinage",
+   "canon-gouttiere",
+   "stalactite-decroche",
+   "glace-promenade",
+   "stalactite-ilots",
+   "mur-trous",
+   "glace-relais"
+  ]
+ },
+ "2-6": {
+  "auteur": 28.3,
+  "difficulte": 36,
+  "exigence": 1.94,
+  "morts": 0.82,
+  "concentration": 0.38,
+  "aveugles": 0,
+  "surgis": 0,
+  "tendues": 0,
+  "familles": 4,
+  "bronzePct": 171,
+  "ecarts": [
+   4.1,
+   7.8,
+   8.0
+  ],
+  "morceaux": [
+   "tunnel",
+   "iles-friables",
+   "glace-cheminee",
+   "glace-freinage",
+   "demi-tour",
+   "tunnel-rase",
+   "glace-corniches",
+   "ascenseur",
+   "puits-descente",
+   "navette"
+  ]
+ },
+ "2-7": {
+  "auteur": 32.0,
+  "difficulte": 37,
+  "exigence": 2.02,
+  "morts": 0.35,
+  "concentration": 0.45,
+  "aveugles": 0,
+  "surgis": 0,
+  "tendues": 0,
+  "familles": 4,
+  "bronzePct": 148,
+  "ecarts": [
+   3.4,
+   4.8,
+   7.3
+  ],
+  "morceaux": [
+   "paroi-friable",
+   "pont-friable",
+   "monte-charge",
+   "radeau",
+   "piliers-scie",
+   "cheminee-quinconce",
+   "plongeon",
+   "iles-friables",
+   "ressort-mur-iles"
+  ]
+ },
+ "2-8": {
+  "auteur": 34.4,
+  "difficulte": 40,
+  "exigence": 2.14,
+  "morts": 0.6,
+  "concentration": 0.32,
+  "aveugles": 0,
+  "surgis": 0,
+  "tendues": 0,
+  "familles": 6,
+  "bronzePct": 151,
+  "ecarts": [
+   4.4,
+   5.6,
+   7.5
+  ],
+  "morceaux": [
+   "va-et-vient",
+   "cheminee",
+   "ressorts-escalier",
+   "navette",
+   "escalier-friable",
+   "glace-corniches",
+   "stalactite-ilots",
+   "descente",
+   "saut-long",
+   "stalactite-decroche",
+   "mur-trous",
+   "scies-jumelles"
+  ]
+ },
+ "3-1": {
+  "auteur": 17.6,
+  "difficulte": 34,
+  "exigence": 2.15,
+  "morts": 1.04,
+  "concentration": 0.3,
+  "aveugles": 0,
+  "surgis": 0,
+  "tendues": 0,
+  "familles": 3,
+  "bronzePct": 171,
+  "ecarts": [
+   2.5,
+   5.0,
+   5.0
+  ],
+  "morceaux": [
+   "saut-long",
+   "presse-tapis-contre",
+   "plongeon",
+   "presse-promenade",
+   "piliers-scie",
+   "scies-jumelles"
+  ]
+ },
+ "3-2": {
+  "auteur": 20.0,
+  "difficulte": 36,
+  "exigence": 2.28,
+  "morts": 0.93,
+  "concentration": 0.22,
+  "aveugles": 0,
+  "surgis": 0,
+  "tendues": 0,
+  "familles": 6,
+  "bronzePct": 170,
+  "ecarts": [
+   3.5,
+   3.6,
+   6.9
+  ],
+  "morceaux": [
+   "ennemi-pont",
+   "presse-tapis-lance",
+   "tapis-contraire",
+   "ressort-plafond",
+   "cheminee-quinconce",
+   "escalier",
+   "va-et-vient"
+  ]
+ },
+ "3-3": {
+  "auteur": 23.3,
+  "difficulte": 37,
+  "exigence": 2.27,
+  "morts": 0.67,
+  "concentration": 0.24,
+  "aveugles": 0,
+  "surgis": 0,
+  "tendues": 0,
+  "familles": 3,
+  "bronzePct": 164,
+  "ecarts": [
+   3.5,
+   4.0,
+   7.5
+  ],
+  "morceaux": [
+   "demi-tour",
+   "ressort-plafond",
+   "presse-ilot",
+   "descente",
+   "cheminee",
+   "presse-couloir",
+   "chute-pics",
+   "grande-scie",
+   "tunnel-rase"
+  ]
+ },
+ "3-4": {
+  "auteur": 28.5,
+  "difficulte": 36,
+  "exigence": 1.94,
+  "morts": 0.79,
+  "concentration": 0.39,
+  "aveugles": 0,
+  "surgis": 0,
+  "tendues": 0,
+  "familles": 8,
+  "bronzePct": 164,
+  "ecarts": [
+   6.0,
+   6.0,
+   6.2
+  ],
+  "morceaux": [
+   "presse-marche",
+   "canon-couloir",
+   "presse-tapis-lance",
+   "chaland",
+   "canon-ennemi-ilot",
+   "tapis-mur",
+   "ressort-mur-iles",
+   "tunnel-scies",
+   "tapis-respiration"
+  ]
+ },
+ "3-5": {
+  "auteur": 24.9,
+  "difficulte": 39,
+  "exigence": 2.36,
+  "morts": 0.96,
+  "concentration": 0.26,
+  "aveugles": 0,
+  "surgis": 0,
+  "tendues": 0,
+  "familles": 5,
+  "bronzePct": 165,
+  "ecarts": [
+   3.3,
+   6.4,
+   6.5
+  ],
+  "morceaux": [
+   "cheminee-quinconce",
+   "tapis-lance",
+   "tunnel-scies",
+   "presse-marche",
+   "tapis-alternes",
+   "iles-friables",
+   "petits-trous",
+   "chaland"
+  ]
+ },
+ "3-6": {
+  "auteur": 33.8,
+  "difficulte": 43,
+  "exigence": 2.25,
+  "morts": 1.14,
+  "concentration": 0.27,
+  "aveugles": 0,
+  "surgis": 2,
+  "tendues": 0,
+  "familles": 4,
+  "bronzePct": 170,
+  "ecarts": [
+   5.0,
+   7.4,
+   11.2
+  ],
+  "morceaux": [
+   "balancier",
+   "descente-scies",
+   "escalier",
+   "tunnel-rase",
+   "scie-ronde",
+   "presse-ilot",
+   "paroi-friable",
+   "va-et-vient",
+   "presse-rythme",
+   "ascenseur",
+   "quinconce",
+   "saut-long"
+  ]
+ },
+ "3-7": {
+  "auteur": 28.4,
+  "difficulte": 42,
+  "exigence": 2.4,
+  "morts": 1.31,
+  "concentration": 0.29,
+  "aveugles": 0,
+  "surgis": 0,
+  "tendues": 1,
+  "familles": 5,
+  "bronzePct": 170,
+  "ecarts": [
+   4.2,
+   6.3,
+   9.4
+  ],
+  "morceaux": [
+   "corniches",
+   "ressorts-escalier",
+   "plafond-pics",
+   "pendule",
+   "piliers",
+   "pont-friable",
+   "tapis-mur",
+   "ressort-scie",
+   "cheminee-scie",
+   "tapis-escalier",
+   "presse-rythme",
+   "puits"
+  ]
+ },
+ "3-8": {
+  "auteur": 36.4,
+  "difficulte": 49,
+  "exigence": 2.69,
+  "morts": 1.36,
+  "concentration": 0.3,
+  "aveugles": 0,
+  "surgis": 0,
+  "tendues": 0,
+  "familles": 4,
+  "bronzePct": 161,
+  "ecarts": [
+   4.7,
+   6.9,
+   10.5
+  ],
+  "morceaux": [
+   "quinconce",
+   "ressort-mur-iles",
+   "escalier-scies",
+   "tunnel",
+   "marelle",
+   "scie-sol",
+   "mur-trous",
+   "plongeon",
+   "tapis-alternes",
+   "cheminee-pics",
+   "pont-friable"
+  ]
+ },
+ "4-1": {
+  "auteur": 18.4,
+  "difficulte": 38,
+  "exigence": 2.58,
+  "morts": 1.09,
+  "concentration": 0.41,
+  "aveugles": 0,
+  "surgis": 0,
+  "tendues": 0,
+  "familles": 3,
+  "bronzePct": 168,
+  "ecarts": [
+   3.0,
+   3.5,
+   6.0
+  ],
+  "morceaux": [
+   "monte-charge",
+   "nuit-opposition",
+   "scie-ronde",
+   "saut-long",
+   "nuit-relais",
+   "mur-seul"
+  ]
+ },
+ "4-2": {
+  "auteur": 21.2,
+  "difficulte": 41,
+  "exigence": 2.68,
+  "morts": 1.06,
+  "concentration": 0.35,
+  "aveugles": 0,
+  "surgis": 0,
+  "tendues": 0,
+  "familles": 4,
+  "bronzePct": 170,
+  "ecarts": [
+   3.0,
+   4.6,
+   7.3
+  ],
+  "morceaux": [
+   "cheminee-quinconce",
+   "ressorts-trous",
+   "pont-ilots",
+   "nuit-escalier",
+   "pont-clignotant-relais",
+   "ressort-scie",
+   "plongeon"
+  ]
+ },
+ "4-3": {
+  "auteur": 24.7,
+  "difficulte": 41,
+  "exigence": 2.58,
+  "morts": 0.85,
+  "concentration": 0.33,
+  "aveugles": 0,
+  "surgis": 0,
+  "tendues": 0,
+  "familles": 4,
+  "bronzePct": 171,
+  "ecarts": [
+   3.6,
+   5.5,
+   8.5
+  ],
+  "morceaux": [
+   "canon-fosses",
+   "nuit-relais",
+   "descente",
+   "pont-coude",
+   "mur-trous",
+   "pont-etroit",
+   "nuit-pont"
+  ]
+ },
+ "4-4": {
+  "auteur": 27.7,
+  "difficulte": 42,
+  "exigence": 2.58,
+  "morts": 0.85,
+  "concentration": 0.2,
+  "aveugles": 0,
+  "surgis": 0,
+  "tendues": 1,
+  "familles": 6,
+  "bronzePct": 170,
+  "ecarts": [
+   4.2,
+   5.9,
+   9.1
+  ],
+  "morceaux": [
+   "balancier",
+   "pont-friable",
+   "pont-coude",
+   "pont-clignotant-escalier",
+   "mur-friable",
+   "ressort-plafond",
+   "chaland",
+   "puits",
+   "iles-friables",
+   "saut-plafond",
+   "escalier-friable"
+  ]
+ },
+ "4-5": {
+  "auteur": 27.2,
+  "difficulte": 43,
+  "exigence": 2.8,
+  "morts": 0.59,
+  "concentration": 0.28,
+  "aveugles": 0,
+  "surgis": 0,
+  "tendues": 0,
+  "familles": 5,
+  "bronzePct": 174,
+  "ecarts": [
+   4.0,
+   6.1,
+   9.9
+  ],
+  "morceaux": [
+   "scie-sol",
+   "nuit-portes",
+   "nuit-marelle",
+   "pont-vertige",
+   "paroi-friable",
+   "plongeon",
+   "canon-fosses",
+   "piliers-scie"
+  ]
+ },
+ "4-6": {
+  "auteur": 36.0,
+  "difficulte": 47,
+  "exigence": 2.67,
+  "morts": 0.57,
+  "concentration": 0.27,
+  "aveugles": 0,
+  "surgis": 0,
+  "tendues": 1,
+  "familles": 6,
+  "bronzePct": 168,
+  "ecarts": [
+   3.5,
+   9.8,
+   11.2
+  ],
+  "morceaux": [
+   "ressort-mur",
+   "tunnel",
+   "grande-scie",
+   "puits-descente",
+   "pont-marches",
+   "iles-scie",
+   "cheminee-scie",
+   "va-et-vient",
+   "pont-clignotant-relais",
+   "piliers-scie",
+   "nuit-cheminee",
+   "plafond-pics"
+  ]
+ },
+ "4-7": {
+  "auteur": 34.2,
+  "difficulte": 47,
+  "exigence": 2.76,
+  "morts": 0.71,
+  "concentration": 0.21,
+  "aveugles": 0,
+  "surgis": 2,
+  "tendues": 0,
+  "familles": 5,
+  "bronzePct": 170,
+  "ecarts": [
+   4.5,
+   7.5,
+   12.0
+  ],
+  "morceaux": [
+   "tunnel-scies",
+   "descente-scies",
+   "piliers",
+   "nuit-cheminee",
+   "pont-clignotant-relais",
+   "pont-vertige",
+   "mur-trous",
+   "canon-croises",
+   "pendule"
+  ]
+ },
+ "4-8": {
+  "auteur": 38.5,
+  "difficulte": 51,
+  "exigence": 2.87,
+  "morts": 0.95,
+  "concentration": 0.26,
+  "aveugles": 0,
+  "surgis": 2,
+  "tendues": 0,
+  "familles": 6,
+  "bronzePct": 170,
+  "ecarts": [
+   5.8,
+   8.4,
+   12.9
+  ],
+  "morceaux": [
+   "nuit-opposition",
+   "canon-barrage",
+   "nuit-cheminee",
+   "descente-scies",
+   "pont-clignotant-escalier",
+   "pont-friable",
+   "cheminee-quinconce",
+   "nuit-relais",
+   "puits-descente"
+  ]
+ },
+ "5-1": {
+  "auteur": 19.8,
+  "difficulte": 42,
+  "exigence": 3.03,
+  "morts": 0.62,
+  "concentration": 0.58,
+  "aveugles": 0,
+  "surgis": 0,
+  "tendues": 0,
+  "familles": 5,
+  "bronzePct": 170,
+  "ecarts": [
+   2.8,
+   4.5,
+   6.4
+  ],
+  "morceaux": [
+   "neon-couloir",
+   "tremplin",
+   "pendule",
+   "laser-serre",
+   "ressort-mur-iles",
+   "escalier-friable"
+  ]
+ },
+ "5-2": {
+  "auteur": 22.7,
+  "difficulte": 46,
+  "exigence": 3.05,
+  "morts": 1.19,
+  "concentration": 0.33,
+  "aveugles": 0,
+  "surgis": 0,
+  "tendues": 0,
+  "familles": 4,
+  "bronzePct": 170,
+  "ecarts": [
+   3.4,
+   5.0,
+   7.5
+  ],
+  "morceaux": [
+   "ressorts-trous",
+   "ressort-plafond",
+   "paroi-friable",
+   "neon-pics",
+   "laser-cheminee",
+   "neon-relais",
+   "cheminee-vide"
+  ]
+ },
+ "5-3": {
+  "auteur": 26.0,
+  "difficulte": 47,
+  "exigence": 2.87,
+  "morts": 1.6,
+  "concentration": 0.21,
+  "aveugles": 0,
+  "surgis": 0,
+  "tendues": 0,
+  "familles": 5,
+  "bronzePct": 170,
+  "ecarts": [
+   3.9,
+   5.8,
+   8.5
+  ],
+  "morceaux": [
+   "pont-friable",
+   "ennemi-promenade",
+   "mur-trous",
+   "laser-alterne-balai",
+   "laser-balayage",
+   "tunnel-rase",
+   "neon-cheminee",
+   "saut-long"
+  ]
+ },
+ "5-4": {
+  "auteur": 25.3,
+  "difficulte": 48,
+  "exigence": 3.04,
+  "morts": 1.63,
+  "concentration": 0.27,
+  "aveugles": 0,
+  "surgis": 0,
+  "tendues": 0,
+  "familles": 6,
+  "bronzePct": 170,
+  "ecarts": [
+   3.6,
+   6.9,
+   7.1
+  ],
+  "morceaux": [
+   "navette",
+   "saut-long",
+   "ressort-mur",
+   "cheminee",
+   "iles-friables",
+   "puits",
+   "laser-balayage",
+   "laser-alterne-portes",
+   "tunnel-rase",
+   "chute-pics"
+  ]
+ },
+ "5-5": {
+  "auteur": 31.2,
+  "difficulte": 50,
+  "exigence": 3.12,
+  "morts": 1.23,
+  "concentration": 0.26,
+  "aveugles": 0,
+  "surgis": 0,
+  "tendues": 0,
+  "familles": 4,
+  "bronzePct": 167,
+  "ecarts": [
+   7.0,
+   3.6,
+   10.4
+  ],
+  "morceaux": [
+   "puits-descente",
+   "chaland",
+   "tour-mobile",
+   "tunnel-rase",
+   "laser-balayage",
+   "scies-jumelles",
+   "plongeon",
+   "laser-barre-sol",
+   "ressorts-escalier",
+   "va-et-vient"
+  ]
+ },
+ "5-6": {
+  "auteur": 37.2,
+  "difficulte": 52,
+  "exigence": 2.95,
+  "morts": 1.25,
+  "concentration": 0.28,
+  "aveugles": 0,
+  "surgis": 0,
+  "tendues": 0,
+  "familles": 6,
+  "bronzePct": 174,
+  "ecarts": [
+   5.5,
+   11.0,
+   11.0
+  ],
+  "morceaux": [
+   "canon-pluie",
+   "laser-allee",
+   "scies-jumelles",
+   "neon-couloir",
+   "mur-trous",
+   "navette",
+   "balancier",
+   "pendule",
+   "canon-fosses",
+   "piliers-scie",
+   "tunnel-rase"
+  ]
+ },
+ "5-7": {
+  "auteur": 38.1,
+  "difficulte": 50,
+  "exigence": 2.67,
+  "morts": 1.26,
+  "concentration": 0.29,
+  "aveugles": 0,
+  "surgis": 2,
+  "tendues": 0,
+  "familles": 7,
+  "bronzePct": 170,
+  "ecarts": [
+   5.7,
+   8.4,
+   12.4
+  ],
+  "morceaux": [
+   "laser-serre",
+   "descente-scies",
+   "mur-seul",
+   "quinconce",
+   "laser-barre-sol",
+   "puits",
+   "canon-couloir",
+   "ennemi-ilots",
+   "ressort-mur-iles",
+   "neon-silence",
+   "neon-cheminee",
+   "saut-long",
+   "piliers"
+  ]
+ },
+ "5-8": {
+  "auteur": 34.1,
+  "difficulte": 53,
+  "exigence": 3.34,
+  "morts": 0.94,
+  "concentration": 0.32,
+  "aveugles": 0,
+  "surgis": 0,
+  "tendues": 1,
+  "familles": 5,
+  "bronzePct": 157,
+  "ecarts": [
+   4.2,
+   6.3,
+   9.0
+  ],
+  "morceaux": [
+   "va-et-vient",
+   "saut-plafond",
+   "piliers",
+   "puits-descente",
+   "mur-friable",
+   "paroi-friable",
+   "laser-serre",
+   "neon-couloir",
+   "pendule",
+   "neon-relais"
+  ]
+ },
+ "6-1": {
+  "auteur": 23.7,
+  "difficulte": 44,
+  "exigence": 2.77,
+  "morts": 1.33,
+  "concentration": 0.3,
+  "aveugles": 0,
+  "surgis": 0,
+  "tendues": 1,
+  "familles": 6,
+  "bronzePct": 163,
+  "ecarts": [
+   3.0,
+   3.0,
+   9.0
+  ],
+  "morceaux": [
+   "desert-gue",
+   "desert-arene",
+   "scie-ronde",
+   "desert-puits",
+   "desert-galerie",
+   "escalier-friable",
+   "desert-nid",
+   "plongeon",
+   "desert-idole"
+  ]
+ },
+ "6-2": {
+  "auteur": 25.4,
+  "difficulte": 46,
+  "exigence": 3.01,
+  "morts": 0.98,
+  "concentration": 0.26,
+  "aveugles": 0,
+  "surgis": 0,
+  "tendues": 0,
+  "familles": 5,
+  "bronzePct": 169,
+  "ecarts": [
+   3.7,
+   6.8,
+   7.0
+  ],
+  "morceaux": [
+   "desert-ilots",
+   "desert-idole",
+   "ressort-mur",
+   "grande-scie",
+   "cheminee-quinconce",
+   "tunnel-rase",
+   "piliers",
+   "quinconce",
+   "monte-charge"
+  ]
+ },
+ "6-3": {
+  "auteur": 30.3,
+  "difficulte": 47,
+  "exigence": 2.89,
+  "morts": 0.82,
+  "concentration": 0.19,
+  "aveugles": 0,
+  "surgis": 0,
+  "tendues": 0,
+  "familles": 4,
+  "bronzePct": 173,
+  "ecarts": [
+   4.0,
+   8.0,
+   10.0
+  ],
+  "morceaux": [
+   "desert-nid",
+   "desert-tornade",
+   "ascenseur",
+   "ressorts-trous",
+   "demi-tour",
+   "cheminee-quinconce",
+   "scies-jumelles",
+   "pendule",
+   "piliers-scie"
+  ]
+ },
+ "6-4": {
+  "auteur": 33.1,
+  "difficulte": 47,
+  "exigence": 3,
+  "morts": 0.21,
+  "concentration": 0.24,
+  "aveugles": 0,
+  "surgis": 0,
+  "tendues": 2,
+  "familles": 8,
+  "bronzePct": 163,
+  "ecarts": [
+   3.5,
+   10.5,
+   7.0
+  ],
+  "morceaux": [
+   "desert-tornade",
+   "desert-nid",
+   "escalier-scies",
+   "piliers",
+   "navette",
+   "desert-scorpion",
+   "desert-idole",
+   "ressort-plafond",
+   "ascenseur",
+   "plafond-pics",
+   "va-et-vient",
+   "paroi-friable"
+  ]
+ },
+ "6-5": {
+  "auteur": 39.2,
+  "difficulte": 50,
+  "exigence": 2.5,
+  "morts": 1.86,
+  "concentration": 0.21,
+  "aveugles": 0,
+  "surgis": 1,
+  "tendues": 0,
+  "familles": 6,
+  "bronzePct": 176,
+  "ecarts": [
+   6.0,
+   6.0,
+   18.0
+  ],
+  "morceaux": [
+   "desert-temple",
+   "scie-sol",
+   "piliers",
+   "chute-pics",
+   "ascenseur",
+   "pendule",
+   "desert-idole",
+   "canon-gouttiere",
+   "saut-long",
+   "ressort-plafond",
+   "escalier-scies",
+   "chaland",
+   "ressorts-trous",
+   "tunnel-scies"
+  ]
+ },
+ "6-6": {
+  "auteur": 40.8,
+  "difficulte": 56,
+  "exigence": 3.21,
+  "morts": 1.31,
+  "concentration": 0.26,
+  "aveugles": 0,
+  "surgis": 2,
+  "tendues": 0,
+  "familles": 7,
+  "bronzePct": 170,
+  "ecarts": [
+   6.0,
+   9.2,
+   13.4
+  ],
+  "morceaux": [
+   "tremplin",
+   "ennemi-ilots",
+   "cheminee-pics",
+   "desert-galerie",
+   "canon-pluie",
+   "desert-nid",
+   "ressort-mur",
+   "descente-scies",
+   "scie-sol",
+   "escalier-scies",
+   "mur-trous"
+  ]
+ },
+ "6-7": {
+  "auteur": 44.0,
+  "difficulte": 61,
+  "exigence": 3.39,
+  "morts": 1.61,
+  "concentration": 0.2,
+  "aveugles": 0,
+  "surgis": 0,
+  "tendues": 1,
+  "familles": 7,
+  "bronzePct": 168,
+  "ecarts": [
+   6.0,
+   10.0,
+   14.1
+  ],
+  "morceaux": [
+   "canon-pluie",
+   "desert-tornade",
+   "canon-couloir",
+   "desert-scorpion",
+   "quinconce",
+   "tunnel-rase",
+   "tremplin",
+   "escalier-scies",
+   "puits-descente",
+   "desert-sanctuaire",
+   "plongeon",
+   "piliers-scie"
+  ]
+ },
+ "6-8": {
+  "auteur": 45.4,
+  "difficulte": 62,
+  "exigence": 3.47,
+  "morts": 1.3,
+  "concentration": 0.18,
+  "aveugles": 0,
+  "surgis": 0,
+  "tendues": 0,
+  "familles": 8,
+  "bronzePct": 173,
+  "ecarts": [
+   6.8,
+   9.8,
+   16.6
+  ],
+  "morceaux": [
+   "desert-scorpion",
+   "scies-jumelles",
+   "desert-sanctuaire",
+   "cheminee",
+   "desert-galerie",
+   "piliers-scie",
+   "cheminee-vide",
+   "quinconce",
+   "canon-barrage",
+   "puits",
+   "iles-scie",
+   "canon-couloir",
+   "escalier-scies",
+   "demi-tour",
+   "marelle"
+  ]
+ }
+}
