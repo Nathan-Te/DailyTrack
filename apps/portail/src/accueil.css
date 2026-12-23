@@ -1,0 +1,434 @@
+/* Lot U7 (charte rév. 21, maquette accueil-du-jour-modernise.html) : l'accueil — deux grandes cartes illustrées pour les jeux du jour (seules à porter le bouton rouge), l'arcade et Party en petit,
+   une colonne secondaire discrète. Mobile d'abord. Jetons seulement. */
+
+@media (min-width: 760px) {
+  .accueil .salle-page {
+    grid-template-columns: minmax(0, 1fr) 316px;
+    gap: 28px;
+  }
+}
+.accueil .salle-gauche {
+  container-type: inline-size;
+  gap: 26px;
+}
+.accueil .salle-droite {
+  gap: 14px;
+}
+
+.duo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+@container (min-width: 640px) {
+  .duo {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* --- La carte d'un jeu ------------------------------------------------------------------------------------------------------------- */
+.dj-cartouche.carte {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  box-sizing: border-box;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  isolation: isolate;
+  border: 0;
+  border-radius: var(--dj-rayon-carte);
+  box-shadow: var(--dj-ombre-douce);
+}
+.carte__image {
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform var(--dj-duree-longue);
+}
+.carte:hover .carte__image {
+  transform: scale(1.035);
+}
+/* Un jeu sans illustration propre : son dessin posé sur la couleur de son étiquette. */
+.carte__image--dessin {
+  inset: auto 10px 10px auto;
+  width: 42%;
+  height: 58%;
+  object-fit: contain;
+  object-position: right bottom;
+}
+.carte__tete {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-width: 0;
+}
+.carte .carte__titre {
+  margin: 0;
+  max-width: 100%;
+  padding: 0;
+  color: inherit;
+  font-family: var(--jeu-police, var(--dj-police-marque));
+  font-style: normal;
+  font-weight: 400;
+  font-size: 21px;
+  line-height: 1.15;
+  letter-spacing: 0;
+  text-shadow: none;
+  overflow-wrap: anywhere;
+}
+.carte .carte__numero {
+  margin: 0;
+  color: inherit;
+  font-family: var(--dj-police-texte);
+  font-weight: 700;
+  font-size: var(--dj-taille-14);
+}
+.carte .carte__accroche {
+  display: -webkit-box;
+  overflow: hidden;
+  margin: 0;
+  color: inherit;
+  font-size: var(--dj-taille-13);
+  line-height: 1.3;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+.carte .carte__titre.track-etiquette__titre {
+  font-family: var(--track-police);
+  font-style: italic;
+  font-weight: 800;
+}
+.carte .carte__titre.jump-etiquette__titre {
+  font-family: var(--jump-police);
+}
+.carte .carte__titre.tower-etiquette__titre {
+  font-family: var(--tower-police);
+}
+.carte__pied {
+  display: flex;
+  align-items: center;
+  gap: var(--dj-espace-4);
+}
+.carte .dj-cartouche__action {
+  flex: 1;
+  margin: 0;
+  padding: 0;
+}
+.carte .dj-bouton {
+  box-sizing: border-box;
+  width: 100%;
+  border: 0;
+}
+.carte .dj-favori {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  left: auto;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: var(--dj-cible);
+  height: var(--dj-cible);
+  padding: 0;
+  border: 0;
+  border-radius: var(--dj-rayon-avatar);
+  background: var(--dj-image-plaque);
+  box-shadow: none;
+  color: var(--dj-sur-image);
+}
+.carte .dj-favori[aria-pressed="true"] {
+  color: var(--dj-pastille-fond);
+}
+.carte .dj-badge-nouveau,
+.carte .dj-badge-brouillon {
+  position: absolute;
+  top: 20px;
+  right: 64px;
+  left: auto;
+  z-index: 1;
+}
+.carte .dj-badge-nouveau + .dj-badge-brouillon,
+.carte .dj-badge-brouillon + .dj-badge-nouveau {
+  top: 46px;
+}
+
+/* Le statut du joueur : une plaque. Vide (le serveur n'a pas répondu), elle ne prend pas de place. */
+.carte .portail-statut {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: var(--dj-espace-2) var(--dj-espace-4);
+  border: 0;
+  border-radius: var(--dj-rayon-doux);
+  font-size: var(--dj-taille-13);
+  line-height: 1.2;
+}
+.carte .portail-statut:empty {
+  display: none;
+}
+.carte .portail-statut__ligne {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--dj-espace-2);
+}
+.carte .portail-statut__temps {
+  font-family: var(--dj-police-chiffres);
+  font-weight: 700;
+  font-size: var(--dj-taille-16);
+  font-variant-numeric: tabular-nums;
+}
+.carte .portail-statut__vies,
+.carte .portail-statut__rang {
+  color: inherit;
+  font-size: var(--dj-taille-13);
+}
+
+/* La médaille est posée sur la plaque : elle en prend la couleur de texte, dans les deux ambiances. */
+.carte .portail-statut .dj-medaille.dj-medaille {
+  color: inherit;
+}
+
+/* Les jeux du jour : texte blanc sur voile, bouton rouge. */
+.dj-cartouche.carte--jour {
+  height: 252px;
+  background: var(--dj-image-fond);
+  color: var(--dj-sur-image);
+}
+.carte--jour::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: var(--dj-image-voile);
+}
+.carte--jour .carte__tete {
+  padding: 14px 64px 0 16px;
+  text-shadow: var(--dj-image-ombre-texte);
+}
+.carte--jour .carte__titre.carte__titre {
+  font-size: 44px;
+  line-height: 1.05;
+}
+.carte--jour .carte__titre.jump-etiquette__titre {
+  font-size: 40px;
+}
+.carte--jour .carte__pied {
+  padding: 0 14px 16px;
+}
+.carte--jour .portail-statut {
+  flex: none;
+  max-width: 62%;
+  min-height: 52px;
+  background: var(--dj-image-plaque);
+  color: var(--dj-sur-image);
+}
+.carte--jour .dj-bouton {
+  min-height: 52px;
+  border-radius: var(--dj-rayon-doux);
+  background: var(--dj-action);
+  box-shadow: 0 4px 0 var(--dj-action-bas);
+  color: var(--dj-action-texte);
+  font-family: var(--dj-police-marque);
+  font-size: 19px;
+}
+.carte--jour .dj-bouton:hover {
+  background: var(--dj-action-survol);
+}
+.carte--jour .dj-bouton.dj-bouton--secondaire {
+  background: var(--dj-action-texte);
+  box-shadow: 0 4px 0 var(--dj-rejouer-ombre);
+  color: var(--dj-pastille-texte);
+  font-size: var(--dj-taille-16);
+}
+.carte .dj-bouton:active {
+  transform: translateY(4px);
+  box-shadow: none;
+}
+@container (min-width: 640px) {
+  .dj-cartouche.carte--jour {
+    height: 300px;
+  }
+}
+@container (min-width: 760px) {
+  .dj-cartouche.carte--jour {
+    height: 360px;
+  }
+  .carte--jour .carte__tete {
+    padding: 18px 70px 0 20px;
+  }
+  .carte--jour .carte__titre.carte__titre {
+    font-size: 56px;
+  }
+  .carte--jour .carte__titre.track-etiquette__titre {
+    font-size: 62px;
+  }
+}
+
+/* La journée et son partage, sous les grandes cartes. */
+.portail-partage.suite {
+  display: flex;
+  flex-flow: row wrap;
+  align-items: center;
+  gap: var(--dj-espace-5);
+  margin: 14px 0 0;
+  padding: var(--dj-espace-6) var(--dj-espace-7);
+  border-radius: var(--dj-rayon-bloc);
+  background: var(--dj-carte);
+  box-shadow: var(--dj-ombre-douce);
+}
+.suite__texte {
+  flex: 1 1 200px;
+  margin: 0;
+}
+.suite .dj-bouton {
+  flex: 1 1 200px;
+  min-height: 48px;
+  border: 0;
+  border-radius: var(--dj-rayon-pastille);
+  background: var(--dj-onglet);
+  box-shadow: none;
+  color: var(--dj-onglet-texte);
+}
+.suite .portail-message {
+  flex-basis: 100%;
+}
+
+/* --- L'arcade et Party -------------------------------------------------------------------------------------------------------------- */
+.accueil .salle-arcade {
+  min-width: 0;
+  border-radius: var(--dj-rayon-carte);
+  background: var(--dj-arcade);
+}
+:root[data-ambiance="nuit"] .accueil .salle-arcade {
+  padding: 16px;
+}
+.salle-arcade__tete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+  margin-bottom: 12px;
+}
+.salle-arcade__titre {
+  margin: 0;
+  font-family: var(--dj-police-marque);
+  font-weight: 400;
+  font-size: 18px;
+}
+.salle-arcade__texte {
+  margin: 0;
+  color: var(--dj-doux);
+  font-size: var(--dj-taille-14);
+}
+.rangee {
+  display: grid;
+  grid-auto-columns: minmax(210px, 72%);
+  grid-auto-flow: column;
+  gap: 12px;
+  overflow-x: auto;
+  margin: 0 -4px;
+  padding: 4px 4px 12px;
+  scroll-snap-type: x mandatory;
+}
+@media (min-width: 760px) {
+  .rangee {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 16px;
+    overflow: visible;
+  }
+}
+.dj-cartouche.carte--petite {
+  min-height: 200px;
+  background: var(--jeu-fond, var(--dj-action-texte));
+  color: var(--dj-clair-texte);
+  scroll-snap-align: start;
+}
+.carte--petite::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: var(--dj-clair-voile);
+}
+.carte--petite .carte__image {
+  object-position: right;
+}
+.carte--petite .carte__image--dessin {
+  object-position: right bottom;
+}
+.carte--petite .carte__tete {
+  padding: 12px 58px 0 14px;
+}
+.carte--petite .carte__party[data-party="classe"] {
+  font-weight: 800;
+}
+.carte--petite .carte__pied {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--dj-espace-2);
+  padding: var(--dj-espace-3) 14px 14px;
+}
+.carte--petite .dj-cartouche__action {
+  flex: none;
+}
+.carte--petite .portail-statut {
+  max-width: 100%;
+  padding: var(--dj-espace-1) var(--dj-espace-3);
+  background: var(--dj-clair-bouton);
+}
+.carte--petite .dj-bouton {
+  width: auto;
+  min-height: var(--dj-cible);
+  padding-inline: 20px;
+  border-radius: var(--dj-rayon-pastille);
+  background: var(--dj-clair-bouton);
+  box-shadow: var(--dj-clair-bouton-ombre);
+  color: var(--dj-clair-texte);
+  font-family: var(--dj-police-texte);
+  font-weight: 700;
+  font-size: var(--dj-taille-15);
+}
+
+/* --- La colonne secondaire --------------------------------------------------------------------------------------------------------- */
+.accueil .salle-droite #retours {
+  border: 1.5px solid var(--dj-bord);
+  border-radius: var(--dj-rayon-doux);
+  background: var(--dj-carte);
+  box-shadow: none;
+  color: var(--dj-texte);
+}
+.accueil .salle-droite .portail-tuiles .dj-tuile {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.accueil .salle-droite .portail-tuile-lien .dj-tuile {
+  background: var(--dj-creux);
+  border-radius: var(--dj-rayon-doux);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .carte__image,
+  .carte .dj-bouton {
+    transition: none;
+  }
+  .carte:hover .carte__image {
+    transform: none;
+  }
+}

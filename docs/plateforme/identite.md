@@ -32,6 +32,8 @@ Révision 19 (06/11/2026, lot U1) : le portail devient une salle de jeux : navig
 
 Révision 20 (07/11/2026, lot U4, décision de Nathan) : **le rang d'un groupe est celui du jour**, pas de la semaine (le serveur ne calcule que celui-là) ; la charte et les textes du portail n'écrivent plus « de la semaine » à côté d'un rang de groupe (§ 9). Même lot : la cloche des pages du portail ouvre la même feuille que sur l'accueil ; les photos sont envoyées en 256 × 256 (§ 9).
 
+Révision 21 (décision de Nathan, 23/12/2026, lot U7, maquette `maquettes/accueil-du-jour-modernise.html`) : **le portail est modernisé et a deux ambiances**. Elle remplace, **sur le portail seulement** (les jeux, les zips CrazyGames et `/admin/` gardent la charte d'avant) : les bordures 3 px, les ombres nettes, les coques dissymétriques et les stries des cartouches de l'accueil (§ 5) ; « aucune ombre floue » et « aucune translucidité » (§ 5, § 11) ; le bouton de marque sur « Partager ma journée » (§ 5) ; les ampoules du fronton (§ 9). Les règles : § 13.
+
 Maquettes de référence (sources HTML, à lire, jamais à copier telles quelles ni à construire) : `docs/plateforme/maquettes/cartouches/portail.html` (remplacée pour le portail par `portail-cartouches-salle.html` et `portail-classements-amis.html`, révision 19), `track.html`, `jump.html`. Toutes les valeurs de ce document priment sur les maquettes en cas d'écart.
 
 Chaque règle porte sa raison. Une règle dont la raison ne s'applique plus se discute avec Nathan ; elle ne se contourne pas.
@@ -267,3 +269,14 @@ Raison : les ombres nettes et les coques dissymétriques font « objet » ; le f
 
 - Le **rendu en jeu** (monde, personnage, voitures, effets) : procédural, inchangé. La charte s'applique à l'interface hors partie et aux surimpressions (chronomètre, compteurs) seulement quand un lot de jeu le prévoit (I4, I5).
 - Les règles des jeux, les classements, les rediffusions.
+
+## 13. Le portail : deux ambiances et une grammaire douce (révision 21)
+
+- **Ambiances** : claire et nuit. À la première visite, le réglage de l'appareil (`prefers-color-scheme`) ; dès que le joueur touche le bouton lune / soleil de la barre, son choix est gardé sur l'appareil (`cdj:ambiance`, un réglage). Jamais d'éclair : un script du site, dans `<head>`, avant le premier affichage ; la couleur de la barre du navigateur suit.
+- **Jetons** : la seule source est `packages/ui/src/ambiances.ts` (feuille produite `ambiances.css`). Fond `#FBF3E4` / `#14233B` ; les valeurs, les textes et les bords des deux ambiances y sont, avec un test de contraste AA.
+- **Îlots clairs** : ce qui garde ses couleurs la nuit (étiquettes des jeux, médailles, aplats moutarde) est nommé dans `ILOTS_CLAIRS` ; un aplat clair nouveau qui porte du texte s'y ajoute.
+- **Formes** : contours fins (1,5 px) ou aucun, ombres douces (`--dj-ombre-douce`), coins de 18 px (cartes), 16 px (blocs), 12 px (boutons et plaques), 10 px (pastilles).
+- **Accueil** : deux grandes cartes illustrées pour les jeux du jour, **seules à porter le bouton rouge** (épaisseur de 4 px, Archivo Black) ; « Rejouer » en crème ; l'arcade et Party en petit, bouton neutre ; une colonne secondaire discrète ; la navigation en bas sur téléphone.
+- **Texte sur image** : toujours sur un voile ou une plaque sombre (claire pour les petites cartes) qui garantit 4,5:1.
+- **Illustrations** : sans texte, une par jeu, deux largeurs en WebP (`apps/portail/illustrations/<jeu>-<largeur>.webp`) ; plus tard une par thème (`<jeu>.<thème>-<largeur>.webp`), l'image du jeu à défaut. Espace réservé : rien ne saute. Mouvement réduit : pas de zoom au survol.
+

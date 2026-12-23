@@ -70,21 +70,33 @@ describe("construction du portail", () => {
     expect(html).toContain("<title data-t=\"portail.titre\">Du Jour</title>");
     expect(html).toContain('content="Du Jour : un jeu par jour, le même pour tous. Track et Jump."');
     expect(html).toContain('href="mentions-legales/" data-t="portail.mentions">Mentions légales et confidentialité</a>');
-    expect(html).toContain('name="theme-color" content="#EDE3CF"');
+    expect(html).toContain('name="theme-color" content="#FBF3E4"');
     expect(html).not.toMatch(/data-jeton-|data-precharge-polices|data-icone-du-jour/);
     expect(html).not.toMatch(/(?:src|href)="https?:/);
   });
 
-  it.each(["mentions-legales", "legal"])("la page des mentions (%s/ ; lot I6 : aussi en anglais) passe aux jetons du socle sans script ni ressource extérieure (une feuille et des polices du site)", (dossier) => {
+  it.each(["mentions-legales", "legal"])("la page des mentions (%s/ ; lot I6 : aussi en anglais) passe aux jetons du socle sans autre script que celui de l'ambiance (lot U7), ni ressource extérieure (une feuille et des polices du site)", (dossier) => {
     const html = readFileSync(join(sorties.production, `${dossier}/index.html`), "utf8");
-    expect(html).not.toMatch(/<script\b/i);
+    // Lot U7 : un seul script, celui de l'ambiance (un fichier du site, rien en ligne).
+    expect([...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)].map((m) => [m[0].match(/src="([^"]+)"/)?.[1]?.replace(/-[\w-]{8}\.js$/, ".js"), m[1]])).toEqual([["../assets/ambiance.js", ""]]);
     expect(html).not.toMatch(/<(?:link|img|iframe)\b[^>]*\b(?:href|src)="https?:/i);
-    expect(html).toContain('name="theme-color" content="#EDE3CF"');
+    expect(html).toContain('name="theme-color" content="#FBF3E4"');
     const feuilles = [...html.matchAll(/<link rel="stylesheet"[^>]*href="\.\.\/(assets\/[^"]+\.css)"/g)].map((m) => m[1]!);
     expect(feuilles).toHaveLength(1);
     const css = readFileSync(join(sorties.production, feuilles[0]!), "utf8");
     expect(css).toContain("--dj-creme:");
     for (const m of css.matchAll(/url\(["']?([^)"']+)["']?\)/g)) expect(m[1], m[1]).toMatch(/^(\.\/|\.\.\/|data:)/);
+  });
+
+  it("lot U7 : chaque page des joueurs charge le script de l'ambiance dans <head>, avant son contenu (aucun éclair), sans script en ligne ; l'administration ne l'a pas", () => {
+    const pages = ["index.html", "classement/index.html", "amis/index.html", "profil/index.html", "messages/index.html", "nouveautes/index.html", "groupe/index.html", "mentions-legales/index.html", "legal/index.html", "404.html"];
+    for (const page of pages) {
+      const html = readFileSync(join(sorties.production, page), "utf8");
+      const tete = html.slice(0, html.indexOf("</head>"));
+      expect(tete, page).toMatch(/<script src="(?:\.\/|\.\.\/|\/)assets\/ambiance-[\w-]{8}\.js"><\/script>/);
+      expect(html.match(/<script(?![^>]*\bsrc=)/g), page).toBeNull();
+    }
+    expect(readFileSync(join(sorties.production, "admin/index.html"), "utf8")).not.toContain("ambiance");
   });
 
   it("la vitrine /ui/ : construite pour la recette et les aperçus, jamais pour la production", () => {

@@ -4,6 +4,7 @@
 //   npm run relecture                                   tout : portail et jeux, 7 tailles d'écran, français et anglais
 //   npm run relecture -- --seulement portail            une zone (`portail`, `track`, `jump`, `tower`, `blocks`, `rush`) ou une expression régulière sur l'identifiant d'un sujet (`^accueil`)
 //   npm run relecture -- --langues fr --tailles 1440x900,390x844
+//   npm run relecture -- --seulement portail --ambiance nuit --sortie relecture-nuit     le portail en ambiance nuit (lot U7 ; toute page du portail se relit dans les deux)
 //   npm run relecture -- --sans-preparation             réutilise le site et la base du passage précédent (après une première fois)
 //   npm run relecture -- --sortie <dossier> --paralleles 4 --port 4290 --densite 2      (ports : 2 par passage en parallèle, à partir de --port)
 //
@@ -57,6 +58,8 @@ function options(argv) {
     paralleles: Math.max(1, Number(lire("paralleles")) || 4),
     port: Number(lire("port")) || 4290,
     densite: Number(lire("densite")) || 1,
+    // Lot U7 : l'ambiance du portail (le réglage de l'appareil émulé) : `claire` (défaut) ou `nuit` (avec `--sortie relecture-nuit` pour garder les deux passages).
+    ambiance: lire("ambiance") === "nuit" ? "nuit" : "claire",
   };
 }
 
@@ -100,7 +103,7 @@ async function preparer(o, origine) {
 }
 
 /** Pose l'identité, la langue et les marges de sécurité avant tout script de la page. */
-async function contexteDe(navigateur, { taille, langue, joueur, cookie, origine, densite, stockage }) {
+async function contexteDe(navigateur, { taille, langue, joueur, cookie, origine, densite, stockage, ambiance }) {
   const contexte = await navigateur.newContext({
     viewport: { width: taille.l, height: taille.h },
     deviceScaleFactor: densite,
@@ -108,6 +111,7 @@ async function contexteDe(navigateur, { taille, langue, joueur, cookie, origine,
     isMobile: taille.tactile,
     locale: langue === "en" ? "en-US" : "fr-FR",
     timezoneId: "Europe/Paris",
+    colorScheme: ambiance === "nuit" ? "dark" : "light",
   });
   await contexte.addInitScript(
     ({ langue, joueur, stockage }) => {
@@ -170,7 +174,7 @@ async function photographier(navigateur, sujet, langue, o, donnees) {
   const reussis = new Set();
   for (const { genre, dernier } of essais) {
     if (reussis.has(genre)) continue;
-    const contexte = await contexteDe(navigateur, { taille: genre[0], langue, joueur: joueurDe(), cookie: sujet.etat === "admin" ? donnees.cookie : null, origine: donnees.origine, densite: o.densite, stockage: sujet.stockage });
+    const contexte = await contexteDe(navigateur, { taille: genre[0], langue, joueur: joueurDe(), cookie: sujet.etat === "admin" ? donnees.cookie : null, origine: donnees.origine, densite: o.densite, stockage: sujet.stockage, ambiance: o.ambiance });
     viderLeLimiteur(donnees.base);
     const page = await contexte.newPage();
     const erreurs = ecouterConsole(page, sujet.attendues ?? []);

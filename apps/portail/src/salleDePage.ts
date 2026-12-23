@@ -46,6 +46,7 @@ export function barreDePage(o: OptionsSalle): HTMLElement {
     logo: logo(t),
     navigation: navigation({ items, ici: o.ici, aria: t.t("portail.nav.aria"), place: "haut", racine }),
     langue: choixLangue(t, { langue: o.langue, onChange: o.onLangue }),
+    ambiance: { versNuit: t.t("portail.ambiance.nuit"), versClaire: t.t("portail.ambiance.claire") },
     // Lot U4 : la cloche ouvre la même feuille que sur l'accueil (chargée à la demande, `clochePage.ts`) ; le point vient de la copie de l'accueil.
     cloche: clocheDePage({ nom: t.t(nouveaute || reponses > 0 ? "portail.cloche.nonLu" : "portail.cloche.nom"), nonLu: nouveaute || reponses > 0, contexte: { t, langue: o.langue, stockage: o.stockage, identifiant: () => (o.stockage ? readPlayerId(o.stockage) : null), racine } }),
     avatar: avatar(t, { pseudo: identite.exists ? identite.name : null, href: `${racine}profil/`, image: adresseAvatar(baseApi(), o.avatar ?? copie?.joueur?.avatar) }),

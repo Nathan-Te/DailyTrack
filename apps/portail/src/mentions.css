@@ -6,6 +6,8 @@
 @import "@cdj/ui/src/polices/archivo-400.css";
 @import "@cdj/ui/src/polices/archivo-700.css";
 @import "@cdj/ui/src/polices/jetbrains-mono-500.css";
+@import "../../../packages/ui/src/ambiances.css";
+@import "./ambianceBouton.css";
 
 body {
   /* Lot 53 : mode application (iPhone) : rien sous l'encoche, l'îlot ni la barre d'accueil. */
@@ -136,4 +138,13 @@ body {
   border-top: var(--dj-trait) solid var(--dj-encre);
   color: var(--dj-encre-douce);
   font-size: var(--dj-taille-14);
+}
+
+.mentions-outils {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--dj-espace-4);
+  margin-left: auto;
 }
