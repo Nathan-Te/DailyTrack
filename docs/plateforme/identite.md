@@ -36,6 +36,8 @@ Révision 21 (décision de Nathan, 23/12/2026, lot U7, maquette `maquettes/accue
 
 Révision 22 (décision de Nathan, lot U8) : **toutes les pages du portail** prennent la grammaire de l'accueil, classements, amis et groupes, profil, messages, nouveautés et 404 compris (mentions légales : typographie et espacements seulement). Elle remplace, sur le portail seulement, les règles « Classements » (bordure 3 px et ombre nette de ta ligne) et « Avatar d'un joueur » (bordure) du § 9. Les règles : § 13.
 
+Révision 23 (décisions de Nathan, 24/12/2026, lot UI1, maquettes validées du lot MQ3 : `docs/track/maquettes/interface-moderne.html`, `docs/jump/maquettes/interface-moderne.html`) : **Track et Jump passent à la grammaire douce**, écran par écran dans les lots qui suivent (§ 9, « La nouvelle interface des jeux » ; § 11 ; § 14). Tant qu'un jeu n'a pas activé la variante, il garde les règles d'avant ; Tower, Blocks, Rush et les autres jeux les gardent aussi.
+
 Maquettes de référence (sources HTML, à lire, jamais à copier telles quelles ni à construire) : `docs/plateforme/maquettes/cartouches/portail.html` (remplacée pour le portail par `portail-cartouches-salle.html` et `portail-classements-amis.html`, révision 19), `track.html`, `jump.html`. Toutes les valeurs de ce document priment sur les maquettes en cas d'écart.
 
 Chaque règle porte sa raison. Une règle dont la raison ne s'applique plus se discute avec Nathan ; elle ne se contourne pas.
@@ -209,6 +211,14 @@ Raison : les ombres nettes et les coques dissymétriques font « objet » ; le f
 - **Journée commune** : « Journée n° *N* » à droite de la date sur le portail, et « Du Jour #*N* » dans la ligne à partager. La journée n° 1 est le **23 octobre 2026** (ouverture publique) ; avant, aucun numéro n'est affiché.
 - **Accueil d'un jeu qui a une scène** (Track) : l'étiquette opaque est posée **sur la scène du jeu**, derrière un **voile à rayures** (motif net, ni flou ni transparence), avec la barre des jeux en plaque crème. Raison : on voit le jeu dès l'accueil sans casser la règle des surfaces nettes. **Le voile alterne deux tons sombres** (par exemple l'asphalte à 85 % et à 70 %) : jamais de bande transparente, sinon une scène claire (Banquise, Glace, Ciel) donne un zèbre illisible (constaté le 02/11).
 - **Écart accepté : le Garage de Track n'a pas de voile à rayures** (décision de Nathan du 23/10/2026, README du lot 41, § 2, point 4 ; inscrit le 24/10/2026). Le Garage a pour but de **voir la voiture** : le voile à rayures de l'accueil la cacherait. Il reste un écran de jeu posé sur la scène (la règle « on reste dans le jeu » ci-dessous tient) ; **l'étiquette, la barre et la fiche sont des plaques opaques** (bordures et jetons de la charte) posées directement sur la scène, qui reste visible entre elles. Rien d'autre ne change : surfaces nettes (ni flou ni transparence), dialogue nommé dont le focus entre et revient, cibles de 44 px. Cet écart ne vaut **que pour le Garage** ; l'accueil, la pause et les autres écrans suivent la règle du voile.
+- **La nouvelle interface des jeux (révision 23, Track et Jump)**. Pour un jeu qui a activé la variante douce (§ 14), ces points **remplacent** les règles contraires de ce paragraphe (voile à rayures, barre en plaque crème, coques, bordures et ombres nettes) ; le reste du § 9 tient (place des commandes, centre libre, « on reste dans le jeu », cibles de 44 px).
+  - **Menu et arrivée : « scène ouverte »** (variante A des maquettes) : le décor et le véhicule ou le personnage restent le sujet ; au menu, les écrans rares sont dans une barre en bas ; à l'arrivée, le panneau est sur le côté, les boutons sous le pouce droit.
+  - **Une seule action forte par écran.** Sur le menu de Jump, le jaune passe de « Campagne » à **« Défi du jour »** ; sur CrazyGames, « Campagne » le garde.
+  - **Arrivée** : la phrase de l'écart à la médaille suivante est ajoutée (« Encore 0,409 s pour l'Or » / “0.409 s from Gold”).
+  - **Ambiance** : les panneaux suivent la lune ou le soleil choisis sur le portail (`cdj:ambiance`, sinon le réglage de l'appareil) ; les plaques de course, les boutons tactiles et le décor ne changent pas. CrazyGames : toujours claire.
+  - **Plus de voile à rayures ni de cadres noirs** : un aplat uni (34 % en clair, 55 % la nuit) **seulement** derrière un panneau qui arrête le jeu ; aucun sur le menu ni le Garage.
+  - **En course, une seule médaille visée** : la prochaine. La liste des quatre reste sur la fiche du niveau et à l'arrivée.
+  - **Même habillage sur CrazyGames.**
 - **Surimpressions en partie (Track et Jump) : compactes.** Le jeu se lit d'abord ; l'interface se fait petite.
   - **Une seule bande** au centre en haut, **30 px de haut** (téléphone en paysage) : chronomètre · point de contrôle / de passage · écart signé (`+` / `−`), collés en une plaque. Rien d'empilé dessous en permanence.
   - En haut à gauche : pause (44 px), et pour Track les deux actions de course (dernier point de contrôle, recommencer) en boutons de 44 px. En haut à droite : objectif de médaille (pastille + seuil, sans le mot « Objectif ») ; Track : le rang du jour en pastille qui s'ouvre au toucher ; Jump : l'autocollant des morts.
@@ -261,7 +271,7 @@ Raison : les ombres nettes et les coques dissymétriques font « objet » ; le f
 ## 11. Ce qui est interdit (le « générique »)
 
 - dégradés de fond (bleu-violet ou autres) ; seuls les motifs (rayures, stries) sont permis ;
-- cartes translucides, flou d'arrière-plan, ombres floues ;
+- cartes translucides, flou d'arrière-plan, ombres floues. Exceptions, et seulement elles : sur le portail, les ombres douces (§ 13) ; dans un jeu à la grammaire douce (§ 14), les ombres douces des panneaux, l'aplat translucide derrière un panneau qui arrête le jeu et les boutons tactiles translucides. Jamais de flou d'arrière-plan ni de panneau translucide ;
 - police système ; coins arrondis identiques partout ;
 - émojis comme icônes ;
 - mises en page centrées sans hiérarchie ;
@@ -284,3 +294,21 @@ Raison : les ombres nettes et les coques dissymétriques font « objet » ; le f
 - **Illustrations** : sans texte, une par jeu, deux largeurs en WebP (`apps/portail/illustrations/<jeu>-<largeur>.webp`) ; plus tard une par thème (`<jeu>.<thème>-<largeur>.webp`), l'image du jeu à défaut. Espace réservé : rien ne saute. Mouvement réduit : pas de zoom au survol.
 - **Classements (révision 22)** : une seule surface, lignes sans cadre séparées d'un trait fin ; ta ligne en ambre, gardée à l'écran sur ordinateur (« Ta course » sous 1100 px) ; podium sans contours, chiffres des médailles en texte foncé ; onglets en pastilles, qui défilent sur téléphone.
 - **Composants (révision 22, variante du portail : `apps/portail/src/composantsDoux.css`)** : bouton secondaire à bord fin, sans ombre ; **un seul bouton en relief** (la marque) par écran ; champs à bord de 1,5 px et 44 px de haut ; segments en rail creux, choix en plein ; fenêtres, tuiles, bandeau et avatars sans contour ; états vides en tirets fins. Les jeux gardent leur apparence.
+
+## 14. La grammaire douce dans les jeux (révision 23)
+
+La grammaire du § 13, portée dans les jeux qui l'activent (Track et Jump). Mode d'emploi : [variante-douce.md](variante-douce.md).
+
+**Commun à tous les jeux activés** (fourni par `@cdj/ui`, jamais recopié dans un jeu) :
+
+- **Jetons** : une seule source, `packages/ui/src/douxJetons.ts` (contrastes vérifiés par un test, clair, nuit et sur le décor).
+- **Panneaux** : pleins et opaques, sans bordure, coins de 18 px, ombre douce. Eux seuls changent avec l'ambiance ; elle est posée avant le premier affichage.
+- **Boutons** : une action forte en relief à la couleur du jeu (épaisseur de 4 px) ; les autres en creux, sans contour. Choix de langue et segments en rail creux.
+- **Tuiles, étiquettes, médailles, échelle de médailles** : sans contour ; celle qu'on vise est entourée de la couleur d'action.
+- **Classements** : une seule surface, lignes séparées d'un trait fin, **ta ligne en ambre** (aussi pour Jump), podium sans contours, chiffres des places en texte foncé.
+- **Plaques de course** : foncées (`#1C1A19`, texte `#FFF6E8`) et opaques dans les deux ambiances.
+- **Boutons tactiles** : translucides, un liseré clair ; l'action à la couleur du jeu, pleine.
+- **Aplat** et **barre du bas du menu** (icône et mot).
+
+**Propre à chaque jeu** : la police de sa voix (§ 4), sa couleur d'action (Track : livrée orange ; Jump : jaune), la couleur de ses panneaux de nuit, la disposition du menu et de la campagne, son HUD, son Garage ou son Look, son décor et son illustration.
+

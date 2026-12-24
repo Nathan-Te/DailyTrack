@@ -125,6 +125,10 @@
   font-weight: 400;
   font-size: var(--dj-taille-13);
 }
+/* Trois classes (lot UI1, comme au portail depuis U8b) : la pastille est aussi un `.classement-rang`, dont le gris d'une ligne la gagnait — illisible sur les trois métaux. */
+.classement-podium .classement-place .classement-badge {
+  color: var(--dj-medaille-texte);
+}
 .classement-place--1 .classement-badge,
 .classement-place--1 .classement-marche {
   background: var(--dj-or);

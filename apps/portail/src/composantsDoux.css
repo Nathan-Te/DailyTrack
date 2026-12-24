@@ -1,40 +1,6 @@
 /* Lot U8 (charte rév. 22) : les composants communs de `@cdj/ui` dans la grammaire de la salle — peu de contours, des surfaces, des séparateurs fins ; une seule chose ressort (le bouton de marque).
-   **Variante du portail** : seule la salle charge cette feuille, les jeux gardent leur apparence. Le préfixe `:root` passe devant les feuilles des composants chargées à la demande (amis, retours).
-   Aucune couleur en dur : jetons de @cdj/ui. */
-
-/* --- Boutons ----------------------------------------------------------------------------------------------------------------------- */
-/* Les boutons des cartes de jeu restent ceux d'`accueil.css` (le rouge aux seuls jeux du jour) ; les fenêtres sont posées hors de `.salle`. */
-:root :is(.salle, .dj-feuille, .dj-retour) .dj-bouton--secondaire:not(.carte *) {
-  border: 1.5px solid var(--dj-bord);
-  border-radius: var(--dj-rayon-pastille);
-  background: var(--dj-carte);
-  color: var(--dj-texte);
-  box-shadow: none;
-}
-:root :is(.salle, .dj-feuille, .dj-retour) .dj-bouton--secondaire:not(.carte *):hover {
-  background: var(--dj-creux);
-}
-:root :is(.salle, .dj-feuille, .dj-retour) .dj-bouton--marque:not(.carte *) {
-  border: 0;
-  border-radius: var(--dj-rayon-doux);
-  background: var(--dj-action);
-  color: var(--dj-action-texte);
-  box-shadow: 0 4px 0 var(--dj-action-bas);
-}
-:root :is(.salle, .dj-feuille, .dj-retour) .dj-bouton--marque:not(.carte *):hover {
-  filter: brightness(1.06);
-}
-:root :is(.salle, .dj-feuille, .dj-retour) :is(.dj-bouton--marque, .dj-bouton--secondaire):not(.carte *):active {
-  transform: translateY(var(--dj-enfonce));
-  box-shadow: none;
-}
-:root :is(.salle, .dj-feuille, .dj-retour) .dj-bouton:disabled,
-:root :is(.salle, .dj-feuille, .dj-retour) .dj-bouton[aria-disabled="true"] {
-  border: 1.5px dashed var(--dj-bord);
-  background: var(--dj-creux);
-  color: var(--dj-doux);
-  box-shadow: none;
-}
+   Lot UI1 : ce qui est commun aux jeux (boutons, fenêtres, bandeau, tuiles, avatars) est dans `@cdj/ui/src/grammaireDouce.css` ; ici, ce qui ne sert qu'à la salle. Aucune couleur en dur : jetons de @cdj/ui. */
+@import "../../../packages/ui/src/grammaireDouce.css";
 
 /* --- Champs ------------------------------------------------------------------------------------------------------------------------ */
 :root :is(.salle input:not([type="checkbox"], [type="radio"], [type="file"]), .salle textarea, .salle select, .dj-ajout-ami__champ, .dj-invitation__lien, .dj-retour__texte) {
@@ -78,62 +44,6 @@
 :root .dj-retour__type[aria-checked="true"] {
   background: var(--dj-onglet);
   color: var(--dj-onglet-texte);
-}
-
-/* --- Fenêtres (feuille d'un joueur, retour, fenêtre modale) : une carte à ombre douce, sans contour. -------------------------------- */
-:root :is(.dj-feuille, .dj-retour, .dj-modale__dialogue) {
-  border: 0;
-  border-radius: var(--dj-rayon-carte);
-  background: var(--dj-carte);
-  color: var(--dj-texte);
-  box-shadow: var(--dj-ombre-douce);
-}
-:root :is(.dj-feuille__fermer, .dj-retour__fermer) {
-  border: 0;
-  border-radius: var(--dj-rayon-pastille);
-  background: var(--dj-creux);
-  color: var(--dj-texte);
-  box-shadow: none;
-}
-:root :is(.dj-retour__contexte, .dj-retour__sans-profil) {
-  border: 0;
-  border-radius: var(--dj-rayon-bloc);
-  background: var(--dj-creux);
-}
-:root .dj-feuille__tableau :is(th, td) {
-  border-bottom: 1px solid var(--dj-bord);
-}
-
-/* La feuille d'un joueur : le voile sombre des autres fenêtres (celui du socle laisse passer la page entre ses rayures). */
-:root .dj-feuille-voile {
-  background: var(--dj-voile);
-}
-
-/* Le bandeau « Important » est moutarde dans les deux ambiances : son texte reste foncé. */
-:root .salle .dj-bandeau--important {
-  --bandeau-texte: var(--dj-pastille-texte);
-  --bandeau-bord: var(--dj-pastille-texte);
-  --bandeau-fond: var(--dj-moutarde);
-}
-
-/* --- Notifications, tuiles, avatars, états vides ------------------------------------------------------------------------------------ */
-:root .salle .dj-bandeau {
-  border: 0;
-  border-radius: var(--dj-rayon-bloc);
-  box-shadow: var(--dj-ombre-douce);
-}
-:root .salle .dj-bandeau__etiquette {
-  border: 0;
-  border-radius: var(--dj-rayon-pastille);
-}
-:root .salle .dj-tuile:not(.profil-tuile--encre) {
-  border: 0;
-  border-radius: var(--dj-rayon-doux);
-  background: var(--dj-creux);
-}
-:root :is(.salle, .dj-feuille) .dj-avatar {
-  border: 0;
-  box-shadow: none;
 }
 
 /* Le choix actif d'une bascule de groupes (joueurs / groupes, les vues) : en plein, devant le bouton secondaire. */
