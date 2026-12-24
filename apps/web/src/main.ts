@@ -487,7 +487,7 @@ function composerOuDefaut(t0: Track, palette: PaletteName, palier: Palier, plus:
   void chargerDecor(palette).catch(() => undefined);
   const options = { ...optionsScene(), decor: decorPret(palette) };
   const avecMurs = <T extends { scene: Parameters<NonNullable<ReturnType<typeof moduleMurs>>["poserMurs"]>[0] }>(v: T): T => {
-    moduleMurs()?.poserMurs(v.scene, t0, paletteP1(palette, PALETTE_DEFS[palette]), loadSettings().unit); // `settings` est déclaré plus bas : la première scène se construit avant lui // lot TM4 : la route couchée des murs, d'après le ruban
+    moduleMurs()?.poserMurs(v.scene, t0, rendu ? rendu.palette(palette, paletteP1(palette, PALETTE_DEFS[palette])) : paletteP1(palette, PALETTE_DEFS[palette]), loadSettings().unit); // `settings` est déclaré plus bas : la première scène se construit avant lui // lot TM4 : la route couchée des murs, d'après le ruban
     return v;
   };
   try {

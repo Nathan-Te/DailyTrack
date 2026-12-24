@@ -63,7 +63,7 @@ export const DECOR = moduleDecor({
     bordDePiste(s, c, x, near, {
       demi: [4, 3.2],
       ecart: [2.5, 6],
-      chance: 0.28,
+      chance: 0.45,
       batir(r, haut, rnd) {
         rocheRonde(c.decor, r, 6.2, 4.8, haut + 1 + rnd() * 3, mix(GLACE[0], GLACE[2], rnd()), rnd, 10, ICEBERG, 0.1);
       },

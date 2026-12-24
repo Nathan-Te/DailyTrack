@@ -396,3 +396,66 @@ export function banquiseHorizon(g: Builder, teintes: Teintes, rnd: () => number)
     }
   }
 }
+
+// --- Lot TR5 — les horizons de la Nuit et du Volcan (le maillage de l'horizon est sans lumière : une fenêtre ou une lave y brille d'elle-même) --------
+
+/** La Nuit : des collines bleues, des tours rondes aux fenêtres allumées sur deux plans, des néons sur quelques toits. */
+export function nuitHorizon(g: Builder, teintes: Teintes, rnd: () => number): void {
+  for (let i = 0; i < 18; i++) {
+    const [x, z] = autour(i, 18, 420, rnd);
+    boule(g, x, -14, z, 70 + rnd() * 60, 28 + rnd() * 34, 11, teintes[2], shade(teintes[2], 1.15));
+  }
+  for (const [p, [n, r, h, sh, c]] of ([[22, 250, 16, 24, teintes[0]], [20, 340, 28, 40, teintes[1]]] as const).entries()) {
+    for (let i = 0; i < n; i++) {
+      const [x, z, t] = autour(i, n, r, rnd);
+      const haut = h + rnd() * sh;
+      const w = 12 + rnd() * 12;
+      rocheRonde(g, repereSol(x, -12, z, -t), w * 0.7, w, haut, c, rnd, 8, [[0, 1, 0.9], [0.94, 1, 1.05], [1, 0.82, 1.2]], 0);
+      // Les fenêtres, sur la face tournée vers la piste.
+      const [ux, uz] = [Math.cos(t), Math.sin(t)];
+      for (let y = 3; y < haut - 14; y += 5) {
+        for (const k of [-0.22, 0.22]) {
+          if (rnd() < 0.55) continue;
+          const [fx, fz] = [x - ux * (w * 0.36 + 0.4) - uz * k * w, z - uz * (w * 0.36 + 0.4) + ux * k * w];
+          const [dx, dz] = [-uz * 0.9, ux * 0.9];
+          const lampe = rnd() < 0.8 ? 0xffd48a : 0x8fe0ff;
+          g.quad([fx - dx, y, fz - dz], [fx + dx, y, fz + dz], [fx + dx, y + 2, fz + dz], [fx - dx, y + 2, fz - dz], p ? shade(lampe, 0.7) : lampe);
+        }
+      }
+      if (p === 0 && i % 5 === 0) rocheRonde(g, repereSol(x, -12 + haut, z, -t), w * 0.5, w * 0.8, 1.2, i % 2 ? 0xff5ad0 : 0x4ae8ff, rnd, 8, [[0, 1, 1], [1, 0.9, 1]], 0);
+    }
+  }
+}
+
+/** Le Volcan : des cônes de basalte aux grands pans doux sur trois plans ; au cratère, la lave qui rougeoie, et sur un sur deux sa coulée. `crateres` : où la fumée monte. */
+export function volcanHorizon(g: Builder, teintes: Teintes, rnd: () => number, crateres?: [number, number, number, number][]): void {
+  const plans = [[9, 260, 34, 26, teintes[0]], [11, 350, 56, 34, teintes[1]], [13, 450, 72, 44, teintes[2]]] as const;
+  for (const [p, [n, r, h, sh, c]] of plans.entries()) {
+    for (let i = 0; i < n; i++) {
+      const [x, z, t] = autour(i, n, r, rnd);
+      const haut = h + rnd() * sh;
+      const large = haut * (1.5 + rnd() * 0.6);
+      const sommet = -12 + haut;
+      const profil = [[0, 1], [0.3, 0.6], [0.62, 0.36], [1, 0.17]] as const;
+      const phase = rnd() * 6;
+      const bosses = Array.from({ length: 11 }, () => 0.88 + rnd() * 0.24);
+      const anneaux = profil.map(([y, l]) => bosses.map((b, k): V3 => [x + Math.cos((k / 11) * Math.PI * 2 + phase) * large * l * b, -12 + haut * y, z + Math.sin((k / 11) * Math.PI * 2 + phase) * large * l * b]));
+      for (let j = 1; j < profil.length; j++) for (let k = 0; k < 11; k++) g.quad(anneaux[j - 1]![k]!, anneaux[j - 1]![(k + 1) % 11]!, anneaux[j]![(k + 1) % 11]!, anneaux[j]![k]!, shade(c, 0.9 + (k % 3) * 0.1 + j * 0.05));
+      const bord = anneaux[3]!;
+      for (let k = 0; k < 11; k++) g.tri([x, sommet - 2, z], bord[k]!, bord[(k + 1) % 11]!, p === 2 ? 0xc8381a : 0xffa01a);
+      if (p < 2 && i % 2 === 0) {
+        // La coulée, sur le flanc tourné vers la piste : un ruban clair qui s'élargit en descendant.
+        const face = t + Math.PI;
+        const q = (y: number, l: number, e: number): V3 => [x + Math.cos(face) * (large * l * 1.14) - Math.sin(face) * e, -12 + haut * y, z + Math.sin(face) * (large * l * 1.14) + Math.cos(face) * e];
+        for (let j = 1; j < profil.length; j++) {
+          const [y0, l0] = profil[j - 1]!;
+          const [y1, l1] = profil[j]!;
+          const e = (y: number) => large * 0.008 + (1 - y) * large * 0.022;
+          const serpente = (y: number) => Math.sin(y * 11 + phase) * large * 0.06 * (1 - y);
+          g.quad(q(y0, l0, serpente(y0) - e(y0)), q(y0, l0, serpente(y0) + e(y0)), q(y1, l1, serpente(y1) + e(y1)), q(y1, l1, serpente(y1) - e(y1)), j === 1 ? 0xc81410 : j === 2 ? 0xd83010 : 0xffa01a);
+        }
+      }
+      if (p < 2 && i % 3 === 0) crateres?.push([x, sommet, z, large * 0.17]);
+    }
+  }
+}
