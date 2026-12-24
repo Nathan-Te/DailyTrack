@@ -48,7 +48,7 @@ import {
 import { CATALOGUE_PORTAIL } from "./catalogue";
 import { CATALOGUE_PARTY } from "./catalogueParty";
 import { lienCommunaute } from "@cdj/ui/src/liensCommunaute";
-import { avancement, baseApi, compteAujourdhui, formatCompte, lireJour, prochainMinuit, type AmiDuJour, type Etat, type JeuDuJour, type JourDeSemaine, type Lecture, type LigneEntreAmis } from "./jour";
+import { avancement, journeeEpinglee, baseApi, compteAujourdhui, formatCompte, lireJour, prochainMinuit, type AmiDuJour, type Etat, type JeuDuJour, type JourDeSemaine, type Lecture, type LigneEntreAmis } from "./jour";
 import { choixPourDemain, epinglesEnTete } from "./mesJeux";
 import { barreSalle, cloche, compteDuFronton, emblemeDeGroupe, fronton, navigation, panneau, progression, selecteurDeVue, semaineEnLampes, titreDeZone, type Lampe } from "./salle";
 import { lignesDeCloche } from "./clocheLignes";
@@ -237,7 +237,7 @@ function carteDeJeu(c: CarteJeu, t: T, jeu: JeuDuJour | undefined, genre: "jour"
 }
 
 /** La tuile Série : flamme, « 5 jours », « 2 journées parfaites » ; à prolonger aujourd'hui ; journée parfaite du jour (sobre, sans animation). */
-function tuileSerie(t: T): HTMLElement | null {
+function tuileSerie(t: T, epinglee: boolean): HTMLElement | null {
   const joueur = lecture?.jour?.joueur;
   // Pendant le chargement, sa place est réservée (rien ne saute) ; sans réponse du serveur, rien.
   if (!joueur) return lecture ? null : el("div", { classe: "portail-tuile-reservee", attrs: { "aria-hidden": "true" } });
@@ -251,7 +251,7 @@ function tuileSerie(t: T): HTMLElement | null {
   if (joueur.aProlonger) t1.append(el("span", { classe: "portail-serie__prolonger", texte: t.t("portail.serie.aProlonger") }));
   if (joueur.aujourdhuiParfaite) {
     t1.classList.add("portail-serie--parfaite");
-    t1.append(el("span", { classe: "portail-serie__parfaite" }, icone("drapeau", { taille: 16 }), t.t("portail.serie.parfaiteAujourdhui")));
+    t1.append(el("span", { classe: "portail-serie__parfaite" }, icone("drapeau", { taille: 16 }), t.t(epinglee ? "portail.serie.epinglesFinis" : "portail.serie.parfaiteAujourdhui")));
   }
   return t1;
 }
@@ -298,7 +298,7 @@ function partage(t: T, finie: boolean): HTMLElement | null {
   bouton_.setAttribute("data-cle", "partager");
   return el(
     "section",
-    { classe: ["portail-partage", "suite"], attrs: { "aria-label": t.t("portail.partager") } },
+    { classe: ["portail-partage", "suite", !finie && "suite--seule"], attrs: { "aria-label": t.t("portail.partager") } },
     finie ? el("p", { classe: "suite__texte" }, el("strong", { texte: t.t("portail.journee.finie") }), ` ${t.t("portail.journee.montrer")}`) : null,
     bouton_,
     messagePartage ? el("p", { classe: "portail-message", attrs: { id: "partage-message", role: "status" }, texte: messagePartage }) : null,
@@ -390,12 +390,18 @@ function ilYa(t: T, at: number): string {
 }
 
 /** « Ta journée » : la progression, la série et le classement du jour, « Partager ma journée ». Un visiteur : le mot de bienvenue. */
-function panneauJournee(t: T, o: { neuf: boolean; finis: number; total: number; avecStatuts: boolean }): HTMLElement {
-  const tuiles = el("div", { classe: "portail-tuiles" }, ...[o.neuf ? null : tuileSerie(t), tuileClassement(t, o.neuf)].filter((e): e is HTMLElement => e !== null));
+/** Lot U8b : « 1 fini sur 1 », et « … épinglé » quand ma journée n'est faite que d'une partie des jeux du jour. */
+function texteAvancement(t: T, o: { finis: number; total: number; epinglee: boolean }): string {
+  const cle = !o.epinglee ? "portail.avancement" : o.total === 1 ? "portail.avancement.epingle" : "portail.avancement.epingles";
+  return t.t(cle, { n: o.finis, total: o.total });
+}
+
+function panneauJournee(t: T, o: { neuf: boolean; finis: number; total: number; epinglee: boolean; avecStatuts: boolean }): HTMLElement {
+  const tuiles = el("div", { classe: "portail-tuiles" }, ...[o.neuf ? null : tuileSerie(t, o.epinglee), tuileClassement(t, o.neuf)].filter((e): e is HTMLElement => e !== null));
   return panneau(
     { id: "panneau-journee", titre: t.t("portail.journee.titre") },
     o.neuf ? el("p", { classe: "portail-accueil", attrs: { id: "accueil" }, texte: t.t("portail.accueil") }) : null,
-    o.avecStatuts && o.total > 0 ? progression({ total: o.total, finis: o.finis, aria: t.t("portail.avancement", { n: o.finis, total: o.total }) }) : null,
+    o.avecStatuts && o.total > 0 ? progression({ total: o.total, finis: o.finis, aria: texteAvancement(t, o) }) : null,
     tuiles.childElementCount > 0 ? tuiles : null,
   );
 }
@@ -602,6 +608,7 @@ function rendre(): void {
   const montrees = toutes.filter((c) => categorieDe(c) === "jour");
   const statuts = jour?.joueur ? montrees.map((c) => parJeu.get(c.jeu)!) : [];
   const { finis, total } = avancement(statuts, jour?.joueur?.jeuxDuJour);
+  const epinglee = journeeEpinglee(statuts, jour?.joueur?.jeuxDuJour);
   // Lot U1 : plus de section « Mes jeux » — un jeu épinglé passe en tête de sa zone (jeux du jour, ou salle d'arcade).
   const favoris = listeAffichee(jour?.joueur?.favoris, !!jour?.joueur, favorisLocaux);
   const duJour = epinglesEnTete(montrees, favoris);
@@ -671,7 +678,7 @@ function rendre(): void {
           titreDeZone({
             id: "portail-jeux-titre",
             texte: t.t("portail.jeux.titre"),
-            droite: el("span", { classe: "portail-jeux__avancement", attrs: { id: "avancement" }, texte: statuts.length ? t.t("portail.avancement", { n: finis, total }) : "" }),
+            droite: el("span", { classe: "portail-jeux__avancement", attrs: { id: "avancement" }, texte: statuts.length ? texteAvancement(t, { finis, total, epinglee }) : "" }),
           }),
           // Sans favori : la ligne courte qui invite à épingler (inutile avec un seul jeu). Avec des favoris : le choix qui vient d'être fait compte dès demain.
           sansFavori && montrees.length > 1 ? el("p", { classe: "portail-favoris__note", attrs: { id: "favoris-invite" }, texte: t.t("portail.favoris.invite") }) : null,
@@ -709,7 +716,7 @@ function rendre(): void {
       el(
         "aside",
         { classe: "salle-droite", attrs: { "aria-label": t.t("portail.journee.titre") } },
-        panneauJournee(t, { neuf, finis, total, avecStatuts: statuts.length > 0 }),
+        panneauJournee(t, { neuf, finis, total, epinglee, avecStatuts: statuts.length > 0 }),
         panneauClassement(t, total),
         panneauAmis(t, montrees),
         panneauGroupe(t),

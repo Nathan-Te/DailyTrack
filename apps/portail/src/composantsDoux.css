@@ -3,32 +3,33 @@
    Aucune couleur en dur : jetons de @cdj/ui. */
 
 /* --- Boutons ----------------------------------------------------------------------------------------------------------------------- */
-:root .salle .dj-bouton--secondaire {
+/* Les boutons des cartes de jeu restent ceux d'`accueil.css` (le rouge aux seuls jeux du jour) ; les fenêtres sont posées hors de `.salle`. */
+:root :is(.salle, .dj-feuille, .dj-retour) .dj-bouton--secondaire:not(.carte *) {
   border: 1.5px solid var(--dj-bord);
   border-radius: var(--dj-rayon-pastille);
   background: var(--dj-carte);
   color: var(--dj-texte);
   box-shadow: none;
 }
-:root .salle .dj-bouton--secondaire:hover {
+:root :is(.salle, .dj-feuille, .dj-retour) .dj-bouton--secondaire:not(.carte *):hover {
   background: var(--dj-creux);
 }
-:root .salle .dj-bouton--marque {
+:root :is(.salle, .dj-feuille, .dj-retour) .dj-bouton--marque:not(.carte *) {
   border: 0;
   border-radius: var(--dj-rayon-doux);
   background: var(--dj-action);
   color: var(--dj-action-texte);
   box-shadow: 0 4px 0 var(--dj-action-bas);
 }
-:root .salle .dj-bouton--marque:hover {
+:root :is(.salle, .dj-feuille, .dj-retour) .dj-bouton--marque:not(.carte *):hover {
   filter: brightness(1.06);
 }
-:root .salle :is(.dj-bouton--marque, .dj-bouton--secondaire):active {
+:root :is(.salle, .dj-feuille, .dj-retour) :is(.dj-bouton--marque, .dj-bouton--secondaire):not(.carte *):active {
   transform: translateY(var(--dj-enfonce));
   box-shadow: none;
 }
-:root .salle .dj-bouton:disabled,
-:root .salle .dj-bouton[aria-disabled="true"] {
+:root :is(.salle, .dj-feuille, .dj-retour) .dj-bouton:disabled,
+:root :is(.salle, .dj-feuille, .dj-retour) .dj-bouton[aria-disabled="true"] {
   border: 1.5px dashed var(--dj-bord);
   background: var(--dj-creux);
   color: var(--dj-doux);
@@ -103,6 +104,18 @@
   border-bottom: 1px solid var(--dj-bord);
 }
 
+/* La feuille d'un joueur : le voile sombre des autres fenêtres (celui du socle laisse passer la page entre ses rayures). */
+:root .dj-feuille-voile {
+  background: var(--dj-voile);
+}
+
+/* Le bandeau « Important » est moutarde dans les deux ambiances : son texte reste foncé. */
+:root .salle .dj-bandeau--important {
+  --bandeau-texte: var(--dj-pastille-texte);
+  --bandeau-bord: var(--dj-pastille-texte);
+  --bandeau-fond: var(--dj-moutarde);
+}
+
 /* --- Notifications, tuiles, avatars, états vides ------------------------------------------------------------------------------------ */
 :root .salle .dj-bandeau {
   border: 0;
@@ -118,7 +131,7 @@
   border-radius: var(--dj-rayon-doux);
   background: var(--dj-creux);
 }
-:root .salle .dj-avatar {
+:root :is(.salle, .dj-feuille) .dj-avatar {
   border: 0;
   box-shadow: none;
 }
