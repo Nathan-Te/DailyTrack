@@ -2,7 +2,7 @@
 
 Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts/traductions.ts`) : ne pas le modifier à la main, modifier les catalogues puis relancer la commande (le test `packages/ui/test/traductions.test.ts` échoue si ce fichier n'est pas à jour). Pour Nathan : toutes les chaînes anglaises, la clé et le français en face, rangées par application puis par écran (le premier mot de la clé). Commencer par les **choix discutables** listés dans `docs/plateforme/lots/lot-I6-finitions.md`.
 
-3826 clés. Les paramètres (`{n}`, `{temps}`…) sont remplacés à l'affichage ; un pluriel s'écrit `one : …` · `other : …`. Les outils internes (`?debug&tune`, administration, galerie des morceaux) restent en français et ne sont pas ici ; les mentions légales anglaises sont une page statique (`apps/portail/legal/`), la page 404 porte les deux langues (`apps/portail/404.html`).
+3829 clés. Les paramètres (`{n}`, `{temps}`…) sont remplacés à l'affichage ; un pluriel s'écrit `one : …` · `other : …`. Les outils internes (`?debug&tune`, administration, galerie des morceaux) restent en français et ne sont pas ici ; les mentions légales anglaises sont une page statique (`apps/portail/legal/`), la page 404 porte les deux langues (`apps/portail/404.html`).
 
 ## Catalogue commun (`@cdj/ui` : composants, noms des jeux, médailles, erreurs du serveur, répliques de Jump)
 
@@ -705,6 +705,8 @@ Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts
 | `portail.kofi` | Me soutenir sur Ko-fi | Support me on Ko-fi |
 | `portail.compte.legende` | Prochains niveaux dans | Next levels in |
 | `portail.avancement` | one : {n} fini sur {total} · other : {n} finis sur {total} | one : {n} of {total} done · other : {n} of {total} done |
+| `portail.avancement.epingle` | {n} fini sur {total} épinglé | {n} of {total} pinned done |
+| `portail.avancement.epingles` | one : {n} fini sur {total} épinglés · other : {n} finis sur {total} épinglés | one : {n} of {total} pinned done · other : {n} of {total} pinned done |
 | `portail.numeroTheme` | {numero} · {theme} | {numero} · {theme} |
 | `portail.statut.pasJoue` | Pas encore joué | Not played yet |
 | `portail.statut.enCours` | En cours | In progress |
@@ -721,6 +723,7 @@ Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts
 | `portail.serie.parfaites` | one : {n} journée parfaite · other : {n} journées parfaites | one : {n} perfect day · other : {n} perfect days |
 | `portail.serie.aProlonger` | Joue aujourd'hui pour la garder | Play today to keep it |
 | `portail.serie.parfaiteAujourdhui` | Journée parfaite aujourd'hui | Perfect day today |
+| `portail.serie.epinglesFinis` | Tes jeux épinglés sont finis | Your pinned games are done |
 | `portail.accueil` | Bienvenue ! Un jeu par jour, le même pour tous : choisis ta première cartouche. | Welcome! One game a day, the same for everyone: pick your first cartridge. |
 | `portail.horsLigne` | Serveur injoignable : tes statuts reviendront dès qu'il répondra. | Can't reach the server: your progress will show up once it's back. |
 | `portail.delai` | Le serveur ne répond pas : tes statuts reviendront plus tard. | The server isn't answering: your progress will show up later. |

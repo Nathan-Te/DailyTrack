@@ -5,6 +5,7 @@ Chargé quand on lit un fichier de `apps/portail`. **Zone partagée** (lot R4). 
 ## Deux ambiances (lot U7, charte rév. 21 § 13)
 Claire et nuit : **toute page nouvelle ou modifiée se vérifie dans les deux** (`npm run relecture -- --seulement portail --ambiance nuit --sortie relecture-nuit`, axe compris), porte `<meta name="theme-color" data-ambiance-content />` (le plugin de `vite.config.ts` y pose la couleur et `src/ambiance.js`, seul autre accès à `localStorage` que `stockage.ts`, et seul script des mentions) et aucune couleur en dur. `/admin/` reste claire. Cartes de l'accueil : `src/accueil.css` ; illustrations : `illustrations/`, `src/illustrations.ts`.
 **Lot U8 (rév. 22)** : peu de contours ; les composants communs prennent leur variante du portail dans `src/composantsDoux.css` (jamais dans `@cdj/ui`, que les jeux lisent). « Journée terminée » attend tous les jeux du jour, épinglés ou non.
+**U8b** : boutons de carte sans variante (`:not(.carte *)`) ; fenêtres hors `.salle` : la citer.
 
 ## Rôle et contenu (lot I1)
 - La porte d'entrée du jour : barre (logo, choix de langue FR / EN, avatar : initiales du pseudo du profil commun, sinon l'icône profil), date du jour (Paris), **une cartouche par jeu** (étiquette Track ou Jump, numéro du jour, accroche, bouton « Jouer » vers `track/` ou `jump/`), pied et lien vers les mentions légales. **Rien n'est affiché que le portail ne sait pas** (pas de valeur inventée).

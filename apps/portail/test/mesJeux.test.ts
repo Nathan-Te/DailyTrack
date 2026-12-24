@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { avancement, type JeuDuJour } from "../src/jour";
+import { avancement, journeeEpinglee, type JeuDuJour } from "../src/jour";
 import { choixPourDemain, epinglesEnTete } from "../src/mesJeux";
 
 // Lot F1 (lot U1 : les épinglés en tête de leur zone, plus de section « Mes jeux ») : l'ordre des cartouches de l'accueil et le compte « n fini sur m » sur mes jeux. Pur.
@@ -89,5 +89,16 @@ describe("la section Arcade (lot A3)", () => {
     ] as unknown as JeuDuJour[];
     expect(avancement(jeux)).toEqual({ finis: 1, total: 2 });
     expect(avancement(jeux, ["tower"])).toEqual({ finis: 1, total: 2 }); // épinglé : il ne compte toujours pas
+  });
+});
+
+describe("ma journée est-elle une partie des jeux du jour ? (lot U8b : « … épinglé »)", () => {
+  const j = (site: string, compte = true) => ({ site, compte }) as unknown as JeuDuJour;
+  it("oui quand je n'ai pas tout épinglé, non sans favori, avec tout épinglé ou un seul jeu d'arcade épinglé", () => {
+    const jeux = [j("track"), j("jump"), j("tower", false)];
+    expect(journeeEpinglee(jeux, ["track"])).toBe(true);
+    expect(journeeEpinglee(jeux)).toBe(false);
+    expect(journeeEpinglee(jeux, ["track", "jump"])).toBe(false);
+    expect(journeeEpinglee(jeux, ["tower"])).toBe(false);
   });
 });

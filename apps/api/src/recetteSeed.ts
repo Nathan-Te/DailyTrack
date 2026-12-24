@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { CIRCUITS_PAR_COUPE, COUPES, GENERATOR_VERSION, SIM_VERSION, circuitCampagne, nomCircuitCampagne } from "@cdj/sim";
 import { JUMP_GENERATOR_VERSION, JUMP_SIM_VERSION } from "@cdj/jump-sim";
+import { chargerRegistre, placeId } from "@cdj/jump-sim/src/campagne";
 import type { SqlDb } from "./db";
 import { lireGeneration } from "./remiseAZero";
 
@@ -75,6 +76,28 @@ export async function purgerTempsDeCampagneChanges(db: SqlDb, marqueurs: Marqueu
       const empreinte = createHash("sha1").update(JSON.stringify([e.g, e.graine, e.echelle, e.piloteMin, e.piloteMax, e.mecanique ?? null, e.spec ?? null, e.empreinte])).digest("hex").slice(0, 16);
       if (marqueurs.etat(segment, empreinte) === "fait") continue;
       await db.run("DELETE FROM campaign_runs WHERE circuit = ?", [nom]);
+      await marqueurs.poser(segment, empreinte);
+      purges++;
+    }
+  }
+  return purges;
+}
+
+/**
+ * Lot U8b — la même règle pour la campagne de Jump : **un niveau qui change efface ses temps et ses étoiles de la recette** (`jump_campaign_runs`). Appelé par `recette:seed` seulement
+ * (garde « recette » : jamais la production). Un marqueur par niveau (empreinte de son entrée au registre, sans les mesures) ; au premier passage, aucun marqueur : les 48 niveaux sont
+ * effacés. Rend le nombre de niveaux dont les temps ont été effacés.
+ */
+export async function purgerTempsDeCampagneJumpChanges(db: SqlDb, marqueurs: Marqueurs): Promise<number> {
+  let purges = 0;
+  const { mondes } = await chargerRegistre();
+  for (const [monde, m] of mondes.entries()) {
+    for (const [niveau, e] of m.niveaux.entries()) {
+      const nom = placeId({ monde, niveau });
+      const segment = `campagne-jump:${nom}`;
+      const empreinte = createHash("sha1").update(JSON.stringify([e.simVersion, e.generatorVersion, e.recette, e.hash, e.medailles])).digest("hex").slice(0, 16);
+      if (marqueurs.etat(segment, empreinte) === "fait") continue;
+      await db.run("DELETE FROM jump_campaign_runs WHERE niveau = ?", [nom]);
       await marqueurs.poser(segment, empreinte);
       purges++;
     }

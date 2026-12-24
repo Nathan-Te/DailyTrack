@@ -143,7 +143,7 @@ test("portail plein (joueur de démonstration) : compte à rebours, Track fini (
   expect(tailleJump).toEqual(tailleTrack);
   await expect(track.getByRole("button", { name: "Retirer Track de mes jeux" })).toHaveAttribute("aria-pressed", "true");
   await expect(jump.getByRole("button", { name: "Ajouter Jump à mes jeux" })).toHaveAttribute("aria-pressed", "false");
-  await expect(page.locator("#avancement")).toHaveText("1 fini sur 1");
+  await expect(page.locator("#avancement")).toHaveText("1 fini sur 1 épinglé");
   await expect(track.locator(".track-etiquette__numero")).toHaveText(/^n°\s8 · \S/);
   await expect(track.locator(".portail-pastille-fini")).toHaveText("Fini");
   await expect(track.locator(".portail-statut__temps")).toHaveText(/^\d+,\d{3}\u00a0s$/);
@@ -159,6 +159,8 @@ test("portail plein (joueur de démonstration) : compte à rebours, Track fini (
   await expect(jump.locator(".jump-etiquette__numero")).toHaveText(/^n°\s5 · \S/);
   await expect(page.locator("#serie .dj-tuile__valeur")).toHaveText("5 jours");
   await expect(page.locator("#serie .dj-tuile__sous-texte")).toHaveText("3 journées parfaites"); // lot F1 : aujourd'hui, Track (mon seul jeu) est fini : journée parfaite
+  await expect(page.locator(".portail-serie__parfaite")).toHaveText("Tes jeux épinglés sont finis"); // lot U8b : Jump n'est pas épinglé, on ne dit pas « journée parfaite »
+  await expect(page.locator(".portail-partage")).toHaveClass(/suite--seule/); // lot U8b : sans la phrase, une ligne sans cadre
   await expect(page.locator("#serie")).not.toContainText("Joue aujourd'hui");
   await expect(page.locator(".salle-barre .dj-avatar")).toHaveText("DÉ");
   await expect(page.locator("#message")).toHaveCount(0);
@@ -167,7 +169,7 @@ test("portail plein (joueur de démonstration) : compte à rebours, Track fini (
   expect(vues).toEqual([{ url: "/api/portail/jour", joueur: DEMO_ID }]);
   await capture(page, "portail-plein-portrait-fr");
   await choisirLangue(page, "en");
-  await expect(page.locator("#avancement")).toHaveText("1 of 1 done");
+  await expect(page.locator("#avancement")).toHaveText("1 of 1 pinned done");
   await expect(page.locator("#portail-jeux-titre")).toHaveText("Today's games");
   await expect(jump.getByRole("button", { name: "Add Jump to my games" })).toBeVisible();
   await expect(track.locator(".dj-medaille")).toHaveAccessibleName("Gold: earned");
@@ -183,7 +185,7 @@ test("portail plein (joueur de démonstration) : compte à rebours, Track fini (
   expect(await paysage.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   await capture(paysage, "portail-plein-paysage-fr");
   await choisirLangue(paysage, "en");
-  await expect(paysage.locator("#avancement")).toHaveText("1 of 1 done");
+  await expect(paysage.locator("#avancement")).toHaveText("1 of 1 pinned done");
   await capture(paysage, "portail-plein-paysage-en");
 });
 
@@ -238,7 +240,7 @@ test("Mes jeux : épingler Jump l'épingle (étoile pleine), l'ordre est gardé 
   await expect(page.locator('[data-cle="favori-jump"]')).toBeFocused();
   // Le choix compte à partir de demain : « 1 fini sur 1 » aujourd'hui, et la ligne le dit.
   await expect(page.locator("#favoris-demain")).toContainText("à partir de demain");
-  await expect(page.locator("#avancement")).toHaveText("1 fini sur 1");
+  await expect(page.locator("#avancement")).toHaveText("1 fini sur 1 épinglé");
   expect((await ecrit).status()).toBe(200); // le choix est enregistré avant de recharger
   // Recharger : la liste vient du serveur (le profil), l'ordre est gardé.
   await page.reload();
@@ -293,6 +295,33 @@ test("joueur neuf : « Pas encore joué », une phrase d'accueil, pas de tuile S
     }
   }
 });
+
+// Lot U8b (charte rév. 21 § 13) : le rouge aux seuls jeux du jour. L'arcade est `off` sur ce serveur : la réponse de l'accueil est complétée d'un jeu d'arcade.
+for (const colorScheme of ["light", "dark"] as const) {
+  test(`boutons « Jouer » : rouges sur les jeux du jour, neutres dans l'arcade (${colorScheme === "dark" ? "nuit" : "claire"})`, async ({ browser }) => {
+    const page = await (await newClockedContext(browser, { ...PORTRAIT, locale: "fr-FR", colorScheme })).newPage();
+    await page.route("**/api/portail/jour", async (route) => {
+      const vrai = (await (await route.fetch()).json()) as { jeux: Record<string, unknown>[] };
+      const tower = { jeu: "tower", site: "tower", numero: 1, categorie: "arcade", compte: false, etat: { statut: "pas_joue" } };
+      await route.fulfill({ json: { ...vrai, jeux: [...vrai.jeux, tower] } });
+    });
+    await page.goto(`http://localhost:${SITES.midi}/`);
+    await expect(page.locator(".carte--petite .dj-bouton").first()).toBeVisible();
+    const rouge = await page.evaluate(() => {
+      const temoin = document.body.appendChild(document.createElement("i"));
+      temoin.style.backgroundColor = "var(--dj-action)";
+      const couleur = getComputedStyle(temoin).backgroundColor;
+      temoin.remove();
+      return couleur;
+    });
+    const fonds = (selecteur: string) => page.locator(selecteur).evaluateAll((l) => l.map((b) => getComputedStyle(b).backgroundColor));
+    expect((await fonds(".carte--jour .dj-bouton")).every((c) => c === rouge)).toBe(true);
+    for (const c of await fonds(".carte--petite .dj-bouton")) expect(c).not.toBe(rouge);
+    await page.locator(".carte--petite .dj-bouton").first().hover();
+    expect((await fonds(".carte--petite .dj-bouton"))[0]).not.toBe(rouge);
+    await page.context().close();
+  });
+}
 
 test("serveur injoignable : cartouches sans statut, compte à rebours sur l'heure locale, un message discret, rien de bloquant", async ({ browser }) => {
   for (const [nom, options] of [["portrait", PORTRAIT], ["paysage", PAYSAGE]] as const) {
@@ -400,7 +429,7 @@ test("minuit : le compte à rebours passe zéro, le nouveau jour se charge sans 
   await expect(page.locator('[data-jeu="track"] .track-etiquette__numero')).toHaveText(/^n°\s9 · \S/);
   await expect(page.locator('[data-jeu="jump"] .jump-etiquette__numero')).toHaveText(/^n°\s6 · \S/);
   await expect(page.locator('[data-jeu="track"] .portail-statut')).toHaveText("Pas encore joué");
-  await expect(page.locator("#avancement")).toHaveText("0 fini sur 1"); // lot F1 : Track est le seul jeu de ma journée (Jump n'est pas épinglé)
+  await expect(page.locator("#avancement")).toHaveText("0 fini sur 1 épinglé"); // lot F1 : Track est le seul jeu de ma journée (Jump n'est pas épinglé)
   await expect(page.locator("#serie .dj-tuile__valeur")).toHaveText("5 jours");
   await expect(page.locator("#serie")).toContainText("Joue aujourd'hui pour la garder");
   await expect(page.locator("#compte .salle-compte__valeur")).toHaveText(/^23:59:\d\d$/);

@@ -182,6 +182,7 @@ async function photographier(navigateur, sujet, langue, o, donnees) {
       await poserMarges(page, genre[0]);
       if (sujet.ouvrir) await sujet.ouvrir(page, { origine: donnees.origine, taille: genre[0], langue });
       else {
+        if (sujet.avant) await sujet.avant(page);
         await page.goto(`${donnees.origine}${chemin}`, { waitUntil: "networkidle", timeout: 30_000 });
         await repos(page);
         if (sujet.apres) await sujet.apres(page), await repos(page);
