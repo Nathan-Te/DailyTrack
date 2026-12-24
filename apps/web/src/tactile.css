@@ -1,6 +1,5 @@
 /* DailyTrack (lot I4, retouche 2 — charte rév. 7, maquette track-hud-paysage.html) — les commandes tactiles de la course : ← et → en bas à gauche, FREIN et GAZ en bas à
-   droite, **aux bords** de l'écran et jamais devant la voiture ; plaques asphalte (bordure encre de 2 px, ombre nette de 2 px), « FREIN » en Barlow Condensed italique,
-   « GAZ » en livrée, état actif en livrée. Plus de barre du bas ni d'aide sur la scène (le centre reste libre) : point de contrôle et recommencer sont des plaques du HUD,
+   droite, **aux bords** de l'écran et jamais devant la voiture ; boutons translucides à liseré (lot UI2-T, `--doux-doigt`), « GAZ » à la couleur d'action, état actif de même. Plus de barre du bas ni d'aide sur la scène (le centre reste libre) : point de contrôle et recommencer sont des plaques du HUD,
    caméra, graphismes et plein écran sont dans la pause. La place et la taille de chaque bouton viennent de `buttonRects` (touch.ts, une seule définition avec les zones de
    toucher). Tout est caché hors `body.touch` (appareil tactile, ou `?touch=1`). Valeurs : jetons de @cdj/ui seulement. */
 
@@ -39,11 +38,10 @@ body.touch #info {
   align-items: center;
   justify-content: center;
   box-sizing: border-box;
-  background: var(--track-asphalte);
-  color: var(--track-texte);
-  border: var(--dj-trait) solid var(--dj-encre);
-  border-radius: var(--dj-rayon-bouton);
-  box-shadow: 2px 2px 0 var(--dj-encre);
+  background: var(--doux-doigt);
+  color: var(--doux-doigt-texte);
+  border: 1.5px solid var(--doux-doigt-bord);
+  border-radius: var(--dj-rayon-carte);
   font-family: var(--track-police);
   font-style: italic;
   font-weight: 800;
@@ -54,22 +52,23 @@ body.touch #info {
 #touch .tbtn[hidden] {
   display: none;
 }
+#touch .pedal-gas,
+#touch .tbtn.on {
+  border: 0;
+  background: var(--dj-action);
+  color: var(--dj-action-texte);
+}
 #touch .pedal-gas {
-  background: var(--track-livree);
-  color: var(--track-asphalte);
-  box-shadow: 2px 2px 0 var(--track-livree-ombre);
+  box-shadow: 0 4px 0 var(--dj-action-bas);
   font-size: var(--dj-taille-22);
 }
-/* Appuyé : fond de livrée (le gaz, déjà de livrée, s'éclaircit). */
+/* Appuyé : à la couleur d'action, enfoncé (le gaz, déjà de cette couleur, s'éclaircit). */
 #touch .tbtn.on {
-  background: var(--track-livree);
-  color: var(--track-asphalte);
-  transform: translate(var(--dj-enfonce), var(--dj-enfonce));
-  box-shadow: 1px 1px 0 var(--dj-encre);
+  transform: translateY(var(--dj-enfonce));
+  box-shadow: none;
 }
 #touch .pedal-gas.on {
   background: var(--track-livree-texte);
-  box-shadow: 1px 1px 0 var(--track-livree-ombre);
 }
 /* Diagnostic `?zones=1` : zones actives et un point par doigt (outil de test). */
 #touch .zones {
@@ -122,11 +121,10 @@ body.touch #info {
   align-items: center;
   gap: 8px;
   padding: 12px 16px 14px;
-  background: var(--track-asphalte);
-  color: var(--track-texte);
-  border: var(--dj-trait-fort) solid var(--dj-encre);
-  border-radius: var(--dj-rayon-coque);
-  box-shadow: 4px 4px 0 var(--dj-encre);
+  background: var(--doux-plaque);
+  color: var(--doux-plaque-texte);
+  border-radius: var(--dj-rayon-carte);
+  box-shadow: var(--doux-plaque-ombre);
   text-align: center;
   font-size: var(--dj-taille-15);
   font-weight: 600;

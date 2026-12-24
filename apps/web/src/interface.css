@@ -1,5 +1,5 @@
 /* Interface de DailyTrack (lot I4, charte « Cartouches » : docs/plateforme/identite.md, maquettes docs/plateforme/maquettes/cartouches/track-*.html).
-   Les primitives communes à tous les écrans hors partie : le cadre posé sur la scène (lot I4b, cadre.css de @cdj/ui), l'étiquette Track (asphalte, livrée à 115°, coque),
+   Les primitives communes à tous les écrans hors partie : le cadre posé sur la scène (lot I4b, cadre.css de @cdj/ui), l'étiquette Track (asphalte, sans rayures ni cadre depuis le lot UI2-T),
    les boutons et choix sur asphalte, les lignes de classement, le dialogue de pause. Chaque zone a sa feuille (accueil.css, arrivee.css, reglages.css,
    salon.css, hud.css) ; elles n'écrivent ni couleur, ni police, ni ombre floue, ni transparence : tout vient des jetons de @cdj/ui (test
    apps/web/test/interface.test.ts). Seule exception, assumée : effets.css (les effets de rendu de la course). */
@@ -62,22 +62,8 @@ body:has(#howto:not([hidden])) :is(.cadre, #pause) {
   flex-direction: column;
   background: var(--track-asphalte);
   color: var(--track-texte);
-  border: var(--dj-trait-fort) solid var(--dj-encre);
   border-radius: var(--dj-rayon-coque);
-  box-shadow: var(--dj-ombre-cartouche);
   overflow: hidden;
-}
-/* Bandes de livrée : rayures obliques à 115° sur le bord droit, 10 px d'orange pour 8 px de vide (charte § 5) ; les mêmes sur les dialogues (pause, aide). */
-.etiquette::before,
-.dialogue::before {
-  content: "";
-  position: absolute;
-  right: -30px;
-  top: 0;
-  width: 120px;
-  height: 70px;
-  background: repeating-linear-gradient(115deg, var(--track-livree) 0 10px, transparent 10px 18px);
-  pointer-events: none;
 }
 /* Track : l'étiquette se resserre à la hauteur de l'écran et c'est son corps qui défile (« Courir » reste collé en bas de l'accueil ; le pied du cadre, « Jeu
    suivant du jour », reste visible sous l'étiquette). */
@@ -131,7 +117,6 @@ body:has(#howto:not([hidden])) :is(.cadre, #pause) {
   display: flex;
   flex-direction: column;
   gap: 2px;
-  padding-right: 90px; /* la livrée */
 }
 .legende {
   font-size: var(--dj-taille-legende);
@@ -383,9 +368,7 @@ textarea.champ {
   flex-direction: column;
   background: var(--track-asphalte);
   color: var(--track-texte);
-  border: var(--dj-trait-fort) solid var(--dj-encre);
   border-radius: var(--dj-rayon-coque);
-  box-shadow: 5px 5px 0 var(--dj-encre);
   overflow: hidden;
 }
 .dialogue__corps {

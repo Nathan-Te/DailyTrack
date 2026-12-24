@@ -2,7 +2,7 @@ import { expect, test, newClockedContext, type Page } from "./fixtures";
 import { boxes, expectNoOverlap } from "./layout";
 
 // Lot I4b (charte rév. 8 § 9, règle de Nathan : « quand on entre dans un jeu, on y reste tant qu'on ne choisit pas de le quitter ») : tous les écrans de Track
-// sont posés sur la scène sous le voile à rayures (cadre commun de @cdj/ui), la barre des jeux en plaque crème ; un seul voile (l'écran du dessous s'efface) ;
+// sont posés sur la scène sous l'aplat uni de la variante douce (lot UI2-T ; cadre commun de @cdj/ui), la barre des jeux en panneau clair ; un seul voile (l'écran du dessous s'efface) ;
 // Échap ou « ‹ TRACK » ferment l'écran du dessus. Formats : paysage 844 × 390 (le jeu), portrait 390 × 844, ordinateur 1280 × 720 (lot R13 : 740 × 360 retiré) ; police large
 // de la CI imposée. Le jeu en démonstration (`?api=demo`). Le rendu 3D demande WebGL : Chromium seulement.
 test.skip(({ browserName }) => browserName !== "chromium", "WebGL : Chromium seulement");
@@ -10,16 +10,16 @@ test.setTimeout(150_000);
 
 const WIDE_FONT = "* { font-family: 'DejaVu Sans', Verdana, sans-serif !important; }";
 
-/** L'écran est posé sur la scène : le voile à rayures (jamais l'aplat crème), la barre des jeux en plaque crème, la scène 3D dessous. */
+/** L'écran est posé sur la scène : l'aplat uni et translucide de la variante douce (jamais opaque), la barre des jeux en panneau clair, la scène 3D dessous. */
 async function surLaScene(page: Page, id: string) {
   const r = await page.locator(`#${id}`).evaluate((e) => {
     const s = getComputedStyle(e);
     const barre = e.querySelector(":scope > .dj-barre-jeu");
     return { fond: s.backgroundImage, aplat: s.backgroundColor, barre: barre ? getComputedStyle(barre).backgroundColor : null };
   });
-  expect(r.fond, `#${id} : le voile à rayures`).toContain("repeating-linear-gradient");
-  expect(r.aplat, `#${id} : pas d'aplat crème`).toBe("rgba(0, 0, 0, 0)");
-  expect(r.barre, `#${id} : la barre en plaque crème`).toBe("rgb(237, 227, 207)");
+  expect(r.fond, `#${id} : plus de voile à rayures`).toBe("none");
+  expect(r.aplat, `#${id} : l'aplat translucide, la scène se voit`).toBe("rgba(16, 20, 30, 0.34)");
+  expect(r.barre, `#${id} : la barre en panneau clair`).toBe("rgb(255, 250, 240)");
   await expect(page.locator("canvas").first()).toBeVisible();
 }
 

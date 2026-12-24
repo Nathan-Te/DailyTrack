@@ -68,7 +68,7 @@ for (const viewport of [
     expect(racingBoxes.map((b) => b.name)).toEqual(expect.arrayContaining(racing));
     expectNoOverlap(racingBoxes, viewport);
     if (paysage) expectCentreLibre(racingBoxes, viewport);
-    expect((await page.locator("#hud-centre").boundingBox())!.height, "la bande fait 30 px de haut").toBeLessThanOrEqual(31);
+    expect((await page.locator("#hud-centre").boundingBox())!.height, "la bande fait 34 px de haut").toBeLessThanOrEqual(35);
     for (const b of await page.locator("#menu button:visible, #btn-camera, #btn-ghost:visible").all()) expect((await b.boundingBox())!.height).toBeGreaterThanOrEqual(43.5); // pause, point de contrôle, recommencer, caméra, plein écran (caché en petit portrait : lot I7 ; le fantôme aussi : lot G1)
     await expect(page.locator("#meta")).toBeHidden(); // le titre du circuit ne s'affiche qu'au départ
     await expect(page.locator("#ghostinfo")).toBeHidden();
@@ -100,18 +100,19 @@ for (const viewport of [
     await expect(next).toHaveAttribute("href", "../jump/");
     await page.locator("#finish").evaluate((e) => e.scrollTo(0, 0));
     expect((await next.boundingBox())!.height).toBeGreaterThanOrEqual(43.5);
-    // Lot I4b (charte rév. 8 : on reste dans le jeu) : l'arrivée est posée sur la scène, sous le voile à rayures (plus de page crème) ; les plaques et les boutons
-    // de la course s'effacent dessous (un seul voile) ; barre des jeux, étiquette Track, puis « Jeu suivant du jour » sous l'étiquette, sur sa plaque crème : ses
-    // blocs ne se chevauchent pas et restent dans l'écran (le corps de l'étiquette défile si besoin).
-    expect(await page.locator("#finish").evaluate((e) => getComputedStyle(e).backgroundImage), "le voile à rayures sur la scène").toContain("repeating-linear-gradient");
+    // Lot I4b (charte rév. 8 : on reste dans le jeu) : l'arrivée est posée sur la scène, sous l'aplat de la variante douce (lot UI2-T ; plus de page crème) ; les plaques et les boutons
+    // de la course s'effacent dessous (un seul voile) ; barre des jeux et panneau d'arrivée : ses
+    // blocs ne se chevauchent pas et restent dans l'écran (le corps du panneau défile si besoin).
+    expect(await page.locator("#finish").evaluate((e) => getComputedStyle(e).backgroundImage), "plus de voile à rayures (lot UI2-T)").toBe("none");
     await expect(page.locator("canvas").first()).toBeVisible();
     for (const sel of ["#hud-centre", "#menu", "#hud-droite", "#speed", "#touch"]) await expect(page.locator(sel), `${sel} effacé sous l'arrivée`).toBeHidden();
-    const blocs = ["#finish .dj-barre-jeu", "#finish .etiquette", "#finish .cadre__pied"];
+    const blocs = ["#finish .dj-barre-jeu", "#finish .cadre__defile"];
     const blocBoxes = await boxes(page, blocs);
     expect(blocBoxes.map((b) => b.name)).toEqual(expect.arrayContaining(blocs));
     expectNoOverlap(blocBoxes, viewport);
-    const etiquette = (await page.locator("#finish .etiquette").boundingBox())!;
-    expect((await next.boundingBox())!.y, "« Jeu suivant du jour » sous l'étiquette").toBeGreaterThanOrEqual(etiquette.y + etiquette.height);
+    await next.scrollIntoViewIfNeeded(); // lot UI2-T : « Jeu suivant du jour » est dans le panneau, sous les actions (qui restent collées en bas tant qu'on n'est pas au bout)
+    const actions = (await page.locator("#finish .arrivee__actions").boundingBox())!;
+    expect((await next.boundingBox())!.y, "« Jeu suivant du jour » sous les actions").toBeGreaterThanOrEqual(actions.y + actions.height - 0.5);
     // Tout ce que l'arrivée montrait déjà reste visible et touchable (le panneau défile, rien n'est masqué par le nouveau bouton).
     for (const sel of ["#finish .big", "#finish .online .rank", "#finish .actions button:first-child"]) await expect(page.locator(sel).first()).toBeVisible();
     for (const b of await page.locator("#finish .actions button").all()) {

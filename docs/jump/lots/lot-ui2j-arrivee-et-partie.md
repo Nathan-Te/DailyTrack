@@ -45,7 +45,7 @@ Outil : `CAPTURES=1 npx playwright test captures-lot-ui2j --project=chromium` (d
 Accueil, carte de la campagne, pause, réglages, classement, « Comment jouer », archives et Look gardent leur ancien style (étiquette jaune, plaques crème ou panneaux violets). Sur les réglages et les archives, la barre « ‹ JUMP » a déjà le nouveau style (foncée la nuit) au-dessus de l'étiquette jaune : c'est ce qui jure le plus. Aussi : l'autocollant de résultat et le titre du carnage, restés jaunes.
 
 ## Décisions à Nathan
-- **Mentions légales** : Jump lit maintenant `cdj:ambiance` ; les pages disent « l'ambiance du portail ». C'est le lot UI2-T qui les tient : à faire dire aussi « des jeux ».
+- **Mentions légales** : Jump lit maintenant `cdj:ambiance` ; le lot UI2-T, fusionné, le dit déjà (« les jeux lisent aussi ce choix »).
 
 ## Scénario (2 clics)
 Sur l'aperçu de la PR : **Campagne › Jouer 1-1**, finir, regarder l'arrivée, **Suivant 1-2**. Puis sur téléphone, régler l'appareil en mode sombre et finir le **défi du jour**.

@@ -70,7 +70,7 @@ export const en: Catalogues<typeof fr>["en"] = {
   "campagne.circuit.nom.10_4": "Open Sky",
   "campagne.circuit.nom.10_5": "The Summit",
   "campagne.circuit.sansMedaille": "done, no medal",
-  "campagne.cibles.aria": "Medals to beat",
+  "campagne.cibles.aria": "Next medal: {medaille}, {temps}",
   "campagne.fantome": "{medaille} ghost",
   "campagne.depasse": "Overtake!",
   "campagne.depasse.detail": "{medaille} ghost passed",

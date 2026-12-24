@@ -23,6 +23,7 @@ export function arrivalFrame(racine: HTMLElement): Cadre {
     c = creerCadre({ racine, titreAria: "salon.arrivee.titre", retour: "portail" });
     cadres.set(racine, c);
   }
+  c.etiquette.className = "etiquette dj-sombre"; // l'arrivée du circuit du jour le pose en panneau doux (arriveeUi.ts)
   c.corps.className = "etiquette__corps";
   c.corps.replaceChildren();
   c.pied.replaceChildren();

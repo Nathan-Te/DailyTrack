@@ -133,8 +133,6 @@ export const fr = {
   "arrivee.recordActuel": "Record {temps}",
   "arrivee.medaille": "Médaille {medaille}",
   "arrivee.medaille.auteur": "Meilleur que l'auteur !",
-  "arrivee.auteur": "Auteur",
-  "arrivee.auteurA": "à {temps}",
   "arrivee.sansMedaille": "Pas de médaille · bronze à {temps}",
   "arrivee.classement": "Classement du jour",
   "arrivee.sur": "sur {total}",

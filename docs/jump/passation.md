@@ -13,7 +13,7 @@
 **Jouer la campagne JCG12 sur téléphone, puis la publier** (elle se fige alors pour de bon) ; le reste de l'interface douce (accueil, campagne, pause, réglages, classement, archives, Look) ; PE1 (le look chez les autres)
 
 ## Décisions en attente
-- Lot UI2-J : les mentions légales doivent dire que l'ambiance (`cdj:ambiance`) sert aussi à Jump (lot UI2-T) ; il reste 5 861 o sous `jump.jsCss` avant de refaire les autres écrans.
+- Lot UI2-J : il reste 5 861 o sous `jump.jsCss` avant de refaire les autres écrans.
 - Lot JCG5 : sur Du Jour hors production, le menu n'ouvre que la page nue (et `?menu`) au lieu d'être le défaut avec `?menu=0` comme Track (pour ne pas réécrire les specs qui ouvrent l'accueil) ; à confirmer. Mesure du premier chargement `jump.jsCss` en production : 390 239 o sur `main`, 390 340 o avec le lot (la colonne « mesuré » de `budgets.md` date d'avant JCG3 : 382 856). Menu à la demande ≈ 7,7 Ko gzip.
 - Lot JCG3 : exclure les morceaux `sensations-*` de la mesure du premier chargement (ligne `jump.sensations` ≈ 8 Ko) ou relever `jump.jsCss` de 402 à 416 Ko (mesuré : 396 151 o, marge 5 849 o) ; valeurs par défaut des effets à confirmer.
 - Lot JCG4 : premier chargement `jump.jsCss` mesuré 398 520 o (marge 3 480 o sur 402 000) ; le morceau du tutoriel est nommé `course-tutoriel` pour sortir de la mesure (préfixe `course-` déjà « à la demande ») — un préfixe `tutoriel-` (et `sensations-`) dans `scripts/budgets.mjs` est à faire par un lot de la plateforme ; le tutoriel au premier passage sur Du Jour remplace l'ouverture automatique de « Comment jouer » pour un joueur neuf.

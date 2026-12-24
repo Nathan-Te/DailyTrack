@@ -2,7 +2,7 @@
 
 Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts/traductions.ts`) : ne pas le modifier à la main, modifier les catalogues puis relancer la commande (le test `packages/ui/test/traductions.test.ts` échoue si ce fichier n'est pas à jour). Pour Nathan : toutes les chaînes anglaises, la clé et le français en face, rangées par application puis par écran (le premier mot de la clé). Commencer par les **choix discutables** listés dans `docs/plateforme/lots/lot-I6-finitions.md`.
 
-3888 clés. Les paramètres (`{n}`, `{temps}`…) sont remplacés à l'affichage ; un pluriel s'écrit `one : …` · `other : …`. Les outils internes (`?debug&tune`, administration, galerie des morceaux) restent en français et ne sont pas ici ; les mentions légales anglaises sont une page statique (`apps/portail/legal/`), la page 404 porte les deux langues (`apps/portail/404.html`).
+3893 clés. Les paramètres (`{n}`, `{temps}`…) sont remplacés à l'affichage ; un pluriel s'écrit `one : …` · `other : …`. Les outils internes (`?debug&tune`, administration, galerie des morceaux) restent en français et ne sont pas ici ; les mentions légales anglaises sont une page statique (`apps/portail/legal/`), la page 404 porte les deux langues (`apps/portail/404.html`).
 
 ## Catalogue commun (`@cdj/ui` : composants, noms des jeux, médailles, erreurs du serveur, répliques de Jump)
 
@@ -1139,8 +1139,6 @@ Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts
 | `arrivee.recordActuel` | Record {temps} | Record {temps} |
 | `arrivee.medaille` | Médaille {medaille} | {medaille} medal |
 | `arrivee.medaille.auteur` | Meilleur que l'auteur ! | Faster than the author! |
-| `arrivee.auteur` | Auteur | Author |
-| `arrivee.auteurA` | à {temps} | {temps} behind |
 | `arrivee.sansMedaille` | Pas de médaille · bronze à {temps} | No medal · bronze at {temps} |
 | `arrivee.classement` | Classement du jour | Today's leaderboard |
 | `arrivee.sur` | sur {total} | of {total} |
@@ -1172,6 +1170,13 @@ Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts
 | `arrivee.pseudo.ok` | OK | OK |
 | `arrivee.pseudo.enregistre` | Pseudo : {nom} | Name: {nom} |
 | `arrivee.monProfil` | Mon profil Du Jour › | My Du Jour profile › |
+| `arrivee.echelle` | Les quatre médailles | The four medals |
+| `arrivee.obtenue` | ✓ obtenue | ✓ got it |
+| `arrivee.aViser` | à viser | next |
+| `arrivee.encore.bronze` | Encore {ecart} pour le Bronze | {ecart} to go for Bronze |
+| `arrivee.encore.argent` | Encore {ecart} pour l'Argent | {ecart} to go for Silver |
+| `arrivee.encore.or` | Encore {ecart} pour l'Or | {ecart} to go for Gold |
+| `arrivee.encore.diamant` | Encore {ecart} pour le Diamant | {ecart} to go for Diamond |
 
 ### blocs (`blocs.*`, `apps/web/src/catalogue.course.*.ts`)
 
@@ -1262,7 +1267,7 @@ Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts
 | `campagne.circuit.nom.10_4` | Ciel Ouvert | Open Sky |
 | `campagne.circuit.nom.10_5` | Le Sommet | The Summit |
 | `campagne.circuit.sansMedaille` | fini, sans médaille | done, no medal |
-| `campagne.cibles.aria` | Les médailles à battre | Medals to beat |
+| `campagne.cibles.aria` | Médaille à viser : {medaille}, {temps} | Next medal: {medaille}, {temps} |
 | `campagne.fantome` | Fantôme {medaille} | {medaille} ghost |
 | `campagne.depasse` | Dépassé ! | Overtake! |
 | `campagne.depasse.detail` | Fantôme {medaille} dépassé | {medaille} ghost passed |

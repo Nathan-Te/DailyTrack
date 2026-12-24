@@ -430,10 +430,6 @@
   .garage-voiture__nom {
     font-size: var(--dj-taille-16);
   }
-  .garage .etiquette::before {
-    width: 90px;
-    height: 44px;
-  }
   .garage .etiquette__corps {
     --corps-y: 10px;
   }

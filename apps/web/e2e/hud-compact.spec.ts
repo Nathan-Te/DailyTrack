@@ -51,7 +51,7 @@ for (const viewport of [
     const racing = await boxes(page, ["#hud-centre", "#menu", "#btn-ghost", "#medals", "#rang", "#speed", "#fx", "#touch .steer-left", "#touch .steer-right", "#touch .pedal-brake", "#touch .pedal-gas"]);
     expectNoOverlap(racing, viewport);
     expectCentreLibre(racing, viewport);
-    expect((await page.locator("#hud-centre").boundingBox())!.height).toBeLessThanOrEqual(31);
+    expect((await page.locator("#hud-centre").boundingBox())!.height).toBeLessThanOrEqual(35);
     await expect(page.locator("#board")).toBeHidden();
     // Pause, dernier point de contrôle et recommencer : trois boutons de 44 px en haut à gauche, sur la même ligne (lot I7 : la caméra et le plein écran les suivent,
     // `plein-ecran.spec.ts`).
