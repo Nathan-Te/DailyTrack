@@ -111,6 +111,8 @@ for (const ambiance of ["claire", "nuit"] as const) {
       FIXED_NOW,
       async (page, context) => {
         await context.addInitScript((a) => localStorage.setItem("cdj:ambiance", a), ambiance);
+        // axe juge l'écran **posé** : la carte d'un objet débloqué arrive en fondu (chargée à la demande, donc à un instant variable) et serait mesurée à demi transparente.
+        await page.emulateMedia({ reducedMotion: "reduce" });
         const finir = () =>
           page.evaluate(() => {
             const j = (window as unknown as { __jump: J }).__jump;
