@@ -23,7 +23,7 @@ import { aCle, appliquerTextes, chargerLangue, demarrerLangue, fDateCourte, fEca
 import { boutonFantome, boutonPleinEcran, iconeFantome, el as elDuSocle, icone, majPleinEcran, modeApplication, nomMedaille, pleinEcranBoutonVisible, reglerAideIphone, suivreDialogue } from "@cdj/ui";
 import { iconeDeTraces, iconeTrack } from "./icones";
 import { creerCadre, definirJour } from "./cadre";
-import { actionArrivee, autocollantMedaille, chargerEcranArrivee, badgeEtEcart, creerArrivee, ligneNouvelleVoiture, ligneRang, tempsEnGrand, typeDeMedaille, type Arrivee } from "./arriveeUi";
+import { actionArrivee, chargerEcranArrivee, creerArrivee, ligneNouvelleVoiture, ligneRang, tempsEnGrand, typeDeMedaille, type Arrivee } from "./arriveeUi";
 import { buzzAllowed, buzzAmplitude, flatRatio, speedCamera, speedLevel, speedLinesOpacity } from "./speedFeel";
 import { SPEED_FEEL_FACTOR, formatSpeed, loadSettings, qualityPlan, saveSettings, type GameSettings } from "./settings";
 import { campagneHref, dailyTitle, homeHref, jourHref, lookupSalon, medalWord, tutorielHref, wantsHome, wantsTutoriel, withoutHome } from "./homeLogic";
@@ -2080,23 +2080,17 @@ function finishRun() {
   document.body.classList.add("finished");
   // Le résultat : le temps en grand, puis le badge de record et l'écart (réglages modifiés : rien n'est enregistré).
   zones.temps.append(tempsEnGrand(ms));
-  if (!counted) zones.puces.append(badgeEtEcart({ texte: t(voitureEssai && !tunedRun ? "arrivee.voitureEssai" : "arrivee.reglagesModifies") }));
+  if (!counted) {
+    const texte = t(voitureEssai && !tunedRun ? "arrivee.voitureEssai" : "arrivee.reglagesModifies");
+    void chargerEcranArrivee().then((m) => zones.puces.prepend(m.badgeEtEcart({ texte })));
+  }
   // Lot TCG4 : l'arrivée de la campagne (la médaille qui tombe, « Nouveau record ! », Suivant / Rejouer / Menu), sans partage. Lot PCG2 : la course part au classement du circuit quand le joueur a un compte.
   if (campagneCtl) {
     campagneCtl.arrivee({ zones, ms, ancienMs: previousBest?.ms ?? null, compte: counted, rejouer: () => startAttempt(), replay: counted && best?.replay });
   } else {
-    if (isRecord) zones.puces.append(badgeEtEcart(previousBest ? { badge: t("arrivee.recordNouveau"), ton: "ok", ecartMs: ms - previousBest.ms } : { badge: t("arrivee.premierTemps"), ton: "ok" }));
-    else if (counted) zones.puces.append(badgeEtEcart({ texte: t("arrivee.recordActuel", { temps: fTemps(best!.ms) }), ecartMs: ms - best!.ms }));
-    zones.puces.append(makeEl("span", "doux-puce", race.respawns > 0 ? t("arrivee.reprises", { n: race.respawns }) : t("arrivee.sansReprise")));
-    if (daily) {
-      zones.medaille.append(autocollantMedaille({ medal: medalFor(ms, daily.medals), bronzeMs: daily.medals.bronze }));
-      const course = { seuils: daily.medals, meilleurMs: counted ? best!.ms : ms, ms };
-      void chargerEcranArrivee().then((m) => {
-        const { echelle, encore } = m.echelleEtEncore(course);
-        if (encore) zones.puces.append(encore);
-        zones.resultat.prepend(echelle);
-      });
-    } else zones.medaille.hidden = true;
+    if (!daily) zones.medaille.hidden = true;
+    const resultat = { ms, record: isRecord, previousMs: previousBest?.ms, bestMs: counted ? best!.ms : null, reprises: race.respawns, medals: daily?.medals };
+    void chargerEcranArrivee().then((m) => m.resultatDuJour(zones, resultat));
     const onlineBox = zones.classement;
     const showOnline = online.enabled && counted && scenario !== "murs"; // lot TM4 : le circuit d'essai des murs n'a pas de classement : le serveur le vérifie seulement (`verifierMurs`)
     // Sans classement, on le dit : la course n'est pas perdue, elle n'est simplement pas envoyée.

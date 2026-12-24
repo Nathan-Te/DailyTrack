@@ -1,7 +1,7 @@
 import type { Medal } from "@cdj/sim";
 import { bouton, el, nomMedaille, type TypeMedaille } from "@cdj/ui";
 import { creerCadre, type Cadre } from "./cadre";
-import { fEcart, fTemps, t, traducteurDuSocle } from "./i18n";
+import { fTemps, t, traducteurDuSocle } from "./i18n";
 import { iconeTrack } from "./icones";
 
 // L'écran d'arrivée (lot UI2-T, variante douce, maquette interface-moderne.html A) : un panneau de côté (en bas en portrait), la piste reste visible — la médaille et
@@ -52,30 +52,6 @@ export function tempsEnGrand(ms: number, classe = "big"): HTMLElement {
   return e;
 }
 
-/** Une puce « Nouveau record » et, à côté, un écart signé ou une note : posées dans `zones.puces`. `ton` : forte (record) ou neutre. */
-export function badgeEtEcart(o: { badge?: string; ton?: "ok" | "neutre" | "livree"; ecartMs?: number | null; texte?: string; classe?: string }): HTMLElement {
-  const ligne = el("div", { classe: ["record", "arrivee__badges"] });
-  if (o.badge) ligne.append(el("span", { classe: ["arrivee__badge", "doux-puce", o.ton === "ok" && "doux-puce--forte", o.classe], texte: o.badge }));
-  if (o.ecartMs !== undefined && o.ecartMs !== null) ligne.append(el("span", { classe: ["arrivee__ecart", "doux-puce", o.ecartMs <= 0 ? "arrivee__ecart--devant" : "arrivee__ecart--derriere"], texte: fEcart(o.ecartMs) }));
-  if (o.texte) ligne.append(el("span", { classe: "arrivee__note doux-puce", texte: o.texte }));
-  return ligne;
-}
-
-/** La pastille de la médaille (décorative : le nom est toujours écrit à côté). Sans médaille : un rond en pointillé. */
-export function disqueMedaille(type: TypeMedaille | null, classe = ""): HTMLElement {
-  return el("span", { classe: ["arrivee__disque", classe, type ? `doux-medaille dj-medaille dj-medaille--${type}` : "arrivee__disque--aucune"], attrs: { "aria-hidden": "true" } });
-}
-
-/** La pastille et le nom de la médaille obtenue ; sans médaille, ce qu'il manque pour le bronze. */
-export function autocollantMedaille(o: { medal: Medal | null; bronzeMs: number }): Node {
-  const sdc = traducteurDuSocle();
-  const type = o.medal ? MEDAILLE_TYPE[o.medal] : null;
-  const nom = !o.medal ? t("arrivee.sansMedaille", { temps: fTemps(o.bronzeMs) }) : o.medal === "author" ? t("arrivee.medaille.auteur") : t("arrivee.medaille", { medaille: nomMedaille(sdc, type!) });
-  const bloc = document.createDocumentFragment();
-  bloc.append(disqueMedaille(type), el("p", { classe: ["medal", "arrivee__medaille", !type && "arrivee__medaille--aucune"], texte: nom }));
-  return bloc;
-}
-
 /** La feuille de l'arrivée, le chrono qui défile et l'échelle des médailles sont chargés au départ d'une course (arriveeEcran.ts). */
 export const chargerEcranArrivee = () => import("./arriveeEcran");
 
@@ -115,7 +91,6 @@ export function creerArrivee(racine: HTMLElement): Arrivee {
   return {
     ouvrir({ sousTitre: texte }) {
       // Tout est refait à chaque arrivée : l'arrivée du Salon et celle de la rediffusion partagent le même cadre (`#finish`) et le vident à leur façon.
-      void chargerEcranArrivee();
       cadre.etiquette.className = "doux-panneau";
       cadre.corps.className = "etiquette__corps arrivee";
       const titre = el("h1", { classe: "etiquette__titre arrivee__titre", texte: t("arrivee.titre") });

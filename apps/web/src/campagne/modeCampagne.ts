@@ -3,8 +3,8 @@ import { REGISTRE_CAMPAGNE, nouvellesPieces, piecesCampagne, campagneTrackId, ci
 import type { Cadre } from "../cadre";
 import type { CampagneData } from "../circuitCalc";
 import type { CircuitEngine } from "../circuitEngine";
-import { badgeEtEcart, disqueMedaille, typeDeMedaille, type ZonesArrivee } from "../arriveeUi";
-import { echelleEtEncore } from "../arriveeEcran";
+import { typeDeMedaille, type ZonesArrivee } from "../arriveeUi";
+import { badgeEtEcart, disqueMedaille, echelleEtEncore } from "../arriveeEcran";
 import { fantomesDuCircuit } from "@cdj/sim/src/campagneFantomes";
 import { en as TEXTES_EN } from "../catalogue.course.campagne.en";
 import { fr as TEXTES_FR } from "../catalogue.course.campagne.fr";

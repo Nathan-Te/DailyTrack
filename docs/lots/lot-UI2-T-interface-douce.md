@@ -32,10 +32,11 @@ Les plaques sont opaques : texte sur plaque 16,2:1 quel que soit le ciel. Bouton
 ## Poids (gzip, octets)
 | Ligne | Avant | Après | Plafond | Marge pour la suite |
 |---|---:|---:|---:|---:|
-| `track.jsCss` | 319 615 | 322 725 | 323 000 | 275 |
-| `track.horsThree` | 172 027 | 173 504 | 174 000 | 496 |
+| `track.jsCss` | 319 615 | 322 128 | 323 000 | 872 |
+| `track.horsThree` | 172 027 | 172 903 | 174 000 | 1 097 |
+| `track.js` (non relevé) | 306 995 | 307 871 | 308 000 | 129 |
 
-La feuille de l'arrivée, l'échelle et le chrono qui défile se chargent au départ d'une course. La marge est courte : la refonte du menu devra retirer au moins autant qu'elle ajoute.
+La feuille de l'arrivée, l'échelle, ses textes, les puces, la médaille et le chrono qui défile se chargent au départ d'une course. La marge est courte : la refonte du menu devra retirer au moins autant qu'elle ajoute.
 
 ## Écrans qui jurent en attendant la suite
 - Salon (arrivée, podium) et rediffusion : étiquette asphalte sous une barre claire.
@@ -48,6 +49,8 @@ La feuille de l'arrivée, l'échelle et le chrono qui défile se chargent au dé
 - `e2e/hud-compact.spec.ts`, `e2e/mobile.spec.ts` : bande de 34 px (seuil 31 → 35), maquette.
 - `e2e/accessibilite.spec.ts` : axe de l'arrivée aussi en nuit (ajout).
 - `e2e/scene.spec.ts` : l'aplat translucide et la barre claire remplacent le voile à rayures.
+- `e2e/mobile.spec.ts` (arrivée) : plus de rayures ; le panneau remplace l'étiquette ; « Jeu suivant » sous les actions.
+- `test/catalogue.test.ts` : les textes de l'échelle ne sont pas au premier chargement (ajout).
 - `test/interface.test.ts` : la nouvelle feuille `arriveeEcran.css` dans la liste.
 
 ## Vérifié / non vérifié

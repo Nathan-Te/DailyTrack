@@ -1,10 +1,14 @@
 // L'arrivée, chargée à la demande (lot UI2-T) : sa feuille, l'échelle des médailles et le chrono qui défile. Rien d'ici ne sert au premier écran.
-import type { Medal } from "@cdj/sim";
-import { el, nomMedaille } from "@cdj/ui";
+import { medalFor, type Medal } from "@cdj/sim";
+import { el, nomMedaille, type TypeMedaille } from "@cdj/ui";
 import { echelleMedailles } from "@cdj/ui/src/doux";
-import { typeDeMedaille } from "./arriveeUi";
-import { fTemps, t, traducteurDuSocle } from "./i18n";
+import { typeDeMedaille, type ZonesArrivee } from "./arriveeUi";
+import { fr } from "./catalogue.course.arrivee.fr";
+import { en } from "./catalogue.course.arrivee.en";
+import { ajouterTextes, fEcart, fTemps, t, traducteurDuSocle } from "./i18n";
 import "./arriveeEcran.css";
+
+ajouterTextes({ fr, en });
 
 /**
  * L'échelle des quatre seuils (bronze → Diamant) : les médailles obtenues par le meilleur temps cochées, la suivante « à viser » ; et la puce « Encore … pour
@@ -53,4 +57,41 @@ export function faireDefiler(temps: HTMLElement, ms: number): void {
   };
   ecrire(0);
   requestAnimationFrame(image);
+}
+
+/** La pastille de la médaille (décorative : le nom est toujours écrit à côté). Sans médaille : un rond en pointillé. */
+export function disqueMedaille(type: TypeMedaille | null, classe = ""): HTMLElement {
+  return el("span", { classe: ["arrivee__disque", classe, type ? `doux-medaille dj-medaille dj-medaille--${type}` : "arrivee__disque--aucune"], attrs: { "aria-hidden": "true" } });
+}
+
+/** La pastille et le nom de la médaille obtenue ; sans médaille, ce qu'il manque pour le bronze. */
+export function autocollantMedaille(o: { medal: Medal | null; bronzeMs: number }): Node {
+  const sdc = traducteurDuSocle();
+  const type = o.medal ? typeDeMedaille(o.medal) : null;
+  const nom = !o.medal ? t("arrivee.sansMedaille", { temps: fTemps(o.bronzeMs) }) : o.medal === "author" ? t("arrivee.medaille.auteur") : t("arrivee.medaille", { medaille: nomMedaille(sdc, type!) });
+  const bloc = document.createDocumentFragment();
+  bloc.append(disqueMedaille(type), el("p", { classe: ["medal", "arrivee__medaille", !type && "arrivee__medaille--aucune"], texte: nom }));
+  return bloc;
+}
+
+/** Le résultat du circuit du jour : les puces (record, écart, reprises), la médaille, l'échelle et « Encore … ». `previous` : l'ancien record ; `bestMs` : `null` si la course ne compte pas. */
+export function resultatDuJour(zones: ZonesArrivee, o: { ms: number; record: boolean; previousMs?: number; bestMs: number | null; reprises: number; medals?: Record<Medal, number> }): void {
+  const { ms, bestMs } = o;
+  if (o.record) zones.puces.append(badgeEtEcart(o.previousMs !== undefined ? { badge: t("arrivee.recordNouveau"), ton: "ok", ecartMs: ms - o.previousMs } : { badge: t("arrivee.premierTemps"), ton: "ok" }));
+  else if (bestMs !== null) zones.puces.append(badgeEtEcart({ texte: t("arrivee.recordActuel", { temps: fTemps(bestMs) }), ecartMs: ms - bestMs }));
+  zones.puces.append(el("span", { classe: "doux-puce", texte: o.reprises > 0 ? t("arrivee.reprises", { n: o.reprises }) : t("arrivee.sansReprise") }));
+  if (!o.medals) return;
+  zones.medaille.append(autocollantMedaille({ medal: medalFor(ms, o.medals), bronzeMs: o.medals.bronze }));
+  const { echelle, encore } = echelleEtEncore({ seuils: o.medals, meilleurMs: bestMs ?? ms, ms });
+  if (encore) zones.puces.append(encore);
+  zones.resultat.prepend(echelle);
+}
+
+/** Une puce « Nouveau record » et, à côté, un écart signé ou une note : posées dans `zones.puces`. `ton` : forte (record) ou neutre. */
+export function badgeEtEcart(o: { badge?: string; ton?: "ok" | "neutre" | "livree"; ecartMs?: number | null; texte?: string; classe?: string }): HTMLElement {
+  const ligne = el("div", { classe: ["record", "arrivee__badges"] });
+  if (o.badge) ligne.append(el("span", { classe: ["arrivee__badge", "doux-puce", o.ton === "ok" && "doux-puce--forte", o.classe], texte: o.badge }));
+  if (o.ecartMs !== undefined && o.ecartMs !== null) ligne.append(el("span", { classe: ["arrivee__ecart", "doux-puce", o.ecartMs <= 0 ? "arrivee__ecart--devant" : "arrivee__ecart--derriere"], texte: fEcart(o.ecartMs) }));
+  if (o.texte) ligne.append(el("span", { classe: "arrivee__note doux-puce", texte: o.texte }));
+  return ligne;
 }
