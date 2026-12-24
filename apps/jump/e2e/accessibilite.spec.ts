@@ -102,3 +102,43 @@ for (const [langue, locale] of [["fr", "fr-FR"], ["en", "en-US"]] as const) {
     );
   });
 }
+
+// Lot UI2-J : la variante douce dans **les deux ambiances** (`cdj:ambiance`) : l'arrivée d'un niveau de campagne, la pause et l'arrivée du jour.
+for (const ambiance of ["claire", "nuit"] as const) {
+  test(`Jump (ambiance ${ambiance}) : arrivée de campagne, pause et arrivée du jour — axe`, async ({ browser }) => {
+    await atInstant(
+      browser,
+      FIXED_NOW,
+      async (page, context) => {
+        await context.addInitScript((a) => localStorage.setItem("cdj:ambiance", a), ambiance);
+        const finir = () =>
+          page.evaluate(() => {
+            const j = (window as unknown as { __jump: J }).__jump;
+            j.manual(true);
+            const n = j.autoplay();
+            j.advance(n + 5);
+            j.carnage.skip();
+            j.advance(2);
+          });
+        await page.goto("/?campagne=1-1&debug");
+        test.skip(!(await hasWebGL(page)), "WebGL indisponible");
+        await page.waitForFunction(() => (window as unknown as { __jump?: J }).__jump?.phase === "ready");
+        await expect(page.locator("html")).toHaveAttribute("data-ambiance", ambiance);
+        await finir();
+        await expect(page.locator("#campagne-arrivee")).toBeVisible();
+        await auditAxe(page, `jump-arrivee-campagne-${ambiance}`, "#campagne-arrivee");
+
+        await page.goto("/?accueil=0&debug");
+        await page.waitForFunction(() => (window as unknown as { __jump?: J }).__jump?.phase === "ready");
+        await page.keyboard.press("Escape");
+        await expect(page.locator("#menu")).toBeVisible();
+        await auditAxe(page, `jump-pause-${ambiance}`, "#menu");
+        await page.keyboard.press("Escape");
+        await finir();
+        await expect(page.locator("#arrival")).toBeVisible();
+        await auditAxe(page, `jump-arrivee-${ambiance}`, "#arrival");
+      },
+      { locale: "fr-FR" },
+    );
+  });
+}

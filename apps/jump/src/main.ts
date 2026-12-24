@@ -120,7 +120,7 @@ import { menuPrincipalJump } from "./menuOption";
 import { FIRST_GHOST_COLOR, FIRST_GHOST_COLOR_CLAIR, OWN_GHOST_COLOR, OWN_GHOST_COLOR_CLAIR, checkFirstGhost, firstGhostLabel, showFirstGhost, type FirstGhost } from "./firstGhost";
 import { browserFrozen, loadDaily, progressMessage, yieldToPaint, type DailyLoad } from "./dailyLoader";
 import { browserWorker } from "./workerNavigateur";
-import { chooseDay, dayLine, finishMedalText, isPreview, originLine, medalWord, newDayText, nextMedal, refusedText, shortDate, type DayChoice } from "./dailyInfo";
+import { chooseDay, dayLine, levelTitle, finishMedalText, isPreview, originLine, medalWord, newDayText, nextMedal, refusedText, shortDate, type DayChoice } from "./dailyInfo";
 import { FROZEN_DAYS } from "./frozen";
 import { History, mayRecord, type DayRecord } from "./history";
 import { archiveDays, archiveRow, archiveStreakText, arrivalLine, countdownText, etatDuJour, helpSeen, homeHeading, homeStatus, markHelpSeen, medalText, nomDeLaCourse, recordTile, streakText, wantsHome, wantsTutoriel } from "./homeLogic";
@@ -2020,15 +2020,17 @@ function arrivalView(): ArrivalView {
   const time = session.state.time;
   const medal = jumpMedalFor(time, d.medals);
   const best = memory.best?.time ?? session.best;
-  const next = nextMedal(time, d.medals);
   const now = Date.now();
   const deaths = memory.totalDeaths;
   return {
+    context: `${levelTitle(d.number)} · ${nomTheme(d.theme)}`,
+    ticks: time,
+    bestTicks: Math.min(time, best ?? time),
+    medals: d.medals,
     mode: c.mode === "archive" ? t("arrivee.mode.archive", { date: shortDate(d.date) }) : c.mode === "futur" ? t("arrivee.mode.futur") : "",
     time: fTicks(time),
     medal,
     medalText: medalText(medal),
-    next: next ? { label: t("arrivee.prochaine", { medaille: medalWord(next.medal) }), time: fTicks(next.ticks) } : null,
     best: finishNewBest ? t("arrivee.record") : best === null ? "" : t("arrivee.meilleur", { temps: fTicks(best) }),
     newBest: finishNewBest,
     deaths,
@@ -2060,7 +2062,7 @@ function showFinish(): void {
   arrival.show(arrivalView());
   deblocageDuLook((c) => {
     document.getElementById("look-deblocage")?.remove();
-    document.querySelector("#arrival .arrivee__meilleur")?.after(c);
+    document.querySelector("#arrival .arrivee__puces")?.after(c);
   });
   syncMessage();
   // Lot P1 : le classement (jour : rang et top 10 après l'envoi ; archive : le classement figé de ce jour, rien n'est envoyé).

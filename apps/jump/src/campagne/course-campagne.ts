@@ -1,13 +1,13 @@
 import { ETOILES_PAR_NIVEAU, nombreEtoiles, type NiveauOuvert } from "@cdj/jump-sim/src/campagne";
 import type { JumpMedal, JumpMedals, JumpReplay, Level } from "@cdj/jump-sim";
-import { bouton, el, medaille, suivreDialogue } from "@cdj/ui";
+import { bouton, el, suivreDialogue } from "@cdj/ui";
 import type { Object3D } from "three";
 import { GhostMesh } from "../actors";
-import { MEDAL_TYPE } from "../dailyInfo";
+import { echelle, encore, passerAuToucher, pastille } from "../arriveePieces";
 import { Ghost, checkpointTimes } from "../ghost";
 import { en as TEXTES_EN } from "../catalogue.campagne.en";
 import { fr as TEXTES_FR } from "../catalogue.campagne.fr";
-import { ajouterTextes, onLangue, t, traducteurDuSocle } from "../i18n";
+import { ajouterTextes, onLangue, t } from "../i18n";
 import {
   ORDRE_MEDAILLES,
   accorderEtoiles,
@@ -152,7 +152,7 @@ export function monterCampagne(h: HoteCampagne): ControleCampagne {
 
   // ——— Lot JCG9 : le compteur d'étoiles de la partie (en haut à gauche) : trois places « ☆☆☆ » qui se remplissent « ★ » quand l'étoile est prise (seulement pour un niveau qui en a) ———
   const bitEtoile = (k: number): number => 1 << (level.stars[k]!.id - 1);
-  const hud = level.stars.length > 0 ? el("div", { classe: "campagne-etoiles plaque", attrs: { id: "campagne-etoiles", role: "img" } }) : null;
+  const hud = level.stars.length > 0 ? el("div", { classe: "campagne-etoiles", attrs: { id: "campagne-etoiles", role: "img" } }) : null;
   const puces = level.stars.map((_, k) => el("span", { classe: "campagne-etoiles__etoile", texte: "☆", attrs: { "data-prise": "0", "data-etoile": String(k + 1) } }));
   hud?.append(...puces);
   let masqueEssai = 0;
@@ -204,12 +204,12 @@ export function monterCampagne(h: HoteCampagne): ControleCampagne {
   }
   function ecrireCibles(): void {
     for (const c of cibles) {
-      const barree = c.gagnee || dejaDepasses.has(c.cle);
-      c.ligne.classList.toggle("campagne-cible--barree", barree);
-      c.ligne.classList.toggle("campagne-cible--gagnee", c.gagnee);
       c.ligne.textContent = `${nomMedaille(c.cle)} ${h.temps(c.ticks)}`;
       c.ligne.setAttribute("data-etat", c.gagnee ? "gagnee" : dejaDepasses.has(c.cle) ? "depasse" : "a-battre");
     }
+    // Lot UI2-J : une seule cible à l'écran, la prochaine médaille qui reste à aller chercher (la plus facile d'abord).
+    const visee = [...cibles].reverse().find((c) => !c.gagnee && !dejaDepasses.has(c.cle));
+    for (const c of cibles) c.ligne.classList.toggle("campagne-cible--visee", c === visee);
   }
 
   let minuterieBanniere = 0;
@@ -230,7 +230,7 @@ export function monterCampagne(h: HoteCampagne): ControleCampagne {
 
   // ——— L'arrivée ———
   const racine = el("div", { classe: "campagne-arrivee", attrs: { id: "campagne-arrivee", hidden: true } });
-  const carte = el("section", { classe: "campagne-arrivee__carte plaque", attrs: { role: "dialog", "aria-modal": "true" } });
+  const carte = el("section", { classe: "campagne-arrivee__carte doux-panneau", attrs: { role: "dialog", "aria-modal": "true" } });
   racine.append(carte);
   let principal: HTMLElement | null = null;
   /** Lot JCG9 : l'animation de chute des étoiles nouvelles n'est jouée qu'une fois par arrivée (un changement de langue, ou la réponse du serveur, redessine la carte sans la rejouer). */
@@ -282,38 +282,58 @@ export function monterCampagne(h: HoteCampagne): ControleCampagne {
     if (!r) return;
     const fin = suivante === null;
     const m = medailleDeIndice(r.medaille);
-    const ligne = (cle: string, texte: string, classe?: string) => el("p", { classe: ["campagne-arrivee__ligne", classe], texte, attrs: { "data-ligne": cle } });
-    const temps = h.temps(dernierTemps ?? 0);
-    const lignes: HTMLElement[] = [
-      el("p", { classe: "campagne-arrivee__temps", texte: temps, attrs: { id: "campagne-arrivee-temps" } }),
-      el("div", { classe: "campagne-arrivee__medaille", attrs: { id: "campagne-arrivee-medaille" } }, m ? medaille(traducteurDuSocle(), { type: MEDAL_TYPE[m], obtenue: true, jeu: "jump" }) : el("span", { texte: t("campagne.arrivee.sans"), classe: "campagne-arrivee__sans" })),
-    ];
-    const etoiles = rangeeEtoiles(r);
-    if (etoiles) lignes.push(etoiles);
-    if (r.record) lignes.push(ligne("record", t("campagne.arrivee.record"), "campagne-arrivee__record"));
+    const ligne = (cle: string, texte: string, classe?: string) => el("span", { classe: ["doux-puce", classe], texte, attrs: { "data-ligne": cle } });
+    const temps = dernierTemps ?? 0;
+    const titreFin = fin ? t("campagne.arrivee.fin") : t("campagne.arrivee.titre");
+    // Lot UI2-J : la médaille et le temps d'abord ; le reste en étiquettes, puis l'écart à la prochaine médaille, l'échelle des quatre et les étoiles.
+    const tete = el(
+      "div",
+      { classe: "arrivee__medaille", attrs: { id: "campagne-arrivee-medaille", "data-medal": m ?? "" } },
+      el("span", { classe: "arrivee__pastille" }, pastille(m)),
+      el(
+        "div",
+        { classe: "arrivee__resultat" },
+        el("p", { classe: "arrivee__temps", texte: h.temps(temps), attrs: { id: "campagne-arrivee-temps" } }),
+        el("h2", { classe: "arrivee__medaille-texte", texte: titreFin }),
+      ),
+    );
+    const puces: HTMLElement[] = [];
+    if (r.record) puces.push(ligne("record", t("campagne.arrivee.record"), "doux-puce--forte"));
+    if (r.nouvelleMedaille && m) puces.push(ligne("nouvelle", t("campagne.arrivee.nouvelle", { nom: nomMedaille(m) })));
     const nouvelles = nombreEtoiles(r.etoilesNouvelles);
-    if (nouvelles > 0 && level.stars.length > 0) lignes.push(ligne("etoilesNouvelles", nouvelles === 1 ? t("campagne.etoile.nouvelle") : t("campagne.etoile.nouvelles", { n: nouvelles }), "campagne-arrivee__nouvelle-etoile"));
-    if (r.nouvelleMedaille && m) lignes.push(ligne("nouvelle", t("campagne.arrivee.nouvelle", { nom: nomMedaille(m) })));
-    lignes.push(ligne("morts", dernieresMorts === 0 ? t("campagne.arrivee.sansFaute") : t("campagne.arrivee.morts", { n: dernieresMorts })));
-    if (suivante && suivante.monde !== place.monde) lignes.push(ligne("monde", t("campagne.arrivee.mondeOuvert", { n: suivante.monde + 1, nom: t(`campagne.monde.${suivante.monde + 1}`) })));
-    principal = bouton({ texte: fin ? t("campagne.arrivee.menu") : t("campagne.arrivee.next"), variante: "jump", pleineLargeur: true, onClick: () => (suivante ? h.aller(suivante) : h.versMenu()) });
+    if (nouvelles > 0 && level.stars.length > 0) puces.push(ligne("etoilesNouvelles", nouvelles === 1 ? t("campagne.etoile.nouvelle") : t("campagne.etoile.nouvelles", { n: nouvelles })));
+    puces.push(ligne("morts", dernieresMorts === 0 ? t("campagne.arrivee.sansFaute") : t("campagne.arrivee.morts", { n: dernieresMorts })));
+    if (suivante && suivante.monde !== place.monde) puces.push(ligne("monde", t("campagne.arrivee.mondeOuvert", { n: suivante.monde + 1, nom: t(`campagne.monde.${suivante.monde + 1}`) }), "doux-puce--longue"));
+    const manque = encore(temps, niveau.medals);
+    const etoiles = rangeeEtoiles(r);
+    const lignes: HTMLElement[] = [
+      el("p", { classe: "doux-legende", texte: t("campagne.niveau.titre", { monde, nomMonde: t(`campagne.monde.${monde}`), id, nom: t(`campagne.niveau.${id}`) }) }),
+      tete,
+      el("div", { classe: "doux-puces arrivee__puces" }, ...puces),
+      ...(manque ? [el("p", { classe: "arrivee__prochaine", texte: manque })] : []),
+      el("div", { classe: "arrivee__echelle" }, echelle(niveau.medals, progression.niveaux[id]?.t ?? temps)),
+      ...(etoiles ? [etoiles] : []),
+    ];
+    principal = bouton({ texte: suivante ? `${t("campagne.arrivee.next")} ${placeId(suivante)}` : t("campagne.arrivee.menu"), variante: "jump", pleineLargeur: true, onClick: () => (suivante ? h.aller(suivante) : h.versMenu()) });
     principal.id = "campagne-next";
     const retry = bouton({ texte: t("campagne.arrivee.retry"), variante: "secondaire", pleineLargeur: true, onClick: () => h.recommencer() });
     retry.id = "campagne-retry";
-    const actions = el("div", { classe: "campagne-arrivee__actions" }, principal, retry);
+    const rangee = el("div", { classe: "arrivee__rangee" }, retry);
+    const actions = el("div", { classe: "campagne-arrivee__actions" }, principal, rangee);
     if (!fin) {
       const menu = bouton({ texte: t("campagne.arrivee.menu"), variante: "secondaire", pleineLargeur: true, onClick: () => h.versMenu() });
       menu.id = "campagne-menu";
-      actions.append(menu);
+      menu.classList.add("doux-bouton--plat");
+      rangee.append(menu);
     }
     if (h.serveur) {
       const srv = h.serveur;
       const classement = bouton({ texte: t("campagne.classement"), variante: "secondaire", pleineLargeur: true, onClick: () => void ouvrirClassement(srv) });
       classement.id = "campagne-classement-bouton";
-      actions.append(classement);
+      rangee.append(classement);
     }
-    carte.setAttribute("aria-label", fin ? t("campagne.arrivee.fin") : t("campagne.arrivee.titre"));
-    carte.replaceChildren(el("h2", { classe: "campagne-arrivee__titre", texte: fin ? t("campagne.arrivee.fin") : t("campagne.arrivee.titre") }), ...lignes, zoneLook, zonePlace, actions);
+    carte.setAttribute("aria-label", titreFin);
+    carte.replaceChildren(...lignes, zoneLook, zonePlace, actions);
   }
   let dernierTemps: number | null = null;
   let dernieresMorts = 0;
@@ -345,7 +365,20 @@ export function monterCampagne(h: HoteCampagne): ControleCampagne {
     }
   }
 
-  document.body.append(titre, ...(hud ? [hud] : []), liste, banniere, racine);
+  // « Un toucher passe tout » : les étoiles qui restent à tomber se posent d'un coup (un seul carillon), la pastille aussi ; le bouton touché agit.
+  passerAuToucher(racine, () => {
+    const attendues = minuteriesEtoiles.length;
+    if (attendues === 0) return;
+    arreterEtoiles();
+    const tombantes = [...carte.querySelectorAll<HTMLElement>(".campagne-arrivee__etoile--tombe")];
+    const enAttente = tombantes.some((e) => !e.classList.contains("campagne-arrivee__etoile--eclat"));
+    for (const e of tombantes) e.classList.remove("campagne-arrivee__etoile--tombe");
+    if (enAttente) h.sonEtoile?.(Math.min(3, attendues));
+  });
+  // Lot UI2-J : les étoiles dans la bande du chrono, la cible à gauche des morts : rien de plus sous le haut de l'écran.
+  if (hud) document.getElementById("chrono")?.append(hud);
+  document.getElementById("morts")?.before(liste);
+  document.body.append(titre, banniere, racine);
   suivreDialogue(racine, { focusInitial: () => principal });
   rafraichir();
   onLangue(() => {
@@ -418,6 +451,7 @@ export function monterCampagne(h: HoteCampagne): ControleCampagne {
       zoneLook.replaceChildren();
       dessinerArrivee();
       montrerArrivee = true;
+      racine.classList.remove("arrivee--vue");
       racine.hidden = false;
       principal?.focus({ preventScroll: true });
       h.objetsGagnes?.(zoneLook);

@@ -1,7 +1,7 @@
 /* Les surimpressions en partie de Jump (lot I5, charte rév. 7 § 9 « Surimpressions en partie : compactes » ; maquette jump-hud.html) : le jeu se lit d'abord.
    Une seule bande de 30 px au centre en haut (chrono · point de passage · écart signé), la pause (44 px) en haut à gauche, l'objectif de médaille et
-   l'autocollant des morts en haut à droite ; le centre reste libre. Plaques opaques à bordure et ombre nettes de 2 px : lisibles sur les cinq thèmes, sans
-   transparence ni flou. Fluidité : chaque plaque est `contain: layout paint style` (un chiffre qui change ne repeint qu'elle), aucun motif n'est repeint, rien
+   les morts en haut à droite ; le centre reste libre. **Lot UI2-J (variante douce, charte rév. 23)** : des plaques foncées et opaques, sans contour
+   (`--doux-plaque`), lisibles sur les six thèmes quelle que soit l'ambiance ; les commandes tactiles sont translucides (`--doux-doigt`). Fluidité : chaque plaque est `contain: layout paint style` (un chiffre qui change ne repeint qu'elle), aucun motif n'est repeint, rien
    n'est animé en boucle. Les commandes tactiles aux bords, le carnage (titre en autocollant, vague, barre de lecture) et le bandeau d'arrivée sont ici. */
 
 #hud {
@@ -31,18 +31,18 @@ body.paused #astuces {
 }
 
 /* L'arrivée est posée sur la scène (lot I5, règle de Nathan : on reste dans le jeu) : les plaques et les boutons de la partie s'effacent dessous. */
-body:has(#arrival:not([hidden])) :is(#hud-gauche, #chrono, #hud-droite, #dayline, #toast, #daynote, #modname, #rotate, #tbuttons, #astuces) {
+body:has(#arrival:not([hidden])) :is(#hud-gauche, #chrono, #hud-droite, #dayline, #decompte, #toast, #daynote, #modname, #rotate, #tbuttons, #astuces) {
   visibility: hidden;
 }
 
 /* --- Les plaques ------------------------------------------------------------------------------------------------------------------------------------ */
 .plaque {
   box-sizing: border-box;
-  background: var(--dj-papier);
-  color: var(--dj-encre);
-  border: var(--dj-trait) solid var(--dj-encre);
-  border-radius: var(--dj-rayon-bouton);
-  box-shadow: var(--dj-ombre-bouton);
+  background: var(--doux-plaque);
+  color: var(--doux-plaque-texte);
+  border: 0;
+  border-radius: var(--dj-rayon-doux);
+  box-shadow: var(--doux-plaque-ombre);
   font-family: var(--dj-police-texte);
   contain: layout paint style;
 }
@@ -63,15 +63,12 @@ body:has(#arrival:not([hidden])) :is(#hud-gauche, #chrono, #hud-droite, #dayline
   width: var(--dj-cible);
   height: var(--dj-cible);
   padding: 0;
-  border-width: var(--dj-trait-fort);
-  box-shadow: 3px 3px 0 var(--dj-encre);
   pointer-events: auto;
   cursor: pointer;
   touch-action: manipulation;
 }
 .plaque--bouton:active {
-  transform: translate(var(--dj-enfonce), var(--dj-enfonce));
-  box-shadow: 1px 1px 0 var(--dj-encre);
+  transform: translateY(var(--dj-enfonce));
 }
 .pause-barres {
   display: inline-flex;
@@ -91,8 +88,15 @@ body:has(#arrival:not([hidden])) :is(#hud-gauche, #chrono, #hud-droite, #dayline
   top: max(8px, env(safe-area-inset-top));
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 2px;
+  border-radius: var(--dj-rayon-doux);
+  background: var(--doux-plaque);
+  box-shadow: var(--doux-plaque-ombre);
   pointer-events: none;
+}
+#hud-gauche .plaque--bouton {
+  background: transparent;
+  box-shadow: none;
 }
 /* Petit portrait (360 px) : la bande du centre prend la place ; le plein écran reste dans la pause et sur l'accueil (on joue en paysage). */
 @media (orientation: portrait) and (max-width: 500px) {
@@ -102,8 +106,10 @@ body:has(#arrival:not([hidden])) :is(#hud-gauche, #chrono, #hud-droite, #dayline
   }
 }
 #modetag {
-  background: var(--dj-encre);
-  color: var(--jump-jaune);
+  margin-right: 4px;
+  background: var(--doux-moi);
+  color: var(--doux-moi-texte);
+  box-shadow: none;
   letter-spacing: 1px;
   text-transform: uppercase;
 }
@@ -118,13 +124,16 @@ body:has(#arrival:not([hidden])) :is(#hud-gauche, #chrono, #hud-droite, #dayline
   display: flex;
   align-items: stretch;
   height: 30px;
-  border: var(--dj-trait) solid var(--dj-encre);
-  border-radius: var(--dj-rayon-bouton);
-  box-shadow: var(--dj-ombre-bouton);
-  overflow: hidden;
+  border-radius: var(--dj-rayon-doux);
+  background: var(--doux-plaque);
+  color: var(--doux-plaque-texte);
+  box-shadow: var(--doux-plaque-ombre);
   pointer-events: none;
   white-space: nowrap;
   contain: layout paint style;
+}
+.bande > * + * {
+  border-left: 1px solid var(--doux-plaque-trait);
 }
 .bande > * {
   display: flex;
@@ -135,7 +144,6 @@ body:has(#arrival:not([hidden])) :is(#hud-gauche, #chrono, #hud-droite, #dayline
 .bande .time {
   justify-content: flex-end;
   padding: 0 10px;
-  background: var(--dj-papier);
   font-family: var(--jump-police);
   font-size: var(--dj-taille-22);
 }
@@ -152,19 +160,19 @@ body:has(#arrival:not([hidden])) :is(#hud-gauche, #chrono, #hud-droite, #dayline
   visibility: hidden;
 }
 .bande.done .time {
+  border-radius: var(--dj-rayon-doux) 0 0 var(--dj-rayon-doux);
   background: var(--jump-jaune);
+  color: var(--jump-encre);
 }
 .bande .pc {
   gap: 3px;
-  padding: 0 7px;
-  background: var(--jump-jaune);
-  border-left: var(--dj-trait) solid var(--dj-encre);
+  padding: 0 8px;
   font-family: var(--jump-police);
   font-size: var(--dj-taille-15);
 }
 .pc__mat {
   fill: none;
-  stroke: var(--dj-encre);
+  stroke: var(--doux-plaque-texte);
   stroke-width: 2.5;
 }
 .pc__fanion {
@@ -177,13 +185,13 @@ body:has(#arrival:not([hidden])) :is(#hud-gauche, #chrono, #hud-droite, #dayline
   justify-content: flex-end;
   min-width: 4.6em;
   padding: 0 8px;
-  background: var(--dj-encre);
   color: var(--jump-jaune);
   font-family: var(--jump-police);
   font-size: var(--dj-taille-16);
   font-variant-numeric: tabular-nums;
 }
 .bande .ecart[data-signe="moins"] {
+  border-radius: 0 var(--dj-rayon-doux) var(--dj-rayon-doux) 0;
   background: var(--dj-diamant);
   color: var(--dj-diamant-texte);
 }
@@ -202,11 +210,15 @@ body:has(#arrival:not([hidden])) :is(#hud-gauche, #chrono, #hud-droite, #dayline
 .plaque--objectif {
   display: flex;
   align-items: center;
-  gap: 5px;
-  height: 24px;
-  padding: 0 6px;
+  gap: 6px;
+  height: 30px;
+  padding: 0 8px;
   font-size: var(--dj-taille-legende);
   font-weight: 700;
+}
+.plaque .dj-medaille,
+.plaque .dj-medaille__nom {
+  color: inherit;
 }
 .plaque--objectif .dj-medaille {
   gap: 4px;
@@ -234,8 +246,11 @@ body:has(#arrival:not([hidden])) :is(#hud-gauche, #chrono, #hud-droite, #dayline
   }
 }
 #morts {
+  display: flex;
+  align-items: center;
+  gap: 5px;
   height: 30px;
-  padding: 0 8px;
+  padding: 0 10px;
   contain: layout paint style;
 }
 #morts .count {
@@ -278,7 +293,6 @@ body:has(#arrival:not([hidden])) :is(#hud-gauche, #chrono, #hud-droite, #dayline
   top: calc(max(8px, env(safe-area-inset-top)) + 54px);
   max-width: min(calc(30vw - 24px), 260px);
   white-space: normal;
-  background: var(--jump-jaune);
   display: none;
 }
 #daynote.show {
@@ -386,29 +400,30 @@ body.carnage #tbuttons {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--dj-papier);
-  color: var(--dj-encre);
-  border: var(--dj-trait-fort) solid var(--dj-encre);
-  border-radius: var(--dj-rayon-bouton);
-  box-shadow: 3px 3px 0 var(--dj-encre);
+  background: var(--doux-doigt);
+  color: var(--doux-doigt-texte);
+  border: 1.5px solid var(--doux-doigt-bord);
+  border-radius: var(--dj-rayon-carte);
   contain: layout paint style;
 }
 .tbtn--jump {
-  background: var(--jump-jaune);
-  box-shadow: 0 5px 0 var(--dj-encre);
+  background: var(--dj-action);
+  color: var(--dj-action-texte);
+  border: 0;
+  box-shadow: 0 4px 0 var(--dj-action-bas);
   font-family: var(--jump-police);
   font-size: 28px;
 }
 .tbtn.down {
-  background: var(--jump-jaune);
-  transform: translate(var(--dj-enfonce), var(--dj-enfonce));
-  box-shadow: 1px 1px 0 var(--dj-encre);
+  background: var(--dj-action);
+  color: var(--dj-action-texte);
+  transform: translateY(var(--dj-enfonce));
 }
 .tbtn--jump.down {
-  background: var(--dj-encre);
+  background: var(--jump-encre);
   color: var(--jump-jaune);
   transform: translateY(3px);
-  box-shadow: 0 2px 0 var(--dj-encre);
+  box-shadow: 0 1px 0 var(--dj-action-bas);
 }
 body.touch-suspended #hud-gauche .plaque--bouton {
   pointer-events: none;
@@ -486,8 +501,9 @@ body.touch-suspended #hud-gauche .plaque--bouton {
   flex-direction: column;
   align-items: flex-end;
   padding: 4px 10px;
-  border-width: var(--dj-trait-fort);
-  box-shadow: 3px 3px 0 var(--dj-encre);
+}
+.carnage__vague .legende {
+  color: inherit;
 }
 .carnage__vague-valeur {
   font-family: var(--jump-police);
@@ -504,8 +520,6 @@ body.touch-suspended #hud-gauche .plaque--bouton {
   align-items: center;
   gap: 8px;
   padding: 6px 8px;
-  border-width: var(--dj-trait-fort);
-  box-shadow: 3px 3px 0 var(--dj-encre);
   pointer-events: auto;
 }
 .carnage__bouton {
@@ -516,10 +530,10 @@ body.touch-suspended #hud-gauche .plaque--bouton {
   width: var(--dj-cible);
   height: var(--dj-cible);
   padding: 0;
-  border: var(--dj-trait-fort) solid var(--dj-encre);
-  border-radius: var(--dj-rayon-bouton);
+  border: 0;
+  border-radius: var(--dj-rayon-pastille);
   background: var(--jump-jaune);
-  color: var(--dj-encre);
+  color: var(--jump-encre);
   touch-action: manipulation;
 }
 .carnage__bouton svg path {
@@ -553,15 +567,15 @@ body.touch-suspended #hud-gauche .plaque--bouton {
   flex: 1;
   min-width: 40px;
   height: 14px;
-  border: var(--dj-trait-fort) solid var(--dj-encre);
-  background: var(--dj-papier);
+  border-radius: var(--dj-rayon-pastille);
+  background: var(--doux-plaque-trait);
   overflow: hidden;
 }
 .carnage__avancement-plein {
   display: block;
   height: 100%;
   width: 0;
-  background: var(--dj-encre);
+  background: var(--jump-jaune);
 }
 .carnage__aide {
   flex: none;
@@ -575,8 +589,9 @@ body.touch .carnage__aide {
 }
 #carnage-close {
   flex: none;
+  border: 1.5px solid var(--doux-doigt-bord);
   background: transparent;
-  border-width: var(--dj-trait-fort);
+  color: inherit;
   box-shadow: none;
 }
 @media (max-width: 520px) {
@@ -688,7 +703,10 @@ body.paused #resultat {
   }
 }
 
-/* --- Le bandeau d'arrivée (morceaux, scénarios, lectures, essais) : une étiquette jaune au-dessus de la couche tactile ------------------------------------- */
+/* --- Le bandeau d'arrivée (morceaux, scénarios, lectures, essais) : un panneau (`.doux-panneau`) au-dessus de la couche tactile ----------------------------- */
+.bandeau[hidden] {
+  display: none !important;
+}
 .bandeau {
   position: fixed;
   z-index: var(--z-bandeau);
@@ -697,12 +715,6 @@ body.paused #resultat {
   transform: translate(-50%, -50%);
   max-width: calc(100% - 32px);
   min-width: min(320px, calc(100% - 32px));
-  padding: 14px 18px;
-  background: var(--jump-jaune);
-  color: var(--jump-encre);
-  border: var(--dj-trait-fort) solid var(--dj-encre);
-  border-radius: var(--dj-rayon-coque);
-  box-shadow: 5px 5px 0 var(--dj-encre);
   font-family: var(--dj-police-texte);
   font-size: var(--dj-taille-14);
   font-weight: 600;
@@ -751,22 +763,18 @@ body.home-open #decompte {
   visibility: hidden;
 }
 
-/* --- Le décompte avant le départ (lot 27) : « 3, 2, 1, Partez ! », une annonce au premier tiers de l'écran — le personnage est au milieu, jamais couvert ; une étiquette jaune
-   de la charte (comme l'autocollant des morts), sans animation (rien ne clignote) ----------------------------------------------------------------------------------------- */
+/* --- Le décompte avant le départ (lot 27) : « 3, 2, 1, Partez ! », une annonce au premier tiers de l'écran — le personnage est au milieu, jamais couvert ; une plaque foncée
+   comme celles de la partie, sans animation (rien ne clignote) ----------------------------------------------------------------------------------------- */
 #decompte {
   position: fixed;
   z-index: var(--z-hud);
   left: 50%;
   top: 24%;
-  transform: translateX(-50%) rotate(-2deg);
+  transform: translateX(-50%);
   min-width: 2.4em;
   max-width: calc(100% - 24px);
   padding: 4px 22px 2px;
   text-align: center;
-  background: var(--jump-jaune);
-  color: var(--jump-encre);
-  border-width: var(--dj-trait-fort);
-  box-shadow: 4px 4px 0 var(--dj-encre);
   font-family: var(--jump-police);
   font-weight: 400;
   font-size: 56px;

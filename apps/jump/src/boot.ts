@@ -14,6 +14,9 @@ import "./interface.css";
 import "./hud.css";
 import "./ecrans.css";
 import "./outils.css";
+// Lot UI2-J : la variante douce des jeux (charte rév. 23, docs/plateforme/variante-douce.md), après les feuilles du socle et du jeu ; puis les deux arrivées.
+import "@cdj/ui/src/doux.css";
+import "./arrivee.css";
 import { BUILD_RESTRICTED } from "./storage";
 import { readUrlOptions } from "./urlOptions";
 

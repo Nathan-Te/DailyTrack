@@ -89,7 +89,7 @@ describe("variante douce des jeux", () => {
     expect(lire("doux.css")).toContain(`:is(${PANNEAUX.join(", ")})`);
   });
 
-  it("aucun jeu n'active la variante par mégarde : ni feuille importée, ni attribut, ni pièces ; le socle commun ne la tire pas", () => {
+  it("seuls les jeux attendus activent la variante, aucun par mégarde : ni feuille importée, ni attribut, ni pièces ; le socle commun ne la tire pas", () => {
     for (const f of ["styles.css", "composants.css", "cadre.css", "jetons.css", "classement.css", "index.ts"]) expect(lire(f), f).not.toMatch(/doux(Jetons)?\.css|grammaireDouce|ambianceJeu|["']\.\/doux["']/);
     const actifs: string[] = [];
     for (const app of readdirSync(APPS).filter((a) => a !== "portail" && a !== "api")) {
@@ -100,8 +100,8 @@ describe("variante douce des jeux", () => {
       expect(importe, app).toBe(/data-dj-doux=/.test(html));
       if (importe) actifs.push(app);
     }
-    // Lot UI1 : le socle seulement. Le lot qui active un jeu l'ajoute ici.
-    expect(actifs).toEqual([]);
+    // Lot UI1 : le socle seulement. Le lot qui active un jeu l'ajoute ici (UI2-J : Jump).
+    expect(actifs.sort()).toEqual(["jump"]);
   });
 
   it("le script d'ambiance n'arrive que dans une page qui active la variante, au début de <head>", async () => {

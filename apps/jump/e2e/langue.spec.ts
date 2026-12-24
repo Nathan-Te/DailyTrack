@@ -70,7 +70,7 @@ test("l'arrivée en anglais : « FINISH! », la phrase selon les morts, le parta
         j.advance(2);
       });
       await expect(page.locator("#arrival")).toBeVisible();
-      await expect(page.locator("#arrival .etiquette__titre")).toHaveText("FINISH!");
+      await expect(page.locator("#arrival .arrivee__titre")).toHaveText("FINISH!");
       await expect(page.locator("#arrival-phrase")).toHaveText("“Zero deaths. We'll be checking for cheats.”");
       await expect(page.locator("#arrival-replay")).toHaveText("PLAY AGAIN");
       await expect(page.locator("#arrival-time")).toHaveText(/^\d+\.\d{3}\ss$/);

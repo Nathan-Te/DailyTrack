@@ -36,9 +36,9 @@ export function carteDeblocage(o: OptionsDeblocage): CarteDeblocage | null {
 
   const vitrine = el("div", { classe: "lkd__vitrine", attrs: { "aria-hidden": "true" } });
   const puce = el("span", { classe: "lkd__puce" });
-  const nom = el("h3", { classe: "lkd__nom", attrs: { id: "look-deblocage-nom" } });
+  const nom = el("h2", { classe: "lkd__nom", attrs: { id: "look-deblocage-nom" } });
   const raison = el("p", { classe: "lkd__raison" });
-  const essayer = el("button", { classe: ["dj-bouton", "dj-bouton--jump"], attrs: { type: "button", id: "look-deblocage-essayer" } }) as HTMLButtonElement;
+  const essayer = el("button", { classe: ["dj-bouton", "dj-bouton--secondaire"], attrs: { type: "button", id: "look-deblocage-essayer" } }) as HTMLButtonElement;
   const continuer = el("button", { classe: ["dj-bouton", "dj-bouton--secondaire"], attrs: { type: "button", id: "look-deblocage-continuer" } }) as HTMLButtonElement;
   const aussi = el("p", { classe: "lkd__aussi" });
   const carte = el(
