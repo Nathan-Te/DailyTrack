@@ -14,6 +14,8 @@ const VERTS = [0x5a8a40, 0x9ab458] as const;
 const CORPS: typeof STRATES_DOUCES = [[0, 1, 1], [1, 1, 1]];
 const CORNICHE: typeof STRATES_DOUCES = [[0, 1.04, 0.88], [1, 0.94, 1.12]];
 
+/** Le trumeau d'une façade : sa part de la largeur plate. */
+const TRUMEAUX = [[0.41, 0.59]] as const;
 /** Le verre reflète le ciel : bleu en bas, puis l'horizon doré vers le haut. */
 const verre = (part: number) => (part < 0.5 ? mix(0x6f9ccc, 0xa9c8ea, part * 2) : mix(0xa9c8ea, 0xffdcb4, (part - 0.5) * 2));
 
@@ -22,19 +24,32 @@ function tour(g: Builder, x: number, y: number, z: number, w: number, d: number,
   const couleur = MURS[Math.min(MURS.length - 1, Math.floor(teinte * MURS.length))]!;
   rocheRonde(g, repereSol(x, y, z), w, d, h, couleur, rnd, 8, CORPS, 0);
   rocheRonde(g, repereSol(x, y + h, z), w, d, 0.8, shade(couleur, 0.92), rnd, 8, CORNICHE, 0);
-  // Les vitres : une bande par étage, posée à plat sur les quatre faces.
+  // Les vitres : une bande par étage, posée à plat sur les quatre faces, puis un trumeau de pierre qui la découpe en deux fenêtres (lot TR4 : une bande
+  // pleine se lisait comme un trait ; un trumeau sur toute la hauteur coûte 2 triangles par face, trois fenêtres ou des fenêtres une à une dépassaient le budget).
   const e = 0.06;
   const [hx, hz, c] = [w / 2, d / 2, 0.19]; // la façade plate entre les angles arrondis
-  for (let f = Math.max(3, de); f < h - 1.6; f += 4.8) {
+  const faces: [V3, V3][] = [
+    [[x - hx * (1 - c * 2), 0, z + hz + e], [x + hx * (1 - c * 2), 0, z + hz + e]],
+    [[x + hx * (1 - c * 2), 0, z - hz - e], [x - hx * (1 - c * 2), 0, z - hz - e]],
+    [[x + hx + e, 0, z + hz * (1 - c * 2)], [x + hx + e, 0, z - hz * (1 - c * 2)]],
+    [[x - hx - e, 0, z - hz * (1 - c * 2)], [x - hx - e, 0, z + hz * (1 - c * 2)]],
+  ];
+  const premier = Math.max(3, de);
+  let dernier = 0;
+  for (let f = premier; f < h - 1.6; f += 5.6) {
+    dernier = f;
     const col = verre(Math.min(1, f / 30));
-    const [y0, y1] = [y + f, y + f + 1.6];
-    const faces: [V3, V3][] = [
-      [[x - hx * (1 - c * 2), 0, z + hz + e], [x + hx * (1 - c * 2), 0, z + hz + e]],
-      [[x + hx * (1 - c * 2), 0, z - hz - e], [x - hx * (1 - c * 2), 0, z - hz - e]],
-      [[x + hx + e, 0, z + hz * (1 - c * 2)], [x + hx + e, 0, z - hz * (1 - c * 2)]],
-      [[x - hx - e, 0, z - hz * (1 - c * 2)], [x - hx - e, 0, z + hz * (1 - c * 2)]],
-    ];
+    const [y0, y1] = [y + f, y + f + 2.4];
     for (const [a, b] of faces) vitres.quad([a[0], y0, a[2]], [b[0], y0, b[2]], [b[0], y1, b[2]], [a[0], y1, a[2]], col);
+  }
+  // Le trumeau, un souffle devant le verre : sur le front de rue seulement (ses vitres ont leur propre calque), les tours du lointain restent en bandes.
+  if (!dernier || vitres === g) return;
+  for (const [i, [a, b]] of faces.entries()) {
+    const [ox, oz] = i === 0 ? [0, 0.03] : i === 1 ? [0, -0.03] : i === 2 ? [0.03, 0] : [-0.03, 0];
+    for (const [g0, g1] of TRUMEAUX) {
+      const [x0, z0, x1, z1] = [a[0] + (b[0] - a[0]) * g0 + ox, a[2] + (b[2] - a[2]) * g0 + oz, a[0] + (b[0] - a[0]) * g1 + ox, a[2] + (b[2] - a[2]) * g1 + oz];
+      g.quad([x0, y + premier, z0], [x1, y + premier, z1], [x1, y + dernier + 2.4, z1], [x0, y + dernier + 2.4, z0], couleur);
+    }
   }
 }
 

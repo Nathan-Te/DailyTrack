@@ -1,7 +1,7 @@
 // Lot TR3 — **le bord de piste des thèmes doux** (à la demande) : la route court souvent bien au-dessus du sol, et ce qui est posé au sol ne se voit pas de la
 // voiture. Comme le front de rue de la Ville (lot 37), ces éléments **montent du sol lointain** jusqu'à la hauteur de la route, à côté d'elle : tribunes sur leur
 // socle (Stade), buttes boisées (Rallye). Jamais à moins de 1,5 m de ce que roule la voiture, jamais l'un dans l'autre ; une suite de nombres à part.
-import { CELL, blockHalfWidth, blockHeight, curveSize, isCurve, trackWorld } from "@cdj/sim";
+import { CELL, SHOULDER_EDGE, blockHalfWidth, blockHeight, curveSize, isCurve, trackWorld, turnsLeft, type Block } from "@cdj/sim";
 import { seeded, type Box } from "../../meshKit";
 import { placed } from "../../decorPose";
 import { repereSol, type Repere } from "../outils";
@@ -18,12 +18,23 @@ export interface Bord {
   chance: number;
   /** Construit l'élément : `r` à la hauteur du sol lointain, son avant vers la piste ; `haut` : de ce sol à la route (m). */
   batir(r: Repere, haut: number, rnd: () => number): void;
+  /** Lot TR4 : l'écart se compte depuis le bord des bas-côtés (sinon un bloc qui en a refuse tout). */
+  depuisBasCotes?: boolean;
+  /** Lot TR4 : rien à l'intérieur d'un virage ni juste avant lui (on voit où la route va). */
+  degageVirages?: boolean;
+  /** La suite de nombres (plusieurs bords sur un même circuit). */
+  sel?: string;
 }
 
-export function bordDePiste(s: Sol, c: CalquesDecor, x: Contexte, near: ((cx: number, cz: number) => boolean) | undefined, bord: Bord): void {
-  const rnd = seeded(`${x.track.id}:${x.palette}:bord-doux`);
+/** Vrai à l'intérieur d'un virage, ou du côté intérieur du virage du bloc suivant (`side` : le côté de `onBlock`, positif à gauche d'un virage à gauche). */
+function cacheLaRoute(blocs: readonly Block[], b: Block, side: -1 | 1): boolean {
+  return [b, blocs[b.index + 1]].some((v) => v !== undefined && isCurve(v.kind) && side === (turnsLeft(v.kind) ? 1 : -1));
+}
+
+/** `pris` : les emprises déjà posées (à partager entre deux bords : rien l'un dans l'autre). */
+export function bordDePiste(s: Sol, c: CalquesDecor, x: Contexte, near: ((cx: number, cz: number) => boolean) | undefined, bord: Bord, pris: Box[] = []): void {
+  const rnd = seeded(`${x.track.id}:${x.palette}:${bord.sel ?? "bord-doux"}`);
   const world = trackWorld(x.track);
-  const pris: Box[] = [];
   const [large, profond] = bord.demi;
   for (const b of x.track.blocks) {
     if (b.kind === "gap" || b.cuve) continue;
@@ -34,7 +45,8 @@ export function bordDePiste(s: Sol, c: CalquesDecor, x: Contexte, near: ((cx: nu
         const t = (k + 0.5) / places;
         const ecart = bord.ecart[0] + rnd() * bord.ecart[1];
         if (rnd() >= bord.chance) continue;
-        const hw = courbe ? b.w0 / 2 : blockHalfWidth(b, t * CELL);
+        if (bord.degageVirages && cacheLaRoute(x.track.blocks, b, side)) continue;
+        const hw = bord.depuisBasCotes && b.shoulder ? SHOULDER_EDGE : courbe ? b.w0 / 2 : blockHalfWidth(b, t * CELL);
         const m = onBlock(b, side * (hw + ecart + profond), t, 0);
         const axe = onBlock(b, 0, t, 0);
         const a = Math.atan2(axe[0] - m[0], axe[2] - m[2]);

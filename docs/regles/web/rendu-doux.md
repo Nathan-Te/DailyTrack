@@ -1,6 +1,6 @@
-# Le rendu doux (lots TR1 à TR3)
+# Le rendu doux (lots TR1 à TR4)
 
-> Renvoyé par [`apps/web/CLAUDE.md`](../../../apps/web/CLAUDE.md). Décision de Nathan (23/12) : le rendu doux devient le socle. Le Canyon est le thème de référence. **Faits : Canyon, Stade, Campagne, Rallye, Ville** (lot TR3) ; restent Lagon, Col, Banquise, Nuit, Volcan, qui suivent la recette ci-dessous. Rapports : [TR1](../../lots/lot-TR1-rendu-doux.md), [TR2](../../lots/lot-TR2-rendu-doux.md), [TR3](../../lots/lot-TR3-rendu-doux.md).
+> Renvoyé par [`apps/web/CLAUDE.md`](../../../apps/web/CLAUDE.md). Décision de Nathan (23/12) : le rendu doux devient le socle. Le Canyon est le thème de référence. **Faits : Canyon, Stade, Campagne, Rallye, Ville, Lagon, Col, Banquise** (lots TR3 et TR4) ; restent Nuit et Volcan, qui suivent la recette ci-dessous (lot suivant, avec une relecture des dix thèmes ensemble). Rapports : [TR1](../../lots/lot-TR1-rendu-doux.md), [TR2](../../lots/lot-TR2-rendu-doux.md), [TR3](../../lots/lot-TR3-rendu-doux.md), [TR4](../../lots/lot-TR4-rendu-doux.md).
 
 ## Socle et bascule
 - **Un thème est doux s'il a sa ligne** dans `THEMES_DOUX` (`apps/web/src/scene/themesDoux.ts`), ancien sinon. Les tables d'origine (`lumiere.ts`, `lumiere3.ts`, `palier1.ts`, `trackMesh.ts`) restent celles de l'ancien rendu ; `douxJeu.ts` pose les lignes à la place au démarrage, avec le pas de scène `doux`. Tout est chargé à la demande.
@@ -8,19 +8,26 @@
 - `?debug` : bouton « Avant / Après » ; compteur d'images avec relevé de la course (moyenne, pire seconde, niveau) et « Copier ».
 - **Garde** : `apps/web/test/doux.test.ts` — les thèmes sans ligne sont identiques à l'ancien, budgets de triangles, lisibilité, jamais l'orange de la voiture.
 
-## Les cinq thèmes faits : une phrase chacun (l'heure, la lumière, la couleur), et à quoi on les reconnaît
+## Les huit thèmes faits : une phrase chacun (l'heure, la lumière, la couleur), et à quoi on les reconnaît
 | thème | phrase | reconnaissable à |
 |---|---|---|
 | Canyon | Fin d'après-midi chaude sous un ciel bleu ; ombres bleutées, brume pêche ; l'ocre domine. | rochers ronds à strates, mesas, blocs bleu et crème |
 | Stade | Grand midi d'été : soleil haut et blanc, ombres courtes, ciel bleu franc ; le vert vif de la pelouse domine. | tribunes pleines le long de la piste, tontes, mâts |
 | Campagne | Matin doux : soleil bas rosé-doré, brume claire ; le vert tendre et le blond des champs dominent. | collines rondes, arbres en boules, parcelles |
-| Rallye (palette `desert`) | Fin de journée en forêt : lumière basse et ambrée, ombres longues ; le vert sombre et la terre dominent. | sapins, buttes boisées, rondins |
-| Ville | Fin d'après-midi : soleil doré rasant, ombres bleutées ; la pierre rose-beige et les vitres couleur du ciel dominent. | tours arrondies, bandes de vitres, dalles |
+| Rallye (palette `desert`) | Fin de journée en forêt : lumière basse et ambrée, ombres longues ; le vert sombre et la terre dominent. | lisière de sapins au bord de la piste, buttes boisées, rondins |
+| Ville | Fin d'après-midi : soleil doré rasant, ombres bleutées ; la pierre rose-beige et les vitres couleur du ciel dominent. | tours arrondies, fenêtres séparées par des trumeaux, dalles ; route gris-bleu |
+| Lagon | Grand soleil de vacances : ciel bleu vif, sable blond ; l'eau turquoise est la vedette. | eau visible de la voiture, palmiers, îlots ronds, voiliers |
+| Col (palette `alpin`) | Fin de matinée à l'air vif : soleil franc, alpages ; le vert des prés et le blanc des sommets dominent. | sommets enneigés à grands pans, sapins, chalets, télésiège |
+| Banquise (palette `neige`) | Lumière froide et rasante : neige blanc cassé aux ombres bleues, glace translucide. | icebergs arrondis, igloos, manchots, cabane rouge |
+
+**Stade : les tribunes pleines le long de la piste sont gardées** (décision de Nathan, lot TR4). Pour le rendu doux, elles remplacent la règle du 23/10 (« la foule dans la tribune du départ seulement »), qui reste celle de l'ancien rendu.
 
 ## Formes
 `douxFormes.ts` : rochers arrondis à strates larges, galets de rebord (6 m), boîtes biseautées (portique, panneaux, tribunes, barrières : ≤ 44 triangles, dans le volume d'origine), touffes, buissons (`buisson` : posé, jamais enfoncé), arbres en boules, sapins ronds, horizons (mesas, collines, forêt, tribunes, tours), nuages. `rebordDoux(…, regulier)` : blocs réguliers de couleurs alternées, moins chers en triangles. **`decor/bordDoux.ts` (`bordDePiste`)** : ce qui doit se voir de la voiture monte du sol lointain jusqu'à la route, à côté d'elle. Le biseau ne s'applique pas sous 0,25 m d'épaisseur. Règles de pose du décor inchangées (`decor-regles-de-pose-lot-37.md`) ; un galet reste au-delà du bord de la route.
 
 **Budget (chaque thème, triangles)** : piste ≤ 30 000 au palier simple, ≤ 55 000 au palier fin ; décor ≤ 40 000 ; lot `dense` ≤ 40 000.
+
+**Champs d'une ligne propres à certains thèmes (lot TR4)** : `motifSol: "propre"` garde le sol de l'ancien rendu (le Lagon : son eau et son sable) ; `glace` recolore la glace de la route ; `remplacer: [[ancienne, nouvelle]]` recolore des couleurs de la piste fixées par `trackMesh.ts` (la neige des bas-côtés : `SURFACE_COLORS.snow`, testé).
 
 ## Recette d'un thème, dans cet ordre
 1. **Lumière** (`lumiere`, `ciel3`, `soleil`) : partir de la ligne de l'ancien. Les ombres se débouchent par l'hémisphère et l'ambiante, avec une teinte du ciel : aucune face noire.
@@ -43,8 +50,13 @@
 - Une boîte biseautée sans face du dessous flottait de 18 cm : ses côtés descendent maintenant jusqu'à la base.
 - Une couleur foncée de rebord se fond dans la route : refaire le tableau de lisibilité après toute couleur de rebord.
 
+- **`douxJeu.ts` relaie le décor doux champ par champ** (`aiguillage`) : un champ oublié disparaît sans erreur (lot TR4 : sans `eau`, le Lagon doux n'avait plus d'eau).
+- **`boule` s'enfonce sous sa base** (faute de pose) : `buisson` pour un tas posé. Des palmes débordent sur la route : élargir `demi` dans `bordDePiste`.
+- Le test de pose doit lire le relief du décor **doux** (`verifier(c, poses, decor.theme.terrain)`), pas celui de l'ancien.
+- **`bordDePiste`** : `depuisBasCotes` (partir du bas-côté), `degageVirages` (rien à l'intérieur d'une courbe ni avant elle), `sel` (une suite de tirages à part), `pris` partagé entre deux appels pour ne rien superposer.
+- Des fenêtres une à une dépassent le budget de la Ville : une bande par étage et un trumeau par face, sur le front de rue seulement.
+
 ## Ce que chaque thème garde
 - **Nuit, Néon** : le noir du ciel et les lampes ; on arrondit, on n'éclaircit pas. La route se lit par le marquage et les rebords lumineux.
 - **Volcan** : la lave qui éclaire par-dessous (hémisphère orange), le basalte noir près de la piste, le ciel sombre et la brume lointaine (`solLumineux`, `eclatDecor`, `talus`). Ne pas déboucher le basalte.
-- **Banquise** : la neige ne doit pas brûler (blanc cassé, ombres bleues) et la glace de piste reste distincte de la neige et de la route ; brume courte.
-- **Col, Lagon** : leur heure du jour et leur sol, et une phrase comme ci-dessus avant de régler.
+- **Banquise, Col** : la neige ne doit pas brûler (blanc cassé, ombres bleues) et la glace de piste reste distincte de la neige, de la route et de la luge (testé) ; brume courte.

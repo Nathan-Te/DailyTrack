@@ -13,9 +13,6 @@ import { PORTEE_TERRAIN, type Terrain } from "./commun";
 
 /** Distance (m) au rivage à partir de laquelle la mer est « du large » (la carte la plafonne). */
 const LARGE = 96;
-/** Hauts-fonds et large (couleurs sRGB). */
-const PEU = 0x35d0a0;
-const PROF = 0x1470c8;
 
 /** La carte du rivage : la distance de chaque point de l'eau à la terre la plus proche (0 sur la terre, 255 = `LARGE` m et plus), et son cadre (x0, z0, 1/largeur, 1/hauteur). */
 export function carteDuRivage(terrain: Terrain, track: Track): { donnees: Uint8Array; n: [number, number]; cadre: [number, number, number, number]; texel: number } {
@@ -60,8 +57,9 @@ export function eauDuLagon(m: MeshStandardMaterial, terrain: Terrain, track: Tra
     uCadre: { value: new Vector4(...cadre) },
     uCarte: { value: carte },
     uSoleil: { value: soleil.clone().normalize() },
-    uPeu: { value: new Color(PEU) },
-    uProf: { value: new Color(PROF) },
+    // Hauts-fonds et large : les deux couleurs du sol du thème (lot TR4 : le rendu doux donne les siennes).
+    uPeu: { value: new Color(THEMES_C.lagon.sol[0]) },
+    uProf: { value: new Color(THEMES_C.lagon.sol[1]) },
     uCiel: { value: new Color(THEMES_C.lagon.brume[0]) },
   };
   const avant = m.onBeforeCompile;

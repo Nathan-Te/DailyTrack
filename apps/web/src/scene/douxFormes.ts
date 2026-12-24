@@ -294,3 +294,105 @@ export function villeHorizon(g: Builder, teintes: Teintes, rnd: () => number): v
     }
   }
 }
+
+// --- Lot TR4 — les horizons du Lagon, du Col et de la Banquise, le palmier ------------------------------------------------------
+
+/** Un palmier rond : un tronc courbe en trois tronçons à cinq pans, sept palmes pliées (2 triangles chacune) et deux noix (≈ 70 triangles). */
+export function palmierDoux(g: Builder, x: number, y: number, z: number, h: number, rnd: () => number): void {
+  const a = rnd() * Math.PI * 2;
+  let [px, py, pz] = [x, y, z];
+  for (let i = 0; i < 3; i++) {
+    const [nx, ny, nz] = [px + Math.cos(a) * h * 0.04 * (i + 1), py + h / 3, pz + Math.sin(a) * h * 0.04 * (i + 1)];
+    const bas: V3[] = [];
+    const haut: V3[] = [];
+    for (let k = 0; k < 5; k++) {
+      const t = (k / 5) * Math.PI * 2;
+      bas.push([px + Math.cos(t) * (0.28 - i * 0.04), py, pz + Math.sin(t) * (0.28 - i * 0.04)]);
+      haut.push([nx + Math.cos(t) * (0.24 - i * 0.04), ny, nz + Math.sin(t) * (0.24 - i * 0.04)]);
+    }
+    for (let k = 0; k < 5; k++) g.quad(bas[k]!, bas[(k + 1) % 5]!, haut[(k + 1) % 5]!, haut[k]!, i % 2 ? 0x8a6842 : 0x9a7850);
+    [px, py, pz] = [nx, ny, nz];
+  }
+  const long = Math.min(3.4, h * 0.5);
+  for (let i = 0; i < 7; i++) {
+    const t = (i / 7) * Math.PI * 2 + rnd() * 0.3;
+    const [cs, sn] = [Math.cos(t), Math.sin(t)];
+    const m = (e: number): V3 => [px + cs * long * 0.55 - sn * e, py + long * 0.2, pz + sn * long * 0.55 + cs * e];
+    const bout: V3 = [px + cs * long, py - long * (0.22 + rnd() * 0.15), pz + sn * long];
+    const vert = i % 2 ? 0x2f9a48 : 0x52b852;
+    g.tri([px, py + 0.1, pz], m(0.55), m(-0.55), vert);
+    g.tri(m(0.55), bout, m(-0.55), shade(vert, 0.9));
+  }
+  for (const s of [-0.22, 0.22]) boule(g, px + s, py - 0.25, pz, 0.24, 0.24, 5, 0x6a4a28, 0x8a6434);
+}
+
+/** Des îlots ronds à l'horizon (Lagon) : une plage blonde, un dôme de verdure, quelques palmiers sur le plan proche, des voiles blanches. */
+export function lagonHorizon(g: Builder, teintes: Teintes, rnd: () => number): void {
+  const plans = [[9, 240, 10, teintes[0]], [12, 330, 18, teintes[1]], [14, 440, 30, teintes[2]]] as const;
+  for (const [p, [n, r, h, c]] of plans.entries()) {
+    for (let i = 0; i < n; i++) {
+      const [x, z] = autour(i, n, r, rnd);
+      const large = 20 + rnd() * 24 + p * 10;
+      const haut = h + rnd() * h;
+      boule(g, x, -13, z, large * 1.25, 4 + p, 12, p ? shade(c, 1.12) : 0xe8cc8c, p ? shade(c, 1.2) : 0xf4dca0);
+      boule(g, x, -10, z, large * 0.8, haut, 12, shade(c, 0.9), shade(c, 1.1));
+      if (p === 0) for (let k = 0; k < 2; k++) palmierDoux(g, x + (rnd() - 0.5) * large, -10 + haut * 0.6, z + (rnd() - 0.5) * large, 14 + rnd() * 6, rnd);
+    }
+  }
+  for (let i = 0; i < 8; i++) {
+    const [x, z, t] = autour(i, 8, 280, rnd);
+    const [cs, sn] = [-Math.sin(t) * 5, Math.cos(t) * 5];
+    g.tri([x, -8, z], [x, 8 + rnd() * 4, z], [x + cs, -8, z + sn], 0xffffff);
+    g.box(x - 3, -12, z - 3, x + 3, -9, z + 3, 0xf4efe2);
+  }
+}
+
+/** Un sommet aux grands pans doux : des anneaux qui se resserrent, la roche en bas, la neige au-dessus d'une limite inégale. */
+function pic(g: Builder, x: number, z: number, r: number, h: number, roc: number, neige: number, rnd: () => number, pans = 11): void {
+  const profil = [[0, 1.15], [0.3, 0.74], [0.56, 0.47], [0.8, 0.22], [1, 0.03]] as const;
+  const phase = rnd() * 6;
+  const bosses = Array.from({ length: pans }, () => 0.82 + rnd() * 0.36);
+  const anneaux = profil.map(([y, l], i) =>
+    bosses.map((b, k): V3 => {
+      const a = (k / pans) * Math.PI * 2 + phase + i * 0.12;
+      return [x + Math.cos(a) * r * l * b, -12 + h * y * (i && i < 4 ? 0.9 + bosses[(k + i) % pans]! * 0.1 : 1), z + Math.sin(a) * r * l * b];
+    }),
+  );
+  for (let i = 1; i < profil.length; i++) {
+    for (let k = 0; k < pans; k++) {
+      const k1 = (k + 1) % pans;
+      const blanc = i > 2 || (i === 2 && bosses[k]! > 1);
+      g.quad(anneaux[i - 1]![k]!, anneaux[i - 1]![k1]!, anneaux[i]![k1]!, anneaux[i]![k]!, shade(blanc ? neige : roc, 0.94 + (k % 3) * 0.04));
+    }
+  }
+}
+
+/** Le Col : des collines boisées, puis deux plans de sommets enneigés. */
+export function colHorizon(g: Builder, teintes: Teintes, rnd: () => number): void {
+  for (let i = 0; i < 20; i++) {
+    const [x, z] = autour(i, 20, 240, rnd);
+    boule(g, x, -14, z, 45 + rnd() * 30, 16 + rnd() * 14, 11, shade(teintes[0], 0.92), shade(teintes[0], 1.08));
+    for (let k = 0; k < 2; k++) g.prism(x * 0.92 + (rnd() - 0.5) * 36, -8, z * 0.92 + (rnd() - 0.5) * 36, 4 + rnd() * 2, 0.2, 14 + rnd() * 8, 6, shade(teintes[0], 0.66), shade(teintes[0], 0.8));
+  }
+  for (const [n, r, h, sh, c] of [[13, 330, 70, 45, teintes[1]], [12, 440, 110, 55, teintes[2]]] as const) {
+    for (let i = 0; i < n; i++) {
+      const [x, z] = autour(i, n, r, rnd);
+      pic(g, x, z, 70 + rnd() * 40, h + rnd() * sh, c, 0xf6f9fe, rnd);
+    }
+  }
+}
+
+/** La Banquise : des icebergs arrondis, à dôme ou à plateau, sur trois plans de plus en plus pâles. */
+export function banquiseHorizon(g: Builder, teintes: Teintes, rnd: () => number): void {
+  const plans = [[18, 240, 16, 14, 30, teintes[0]], [20, 330, 24, 22, 50, teintes[1]], [18, 440, 36, 30, 80, teintes[2]]] as const;
+  const BANDES: readonly Bande[] = [[0, 1.1, 0.86], [0.18, 1, 1], [0.62, 0.86, 1.1], [0.88, 0.64, 1.24], [1, 0.3, 1.28]];
+  for (const [n, r, h, sh, w, c] of plans) {
+    for (let i = 0; i < n; i++) {
+      const [x, z, t] = autour(i, n, r, rnd);
+      const large = w + rnd() * w;
+      const haut = (h + rnd() * sh) * (i % 3 === 0 ? 0.5 : 1);
+      rocheRonde(g, repereSol(x, -12, z, -t), large * 0.6, large, haut, c, rnd, 10, BANDES, 0.12);
+      if (i % 3 === 1) boule(g, x + Math.sin(t) * large * 0.5, -10, z - Math.cos(t) * large * 0.5, large * 0.3, haut * 0.9, 9, c, shade(c, 1.25));
+    }
+  }
+}

@@ -173,7 +173,11 @@ function aiguillage(ancien: ModuleDecor, doux: ModuleDecor, ligne: LigneDouce): 
       return de().construire(c, x, near);
     },
     grain: () => de().grain(),
-    sol: (p) => (actif ? solDoux(ligne.lumiere.sol, ligne.motifSol) : ancien.sol(p)),
+    sol: (p) => (actif && ligne.motifSol !== "propre" ? solDoux(ligne.lumiere.sol, ligne.motifSol) : ancien.sol(p)),
+    // La mer du Lagon (lot TR4) : sans ce relais, le thème doux n'avait plus d'eau.
+    get eau() {
+      return de().eau;
+    },
     uvMonde: (g, pas) => de().uvMonde(g, pas),
     get strates() {
       return actif ? degrade : ancien.strates;
@@ -211,6 +215,12 @@ function cielReflete(ligne: LigneDouce): Texture {
   return t;
 }
 
+/** Remplace une couleur exacte des sommets (valeurs linéaires, comme le `Builder` les range). */
+function remplacer(col: number[], de: number, vers: number): void {
+  const [a, b] = [new Color(de), new Color(vers)];
+  for (let i = 0; i < col.length; i += 3) if (Math.abs(col[i]! - a.r) < 1e-4 && Math.abs(col[i + 1]! - a.g) < 1e-4 && Math.abs(col[i + 2]! - a.b) < 1e-4) col.splice(i, 3, b.r, b.g, b.b);
+}
+
 /** La palette de la dernière scène composée (l'ombre de contact douce ne vaut que sur un thème doux). */
 let derniere: PaletteName | null = null;
 /** Les blancs purs des portiques et des arches brûlaient au soleil : un blanc cassé (valeurs linéaires des sommets). */
@@ -229,13 +239,15 @@ export const DOUX: PasScene = {
       style: {
         ...base,
         rebord: (g, t) => rebordDoux(g, t, t.bande ? l.cloture : l.rebords, !!x.finition, l.regulier),
-        couleurRoute: (b, pal) => (b.surface === "dirt" ? l.terre[b.index % 2]! : base.couleurRoute(b, pal)),
+        couleurRoute: (b, pal) => (b.surface === "dirt" ? l.terre[b.index % 2]! : b.surface === "ice" && l.glace ? l.glace[b.index % 2]! : base.couleurRoute(b, pal)),
       },
       options: route?.options ?? {},
     };
   },
   apres(c, x) {
-    if (!ligneDe(x.palette)) return;
+    const l = ligneDe(x.palette);
+    if (!l) return;
+    for (const [de, vers] of l.remplacer ?? []) for (const b of [c.solide, c.route]) remplacer(b.col, de, vers);
     const col = c.solide.col;
     for (let i = 0; i < col.length; i += 3) if (col[i]! > 0.98 && col[i + 1]! > 0.98 && col[i + 2]! > 0.98) col.splice(i, 3, ...BLANC_DOUX);
     for (const h of c.lumineux.halos) h.size *= 0.6;

@@ -156,7 +156,8 @@ export function relever(track: Track, palette: PaletteName): Pose[] {
 }
 
 /** Les fautes de pose d'un circuit, par règle. */
-export function verifier(c: Circuit, poses: Pose[]): Faute[] {
+/** `forme` : la forme du sol relevé du décor vérifié (lot TR4 : un décor doux peut avoir la sienne) ; par défaut, celle du décor du test. */
+export function verifier(c: Circuit, poses: Pose[], forme = DECORS_TEST[c.palette]?.theme.terrain): Faute[] {
   const { track, palette, theme, jour } = c;
   const world = trackWorld(track);
   const floorY = solLointain(track);
@@ -175,7 +176,7 @@ export function verifier(c: Circuit, poses: Pose[]): Faute[] {
         else if (ecart < -TOLERANCE_APPUI) faute(p, "appui", `base à ${(-ecart).toFixed(2)} m sous le sol`);
       } else if (p.appui === "terrain") {
         // Posé sur le point le plus bas du sol relevé sous son plan : rien en l'air (de l'autre côté d'une pente, il est un peu enfoui).
-        terrain ??= terrainDe(track, floorY, DECORS_TEST[palette]?.theme.terrain);
+        terrain ??= terrainDe(track, floorY, forme);
         const [bas] = solSous(terrain, p);
         const ecart = p.y0 - bas;
         if (ecart > TOLERANCE_APPUI) faute(p, "vide", `base à ${ecart.toFixed(2)} m au-dessus du sol relevé`);

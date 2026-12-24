@@ -5,7 +5,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { Mesh, type Fog, type Light, type MeshStandardMaterial } from "three";
 import { dailyCircuit, daysFromCivil, type PaletteName, type ThemeName } from "@cdj/sim";
 import { Builder } from "../src/meshKit";
-import { PALETTE_DEFS } from "../src/trackMesh";
+import { PALETTE_DEFS, SURFACE_COLORS } from "../src/trackMesh";
 import { geometrieP1 } from "../src/scene/composerP1";
 import { DECORS } from "../src/scene/decor";
 import { boiteDouce, rebordDoux } from "../src/scene/douxFormes";
@@ -32,9 +32,9 @@ beforeAll(() => {
 });
 afterAll(() => vi.unstubAllGlobals());
 
-const AUTRES: ThemeName[] = ["banquise", "nuit", "col", "volcan", "lagon"];
+const AUTRES: ThemeName[] = ["nuit", "volcan"];
 /** Les thèmes refaits : [thème joué, palette]. */
-const DOUCES: readonly (readonly [ThemeName, PaletteName])[] = [["canyon", "canyon"], ["stade", "stade"], ["campagne", "campagne"], ["rallye", "desert"], ["ville", "ville"]];
+const DOUCES: readonly (readonly [ThemeName, PaletteName])[] = [["canyon", "canyon"], ["stade", "stade"], ["campagne", "campagne"], ["rallye", "desert"], ["ville", "ville"], ["lagon", "lagon"], ["col", "alpin"], ["banquise", "neige"]];
 const circuits = new Map<ThemeName, ReturnType<typeof dailyCircuit>>();
 const circuitDe = (t: ThemeName) => circuits.get(t) ?? circuits.set(t, dailyCircuit(daysFromCivil(2026, 10, 6), 0, t)).get(t)!;
 
@@ -73,9 +73,9 @@ describe("lot TR2 — le rendu doux : la bascule", () => {
     expect(source.indexOf("rendu?.installer(DECORS)")).toBeLessThan(source.indexOf("void chargerDecor("));
   });
 
-  it("cinq thèmes ont leur ligne", () => expect(Object.keys(THEMES_DOUX).sort()).toEqual(DOUCES.map(([, p]) => p).sort()));
+  it("huit thèmes ont leur ligne ; la Nuit et le Volcan n'en ont pas", () => expect(Object.keys(THEMES_DOUX).sort()).toEqual(DOUCES.map(([, p]) => p).sort()));
 
-  it("installé, les 5 thèmes restants et la palette de base ne changent pas ; les cinq doux changent, et « Avant » les rend à l'identique", { timeout: 180_000 }, async () => {
+  it("installé, la Nuit, le Volcan et la palette de base ne changent pas ; les huit doux changent, et « Avant » les rend à l'identique", { timeout: 180_000 }, async () => {
     const avant = new Map<ThemeName, string>();
     for (const t of [...AUTRES, ...DOUCES.map(([t]) => t)]) avant.set(t, await empreinte(t));
     const tables = JSON.stringify([THEMES_C, PALETTE_DEFS]);
@@ -178,7 +178,7 @@ function lum(hex: number): number {
 }
 const contraste = (a: number, b: number) => (Math.max(lum(a), lum(b)) + 0.05) / (Math.min(lum(a), lum(b)) + 0.05);
 
-describe.each(DOUCES)("lot TR2/TR3 — lisibilité du thème doux %s (couleurs des tables, avant et après)", (theme, palette) => {
+describe.each(DOUCES)("lot TR2 à TR4 — lisibilité du thème doux %s (couleurs des tables, avant et après)", (theme, palette) => {
   const ancien = paletteP1(palette, PALETTE_DEFS[palette]);
   const ligne = THEMES_DOUX[palette]!;
   /** [élément, ses couleurs avant, après]. La route : ses deux tons. */
@@ -210,6 +210,22 @@ describe.each(DOUCES)("lot TR2/TR3 — lisibilité du thème doux %s (couleurs d
 });
 
 
+describe.each([["col", "alpin"], ["banquise", "neige"]] as const)("lot TR4 — glace et neige de piste du thème doux %s", (_theme, palette) => {
+  const ligne = THEMES_DOUX[palette]!;
+  const neige = ligne.remplacer!;
+
+  it("la neige remplacée est bien celle de la piste", () => {
+    expect(neige.map(([de]) => de)).toEqual([...SURFACE_COLORS.snow]);
+  });
+
+  it("la glace se distingue de la route, de la neige et de la luge ; ni elle ni la neige ne prennent l'orange de la voiture", () => {
+    for (const g of ligne.glace!) {
+      for (const autre of [...ligne.route, ...neige.map(([, vers]) => vers), ...SURFACE_COLORS.sled]) expect(ecartCouleurs(g, autre), `${g.toString(16)} / ${autre.toString(16)}`).toBeGreaterThan(12);
+    }
+    for (const c of [...ligne.glace!, ...neige.map(([, vers]) => vers)]) expect(ecartCouleurs(LIVREE.orange, c)).toBeGreaterThan(12);
+  });
+});
+
 describe("lot TR3 — le décor doux suit les règles de pose (lot 37)", () => {
   it.each(DOUCES)("%s : aucune faute sur 6 circuits", { timeout: 120_000 }, async (theme, palette) => {
     installer(DECORS);
@@ -217,7 +233,7 @@ describe("lot TR3 — le décor doux suit les règles de pose (lot 37)", () => {
     for (const c of circuitsDuTest([theme], 6)) {
       const log = new PoseLog();
       geometrieP1(c.track, palette, { log, headless: true, decor, pas: [BORD, DOUX] });
-      expect(verifier(c, log.poses).slice(0, 4).map((f) => `${f.jour} ${f.kind} (bloc ${f.block}) : ${f.regle} — ${f.detail}`)).toEqual([]);
+      expect(verifier(c, log.poses, decor.theme.terrain).slice(0, 4).map((f) => `${f.jour} ${f.kind} (bloc ${f.block}) : ${f.regle} — ${f.detail}`)).toEqual([]);
     }
   });
 });
