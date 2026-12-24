@@ -301,6 +301,12 @@ if (addressNotice) {
     /* tant pis : l'adresse garde les paramètres refusés (le jeu les ignore de toute façon) */
   }
 }
+// Lot TR3 : installé **avant le premier `chargerDecor`** (sinon l'ancien module du décor reste en mémoire et le décor doux ne s'affiche jamais).
+// Lot TR2 : le rendu doux (`docs/regles/web/rendu-doux.md`). **La bascule** : tant que tous les thèmes ne sont pas refaits, la production garde l'ancien rendu
+// (`VITE_PRODUCTION` écrit en clair : l'empaqueteur y supprime l'import) ; ailleurs il est en place, `?rendu=ancien` l'écarte.
+const DOUX_EN_PRODUCTION = false;
+const rendu = (DOUX_EN_PRODUCTION || ((import.meta.env.VITE_PRODUCTION as string | undefined) !== "1" && !restricted)) && params.get("rendu") !== "ancien" ? await import("./scene/douxJeu") : null;
+rendu?.installer(DECORS);
 let daily: DailyCircuit | null = null;
 const trial = !!forcedTheme || trialVariant !== null; // circuit d'essai : choisi par l'adresse, jamais classé
 // Planning (lot 14) : le circuit en vigueur ce jour-là peut avoir été remplacé par l'admin. On le demande à l'API (délai court) ;
@@ -388,11 +394,6 @@ PAS_DU_JEU.vie = () => import("./scene/vieJeu");
 PAS_DU_JEU.ciel = () => import("./scene/cielJeu");
 PAS_DU_JEU.ombres = () => import("./scene/ombres3");
 PAS_DU_JEU.bord = () => import("./scene/bordJeu"); // lot TCG2 : le bord de route vivant (paliers 2 et 3)
-// Lot TR2 : le rendu doux (`docs/regles/web/rendu-doux.md`). **La bascule** : tant que tous les thèmes ne sont pas refaits, la production garde l'ancien rendu
-// (`VITE_PRODUCTION` écrit en clair : l'empaqueteur y supprime l'import) ; ailleurs il est en place, `?rendu=ancien` l'écarte.
-const DOUX_EN_PRODUCTION = false;
-const rendu = (DOUX_EN_PRODUCTION || ((import.meta.env.VITE_PRODUCTION as string | undefined) !== "1" && !restricted)) && params.get("rendu") !== "ancien" ? await import("./scene/douxJeu") : null;
-rendu?.installer(DECORS);
 // Lot 47 : le post-traitement du palier 3 (halo, étalonnage, FXAA ; ordinateur seulement, jamais sans demi-flottants) : un module à la demande, demandé avec le palier 3
 // là où les passes plein écran sont permises (`passesPermises`) et nulle part ailleurs ; `?reglages=3-post` (recette et aperçus) le coupe.
 let moduleCible: typeof import("./scene/postJeu") | null = null;

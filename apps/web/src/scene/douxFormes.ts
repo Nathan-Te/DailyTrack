@@ -47,27 +47,36 @@ export const GALET = 6;
  * Le rebord « roche » adouci : des galets de 6 m aux bouts arrondis. Fin (palier 2 et plus) : 38 triangles par galet (6,3 par mètre de rebord) ; simple
  * (palier 1) : 22 (3,7 par mètre). La face tournée vers la piste reste au bord, comme les blocs d'avant : rien n'avance sur la route.
  */
-export function rebordDoux(g: Builder, t: TronconRebord, couleurs: readonly [number, number], fin: boolean): void {
+export function rebordDoux(g: Builder, t: TronconRebord, couleurs: readonly [number, number], fin: boolean, regulier = false): void {
   const coupe = fin ? COUPE_FINE : COUPE_SIMPLE;
   const [ox, oz] = t.dehors;
+  // Des blocs réguliers un peu plus longs que les pierres (moins d'éléments).
+  const long = regulier ? GALET * 1.25 : GALET;
   let u = 0;
   while (u < 1 - 1e-6) {
-    const n = Math.floor((t.s + u * t.longueur) / GALET + 1e-6);
-    const u1 = Math.min(1, ((n + 1) * GALET - t.s) / t.longueur);
+    const n = Math.floor((t.s + u * t.longueur) / long + 1e-6);
+    const u1 = Math.min(1, ((n + 1) * long - t.s) / t.longueur);
     const k = ((n * 2654435761) >>> 0) / 4294967296;
-    const hh = t.hauteur * (0.95 + k * 0.4);
-    const base = couleurs[k < 0.55 ? 0 : 1];
+    // Lot TR3 : « régulier » (bordures du Stade, rondins du Rallye, blocs de la Ville) : même hauteur, couleurs alternées ; sinon des pierres inégales.
+    const hh = t.hauteur * (regulier ? 1 : 0.95 + k * 0.4);
+    const base = couleurs[regulier ? ((n % 2) as 0 | 1) : k < 0.55 ? 0 : 1];
+    const retrait = regulier ? 0.1 : 0.05 + k * 0.15;
     const L = u1 - u;
     const bout = Math.min(L / 3, 0.9 / t.longueur);
-    const anneaux = ([[u, 0.72], [u + bout, 1], [u1 - bout, 1], [u1, 0.72]] as const).map(([v, e]) =>
+    // Les bouts arrondis seulement là où le galet commence et finit : un galet coupé par un tronçon (virages) continue à pleine section (lot TR3 : bien moins
+    // de triangles, et plus de pincement au milieu des virages).
+    const debut = Math.abs(t.s + u * t.longueur - n * long) < 0.01;
+    const fini = Math.abs(t.s + u1 * t.longueur - (n + 1) * long) < 0.01;
+    const sections: [number, number][] = [...(debut ? ([[u, 0.72], [u + bout, 1]] as [number, number][]) : ([[u, 1]] as [number, number][])), ...(fini ? ([[u1 - bout, 1], [u1, 0.72]] as [number, number][]) : ([[u1, 1]] as [number, number][]))];
+    const anneaux = sections.map(([v, e]) =>
       coupe.map(([out, up]): V3 => {
-        const o = 0.05 + k * 0.15 + 0.6 + (out - 0.6) * e; // les bouts rentrent vers le cœur du galet
+        const o = retrait + 0.6 + (out - 0.6) * e; // les bouts rentrent vers le cœur du galet
         const y = up < 0 ? up : up * hh * e;
         return [t.a[0] + (t.b[0] - t.a[0]) * v + ox * o, t.a[1] + (t.b[1] - t.a[1]) * v + y, t.a[2] + (t.b[2] - t.a[2]) * v + oz * o];
       }),
     );
     for (let i = 1; i < anneaux.length; i++) for (let j = 1; j < coupe.length; j++) g.quad(anneaux[i - 1]![j - 1]!, anneaux[i]![j - 1]!, anneaux[i]![j]!, anneaux[i - 1]![j]!, shade(base, coupe[j]![2]));
-    for (const a of [anneaux[0]!, anneaux[3]!]) for (let j = 2; j < coupe.length; j++) g.tri(a[0]!, a[j - 1]!, a[j]!, base);
+    for (const a of [...(debut ? [anneaux[0]!] : []), ...(fini ? [anneaux[anneaux.length - 1]!] : [])]) for (let j = 2; j < coupe.length; j++) g.tri(a[0]!, a[j - 1]!, a[j]!, base);
     u = u1;
   }
 }
@@ -92,7 +101,8 @@ export function boiteDouce(this: Builder, r: Repere, g0: number, g1: number, h0:
   const c = Math.min(0.18, mince * 0.28);
   // Un point d'un coin : sur la face `axe`, les deux autres coordonnées rentrées de `c`. `s` : 0 ou 1 par axe.
   const P = (axe: number, s: readonly number[]) => {
-    const v = [0, 1, 2].map((i) => lim[i]![s[i]!]! + (i === axe ? 0 : s[i] ? -c : c));
+    // Sans dessous, les côtés descendent jusqu'au pied : pas de biseau en bas (sinon la boîte flottait de 18 cm, lot TR3).
+    const v = [0, 1, 2].map((i) => lim[i]![s[i]!]! + (i === axe || (i === 1 && !s[i] && !dessous) ? 0 : s[i] ? -c : c));
     return pt(r, v[0]!, v[1]!, v[2]!);
   };
   const s3 = (axe: number, val: number, i: number, a: number, j: number, b: number) => {
@@ -136,6 +146,11 @@ export function boule(g: Builder, x: number, y: number, z: number, rx: number, r
   }
 }
 
+/** Un buisson rond **posé** : le bas de la boule est à `y` (rien sous le sol). */
+export function buisson(g: Builder, x: number, y: number, z: number, rx: number, ry: number, n: number, bas: number, haut: number): void {
+  boule(g, x, y + ry * 0.55, z, rx, ry, n, bas, haut);
+}
+
 /** Une touffe d'herbe sèche : sept brins (7 triangles). */
 export function touffe(g: Builder, x: number, y: number, z: number, h: number, couleur: number, rnd: () => number): void {
   for (let i = 0; i < 7; i++) {
@@ -177,6 +192,105 @@ export function nuagesDoux(g: Builder, clair: number, sombre: number, rnd: () =>
       const d = (k - 2) * s * 0.95;
       const gros = 1 - Math.abs(k - 2) * 0.22 + rnd() * 0.15;
       boule(g, x - Math.sin(t) * d, y + (k === 2 ? s * 0.25 : 0), z + Math.cos(t) * d, s * 1.25 * gros, s * 0.75 * gros, 8, sombre, clair);
+    }
+  }
+}
+
+// --- Lot TR3 — les formes des thèmes de jour -----------------------------------------------------------------------------------
+
+/** Un arbre en boules : un tronc et `n` boules de feuillage (5 + n × 40 triangles environ, `pans` = 8). */
+export function arbreBoule(g: Builder, x: number, y: number, z: number, h: number, verts: readonly [number, number], rnd: () => number, n = 2, pans = 7): void {
+  g.prism(x, y, z, h * 0.06, h * 0.045, h * 0.5, 5, 0x7a5436, 0x7a5436);
+  const r = h * 0.27;
+  for (let i = 0; i < n; i++) {
+    const dx = i ? (rnd() - 0.5) * r * 1.5 : 0;
+    const dz = i ? (rnd() - 0.5) * r * 1.5 : 0;
+    boule(g, x + dx, y + h * 0.66 + (i ? -r * 0.35 : 0), z + dz, r * (i ? 0.7 : 1), r * (i ? 0.65 : 0.95), pans, verts[0], verts[1]);
+  }
+}
+
+/** Un sapin aux étages arrondis : trois cloches à `pans` pans qui se chevauchent, la pointe douce (≈ 3 × 3 × `pans` triangles). */
+export function sapinRond(g: Builder, x: number, y: number, z: number, h: number, vert: number, pans = 7, etages = 3): void {
+  g.prism(x, y, z, h * 0.04, h * 0.035, h * 0.2, 5, 0x5e3f2a, 0x5e3f2a);
+  const k = 3 / etages; // moins d'étages (au loin) : plus hauts, plus espacés
+  for (let t = 0; t < etages; t++) {
+    const r = h * (0.24 - t * 0.055 * k);
+    const base = y + h * (0.14 + t * 0.24 * k);
+    g.prism(x, base, z, r, r * 0.62, h * 0.17 * k, pans, shade(vert, 0.82 + t * 0.08), shade(vert, 1 + t * 0.08), t * 0.4);
+    g.prism(x, base + h * 0.17 * k, z, r * 0.62, t === etages - 1 ? 0.04 : r * 0.28, h * 0.17 * k, pans, shade(vert, 1 + t * 0.08), shade(vert, 1.2 + t * 0.06), t * 0.4);
+  }
+}
+
+type Teintes = readonly [proche: number, moyen: number, loin: number];
+/** Trois plans autour de l'origine : angle et rayon de la pièce `i` sur `n`. */
+const autour = (i: number, n: number, r: number, rnd: () => number): [number, number, number] => {
+  const t = ((i + rnd() * 0.7) / n) * Math.PI * 2;
+  const d = r + rnd() * 30;
+  return [Math.cos(t) * d, Math.sin(t) * d, t];
+};
+
+/** Des collines rondes (Campagne), avec quelques arbres en boules sur la plus proche. */
+export function collinesHorizon(g: Builder, teintes: Teintes, rnd: () => number): void {
+  const plans = [[20, 240, 18, 14, 55, 30, teintes[0]], [22, 330, 34, 24, 80, 40, teintes[1]], [18, 440, 55, 45, 120, 60, teintes[2]]] as const;
+  for (const [p, [n, r, h, sh, w, sw, c]] of plans.entries()) {
+    for (let i = 0; i < n; i++) {
+      const [x, z] = autour(i, n, r, rnd);
+      const haut = h + rnd() * sh;
+      const large = w + rnd() * sw;
+      boule(g, x, -12, z, large, haut, 12, shade(c, 0.94), shade(c, 1.06 + rnd() * 0.05));
+      if (p === 0) for (let k = 0; k < 3; k++) boule(g, x * 0.9 + (rnd() - 0.5) * 40, -3 + rnd() * 3, z * 0.9 + (rnd() - 0.5) * 40, 5 + rnd() * 3, 6 + rnd() * 3, 7, shade(c, 0.7), shade(c, 0.86));
+    }
+  }
+}
+
+/** La forêt à l'horizon (Rallye) : des rangées de sapins en pointe sur des crêtes sombres. */
+export function foretHorizon(g: Builder, teintes: Teintes, rnd: () => number): void {
+  const plans = [[110, 235, 20, 12, teintes[0]], [120, 315, 34, 20, teintes[1]], [44, 430, 40, 30, teintes[2]]] as const;
+  for (const [p, [n, r, h, sh, c]] of plans.entries()) {
+    for (let i = 0; i < n; i++) {
+      const [x, z] = autour(i, n, r, rnd);
+      const haut = h + rnd() * sh;
+      if (p === 2) boule(g, x, -14, z, 70 + rnd() * 50, haut + 20, 10, c, shade(c, 1.08));
+      else {
+        g.prism(x, -12, z, haut * 0.32, haut * 0.12, haut * 0.7, 6, shade(c, 0.92), c, rnd() * 3);
+        g.prism(x, -12 + haut * 0.6, z, haut * 0.2, 0.1, haut * 0.55, 6, c, shade(c, 1.12), rnd() * 3);
+      }
+    }
+  }
+}
+
+/** Les tribunes et les mâts d'éclairage (Stade) devant des collines boisées. */
+export function stadeHorizon(g: Builder, teintes: Teintes, rnd: () => number): void {
+  for (let i = 0; i < 18; i++) {
+    const [x, z, t] = autour(i, 18, 250, rnd);
+    const rep = repereSol(x, -12, z, -t);
+    const w = 34 + rnd() * 18;
+    const h = 13 + rnd() * 6;
+    rocheRonde(g, rep, 14, w, h, 0xdfe6ee, rnd, 12, [[0, 1, 0.9], [0.55, 1, 1], [1, 0.92, 1.05]], 0);
+    // La foule : trois rangs de couleurs, puis le toit.
+    for (let k = 0; k < 3; k++) rocheRonde(g, repereSol(x * 0.965, -12 + h * (0.28 + k * 0.2), z * 0.965, -t), 2, w * 0.9, h * 0.13, [0x3f78c8, 0xf0cf4a, 0xd0505a][(k + i) % 3]!, rnd, 8, [[0, 1, 1], [1, 1, 1.1]], 0);
+    rocheRonde(g, repereSol(x * 0.98, -12 + h * 1.12, z * 0.98, -t), 18, w * 1.06, 2, teintes[0], rnd, 10, [[0, 1, 0.85], [1, 0.96, 1.1]], 0);
+    if (i % 3 === 0) {
+      g.prism(x * 1.02, -12, z * 1.02, 0.9, 0.7, 48, 5, 0xc4ced8, 0xc4ced8);
+      rocheRonde(g, repereSol(x * 1.015, 35, z * 1.015, -t), 3, 11, 5, 0xf3f6fa, rnd, 8, [[0, 1, 1], [1, 0.9, 1.1]], 0);
+    }
+  }
+  for (let i = 0; i < 24; i++) {
+    const [x, z] = autour(i, 24, 380, rnd);
+    boule(g, x, -14, z, 60 + rnd() * 50, 30 + rnd() * 25, 10, shade(teintes[1], 0.94), shade(i % 2 ? teintes[1] : teintes[2], 1.06));
+  }
+}
+
+/** La ville au loin : des tours aux angles adoucis sur trois plans, leurs étages vitrés qui prennent le ciel. */
+export function villeHorizon(g: Builder, teintes: Teintes, rnd: () => number): void {
+  const plans = [[34, 240, 18, 26, teintes[0]], [34, 320, 30, 40, teintes[1]], [30, 430, 45, 55, teintes[2]]] as const;
+  for (const [p, [n, r, h, sh, c]] of plans.entries()) {
+    for (let i = 0; i < n; i++) {
+      const [x, z, t] = autour(i, n, r, rnd);
+      const haut = h + rnd() * sh;
+      const w = 14 + rnd() * 16;
+      rocheRonde(g, repereSol(x, -12, z, -t), w * 0.7, w, haut, shade(c, 0.93 + rnd() * 0.14), rnd, 8, [[0, 1, 0.95], [0.96, 1, 1.05], [1, 0.9, 1.12]], 0);
+      if (p < 2) for (let y = 7; y < haut - 4; y += 7) rocheRonde(g, repereSol(x, -12 + y, z, -t), w * 0.72, w * 1.02, 2.4, mix(0x8fb4dd, 0xffd9b0, Math.min(1, y / haut)), rnd, 8, [[0, 1, 1], [1, 1, 1]], 0);
     }
   }
 }

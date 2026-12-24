@@ -5,7 +5,7 @@ import { CanvasTexture, Color, DoubleSide, EquirectangularReflectionMapping, Flo
 import type { PaletteName } from "@cdj/sim";
 import { Builder, seeded } from "../meshKit";
 import type { DECORS as Decors } from "./decor";
-import { boiteDouce, mesasHorizon, nuagesDoux, rebordDoux } from "./douxFormes";
+import { boiteDouce, nuagesDoux, rebordDoux } from "./douxFormes";
 import { THEMES_C } from "./lumiere";
 import { CIEL_3 } from "./lumiere3";
 import { routeP } from "./palier1";
@@ -100,8 +100,10 @@ export function lisserNormales(g: BufferGeometry, seuil = SEUIL_ARETE, arrondi =
 
 // --- Les matières en dégradé -------------------------------------------------------------------------------------------------
 
-/** Les parois du décor : un dégradé du pied (frais) au haut (chaud) et de larges couches à peine marquées, à la place des strates, lisérés et taches. */
-function degrade(m: MeshStandardMaterial, _palette: PaletteName, sol: number): void {
+/** Les parois du décor : un dégradé du pied au haut (et, au Canyon, de larges couches à peine marquées), à la place des strates, lisérés et taches. */
+function degrade(m: MeshStandardMaterial, palette: PaletteName, sol: number): void {
+  const [pied, haut, couches] = THEMES_DOUX[palette]!.parois;
+  const v = (c: readonly [number, number, number]) => `vec3(${c.map((n) => n.toFixed(3)).join(", ")})`;
   const avant = m.onBeforeCompile;
   m.onBeforeCompile = (s, r) => {
     avant.call(m, s, r);
@@ -113,17 +115,17 @@ function degrade(m: MeshStandardMaterial, _palette: PaletteName, sol: number): v
         float h = smoothstep(0.0, 1.0, clamp((vDoux.y - ${sol.toFixed(3)}) / 26.0, 0.0, 1.0));
         float o = sin(vDoux.x * 0.05) * 0.7 + sin(vDoux.z * 0.07) * 0.5;
         float couche = smoothstep(-0.5, 0.5, sin((vDoux.y + o) * 1.4)) - 0.5;
-        diffuseColor.rgb *= mix(vec3(0.86, 0.8, 0.86), vec3(1.12, 1.08, 1.0), h) * (1.0 + 0.09 * couche);
+        diffuseColor.rgb *= mix(${v(pied)}, ${v(haut)}, h) * (1.0 + ${couches.toFixed(3)} * couche);
       }`,
     );
   };
   const cle = m.customProgramCacheKey.bind(m);
-  m.customProgramCacheKey = () => `${cle()}|doux`;
+  m.customProgramCacheKey = () => `${cle()}|doux|${palette}`;
   m.needsUpdate = true;
 }
 
 /** Le sol lointain : de larges nappes fondues, sans grain (la tuile se raccorde d'un bord à l'autre). */
-function solDoux([a, b]: readonly [string, string]): Texture {
+function solDoux([a, b]: readonly [string, string], motif?: LigneDouce["motifSol"]): Texture {
   const n = 128;
   const canvas = document.createElement("canvas");
   canvas.width = canvas.height = n;
@@ -131,6 +133,16 @@ function solDoux([a, b]: readonly [string, string]): Texture {
   ctx.fillStyle = a;
   ctx.fillRect(0, 0, n, n);
   const rgb = new Color(b).getStyle().replace("rgb(", "").replace(")", "");
+  if (motif) {
+    ctx.fillStyle = b;
+    if (motif === "bandes") for (let i = 0; i < 4; i += 2) ctx.fillRect(0, (i * n) / 4, n, n / 4);
+    else if (motif === "parcelles") {
+      for (const [x, y, w, h] of [[0, 0, 56, 72], [56, 72, 72, 56]] as const) ctx.fillRect(x, y, w, h);
+      ctx.fillStyle = "rgba(70,100,40,0.35)";
+      for (const [x, y, w, h] of [[0, 70, 128, 3], [55, 0, 3, 128], [0, 0, 128, 3]] as const) ctx.fillRect(x, y, w, h);
+    } else for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) ctx.fillRect(i * 64 + 2, j * 64 + 2, 60, 60);
+  }
+  if (!motif)
   for (const [x, y, r] of [[20, 30, 42], [88, 18, 30], [70, 84, 50], [8, 104, 34], [112, 108, 28]] as const) {
     for (const dx of [-n, 0, n]) {
       for (const dy of [-n, 0, n]) {
@@ -161,7 +173,7 @@ function aiguillage(ancien: ModuleDecor, doux: ModuleDecor, ligne: LigneDouce): 
       return de().construire(c, x, near);
     },
     grain: () => de().grain(),
-    sol: (p) => (actif ? solDoux(ligne.lumiere.sol) : ancien.sol(p)),
+    sol: (p) => (actif ? solDoux(ligne.lumiere.sol, ligne.motifSol) : ancien.sol(p)),
     uvMonde: (g, pas) => de().uvMonde(g, pas),
     get strates() {
       return actif ? degrade : ancien.strates;
@@ -216,7 +228,7 @@ export const DOUX: PasScene = {
     return {
       style: {
         ...base,
-        rebord: (g, t) => rebordDoux(g, t, t.bande ? l.cloture : l.rebords, !!x.finition),
+        rebord: (g, t) => rebordDoux(g, t, t.bande ? l.cloture : l.rebords, !!x.finition, l.regulier),
         couleurRoute: (b, pal) => (b.surface === "dirt" ? l.terre[b.index % 2]! : base.couleurRoute(b, pal)),
       },
       options: route?.options ?? {},
@@ -236,7 +248,7 @@ export const DOUX: PasScene = {
     if (fond) {
       const rnd = seeded(`${x.track.id}:${x.palette}:doux`);
       const g = new Builder();
-      mesasHorizon(g, l.horizon, rnd);
+      l.formeHorizon(g, l.horizon, rnd);
       nuagesDoux(g, l.nuages[0], l.nuages[1], rnd);
       const horizon = new Mesh(g.geometry(), new MeshBasicMaterial({ vertexColors: true, fog: false, side: DoubleSide }));
       horizon.renderOrder = -1;
