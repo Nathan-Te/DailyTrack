@@ -4,7 +4,7 @@
 import type { PaletteName } from "@cdj/sim";
 import type { ThemeC } from "./lumiere";
 import type { Ciel3 } from "./lumiere3";
-import { banquiseHorizon, colHorizon, collinesHorizon, foretHorizon, lagonHorizon, mesasHorizon, stadeHorizon, villeHorizon } from "./douxFormes";
+import { banquiseHorizon, colHorizon, collinesHorizon, foretHorizon, lagonHorizon, mesasHorizon, nuitHorizon, stadeHorizon, villeHorizon, volcanHorizon } from "./douxFormes";
 import type { Builder } from "../meshKit";
 import type { ModuleDecor } from "./types";
 
@@ -23,7 +23,7 @@ export interface LigneDouce {
   /** La terre des bas-côtés et des tronçons de terre (l'ancien brun se lisait comme un trou). */
   terre: readonly [number, number];
   /** La forme de l'horizon (mesas, collines, forêt, tribunes, tours) et ses trois teintes : plan proche, moyen, lointain. */
-  formeHorizon: (g: Builder, teintes: readonly [number, number, number], rnd: () => number) => void;
+  formeHorizon: (g: Builder, teintes: readonly [number, number, number], rnd: () => number, crateres?: [number, number, number, number][]) => void;
   horizon: readonly [number, number, number];
   /** Rebords réguliers (même hauteur, couleurs alternées) plutôt que des pierres inégales. */
   regulier?: boolean;
@@ -31,13 +31,26 @@ export interface LigneDouce {
   parois: readonly [pied: readonly [number, number, number], haut: readonly [number, number, number], couches: number];
   /** Le dessin du sol lointain : nappes fondues (défaut), bandes de tonte, parcelles de champs, dalles. */
   /** `"propre"` : le thème garde son sol (le Lagon : la mer, aux couleurs de `lumiere.sol`). */
-  motifSol?: "bandes" | "parcelles" | "dalles" | "propre";
+  /** `"lave"` (lot TR5) : de la lave franche, des plaques rondes de basalte qui flottent dessus. */
+  motifSol?: "bandes" | "parcelles" | "dalles" | "propre" | "lave";
   /** La glace de piste (les blocs de glace), quand le thème en a. */
   glace?: readonly [number, number];
   /** Des couleurs de la piste à remplacer (la neige des bas-côtés, qui brûlait) : `[ancienne, nouvelle]`. */
   remplacer?: readonly (readonly [number, number])[];
   /** Les nuages : blanc du dessus, ombre du dessous. */
   nuages: readonly [number, number];
+  /** Lot TR5 : un liseré lumineux sur la face des rebords tournée vers la piste (à gauche, à droite) : la nuit, la route se lit par lui. */
+  lisere?: readonly [number, number];
+  /** Lot TR5 : le marquage central repeint sans éclairage, dans cette couleur. */
+  marquage?: number;
+  /** Lot TR5 : des halos de néon sur la route, en alternance. */
+  neons?: readonly number[];
+  /** Lot TR5 : une grande lune douce et davantage d'étoiles. */
+  lune?: number;
+  /** Lot TR5 : le décor garde les matières de l'ancien rendu (les fissures de lave du Volcan), à la place du dégradé. */
+  stratesAnciennes?: boolean;
+  /** Lot TR5 : la hauteur des rebords (m), quand elle est plus basse (le Lagon : l'eau se voit). Présentation seule : la limite de la piste ne bouge pas. */
+  rebordHaut?: number;
   /** Le décor doux du thème, à la demande. */
   decor: () => Promise<{ DECOR: ModuleDecor }>;
 }
@@ -90,8 +103,9 @@ export const THEMES_DOUX: Partial<Record<PaletteName, LigneDouce>> = {
     ciel3: { brume: { densite: 0.0012, epaisseur: 10, soleil: 0xfff6e0, force: 0.2 }, nuages: { couverture: 0.2, clair: 0xffffff, sombre: 0xc2d8f2, vitesse: 0.004 } },
     soleil: 0.8,
     route: [0x424a57, 0x3e4653],
-    rebords: [0x52a8f4, 0xf4f1e8],
-    cloture: [0x52a8f4, 0xf4f1e8],
+    // Lot TR5 : vert et blanc (le bleu et crème était aussi celui du Canyon : les deux thèmes se ressemblaient).
+    rebords: [0x2fae5c, 0xf4f1e8],
+    cloture: [0x2fae5c, 0xf4f1e8],
     regulier: true,
     remblai: 0x8f9aa6,
     terre: [0xc9a273, 0xbf986a],
@@ -147,8 +161,8 @@ export const THEMES_DOUX: Partial<Record<PaletteName, LigneDouce>> = {
     },
     ciel3: { brume: { densite: 0.0035, epaisseur: 14, soleil: 0xffd490, force: 0.55 }, nuages: { couverture: 0.12, clair: 0xfff0d0, sombre: 0xc4bca8, vitesse: 0.003 } },
     soleil: 0.2,
-    // Lot TR4 : un gris neutre, à peine chaud (le gris-bleu tirait au vert sous cette lumière).
-    route: [0x5a5e68, 0x545862],
+    // Lot TR5 : un gris à peine bleuté (le gris chaud de TR4 se lisait brun sous la lumière ambrée, à part des autres routes).
+    route: [0x4c586a, 0x475364],
     rebords: [0xd9b27c, 0xb48a5c],
     cloture: [0xc9a270, 0xa98258],
     regulier: true,
@@ -176,8 +190,9 @@ export const THEMES_DOUX: Partial<Record<PaletteName, LigneDouce>> = {
     },
     ciel3: { brume: { densite: 0.0028, epaisseur: 18, soleil: 0xffdcb0, force: 0.45 }, nuages: { couverture: 0.3, clair: 0xfff0e0, sombre: 0xc4bcd8, vitesse: 0.002 } },
     soleil: 0.24,
-    // Lot TR4 : un asphalte gris-bleu, comme au Canyon (le bleu nuit d'avant se lisait noir).
-    route: [0x5e7074, 0x586a6e],
+    // Lot TR4 : un asphalte gris-bleu, comme au Canyon (le bleu nuit d'avant se lisait noir). Lot TR5 : un ton plus foncé, les obstacles d'acier et les points
+    // de passage s'en détachent de nouveau.
+    route: [0x4e5e68, 0x495963],
     rebords: [0xe8e0d4, 0xbcb4ac],
     cloture: [0xe8e0d4, 0xbcb4ac],
     regulier: true,
@@ -209,6 +224,7 @@ export const THEMES_DOUX: Partial<Record<PaletteName, LigneDouce>> = {
     ciel3: { brume: { densite: 0.0011, epaisseur: 8, soleil: 0xffecc4, force: 0.3 }, nuages: { couverture: 0.2, clair: 0xffffff, sombre: 0xbcd6f0, vitesse: 0.006 } },
     soleil: 0.7,
     route: [0x4c5664, 0x47515e],
+    rebordHaut: 0.6,
     rebords: [0x2c9cc0, 0xf8f2e2],
     cloture: [0x2c9cc0, 0xf8f2e2],
     regulier: true,
@@ -269,18 +285,90 @@ export const THEMES_DOUX: Partial<Record<PaletteName, LigneDouce>> = {
     },
     ciel3: { brume: { densite: 0.0038, epaisseur: 14, soleil: 0xffdccc, force: 0.4 }, nuages: { couverture: 0.3, clair: 0xffefe8, sombre: 0xb4c4e4, vitesse: 0.002 } },
     soleil: 0.22,
-    route: [0x5c6878, 0x576372],
-    rebords: [0x4a80d0, 0xeaeef6],
-    cloture: [0x4a80d0, 0xeaeef6],
+    // Lot TR5 : la route un ton plus foncée et des rebords d'un bleu plus clair : ils s'en détachent (contraste 1,43 avant).
+    route: [0x525e6e, 0x4d5968],
+    rebords: [0x6fb0f4, 0xeaeef6],
+    cloture: [0x6fb0f4, 0xeaeef6],
     regulier: true,
     remblai: 0x8696b8,
     terre: [0xb8a08a, 0xae9680],
     formeHorizon: banquiseHorizon,
-    horizon: [0x9cc6e0, 0xb0cce8, 0xc8d8f0],
+    horizon: [0x4f9ccc, 0x72a6da, 0x94b8e6],
     nuages: [0xfff4ee, 0xc2d0ee],
     parois: [[0.82, 0.86, 1], [1.06, 1.05, 1.04], 0],
     glace: [0x86d6de, 0x7acad6],
     remplacer: [[0xf4f8fc, 0xe2e9f4], [0xe9f0f7, 0xd4deee]],
     decor: () => import("./decor/banquiseDoux"),
+  },
+  nuit: {
+    // Une nuit bleue et profonde : le ciel reste sombre (étoiles, grande lune douce) ; une lune bleutée et un ciel bleu modèlent les formes, les lampadaires
+    // et les néons posent des halos sur la route ; la route se lit par son marquage et les liserés lumineux des rebords.
+    lumiere: {
+      ciel: [0x030826, 0x0b1850, 0x22387e],
+      brume: [0x14235a, 60, 300],
+      soleil: [0xa8c0ff, 0.95],
+      hemi: [0x5a74c8, 0x1c2048, 0.85],
+      ambiante: 0.16,
+      exposition: 1.0,
+      ombre: [0.45, 3],
+      ao: 0.3,
+      sol: ["#101c48", "#182a62"],
+      silhouettes: 0.15,
+      lampes: { couleur: 0xffb45c, nombre: 4, intensite: 320, portee: 28 },
+    },
+    ciel3: { brume: { densite: 0.0028, epaisseur: 10, soleil: 0x9cb4ff, force: 0.25 }, nuages: { couverture: 0.22, clair: 0x32468c, sombre: 0x0c1440, vitesse: 0.003 } },
+    soleil: 0.3,
+    route: [0x46507a, 0x404a70],
+    rebords: [0xb8c8ff, 0x7486d0],
+    cloture: [0xb8c8ff, 0x7486d0],
+    regulier: true,
+    remblai: 0x283260,
+    terre: [0x6a5c70, 0x62546a],
+    formeHorizon: nuitHorizon,
+    horizon: [0x101b4a, 0x172862, 0x22367a],
+    nuages: [0x2c3c7c, 0x141e52],
+    parois: [[0.82, 0.86, 1.05], [1.1, 1.1, 1.18], 0],
+    lisere: [0x4ae8ff, 0xff6ad8],
+    marquage: 0xc8ccf0,
+    neons: [0x35d8ff, 0xff4fd0],
+    lune: 0xe8eeff,
+    decor: () => import("./decor/nuitDoux"),
+  },
+  volcan: {
+    // Crépuscule rouge sombre : le ciel va du prune au rouge braise ; la lave, en contrebas et dans ses bassins, éclaire tout par-dessous.
+    lumiere: {
+      ciel: [0x14050f, 0x4c0f20, 0xb42c18],
+      brume: [0x571a20, 140, 540],
+      soleil: [0xffc4ac, 1.9],
+      hemi: [0xc4bcdc, 0xf0401c, 1.1],
+      ambiante: 0.16,
+      exposition: 1.0,
+      ombre: [0.6, 3],
+      ao: 0.35,
+      sol: ["#ffa01a", "#c81410"],
+      silhouettes: 0.12,
+      solLumineux: 1.5,
+      eclatDecor: 1.35,
+      talus: 0x221c26,
+    },
+    ciel3: { brume: { densite: 0.0022, epaisseur: 10, soleil: 0xff6a30, force: 0.4 }, nuages: { couverture: 0.35, clair: 0x8a2838, sombre: 0x1c0814, vitesse: 0.003 } },
+    soleil: 0.26,
+    route: [0x6e6a76, 0x67636f],
+    // Du basalte seul au bord de la route : plus de bandes jaunes, qui se lisaient comme des plaques.
+    rebords: [0x211e28, 0x342c36],
+    cloture: [0x211e28, 0x342c36],
+    remblai: 0x3a1410,
+    terre: [0x8a6450, 0x805c4a],
+    formeHorizon: volcanHorizon,
+    horizon: [0x190c14, 0x2e101a, 0x4c1620],
+    nuages: [0x7a2434, 0x2a0c1a],
+    parois: [[1.2, 0.85, 0.75], [0.95, 0.92, 1.05], 0],
+    motifSol: "lave",
+    // Un liseré de cendre claire (jamais la couleur de la lave) : le bord de la piste se lit sur le basalte.
+    lisere: [0xf2e2dc, 0xf2e2dc],
+    stratesAnciennes: true,
+    // Des rebords bas : la lave des vasques et du sol se voit par-dessus.
+    rebordHaut: 0.6,
+    decor: () => import("./decor/volcanDoux"),
   },
 };

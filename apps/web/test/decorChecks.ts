@@ -156,12 +156,12 @@ export function relever(track: Track, palette: PaletteName): Pose[] {
 }
 
 /** Les fautes de pose d'un circuit, par règle. */
-/** `forme` : la forme du sol relevé du décor vérifié (lot TR4 : un décor doux peut avoir la sienne) ; par défaut, celle du décor du test. */
-export function verifier(c: Circuit, poses: Pose[], forme = DECORS_TEST[c.palette]?.theme.terrain): Faute[] {
+/** `rebord` : la hauteur des rebords de la scène vérifiée (lot TR5 : un thème doux peut les avoir plus bas). `forme` : la forme du sol relevé du décor vérifié (lot TR4 : un décor doux peut avoir la sienne) ; par défaut, celle du décor du test. */
+export function verifier(c: Circuit, poses: Pose[], forme = DECORS_TEST[c.palette]?.theme.terrain, rebord = PALETTE_DEFS[c.palette].wallHeight ?? WALL_HEIGHT): Faute[] {
   const { track, palette, theme, jour } = c;
   const world = trackWorld(track);
   const floorY = solLointain(track);
-  const hauteurRebord = PALETTE_DEFS[palette].wallHeight ?? WALL_HEIGHT;
+  const hauteurRebord = rebord;
   const fautes: Faute[] = [];
   // Lot 44 : le sol relevé du décor (un maillage : la simulation ne le voit pas), l'appui des éléments posés dessus.
   let terrain: ReturnType<typeof terrainDe> | null = null;

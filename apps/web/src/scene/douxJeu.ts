@@ -1,11 +1,12 @@
 // Lot TR2 — **le rendu doux**, socle des thèmes refaits : un pas de la scène (`doux`), chargé à la demande par `main.ts` quand la bascule est ouverte (recette,
 // aperçus et essais ; la production garde l'ancien rendu tant que tous les thèmes ne sont pas refaits). Un thème est doux s'il a sa ligne dans `themesDoux.ts` ;
 // les autres ne changent pas. **Présentation seule** : rien ne touche à `sim`. Règle et recette : `docs/regles/web/rendu-doux.md`.
-import { CanvasTexture, Color, DoubleSide, EquirectangularReflectionMapping, Float32BufferAttribute, Mesh, MeshBasicMaterial, RepeatWrapping, SRGBColorSpace, type BufferGeometry, type Material, type MeshStandardMaterial, type Texture } from "three";
+import { BufferGeometry, CanvasTexture, Color, DoubleSide, EquirectangularReflectionMapping, Float32BufferAttribute, Mesh, MeshBasicMaterial, RepeatWrapping, SRGBColorSpace, type Group, type Material, type MeshStandardMaterial, type Object3D, type Points, type Texture } from "three";
 import type { PaletteName } from "@cdj/sim";
 import { Builder, seeded } from "../meshKit";
 import type { DECORS as Decors } from "./decor";
 import { boiteDouce, nuagesDoux, rebordDoux } from "./douxFormes";
+import { halosNeon, liserer, lune, marquageLumineux } from "./douxNuit";
 import { THEMES_C } from "./lumiere";
 import { CIEL_3 } from "./lumiere3";
 import { routeP } from "./palier1";
@@ -124,6 +125,34 @@ function degrade(m: MeshStandardMaterial, palette: PaletteName, sol: number): vo
   m.needsUpdate = true;
 }
 
+/** La lave (Volcan) : de larges coulées d'or dans le cramoisi, et des plaques rondes de basalte qui flottent dessus (la tuile se raccorde). */
+function lave(ctx: CanvasRenderingContext2D, n: number, or: string, rouge: string): void {
+  ctx.fillStyle = rouge;
+  ctx.fillRect(0, 0, n, n);
+  const rond = (x: number, y: number, r: number, style: (x: number, y: number) => string | CanvasGradient) => {
+    for (const dx of [-n, 0, n]) {
+      for (const dy of [-n, 0, n]) {
+        ctx.fillStyle = style(x + dx, y + dy);
+        ctx.beginPath();
+        ctx.arc(x + dx, y + dy, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+  };
+  for (const [x, y, r] of [[18, 26, 40], [84, 14, 34], [66, 82, 46], [6, 100, 30], [112, 104, 32]] as const) {
+    rond(x, y, r, (cx, cy) => {
+      const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
+      g.addColorStop(0, or);
+      g.addColorStop(1, "rgba(255,160,26,0)");
+      return g;
+    });
+  }
+  for (const [x, y, r] of [[44, 48, 17], [100, 52, 14], [28, 78, 11], [92, 118, 12], [56, 8, 9], [118, 80, 7], [8, 56, 8]] as const) {
+    rond(x, y, r + 3, () => "#5a0c10");
+    rond(x, y, r, () => "#1c121a");
+  }
+}
+
 /** Le sol lointain : de larges nappes fondues, sans grain (la tuile se raccorde d'un bord à l'autre). */
 function solDoux([a, b]: readonly [string, string], motif?: LigneDouce["motifSol"]): Texture {
   const n = 128;
@@ -133,7 +162,8 @@ function solDoux([a, b]: readonly [string, string], motif?: LigneDouce["motifSol
   ctx.fillStyle = a;
   ctx.fillRect(0, 0, n, n);
   const rgb = new Color(b).getStyle().replace("rgb(", "").replace(")", "");
-  if (motif) {
+  if (motif === "lave") lave(ctx, n, a, b);
+  else if (motif) {
     ctx.fillStyle = b;
     if (motif === "bandes") for (let i = 0; i < 4; i += 2) ctx.fillRect(0, (i * n) / 4, n, n / 4);
     else if (motif === "parcelles") {
@@ -180,7 +210,7 @@ function aiguillage(ancien: ModuleDecor, doux: ModuleDecor, ligne: LigneDouce): 
     },
     uvMonde: (g, pas) => de().uvMonde(g, pas),
     get strates() {
-      return actif ? degrade : ancien.strates;
+      return actif && !ligne.stratesAnciennes ? degrade : ancien.strates;
     },
   };
 }
@@ -215,10 +245,35 @@ function cielReflete(ligne: LigneDouce): Texture {
   return t;
 }
 
+/** Déplace le nuage de fumée des cratères (`bordJeu.ts`, 36 bouffées par cratère) sur les cratères de l'horizon doux. */
+function reprendrePanaches(fond: Object3D, crateres: readonly (readonly [number, number, number, number])[]): void {
+  const panache = fond.children[1]!.getObjectByProperty("type", "Points") as Points | undefined;
+  if (!panache || panache.userData.vie !== "panaches" || !crateres.length) return;
+  const graines = panache.geometry.getAttribute("aGr");
+  const rnd = seeded("panaches-doux");
+  const [pos, gr] = [[] as number[], [] as number[]];
+  for (const [x, y, z, r] of crateres)
+    for (let i = 0; i < 36; i++) {
+      pos.push(x, y, z);
+      gr.push(graines ? i / 36 : 0, rnd(), rnd(), r);
+    }
+  panache.geometry.dispose();
+  panache.geometry = new BufferGeometry().setAttribute("position", new Float32BufferAttribute(pos, 3)).setAttribute("aGr", new Float32BufferAttribute(gr, 4));
+  fond.add(panache);
+}
+
 /** Remplace une couleur exacte des sommets (valeurs linéaires, comme le `Builder` les range). */
 function remplacer(col: number[], de: number, vers: number): void {
   const [a, b] = [new Color(de), new Color(vers)];
   for (let i = 0; i < col.length; i += 3) if (Math.abs(col[i]! - a.r) < 1e-4 && Math.abs(col[i + 1]! - a.g) < 1e-4 && Math.abs(col[i + 2]! - a.b) < 1e-4) col.splice(i, 3, b.r, b.g, b.b);
+}
+
+/** Les couleurs de piste d'une ligne douce. */
+const couleurs = (l: LigneDouce) => ({ road: [...l.route] as [number, number], wallA: l.rebords[0], wallB: l.rebords[1], fence: [...l.cloture] as [number, number], skirt: l.remblai });
+/** La palette d'un thème doux, pour ce que le jeu pose hors de la scène composée (les murs et les loopings couchés, `murs/rendu.ts`). */
+export function palette<T extends object>(nom: PaletteName, base: T): T {
+  const l = ligneDe(nom);
+  return l ? { ...base, ...couleurs(l) } : base;
 }
 
 /** La palette de la dernière scène composée (l'ombre de contact douce ne vaut que sur un thème doux). */
@@ -232,13 +287,16 @@ export const DOUX: PasScene = {
     if (!c.aerien) derniere = x.palette;
     const l = ligneDe(x.palette);
     if (!l) return;
-    Object.assign(x.pal, { road: [...l.route], wallA: l.rebords[0], wallB: l.rebords[1], fence: [...l.cloture], skirt: l.remblai, sunHeight: l.soleil });
+    Object.assign(x.pal, couleurs(l), { sunHeight: l.soleil, ...(l.rebordHaut ? { wallHeight: l.rebordHaut } : {}) });
     for (const b of [c.solide, c.route, c.rebords, c.decor]) if (b) b.adouci = boiteDouce;
     const base = route?.style ?? routeP(x.palette);
     return {
       style: {
         ...base,
-        rebord: (g, t) => rebordDoux(g, t, t.bande ? l.cloture : l.rebords, !!x.finition, l.regulier),
+        rebord: (g, t) => {
+          rebordDoux(g, t, t.bande ? l.cloture : l.rebords, !!x.finition, l.regulier);
+          if (l.lisere) liserer(c.lumineux, t, l.lisere);
+        },
         couleurRoute: (b, pal) => (b.surface === "dirt" ? l.terre[b.index % 2]! : b.surface === "ice" && l.glace ? l.glace[b.index % 2]! : base.couleurRoute(b, pal)),
       },
       options: route?.options ?? {},
@@ -251,6 +309,7 @@ export const DOUX: PasScene = {
     const col = c.solide.col;
     for (let i = 0; i < col.length; i += 3) if (col[i]! > 0.98 && col[i + 1]! > 0.98 && col[i + 2]! > 0.98) col.splice(i, 3, ...BLANC_DOUX);
     for (const h of c.lumineux.halos) h.size *= 0.6;
+    if (l.marquage !== undefined) marquageLumineux(c.route, c.lumineux, x.pal.dash, l.marquage);
   },
   poser({ scene, x, sansDom }) {
     const l = ligneDe(x.palette);
@@ -260,7 +319,8 @@ export const DOUX: PasScene = {
     if (fond) {
       const rnd = seeded(`${x.track.id}:${x.palette}:doux`);
       const g = new Builder();
-      l.formeHorizon(g, l.horizon, rnd);
+      const crateres: [number, number, number, number][] = [];
+      l.formeHorizon(g, l.horizon, rnd, crateres);
       nuagesDoux(g, l.nuages[0], l.nuages[1], rnd);
       const horizon = new Mesh(g.geometry(), new MeshBasicMaterial({ vertexColors: true, fog: false, side: DoubleSide }));
       horizon.renderOrder = -1;
@@ -268,7 +328,11 @@ export const DOUX: PasScene = {
       horizon.userData.heavy = true;
       fond.children[1]!.visible = false;
       fond.add(horizon);
+      // Les panaches des volcans (bord de route vivant) suivent les cratères du nouvel horizon.
+      reprendrePanaches(fond, crateres);
+      if (l.lune !== undefined && !sansDom) lune(fond.children[0] as Group, l.lune, seeded(`${x.track.id}:${x.palette}:lune`));
     }
+    if (l.neons && !sansDom) halosNeon(scene, x.track, l.neons);
     let env: Texture | null = null;
     return {
       habiller(m) {

@@ -3,7 +3,7 @@
 import { readFileSync } from "node:fs";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { Mesh, type Fog, type Light, type MeshStandardMaterial } from "three";
-import { dailyCircuit, daysFromCivil, type PaletteName, type ThemeName } from "@cdj/sim";
+import { TOUS_LES_THEMES, dailyCircuit, daysFromCivil, type PaletteName, type ThemeName } from "@cdj/sim";
 import { Builder } from "../src/meshKit";
 import { PALETTE_DEFS, SURFACE_COLORS } from "../src/trackMesh";
 import { geometrieP1 } from "../src/scene/composerP1";
@@ -22,6 +22,7 @@ import { BORD } from "../src/scene/bordJeu";
 import { circuitsDuTest, verifier } from "./decorChecks";
 import type { TronconRebord } from "../src/scene/route";
 import { LIVREE, ecartCouleurs } from "../src/voiture/livree";
+import { LAVE } from "../src/scene/decor/volcanDoux";
 
 /** Un faux canvas : le ciel est dessiné à la construction, même sans DOM réel. Il note les couleurs du dégradé. */
 const couleurs: string[] = [];
@@ -32,9 +33,8 @@ beforeAll(() => {
 });
 afterAll(() => vi.unstubAllGlobals());
 
-const AUTRES: ThemeName[] = ["nuit", "volcan"];
 /** Les thèmes refaits : [thème joué, palette]. */
-const DOUCES: readonly (readonly [ThemeName, PaletteName])[] = [["canyon", "canyon"], ["stade", "stade"], ["campagne", "campagne"], ["rallye", "desert"], ["ville", "ville"], ["lagon", "lagon"], ["col", "alpin"], ["banquise", "neige"]];
+const DOUCES: readonly (readonly [ThemeName, PaletteName])[] = [["canyon", "canyon"], ["stade", "stade"], ["campagne", "campagne"], ["rallye", "desert"], ["ville", "ville"], ["lagon", "lagon"], ["col", "alpin"], ["banquise", "neige"], ["nuit", "nuit"], ["volcan", "volcan"]];
 const circuits = new Map<ThemeName, ReturnType<typeof dailyCircuit>>();
 const circuitDe = (t: ThemeName) => circuits.get(t) ?? circuits.set(t, dailyCircuit(daysFromCivil(2026, 10, 6), 0, t)).get(t)!;
 
@@ -73,16 +73,18 @@ describe("lot TR2 — le rendu doux : la bascule", () => {
     expect(source.indexOf("rendu?.installer(DECORS)")).toBeLessThan(source.indexOf("void chargerDecor("));
   });
 
-  it("huit thèmes ont leur ligne ; la Nuit et le Volcan n'en ont pas", () => expect(Object.keys(THEMES_DOUX).sort()).toEqual(DOUCES.map(([, p]) => p).sort()));
+  it("les dix thèmes ont leur ligne (lot TR5 : la Nuit et le Volcan) ; la palette « neon », qui ne sert à aucun thème, n'en a pas", () => {
+    expect(Object.keys(THEMES_DOUX).sort()).toEqual(DOUCES.map(([, p]) => p).sort());
+    expect(TOUS_LES_THEMES.filter((t) => !DOUCES.some(([d]) => d === t))).toEqual([]);
+  });
 
-  it("installé, la Nuit, le Volcan et la palette de base ne changent pas ; les huit doux changent, et « Avant » les rend à l'identique", { timeout: 180_000 }, async () => {
+  it("installé, les dix thèmes changent, et « Avant » les rend à l'identique", { timeout: 240_000 }, async () => {
     const avant = new Map<ThemeName, string>();
-    for (const t of [...AUTRES, ...DOUCES.map(([t]) => t)]) avant.set(t, await empreinte(t));
+    for (const [t] of DOUCES) avant.set(t, await empreinte(t));
     const tables = JSON.stringify([THEMES_C, PALETTE_DEFS]);
 
     installer(DECORS);
     expect(PAS_DU_PALIER.P1).toContain("doux");
-    for (const t of AUTRES) expect(await empreinte(t), t).toBe(avant.get(t));
     const doux = new Map<ThemeName, string>();
     for (const [t] of DOUCES) {
       doux.set(t, await empreinte(t));
@@ -178,7 +180,7 @@ function lum(hex: number): number {
 }
 const contraste = (a: number, b: number) => (Math.max(lum(a), lum(b)) + 0.05) / (Math.min(lum(a), lum(b)) + 0.05);
 
-describe.each(DOUCES)("lot TR2 à TR4 — lisibilité du thème doux %s (couleurs des tables, avant et après)", (theme, palette) => {
+describe.each(DOUCES)("lots TR2 à TR5 — lisibilité du thème doux %s (couleurs des tables, avant et après)", (theme, palette) => {
   const ancien = paletteP1(palette, PALETTE_DEFS[palette]);
   const ligne = THEMES_DOUX[palette]!;
   /** [élément, ses couleurs avant, après]. La route : ses deux tons. */
@@ -205,7 +207,7 @@ describe.each(DOUCES)("lot TR2 à TR4 — lisibilité du thème doux %s (couleur
   });
 
   it("jamais l'orange de la voiture", () => {
-    for (const c of [...ligne.rebords, ...ligne.cloture, ligne.remblai, ...ligne.terre, ...ligne.horizon, ...ligne.route]) expect(ecartCouleurs(LIVREE.orange, c), c.toString(16)).toBeGreaterThan(12);
+    for (const c of [...ligne.rebords, ...ligne.cloture, ligne.remblai, ...ligne.terre, ...ligne.horizon, ...ligne.route, ...(ligne.lisere ?? []), ...(ligne.neons ?? [])]) expect(ecartCouleurs(LIVREE.orange, c), c.toString(16)).toBeGreaterThan(12);
   });
 });
 
@@ -226,6 +228,39 @@ describe.each([["col", "alpin"], ["banquise", "neige"]] as const)("lot TR4 — g
   });
 });
 
+describe("lot TR5 — la lave du Volcan est la vedette sans se confondre", () => {
+  const ligne = THEMES_DOUX.volcan!;
+  const lave = [...ligne.lumiere.sol.map((c) => parseInt(c.slice(1), 16)), ...LAVE];
+  const boost = paletteP1("volcan", PALETTE_DEFS.volcan).boost;
+
+  it("ni l'orange de la voiture ni le jaune d'une plaque (ΔE 2000 > 12)", () => {
+    for (const c of lave) {
+      expect(ecartCouleurs(LIVREE.orange, c), c.toString(16)).toBeGreaterThan(12);
+      expect(ecartCouleurs(boost, c), c.toString(16)).toBeGreaterThan(12);
+    }
+  });
+
+  it("les rebords et le liseré ne sont pas de la lave", () => {
+    for (const c of [...ligne.rebords, ...ligne.cloture, ...ligne.lisere!]) for (const l of lave) expect(ecartCouleurs(l, c)).toBeGreaterThan(12);
+  });
+});
+
+/** Les seuils demandés par le lot TR5 (la route de TR4 les avait fait tomber). */
+describe("lot TR5 — la relecture des dix thèmes", () => {
+  const mini = (cs: readonly number[], route: readonly number[], f: (a: number, b: number) => number) => Math.min(...cs.flatMap((c) => route.map((r) => f(c, r))));
+
+  it("la Ville : points de passage au moins à 1,6 de contraste, obstacles d'acier au moins à ΔE 20", () => {
+    const { route } = THEMES_DOUX.ville!;
+    expect(mini([paletteP1("ville", PALETTE_DEFS.ville).checkpoint], route, contraste)).toBeGreaterThanOrEqual(1.6);
+    expect(mini([COULEURS_OBSTACLE.acier], route, ecartCouleurs)).toBeGreaterThanOrEqual(20);
+  });
+
+  it("la Banquise : les rebords se détachent mieux de la route qu'à TR4 (au moins 1,8)", () => {
+    const { route, rebords } = THEMES_DOUX.neige!;
+    expect(mini(rebords, route, contraste)).toBeGreaterThanOrEqual(1.8);
+  });
+});
+
 describe("lot TR3 — le décor doux suit les règles de pose (lot 37)", () => {
   it.each(DOUCES)("%s : aucune faute sur 6 circuits", { timeout: 120_000 }, async (theme, palette) => {
     installer(DECORS);
@@ -233,7 +268,7 @@ describe("lot TR3 — le décor doux suit les règles de pose (lot 37)", () => {
     for (const c of circuitsDuTest([theme], 6)) {
       const log = new PoseLog();
       geometrieP1(c.track, palette, { log, headless: true, decor, pas: [BORD, DOUX] });
-      expect(verifier(c, log.poses, decor.theme.terrain).slice(0, 4).map((f) => `${f.jour} ${f.kind} (bloc ${f.block}) : ${f.regle} — ${f.detail}`)).toEqual([]);
+      expect(verifier(c, log.poses, decor.theme.terrain, THEMES_DOUX[palette]!.rebordHaut).slice(0, 4).map((f) => `${f.jour} ${f.kind} (bloc ${f.block}) : ${f.regle} — ${f.detail}`)).toEqual([]);
     }
   });
 });

@@ -1,14 +1,14 @@
 # Le rendu doux (lots TR1 à TR4)
 
-> Renvoyé par [`apps/web/CLAUDE.md`](../../../apps/web/CLAUDE.md). Décision de Nathan (23/12) : le rendu doux devient le socle. Le Canyon est le thème de référence. **Faits : Canyon, Stade, Campagne, Rallye, Ville, Lagon, Col, Banquise** (lots TR3 et TR4) ; restent Nuit et Volcan, qui suivent la recette ci-dessous (lot suivant, avec une relecture des dix thèmes ensemble). Rapports : [TR1](../../lots/lot-TR1-rendu-doux.md), [TR2](../../lots/lot-TR2-rendu-doux.md), [TR3](../../lots/lot-TR3-rendu-doux.md), [TR4](../../lots/lot-TR4-rendu-doux.md).
+> Renvoyé par [`apps/web/CLAUDE.md`](../../../apps/web/CLAUDE.md). Décision de Nathan (23/12) : le rendu doux devient le socle. Le Canyon est le thème de référence. **Les dix thèmes sont faits** (lots TR3 à TR5) ; reste la bascule (« Bascule en production »). Rapports : [TR1](../../lots/lot-TR1-rendu-doux.md), [TR2](../../lots/lot-TR2-rendu-doux.md), [TR3](../../lots/lot-TR3-rendu-doux.md), [TR4](../../lots/lot-TR4-rendu-doux.md), [TR5](../../lots/lot-TR5-rendu-doux.md).
 
 ## Socle et bascule
 - **Un thème est doux s'il a sa ligne** dans `THEMES_DOUX` (`apps/web/src/scene/themesDoux.ts`), ancien sinon. Les tables d'origine (`lumiere.ts`, `lumiere3.ts`, `palier1.ts`, `trackMesh.ts`) restent celles de l'ancien rendu ; `douxJeu.ts` pose les lignes à la place au démarrage, avec le pas de scène `doux`. Tout est chargé à la demande.
-- **Une seule bascule** : `DOUX_EN_PRODUCTION` (`main.ts`), à `false` tant que tous les thèmes ne sont pas refaits : recette et aperçus en doux, production en ancien. `?prod` et `?rendu=ancien` (case de la page d'admin) rendent l'ancien.
+- **Une seule bascule** : `DOUX_EN_PRODUCTION` (`main.ts`), à `false` tant que Nathan ne l'a pas décidé : recette et aperçus en doux, production en ancien. `?prod` et `?rendu=ancien` (case de la page d'admin) rendent l'ancien.
 - `?debug` : bouton « Avant / Après » ; compteur d'images avec relevé de la course (moyenne, pire seconde, niveau) et « Copier ».
 - **Garde** : `apps/web/test/doux.test.ts` — les thèmes sans ligne sont identiques à l'ancien, budgets de triangles, lisibilité, jamais l'orange de la voiture.
 
-## Les huit thèmes faits : une phrase chacun (l'heure, la lumière, la couleur), et à quoi on les reconnaît
+## Les dix thèmes : une phrase chacun (l'heure, la lumière, la couleur), et à quoi on les reconnaît
 | thème | phrase | reconnaissable à |
 |---|---|---|
 | Canyon | Fin d'après-midi chaude sous un ciel bleu ; ombres bleutées, brume pêche ; l'ocre domine. | rochers ronds à strates, mesas, blocs bleu et crème |
@@ -19,6 +19,8 @@
 | Lagon | Grand soleil de vacances : ciel bleu vif, sable blond ; l'eau turquoise est la vedette. | eau visible de la voiture, palmiers, îlots ronds, voiliers |
 | Col (palette `alpin`) | Fin de matinée à l'air vif : soleil franc, alpages ; le vert des prés et le blanc des sommets dominent. | sommets enneigés à grands pans, sapins, chalets, télésiège |
 | Banquise (palette `neige`) | Lumière froide et rasante : neige blanc cassé aux ombres bleues, glace translucide. | icebergs arrondis, igloos, manchots, cabane rouge |
+| Nuit | Nuit bleue et profonde : grande lune douce, étoiles ; le bleu nuit domine, les néons percent. | liserés cyan et rose sur les rebords, marquage lumineux, tours aux fenêtres allumées, lampadaires |
+| Volcan | Crépuscule rouge sombre : la lave éclaire par-dessous ; la lave est la vedette. | sol de lave, cônes à grands pans au cratère incandescent, fumées rondes, basalte, liseré pâle |
 
 **Stade : les tribunes pleines le long de la piste sont gardées** (décision de Nathan, lot TR4). Pour le rendu doux, elles remplacent la règle du 23/10 (« la foule dans la tribune du départ seulement »), qui reste celle de l'ancien rendu.
 
@@ -27,7 +29,9 @@
 
 **Budget (chaque thème, triangles)** : piste ≤ 30 000 au palier simple, ≤ 55 000 au palier fin ; décor ≤ 40 000 ; lot `dense` ≤ 40 000.
 
-**Champs d'une ligne propres à certains thèmes (lot TR4)** : `motifSol: "propre"` garde le sol de l'ancien rendu (le Lagon : son eau et son sable) ; `glace` recolore la glace de la route ; `remplacer: [[ancienne, nouvelle]]` recolore des couleurs de la piste fixées par `trackMesh.ts` (la neige des bas-côtés : `SURFACE_COLORS.snow`, testé).
+**Champs d'une ligne propres à certains thèmes (lot TR5)** : `lisere` (deux couleurs : bande lumineuse sur la face intérieure des rebords), `marquage` (couleur du marquage qui ne s'éteint pas), `neons` (flaques de couleur sur la route), `lune`, `rebordHaut` (part de la hauteur d'origine des rebords : présentation seule, la limite de la piste ne bouge pas), `motifSol: "lave"`, `stratesAnciennes`. Les pièces propres à la nuit sont dans `scene/douxNuit.ts`. **Les murs et loopings** sont posés hors de la scène composée (`main.ts`, `poserMurs`) : ils reçoivent la palette douce par `palette()` de `douxJeu.ts`.
+
+**Champs d'une ligne (lot TR4)** : `motifSol: "propre"` garde le sol de l'ancien rendu (le Lagon : son eau et son sable) ; `glace` recolore la glace de la route ; `remplacer: [[ancienne, nouvelle]]` recolore des couleurs de la piste fixées par `trackMesh.ts` (la neige des bas-côtés : `SURFACE_COLORS.snow`, testé).
 
 ## Recette d'un thème, dans cet ordre
 1. **Lumière** (`lumiere`, `ciel3`, `soleil`) : partir de la ligne de l'ancien. Les ombres se débouchent par l'hémisphère et l'ambiante, avec une teinte du ciel : aucune face noire.
@@ -35,9 +39,13 @@
 3. **Rebords, bas-côtés, remblai, terre** : mêmes familles de teintes, la route doit s'en détacher.
 4. **Horizon et nuages** : trois plans du plus dense au plus pâle ; la brume ne doit pas les blanchir.
 5. **Décor** : un module `decor/<thème>Doux.ts`, moins d'éléments mais plus beaux.
-6. **Test** : ajouter le thème aux cas de `doux.test.ts`, puis regarder départ, virage, plaques, obstacles (`e2e/captures-lot-tr2.spec.ts`, `CAPTURES=1`).
+6. **Test** : ajouter le thème aux cas de `doux.test.ts`, puis regarder départ, virage, plaques, obstacles (`e2e/captures-lot-tr5.spec.ts`, `CAPTURES=1` : même circuit, caméra de course).
 
 ## Pièges
+- **La lave ne se voit pas d'elle-même** : le terrain et les rebords la cachent de la voiture. Il faut le sol dessiné (`motifSol: "lave"`), des rebords plus bas et des bassins hauts près de la route.
+- Abaisser les rebords (`rebordHaut`) : le test de pose doit recevoir la même hauteur (`verifier(…, rebord)`), sinon les poteaux sont dits enterrés.
+- Un rebord sombre se perd contre une route sombre : un liseré clair, jamais de la couleur de la lave ni de la voiture.
+- Une route grise sous une lumière chaude se lit brune (Rallye) : la tirer vers le bleu.
 - La lumière agit sur la route aussi : après toute retouche d'ambiante, refaire le tableau de lisibilité.
 - L'orange de la voiture (ΔE > 12) guette les terres cuites et les couchers de soleil.
 - Les halos et le blanc pur brûlent sous un soleil chaud (l'arche du point de passage) : blanc cassé, halos réduits.
@@ -57,6 +65,13 @@
 - Des fenêtres une à une dépassent le budget de la Ville : une bande par étage et un trumeau par face, sur le front de rue seulement.
 
 ## Ce que chaque thème garde
-- **Nuit, Néon** : le noir du ciel et les lampes ; on arrondit, on n'éclaircit pas. La route se lit par le marquage et les rebords lumineux.
+- **Nuit** (et Néon, palette qu'aucun thème n'utilise) : le noir du ciel et les lampes ; on arrondit, on n'éclaircit pas. La route se lit par le marquage et les rebords lumineux.
 - **Volcan** : la lave qui éclaire par-dessous (hémisphère orange), le basalte noir près de la piste, le ciel sombre et la brume lointaine (`solLumineux`, `eclatDecor`, `talus`). Ne pas déboucher le basalte.
 - **Banquise, Col** : la neige ne doit pas brûler (blanc cassé, ombres bleues) et la glace de piste reste distincte de la neige, de la route et de la luge (testé) ; brume courte.
+
+## Bascule en production (à faire quand Nathan le décide ; **rien n'est activé**)
+1. **Avant** : relevé de fluidité d'un vrai téléphone (`?debug`, « Copier »). Sous 50 images/s de moyenne, alléger d'abord la piste au palier simple.
+2. `main.ts` : `DOUX_EN_PRODUCTION = true`. Le rendu doux devient un module à la demande de la production : `douxJeu` ≈ 8,2 Ko, `douxFormes` 4,8, `bordDoux` 0,8, décors doux 10,8 (gzip), soit ≈ 25 Ko chargés après le premier écran. Le premier chargement ne doit pas bouger : `node scripts/budgets.mjs` avant / après.
+3. **Budgets** : `track.decor` compte les anciens décors ; y compter les décors doux (`mesureDecor`, `scripts/budgets.mjs`, zone partagée : lot de la plateforme) et poser une ligne pour `douxJeu` + `douxFormes`.
+4. **Retrait de l'ancien** (lot à part, après une mise en production sans retour) : les anciens `decor/<thème>.ts` (≈ 13,5 Ko gzip à la demande, moins ce que le doux réutilise : `commun.ts`, `lagon.ts` pour l'eau, `ville.ts` pour le front de rue) ; l'aiguillage de `douxJeu.ts`, en écrivant les valeurs douces dans `lumiere.ts`, `lumiere3.ts`, `palier1.ts`, `trackMesh.ts` (le premier chargement lit ces tables : remesurer) ; `?rendu=ancien`, « Avant / Après » et les cas « ancien » de `doux.test.ts`. Gain de premier chargement : quasi nul, le doux est à la demande.
+5. **Après** : vignettes, couvertures et vidéos, une seule fois, après les voitures et la nouvelle interface.
