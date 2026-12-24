@@ -1151,13 +1151,6 @@ Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts
 | `arrivee.revoir` | Revoir le tour | Watch the lap |
 | `arrivee.revoir.aria` | Revoir le tour : le meilleur du jour | Watch the lap: today's best |
 | `arrivee.accueil` | Accueil de Track | Track home |
-| `arrivee.echelle` | Les quatre médailles | The four medals |
-| `arrivee.obtenue` | ✓ obtenue | ✓ got it |
-| `arrivee.aViser` | à viser | next |
-| `arrivee.encore.bronze` | Encore {ecart} pour le Bronze | {ecart} to go for Bronze |
-| `arrivee.encore.argent` | Encore {ecart} pour l'Argent | {ecart} to go for Silver |
-| `arrivee.encore.or` | Encore {ecart} pour l'Or | {ecart} to go for Gold |
-| `arrivee.encore.diamant` | Encore {ecart} pour le Diamant | {ecart} to go for Diamond |
 | `arrivee.indice` | {recommencer} : rejouer · {pause} : pause | {recommencer}: race again · {pause}: pause |
 | `arrivee.legendeSuite` | Il te reste aujourd'hui | Still to play today |
 | `arrivee.sansServeur` | Course non classée : ce jeu n'est pas relié à un serveur. Ton record reste sur cet appareil. | Run not ranked: this game isn't linked to a server. Your record stays on this device. |
@@ -1177,6 +1170,13 @@ Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts
 | `arrivee.pseudo.ok` | OK | OK |
 | `arrivee.pseudo.enregistre` | Pseudo : {nom} | Name: {nom} |
 | `arrivee.monProfil` | Mon profil Du Jour › | My Du Jour profile › |
+| `arrivee.echelle` | Les quatre médailles | The four medals |
+| `arrivee.obtenue` | ✓ obtenue | ✓ got it |
+| `arrivee.aViser` | à viser | next |
+| `arrivee.encore.bronze` | Encore {ecart} pour le Bronze | {ecart} to go for Bronze |
+| `arrivee.encore.argent` | Encore {ecart} pour l'Argent | {ecart} to go for Silver |
+| `arrivee.encore.or` | Encore {ecart} pour l'Or | {ecart} to go for Gold |
+| `arrivee.encore.diamant` | Encore {ecart} pour le Diamant | {ecart} to go for Diamond |
 
 ### blocs (`blocs.*`, `apps/web/src/catalogue.course.*.ts`)
 
