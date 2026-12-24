@@ -1,6 +1,6 @@
 // Lot TR3 — le décor doux du Rallye (palette « desert », à la demande) : une forêt de sapins aux étages arrondis et de feuillus, des rochers moussus ronds, des
 // piles de grumes, l'assistance sous son auvent. Lumière basse ; mêmes règles de pose que l'ancien (`rallye.ts`).
-import { mix } from "../../meshKit";
+import { mix, type Box } from "../../meshKit";
 import { arbreBoule, buisson, rocheRonde, sapinRond, touffe, type STRATES_DOUCES } from "../douxFormes";
 import { boite, pt, repereSol, tube } from "../outils";
 import { METAL } from "../piste";
@@ -17,7 +17,7 @@ const BUTTE: typeof STRATES_DOUCES = [[0, 1.05, 0.85], [0.75, 0.94, 1], [1, 0.7,
 const sapin = (rnd: () => number) => SAPINS[Math.floor(rnd() * SAPINS.length)]!;
 
 export const DECOR = moduleDecor({
-  densite: [0.55, 0.65, 0.8, 0.4],
+  densite: [0.4, 0.45, 0.8, 0.4],
   recette(c, _x, p, rnd) {
     const r = repereSol(p.x, p.y, p.z, versRoute(p));
     const k = rnd();
@@ -40,10 +40,26 @@ export const DECOR = moduleDecor({
   },
   // La forêt au bord de la piste : des buttes de terre et de mousse qui montent sous la route, trois sapins dessus.
   plus(s, c, x, near) {
+    const pris: Box[] = [];
+    // Lot TR4 : des sapins **près** de la piste, au-delà des bas-côtés, jamais à l'intérieur des virages : on voit où la route va.
+    bordDePiste(s, c, x, near, {
+      demi: [1.7, 1.7],
+      ecart: [1.6, 2.4],
+      chance: 0.5,
+      depuisBasCotes: true,
+      degageVirages: true,
+      sel: "lisiere",
+      batir(r, haut, rnd) {
+        // Un sapin seul : son fût monte du sol lointain quand la route est haute.
+        const pied = Math.max(0, haut - 2.5);
+        if (pied > 0) c.decor.prism(r.o[0], r.o[1], r.o[2], 1.5, 1.1, pied, 5, 0x5e4a30, 0x6e5a3a);
+        sapinRond(c.decor, r.o[0], r.o[1] + pied, r.o[2], 6.5 + rnd() * 3.5, sapin(rnd), 5, 2);
+      },
+    }, pris);
     bordDePiste(s, c, x, near, {
       demi: [4, 3],
       ecart: [2, 5],
-      chance: 0.5,
+      chance: 0.3,
       batir(r, haut, rnd) {
         const butte = Math.max(0.8, haut - 2);
         rocheRonde(c.decor, r, 7.6, 5.6, butte, mix(0x6e5a3a, 0x5c6a38, rnd()), rnd, 8, BUTTE, 0.05);
@@ -52,7 +68,7 @@ export const DECOR = moduleDecor({
           sapinRond(c.decor, px, r.o[1] + butte - 0.2, pz, 6 + rnd() * 5 - Math.abs(i), sapin(rnd), 5, 2);
         }
       },
-    });
+    }, pris);
   },
   remplissage(g, _x, p, rnd) {
     if (rnd() < 0.85) sapinRond(g, p.x, p.y, p.z, 6 + rnd() * 6, sapin(rnd), 5, 2);

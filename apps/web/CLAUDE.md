@@ -52,7 +52,7 @@ L'étiquette de `#home` **garde toute sa hauteur** (`flex-shrink: 0`, `overflow:
 ## Scène (lots 39, 43, 44, 45, 46 et 47)
 **Lot 45 : chaque joueur a la scène que son appareil tient** — le palier vient de **la règle de qualité automatique** (`src/qualite.ts`, premier chargement : le palier au chargement ; […] **→ Détail : [docs/regles/web/scene-lots-39-43-44-45-46-et-47.md](../../docs/regles/web/scene-lots-39-43-44-45-46-et-47.md)**
 
-## Rendu doux (lots TR1 à TR3)
+## Rendu doux (lots TR1 à TR4)
 **Un thème est doux s'il a sa ligne dans `scene/themesDoux.ts`** ; bascule `DOUX_EN_PRODUCTION` (`main.ts`, `false`) : recette et aperçus seulement. **→ Détail : [docs/regles/web/rendu-doux.md](../../docs/regles/web/rendu-doux.md)**
 
 ## Herbe de course (lot 48)

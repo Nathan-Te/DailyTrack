@@ -9,7 +9,7 @@
 | Zone | Fiche | Dernier lot | Passation |
 |---|---|---|---|
 | **Plateforme** | — | U8b (plateforme) — finitions du portail… (24/12) | 24/12 |
-| **Track** | jour · `on` | TR3 (Track) — le rendu doux sur Stade,… (24/12) | 24/12 |
+| **Track** | jour · `on` | TR4 (Track) — le rendu doux sur Lagon, Col… (24/12) | 24/12 |
 | **Jump** | jour · `on` | JCG12 (Jump) — la campagne avec les… (23/12) | 23/12 |
 | **Tower** | arcade · `off` | TW-S (Tower) — Un jour figé de Tower garde… (14/12) | 14/12 |
 | **Cibles** | jour · `off` · témoin | — | aucune |
@@ -53,17 +53,18 @@
 
 ## Track — jour
 - **Fiche** : état de départ `on`, premier jour 2026-10-13 ; identité complète. Production et recette : `/admin/` › Jeux.
-- **Dernier lot** : TR3 (Track) — le rendu doux sur Stade, Campagne, Rallye et Ville — 24/12 (`lot-TR3-rendu-doux.md`).
+- **Dernier lot** : TR4 (Track) — le rendu doux sur Lagon, Col et Banquise, et deux retouches — 24/12 (`lot-TR4-rendu-doux.md`).
 - **Passation** : mise à jour le 24/12 (`docs/track/passation.md`).
 - **Où on en est** :
-  - 24/12 : lot TR3 (Track), **le rendu doux sur Canyon, Stade, Campagne, Rallye et Ville** (recette et aperçus seulement) : `docs/lots/lot-TR3-rendu-doux.md`, règle `docs/regles/web/rendu-doux.md`.
+  - 24/12 : lot TR4 (Track), **le rendu doux sur Lagon, Col et Banquise**, routes de la Ville et du Rallye retouchées, fenêtres de la Ville, sapins au bord de la piste au Rallye, consignes d'une session Track sous 52 000 jetons (`docs/lots/lot-TR4-rendu-doux.md`) ; avant, TR3 (Canyon, Stade, Campagne, Rallye, Ville : `docs/lots/lot-TR3-rendu-doux.md`) ; recette et aperçus seulement, règle `docs/regles/web/rendu-doux.md`.
   - 23/12 : lot TCG11 (Track), **la campagne à 10 coupes avant de la figer, Volcan et Lagon dans le circuit du jour (générateur v28)** (`docs/lots/lot-TCG11-campagne-dix-coupes.md`, fiche `docs/track/campagne-lot-tcg4.md`, planches `docs/track/relecture-campagne/`) : 50 circuits, plaques, obstacles, murs puis loopings présentés une à une, six loopings posés à la main sur cinq circuits, registre tenu par `campagne-figer.test.ts` ; jours « obstacles » au Stade, à la Nuit et au Rallye jusqu'à 46 s ; après retour de Nathan, **parapets des murs et loopings solides**, fantômes de campagne masqués par défaut (bouton fantôme).
   - 22/12 : lot TM5 (Track), **les murs dans le circuit du jour, cinquième mécanique, générateur v27** (`docs/lots/lot-TM5-murs-dans-le-circuit-du-jour.md`, règle `docs/regles/web/murs-lot-tm4.md`).
   - 21/12 : lot TM4 (Track), **les murs : le ruban en production** (`docs/lots/lot-TM4-murs.md`, règle `docs/regles/web/murs-lot-tm4.md`, `packages/sim/CLAUDE.md` « Deux modèles de roulage ») : le mur est un bloc de la grille (`WL`/`WR`, `/w` sur un virage large ou ample), la voiture passe de `stepCar` au ruban et revient (sur le mur : les pneus, le dérapage et le moteur du jeu, `pasSol`, après un retour de Nathan sur la conduite) ; **le marqueur de modèle est le circuit** (`SIM_VERSION` 14 inchangée, jours figés et golden inchangés) ; moteur `murs.ts` à la demande ; pilote et figures « mur » (hors générateur) ; rendu de la route couchée ; `?scenario=murs` et `POST /api/essai-murs` (rejoué, non stocké). Suite de l'essai TM3 (`docs/lots/lot-TM3-loopings-et-murs.md`) : murs partout, loopings à la main dans la campagne ; le circuit de graine de TM3 est retiré.
   - Track (jour ; fiche `on`, premier jour 2026-10-13) ; TT1 à TT2b (19/12, thèmes Volcan et Lagon : `docs/lots/lot-TT1-volcan.md`, `docs/lots/lot-TT2-port-plage.md`) ; TM2 (20/12, obstacles et mécanique du jour, générateur v26) ; TM1 (20/12, générateur v25, plaques spéciales : `docs/lots/lot-TM1-plaques-speciales.md`, règle `docs/regles/web/plaques-speciales-lot-tm1.md`) ; avant TCG11b : TC1 (15/12, générateur v24, séquences techniques : `docs/lots/lot-TC1-sequences-techniques.md`, règle `docs/regles/web/sequences-techniques-lot-tc1.md`), PDJ1 (14/12, le parcours de Daily Track sur Du Jour en recette : `docs/plateforme/lots/lot-PDJ1-parcours-du-jour.md`, règle `docs/track/parcours-du-jour-lot-pdj1.md`), T-SR (14/12, les robots du Salon sur Du Jour : `docs/lots/lot-T-SR-robots-du-jour.md`), TCG9 (14/12, finitions de Daily Track avant la soumission : `docs/plateforme/lots/lot-TCG9-finitions-track.md`), TCG8 (14/12, couvertures et vidéos d'aperçu CrazyGames : `docs/plateforme/lots/lot-TCG8-couvertures-videos.md`), TCG6 (11/12, le Live Lobby), PCG2 (11/12, le classement de chaque circuit de la campagne), TCG5 (11/12, le menu principal et le Garage de CrazyGames : `docs/lots/lot-TCG5-menu-garage.md`).
-- **Prochain lot** : **Regarder les cinq thèmes doux sur l'aperçu**, envoyer le relevé de fluidité d'un téléphone, puis Lagon, Col, Banquise, Nuit et Volcan avec la recette.
+- **Prochain lot** : **Regarder Lagon, Col, Banquise, Ville et Rallye sur l'aperçu**, envoyer le relevé de fluidité d'un téléphone, puis Nuit et Volcan avec la recette et une relecture des dix thèmes ensemble.
 - **Décisions en attente (Nathan)** : 
-  - TR3 : **tribunes le long de la piste au Stade** (contre la décision du 23/10 « foule au départ seulement ») : à confirmer ; blocs bleu et crème au Canyon ; **fluidité non mesurée sur un vrai téléphone** ; images de référence à joindre — README du lot.
+  - TR4 : **`track.decor` sans marge** : la ligne compte les anciens décors, encore servis en production ; la place revient à la bascule. **Fluidité non mesurée sur un vrai téléphone** — README du lot.
+  - TR3 : tribunes le long de la piste au Stade : **tranché, gardées pour le rendu doux** (TR4) ; blocs bleu et crème au Canyon ; **fluidité non mesurée sur un vrai téléphone** ; images de référence à joindre — README du lot.
   - TR2 : **fluidité non mesurée sur un vrai téléphone** (bouton « Copier » en `?debug`)  ; `DOUX_EN_PRODUCTION` reste `false` jusqu'au dernier — README du lot.
   - TR1 : **tranché le 23/12, on garde tout** ; généralisation engagée au lot TR2 — README du lot.
   - TCG11 : relèvements `track.js` 306 → 308 Ko, `track.horsThree` 171 → 173, `track.menu` 9 → 11 **validés** (fusion du 23/12) ; **règles de déblocage du Garage inchangées** (coupes 1 à 8, seuils comptés sur 40 alors que la campagne en a 50) ; ressenti des loopings non mesuré sur un vrai téléphone — README du lot.

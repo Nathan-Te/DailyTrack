@@ -164,6 +164,7 @@
     "docs/lots/lot-TR1-rendu-doux.md": "2026-12-23",
     "docs/lots/lot-TR2-rendu-doux.md": "2026-12-23",
     "docs/lots/lot-TR3-rendu-doux.md": "2026-12-24",
+    "docs/lots/lot-TR4-rendu-doux.md": "2026-12-24",
     "docs/lots/lot-TT1-volcan.md": "2026-12-19",
     "docs/lots/lot-TT1b-volcan-contraste.md": "2026-12-19",
     "docs/lots/lot-TT2-port-plage.md": "2026-12-19",
@@ -355,7 +356,7 @@
     "docs/plateforme/passation.md": {"empreinte":"e2ee1f0ae114","jour":"2026-12-24"},
     "docs/rush/passation.md": {"empreinte":"817af8b16644","jour":"2026-11-20"},
     "docs/tower/passation.md": {"empreinte":"4b7a8f30f3fe","jour":"2026-12-14"},
-    "docs/track/passation.md": {"empreinte":"b25bb8ca30b8","jour":"2026-12-24"},
+    "docs/track/passation.md": {"empreinte":"c50291c0c4e6","jour":"2026-12-24"},
     "docs/vertige/passation.md": {"empreinte":"5d1799a29bbb","jour":"2026-11-20"}
   }
 }
