@@ -1,0 +1,346 @@
+/* --- Arrivée (lot UI2-T, variante douce) : un panneau de côté, en bas en portrait ; la piste reste visible. Panneaux, puces, échelle, pastilles et boutons : doux.css du socle. --- */
+#finish.cadre:has(.doux-panneau) {
+  --cadre-largeur: 100%;
+  align-items: flex-end;
+  justify-content: flex-start;
+}
+#finish.cadre:has(.doux-panneau) > .dj-barre-jeu {
+  align-self: stretch;
+  max-width: none;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+}
+#finish.cadre:has(.doux-panneau) > .dj-barre-jeu > * {
+  padding: 0 var(--dj-espace-4);
+  border-radius: var(--dj-rayon-doux);
+  background: var(--doux-plaque);
+  color: var(--doux-plaque-texte);
+  --dj-encre: var(--doux-plaque-texte);
+  --dj-creme: var(--doux-plaque);
+}
+#finish.cadre:has(.doux-panneau) > .cadre__defile {
+  width: min(540px, 56%);
+  padding: 0;
+  margin-top: auto;
+  margin-bottom: auto;
+}
+@media (max-height: 500px) {
+  #finish.cadre:has(.doux-panneau) > .cadre__defile {
+    width: min(460px, 58%);
+  }
+}
+@media (orientation: portrait) {
+  #finish.cadre:has(.doux-panneau) > .cadre__defile {
+    width: 100%;
+    max-height: 84%;
+    margin-bottom: 0;
+  }
+}
+#finish .doux-panneau {
+  color: var(--dj-texte);
+}
+#finish .arrivee {
+  overflow: visible;
+  display: flex;
+  flex-direction: column;
+  gap: var(--doux-ecart);
+}
+/* « Arrivée » : lu, pas montré (le temps et la médaille parlent) ; la fin du tutoriel montre son titre. */
+#finish .arrivee:not(.arrivee--tuto) .arrivee__titre {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.arrivee__heros {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas:
+    "disque temps"
+    "disque nom";
+  align-items: center;
+  column-gap: var(--doux-ecart);
+}
+.arrivee__heros > .arrivee__bloc {
+  display: contents;
+}
+.arrivee__chrono {
+  grid-area: temps;
+}
+.arrivee__temps {
+  font-size: var(--dj-taille-64);
+  line-height: 1;
+}
+.arrivee__unite {
+  font-size: var(--dj-taille-24);
+  color: var(--dj-doux);
+}
+.arrivee__medaille {
+  grid-area: nom;
+  margin: 0;
+  font-family: var(--track-police);
+  font-style: italic;
+  font-weight: 800;
+  font-size: var(--dj-taille-24);
+  line-height: 1.05;
+  text-transform: uppercase;
+}
+.arrivee__medaille--aucune {
+  font-size: var(--dj-taille-16);
+}
+/* La pastille qui tombe (puis rebondit), avec son reflet : la fête, inchangée. */
+.arrivee__disque {
+  grid-area: disque;
+  position: relative;
+  overflow: hidden;
+  animation: arrivee-tombe 0.9s cubic-bezier(0.3, 1.4, 0.5, 1) both;
+}
+.arrivee__disque::after {
+  content: "";
+  position: absolute;
+  top: -20%;
+  left: -60%;
+  width: 30%;
+  height: 140%;
+  background: var(--doux-doigt-bord);
+  transform: rotate(20deg);
+  animation: arrivee-reflet 1.4s 0.9s ease-in-out;
+}
+#finish .arrivee__disque--aucune {
+  width: var(--doux-medaille);
+  height: var(--doux-medaille);
+  border-radius: 50%;
+  border: var(--dj-trait) dashed var(--dj-doux);
+  box-sizing: border-box;
+  animation: none;
+}
+.arrivee__disque--aucune::after {
+  display: none;
+}
+/* Pendant le ralenti l'écran est caché : la chute attend qu'il se montre. */
+body.ralenti #finish .arrivee__disque,
+body.ralenti #finish .arrivee__disque::after {
+  animation: none;
+}
+@keyframes arrivee-tombe {
+  0% {
+    transform: translateY(-120px);
+  }
+  60% {
+    transform: translateY(0);
+  }
+  80% {
+    transform: translateY(-10px);
+  }
+  100% {
+    transform: translateY(0);
+  }
+}
+@keyframes arrivee-reflet {
+  to {
+    left: 140%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .arrivee__disque,
+  .arrivee__disque::after {
+    animation: none;
+  }
+}
+.arrivee__puces .arrivee__badges {
+  display: contents;
+}
+.arrivee__ecart {
+  font-family: var(--dj-police-chiffres);
+}
+.arrivee__ecart--derriere {
+  color: var(--doux-accent);
+}
+.arrivee__resultat {
+  display: flex;
+  flex-direction: column;
+  gap: var(--doux-ecart);
+}
+#finish .note {
+  margin: 0;
+  color: var(--dj-doux);
+}
+#finish .doux-panneau .lien {
+  color: var(--doux-accent);
+}
+.arrivee__classement:empty,
+.arrivee__partage:empty,
+.arrivee__indice:empty {
+  display: none;
+}
+/* Le rang au classement du jour. */
+.arrivee__rang,
+.arrivee__garage,
+.campagne-arrivee__voiture {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--dj-espace-1) var(--dj-espace-3);
+  margin: 0;
+  padding: var(--dj-espace-3) var(--dj-espace-4);
+  border-radius: var(--dj-rayon-doux);
+  background: var(--dj-creux);
+  font-size: var(--dj-taille-14);
+}
+.arrivee__rang-legende,
+.arrivee__rang-total,
+.campagne-place__legende {
+  font-size: var(--dj-taille-13);
+  color: var(--dj-doux);
+}
+.arrivee__rang-valeur,
+.arrivee__rang .rank {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--dj-espace-2);
+}
+.arrivee__rang-ordre,
+.campagne-place__valeur,
+.arrivee__garage b,
+.campagne-arrivee__voiture p {
+  margin: 0;
+  font-family: var(--track-police);
+  font-style: italic;
+  font-weight: 800;
+  font-size: var(--dj-taille-21);
+}
+.arrivee__rang-gain {
+  font-size: var(--dj-taille-13);
+}
+.arrivee__garage .lien {
+  margin-left: auto;
+}
+/* L'envoi, les erreurs et le pseudo. */
+.arrivee__classement .status {
+  font-size: var(--dj-taille-14);
+  font-weight: 600;
+}
+.arrivee__classement .status.ok {
+  color: var(--dj-texte);
+}
+.arrivee__classement .status.error,
+.arrivee__classement .error {
+  color: var(--doux-accent);
+  font-size: var(--dj-taille-13);
+  font-weight: 600;
+}
+.arrivee__classement form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--dj-espace-3);
+}
+.arrivee__classement form .label {
+  flex: 1 0 100%;
+  font-size: var(--dj-taille-13);
+  font-weight: 600;
+  color: var(--dj-doux);
+}
+.arrivee__classement form input {
+  flex: 1 1 140px;
+  min-width: 0;
+}
+.arrivee__classement .suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  flex: 1 0 100%;
+}
+#finish .arrivee__partage {
+  margin: 0;
+  padding: var(--dj-espace-3) var(--dj-espace-4);
+  border-radius: var(--dj-rayon-doux);
+  border: 0;
+  background: var(--dj-creux);
+  color: var(--dj-texte);
+  font-family: var(--dj-police-chiffres);
+  font-size: var(--dj-taille-12);
+  overflow-wrap: anywhere;
+}
+#finish .arrivee__classement form input {
+  border: 1.5px solid var(--dj-bord);
+  border-radius: var(--dj-rayon-pastille);
+  background: var(--dj-creux);
+  color: var(--dj-texte);
+}
+/* Une seule action forte par écran : l'envoi du pseudo reste en creux. */
+#finish .arrivee__classement .dj-bouton--track {
+  min-height: var(--dj-cible);
+  background: var(--dj-creux);
+  color: var(--dj-texte);
+  box-shadow: none;
+}
+/* Une rangée de boutons ; au circuit du jour, « Recourir » prend toute la largeur. */
+.arrivee__actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--dj-espace-3);
+  padding: var(--dj-espace-2) 0 var(--dj-espace-3);
+  background: var(--dj-carte);
+}
+#finish .arrivee__actions > .dj-bouton {
+  flex: 1 1 auto;
+  padding: 0 var(--dj-espace-4);
+}
+#finish .arrivee__actions > .restart.dj-bouton--track:first-child:not(:only-child) {
+  flex-basis: 100%;
+}
+#campagne-suivant[data-suite]::after {
+  content: " " attr(data-suite);
+}
+.arrivee__indice {
+  text-align: center;
+  font-size: var(--dj-taille-12);
+}
+body.touch .arrivee__indice {
+  display: none;
+}
+/* « Il te reste aujourd'hui » et le jeu suivant. */
+.arrivee__suite {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dj-espace-3);
+}
+.arrivee__legende {
+  font-size: var(--dj-taille-legende);
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--dj-doux);
+}
+.arrivee__parfaite {
+  font-family: var(--dj-police-marque);
+  font-size: var(--dj-taille-21);
+}
+/* Un téléphone couché : tout se resserre pour tenir sans défiler. */
+@media (max-height: 500px) {
+  .arrivee__temps {
+    font-size: var(--dj-taille-38);
+  }
+  /* Couché : les actions tiennent sur une rangée. */
+  #finish .arrivee__actions > .restart.dj-bouton--track:first-child:not(:only-child) {
+    flex-basis: auto;
+  }
+  .arrivee__medaille {
+    font-size: var(--dj-taille-16);
+  }
+  #finish .doux-echelle .doux-cible {
+    padding: var(--dj-espace-1);
+  }
+  #finish .doux-cible__pastille {
+    width: 16px;
+    height: 16px;
+  }
+}

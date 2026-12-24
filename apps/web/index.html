@@ -29,7 +29,7 @@
     <link rel="icon" data-icone-du-jour />
     <title data-t="page.titre"></title>
   </head>
-  <body>
+  <body data-dj-doux="track">
     <!-- Lot I4 : le HTML ne porte aucune chaîne d'interface — les textes viennent des catalogues (pré-remplis en français à la construction par
          packages/ui/outils/vite.ts, puis dans la langue du joueur au démarrage : `appliquerTextes`, i18n.ts). Les feuilles : interface.css (primitives),
          hud.css et effets.css (la course), une feuille par zone (accueil, arrivée, réglages, Salon). -->
@@ -45,7 +45,7 @@
       <button id="btn-pause" class="plaque plaque--bouton" type="button" data-t-aria-label="course.pause.aria"><span class="pause-barres" aria-hidden="true"><span></span><span></span></span></button>
     </div>
     <div id="hud-centre">
-      <div id="timer" class="hud plaque plaque--chrono"><span id="timer-texte" class="plaque__chiffres"></span><span class="chrono__livree" aria-hidden="true"></span></div>
+      <div id="timer" class="hud plaque plaque--chrono"><span id="timer-texte" class="plaque__chiffres"></span></div>
       <div id="splits" class="hud plaque plaque--pc"></div>
     </div>
     <div id="intro">

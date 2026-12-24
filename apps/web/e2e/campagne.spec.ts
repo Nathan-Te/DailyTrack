@@ -46,12 +46,12 @@ test("finir le 1-1 (et dépasser le fantôme bronze) ouvre le 1-2 ; rien n'est e
   await expect(page.locator("#btn-ghost")).toHaveAttribute("aria-pressed", "false");
   await page.locator("#btn-ghost").click();
   await expect(page.locator("#btn-ghost")).toHaveAttribute("aria-pressed", "true");
-  // Les quatre fantômes des médailles roulent (aucune médaille encore) ; la liste des cibles est en haut à droite.
+  // Les quatre fantômes des médailles roulent (aucune médaille encore) ; la prochaine médaille (une seule, lot UI2-T) est en haut à droite.
   const fantomes = await page.evaluate(() => window.__cdj.campagne!.fantomes as { medaille: string; actif: boolean }[]);
   expect(fantomes.filter((f) => f.actif).map((f) => f.medaille)).toEqual(["bronze", "silver", "gold", "author"]);
   // Lot TCG4b : les fantômes sont de vraies courses, au même pas que la course du joueur (au départ, tous sur la ligne).
   expect((await page.evaluate(() => window.__cdj.campagne!.fantomes as { pas: number }[])).map((f) => f.pas)).toEqual([0, 0, 0, 0]);
-  await expect(page.locator("#medals .campagne-cibles__ligne")).toHaveCount(4);
+  await expect(page.locator("#medals .campagne-cibles__ligne")).toHaveAttribute("data-medaille", "bronze");
   // La course, pas à pas (indépendante de la vitesse de la machine).
   await page.evaluate((code) => {
     window.__cdj.manual(true);

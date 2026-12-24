@@ -128,8 +128,6 @@ export const en: Catalogues<typeof fr>["en"] = {
   "arrivee.recordActuel": "Record {temps}",
   "arrivee.medaille": "{medaille} medal",
   "arrivee.medaille.auteur": "Faster than the author!",
-  "arrivee.auteur": "Author",
-  "arrivee.auteurA": "{temps} behind",
   "arrivee.sansMedaille": "No medal · bronze at {temps}",
   "arrivee.classement": "Today's leaderboard",
   "arrivee.sur": "of {total}",
