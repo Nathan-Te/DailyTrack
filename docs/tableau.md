@@ -9,7 +9,7 @@
 | Zone | Fiche | Dernier lot | Passation |
 |---|---|---|---|
 | **Plateforme** | — | UI1 — le socle de la nouvelle interface des… (24/12) | 24/12 |
-| **Track** | jour · `on` | TR5 (Track) — le rendu doux sur Nuit et… (24/12) | 24/12 |
+| **Track** | jour · `on` | UI2-T (Track) — la nouvelle interface :… (24/12) | 24/12 |
 | **Jump** | jour · `on` | JCG12 (Jump) — la campagne avec les… (23/12) | 23/12 |
 | **Tower** | arcade · `off` | TW-S (Tower) — Un jour figé de Tower garde… (14/12) | 14/12 |
 | **Cibles** | jour · `off` · témoin | — | aucune |
@@ -54,7 +54,7 @@
 
 ## Track — jour
 - **Fiche** : état de départ `on`, premier jour 2026-10-13 ; identité complète. Production et recette : `/admin/` › Jeux.
-- **Dernier lot** : TR5 (Track) — le rendu doux sur Nuit et Volcan, puis les dix thèmes ensemble — 24/12 (`lot-TR5-rendu-doux.md`).
+- **Dernier lot** : UI2-T (Track) — la nouvelle interface : l'arrivée et la course — 24/12 (`lot-UI2-T-interface-douce.md`).
 - **Passation** : mise à jour le 24/12 (`docs/track/passation.md`).
 - **Où on en est** :
   - 24/12 : lot UI2-T (Track), **la nouvelle interface : l'arrivée et la course** (variante douce activée ; `docs/lots/lot-UI2-T-interface-douce.md`, règle `docs/regles/web/interface-douce-lot-ui2-t.md`) ; le menu et les autres écrans restent à refaire.

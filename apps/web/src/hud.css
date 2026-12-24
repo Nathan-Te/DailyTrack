@@ -732,6 +732,11 @@ body.no-splits #splits {
   padding: 4px 8px;
   cursor: pointer;
 }
+/* L'arrivée est un panneau à droite (lot UI2-T) : à l'arrivée, l'outil passe à gauche. */
+body.finished #tune {
+  right: auto;
+  left: 12px;
+}
 /* Lot TCG1 : le dosage des sensations de course (`?debug&fx`) — le même habillage, à gauche (le panneau de conduite est à droite). */
 #tune-fx {
   right: auto;
