@@ -236,6 +236,20 @@ for (const [langue, locale, colorScheme] of [["fr", "fr-FR", "light"], ["en", "e
     await page.goto(`${SITE_24}/classement/`);
     await expect(page.locator("#classement-liste li")).not.toHaveCount(0);
     await auditAxe(page, `classement-${langue}-${colorScheme}`);
+    // Lot U8b : les chiffres 1, 2, 3 sur les photos du podium se lisent (4,5:1 sur leur métal), dans les deux ambiances.
+    const pastilles = await page.locator(".classement-podium:not(.classement-podium--petit) .classement-badge").evaluateAll((l) =>
+      l.map((b) => {
+        const s = getComputedStyle(b);
+        const lum = (c: string) => {
+          const [r, v, bl] = c.match(/[\d.]+/g)!.slice(0, 3).map((n) => (Number(n) / 255 <= 0.03928 ? Number(n) / 255 / 12.92 : ((Number(n) / 255 + 0.055) / 1.055) ** 2.4));
+          return 0.2126 * r! + 0.7152 * v! + 0.0722 * bl!;
+        };
+        const [clair, fonce] = [lum(s.color), lum(s.backgroundColor)].sort((x, y) => y - x);
+        return (clair! + 0.05) / (fonce! + 0.05);
+      }),
+    );
+    expect(pastilles.length).toBeGreaterThan(0);
+    for (const c of pastilles) expect(c).toBeGreaterThanOrEqual(4.5);
   });
 }
 

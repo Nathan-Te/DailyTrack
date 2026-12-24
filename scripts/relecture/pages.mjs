@@ -2,6 +2,18 @@
 // `demo` : le joueur de démonstration, celui de `/?demo=joueur` ; `parfaite` : un joueur du classement de démonstration qui a fini tous les jeux du jour, sans ami ni groupe ; `admin` : la session factice du panneau).
 // Ajouter une page au portail = ajouter une ligne ici.
 
+/** Lot U8b : un message en direct posé avant le chargement (la base de démonstration n'en a pas) ; rien n'est écrit. */
+const avecBandeau = (ton) => async (page) => {
+  const annonce = () => ({ id: 1, fr: "Maintenance ce soir à 23 h : quelques minutes sans classement.", en: "Maintenance tonight at 11 pm: no leaderboard for a few minutes.", ou: ["portail"], ton, fin: Date.now() + 3_600_000 });
+  await page.route("**/api/annonce", (route) => route.fulfill({ json: { annonce: annonce(), maintenant: new Date().toISOString() } }));
+  await page.route("**/api/portail/jour", async (route) => route.fulfill({ json: { ...(await (await route.fetch()).json()), annonce: annonce() } }));
+};
+/** Lot U8b : ouvre une fenêtre par un clic ; un échec fait échouer le sujet (sinon la capture serait celle de la page). */
+const fenetre = (bouton, ouverte) => async (page) => {
+  await page.locator(bouton).first().click({ timeout: 10_000 });
+  await page.locator(ouverte).waitFor({ timeout: 10_000 });
+};
+
 /** @param {{ groupe: string | null }} donnees ce que la base de démonstration contient (le groupe de « Démo »). */
 export function sujetsDuPortail(donnees) {
   const groupe = encodeURIComponent(donnees.groupe ?? "Les Noctambules");
@@ -10,6 +22,10 @@ export function sujetsDuPortail(donnees) {
     p("accueil-neuf", "Accueil — pas encore joué, sans profil", "neuf", "/"),
     p("accueil-demo", "Accueil — « Démo » : amis, groupe, un jeu fini", "demo", "/"),
     p("accueil-parfaite", "Accueil — journée parfaite, sans ami ni groupe", "parfaite", "/"),
+    p("accueil-bandeau", "Accueil — bandeau « Important »", "demo", "/", { avant: avecBandeau("important") }),
+    p("accueil-bandeau-info", "Accueil — bandeau « Information »", "demo", "/", { avant: avecBandeau("information") }),
+    p("feuille-joueur", "Feuille d'un joueur", "demo", "/classement/", { apres: fenetre("#classement-liste li:not(.classement-ligne--moi) button.classement-ligne__bouton", ".dj-feuille") }),
+    p("retour", "« Un bug ? Une idée ? »", "demo", "/", { apres: fenetre("#retours", ".dj-retour") }),
     p("classement-cumul", "Classements — cumul du jour", "demo", "/classement/"),
     p("classement-jeu-du-jour", "Classements — un jeu du jour (Track)", "demo", "/classement/?vue=track"),
     p("classement-arcade", "Classements — un jeu d'arcade (Tower)", "demo", "/classement/?vue=tower"),

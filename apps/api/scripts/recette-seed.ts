@@ -31,7 +31,7 @@ import { seedGroupesDemo } from "./groupesDemo";
 import { seedRetoursDemo } from "./retoursDemo";
 import { semerNouveautes } from "../src/diffusion";
 import { ensureSchemaOn } from "../src/db";
-import { empreinteDuSeed, lireMarqueurs, purgerTempsDeCampagneChanges } from "../src/recetteSeed";
+import { empreinteDuSeed, lireMarqueurs, purgerTempsDeCampagneChanges, purgerTempsDeCampagneJumpChanges } from "../src/recetteSeed";
 import { openLibsql } from "../src/libsql-open";
 import { plusCouteuses, type ClientCompte } from "../src/comptage";
 import { estLocale, exigerDistant } from "../src/distant";
@@ -111,6 +111,8 @@ let saut = 0;
 // Lot TCG11 : les temps de campagne faits sur un tracé qui a changé sont effacés (recette seulement ; une fois la campagne publiée, plus aucun circuit ne change).
 const purges = await purgerTempsDeCampagneChanges(db, marqueurs);
 if (purges) console.log(`campagne : temps de la recette effacés pour ${purges} circuit(s) au tracé changé`);
+const purgesJump = await purgerTempsDeCampagneJumpChanges(db, marqueurs);
+if (purgesJump) console.log(`campagne de Jump : temps et étoiles de la recette effacés pour ${purgesJump} niveau(x) changé(s)`);
 
 // Les niveaux figés de DailyJump du dépôt (les mêmes que ceux de l'image du serveur).
 const levelsDir = new URL("../../jump/public/levels/", import.meta.url);

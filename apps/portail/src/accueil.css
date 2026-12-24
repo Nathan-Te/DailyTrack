@@ -303,6 +303,15 @@
   box-shadow: none;
   color: var(--dj-onglet-texte);
 }
+/* Lot U8b : sans la phrase « Journée terminée », pas de cadre : une ligne. */
+.portail-partage.suite--seule {
+  padding: 0;
+  background: none;
+  box-shadow: none;
+}
+.suite--seule .dj-bouton {
+  flex: 0 0 auto;
+}
 .suite .portail-message {
   flex-basis: 100%;
 }
@@ -391,6 +400,11 @@
   max-width: 100%;
   padding: var(--dj-espace-1) var(--dj-espace-3);
   background: var(--dj-clair-bouton);
+}
+.carte--petite .dj-bouton:hover {
+  background: var(--dj-clair-bouton);
+  color: var(--dj-clair-texte);
+  filter: brightness(0.96);
 }
 .carte--petite .dj-bouton {
   width: auto;

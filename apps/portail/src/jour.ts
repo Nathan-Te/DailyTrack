@@ -243,6 +243,11 @@ export function jeuxDeLaJournee<T extends { site?: string; compte?: boolean }>(j
   return miens.length > 0 ? miens : comptes;
 }
 
+/** Lot U8b : ma journée n'est qu'une partie des jeux du jour (je n'ai pas tout épinglé) : les textes le disent. La règle ne change pas. */
+export function journeeEpinglee(jeux: readonly JeuDuJour[], jeuxDuJour?: readonly string[]): boolean {
+  return jeuxDeLaJournee(jeux, jeuxDuJour).length < jeux.filter(compteAujourdhui).length;
+}
+
 /** Combien de jeux sont finis, sur combien (ceux de ma journée : voir `jeuxDeLaJournee` ; un jeu activé aujourd'hui est jouable mais ne compte que dès demain). */
 export function avancement(jeux: readonly JeuDuJour[], jeuxDuJour?: readonly string[]): { finis: number; total: number } {
   const base = jeuxDeLaJournee(jeux, jeuxDuJour);

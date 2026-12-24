@@ -447,6 +447,9 @@
 }
 .salle .classement-badge {
   border: 2px solid var(--dj-carte);
+}
+/* Trois classes : le composant donne aussi à la pastille la couleur grise du rang d'une ligne (illisible sur les trois métaux). */
+.salle .classement-podium .classement-badge {
   color: var(--dj-pastille-texte);
 }
 .salle .classement-marche {
