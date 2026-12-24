@@ -1,0 +1,422 @@
+/* Lot UI1 (charte rév. 23, § 14) — la variante douce des jeux. **Un jeu l'active** : il importe cette feuille et pose `<body data-dj-doux="<id>">` (mode d'emploi : docs/plateforme/variante-douce.md).
+   Sans l'un et l'autre, rien ne change : aucune application ne l'importe d'office, et toutes les règles d'ici demandent l'attribut.
+   Valeurs : jetons de @cdj/ui seulement (`douxJetons.css`, produit de `douxJetons.ts`) — aucune couleur, ombre ou translucidité écrite ici. */
+@import "./douxJetons.css";
+@import "./grammaireDouce.css";
+
+/* --- Les panneaux : la seule chose qui suit l'ambiance. Les jetons de la marque y renvoient à ceux du panneau (le texte d'un composant commun reste lisible la nuit). --------- */
+[data-dj-doux] :is(.doux-panneau, .doux-tuile, .doux-barre-bas, .dj-feuille, .dj-retour, .dj-modale__dialogue, .dj-bandeau, .cadre > .dj-barre-jeu, .cadre__pied) {
+  --dj-encre: var(--dj-texte);
+  --dj-encre-douce: var(--dj-doux);
+  --dj-creme: var(--dj-carte);
+  --dj-creme-2: var(--dj-creux);
+  --dj-papier: var(--dj-carte);
+  --bandeau-fond: var(--dj-carte);
+  --bandeau-texte: var(--dj-texte);
+  color: var(--dj-texte);
+}
+[data-dj-doux] :is(.doux-panneau, .cadre > .dj-barre-jeu, .cadre__pied) {
+  box-sizing: border-box;
+  border: 0;
+  border-radius: var(--dj-rayon-carte);
+  background: var(--dj-carte);
+  box-shadow: var(--dj-ombre-douce);
+}
+[data-dj-doux] .doux-panneau {
+  display: flex;
+  flex-direction: column;
+  gap: var(--doux-ecart);
+  padding: var(--doux-marge);
+}
+/* Les aplats moutarde et ambre gardent leur texte foncé dans un panneau de nuit. */
+[data-dj-doux] :is(.dj-avatar, .classement-ligne--moi:not(.classement-place), .classement-badge) {
+  --dj-encre: var(--dj-pastille-texte);
+  --dj-encre-douce: var(--dj-pastille-texte);
+  color: var(--dj-pastille-texte);
+}
+/* Un avatar garde ses fonds clairs et son contour (charte § 9) : sans eux, ses initiales se perdent dans le panneau. */
+[data-dj-doux] .dj-avatar {
+  --dj-creme-2: var(--doux-creme);
+  --dj-papier: var(--doux-papier);
+  border-color: var(--dj-bord);
+}
+[data-dj-doux] .doux-titre {
+  margin: 0;
+  font-family: var(--doux-police);
+  font-style: var(--doux-style);
+  font-weight: var(--doux-graisse);
+  font-size: var(--doux-titre);
+  line-height: 0.95;
+  text-transform: var(--doux-casse);
+}
+[data-dj-doux] .doux-legende {
+  margin: 0;
+  font-size: var(--dj-taille-legende);
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--dj-doux);
+}
+[data-dj-doux] .doux-bloc {
+  padding: var(--dj-espace-4) var(--dj-espace-5);
+  border-radius: var(--dj-rayon-doux);
+  background: var(--dj-creux);
+}
+
+/* --- L'aplat : uni, seulement derrière un panneau qui arrête le jeu (`--dj-voile` devient cet aplat : les voiles du socle et des jeux le suivent). Menu, Garage : aucun. ------- */
+[data-dj-doux] .doux-aplat {
+  position: absolute;
+  inset: 0;
+  background: var(--dj-voile);
+}
+[data-dj-doux] .cadre.doux-sans-aplat {
+  background: none;
+}
+
+/* --- Boutons : une seule action forte par écran, à la couleur du jeu ; le reste en creux. ------------------------------------------- */
+[data-dj-doux] .dj-bouton {
+  border: 0;
+  border-radius: var(--dj-rayon-doux);
+}
+[data-dj-doux] :is(.dj-bouton--track, .dj-bouton--jump, .dj-bouton--marque) {
+  min-height: var(--doux-action);
+  background: var(--dj-action);
+  color: var(--dj-action-texte);
+  font-family: var(--doux-police);
+  font-style: var(--doux-style);
+  font-weight: var(--doux-graisse);
+  font-size: var(--doux-voix);
+  letter-spacing: 0;
+  text-transform: var(--doux-casse);
+  box-shadow: 0 4px 0 var(--dj-action-bas);
+}
+[data-dj-doux] :is(.dj-bouton--track, .dj-bouton--jump, .dj-bouton--marque):active {
+  transform: translateY(var(--dj-enfonce));
+  box-shadow: none;
+}
+/* « Rien que du texte » : le retour au menu, à côté des autres. */
+[data-dj-doux] .dj-bouton.doux-bouton--plat {
+  border: 0;
+  background: transparent;
+}
+[data-dj-doux] :is(.dj-choix-langue, .doux-rail) {
+  display: flex;
+  gap: 0;
+  padding: 3px;
+  border: 0;
+  border-radius: var(--dj-rayon-doux);
+  background: var(--dj-creux);
+}
+[data-dj-doux] :is(.dj-choix-langue__bouton, .doux-rail > button) {
+  flex: 1;
+  min-height: var(--dj-cible);
+  min-width: var(--dj-cible);
+  border: 0;
+  border-radius: var(--dj-rayon-pastille);
+  background: transparent;
+  color: var(--dj-texte);
+  font-weight: 700;
+  cursor: pointer;
+}
+[data-dj-doux] :is(.dj-choix-langue__bouton[aria-pressed="true"], .doux-rail > button[aria-checked="true"]) {
+  background: var(--dj-onglet);
+  color: var(--dj-onglet-texte);
+}
+
+/* --- Tuiles du menu ------------------------------------------------------------------------------------------------------------------ */
+[data-dj-doux] .doux-tuile {
+  display: flex;
+  align-items: center;
+  gap: var(--doux-ecart);
+  min-height: var(--dj-cible);
+  padding: var(--doux-ecart) var(--doux-marge);
+  border: 0;
+  border-radius: var(--dj-rayon-bloc);
+  background: var(--dj-carte);
+  box-shadow: var(--dj-ombre-douce);
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+[data-dj-doux] .doux-tuile__textes {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+[data-dj-doux] .doux-tuile__titre {
+  font-family: var(--doux-police);
+  font-style: var(--doux-style);
+  font-weight: var(--doux-graisse);
+  font-size: var(--doux-voix);
+  line-height: 1.05;
+  text-transform: var(--doux-casse);
+}
+[data-dj-doux] .doux-tuile__detail {
+  font-size: var(--dj-taille-12);
+  font-weight: 600;
+}
+[data-dj-doux] .doux-tuile--action {
+  background: var(--dj-action);
+  color: var(--dj-action-texte);
+  box-shadow: 0 5px 0 var(--dj-action-bas);
+}
+
+/* --- Étiquettes : des puces pleines, sans contour ; l'étiquette d'un jeu dans un panneau devient un bloc. ---------------------------- */
+[data-dj-doux] .doux-puces {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--dj-espace-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+[data-dj-doux] .doux-puce {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--dj-espace-2);
+  min-height: 26px;
+  padding: 0 var(--dj-espace-4);
+  border-radius: var(--dj-rayon-carte);
+  background: var(--dj-creux);
+  font-size: var(--dj-taille-12);
+  font-weight: 700;
+}
+[data-dj-doux] .doux-puce--forte {
+  background: var(--doux-moi);
+  color: var(--doux-moi-texte);
+}
+[data-dj-doux] .doux-puce--visee {
+  background: var(--dj-action);
+  color: var(--dj-action-texte);
+}
+[data-dj-doux] .doux-panneau .dj-etiquette {
+  border: 0;
+  border-radius: var(--dj-rayon-doux);
+  background: var(--dj-creux);
+  color: var(--dj-texte);
+}
+
+/* --- Médailles et échelle : les quatre seuils côte à côte ; celle qu'on vise est entourée. ------------------------------------------- */
+[data-dj-doux] .dj-medaille--case {
+  border: 0;
+  border-radius: var(--dj-rayon-pastille);
+}
+[data-dj-doux] .dj-medaille--case.dj-medaille--pas-encore {
+  background: var(--dj-creux);
+  color: var(--dj-texte);
+}
+[data-dj-doux] .dj-medaille--case.dj-medaille--pas-encore .dj-medaille__nom {
+  color: var(--dj-doux);
+}
+[data-dj-doux] .dj-medaille__pastille {
+  border: 0;
+}
+[data-dj-doux] .doux-medaille {
+  flex: none;
+  width: var(--doux-medaille);
+  height: var(--doux-medaille);
+  border-radius: var(--dj-rayon-avatar);
+  background: var(--medaille);
+}
+[data-dj-doux] .doux-echelle {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: var(--dj-espace-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+[data-dj-doux] .doux-cible {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--dj-espace-1);
+  padding: var(--dj-espace-3) var(--dj-espace-1);
+  border-radius: var(--dj-rayon-doux);
+  background: var(--dj-creux);
+  text-align: center;
+}
+[data-dj-doux] .doux-cible--viser {
+  outline: 3px solid var(--dj-action);
+  outline-offset: -3px;
+}
+[data-dj-doux] .doux-cible__pastille {
+  width: 30px;
+  height: 30px;
+  border-radius: var(--dj-rayon-pastille);
+  background: var(--medaille);
+}
+[data-dj-doux] .doux-cible__nom {
+  font-size: var(--dj-taille-12);
+  font-weight: 700;
+}
+[data-dj-doux] .doux-cible__valeur {
+  font-family: var(--dj-police-chiffres);
+  font-weight: 700;
+  font-size: var(--dj-taille-12);
+  font-variant-numeric: tabular-nums;
+}
+[data-dj-doux] .doux-cible__mention {
+  min-height: 14px;
+  font-size: var(--dj-taille-legende);
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--doux-accent);
+}
+
+/* --- Classements : une seule surface, ta ligne en ambre, podium sans contours. ------------------------------------------------------- */
+[data-dj-doux] .doux-panneau :is(.classement-podium, .classement-liste) {
+  --cl-carte: transparent;
+  --cl-texte: var(--dj-texte);
+  --cl-doux: var(--dj-doux);
+  --cl-trait: var(--dj-bord);
+  --cl-ecart: var(--doux-accent);
+}
+[data-dj-doux] .doux-panneau .classement-liste > .classement-ligne {
+  border: 0;
+  border-bottom: 1px solid var(--dj-bord);
+  border-radius: 0;
+  box-shadow: none;
+}
+[data-dj-doux] .doux-panneau .classement-liste > .classement-ligne--moi {
+  --cl-texte: var(--doux-moi-texte);
+  --cl-doux: var(--doux-moi-texte);
+  --cl-ecart: var(--doux-moi-texte);
+  border-radius: var(--dj-rayon-pastille);
+  background: var(--doux-moi);
+  color: var(--doux-moi-texte);
+}
+[data-dj-doux] .doux-panneau .classement-marche {
+  border: 0;
+  border-radius: var(--dj-rayon-doux) var(--dj-rayon-doux) 0 0;
+  text-shadow: none;
+}
+[data-dj-doux] .doux-panneau .classement-badge {
+  border: 2px solid var(--dj-carte);
+}
+/* La pastille du rang suit la taille de la photo : petite sur un téléphone couché, où elle la cacherait. */
+[data-dj-doux] .doux-panneau .classement-podium .classement-badge {
+  width: var(--doux-rang);
+  height: var(--doux-rang);
+  font-size: var(--doux-rang-texte);
+}
+/* Sur un téléphone couché, des marches basses : le podium et les premières lignes tiennent dans l'écran. */
+[data-dj-doux] .doux-panneau .classement-podium {
+  margin-bottom: var(--doux-ecart);
+}
+[data-dj-doux] .doux-panneau .classement-place--1 .classement-marche {
+  height: var(--doux-marche-1);
+  font-size: min(var(--doux-marche-1), 40px);
+}
+[data-dj-doux] .doux-panneau .classement-place--2 .classement-marche {
+  height: var(--doux-marche-2);
+  font-size: min(var(--doux-marche-2), 24px);
+}
+[data-dj-doux] .doux-panneau .classement-place--3 .classement-marche {
+  height: var(--doux-marche-3);
+  font-size: min(var(--doux-marche-3), 24px);
+}
+
+/* --- Plaques de course : foncées et opaques dans les deux ambiances (le contraste ne dépend pas du ciel). ---------------------------- */
+[data-dj-doux] .doux-plaque {
+  display: inline-flex;
+  align-items: center;
+  min-height: 34px;
+  border: 0;
+  border-radius: var(--dj-rayon-doux);
+  background: var(--doux-plaque);
+  color: var(--doux-plaque-texte);
+  box-shadow: var(--doux-plaque-ombre);
+  white-space: nowrap;
+}
+[data-dj-doux] .doux-plaque__case {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--dj-espace-2);
+  padding: 0 var(--dj-espace-4);
+  font-family: var(--dj-police-chiffres);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+[data-dj-doux] .doux-plaque__case + .doux-plaque__case {
+  border-left: 1px solid var(--doux-plaque-trait);
+}
+[data-dj-doux] .doux-plaque > button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--dj-cible);
+  height: var(--dj-cible);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+/* --- Boutons tactiles : translucides, un liseré ; l'action à la couleur du jeu. ------------------------------------------------------ */
+[data-dj-doux] .doux-doigt {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--doux-doigt-cote);
+  height: var(--doux-doigt-cote);
+  padding: 0;
+  border: 1.5px solid var(--doux-doigt-bord);
+  border-radius: var(--dj-rayon-carte);
+  background: var(--doux-doigt);
+  color: var(--doux-doigt-texte);
+  font-family: var(--dj-police-marque);
+  font-size: var(--doux-voix);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+[data-dj-doux] .doux-doigt--action {
+  border: 0;
+  background: var(--dj-action);
+  color: var(--dj-action-texte);
+  font-family: var(--doux-police);
+  font-style: var(--doux-style);
+  font-weight: var(--doux-graisse);
+  text-transform: var(--doux-casse);
+  box-shadow: 0 4px 0 var(--dj-action-bas);
+}
+
+/* --- La barre du bas du menu : les écrans rares, icône et mot. ----------------------------------------------------------------------- */
+[data-dj-doux] .doux-barre-bas {
+  display: inline-flex;
+  gap: 2px;
+  padding: 4px;
+  border-radius: var(--dj-rayon-bloc);
+  background: var(--dj-carte);
+  box-shadow: var(--dj-ombre-douce);
+}
+[data-dj-doux] .doux-barre-bas > * {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-width: 56px;
+  min-height: 46px;
+  padding: 0 var(--dj-espace-2);
+  border: 0;
+  border-radius: var(--dj-rayon-doux);
+  background: transparent;
+  color: var(--dj-texte);
+  font-family: var(--dj-police-texte);
+  font-size: var(--dj-taille-legende);
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-dj-doux] * {
+    transition: none;
+  }
+}

@@ -609,3 +609,30 @@ test("de Jump vers Track : « Jeu suivant du jour : Track › » à l'arrivée d
   }
 });
 
+// Lot UI1 : la nouvelle interface des jeux (variante douce de `@cdj/ui`), dans la vitrine. Les deux jeux, les deux ambiances, les deux tailles : axe (contrastes compris), cibles de 44 px,
+// pastilles 1, 2, 3 du podium en texte foncé ; l'ambiance ne change que les panneaux, jamais les plaques de course.
+test("vitrine /ui/ › nouvelle interface des jeux : Track et Jump, claire et nuit, axe, cibles de 44 px, podium lisible", async ({ browser }) => {
+  const page = await (await newClockedContext(browser, { viewport: { width: 1280, height: 800 }, locale: "fr-FR" })).newPage();
+  await page.goto(`${SITE_24}/ui/`);
+  const zone = page.locator("#interface-jeux");
+  const cadre = (ecran: string) => zone.locator(`.vitrine-doux__cadre[data-ecran="${ecran}"]`);
+  const fond = (selecteur: string) => zone.locator(selecteur).first().evaluate((e) => getComputedStyle(e).backgroundColor);
+  const plaques: string[] = [];
+  const panneaux: string[] = [];
+  for (const [jeu, ambiance, format] of [["track", "claire", "ordinateur"], ["track", "nuit", "tel"], ["jump", "claire", "tel"], ["jump", "nuit", "ordinateur"]] as const) {
+    for (const [axe, valeur] of [["jeu", jeu], ["ambiance", ambiance], ["format", format]] as const) await zone.locator(`[data-axe="${axe}"] [data-valeur="${valeur}"]`).click();
+    await expect(cadre("menu")).toHaveAttribute("data-dj-doux", jeu);
+    await expect(cadre("menu")).toHaveAttribute("data-ambiance", ambiance);
+    await expect(cadre("classement").locator(".classement-badge")).toHaveCount(3);
+    // Le chiffre des pastilles du podium : l'encre, jamais le gris du rang d'une ligne.
+    for (const couleur of await cadre("classement").locator(".classement-badge").evaluateAll((els) => els.map((e) => getComputedStyle(e).color))) expect(couleur, `${jeu} ${ambiance}`).toBe("rgb(42, 30, 22)");
+    const petites = await zone.locator(".vitrine-doux__cadre :is(button, a)").evaluateAll((els) => els.map((e) => ({ texte: e.textContent || e.getAttribute("aria-label"), l: e.getBoundingClientRect().width, h: e.getBoundingClientRect().height })).filter((r) => r.l > 0 && (r.l < 43.9 || r.h < 43.9)));
+    expect(petites, `${jeu} ${ambiance} ${format}`).toEqual([]);
+    plaques.push(await fond(".doux-plaque"));
+    panneaux.push(`${jeu} ${ambiance} ${await fond(".doux-panneau")}`);
+    await auditAxe(page, `vitrine-doux-${jeu}-${ambiance}`, "#interface-jeux");
+    await test.info().attach(`doux-${jeu}-${ambiance}-${format}`, { body: await cadre("arrivee").screenshot(), contentType: "image/png" });
+  }
+  expect(new Set(plaques).size, "les plaques de course ne changent pas").toBe(1);
+  expect(new Set(panneaux.map((p) => p.split(" rgb")[1])).size, `les panneaux suivent le jeu et l'ambiance : ${panneaux.join(" · ")}`).toBe(3); // claire : la même crème pour les deux jeux
+});

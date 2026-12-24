@@ -362,6 +362,12 @@ function couleurs(t: T): HTMLElement[] {
   return [section(t.t("vitrine.section.couleurs"), "couleurs", table), section(t.t("vitrine.section.contrastes"), "contrastes", el("div", { classe: "vitrine-defile" }, contrastes))];
 }
 
+function doux(l: Langue): HTMLElement {
+  const zone = el("div", { classe: "vitrine-doux-zone" });
+  void import("./vitrineDoux").then((m) => zone.replaceChildren(m.remplirDoux(l)));
+  return zone;
+}
+
 function rendre(): void {
   const racine = document.getElementById("vitrine");
   if (!racine) return;
@@ -372,6 +378,8 @@ function rendre(): void {
     barrePortail(t, { langue, onLangue: changerLangue, pseudo: null }),
     el("h1", { classe: "vitrine-titre", texte: t.t("vitrine.titre") }),
     el("p", { classe: "vitrine-intro", texte: t.t("vitrine.intro") }),
+    // Lot UI1 : la nouvelle interface des jeux, à la demande (sa feuille ne pèse que sur cette section).
+    el("div", { classe: "vitrine-section", attrs: { id: "interface-jeux" } }, section(t.t("vitrine.section.doux"), "interface-jeux-planche", doux(langue))),
     el("div", { classe: "vitrine-langues" }, ...LANGUES.map(bloc)),
     el("div", { classe: "vitrine-section", attrs: { id: "couleurs-contrastes" } }, ...couleurs(t)),
     // Lot DA1 : la planche des blocs (Canvas 2D et dessinateur de Tower côte à côte), à la suite des couleurs.

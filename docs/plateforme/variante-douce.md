@@ -1,0 +1,38 @@
+# La variante douce des jeux — mode d'emploi (lot UI1)
+
+Règles : charte, [identite.md](identite.md) § 9 (révision 23) et § 14. Aperçu : page `/ui/`, « Jeux : la nouvelle interface ». Un jeu qui n'active rien ne change pas.
+
+## Activer (dans le lot du jeu)
+
+1. `index.html` : `<body data-dj-doux="track">` (ou `jump`). Un autre jeu ajoute d'abord ses jetons à `JEUX_DOUX` (`packages/ui/src/douxJetons.ts`), puis `MAJ_JETONS=1 npx vitest run packages/ui/test/doux.test.ts`.
+2. Point d'entrée : `import "@cdj/ui/src/doux.css";`, après les feuilles du socle. Les pièces neuves : `import … from "@cdj/ui/src/doux"` (absentes de `@cdj/ui`, pour ne rien coûter aux autres).
+3. L'ambiance : **rien à faire**. `pagesDuSocle` voit l'attribut et écrit dans `<head>` un script qui pose `data-ambiance` sur `<html>` avant le premier affichage (`cdj:ambiance` lu, jamais écrit ; sinon le réglage de l'appareil). La construction CrazyGames ne l'a pas : claire.
+4. Ajouter le jeu à la liste `actifs` de `packages/ui/test/doux.test.ts`.
+5. **Mentions légales** : elles disent que l'ambiance est celle du portail ; le premier jeu activé ajoute, sur les deux pages (`mentions-legales/`, `legal/`), que les jeux la lisent aussi.
+
+## Les pièces
+
+| pièce | classe ou fonction |
+|---|---|
+| panneau, titre, légende, bloc creux | `.doux-panneau`, `.doux-titre`, `.doux-legende`, `.doux-bloc` |
+| aplat ; écran sans aplat (menu, Garage) | `.doux-aplat` ; `.cadre.doux-sans-aplat` |
+| boutons | `.dj-bouton` (action forte : `--track`, `--jump`, `--marque`), `.doux-bouton--plat`, `.doux-rail` |
+| tuiles | `.doux-tuile`, `.doux-tuile--action`, `__textes`, `__titre`, `__detail` |
+| étiquettes | `.doux-puces`, `.doux-puce`, `--forte`, `--visee` |
+| médaille ; échelle des quatre | `medailleDouce(type, nom)` ; `echelleMedailles(nom, cibles)` |
+| plaque de course | `plaqueCourse(...cases)` |
+| bouton tactile | `boutonTactile({ texte, nom, action })` |
+| barre du bas du menu | `barreDuBas(nom, entrees)` |
+| classement, fenêtres, barre et pied d'écran | les composants du socle, habillés d'office dans un `.doux-panneau` |
+
+Les textes viennent du catalogue **du jeu** (les fonctions n'en ont aucun). Téléphone couché : les tailles se réduisent sous 500 px de haut.
+
+## Retirer de l'ancien habillage (pour ne pas payer deux fois)
+
+- le voile à rayures et ses variantes par thème (`--dj-voile` devient l'aplat : supprimer les motifs, pas les redéfinir) ;
+- les cadres noirs : bordures de 3 px, ombres nettes, coques, stries et bandes des étiquettes ;
+- les surcharges locales de boutons, tuiles, puces, médailles, fenêtres, classement et podium ;
+- les styles des plaques du HUD et des boutons tactiles ;
+- les couleurs de texte écrites pour un fond crème à l'intérieur d'un panneau : la nuit, elles ne se lisent plus (utiliser `--dj-texte`, `--dj-doux`).
+
+Mesurer avant et après avec `node scripts/budgets.mjs` ; vérifier les deux ambiances avec axe.
