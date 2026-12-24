@@ -10,7 +10,8 @@ Des maquettes seulement : rien ne change sous `apps/`, `packages/`, `config/`. [
 | **Jump, menu** | **Jump, arrivée** | **Jump, arrivée claire / nuit** |
 | ![](lot-MQ3/4-jump-menu.jpg) | ![](lot-MQ3/5-jump-arrivee.jpg) | ![](lot-MQ3/6-jump-ambiances.jpg) |
 
-## Décisions à prendre (avec ma recommandation)
+## Décisions (maquettes validées par Nathan le 24/12)
+Accord donné sur les maquettes ; les recommandations ci-dessous (après chaque →) sont retenues comme base des lots suivants.
 1. **Menu : A « scène ouverte » ou B « colonne » ?** → **A** (le décor et la voiture / Jumpy restent le sujet). Avec A, **Jump : le jaune passe de Campagne à « Défi du jour »** (une seule action forte) → oui, sauf sur CrazyGames (Campagne).
 2. **Arrivée : A « panneau de côté » ou B « au centre » ?** → **A** (on voit la piste, les boutons sous le pouce droit). Y ajouter « Encore 0,409 s pour l'Or » (seul élément neuf, caché par défaut dans la maquette) → oui.
 3. **Les panneaux suivent-ils la lune / le soleil du portail ?** → **oui** (les plaques de course et le décor ne changent pas ; CrazyGames : claire). Les jeux ne lisent pas ce choix aujourd'hui : à brancher.
