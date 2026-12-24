@@ -14,6 +14,9 @@
 - L'effacement sur la vraie base de recette : il aura lieu au prochain remplissage (workflow), non lancé par le lot.
 - Le podium des classements **dans les jeux** (`@cdj/ui`) a probablement le même défaut de pastilles : hors périmètre, à traiter par un lot.
 
+## Rouge déjà présent sur `main`
+« Kit de bout en bout » : `consignes.test.ts`, « track : 56005 jetons chargés tout seuls » (plafond 56 000), même message et même chiffre sur la CI de `main` (run 51475463725, d86dcd77). Les autres jobs de la PR sont verts (run 51484250535, hors `test`, qui reprend ce verdict). Hors de la zone du lot : non corrigé, à trancher.
+
 ## Scénario de test
 1. Ouvrir l'aperçu : boutons de l'arcade et compteur, puis la lune.
 2. « Classements », toucher un joueur.
