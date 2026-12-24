@@ -3,7 +3,7 @@
 Recette et aperçus : **dix thèmes doux**. Production : inchangée. Règle : [`docs/regles/web/rendu-doux.md`](../regles/web/rendu-doux.md).
 
 ## Essayer (aperçu de la PR : rouler, puis « Avant / Après »)
-LIENS
+[Nuit](https://playdujour-recette--pr-454-er4mk9qx.web.app/track/?theme=nuit&debug) · [Volcan](https://playdujour-recette--pr-454-er4mk9qx.web.app/track/?theme=volcan&debug) · [Coupe 8, looping](https://playdujour-recette--pr-454-er4mk9qx.web.app/track/?campagne=8-1&debug&ouverte) · [Ville](https://playdujour-recette--pr-454-er4mk9qx.web.app/track/?theme=ville&debug) · [Banquise](https://playdujour-recette--pr-454-er4mk9qx.web.app/track/?theme=banquise&debug) · [Lagon](https://playdujour-recette--pr-454-er4mk9qx.web.app/track/?theme=lagon&debug)
 
 ## Les dix thèmes (même circuit, le 8-1 ; départ, course, obstacles)
 ![Les dix thèmes](img/tr5-dix-themes.jpg)
