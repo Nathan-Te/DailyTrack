@@ -12,8 +12,8 @@ import { CAOUTCHOUC, METAL_SOMBRE } from "../piste";
 import { ROUGE_PISTE } from "../palier1";
 import { onBlock } from "../route";
 import { rectSponsor, sponsorsDuTheme } from "../sponsors";
-import { BOIS_CLAIR, lampadaire, moduleDecor, planLibre, versRoute } from "./commun";
-import type { CalquesDecor } from "../types";
+import { BOIS_CLAIR, lampadaire, moduleDecor, planLibre, versRoute, type Sol } from "./commun";
+import type { CalquesDecor, Contexte } from "../types";
 
 /** Teinte d'un immeuble (lot 37) : le béton gris domine, le beige et le bleu-gris le varient. `r` ∈ [0, 1[. */
 function mur(r: number): number {
@@ -110,39 +110,45 @@ export const DECOR = moduleDecor({
     const d = 6 + rnd() * 6;
     immeuble(g, p.x, x.floorY, p.z, w, d, p.y - x.floorY + 6 + rnd() * 24, mur(rnd()), 1e9);
   },
-  plus(s, c, x, near) {
-    const cap = x.pal.wallHeight ?? WALL_HEIGHT;
-    if (!c.decor.mute && !near) for (const b of x.track.blocks) lampadairesDeRue(c, b, cap, s.log);
-    // Le front de rue (lot 37) : de chaque côté de la piste, des immeubles à 2–12 m du rebord, de 8 à 38 m au-dessus de la route, une suite à part ;
-    // jamais à moins de 1,5 m de la route, jamais l'un dans l'autre. Tirés pour toute la piste ; `near` ne choisit que ceux qu'on construit (miniatures).
-    const rnd = seeded(`${x.track.id}:${x.pal.scenery}:rue`);
-    const pris: Box[] = [];
-    for (const b of x.track.blocks) {
-      if (b.kind === "gap" || b.cuve) continue;
-      const courbe = isCurve(b.kind);
-      const places = courbe ? 2 * curveSize(b.kind) : 2;
-      for (const side of [-1, 1] as const) {
-        for (let k = 0; k < places; k++) {
-          const t = (k + 0.2 + rnd() * 0.6) / places;
-          const ecart = 2 + rnd() * 10;
-          const prof = 7 + rnd() * 5;
-          const long = 8 + rnd() * 8;
-          const haut = 8 + rnd() * 30;
-          const teinte = rnd();
-          const hw = courbe ? b.w0 / 2 : blockHalfWidth(b, t * CELL);
-          const m = onBlock(b, side * (hw + ecart + prof / 2), t, 0);
-          const selonX = !courbe && (b.dir === 1 || b.dir === 3);
-          const w = courbe ? (long + prof) / 2 : selonX ? long : prof;
-          const d = courbe ? (long + prof) / 2 : selonX ? prof : long;
-          const box: Box = { x0: m[0] - w / 2, x1: m[0] + w / 2, z0: m[2] - d / 2, z1: m[2] + d / 2, y0: x.floorY, y1: 0 };
-          if (!planLibre(s.world, box, 1.5) || pris.some((o) => box.x0 < o.x1 + 0.5 && box.x1 > o.x0 - 0.5 && box.z0 < o.z1 + 0.5 && box.z1 > o.z0 - 0.5)) continue;
-          pris.push(box);
-          const routeY = courbe ? b.y0 + b.rise / 2 : blockHeight(b, t * CELL);
-          c.decor.mute = !!near && !near(Math.floor(m[0] / CELL), Math.floor(m[2] / CELL));
-          placed(s.log, { kind: "decor", part: "pied", appui: "sol", group: s.log?.group() ?? 0, block: -1, style: "city-front" }, [c.decor], () => immeuble(c.decor, m[0], x.floorY, m[2], w, d, routeY - x.floorY + haut, mur(teinte), routeY - x.floorY - 2));
-          c.decor.mute = false;
-        }
+  plus: (s, c, x, near) => frontDeRue(s, c, x, near, (m, w, d, h, teinte, fenetresDe) => immeuble(c.decor, m[0], x.floorY, m[2], w, d, h, mur(teinte), fenetresDe)),
+});
+
+/**
+ * Les lampadaires de rue et le front de rue (lot 37), partagés avec la Ville douce (lot TR3) : `bati` construit l'immeuble posé en `m` (base au sol lointain),
+ * de `w` × `d` m, haut de `h` ; `teinte` ∈ [0, 1[ ; `fenetresDe` : hauteur sous laquelle on ne voit pas les fenêtres.
+ */
+export function frontDeRue(s: Sol, c: CalquesDecor, x: Contexte, near: ((cx: number, cz: number) => boolean) | undefined, bati: (m: V3, w: number, d: number, h: number, teinte: number, fenetresDe: number) => void): void {
+  const cap = x.pal.wallHeight ?? WALL_HEIGHT;
+  if (!c.decor.mute && !near) for (const b of x.track.blocks) lampadairesDeRue(c, b, cap, s.log);
+  // Le front de rue (lot 37) : de chaque côté de la piste, des immeubles à 2–12 m du rebord, de 8 à 38 m au-dessus de la route, une suite à part ;
+  // jamais à moins de 1,5 m de la route, jamais l'un dans l'autre. Tirés pour toute la piste ; `near` ne choisit que ceux qu'on construit (miniatures).
+  const rnd = seeded(`${x.track.id}:${x.pal.scenery}:rue`);
+  const pris: Box[] = [];
+  for (const b of x.track.blocks) {
+    if (b.kind === "gap" || b.cuve) continue;
+    const courbe = isCurve(b.kind);
+    const places = courbe ? 2 * curveSize(b.kind) : 2;
+    for (const side of [-1, 1] as const) {
+      for (let k = 0; k < places; k++) {
+        const t = (k + 0.2 + rnd() * 0.6) / places;
+        const ecart = 2 + rnd() * 10;
+        const prof = 7 + rnd() * 5;
+        const long = 8 + rnd() * 8;
+        const haut = 8 + rnd() * 30;
+        const teinte = rnd();
+        const hw = courbe ? b.w0 / 2 : blockHalfWidth(b, t * CELL);
+        const m = onBlock(b, side * (hw + ecart + prof / 2), t, 0);
+        const selonX = !courbe && (b.dir === 1 || b.dir === 3);
+        const w = courbe ? (long + prof) / 2 : selonX ? long : prof;
+        const d = courbe ? (long + prof) / 2 : selonX ? prof : long;
+        const box: Box = { x0: m[0] - w / 2, x1: m[0] + w / 2, z0: m[2] - d / 2, z1: m[2] + d / 2, y0: x.floorY, y1: 0 };
+        if (!planLibre(s.world, box, 1.5) || pris.some((o) => box.x0 < o.x1 + 0.5 && box.x1 > o.x0 - 0.5 && box.z0 < o.z1 + 0.5 && box.z1 > o.z0 - 0.5)) continue;
+        pris.push(box);
+        const routeY = courbe ? b.y0 + b.rise / 2 : blockHeight(b, t * CELL);
+        c.decor.mute = c.decorLumineux.mute = !!near && !near(Math.floor(m[0] / CELL), Math.floor(m[2] / CELL));
+        placed(s.log, { kind: "decor", part: "pied", appui: "sol", group: s.log?.group() ?? 0, block: -1, style: "city-front" }, [c.decor, c.decorLumineux], () => bati(m, w, d, routeY - x.floorY + haut, teinte, routeY - x.floorY - 2));
+        c.decor.mute = c.decorLumineux.mute = false;
       }
     }
-  },
-});
+  }
+}

@@ -3,7 +3,7 @@
 import { readFileSync } from "node:fs";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { Mesh, type Fog, type Light, type MeshStandardMaterial } from "three";
-import { dailyCircuit, daysFromCivil, type ThemeName } from "@cdj/sim";
+import { dailyCircuit, daysFromCivil, type PaletteName, type ThemeName } from "@cdj/sim";
 import { Builder } from "../src/meshKit";
 import { PALETTE_DEFS } from "../src/trackMesh";
 import { geometrieP1 } from "../src/scene/composerP1";
@@ -17,6 +17,9 @@ import { FINITION } from "../src/scene/finitionJeu";
 import { boite, repereSol } from "../src/scene/outils";
 import { composer, PAS_DU_PALIER } from "../src/scene/socle";
 import { THEMES_DOUX } from "../src/scene/themesDoux";
+import { PoseLog } from "../src/decorPose";
+import { BORD } from "../src/scene/bordJeu";
+import { circuitsDuTest, verifier } from "./decorChecks";
 import type { TronconRebord } from "../src/scene/route";
 import { LIVREE, ecartCouleurs } from "../src/voiture/livree";
 
@@ -29,7 +32,9 @@ beforeAll(() => {
 });
 afterAll(() => vi.unstubAllGlobals());
 
-const AUTRES: ThemeName[] = ["stade", "rallye", "banquise", "nuit", "campagne", "col", "ville", "volcan", "lagon"];
+const AUTRES: ThemeName[] = ["banquise", "nuit", "col", "volcan", "lagon"];
+/** Les thèmes refaits : [thème joué, palette]. */
+const DOUCES: readonly (readonly [ThemeName, PaletteName])[] = [["canyon", "canyon"], ["stade", "stade"], ["campagne", "campagne"], ["rallye", "desert"], ["ville", "ville"]];
 const circuits = new Map<ThemeName, ReturnType<typeof dailyCircuit>>();
 const circuitDe = (t: ThemeName) => circuits.get(t) ?? circuits.set(t, dailyCircuit(daysFromCivil(2026, 10, 6), 0, t)).get(t)!;
 
@@ -62,24 +67,33 @@ describe("lot TR2 — le rendu doux : la bascule", () => {
     expect(source).toContain('(DOUX_EN_PRODUCTION || ((import.meta.env.VITE_PRODUCTION as string | undefined) !== "1" && !restricted)) && params.get("rendu") !== "ancien" ? await import("./scene/douxJeu") : null');
   });
 
-  it("seul le Canyon a sa ligne", () => expect(Object.keys(THEMES_DOUX)).toEqual(["canyon"]));
+  it("le rendu doux est installé avant le premier chargement d'un décor (sinon l'ancien reste en mémoire)", () => {
+    const source = readFileSync(new URL("../src/main.ts", import.meta.url), "utf8");
+    expect(source.indexOf("rendu?.installer(DECORS)")).toBeGreaterThan(0);
+    expect(source.indexOf("rendu?.installer(DECORS)")).toBeLessThan(source.indexOf("void chargerDecor("));
+  });
 
-  it("installé, les 9 autres thèmes et la palette de base ne changent pas ; le Canyon change, et « Avant » le rend à l'identique", { timeout: 60_000 }, async () => {
+  it("cinq thèmes ont leur ligne", () => expect(Object.keys(THEMES_DOUX).sort()).toEqual(DOUCES.map(([, p]) => p).sort()));
+
+  it("installé, les 5 thèmes restants et la palette de base ne changent pas ; les cinq doux changent, et « Avant » les rend à l'identique", { timeout: 180_000 }, async () => {
     const avant = new Map<ThemeName, string>();
-    for (const t of [...AUTRES, "canyon" as const]) avant.set(t, await empreinte(t));
+    for (const t of [...AUTRES, ...DOUCES.map(([t]) => t)]) avant.set(t, await empreinte(t));
     const tables = JSON.stringify([THEMES_C, PALETTE_DEFS]);
 
     installer(DECORS);
     expect(PAS_DU_PALIER.P1).toContain("doux");
     for (const t of AUTRES) expect(await empreinte(t), t).toBe(avant.get(t));
-    const doux = await empreinte("canyon");
-    expect(doux).not.toBe(avant.get("canyon"));
+    const doux = new Map<ThemeName, string>();
+    for (const [t] of DOUCES) {
+      doux.set(t, await empreinte(t));
+      expect(doux.get(t), t).not.toBe(avant.get(t));
+    }
 
     poserLignes(false);
     expect(JSON.stringify([THEMES_C, PALETTE_DEFS])).toBe(tables);
-    expect(await empreinte("canyon")).toBe(avant.get("canyon"));
+    for (const [t] of DOUCES) expect(await empreinte(t), t).toBe(avant.get(t));
     poserLignes(true);
-    expect(await empreinte("canyon")).toBe(doux);
+    for (const [t] of DOUCES) expect(await empreinte(t), t).toBe(doux.get(t));
   });
 });
 
@@ -115,13 +129,13 @@ describe("lot TR2 — les budgets de triangles", () => {
     for (const k of ["x1", "y1", "z1"] as const) expect(bb[k]).toBeLessThanOrEqual(ba[k] + 1e-6);
   });
 
-  it("la scène du Canyon tient son budget par niveau", { timeout: 60_000 }, async () => {
-    const c = circuitDe("canyon");
+  it.each(DOUCES)("la scène du thème %s tient les budgets par niveau", { timeout: 60_000 }, async (theme, palette) => {
+    const c = circuitDe(theme);
     installer(DECORS);
-    const decor = (await DECORS.canyon()).DECOR;
+    const decor = (await DECORS[palette]()).DECOR;
     const compter = (finition: boolean, avecDoux: boolean) => {
       poserLignes(avecDoux);
-      const g = geometrieP1(c.track, "canyon", { headless: true, decor, pas: [...(finition ? [FINITION] : []), ...(avecDoux ? [DOUX] : [])] });
+      const g = geometrieP1(c.track, palette, { headless: true, decor, pas: [...(finition ? [FINITION] : []), ...(avecDoux ? [DOUX] : [])] });
       const piste = triangles(g.calques.route) + triangles(g.calques.solide) + triangles(g.calques.lumineux);
       const d = g.decor!;
       return { piste, decor: triangles(d.decor) + triangles(d.lumineux), dense: triangles(d.dense) };
@@ -130,7 +144,7 @@ describe("lot TR2 — les budgets de triangles", () => {
     const simple = compter(false, true);
     const fin = compter(true, true);
     poserLignes(true);
-    console.log("lot TR2, triangles du Canyon (ancien, doux palier 1, doux palier 2) :", JSON.stringify({ ancien, simple, fin }));
+    console.log(`lot TR3, triangles ${theme} (ancien, doux palier 1, doux palier 2) :`, JSON.stringify({ ancien, simple, fin }));
     expect(simple.piste).toBeLessThanOrEqual(BUDGET.piste.simple);
     expect(fin.piste).toBeLessThanOrEqual(BUDGET.piste.fin);
     expect(simple.decor).toBeLessThanOrEqual(BUDGET.decor);
@@ -154,7 +168,7 @@ describe("lot TR2 — les budgets de triangles", () => {
   });
 });
 
-/** Budgets de triangles du Canyon doux (`docs/regles/web/rendu-doux.md`) : la piste (route, rebords, portiques) par palier, le décor (qualité 1), le remplissage (qualité 2). */
+/** Budgets de triangles d'un thème doux (`docs/regles/web/rendu-doux.md`) : la piste (route, rebords, portiques) par palier, le décor (qualité 1), le remplissage (qualité 2). */
 const BUDGET = { piste: { simple: 30_000, fin: 55_000 }, decor: 40_000, dense: 40_000 };
 
 /** Luminance relative (WCAG) d'une couleur 0xRRGGBB. */
@@ -164,9 +178,9 @@ function lum(hex: number): number {
 }
 const contraste = (a: number, b: number) => (Math.max(lum(a), lum(b)) + 0.05) / (Math.min(lum(a), lum(b)) + 0.05);
 
-describe("lot TR2 — lisibilité du Canyon doux (couleurs des tables, avant et après)", () => {
-  const ancien = paletteP1("canyon", PALETTE_DEFS.canyon);
-  const ligne = THEMES_DOUX.canyon!;
+describe.each(DOUCES)("lot TR2/TR3 — lisibilité du thème doux %s (couleurs des tables, avant et après)", (theme, palette) => {
+  const ancien = paletteP1(palette, PALETTE_DEFS[palette]);
+  const ligne = THEMES_DOUX[palette]!;
   /** [élément, ses couleurs avant, après]. La route : ses deux tons. */
   const contre: readonly (readonly [string, readonly number[], readonly number[]])[] = [
     ["rebords (bords de piste, murs)", [ancien.wallA, ancien.wallB], ligne.rebords],
@@ -187,7 +201,7 @@ describe("lot TR2 — lisibilité du Canyon doux (couleurs des tables, avant et 
       releve.push(`| ${nom} | ${a[0].toFixed(0)} · ${a[1].toFixed(2)} | ${b[0].toFixed(0)} · ${b[1].toFixed(2)} |`);
       expect(b[0], nom).toBeGreaterThan(12);
     }
-    console.log(`lot TR2, lisibilité (ΔE 2000 · rapport de contraste) :\n| élément | avant | après |\n${releve.join("\n")}`);
+    console.log(`lisibilité ${theme} (ΔE 2000 · rapport de contraste) :\n| élément | avant | après |\n${releve.join("\n")}`);
   });
 
   it("jamais l'orange de la voiture", () => {
@@ -195,3 +209,15 @@ describe("lot TR2 — lisibilité du Canyon doux (couleurs des tables, avant et 
   });
 });
 
+
+describe("lot TR3 — le décor doux suit les règles de pose (lot 37)", () => {
+  it.each(DOUCES)("%s : aucune faute sur 6 circuits", { timeout: 120_000 }, async (theme, palette) => {
+    installer(DECORS);
+    const decor = (await DECORS[palette]()).DECOR;
+    for (const c of circuitsDuTest([theme], 6)) {
+      const log = new PoseLog();
+      geometrieP1(c.track, palette, { log, headless: true, decor, pas: [BORD, DOUX] });
+      expect(verifier(c, log.poses).slice(0, 4).map((f) => `${f.jour} ${f.kind} (bloc ${f.block}) : ${f.regle} — ${f.detail}`)).toEqual([]);
+    }
+  });
+});

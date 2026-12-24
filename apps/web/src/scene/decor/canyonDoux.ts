@@ -1,7 +1,7 @@
 // Lot TR2 — le décor doux du Canyon (à la demande) : falaises, mesas et cheminées rondes à larges strates, cactus, buissons ronds et touffes d'herbe sèche.
 // Moins d'éléments que l'ancien (`canyon.ts`), mais plus beaux ; mêmes règles de pose (lot 37 : `construireDecor` les pose sur le sol ou les refuse).
 import { mix } from "../../meshKit";
-import { boule, rocheRonde, touffe, type STRATES_DOUCES } from "../douxFormes";
+import { buisson, rocheRonde, touffe, type STRATES_DOUCES } from "../douxFormes";
 import { repereSol } from "../outils";
 import { cactus, moduleDecor, panneauPub, versRoute } from "./commun";
 
@@ -33,7 +33,7 @@ export const DECOR = moduleDecor({
       rocheRonde(c.decor, repereSol(p.x + 2.2, p.y, p.z + 1, rnd() * 3), 2.4 + rnd(), 2 + rnd(), 1.1 + rnd(), mix(OCRE, 0xdc9a68, rnd()), rnd, 8, CHEMINEE.slice(0, 1).concat([[0.55, 1.02, 1.04], [0.85, 0.85, 1.14], [1, 0.45, 1.14]]));
     } else if (k < 0.93) {
       // Un bouquet : un buisson rond et deux touffes.
-      boule(c.decor, p.x, p.y + 0.5, p.z, 1.1 + rnd() * 0.6, 0.9 + rnd() * 0.4, 7, BUISSON[0], BUISSON[1]);
+      buisson(c.decor, p.x, p.y, p.z, 1.1 + rnd() * 0.6, 0.9 + rnd() * 0.4, 7, BUISSON[0], BUISSON[1]);
       for (let i = 0; i < 2; i++) touffe(c.decor, p.x + (rnd() - 0.5) * 4, p.y, p.z + (rnd() - 0.5) * 4, 0.8 + rnd() * 0.5, HERBE, rnd);
     } else panneauPub(c, x, r, 2.6, 1.3, rnd, 1.4);
   },
@@ -45,7 +45,7 @@ export const DECOR = moduleDecor({
   },
   // À la place des éboulis et des buissons serrés d'avant : un buisson rond ou des touffes, pas partout.
   petits(g, p, rnd) {
-    if (rnd() < 0.3) boule(g, p.x, p.y + 0.35, p.z, 0.7 + rnd() * 0.5, 0.65 + rnd() * 0.3, 6, BUISSON[0], BUISSON[1]);
+    if (rnd() < 0.3) buisson(g, p.x, p.y, p.z, 0.7 + rnd() * 0.5, 0.65 + rnd() * 0.3, 6, BUISSON[0], BUISSON[1]);
     else if (rnd() < 0.55) for (let i = 0; i < 3; i++) touffe(g, p.x + (rnd() - 0.5) * 3, p.y, p.z + (rnd() - 0.5) * 3, 0.5 + rnd() * 0.5, HERBE, rnd);
   },
 });
