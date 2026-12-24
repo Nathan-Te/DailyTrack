@@ -3,7 +3,8 @@ import { REGISTRE_CAMPAGNE, nouvellesPieces, piecesCampagne, campagneTrackId, ci
 import type { Cadre } from "../cadre";
 import type { CampagneData } from "../circuitCalc";
 import type { CircuitEngine } from "../circuitEngine";
-import type { ZonesArrivee } from "../arriveeUi";
+import { badgeEtEcart, disqueMedaille, typeDeMedaille, type ZonesArrivee } from "../arriveeUi";
+import { echelleEtEncore } from "../arriveeEcran";
 import { fantomesDuCircuit } from "@cdj/sim/src/campagneFantomes";
 import { en as TEXTES_EN } from "../catalogue.course.campagne.en";
 import { fr as TEXTES_FR } from "../catalogue.course.campagne.fr";
@@ -168,7 +169,6 @@ export function monterCampagne(h: HoteCampagne, course: CourseCampagne): Control
   const titreCircuit = (p: PlaceCampagne) => t(`campagne.circuit.nom.${nomDe(p).replace("-", "_")}`);
   let prog: Progression = lireProgression(h.stockage);
   const relire = () => (prog = lireProgression(h.stockage));
-  const pastille = (m: Medal, pleine: boolean) => el("span", { classe: ["pastille", `pastille--${TYPE[m]}`, !pleine && "campagne__vide"], attrs: { "aria-hidden": "true" } });
 
   // --- La course : les fantômes, les cibles, le dépassement ---------------------------------------------------------------------------------------------
   const fantomes = new FantomesMedailles(course.track, course.fantomes ?? {}, (m) => t("campagne.fantome", { medaille: h.nomMedaille(m) }), { ...h.outils, etiquette: course.etiquette });
@@ -197,20 +197,19 @@ export function monterCampagne(h: HoteCampagne, course: CourseCampagne): Control
     dessinerCibles();
   }
 
+  /** La seule cible affichée en course (lot UI2-T) : la prochaine médaille qui n'est pas prise ; toutes prises, le Diamant reste à battre. */
   function dessinerCibles(): void {
     const e = course.entree;
-    h.cibles.classList.add("campagne-cibles");
-    h.cibles.setAttribute("aria-label", t("campagne.cibles.aria"));
+    const m = MEDAILLES.find((c) => !avant.has(c) && !depasses.includes(c)) ?? "author";
     h.cibles.dataset.key = "campagne";
+    h.cibles.setAttribute("aria-label", t("campagne.cibles.aria", { medaille: h.nomMedaille(m), temps: h.fTemps(e.medailles[m]) }));
     h.cibles.replaceChildren(
-      ...MEDAILLES.map((m) =>
-        el(
-          "div",
-          { classe: ["campagne-cibles__ligne", (avant.has(m) || depasses.includes(m)) && "campagne-cibles__ligne--battue"], attrs: { "data-medaille": m } },
-          el("span", { classe: "campagne-cibles__nom" }, pastille(m, true), el("span", { texte: h.nomMedaille(m) })),
-          el("span", { classe: "chiffres", texte: h.fTemps(e.medailles[m]) }),
-        ),
+      el(
+        "span",
+        { classe: "objectif__legende campagne-cibles__ligne", attrs: { "data-medaille": m } },
+        el("span", { classe: `pastille pastille--${TYPE[m]}`, attrs: { "aria-hidden": "true" } }),
       ),
+      el("span", { classe: "objectif__valeur", texte: h.fTemps(e.medailles[m]) }),
     );
   }
 
@@ -365,36 +364,30 @@ export function monterCampagne(h: HoteCampagne, course: CourseCampagne): Control
       const e = course.entree;
       const medaille = medalFor(ms, e.medailles);
       // La médaille qui tombe (puis rebondit) et son nom ; sans médaille, ce qu'il manque pour le bronze.
-      const disque = el("div", { classe: ["campagne-med", medaille ? `campagne-med--${TYPE[medaille]}` : "campagne-med--aucune"], attrs: { "aria-hidden": "true" } }, el("div", { classe: "campagne-med__ruban" }), el("div", { classe: "campagne-med__disque" }));
-      const titreMed = el("p", { classe: "campagne-med__nom", texte: medaille ? (medaille === "author" ? t("campagne.arrivee.diamant") : t("campagne.arrivee.medaille", { medaille: h.nomMedaille(medaille) })) : t("campagne.arrivee.aucune") });
-      zones.medaille.replaceChildren(el("div", { classe: "campagne-arrivee__med" }, disque, titreMed));
+      const disque = disqueMedaille(medaille ? typeDeMedaille(medaille) : null, `campagne-med campagne-med--${medaille ? TYPE[medaille] : "aucune"}`);
+      const titreMed = el("p", { classe: "medal arrivee__medaille campagne-med__nom", texte: medaille ? (medaille === "author" ? t("campagne.arrivee.diamant") : t("campagne.arrivee.medaille", { medaille: h.nomMedaille(medaille) })) : t("campagne.arrivee.aucune") });
+      zones.medaille.replaceChildren(disque, titreMed);
       const record = compte && (ancienMs === null || ms < ancienMs);
-      zones.resultat.append(
-        el(
-          "div",
-          { classe: ["record", "arrivee__badges"] },
-          record ? el("span", { classe: ["arrivee__badge", "arrivee__badge--ok", "campagne-record"], texte: ancienMs === null ? t("campagne.arrivee.premier") : t("campagne.arrivee.record") }) : null,
-          ancienMs !== null ? el("span", { classe: ["arrivee__ecart", ms <= ancienMs ? "arrivee__ecart--devant" : "arrivee__ecart--derriere"], texte: h.fEcart(ms - ancienMs) }) : null,
-          !record && ancienMs !== null ? el("span", { classe: "arrivee__note", texte: t("campagne.arrivee.recordActuel", { temps: h.fTemps(ancienMs) }) }) : null,
-        ),
+      zones.puces.append(
+        badgeEtEcart({
+          badge: record ? (ancienMs === null ? t("campagne.arrivee.premier") : t("campagne.arrivee.record")) : undefined,
+          ton: "ok",
+          classe: "campagne-record",
+          ecartMs: ancienMs === null ? null : ms - ancienMs,
+          texte: !record && ancienMs !== null ? t("campagne.arrivee.recordActuel", { temps: h.fTemps(ancienMs) }) : undefined,
+        }),
       );
-      // La ligne des médailles : les quatre temps, celles gagnées pleines, la suivante à viser soulignée.
-      const meilleure = plusHaute(medaille, meilleurAvant);
-      const tenues = gagnees(meilleure);
-      const visee = MEDAILLES.find((m) => !tenues.has(m)) ?? null;
-      zones.resultat.append(
-        el(
-          "div",
-          { classe: "campagne-arrivee__seuils" },
-          ...MEDAILLES.map((m) => el("span", { classe: ["campagne-arrivee__seuil", m === visee && "campagne-arrivee__seuil--visee"], attrs: { "data-medaille": m } }, pastille(m, tenues.has(m)), el("span", { classe: "chiffres", texte: h.fTemps(e.medailles[m]) }))),
-        ),
-      );
+      // L'échelle : les quatre temps, celles gagnées cochées, la suivante à viser ; « Encore … » sur celle-ci.
+      const meilleur = compte ? Math.min(ms, ancienMs ?? ms) : ancienMs;
+      const { echelle, encore } = echelleEtEncore({ seuils: e.medailles, meilleurMs: meilleur, ms });
+      if (encore) zones.puces.append(encore);
+      zones.resultat.append(echelle);
       // Ce qui s'ouvre : le circuit suivant, ou la coupe suivante.
       const suivante = placeSuivante(course.place);
       if (compte) {
-        if (!suivante) zones.resultat.append(el("p", { classe: "campagne-arrivee__ouvert", texte: t("campagne.arrivee.fin") }));
+        if (!suivante) zones.puces.append(el("span", { classe: "doux-puce campagne-arrivee__ouvert", texte: t("campagne.arrivee.fin") }));
         else if (circuitOuvert(suivante, prog, false)) {
-          zones.resultat.append(el("p", { classe: "campagne-arrivee__ouvert", texte: suivante.coupe !== course.place.coupe ? t("campagne.arrivee.coupeOuverte", { n: suivante.coupe + 1 }) : t("campagne.arrivee.ouvert", { nom: nomDe(suivante) }) }));
+          zones.puces.append(el("span", { classe: "doux-puce campagne-arrivee__ouvert", texte: suivante.coupe !== course.place.coupe ? t("campagne.arrivee.coupeOuverte", { n: suivante.coupe + 1 }) : t("campagne.arrivee.ouvert", { nom: nomDe(suivante) }) }));
         }
       }
       // Lot TCG5 : avec le menu de CrazyGames, les voitures se gagnent ici (`regle.r`) : la voiture que ce circuit débloque, et « Essayer » qui l'équipe.
@@ -419,7 +412,7 @@ export function monterCampagne(h: HoteCampagne, course: CourseCampagne): Control
       }
       // Rejouer, Suivant (le circuit d'après, ou la première de la coupe suivante : s'il est ouvert ; lot TCG5 : « Coupe 2 » quand c'est une autre coupe), Menu.
       const ajouter = (o: { texte: string; id: string; principal?: boolean; classe?: string; onClick: () => void }) => {
-        const b = el("button", { classe: ["dj-bouton", o.principal ? "dj-bouton--track" : "dj-bouton--secondaire", "dj-bouton--large", !o.principal && "arrivee__secondaire", o.classe], attrs: { type: "button", id: o.id }, texte: o.texte });
+        const b = el("button", { classe: ["dj-bouton", o.principal ? "dj-bouton--track" : "dj-bouton--secondaire", !o.principal && "arrivee__secondaire", o.classe], attrs: { type: "button", id: o.id }, texte: o.texte });
         b.addEventListener("click", () => {
           b.blur();
           o.onClick();
@@ -432,10 +425,14 @@ export function monterCampagne(h: HoteCampagne, course: CourseCampagne): Control
       if (srv && replay) void classer(zones.classement, srv, replay); // la rediffusion du meilleur temps de l'appareil (le serveur rejoue et garde le meilleur)
       else zones.classement.hidden = true;
       const peutSuivre = !!suivante && circuitOuvert(suivante, prog, h.toutOuvert);
-      if (peutSuivre) ajouter({ texte: suivante.coupe !== course.place.coupe ? t("campagne.arrivee.coupeSuivante", { n: suivante.coupe + 1 }) : t("campagne.arrivee.suivant"), id: "campagne-suivant", principal: true, onClick: () => h.aller(null, nomDe(suivante)) });
+      if (peutSuivre) {
+        const coupe = suivante.coupe !== course.place.coupe;
+        const b = ajouter({ texte: coupe ? t("campagne.arrivee.coupeSuivante", { n: suivante.coupe + 1 }) : t("campagne.arrivee.suivant"), id: "campagne-suivant", principal: true, onClick: () => h.aller(null, nomDe(suivante)) });
+        if (!coupe) b.dataset.suite = nomDe(suivante); // « Suivant 1-2 » : le numéro est posé par la feuille (le nom du bouton reste « Suivant »)
+      }
       ajouter({ texte: t("campagne.arrivee.rejouer"), id: "campagne-rejouer", principal: !peutSuivre, classe: "restart", onClick: rejouer });
       if (srv) ajouter({ texte: t("campagne.classement"), id: "campagne-classement-bouton", onClick: () => void ouvrirClassement(srv) });
-      ajouter({ texte: t("campagne.arrivee.menu"), id: "finish-home", onClick: () => h.aller(null, suivante ? nomDe(suivante) : course.nom) });
+      ajouter({ texte: t("campagne.arrivee.menu"), id: "finish-home", classe: "doux-bouton--plat", onClick: () => h.aller(null, suivante ? nomDe(suivante) : course.nom) });
       return medaille;
     },
     titre: () => t("campagne.meta", { circuit: `${course.nom} ${titreCircuit(course.place)}`, theme: h.nomTheme(course.theme) }),

@@ -102,6 +102,8 @@ for (const [langue, locale] of [["fr", "fr-FR"], ["en", "en-US"]] as const) {
     await expect(page.locator("#finish .online .rank")).toBeVisible({ timeout: 20_000 });
     await expect(page.locator("#finish-next-game")).toBeVisible({ timeout: 20_000 });
     await auditAxe(page, `track-arrivee-${langue}`);
+    await page.evaluate(() => document.documentElement.setAttribute("data-ambiance", "nuit")); // lot UI2-T : le panneau doux suit l'ambiance
+    await auditAxe(page, `track-arrivee-${langue}-nuit`);
     // « Recourir » : l'arrivée se ferme, le focus revient à la partie.
     await page.locator("#finish .restart").click();
     await expect(page.locator("#finish")).toBeHidden();

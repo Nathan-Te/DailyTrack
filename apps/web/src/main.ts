@@ -18,11 +18,12 @@ import "./arrivee.css";
 import "./reglages.css";
 import "./tactile.css";
 import "./salon.css";
+import "@cdj/ui/src/doux.css";
 import { aCle, appliquerTextes, chargerLangue, demarrerLangue, fDateCourte, fEcart, fNombre, fNumero, fRang, fTemps, ajouterTextes, langueCourante, messageErreur, nomTheme, onLangue, t, traducteurDuSocle } from "./i18n";
 import { boutonFantome, boutonPleinEcran, iconeFantome, el as elDuSocle, icone, majPleinEcran, modeApplication, nomMedaille, pleinEcranBoutonVisible, reglerAideIphone, suivreDialogue } from "@cdj/ui";
 import { iconeDeTraces, iconeTrack } from "./icones";
 import { creerCadre, definirJour } from "./cadre";
-import { actionArrivee, autocollantMedaille, badgeEtEcart, creerArrivee, ligneNouvelleVoiture, ligneRang, tempsEnGrand, typeDeMedaille, type Arrivee } from "./arriveeUi";
+import { actionArrivee, autocollantMedaille, chargerEcranArrivee, badgeEtEcart, creerArrivee, ligneNouvelleVoiture, ligneRang, tempsEnGrand, typeDeMedaille, type Arrivee } from "./arriveeUi";
 import { buzzAllowed, buzzAmplitude, flatRatio, speedCamera, speedLevel, speedLinesOpacity } from "./speedFeel";
 import { SPEED_FEEL_FACTOR, formatSpeed, loadSettings, qualityPlan, saveSettings, type GameSettings } from "./settings";
 import { campagneHref, dailyTitle, homeHref, jourHref, lookupSalon, medalWord, tutorielHref, wantsHome, wantsTutoriel, withoutHome } from "./homeLogic";
@@ -1576,6 +1577,7 @@ function startAttempt(force = false) {
     showBanner("Dernière chance : plus de départ", 1.6, true);
     return;
   }
+  void chargerEcranArrivee(); // l'écran d'arrivée se prépare au départ (lot UI2-T)
   if (track) {
     session = new RunSession(track, ghostSource, carParams);
     ghostField?.restart(track); // Salon : les fantômes des autres repartent avec toi
@@ -2077,17 +2079,24 @@ function finishRun() {
   const zones = arrivee.ouvrir({ sousTitre: campagneCtl?.titre() ?? arrivalSubtitle() });
   document.body.classList.add("finished");
   // Le résultat : le temps en grand, puis le badge de record et l'écart (réglages modifiés : rien n'est enregistré).
-  zones.resultat.append(tempsEnGrand(ms));
-  if (!counted) zones.resultat.append(badgeEtEcart({ texte: t(voitureEssai && !tunedRun ? "arrivee.voitureEssai" : "arrivee.reglagesModifies") }));
+  zones.temps.append(tempsEnGrand(ms));
+  if (!counted) zones.puces.append(badgeEtEcart({ texte: t(voitureEssai && !tunedRun ? "arrivee.voitureEssai" : "arrivee.reglagesModifies") }));
   // Lot TCG4 : l'arrivée de la campagne (la médaille qui tombe, « Nouveau record ! », Suivant / Rejouer / Menu), sans partage. Lot PCG2 : la course part au classement du circuit quand le joueur a un compte.
   if (campagneCtl) {
     campagneCtl.arrivee({ zones, ms, ancienMs: previousBest?.ms ?? null, compte: counted, rejouer: () => startAttempt(), replay: counted && best?.replay });
   } else {
-    if (isRecord) zones.resultat.append(badgeEtEcart(previousBest ? { badge: t("arrivee.recordNouveau"), ton: "ok", ecartMs: ms - previousBest.ms } : { badge: t("arrivee.premierTemps"), ton: "ok" }));
-    else if (counted) zones.resultat.append(badgeEtEcart({ texte: t("arrivee.recordActuel", { temps: fTemps(best!.ms) }), ecartMs: ms - best!.ms }));
-    zones.resultat.append(makeEl("div", "note", race.respawns > 0 ? t("arrivee.reprises", { n: race.respawns }) : t("arrivee.sansReprise")));
-    if (daily) zones.medaille.append(autocollantMedaille({ medal: medalFor(ms, daily.medals), bronzeMs: daily.medals.bronze, authorMs: daily.medals.author, ms }));
-    else zones.medaille.hidden = true;
+    if (isRecord) zones.puces.append(badgeEtEcart(previousBest ? { badge: t("arrivee.recordNouveau"), ton: "ok", ecartMs: ms - previousBest.ms } : { badge: t("arrivee.premierTemps"), ton: "ok" }));
+    else if (counted) zones.puces.append(badgeEtEcart({ texte: t("arrivee.recordActuel", { temps: fTemps(best!.ms) }), ecartMs: ms - best!.ms }));
+    zones.puces.append(makeEl("span", "doux-puce", race.respawns > 0 ? t("arrivee.reprises", { n: race.respawns }) : t("arrivee.sansReprise")));
+    if (daily) {
+      zones.medaille.append(autocollantMedaille({ medal: medalFor(ms, daily.medals), bronzeMs: daily.medals.bronze }));
+      const course = { seuils: daily.medals, meilleurMs: counted ? best!.ms : ms, ms };
+      void chargerEcranArrivee().then((m) => {
+        const { echelle, encore } = m.echelleEtEncore(course);
+        if (encore) zones.puces.append(encore);
+        zones.resultat.prepend(echelle);
+      });
+    } else zones.medaille.hidden = true;
     const onlineBox = zones.classement;
     const showOnline = online.enabled && counted && scenario !== "murs"; // lot TM4 : le circuit d'essai des murs n'a pas de classement : le serveur le vérifie seulement (`verifierMurs`)
     // Sans classement, on le dit : la course n'est pas perdue, elle n'est simplement pas envoyée.
@@ -2124,6 +2133,7 @@ function finishRun() {
     ralenti = 0;
     ralentiCap = camYaw;
     document.body.classList.add("ralenti");
+    void chargerEcranArrivee().then((m) => m.faireDefiler(zones.temps, ms));
   }
   demoTimer = 6;
 }
@@ -2151,7 +2161,9 @@ function finirTutoriel() {
   document.body.classList.add("finished");
   const titre = hudFinish.querySelector("h1");
   if (titre) titre.textContent = t("tutoriel.fin.titre");
-  zones.resultat.append(tempsEnGrand(race.finishMs), makeEl("div", "note", t("tutoriel.fin.texte")));
+  zones.cadre.corps.classList.add("arrivee--tuto");
+  zones.temps.append(tempsEnGrand(race.finishMs));
+  zones.resultat.append(makeEl("div", "note", t("tutoriel.fin.texte")));
   zones.medaille.hidden = true;
   zones.classement.hidden = true;
   zones.partage.hidden = true;

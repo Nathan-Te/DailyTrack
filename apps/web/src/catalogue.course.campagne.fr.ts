@@ -67,7 +67,7 @@ export const fr = {
   "campagne.circuit.nom.10_4": "Ciel Ouvert",
   "campagne.circuit.nom.10_5": "Le Sommet",
   "campagne.circuit.sansMedaille": "fini, sans médaille",
-  "campagne.cibles.aria": "Les médailles à battre",
+  "campagne.cibles.aria": "Médaille à viser : {medaille}, {temps}",
   "campagne.fantome": "Fantôme {medaille}",
   "campagne.depasse": "Dépassé !",
   "campagne.depasse.detail": "Fantôme {medaille} dépassé",

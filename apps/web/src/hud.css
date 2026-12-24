@@ -9,8 +9,8 @@
 }
 /* Surimpressions de course de DailyTrack (lot I4) — variante A « Plaques en haut » (charte § 9 ; maquettes track-hud.html et track-hud-paysage.html) :
    pause à gauche, chronomètre au centre en haut, point de contrôle et écart juste dessous, objectif de médaille à droite ; le bas est laissé aux
-   commandes tactiles (tactile.css). Chaque information est sur sa propre plaque asphalte NETTE (bordure encre, ombre décalée sans flou, jamais de
-   transparence ni d'ombre portée sur le texte) : lisible sur tous les thèmes du rendu, du Stade à la Nuit. Chiffres à chasse fixe (Barlow Condensed
+   commandes tactiles (tactile.css). Chaque information est sur sa propre plaque douce (lot UI2-T : `--doux-plaque`, foncée et opaque dans les deux ambiances, jamais
+   d'ombre portée sur le texte) : le contraste ne dépend pas du ciel, du Stade à la Nuit. Chiffres à chasse fixe (Barlow Condensed
    italique et JetBrains Mono, `tabular-nums`) : le chrono ne fait pas bouger la ligne. Valeurs : jetons de @cdj/ui seulement. */
 
 /* --- Écran de chargement (affiché dès le HTML reçu, avant le JavaScript) -------------------------------------------------------------------------- */
@@ -66,11 +66,11 @@
 /* --- Les plaques ------------------------------------------------------------------------------------------------------------------------------------ */
 .plaque {
   box-sizing: border-box;
-  background: var(--track-asphalte);
-  color: var(--track-texte);
-  border: var(--dj-trait) solid var(--dj-encre);
-  border-radius: var(--dj-rayon-bouton);
-  box-shadow: 2px 2px 0 var(--dj-encre);
+  background: var(--doux-plaque);
+  color: var(--doux-plaque-texte);
+  border: 0;
+  border-radius: var(--dj-rayon-doux);
+  box-shadow: var(--doux-plaque-ombre);
   font-family: var(--dj-police-texte);
   font-variant-numeric: tabular-nums;
 }
@@ -104,7 +104,19 @@
   top: max(8px, var(--sure-haut));
   z-index: var(--z-menu);
   display: flex;
-  gap: 6px;
+  overflow: hidden;
+  border-radius: var(--dj-rayon-doux);
+  background: var(--doux-plaque);
+  box-shadow: var(--doux-plaque-ombre);
+}
+/* Les boutons de la course sont groupés en une barre : un trait entre deux. */
+#menu > .plaque {
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+#menu > .plaque ~ .plaque {
+  border-left: 1px solid var(--doux-plaque-trait);
 }
 /* Petit portrait (360 px) : pas de place pour cinq plaques ; le plein écran reste dans la pause et sur l'accueil, et les rangées se resserrent. */
 @media (orientation: portrait) and (max-width: 500px) {
@@ -112,7 +124,6 @@
   #btn-ghost {
     display: none;
   }
-  #menu,
   #hud-droite {
     gap: 4px;
   }
@@ -127,7 +138,6 @@
   gap: 4px;
   cursor: pointer;
   touch-action: manipulation;
-  color: var(--track-texte);
 }
 #menu .plaque--action {
   display: none;
@@ -140,11 +150,12 @@ body.touch #menu .plaque--action {
 #helpchip:focus-visible {
   outline-color: var(--dj-ambre);
 }
+#menu > .plaque--bouton:hover,
 .plaque--bouton:hover {
   background: var(--track-coque);
 }
 .plaque--bouton:active {
-  transform: translate(var(--dj-enfonce), var(--dj-enfonce));
+  transform: translateY(var(--dj-enfonce));
   box-shadow: none;
 }
 .pause-barres {
@@ -154,10 +165,10 @@ body.touch #menu .plaque--action {
 .pause-barres > span {
   width: 4px;
   height: 14px;
-  background: var(--track-texte);
+  background: var(--doux-plaque-texte);
 }
 
-/* La bande du centre : **une seule plaque de 30 px** — chronomètre · point de contrôle · écart signé, collés. Rien d'empilé dessous en permanence. */
+/* La bande du centre : **une seule plaque de 34 px** — chronomètre · point de contrôle · écart signé, collés. Rien d'empilé dessous en permanence. */
 #hud-centre {
   position: fixed;
   left: 50%;
@@ -167,30 +178,27 @@ body.touch #menu .plaque--action {
   display: flex;
   align-items: stretch;
   box-sizing: border-box;
-  height: 30px;
+  height: 34px;
   overflow: hidden;
-  background: var(--track-asphalte);
-  border: var(--dj-trait) solid var(--dj-encre);
-  border-radius: var(--dj-rayon-etiquette);
-  box-shadow: 2px 2px 0 var(--dj-encre);
+  background: var(--doux-plaque);
+  border-radius: var(--dj-rayon-doux);
+  box-shadow: var(--doux-plaque-ombre);
   pointer-events: none;
 }
 #hud-centre > .plaque {
-  border: 0;
   border-radius: 0;
   box-shadow: none;
 }
-#hud-centre > .plaque--chrono {
-  position: relative; /* le liseré de livrée se cale sur la plaque du chrono, pas sur la bande */
+#hud-centre > .plaque ~ .plaque:not(:empty) {
+  border-left: 1px solid var(--doux-plaque-trait);
 }
 .plaque--chrono {
   display: flex;
   align-items: center;
-  padding: 0 14px 0 10px;
-  font-family: var(--track-police);
-  font-style: italic;
-  font-weight: 800;
-  font-size: var(--dj-taille-24);
+  padding: 0 12px;
+  font-family: var(--dj-police-chiffres);
+  font-weight: 700;
+  font-size: var(--dj-taille-21);
   line-height: 1;
   letter-spacing: 0;
 }
@@ -199,24 +207,14 @@ body.touch #menu .plaque--action {
 .plaque__chiffres {
   display: block;
   contain: layout paint style;
-  min-width: 3.54em;
+  min-width: 7ch;
   padding: 0 0.12em 0 0;
   text-align: right;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
 #speed .plaque__chiffres {
-  min-width: 3.7em;
-}
-/* Le liseré de livrée sur le bord droit de la plaque du chronomètre : un élément à part, que le texte ne repeint jamais. */
-.chrono__livree {
-  position: absolute;
-  top: 0;
-  right: -3px;
-  bottom: 0;
-  width: 9px;
-  contain: layout paint style;
-  background: repeating-linear-gradient(115deg, var(--track-livree) 0 3px, transparent 3px 5px);
+  min-width: 8ch;
 }
 /* Pendant la course seulement, la bande a son propre calque (sa mise à jour ne touche pas le reste de la page) ; hors course, le calque est retiré. */
 body.en-course #hud-centre {
@@ -235,9 +233,7 @@ body.en-course #lines {
   contain: layout paint style;
   display: flex;
   align-items: center;
-  padding: 0 7px;
-  background: var(--track-texte);
-  color: var(--track-asphalte);
+  padding: 0 8px;
   font-family: var(--track-police);
   font-style: italic;
   font-weight: 700;
@@ -331,8 +327,8 @@ body.watch #btn-ghost {
   align-items: center;
   gap: 5px;
   box-sizing: border-box;
-  height: 30px;
-  padding: 0 7px;
+  height: 34px;
+  padding: 0 10px;
 }
 .objectif__legende,
 .objectif__valeur {
@@ -444,11 +440,10 @@ body.watch #btn-ghost {
   left: 50%;
   bottom: max(8px, var(--sure-bas));
   transform: translateX(-50%);
-  padding: 0 8px;
-  font-family: var(--track-police);
-  font-style: italic;
-  font-weight: 800;
-  font-size: var(--dj-taille-16);
+  padding: 0 10px;
+  font-family: var(--dj-police-chiffres);
+  font-weight: 700;
+  font-size: var(--dj-taille-24);
   line-height: 1.4;
 }
 #speed[data-level="1"] {

@@ -101,7 +101,7 @@ describe("variante douce des jeux", () => {
       if (importe) actifs.push(app);
     }
     // Lot UI1 : le socle seulement. Le lot qui active un jeu l'ajoute ici.
-    expect(actifs).toEqual([]);
+    expect(actifs).toEqual(["web"]);
   });
 
   it("le script d'ambiance n'arrive que dans une page qui active la variante, au début de <head>", async () => {
