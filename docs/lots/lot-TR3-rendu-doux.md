@@ -3,7 +3,7 @@
 Recette et aperçus : cinq thèmes doux. Production : inchangée. Règle : [`docs/regles/web/rendu-doux.md`](../regles/web/rendu-doux.md).
 
 ## Essayer (aperçu de la PR, puis « Avant / Après »)
-`/track/?theme=stade&debug` · `/track/?theme=campagne&debug` · `/track/?theme=rallye&debug` · `/track/?theme=ville&debug` · `/track/?theme=canyon&debug`
+[Stade](https://playdujour-recette--pr-450-p2je5w3e.web.app/track/?theme=stade&debug) · [Campagne](https://playdujour-recette--pr-450-p2je5w3e.web.app/track/?theme=campagne&debug) · [Rallye](https://playdujour-recette--pr-450-p2je5w3e.web.app/track/?theme=rallye&debug) · [Ville](https://playdujour-recette--pr-450-p2je5w3e.web.app/track/?theme=ville&debug) · [Canyon](https://playdujour-recette--pr-450-p2je5w3e.web.app/track/?theme=canyon&debug)
 
 ## Planches avant / après (départ, virage, obstacle)
 ![Canyon](img/tr3-canyon.jpg)
