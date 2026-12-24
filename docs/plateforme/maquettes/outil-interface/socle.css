@@ -1,0 +1,90 @@
+/* Socle des maquettes « L'interface de Track et de Jump » (lot MQ3) : la page de la maquette, puis les composants du « Proposé » (la future variante des jeux de `@cdj/ui`). */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { background: #15171c; color: #eef0f4; font: 400 15px/1.45 "Archivo", sans-serif; }
+body { padding: 0 16px 60px; }
+[hidden] { display: none !important; }
+header.mq { position: sticky; top: 0; z-index: 50; background: #15171c; padding: 10px 0; border-bottom: 1px solid #2c303a; }
+header.mq h1 { font: 400 18px "Archivo Black", sans-serif; margin-bottom: 8px; }
+.barre { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; }
+.groupe { display: flex; flex-wrap: wrap; gap: 2px; background: #23262f; border-radius: 10px; padding: 3px; }
+.groupe button { font: 600 13px "Archivo", sans-serif; color: #d5d9e2; background: none; border: 0; border-radius: 8px; padding: 0 12px; min-height: 34px; cursor: pointer; }
+.groupe button[aria-pressed="true"] { background: #f2b544; color: #1a1a1a; }
+.groupe span { align-self: center; padding: 0 8px; color: #9aa3b5; font-size: 12px; }
+main.mq { padding-top: 16px; }
+.cadres { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start; }
+figure { margin: 0; }
+figcaption { font: 700 12px "Archivo", sans-serif; letter-spacing: .08em; text-transform: uppercase; color: #9aa3b5; margin-bottom: 6px; }
+.boite { position: relative; overflow: hidden; border-radius: 10px; background: #000; box-shadow: 0 0 0 1px #343a46; }
+.scene { position: absolute; top: 0; left: 0; transform-origin: 0 0; overflow: hidden; font: 600 15px/1.25 "Archivo", sans-serif; }
+.scene > img.plein { display: block; width: 100%; height: 100%; }
+.notes { max-width: 980px; margin-top: 22px; color: #cfd4de; }
+.notes h3 { font: 400 15px "Archivo Black", sans-serif; color: #fff; margin: 18px 0 6px; }
+.notes ul { padding-left: 20px; }
+.notes li { margin: 3px 0; }
+.notes table { border-collapse: collapse; margin: 8px 0; font-size: 14px; }
+.notes td, .notes th { border: 1px solid #343a46; padding: 4px 10px; text-align: left; }
+.notes .reco { border-left: 4px solid #f2b544; background: #23262f; padding: 8px 12px; border-radius: 6px; margin: 8px 0; }
+html.capture body { padding: 0; }
+html.capture header.mq, html.capture .notes, html.capture figcaption { display: none; }
+html.capture main.mq { padding: 0; }
+html.capture .boite { border-radius: 0; box-shadow: none; }
+
+/* ═══════════ Le « Proposé » : surfaces douces, peu de contours, une seule action forte par écran. Les couleurs viennent des jetons du jeu (claire / nuit). ═══════════ */
+.fond { position: absolute; inset: 0; background-size: cover; background-position: center; }
+/* Le voile à rayures est remplacé par un aplat uni, et seulement derrière un panneau qui arrête le jeu. */
+.voile { position: absolute; inset: 0; background: var(--voile); }
+.abs { position: absolute; }
+.col { display: flex; flex-direction: column; gap: 10px; }
+.lig { display: flex; align-items: center; gap: 10px; }
+.entre { justify-content: space-between; }
+.plein-l { flex: 1; min-width: 0; }
+.panneau { position: absolute; background: var(--carte); color: var(--texte); border-radius: 18px; box-shadow: 0 10px 30px rgba(0, 0, 0, .3); padding: 20px; display: flex; flex-direction: column; gap: 12px; }
+.tel .panneau { padding: 12px; gap: 8px; border-radius: 16px; }
+.doux { color: var(--doux); }
+.petit { font-size: 13px; }
+.tel .petit { font-size: 12px; }
+.leg { font: 700 11px "Archivo", sans-serif; letter-spacing: .08em; text-transform: uppercase; color: var(--doux); }
+.titre { font-family: var(--police); font-style: var(--italique); font-weight: var(--graisse); text-transform: uppercase; line-height: .95; font-size: 44px; }
+.tel .titre { font-size: 30px; }
+.voix { font-family: var(--police); font-style: var(--italique); font-weight: var(--graisse); }
+.num { font-family: "JetBrains Mono", monospace; font-weight: 700; font-variant-numeric: tabular-nums; }
+.btn { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; min-width: 46px; padding: 0 16px; border: 0; border-radius: 12px; background: var(--creux); color: var(--texte); font: 700 15px "Archivo", sans-serif; text-align: center; white-space: nowrap; }
+.tel .btn { min-height: 44px; min-width: 44px; padding: 0 12px; font-size: 14px; }
+.btn.action { background: var(--action); color: var(--action-texte); box-shadow: 0 5px 0 var(--action-bas); font-family: var(--police); font-style: var(--italique); font-weight: var(--graisse); font-size: 26px; text-transform: uppercase; min-height: 60px; }
+.tel .btn.action { font-size: 21px; min-height: 48px; box-shadow: 0 4px 0 var(--action-bas); }
+.btn.plat { background: transparent; }
+.rond { width: 46px; padding: 0; }
+.tel .rond { width: 44px; }
+.rail { display: flex; gap: 0; padding: 3px; background: var(--creux); border-radius: 12px; }
+.rail > * { flex: 1; min-height: 38px; display: flex; align-items: center; justify-content: center; border-radius: 9px; font: 700 13px "Archivo", sans-serif; padding: 0 10px; white-space: nowrap; }
+.tel .rail > * { min-height: 44px; font-size: 12px; padding: 0 6px; }
+.rail > .choisi { background: var(--choix); color: var(--choix-texte); }
+.bloc { background: var(--creux); border-radius: 14px; padding: 10px 12px; }
+.tel .bloc { padding: 7px 9px; border-radius: 12px; }
+.sep > * + * { border-top: 1px solid var(--bord); }
+.rang { display: flex; align-items: center; gap: 10px; min-height: 46px; padding: 0 6px; }
+.tel .rang { min-height: 44px; }
+.rang.moi { background: #f2b544; color: #1a1a1a; border-radius: 10px; }
+/* Les pastilles du podium : disque de la couleur de la place, chiffre toujours foncé (lisible dans les deux ambiances). */
+.place { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%; font: 700 14px "JetBrains Mono", monospace; flex: none; }
+.place.p1 { background: #e8b23a; color: #1a1a1a; }
+.place.p2 { background: #c3c6cb; color: #1a1a1a; }
+.place.p3 { background: #d18d55; color: #1a1a1a; }
+.med { display: inline-block; width: 14px; height: 14px; border-radius: 50%; flex: none; background: var(--m); }
+.med.d { --m: #4fc3dc; } .med.o { --m: #d9a21b; } .med.a { --m: #a7a9ac; } .med.b { --m: #c07a42; }
+.med.grand { width: 72px; height: 72px; box-shadow: inset 0 0 0 7px rgba(255, 255, 255, .35), 0 4px 12px rgba(0, 0, 0, .3); animation: pop .5s cubic-bezier(.2, 1.8, .4, 1) .25s both; }
+.tel .med.grand { width: 52px; height: 52px; }
+.puce { display: inline-flex; align-items: center; gap: 6px; min-height: 26px; padding: 0 10px; border-radius: 13px; background: var(--creux); font: 700 12px "Archivo", sans-serif; white-space: nowrap; }
+.puce.forte { background: #f2b544; color: #1a1a1a; }
+.arrive { animation: monte .35s ease-out both; }
+@keyframes pop { from { transform: scale(.2) rotate(-30deg); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@keyframes monte { from { transform: translateY(24px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .arrive, .med.grand { animation: none; } }
+/* En course : plaques opaques, foncées dans les deux ambiances — le contraste ne dépend pas du ciel. */
+.hud { position: absolute; display: flex; align-items: center; background: #1c1a19; color: #fff6e8; border-radius: 12px; box-shadow: 0 3px 10px rgba(0, 0, 0, .3); white-space: nowrap; }
+.hud > .btn { background: transparent; color: inherit; min-height: 44px; min-width: 44px; width: 44px; padding: 0; }
+.hud .seg { padding: 0 10px; height: 100%; display: flex; align-items: center; gap: 6px; }
+.hud .seg + .seg { border-left: 1px solid #4a4440; }
+.doigt { position: absolute; display: flex; align-items: center; justify-content: center; border-radius: 22px; background: rgba(20, 18, 17, .74); color: #fff; box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .55); font: 400 34px "Archivo Black", sans-serif; }
+.doigt.action { background: var(--action-jeu); color: var(--action-jeu-texte); box-shadow: 0 4px 0 var(--action-jeu-bas); font-family: var(--police); font-style: var(--italique); font-weight: var(--graisse); font-size: 26px; }
+svg.i { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: square; flex: none; }
