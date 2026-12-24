@@ -47,11 +47,13 @@ La feuille de l'arrivée, l'échelle et le chrono qui défile se chargent au dé
 - `e2e/campagne.spec.ts` : une seule cible en course (au lieu de quatre lignes).
 - `e2e/hud-compact.spec.ts`, `e2e/mobile.spec.ts` : bande de 34 px (seuil 31 → 35), maquette.
 - `e2e/accessibilite.spec.ts` : axe de l'arrivée aussi en nuit (ajout).
+- `e2e/scene.spec.ts` : l'aplat translucide et la barre claire remplacent le voile à rayures.
 - `test/interface.test.ts` : la nouvelle feuille `arriveeEcran.css` dans la liste.
 
 ## Vérifié / non vérifié
-Typecheck et tests unitaires (web, `@cdj/ui`, portail) verts avant les derniers ajustements de mise en page. Suite navigateur de Track et zip CrazyGames : pas encore terminés à cette poussée.
-Non vérifié : vrai téléphone, iPhone (marges de sécurité inchangées dans le code), manette à la main, zip CrazyGames dans son portail.
+- Typecheck, tests unitaires (web, `@cdj/ui`, portail), zip CrazyGames construit (10,35 Mo, habillage présent ; pas ouvert chez CrazyGames).
+- Suite navigateur de Track en local : 340 réussis, 27 échecs. 21 échouent avec le même message sur `main` intact, et `salon-serveur` aussi, relancé seul : environnement de la session, pas le lot. Les cinq autres sont corrigés (aide clavier sur la vitesse, panneau `?tune` sur « Recourir », spec de la scène) et relancés verts.
+- Non vérifié : vrai téléphone, iPhone, manette à la main. La CI de la PR fait foi.
 
 ## Essai (Nathan)
 Aperçu de la PR → « Campagne » → finir le 1-1 → regarder l'arrivée → « Suivant ». Refaire sur téléphone, avec l'autre ambiance choisie sur l'accueil du portail.
