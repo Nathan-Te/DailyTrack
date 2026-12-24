@@ -1,4 +1,5 @@
-import { existsSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { existsSync, readFileSync } from "node:fs";
 import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { Plugin } from "vite";
@@ -16,6 +17,9 @@ import type { Catalogue } from "../src/i18n";
 //   - **précharge les polices** demandées (`prechargees` : noms de fichiers woff2 sans extension, ex. `archivo-black-latin-400-normal`) dans
 //     les pages qui les déclarent (`data-precharge-polices` sur `<html>`), avec leur nom à empreinte.
 // Une clé ou un jeton inconnu arrête la construction.
+//
+// Lot UI1 : une page dont le `<body>` active la variante douce (`data-dj-doux`) reçoit en plus, dans <head>, le script d'ambiance (`src/ambianceJeu.js`, émis comme fichier du site) ; sauf dans la
+// construction CrazyGames (`vite.crazygames.config.ts`), toujours claire. Une page sans l'attribut ne change pas d'un octet.
 
 const ECHAPPE: Record<string, string> = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" };
 const echappe = (s: string) => s.replace(/[&<>"]/g, (c) => ECHAPPE[c]!);
@@ -47,9 +51,36 @@ export function remplirHtml(html: string, catalogue: Catalogue): string {
  * `absolues` (lot I4) : les polices sont servies par un chemin absolu (`/assets/<nom>.woff2`, le même pour toutes les applications du site : un joueur qui
  * vient du portail les a déjà en cache) ; le préchargement doit alors viser ce même chemin.
  */
+const ACTIVATION = /<body\b[^>]*\sdata-dj-doux="[^"]+"/;
+const SOURCE_AMBIANCE = fileURLToPath(new URL("../src/ambianceJeu.js", import.meta.url));
+
+/** Le script d'ambiance servi : sans commentaires ni retrait, comme celui du portail. */
+export function scriptAmbiance(): string {
+  return readFileSync(SOURCE_AMBIANCE, "utf8").replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*\n/gm, "").replace(/^\s+/gm, "");
+}
+
+/** Pose la balise du script au début de <head> (avant les feuilles et le module du jeu) si la page active la variante (pur, testé). `adresse` : celle du fichier émis. */
+export function ajouterAmbiance(html: string, adresse: string): string {
+  if (!ACTIVATION.test(html)) return html;
+  return html.replace(/<meta charset="UTF-8"\s*\/?>/i, (m) => `${m}\n    <script src="${adresse}"></script>`);
+}
+
 export function pagesDuSocle(o: { catalogue: Catalogue; prechargees?: readonly string[]; absolues?: boolean }): Plugin {
+  let construction = true;
+  let claireSeulement = false;
+  let racineDuJeu = "";
+  const fichierAmbiance = () => `assets/ambiance-${createHash("sha256").update(scriptAmbiance()).digest("base64url").slice(0, 8)}.js`;
   return {
     name: "cdj-pages-du-socle",
+    configResolved(c) {
+      construction = c.command === "build";
+      claireSeulement = /crazygames/.test(c.configFile ?? "");
+      racineDuJeu = c.root;
+    },
+    buildStart() {
+      const index = join(racineDuJeu, "index.html");
+      if (construction && !claireSeulement && existsSync(index) && ACTIVATION.test(readFileSync(index, "utf8"))) this.emitFile({ type: "asset", fileName: fichierAmbiance(), source: scriptAmbiance() });
+    },
     // Lot K5 : **la peau d'identité du jeu construit** — `@cdj/ui/identite-du-jeu.css` (importée par l'accueil du kit) désigne `packages/ui/src/identites/<dossier de l'application>.generated.css` (la face de sa police et le motif de son
     // étiquette, tirés de sa fiche par `npm run fiches`), ou `aucune.css` pour une application qui n'en a pas : chaque jeu ne charge que la sienne. Un alias, pas un `resolveId` : l'`@import` d'une feuille ne passe que par les alias.
     config(c) {
@@ -62,6 +93,7 @@ export function pagesDuSocle(o: { catalogue: Catalogue; prechargees?: readonly s
       order: "post",
       handler(html, ctx) {
         let out = remplirHtml(html, o.catalogue);
+        if (!claireSeulement) out = ajouterAmbiance(out, construction ? `${"../".repeat(ctx.path.split("/").length - 2) || "./"}${fichierAmbiance()}` : `/@fs/${SOURCE_AMBIANCE.replace(/^\//, "")}`);
         if (/<html[^>]*\sdata-precharge-polices/.test(out)) {
           const liens: string[] = [];
           for (const nom of o.prechargees ?? []) {

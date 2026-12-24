@@ -2,7 +2,7 @@
 
 Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts/traductions.ts`) : ne pas le modifier à la main, modifier les catalogues puis relancer la commande (le test `packages/ui/test/traductions.test.ts` échoue si ce fichier n'est pas à jour). Pour Nathan : toutes les chaînes anglaises, la clé et le français en face, rangées par application puis par écran (le premier mot de la clé). Commencer par les **choix discutables** listés dans `docs/plateforme/lots/lot-I6-finitions.md`.
 
-3829 clés. Les paramètres (`{n}`, `{temps}`…) sont remplacés à l'affichage ; un pluriel s'écrit `one : …` · `other : …`. Les outils internes (`?debug&tune`, administration, galerie des morceaux) restent en français et ne sont pas ici ; les mentions légales anglaises sont une page statique (`apps/portail/legal/`), la page 404 porte les deux langues (`apps/portail/404.html`).
+3883 clés. Les paramètres (`{n}`, `{temps}`…) sont remplacés à l'affichage ; un pluriel s'écrit `one : …` · `other : …`. Les outils internes (`?debug&tune`, administration, galerie des morceaux) restent en français et ne sont pas ici ; les mentions légales anglaises sont une page statique (`apps/portail/legal/`), la page 404 porte les deux langues (`apps/portail/404.html`).
 
 ## Catalogue commun (`@cdj/ui` : composants, noms des jeux, médailles, erreurs du serveur, répliques de Jump)
 
@@ -945,6 +945,60 @@ Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts
 | `vitrine.contraste.ok` | passe | pass |
 | `vitrine.contraste.ko` | échoue | fail |
 | `vitrine.contraste.exemple` | Aa | Aa |
+| `vitrine.section.doux` | Nouvelle interface des jeux | New game interface |
+| `vitrine.doux.intro` | La variante douce des jeux. Aucun jeu ne l'utilise encore. Bascule le jeu, l'ambiance et la taille. | The soft variant for games. No game uses it yet. Switch game, mood and size. |
+| `vitrine.doux.axe.jeu` | Jeu | Game |
+| `vitrine.doux.axe.ambiance` | Ambiance | Mood |
+| `vitrine.doux.axe.format` | Taille | Size |
+| `vitrine.doux.choix.track` | Track | Track |
+| `vitrine.doux.choix.jump` | Jump | Jump |
+| `vitrine.doux.choix.claire` | Claire | Light |
+| `vitrine.doux.choix.nuit` | Nuit | Night |
+| `vitrine.doux.choix.ordinateur` | Ordinateur | Computer |
+| `vitrine.doux.choix.tel` | Téléphone couché | Phone, sideways |
+| `vitrine.doux.ecran.menu` | Menu | Menu |
+| `vitrine.doux.ecran.course` | En course | Racing |
+| `vitrine.doux.ecran.arrivee` | Arrivée | Finish |
+| `vitrine.doux.ecran.classement` | Classement | Leaderboard |
+| `vitrine.doux.ecran.pause` | Écran à cadre (pause) | Framed screen (pause) |
+| `vitrine.doux.menu` | Menu du jeu | Game menu |
+| `vitrine.doux.jour.track` | Circuit du jour | Daily circuit |
+| `vitrine.doux.jour.jump` | Défi du jour | Daily challenge |
+| `vitrine.doux.jour.detail` | Pas encore joué aujourd'hui | Not played today |
+| `vitrine.doux.campagne` | Campagne | Campaign |
+| `vitrine.doux.campagne.detail` | Monde 1, niveau 1 | World 1, level 1 |
+| `vitrine.doux.salon` | Salon | Room |
+| `vitrine.doux.carnage` | Carnage | Carnage |
+| `vitrine.doux.salon.detail` | 3 joueurs en ligne | 3 players online |
+| `vitrine.doux.garage` | Garage | Garage |
+| `vitrine.doux.look` | Look | Look |
+| `vitrine.doux.garage.detail` | 1 sur 10 | 1 of 10 |
+| `vitrine.doux.reglages` | Réglages | Settings |
+| `vitrine.doux.classement` | Classement | Leaderboard |
+| `vitrine.doux.jours` | Jours passés | Past days |
+| `vitrine.doux.aide` | Comment jouer | How to play |
+| `vitrine.doux.profil` | Profil | Profile |
+| `vitrine.doux.pause` | Pause | Pause |
+| `vitrine.doux.reprendre` | Reprendre | Resume |
+| `vitrine.doux.gauche` | Gauche | Left |
+| `vitrine.doux.droite` | Droite | Right |
+| `vitrine.doux.frein` | Frein | Brake |
+| `vitrine.doux.gaz` | Gaz | Gas |
+| `vitrine.doux.saut` | Saut | Jump |
+| `vitrine.doux.argent` | Médaille Argent | Silver medal |
+| `vitrine.doux.record` | Nouveau record ! | New record! |
+| `vitrine.doux.ecart` | Encore {ecart} pour l'Or | {ecart} from Gold |
+| `vitrine.doux.echelle` | Les quatre médailles | The four medals |
+| `vitrine.doux.obtenue` | obtenue | earned |
+| `vitrine.doux.viser` | à viser | next |
+| `vitrine.doux.suivant` | Suivant | Next |
+| `vitrine.doux.rejouer` | Rejouer | Play again |
+| `vitrine.doux.partager` | Partager | Share |
+| `vitrine.doux.filtre` | Qui classer | Who to rank |
+| `vitrine.doux.tous` | Tous | Everyone |
+| `vitrine.doux.amis` | Amis | Friends |
+| `vitrine.doux.groupe` | Mon groupe | My group |
+| `vitrine.doux.info` | Niveau du {date} | Level of {date} |
 | `vitrine.section.classement` | Classements (podium, liste, seuils, « Ta course ») | Leaderboards (podium, list, thresholds, “Your race”) |
 | `vitrine.classement.podium` | Le podium : plein, avec une marche libre (deux classés), vide ; sur crème et sur asphalte | The podium: full, with a free step (two ranked), empty; on cream and on asphalt |
 | `vitrine.classement.liste` | La liste : écart au premier, places gagnées et perdues, ta ligne, seuils des médailles ; sur crème et sur asphalte | The list: gap to first, places gained and lost, your row, medal thresholds; on cream and on asphalt |

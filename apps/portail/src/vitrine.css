@@ -291,3 +291,123 @@
 .vitrine-creme-large {
   padding: var(--dj-espace-5) 0;
 }
+
+/* --- Lot UI1 : la nouvelle interface des jeux (vitrineDoux.ts). Les pièces viennent de `@cdj/ui/src/doux.css` ; ici seulement la scène qui les porte : un décor en deux aplats (ciel clair, sol sombre). --- */
+.vitrine-doux,
+.vitrine-doux__scenes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dj-espace-5);
+  min-width: 0;
+}
+.vitrine-doux__bascule {
+  display: inline-flex;
+  gap: var(--dj-espace-1);
+}
+.vitrine-doux__bascule .dj-bouton[aria-pressed="true"] {
+  background: var(--dj-encre);
+  color: var(--dj-creme);
+}
+.vitrine-doux__figure {
+  margin: 0;
+}
+.vitrine-doux__defile {
+  overflow-x: auto;
+}
+.vitrine-doux__cadre {
+  position: relative;
+  overflow: hidden;
+  background: var(--dj-diamant);
+  color: var(--track-asphalte);
+  font-size: var(--dj-taille-14);
+  line-height: 1.3;
+}
+.vitrine-doux__cadre::before {
+  content: "";
+  position: absolute;
+  inset: 62% 0 0;
+  background: var(--track-asphalte);
+}
+.vitrine-doux__cadre--ordinateur {
+  min-width: 900px;
+  height: 640px;
+}
+.vitrine-doux__cadre--tel {
+  width: 844px;
+  height: 390px;
+}
+.vitrine-doux__cadre p {
+  margin: 0;
+}
+.vitrine-doux__cadre .cadre {
+  position: absolute;
+  z-index: 0;
+  justify-content: flex-start;
+}
+.vitrine-doux__cadre .cadre__defile {
+  max-width: 560px;
+}
+.vitrine-doux__pose {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  gap: var(--doux-ecart);
+}
+.vitrine-doux__pose--haut-gauche {
+  top: var(--doux-marge);
+  left: var(--doux-marge);
+}
+.vitrine-doux__pose--haut-centre {
+  top: var(--doux-marge);
+  left: 50%;
+  transform: translateX(-50%);
+}
+.vitrine-doux__pose--haut-droite {
+  top: var(--doux-marge);
+  right: var(--doux-marge);
+}
+.vitrine-doux__pose--bas-gauche {
+  bottom: calc(var(--doux-marge) + 62px);
+  left: var(--doux-marge);
+}
+.vitrine-doux__pose--bas-droite {
+  bottom: calc(var(--doux-marge) + 62px);
+  right: var(--doux-marge);
+}
+.vitrine-doux__pose--bas-centre {
+  bottom: var(--doux-marge);
+  left: 50%;
+  transform: translateX(-50%);
+}
+.vitrine-doux__cadre[data-ecran="course"] .vitrine-doux__pose[class*="--bas-"] {
+  bottom: var(--doux-marge);
+}
+.vitrine-doux__pose--panneau-droite,
+.vitrine-doux__pose--panneau-centre {
+  top: var(--doux-marge);
+  bottom: var(--doux-marge);
+  justify-content: center;
+  width: min(520px, 62%);
+}
+.vitrine-doux__pose--panneau-droite {
+  right: var(--doux-marge);
+}
+.vitrine-doux__pose--panneau-centre {
+  left: 50%;
+  width: min(640px, 80%);
+  transform: translateX(-50%);
+}
+.vitrine-doux__pose--panneau-droite > .doux-panneau,
+.vitrine-doux__pose--panneau-centre > .doux-panneau {
+  min-height: 0;
+  overflow-y: auto;
+}
+.vitrine-doux__rang {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--doux-ecart);
+}
+.vitrine-doux__classement {
+  min-height: 0;
+}
