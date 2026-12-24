@@ -1,0 +1,5 @@
+# Le kit de jeu (lot K3)
+
+> Déplacé de [`apps/web/CLAUDE.md`](../../../apps/web/CLAUDE.md) (lot TR4, texte mot pour mot).
+
+Track se branche par `@cdj/kit` (`packages/kit/CLAUDE.md`) et **ne recopie plus** : le stockage préfixé (`storage.ts` est une façade : `gameStorage()` est celui du kit, typé sans `null` comme avant), l'interrupteur des jeux (`interrupteurInit.ts` → `brancherInterrupteur("track", "Track", base, apercu)`, le morceau `interrupteur-*` est celui du kit), le DOM de « jeu suivant du jour » (`jeuSuivant.ts` → `@cdj/kit/suite`, **chargé à la demande** : `showNextGame` attend le morceau). **Premier chargement mesuré à l'octet** (`docs/plateforme/budgets.md`, `track.jsCss` ; marge de quelques centaines d'octets) : une brique du kit n'entre ici que si la mesure ne monte pas — la ligne à partager (+40 o), la génération de données (+27 o) et le message en direct (déjà à la demande, autre pilote : `annonceTrack.ts`) sont restés locaux (rapport du lot K3). Le Salon et le Garage ne sont pas touchés.

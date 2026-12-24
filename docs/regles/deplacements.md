@@ -231,3 +231,10 @@ Chaque ligne : où la règle était, son titre, sa nouvelle place. Le texte est 
 | `CLAUDE.md` | « Commandes » : Mise en ligne (lot 28) et Scénario du lot 21 (lot CG0) | `docs/regles/racine/commandes-mise-en-ligne-et-scenario.md` |
 | `CLAUDE.md` | « Mentions légales et confidentialité » : règle de fidélité (détail) (lot CG0) | `docs/regles/racine/mentions-legales-fidelite.md` |
 | `apps/jump/CLAUDE.md` | « Commandes réglables (lot M2) » (détail) (lot JM2) | `docs/regles/jump/commandes-reglables-lot-m2.md` |
+| `packages/sim/CLAUDE.md` | Blocs plus complexes, à la Trackmania (lot 58) (lot TR4) | `docs/regles/web/blocs-plus-complexes-lot-58.md` |
+| `packages/sim/CLAUDE.md` | Les sauts et les transitions dans le générateur (lot 57b, v23) (lot TR4) | `docs/regles/web/sauts-et-transitions-generateur-lot-57b.md` |
+| `apps/web/CLAUDE.md` | Signalétique des blocs plus complexes (lot 58) (lot TR4) | `docs/regles/web/signaletique-des-blocs-lot-58.md` |
+| `apps/web/CLAUDE.md` | Premier chargement et chargement à la demande (lot 36) (lot TR4) | `docs/regles/web/premier-chargement-lot-36.md` |
+| `apps/web/CLAUDE.md` | Le thème du jour (lot V1 de la plateforme) (lot TR4) | `docs/regles/web/le-theme-du-jour-lot-v1.md` |
+| `apps/web/CLAUDE.md` | La fiche de Track (lot K1c) (lot TR4) | `docs/regles/web/la-fiche-de-track-lot-k1c.md` |
+| `apps/web/CLAUDE.md` | Le kit de jeu (lot K3) (lot TR4) | `docs/regles/web/le-kit-de-jeu-lot-k3.md` |
