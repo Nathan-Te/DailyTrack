@@ -484,7 +484,7 @@ body.watch #btn-ghost {
   min-height: 32px;
   padding: 0 12px;
   /* La moitié gauche seulement : la plaque de vitesse est au centre, en bas (le rappel des touches passe à la ligne plutôt que de passer dessous). */
-  max-width: calc(50vw - max(16px, var(--sure-gauche)) - 72px);
+  max-width: calc(50vw - max(16px, var(--sure-gauche)) - 96px);
   cursor: pointer;
   font-weight: 700;
   text-align: left;
