@@ -3,7 +3,7 @@
 Recette et aperçus : huit thèmes doux. Production : inchangée. Règle : [`docs/regles/web/rendu-doux.md`](../regles/web/rendu-doux.md).
 
 ## Essayer (aperçu de la PR : rouler, puis « Avant / Après »)
-LIENS
+[Lagon](https://playdujour-recette--pr-451-sn9z5ow4.web.app/track/?theme=lagon&debug) · [Col](https://playdujour-recette--pr-451-sn9z5ow4.web.app/track/?theme=col&debug) · [Banquise](https://playdujour-recette--pr-451-sn9z5ow4.web.app/track/?theme=banquise&debug) · [Ville](https://playdujour-recette--pr-451-sn9z5ow4.web.app/track/?theme=ville&debug) · [Rallye](https://playdujour-recette--pr-451-sn9z5ow4.web.app/track/?theme=rallye&debug)
 
 ## Planches avant / après (départ, virage, obstacle)
 ![Lagon](img/tr4-lagon.jpg)
