@@ -1,6 +1,6 @@
 # Lot TR1 (essai) — Rendu plus doux et lumière plus propre, sur le Canyon
 
-L'essai vit derrière `?rendu=doux` (recette et aperçus, jamais la production), sur le Canyon seulement. Sans le paramètre, le jeu ne change pas (test `apps/web/test/doux.test.ts`). Réglages : `docs/regles/web/essai-rendu-doux-lot-tr1.md`.
+L'essai vit derrière `?rendu=doux` (recette et aperçus, jamais la production), sur le Canyon seulement. Sans le paramètre, le jeu ne change pas (test `apps/web/test/doux.test.ts`). Réglages : `docs/regles/web/rendu-doux.md`.
 
 **Essayer** : sur l'aperçu de la PR, ouvrir `/track/?theme=canyon&rendu=doux&debug`, rouler, toucher « Avant / Après » (au milieu à gauche) : la scène est refaite au même endroit. `&etape=1` à `4` arrête l'essai à une étape. La voiture est la GT (`?voiture=` la change) : la course n'est pas classée.
 

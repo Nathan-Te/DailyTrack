@@ -44,8 +44,8 @@ export interface AdminState {
   ghostOff: boolean;
   /** Lot 43 : l'ancienne scène (`?palier=existant`, chargée à la demande, recette et aperçus seulement) pour la comparer au palier 1. */
   palierExistant: boolean;
-  /** Lot TR1 (essai) : le rendu doux du Canyon (`?rendu=doux`, recette et aperçus seulement). */
-  renduDoux: boolean;
+  /** Lot TR2 : écarter le rendu doux des thèmes refaits (`?rendu=ancien`, recette et aperçus : la production est déjà à l’ancien). */
+  renduAncien: boolean;
   /** Lot 50 : le banc d'essai du rendu (`?banc`, recette et aperçus seulement) — il prend la page : les autres options n'y font rien. */
   banc: boolean;
   touch: "" | "1" | "0";
@@ -112,7 +112,7 @@ export const DEFAULT_ADMIN: Readonly<AdminState> = Object.freeze({
   shakeOff: false,
   ghostOff: false,
   palierExistant: false,
-  renduDoux: false,
+  renduAncien: false,
   banc: false,
   touch: "",
   thumbs: "",
@@ -174,7 +174,7 @@ export function buildQuery(s: Readonly<AdminState>): string {
   if (s.shakeOff) p.set("shake", "0");
   if (s.ghostOff) p.set("ghost", "off");
   if (s.palierExistant) p.set("palier", "existant");
-  if (s.renduDoux) p.set("rendu", "doux");
+  if (s.renduAncien) p.set("rendu", "ancien");
   if (s.touch !== "") p.set("touch", s.touch);
   if (s.thumbs !== "") p.set("thumbs", s.thumbs);
   if (s.steer !== "") p.set("steer", s.steer);
@@ -210,7 +210,7 @@ export function parseAdmin(raw: string | null): AdminState {
     if (o.scenario === "jour" || o.scenario === "essai" || o.scenario === "pilotage" || o.scenario === "surfaces" || o.scenario === "largeurs" || o.scenario === "vitesse" || o.scenario === "glace" || o.scenario === "relief" || o.scenario === "cuves" || o.scenario === "air" || o.scenario === "bas-cotes" || o.scenario === "herbe" || o.scenario === "techniques" || o.scenario === "plaques" || o.scenario === "obstacles" || o.scenario === "figures" || o.scenario === "sauts" || o.scenario === "blocs" || o.scenario === "figure" || o.scenario === "plat" || o.scenario === "tutoriel" || o.scenario === "campagne") s.scenario = o.scenario;
     if (typeof o.date === "string" && /^(\d{4}-\d{2}-\d{2})?$/.test(o.date)) s.date = o.date;
     if (typeof o.theme === "string" && (["", ...TOUS_LES_THEMES] as readonly string[]).includes(o.theme)) s.theme = o.theme;
-    for (const k of ["tune", "debug", "fxPanneau", "demo", "fxOff", "shakeOff", "ghostOff", "palierExistant", "renduDoux", "banc", "zones", "home", "howto", "menu", "robots", "sansRobots", "salon", "watch"] as const) if (typeof o[k] === "boolean") s[k] = o[k] as boolean;
+    for (const k of ["tune", "debug", "fxPanneau", "demo", "fxOff", "shakeOff", "ghostOff", "palierExistant", "renduAncien", "banc", "zones", "home", "howto", "menu", "robots", "sansRobots", "salon", "watch"] as const) if (typeof o[k] === "boolean") s[k] = o[k] as boolean;
     if (o.quality === "" || o.quality === "0" || o.quality === "1" || o.quality === "2") s.quality = o.quality;
     if (o.scene === "" || (SCENES_ADMIN as readonly unknown[]).includes(o.scene)) s.scene = o.scene as AdminState["scene"];
     if (typeof o.essaiQualite === "string" && (o.essaiQualite === "" || o.essaiQualite in ESSAIS_QUALITE)) s.essaiQualite = o.essaiQualite;

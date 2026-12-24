@@ -151,7 +151,7 @@ import { GROUPE_VIE_CIEL, PALIER_DEFAUT, PAS_DU_JEU, PAS_DU_PALIER, brancherComp
 import { NIVEAU_DU_CHOIX, QUALITE_KEY, chaineAuChargement, lireMemoire, niveauALAccueil, niveauDeScene, palierAuChargement, passesPermises, postVoulu, type Appareil, type ChoixGraphismes, type MemoireQualite, type NiveauQualite } from "./qualite";
 import type { SerieMesures } from "./qualiteMesure";
 import type { PostJeu, RaisonCoupure } from "./scene/postJeu";
-import { chargerDecor, decorPret, instantsDecor } from "./scene/decor";
+import { chargerDecor, decorPret, instantsDecor, DECORS } from "./scene/decor";
 import { etatFeux } from "./feux";
 import { brancherMusique } from "@cdj/musique/branche";
 import { gameStorage } from "./storage";
@@ -388,9 +388,11 @@ PAS_DU_JEU.vie = () => import("./scene/vieJeu");
 PAS_DU_JEU.ciel = () => import("./scene/cielJeu");
 PAS_DU_JEU.ombres = () => import("./scene/ombres3");
 PAS_DU_JEU.bord = () => import("./scene/bordJeu"); // lot TCG2 : le bord de route vivant (paliers 2 et 3)
-// Lot TR1 : l'essai « rendu doux » du Canyon (`?rendu=doux`, jamais en production : `VITE_PRODUCTION` écrit en clair, l'empaqueteur supprime l'import).
-const rendu = (import.meta.env.VITE_PRODUCTION as string | undefined) !== "1" && !restricted && params.get("rendu") === "doux" ? await import("./scene/doux") : null;
-rendu?.avant(params);
+// Lot TR2 : le rendu doux (`docs/regles/web/rendu-doux.md`). **La bascule** : tant que tous les thèmes ne sont pas refaits, la production garde l'ancien rendu
+// (`VITE_PRODUCTION` écrit en clair : l'empaqueteur y supprime l'import) ; ailleurs il est en place, `?rendu=ancien` l'écarte.
+const DOUX_EN_PRODUCTION = false;
+const rendu = (DOUX_EN_PRODUCTION || ((import.meta.env.VITE_PRODUCTION as string | undefined) !== "1" && !restricted)) && params.get("rendu") !== "ancien" ? await import("./scene/douxJeu") : null;
+rendu?.installer(DECORS);
 // Lot 47 : le post-traitement du palier 3 (halo, étalonnage, FXAA ; ordinateur seulement, jamais sans demi-flottants) : un module à la demande, demandé avec le palier 3
 // là où les passes plein écran sont permises (`passesPermises`) et nulle part ailleurs ; `?reglages=3-post` (recette et aperçus) le coupe.
 let moduleCible: typeof import("./scene/postJeu") | null = null;
@@ -473,7 +475,7 @@ const premierPalier: Palier = palierBranche(palierDepart) && pasDepartCharges ? 
 const premierPlus = premierPalier === palierDepart ? plusDepart : [];
 let constructionMs = 0;
 /** La palette d'un scénario d'essai : celle de la Campagne pour l'herbe de course (lot 48 : on la voit contre son décor), celle du thème d'une figure qui lui est propre (lot 49), le désert sinon. */
-const paletteEssai: PaletteName = campagne ? campagne.palette : scenario === "tutoriel" ? "stade" : scenario === "herbe" ? "campagne" : (scenarios?.figurePalette(figureName) ?? "desert"); // lot 49 : une figure propre à un thème, sur sa palette
+const paletteEssai: PaletteName = campagne ? campagne.palette : scenario === "tutoriel" ? "stade" : scenario === "herbe" ? "campagne" : (scenarios?.figurePalette(figureName) ?? forcedTheme?.palette ?? "desert"); // lot 49 : une figure propre à un thème, sur sa palette ; lot TR2 : `?theme=` aussi
 // Lot TCG9 : le menu de CrazyGames est posé sur un décor fixe, clair et de jour (le stade en plein soleil, aucun phare : la nuit, l'écran était presque noir et le cône des phares débordait), quel que soit le thème du circuit du jour ; la course reprend le décor de son circuit (`sceneDe`).
 const paletteDepart: PaletteName | null = menuMod && homeOpen && daily && track === daily.track ? "stade" : null;
 let view = track ? composerOuDefaut(track, paletteDepart ?? salon?.circuit.palette ?? daily?.palette ?? paletteEssai, premierPalier, premierPlus) : buildFlatArena();
@@ -2682,7 +2684,7 @@ function frame(now: number) {
   if (compteurImages) {
     // Lot 45 : le palier choisi (et s'il est en train d'être mesuré), pour Nathan sur son téléphone.
     compteurImages.etiquette = `${[reconstructeur.palier(), ...reconstructeur.plus()].join("+")} · ${settings.graphismes}${mesureEnCours() ? " · mesure" : ""}`;
-    compteurImages.image(now);
+    compteurImages.image(now, frozen ? "pause" : phase);
   }
 
   if (race) {
@@ -3068,7 +3070,7 @@ let scenePalette = paletteDepart ?? salon?.circuit.palette ?? daily?.palette ?? 
 
 /** La scène du circuit affiché, refaite telle qu'elle est (autre langue ; lot TR1 : « Avant / Après »). */
 const recomposer = () => track && adopterScene(composerOuDefaut(track, scenePalette, reconstructeur.palier(), reconstructeur.plus()));
-rendu?.apres(carShadow, recomposer);
+rendu?.apres(carShadow, recomposer, params.has("debug"));
 
 /** Lot TCG9 : avec le menu de CrazyGames, la scène suit l'écran — le décor fixe du menu à l'accueil, celui du circuit en course (refaite à l'arrêt, comme celle du Salon). */
 function sceneDe(palette: PaletteName | undefined) {

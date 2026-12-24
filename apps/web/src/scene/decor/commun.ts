@@ -647,6 +647,7 @@ export function construireDecor(t: DecorTheme, c: CalquesDecor, x: Contexte, nea
   for (const p of placesDeDecor(x.track, plein, (anneau) => combien(anneau === 1 ? 0.7 : 0.9, plein), 2, terrain)) {
     muet(p.cx, p.cz);
     poserSurTerrain(s, c, "decor", x.palette, () => {
+      if (t.petits) return t.petits(c.decor, p, plein); // lot TR2 : un thème doux a son petit décor
       const r = 0.5 + plein() * 0.9;
       for (let i = 0; i < 3; i++) rocher(c.decor, p.x + (plein() - 0.5) * 3, p.y, p.z + (plein() - 0.5) * 3, r * (1 - i * 0.25), shade(roche, 0.9 + plein() * 0.2), plein);
       if (vert) for (let i = 0; i < 2; i++) c.decor.prism(p.x + (plein() - 0.5) * 4, p.y, p.z + (plein() - 0.5) * 4, 0.6 + plein() * 0.5, 0.25, 0.7 + plein() * 0.6, 5, shade(vert, 0.9 + plein() * 0.25), shade(vert, 1.15), plein());

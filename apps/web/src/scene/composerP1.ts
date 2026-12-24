@@ -130,8 +130,8 @@ export function geometrieP1(track: Track, palette: PaletteName, options: TrackSc
   // Lot 46 : les pas à la demande (jamais en vue aérienne) ; lot 45 : le pas « finition » du palier 2 passe avant la piste (le contexte des éléments, la route).
   const coupes = new Set(options.coupes);
   const pas = aerien ? [] : (options.pas ?? []);
-  let route: ReturnType<NonNullable<PasScene["avant"]>> = undefined;
-  for (const p of pas) route = p.avant?.(calques, x, coupes) ?? route;
+  let route = undefined as Exclude<ReturnType<NonNullable<PasScene["avant"]>>, void> | undefined;
+  for (const p of pas) route = (p.avant?.(calques, x, coupes, route) as typeof route | undefined) ?? route;
   // Les rebords dans le calque de la route : ils reçoivent les ombres et n'en projettent pas (comme l'existant). Les projeter (« ombres de contact », 38b)
   // redessinait tous les rebords dans la carte d'ombres : deux fois leurs triangles, pour une ombre de quelques centimètres ; c'est un pas de plus haut palier.
   // Lot 45 : le pas « finition » les veut à part le temps de les varier (`calques.rebords`), puis les verse dans la route (même appel de rendu).
