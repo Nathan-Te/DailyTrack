@@ -25,29 +25,22 @@ const memoire = (init: Record<string, string> = {}) => {
   };
 };
 
-describe("parcoursDailyTrack : la règle recette / production", () => {
-  it("actif sur un site construit sans VITE_PRODUCTION (recette, aperçu, essais)", () => {
-    expect(parcoursDailyTrack("", undefined, undefined)).toBe(true);
-    expect(parcoursDailyTrack("?seed=2026-11-02", "", undefined)).toBe(true);
+describe("parcoursDailyTrack : en production aussi (lot VP1)", () => {
+  it("actif sans paramètre, quel que soit le site (recette, aperçu, essais, production)", () => {
+    expect(parcoursDailyTrack("", undefined)).toBe(true);
+    expect(parcoursDailyTrack("?seed=2026-11-02", undefined)).toBe(true);
   });
-  it("coupé en production, quelle que soit l'adresse", () => {
-    expect(parcoursDailyTrack("", "1", undefined)).toBe(false);
-    expect(parcoursDailyTrack("?menu&campagne", "1", undefined)).toBe(false);
-  });
-  it("?parcours=0 coupe le parcours seul ; il ne peut rien allumer", () => {
-    expect(parcoursDailyTrack("?parcours=0", undefined, undefined)).toBe(false);
-    expect(parcoursDailyTrack("?parcours=1", undefined, undefined)).toBe(true);
-    expect(parcoursDailyTrack("?parcours=1", "1", undefined)).toBe(false);
-  });
-  it("l'adresse ne peut que le couper : ?prod", () => {
-    expect(parcoursDailyTrack("?prod", undefined, undefined)).toBe(false);
+  it("l'adresse ne peut que le couper : ?parcours=0, ?prod", () => {
+    expect(parcoursDailyTrack("?parcours=0", undefined)).toBe(false);
+    expect(parcoursDailyTrack("?parcours=1", undefined)).toBe(true);
+    expect(parcoursDailyTrack("?prod", undefined)).toBe(false);
   });
   it("le build CrazyGames garde son menu : pas celui de Du Jour", () => {
-    expect(parcoursDailyTrack("", undefined, "1")).toBe(false);
+    expect(parcoursDailyTrack("", "1")).toBe(false);
   });
-  it("main.ts écrit VITE_PRODUCTION en clair : l'empaqueteur retire tout le parcours en production", () => {
+  it("main.ts écrit VITE_MENU_PRINCIPAL en clair : l'empaqueteur retire tout le parcours du build CrazyGames", () => {
     const main = readFileSync(new URL("../src/main.ts", import.meta.url), "utf8");
-    expect(main).toMatch(/const PARCOURS = \(import\.meta\.env\.VITE_PRODUCTION as string \| undefined\) !== "1" &&/);
+    expect(main).toMatch(/const PARCOURS = \(import\.meta\.env\.VITE_MENU_PRINCIPAL as string \| undefined\) !== "1" &&/);
   });
 });
 

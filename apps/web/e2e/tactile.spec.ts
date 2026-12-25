@@ -224,10 +224,14 @@ test("?touch=1 : sur ordinateur, la souris simule le doigt ; ?touch=0 coupe l'in
   await racing(page, "/?debug&scenario=plat&touch=1");
   expect(await page.evaluate(() => window.__cdj.touch)).toBe(true);
   await polled(page, (i) => i.throttle).toBe(64);
-  await page.mouse.move(200, 400);
-  await page.mouse.down();
-  await page.mouse.move(250, 400);
-  await polled(page, (i) => i.steer).toBeGreaterThan(20);
+  // La glissière se charge à la demande : un appui posé avant qu'elle soit là est ignoré jusqu'à ce qu'on relève la souris ; on le repose.
+  await expect(async () => {
+    await page.mouse.up();
+    await page.mouse.move(200, 400);
+    await page.mouse.down();
+    await page.mouse.move(250, 400);
+    await expect.poll(() => input(page).then((i) => i.steer), { timeout: 2000 }).toBeGreaterThan(20);
+  }).toPass({ timeout: 30_000 });
   await page.mouse.up();
   await polled(page, (i) => i.steer).toBe(0);
   await page.goto("/?debug&scenario=plat&touch=0");
@@ -402,7 +406,7 @@ async function settle(page: Page, ok: (i: Cmd) => boolean): Promise<Cmd> {
   }
   return got;
 }
-const BUTTONS_URL = "/?debug&scenario=plat&touch=1&steer=boutons&r=";
+const BUTTONS_URL = "/?debug&scenario=plat&touch=1&steer=boutons&rendu=ancien&fps=0&r="; // `rendu=ancien` : sans le comparateur « Avant / Après » (rendu doux, hors production) ; `fps=0` : sans le compteur de débogage et son bouton « Copier » ; les deux couvraient une zone
 const NOM = { left: "←", right: "→", brake: "frein", gas: "gaz" } as const;
 
 for (const p of PHONES) {
@@ -528,7 +532,7 @@ for (const p of PHONES) {
 
     test("?zones=1 dessine les zones et un point par doigt, de la couleur de la zone ; gris au milieu, rouge hors de la zone de jeu", { tag: "@regression" }, async ({ browser }) => {
       const { context, page } = await phone(browser, p);
-      await racing(page, "/?debug&scenario=plat&touch=1&steer=boutons&zones=1&r=" + Math.random());
+      await racing(page, "/?debug&scenario=plat&touch=1&steer=boutons&zones=1&rendu=ancien&fps=0&r=" + Math.random());
       await expect(page.locator("#touch .zspan")).toHaveCount(3); // ←, →, frein (accélérateur automatique)
       const f = await fingersOf(page);
       await f.down(1, 40, 200);

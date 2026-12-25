@@ -50,7 +50,8 @@ test("depuis les archives (démo) : la lecture finit sur exactement le temps du 
 });
 
 test("pause, ralenti, accéléré et retour de 5 s ne changent pas le temps final", { tag: "@regression" }, async ({ page }) => {
-  await page.goto(`${DAY_URL}&timescale=6`);
+  // ×3 et non ×6 : sur une machine lente la rediffusion (36 s) se terminait avant le second retour de 5 s.
+  await page.goto(`${DAY_URL}&timescale=3`);
   await ready(page);
   const announced = (await state(page)).announcedMs!;
   await page.waitForFunction(() => window.__cdj.watch!.tick > 900, undefined, { timeout: 60_000 });
@@ -249,10 +250,11 @@ test("Salon (démo) : « Revoir le meilleur tour » d'une session en cours ; le 
   expect(w.mode).toBe("salon");
   expect(w.name).toBeTruthy();
   // Les courses des joueurs fictifs se terminent l'une après l'autre : au rechargement, le premier tour disponible peut être celui d'un pilote
-  // moins rapide que le premier vu avant. Ce qui doit tenir : le tour regardé est une vraie ligne du classement, avec le temps du serveur.
+  // moins rapide que le premier vu avant. Ce qui doit tenir : le tour regardé est celui d'un pilote du classement ; son temps y est, ou un meilleur s'il a amélioré
+  // entre le chargement de la rediffusion et cette lecture (le classement garde le meilleur tour de chacun).
   await page.evaluate(() => window.__cdj.salon!.refresh());
   const rows = await page.evaluate(() => window.__cdj.salon!.board!.rows.map((r) => ({ name: r.name, ms: r.ms })));
-  expect(rows.some((r) => r.name === w.name && r.ms === w.announcedMs), `${w.name} ${w.announcedMs} dans ${JSON.stringify(rows)}`).toBe(true);
+  expect(rows.some((r) => r.name === w.name && r.ms <= w.announcedMs!), `${w.name} ${w.announcedMs} dans ${JSON.stringify(rows)}`).toBe(true);
   expect(await page.evaluate(() => window.__cdj.salon!.ghosts!.count)).toBe(0); // un spectateur ne court pas : pas de fantômes autour
   expect(salon.id).toBe(await page.evaluate(() => window.__cdj.trackId));
   await finished(page);

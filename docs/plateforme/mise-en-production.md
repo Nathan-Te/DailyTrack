@@ -18,6 +18,19 @@ Le run enchaîne, seul (≈ 25 min visées depuis le lot R16, contre ≈ 34 min 
 
 Tout arrêt avant l'étape 4 laisse la production intacte (la recette, elle, a pu recevoir la construction : elle reçoit déjà chaque fusion dans `main`).
 
+## Avant le bouton : les dates de bascule dépassées (lot VP1)
+
+Le bouton **refuse** si une entrée de `packages/jump-sim/src/bascules.json` (ou d'un autre calendrier de la chaîne) est datée avant le jour de bascule, ou plus de 14 jours après. Il ne part alors rien. **Une commande regroupe toutes les bascules manquées en une seule**, à la date que tu donnes :
+
+```bash
+npm run regrouper-bascules -- AAAA-MM-JJ
+```
+
+Ajouter `--verifier` montre ce qui changerait sans rien écrire. Elle repart de la dernière étiquette `prod-…` : le calendrier connu de la production, plus une entrée à la date donnée avec le générateur de `main` ; les jours d'avant cette date sont figés **avec le code en production**, les fichiers de cette date et d'après sont retirés.
+
+- **Quelle date** : le **jour de bascule du clic**, c'est-à-dire le lendemain (le surlendemain si tu cliques après 22 h à Paris), au plus 14 jours après. Un clic plus tard que prévu = relancer la commande avec la nouvelle date.
+- **Puis** : un agent ouvre la PR avec ces fichiers, tu la fusionnes, **ensuite** tu appuies sur le bouton. La commande demande `git`, le réseau de npm et quelques minutes (elle installe la version en production à côté).
+
 ## Le résumé (en haut du run)
 
 ✅ ou ⛔, puis : la CI (« relancée » ou « reprise », son lien, sa durée), ce qui part (les PR), **le jour de bascule** (le premier jour de Paris qui commence après la fin prévue du déploiement, clic + 2 h : avant lui, rien ne change ; à partir de lui, les cartes du nouveau code ; un clic après 22 h met donc la bascule au surlendemain), les jours conservés et régénérés de Track et de Jump, le fichier de sauvegarde, les liens du portail, de Track et de Jump. **En cas de ⛔, la première ligne « À faire » dit quoi faire**, par exemple :

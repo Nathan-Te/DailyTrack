@@ -254,9 +254,15 @@ async function dansLesMarges(page: Page, marges: { top: number; right: number; b
       [marges, cotes] as const,
     );
   if (!defile) return lire(cotes);
-  await page.evaluate(() => scrollTo(0, 0));
+  // La page, ou la zone défilante d'un écran (`.cadre__defile`, lot UI3-T).
+  const defiler = (auBout: boolean) =>
+    page.evaluate((bout) => {
+      scrollTo(0, bout ? document.documentElement.scrollHeight : 0);
+      for (const z of document.querySelectorAll<HTMLElement>(".cadre__defile")) z.scrollTop = bout ? z.scrollHeight : 0;
+    }, auBout);
+  await defiler(false);
   const haut = await lire(["top", "right", "left"]);
-  await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
+  await defiler(true);
   return [...haut, ...(await lire(["bottom", "right", "left"]))];
 }
 
@@ -290,7 +296,8 @@ for (const format of FORMES) {
     await expect(page.locator("#home")).toBeVisible();
     await expect(page.locator("#home .dj-plein-ecran")).toBeHidden();
     await expect(page.locator("#home .dj-astuce")).toHaveCount(0);
-    expect(await dansLesMarges(page, FORMATS[format].marges)).toEqual([]);
+    // `defile` : l'accueil défile (lot UI3-T) ; ce qui est dans la zone défilante se contrôle une fois amené à l'écran, comme au portail.
+    expect(await dansLesMarges(page, FORMATS[format].marges, { defile: true })).toEqual([]);
     await context.close();
   });
 
@@ -299,7 +306,8 @@ for (const format of FORMES) {
     await avecProfil(context);
     await context.route(/\/api\//, (route) => route.abort());
     const page = await context.newPage();
-    await page.goto(`${SITE}/track/?debug&home=0&touch=1`);
+    // `rendu=ancien` : le rendu de la production ; hors production, le rendu doux ajoute son comparateur « Avant / Après », un outil d'essai.
+    await page.goto(`${SITE}/track/?debug&home=0&touch=1&rendu=ancien`);
     test.skip(!(await hasWebGL(page)), "ce navigateur n'a pas WebGL : le jeu ne démarre pas");
     await page.waitForFunction(() => window.__cdj?.phase);
     await page.evaluate(() => window.__cdj.manual(true));

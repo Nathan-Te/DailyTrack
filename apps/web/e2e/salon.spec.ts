@@ -385,7 +385,8 @@ test("sans API : message clair et circuit du jour", { tag: "@regression" }, asyn
 });
 
 test("accueil ⇄ Salon : on passe de l'un à l'autre en gardant l'API, par l'accueil", { tag: "@regression" }, async ({ page }) => {
-  await page.goto("/?api=demo&debug&home=1");
+  // `parcours=0` : l'accueil de la production (le menu « Du Jour » à parcours, essayé hors production, n'a pas cette carte).
+  await page.goto("/?api=demo&debug&home=1&parcours=0");
   await page.waitForFunction(() => window.__cdj?.phase, undefined, { timeout: 30_000 });
   await page.locator("#home-salon").click();
   await page.waitForURL(/mode=salon/);

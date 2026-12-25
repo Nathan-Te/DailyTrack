@@ -208,9 +208,9 @@ if ((params.has("banc") || params.has("galerie")) && !isRestricted(location.sear
 const requested = params.get("scenario");
 // Lot TCG3 : le tutoriel d'arrivée (`?tutoriel`, ou au lancement quand l'option `tutorielAuLancement` est active — le futur build CrazyGames — et qu'il n'a jamais été fait).
 // Un petit circuit fixe, jamais classé, envoyé ni enregistré ; son module (consignes, textes, feuille) est chargé à la demande. Du Jour garde son accueil : l'option y est éteinte.
-// Lot PDJ1 : l'option `parcoursDailyTrack` (`parcours.ts` : recette et aperçus, jamais la production) allume aussi le tutoriel au premier passage d'un joueur nouveau, le menu et la campagne sur Du Jour.
-// (`VITE_PRODUCTION` écrit ici, en clair : l'empaqueteur le remplace par sa valeur et **supprime tout ce que `PARCOURS` commande** — sur le site de production, rien du parcours n'est même présent dans les fichiers.)
-const PARCOURS = (import.meta.env.VITE_PRODUCTION as string | undefined) !== "1" && (import.meta.env.VITE_MENU_PRINCIPAL as string | undefined) !== "1" && parcoursDailyTrack(location.search); // (le build CrazyGames a son menu : rien de celui de Du Jour n'y entre)
+// Lot PDJ1 : le parcours (`parcours.ts`) allume aussi le tutoriel au premier passage d'un joueur nouveau, le menu et la campagne sur Du Jour (lot VP1 : en production aussi).
+// (`VITE_MENU_PRINCIPAL` écrit ici, en clair : le build CrazyGames a son menu, rien de celui de Du Jour n'y entre.)
+const PARCOURS = (import.meta.env.VITE_MENU_PRINCIPAL as string | undefined) !== "1" && parcoursDailyTrack(location.search);
 const TUTORIEL_AU_LANCEMENT = (import.meta.env.VITE_TUTORIEL_AU_LANCEMENT as string | undefined) === "1" || PARCOURS;
 // Lot PDJ1 : sur Du Jour (`PARCOURS`) le tutoriel est pour un joueur nouveau seulement (aucune course de Track sur l'appareil) ; sur CrazyGames, comme avant, tant qu'il n'a pas été fait.
 const parcoursMod = PARCOURS ? await import("./menu/parcoursDuJour") : null; // (les textes, le joueur nouveau, la copie de la campagne : un module à part, jamais chargé hors de l'option)
@@ -302,10 +302,10 @@ if (addressNotice) {
   }
 }
 // Lot TR3 : installé **avant le premier `chargerDecor`** (sinon l'ancien module du décor reste en mémoire et le décor doux ne s'affiche jamais).
-// Lot TR2 : le rendu doux (`docs/regles/web/rendu-doux.md`). **La bascule** : tant que tous les thèmes ne sont pas refaits, la production garde l'ancien rendu
-// (`VITE_PRODUCTION` écrit en clair : l'empaqueteur y supprime l'import) ; ailleurs il est en place, `?rendu=ancien` l'écarte.
-const DOUX_EN_PRODUCTION = false;
-const rendu = (DOUX_EN_PRODUCTION || ((import.meta.env.VITE_PRODUCTION as string | undefined) !== "1" && !restricted)) && params.get("rendu") !== "ancien" ? await import("./scene/douxJeu") : null;
+// Lot TR2 : le rendu doux (`docs/regles/web/rendu-doux.md`). **La bascule est faite** (lot VP1, décision de Nathan du 25/12) : en production aussi ; le build CrazyGames garde l'ancien rendu.
+// `?rendu=ancien` l'écarte.
+const DOUX_EN_PRODUCTION = true;
+const rendu = ((DOUX_EN_PRODUCTION && (import.meta.env.VITE_MENU_PRINCIPAL as string | undefined) !== "1") || ((import.meta.env.VITE_PRODUCTION as string | undefined) !== "1" && !restricted)) && params.get("rendu") !== "ancien" ? await import("./scene/douxJeu") : null;
 rendu?.installer(DECORS);
 let daily: DailyCircuit | null = null;
 const trial = !!forcedTheme || trialVariant !== null; // circuit d'essai : choisi par l'adresse, jamais classé
@@ -506,10 +506,10 @@ renderer.shadowMap.enabled = true;
 // aperçus, ignoré en production) montre une voiture sans rien enregistrer ni vérifier, et la course n'est alors ni classée ni enregistrée (comme `?tune`).
 // La civile est là tout de suite ; un autre modèle se charge à la demande et ne remplace la voiture qu'hors course (`peutChanger`).
 const voitureEssai = restricted ? null : choixDeLAdresse(params);
-// Lot TCG11b : les pièces du Garage (flammes, plaque, traînée, numéro, autocollants, jantes, klaxon) : **derrière le parcours** sur Du Jour (recette et aperçus, jamais la production : `VITE_PRODUCTION` écrit en clair,
-// l'empaqueteur supprime tout ce que `PIECES_ACTIVES` commande) et dans le build CrazyGames. Le module des pièces (état local) est chargé à la demande ; `piecesCourantes` est relu quand quelque chose change (Garage,
+// Lot TCG11b : les pièces du Garage (flammes, plaque, traînée, numéro, autocollants, jantes, klaxon) : avec le parcours sur Du Jour (lot VP1 : en production aussi) et dans le build CrazyGames.
+// Le module des pièces (état local) est chargé à la demande ; `piecesCourantes` est relu quand quelque chose change (Garage,
 // synchronisation, arrivée), jamais à chaque image. Ta voiture seule les porte : ni fantôme, ni rediffusion, ni Salon des autres (lot PE1).
-const PIECES_ACTIVES = (import.meta.env.VITE_PRODUCTION as string | undefined) !== "1" && (PARCOURS || (import.meta.env.VITE_MENU_PRINCIPAL as string | undefined) === "1");
+const PIECES_ACTIVES = PARCOURS || (import.meta.env.VITE_MENU_PRINCIPAL as string | undefined) === "1";
 let piecesMod: typeof import("./voiture/piecesChoix") | null = null;
 let piecesCourantes: PiecesEquipees | null = null;
 /** L'aperçu d'une pièce pas encore gagnée, au Garage seulement : ta voiture la porte, rien n'est enregistré ni envoyé. */

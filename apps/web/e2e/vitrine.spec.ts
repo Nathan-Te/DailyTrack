@@ -39,7 +39,7 @@ test("paliers, ordinateur : chaque section se construit et se dessine à chaque 
   const erreurs = await ouvrir(page);
   expect(await page.evaluate(() => window.__vitrine!.planche)).toBe("paliers");
   const sujets = await page.evaluate(() => [...new Set(window.__vitrine!.vues().map((v) => v.sujet))]);
-  expect(sujets.length, "six éléments et huit thèmes").toBe(14);
+  expect(sujets.length, "six éléments et dix thèmes").toBe(16);
   for (const s of sujets) {
     await page.evaluate((x) => window.__vitrine!.construireTout(x), s);
     const vues = await page.evaluate((x) => window.__vitrine!.vues().filter((v) => v.sujet === x), s);
