@@ -28,16 +28,16 @@ export function marquageLumineux(route: Builder, lumineux: Builder, dash: number
   }
 }
 
-/** Des flaques de néon sur la route, un bloc sur trois, en alternant de côté et de couleur ; elles suivent la surface (quatre points de la route). */
+/** Des flaques de néon sur la route, un bloc sur deux (lot TR6 : plus larges et plus vives, elles se lisent en roulant), en alternant de côté et de couleur ; elles suivent la surface (quatre points de la route). */
 export function halosNeon(scene: Object3D, track: Track, couleurs: readonly number[]): void {
   const [pos, uv, col] = [[] as number[], [] as number[], [] as number[]];
   let n = 0;
   for (const b of track.blocks) {
-    if (b.index % 3 !== 1 || b.kind === "gap" || b.cuve || b.mur || isCurve(b.kind) || b.crown !== undefined || b.steep || b.bumpy) continue;
+    if (b.index % 2 !== 1 || b.kind === "gap" || b.cuve || b.mur || isCurve(b.kind) || b.crown !== undefined || b.steep || b.bumpy) continue;
     const side = n % 2 ? 1 : -1;
     const hw = blockHalfWidth(b, CELL / 2);
-    const c = new Color(couleurs[n++ % couleurs.length]!);
-    const coins: readonly (readonly [number, number, number, number])[] = [[side * hw, 0.15, 0, 0], [side * (hw - 6), 0.15, 1, 0], [side * (hw - 6), 0.85, 1, 1], [side * hw, 0.85, 0, 1]];
+    const c = new Color(couleurs[n++ % couleurs.length]!).multiplyScalar(2.4);
+    const coins: readonly (readonly [number, number, number, number])[] = [[side * hw, 0.05, 0, 0], [side * (hw - 7), 0.05, 1, 0], [side * (hw - 7), 0.95, 1, 1], [side * hw, 0.95, 0, 1]];
     const p = coins.map(([lat, q]) => onBlock(b, lat, q, 0.07));
     for (const i of [0, 1, 2, 0, 2, 3]) {
       // Le bord de la flaque, côté rebord, est son centre : la moitié de la texture seulement.

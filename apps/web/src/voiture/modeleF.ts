@@ -49,7 +49,6 @@ export const PLAN_F: PlanVoiture = {
     capotPlat(1.3, 0.45, [0.87, 0.49], [0.95, 0.68], [0.93, 1.0], 1.0),
     capotPlat(ZF, 0.48, [0.8, 0.52], [0.9, 0.66], [0.88, 0.96], 0.97),
   ],
-  bombe: { 2: 0.04, 3: 0.05, 4: 0.06, 5: 0.03, 6: 0.06, 7: 0.02 },
   tronçons: { dessous: [0], bas: [1], vitre: [5], dessus: [7] },
   // La lunette est une pièce (une vitre posée sur le mur de la cabine) : la zone est hors de la voiture.
   zones: { pareBrise: [0.32, 0.9], lunette: [ZR - 1, ZR - 0.9], vitres: [-0.38, 0.84] },

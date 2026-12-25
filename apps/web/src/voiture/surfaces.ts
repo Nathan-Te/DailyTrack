@@ -214,7 +214,7 @@ function largeurA(pts: readonly Pt[], y: number): number {
   return best;
 }
 
-function coqueDe(sections: readonly Cle[], prof: readonly ProfilArrondi[]): Coque {
+export function coqueDe(sections: readonly Cle[], prof: readonly ProfilArrondi[]): Coque {
   const n = sections.length;
   const chemin = (bout: 1 | -1, y: number, x0: number, coin: number): [number, number][] => {
     const out: [number, number][] = [];

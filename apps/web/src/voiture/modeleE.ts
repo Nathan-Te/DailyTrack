@@ -42,7 +42,6 @@ export const PLAN_E: PlanVoiture = {
     // Le nez plat et vertical.
     capotPlat(ZF, 0.3, [0.8, 0.33], [0.9, 0.47], [0.87, 0.8], 0.8),
   ],
-  bombe: { 2: 0.05, 3: 0.08, 4: 0.1, 5: 0.05, 6: 0.12, 7: 0.03 },
   tronçons: { dessous: [0], bas: [1], vitre: [5], dessus: [7] },
   zones: { pareBrise: [-0.3, 0.25], lunette: [-1.55, -0.95], vitres: [-1.3, 0.2] },
   // Des arêtes plus nettes que la Sparrow (flanc, toit), un nez et un arrière presque carrés en plan.

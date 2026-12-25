@@ -6,6 +6,7 @@ import type { PaletteName } from "@cdj/sim";
 import { Builder, seeded } from "../meshKit";
 import type { DECORS as Decors } from "./decor";
 import { boiteDouce, nuagesDoux, rebordDoux } from "./douxFormes";
+import { activer } from "./douxVoiture";
 import { halosNeon, liserer, lune, marquageLumineux } from "./douxNuit";
 import { THEMES_C } from "./lumiere";
 import { CIEL_3 } from "./lumiere3";
@@ -34,6 +35,7 @@ const ligneDe = (p: PaletteName): LigneDouce | undefined => (actif ? THEMES_DOUX
 /** Pose (ou retire) les lignes douces dans les tables que la scène lit (`THEMES_C`, `CIEL_3`). */
 export function poserLignes(oui: boolean): void {
   if (oui === actif) return;
+  activer(oui); // lot TR6 : les voitures du rendu doux
   for (const p of palettes()) {
     const l = THEMES_DOUX[p]!;
     if (oui) origines.set(p, { lumiere: THEMES_C[p], ciel3: CIEL_3[p] });
@@ -218,7 +220,7 @@ function aiguillage(ancien: ModuleDecor, doux: ModuleDecor, ligne: LigneDouce): 
 // --- Le pas ajouté à la scène ---------------------------------------------------------------------------------------------------
 
 /** Ce que la voiture reflète : le ciel doux, sa ligne d'horizon claire, le sol et le soleil, peints à plat (le moteur en tire les reflets). */
-function cielReflete(ligne: LigneDouce): Texture {
+export function cielReflete(ligne: LigneDouce): Texture {
   const c = document.createElement("canvas");
   c.width = 256;
   c.height = 128;
@@ -268,8 +270,10 @@ function remplacer(col: number[], de: number, vers: number): void {
   for (let i = 0; i < col.length; i += 3) if (Math.abs(col[i]! - a.r) < 1e-4 && Math.abs(col[i + 1]! - a.g) < 1e-4 && Math.abs(col[i + 2]! - a.b) < 1e-4) col.splice(i, 3, b.r, b.g, b.b);
 }
 
+/** Lot TR6 : la route du Volcan, d'un gris un peu vert (même clarté) — le ciel mauve et la lave la tiraient vers le prune. */
+const ROUTE_VOLCAN: [number, number] = [0x656f69, 0x5e6862];
 /** Les couleurs de piste d'une ligne douce. */
-const couleurs = (l: LigneDouce) => ({ road: [...l.route] as [number, number], wallA: l.rebords[0], wallB: l.rebords[1], fence: [...l.cloture] as [number, number], skirt: l.remblai });
+const couleurs = (l: LigneDouce) => ({ road: l === THEMES_DOUX.volcan ? ROUTE_VOLCAN : ([...l.route] as [number, number]), wallA: l.rebords[0], wallB: l.rebords[1], fence: [...l.cloture] as [number, number], skirt: l.remblai });
 /** La palette d'un thème doux, pour ce que le jeu pose hors de la scène composée (les murs et les loopings couchés, `murs/rendu.ts`). */
 export function palette<T extends object>(nom: PaletteName, base: T): T {
   const l = ligneDe(nom);

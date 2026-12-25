@@ -44,7 +44,6 @@ export const PLAN_G: PlanVoiture = {
     capotPlat(1.85, 0.27, [0.85, 0.31], [0.93, 0.5], [0.89, 0.8], 0.74),
     capotPlat(ZF, 0.29, [0.72, 0.32], [0.8, 0.44], [0.76, 0.62], 0.62),
   ],
-  bombe: { 2: 0.05, 3: 0.08, 4: 0.12, 5: 0.05, 6: 0.12, 7: 0.03 },
   tronçons: { dessous: [0], bas: [1], vitre: [5], dessus: [7] },
   // Ni vitres latérales ni lunette ; le pare-brise est une pièce : les zones vitrées sont hors de la voiture.
   zones: { pareBrise: [ZR - 1, ZR - 0.95], lunette: [ZR - 0.9, ZR - 0.85], vitres: [ZR - 0.8, ZR - 0.75] },

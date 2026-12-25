@@ -9,6 +9,8 @@ import { CELL, parseTrack, type PaletteName, type Track } from "@cdj/sim";
 import { createCarMesh, createShadow, placeShadow, type CarModel } from "../carMesh";
 import { createCircuitEngine } from "../circuitEngine";
 import { GHOST_COLORS } from "../salon";
+import { DECORS } from "../scene/decor";
+import { estActif, installer, poserLignes } from "../scene/douxJeu";
 import { reglagesDuPalier, type Palier } from "../scene/paliers";
 import type { ScenePalier } from "../scene/composerPalier";
 import { LOOKS } from "../trackMesh";
@@ -296,6 +298,7 @@ const TEXTES: Record<Colonne, { titre: string; resume: string }> = {
 /** Monte la planche dans `racine`. */
 export async function monter(racine: HTMLElement, h: Hote): Promise<void> {
   hote = h;
+  installer(DECORS); // lot TR6 : la planche s'ouvre sur le rendu doux ; « Avant / Après » montre l'ancien
   for (const id of MODELES_VUS) void plan(id).then((p) => (TEXTES[id] = { titre: p.nom, resume: p.resume }));
   await Promise.all(MODELES_VUS.map(plan));
 
@@ -371,7 +374,16 @@ export async function monter(racine: HTMLElement, h: Hote): Promise<void> {
   const labelTheme = el("label", "choix", "Thème des vues ");
   labelTheme.append(theme);
   reglages.append(nuancier, el("div", "voiture-reglages__ligne"));
-  reglages.lastElementChild!.append(motifs, teintes, labelNumero, labelTheme);
+  const bascule = el("button", "segment segment--action");
+  bascule.type = "button";
+  bascule.id = "voiture-doux";
+  const nommer = () => (bascule.textContent = estActif() ? "Avant / Après : après (doux)" : "Avant / Après : avant");
+  nommer();
+  bascule.addEventListener("click", () => {
+    basculerRendu(!estActif());
+    nommer();
+  });
+  reglages.lastElementChild!.append(bascule, motifs, teintes, labelNumero, labelTheme);
   racine.append(reglages);
 
   // Les colonnes : titre, résumé, coût ; puis une rangée par palier (à l'arrêt), puis les fantômes.
@@ -481,6 +493,15 @@ export async function monter(racine: HTMLElement, h: Hote): Promise<void> {
     { rootMargin: "1000px 0px" }, // lot 40c : huit motifs et la teinte allongent les réglages (sur un téléphone, la première vue serait sinon trop loin pour être dessinée)
   );
   for (const v of vues) proches.observe(v.canvas);
+}
+
+/** Lot TR6 : l'ancien rendu ou le rendu doux, pour les voitures et les scènes de la planche (outil des captures). */
+export function basculerRendu(doux: boolean) {
+  poserLignes(doux);
+  for (const v of voitures.values()) void travail.then(() => v).then((x) => (x as Partial<Voiture>).dispose?.());
+  voitures.clear();
+  libererScenes(() => false);
+  for (const v of vues) if (v.chiffres) void dessinerVue(v);
 }
 
 /** Change la teinte du motif (rang dans `TEINTES_MOTIF` ; outil des captures). */

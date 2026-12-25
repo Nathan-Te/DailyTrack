@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { Box3, Mesh, type Object3D } from "three";
 import { AXLE_FRONT, AXLE_REAR, DEBLOCAGES, HALF_TRACK, VOITURES_GARAGE, type IdVoiture } from "@cdj/sim";
+import { activer } from "../src/scene/douxVoiture";
 import { VOITURES_ESSAI, buildQuery, DEFAULT_ADMIN } from "../src/adminLogic";
 import { WHEEL_RADIUS } from "../src/carMesh";
 import { VOITURES, VOITURE_DEFAUT, ficheVoiture } from "../src/voiture/catalogue";
@@ -178,5 +179,28 @@ describe("la voiture du jeu (chargée à la demande, jamais remplacée en course
     expect(etat.adoptees).toBe(0);
     expect(g.stats.chargements).toBe(0);
     expect(g.aJour).toBe(true);
+  });
+
+  it("lot TR6 : « Avant / Après » refait la voiture aussitôt, même en course ; le fantôme par défaut reste le même", async () => {
+    const etat = { choix: { ...CHOIX_DEFAUT }, palier: 1 as 1 | 2, libre: false, adoptees: 0 };
+    const g = new VoitureEnJeu(options({ etat }));
+    const [avant, fantome] = [g.voiture.triangles, g.fantome];
+    try {
+      activer(true);
+      g.tick();
+      await attendre();
+      g.tick();
+      expect(etat.adoptees).toBe(1);
+      expect(g.voiture.triangles).not.toBe(avant);
+    } finally {
+      activer(false);
+    }
+    g.tick();
+    await attendre();
+    g.tick();
+    expect(etat.adoptees).toBe(2);
+    expect(g.voiture.triangles).toBe(avant);
+    expect(g.aJour).toBe(true);
+    expect(g.fantome).toBe(fantome);
   });
 });

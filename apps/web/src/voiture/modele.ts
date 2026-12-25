@@ -9,10 +9,10 @@ import { AXLE_FRONT, AXLE_REAR, HALF_TRACK } from "@cdj/sim";
 import { BufferAttribute, DoubleSide, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, type Material, type Texture } from "three";
 import type { CarModel, WheelPose } from "../carMesh";
 import { WHEEL_RADIUS, clampTravel } from "../carMesh";
-import { caisse, interpoler, prismeX, roue, type Cle, type PlanRoue } from "./forme";
+import { caisse, prismeX, roue, type Cle, type PlanRoue } from "./forme";
 import { LIVREE, MOTIF_DEFAUT, type CadreLivree, type MotifLivree } from "./livree";
 import { creerLivree, type LivreeNuanceur } from "./nuanceurLivree";
-import { Pieces, finiParSommet, normalesLissees, ombreDeRoue, ombreDesFeux, srgb, type AngleRoues, type Fini } from "./pieces";
+import { Pieces, RENDU_DOUX, finiParSommet, normalesLissees, ombreDeRoue, ombreDesFeux, srgb, type AngleRoues, type Fini } from "./pieces";
 import type { ExtensionLivree } from "./persoNuanceur";
 import { RAYONS_TOLE, caisseTole, sectionsTole, type Coque } from "./surfaces";
 
@@ -75,8 +75,6 @@ export interface PlanVoiture {
   /** Une phrase : la direction (vitrine, README). */
   resume: string;
   cles: readonly Cle[];
-  /** Arrondi des tronçons du demi-profil aux paliers 2 et 3 (rang → flèche relative). */
-  bombe: Readonly<Record<number, number>>;
   /** Rangs des tronçons du profil : dessous (garniture), bas de caisse (garniture), flanc vitré, dessus (toit, capot, coffre). */
   tronçons: { dessous: readonly number[]; bas: readonly number[]; vitre: readonly number[]; dessus: readonly number[] };
   /** Zones en long (z) : pare-brise et lunette (le dessus y est vitré), vitres latérales. */
@@ -84,9 +82,9 @@ export interface PlanVoiture {
   cadre: CadreLivree;
   /**
    * Lot 40c : la caisse « tôle » (`surfaces.ts` : coins arrondis, arêtes vives là où la tôle plie, bouts de plan arrondi, encadrements de vitres, ombrage
-   * lissé). Les rangs de tronçons sont alors ceux de `profilTole` (onze points) et `tronçons` n'est pas lu. Sans elle, l'ancienne caisse à facettes.
+   * lissé). Les rangs de tronçons sont alors ceux de `profilTole` (onze points) et `tronçons` n'est pas lu.
    */
-  tole?: { rayons?: readonly number[]; boutArriere: number; boutAvant: number };
+  tole: { rayons?: readonly number[]; boutArriere: number; boutAvant: number };
   roue: Pick<PlanRoue, "branches" | "jante" | "dessin">;
   /**
    * Lot 40c : l'œil de la vue capot propre à ce modèle (décalage, en m, par rapport à `HOOD_MOUNT`) : un capot haut et plat (la Sparrow) demande un œil plus haut, sinon
@@ -188,19 +186,22 @@ const STOP_ALLUME = 0xff2a2a;
 
 /** Construit une voiture d'un plan à un palier, d'une couleur, avec un numéro. */
 export function construireVoiture(plan: PlanVoiture, o: OptionsVoiture): Voiture {
-  const mat = o.palier > 1 && o.materiaux ? o.materiaux : MATERIAUX_1;
-  const palier: PalierVoiture = mat === MATERIAUX_1 ? 1 : o.palier;
+  const fin = o.palier > 1 && !!o.materiaux;
+  const doux = RENDU_DOUX.recette; // lot TR6 : le rendu doux dessine la même voiture autrement
+  const mat = doux?.materiaux(fin) ?? (fin ? o.materiaux! : MATERIAUX_1);
+  const palier: PalierVoiture = fin ? o.palier : 1;
   const lisse = (f: Fini): Fini => (mat.lisse > 0 ? { ...f, lisse: true } : f);
   const m = mat.matieres();
   if (mat.lisse > 0) for (const k of Object.keys(m) as (keyof Matieres)[]) if (k !== "palier") (m[k] as Fini) = lisse(m[k] as Fini);
   const c: Contexte = { m, palier, arc: palier === 1 ? 7 : 14 };
 
   // La caisse : les sections (plus fines au palier 2), la matière de chaque face selon son tronçon et sa place en long.
-  const p = new Pieces();
+  const p = new Pieces(doux, palier);
   const dans = (z: number, [a, b]: readonly [number, number]) => z >= a && z <= b;
   const peinture = m.peinture;
   const vitre = m.vitre;
-  if (plan.tole) {
+  if (doux) c.coque = doux.caisse(p, plan, c);
+  else {
     // Lot 40c : la caisse tôle. Rangs : 0 dessous, 1 seuil, 2 flanc bas, 3 flanc, 4 ceinture, 5 encadrement bas, 6 vitre, 7 encadrement haut, 8 montant, 9 dessus.
     const fw = FILET_VITRE;
     const z = plan.zones;
@@ -215,16 +216,6 @@ export function construireVoiture(plan: PlanVoiture, o: OptionsVoiture): Voiture
     const coupes = (palier === 1 ? [z.vitres] : [z.vitres, z.pareBrise, z.lunette]).flatMap(([a, b]) => [a, a + fw, b - fw, b]);
     const sections = sectionsTole(plan.cles, palier === 1 ? 1 : 3, { arriere: plan.tole.boutArriere, avant: plan.tole.boutAvant, coupes });
     c.coque = caisseTole(p, sections, plan.tole.rayons ?? RAYONS_TOLE, palier === 1 ? 34 : 22, finiTole, { arriere: peinture, avant: peinture });
-  } else {
-    const fini = (seg: number, zz: number): Fini => {
-      const t = plan.tronçons;
-      if (t.dessous.includes(seg) || t.bas.includes(seg)) return m.garniture;
-      if (t.vitre.includes(seg)) return dans(zz, plan.zones.vitres) ? vitre : peinture;
-      if (t.dessus.includes(seg)) return dans(zz, plan.zones.pareBrise) || dans(zz, plan.zones.lunette) ? vitre : peinture;
-      return peinture;
-    };
-    const sections = interpoler(plan.cles, palier === 1 ? 1 : 3);
-    caisse(p, sections, fini, palier === 1 ? {} : plan.bombe, { arriere: peinture, avant: peinture });
   }
   c.sans = o.habillage?.sans?.(plan);
   plan.pieces(p, c);
@@ -269,9 +260,9 @@ export function construireVoiture(plan: PlanVoiture, o: OptionsVoiture): Voiture
   o.habillage?.roue?.(plRoue);
   if (mat.lisse > 0) for (const k of ["pneu", "flanc", "metal"] as const) plRoue[k] = { ...plRoue[k], lisse: true };
   const geoRoue = (cote: number) => {
-    const q = new Pieces();
+    const q = new Pieces(doux, palier);
     roue(q, cote, plRoue);
-    return { geo: q.construire(false, mat.lisse > 0 ? normalesLissees(q, 50) : undefined), triangles: q.triangles };
+    return { geo: q.construire(false, mat.lisse > 0 ? normalesLissees(q, doux ? 62 : 50) : undefined), triangles: q.triangles };
   };
   const roues2 = [geoRoue(1), geoRoue(-1)];
   const roueMat = mat.roue(angle);
@@ -317,7 +308,7 @@ export function construireVoiture(plan: PlanVoiture, o: OptionsVoiture): Voiture
     nuit(on) {
       nuit.value = on ? 1 : 0;
       // Les feux, sans éclairage, passent un peu au-dessus du blanc : la tonalité les fait briller sans brûler.
-      feuxMat.color.setScalar(on ? 1.6 : 1);
+      feuxMat.color.setScalar(on ? 1.6 : doux ? 1.25 : 1);
     },
     dispose() {
       for (const g of [corps.geometry, feuxGeo, roues2[0]!.geo, roues2[1]!.geo]) g.dispose();
@@ -359,7 +350,6 @@ export function construireFantome(plan: PlanVoiture, teinte: number): CarModel &
       if (couvre(t.dessus) && (dans(z, plan.zones.pareBrise) || dans(z, plan.zones.lunette))) return vitre;
       return corps;
     },
-    {},
     { arriere: sombre, avant: sombre },
   );
   plan.fantome.pieces(p, { caisse: corps, sombre });
