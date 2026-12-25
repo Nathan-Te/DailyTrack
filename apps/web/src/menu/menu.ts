@@ -190,7 +190,7 @@ export function monterMenu(accueil: HomeHost, p: PlateauMenu): MenuUi {
   function dessinerDuJour(): void {
     zone = null;
     const c = etatCampagne();
-    const jour = tuile({ id: "menu-jour", nom: t("parcours.jour"), icone: "jour", onClick: () => accueil.playDaily() });
+    const jour = tuile({ id: "menu-jour", nom: t("parcours.jour"), icone: "jour", principal: true, onClick: () => accueil.playDaily() });
     jour.querySelector(".menu-tuile__texte")!.append(etatJour, etatMecanique, etatTemps);
     majJour();
     const salon = tuile({ id: "menu-salon", nom: t("parcours.salon"), icone: "salon", onClick: () => accueil.playSalon() });
@@ -208,8 +208,8 @@ export function monterMenu(accueil: HomeHost, p: PlateauMenu): MenuUi {
         el(
           "div",
           { classe: "menu-colonne menu-colonne--gauche" },
-          tuile({ id: "menu-campagne", nom: t("menu.campagne"), etat: c.etat, barre: c.barre, icone: "coupe", principal: true, onClick: () => void ouvrirCampagne() }),
           jour,
+          tuile({ id: "menu-campagne", nom: t("menu.campagne"), etat: c.etat, barre: c.barre, icone: "coupe", onClick: () => void ouvrirCampagne() }),
         ),
         el(
           "div",
