@@ -279,6 +279,7 @@ body.paused #watchbar {
   }
   body.watch #fx,
   body.watch.touch #fx {
+    top: auto; /* sinon l'indicateur s'étire de sa place en haut jusqu'à la barre */
     bottom: 150px;
   }
 }
