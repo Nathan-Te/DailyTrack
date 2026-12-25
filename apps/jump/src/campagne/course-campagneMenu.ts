@@ -1,10 +1,11 @@
 import { MONDES_CAMPAGNE, chargerRegistre, masqueValide, nombreEtoiles, type RegistreCampagne } from "@cdj/jump-sim/src/campagne";
 import type { JumpMedals } from "@cdj/jump-sim";
-import { bouton, el, medaille, suivreDialogue } from "@cdj/ui";
+import { bouton, el, suivreDialogue, svg } from "@cdj/ui";
+import { petiteMedaille } from "@cdj/ui/src/doux";
 import { MEDAL_TYPE } from "../dailyInfo";
 import { en as TEXTES_EN } from "../catalogue.campagne.en";
 import { fr as TEXTES_FR } from "../catalogue.campagne.fr";
-import { ajouterTextes, fNombre, fTicks, onLangue, t, traducteurDuSocle } from "../i18n";
+import { ajouterTextes, fNombre, fTicks, onLangue, t } from "../i18n";
 import {
   ETOILES_CAMPAGNE,
   ETOILES_PAR_MONDE,
@@ -84,7 +85,10 @@ export function monterPanneau(h: HotePanneau): Panneau {
   const chemin = el("div", { classe: "cp__chemin" });
   const detail = el("aside", { classe: "cp__detail", attrs: { "aria-live": "polite" } });
   const jouerBloc = el("div", { classe: "cp__jouer-bloc" });
-  racine.append(decorA, decorB, haut, mondes, chemin, detail, jouerBloc);
+  // Lot UI3-J : deux panneaux posés sur le décor, l'en-tête avec les six mondes, et la fiche du niveau avec « Jouer » ; le chemin reste sur la scène.
+  const entete = el("div", { classe: ["cp__entete", "doux-panneau"] }, haut, mondes);
+  const fiche = el("div", { classe: ["cp__fiche", "doux-panneau"] }, detail, jouerBloc);
+  racine.append(decorA, decorB, entete, chemin, fiche);
   document.body.append(racine);
   let jouerBouton: HTMLElement | null = null;
   suivreDialogue(racine, { focusInitial: () => jouerBouton });
@@ -170,7 +174,9 @@ export function monterPanneau(h: HotePanneau): Panneau {
   }
 
   const medalles = (m: JumpMedals): Record<CleMedaille, number> => ({ author: m.author, gold: m.gold, silver: m.silver, bronze: m.bronze });
-  const pastille = (cle: CleMedaille, obtenue = true): HTMLElement => medaille(traducteurDuSocle(), { type: MEDAL_TYPE[cle], obtenue, jeu: "jump" });
+  const pastille = (cle: CleMedaille, obtenue = true): HTMLElement => petiteMedaille(MEDAL_TYPE[cle], t(obtenue ? "medaille.obtenue" : "medaille.pasEncore", { medaille: t(`campagne.med.${cle}`) }));
+  /** Le cadenas d'un niveau ou d'un monde fermé (un dessin au trait, jamais un émoji). */
+  const cadenas = (classe: string): SVGSVGElement => svg("svg", { classe, attrs: { viewBox: "0 0 24 24", width: 18, height: 18, fill: "none", stroke: "currentColor", "stroke-width": 2.5, "aria-hidden": "true", focusable: "false" } }, svg("path", { attrs: { d: "M5 11h14v10H5z M8 11V7a4 4 0 0 1 8 0v4" } }));
 
   /** Le grand décor : la capture du niveau choisi, en fondu (deux couches qui se relaient). */
   async function poserDecor(place: PlaceCampagne): Promise<void> {
@@ -219,7 +225,8 @@ export function monterPanneau(h: HotePanneau): Panneau {
         const b = el(
           "button",
           { classe: ["cp__monde", `cp__monde--${m + 1}`, m === choisi.monde && "cp__monde--choisi", !libre && "cp__monde--ferme"], attrs: { type: "button", "data-monde": String(m + 1), "aria-pressed": m === choisi.monde ? "true" : "false" } },
-          el("span", { classe: "cp__monde-n", texte: libre ? t("campagne.monde.compte", { n: finisDuMonde(progression, m) }) : "🔒" }),
+          el("span", { classe: "cp__monde-image", attrs: { "aria-hidden": "true" } }, libre ? null : cadenas("cp__monde-cadenas")),
+          el("span", { classe: "cp__monde-n" }, libre ? t("campagne.monde.compte", { n: finisDuMonde(progression, m) }) : ""),
           el(
             "span",
             { classe: "cp__monde-noms" },
@@ -228,6 +235,10 @@ export function monterPanneau(h: HotePanneau): Panneau {
             el("span", { classe: "cp__monde-etoiles", texte: t("campagne.etoiles.monde", { n: etoilesMonde(m), max: ETOILES_PAR_MONDE }), attrs: { "data-monde-etoiles": String(m + 1) } }),
           ),
         ) as HTMLButtonElement;
+        // Chaque monde garde l'image de son thème (la capture de son premier niveau).
+        void vignette(`${m + 1}-1`).then((u) => {
+          if (u) (b.firstElementChild as HTMLElement).style.backgroundImage = `url("${u}")`;
+        });
         if (!libre) {
           b.setAttribute("aria-disabled", "true");
           b.setAttribute("aria-label", t("campagne.monde.verrouille", { nom: t(`campagne.monde.${m + 1}`) }));
@@ -260,10 +271,14 @@ export function monterPanneau(h: HotePanneau): Panneau {
           classe: ["cp__niv", `cp__niv--${etat}`, k === choisi.niveau && "cp__niv--choisi"],
           attrs: { type: "button", "data-place": id, "data-etat": etat, "aria-pressed": k === choisi.niveau ? "true" : "false", "aria-label": t("campagne.case.aria", { id, nom, etat: t(`campagne.etat.${etat}`), n: etoilesNiveau(id), max: ETOILES_PAR_NIVEAU }) },
         },
-        el("span", { classe: "cp__vignette", attrs: { "aria-hidden": "true" } }, rangee(id)),
-        el("span", { classe: "cp__bloc", texte: String(k + 1) }),
-        etat === "verrouille" ? el("span", { classe: "cp__cadenas", texte: "🔒", attrs: { "aria-hidden": "true" } }) : rec && rec.m < 4 ? pastille(ORDRE_MEDAILLES[rec.m]!) : null,
-        el("span", { classe: "cp__nom", texte: nom }),
+        el(
+          "span",
+          { classe: ["cp__bloc", "doux-tuile"] },
+          etat === "verrouille" ? cadenas("cp__cadenas") : String(k + 1),
+          etat !== "verrouille" && rec && rec.m < 4 ? pastille(ORDRE_MEDAILLES[rec.m]!) : null,
+        ),
+        rangee(id),
+        el("span", { classe: "cp__nom", texte: `${k + 1} · ${nom}` }),
       ) as HTMLButtonElement;
       b.style.setProperty("--x", `${x}%`);
       b.style.setProperty("--y", `${y - 22}%`);
@@ -273,9 +288,6 @@ export function monterPanneau(h: HotePanneau): Panneau {
         else choisir(place);
       });
       cases.push(b);
-      void vignette(id).then((u) => {
-        if (u) (b.firstElementChild as HTMLElement).style.backgroundImage = `url("${u}")`;
-      });
     }
     chemin.replaceChildren(...cases);
   }

@@ -1,35 +1,26 @@
-/* Lot JCG6 — le panneau de la campagne du menu (maquette `docs/jump/maquettes/menu-et-campagne.html`, partie « campagne ») : l'en-tête (retour, titre, niveaux finis, médailles), les six mondes, le chemin du monde
-   choisi (huit niveaux en zigzag, chacun avec la capture de son propre niveau), le détail du niveau choisi, le grand « Jouer ». Le grand décor est la capture du niveau choisi, floutée et assombrie, en fondu
-   (deux couches). Même famille que `menu.css` (unité `--u`, jaune de Jump, plaques sombres et lisibles sur n'importe quel décor) ; chargée avec le module (à la demande). Marges de l'iPhone : `env(safe-area-inset-*)` ;
-   petits textes jamais sous 11 px ; jamais Échap. */
+/* Le panneau de la campagne du menu (lot JCG6 ; habillage du lot UI3-J, maquette `docs/jump/maquettes/interface-moderne.html`, variante A) : un décor fixe (la capture du niveau choisi, assombrie, en
+   fondu), l'en-tête et les six mondes dans un panneau, le chemin des huit niveaux en blocs numérotés, la fiche du niveau et « Jouer » dans un second panneau. Les surfaces viennent de
+   `@cdj/ui/src/doux.css` (`doux-panneau`, `doux-tuile`) ; ici la mise en page, en jetons. Marges de l'iPhone : `env(safe-area-inset-*)`. Chargée avec le module (à la demande). */
 
 .cp {
-  --u: clamp(9px, min(1.1vw, 1.75vh), 17px);
-  --cp-nuit: #1e1838;
-  --cp-doux: #cfc6e6;
-  --cp-mauve: #c77dff;
-  --cp-cyan: #3fe0ff;
   position: fixed;
   inset: 0;
   z-index: calc(var(--z-accueil) + 2);
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 26em);
-  grid-template-rows: auto auto minmax(0, 1fr) auto;
-  grid-template-areas:
-    "haut haut"
-    "mondes mondes"
-    "chemin detail"
-    "chemin jouer";
-  column-gap: calc(var(--u) * 1.2);
-  row-gap: calc(var(--u) * 0.8);
-  padding: max(calc(var(--u) * 0.9), env(safe-area-inset-top)) max(calc(var(--u) * 1.4), env(safe-area-inset-right)) max(calc(var(--u) * 0.9), env(safe-area-inset-bottom)) max(calc(var(--u) * 1.4), env(safe-area-inset-left));
   box-sizing: border-box;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, min(420px, 38%));
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-areas:
+    "entete entete"
+    "chemin fiche";
+  gap: var(--doux-ecart);
+  padding: max(var(--doux-marge), env(safe-area-inset-top)) max(var(--doux-marge), env(safe-area-inset-right)) max(var(--doux-marge), env(safe-area-inset-bottom)) max(var(--doux-marge), env(safe-area-inset-left));
+  background: var(--jump-encre);
   font-family: var(--dj-police-texte);
-  font-size: var(--u);
+  font-size: var(--dj-taille-15);
   line-height: 1.25;
-  color: var(--dj-papier);
+  color: var(--dj-blanc);
   overflow: hidden;
-  background: #0d0a1c;
   user-select: none;
   -webkit-user-select: none;
   touch-action: manipulation;
@@ -38,153 +29,158 @@
   display: none;
 }
 
-/* Le décor : deux couches qui se relaient (le fondu) ; sans capture, le dégradé du thème du monde. */
+/* Le décor : deux couches qui se relaient (le fondu). */
 .cp__decor {
   position: absolute;
-  inset: -2%;
+  inset: 0;
   z-index: -1;
   background-size: cover;
   background-position: center;
-  filter: blur(3px) brightness(0.55) saturate(1.15);
+  filter: brightness(0.4);
   opacity: 0;
   transition: opacity 0.5s ease;
 }
 .cp__decor--vu {
   opacity: 1;
 }
-.cp__decor[data-monde="1"] {
-  background-color: #2f6b3a;
-}
-.cp__decor[data-monde="2"] {
-  background-color: #3b6f95;
-}
-.cp__decor[data-monde="3"] {
-  background-color: #7a4a22;
-}
-.cp__decor[data-monde="4"] {
-  background-color: #1d2250;
-}
-.cp__decor[data-monde="5"] {
-  background-color: #5a1f7a;
-}
-.cp__decor[data-monde="6"] {
-  background-color: #9a6a2c;
-}
 
-/* L'en-tête. */
+/* L'en-tête et les six mondes. */
+[data-dj-doux] .cp__entete {
+  grid-area: entete;
+  min-width: 0;
+}
 .cp__haut {
-  grid-area: haut;
   display: flex;
   align-items: center;
-  gap: calc(var(--u) * 1.2);
+  gap: var(--doux-ecart);
 }
-.cp__retour {
+[data-dj-doux] .cp__retour {
   flex: none;
-  min-width: 44px;
-  min-height: 44px;
-  font-size: 1.8em;
+  min-width: var(--dj-cible);
+  min-height: var(--dj-cible);
+  font-size: var(--dj-taille-24);
 }
 .cp__titre {
   margin: 0;
   font-family: var(--jump-police);
-  font-size: calc(var(--u) * 2.6);
+  font-size: var(--doux-titre);
   font-weight: 400;
   line-height: 1;
   text-transform: uppercase;
-  text-shadow: 0 0.08em 0 rgba(0, 0, 0, 0.55);
 }
 .cp__compte {
   margin-left: auto;
   display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
   align-items: center;
-  gap: calc(var(--u) * 1);
-  padding: calc(var(--u) * 0.4) calc(var(--u) * 0.9);
-  border-radius: calc(var(--u) * 0.7);
-  background: var(--cp-nuit);
+  gap: var(--dj-espace-4);
+  font-family: var(--dj-police-chiffres);
+  font-size: var(--dj-taille-13);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }
-.cp__chiffre {
-  font-family: var(--jump-police);
-  font-size: max(13px, calc(var(--u) * 1.3));
+.cp__chiffre,
+.cp__etoiles-total {
   white-space: nowrap;
 }
 .cp__barre {
-  width: calc(var(--u) * 8);
-  height: calc(var(--u) * 0.7);
-  border-radius: 99em;
-  background: rgba(255, 255, 255, 0.18);
+  width: 96px;
+  height: 8px;
+  border-radius: var(--dj-rayon-carte);
+  background: var(--dj-creux);
   overflow: hidden;
 }
 .cp__barre i {
   display: block;
   height: 100%;
-  background: var(--jump-jaune);
+  background: var(--dj-action);
 }
 .cp__meds {
   display: flex;
-  gap: calc(var(--u) * 0.7);
+  gap: var(--dj-espace-4);
 }
 .cp__med {
   display: inline-flex;
   align-items: center;
-  gap: 0.25em;
-  font-size: max(11px, calc(var(--u) * 1.05));
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
+  gap: var(--dj-espace-2);
 }
 
-/* Les six mondes. */
 .cp__mondes {
-  grid-area: mondes;
   display: flex;
-  gap: calc(var(--u) * 0.7);
+  gap: var(--dj-espace-3);
   overflow-x: auto;
-  padding-bottom: 2px;
+  padding: 2px;
+  scrollbar-width: none;
 }
 .cp__monde {
   flex: 1 0 auto;
-  display: flex;
-  align-items: center;
-  gap: calc(var(--u) * 0.7);
-  min-height: 44px;
-  padding: calc(var(--u) * 0.5) calc(var(--u) * 1);
-  border: 0.18em solid rgba(255, 255, 255, 0.25);
-  border-radius: calc(var(--u) * 0.8);
-  background: var(--cp-nuit);
-  color: var(--dj-papier);
+  display: grid;
+  grid-template-columns: auto auto;
+  grid-template-areas:
+    "image noms"
+    "image n";
+  align-content: center;
+  justify-content: start;
+  column-gap: var(--dj-espace-3);
+  min-height: var(--dj-cible);
+  padding: var(--dj-espace-2) var(--dj-espace-4) var(--dj-espace-2) var(--dj-espace-2);
+  border: 0;
+  border-radius: var(--dj-rayon-doux);
+  background: var(--dj-creux);
+  color: var(--dj-texte);
   font: inherit;
   text-align: left;
   cursor: pointer;
 }
 .cp__monde--choisi {
-  border-color: var(--jump-jaune);
-  box-shadow: 0 0.2em 0 #b8901c;
+  background: var(--dj-onglet);
+  color: var(--dj-onglet-texte);
 }
 .cp__monde--ferme {
-  opacity: 0.55;
   cursor: default;
 }
+.cp__monde-image {
+  grid-area: image;
+  align-self: center;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--dj-rayon-pastille);
+  background: var(--jump-encre) center / cover no-repeat;
+  color: var(--dj-blanc);
+}
+.cp__monde--ferme .cp__monde-image {
+  filter: grayscale(1) brightness(0.6);
+}
 .cp__monde-n {
-  font-family: var(--jump-police);
-  font-size: max(13px, calc(var(--u) * 1.4));
-  min-width: 2.4em;
+  grid-area: n;
+  font-size: var(--dj-taille-legende);
+  font-weight: 700;
+}
+.cp__monde-n:empty {
+  display: none;
 }
 .cp__monde-noms {
+  grid-area: noms;
   display: flex;
   flex-direction: column;
-  line-height: 1.1;
+  line-height: 1.15;
 }
-.cp__monde-noms small {
-  font-size: max(11px, calc(var(--u) * 0.95));
-  color: var(--cp-doux);
+.cp__monde-noms small,
+.cp__monde-etoiles {
+  font-size: var(--dj-taille-legende);
+  font-weight: 700;
 }
 .cp__monde-noms b {
   font-family: var(--jump-police);
-  font-size: max(13px, calc(var(--u) * 1.25));
+  font-size: var(--dj-taille-15);
   font-weight: 400;
   white-space: nowrap;
 }
 
-/* Le chemin : huit niveaux qui montent en zigzag, la capture de chacun dans sa carte. */
+/* Le chemin : huit blocs qui montent en zigzag, sur la scène. */
 .cp__chemin {
   grid-area: chemin;
   position: relative;
@@ -194,138 +190,123 @@
   position: absolute;
   left: var(--x);
   top: var(--y);
-  width: calc(var(--u) * 9.5);
+  width: 112px;
   transform: translateX(-50%);
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.2em;
+  gap: 3px;
   padding: 0;
   border: 0;
   background: none;
-  color: var(--dj-papier);
+  color: var(--dj-blanc);
   font: inherit;
   cursor: pointer;
 }
-.cp__vignette {
+[data-dj-doux] .cp__bloc {
   position: relative;
-  display: block;
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  border: 0.2em solid var(--dj-papier);
-  border-radius: calc(var(--u) * 0.6);
-  background: var(--cp-nuit) center / cover no-repeat;
-  box-shadow: 0 0.25em 0 rgba(0, 0, 0, 0.55);
-}
-.cp__niv--fini .cp__vignette {
-  border-color: var(--jump-jaune);
-}
-.cp__niv--courant .cp__vignette {
-  border-color: var(--cp-cyan);
-}
-.cp__niv--verrouille .cp__vignette {
-  filter: grayscale(1) brightness(0.55);
-}
-.cp__niv--choisi .cp__vignette {
-  border-color: var(--cp-mauve);
-  box-shadow: 0 0.25em 0 rgba(0, 0, 0, 0.55), 0 0 1.2em var(--cp-mauve);
-}
-.cp__bloc {
-  position: absolute;
-  top: 0.3em;
-  left: 0.3em;
-  min-width: 1.7em;
-  padding: 0 0.3em;
-  border-radius: 0.4em;
-  background: var(--cp-nuit);
+  flex-direction: column;
+  justify-content: center;
+  width: 76px;
+  height: 60px;
+  padding: 0;
   font-family: var(--jump-police);
-  font-size: max(11px, calc(var(--u) * 1.2));
-  line-height: 1.5;
-  text-align: center;
+  font-size: var(--dj-taille-24);
 }
-.cp__niv .dj-medaille,
-.cp__cadenas {
+[data-dj-doux] .cp__niv--courant .cp__bloc {
+  background: var(--dj-action);
+  color: var(--dj-action-texte);
+  box-shadow: 0 4px 0 var(--dj-action-bas);
+}
+[data-dj-doux] .cp__niv--verrouille .cp__bloc {
+  background: var(--dj-creux);
+  color: var(--dj-doux);
+  box-shadow: var(--dj-ombre-douce);
+}
+[data-dj-doux] .cp__niv--choisi .cp__bloc {
+  outline: 3px solid var(--dj-blanc);
+  outline-offset: 2px;
+}
+.cp__bloc .doux-medaille {
   position: absolute;
-  top: 0.3em;
-  right: 0.3em;
-}
-.cp__cadenas {
-  font-size: max(11px, calc(var(--u) * 1.2));
+  top: -8px;
+  right: -8px;
 }
 .cp__nom {
   max-width: 100%;
-  padding: 0 0.4em;
-  border-radius: 0.4em;
-  background: var(--cp-nuit);
-  font-size: max(11px, calc(var(--u) * 1));
+  padding: 1px var(--dj-espace-3);
+  border-radius: var(--dj-rayon-pastille);
+  background: var(--doux-plaque);
+  color: var(--doux-plaque-texte);
+  font-size: var(--dj-taille-legende);
   font-weight: 700;
   line-height: 1.3;
   text-align: center;
 }
+/* Jumpy au niveau où l'on en est. */
 .cp__perso {
   position: absolute;
-  top: -1.4em;
-  right: -0.4em;
-  width: 1.8em;
-  height: 1.8em;
-  border-radius: 0.4em;
+  top: -14px;
+  left: 6px;
+  width: 20px;
+  height: 20px;
+  border-radius: var(--dj-rayon-pastille);
   background: var(--jump-jaune);
-  border: 0.15em solid var(--cp-nuit);
 }
 
-/* Le détail du niveau choisi. */
+/* La fiche du niveau : ce qui défile, puis « Jouer », toujours en vue. */
+[data-dj-doux] .cp__fiche {
+  grid-area: fiche;
+  min-height: 0;
+}
 .cp__detail {
-  grid-area: detail;
   display: flex;
   flex-direction: column;
-  gap: calc(var(--u) * 0.6);
-  padding: calc(var(--u) * 1) calc(var(--u) * 1.1);
-  border-radius: calc(var(--u) * 0.9);
-  background: var(--cp-nuit);
-  overflow: auto;
+  gap: var(--doux-ecart);
+  flex: 1;
   min-height: 0;
+  overflow: auto;
 }
 .cp__detail h4 {
   margin: 0;
-  font-size: max(11px, calc(var(--u) * 1));
+  font-size: var(--dj-taille-legende);
   font-weight: 700;
-  color: var(--cp-doux);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--dj-doux);
 }
 .cp__detail h3 {
   display: flex;
   align-items: center;
-  gap: 0.5em;
+  gap: var(--dj-espace-3);
   margin: 0;
   font-family: var(--jump-police);
-  font-size: max(16px, calc(var(--u) * 1.9));
+  font-size: var(--doux-voix);
   font-weight: 400;
   line-height: 1.1;
 }
 .cp__num {
-  padding: 0 0.4em;
-  border-radius: 0.4em;
-  background: var(--jump-jaune);
-  color: var(--jump-encre);
+  padding: 0 var(--dj-espace-3);
+  border-radius: var(--dj-rayon-carte);
+  background: var(--dj-moutarde);
+  color: var(--dj-pastille-texte);
+  font-size: var(--dj-taille-15);
 }
 .cp__lignes {
   display: flex;
   flex-direction: column;
-  gap: calc(var(--u) * 0.35);
 }
 .cp__ligne {
   display: grid;
-  grid-template-columns: auto 1fr auto;
-  grid-template-areas:
-    "p nom t"
-    "p qui t";
+  grid-template-columns: auto auto 1fr auto;
+  grid-template-areas: "p nom qui t";
   align-items: center;
-  column-gap: 0.6em;
-  padding: 0.3em 0.6em;
-  border-radius: 0.6em;
-  background: rgba(255, 255, 255, 0.07);
-  font-size: max(12px, calc(var(--u) * 1.1));
+  column-gap: var(--dj-espace-3);
+  padding: var(--dj-espace-2);
+  border-bottom: 1px solid var(--dj-bord);
+  font-size: var(--dj-taille-13);
 }
-.cp__ligne .dj-medaille {
+.cp__ligne .doux-medaille {
   grid-area: p;
 }
 .cp__ligne-nom {
@@ -334,149 +315,207 @@
 }
 .cp__qui {
   grid-area: qui;
-  font-size: max(11px, calc(var(--u) * 0.9));
-  color: var(--cp-doux);
+  color: var(--dj-doux);
+  font-size: var(--dj-taille-12);
 }
 .cp__t {
   grid-area: t;
-  font-family: var(--jump-police);
+  font-family: var(--dj-police-chiffres);
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
 .cp__ligne--visee {
-  outline: 0.15em solid var(--jump-jaune);
+  border-radius: var(--dj-rayon-pastille);
+  background: var(--dj-creux);
 }
 .cp__ligne--gagnee .cp__ligne-nom::after {
   content: " ✓";
 }
 .cp__moi {
   display: flex;
-  gap: calc(var(--u) * 1.5);
+  justify-content: space-between;
+  gap: var(--doux-marge);
 }
 .cp__moi small {
   display: block;
-  font-size: max(11px, calc(var(--u) * 0.9));
-  color: var(--cp-doux);
+  color: var(--dj-doux);
+  font-size: var(--dj-taille-12);
+  font-weight: 600;
 }
 .cp__moi b {
   font-family: var(--jump-police);
-  font-size: max(13px, calc(var(--u) * 1.4));
+  font-size: var(--dj-taille-21);
   font-weight: 400;
 }
 .cp__verrou,
 .cp__note {
   margin: 0;
-  font-size: max(11px, calc(var(--u) * 0.95));
-  color: var(--cp-doux);
+  color: var(--dj-doux);
+  font-size: var(--dj-taille-12);
+  font-weight: 600;
 }
-.cp__jouer-bloc {
-  grid-area: jouer;
-}
-.cp__jouer {
-  min-height: 48px;
-  font-size: max(16px, calc(var(--u) * 1.8));
+[data-dj-doux] .cp__jouer {
+  min-height: var(--doux-action);
+  font-size: var(--doux-voix);
 }
 .cp__jouer small {
-  margin-left: 0.6em;
-  opacity: 0.7;
-}
-.cp__jouer[aria-disabled="true"] {
-  opacity: 0.5;
+  margin-left: var(--dj-espace-3);
+  font-size: var(--dj-taille-13);
 }
 
-/* Petit écran : un téléphone en paysage (844 × 390) garde le chemin et le détail côte à côte, plus serrés ; en portrait tout s'empile. */
-@media (max-height: 480px) {
-  .cp__titre {
-    font-size: calc(var(--u) * 2);
-  }
-  .cp__barre,
-  .cp__note {
-    display: none;
-  }
-  .cp__niv {
-    width: calc(var(--u) * 7.5);
-  }
-}
-@media (max-width: 700px) and (orientation: portrait) {
-  .cp {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto auto minmax(0, 1fr) auto auto;
-    grid-template-areas:
-      "haut"
-      "mondes"
-      "chemin"
-      "detail"
-      "jouer";
-  }
-  .cp__detail {
-    max-height: 32vh;
-  }
-  .cp__compte {
-    padding: 0.2em 0.5em;
-  }
-  .cp__barre {
-    display: none;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .cp__decor {
-    transition: none;
-  }
-}
-
-/* Lot JCG9 — les étoiles : trois par niveau (allumées = acquises), « 17 / 24 » par monde, « 87 / 144 » en tête. Décoratives : le compte est dit en texte. */
+/* Les étoiles : trois par niveau (allumées = acquises), « 17 / 24 » par monde, « 87 / 144 » en tête. Décoratives : le compte est dit en texte. */
 .cp__etoiles {
   display: inline-flex;
-  gap: 0.1em;
-  font-size: max(11px, calc(var(--u) * 1.1));
+  gap: 1px;
+  font-size: var(--dj-taille-13);
   line-height: 1;
 }
 .cp__etoile {
-  color: rgba(255, 255, 255, 0.28);
+  color: var(--dj-bord);
 }
 .cp__etoile--on {
-  color: var(--jump-jaune);
-  text-shadow: 0 0 0.5em rgba(255, 221, 87, 0.7);
+  color: var(--dj-moutarde);
 }
-.cp__vignette .cp__etoiles {
-  position: absolute;
-  left: 50%;
-  bottom: 0.25em;
-  transform: translateX(-50%);
-  padding: 0.15em 0.4em;
-  border-radius: 99em;
-  background: var(--cp-nuit);
+.cp__niv .cp__etoiles {
+  padding: 1px var(--dj-espace-2);
+  border-radius: var(--dj-rayon-carte);
+  background: var(--doux-plaque);
 }
-.cp__etoiles-total {
-  font-family: var(--jump-police);
-  font-size: max(13px, calc(var(--u) * 1.3));
-  color: var(--jump-jaune);
-  white-space: nowrap;
+.cp__niv .cp__etoile {
+  color: var(--doux-plaque-trait);
 }
-.cp__monde-etoiles {
-  font-size: max(11px, calc(var(--u) * 0.95));
+.cp__niv .cp__etoile--on {
   color: var(--jump-jaune);
 }
 .cp__etoiles-niveau {
   display: grid;
   grid-template-columns: auto 1fr;
   align-items: center;
-  gap: 0 calc(var(--u) * 0.8);
+  gap: 0 var(--dj-espace-4);
 }
 .cp__etoiles--grandes {
-  font-size: max(20px, calc(var(--u) * 2.2));
+  font-size: var(--doux-voix);
 }
 .cp__etoiles-niveau b {
   font-family: var(--jump-police);
   font-weight: 400;
-  font-size: max(14px, calc(var(--u) * 1.5));
 }
 .cp__etoiles-niveau small {
   grid-column: 1 / -1;
-  color: var(--cp-doux);
-  font-size: max(11px, calc(var(--u) * 0.95));
+  color: var(--dj-doux);
+  font-size: var(--dj-taille-12);
+  font-weight: 600;
 }
-@media (max-height: 480px) {
-  .cp__etoiles-niveau small {
-    display: none; /* téléphone en paysage : la place va aux médailles ; l'explication reste à l'écran haut */
+
+/* Téléphone couché : le chemin et la fiche côte à côte, plus serrés. */
+@media (max-height: 500px) {
+  .cp {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 40%);
+  }
+  .cp__barre,
+  .cp__note,
+  .cp__etoiles-niveau small,
+  .cp__monde-image {
+    display: none;
+  }
+  .cp__monde--ferme .cp__monde-image {
+    display: grid;
+    width: 24px;
+    height: 24px;
+  }
+  .cp__monde:not(.cp__monde--ferme) .cp__monde-image {
+    display: block;
+    width: 24px;
+    height: 24px;
+  }
+  [data-dj-doux] .cp__entete {
+    gap: var(--dj-espace-2);
+    padding: var(--dj-espace-3);
+  }
+  .cp__titre {
+    font-size: var(--dj-taille-21);
+  }
+  [data-dj-doux] .cp__retour {
+    font-size: var(--dj-taille-21);
+  }
+  .cp__monde-n,
+  .cp__monde-noms small {
+    display: none;
+  }
+  .cp__monde {
+    grid-template-areas: "image noms";
+  }
+  .cp__lignes {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .cp__ligne {
+    grid-template-columns: auto 1fr;
+    grid-template-areas:
+      "p nom"
+      "p t";
+    padding: 2px;
+  }
+  .cp__qui {
+    display: none;
+  }
+  .cp__detail {
+    gap: var(--dj-espace-2);
+  }
+  .cp__detail h4 {
+    display: none;
+  }
+  .cp__etoiles--grandes {
+    font-size: var(--dj-taille-16);
+  }
+  [data-dj-doux] .cp__jouer {
+    min-height: var(--dj-cible);
+  }
+  [data-dj-doux] .cp__fiche {
+    padding: var(--dj-espace-3);
+  }
+  .cp__niv {
+    width: 76px;
+  }
+  [data-dj-doux] .cp__bloc {
+    width: 52px;
+    height: 40px;
+    font-size: var(--dj-taille-16);
+  }
+  .cp__nom {
+    display: none;
+  }
+}
+/* Portrait : tout s'empile. */
+@media (max-width: 700px) and (orientation: portrait) {
+  .cp {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(180px, 1fr) minmax(0, 45%);
+    grid-template-areas:
+      "entete"
+      "chemin"
+      "fiche";
+  }
+  .cp__haut {
+    flex-wrap: wrap;
+  }
+  .cp__barre {
+    display: none;
+  }
+  .cp__niv {
+    width: 64px;
+  }
+  [data-dj-doux] .cp__bloc {
+    width: 48px;
+    height: 40px;
+    font-size: var(--dj-taille-16);
+  }
+  .cp__nom {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cp__decor {
+    transition: none;
   }
 }
