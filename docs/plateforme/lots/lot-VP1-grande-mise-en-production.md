@@ -60,6 +60,10 @@ Construction locale : joueur existant (amis, série, temps, Garage) passé de l'
 - Specs Track périmés (thèmes 8 → 10, pièces 77 → 101, pas « bord », rendu et accueil d'essai hors production). La finition reste comparée au palier 1, et le bord de route est borné à part. **Les specs ajoutent `rendu=ancien` : à revoir le jour où le rendu doux passe en production.**
 - Tests Jump et serveur qui dépendaient des dates du calendrier.
 
+## CI de la PR
+- [Run 51786290251](https://github.com/Nathan-Te/DailyTrack/actions/runs/51786290251) : rouge, mon test neuf n'avait pas de durée déclarée (corrigé).
+- [Run 51789668260](https://github.com/Nathan-Te/DailyTrack/actions/runs/51789668260) : tous les tests verts ; seul le job de synthèse `e2e` a échoué (« Artifact download failed after 5 retries », panne de GitHub). Relancé une fois par ce commit.
+
 ## Attend les autres lots
 Après UI3-T et TR6 : `npm run relecture`, CI complète, relevé de fluidité, puis date de bascule.
 
