@@ -131,7 +131,7 @@ export function monterPanneauCampagne(o: OutilsPanneau, opt: OptionsPanneau): Pa
     const barre = el("span", { classe: "cp-barre", attrs: { "aria-hidden": "true" } }, el("span", { style: { width: `${Math.round((prog.size / CIRCUITS_TOTAL) * 100)}%` } }));
     return el(
       "header",
-      { classe: "cp-entete cp-plaque" },
+      { classe: "cp-entete" },
       retour,
       el("h2", { classe: "cp-titre", texte: t("cp.titre") }),
       voitureSuivante(),
@@ -177,21 +177,20 @@ export function monterPanneauCampagne(o: OutilsPanneau, opt: OptionsPanneau): Pa
         const ouverte = coupeOuverte(c, prog, tout);
         const finie = coupeFinie(c, prog);
         const faits = placesDe(c).filter((p) => prog.has(p)).length;
-        const url = vignette(`${c + 1}-1`);
         const b = el(
           "button",
           { classe: ["cp-coupe", c === coupeVue && "cp-coupe--vue", !ouverte && "cp-coupe--fermee", finie && "cp-coupe--finie"], attrs: { type: "button", "data-coupe": String(c + 1), "aria-pressed": String(c === coupeVue) } },
-          url ? el("img", { classe: "cp-coupe__image", attrs: { src: url, alt: "", loading: "lazy", decoding: "async", "aria-hidden": "true" } }) : null,
           ouverte ? null : el("span", { classe: "cp-coupe__verrou" }, icone("verrou", CADENAS, 16)),
           el(
             "span",
             { classe: "cp-coupe__texte" },
-            el("small", { texte: `${t("campagne.coupe", { n: c + 1 })} · ${nomTheme(c)}` }),
+            el("small", {}, t("campagne.coupe", { n: c + 1 }), el("span", { texte: ` · ${nomTheme(c)}` })),
             el("b", { texte: nomCoupe(c) }),
             el("span", { classe: "cp-coupe__meds" }, ...placesDe(c).map((p) => disque(prog.get(p)?.medaille ?? null))),
           ),
         );
-        b.setAttribute("aria-label", !ouverte ? t("campagne.coupe.verrou", { n: c }) : finie ? t("cp.coupe.finie.aria", { n: c + 1, nom: nomCoupe(c) }) : t("cp.coupe.encours.aria", { n: c + 1, nom: nomCoupe(c), faits }));
+        // Lu à la suite du texte visible (numéro, thème, nom) : l'état de la coupe, sans `aria-label` qui le remplacerait (WCAG 2.5.3).
+        b.append(el("span", { classe: "cp-lu", texte: !ouverte ? t("campagne.coupe.verrou", { n: c }) : finie ? t("cp.coupe.finie.aria", { n: c + 1, nom: nomCoupe(c) }) : t("cp.coupe.encours.aria", { n: c + 1, nom: nomCoupe(c), faits }) }));
         if (!ouverte) b.setAttribute("aria-disabled", "true");
         b.addEventListener("click", () => {
           if (!ouverte) return;
@@ -230,7 +229,7 @@ export function monterPanneauCampagne(o: OutilsPanneau, opt: OptionsPanneau): Pa
         const etat = !ouvertP ? "verrouille" : enCours ? "en-cours" : fini ? "fini" : "ouvert";
         const b = el(
           "button",
-          { classe: ["cp-carte", `cp-carte--${etat}`, vue && "cp-carte--vue"], attrs: { type: "button", "data-circuit": nom, "data-etat": etat, "aria-pressed": String(vue) } },
+          { classe: ["cp-carte", "doux-tuile", `cp-carte--${etat}`, vue && "cp-carte--vue"], attrs: { type: "button", "data-circuit": nom, "data-etat": etat, "aria-pressed": String(vue) } },
           url ? el("img", { classe: "cp-carte__image", attrs: { src: url, alt: "", loading: "lazy", decoding: "async", "aria-hidden": "true" } }) : null,
           el(
             "span",
@@ -240,7 +239,7 @@ export function monterPanneauCampagne(o: OutilsPanneau, opt: OptionsPanneau): Pa
             el("small", { texte: nomCircuit(p) }),
           ),
         );
-        b.setAttribute("aria-label", !ouvertP ? t("cp.circuit.verrou", { nom: `${nom} ${nomCircuit(p)}` }) : fini ? t("cp.circuit.fini", { nom: `${nom} ${nomCircuit(p)}`, medaille: fini.medaille ? nomMedaille(fini.medaille) : t("campagne.circuit.sansMedaille") }) : t("cp.circuit.afaire", { nom: `${nom} ${nomCircuit(p)}` }));
+        b.append(el("span", { classe: "cp-lu", texte: !ouvertP ? t("cp.circuit.verrou", { nom: `${nom} ${nomCircuit(p)}` }) : fini ? t("cp.circuit.fini", { nom: `${nom} ${nomCircuit(p)}`, medaille: fini.medaille ? nomMedaille(fini.medaille) : t("campagne.circuit.sansMedaille") }) : t("cp.circuit.afaire", { nom: `${nom} ${nomCircuit(p)}` }) }));
         b.addEventListener("click", () => choisir(p)); // un circuit verrouillé se choisit aussi : on voit ses temps et ce qu'il faut finir pour l'ouvrir (« Jouer » est éteint)
         return b;
       }),
@@ -265,7 +264,7 @@ export function monterPanneauCampagne(o: OutilsPanneau, opt: OptionsPanneau): Pa
     if (fini) lireLaPlace(nom);
     return el(
       "section",
-      { classe: "cp-detail cp-plaque", attrs: { "aria-live": "polite" } },
+      { classe: "cp-detail doux-panneau", attrs: { "aria-live": "polite" } },
       el("p", { classe: "cp-detail__coupe", texte: `${t("campagne.coupe", { n: choisie.coupe + 1 })} · ${nomCoupe(choisie.coupe)} · ${nomTheme(choisie.coupe)}` }),
       el("h3", { classe: "cp-detail__titre" }, el("span", { classe: "cp-detail__id", texte: nom }), ` ${nomCircuit(choisie)}`),
       el("ul", { classe: "cp-temps" }, ...temps),
@@ -310,7 +309,7 @@ export function monterPanneauCampagne(o: OutilsPanneau, opt: OptionsPanneau): Pa
   }
 
   function dessiner(): void {
-    contenu.replaceChildren(entete(), bandeauCoupes(), el("div", { classe: "cp-milieu" }, annonce()), el("div", { classe: "cp-bas" }, cartes(), detail()));
+    contenu.replaceChildren(el("div", { classe: "cp-haut doux-panneau" }, entete(), bandeauCoupes()), el("div", { classe: "cp-milieu" }, annonce()), el("div", { classe: "cp-bas" }, cartes(), detail()));
     contenu.dataset.coupeVue = String(coupeVue + 1);
     contenu.dataset.carteVue = cle(choisie);
     poserFond(cle(choisie));
@@ -417,13 +416,11 @@ export function monterPanneauCampagne(o: OutilsPanneau, opt: OptionsPanneau): Pa
   };
 }
 
-/** Le préchauffage du menu au repos : les cinq vignettes de la coupe en cours d'abord, puis le premier circuit de chacune des autres coupes (le bandeau). */
+/** Le préchauffage du menu au repos : les cinq vignettes de la coupe en cours (les coupes du bandeau n'ont pas d'image). */
 export function prechauffer(): void {
   const prog = lireProgression(gameStorage());
   const courante = placeCourante(prog);
   prechargerVignettes(placesDe(courante.coupe));
-  const autres = Array.from({ length: COUPES }, (_, c) => `${c + 1}-1`).filter((p) => !p.startsWith(`${courante.coupe + 1}-`));
-  setTimeout(() => prechargerVignettes(autres), 1500);
 }
 
 // --- Ce que le menu délègue au panneau (le code reste dans ce morceau à la demande : `track.menu` est serré) ---------------------------------------------

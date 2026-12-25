@@ -68,7 +68,7 @@ body.touch #info {
   box-shadow: none;
 }
 #touch .pedal-gas.on {
-  background: var(--track-livree-texte);
+  background: var(--doux-accent);
 }
 /* Diagnostic `?zones=1` : zones actives et un point par doigt (outil de test). */
 #touch .zones {
@@ -81,7 +81,7 @@ body.touch #info {
   box-sizing: border-box;
   padding: 6px;
   border: var(--dj-trait) dashed;
-  color: var(--track-texte);
+  color: var(--dj-texte);
   font-size: var(--dj-taille-13);
   font-weight: 700;
 }
@@ -93,7 +93,7 @@ body.touch #info {
   width: 34px;
   height: 34px;
   border-radius: var(--dj-rayon-avatar);
-  border: var(--dj-trait-fort) solid var(--track-texte);
+  border: var(--dj-trait-fort) solid var(--dj-texte);
   pointer-events: none;
 }
 .safe-probe {
@@ -131,16 +131,16 @@ body.touch #info {
   line-height: 1.4;
 }
 #rotate .icon {
-  color: var(--track-livree-texte);
+  color: var(--doux-accent);
 }
 #rotate .dj-bouton--secondaire {
   background: transparent;
-  color: var(--track-texte);
-  border-color: var(--track-route);
+  color: var(--dj-texte);
+  border-color: var(--dj-bord);
   box-shadow: none;
 }
 #rotate .dj-bouton--secondaire:hover {
-  background: var(--track-coque);
+  background: var(--dj-creux);
 }
 @media (orientation: portrait) {
   body.touch:not(.rotate-ok):not(.finished) #rotate {

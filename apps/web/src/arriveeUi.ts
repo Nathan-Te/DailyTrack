@@ -53,7 +53,10 @@ export function tempsEnGrand(ms: number, classe = "big"): HTMLElement {
 }
 
 /** La feuille de l'arrivée, le chrono qui défile et l'échelle des médailles sont chargés au départ d'une course (arriveeEcran.ts). */
-export const chargerEcranArrivee = () => import("./arriveeEcran");
+let ecran: typeof import("./arriveeEcran") | undefined;
+export const chargerEcranArrivee = () => import("./arriveeEcran").then((m) => (ecran = m));
+/** À chaque image : la voiture dans la place que le panneau laisse (le code est dans le morceau de l'arrivée, à la demande). */
+export const cadrerArrivee: typeof import("./arriveeEcran").cadrer = (camera) => ecran?.cadrer(camera);
 
 /** « Classement du jour | 14e sur 212 +9 places » : le rang connu, dans la zone du classement (`.rank` porte « 14e sur 212 » : les tests et les lecteurs d'écran le lisent d'un bloc). */
 export function ligneRang(o: { rang: string; total: string; gain?: number }): HTMLElement {
@@ -91,7 +94,7 @@ export function creerArrivee(racine: HTMLElement): Arrivee {
   return {
     ouvrir({ sousTitre: texte }) {
       // Tout est refait à chaque arrivée : l'arrivée du Salon et celle de la rediffusion partagent le même cadre (`#finish`) et le vident à leur façon.
-      cadre.etiquette.className = "doux-panneau";
+      cadre.etiquette.className = "etiquette doux-panneau";
       cadre.corps.className = "etiquette__corps arrivee";
       const titre = el("h1", { classe: "etiquette__titre arrivee__titre", texte: t("arrivee.titre") });
       const sousTitre = el("p", { classe: "doux-legende arrivee__circuit", texte });

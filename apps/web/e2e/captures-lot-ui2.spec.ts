@@ -24,6 +24,7 @@ async function course(page: Page, url: string, code: string, prefixe: string) {
   for (let i = 0; i < 8; i++) await page.evaluate(() => window.__cdj.advance(120));
   await page.screenshot({ path: `${DOSSIER}/${prefixe}-course.jpg`, type: "jpeg", quality: 80 });
   for (let i = 0; i < 200 && (await page.evaluate(() => window.__cdj.phase)) !== "finished"; i++) await page.evaluate(() => window.__cdj.advance(120));
+  await page.evaluate(() => window.__cdj.manual(false)); // la boucle repart : la vue de l'arrivée se cadre
   await page.waitForTimeout(3000);
   await page.screenshot({ path: `${DOSSIER}/${prefixe}-arrivee.jpg`, type: "jpeg", quality: 80 });
 }

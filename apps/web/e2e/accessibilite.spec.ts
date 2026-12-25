@@ -1,5 +1,5 @@
 import { SIM_VERSION, dailyCircuit, encodeReplay, runPilot } from "@cdj/sim";
-import { expect, hasWebGL, newClockedContext, test, TODAY, type Page } from "./fixtures";
+import { expect, hasWebGL, modeRecette, newClockedContext, test, TODAY, type Page } from "./fixtures";
 import { auditAxe, focusDans, focusSur } from "./axe";
 
 // Lot I6 (plateforme) : l'accessibilité de Track, en français et en anglais.
@@ -108,5 +108,60 @@ for (const [langue, locale] of [["fr", "fr-FR"], ["en", "en-US"]] as const) {
     await page.locator("#finish .restart").click();
     await expect(page.locator("#finish")).toBeHidden();
     await expect.poll(() => focusDans(page, "#finish")).toBe(false);
+  });
+}
+
+// Lot UI3-T : axe sur les autres écrans, dans les deux ambiances (les panneaux doux suivent l'ambiance : un contraste peut ne manquer que la nuit).
+type Ecran = { nom: string; url: string; ouvrir?: (page: Page) => Promise<void>; zone?: string };
+const clic = (selecteur: string, attendu: string) => async (page: Page) => {
+  await page.locator(selecteur).click();
+  await expect(page.locator(attendu)).toBeVisible({ timeout: 30_000 });
+};
+const SESSION = Math.floor(1791549980000 / 180_000);
+const GROUPES: Record<string, Ecran[]> = {
+  "le menu, la campagne et le Garage": [
+    { nom: "menu", url: "/?home=1&debug&api=demo", zone: "#menu-principal" },
+    { nom: "campagne", url: "/?home=1&debug&api=demo", ouvrir: clic("#menu-campagne", "#campagne-courir"), zone: "#campagne-panneau" },
+    { nom: "garage", url: "/?home=1&debug&api=demo", ouvrir: clic("#menu-garage", "#garage-pieces-compteur"), zone: "#garage" },
+  ],
+  "le classement, les archives et l'aide": [
+    { nom: "classement", url: "/?home=1&debug&api=demo&parcours=0", ouvrir: clic("#home-board-all", "#board-screen .ligne >> nth=0"), zone: "#board-screen" },
+    { nom: "archives", url: "/?home=1&debug&api=demo&parcours=0", ouvrir: clic("#home-archive", "#archive .day >> nth=0"), zone: "#archive" },
+    { nom: "aide", url: "/?home=1&debug&api=demo&parcours=0", ouvrir: clic("#home-howto", "#howto-done"), zone: "#howto" },
+  ],
+  "le podium du Salon et la rediffusion": [
+    {
+      nom: "podium",
+      url: `/?mode=salon&api=demo&debug&salonMinutes=3&salonAt=${SESSION * 180_000 + 40_000}`,
+      ouvrir: async (page) => {
+        await page.waitForFunction(() => (window.__cdj?.salon?.board?.rows.length ?? 0) >= 3, undefined, { timeout: 120_000, polling: 500 });
+        await page.evaluate((ms) => window.__cdj.salon!.setNow(ms), (SESSION + 1) * 180_000 - 800);
+        await expect(page.locator("#podium")).toBeVisible({ timeout: 30_000 });
+      },
+      zone: "#podium",
+    },
+    { nom: "rediffusion", url: "/?watch=best&seed=2026-10-19&debug&api=demo", ouvrir: async (page) => expect(page.locator("#watchbar")).toBeVisible({ timeout: 60_000 }), zone: "#watchbar" },
+  ],
+};
+
+for (const [groupe, ecrans] of Object.entries(GROUPES)) {
+  test(`Track : ${groupe} — axe, claire et nuit`, async ({ browser }) => {
+    test.setTimeout(300_000);
+    if (ecrans[0]!.nom === "menu") modeRecette(); // le menu de Du Jour (les autres écrans gardent l'accueil du jour)
+    for (const e of ecrans) {
+      const context = await newClockedContext(browser, { locale: "fr-FR" });
+      const page = await context.newPage();
+      await page.goto(e.url);
+      test.skip(!(await hasWebGL(page)), "ce navigateur n'a pas WebGL : le jeu ne démarre pas");
+      await page.waitForFunction(() => window.__cdj?.phase, undefined, { timeout: 120_000 });
+      await e.ouvrir?.(page);
+      await expect(page.locator(e.zone!)).toBeVisible({ timeout: 30_000 });
+      for (const ambiance of ["claire", "nuit"]) {
+        await page.evaluate((a) => document.documentElement.setAttribute("data-ambiance", a), ambiance);
+        await page.waitForTimeout(600); // les entrées en glissement sont finies
+        await auditAxe(page, `track-${e.nom}-${ambiance}`, e.zone);
+      }
+      await context.close();
+    }
   });
 }
