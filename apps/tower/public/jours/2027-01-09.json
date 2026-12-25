@@ -1,0 +1,17 @@
+{
+  "format": 1,
+  "jeu": "tower",
+  "date": "2027-01-09",
+  "g": 3,
+  "tirage": 0,
+  "sim": 5,
+  "contenu": {
+    "pieces": "OTSJLIZZSLIOJTOSLIZTJJOIZLTSJOISLTZLIZJS",
+    "plateformeDemi8": 32,
+    "paliers": [{"metres":8,"effet":"petite"},{"metres":16,"effet":"glissante"},{"metres":24,"effet":"lierre"},{"metres":32,"effet":"vent"},{"metres":40,"effet":"figee"},{"metres":48,"effet":"geante"}],
+    "ventSens": -1,
+    "theme": "nuit"
+  },
+  "medailles": { "auteur": 60000, "or": 30000, "argent": 18000, "bronze": 9000 },
+  "preuve": "AQUDANuiARQEOAMJAQgsDAMIJwwBCgEIKAwDCQEILAwBCgIIJwwBCCMMAQoBCC4KAQgsDAEJAQgtDAMJAQgmDAEJAQgiCgEILAwBCCkMAQoBCCgKAQgsCgEILAwDCCcMAQkDCCAMAQkECCUMAQkCCC0MAQkBCCUJBAgoCQIIMQwBCQIIIQwBCQMIJgwBCQEILgwBCQIIJgkDCCoMAQkCCCcJAwgqDAEJAQgiCQEILAwDCQMIJAwBCQEIKAwBCQIIJwwDCQIIKwwBCQIIIQwBCQIIJwwBCC8MAQkCCC0"
+}

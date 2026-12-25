@@ -1,0 +1,27 @@
+{
+  "format": 1,
+  "jeu": "pinball",
+  "date": "2027-01-05",
+  "g": 8,
+  "sim": 9,
+  "bot": 8,
+  "seuils": {
+    "bronze": 873100,
+    "silver": 2037300,
+    "gold": 3492500,
+    "author": 5820900
+  },
+  "contenu": {
+    "theme": "espace",
+    "plan": "tremplin",
+    "modules": [
+      "trouNoir",
+      "trou",
+      "asteroide",
+      "portailB",
+      "portailA",
+      "mini"
+    ],
+    "empreinte": "0235409d"
+  }
+}
