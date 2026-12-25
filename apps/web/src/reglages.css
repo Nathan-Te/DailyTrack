@@ -169,6 +169,13 @@ kbd {
     grid-template-columns: minmax(0, 1fr) minmax(0, 260px);
   }
 }
+/* Dans la colonne étroite de l'aide, la touche prend sa largeur et le geste le reste. */
+.aide__schema .commandes {
+  padding: 0;
+}
+.aide__schema .commande {
+  grid-template-columns: auto minmax(0, 1fr);
+}
 .points {
   display: grid;
   gap: 8px;
