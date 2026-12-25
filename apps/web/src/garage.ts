@@ -111,13 +111,13 @@ export function monterGarage(host: GarageHost): GarageUi {
   const cadre = creerCadre({ id: "garage", titreAria: "garage.aria", retour: "jeu", onRetour: () => fermer(), haut: true });
   cadre.racine.classList.add("garage");
   const scene = el("div", { classe: "garage__scene" });
-  const fiche = el("section", { classe: "garage-fiche etiquette dj-sombre", attrs: { "aria-live": "polite" } });
+  const fiche = el("section", { classe: "garage-fiche etiquette doux-panneau", attrs: { "aria-live": "polite" } });
   scene.append(fiche);
   cadre.racine.append(scene);
   // Ordinateur (large et haut) : la personnalisation a sa propre plaque, à droite, qui défile seule ; la voiture se montre entre les deux plaques.
   // Téléphone et tablette étroite : tout reste dans la colonne unique, comme avant.
   const grandEcran = window.matchMedia("(min-width: 1000px) and (min-height: 561px)");
-  const plaquePerso = el("aside", { classe: "garage__perso etiquette dj-sombre", attrs: { hidden: "" } });
+  const plaquePerso = el("aside", { classe: "garage__perso etiquette doux-panneau", attrs: { hidden: "" } });
   cadre.racine.append(plaquePerso);
 
   // --- Rendu ------------------------------------------------------------------------------------------------------------------------------------

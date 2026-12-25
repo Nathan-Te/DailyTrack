@@ -197,7 +197,7 @@
   color: var(--dj-texte);
 }
 
-/* --- Médailles et échelle : les quatre seuils côte à côte ; celle qu'on vise est entourée. ------------------------------------------- */
+/* --- Médailles et échelle : les quatre seuils côte à côte ; celle qu'on vise est entourée (le dessin : `medailles.css`, avec `doux.ts`). ------- */
 [data-dj-doux] .dj-medaille--case {
   border: 0;
   border-radius: var(--dj-rayon-pastille);
@@ -211,13 +211,6 @@
 }
 [data-dj-doux] .dj-medaille__pastille {
   border: 0;
-}
-[data-dj-doux] .doux-medaille {
-  flex: none;
-  width: var(--doux-medaille);
-  height: var(--doux-medaille);
-  border-radius: var(--dj-rayon-avatar);
-  background: var(--medaille);
 }
 [data-dj-doux] .doux-echelle {
   display: grid;
@@ -241,12 +234,6 @@
 [data-dj-doux] .doux-cible--viser {
   outline: 3px solid var(--dj-action);
   outline-offset: -3px;
-}
-[data-dj-doux] .doux-cible__pastille {
-  width: 30px;
-  height: 30px;
-  border-radius: var(--dj-rayon-pastille);
-  background: var(--medaille);
 }
 [data-dj-doux] .doux-cible__nom {
   font-size: var(--dj-taille-12);

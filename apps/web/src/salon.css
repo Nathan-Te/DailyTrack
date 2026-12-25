@@ -16,12 +16,12 @@
 }
 /* La finale : la plaque passe en livrée (le signe est écrit : « Dernière chance »). */
 #medals.last {
-  background: var(--track-livree);
+  background: var(--dj-action);
 }
 #medals.last .objectif__legende,
 #medals.last .objectif__valeur,
 #medals.last .salon-joueurs {
-  color: var(--track-asphalte);
+  color: var(--dj-action-texte);
 }
 
 /* --- La finale : le compte à rebours 15 → 0, compact, sous la bande (plaque asphalte nette) : le centre de l'écran reste libre (charte rév. 7) ------------------------------ */
@@ -33,11 +33,10 @@
   transform: translateX(-50%);
   min-width: 2.2em;
   padding: 0 14px;
-  background: var(--track-asphalte);
+  background: var(--doux-plaque);
   color: var(--dj-ambre);
-  border: var(--dj-trait) solid var(--dj-encre);
-  border-radius: var(--dj-rayon-bouton);
-  box-shadow: 2px 2px 0 var(--dj-encre);
+  border-radius: var(--dj-rayon-pastille);
+  box-shadow: var(--doux-plaque-ombre);
   text-align: center;
   font-family: var(--track-police);
   font-style: italic;
@@ -51,16 +50,9 @@ body.podium #finale {
   display: none;
 }
 
-/* Dernière chance : plus aucun départ. Les boutons « Recommencer » et « Rejouer » prennent l'état désactivé du socle (aplat neutre lisible, bordure
-   pointillée, sans ombre — jamais de transparence ni de gris filtré). */
-.dialogue .dj-bouton[aria-disabled="true"],
-#finish .dj-bouton[aria-disabled="true"],
+/* Dernière chance : plus aucun départ. Les boutons des panneaux prennent l'état désactivé de @cdj/ui ; la plaque « Recommencer » se grise. */
 body.start-locked #btn-restart {
-  background: var(--dj-creme-2);
-  color: var(--dj-encre-douce);
-  border: var(--dj-trait) dashed var(--dj-encre-douce);
-  box-shadow: none;
-  transform: none;
+  color: var(--dj-doux);
   cursor: not-allowed;
 }
 
@@ -92,7 +84,7 @@ body.start-locked #btn-restart {
 }
 .salon-arrivee__ligne {
   font-size: var(--dj-taille-14);
-  color: var(--track-texte-doux);
+  color: var(--dj-doux);
 }
 /* Meilleur tour de la session : l'étiquette verte « auteur » de la maquette (le texte dit le sens, la couleur le renforce). */
 .salon-arrivee__ligne.record {
@@ -100,7 +92,7 @@ body.start-locked #btn-restart {
   padding: 3px 8px;
   background: var(--dj-diamant);
   color: var(--dj-diamant-texte);
-  border-radius: var(--dj-rayon-etiquette);
+  border-radius: var(--dj-rayon-pastille);
   font-size: var(--dj-taille-12);
   font-weight: 700;
   letter-spacing: 1px;
@@ -111,8 +103,8 @@ body.start-locked #btn-restart {
   flex-direction: column;
   gap: 6px;
   padding: 8px 0;
-  border-top: 1px solid var(--track-coque);
-  border-bottom: 1px solid var(--track-coque);
+  border-top: 1px solid var(--dj-bord);
+  border-bottom: 1px solid var(--dj-bord);
 }
 .salon-arrivee .rank {
   display: flex;
@@ -138,7 +130,8 @@ body.start-locked #btn-restart {
   flex: 1 0 100%;
 }
 .salon-arrivee__pseudo > .champ {
-  flex: 1 1 140px;
+  flex: 1 1 0; /* le champ et « Valider » sur la même ligne, même sur un téléphone couché */
+  width: 0;
   min-width: 0;
 }
 .salon-arrivee__pseudo > .dj-bouton {
@@ -146,20 +139,16 @@ body.start-locked #btn-restart {
 }
 .salon-arrivee__pseudo > .error,
 .salon-arrivee__pseudo > .suggestions {
-  flex: 1 0 100%;
-}
-.suggestions {
   display: flex;
   flex-wrap: wrap;
   gap: 2px 12px;
 }
-.salon-arrivee .share,
-.etiquette__corps .share {
+.salon-arrivee .share {
   margin: 0;
   padding: 8px 10px;
-  background: var(--track-piste);
-  border: 1px solid var(--track-coque);
-  border-radius: var(--dj-rayon-etiquette);
+  background: var(--dj-creux);
+  border: 1px solid var(--dj-bord);
+  border-radius: var(--dj-rayon-pastille);
   font-size: var(--dj-taille-12);
   overflow-wrap: anywhere;
 }
@@ -182,6 +171,14 @@ body.start-locked #btn-restart {
   }
   .salon-arrivee .big {
     font-size: var(--dj-taille-64);
+  }
+}
+
+/* Téléphone couché : le temps tient dans sa colonne, à côté des actions. */
+@media (max-height: 520px) {
+  .salon-arrivee .big,
+  .salon-arrivee__resultat .big {
+    font-size: var(--dj-taille-38);
   }
 }
 
@@ -208,6 +205,15 @@ body.start-locked #btn-restart {
 #podium .next {
   margin-top: auto;
 }
+#podium .next .dj-afficheur {
+  border: 0;
+  border-radius: var(--dj-rayon-doux);
+  background: var(--dj-creux);
+  color: var(--dj-texte);
+}
+#podium .next .dj-afficheur * {
+  color: inherit;
+}
 
 /* --- Revoir le meilleur tour : la barre de lecture (#watchbar), une plaque asphalte nette -------------------------------------------------------------- */
 #watchbar {
@@ -221,7 +227,6 @@ body.start-locked #btn-restart {
   flex-direction: column;
   gap: 6px;
   padding: 8px 10px;
-  box-shadow: 3px 3px 0 var(--dj-encre);
   touch-action: manipulation;
 }
 body.touch #watchbar {
@@ -236,7 +241,7 @@ body.paused #watchbar {
   width: 100%;
   min-height: 24px;
   margin: 0;
-  accent-color: var(--track-livree);
+  accent-color: var(--dj-action);
   cursor: pointer;
 }
 .lecture__ligne {
@@ -253,7 +258,7 @@ body.paused #watchbar {
   font-family: var(--dj-police-chiffres);
   font-size: var(--dj-taille-13);
   font-weight: 700;
-  color: var(--track-texte);
+  color: var(--dj-texte);
 }
 .lecture__vitesses {
   flex: 1 1 auto;
@@ -274,6 +279,7 @@ body.paused #watchbar {
   }
   body.watch #fx,
   body.watch.touch #fx {
+    top: auto; /* sinon l'indicateur s'étire de sa place en haut jusqu'à la barre */
     bottom: 150px;
   }
 }

@@ -5,8 +5,8 @@
 body.lobby #medals {
   gap: 8px;
   padding: 0 10px;
-  background: var(--track-asphalte);
-  color: var(--track-texte);
+  background: var(--dj-carte);
+  color: var(--dj-texte);
 }
 body.lobby #medals .lobby-live {
   display: inline-flex;
@@ -16,7 +16,7 @@ body.lobby #medals .lobby-live {
   font-weight: 800;
   font-style: italic;
   letter-spacing: 0.04em;
-  color: var(--track-livree-texte);
+  color: var(--doux-accent);
 }
 body.lobby #medals .lobby-vivant {
   width: 8px;
@@ -26,27 +26,27 @@ body.lobby #medals .lobby-vivant {
   animation: lobby-pouls 1.4s ease-in-out infinite;
 }
 body.lobby #medals .lobby-legende {
-  color: var(--track-texte-doux);
+  color: var(--dj-doux);
   font-size: var(--dj-taille-legende);
 }
 body.lobby #medals .lobby-temps {
   font-size: var(--dj-taille-13);
   font-weight: 800;
-  color: var(--track-texte);
+  color: var(--dj-texte);
 }
 body.lobby #medals .lobby-joueurs {
-  color: var(--track-texte-doux);
+  color: var(--dj-doux);
   font-size: var(--dj-taille-legende);
   white-space: nowrap;
 }
 body.lobby #medals.last {
-  background: var(--track-livree);
+  background: var(--dj-action);
 }
 body.lobby #medals.last .lobby-live,
 body.lobby #medals.last .lobby-legende,
 body.lobby #medals.last .lobby-temps,
 body.lobby #medals.last .lobby-joueurs {
-  color: var(--track-asphalte);
+  color: var(--dj-action-texte);
 }
 /* Un petit écran garde le point, LIVE, le temps et le nombre de pilotes : la légende reste lisible par les lecteurs d'écran. */
 @media (max-width: 900px), (max-height: 520px) {
@@ -67,10 +67,10 @@ body.lobby #medals.last .lobby-joueurs {
 
 /* --- Le classement en direct (#board) : un coin asphalte, ta ligne en livrée ------------------------------------------------------------------------------------------------------------ */
 body.lobby #board.salon {
-  border-left: 4px solid var(--track-livree);
+  border-left: 4px solid var(--dj-action);
 }
 body.lobby #board.salon .ligne--moi {
-  box-shadow: inset 4px 0 0 var(--track-livree);
+  box-shadow: inset 4px 0 0 var(--dj-action);
 }
 /* Les robots (icône, nom en italique et atténué) : `salonRobots.css`, commun à Du Jour et au Live Lobby (lot T-SR). */
 
@@ -113,7 +113,7 @@ body.lobby #podium .marche .nom span {
 }
 body.lobby #podium .marche .tps {
   margin-bottom: 4px;
-  color: var(--track-texte-doux);
+  color: var(--dj-doux);
   font-size: var(--dj-taille-legende);
 }
 body.lobby #podium .marche .bloc {
@@ -125,7 +125,7 @@ body.lobby #podium .marche .bloc {
   font-weight: 800;
   font-style: italic;
   font-size: var(--dj-taille-24);
-  color: var(--track-asphalte);
+  color: var(--dj-action-texte);
 }
 body.lobby #podium .marche.p1 .bloc {
   height: 6em;
@@ -140,7 +140,7 @@ body.lobby #podium .marche.p3 .bloc {
   background: var(--dj-bronze);
 }
 body.lobby #podium .marche.moi .nom {
-  color: var(--track-livree-texte);
+  color: var(--doux-accent);
 }
 @media (max-height: 520px) {
   body.lobby #podium .marche.p1 .bloc {

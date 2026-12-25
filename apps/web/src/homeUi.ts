@@ -106,7 +106,7 @@ export function mountHome(root: HTMLElement, host: HomeHost): HomeUi {
   // --- Titre ---
   const titre = el("h1", "etiquette__titre home-nom", t("jeu.track.titre"));
   const sousTitre = el("p", "etiquette__sous-titre home-circuit");
-  // Lot 41 : le Garage, dans la tête de l'étiquette (visible sans défiler, sur téléphone comme sur ordinateur), avec la pastille « Nouveau ».
+  // Lot 41 : le Garage (lot UI3-T : avec les autres liens), avec la pastille « Nouveau ».
   const garageTexte = el("span", "");
   const garageNouveau = el("span", "garage-pastille garage-pastille--nouveau");
   const garage = el("button", "dj-bouton dj-bouton--secondaire home-garage");
@@ -115,7 +115,7 @@ export function mountHome(root: HTMLElement, host: HomeHost): HomeUi {
   garage.addEventListener("click", () => host.openGarage()); // sans `blur` : le focus revient ici à la fermeture du Garage
   garage.append(iconeTrack("voiture"), garageTexte, garageNouveau);
   const tete = el("div", "etiquette__tete");
-  tete.append(titre, sousTitre, garage);
+  tete.append(titre, sousTitre);
 
   // --- Tracé ---
   const apercu = el("div", "home-apercu");
@@ -174,7 +174,7 @@ export function mountHome(root: HTMLElement, host: HomeHost): HomeUi {
   profileLink.id = "home-profile";
   const campagne = host.playCampagne ? button("", "", () => host.playCampagne!()) : null;
   if (campagne) campagne.id = "home-campagne";
-  links.append(...(campagne ? [campagne] : []), archive, settings, howto, profileLink);
+  links.append(...(campagne ? [campagne] : []), garage, archive, settings, howto, profileLink);
 
   // --- Actions (collées en bas : « Courir » se voit toujours sans défiler) ---
   const playDaily = bouton({ texte: "", variante: "track", pleineLargeur: true, onClick: () => host.playDaily() }) as HTMLButtonElement;

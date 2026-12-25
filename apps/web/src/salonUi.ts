@@ -183,6 +183,7 @@ export function renderPodium(box: HTMLElement, v: PodiumView, peau?: PeauLobby):
     const d = el("li", r.mine ? "place me ligne ligne--moi" : "place ligne");
     const pastille = el("span", `pastille pastille--${PASTILLES[i]!}`);
     pastille.setAttribute("aria-hidden", "true");
+    d.dataset.rang = String(i + 1);
     d.append(el("span", "medal ligne__rang", fRang(i + 1)), pastille, el("span", "who ligne__nom", r.name), el("span", "time ligne__temps", fTemps(r.ms)));
     if (r.robot) marquerRobot(d);
     list.append(d);

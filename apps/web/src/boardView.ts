@@ -47,6 +47,7 @@ export function dayLines(lb: Pick<Leaderboard, "top" | "me">): (BoardLine | "gap
  */
 export function lineEl(l: BoardLine, { compact = false }: { compact?: boolean } = {}): HTMLElement {
   const d = el("div", l.me ? "row ligne ligne--moi me" : "row ligne");
+  d.dataset.rang = String(l.rank);
   if (l.ref) d.dataset.ref = l.ref;
   const who = el("span", "who ligne__nom", l.name);
   if (l.me) who.append(el("span", "you", t("palmares.toi")));

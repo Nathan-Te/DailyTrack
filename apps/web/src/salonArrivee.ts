@@ -23,7 +23,7 @@ export function arrivalFrame(racine: HTMLElement): Cadre {
     c = creerCadre({ racine, titreAria: "salon.arrivee.titre", retour: "portail" });
     cadres.set(racine, c);
   }
-  c.etiquette.className = "etiquette dj-sombre"; // l'arrivée du circuit du jour le pose en panneau doux (arriveeUi.ts)
+  c.etiquette.className = "etiquette doux-panneau";
   c.corps.className = "etiquette__corps";
   c.corps.replaceChildren();
   c.pied.replaceChildren();
@@ -129,7 +129,7 @@ export function showSalonArrival(p: SalonArrivalParams): void {
     input.setAttribute("aria-label", t("salon.arrivee.pseudoChamp"));
     input.autocomplete = "off";
     input.value = p.getName() ?? "";
-    const ok = button(t("commun.valider"), "primary");
+    const ok = button(t("commun.valider"));
     ok.type = "submit";
     const error = text("", "error note--erreur");
     const extras = el("div", "suggestions");

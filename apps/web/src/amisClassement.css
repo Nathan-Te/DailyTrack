@@ -6,15 +6,16 @@
 }
 .amis-classement__avis {
   margin: 0 0 8px;
-  color: var(--track-texte-doux);
+  color: var(--dj-doux);
 }
 
 /* Une ligne d'« Amis » n'est pas une `.row` (les cases « fantôme » ne lisent que le classement « Tous ») : le repère « toi » reprend l'aspect de `.row .you` (accueil.css). */
 .amis-ligne .you {
   margin-left: 6px;
   padding: 1px 6px;
-  background: var(--dj-encre);
-  color: var(--dj-moutarde);
+  border-radius: var(--dj-rayon-pastille);
+  background: var(--dj-carte);
+  color: var(--dj-texte);
   font-size: var(--dj-taille-legende-petite);
   font-weight: 700;
   letter-spacing: 1px;
@@ -33,14 +34,14 @@
 .amis-absents {
   margin: 10px 0 2px;
   padding: 0 6px;
-  color: var(--track-texte-doux);
+  color: var(--dj-doux);
   font-size: var(--dj-taille-12);
   font-weight: 700;
   letter-spacing: 1px;
   text-transform: uppercase;
 }
 .ligne--absent {
-  color: var(--track-texte-doux);
+  color: var(--dj-doux);
 }
 .ligne--absent .ligne__temps {
   min-width: 0;

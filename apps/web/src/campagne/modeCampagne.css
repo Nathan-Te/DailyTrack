@@ -24,13 +24,13 @@
   font-weight: 900;
   font-size: clamp(36px, 8vw, 84px);
   text-transform: uppercase;
-  color: var(--track-texte);
-  text-shadow: 4px 4px 0 var(--track-livree-ombre);
+  color: var(--dj-texte);
+  text-shadow: 4px 4px 0 var(--dj-action-bas);
 }
 .campagne-depasse span {
   font-weight: 700;
-  color: var(--track-texte);
-  text-shadow: 2px 2px 0 var(--track-asphalte);
+  color: var(--dj-texte);
+  text-shadow: 2px 2px 0 var(--dj-carte);
 }
 .campagne-depasse--joue {
   animation: campagne-depasse 1.6s ease-out both;

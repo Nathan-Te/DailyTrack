@@ -2,7 +2,7 @@
 
 Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts/traductions.ts`) : ne pas le modifier à la main, modifier les catalogues puis relancer la commande (le test `packages/ui/test/traductions.test.ts` échoue si ce fichier n'est pas à jour). Pour Nathan : toutes les chaînes anglaises, la clé et le français en face, rangées par application puis par écran (le premier mot de la clé). Commencer par les **choix discutables** listés dans `docs/plateforme/lots/lot-I6-finitions.md`.
 
-3893 clés. Les paramètres (`{n}`, `{temps}`…) sont remplacés à l'affichage ; un pluriel s'écrit `one : …` · `other : …`. Les outils internes (`?debug&tune`, administration, galerie des morceaux) restent en français et ne sont pas ici ; les mentions légales anglaises sont une page statique (`apps/portail/legal/`), la page 404 porte les deux langues (`apps/portail/404.html`).
+3892 clés. Les paramètres (`{n}`, `{temps}`…) sont remplacés à l'affichage ; un pluriel s'écrit `one : …` · `other : …`. Les outils internes (`?debug&tune`, administration, galerie des morceaux) restent en français et ne sont pas ici ; les mentions légales anglaises sont une page statique (`apps/portail/legal/`), la page 404 porte les deux langues (`apps/portail/404.html`).
 
 ## Catalogue commun (`@cdj/ui` : composants, noms des jeux, médailles, erreurs du serveur, répliques de Jump)
 
@@ -1840,7 +1840,7 @@ Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts
 | `garage.piece.progres.diamants` | one : {fait}/{n} Diamant · other : {fait}/{n} Diamants | one : {fait}/{n} Diamond · other : {fait}/{n} Diamonds |
 | `garage.piece.ou` | Ou : {condition} | Or: {condition} |
 | `garage.turbo` | Turbo | Turbo |
-| `garage.turbo.aria` | Montrer les flammes du turbo | Show the turbo flames |
+| `garage.turbo.aria` | Turbo : montrer les flammes | Turbo: show the flames |
 | `garage.klaxon.ecouter` | Écouter | Listen |
 | `garage.klaxon.ecouter.aria` | Écouter le klaxon {nom} | Listen to the {nom} horn |
 | `garage.numero` | Numéro | Number |
@@ -1866,9 +1866,9 @@ Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts
 | `garage.cat.flammeStyle` | Forme des flammes | Flame shape |
 | `garage.cat.arrivee` | Effet d'arrivée | Finish effect |
 | `garage.turbo.super` | Super turbo | Super turbo |
-| `garage.turbo.super.aria` | Montrer les flammes du super turbo | Show the super turbo flames |
+| `garage.turbo.super.aria` | Super turbo : montrer les flammes | Super turbo: show the flames |
 | `garage.drift` | Drift | Drift |
-| `garage.drift.aria` | Montrer la fumée de pneus au dérapage | Show the tyre smoke while sliding |
+| `garage.drift.aria` | Drift : montrer la fumée de pneus au dérapage | Drift: show the tyre smoke while sliding |
 | `garage.neon.note` | Bien visibles la nuit, discrets en plein jour. Ils restent avec « Réduire les effets ». | Easy to see at night, discreet in full daylight. They stay on with “Reduce effects”. |
 | `garage.fumee.note` | Au dérapage et au départ. Au niveau de qualité le plus bas, la fumée est plus rare. | When sliding and at the start. At the lowest quality level the smoke is sparser. |
 | `garage.arrivee.note` | Joué à la ligne, avec le klaxon. | Played at the line, with the horn. |
@@ -2843,7 +2843,6 @@ Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts
 | `menu.titre` | Daily Jump | Daily Jump |
 | `menu.heros.nom` | Jumpy | Jumpy |
 | `menu.heros.aide` | Touche-moi pour sauter | Tap me to jump |
-| `menu.heros.aria` | Jumpy : touche pour le faire sauter | Jumpy: tap to make it jump |
 | `menu.campagne` | Campagne | Campaign |
 | `menu.campagne.etat` | Monde {monde} · niveau {niveau}/8 | World {monde} · level {niveau}/8 |
 | `menu.campagne.fini` | Terminée · {n} / 48 | Complete · {n} / 48 |

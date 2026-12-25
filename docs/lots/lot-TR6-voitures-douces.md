@@ -34,7 +34,7 @@ Recette et aperçus seulement ; `DOUX_EN_PRODUCTION` reste à `false`. Règle : 
 | monoplace | 3 972 → 3 440 | 10 300 → 10 136 |
 
 ## Poids
-- Premier chargement : `track.js` **307 871 → 307 803 o** (plafond 308 000). `horsThree` 172 903 → 172 835.
+- Premier chargement, mesuré après la fusion de UI3-T : `track.js` **307 860 o** (plafond 308 000), `horsThree` 172 892 o. Avant la fusion, le lot seul faisait passer `track.js` de 307 871 à 307 803 o.
 - À la demande : le morceau `douxJeu` porte les voitures (12 912 o compressés). La construction de production n'en contient rien (vérifié).
 
 ## Vérifié / non vérifié

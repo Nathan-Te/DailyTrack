@@ -213,6 +213,7 @@ export function renderArchive(panel: HTMLElement, days: ArchiveDay[], search: st
     const box = el("span", "thumb");
     box.dataset.state = thumbs ? "idle" : "none";
     box.setAttribute("role", "img");
+    box.setAttribute("aria-label", thumbLabel(d)); // nommée dès l'attente (le `alt` de l'image, sous `role="img"`, n'est pas lu)
     a.append(box);
     if (thumbs) {
       boxes.set(box, d);

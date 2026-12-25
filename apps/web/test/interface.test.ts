@@ -34,4 +34,25 @@ describe("feuilles de style de DailyTrack", () => {
       expect(texte, f).not.toMatch(/\p{Extended_Pictographic}/u);
     }
   });
+
+  // Lot UI3-T : tous les écrans de Track sont en variante douce. L'ancien habillage « Cartouches » (asphalte, coque, rayures, ombres dures, `dj-sombre`) ne revient pas.
+  // Exceptions : le fond derrière le canvas (interface.css), les échantillons de peinture du Garage (un dessin de livrée), la page d'administration (un outil).
+  const ECHANTILLONS = /\.garage-(echant|plaque)[^{]*\{[^}]*\}/g;
+  for (const f of feuilles.filter((n) => n !== "adminTrack.css").concat("menu/menu.css", "menu/panneauCampagne.css", "campagne/modeCampagne.css", "tutoriel/tutoriel.css")) {
+    it(`${f} : rien de l'ancien habillage`, () => {
+      let texte = readFileSync(join(SRC, f), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+      if (f === "garage.css") texte = texte.replace(ECHANTILLONS, "");
+      if (f === "interface.css") texte = texte.replace("background: var(--track-asphalte);", "");
+      expect(texte).not.toMatch(/--track-(asphalte|coque|route|piste|texte|livree|ombre|epaisseur)/);
+      expect(texte).not.toMatch(/repeating-linear-gradient/);
+      expect(texte).not.toMatch(/dj-sombre|dj-ombre-(bouton|dure)/);
+      expect(texte).not.toMatch(/border[^;{]*var\(--dj-encre\)/);
+    });
+  }
+
+  it("aucun écran ne repasse en « dj-sombre » ou sans panneau doux", () => {
+    const sources = readdirSync(SRC, { recursive: true, encoding: "utf8" }).filter((n) => n.endsWith(".ts") && !n.startsWith("galerie") && !n.startsWith("admin"));
+    for (const n of sources.map((n) => join(SRC, n)).concat(join(SRC, "../index.html"))) expect(readFileSync(n, "utf8"), n).not.toMatch(/dj-sombre/);
+    expect(readFileSync(join(SRC, "../index.html"), "utf8")).toContain('data-dj-doux="track"');
+  });
 });

@@ -1,33 +1,21 @@
-/* Lot JCG7 — l'écran Look et la carte du déblocage (maquette `docs/jump/maquettes/look.html`). Même famille que `menu.css` et `campagneMenu.css` (unité `--u`, jaune de Jump, plaques sombres) ; chargée avec
-   le module (à la demande). Marges de l'iPhone : `env(safe-area-inset-*)` ; petits textes jamais sous 11 px ; cibles de 44 px. */
+/* Lot JCG7 — l'écran Look et la carte du déblocage, en variante douce (lot UI3-J, maquette `interface-moderne.html`) : Jumpy en grand sur le décor, sans aplat derrière, des panneaux clairs (ou de nuit)
+   pour l'en-tête et les objets. Jetons seulement ; chargée avec le module (à la demande). Marges de l'iPhone : `env(safe-area-inset-*)` ; cibles de 44 px. */
 
 .lk {
-  --u: clamp(9px, min(1.1vw, 1.75vh), 17px);
-  --lk-nuit: #1e1838;
-  --lk-verre: rgba(26, 21, 48, 0.93);
-  --lk-doux: #cfc6e6;
-  --lk-pale: #8d86a8;
-  --lk-mauve: #c77dff;
-  --lk-cyan: #3fe0ff;
   position: fixed;
   inset: 0;
   z-index: calc(var(--z-accueil) + 2);
+  box-sizing: border-box;
   display: grid;
-  grid-template-columns: minmax(0, 35fr) minmax(0, 62fr);
+  grid-template-columns: minmax(0, 34fr) minmax(0, 66fr);
   grid-template-rows: auto minmax(0, 1fr);
   grid-template-areas:
     "haut haut"
     "scene panneau";
-  column-gap: calc(var(--u) * 1.4);
-  row-gap: calc(var(--u) * 1);
-  padding: max(calc(var(--u) * 0.9), env(safe-area-inset-top)) max(calc(var(--u) * 1.4), env(safe-area-inset-right)) max(calc(var(--u) * 0.9), env(safe-area-inset-bottom)) max(calc(var(--u) * 1.4), env(safe-area-inset-left));
-  box-sizing: border-box;
-  font-family: var(--dj-police-texte);
-  font-size: var(--u);
-  line-height: 1.25;
-  color: var(--dj-papier);
+  gap: var(--doux-ecart) var(--doux-marge);
+  padding: max(var(--doux-ecart), env(safe-area-inset-top)) max(var(--doux-marge), env(safe-area-inset-right)) max(var(--doux-ecart), env(safe-area-inset-bottom)) max(var(--doux-marge), env(safe-area-inset-left));
   overflow: hidden;
-  background: #141026;
+  font-family: var(--dj-police-texte);
   user-select: none;
   -webkit-user-select: none;
   touch-action: manipulation;
@@ -35,77 +23,60 @@
 .lk[hidden] {
   display: none;
 }
+/* La scène du menu, telle quelle : rien ne la recouvre. */
 .lk__decor {
   position: absolute;
   inset: 0;
   z-index: -1;
-  background:
-    radial-gradient(ellipse 30% 40% at 20% 62%, rgba(255, 210, 63, 0.13), transparent 70%),
-    radial-gradient(ellipse 60% 70% at 50% 120%, rgba(199, 125, 255, 0.22), transparent 70%),
-    repeating-linear-gradient(135deg, transparent 0 14px, rgba(13, 11, 24, 0.2) 14px 28px),
-    #141026;
+  background: url("../menu/fond-neon.jpg") center / cover no-repeat;
+  filter: brightness(0.6);
 }
 
 /* L'en-tête. */
-.lk__haut {
+[data-dj-doux] .lk__haut {
   grid-area: haut;
-  display: flex;
+  flex-direction: row;
   align-items: center;
-  gap: calc(var(--u) * 1.2);
-  padding: calc(var(--u) * 0.6) calc(var(--u) * 1.1);
-  border-radius: calc(var(--u) * 0.7);
-  background: var(--lk-verre);
-  border: 2px solid rgba(255, 255, 255, 0.11);
+  padding-block: var(--dj-espace-3);
 }
 .lk__retour {
   flex: none;
-  min-width: 44px;
-  min-height: 44px;
+  min-width: var(--dj-cible);
+  min-height: var(--dj-cible);
   border: 0;
-  border-radius: calc(var(--u) * 0.5);
-  background: var(--dj-papier);
-  color: var(--dj-encre);
-  font-family: var(--jump-police);
-  font-size: 1.8em;
-  line-height: 1;
+  border-radius: var(--dj-rayon-doux);
+  background: var(--dj-creux);
+  color: var(--dj-texte);
+  font: 400 var(--dj-taille-24) / 1 var(--jump-police);
   cursor: pointer;
 }
 .lk__titre {
   margin: 0;
-  font-family: var(--jump-police);
-  font-size: calc(var(--u) * 2.6);
-  font-weight: 400;
-  line-height: 1;
-  color: var(--jump-jaune);
+  font: 400 var(--doux-titre) / 1 var(--jump-police);
   text-transform: uppercase;
-  text-shadow: 0.05em 0.05em 0 var(--dj-encre);
 }
 .lk__compte {
   margin-left: auto;
   text-align: right;
 }
-.lk__chiffre {
-  font-family: var(--jump-police);
-  font-size: max(13px, calc(var(--u) * 1.8));
+.lk__chiffre,
+.lk__compte small {
+  font: 700 var(--dj-taille-15) var(--dj-police-chiffres);
   white-space: nowrap;
 }
-.lk__compte small {
-  font-size: max(11px, calc(var(--u) * 0.9));
-  font-weight: 700;
-  color: var(--lk-doux);
-}
 .lk__barre {
-  width: calc(var(--u) * 12);
-  height: calc(var(--u) * 0.5);
-  margin: calc(var(--u) * 0.3) 0 0 auto;
-  border-radius: 99em;
-  background: rgba(0, 0, 0, 0.4);
+  width: 12em;
+  height: 6px;
+  margin: var(--dj-espace-2) 0 0 auto;
   overflow: hidden;
+  border-radius: var(--dj-rayon-pastille);
+  background: var(--dj-creux);
 }
-.lk__barre i {
+.lk__barre i,
+.lk__jauge i {
   display: block;
   height: 100%;
-  background: linear-gradient(90deg, var(--jump-jaune), var(--lk-mauve));
+  background: var(--jump-jaune);
 }
 
 /* La scène : Jumpy, son nom, les essais. */
@@ -116,7 +87,7 @@
   flex-direction: column;
   align-items: center;
   justify-content: flex-end;
-  gap: calc(var(--u) * 0.3);
+  gap: var(--dj-espace-3);
 }
 .lk__heros {
   position: relative;
@@ -137,47 +108,44 @@
   left: 50%;
   bottom: 0;
   width: 46%;
-  height: calc(var(--u) * 2);
+  height: var(--dj-espace-4);
   transform: translateX(-50%);
-  border-radius: calc(var(--u) * 0.3);
-  background: linear-gradient(#3b2f6b, #251d48);
-  box-shadow:
-    0 0 0 0.2em rgba(199, 125, 255, 0.4),
-    0 0 2.4em rgba(199, 125, 255, 0.5),
-    inset 0 0.25em 0 #6d5bd0;
+  border-radius: var(--dj-rayon-pastille);
+  background: var(--doux-plaque);
+}
+.lk__nom,
+.lk__sous {
+  margin: 0;
+  padding: 0 var(--dj-espace-4);
+  border-radius: var(--dj-rayon-pastille);
+  background: var(--doux-plaque);
+  color: var(--doux-plaque-texte);
+  text-align: center;
 }
 .lk__nom {
-  margin: calc(var(--u) * 0.5) 0 0;
-  font-family: var(--jump-police);
-  font-size: calc(var(--u) * 2.3);
-  line-height: 1;
-  text-align: center;
-  text-shadow: 0 0.08em 0 var(--dj-encre);
+  font: 400 var(--dj-taille-22) / 1.3 var(--jump-police);
 }
 .lk__sous {
-  margin: 0 0 calc(var(--u) * 0.4);
-  font-size: max(11px, calc(var(--u) * 1.05));
+  margin-top: calc(-1 * var(--dj-espace-2));
+  font-size: var(--dj-taille-12);
   font-weight: 700;
-  color: var(--lk-doux);
-  text-align: center;
 }
 .lk__essais {
   display: flex;
-  gap: calc(var(--u) * 0.5);
+  gap: var(--dj-espace-3);
 }
 .lk__essai {
-  min-height: 44px;
-  padding: 0.2em 0.9em;
-  border: 2px solid rgba(255, 255, 255, 0.18);
-  border-radius: 0.45em;
-  background: #2a2444;
-  color: var(--dj-papier);
-  font-family: var(--jump-police);
-  font-size: max(14px, calc(var(--u) * 1.3));
+  min-height: var(--dj-cible);
+  padding: 0 var(--dj-espace-5);
+  border: 0;
+  border-radius: var(--dj-rayon-doux);
+  background: var(--doux-plaque);
+  color: var(--doux-plaque-texte);
+  font: 700 var(--dj-taille-15) var(--dj-police-texte);
   cursor: pointer;
 }
 .lk__essai:active {
-  transform: translateY(0.1em);
+  transform: translateY(var(--dj-enfonce));
 }
 
 /* Le personnage hors course et sa toile d'effets. */
@@ -213,98 +181,77 @@
 }
 
 /* Le panneau : les catégories, la grille, le détail. */
-.lk__panneau {
+[data-dj-doux] .lk__panneau {
   grid-area: panneau;
   min-height: 0;
-  display: flex;
-  flex-direction: column;
-  gap: calc(var(--u) * 0.7);
-  padding: calc(var(--u) * 0.8);
-  border-radius: calc(var(--u) * 0.7);
-  background: var(--lk-verre);
-  border: 2px solid rgba(255, 255, 255, 0.11);
 }
 .lk__onglets {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: calc(var(--u) * 0.45);
+  gap: var(--dj-espace-2);
 }
 .lk-onglet {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.1em;
-  min-height: 44px;
-  padding: 0.35em 0.2em 0.3em;
-  border: 2px solid transparent;
-  border-radius: 0.5em;
-  background: rgba(0, 0, 0, 0.25);
-  color: var(--lk-doux);
-  font-family: var(--jump-police);
-  font-size: max(12px, calc(var(--u) * 1.2));
-  line-height: 1.05;
+  justify-content: center;
+  min-height: var(--dj-cible);
+  padding: var(--dj-espace-2);
+  border: 0;
+  border-radius: var(--dj-rayon-doux);
+  background: var(--dj-creux);
+  color: var(--dj-texte);
+  font: 700 var(--dj-taille-13) / 1.15 var(--dj-police-texte);
   cursor: pointer;
 }
-.lk-onglet__icone {
-  display: grid;
-  place-items: center;
-  width: 2.2em;
-  height: 2.2em;
-}
-.lk-onglet__icone svg,
-.lk-onglet__icone canvas {
-  max-width: 100%;
-  max-height: 100%;
-}
 .lk-onglet small {
-  font-family: var(--dj-police-texte);
-  font-size: max(11px, 0.62em);
-  font-weight: 700;
-  color: var(--lk-pale);
+  font: 700 var(--dj-taille-legende) var(--dj-police-chiffres);
 }
 .lk-onglet--choisi {
-  background: rgba(255, 210, 63, 0.12);
-  border-color: var(--jump-jaune);
-  color: var(--dj-papier);
+  background: var(--dj-onglet);
+  color: var(--dj-onglet-texte);
 }
 .lk__grille {
   flex: 1;
-  grid-auto-rows: max-content;
   min-height: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(calc(var(--u) * 8.6), 1fr));
-  gap: calc(var(--u) * 0.55);
+  grid-template-columns: repeat(auto-fill, minmax(9em, 1fr));
+  grid-auto-rows: max-content;
   align-content: start;
+  gap: var(--dj-espace-3);
   overflow-y: auto;
-  padding: 0.6em 0.2em 0.2em;
+  padding: var(--dj-espace-2);
 }
 .lk-objet {
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 0.2em;
-  min-height: 44px;
-  padding: 0.35em 0.35em 0.45em;
-  border: 2px solid rgba(255, 255, 255, 0.1);
-  border-radius: 0.55em;
-  background: #261f45;
-  color: var(--dj-papier);
+  align-items: stretch;
+  gap: var(--dj-espace-2);
+  min-height: var(--dj-cible);
+  padding: var(--dj-espace-3);
+  border: 0;
+  border-radius: var(--dj-rayon-doux);
+  background: var(--dj-creux);
+  color: var(--dj-texte);
   font: inherit;
   text-align: center;
   cursor: pointer;
 }
+/* Les dessins des objets gardent les couleurs de la marque (yeux, contours) : pas celles du panneau. */
 .lk-objet__vig {
+  --dj-papier: var(--doux-papier);
+  --dj-encre: var(--dj-pastille-texte);
   flex: none;
   display: grid;
+  grid-template: 100% / 100%;
   place-items: center;
-  height: calc(var(--u) * 5.2);
-  border-radius: 0.4em;
-  background: rgba(0, 0, 0, 0.2);
+  height: 40px;
   overflow: hidden;
 }
 .lk-objet__vig svg {
-  width: auto;
-  height: 88%;
+  width: 100%;
+  height: 100%;
 }
 .lk-objet__vig canvas {
   width: 100%;
@@ -312,57 +259,48 @@
   object-fit: contain;
 }
 .lk-objet__nom {
-  font-size: max(11px, calc(var(--u) * 1));
+  font-size: var(--dj-taille-13);
   font-weight: 700;
-  line-height: 1.1;
+  line-height: 1.15;
 }
 .lk-objet__etat {
   display: flex;
   align-items: center;
   justify-content: center;
   min-height: 2.3em;
-  font-size: max(11px, calc(var(--u) * 0.82));
+  color: var(--dj-doux);
+  font-size: var(--dj-taille-legende);
   font-weight: 700;
   line-height: 1.15;
-  color: var(--lk-pale);
 }
 .lk-objet--equipe {
-  border-color: var(--jump-jaune);
-  background: #3a3320;
-}
-.lk-objet--equipe .lk-objet__etat {
-  color: var(--jump-jaune);
+  box-shadow: inset 0 0 0 2px var(--doux-accent);
 }
 .lk-objet--verrou .lk-objet__vig {
-  filter: grayscale(0.9) brightness(0.55);
-}
-.lk-objet--verrou .lk-objet__nom {
-  color: var(--lk-pale);
+  filter: grayscale(1) brightness(0.8);
 }
 .lk-objet--choisi {
-  outline: 3px solid var(--lk-cyan);
-  outline-offset: 2px;
+  outline: 3px solid var(--dj-texte);
+  outline-offset: 1px;
 }
 .lk-objet__neuf {
   position: absolute;
-  top: -0.5em;
-  right: -0.2em;
+  top: -4px;
+  right: -2px;
   z-index: 2;
-  padding: 0.05em 0.45em;
-  border-radius: 99em;
-  background: var(--lk-mauve);
-  color: var(--dj-encre);
-  font-family: var(--jump-police);
-  font-size: max(11px, calc(var(--u) * 0.95));
-  transform: rotate(5deg);
+  padding: 0 var(--dj-espace-3);
+  border-radius: var(--dj-rayon-pastille);
+  background: var(--jump-jaune);
+  color: var(--dj-pastille-texte);
+  font: 400 var(--dj-taille-legende) / 1.5 var(--jump-police);
 }
 .lk__detail {
   display: flex;
   align-items: center;
-  gap: calc(var(--u) * 1);
-  padding: calc(var(--u) * 0.55) calc(var(--u) * 0.8);
-  border-radius: 0.55em;
-  background: rgba(0, 0, 0, 0.3);
+  gap: var(--doux-ecart);
+  padding: var(--dj-espace-3) var(--dj-espace-4);
+  border-radius: var(--dj-rayon-doux);
+  background: var(--dj-creux);
 }
 .lk__detail-tx {
   flex: 1;
@@ -370,85 +308,70 @@
 }
 .lk__detail-nom {
   margin: 0;
-  font-family: var(--jump-police);
-  font-size: calc(var(--u) * 1.7);
-  font-weight: 400;
-  line-height: 1;
+  font: 400 var(--dj-taille-21) / 1.1 var(--jump-police);
 }
 .lk__detail-texte {
-  margin: 0.15em 0 0;
-  font-size: max(11px, calc(var(--u) * 1.1));
+  margin: var(--dj-espace-1) 0 0;
+  color: var(--dj-doux);
+  font-size: var(--dj-taille-13);
   font-weight: 700;
   line-height: 1.25;
-  color: var(--lk-doux);
 }
 .lk__jauge {
   max-width: 22em;
-  height: 0.5em;
-  margin-top: 0.4em;
-  border-radius: 99em;
-  background: rgba(0, 0, 0, 0.4);
+  height: 6px;
+  margin-top: var(--dj-espace-2);
   overflow: hidden;
+  border-radius: var(--dj-rayon-pastille);
+  background: var(--dj-carte);
 }
 .lk__jauge[hidden] {
   display: none;
 }
-.lk__jauge i {
-  display: block;
-  height: 100%;
-  background: linear-gradient(90deg, var(--jump-jaune), var(--lk-mauve));
-}
 .lk__message {
-  margin: 0.2em 0 0;
-  font-size: max(11px, calc(var(--u) * 1));
+  margin: var(--dj-espace-1) 0 0;
+  font-size: var(--dj-taille-13);
   font-weight: 700;
-  color: var(--lk-cyan);
 }
 .lk__message:empty {
   display: none;
 }
-.lk__equiper {
+[data-dj-doux] .lk__equiper {
   flex: none;
-  min-height: 44px;
+  min-height: var(--dj-cible);
 }
 
-/* Téléphone en paysage (844 × 390) : tout plus serré. */
+/* Téléphone en paysage : tout plus serré. */
 @media (max-height: 500px) and (orientation: landscape) {
-  .lk {
-    --u: clamp(8px, 2.3vh, 11px);
-    row-gap: calc(var(--u) * 0.6);
-  }
-  .lk__haut {
-    padding: 2px calc(var(--u) * 0.8);
-  }
-  .lk__titre {
-    font-size: calc(var(--u) * 2.2);
+  [data-dj-doux] .lk__haut {
+    padding-block: var(--dj-espace-1);
   }
   .lk__barre {
     display: none;
   }
-  .lk-onglet__icone {
-    width: 1.8em;
-    height: 1.8em;
-  }
   .lk-onglet small {
     display: none;
   }
+  [data-dj-doux] .lk__panneau {
+    padding: var(--dj-espace-3);
+  }
   .lk__grille {
-    grid-template-columns: repeat(auto-fill, minmax(calc(var(--u) * 7.6), 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(7.5em, 1fr));
   }
   .lk-objet__vig {
-    height: calc(var(--u) * 4.2);
+    height: 28px;
   }
   .lk__nom {
-    font-size: calc(var(--u) * 1.9);
+    font-size: var(--dj-taille-16);
+  }
+  .lk__sous {
+    display: none;
   }
 }
 
 /* Téléphone en portrait : la scène en haut, le panneau dessous. */
 @media (orientation: portrait) and (max-width: 700px) {
   .lk {
-    --u: clamp(9px, 2.9vw, 14px);
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto minmax(0, 32fr) minmax(0, 68fr);
     grid-template-areas:
@@ -462,94 +385,97 @@
   .lk__detail {
     flex-wrap: wrap;
   }
-  .lk__equiper {
+  [data-dj-doux] .lk__equiper {
     width: 100%;
   }
 }
 
-/* ——— La carte du déblocage (à l'arrivée) ——— */
+/* ——— La carte du déblocage (à l'arrivée) : un bloc en creux du panneau. ——— */
 .lkd {
-  --u: clamp(9px, min(1.1vw, 1.75vh), 15px);
   position: relative;
   display: flex;
-  gap: calc(var(--u) * 1.2);
   align-items: center;
-  margin: calc(var(--u) * 0.6) 0;
-  padding: calc(var(--u) * 0.8) calc(var(--u) * 1);
-  border: 2px solid #c77dff;
-  border-radius: calc(var(--u) * 0.7);
-  background: linear-gradient(120deg, rgba(199, 125, 255, 0.2), rgba(63, 224, 255, 0.13)), #1a1530;
-  color: var(--dj-papier);
+  gap: var(--dj-espace-4);
+  padding: var(--dj-espace-3) var(--dj-espace-4);
+  border-radius: var(--dj-rayon-doux);
+  background: var(--dj-creux);
+  color: var(--dj-texte);
   font-family: var(--dj-police-texte);
-  font-size: var(--u);
   text-align: left;
-  box-shadow: 0 0 1.4em rgba(199, 125, 255, 0.45);
 }
 .lkd[hidden] {
   display: none;
 }
 .lkd__vitrine {
+  --dj-papier: var(--doux-papier);
+  --dj-encre: var(--dj-pastille-texte);
   position: relative;
   flex: none;
-  width: calc(var(--u) * 9);
-  height: calc(var(--u) * 9);
-  border-radius: calc(var(--u) * 0.6);
-  background: rgba(0, 0, 0, 0.3);
+  width: 104px;
+  height: 104px;
   overflow: hidden;
+  border-radius: var(--dj-rayon-pastille);
+  background: var(--dj-carte);
 }
 .lkd__tx {
   flex: 1;
   min-width: 0;
 }
 .lkd__puce {
-  display: inline-block;
-  padding: 0.05em 0.55em;
-  border-radius: 99em;
-  background: #c77dff;
-  color: var(--dj-encre);
-  font-size: max(11px, calc(var(--u) * 0.8));
+  font-size: var(--dj-taille-legende);
   font-weight: 700;
   letter-spacing: 0.05em;
   text-transform: uppercase;
+  color: var(--dj-doux);
 }
 .lkd__nom {
-  margin: 0.2em 0 0;
-  font-family: var(--jump-police);
-  font-size: calc(var(--u) * 2.2);
-  font-weight: 400;
-  line-height: 1;
+  margin: 0;
+  font: 400 var(--dj-taille-21) / 1.1 var(--jump-police);
 }
-.lkd__raison {
-  margin: 0.25em 0 0;
-  font-size: max(11px, calc(var(--u) * 1.05));
+.lkd__raison,
+.lkd__aussi {
+  margin: var(--dj-espace-1) 0 0;
+  color: var(--dj-doux);
+  font-size: var(--dj-taille-13);
   font-weight: 700;
-  color: #cfc6e6;
 }
 .lkd__actions {
   display: flex;
   flex-wrap: wrap;
-  gap: calc(var(--u) * 0.6);
-  margin-top: calc(var(--u) * 0.7);
+  gap: var(--dj-espace-3);
+  margin-top: var(--dj-espace-3);
 }
-.lkd__actions button {
-  min-height: 44px;
-}
-.lkd__aussi {
-  margin: calc(var(--u) * 0.5) 0 0;
-  font-size: max(11px, calc(var(--u) * 0.95));
-  font-weight: 700;
-  color: #cfc6e6;
+:root .lkd__actions button {
+  min-height: var(--dj-cible);
 }
 .lkd__aussi:empty {
   display: none;
 }
-@media (max-height: 500px) and (orientation: landscape) {
+/* Téléphone : la carte s'annonce sur une ligne (le dessin, le nom, les deux boutons), pour se voir en entier au-dessus de « Rejouer ». */
+@media (max-height: 500px), (max-width: 700px) {
   .lkd {
-    --u: clamp(8px, 2.3vh, 10px);
+    gap: var(--dj-espace-3);
+    padding: var(--dj-espace-2) var(--dj-espace-3);
   }
   .lkd__vitrine {
-    width: calc(var(--u) * 7);
-    height: calc(var(--u) * 7);
+    width: 56px;
+    height: 56px;
+  }
+  .lkd__puce,
+  .lkd__raison,
+  .lkd__aussi {
+    display: none;
+  }
+  .lkd__nom {
+    font-size: var(--dj-taille-15);
+  }
+  .lkd__actions {
+    gap: var(--dj-espace-2);
+    margin-top: var(--dj-espace-1);
+  }
+  :root .lkd__actions button {
+    padding-inline: var(--dj-espace-3);
+    font-size: var(--dj-taille-13);
   }
 }
 @media (prefers-reduced-motion: no-preference) {

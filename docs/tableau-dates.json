@@ -75,6 +75,7 @@
     "docs/jump/lots/lot-jm3-ennemis-et-dangers.md": "2026-12-22",
     "docs/jump/lots/lot-jm4-dispositions-et-mecanique-du-jour.md": "2026-12-22",
     "docs/jump/lots/lot-ui2j-arrivee-et-partie.md": "2026-12-24",
+    "docs/jump/lots/lot-ui3j-ecrans-et-medailles.md": "2026-12-25",
     "docs/lots/lot-0-socle.md": "2026-10-06",
     "docs/lots/lot-1-voiture.md": "2026-10-06",
     "docs/lots/lot-10-tactile.md": "2026-10-06",
@@ -173,6 +174,7 @@
     "docs/lots/lot-TT2-port-plage.md": "2026-12-19",
     "docs/lots/lot-TT2b-lagon.md": "2026-12-20",
     "docs/lots/lot-UI2-T-interface-douce.md": "2026-12-24",
+    "docs/lots/lot-UI3-T-interface-douce.md": "2026-12-25",
     "docs/lots/lot-V2-track-variete-des-circuits.md": "2026-10-29",
     "docs/pilepoil/lots/lot-PA2-pile-poil.md": "2026-11-22",
     "docs/pinball/lots/lot-PB0-creation.md": "2026-11-14",
@@ -356,13 +358,13 @@
   "passations": {
     "docs/blocks/passation.md": {"empreinte":"fe960f7a7f8f","jour":"2026-11-20"},
     "docs/gravity/passation.md": {"empreinte":"94ccd18c8ce8","jour":"2026-11-20"},
-    "docs/jump/passation.md": {"empreinte":"1eb481be8e45","jour":"2026-12-25"},
+    "docs/jump/passation.md": {"empreinte":"a39d923a50a3","jour":"2026-12-25"},
     "docs/pilepoil/passation.md": {"empreinte":"4f5772d9630b","jour":"2026-11-22"},
     "docs/pinball/passation.md": {"empreinte":"c4e48fa922e4","jour":"2026-11-20"},
-    "docs/plateforme/passation.md": {"empreinte":"c867f1aaa49d","jour":"2026-12-24"},
+    "docs/plateforme/passation.md": {"empreinte":"e3a35729abb4","jour":"2026-12-25"},
     "docs/rush/passation.md": {"empreinte":"817af8b16644","jour":"2026-11-20"},
     "docs/tower/passation.md": {"empreinte":"4b7a8f30f3fe","jour":"2026-12-14"},
-    "docs/track/passation.md": {"empreinte":"d49a9f5bec90","jour":"2026-12-25"},
+    "docs/track/passation.md": {"empreinte":"b8235b676c0f","jour":"2026-12-25"},
     "docs/vertige/passation.md": {"empreinte":"5d1799a29bbb","jour":"2026-11-20"}
   }
 }

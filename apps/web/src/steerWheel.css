@@ -19,15 +19,15 @@
   transition: none;
 }
 #touch .volant__graduation {
-  stroke: var(--track-route);
+  stroke: var(--dj-bord);
   stroke-width: 2;
 }
 #touch .volant__butoir {
-  stroke: var(--track-texte);
+  stroke: var(--dj-texte);
   stroke-width: 4;
 }
 #touch .volant__repere {
-  fill: var(--track-livree);
+  fill: var(--dj-action);
   stroke: var(--dj-encre);
   stroke-width: 2;
 }
@@ -36,7 +36,7 @@
   stroke-width: 14;
 }
 #touch .volant__rayon {
-  stroke: var(--track-coque);
+  stroke: var(--dj-bord);
   stroke-width: 8;
 }
 #touch .volant__jante-bord {
@@ -46,27 +46,27 @@
 }
 #touch .volant__jante {
   fill: none;
-  stroke: var(--track-coque);
+  stroke: var(--dj-bord);
   stroke-width: 16;
 }
 #touch .volant.on .volant__jante {
-  stroke: var(--track-texte-doux);
+  stroke: var(--dj-doux);
 }
 #touch .volant__marque {
-  fill: var(--track-livree);
+  fill: var(--dj-action);
   stroke: var(--dj-encre);
   stroke-width: 2;
 }
 #touch .volant__moyeu {
-  fill: var(--track-asphalte);
+  fill: var(--dj-carte);
   stroke: var(--dj-encre);
   stroke-width: 3;
 }
 #touch .volant__moyeu-centre {
-  fill: var(--track-livree);
+  fill: var(--dj-action);
 }
 #touch .volant.on .volant__moyeu-centre {
-  fill: var(--track-livree-texte);
+  fill: var(--doux-accent);
 }
 @media (prefers-reduced-motion: reduce) {
   #touch .volant__roue {
