@@ -1,9 +1,8 @@
 import { el, suivreDialogue } from "@cdj/ui";
-import { CATEGORIES_LOOK, LOOK_DEFAUT, OBJETS_LOOK, avancementLook, objetLook, type CategorieLook, type Look, type ObjetLook } from "@cdj/jump-sim/src/look";
+import { CATEGORIES_LOOK, OBJETS_LOOK, avancementLook, objetLook, type CategorieLook, type Look, type ObjetLook } from "@cdj/jump-sim/src/look";
 import { lier, messageErreur, onLangue, t } from "../i18n";
 import { Acteur } from "./course-lookActeur";
 import { equiper, etatLocal, lireEtat, lireGarde, marquerVus, nouveaux, type EtatLook, type HoteLook } from "./course-lookDonnees";
-import { jumpySvg, yeuxSvg } from "./course-lookDessin";
 import { avancement, condition, conditionCourte, nomCategorie, nomObjet, vignette } from "./course-lookTextes";
 import "./course-look.css";
 
@@ -29,15 +28,6 @@ export interface EcranLook {
   ouvert(): boolean;
 }
 
-const ICONES_CAT: Record<CategorieLook, () => Element> = {
-  corps: () => jumpySvg({ ...LOOK_DEFAUT, corps: "menthe" }),
-  yeux: () => yeuxSvg("ronds"),
-  chapeau: () => jumpySvg({ ...LOOK_DEFAUT, chapeau: "haut" }),
-  trainee: () => vignette(objetLook("etincelles")!),
-  mort: () => vignette(objetLook("nuage")!),
-  arrivee: () => vignette(objetLook("confettis")!),
-};
-
 export function monterEcranLook(o: OptionsEcranLook): EcranLook {
   let etat: EtatLook = etatLocal(o.hote);
   let cat: CategorieLook = "corps";
@@ -56,7 +46,7 @@ export function monterEcranLook(o: OptionsEcranLook): EcranLook {
   const barre = el("i");
   const haut = el(
     "header",
-    { classe: "lk__haut" },
+    { classe: ["lk__haut", "doux-panneau"] },
     retour,
     lier(el("h2", { classe: "lk__titre" }), "look.titre"),
     el("div", { classe: "lk__compte" }, el("div", {}, compte, " ", lier(el("small"), "look.compte.unite")), el("div", { classe: "lk__barre" }, barre)),
@@ -94,7 +84,7 @@ export function monterEcranLook(o: OptionsEcranLook): EcranLook {
   const bouton = el("button", { classe: ["dj-bouton", "dj-bouton--jump", "lk__equiper"], attrs: { type: "button", id: "look-equiper" } }) as HTMLButtonElement;
   bouton.addEventListener("click", () => void equiperChoisi());
   const detail = el("div", { classe: "lk__detail" }, el("div", { classe: "lk__detail-tx" }, dNom, dTexte, jauge, message), bouton);
-  const panneau = el("section", { classe: "lk__panneau" }, onglets, grille, detail);
+  const panneau = el("section", { classe: ["lk__panneau", "doux-panneau"] }, onglets, grille, detail);
 
   racine.append(el("div", { classe: "lk__decor", attrs: { "aria-hidden": "true" } }), haut, scene, panneau);
   document.body.append(racine);
@@ -121,7 +111,6 @@ export function monterEcranLook(o: OptionsEcranLook): EcranLook {
         const b = el(
           "button",
           { classe: ["lk-onglet", c === cat && "lk-onglet--choisi"], attrs: { type: "button", role: "tab", id: `look-cat-${c}`, "aria-selected": c === cat ? "true" : "false" } },
-          el("span", { classe: "lk-onglet__icone", attrs: { "aria-hidden": "true" } }, ICONES_CAT[c]()),
           el("span", { classe: "lk-onglet__nom", texte: nomCategorie(c) }),
           el("small", { texte: t("look.cat.compte", { n: tous.filter(gagne).length, total: tous.length }) }),
         ) as HTMLButtonElement;

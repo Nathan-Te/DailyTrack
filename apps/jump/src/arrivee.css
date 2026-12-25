@@ -164,11 +164,6 @@
 [data-dj-doux] .campagne-arrivee__actions {
   bottom: calc(-1 * var(--doux-marge));
 }
-/* La carte d'un objet débloqué est sombre dans les deux ambiances : elle garde le papier et l'encre de la marque, pas ceux du panneau. */
-[data-dj-doux] .doux-panneau .lkd {
-  --dj-papier: var(--doux-papier);
-  --dj-encre: var(--dj-pastille-texte);
-}
 .arrivee__rangee > * {
   flex: 1 1 0;
   min-width: max-content;
