@@ -1,0 +1,17 @@
+/* Généré depuis src/medaillesJetons.ts — ne pas modifier à la main : MAJ_JETONS=1 npx vitest run packages/ui/test/medailles.test.ts */
+[data-dj-doux] .dj-medaille--diamant {
+  --medaille-clair: #D5F4FB;
+  --medaille-sombre: #14687F;
+}
+[data-dj-doux] .dj-medaille--or {
+  --medaille-clair: #FBE7A1;
+  --medaille-sombre: #8A6208;
+}
+[data-dj-doux] .dj-medaille--argent {
+  --medaille-clair: #F0F1F2;
+  --medaille-sombre: #62656A;
+}
+[data-dj-doux] .dj-medaille--bronze {
+  --medaille-clair: #EDBE92;
+  --medaille-sombre: #74421C;
+}
