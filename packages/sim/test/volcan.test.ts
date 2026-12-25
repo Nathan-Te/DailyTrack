@@ -97,7 +97,7 @@ describe("lot TT1 : les pilotes finissent chaque figure du Volcan", () => {
 
 describe("lot TT1 : les circuits du Volcan (thème imposé)", () => {
   const JOURS = 24;
-  const circuits = Array.from({ length: JOURS }, (_, i) => dailyCircuit(JOUR + i, 0, "volcan"));
+  const circuits = Array.from({ length: JOURS }, (_, i) => dailyCircuit(JOUR + i, 0, "volcan", GENERATOR_VERSION));
 
   it("aucun circuit de secours, temps du pilote dans la fenêtre, identifiant du thème imposé", { timeout: 120_000 }, () => {
     for (const c of circuits) {
