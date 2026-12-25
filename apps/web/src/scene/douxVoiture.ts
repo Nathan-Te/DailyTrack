@@ -178,7 +178,7 @@ export function caisseDouce(p: Pieces, plan: PlanVoiture, c: Contexte): Coque {
     }
     return bords.get(bout)!;
   };
-  const ruban: Coque["ruban"] = (q, bout, bas, haut, ...reste) => {
+  const ruban: Coque["ruban"] = (q, bout, bas, haut, depart, ...reste) => {
     const lim = bord(bout);
     const tasse = (y: number) => (haut <= lim || y < lim - 0.08 ? y : lim - 0.08 + (y - lim + 0.08) * min(1, 0.08 / (0.08 + max(0.07, haut - lim))));
     const [y0, y1] = [tasse(bas), tasse(haut)];
@@ -186,7 +186,10 @@ export function caisseDouce(p: Pieces, plan: PlanVoiture, c: Contexte): Coque {
     const ys = [y0];
     for (let y = (Math.floor(y0 / grille) + 1) * grille; y < y1 - 0.004; y += grille) if (y > y0 + 0.004 && !(abs(x(y) - (x(y - grille) + x(y + grille)) / 2) < 0.002)) ys.push(y);
     ys.push(y1);
-    for (let k = 0; k + 1 < ys.length; k++) coque.ruban(q, bout, ys[k]!, ys[k + 1]!, ...reste);
+    // Le nez plus étroit que le départ à une hauteur, plus large à une autre : la bande perdrait un point en route et se croiserait. Elle part alors du plus étroit.
+    const larges = ys.map(x);
+    const x0 = larges.some((v) => v <= depart + 1e-4) && larges.some((v) => v > depart + 1e-4) ? min(...larges) - 0.005 : depart;
+    for (let k = 0; k + 1 < ys.length; k++) coque.ruban(q, bout, ys[k]!, ys[k + 1]!, x0, ...reste);
   };
   return { ...coque, ruban };
 }
@@ -257,9 +260,11 @@ function aile(p: Pieces, cote: number, x0: number, x1: number, zc: number, yc: n
   const ri = r0 - 0.025;
   const re = r1 - 0.005;
   const d = re - ri;
+  // Une aile rapportée (plastique : le pick-up) reste dans l'épaisseur du flanc : plus profonde, elle dépasserait dans la benne.
+  const creux = f.livree ? 1 : 0.12;
   const profil: [number, number][] = fin
-    ? [[x0 - 0.32, re - 0.17], [x0 - 0.2, re - 0.06], [x0 - 0.05, re - 0.008], [x0 + 0.02, re], [dehors - 0.03, re - d * 0.13], [dehors, re - d * 0.5], [dehors - 0.012, ri]]
-    : [[x0 - 0.3, re - 0.16], [x0 - 0.02, re], [dehors - 0.012, re - d * 0.3], [dehors - 0.008, ri]];
+    ? [[x0 - 0.32 * creux, re - 0.17], [x0 - 0.2 * creux, re - 0.06], [x0 - 0.05 * creux, re - 0.008], [x0 + 0.02, re], [dehors - 0.03, re - d * 0.13], [dehors, re - d * 0.5], [dehors - 0.012, ri]]
+    : [[x0 - 0.3 * creux, re - 0.16], [x0 - 0.02, re], [dehors - 0.012, re - d * 0.3], [dehors - 0.008, ri]];
   const g: Fini = { ...f, groupe: p.nouveauGroupe() };
   const s: Fini = { ...dessous, groupe: p.nouveauGroupe() };
   // Le sommet se tasse sous 0,9 m : au-dessus commence le toit du motif bicolore (`cadre.toit`), l'aile garderait une tache claire.
@@ -269,10 +274,11 @@ function aile(p: Pieces, cote: number, x0: number, x1: number, zc: number, yc: n
   };
   const q = (A: V3, B: V3, C: V3, D: V3, h: Fini) => (cote > 0 ? p.quad(A, B, C, D, h) : p.quad(A, D, C, B, h));
   const dernier = profil[profil.length - 1]!;
+  const fond: [number, number] = [x0 - 0.2 * creux, min(ri, re - 0.14)]; // sous la tôle de l'aile, sinon le passage sombre la perce
   for (let k = 0; k < n; k++) {
     const a = mele(a0, a1, k / n), b = mele(a0, a1, (k + 1) / n);
     for (let i = 0; i + 1 < profil.length; i++) q(P(profil[i + 1]!, a), P(profil[i + 1]!, b), P(profil[i]!, b), P(profil[i]!, a), g);
-    q(P([x0 - 0.2, ri], a), P([x0 - 0.2, ri], b), P(dernier, b), P(dernier, a), s);
+    q(P(fond, a), P(fond, b), P(dernier, b), P(dernier, a), s);
   }
 }
 

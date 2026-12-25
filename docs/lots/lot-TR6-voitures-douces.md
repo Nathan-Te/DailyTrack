@@ -1,6 +1,6 @@
 # Lot TR6 (Track) — les dix voitures au niveau du nouveau rendu
 
-**Vitrine des voitures : LIEN_VITRINE** (bouton « Avant / Après » en haut), puis [la GT au Canyon](LIEN_JEU) : rouler et toucher « Avant / Après ».
+**Vitrine des voitures : [https://playdujour-recette--pr-457-tnb4cik6.web.app/track/vitrine/?planche=voiture](https://playdujour-recette--pr-457-tnb4cik6.web.app/track/vitrine/?planche=voiture)** (bouton « Avant / Après » en haut), puis [la GT au Canyon](https://playdujour-recette--pr-457-tnb4cik6.web.app/track/?theme=canyon&voiture=gt&debug) : rouler et toucher « Avant / Après ».
 
 Recette et aperçus seulement ; `DOUX_EN_PRODUCTION` reste à `false`. Règle : [`rendu-doux.md`, « Les voitures »](../regles/web/rendu-doux.md#les-voitures-lot-tr6).
 
@@ -26,9 +26,9 @@ Recette et aperçus seulement ; `DOUX_EN_PRODUCTION` reste à `false`. Règle : 
 | fourgon | 3 769 → 3 521 | 8 628 → 9 348 |
 | évolution | 3 966 → 3 874 | 9 168 → 10 988 |
 | rallye | 3 961 → 3 857 | 9 264 → 10 748 |
-| GT | 3 962 → 3 854 | 9 360 → 11 100 |
+| GT | 3 962 → 3 854 | 9 360 → 11 112 |
 | roadster | 3 650 → 3 650 | 8 688 → 10 248 |
-| pick-up | 3 969 → 3 833 | 9 404 → 10 864 |
+| pick-up | 3 969 → 3 837 | 9 404 → 10 868 |
 | proto | 3 758 → 3 910 | 8 820 → 10 620 |
 | muscle | 3 738 → 3 490 | 8 844 → 10 120 |
 | monoplace | 3 972 → 3 440 | 10 300 → 10 136 |

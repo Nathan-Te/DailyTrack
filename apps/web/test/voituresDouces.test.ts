@@ -129,3 +129,41 @@ describe.each(MODELES)("voiture douce : $id", ({ plan }) => {
     for (let z = cles[0]!.z; z <= cles.at(-1)!.z; z += 0.03) for (const p of de(z).pts) expect(p[1]).toBeLessThanOrEqual(haut + 1e-9);
   });
 });
+
+describe("défauts trouvés en relisant la planche", () => {
+  const plan = (id: string) => MODELES.find((m) => m.id === id)!.plan;
+  /** La couleur (sommets) de la première surface touchée. */
+  const touche = (v: ReturnType<typeof construire>, de: Vector3, vers: Vector3) => {
+    v.group.updateMatrixWorld(true);
+    const h = new Raycaster(de, vers, 0, 5).intersectObjects(maillages(v.group), false)[0]!;
+    const c = (h.object as Mesh).geometry.getAttribute("color");
+    return { y: h.point.y, c: [c.getX(h.face!.a), c.getY(h.face!.a), c.getZ(h.face!.a)] as const };
+  };
+
+  it("l'aile du pick-up ne dépasse pas dans la benne : le plancher est plat au droit des roues", () => {
+    for (const palier of [1, 2] as const) {
+      const v = construire(plan("pickup"), palier);
+      const y = (x: number, z: number) => touche(v, new Vector3(x, 1.8, z), new Vector3(0, -1, 0)).y;
+      for (const x of [0.6, 0.7, 0.75]) for (const dz of [-0.2, 0, 0.2]) expect(y(x, -AXLE_REAR + dz), `x ${x}`).toBeLessThan(0.77); // plancher à 0,732 m, bord arrondi à 0,755
+    }
+  });
+
+  it("le passage de roue ne perce pas le dessus d'une aile peinte : aucune tache noire vue d'en haut", () => {
+    for (const id of ["gt", "evolution", "civile", "muscle", "roadster", "proto", "rallye"])
+      for (const palier of [1, 2] as const) {
+        const v = construire(plan(id), palier);
+        for (const x of [0.76, 0.82, 0.88, 0.94, 0.99]) for (const dz of [-0.15, 0, 0.15]) expect(Math.max(...touche(v, new Vector3(x, 1.8, AXLE_FRONT + dz), new Vector3(0, -1, 0)).c), `${id} P${palier} x ${x} z ${dz}`).toBeGreaterThan(0.15);
+      }
+  });
+
+  it("le clignotant de la GT est entier : ambre sur toute sa largeur, sans morceau de boîtier", () => {
+    for (const palier of [1, 2] as const) {
+      const v = construire(plan("gt"), palier);
+      for (const x of [0.66, 0.7, 0.74]) for (const y of [0.385, 0.4, 0.415]) {
+        const { c } = touche(v, new Vector3(x, y, 4), new Vector3(0, 0, -1));
+        expect(c[0], `P${palier} x ${x} y ${y} : ${c}`).toBeGreaterThan(0.5);
+        expect(c[1]).toBeGreaterThan(0.15);
+      }
+    }
+  });
+});

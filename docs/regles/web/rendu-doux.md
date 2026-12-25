@@ -72,7 +72,7 @@ Les dix voitures gardent leurs plans, leurs clés, leurs roues et leurs plafonds
 - **Peinture** : `REFLET` ajoute dans le nuanceur des nappes claires fixes dans le monde (elles glissent quand la voiture tourne), tirées du ciel du thème ; une peinture mate n'en prend presque rien. Sous un ciel sombre, un fond de couleur et un liseré froid : la caisse reste lisible la Nuit. Le reflet reste **en bandes** : une nappe large voile la couleur.
 - **Motifs** : ils se calculent en mètres dans le repère de la voiture ; changer la forme ne les déforme pas, mais une pièce qui passe `cadre.toit` devient « toit ».
 - **Fantômes** : `new Pieces()` sans recette, jamais doux. **Vignettes du Garage** : la voiture fine quand la recette est posée.
-- **Triangles** : 3 440 à 3 910 triangles au palier 1, 9 348 à 11 100 aux paliers 2 et 3 ; garder 90 de marge au palier 1. **Regarder** : `/track/vitrine/?planche=voiture` (bouton « Avant / Après » ; ses scènes gardent l'ancien décor), captures `e2e/captures-lot-tr6.spec.ts`. **Garde** : `test/voituresDouces.test.ts`.
+- **Triangles** : 3 440 à 3 910 triangles au palier 1, 9 348 à 11 112 aux paliers 2 et 3 ; garder 90 de marge au palier 1. **Regarder** : `/track/vitrine/?planche=voiture` (bouton « Avant / Après » ; ses scènes gardent l'ancien décor), captures `e2e/captures-lot-tr6.spec.ts`. **Garde** : `test/voituresDouces.test.ts`.
 
 ## Ce que chaque thème garde
 - **Nuit** (et Néon, palette qu'aucun thème n'utilise) : le noir du ciel et les lampes ; on arrondit, on n'éclaircit pas. La route se lit par le marquage et les rebords lumineux.
