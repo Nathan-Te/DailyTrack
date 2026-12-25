@@ -15,24 +15,21 @@ describe("les menus de Jump à la manette", () => {
   });
 });
 
-// Lot JCG5 — le menu principal : l'option (production jamais, CrazyGames toujours, Du Jour hors production sur la page nue), l'état des tuiles, le saut du personnage, les textes.
+// Lot JCG5 — le menu principal : l'option (CrazyGames toujours, Du Jour sur la page nue, production comprise depuis le lot VP1), l'état des tuiles, le saut du personnage, les textes.
 const nue = (search = ""): EntreesMenu => readUrlOptions(search);
 
 describe("l'option menuPrincipal", () => {
-  it("la production de Du Jour ne change jamais, quoi que dise l'adresse", () => {
-    for (const s of ["", "?menu", "?menu&debug", "?tutoriel"]) expect(menuPrincipalJump(nue(s), false, true), s).toBe(false);
-  });
   it("le build CrazyGames l'active toujours, même avec ?menu=0 ou ?debug", () => {
-    for (const s of ["", "?menu=0", "?debug", "?seed=2026-01-01"]) expect(menuPrincipalJump(nue(s), true, true), s).toBe(true);
+    for (const s of ["", "?menu=0", "?debug", "?seed=2026-01-01"]) expect(menuPrincipalJump(nue(s), true), s).toBe(true);
   });
-  it("hors production : la page nue du niveau du jour, ?menu le force, ?menu=0 le coupe", () => {
-    expect(menuPrincipalJump(nue(""), false, false)).toBe(true);
-    expect(menuPrincipalJump(nue("?menu"), false, false)).toBe(true);
-    expect(menuPrincipalJump(nue("?menu&debug"), false, false)).toBe(true);
-    expect(menuPrincipalJump(nue("?menu=0"), false, false)).toBe(false);
+  it("sur Du Jour : la page nue du niveau du jour, ?menu le force, ?menu=0 le coupe", () => {
+    expect(menuPrincipalJump(nue(""), false)).toBe(true);
+    expect(menuPrincipalJump(nue("?menu"), false)).toBe(true);
+    expect(menuPrincipalJump(nue("?menu&debug"), false)).toBe(true);
+    expect(menuPrincipalJump(nue("?menu=0"), false)).toBe(false);
   });
-  it("hors production : les adresses d'outils et d'essai gardent l'accueil", () => {
-    for (const s of ["?debug", "?seed=2026-01-01", "?scenario=dangers", "?api=demo", "?theme=nuit", "?tutoriel", "?archives", "?accueil=0"]) expect(menuPrincipalJump(nue(s), false, false), s).toBe(false);
+  it("sur Du Jour : les adresses d'outils et d'essai gardent l'accueil", () => {
+    for (const s of ["?debug", "?seed=2026-01-01", "?scenario=dangers", "?api=demo", "?theme=nuit", "?tutoriel", "?archives", "?accueil=0"]) expect(menuPrincipalJump(nue(s), false), s).toBe(false);
   });
   it("menuHref garde ?menu et ce que l'adresse portait", () => {
     expect(menuHref(readUrlOptions("?menu&debug"))).toMatch(/^\?menu(&|$)/);

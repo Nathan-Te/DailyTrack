@@ -665,18 +665,11 @@ const optionsUrl = readUrlOptions(location.search, BUILD_RESTRICTED);
 const TUTORIEL_AU_LANCEMENT = (import.meta.env.VITE_TUTORIEL_AU_LANCEMENT as string | undefined) === "1";
 const options =
   !optionsUrl.tutoriel && wantsTutoriel(optionsUrl, TUTORIEL_AU_LANCEMENT, loadSettings(browserStorage()).tutoriel, new History(browserStorage()).entries.length > 0) ? readUrlOptions(location.search, BUILD_RESTRICTED, true) : optionsUrl;
-// Lot JCG5 : le menu principal (`menuPrincipal`) prend la place de l'accueil : au build CrazyGames toujours (`VITE_MENU_PRINCIPAL=1`), sur Du Jour **hors production seulement** (`VITE_PRODUCTION` absent : la recette,
-// les aperçus, les essais ; sur la page nue du niveau du jour, ou avec `?menu`). `VITE_PRODUCTION` s'écrit ici **en clair** : l'empaqueteur le remplace par sa valeur et, en production, supprime tout ce que
-// `MENU` commande — le menu n'y est même pas dans les fichiers. Décidé sur l'adresse (`optionsUrl`) : le tutoriel du premier passage, qui remplace le niveau du jour, mène lui aussi au menu.
+// Lot JCG5 : le menu principal (`menuPrincipal`) prend la place de l'accueil, sur Du Jour (lot VP1 : en production aussi, sur la page nue du niveau du jour, ou avec `?menu` ; `?menu=0` le coupe) comme au build
+// CrazyGames (`VITE_MENU_PRINCIPAL=1`). Décidé sur l'adresse (`optionsUrl`) : le tutoriel du premier passage, qui remplace le niveau du jour, mène lui aussi au menu. La campagne et le Look sont avec lui.
 const MENU_CRAZYGAMES = (import.meta.env.VITE_MENU_PRINCIPAL as string | undefined) === "1";
-const MENU = MENU_CRAZYGAMES || ((import.meta.env.VITE_PRODUCTION as string | undefined) !== "1" && menuPrincipalJump(optionsUrl, false, false));
-// Lot JCG6 : la campagne est où est le menu — le build CrazyGames et Du Jour hors production —, jamais en production (une adresse `?campagne=…` n'y fait rien ; l'empaqueteur retire tout ce que `CAMPAGNE` commande,
-// ses fichiers de niveaux comme ses captures ; `VITE_PRODUCTION` s'écrit ici en clair, comme pour `MENU`).
-const CAMPAGNE = MENU_CRAZYGAMES || (import.meta.env.VITE_PRODUCTION as string | undefined) !== "1";
-if (!CAMPAGNE) {
-  options.campagne = null;
-  options.campagneOuverte = false;
-}
+const MENU = menuPrincipalJump(optionsUrl, MENU_CRAZYGAMES);
+const CAMPAGNE = true; // lot JCG6, ouverte en production au lot VP1
 const menuMod = MENU ? await import("./menu/course-menu") : null;
 const menuDuJourMod = MENU && !MENU_CRAZYGAMES ? await import("./menu/course-menuDuJour") : null; // les extras de Du Jour : jamais dans le build CrazyGames
 if (menuMod) {
