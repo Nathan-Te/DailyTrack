@@ -1,6 +1,6 @@
-/* Interface de Jump (lot I5, charte « Cartouches » : docs/plateforme/identite.md, révision 7 ; maquettes docs/plateforme/maquettes/cartouches/jump-*.html).
-   Les primitives communes : la page et ses couches, le réglage du cadre posé sur la scène (cadre.css de @cdj/ui), l'étiquette jaune (la couleur du personnage) et sa coque moutarde, le voile à
-   rayures et le dialogue posé sur la scène, les boutons et choix sur jaune, les lignes de classement (ta ligne en encre, § 9), les tuiles et l'autocollant.
+/* Interface de Jump (lot I5 ; variante douce aux lots UI2-J et UI3-J : docs/plateforme/variante-douce.md, maquette docs/jump/maquettes/interface-moderne.html, variante A).
+   Les primitives communes : la page et ses couches, le réglage du cadre posé sur la scène (cadre.css de @cdj/ui), les panneaux et leurs titres, le voile uni et le dialogue posé sur la scène, les
+   champs, choix et curseurs, les lignes de classement, les tuiles et le compteur des morts. Les surfaces et les boutons viennent de `@cdj/ui/src/doux.css`.
    Chaque zone a sa feuille (hud.css, ecrans.css, outils.css) ; elles n'écrivent ni couleur, ni police, ni ombre floue, ni transparence : tout vient des
    jetons de @cdj/ui (test apps/jump/test/interface.test.ts). Le rendu du niveau (Three.js) n'est pas concerné. */
 
@@ -60,7 +60,7 @@ canvas {
 }
 
 /* --- Les écrans posés sur la scène (lot I5, retour de Nathan ; lot I4b : le cadre commun de @cdj/ui, cadre.css, réglé ici) : réglages, archives, classement
-   du jour, arrivée. L'écran ouvert dessous (accueil, pause) s'efface le temps qu'ils sont ouverts : un seul voile, une seule étiquette. ------------------- */
+   du jour, arrivée. L'écran ouvert dessous (accueil, pause) s'efface le temps qu'ils sont ouverts : un seul voile, un seul panneau. ------------------- */
 :root {
   --cadre-largeur: 760px;
   --z-cadre: var(--z-ecran);
@@ -79,44 +79,71 @@ body:has(.cadre:not([hidden])) #menu {
   visibility: hidden;
 }
 
-/* --- L'étiquette jaune ----------------------------------------------------------------------------------------------------------------------------- */
-.etiquette {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  background: var(--jump-jaune);
-  color: var(--jump-encre);
-  border: var(--dj-trait-fort) solid var(--jump-encre);
-  border-radius: var(--dj-rayon-coque);
-  box-shadow: var(--dj-ombre-cartouche);
+/* La barre des jeux : deux plaques foncées posées sur la scène (« ‹ DU JOUR » ou « ‹ JUMP » à gauche, la date et le plein écran à droite). */
+body[data-dj-doux] :is(.cadre > .dj-barre-jeu, .accueil__barre .dj-barre-jeu) {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  padding: 0;
 }
+body[data-dj-doux] :is(.cadre > .dj-barre-jeu, .accueil__barre) :is(.dj-barre-jeu__retour, .dj-barre-jeu__droite) {
+  --dj-encre: var(--doux-plaque-texte);
+  --dj-encre-douce: var(--doux-plaque-texte);
+  min-height: var(--dj-cible);
+  padding: 0 var(--dj-espace-4);
+  border-radius: var(--dj-rayon-doux);
+  background: var(--doux-plaque);
+  color: var(--doux-plaque-texte);
+  box-shadow: var(--doux-plaque-ombre);
+}
+body[data-dj-doux] :is(.cadre > .dj-barre-jeu, .accueil__barre) .dj-barre-jeu__droite {
+  display: flex;
+  align-items: center;
+  gap: var(--dj-espace-3);
+}
+body[data-dj-doux] :is(.cadre > .dj-barre-jeu, .accueil__barre) .dj-plein-ecran {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  color: inherit;
+}
+[data-dj-doux] .dj-communaute__plaque {
+  border: 0;
+  border-radius: var(--dj-rayon-doux);
+  box-shadow: var(--dj-ombre-douce);
+}
+
+/* --- Les panneaux : titres et textes ------------------------------------------------------------------------------------------------------------- */
 .etiquette__corps {
-  position: relative;
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  padding: 14px;
+  gap: var(--doux-ecart);
 }
-/* Les blocs de l'étiquette ne rétrécissent jamais (piège du lot I4 : un bloc à `overflow: hidden` s'écrase dans une colonne flex). */
-.etiquette__corps > * {
+/* Les blocs d'un panneau ne rétrécissent jamais (piège du lot I4 : un bloc à `overflow: hidden` s'écrase dans une colonne flex). */
+.etiquette__corps > *,
+[data-dj-doux] .etiquette > * {
   flex-shrink: 0;
 }
 .etiquette__titre {
+  margin: 0;
   font-family: var(--jump-police);
   font-weight: 400;
-  font-size: var(--dj-taille-38);
-  line-height: 0.95;
-  letter-spacing: 1px;
-  text-shadow: var(--jump-ombre-titre);
+  font-size: var(--doux-titre);
+  line-height: 1;
+  text-transform: uppercase;
   overflow-wrap: anywhere;
 }
 .etiquette__sous-titre {
-  font-family: var(--jump-police);
-  font-size: var(--dj-taille-16);
+  font-size: var(--dj-taille-legende);
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--dj-doux);
 }
 .etiquette__intro {
-  font-size: var(--dj-taille-14);
+  font-size: var(--dj-taille-13);
   font-weight: 600;
+  color: var(--dj-doux);
 }
 .etiquette__tete {
   display: flex;
@@ -134,56 +161,7 @@ body:has(.cadre:not([hidden])) #menu {
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
-
-/* La coque moutarde de la cartouche Jump (l'accueil) : stries de préhension en haut, l'étiquette posée dedans (charte § 5). */
-.coque {
-  position: relative;
-  background: var(--dj-moutarde);
-  border: var(--dj-trait-fort) solid var(--dj-encre);
-  border-radius: var(--dj-rayon-coque);
-  box-shadow: 6px 6px 0 var(--dj-encre);
-  padding: 0 10px 10px;
-}
-.coque__stries {
-  height: 12px;
-  margin: 0 var(--dj-stries-retrait);
-  background: repeating-linear-gradient(90deg, var(--dj-encre) 0 3px, transparent 3px 8px);
-}
-.coque > .etiquette {
-  border-radius: var(--dj-rayon-etiquette);
-  box-shadow: none;
-}
-
-/* --- Boutons sur le jaune (maquettes : papier, bordure encre de 3 px) --------------------------------------------------------------------------------- */
-.etiquette .dj-bouton--secondaire,
-.dialogue .dj-bouton--secondaire,
-.bandeau .dj-bouton--secondaire {
-  background: var(--dj-papier);
-  border-width: var(--dj-trait-fort);
-  box-shadow: none;
-  font-size: var(--dj-taille-13);
-}
-.etiquette .dj-bouton--secondaire:hover,
-.dialogue .dj-bouton--secondaire:hover {
-  background: var(--dj-creme-2);
-}
-.etiquette .dj-bouton--secondaire:active,
-.dialogue .dj-bouton--secondaire:active {
-  transform: translate(var(--dj-enfonce), var(--dj-enfonce));
-}
-.etiquette .dj-bouton--jump,
-.dialogue .dj-bouton--jump {
-  font-size: var(--dj-taille-32);
-}
-.etiquette .dj-bouton--jump:disabled {
-  background: var(--dj-creme-2);
-  color: var(--dj-encre-douce);
-  border: var(--dj-trait) dashed var(--dj-encre-douce);
-  box-shadow: none;
-  font-size: var(--dj-taille-16);
-  cursor: progress;
-}
-/* Un lien discret sur le jaune (« Tout le classement › », « Mon profil Du Jour › ») : encre souligné, 44 px de haut. */
+/* Un lien discret (« Tout le classement › », « Mon profil Du Jour › ») : 44 px de haut. */
 .lien {
   display: inline-flex;
   align-items: center;
@@ -192,7 +170,8 @@ body:has(.cadre:not([hidden])) #menu {
   padding: 0;
   background: transparent;
   border: 0;
-  color: var(--dj-encre);
+  color: var(--doux-accent);
+  font: inherit;
   font-size: var(--dj-taille-13);
   font-weight: 700;
   text-decoration: underline;
@@ -202,7 +181,7 @@ body:has(.cadre:not([hidden])) #menu {
 .actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: var(--dj-espace-3);
 }
 .actions > * {
   flex: 1 1 auto;
@@ -213,7 +192,7 @@ body:has(.cadre:not([hidden])) #menu {
 .actions--duo {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
+  gap: var(--dj-espace-3);
 }
 .actions--duo.actions--seul {
   grid-template-columns: minmax(0, 1fr);
@@ -221,56 +200,53 @@ body:has(.cadre:not([hidden])) #menu {
 .champ {
   min-height: var(--dj-cible);
   min-width: 0;
-  padding: 0 12px;
-  border: var(--dj-trait-fort) solid var(--dj-encre);
-  border-radius: var(--dj-rayon-bouton);
-  background: var(--dj-papier);
-  color: var(--dj-encre);
+  padding: 0 var(--dj-espace-4);
+  border: 0;
+  border-radius: var(--dj-rayon-doux);
+  background: var(--dj-creux);
+  color: var(--dj-texte);
   font-size: var(--dj-taille-16);
   font-weight: 600;
 }
 textarea.champ {
-  padding: 8px 12px;
+  padding: var(--dj-espace-3) var(--dj-espace-4);
   font-family: var(--dj-police-chiffres);
   font-size: var(--dj-taille-12);
   resize: none;
 }
 
-/* --- Choix exclusifs (segments) et curseurs (maquette jump-reglages : encre et jaune, Lilita One) -------------------------------------------------- */
+/* --- Choix exclusifs (un rail) et curseurs ------------------------------------------------------------------------------------------------------- */
 .segment {
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: minmax(0, 1fr);
-  border: var(--dj-trait-fort) solid var(--dj-encre);
-  border-radius: var(--dj-rayon-bouton);
-  overflow: hidden;
+  padding: 3px;
+  border-radius: var(--dj-rayon-doux);
+  background: var(--dj-creux);
 }
 .segment__bouton {
   min-width: 0;
   min-height: var(--dj-cible);
-  padding: 0 10px;
+  padding: 0 var(--dj-espace-3);
   border: 0;
-  background: var(--dj-papier);
-  color: var(--dj-encre);
-  font-family: var(--jump-police);
-  font-size: var(--dj-taille-16);
+  border-radius: var(--dj-rayon-pastille);
+  background: transparent;
+  color: var(--dj-texte);
+  font-family: var(--dj-police-texte);
+  font-size: var(--dj-taille-13);
+  font-weight: 700;
+  cursor: pointer;
   touch-action: manipulation;
 }
-.segment__bouton + .segment__bouton {
-  border-left: var(--dj-trait) solid var(--dj-encre);
-}
-.segment__bouton:hover {
-  background: var(--dj-creme-2);
-}
 .segment__bouton[aria-pressed="true"] {
-  background: var(--dj-encre);
-  color: var(--jump-jaune);
+  background: var(--dj-onglet);
+  color: var(--dj-onglet-texte);
 }
 .curseur {
   display: grid;
   grid-template-columns: minmax(80px, 30%) minmax(0, 1fr) 48px;
   align-items: center;
-  gap: 8px;
+  gap: var(--dj-espace-3);
   min-height: var(--dj-cible);
   font-size: var(--dj-taille-14);
   font-weight: 600;
@@ -280,7 +256,7 @@ textarea.champ {
   min-width: 0;
   height: var(--dj-cible);
   margin: 0;
-  accent-color: var(--dj-encre);
+  accent-color: var(--dj-action);
   touch-action: pan-y;
 }
 .curseur__valeur {
@@ -293,11 +269,10 @@ textarea.champ {
   min-width: 52px;
 }
 
-/* --- Lignes de classement : ta ligne en encre sur l'étiquette jaune (charte § 9) ------------------------------------------------------------------- */
+/* --- Lignes de classement : la grammaire des classements du portail (traits fins, pastilles de rang du podium, ta ligne en ambre). ------------------ */
 .lignes {
   display: flex;
   flex-direction: column;
-  gap: 2px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -306,38 +281,32 @@ textarea.champ {
   display: grid;
   grid-template-columns: 34px minmax(0, 1fr) auto;
   align-items: center;
-  gap: 0 6px;
-  min-height: 46px;
-  padding: 0 6px;
-  background: var(--dj-papier);
-  border: var(--dj-trait) solid var(--dj-encre);
+  gap: 0 var(--dj-espace-3);
+  min-height: var(--dj-cible);
+  padding: 0 var(--dj-espace-2);
+  border-bottom: 1px solid var(--dj-bord);
 }
 .ligne:has(.ligne__medaille) {
-  grid-template-columns: 34px minmax(0, 1fr) 76px auto;
+  grid-template-columns: 34px minmax(0, 1fr) 96px auto;
 }
 .lignes--courtes .ligne {
-  min-height: 32px;
-  background: transparent;
-  border: 0;
-  border-bottom: 1px solid var(--dj-creme-2);
+  min-height: 34px;
 }
-.ligne--moi,
-.lignes--courtes .ligne--moi {
-  margin: 4px 0;
-  background: var(--dj-encre);
-  color: var(--jump-jaune);
-  border: var(--dj-trait-fort) solid var(--dj-encre);
-  box-shadow: 3px 3px 0 var(--dj-papier);
-  transform: rotate(-1deg);
+.ligne--moi {
+  border-radius: var(--dj-rayon-pastille);
+  background: var(--doux-moi);
+  color: var(--doux-moi-texte);
+}
+[data-dj-doux] .ligne--moi :is(.ligne__morts, .ligne__sans) {
+  color: var(--doux-moi-texte);
 }
 .ligne--tete {
   min-height: 20px;
-  background: transparent;
-  border: 0;
   font-size: var(--dj-taille-legende);
   font-weight: 700;
   letter-spacing: 1px;
   text-transform: uppercase;
+  color: var(--dj-doux);
 }
 .ligne--tete .ligne__temps {
   font-family: var(--dj-police-texte);
@@ -347,14 +316,35 @@ textarea.champ {
   display: flex;
   justify-content: center;
   min-height: 20px;
-  background: transparent;
-  border: 0;
+  border-bottom: 0;
   font-weight: 700;
 }
 .ligne__rang {
+  justify-self: center;
+  display: grid;
+  place-items: center;
+  min-width: 26px;
+  height: 26px;
+  border-radius: var(--dj-rayon-carte);
   font-family: var(--dj-police-chiffres);
   font-weight: 700;
   font-size: var(--dj-taille-13);
+}
+.ligne--tete .ligne__rang {
+  height: auto;
+}
+/* Le podium en pastilles : or (moutarde), argent (crème), bronze (terre). Le rang est écrit dans la pastille. */
+[data-dj-doux] :is(.ligne__rang--1, .ligne__rang--2, .ligne__rang--3) {
+  color: var(--dj-pastille-texte);
+  background: var(--dj-moutarde);
+}
+[data-dj-doux] .ligne__rang--2 {
+  background: var(--doux-papier);
+  outline: 2px solid var(--dj-bord);
+  outline-offset: -2px;
+}
+[data-dj-doux] .ligne__rang--3 {
+  background: var(--dj-ambre);
 }
 .ligne__qui {
   display: flex;
@@ -370,109 +360,66 @@ textarea.champ {
 }
 .ligne__morts {
   font-size: var(--dj-taille-12);
+  color: var(--dj-doux);
 }
 .lignes--courtes .ligne__qui {
   flex-direction: row;
   align-items: baseline;
-  gap: 8px;
+  gap: var(--dj-espace-3);
 }
 .lignes--courtes .ligne__morts {
   flex: none;
 }
-.ligne__medaille {
+.ligne__medaille,
+.ligne__med {
   display: flex;
   align-items: center;
+  gap: var(--dj-espace-2);
   font-size: var(--dj-taille-12);
   font-weight: 700;
 }
 .ligne__sans {
   font-size: var(--dj-taille-12);
+  color: var(--dj-doux);
 }
 .ligne__temps {
   text-align: right;
-  font-family: var(--jump-police);
-  font-size: var(--dj-taille-21);
+  font-family: var(--dj-police-chiffres);
+  font-weight: 700;
+  font-size: var(--dj-taille-15);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
-.ligne--moi .dj-medaille__pastille {
-  border-color: var(--dj-papier);
-}
 
-/* --- Tuiles et autocollants (l'accueil, l'arrivée) ------------------------------------------------------------------------------------------------- */
+/* --- Tuiles (le record, la série, l'arrivée) et compteur des morts ------------------------------------------------------------------------------- */
 .tuile {
   display: flex;
   flex-direction: column;
   min-width: 0;
-  padding: 8px 12px;
-  background: var(--dj-papier);
-  border: var(--dj-trait-fort) solid var(--dj-encre);
-}
-.tuile--encre {
-  background: var(--dj-encre);
-  color: var(--jump-jaune);
-  transform: rotate(-1.5deg);
+  padding: var(--dj-espace-3) var(--dj-espace-4);
+  border-radius: var(--dj-rayon-doux);
+  background: var(--dj-creux);
 }
 .tuile__legende {
   font-size: var(--dj-taille-legende);
   font-weight: 700;
   letter-spacing: 1px;
   text-transform: uppercase;
-}
-.tuile--encre .tuile__legende,
-.tuile--encre .tuile__sous {
-  color: var(--dj-papier);
+  color: var(--dj-doux);
 }
 .tuile__valeur {
   font-family: var(--jump-police);
-  font-size: var(--dj-taille-24);
+  font-size: var(--dj-taille-21);
   line-height: 1.1;
   font-variant-numeric: tabular-nums;
 }
 .tuile__sous {
   font-size: var(--dj-taille-12);
-}
-/* L'autocollant (les morts) : jaune, penché, bordure encre (charte § 5 : petites inclinaisons de −2° à +6°). */
-.autocollant {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  background: var(--jump-jaune);
-  color: var(--jump-encre);
-  border: var(--dj-trait) solid var(--jump-encre);
-  box-shadow: var(--dj-ombre-bouton);
-  transform: rotate(3deg);
-}
-.autocollant--encre {
-  flex-direction: column;
-  gap: 0;
-  padding: 6px 10px;
-  background: var(--dj-encre);
-  color: var(--jump-jaune);
-  transform: rotate(5deg);
-}
-.autocollant__nombre {
-  font-family: var(--jump-police);
-  font-size: var(--dj-taille-32);
-  line-height: 1;
-}
-.autocollant__mot {
-  font-size: var(--dj-taille-legende);
-  font-weight: 700;
-  letter-spacing: 1px;
-  text-transform: uppercase;
-  color: var(--dj-papier);
-}
-.crane__os {
-  fill: var(--dj-papier);
-  stroke: var(--dj-encre);
-  stroke-width: 2.5;
-}
-.crane__oeil {
-  fill: var(--dj-encre);
+  font-weight: 600;
+  color: var(--dj-doux);
 }
 
-/* --- Le voile à rayures et le dialogue posé sur la scène (pause, « Comment jouer ») -------------------------------------------------------------------- */
+/* --- Le voile uni et le dialogue posé sur la scène (pause, « Comment jouer ») -------------------------------------------------------------------- */
 .voile {
   position: fixed;
   inset: 0;
@@ -488,19 +435,10 @@ textarea.champ {
 .voile--aide {
   z-index: var(--z-aide);
 }
-.dialogue {
+[data-dj-doux] .dialogue {
   position: relative;
   width: min(480px, 100%);
   max-height: 100%;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 14px 16px;
-  background: var(--jump-jaune);
-  color: var(--jump-encre);
-  border: var(--dj-trait-fort) solid var(--dj-encre);
-  border-radius: var(--dj-rayon-coque);
-  box-shadow: 5px 5px 0 var(--dj-encre);
   overflow-y: auto;
   overscroll-behavior: contain;
   touch-action: pan-y;
@@ -513,24 +451,15 @@ textarea.champ {
   flex-shrink: 0;
 }
 .dialogue__titre {
+  margin: 0;
   font-family: var(--jump-police);
   font-weight: 400;
-  font-size: 52px;
-  line-height: 0.9;
-  text-shadow: var(--jump-ombre-titre);
+  font-size: var(--doux-titre);
+  line-height: 0.95;
+  text-transform: uppercase;
 }
 @media (max-height: 520px) {
-  .dialogue {
-    padding: 10px 14px;
-  }
-  .dialogue__titre {
-    font-size: var(--dj-taille-38);
-  }
-  .etiquette__corps {
-    padding: 10px 12px;
-    gap: 8px;
-  }
-  .etiquette__titre {
-    font-size: var(--dj-taille-32);
+  [data-dj-doux] .dialogue {
+    gap: var(--dj-espace-2);
   }
 }

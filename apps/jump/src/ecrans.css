@@ -1,36 +1,27 @@
-/* Les écrans de Jump (lot I5) : l'accueil posé sur la scène (maquettes jump-accueil.html, jump.html), la pause (jump-pause.html), « Comment jouer » dans le
-   jeu, l'arrivée (jump-arrivee.html), les réglages (jump-reglages.html), les archives et le classement du jour (jump-classement.html). Jetons seulement
-   (test apps/jump/test/interface.test.ts). */
+/* Les écrans de Jump (lot I5 ; variante douce au lot UI3-J, maquette docs/jump/maquettes/interface-moderne.html, variante A) : « Le jour », la pause, « Comment jouer » dans le jeu, les réglages, les archives
+   et le classement du jour. Panneaux et boutons : `@cdj/ui/src/doux.css` ; ici la mise en page, en jetons seulement (test apps/jump/test/interface.test.ts). */
 
-/* --- L'accueil : sur la scène du niveau du jour, sous le voile à rayures ; barre des jeux en plaque crème ; étiquette jaune dans sa coque moutarde -------- */
+/* --- « Le jour » : sur la scène du niveau du jour, sous l'aplat uni ; barre des jeux en plaques foncées ; un panneau à deux colonnes ------------- */
 .accueil {
   position: fixed;
   inset: 0;
   z-index: var(--z-accueil);
   display: flex;
   flex-direction: column;
+  justify-content: center;
   background: var(--dj-voile);
   font-family: var(--dj-police-texte);
   font-size: var(--dj-taille-15);
   line-height: 1.3;
   padding: max(10px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
   touch-action: pan-y;
-  /* Lot I5 (retour de Nathan) : la barre et la coque centrées ensemble en hauteur ; la coque défile si elle dépasse. */
-  justify-content: center;
 }
 .accueil__barre {
   flex: none;
   align-self: stretch;
-  max-width: 900px;
+  max-width: 960px;
   width: 100%;
-  margin: 0 auto 10px;
-}
-.accueil__barre .dj-barre-jeu {
-  background: var(--dj-creme);
-  border: var(--dj-trait) solid var(--dj-encre);
-  border-radius: var(--dj-rayon-bouton);
-  box-shadow: 3px 3px 0 var(--dj-encre);
-  padding: 0 12px;
+  margin: 0 auto var(--doux-ecart);
 }
 .accueil__defile {
   flex: 0 1 auto;
@@ -40,29 +31,25 @@
   -webkit-overflow-scrolling: touch;
   touch-action: pan-y;
   scrollbar-width: none;
-  padding: 0 6px 6px 0;
 }
 .accueil__defile::-webkit-scrollbar {
   display: none;
 }
-.accueil .coque {
+[data-dj-doux] .etiquette--accueil {
   width: 100%;
-  max-width: 900px;
+  max-width: 960px;
   margin: 0 auto;
-}
-.etiquette--accueil {
-  padding: 14px 16px;
 }
 .accueil__grille {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 14px;
+  gap: var(--doux-marge);
 }
 .accueil__gauche,
 .accueil__droite {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: var(--doux-ecart);
   min-width: 0;
 }
 .accueil__gauche > *,
@@ -70,20 +57,24 @@
   flex-shrink: 0;
 }
 .accueil__titre {
+  margin: 0;
   font-family: var(--jump-police);
   font-weight: 400;
   font-size: var(--dj-taille-64);
-  line-height: 0.85;
-  text-shadow: var(--jump-ombre-titre);
+  line-height: 0.95;
+  text-transform: uppercase;
 }
 .accueil__niveau {
-  font-family: var(--jump-police);
-  font-size: var(--dj-taille-21);
+  font-size: var(--dj-taille-legende);
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--dj-doux);
 }
 .accueil__replique {
-  font-family: var(--jump-police);
-  font-size: var(--dj-taille-16);
-  line-height: 1.2;
+  font-size: var(--dj-taille-13);
+  font-style: italic;
+  font-weight: 600;
 }
 /* Lot JM4 : la mécanique à l'honneur (accueil et pause) : icône et texte sur une ligne. */
 .mecanique {
@@ -100,102 +91,90 @@
 .mecanique__icone {
   flex: none;
 }
-/* Lot Q1 : la ligne « Ton appareil limite l'affichage à 30 images par seconde… » : discrète, une fois par session. */
 .accueil__bridage {
   font-size: var(--dj-taille-12);
   font-weight: 500;
-  line-height: 1.3;
 }
 .accueil__tuiles {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
+  gap: var(--doux-ecart);
 }
-.accueil__jouer {
-  min-height: 60px;
+/* « Jouer » en bas de la colonne, à portée du pouce. */
+[data-dj-doux] .accueil__jouer {
+  margin-top: auto;
 }
-/* Lot G1 : le fantôme choisi (un bouton : un toucher passe au suivant). */
 .accueil__fantomes {
   display: grid;
-  gap: 6px;
+  gap: var(--dj-espace-3);
 }
 .accueil__fantome {
   width: 100%;
-  padding: 0 6px;
+  padding: 0 var(--dj-espace-3);
 }
 .accueil__actions {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
+  gap: var(--dj-espace-3);
 }
 .accueil__actions > .dj-bouton {
-  padding: 0 6px;
+  padding: 0 var(--dj-espace-3);
 }
 .accueil__alerte {
   display: flex;
   align-items: center;
   min-height: var(--dj-cible);
-  padding: 4px 10px;
-  background: var(--dj-papier);
-  border: var(--dj-trait) solid var(--dj-encre);
+  padding: var(--dj-espace-2) var(--dj-espace-4);
+  border-radius: var(--dj-rayon-doux);
+  background: var(--jump-danger);
+  color: var(--jump-papier);
   font-size: var(--dj-taille-13);
   font-weight: 700;
 }
-/* Le carnage du jour : encre, crâne, total en jaune. */
+/* Le carnage du jour : une ligne en creux, le crâne et le total. */
 .carnage-jour {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 10px 12px;
-  background: var(--dj-encre);
-  color: var(--dj-papier);
-  border: var(--dj-trait-fort) solid var(--dj-encre);
+  gap: var(--dj-espace-4);
+  padding: var(--dj-espace-2) var(--dj-espace-4);
+  border-radius: var(--dj-rayon-doux);
+  background: var(--dj-creux);
 }
 .carnage-jour .dj-icone {
   flex: none;
-  color: var(--dj-papier);
+  width: 24px;
+  height: 24px;
 }
 .carnage-jour__corps {
   flex: 1;
   min-width: 0;
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: var(--dj-espace-3);
 }
 .carnage-jour__morts {
   font-family: var(--jump-police);
-  font-size: var(--dj-taille-24);
-  line-height: 1;
-  color: var(--jump-jaune);
+  font-size: var(--dj-taille-21);
 }
 .carnage-jour__texte {
   font-size: var(--dj-taille-12);
+  font-weight: 700;
 }
 .carnage-jour .carnage-jour__voir {
   flex: none;
-  background: transparent;
-  color: var(--jump-jaune);
-  border: var(--dj-trait) solid var(--jump-jaune);
-}
-.carnage-jour .carnage-jour__voir:hover {
-  background: var(--dj-encre);
-  color: var(--dj-papier);
-}
-.carnage-jour :focus-visible {
-  outline-color: var(--dj-ambre);
 }
 .classement-jour {
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  padding: 8px 12px;
-  background: var(--dj-papier);
-  border: var(--dj-trait-fort) solid var(--dj-encre);
+  gap: var(--dj-espace-2);
 }
 .classement-jour__titre {
   font-size: var(--dj-taille-legende);
   font-weight: 700;
   letter-spacing: 1px;
   text-transform: uppercase;
+  color: var(--dj-doux);
 }
 .classement-jour__vide,
 .classement-jour__rang {
@@ -207,7 +186,7 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 4px 12px;
+  gap: var(--dj-espace-2) var(--dj-espace-4);
   font-size: var(--dj-taille-12);
   font-weight: 600;
 }
@@ -215,53 +194,36 @@
   font-family: var(--dj-police-chiffres);
   font-weight: 700;
 }
-/* Ordinateur et tablette en paysage : deux colonnes (maquette jump-accueil.html). */
-@media (min-width: 760px) {
+/* Ordinateur, tablette et téléphone couché : deux colonnes. */
+@media (min-width: 760px), (max-height: 520px) and (min-width: 560px) {
   .accueil__grille {
-    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-    gap: 20px;
-  }
-  .accueil__titre {
-    font-size: 84px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--doux-marge);
   }
 }
-/* Téléphone en paysage : deux colonnes resserrées, le titre plus petit. */
-@media (max-height: 520px) and (min-width: 560px) {
-  .accueil__grille {
-    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-    gap: 12px;
-  }
+/* Téléphone couché : la hauteur est rare. */
+@media (max-height: 520px) {
   .accueil__titre {
-    font-size: 48px;
+    font-size: var(--dj-taille-38);
   }
-  /* Lot 53 : sur iPhone la pastille « Sur l'écran d'accueil » s'ajoute au bouton plein écran de la barre (+ 8 px de marge) : on resserre la barre pour que « JOUER » reste dans l'écran à 844 × 390. */
   .accueil__barre {
-    margin-bottom: 2px;
-  }
-  .accueil__barre .dj-barre-jeu__droite {
-    margin: 1px 0 2px;
-  }
-  .etiquette--accueil {
-    padding: 10px 12px;
+    margin-bottom: var(--dj-espace-2);
   }
   .accueil__gauche,
   .accueil__droite {
-    gap: 8px;
-  }
-  .accueil__jouer {
-    min-height: 52px;
+    gap: var(--dj-espace-3);
   }
 }
 
-/* --- La pause (maquette jump-pause.html) --------------------------------------------------------------------------------------------------------------- */
-.dialogue--pause {
-  width: min(500px, 100%);
+/* --- La pause : « Reprendre », puis les actions en grille et les liens ------------------------------------------------------------------------------ */
+[data-dj-doux] .dialogue--pause {
+  width: min(520px, 100%);
 }
 .pause__tete {
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 10px;
+  gap: var(--dj-espace-4);
 }
 .pause__infos {
   display: flex;
@@ -270,32 +232,28 @@
   font-size: var(--dj-taille-13);
   font-weight: 700;
   text-align: right;
-  line-height: 1.3;
 }
 .pause__etat {
   font-family: var(--dj-police-chiffres);
 }
 .pause__replique {
-  font-family: var(--jump-police);
-  font-size: var(--dj-taille-16);
-}
-.dialogue--pause #menu-resume {
-  min-height: 52px;
-  font-size: var(--dj-taille-24);
+  font-size: var(--dj-taille-13);
+  font-style: italic;
+  font-weight: 600;
 }
 .pause__actions {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px 12px;
+  gap: var(--dj-espace-3);
 }
 .pause__actions > .dj-bouton {
-  padding: 0 6px;
+  padding: 0 var(--dj-espace-3);
 }
 .pause__portail {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: var(--dj-espace-3);
   min-height: var(--dj-cible);
   color: var(--dj-encre);
   text-decoration: none;
@@ -305,7 +263,7 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: var(--dj-espace-3);
 }
 .pause__lien {
   display: inline-flex;
@@ -313,12 +271,12 @@
   min-height: var(--dj-cible);
   font-size: var(--dj-taille-13);
   font-weight: 700;
+  color: var(--dj-encre);
 }
 .pause__lien--bouton {
   padding: 0;
   border: 0;
   background: transparent;
-  color: inherit;
   font: inherit;
   text-decoration: underline;
   cursor: pointer;
@@ -326,6 +284,7 @@
 .pause__version {
   font-family: var(--dj-police-chiffres);
   font-size: var(--dj-taille-12);
+  color: var(--dj-doux);
 }
 @media (min-width: 560px) {
   .pause__actions {
@@ -334,13 +293,13 @@
 }
 
 /* --- « Comment jouer » dans le jeu ----------------------------------------------------------------------------------------------------------------- */
-.dialogue--aide {
-  width: min(620px, 100%);
+[data-dj-doux] .dialogue--aide {
+  width: min(660px, 100%);
 }
 .aide {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 12px;
+  gap: var(--doux-marge);
 }
 @media (min-width: 560px) {
   .aide {
@@ -350,7 +309,7 @@
 .points {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--dj-espace-3);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -358,7 +317,7 @@
 .point {
   display: flex;
   align-items: flex-start;
-  gap: 8px;
+  gap: var(--dj-espace-3);
   font-size: var(--dj-taille-14);
   font-weight: 600;
 }
@@ -369,25 +328,25 @@
   justify-content: center;
   width: 26px;
   height: 26px;
-  background: var(--dj-encre);
-  color: var(--jump-jaune);
+  border-radius: var(--dj-rayon-carte);
+  background: var(--dj-creux);
   font-family: var(--jump-police);
-  font-size: var(--dj-taille-16);
+  font-size: var(--dj-taille-15);
 }
 .point__trace {
   flex: none;
-  color: var(--dj-encre);
 }
 .aide__schema {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: var(--dj-espace-3);
 }
 .aide__legende {
   font-size: var(--dj-taille-12);
   font-weight: 600;
+  color: var(--dj-doux);
 }
-/* Le schéma : l'écran du téléphone en paysage, la pause et la bande en haut, les boutons aux bords, le centre au jeu. */
+/* Le schéma : l'écran du téléphone en paysage (une scène foncée), les boutons aux bords, le centre au jeu. */
 .schema {
   position: relative;
   aspect-ratio: 844 / 390;
@@ -475,7 +434,7 @@
 .commandes {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--dj-espace-2);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -483,11 +442,11 @@
   font-weight: 600;
 }
 
-/* --- Les réglages (maquette jump-reglages.html) --------------------------------------------------------------------------------------------------- */
+/* --- Les réglages : des sections à légende, des lignes à rail -------------------------------------------------------------------------------------- */
 .reglages__section {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: var(--dj-espace-3);
 }
 .reglages__section--ligne {
   flex-direction: row;
@@ -497,14 +456,15 @@
 .reglages__titre {
   font-size: var(--dj-taille-legende);
   font-weight: 700;
-  letter-spacing: 2px;
+  letter-spacing: 1px;
   text-transform: uppercase;
+  color: var(--dj-doux);
 }
 .reglages__ligne {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
   align-items: center;
-  gap: 8px;
+  gap: var(--dj-espace-3);
   font-size: var(--dj-taille-14);
   font-weight: 600;
 }
@@ -515,14 +475,15 @@ body:not(.touch) .reglages__ligne--tactile {
 .reglages__aide {
   font-size: var(--dj-taille-12);
   font-weight: 500;
+  color: var(--dj-doux);
 }
 .reglages__commandes {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-  gap: 8px 14px;
+  gap: var(--dj-espace-3) var(--doux-marge);
 }
 .reglages__appareil {
-  margin-bottom: 2px;
+  margin: 0 0 2px;
   font-family: var(--jump-police);
   font-weight: 400;
   font-size: var(--dj-taille-16);
@@ -531,8 +492,8 @@ body:not(.touch) .reglages__ligne--tactile {
   display: flex;
   flex-direction: column;
   gap: 2px;
-  padding-top: 6px;
-  border-top: var(--dj-trait-fort) solid var(--dj-encre);
+  padding-top: var(--dj-espace-3);
+  border-top: 1px solid var(--dj-bord);
 }
 .reglages__lien {
   display: flex;
@@ -550,6 +511,8 @@ body:not(.touch) .reglages__ligne--tactile {
   border: 0;
   background: transparent;
   font: inherit;
+  font-size: var(--dj-taille-14);
+  font-weight: 600;
   text-align: left;
   cursor: pointer;
 }
@@ -565,11 +528,10 @@ body:not(.touch) .reglages__ligne--tactile {
   text-decoration: underline;
 }
 
-/* --- Les archives -------------------------------------------------------------------------------------------------------------------------------- */
+/* --- Les archives : une ligne par jour, traits fins ------------------------------------------------------------------------------------------------- */
 .archives {
   display: flex;
   flex-direction: column;
-  gap: 6px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -578,17 +540,16 @@ body:not(.touch) .reglages__ligne--tactile {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
-  gap: 4px 12px;
+  gap: var(--dj-espace-2) var(--dj-espace-4);
   min-height: 52px;
-  padding: 6px 12px;
-  background: var(--dj-papier);
-  border: var(--dj-trait) solid var(--dj-encre);
+  padding: var(--dj-espace-2);
+  border-bottom: 1px solid var(--dj-bord);
   color: var(--dj-encre);
   text-decoration: none;
   touch-action: pan-y;
 }
 .archive:hover {
-  background: var(--dj-creme-2);
+  background: var(--dj-creux);
 }
 .archive__numero {
   min-width: 3em;
@@ -602,21 +563,20 @@ body:not(.touch) .reglages__ligne--tactile {
 .archive__resultat {
   display: flex;
   align-items: center;
-  gap: 6px;
-  font-family: var(--jump-police);
-  font-size: var(--dj-taille-16);
+  gap: var(--dj-espace-3);
+  font-family: var(--dj-police-chiffres);
+  font-weight: 700;
+  font-size: var(--dj-taille-14);
   font-variant-numeric: tabular-nums;
-}
-.archive__resultat .dj-medaille__nom {
-  display: none;
 }
 .archive__resultat--vide {
   font-family: var(--dj-police-texte);
   font-size: var(--dj-taille-12);
   font-weight: 600;
+  color: var(--dj-doux);
 }
 
-/* --- Le message en direct (lot N2) : le bandeau de `@cdj/ui`, aux couleurs de Jump -------------------------------------------------------------------- */
+/* --- Le message en direct (lot N2) : le bandeau de `@cdj/ui` (habillage de la variante : `doux.css`) ---------------------------------------------- */
 /* Trois emplacements, un par écran où le bandeau a le droit d'être (accueil, arrivée, pause) : jamais pendant un niveau. Vides, ils n'occupent aucune place. Le bandeau est
    posé dans la mise en page de l'écran (jamais par-dessus la scène : le personnage et les commandes tactiles restent libres). */
 .message-direct {
@@ -628,21 +588,11 @@ body:not(.touch) .reglages__ligne--tactile {
   display: none;
 }
 .message-direct--accueil {
-  max-width: 900px;
-  margin: 0 auto 10px;
+  max-width: 960px;
+  margin: 0 auto var(--doux-ecart);
 }
-/* « Information » : le jaune de l'étiquette Jump, l'encre (étiquette : encre sur jaune) ; « Important » : l'inverse, fond encre, texte papier, liseré jaune (étiquette : encre sur jaune). */
-.dj-bandeau.message-direct__bandeau {
-  --bandeau-fond: var(--jump-jaune);
-  --bandeau-texte: var(--jump-encre);
-  --bandeau-bord: var(--jump-encre);
-}
-.dj-bandeau--important.message-direct__bandeau {
-  --bandeau-fond: var(--jump-encre);
-  --bandeau-texte: var(--dj-papier);
-  --bandeau-bord: var(--jump-jaune);
-}
-/* Dans la pause, le fond est déjà jaune : « Information » y est une carte papier (encre sur papier). */
-.message-direct--pause .dj-bandeau.message-direct__bandeau:not(.dj-bandeau--important) {
-  --bandeau-fond: var(--jump-papier);
+
+/* La musique commune dans les réglages : le même trait fin que les autres séparations du panneau (sa feuille, chargée après, trace un trait fort). */
+[data-dj-doux] .etiquette .dj-musique {
+  border-top: 1px solid var(--dj-bord);
 }

@@ -51,7 +51,7 @@ export const ECRANS: Record<string, Ecran> = {
   "campagne-classement": { url: "/?menu&campagne&debug", faire: async (p) => void (await clic(p, "#campagne-classement-ouvrir").catch(() => undefined)) },
   jour: { url: "/?debug", faire: pret },
   archives: { url: "/?debug", faire: async (p) => (await pret(p), await clic(p, "#home-archives")) },
-  classement: { url: "/?debug&api=demo&seed=2026-10-30", faire: async (p) => (await pret(p), await clic(p, "#home-board")) },
+  classement: { url: "/?debug&api=demo", faire: async (p) => (await pret(p), await p.keyboard.press("Escape"), await clic(p, "#home-board")) },
   pause: { url: "/?debug", faire: async (p) => (await enPartie(p), await p.keyboard.press("Escape")) },
   reglages: { url: "/?debug", faire: async (p) => (await pret(p), await clic(p, "#home-settings")) },
   commandes: { url: "/?debug", faire: async (p) => (await pret(p), await clic(p, "#home-settings"), await clic(p, "#settings-commandes")) },

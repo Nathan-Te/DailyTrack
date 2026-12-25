@@ -1,10 +1,11 @@
 import type { MecaniqueDuJour } from "@cdj/jump-sim";
 import { lireNouveauDepart } from "@cdj/profile";
-import { astuceIphone, avisNouveauDepart, bouton, el, icone, medaille, suivreDialogue } from "@cdj/ui";
+import { astuceIphone, avisNouveauDepart, bouton, el, icone, majuscule, suivreDialogue, type TypeMedaille } from "@cdj/ui";
+import { petiteMedaille } from "@cdj/ui/src/doux";
 import { barreDuJour, onJour } from "./cadre";
 import { MEDAL_TYPE } from "./dailyInfo";
 import type { EtatDuJour } from "./homeLogic";
-import { fNombre, lier, onLangue, t, traducteurDuSocle } from "./i18n";
+import { fNombre, langueCourante, lier, onLangue, t, traducteurDuSocle } from "./i18n";
 import { ligneMecanique } from "./mecaniqueUi";
 import type { RankRowView } from "./rankView";
 
@@ -82,14 +83,21 @@ export interface Home {
 
 const BOUTON_JOUER: Record<EtatDuJour, string> = { pas_joue: "accueil.jouer", en_cours: "accueil.continuer", fini: "accueil.rejouer" };
 
+/** La médaille d'une ligne : le dessin en petit, et son nom à côté (la couleur ne porte pas l'information). */
+export function medailleLigne(type: TypeMedaille): HTMLElement {
+  const nom = majuscule(t(`medaille.${type}`), langueCourante());
+  return el("span", { classe: "ligne__med" }, petiteMedaille(type), el("span", { classe: "ligne__med-nom", texte: nom }));
+}
+
 /** Une ligne de classement (accueil, écran du classement) : rang, pseudo et ses morts, médaille en pastille, temps ; ta ligne en encre (charte § 9). */
 export function ligneClassement(r: RankRowView, avecMedaille: boolean): HTMLElement {
+  const podium = /^[123](?!\d)/.exec(r.rank.trim())?.[0];
   const nom = el("span", { classe: "ligne__qui" }, el("span", { classe: "ligne__nom", texte: r.name }), el("span", { classe: "ligne__morts", texte: r.deaths }));
   if (r.mine) nom.append(lier(el("span", { classe: "dj-cache" }), "classement.toi"));
   const md = avecMedaille
-    ? el("span", { classe: "ligne__medaille" }, r.medal ? medaille(traducteurDuSocle(), { type: MEDAL_TYPE[r.medal], obtenue: true, jeu: "jump" }) : lier(el("span", { classe: "ligne__sans" }), "classement.sansMedaille"))
+    ? el("span", { classe: "ligne__medaille" }, r.medal ? medailleLigne(MEDAL_TYPE[r.medal]) : lier(el("span", { classe: "ligne__sans" }), "classement.sansMedaille"))
     : null;
-  return el("li", { classe: ["ligne", r.mine && "ligne--moi"] }, el("span", { classe: "ligne__rang", texte: r.rank }), nom, md, el("span", { classe: "ligne__temps", texte: r.time }));
+  return el("li", { classe: ["ligne", r.mine && "ligne--moi"] }, el("span", { classe: ["ligne__rang", podium && `ligne__rang--${podium}`], texte: r.rank }), nom, md, el("span", { classe: "ligne__temps", texte: r.time }));
 }
 
 export function mountHome(opts: HomeOptions): Home {
@@ -172,10 +180,9 @@ export function mountHome(opts: HomeOptions): Home {
   lier(profil, "accueil.profil");
   const droite = el("div", { classe: "accueil__droite" }, el("div", { classe: "accueil__fantomes" }, fantome), carnage, board, el("div", { classe: "accueil__pied" }, countdown, profil));
 
-  const etiquette = el("main", { classe: "etiquette etiquette--accueil" }, el("div", { classe: "accueil__grille" }, gauche, droite));
-  const coque = el("div", { classe: "coque" }, el("div", { classe: "coque__stries", attrs: { "aria-hidden": "true" } }), etiquette);
+  const etiquette = el("main", { classe: "etiquette etiquette--accueil doux-panneau" }, el("div", { classe: "accueil__grille" }, gauche, droite));
   const hoteMessage = el("div", { classe: ["message-direct", "message-direct--accueil"] });
-  root.append(plaque, hoteMessage, el("div", { classe: "accueil__defile" }, coque));
+  root.append(plaque, hoteMessage, el("div", { classe: "accueil__defile" }, etiquette));
   // Lot S1 : Discord et Ko-fi, deux plaques discrètes en bas à gauche de l'accueil (à la demande ; jamais en partie : elles sont dans l'écran d'accueil).
   void import("@cdj/ui/src/liensCommunauteJeu").then((m) => {
     const poser = () => {

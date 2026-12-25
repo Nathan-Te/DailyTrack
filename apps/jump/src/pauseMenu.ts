@@ -56,7 +56,7 @@ export interface PauseMenu {
 
 export function mountPauseMenu(opts: PauseMenuOptions): PauseMenu {
   const root = el("div", { classe: "voile voile--pause", attrs: { id: "menu", hidden: true } });
-  const dialog = el("section", { classe: ["dialogue", "dialogue--pause"], attrs: { role: "dialog", "aria-modal": "true" } });
+  const dialog = el("section", { classe: ["dialogue", "dialogue--pause", "doux-panneau"], attrs: { role: "dialog", "aria-modal": "true" } });
   root.append(dialog);
   const titre = lier(el("h2", { classe: "dialogue__titre" }), "pause.titre");
   const niveau = el("span", { classe: "pause__niveau" });

@@ -61,7 +61,7 @@ export interface HowtoUi {
 export function mountHowto(device: "touch" | "keys", hooks: { onChange?: () => void; essayerTutoriel?: () => void } = {}): HowtoUi {
   let onClose: (() => void) | undefined;
   const racine = el("div", { classe: "voile voile--aide", attrs: { id: "help", hidden: true } });
-  const dialogue = el("section", { classe: ["dialogue", "dialogue--aide"], attrs: { role: "dialog", "aria-modal": "true" } });
+  const dialogue = el("section", { classe: ["dialogue", "dialogue--aide", "doux-panneau"], attrs: { role: "dialog", "aria-modal": "true" } });
   racine.append(dialogue);
   let done: HTMLButtonElement | null = null;
 
