@@ -41,7 +41,6 @@ export const PLAN_D: PlanVoiture = {
     capotPlat(1.76, 0.33, [0.84, 0.37], [0.93, 0.53], [0.9, 0.855], 0.862),
     capotPlat(ZF, 0.35, [0.74, 0.38], [0.86, 0.52], [0.82, 0.8], 0.81),
   ],
-  bombe: { 2: 0.05, 3: 0.07, 4: 0.1, 5: 0.05, 6: 0.12, 7: 0.03 },
   tronçons: { dessous: [0], bas: [1], vitre: [5], dessus: [7] },
   zones: { pareBrise: [0.32, 0.9], lunette: [ZR, -1.6], vitres: [-1.35, 0.82] },
   // Une caisse plus carrée que la Sparrow : le flanc et le bord du toit moins arrondis.

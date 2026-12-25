@@ -1,6 +1,6 @@
-# Le rendu doux (lots TR1 à TR4)
+# Le rendu doux (lots TR1 à TR6)
 
-> Renvoyé par [`apps/web/CLAUDE.md`](../../../apps/web/CLAUDE.md). Décision de Nathan (23/12) : le rendu doux devient le socle. Le Canyon est le thème de référence. **Les dix thèmes sont faits** (lots TR3 à TR5) ; reste la bascule (« Bascule en production »). Rapports : [TR1](../../lots/lot-TR1-rendu-doux.md), [TR2](../../lots/lot-TR2-rendu-doux.md), [TR3](../../lots/lot-TR3-rendu-doux.md), [TR4](../../lots/lot-TR4-rendu-doux.md), [TR5](../../lots/lot-TR5-rendu-doux.md).
+> Renvoyé par [`apps/web/CLAUDE.md`](../../../apps/web/CLAUDE.md). Décision de Nathan (23/12) : le rendu doux devient le socle. Le Canyon est le thème de référence. **Les dix thèmes sont faits** (lots TR3 à TR5) ; reste la bascule (« Bascule en production »). Rapports : [TR1](../../lots/lot-TR1-rendu-doux.md), [TR2](../../lots/lot-TR2-rendu-doux.md), [TR3](../../lots/lot-TR3-rendu-doux.md), [TR4](../../lots/lot-TR4-rendu-doux.md), [TR5](../../lots/lot-TR5-rendu-doux.md), [TR6](../../lots/lot-TR6-voitures-douces.md).
 
 ## Socle et bascule
 - **Un thème est doux s'il a sa ligne** dans `THEMES_DOUX` (`apps/web/src/scene/themesDoux.ts`), ancien sinon. Les tables d'origine (`lumiere.ts`, `lumiere3.ts`, `palier1.ts`, `trackMesh.ts`) restent celles de l'ancien rendu ; `douxJeu.ts` pose les lignes à la place au démarrage, avec le pas de scène `doux`. Tout est chargé à la demande.
@@ -64,6 +64,16 @@
 - **`bordDePiste`** : `depuisBasCotes` (partir du bas-côté), `degageVirages` (rien à l'intérieur d'une courbe ni avant elle), `sel` (une suite de tirages à part), `pris` partagé entre deux appels pour ne rien superposer.
 - Des fenêtres une à une dépassent le budget de la Ville : une bande par étage et un trumeau par face, sur le front de rue seulement.
 
+## Les voitures (lot TR6)
+Les dix voitures gardent leurs plans, leurs clés, leurs roues et leurs plafonds ([standard des voitures](../../lots/lot-40c-voitures-qualite/standard.md)) ; seul le dessin change.
+- **Une recette, pas dix modèles** : `scene/douxVoiture.ts` (à la demande, dans `douxJeu`) pose `RENDU_DOUX.recette` (`voiture/pieces.ts`) ; `construireVoiture`, `boite`, `levre` et `roue` la lisent. **Sans elle (production, « Avant ») la voiture est celle d'avant, sommet pour sommet** (testé). `activer` suit `poserLignes`. Une nouvelle voiture n'a rien à faire de plus que son plan.
+- **Caisse** : `courbes` passe par chaque clé avec une pente continue, jamais plus haut qu'elles ; un pli franc au pied du pare-brise et de la lunette, un mur droit entre deux clés à moins de 13 cm (benne, poste ouvert). `RAYONS_DOUX` arrondit flanc et épaule ; `RONDEUR` garde le pick-up, le fourgon et la compacte de rallye plus carrés.
+- **Ailes** : un arc complet autour de la roue, à 1,04 m ; son sommet se tasse sous 0,9 m (au-dessus commence le toit du motif bicolore). **Phares et feux** : `ruban` les plie avec la tôle sur une grille commune ; une lampe et son boîtier coupés autrement se traversent.
+- **Peinture** : `REFLET` ajoute dans le nuanceur des nappes claires fixes dans le monde (elles glissent quand la voiture tourne), tirées du ciel du thème ; une peinture mate n'en prend presque rien. Sous un ciel sombre, un fond de couleur et un liseré froid : la caisse reste lisible la Nuit. Le reflet reste **en bandes** : une nappe large voile la couleur.
+- **Motifs** : ils se calculent en mètres dans le repère de la voiture ; changer la forme ne les déforme pas, mais une pièce qui passe `cadre.toit` devient « toit ».
+- **Fantômes** : `new Pieces()` sans recette, jamais doux. **Vignettes du Garage** : la voiture fine quand la recette est posée.
+- **Triangles** : 3 440 à 3 910 triangles au palier 1, 9 348 à 11 100 aux paliers 2 et 3 ; garder 90 de marge au palier 1. **Regarder** : `/track/vitrine/?planche=voiture` (bouton « Avant / Après » ; ses scènes gardent l'ancien décor), captures `e2e/captures-lot-tr6.spec.ts`. **Garde** : `test/voituresDouces.test.ts`.
+
 ## Ce que chaque thème garde
 - **Nuit** (et Néon, palette qu'aucun thème n'utilise) : le noir du ciel et les lampes ; on arrondit, on n'éclaircit pas. La route se lit par le marquage et les rebords lumineux.
 - **Volcan** : la lave qui éclaire par-dessous (hémisphère orange), le basalte noir près de la piste, le ciel sombre et la brume lointaine (`solLumineux`, `eclatDecor`, `talus`). Ne pas déboucher le basalte.
@@ -71,7 +81,7 @@
 
 ## Bascule en production (à faire quand Nathan le décide ; **rien n'est activé**)
 1. **Avant** : relevé de fluidité d'un vrai téléphone (`?debug`, « Copier »). Sous 50 images/s de moyenne, alléger d'abord la piste au palier simple.
-2. `main.ts` : `DOUX_EN_PRODUCTION = true`. Le rendu doux devient un module à la demande de la production : `douxJeu` ≈ 8,2 Ko, `douxFormes` 4,8, `bordDoux` 0,8, décors doux 10,8 (gzip), soit ≈ 25 Ko chargés après le premier écran. Le premier chargement ne doit pas bouger : `node scripts/budgets.mjs` avant / après.
+2. `main.ts` : `DOUX_EN_PRODUCTION = true`. Le rendu doux devient un module à la demande de la production : `douxJeu` ≈ 13 Ko (voitures comprises), `douxFormes` 4,8, `bordDoux` 0,8, décors doux 10,8 (gzip), soit ≈ 30 Ko chargés après le premier écran. Le premier chargement ne doit pas bouger : `node scripts/budgets.mjs` avant / après.
 3. **Budgets** : `track.decor` compte les anciens décors ; y compter les décors doux (`mesureDecor`, `scripts/budgets.mjs`, zone partagée : lot de la plateforme) et poser une ligne pour `douxJeu` + `douxFormes`.
 4. **Retrait de l'ancien** (lot à part, après une mise en production sans retour) : les anciens `decor/<thème>.ts` (≈ 13,5 Ko gzip à la demande, moins ce que le doux réutilise : `commun.ts`, `lagon.ts` pour l'eau, `ville.ts` pour le front de rue) ; l'aiguillage de `douxJeu.ts`, en écrivant les valeurs douces dans `lumiere.ts`, `lumiere3.ts`, `palier1.ts`, `trackMesh.ts` (le premier chargement lit ces tables : remesurer) ; `?rendu=ancien`, « Avant / Après » et les cas « ancien » de `doux.test.ts`. Gain de premier chargement : quasi nul, le doux est à la demande.
 5. **Après** : vignettes, couvertures et vidéos, une seule fois, après les voitures et la nouvelle interface.

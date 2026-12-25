@@ -34,42 +34,18 @@ export function interpoler(cles: readonly Cle[], n: number): Cle[] {
   return out;
 }
 
-/** Arrondit un demi-profil : chaque tronçon marqué dans `bombe` (rang → flèche relative) est coupé en deux, le milieu poussé vers l'extérieur. */
-export function arrondir(pts: readonly (readonly [number, number])[], bombe: Readonly<Record<number, number>>): { pts: [number, number][]; seg: number[] } {
-  const out: [number, number][] = [[pts[0]![0], pts[0]![1]]];
-  const seg: number[] = [];
-  for (let i = 0; i + 1 < pts.length; i++) {
-    const [ax, ay] = pts[i]!;
-    const [bx, by] = pts[i + 1]!;
-    const f = bombe[i];
-    if (f) {
-      // Normale extérieure du tronçon (le profil va du bas au dessus en passant par le flanc : l'extérieur est à droite du sens de parcours).
-      const dx = bx - ax;
-      const dy = by - ay;
-      const l = Math.hypot(dx, dy);
-      out.push([(ax + bx) / 2 + (dy / (l || 1)) * f * l, (ay + by) / 2 - (dx / (l || 1)) * f * l]);
-      seg.push(i);
-    }
-    out.push([bx, by]);
-    seg.push(i);
-  }
-  return { pts: out, seg };
-}
-
 /**
  * La caisse : les sections reliées deux à deux, un demi-profil et son miroir ; les deux bouts fermés. `fini(seg, z)` choisit la matière de
- * chaque face (peinture, vitre, bas de caisse…) ; `bombe` arrondit les tronçons voulus (paliers 2 et 3).
+ * chaque face (peinture, vitre, bas de caisse…). Depuis le lot 40c, seuls les fantômes la prennent.
  */
-export function caisse(p: Pieces, sections: readonly Cle[], fini: FiniCaisse, bombe: Readonly<Record<number, number>> = {}, bouts?: { arriere: Fini; avant: Fini }): void {
-  const prof = sections.map((s) => arrondir(s.pts, bombe));
-  const segs = prof[0]!.seg;
+export function caisse(p: Pieces, sections: readonly Cle[], fini: FiniCaisse, bouts: { arriere: Fini; avant: Fini }): void {
   for (let s = 0; s + 1 < sections.length; s++) {
     const za = sections[s]!.z;
     const zb = sections[s + 1]!.z;
-    const A = prof[s]!.pts;
-    const B = prof[s + 1]!.pts;
+    const A = sections[s]!.pts;
+    const B = sections[s + 1]!.pts;
     for (let i = 0; i + 1 < A.length; i++) {
-      const f = fini(segs[i]!, (za + zb) / 2);
+      const f = fini(i, (za + zb) / 2);
       for (const m of [1, -1]) {
         const a: V3 = [A[i]![0] * m, A[i]![1], za];
         const b: V3 = [A[i + 1]![0] * m, A[i + 1]![1], za];
@@ -81,9 +57,8 @@ export function caisse(p: Pieces, sections: readonly Cle[], fini: FiniCaisse, bo
       }
     }
   }
-  if (!bouts) return;
   const fermer = (k: number, f: Fini, avant: boolean) => {
-    const pts = prof[k]!.pts;
+    const pts = sections[k]!.pts;
     const z = sections[k]!.z;
     // Éventail autour d'un point du milieu de la section (le profil est presque convexe).
     const cy = pts.reduce((t, q) => t + q[1], 0) / pts.length;
@@ -103,6 +78,7 @@ export function caisse(p: Pieces, sections: readonly Cle[], fini: FiniCaisse, bo
 
 /** Une boîte : tronc de pyramide de `y0` (largeur 2·`w0`, de `z0` à `z1`) à `y1` (2·`w1`, de `t0` à `t1`), décalée de `dx` ; 12 triangles. */
 export function boite(p: Pieces, y0: number, w0: number, z0: number, z1: number, y1: number, w1: number, t0: number, t1: number, f: Fini, dx = 0, dessus?: Fini): void {
+  if (p.doux?.boite(p, y0, w0, z0, z1, y1, w1, t0, t1, f, dx)) return;
   const v: V3[] = [
     [dx + w0, y0, z0], [dx - w0, y0, z0], [dx - w0, y0, z1], [dx + w0, y0, z1],
     [dx + w1, y1, t0], [dx - w1, y1, t0], [dx - w1, y1, t1], [dx + w1, y1, t1],
@@ -155,6 +131,7 @@ export function fondDePassage(p: Pieces, cote: number, x: number, zc: number, yc
 
 /** La lèvre d'un passage de roue : un arc épais (rayons `r0` à `r1`) qui déborde du flanc de `x0` à `x1`, de l'angle `a0` à `a1` (rad, 0 = avant). */
 export function levre(p: Pieces, cote: number, x0: number, x1: number, zc: number, yc: number, r0: number, r1: number, a0: number, a1: number, n: number, f: Fini, dessous?: Fini, ymax = Infinity): void {
+  if (p.doux) return p.doux.levre(p, cote, x0, x1, zc, yc, r0, r1, a0, a1, f, dessous ?? f);
   const P = (x: number, r: number, a: number): V3 => [x * cote, yc + Math.sin(a) * r, zc + Math.cos(a) * r];
   for (let k = 0; k < n; k++) {
     const a = a0 + ((a1 - a0) * k) / n;
@@ -200,6 +177,7 @@ export interface PlanRoue {
  * disque et l'étrier. `cote` = +1 à gauche (la face extérieure vers +x), −1 à droite. À moins de 20 segments (palier 1), le pneu a moins de pas de profil.
  */
 export function roue(p: Pieces, cote: number, r: PlanRoue): void {
+  if (p.doux) return p.doux.roue(p, cote, r);
   const n = r.segments;
   const R = r.rayon;
   const w = r.largeur / 2;

@@ -2,6 +2,8 @@
 
 La règle du lot 42 (nouvelles voitures) et de toute voiture future. La référence vivante est la **Sparrow** (`apps/web/src/voiture/modeleCivile.ts`) ; la vitrine `/track/vitrine/?planche=voiture` la montre sous tous les angles. Tout est construit par le code (aucun fichier de modèle, aucune texture) et **purement cosmétique** : mêmes `CarParams`, même boîte, mêmes points de contact, golden et rediffusions inchangés.
 
+**Sous le rendu doux** (lot TR6), les mêmes plans sont dessinés par une autre recette (courbes continues, ailes rondes, reflet du ciel) : [`docs/regles/web/rendu-doux.md`, « Les voitures »](../../regles/web/rendu-doux.md#les-voitures-lot-tr6). Les plans, les détails et les plafonds ci-dessous valent pour les deux.
+
 ## 1. Construire une caisse (de la tôle, pas des polygones)
 
 - **Des sections** : un plan donne des clés (`cle()` / `pont()` de `forme.ts` : neuf points d'un demi-profil à une avance z). Le constructeur ajoute les deux encadrements de la vitre (profil à **onze points**, `profilTole`), interpole (1 section par clé au palier 1, 3 aux paliers 2 et 3) et coupe aux limites des vitres.
