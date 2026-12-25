@@ -1,9 +1,10 @@
-import { bouton, el, medaille } from "@cdj/ui";
+import { bouton, el, majuscule } from "@cdj/ui";
+import { petiteMedaille } from "@cdj/ui/src/doux";
 import { creerCadre } from "./cadre";
 import { MEDAL_TYPE } from "./dailyInfo";
 import { ligneClassement } from "./home";
 import type { ArchiveRow } from "./homeLogic";
-import { lier, onLangue, t, traducteurDuSocle } from "./i18n";
+import { langueCourante, lier, onLangue, t } from "./i18n";
 import type { RankRowView } from "./rankView";
 
 // Les deux écrans « Du Jour » de Jump ouverts depuis l'accueil (lot 10 pour les archives ; **lot I5** : maquette `jump-classement.html`), dans le cadre crème
@@ -71,7 +72,7 @@ export function mountArchives(o: { href(date: string): string; onToggle(open: bo
     list.replaceChildren(
       ...rows.map((r) => {
         const resultat = el("span", { classe: ["archive__resultat", !r.result && "archive__resultat--vide"] });
-        if (r.medal) resultat.append(medaille(traducteurDuSocle(), { type: MEDAL_TYPE[r.medal], obtenue: true, jeu: "jump" }));
+        if (r.medal) resultat.append(petiteMedaille(MEDAL_TYPE[r.medal], majuscule(t(`medaille.${MEDAL_TYPE[r.medal]}`), langueCourante())));
         resultat.append(el("span", { texte: r.result || t("archives.pasJoue") }));
         const a = el("a", { classe: "archive", attrs: { href: o.href(r.date), "data-date": r.date } }, el("span", { classe: "archive__numero", texte: r.title }), el("span", { classe: "archive__date", texte: r.subtitle }), resultat);
         return el("li", {}, a);

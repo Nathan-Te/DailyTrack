@@ -19,7 +19,7 @@ Règles : charte, [identite.md](identite.md) § 9 (révision 23) et § 14. Aper�
 | boutons | `.dj-bouton` (action forte : `--track`, `--jump`, `--marque`), `.doux-bouton--plat`, `.doux-rail` |
 | tuiles | `.doux-tuile`, `.doux-tuile--action`, `__textes`, `__titre`, `__detail` |
 | étiquettes | `.doux-puces`, `.doux-puce`, `--forte`, `--visee` |
-| médaille ; échelle des quatre | `medailleDouce(type, nom)` ; `echelleMedailles(nom, cibles)` |
+| médaille héros (éclat) ; petite ; échelle des quatre | `medailleDouce(type, nom)` ; `petiteMedaille(type, nom?)` (sans `nom` : décorative) ; `echelleMedailles(nom, cibles)` — dessin : charte § 14, `medailles.css` |
 | plaque de course | `plaqueCourse(...cases)` |
 | bouton tactile | `boutonTactile({ texte, nom, action })` |
 | barre du bas du menu | `barreDuBas(nom, entrees)` |

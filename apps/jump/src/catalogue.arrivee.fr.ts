@@ -43,7 +43,7 @@ export const fr = {
   "arrivee.partage.copie": "Copié dans le presse-papiers",
   "arrivee.partage.echec": "Copie impossible : sélectionne le texte ci-dessous",
   "arrivee.aideClavier": "{recommencer} : rejouer",
-  // Lot 27 : l'autocollant du résultat, posé sur la scène pendant la rediffusion et le carnage
+  // Lot 27 : le panneau du résultat du résultat, posé sur la scène pendant la rediffusion et le carnage
   "resultat.aria": "Résultat de ton essai",
   "resultat.classement": "Classement",
   "resultat.suite": "Suite : {jeu} ›",

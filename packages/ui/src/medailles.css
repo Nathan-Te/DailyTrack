@@ -1,0 +1,94 @@
+/* Lot UI3-J (charte, « Le dessin des médailles ») — les médailles de la variante douce : une pièce en relief (reflet, listel, champ) avec un signe par métal
+   (un chevron : Bronze ; deux : Argent ; une étoile : Or) et, pour le Diamant, sa forme taillée. La couleur seule ne porte jamais le métal.
+   **Chargée avec `doux.ts`** (jamais par `doux.css` : le premier chargement de Track ne la paie pas). Tout est dessiné sur l'élément et son `::before` :
+   le `::after` reste au jeu (Track y passe son reflet). */
+@import "./medaillesJetons.css";
+
+[data-dj-doux] :is(.doux-medaille, .doux-cible__pastille) {
+  --medaille-cote: var(--doux-medaille);
+  position: relative;
+  display: inline-block;
+  flex: none;
+  box-sizing: border-box;
+  width: var(--medaille-cote);
+  height: var(--medaille-cote);
+  border-radius: 50%;
+  background:
+    linear-gradient(115deg, transparent 0 27%, var(--medaille-clair) 27% 37%, transparent 37%) content-box,
+    radial-gradient(circle closest-side, var(--medaille) 0 66%, var(--medaille-sombre) 68% 74%, var(--medaille-clair) 76% 86%, var(--medaille) 88% 92%, var(--medaille-sombre) 94% 100%);
+  padding: calc(var(--medaille-cote) * 0.17);
+}
+[data-dj-doux] .doux-cible__pastille {
+  --medaille-cote: 30px;
+}
+[data-dj-doux] .doux-medaille--petite {
+  --medaille-cote: 22px;
+}
+/* Le signe du métal, frappé en creux : un masque (aucune couleur dans l'image). */
+[data-dj-doux] :is(.doux-medaille, .doux-cible__pastille)::before {
+  content: "";
+  position: absolute;
+  inset: 24%;
+  background: var(--medaille-texte);
+  -webkit-mask: var(--medaille-signe) center / contain no-repeat;
+  mask: var(--medaille-signe) center / contain no-repeat;
+}
+[data-dj-doux] .dj-medaille--bronze {
+  --medaille-signe: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M2 14 12 6l10 8v5l-10-7.5L2 19z'/%3E%3C/svg%3E");
+}
+[data-dj-doux] .dj-medaille--argent {
+  --medaille-signe: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M2 10 12 2l10 8v4.5L12 7 2 14.5zM2 19.500 12 11.5l10 8V24L12 16.500 2 24z'/%3E%3C/svg%3E");
+}
+[data-dj-doux] .dj-medaille--or {
+  --medaille-signe: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m12 1 3.2 7 7.600.8-5.7 5.100 1.600 7.500L12 17.600l-6.700 3.800 1.600-7.500L1.200 8.800 8.800 8z'/%3E%3C/svg%3E");
+}
+/* Le Diamant : une gemme taillée (table, couronne, pavillon), pas une pièce. */
+[data-dj-doux] :is(.doux-medaille, .doux-cible__pastille).dj-medaille--diamant,
+[data-dj-doux] .dj-medaille--diamant > .doux-cible__pastille {
+  border-radius: 0;
+  padding: 0;
+  clip-path: polygon(24% 6%, 76% 6%, 100% 36%, 50% 98%, 0 36%);
+  background:
+    linear-gradient(115deg, var(--medaille-clair) 0 36%, var(--medaille) 36% 64%, var(--medaille-sombre) 64% 66%, var(--medaille) 66%);
+}
+[data-dj-doux] :is(.doux-medaille, .doux-cible__pastille).dj-medaille--diamant::before,
+[data-dj-doux] .dj-medaille--diamant > .doux-cible__pastille::before {
+  inset: 0;
+  background: var(--medaille-sombre);
+  -webkit-mask: var(--medaille-facettes) center / 100% 100% no-repeat;
+  mask: var(--medaille-facettes) center / 100% 100% no-repeat;
+}
+[data-dj-doux] .dj-medaille--diamant {
+  --medaille-facettes: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none' fill='none' stroke='black' stroke-width='4.5' stroke-linejoin='round'%3E%3Cpath d='M24 6h52l24 30-50 62L0 36zM0 36h100M24 6l10 30 16-30 16 30 10-30M34 36l16 62 16-62'/%3E%3C/svg%3E");
+}
+
+/* L'éclat, une fois, quand la grande médaille tombe (`medailleDouce` seulement) : un trait de lumière et le signe qui s'allume. */
+[data-dj-doux] .doux-medaille--heros {
+  overflow: hidden;
+}
+[data-dj-doux] .doux-medaille--heros::after {
+  content: "";
+  position: absolute;
+  top: -20%;
+  bottom: -20%;
+  left: 0;
+  width: 40%;
+  background: linear-gradient(90deg, transparent, var(--medaille-clair), transparent);
+  transform: translateX(-130%) skewX(-20deg);
+  animation: medaille-eclat 0.7s ease-out 0.4s 1;
+  pointer-events: none;
+}
+@keyframes medaille-eclat {
+  to {
+    transform: translateX(380%) skewX(-20deg);
+  }
+}
+/* « Réduire les animations » (l'appareil) et « Mouvement réduit » ou « Réduire les effets » (le jeu : `.doux-calme` sur un parent) : aucun éclat. */
+[data-dj-doux] .doux-calme .doux-medaille--heros::after {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-dj-doux] .doux-medaille--heros::after {
+    display: none;
+  }
+}

@@ -219,7 +219,7 @@ export interface FinTutoriel {
 /** L'écran de fin : « Prêt à sauter ! », le bouton principal mène au niveau du jour, « Rejouer le tutoriel » à côté. */
 export function monterFinTutoriel(h: { jour: () => void; rejouer: () => void }): FinTutoriel {
   const racine = el("div", { classe: "tuto-fin", attrs: { id: "tutoriel-fin", hidden: true } });
-  const carte = el("section", { classe: "tuto-fin__carte plaque", attrs: { role: "dialog", "aria-modal": "true" } });
+  const carte = el("section", { classe: "tuto-fin__carte doux-panneau", attrs: { role: "dialog", "aria-modal": "true" } });
   racine.append(carte);
   let principal: HTMLElement | null = null;
   function dessiner(): void {

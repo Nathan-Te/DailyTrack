@@ -38,6 +38,8 @@ Révision 22 (décision de Nathan, lot U8) : **toutes les pages du portail** pre
 
 Révision 23 (décisions de Nathan, 24/12/2026, lot UI1, maquettes validées du lot MQ3 : `docs/track/maquettes/interface-moderne.html`, `docs/jump/maquettes/interface-moderne.html`) : **Track et Jump passent à la grammaire douce**, écran par écran dans les lots qui suivent (§ 9, « La nouvelle interface des jeux » ; § 11 ; § 14). Tant qu'un jeu n'a pas activé la variante, il garde les règles d'avant ; Tower, Blocks, Rush et les autres jeux les gardent aussi.
 
+Révision 24 (demande de Nathan, lot UI3-J, qui l'autorise) : **le dessin des médailles** dans les jeux en variante douce (§ 14, « Médailles dessinées »).
+
 Maquettes de référence (sources HTML, à lire, jamais à copier telles quelles ni à construire) : `docs/plateforme/maquettes/cartouches/portail.html` (remplacée pour le portail par `portail-cartouches-salle.html` et `portail-classements-amis.html`, révision 19), `track.html`, `jump.html`. Toutes les valeurs de ce document priment sur les maquettes en cas d'écart.
 
 Chaque règle porte sa raison. Une règle dont la raison ne s'applique plus se discute avec Nathan ; elle ne se contourne pas.
@@ -309,6 +311,13 @@ La grammaire du § 13, portée dans les jeux qui l'activent (Track et Jump). Mod
 - **Plaques de course** : foncées (`#1C1A19`, texte `#FFF6E8`) et opaques dans les deux ambiances.
 - **Boutons tactiles** : translucides, un liseré clair ; l'action à la couleur du jeu, pleine.
 - **Aplat** et **barre du bas du menu** (icône et mot).
+
+**Médailles dessinées (révision 24)** — `medailleDouce` (héros, arrivée) et `petiteMedaille` (échelles, listes, course), feuille `packages/ui/src/medailles.css`, couleurs de `medaillesJetons.ts` :
+
+- **Bronze, argent, or** : un disque avec bord, relief (liseré clair et ombre) et un reflet oblique ; **un signe par métal** au centre — un chevron, deux chevrons, une étoile — pour ne pas dépendre de la couleur seule.
+- **Diamant** : une gemme taillée (facettes), jamais un disque.
+- **Héros** : un éclat bref quand la médaille tombe ; rien avec « Réduire les animations » (système) ni « Mouvement réduit » ou « Réduire les effets » (jeu).
+- Le nom de la médaille reste écrit ou lu à côté.
 
 **Propre à chaque jeu** : la police de sa voix (§ 4), sa couleur d'action (Track : livrée orange ; Jump : jaune), la couleur de ses panneaux de nuit, la disposition du menu et de la campagne, son HUD, son Garage ou son Look, son décor et son illustration.
 

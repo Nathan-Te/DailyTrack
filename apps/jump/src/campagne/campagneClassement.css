@@ -11,7 +11,7 @@
 }
 .campagne-place__legende {
   font-size: var(--dj-taille-13);
-  opacity: 0.75;
+  color: var(--dj-encre-douce);
 }
 .campagne-place__valeur {
   font-family: var(--jump-police);
@@ -44,12 +44,13 @@
 /* Le panneau de la campagne : ta place sur le niveau choisi et le bouton « Leaderboard ». */
 .cp__place {
   margin: 0;
-  font-size: max(11px, calc(var(--u) * 0.95));
-  color: var(--cp-doux);
+  font-size: var(--dj-taille-12);
+  font-weight: 700;
+  color: var(--dj-doux);
 }
 .cp__place b {
   font-family: var(--jump-police);
   font-weight: 400;
-  font-size: max(13px, calc(var(--u) * 1.4));
-  color: inherit;
+  font-size: var(--dj-taille-21);
+  color: var(--dj-texte);
 }

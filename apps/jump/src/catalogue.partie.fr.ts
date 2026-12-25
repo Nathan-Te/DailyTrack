@@ -1,4 +1,4 @@
-// Catalogue de la partie (lot I5) : les surimpressions en partie (la bande de 30 px, l'objectif, l'autocollant des morts, le titre du niveau au départ,
+// Catalogue de la partie (lot I5) : les surimpressions en partie (la bande de 30 px, l'objectif, la plaque des morts, le titre du niveau au départ,
 // les messages courts), la pause, « Comment jouer », le carnage, les commandes tactiles et le bandeau d'arrivée des morceaux, scénarios et lectures.
 // Charte § 9 : le jeu se lit d'abord, l'interface se fait petite. L'anglais : `catalogue.partie.en.ts`.
 
