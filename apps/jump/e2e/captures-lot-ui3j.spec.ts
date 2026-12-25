@@ -59,7 +59,7 @@ export const ECRANS: Record<string, Ecran> = {
   tutoriel: { url: "/?tutoriel&debug", faire: async (p) => p.waitForTimeout(3000) },
   look: { url: "/?menu&debug", faire: async (p) => clic(p, "#menu-look") },
   arrivee: { url: "/?debug", faire: async (p) => (await enPartie(p), await arriver(p)) },
-  carnage: { url: "/?debug&carnage=demo", faire: async (p) => (await pret(p), await clic(p, "#home-carnage").catch(async () => (await enPartie(p), await arriver(p), await clic(p, "#arrival-carnage")))) },
+  carnage: { url: "/?debug", faire: async (p) => (await enPartie(p), await p.evaluate(() => (window as unknown as { __jump: { carnage: { demo(n?: number): void } } }).__jump.carnage.demo()), await p.waitForSelector("#carnage:not([hidden])"), await p.waitForTimeout(2500)) },
 };
 
 async function page1(browser: Browser, taille: keyof typeof TAILLES, ambiance: string): Promise<Page> {
