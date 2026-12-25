@@ -107,6 +107,9 @@ Serveur : `apps/api/CLAUDE.md`, « Moins de requêtes, coûts et vérification d
 ## Le thème du jour (lot V1 de la plateforme)
 règle : `packages/jump-sim/CLAUDE.md`, « Sac de thèmes ». Depuis le générateur 23, **jamais deux jours de suite le même thème**. Le jeu ne fait que **déclarer les niveaux figés d'avant le sac** à la simulation : `apps/jump/src/frozen.ts` (`declareOldFrozenDays(FROZEN_OLD_DAYS)` dès son chargement, la liste est écrite à la construction par `vite.config.ts` d'après `generatorVersion` de `public/levels/*.json`), importé par `main.ts`, par le fil du générateur (`dailyGen.ts`) et par la page d'outils (`admin.ts`) — **tout nouveau point d'entrée qui calcule un thème (`jumpThemeForDay`, `themeForDay`, `dailyLevel`) importe `./frozen`**. Palette, archives et accueil appellent `themeForDay(jour)` comme avant ; un jour figé garde son ancien thème (`thawLevel` le lit dans le fichier), le premier jour du sac lit celui de la veille.
 
+## Variante douce (lot UI2-J)
+**L'arrivée et la partie suivent la grammaire douce (charte rév. 23) : panneau sur le côté, une seule action forte, plaques foncées en course, une seule médaille visée** ; les autres écrans attendent leur lot. **→ Détail : [docs/regles/jump/variante-douce-arrivee-et-partie-lot-ui2j.md](../../docs/regles/jump/variante-douce-arrivee-et-partie-lot-ui2j.md)**
+
 ## Interface Du Jour (lot I5)
 **Socle et feuilles** : `boot.ts` importe `@cdj/ui/src/styles.css` et **six faces de polices** (Lilita One 400 ; Archivo Black 400 ; Archivo 400, 600 et 700 ; JetBrains Mono 700), puis les […] **→ Détail : [docs/regles/jump/interface-du-jour-lot-i5.md](../../docs/regles/jump/interface-du-jour-lot-i5.md)**
 

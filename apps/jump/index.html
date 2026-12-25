@@ -29,7 +29,7 @@
     <link rel="icon" data-icone-du-jour />
     <title data-t="page.titre"></title>
   </head>
-  <body>
+  <body data-dj-doux="jump">
     <!-- Lot I5 : le HTML ne porte aucune chaîne d'interface — les textes viennent des catalogues (pré-remplis en français à la construction par
          packages/ui/outils/vite.ts, puis dans la langue du joueur au démarrage : `appliquerTextes`, i18n.ts). Les feuilles (importées par boot.ts) :
          interface.css (primitives, cadre, étiquette jaune, voile), hud.css (surimpressions en partie, tactile, carnage, bandeau), ecrans.css (accueil,
@@ -37,7 +37,7 @@
     <div id="stamp" hidden></div>
     <!-- Surimpressions en partie compactes (charte rév. 7, § 9 ; maquette jump-hud.html) : le jeu se lit d'abord. En haut à gauche la pause (44 px) ;
          au centre en haut **une seule bande de 30 px** (chrono · point de passage · écart signé au record) ; en haut à droite l'objectif de médaille et
-         l'autocollant des morts. Le titre du niveau (`#dayline`) ne s'affiche qu'au départ ; les messages courts passent sous la bande. Le centre reste libre. -->
+         les morts. Le titre du niveau (`#dayline`) ne s'affiche qu'au départ ; les messages courts passent sous la bande. Le centre reste libre. -->
     <div id="hud" data-t-aria-label="hud.aria" role="group">
       <div id="hud-gauche">
         <button type="button" id="pausebtn" class="plaque plaque--bouton" data-t-aria-label="hud.pause.aria" data-t-title="hud.pause.aria"><span class="pause-barres" aria-hidden="true"><span></span><span></span></span></button>
@@ -50,7 +50,7 @@
       </div>
       <div id="hud-droite">
         <div id="objectif" class="plaque plaque--objectif" role="img" hidden></div>
-        <div id="morts" class="autocollant" role="img"><svg class="autocollant__crane" aria-hidden="true" width="16" height="16" viewBox="0 0 34 34"><path class="crane__os" d="M17 3c-7.5 0-12 5-12 11 0 4 2 6 4 7v5h16v-5c2-1 4-3 4-7 0-6-4.5-11-12-11z" /><rect class="crane__oeil" x="10" y="13" width="5" height="6" /><rect class="crane__oeil" x="19" y="13" width="5" height="6" /></svg><span class="count">0</span></div>
+        <div id="morts" class="plaque" role="img"><svg class="autocollant__crane" aria-hidden="true" width="16" height="16" viewBox="0 0 34 34"><path class="crane__os" d="M17 3c-7.5 0-12 5-12 11 0 4 2 6 4 7v5h16v-5c2-1 4-3 4-7 0-6-4.5-11-12-11z" /><rect class="crane__oeil" x="10" y="13" width="5" height="6" /><rect class="crane__oeil" x="19" y="13" width="5" height="6" /></svg><span class="count">0</span></div>
       </div>
       <div id="dayline" class="plaque plaque--petite" hidden></div>
       <!-- Rappel discret des touches, en bas à gauche, sur ordinateur seulement (au doigt, les boutons sont dessinés) ; jamais cliquable. -->
@@ -79,7 +79,7 @@
     <!-- Lot 27 : le décompte « 3, 2, 1, Partez ! » avant le départ (comme DailyTrack : une annonce au premier tiers de l'écran, jamais sur le personnage). -->
     <div id="decompte" class="plaque plaque--annonce" role="status" aria-live="assertive" hidden></div>
     <div id="tune" hidden></div>
-    <div id="finish" class="bandeau" role="dialog" data-t-aria-label="bandeau.aria" hidden>
+    <div id="finish" class="bandeau doux-panneau" role="dialog" data-t-aria-label="bandeau.aria" hidden>
       <div class="title" data-t="bandeau.arrivee"></div>
       <div class="time"></div>
       <div class="stats"><span class="ref"></span><span class="best"></span><span class="deaths"></span></div>

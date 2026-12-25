@@ -1,0 +1,280 @@
+/* Lot UI2-J — les deux arrivées (niveau du jour : `arrival.ts` ; campagne : `campagne/course-campagne.ts`), maquette MQ3 variante A : un panneau de la variante douce sur le côté
+   (en bas en portrait), le niveau reste visible derrière un aplat uni. Jetons seulement. La surface, les puces, l'échelle et les boutons viennent de `@cdj/ui/src/doux.css`. */
+
+/* --- La place du panneau --------------------------------------------------------------------------------------------------------------------------- */
+.cadre--arrivee {
+  --cadre-largeur: min(540px, 100%);
+  align-items: flex-end;
+}
+.campagne-arrivee {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-arrivee);
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  box-sizing: border-box;
+  padding: max(10px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+  background: var(--dj-voile);
+}
+.campagne-arrivee[hidden] {
+  display: none;
+}
+.campagne-arrivee__carte {
+  box-sizing: border-box;
+  width: min(540px, 100%);
+  max-height: 100%;
+  overflow: auto;
+  line-height: 1.35;
+}
+[data-dj-doux] .campagne-arrivee__carte > * {
+  flex-shrink: 0;
+}
+@media (max-height: 500px) {
+  .cadre--arrivee {
+    --cadre-largeur: min(460px, 100%);
+  }
+  .campagne-arrivee__carte {
+    width: min(460px, 100%);
+  }
+  /* Au défi du jour, sur un téléphone couché, l'échelle cède la place aux boutons : l'écart à la prochaine médaille reste écrit. */
+  .cadre--arrivee .arrivee__echelle {
+    display: none;
+  }
+}
+@media (orientation: portrait) {
+  .cadre--arrivee {
+    align-items: center;
+    justify-content: flex-end;
+  }
+  .cadre--arrivee .cadre__defile {
+    max-height: 68%;
+  }
+  .campagne-arrivee {
+    align-items: flex-end;
+    justify-content: center;
+  }
+  .campagne-arrivee__carte {
+    max-height: 72%;
+  }
+}
+
+/* --- La médaille et le temps d'abord, en grand ------------------------------------------------------------------------------------------------------ */
+.arrivee__tete {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0 10px;
+}
+.arrivee__mode {
+  margin: 0;
+  font-size: var(--dj-taille-13);
+  font-weight: 700;
+}
+.arrivee__mode[hidden] {
+  display: none;
+}
+.arrivee__medaille {
+  display: flex;
+  align-items: center;
+  gap: var(--doux-ecart);
+}
+.arrivee__pastille {
+  display: flex;
+  flex: none;
+}
+.arrivee__sans {
+  width: var(--doux-medaille);
+  height: var(--doux-medaille);
+  box-sizing: border-box;
+  border: 3px dashed var(--dj-bord);
+  border-radius: var(--dj-rayon-avatar);
+}
+.arrivee__resultat {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.arrivee__temps {
+  margin: 0;
+  font-family: var(--jump-police);
+  font-size: var(--dj-taille-64);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.arrivee__medaille-texte {
+  margin: 0;
+  font-family: var(--jump-police);
+  font-size: var(--dj-taille-22);
+  font-weight: 400;
+  line-height: 1.1;
+}
+@media (max-height: 500px) {
+  .arrivee__temps {
+    font-size: var(--dj-taille-38);
+  }
+  .arrivee__medaille-texte {
+    font-size: var(--dj-taille-16);
+  }
+}
+[data-dj-doux] .arrivee__puces > [hidden] {
+  display: none;
+}
+[data-dj-doux] .arrivee__puces > .doux-puce {
+  padding-block: 3px;
+}
+.arrivee__rang-valeur {
+  font-variant-numeric: tabular-nums;
+}
+.arrivee__prochaine {
+  margin: 0;
+  font-size: var(--dj-taille-15);
+  font-weight: 700;
+  color: var(--doux-accent);
+}
+.arrivee__prochaine[hidden] {
+  display: none;
+}
+.arrivee__phrase {
+  margin: 0;
+  font-style: italic;
+  font-weight: 600;
+}
+
+/* --- Les boutons : un seul en relief, les autres côte à côte ---------------------------------------------------------------------------------------- */
+.arrivee__actions,
+.arrivee__rangee,
+.campagne-arrivee__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--dj-espace-3);
+}
+.arrivee__actions,
+.campagne-arrivee__actions {
+  flex-direction: column;
+}
+/* L'action forte reste en vue : quand le panneau défile (téléphone, objet débloqué), les boutons se tiennent au bas. */
+[data-dj-doux] :is(.arrivee__actions, .campagne-arrivee__actions) {
+  position: sticky;
+  z-index: 1;
+  bottom: 0;
+  padding-block: var(--dj-espace-3) var(--dj-espace-2);
+  background: var(--dj-carte);
+}
+[data-dj-doux] .campagne-arrivee__actions {
+  bottom: calc(-1 * var(--doux-marge));
+}
+/* La carte d'un objet débloqué est sombre dans les deux ambiances : elle garde le papier et l'encre de la marque, pas ceux du panneau. */
+[data-dj-doux] .doux-panneau .lkd {
+  --dj-papier: var(--doux-papier);
+  --dj-encre: var(--dj-pastille-texte);
+}
+.arrivee__rangee > * {
+  flex: 1 1 0;
+  min-width: max-content;
+}
+.arrivee__rangee:not(:has(> :not([hidden]))) {
+  display: none;
+}
+:root [data-dj-doux] .doux-panneau .arrivee__rangee > .dj-bouton.doux-bouton--plat {
+  border: 0;
+  background: transparent;
+}
+/* Sous le panneau, « le jeu suivant du jour » ne dispute pas l'action forte à REJOUER. */
+:root [data-dj-doux] .cadre--arrivee .cadre__pied .dj-bouton.dj-bouton--marque {
+  min-height: var(--dj-cible);
+  border: 1.5px solid var(--dj-bord);
+  background: var(--dj-carte);
+  color: var(--dj-texte);
+  font-size: var(--dj-taille-16);
+  box-shadow: none;
+}
+
+/* --- Sous les boutons : le classement, les chiffres du jour ----------------------------------------------------------------------------------------- */
+.arrivee__message,
+.arrivee__stats,
+.arrivee__decompte,
+.arrivee__clavier {
+  margin: 0;
+  font-size: var(--dj-taille-12);
+  font-weight: 600;
+}
+.arrivee__message {
+  min-height: 1.2em;
+  font-weight: 700;
+}
+.arrivee__message:empty {
+  display: none;
+}
+.arrivee__decompte {
+  font-family: var(--dj-police-chiffres);
+}
+body.touch .arrivee__clavier {
+  display: none;
+}
+.arrivee__classement {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.arrivee__pseudo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px;
+}
+.arrivee__pseudo #arrival-name-ok {
+  min-height: var(--dj-cible);
+}
+.arrivee__erreur {
+  grid-column: 1 / 3;
+  font-size: var(--dj-taille-13);
+  font-weight: 700;
+}
+.arrivee__erreur:empty {
+  display: none;
+}
+.arrivee__suggestions {
+  grid-column: 1 / 3;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* --- « Il te reste aujourd'hui » et le jeu suivant du jour (lot I3) --------------------------------------------------------------------------------- */
+.arrivee__suite {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.arrivee__legende-suite {
+  font-size: var(--dj-taille-legende);
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--dj-doux);
+}
+.arrivee__parfaite {
+  font-family: var(--jump-police);
+  font-size: var(--dj-taille-24);
+}
+
+/* --- La fête : la pastille arrive d'un rebond ; un toucher la pose (`.arrivee--vue`). --------------------------------------------------------------- */
+.arrivee__pastille > * {
+  animation: arrivee-pastille 0.5s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+.arrivee--vue .arrivee__pastille > * {
+  animation: none;
+}
+@keyframes arrivee-pastille {
+  from {
+    transform: scale(0.2) rotate(-40deg);
+  }
+  to {
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .arrivee__pastille > * {
+    animation: none;
+  }
+}

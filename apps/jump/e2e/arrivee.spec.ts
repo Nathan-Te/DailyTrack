@@ -148,15 +148,15 @@ test("accueil → Jouer → arrivée → écran d'arrivée → Partager (presse-
     const time = formatTicks(j.daily!.authorTicks);
     // Lot I5 (maquette jump-arrivee.html) : le temps en grand, l'autocollant des morts, le bandeau de la médaille (l'auteur battu : plus de prochaine
     // médaille ; la liste des quatre seuils du lot 10 est remplacée par ce bandeau), la phrase du palier « 0 mort ».
-    await expect(page.locator("#arrival .etiquette__titre")).toHaveText("ARRIVÉE !");
+    await expect(page.locator("#arrival .arrivee__titre")).toHaveText("ARRIVÉE !");
     await expect(page.locator("#arrival-time")).toHaveText(time);
     await expect(page.locator("#arrival-medal")).toHaveAttribute("data-medal", "author");
     await expect(page.locator("#arrival-medal .dj-medaille")).toHaveCount(1);
     await expect(page.locator("#arrival .arrivee__medaille-texte")).toHaveText("Temps de l'auteur battu !");
     await expect(page.locator("#arrival .arrivee__prochaine")).toBeHidden();
     await expect(page.locator("#arrival .arrivee__meilleur")).toHaveText("Nouveau record du jour !");
-    await expect(page.locator("#arrival-deaths .autocollant__nombre")).toHaveText("0");
-    await expect(page.locator("#arrival-deaths .autocollant__mot")).toHaveText("mort");
+    await expect(page.locator("#arrival-deaths .arrivee__morts-nombre")).toHaveText("0");
+    await expect(page.locator("#arrival-deaths .arrivee__morts-nombre + span")).toHaveText("mort");
     await expect(page.locator("#arrival-phrase")).toHaveText("«\u00a0Zéro mort. On va vérifier que tu n'as pas triché.\u00a0»");
     await expect(page.locator("#arrival .arrivee__stats")).toHaveText("0 mort aujourd'hui · 1 essai · Essai sans faute · Série : 1 jour");
     await expect(page.locator("#arrival .arrivee__decompte")).toHaveText(/^Prochain niveau dans (09:5\d|10:00):\d\d$/);

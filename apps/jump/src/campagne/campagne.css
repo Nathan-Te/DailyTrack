@@ -25,21 +25,27 @@
   text-overflow: ellipsis;
   pointer-events: none;
 }
+/* Le titre du niveau tient la place sous la bande : les messages courts passent dessous. */
+body:has(#campagne-titre:not([hidden])) :is(#toast, #dayline) {
+  top: calc(max(8px, env(safe-area-inset-top)) + 62px);
+}
+/* Lot UI2-J : une seule cible, la prochaine médaille, à droite avec les morts (les quatre lignes restent dans la liste, pour les lecteurs d'état). */
 .campagne-cibles {
-  position: fixed;
-  z-index: var(--z-hud);
-  right: max(12px, env(safe-area-inset-right));
-  top: calc(max(8px, env(safe-area-inset-top)) + 38px);
   display: flex;
-  flex-direction: column;
-  gap: 2px;
+  align-items: center;
+  height: 30px;
   margin: 0;
-  padding: 4px 8px;
+  padding: 0 10px;
   list-style: none;
   font-size: var(--dj-taille-legende);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
-  pointer-events: none;
+}
+.campagne-cibles:not(:has(.campagne-cible--visee)) {
+  display: none;
+}
+.campagne-cible:not(.campagne-cible--visee) {
+  display: none;
 }
 .campagne-cible {
   display: flex;
@@ -51,7 +57,7 @@
   flex: none;
   width: 10px;
   height: 10px;
-  border: 2px solid var(--dj-encre);
+  border: 2px solid var(--doux-plaque-texte);
   border-radius: 50%;
   background: var(--medaille-cible);
 }
@@ -67,36 +73,20 @@
 .campagne-cible--bronze {
   --medaille-cible: var(--dj-bronze);
 }
-.campagne-cible--barree {
-  text-decoration: line-through;
-  text-decoration-thickness: 2px;
-  opacity: 0.6;
-}
-.campagne-cible--gagnee::before {
-  background: transparent;
-}
-
-/* Lot JCG9 — le compteur d'étoiles de la partie (en haut à gauche, face aux cibles) : trois places qui passent de « ☆ » à « ★ » (or cerné d'encre) quand l'étoile est prise ; une brève pulsation, coupée par le mouvement réduit. */
+/* Lot JCG9 — le compteur d'étoiles de la partie (lot UI2-J : dans la bande du chrono) : trois places qui passent de « ☆ » à « ★ » (or) quand l'étoile est prise ; une brève pulsation, coupée par le mouvement réduit. */
 .campagne-etoiles {
-  position: fixed;
-  z-index: var(--z-hud);
-  left: max(12px, env(safe-area-inset-left));
-  top: calc(max(8px, env(safe-area-inset-top)) + 38px);
   display: flex;
-  gap: 4px;
-  padding: 2px 8px;
-  font-size: var(--dj-taille-24);
-  line-height: 1.1;
-  pointer-events: none;
+  align-items: center;
+  gap: 2px;
+  padding: 0 8px;
+  font-size: 19px;
+  line-height: 1;
 }
 .campagne-etoiles__etoile {
   display: inline-block;
-  color: var(--dj-encre);
 }
 .campagne-etoiles__etoile[data-prise="1"] {
   color: var(--dj-or);
-  paint-order: stroke fill;
-  -webkit-text-stroke: 3px var(--dj-encre);
 }
 .campagne-etoiles__etoile--vient {
   animation: campagne-etoile-vient 0.4s ease-out both;
@@ -121,14 +111,15 @@
   top: 28%;
   transform: translate(-50%, 0);
   padding: 4px 18px;
-  border: 3px solid var(--dj-encre);
-  background: var(--dj-papier);
-  color: var(--dj-encre);
+  border: 3px solid var(--doux-plaque-trait);
+  border-radius: var(--dj-rayon-doux);
+  background: var(--doux-plaque);
+  color: var(--doux-plaque-texte);
   font-family: var(--jump-police);
   font-size: var(--dj-taille-38);
   line-height: 1;
   text-transform: uppercase;
-  box-shadow: 4px 4px 0 var(--dj-encre);
+  box-shadow: var(--doux-plaque-ombre);
   pointer-events: none;
   opacity: 0;
 }
@@ -182,68 +173,8 @@
   }
 }
 
-/* L'arrivée. */
-.campagne-arrivee {
-  position: fixed;
-  inset: 0;
-  z-index: var(--z-arrivee);
-  display: grid;
-  place-items: center;
-  padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
-  box-sizing: border-box;
-}
-.campagne-arrivee__carte {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 8px;
-  width: min(420px, 100%);
-  max-height: 100%;
-  overflow: auto;
-  box-sizing: border-box;
-  padding: 18px 22px 20px;
-  text-align: center;
-  box-shadow: 5px 5px 0 var(--dj-encre);
-}
-.campagne-arrivee__titre {
-  margin: 0;
-  font-family: var(--jump-police);
-  font-size: var(--dj-taille-38);
-  font-weight: 400;
-  line-height: 1;
-  text-transform: uppercase;
-}
-.campagne-arrivee__temps {
-  margin: 0;
-  font-family: var(--jump-police);
-  font-size: var(--dj-taille-38);
-  font-variant-numeric: tabular-nums;
-}
-.campagne-arrivee__medaille {
-  display: flex;
-  justify-content: center;
-  font-size: var(--dj-taille-16);
-  font-weight: 700;
-}
-.campagne-arrivee__ligne {
-  margin: 0;
-  font-size: var(--dj-taille-16);
-  font-weight: 600;
-  line-height: 1.3;
-}
-.campagne-arrivee__record {
-  font-family: var(--jump-police);
-  font-size: var(--dj-taille-24);
-  font-weight: 400;
-  text-transform: uppercase;
-}
-.campagne-arrivee__actions {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin-top: 6px;
-}
-/* Lot JCG9 — les trois étoiles de l'arrivée : vides « ☆ » (encre), acquises « ★ » (or cerné d'encre) ; une étoile nouvelle tombe d'en haut, rebondit, et lance un anneau à l'impact. */
+/* L'arrivée (lot UI2-J) : le panneau de côté et ses pièces sont dans `../arrivee.css`, commun aux deux arrivées ; ici, les étoiles et la zone de la place. */
+/* Lot JCG9 — les trois étoiles de l'arrivée : vides « ☆ » (texte du panneau), acquises « ★ » (or cerné d'encre) ; une étoile nouvelle tombe d'en haut, rebondit, et lance un anneau à l'impact. */
 .campagne-arrivee__etoiles-bloc {
   display: flex;
   flex-direction: column;
@@ -260,13 +191,13 @@
 .campagne-arrivee__etoile {
   position: relative;
   display: inline-block;
-  color: var(--dj-encre);
+  color: var(--dj-doux);
 }
 .campagne-arrivee__etoile--acquise,
 .campagne-arrivee__etoile--nouvelle {
   color: var(--dj-or);
   paint-order: stroke fill;
-  -webkit-text-stroke: 4px var(--dj-encre);
+  -webkit-text-stroke: 4px var(--dj-pastille-texte);
 }
 .campagne-arrivee__etoile--tombe {
   animation: campagne-etoile-tombe 0.52s cubic-bezier(0.3, 0, 0.6, 1) both;
@@ -320,10 +251,6 @@
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
-.campagne-arrivee__nouvelle-etoile {
-  font-family: var(--jump-police);
-  text-transform: uppercase;
-}
 @media (prefers-reduced-motion: reduce) {
   .campagne-etoiles__etoile--vient,
   .campagne-arrivee__etoile--tombe {
@@ -333,21 +260,9 @@
     display: none;
   }
 }
-@media (max-height: 480px) {
-  .campagne-arrivee__carte {
-    gap: 4px;
-    padding: 10px 16px 12px;
-  }
-  .campagne-arrivee__titre,
-  .campagne-arrivee__temps {
+@media (max-height: 500px) {
+  .campagne-arrivee__etoiles {
     font-size: var(--dj-taille-24);
-  }
-  .campagne-arrivee__actions {
-    flex-direction: row;
-    flex-wrap: wrap;
-  }
-  .campagne-arrivee__actions > * {
-    flex: 1 1 30%;
   }
   .campagne-depasse {
     font-size: var(--dj-taille-24);
@@ -356,6 +271,6 @@
 }
 
 /* L'arrivée couvre la partie : les plaques et les boutons tactiles se taisent derrière elle. */
-body:has(#campagne-arrivee:not([hidden])) :is(#hud-gauche, #tbuttons, #toast, #astuces, #campagne-cibles, #campagne-etoiles, #campagne-titre, #campagne-depasse) {
+body:has(#campagne-arrivee:not([hidden])) :is(#hud-gauche, #hud-droite, #chrono, #decompte, #tbuttons, #toast, #astuces, #campagne-cibles, #campagne-etoiles, #campagne-titre, #campagne-depasse) {
   visibility: hidden;
 }

@@ -1,29 +1,32 @@
-import type { JumpMedal } from "@cdj/jump-sim";
+import type { JumpMedal, JumpMedals } from "@cdj/jump-sim";
 import type { Suite } from "@cdj/profile";
-import { bouton, el, icone, medaille } from "@cdj/ui";
+import { bouton, el } from "@cdj/ui";
+import { echelle, encore, passerAuToucher, pastille } from "./arriveePieces";
 import { creerCadre } from "./cadre";
-import { MEDAL_TYPE } from "./dailyInfo";
 import { ligneClassement } from "./home";
-import { lier, onLangue, t, traducteurDuSocle } from "./i18n";
+import { lier, onLangue, t } from "./i18n";
 import { elementsDeSuite } from "./jeuSuivant";
 import type { RankView } from "./rankView";
 
-// L'écran d'arrivée du niveau du jour (lot 10 ; les morceaux, les scénarios et les lectures gardent le bandeau du lot 2). **Lot I5 : maquette
-// `jump-arrivee.html`**, dans le cadre crème de Du Jour (barre « ‹ DU JOUR ») avec l'étiquette jaune : « ARRIVÉE ! », **le temps en grand**, l'autocollant
-// des morts (du jour), le bandeau de la médaille (pastille et nom) avec la prochaine à viser, le rang du jour, **une phrase selon le nombre de morts**
-// (paliers, `homeLogic.ts`), **REJOUER**, Voir le carnage, Partager ; puis le classement (état de l'envoi, pseudo, le haut et ta ligne en encre), Regarder
-// le premier, le carnage de tout le monde, l'accueil de Jump, le compte à rebours ; **sous l'étiquette**, « Il te reste aujourd'hui » et « Jeu suivant du
-// jour : Track › » (ou « Journée parfaite ! ») du lot I3, en `bouton({ href })` du socle. Il s'ouvre **après** le carnage. DOM seulement : les textes
-// viennent de `homeLogic.ts` et `rankView.ts`. Ses boutons ne répondent qu'à un appui commencé sur lui (le doigt qui passe le carnage ne déclenche rien).
+// L'écran d'arrivée du niveau du jour (lot 10 ; les morceaux, les scénarios et les lectures gardent le bandeau du lot 2). **Lot UI2-J : maquette MQ3, variante A** :
+// un panneau de la variante douce **sur le côté** (en bas en portrait), le niveau reste visible derrière un aplat. La médaille et le temps d'abord ; record, morts
+// et place en étiquettes ; « Encore … pour l'Or » ; l'échelle ; la phrase ; **REJOUER seul en action forte**, puis Partager, le carnage, l'accueil ; dessous, à faire
+// défiler, le classement (envoi, pseudo), le premier, le carnage de tout le monde, les chiffres du jour et le compte à rebours ; **sous le panneau**, le jeu
+// suivant du jour (lot I3). Il s'ouvre **après** le carnage. DOM seulement : les textes viennent de `homeLogic.ts` et `rankView.ts`. Ses boutons ne répondent
+// qu'à un appui commencé sur lui (le doigt qui passe le carnage ne déclenche rien).
 
 export interface ArrivalView {
+  /** « Jump n° 12 · Néon » : ce qu'on vient de finir. */
+  context: string;
   /** Une archive ou un jour à venir : la ligne qui le dit (« Archive du … : ne compte pas dans ta série »), sinon "". */
   mode: string;
   time: string;
   medal: JumpMedal | null;
   medalText: string;
-  /** La prochaine médaille (« Or à » et son temps), ou `null` : l'auteur est battu. */
-  next: { label: string; time: string } | null;
+  /** Les pas de cet essai et du meilleur du jour, et les seuils : « Encore … pour l'Or » et l'échelle. */
+  ticks: number;
+  bestTicks: number;
+  medals: JumpMedals;
   /** « Nouveau record du jour ! » ou « Meilleur du jour : … ». */
   best: string;
   newBest: boolean;
@@ -83,29 +86,29 @@ export interface Arrival {
 
 export function mountArrival(opts: ArrivalOptions): Arrival {
   // Règle de Nathan (lot I5) : on reste dans le jeu tant qu'on ne choisit pas d'en sortir — l'arrivée est posée sur la scène, comme les autres écrans.
-  const cadre = creerCadre({ id: "arrival", titreAria: "arrivee.aria", retour: "portail" });
+  const cadre = creerCadre({ id: "arrival", titreAria: "arrivee.aria", retour: "portail", panneau: true });
   const root = cadre.racine;
   root.classList.add("cadre--arrivee");
 
-  const titre = el("div", { classe: "arrivee__tete" }, lier(el("h1", { classe: "etiquette__titre" }), "arrivee.titre"), el("span", { classe: "arrivee__drapeau" }, icone("drapeau", { taille: 40 })));
+  const titre = lier(el("h1", { classe: "arrivee__titre doux-legende" }), "arrivee.titre");
+  const context = el("p", { classe: "doux-legende" });
   const mode = el("p", { classe: "arrivee__mode" });
   const time = el("span", { classe: "arrivee__temps", attrs: { id: "arrival-time" } });
-  const deathsN = el("span", { classe: "autocollant__nombre" });
-  const deathsW = el("span", { classe: "autocollant__mot" });
-  const deaths = el("div", { classe: "autocollant autocollant--encre", attrs: { id: "arrival-deaths" } }, deathsN, deathsW);
-  const tempsBloc = el("div", { classe: "arrivee__resultat" }, el("div", { classe: "arrivee__chrono" }, lier(el("span", { classe: "legende" }), "arrivee.tonTemps"), time), deaths);
   const medalSlot = el("span", { classe: "arrivee__pastille" });
   const medalText = el("span", { classe: "arrivee__medaille-texte" });
-  const nextLabel = el("span");
-  const nextTime = el("span", { classe: "chiffres" });
-  const nextBox = el("span", { classe: "arrivee__prochaine" }, nextLabel, nextTime);
-  const medalRow = el("div", { classe: "arrivee__medaille", attrs: { id: "arrival-medal" } }, medalSlot, medalText, nextBox);
-  const best = el("p", { classe: "arrivee__meilleur" });
-  const rankLine = el("div", { classe: "arrivee__rang" });
-  const rankTitle = lier(el("span", { classe: "arrivee__rang-titre" }), "arrivee.classement");
+  const medalRow = el("div", { classe: "arrivee__medaille", attrs: { id: "arrival-medal" } }, medalSlot, el("div", { classe: "arrivee__resultat" }, time, medalText));
+  const best = el("span", { classe: "arrivee__meilleur doux-puce" });
+  const deathsN = el("span", { classe: "arrivee__morts-nombre" });
+  const deathsW = el("span");
+  const deaths = el("span", { classe: "arrivee__morts doux-puce", attrs: { id: "arrival-deaths" } }, deathsN, deathsW);
+  const rankLine = el("span", { classe: "arrivee__rang doux-puce", attrs: { hidden: true } });
+  const rankTitle = lier(el("span", { classe: "dj-cache" }), "arrivee.classement");
   const rankStatus = el("span", { classe: "arrivee__rang-valeur", attrs: { id: "arrival-rank", role: "status" } });
   rankLine.append(rankTitle, rankStatus);
-  const phrase = el("p", { classe: "arrivee__phrase", attrs: { id: "arrival-phrase" } });
+  const puces = el("div", { classe: "doux-puces arrivee__puces" }, best, deaths, rankLine);
+  const next = el("p", { classe: "arrivee__prochaine" });
+  const ladder = el("div", { classe: "arrivee__echelle" });
+  const phrase = el("p", { classe: "arrivee__phrase doux-bloc", attrs: { id: "arrival-phrase" } });
 
   const replay = bouton({ texte: t("arrivee.rejouer"), variante: "jump", pleineLargeur: true }) as HTMLButtonElement;
   replay.id = "arrival-replay";
@@ -118,7 +121,6 @@ export function mountArrival(opts: ArrivalOptions): Arrival {
   };
   const carnage = second("arrival-carnage", "arrivee.carnage");
   const share = second("arrival-share", "arrivee.partager");
-  const duo = el("div", { classe: "actions--duo" }, carnage, share);
   const message = el("div", { classe: "arrivee__message", attrs: { role: "status" } });
   const fallback = el("textarea", { classe: "champ arrivee__secours", attrs: { readonly: true, rows: 3, hidden: true } });
 
@@ -130,7 +132,7 @@ export function mountArrival(opts: ArrivalOptions): Arrival {
   const nameInput = el("input", { classe: "champ", attrs: { id: "arrival-name", type: "text", maxlength: 20, autocomplete: "off" } });
   lier(nameInput, "arrivee.pseudo", undefined, "placeholder");
   lier(nameInput, "arrivee.pseudo", undefined, "aria-label");
-  const nameOk = bouton({ texte: t("arrivee.pseudo.ok"), variante: "jump" }) as HTMLButtonElement;
+  const nameOk = bouton({ texte: t("arrivee.pseudo.ok"), variante: "secondaire" }) as HTMLButtonElement;
   nameOk.type = "submit";
   nameOk.id = "arrival-name-ok";
   lier(nameOk, "arrivee.pseudo.ok");
@@ -153,13 +155,15 @@ export function mountArrival(opts: ArrivalOptions): Arrival {
   const everyone = second("arrival-everyone", "arrivee.toutLeMonde");
   everyone.hidden = true;
   const home = second("arrival-home", "arrivee.accueil");
-  const autres = el("div", { classe: "actions actions--colonne" }, everyone, first, home);
+  const rangee = el("div", { classe: "arrivee__rangee" }, share, carnage, home);
+  const autres = el("div", { classe: "arrivee__rangee" }, everyone, first);
   const stats = el("p", { classe: "arrivee__stats" });
   const countdown = el("p", { classe: "arrivee__decompte" });
   const hint = lier(el("p", { classe: "arrivee__clavier" }), "arrivee.aideClavier");
 
-  cadre.corps.append(titre, mode, tempsBloc, medalRow, best, rankLine, phrase, replay, duo, message, fallback, rankBox, autres, stats, countdown, hint);
-  // Lot I3 : la suite de la journée, **sous l'étiquette** (rempli une fois l'envoi accepté : `setSuite`).
+  cadre.corps.append(el("div", { classe: "arrivee__tete" }, titre, context), mode, medalRow, puces, next, ladder, phrase, el("div", { classe: "arrivee__actions" }, replay, rangee), message, fallback, rankBox, autres, stats, countdown, hint);
+  passerAuToucher(root, () => {});
+  // Lot I3 : la suite de la journée, **sous le panneau** (rempli une fois l'envoi accepté : `setSuite`).
   const suiteBox = el("div", { classe: "arrivee__suite", attrs: { id: "arrival-next", hidden: true } });
   cadre.pied.append(suiteBox);
   // Lot N2 : le message en direct, tout en haut de ce qui défile (avant l'étiquette) ; vide, il n'occupe aucune place.
@@ -200,25 +204,25 @@ export function mountArrival(opts: ArrivalOptions): Arrival {
     view = v;
     mode.textContent = v.mode;
     mode.hidden = v.mode === "";
+    context.textContent = v.context;
     time.textContent = v.time;
     deathsN.textContent = String(v.deaths);
     deathsW.textContent = t("arrivee.morts", { n: v.deaths });
-    medalSlot.replaceChildren(v.medal ? medaille(traducteurDuSocle(), { type: MEDAL_TYPE[v.medal], obtenue: true, jeu: "jump" }) : el("span", { classe: "arrivee__sans", attrs: { "aria-hidden": "true" } }));
+    medalSlot.replaceChildren(pastille(v.medal));
     medalRow.dataset.medal = v.medal ?? "";
     medalText.textContent = v.medalText;
-    nextBox.hidden = v.next === null;
-    if (v.next) {
-      nextLabel.textContent = v.next.label;
-      nextTime.textContent = v.next.time;
-    }
+    next.textContent = encore(v.ticks, v.medals);
+    next.hidden = next.textContent === "";
+    ladder.replaceChildren(echelle(v.medals, v.bestTicks));
     best.textContent = v.best;
+    best.hidden = v.best === "";
     best.classList.toggle("arrivee__meilleur--record", v.newBest);
+    best.classList.toggle("doux-puce--forte", v.newBest);
     phrase.textContent = t("commun.citation", { texte: v.phrase });
     stats.textContent = [v.stats, v.run, v.streak].filter(Boolean).join(" · ");
     countdown.textContent = v.countdown;
     carnage.hidden = !v.canCarnage;
     share.hidden = !v.canShare;
-    duo.classList.toggle("actions--seul", carnage.hidden !== share.hidden);
   };
   onLangue(() => {
     if (view && shown) render(view);
@@ -305,6 +309,7 @@ export function mountArrival(opts: ArrivalOptions): Arrival {
       root.hidden = false;
       armed = false;
       cadre.defile.scrollTop = 0;
+      root.classList.remove("arrivee--vue");
       shown = true;
     },
     hide() {

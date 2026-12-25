@@ -44,6 +44,8 @@ export interface OptionsCadre {
   onRetour?: () => void;
   /** Au-dessus des autres écrans (réglages ouverts depuis la pause ou l'accueil). */
   haut?: boolean;
+  /** Lot UI2-J : un panneau de la variante douce, sans l'étiquette jaune ni sa coque (l'arrivée). */
+  panneau?: boolean;
 }
 
 /**
@@ -54,12 +56,12 @@ export function creerCadre(o: OptionsCadre): Cadre {
   const cadre = cadreDuSocle({
     id: o.id,
     haut: o.haut,
-    etiquette: "etiquette",
+    etiquette: o.panneau ? "doux-panneau" : "etiquette",
     aria: () => t(o.titreAria),
     barre: () => barreDuJour(o.retour === "jeu" ? { retourJeu: () => o.onRetour?.() } : {}),
   });
   // L'étiquette dans la coque moutarde (stries de préhension), comme à l'accueil.
-  cadre.defile.prepend(el("div", { classe: "coque" }, el("div", { classe: "coque__stries", attrs: { "aria-hidden": "true" } }), cadre.etiquette));
+  if (!o.panneau) cadre.defile.prepend(el("div", { classe: "coque" }, el("div", { classe: "coque__stries", attrs: { "aria-hidden": "true" } }), cadre.etiquette));
   barres.add(cadre.majBarre);
   onLangue(cadre.majBarre);
   return cadre;

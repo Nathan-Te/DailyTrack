@@ -6,6 +6,7 @@ import { DANGERS_LEVEL, ESSAI_LEVEL, JUMP_GENERATOR_VERSION, JUMP_THEME_NAMES, j
 import { describe, expect, it } from "vitest";
 import { AMBIENCES, AMBIENCE_HEADROOM, AmbientScheduler, ambiencePeak, ambienceTarget, quietestGameSoundPeak } from "../src/audioLogic";
 import { CORNERS, E, N, NE, NW, S, SE, SW, W, depthMap, neighbourMask, tileShape } from "../src/autotile";
+import { FIXES, JEUX_DOUX } from "@cdj/ui/src/douxJetons";
 import { contrastRatio, hueDistance, hueOf, luminance } from "../src/contrast";
 import {
   DECOR_KEEPOUT,
@@ -455,5 +456,27 @@ describe("ambiances sonores", () => {
     }
     const s = new AmbientScheduler(spec, 1);
     expect(s.due(1000).length).toBeLessThanOrEqual(spec.events.length);
+  });
+});
+
+// Lot UI2-J : les surimpressions de la variante douce. Les plaques sont opaques (leur contraste ne dépend pas du thème) ; les commandes tactiles sont
+// translucides : leur texte blanc est mesuré **composé sur chaque fond et chaque tuile des six thèmes**.
+describe("lot UI2-J : plaques et commandes tactiles lisibles sur les six thèmes", () => {
+  const hexa = (c: string): number => parseInt(c.slice(1), 16);
+  const compose = (rgba: string, fond: number): number => {
+    const [r, g, b, a] = rgba.match(/[\d.]+/g)!.map(Number) as [number, number, number, number];
+    return [r, g, b].reduce((n, v, i) => (n << 8) | Math.round(v * a + ((fond >> (16 - 8 * i)) & 255) * (1 - a)), 0);
+  };
+
+  it("le texte d'une plaque ≥ 7:1 ; l'étoile prise ≥ 4,5:1 ; le mot du bouton SAUT ≥ 7:1", () => {
+    expect(contrastRatio(hexa(FIXES["doux-plaque-texte"]), hexa(FIXES["doux-plaque"]))).toBeGreaterThanOrEqual(7);
+    expect(contrastRatio(0xd9a21b, hexa(FIXES["doux-plaque"]))).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(hexa(JEUX_DOUX.jump.propres["dj-action-texte"]!), hexa(JEUX_DOUX.jump.propres["dj-action"]!))).toBeGreaterThanOrEqual(7);
+  });
+
+  it("les flèches (blanc sur voile foncé) ≥ 4,5:1 sur tout fond et toute tuile de chaque thème", () => {
+    for (const t of ALL)
+      for (const c of [...backdropColors(t), ...solidColors(t), HAZARD])
+        expect(contrastRatio(hexa(FIXES["doux-doigt-texte"]), compose(FIXES["doux-doigt"], c)), `${t.name} ${c.toString(16)}`).toBeGreaterThanOrEqual(4.5);
   });
 });
