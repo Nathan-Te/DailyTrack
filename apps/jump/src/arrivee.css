@@ -59,6 +59,42 @@
   }
 }
 
+/* Au défi du jour, la barre « ‹ DU JOUR » et le panneau sont deux blocs séparés, comme dans Track : la barre en haut, le panneau au milieu de ce qui reste (en bas en portrait). */
+.cadre--arrivee > .dj-barre-jeu {
+  margin-bottom: var(--doux-marge);
+}
+@media (orientation: landscape) {
+  .cadre--arrivee > .cadre__defile {
+    margin-block: auto;
+  }
+}
+/* Téléphone couché : les étoiles de la campagne tiennent au-dessus des boutons. */
+@media (max-height: 500px) {
+  [data-dj-doux] .campagne-arrivee__carte {
+    gap: var(--dj-espace-2);
+  }
+  .campagne-arrivee__etoiles {
+    font-size: var(--dj-taille-24);
+  }
+}
+/* L'objet débloqué tient sur une ligne au-dessus de « Rejouer ». */
+@media (max-height: 500px) {
+  .cadre--arrivee .lkd__tx {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--dj-espace-2);
+  }
+  .cadre--arrivee .lkd__actions {
+    margin: 0;
+  }
+  .cadre--arrivee .lkd__vitrine {
+    width: var(--dj-cible);
+    height: var(--dj-cible);
+  }
+}
+
 /* --- La médaille et le temps d'abord, en grand ------------------------------------------------------------------------------------------------------ */
 .arrivee__tete {
   display: flex;

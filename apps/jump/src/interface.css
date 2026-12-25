@@ -86,7 +86,7 @@ body[data-dj-doux] :is(.cadre > .dj-barre-jeu, .accueil__barre .dj-barre-jeu) {
   box-shadow: none;
   padding: 0;
 }
-body[data-dj-doux] :is(.cadre > .dj-barre-jeu, .accueil__barre) :is(.dj-barre-jeu__retour, .dj-barre-jeu__droite) {
+body[data-dj-doux] :is(.cadre > .dj-barre-jeu, .accueil__barre) :is(.dj-barre-jeu__retour, .dj-barre-jeu__droite, .dj-barre-jeu__jour) {
   --dj-encre: var(--doux-plaque-texte);
   --dj-encre-douce: var(--doux-plaque-texte);
   min-height: var(--dj-cible);
@@ -95,6 +95,17 @@ body[data-dj-doux] :is(.cadre > .dj-barre-jeu, .accueil__barre) :is(.dj-barre-je
   background: var(--doux-plaque);
   color: var(--doux-plaque-texte);
   box-shadow: var(--doux-plaque-ombre);
+}
+/* Sans bouton plein écran, la date est seule : elle porte la plaque elle-même. */
+body[data-dj-doux] :is(.cadre > .dj-barre-jeu, .accueil__barre) .dj-barre-jeu__jour {
+  display: inline-flex;
+  align-items: center;
+}
+body[data-dj-doux] :is(.cadre > .dj-barre-jeu, .accueil__barre) .dj-barre-jeu__droite > .dj-barre-jeu__jour {
+  min-height: 0;
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
 }
 body[data-dj-doux] :is(.cadre > .dj-barre-jeu, .accueil__barre) .dj-barre-jeu__droite {
   display: flex;

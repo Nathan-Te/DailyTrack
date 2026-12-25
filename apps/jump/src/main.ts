@@ -1157,6 +1157,7 @@ session.prev = session.state;
 // Lot 8 : réglages du joueur (son, vibrations, tremblement, effets, mouvement réduit), lus avant tout effet.
 const systemCalm = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
 let settings: PlayerSettings = loadSettings(store, systemCalm);
+calmerLesMedailles(); // lot UI3-J
 let levels: FeelLevels = feelLevels(settings, options.fx);
 // Les éclats de la mort existent toujours ; ils ne partent que si les réglages le permettent (`levels.particles`).
 const burst = new BurstPool();
@@ -3178,12 +3179,17 @@ function setPanel(open: boolean): void {
 // ——— Lot 8 : menu ⏸ (Échap, P, Start, bouton) : la partie est en pause, les réglages du joueur s'appliquent tout de suite ———
 let menuOpen = false;
 let lastPreview = 0;
+/** Lot UI3-J : « Mouvement réduit » ou « Réduire les effets » coupent aussi l'éclat d'une médaille (la préférence du système est lue par sa feuille). */
+function calmerLesMedailles(): void {
+  document.body.classList.toggle("doux-calme", settings.reducedMotion || settings.reduceFx);
+}
 function applySettings(next: PlayerSettings, changed: keyof PlayerSettings): void {
   settings = next;
   saveSettings(store, settings);
   levels = feelLevels(settings, options.fx);
   particles.amount = levels.particles;
   if (dosageFx) sensations?.doser(dosageFx, settings.reduceFx); // lot JCG3 : « Réduire les effets »
+  calmerLesMedailles();
   if (scene) {
     scene.animate = levels.animate;
     scene.windParticles = levels.particles;
