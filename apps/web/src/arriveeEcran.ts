@@ -1,4 +1,5 @@
 // L'arrivée, chargée à la demande (lot UI2-T) : sa feuille, l'échelle des médailles et le chrono qui défile. Rien d'ici ne sert au premier écran.
+import type { PerspectiveCamera } from "three";
 import { medalFor, type Medal } from "@cdj/sim";
 import { el, nomMedaille, type TypeMedaille } from "@cdj/ui";
 import { echelleMedailles } from "@cdj/ui/src/doux";
@@ -24,7 +25,7 @@ export function echelleEtEncore(o: { seuils: Record<Medal, number>; meilleurMs: 
     ordre.map((m) => ({ type: typeDeMedaille(m), nom: nomMedaille(sdc, typeDeMedaille(m)), valeur: fTemps(o.seuils[m]), ...(eue(m) ? { etat: "eue" as const, mention: t("arrivee.obtenue") } : m === visee ? { etat: "viser" as const, mention: t("arrivee.aViser") } : {}) })),
   );
   ordre.forEach((m, i) => echelle.children[i]!.setAttribute("data-medaille", m));
-  const encore = visee && o.ms > o.seuils[visee] ? el("span", { classe: "doux-puce doux-puce--visee arrivee__encore", texte: t(`arrivee.encore.${typeDeMedaille(visee)}`, { ecart: fTemps(o.ms - o.seuils[visee]) }) }) : null;
+  const encore = visee && o.ms > o.seuils[visee] ? el("span", { classe: "doux-puce arrivee__encore", texte: t(`arrivee.encore.${typeDeMedaille(visee)}`, { ecart: fTemps(o.ms - o.seuils[visee]) }) }) : null;
   return { echelle, encore };
 }
 
@@ -94,4 +95,22 @@ export function badgeEtEcart(o: { badge?: string; ton?: "ok" | "neutre" | "livre
   if (o.ecartMs !== undefined && o.ecartMs !== null) ligne.append(el("span", { classe: ["arrivee__ecart", "doux-puce", o.ecartMs <= 0 ? "arrivee__ecart--devant" : "arrivee__ecart--derriere"], texte: fEcart(o.ecartMs) }));
   if (o.texte) ligne.append(el("span", { classe: "arrivee__note doux-puce", texte: o.texte }));
   return ligne;
+}
+
+let decale = false;
+/** Lot UI3-T : le panneau d'arrivée cachait la moitié de la voiture. La vue glisse pour la centrer dans la place libre : à gauche du panneau, ou au-dessus en portrait. */
+export function cadrer(camera: PerspectiveCamera): void {
+  const panneau = document.querySelector("#finish:not([hidden]) .doux-panneau")?.getBoundingClientRect();
+  const W = innerWidth;
+  const H = innerHeight;
+  let dx = 0;
+  let dy = 0;
+  if (panneau && panneau.width) {
+    if (panneau.left > W * 0.25) dx = (W - panneau.left) / 2;
+    // En portrait la voiture est vers les deux tiers de la hauteur : on la remonte au milieu de ce qui reste au-dessus du panneau.
+    else if (panneau.top > H * 0.2) dy = Math.max(0, H * 0.68 - panneau.top * 0.6);
+  }
+  if (dx || dy) camera.setViewOffset(W, H, dx, dy, W, H);
+  else if (decale) camera.clearViewOffset();
+  decale = dx > 0 || dy > 0;
 }

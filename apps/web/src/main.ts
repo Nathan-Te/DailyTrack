@@ -22,7 +22,7 @@ import { aCle, appliquerTextes, chargerLangue, demarrerLangue, fDateCourte, fEca
 import { boutonFantome, boutonPleinEcran, iconeFantome, el as elDuSocle, icone, majPleinEcran, modeApplication, nomMedaille, pleinEcranBoutonVisible, reglerAideIphone, suivreDialogue } from "@cdj/ui";
 import { iconeDeTraces, iconeTrack } from "./icones";
 import { creerCadre, definirJour } from "./cadre";
-import { actionArrivee, chargerEcranArrivee, creerArrivee, ligneNouvelleVoiture, ligneRang, tempsEnGrand, typeDeMedaille, type Arrivee } from "./arriveeUi";
+import { actionArrivee, cadrerArrivee, chargerEcranArrivee, creerArrivee, ligneNouvelleVoiture, ligneRang, tempsEnGrand, typeDeMedaille, type Arrivee } from "./arriveeUi";
 import { buzzAllowed, buzzAmplitude, flatRatio, speedCamera, speedLevel, speedLinesOpacity } from "./speedFeel";
 import { SPEED_FEEL_FACTOR, formatSpeed, loadSettings, qualityPlan, saveSettings, type GameSettings } from "./settings";
 import { campagneHref, dailyTitle, homeHref, jourHref, lookupSalon, medalWord, tutorielHref, wantsHome, wantsTutoriel, withoutHome } from "./homeLogic";
@@ -2942,6 +2942,7 @@ function frame(now: number) {
     camera.up.set(0, 1, 0);
     camera.lookAt(x, y + 1, z);
   }
+  cadrerArrivee(camera); // avant le menu et le Garage, qui posent leur propre cadrage
   if (homeOpen && homeUi.cadrer) homeUi.cadrer(x, y, z, frameMs); // lot TCG5 : le menu de CrazyGames tourne autour de la voiture
   else if (homeOpen) {
     // Accueil : la scène du jour est survolée lentement, la voiture au départ au centre. Présentation seule (la course est gelée).
