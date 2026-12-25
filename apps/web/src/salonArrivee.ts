@@ -129,7 +129,7 @@ export function showSalonArrival(p: SalonArrivalParams): void {
     input.setAttribute("aria-label", t("salon.arrivee.pseudoChamp"));
     input.autocomplete = "off";
     input.value = p.getName() ?? "";
-    const ok = button(t("commun.valider"), "primary");
+    const ok = button(t("commun.valider"));
     ok.type = "submit";
     const error = text("", "error note--erreur");
     const extras = el("div", "suggestions");

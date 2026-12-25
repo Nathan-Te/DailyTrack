@@ -1,3 +1,4 @@
+import { encodeReplay, runPilot, salonCircuit } from "@cdj/sim";
 import { modeRecette, newClockedContext, test, type Page } from "./fixtures";
 
 // Lot UI3-T : captures de tous les écrans hors course. Outil (`CAPTURES=1 npx playwright test captures-lot-ui3`), jamais en CI.
@@ -28,6 +29,16 @@ async function salon(page: Page, url: string) {
   await page.waitForFunction(() => window.__cdj?.phase, undefined, { timeout: 120_000 });
 }
 
+// Le Salon de démonstration à une heure connue (comme `salon.spec.ts`) : sessions de 3 minutes.
+const SESSION = Math.floor(1791549980000 / 180_000);
+const DEBUT = SESSION * 180_000;
+const circuitSalon = salonCircuit(SESSION);
+const code = encodeReplay(runPilot(circuitSalon.track, { grip: 0.9, wall: circuitSalon.track.blocks.some((b) => b.floorless) }).replay);
+const session = async (page: Page, extra = "") => {
+  await page.goto(`/?mode=salon&api=demo&debug&salonMinutes=3&salonAt=${DEBUT + 40_000}${extra}`);
+  await page.waitForFunction(() => (window.__cdj?.salon?.board?.rows.length ?? 0) >= 3, undefined, { timeout: 120_000, polling: 500 });
+};
+
 const ECRANS: Record<string, (page: Page) => Promise<void>> = {
   menu: (p) => menu(p),
   campagne: async (p) => {
@@ -48,7 +59,24 @@ const ECRANS: Record<string, (page: Page) => Promise<void>> = {
   },
   salon: (p) => salon(p, `/?mode=salon&debug&api=demo`),
   lobby: (p) => salon(p, `/?mode=salon&debug&api=demo&robots&menu`),
-  rediffusion: (p) => salon(p, `/?watch=best&debug&api=demo`),
+  rediffusion: async (p) => {
+    await salon(p, `/?watch=best&seed=2026-10-26&debug&api=demo`);
+    await p.locator("#watchbar").waitFor();
+  },
+  finRediffusion: async (p) => {
+    await salon(p, `/?watch=best&seed=2026-10-26&debug&api=demo&timescale=8`);
+    await p.locator("#finish").waitFor({ timeout: 120_000 });
+  },
+  podium: async (p) => {
+    await session(p);
+    await p.evaluate((ms) => window.__cdj.salon!.setNow(ms), DEBUT + 180_000 - 800);
+    await p.locator("#podium").waitFor({ timeout: 30_000 });
+  },
+  finSalon: async (p) => {
+    await session(p, "&timescale=8");
+    await p.evaluate((c) => window.__cdj.autoplay(c), code);
+    await p.locator("#finish").waitFor({ timeout: 120_000 });
+  },
   tutoriel: (p) => salon(p, `/?tutoriel&debug&api=${API}`),
 };
 

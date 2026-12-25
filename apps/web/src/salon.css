@@ -130,7 +130,8 @@ body.start-locked #btn-restart {
   flex: 1 0 100%;
 }
 .salon-arrivee__pseudo > .champ {
-  flex: 1 1 140px;
+  flex: 1 1 0; /* le champ et « Valider » sur la même ligne, même sur un téléphone couché */
+  width: 0;
   min-width: 0;
 }
 .salon-arrivee__pseudo > .dj-bouton {
@@ -173,6 +174,14 @@ body.start-locked #btn-restart {
   }
 }
 
+/* Téléphone couché : le temps tient dans sa colonne, à côté des actions. */
+@media (max-height: 520px) {
+  .salon-arrivee .big,
+  .salon-arrivee__resultat .big {
+    font-size: var(--dj-taille-38);
+  }
+}
+
 /* --- Le podium de fin de session (#podium) -------------------------------------------------------------------------------------------------------- */
 #podium .places {
   gap: 2px;
@@ -195,6 +204,15 @@ body.start-locked #btn-restart {
 }
 #podium .next {
   margin-top: auto;
+}
+#podium .next .dj-afficheur {
+  border: 0;
+  border-radius: var(--dj-rayon-doux);
+  background: var(--dj-creux);
+  color: var(--dj-texte);
+}
+#podium .next .dj-afficheur * {
+  color: inherit;
 }
 
 /* --- Revoir le meilleur tour : la barre de lecture (#watchbar), une plaque asphalte nette -------------------------------------------------------------- */
