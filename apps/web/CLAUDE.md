@@ -122,11 +122,11 @@ L'identité, le code `CDJ2`, le client du profil (`/api/me`, `/api/name`, `/api/
 **Lot I4 de la plateforme : l'interface a changé** — le socle `@cdj/ui`, la charte « Cartouches », le français **et** l'anglais, les surimpressions de course « plaques en haut » : voir **« […] **→ Détail : [docs/regles/web/interface-lot-29.md](../../docs/regles/web/interface-lot-29.md)**
 
 ## Interface Du Jour (lot I4)
-**Lot UI2-T : Track est en variante douce ; l'arrivée et la course suivent la nouvelle grammaire** (charte § 9 et § 14 ; panneau de côté, plaques foncées, une seule médaille visée ; `arriveeEcran.*` à la demande). Les autres écrans ne sont pas encore refaits. **→ Détail : [docs/regles/web/interface-douce-lot-ui2-t.md](../../docs/regles/web/interface-douce-lot-ui2-t.md)**
+**Lots UI2-T et UI3-T : tout Track est en variante douce** (charte § 9 et § 14 ; panneaux, tuiles, barre du bas, plaques foncées en course, une seule action forte par écran ; l'ancien habillage « Cartouches » ne revient pas, `test/interface.test.ts`). **Avant de toucher à un écran, lire le détail.** **→ Détail : [docs/regles/web/interface-douce-lot-ui2-t.md](../../docs/regles/web/interface-douce-lot-ui2-t.md)**
 **La médaille Diamant (lot A1)** : le nom affiché de la médaille « Auteur » est **« Diamant » / “Diamond”** (HUD, objectif, arrivée, classement, archives, Garage, Salon, administration : […] **→ Détail : [docs/regles/web/interface-du-jour-lot-i4.md](../../docs/regles/web/interface-du-jour-lot-i4.md)**
 
 ## On reste dans le jeu (lot I4b de la plateforme)
-**Tous les écrans sont posés sur la scène** sous le voile à rayures (`--dj-voile` du socle, lot S1b : deux tons sombres alternés à 115°, jamais une bande transparente), la barre des jeux en […] **→ Détail : [docs/regles/web/on-reste-dans-le-jeu-lot-i4b-de-la-plateforme.md](../../docs/regles/web/on-reste-dans-le-jeu-lot-i4b-de-la-plateforme.md)**
+**Tous les écrans sont posés sur la scène** (l'habillage est celui de la variante douce, ci-dessus) […] **→ Détail : [docs/regles/web/on-reste-dans-le-jeu-lot-i4b-de-la-plateforme.md](../../docs/regles/web/on-reste-dans-le-jeu-lot-i4b-de-la-plateforme.md)**
 
 ## Finitions (lot I6 de la plateforme)
 **Balises de partage** (`index.html`) : titre, description, Open Graph (`og:image` = `/partage/track.png`, l'étiquette asphalte et sa livrée, 1200 × 630, produite à la construction du […] **→ Détail : [docs/regles/web/finitions-lot-i6-de-la-plateforme.md](../../docs/regles/web/finitions-lot-i6-de-la-plateforme.md)**

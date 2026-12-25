@@ -9,7 +9,7 @@
 | Zone | Fiche | Dernier lot | Passation |
 |---|---|---|---|
 | **Plateforme** | — | UI1 — le socle de la nouvelle interface des… (24/12) | 24/12 |
-| **Track** | jour · `on` | UI2-T (Track) — la nouvelle interface :… (24/12) | 24/12 |
+| **Track** | jour · `on` | UI2-T (Track) — la nouvelle interface :… (24/12) | 25/12 |
 | **Jump** | jour · `on` | UI2-J — Jump : la nouvelle interface,… (24/12) | 25/12 |
 | **Tower** | arcade · `off` | TW-S (Tower) — Un jour figé de Tower garde… (14/12) | 14/12 |
 | **Cibles** | jour · `off` · témoin | — | aucune |
@@ -55,15 +55,16 @@
 ## Track — jour
 - **Fiche** : état de départ `on`, premier jour 2026-10-13 ; identité complète. Production et recette : `/admin/` › Jeux.
 - **Dernier lot** : UI2-T (Track) — la nouvelle interface : l'arrivée et la course — 24/12 (`lot-UI2-T-interface-douce.md`).
-- **Passation** : mise à jour le 24/12 (`docs/track/passation.md`).
+- **Passation** : mise à jour le 25/12 (`docs/track/passation.md`).
 - **Où on en est** :
-  - 24/12 : lot UI2-T (Track), **la nouvelle interface : l'arrivée et la course** (variante douce activée ; `docs/lots/lot-UI2-T-interface-douce.md`, règle `docs/regles/web/interface-douce-lot-ui2-t.md`) ; le menu et les autres écrans restent à refaire.
+  - 25/12 : lot UI3-T (Track), **la nouvelle interface : tous les autres écrans** (menu, campagne, jour, archives, classement, pause, réglages, aide, Garage, Salon, rediffusion ; trois retouches de l'arrivée ; ancien habillage retiré ; `docs/lots/lot-UI3-T-interface-douce.md`).
+  - 24/12 : lot UI2-T (Track), **la nouvelle interface : l'arrivée et la course** (variante douce activée ; `docs/lots/lot-UI2-T-interface-douce.md`, règle `docs/regles/web/interface-douce-lot-ui2-t.md`) ; la suite est le lot UI3-T.
   - 24/12 : lot TR5 (Track), **le rendu doux sur les dix thèmes** (Nuit, Volcan, puis relecture d'ensemble) et la liste de la bascule (`docs/lots/lot-TR5-rendu-doux.md`, règle `docs/regles/web/rendu-doux.md`) ; recette et aperçus seulement.
   - 24/12 : lot TR4 (Track), **le rendu doux sur Lagon, Col et Banquise**, routes de la Ville et du Rallye retouchées, fenêtres de la Ville, sapins au bord de la piste au Rallye, consignes d'une session Track sous 52 000 jetons (`docs/lots/lot-TR4-rendu-doux.md`) ; avant, TR3 (Canyon, Stade, Campagne, Rallye, Ville : `docs/lots/lot-TR3-rendu-doux.md`) ; recette et aperçus seulement, règle `docs/regles/web/rendu-doux.md`.
   - 23/12 : lot TCG11 (Track), **la campagne à 10 coupes avant de la figer, Volcan et Lagon dans le circuit du jour (générateur v28)** (`docs/lots/lot-TCG11-campagne-dix-coupes.md`, fiche `docs/track/campagne-lot-tcg4.md`, planches `docs/track/relecture-campagne/`) : 50 circuits, plaques, obstacles, murs puis loopings présentés une à une, six loopings posés à la main sur cinq circuits, registre tenu par `campagne-figer.test.ts` ; jours « obstacles » au Stade, à la Nuit et au Rallye jusqu'à 46 s ; après retour de Nathan, **parapets des murs et loopings solides**, fantômes de campagne masqués par défaut (bouton fantôme).
-  - 22/12 : lot TM5 (Track), **les murs dans le circuit du jour, cinquième mécanique, générateur v27** (`docs/lots/lot-TM5-murs-dans-le-circuit-du-jour.md`, règle `docs/regles/web/murs-lot-tm4.md`).
-- **Prochain lot** : **La suite de la nouvelle interface de Track** (menu, campagne, classement, pause, réglages, Garage, Salon), dans la marge de budget laissée par UI2-T ; et essayer les dix thèmes doux sur un téléphone avant la bascule.
+- **Prochain lot** : **Essayer la nouvelle interface et les dix thèmes doux sur un vrai téléphone**, puis les zips CrazyGames et la bascule de la production.
 - **Décisions en attente (Nathan)** : 
+  - UI3-T : **`track.js` n'a presque plus de marge** ; en portrait, au premier passage, le panneau d'arrivée du jour cache la voiture ; tests de Régression déjà rouges sur `main` (Salon, rediffusion) à reprendre ; non essayé sur un vrai téléphone — README du lot.
   - UI2-T : **marge de budget très courte** pour la suite (`track.jsCss` et `track.horsThree` : chiffres au README) ; échelle sous les actions au premier passage sur téléphone couché (saisie du pseudo) ; « Auteur à … » retiré de l'arrivée ; non essayé sur un vrai téléphone — README du lot.
   - TR5 : **bascule en production** (`DOUX_EN_PRODUCTION`) à décider après le relevé de fluidité, non mesurée sur un vrai téléphone ; rebords vert et blanc au Stade — README du lot.
   - TR4 : **`track.decor` sans marge** : la ligne compte les anciens décors, encore servis en production ; la place revient à la bascule. **Fluidité non mesurée sur un vrai téléphone** — README du lot.
