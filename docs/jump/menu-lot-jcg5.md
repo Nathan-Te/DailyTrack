@@ -4,8 +4,8 @@ Maquette : `docs/jump/maquettes/menu-et-campagne.html`, écran « menu » (READM
 
 ## Quand le menu existe (`menuPrincipalJump`, `apps/jump/src/menuOption.ts`, testé dans `test/manette.test.ts`)
 - **Build CrazyGames** : toujours (`VITE_MENU_PRINCIPAL=1`, posé par `vite.crazygames.config.ts`). Titre « Daily Jump », aucun extra de Du Jour (le module `course-menuDuJour` n'entre pas dans le zip : `crazygamesAucuneTrace.test.ts`).
-- **Production de Du Jour** : jamais, quoi que dise l'adresse (`VITE_PRODUCTION=1` : le menu et ses extras sont retirés à la construction ; premier chargement +101 o seulement).
-- **Du Jour hors production** (recette, aperçus, local) : sur **la page nue du niveau du jour** (même définition que le tutoriel : ni `?debug`, `?seed`, `?api`, `?theme`, `?archives`, `?accueil=0`…), et partout où `?menu` est écrit ; **`?menu=0` l'ancien accueil**. *Écart assumé avec Track* (menu par défaut, `?parcours=0` pour le couper) : un menu par défaut aurait réécrit une douzaine de specs e2e qui ouvrent l'accueil avec `?debug`.
+- **Production de Du Jour** : **ouvert depuis le lot VP1** (décision de Nathan, 25/12), comme hors production ; la campagne et le Look sont avec lui.
+- **Du Jour** (production, recette, aperçus, local) : sur **la page nue du niveau du jour** (même définition que le tutoriel : ni `?debug`, `?seed`, `?api`, `?theme`, `?archives`, `?accueil=0`…), et partout où `?menu` est écrit ; **`?menu=0` l'ancien accueil**. *Écart assumé avec Track* (menu par défaut, `?parcours=0` pour le couper) : un menu par défaut aurait réécrit une douzaine de specs e2e qui ouvrent l'accueil avec `?debug`.
 - Une seule décision, un module minuscule du premier chargement ; tout le reste est à la demande (`import()`).
 
 ## Modules (noms `course-*` : hors de la mesure `jump.jsCss`, comme `course-tutoriel`)

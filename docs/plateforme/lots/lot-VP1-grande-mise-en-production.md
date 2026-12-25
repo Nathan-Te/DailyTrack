@@ -29,9 +29,9 @@ Décision de Nathan (25/12) : **menus, campagne et rendu doux de Track partent a
 
 | Fonction | Track | Jump |
 |---|---|---|
-| Menu, campagne | **ouverts** (ici) | **finis, fermés** |
+| Menu, campagne | **ouverts** (ici) | **ouverts** (seconde PR, 25/12 au soir) |
 | Tutoriel | **ouvert** au joueur nouveau (ici) | ouvert au joueur qui n'a rien joué sur l'appareil |
-| Personnalisation | voitures, **pièces, peintures, effets ouverts** (ici) | Look : **fermé** (avec la campagne) |
+| Personnalisation | voitures, **pièces, peintures, effets ouverts** (ici) | Look : **ouvert** (avec la campagne) |
 | Nouveaux thèmes et mécaniques | ouverts (dès la bascule) ; Port-Plage hors rotation | ouverts (dès la bascule) |
 | Rendu doux de la course | **ouvert** (ici), sans relevé de fluidité préalable | — |
 | Interface douce, nouveau portail | ouverts | ouverts |

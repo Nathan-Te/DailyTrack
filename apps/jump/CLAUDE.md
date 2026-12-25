@@ -257,10 +257,10 @@ Jump se branche par `@cdj/kit` (`packages/kit/CLAUDE.md`) et **ne recopie plus**
 `?tutoriel` : ni classé ni envoyé ; « Passer » = K / B, jamais Échap ; un e2e à `/` nu pose `tutorielFait`. **→ [docs/jump/tutoriel-lot-jcg4.md](../../docs/jump/tutoriel-lot-jcg4.md)**
 
 ## Menu principal (lot JCG5)
-`menuPrincipal` (jamais en production ; modules `course-menu*`). **→ [docs/jump/menu-lot-jcg5.md](../../docs/jump/menu-lot-jcg5.md)**
+`menuPrincipal` (lot VP1 : en production aussi ; modules `course-menu*`). **→ [docs/jump/menu-lot-jcg5.md](../../docs/jump/menu-lot-jcg5.md)**
 
 ## Campagne (lot JCG6)
-`?campagne=2-4`, jamais en production. **→ [docs/jump/campagne-lot-jcg6.md](../../docs/jump/campagne-lot-jcg6.md)**
+`?campagne=2-4` (lot VP1 : en production aussi). **→ [docs/jump/campagne-lot-jcg6.md](../../docs/jump/campagne-lot-jcg6.md)**
 
 ## Caméra, niveau du jour et campagne (lot JCG12 ; remplace JCG10 et JCG11)
 **La caméra suit le personnage, sans anticipation** : ni zoom, ni image visée d'avance (retours de Nathan : zooms puis sursauts verticaux). « Zéro saut à l'aveugle » est tenu par **la composition des niveaux de la campagne**, et l'absence de sursaut par `campagnePretAFiger.test.ts` (image à 20 tuiles/s au plus en hauteur). **Toute modification de `camera.ts` se copie dans `packages/jump-sim/tools/relecture-camera.ts`** (`test/campagneCamera.test.ts`), et ces deux tests doivent rester verts : une fois la campagne publiée, aucun niveau ne peut plus être recomposé. L'ancienne anticipation (`vueGeometrie.ts`) reste dans le code, **coupée** (`?debug` : `__jump.geometrie(true)`). → [campagne](../../docs/jump/campagne-lot-jcg6.md), « Zéro saut à l'aveugle » ; [anticipation](../../docs/jump/camera-jour-lot-jcg11.md)

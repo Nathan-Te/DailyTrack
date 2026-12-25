@@ -193,11 +193,10 @@ describe("adresse et menu", () => {
     expect(retour.campagneOuverte).toBe(true);
     expect(retour.toutOuvert).toBe(true);
   });
-  it("le menu s'ouvre sur la campagne, jamais en production", () => {
+  it("le menu s'ouvre sur la campagne", () => {
     const m = readUrlOptions("?campagne");
-    expect(menuPrincipalJump(m, false, false)).toBe(true);
-    expect(menuPrincipalJump(m, false, true)).toBe(false);
-    expect(menuPrincipalJump(m, true, true)).toBe(true); // CrazyGames : le menu est l'accueil, même construit « restreint »
+    expect(menuPrincipalJump(m, false)).toBe(true);
+    expect(menuPrincipalJump(m, true)).toBe(true); // CrazyGames : le menu est l'accueil
   });
 });
 
