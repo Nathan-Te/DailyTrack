@@ -62,6 +62,8 @@ export interface HotesExtras {
   barre: HTMLElement;
   notes: HTMLElement;
   pied: HTMLElement;
+  /** Ce que dit le partage (« Copié… »), au-dessus de la barre. */
+  retour: HTMLElement;
   /** Les boutons du pied, de la même famille que « Comment jouer ». */
   petit(id: string, cle: string, onClick: () => void, icone?: SVGSVGElement): HTMLButtonElement;
 }
@@ -96,7 +98,8 @@ export function monterMenu(opts: OptionsMenu): Home {
   const ariaCle = duJour ? "menu.dujour.aria" : "menu.aria";
   const barre = el("div", { classe: "menu__barre" });
   const notes = el("div", { classe: "menu__notes" });
-  const pied = el("div", { classe: "menu__pied" });
+  const pied = el("nav", { classe: ["menu__pied", "doux-barre-bas"] });
+  const retour = el("p", { classe: "menu__retour", attrs: { id: "menu-partage-retour", "aria-live": "polite" } });
   let ouvert = false;
   let pret = false;
   let campagneDejaOuverte = false;
@@ -122,17 +125,18 @@ export function monterMenu(opts: OptionsMenu): Home {
   // ——— Les tuiles ———
   type OptTuile = { id: string; classe: string; icone: SVGSVGElement; nom: string; onClick?: () => void; suite?: boolean };
   const tuile = (o: OptTuile, ...corps: (Node | null)[]): HTMLButtonElement => {
-    const texte = el("span", { classe: "menu-tuile__texte" }, lier(el("span", { classe: "menu-tuile__nom" }), o.nom), ...corps);
-    const b = el("button", { classe: ["menu-tuile", o.classe], attrs: { type: "button", id: o.id } }, el("span", { classe: "menu-tuile__icone" }, o.icone), texte) as HTMLButtonElement;
+    const classes = o.classe.split(" ");
+    const texte = el("span", { classe: ["menu-tuile__texte", "doux-tuile__textes"] }, lier(el("span", { classe: ["menu-tuile__nom", "doux-tuile__titre"] }), o.nom), ...corps);
+    const b = el("button", { classe: ["menu-tuile", "doux-tuile", ...classes], attrs: { type: "button", id: o.id } }, el("span", { classe: "menu-tuile__icone" }, o.icone), texte) as HTMLButtonElement;
     if (o.suite) b.append(el("span", { classe: "menu-tuile__suite" }, dessin("suite", 18)));
     if (o.onClick) b.addEventListener("click", () => o.onClick!());
     return b;
   };
-  const ligne = (id: string) => el("span", { classe: "menu-tuile__etat", attrs: { id } });
+  const ligne = (id: string) => el("span", { classe: ["menu-tuile__etat", "doux-tuile__detail"], attrs: { id } });
 
   // Campagne (lot JCG6) : 48 niveaux en 6 mondes ; la tuile dit où l'on en est (lu dans la progression gardée) et ouvre le panneau, chargé à la demande (`campagne/course-campagneMenu.ts` : le niveau, les cartes, les vignettes).
   const campagneEtat = ligne("menu-campagne-etat");
-  const campagne = tuile({ id: "menu-campagne", classe: "menu-tuile--principale", icone: icone("drapeau", { taille: 24 }), nom: "menu.campagne", onClick: () => void ouvrirCampagne(), suite: true }, campagneEtat);
+  const campagne = tuile({ id: "menu-campagne", classe: duJour ? "menu-tuile--principale" : "menu-tuile--principale doux-tuile--action", icone: icone("drapeau", { taille: 24 }), nom: "menu.campagne", onClick: () => void ouvrirCampagne(), suite: true }, campagneEtat);
   const campagneOpts = opts.campagne;
   let panneau: import("../campagne/course-campagneMenu").Panneau | null = null;
   async function ouvrirCampagne(): Promise<void> {
@@ -164,17 +168,12 @@ export function monterMenu(opts: OptionsMenu): Home {
   const jourStatut = ligne("menu-jour-statut");
   const jourSerie = el("span", { classe: "menu-tuile__serie", attrs: { id: "menu-jour-serie", hidden: true } }, icone("flamme", { taille: 16 }), el("span", { attrs: { id: "menu-jour-serie-valeur" } }));
   const jourMecanique = ligneMecanique("menu-tuile__mecanique"); // lot JM4 : la mécanique du jour, cachée les jours de repli
-  const jour = tuile({ id: "menu-jour", classe: "menu-tuile--jour", icone: icone("horloge", { taille: 24 }), nom: "menu.jour", onClick: () => pret && opts.onPlay(), suite: true }, jourNiveau, jourMecanique.element, jourCompte, jourStatut, jourSerie);
+  const jour = tuile({ id: "menu-jour", classe: duJour ? "menu-tuile--jour doux-tuile--action" : "menu-tuile--jour", icone: icone("horloge", { taille: 24 }), nom: "menu.jour", onClick: () => pret && opts.onPlay(), suite: true }, jourNiveau, jourMecanique.element, jourCompte, jourStatut, jourSerie);
   jour.disabled = true;
 
   // Carnage : les morts de tout le monde ; ouvert après l'arrivée du jour (ton meilleur essai du jour en héros).
   const carnageEtat = ligne("menu-carnage-etat");
   const carnage = tuile({ id: "menu-carnage", classe: "menu-tuile--carnage", icone: icone("crane", { taille: 24 }), nom: "menu.carnage", onClick: () => opts.onCarnage(), suite: true }, carnageEtat);
-
-  // Réglages.
-  const reglages = tuile({ id: "menu-reglages", classe: "menu-tuile--reglages", icone: dessin("reglages"), nom: "accueil.reglages", onClick: () => pret && opts.onSettings() });
-  reglages.disabled = true;
-  const hoteReglages = el("div", { classe: "menu__reglages" }, reglages);
 
   // Look (lot JCG7) : « 12 / 34 objets », « Nouveau ! » quand un objet gagné n'a pas encore été vu ; l'écran est chargé à la demande.
   const lookOpts = opts.look;
@@ -209,7 +208,8 @@ export function monterMenu(opts: OptionsMenu): Home {
     poserPerso(e.look);
   };
 
-  const gauche = el("div", { classe: "menu__gauche" }, campagne, jour);
+  // La seule action forte vient en premier : le défi du jour sur Du Jour, la campagne sur CrazyGames.
+  const gauche = el("div", { classe: "menu__gauche" }, ...(duJour ? [jour, campagne] : [campagne, jour]));
   const droite = el("div", { classe: "menu__droite" }, carnage, ...(lookTuile ? [lookTuile] : []));
 
   // ——— Le personnage au centre : **le personnage du jeu** (lot JCG7 : `Acteur`, avec le look équipé), qu'un toucher fait sauter (et jouer le son du saut) ———
@@ -266,26 +266,28 @@ export function monterMenu(opts: OptionsMenu): Home {
   heros.addEventListener("click", () => surSaut());
   const centre = el("div", { classe: "menu__centre" }, heros);
 
-  // ——— Le pied : « Comment jouer » (les deux variantes), puis les extras de Du Jour ———
+  // ——— La barre du bas : Réglages et « Comment jouer » (les deux variantes), puis les extras de Du Jour ———
   const petit = (id: string, cle: string, onClick: () => void, ic?: SVGSVGElement): HTMLButtonElement => {
     const b = el("button", { classe: "menu__petit", attrs: { type: "button", id } }, ...(ic ? [ic] : [])) as HTMLButtonElement;
     b.append(lier(el("span"), cle));
     b.addEventListener("click", () => onClick());
     return b;
   };
+  const reglages = petit("menu-reglages", "accueil.reglages", () => pret && opts.onSettings(), dessin("reglages", 20));
+  reglages.disabled = true;
   const aide = petit("menu-aide", "accueil.aide", () => opts.onHelp(), dessin("aide", 20));
-  pied.append(aide);
+  pied.append(reglages, aide);
 
   // Le rappel du bridage à 30 images par seconde (une fois par session) et le message en direct (Du Jour : le serveur ; CrazyGames : rien).
   const bridageNote = el("p", { classe: "menu__bridage", attrs: { id: "menu-bridage", hidden: true } });
   const hoteMessage = el("div", { classe: ["message-direct", "message-direct--accueil"] });
   notes.append(hoteMessage, bridageNote);
 
-  racine.append(dessinerDecor(), barre, titre, notes, gauche, centre, droite, pied, hoteReglages);
+  racine.append(dessinerDecor(), barre, titre, notes, gauche, centre, droite, retour, pied);
   document.body.append(racine);
   suivreDialogue(racine); // focus mis dedans à l'ouverture, rendu à la fermeture
 
-  const extras = opts.extras ? opts.extras({ racine, barre, notes, pied, petit }) : null;
+  const extras = opts.extras ? opts.extras({ racine, barre, notes, pied, retour, petit }) : null;
 
   // ——— L'état affiché ———
   let bride = false;
