@@ -45,6 +45,7 @@
 
 ## Ce qui reste faible
 - **Rien n'a été vu sur un vrai téléphone ni sur iPhone** : captures Chromium seulement ; Firefox et WebKit tournent à la CI de nuit.
+- Campagne : les vignettes de monde sont petites et sombres ; on reconnaît mal le thème.
 - Look : les couleurs verrouillées sont grisées, on ne voit pas la teinte à gagner.
 - Arrivée du jour sur téléphone couché : avec un objet débloqué, le classement est plus bas dans le panneau (il défile).
 - Le zip CrazyGames reste à faire.
