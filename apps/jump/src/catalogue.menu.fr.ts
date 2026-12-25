@@ -6,7 +6,6 @@ export const fr = {
   "menu.titre": "Daily Jump",
   "menu.heros.nom": "Jumpy",
   "menu.heros.aide": "Touche-moi pour sauter",
-  "menu.heros.aria": "Jumpy : touche pour le faire sauter",
   "menu.campagne": "Campagne",
   "menu.campagne.etat": "Monde {monde} · niveau {niveau}/8",
   "menu.campagne.fini": "Terminée · {n} / 48",

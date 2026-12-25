@@ -267,7 +267,7 @@
   min-height: 0;
   overflow: auto;
 }
-.cp__detail h4 {
+.cp__detail-monde {
   margin: 0;
   font-size: var(--dj-taille-legende);
   font-weight: 700;
@@ -462,7 +462,7 @@
   .cp__detail {
     gap: var(--dj-espace-2);
   }
-  .cp__detail h4 {
+  .cp__detail-monde {
     display: none;
   }
   .cp__etoiles--grandes {

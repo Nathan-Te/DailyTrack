@@ -243,7 +243,6 @@ export function monterMenu(opts: OptionsMenu): Home {
     lier(el("span", { classe: "menu__heros-nom" }), "menu.heros.nom"),
     lier(el("span", { classe: "menu__heros-aide" }), "menu.heros.aide"),
   ) as HTMLButtonElement;
-  lier(heros, "menu.heros.aria", undefined, "aria-label");
   const mouvementReduit = (): boolean => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
   const lancerSaut = (): void => {
     heros.classList.add("menu__heros--saute");

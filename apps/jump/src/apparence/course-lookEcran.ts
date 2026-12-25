@@ -45,7 +45,7 @@ export function monterEcranLook(o: OptionsEcranLook): EcranLook {
   const compte = el("span", { classe: "lk__chiffre", attrs: { id: "look-compte" } });
   const barre = el("i");
   const haut = el(
-    "header",
+    "div",
     { classe: ["lk__haut", "doux-panneau"] },
     retour,
     lier(el("h2", { classe: "lk__titre" }), "look.titre"),
@@ -76,7 +76,7 @@ export function monterEcranLook(o: OptionsEcranLook): EcranLook {
   // ——— Le panneau ———
   const onglets = el("div", { classe: "lk__onglets", attrs: { role: "tablist" } });
   lier(onglets, "look.cat.aria", undefined, "aria-label");
-  const grille = el("div", { classe: "lk__grille", attrs: { id: "look-grille", role: "list" } });
+  const grille = el("div", { classe: "lk__grille", attrs: { id: "look-grille", role: "group" } });
   const dNom = el("h3", { classe: "lk__detail-nom", attrs: { id: "look-detail-nom" } });
   const dTexte = el("p", { classe: "lk__detail-texte", attrs: { id: "look-detail-texte" } });
   const jauge = el("div", { classe: "lk__jauge" }, el("i"));
@@ -141,7 +141,7 @@ export function monterEcranLook(o: OptionsEcranLook): EcranLook {
           "button",
           {
             classe: ["lk-objet", eq && "lk-objet--equipe", !mien && "lk-objet--verrou", choisi?.id === x.id && "lk-objet--choisi"],
-            attrs: { type: "button", role: "listitem", id: `look-objet-${x.id}`, "data-gagne": mien ? "1" : "0", "aria-pressed": choisi?.id === x.id ? "true" : "false" },
+            attrs: { type: "button", id: `look-objet-${x.id}`, "data-gagne": mien ? "1" : "0", "aria-pressed": choisi?.id === x.id ? "true" : "false" },
           },
           el("span", { classe: "lk-objet__vig", attrs: { "aria-hidden": "true" } }, vignette(x)),
           el("span", { classe: "lk-objet__nom", texte: nomObjet(x) }),

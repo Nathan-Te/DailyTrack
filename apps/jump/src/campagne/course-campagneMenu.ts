@@ -80,7 +80,7 @@ export function monterPanneau(h: HotePanneau): Panneau {
   const racine = el("div", { classe: "cp", attrs: { id: "campagne-panneau", role: "dialog", "aria-modal": "true", hidden: true } });
   const decorA = el("div", { classe: "cp__decor", attrs: { "aria-hidden": "true" } });
   const decorB = el("div", { classe: "cp__decor cp__decor--b", attrs: { "aria-hidden": "true" } });
-  const haut = el("header", { classe: "cp__haut" });
+  const haut = el("div", { classe: "cp__haut" });
   const mondes = el("nav", { classe: "cp__mondes", attrs: { "aria-label": "" } });
   const chemin = el("div", { classe: "cp__chemin" });
   const detail = el("aside", { classe: "cp__detail", attrs: { "aria-live": "polite" } });
@@ -201,7 +201,7 @@ export function monterPanneau(h: HotePanneau): Panneau {
     retour.id = "campagne-retour";
     retour.setAttribute("aria-label", t("campagne.retour"));
     retour.classList.add("cp__retour");
-    const barre = el("div", { classe: "cp__barre", attrs: { role: "progressbar", "aria-valuemin": 0, "aria-valuemax": NIVEAUX_CAMPAGNE, "aria-valuenow": finis } }, el("i", { attrs: { style: "" } }));
+    const barre = el("div", { classe: "cp__barre", attrs: { role: "progressbar", "aria-valuemin": 0, "aria-valuemax": NIVEAUX_CAMPAGNE, "aria-valuenow": finis, "aria-label": t("campagne.progression", { n: finis }) } }, el("i", { attrs: { style: "" } }));
     (barre.firstElementChild as HTMLElement).style.width = `${(finis / NIVEAUX_CAMPAGNE) * 100}%`;
     haut.replaceChildren(
       retour,
@@ -218,6 +218,7 @@ export function monterPanneau(h: HotePanneau): Panneau {
   }
 
   function dessinerMondes(): void {
+    racine.setAttribute("aria-label", t("campagne.titre"));
     mondes.setAttribute("aria-label", t("campagne.mondes.aria"));
     mondes.replaceChildren(
       ...Array.from({ length: MONDES_CAMPAGNE.length }, (_, m) => {
@@ -241,7 +242,8 @@ export function monterPanneau(h: HotePanneau): Panneau {
         });
         if (!libre) {
           b.setAttribute("aria-disabled", "true");
-          b.setAttribute("aria-label", t("campagne.monde.verrouille", { nom: t(`campagne.monde.${m + 1}`) }));
+          // Le nom lu reste le texte visible (axe) : « verrouillé » s'ajoute, caché à l'œil.
+          b.append(el("span", { classe: "dj-cache", texte: t("campagne.monde.verrouille", { nom: "" }).trim() }));
         }
         b.addEventListener("click", () => {
           if (!libre) return;
@@ -319,7 +321,7 @@ export function monterPanneau(h: HotePanneau): Panneau {
     }
     const precedent = choisi.niveau === 0 ? { monde: choisi.monde - 1, niveau: NIVEAUX_PAR_MONDE - 1 } : { monde: choisi.monde, niveau: choisi.niveau - 1 };
     detail.replaceChildren(
-      el("h4", { texte: t("campagne.monde.titre", { n: choisi.monde + 1, nom: t(`campagne.monde.${choisi.monde + 1}`), theme: t(`campagne.theme.${choisi.monde + 1}`) }) }),
+      el("p", { classe: "cp__detail-monde", texte: t("campagne.monde.titre", { n: choisi.monde + 1, nom: t(`campagne.monde.${choisi.monde + 1}`), theme: t(`campagne.theme.${choisi.monde + 1}`) }) }),
       el("h3", {}, el("span", { classe: "cp__num", texte: id }), t(`campagne.niveau.${id}`)),
       el(
         "div",
