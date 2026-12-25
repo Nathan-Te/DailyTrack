@@ -290,7 +290,8 @@ for (const format of FORMES) {
     await expect(page.locator("#home")).toBeVisible();
     await expect(page.locator("#home .dj-plein-ecran")).toBeHidden();
     await expect(page.locator("#home .dj-astuce")).toHaveCount(0);
-    expect(await dansLesMarges(page, FORMATS[format].marges)).toEqual([]);
+    // `defile` : l'accueil défile (lot UI3-T) ; ce qui est dans la zone défilante se contrôle une fois amené à l'écran, comme au portail.
+    expect(await dansLesMarges(page, FORMATS[format].marges, { defile: true })).toEqual([]);
     await context.close();
   });
 

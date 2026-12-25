@@ -24,15 +24,16 @@
 ## Base de données
 Dans l'ordre : tables `campaign_runs`, `jump_campaign_runs`, `jump_looks` (et 4 index), colonne `garage_choices.pieces` (la colonne `stars` arrive avec sa table). Essayé sur base neuve et sur base créée par l'ancien serveur : **l'ancien serveur tourne sur la base migrée** (smoke complet), donc pendant le déploiement et après un retour arrière. Un retour arrière après le jour de bascule reste refusé par le bouton.
 
-## Interrupteurs, si l'on ne touche à rien
+## Interrupteurs après cette PR
+Décision de Nathan (25/12) : **menus, campagne et rendu doux de Track partent avec la mise à jour**, avec le tutoriel et les pièces du Garage (même option).
+
 | Fonction | Track | Jump |
 |---|---|---|
-| Campagne | **finie, fermée** — mais `?campagne` dans l'adresse l'ouvre | **finie, fermée** |
-| Menu principal | **fini, fermé** — `?menu` l'ouvre | **fini, fermé** |
-| Tutoriel | **fini, fermé** | ouvert au joueur qui n'a rien joué sur l'appareil |
-| Personnalisation | voitures du Garage ; **pièces, peintures, effets : fermés** | Look : **fermé** (avec la campagne) |
+| Menu, campagne | **ouverts** (ici) | **finis, fermés** |
+| Tutoriel | **ouvert** au joueur nouveau (ici) | ouvert au joueur qui n'a rien joué sur l'appareil |
+| Personnalisation | voitures, **pièces, peintures, effets ouverts** (ici) | Look : **fermé** (avec la campagne) |
 | Nouveaux thèmes et mécaniques | ouverts (dès la bascule) ; Port-Plage hors rotation | ouverts (dès la bascule) |
-| Rendu doux de la course | **fermé** (`DOUX_EN_PRODUCTION`, ta décision) | — |
+| Rendu doux de la course | **ouvert** (ici), sans relevé de fluidité préalable | — |
 | Interface douce, nouveau portail | ouverts | ouverts |
 
 Salon : les robots du circuit du jour arrivent. Les autres jeux gardent leur état de `/admin/`.
@@ -43,7 +44,7 @@ Salon : les robots du circuit du jour arrivent. Les autres jeux gardent leur ét
 ## Risques, du plus grave au moins grave
 1. **Heure limite** : la bascule du 26 demande un clic avant 22 h le 25.
 2. **CI complète rouge sur `main`** (le bouton l'exige) : 10 specs Track. Corrigés ici ; à confirmer par la nuit ou le bouton.
-3. **Adresses d'essai ouvertes** : `/track/?menu` et `?campagne` montrent le menu et la campagne en production (voulu par le code, à toi de dire si ça te va).
+3. **Ouverts le jour même** : parcours et rendu doux de Track n'ont été essayés qu'en recette ; aucun relevé de fluidité. `?rendu=ancien` rend l'ancien rendu, `?parcours=0` l'ancien accueil ; sinon, retour arrière avant minuit.
 4. UI3-T, UI3-J et TR6 viennent d'arriver : des specs que seule la CI complète lance peuvent encore être rouges ; le bouton s'arrête alors sans rien envoyer.
 5. `tactile.spec.ts` « la souris simule le doigt » échoue ici, passait en CI la nuit : à surveiller.
 
@@ -55,7 +56,7 @@ Construction locale : joueur existant (amis, série, temps, Garage) passé de l'
 ## Corrigé ici
 - `npm run regrouper-bascules` et son test ; la procédure le décrit.
 - Banc de fluidité (`?banc`) : il s'arrêtait sur « pas inconnu : bord ».
-- Specs Track périmés (thèmes 8 → 10, pièces 77 → 101, pas « bord », rendu et accueil d'essai hors production). La finition reste comparée au palier 1, et le bord de route est borné à part. **Les specs ajoutent `rendu=ancien` : à revoir le jour où le rendu doux passe en production.**
+- Specs Track périmés (thèmes 8 → 10, pièces 77 → 101, pas « bord », rendu et accueil d'essai hors production). La finition reste comparée au palier 1, et le bord de route est borné à part. **Plusieurs specs ajoutent `rendu=ancien` : les mesures d'appels de rendu portent sur l'ancien rendu, pas sur le doux (à reprendre).**
 - Tests Jump et serveur qui dépendaient des dates du calendrier.
 
 ## CI de la PR
@@ -66,8 +67,8 @@ Construction locale : joueur existant (amis, série, temps, Garage) passé de l'
 Les specs corrigés (13) repassent sur le code fusionné. **Non faits** : `npm run relecture` et le parcours ancien → nouveau sur ces écrans ; le relevé de fluidité (le rendu doux reste fermé).
 
 ## « Quoi de neuf » (brouillon)
-- FR : Du Jour change de peau : nouvelle page d'accueil, épingle tes jeux préférés. Sur Track, de nouveaux décors, des obstacles, des murs et des boucles. Sur Jump, des canons, le désert, des plateformes qui bougent et la gravité à l'envers. Tes temps, tes fantômes et ta série ne bougent pas.
-- EN : Du Jour has a new look: a new home page, and you can pin your favourite games. Track gets new scenery, obstacles, walls and loops. Jump gets cannons, the desert, moving platforms and flipped gravity. Your times, ghosts and streak stay as they are.
+- FR : Du Jour change de peau : nouvelle page d'accueil, épingle tes jeux préférés. Sur Track, un menu, une campagne de 50 circuits, de quoi personnaliser ta voiture, un rendu plus doux, de nouveaux décors, des obstacles, des murs et des boucles. Sur Jump, des canons, le désert, des plateformes qui bougent et la gravité à l'envers. Tes temps, tes fantômes et ta série ne bougent pas.
+- EN : Du Jour has a new look: a new home page, and you can pin your favourite games. Track gets a menu, a 50-track campaign, car customisation, a softer look, new scenery, obstacles, walls and loops. Jump gets cannons, the desert, moving platforms and flipped gravity. Your times, ghosts and streak stay as they are.
 
 ## Pour les joueurs
-rien
+Voir la PR (le parcours et le rendu doux de Track se voient).

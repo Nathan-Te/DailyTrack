@@ -4,7 +4,7 @@
 
 ## Socle et bascule
 - **Un thème est doux s'il a sa ligne** dans `THEMES_DOUX` (`apps/web/src/scene/themesDoux.ts`), ancien sinon. Les tables d'origine (`lumiere.ts`, `lumiere3.ts`, `palier1.ts`, `trackMesh.ts`) restent celles de l'ancien rendu ; `douxJeu.ts` pose les lignes à la place au démarrage, avec le pas de scène `doux`. Tout est chargé à la demande.
-- **Une seule bascule** : `DOUX_EN_PRODUCTION` (`main.ts`), à `false` tant que Nathan ne l'a pas décidé : recette et aperçus en doux, production en ancien. `?prod` et `?rendu=ancien` (case de la page d'admin) rendent l'ancien.
+- **La bascule est faite** (lot VP1, décision de Nathan du 25/12) : `DOUX_EN_PRODUCTION = true` (`main.ts`). Le build CrazyGames garde l'ancien rendu ; `?rendu=ancien` (case de la page d'admin) le rend aussi. **Relevé de fluidité sur un vrai téléphone : non fait avant la bascule.**
 - `?debug` : bouton « Avant / Après » ; compteur d'images avec relevé de la course (moyenne, pire seconde, niveau) et « Copier ».
 - **Garde** : `apps/web/test/doux.test.ts` — les thèmes sans ligne sont identiques à l'ancien, budgets de triangles, lisibilité, jamais l'orange de la voiture.
 
@@ -79,7 +79,7 @@ Les dix voitures gardent leurs plans, leurs clés, leurs roues et leurs plafonds
 - **Volcan** : la lave qui éclaire par-dessous (hémisphère orange), le basalte noir près de la piste, le ciel sombre et la brume lointaine (`solLumineux`, `eclatDecor`, `talus`). Ne pas déboucher le basalte.
 - **Banquise, Col** : la neige ne doit pas brûler (blanc cassé, ombres bleues) et la glace de piste reste distincte de la neige, de la route et de la luge (testé) ; brume courte.
 
-## Bascule en production (à faire quand Nathan le décide ; **rien n'est activé**)
+## Bascule en production (étape 2 faite au lot VP1 ; les autres restent)
 1. **Avant** : relevé de fluidité d'un vrai téléphone (`?debug`, « Copier »). Sous 50 images/s de moyenne, alléger d'abord la piste au palier simple.
 2. `main.ts` : `DOUX_EN_PRODUCTION = true`. Le rendu doux devient un module à la demande de la production : `douxJeu` ≈ 13 Ko (voitures comprises), `douxFormes` 4,8, `bordDoux` 0,8, décors doux 10,8 (gzip), soit ≈ 30 Ko chargés après le premier écran. Le premier chargement ne doit pas bouger : `node scripts/budgets.mjs` avant / après.
 3. **Budgets** : `track.decor` compte les anciens décors ; y compter les décors doux (`mesureDecor`, `scripts/budgets.mjs`, zone partagée : lot de la plateforme) et poser une ligne pour `douxJeu` + `douxFormes`.

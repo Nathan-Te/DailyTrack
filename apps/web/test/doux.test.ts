@@ -60,11 +60,11 @@ async function empreinte(theme: ThemeName) {
 }
 
 describe("lot TR2 — le rendu doux : la bascule", () => {
-  it("main.ts ne l'installe jamais en production ni en ?prod, et `?rendu=ancien` l'écarte ; la bascule de production est fermée", () => {
+  it("la bascule de production est faite (lot VP1) ; le build CrazyGames garde l'ancien rendu et `?rendu=ancien` l'écarte", () => {
     const source = readFileSync(new URL("../src/main.ts", import.meta.url), "utf8");
     expect(source.match(/scene\/douxJeu/g)).toHaveLength(1);
-    expect(source).toContain("const DOUX_EN_PRODUCTION = false;");
-    expect(source).toContain('(DOUX_EN_PRODUCTION || ((import.meta.env.VITE_PRODUCTION as string | undefined) !== "1" && !restricted)) && params.get("rendu") !== "ancien" ? await import("./scene/douxJeu") : null');
+    expect(source).toContain("const DOUX_EN_PRODUCTION = true;");
+    expect(source).toContain('((DOUX_EN_PRODUCTION && (import.meta.env.VITE_MENU_PRINCIPAL as string | undefined) !== "1") || ((import.meta.env.VITE_PRODUCTION as string | undefined) !== "1" && !restricted)) && params.get("rendu") !== "ancien" ? await import("./scene/douxJeu") : null');
   });
 
   it("le rendu doux est installé avant le premier chargement d'un décor (sinon l'ancien reste en mémoire)", () => {
