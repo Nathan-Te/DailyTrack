@@ -136,9 +136,6 @@ body:has(#menu-principal:not([hidden])) #menu > :not(#btn-fullscreen) {
   line-height: 1;
   text-transform: uppercase;
 }
-.menu-tuile--grande .menu-tuile__nom {
-  font-size: var(--dj-taille-38);
-}
 .menu-tuile__etat {
   font-size: var(--dj-taille-13);
   font-weight: 600;
@@ -266,9 +263,6 @@ body:has(#menu-principal:not([hidden])) #menu > :not(#btn-fullscreen) {
   }
   .menu-tuile__nom {
     font-size: var(--dj-taille-21);
-  }
-  .menu-tuile--grande .menu-tuile__nom {
-    font-size: var(--dj-taille-24);
   }
   .menu-tuile__etat {
     font-size: var(--dj-taille-12);

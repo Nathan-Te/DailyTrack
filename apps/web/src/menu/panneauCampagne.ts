@@ -189,7 +189,8 @@ export function monterPanneauCampagne(o: OutilsPanneau, opt: OptionsPanneau): Pa
             el("span", { classe: "cp-coupe__meds" }, ...placesDe(c).map((p) => disque(prog.get(p)?.medaille ?? null))),
           ),
         );
-        b.setAttribute("aria-label", !ouverte ? t("campagne.coupe.verrou", { n: c }) : finie ? t("cp.coupe.finie.aria", { n: c + 1, nom: nomCoupe(c) }) : t("cp.coupe.encours.aria", { n: c + 1, nom: nomCoupe(c), faits }));
+        // Lu à la suite du texte visible (numéro, thème, nom) : l'état de la coupe, sans `aria-label` qui le remplacerait (WCAG 2.5.3).
+        b.append(el("span", { classe: "cp-lu", texte: !ouverte ? t("campagne.coupe.verrou", { n: c }) : finie ? t("cp.coupe.finie.aria", { n: c + 1, nom: nomCoupe(c) }) : t("cp.coupe.encours.aria", { n: c + 1, nom: nomCoupe(c), faits }) }));
         if (!ouverte) b.setAttribute("aria-disabled", "true");
         b.addEventListener("click", () => {
           if (!ouverte) return;
@@ -238,7 +239,7 @@ export function monterPanneauCampagne(o: OutilsPanneau, opt: OptionsPanneau): Pa
             el("small", { texte: nomCircuit(p) }),
           ),
         );
-        b.setAttribute("aria-label", !ouvertP ? t("cp.circuit.verrou", { nom: `${nom} ${nomCircuit(p)}` }) : fini ? t("cp.circuit.fini", { nom: `${nom} ${nomCircuit(p)}`, medaille: fini.medaille ? nomMedaille(fini.medaille) : t("campagne.circuit.sansMedaille") }) : t("cp.circuit.afaire", { nom: `${nom} ${nomCircuit(p)}` }));
+        b.append(el("span", { classe: "cp-lu", texte: !ouvertP ? t("cp.circuit.verrou", { nom: `${nom} ${nomCircuit(p)}` }) : fini ? t("cp.circuit.fini", { nom: `${nom} ${nomCircuit(p)}`, medaille: fini.medaille ? nomMedaille(fini.medaille) : t("campagne.circuit.sansMedaille") }) : t("cp.circuit.afaire", { nom: `${nom} ${nomCircuit(p)}` }) }));
         b.addEventListener("click", () => choisir(p)); // un circuit verrouillé se choisit aussi : on voit ses temps et ce qu'il faut finir pour l'ouvrir (« Jouer » est éteint)
         return b;
       }),

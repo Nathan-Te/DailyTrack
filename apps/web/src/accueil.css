@@ -516,7 +516,7 @@ body.finished #board {
   height: 100%;
   object-fit: cover;
 }
-/* En attente d'une miniature : un reflet de piste qui passe (un motif, sans dégradé de fond). */
+/* En attente d'une miniature : un bloc qui passe. */
 #archive .thumb[data-state="wait"]::after {
   content: "";
   position: absolute;
@@ -524,7 +524,7 @@ body.finished #board {
   bottom: 0;
   left: 0;
   width: 40%;
-  background: repeating-linear-gradient(115deg, var(--dj-creux) 0 6px, transparent 6px 14px);
+  background: var(--dj-bord);
   animation: archives-attente 1.2s ease-in-out infinite;
 }
 @keyframes archives-attente {

@@ -1840,7 +1840,7 @@ Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts
 | `garage.piece.progres.diamants` | one : {fait}/{n} Diamant · other : {fait}/{n} Diamants | one : {fait}/{n} Diamond · other : {fait}/{n} Diamonds |
 | `garage.piece.ou` | Ou : {condition} | Or: {condition} |
 | `garage.turbo` | Turbo | Turbo |
-| `garage.turbo.aria` | Montrer les flammes du turbo | Show the turbo flames |
+| `garage.turbo.aria` | Turbo : montrer les flammes | Turbo: show the flames |
 | `garage.klaxon.ecouter` | Écouter | Listen |
 | `garage.klaxon.ecouter.aria` | Écouter le klaxon {nom} | Listen to the {nom} horn |
 | `garage.numero` | Numéro | Number |
@@ -1866,9 +1866,9 @@ Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts
 | `garage.cat.flammeStyle` | Forme des flammes | Flame shape |
 | `garage.cat.arrivee` | Effet d'arrivée | Finish effect |
 | `garage.turbo.super` | Super turbo | Super turbo |
-| `garage.turbo.super.aria` | Montrer les flammes du super turbo | Show the super turbo flames |
+| `garage.turbo.super.aria` | Super turbo : montrer les flammes | Super turbo: show the flames |
 | `garage.drift` | Drift | Drift |
-| `garage.drift.aria` | Montrer la fumée de pneus au dérapage | Show the tyre smoke while sliding |
+| `garage.drift.aria` | Drift : montrer la fumée de pneus au dérapage | Drift: show the tyre smoke while sliding |
 | `garage.neon.note` | Bien visibles la nuit, discrets en plein jour. Ils restent avec « Réduire les effets ». | Easy to see at night, discreet in full daylight. They stay on with “Reduce effects”. |
 | `garage.fumee.note` | Au dérapage et au départ. Au niveau de qualité le plus bas, la fumée est plus rare. | When sliding and at the start. At the lowest quality level the smoke is sparser. |
 | `garage.arrivee.note` | Joué à la ligne, avec le klaxon. | Played at the line, with the horn. |

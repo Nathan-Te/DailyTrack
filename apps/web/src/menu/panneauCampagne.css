@@ -277,6 +277,14 @@
   right: 5px;
   color: var(--dj-doux);
 }
+/* Dit au lecteur d'écran seulement. */
+.cp-lu {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
 .cp-coupe--finie {
   border-color: var(--dj-or);
 }
