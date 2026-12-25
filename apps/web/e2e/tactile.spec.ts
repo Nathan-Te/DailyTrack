@@ -224,10 +224,14 @@ test("?touch=1 : sur ordinateur, la souris simule le doigt ; ?touch=0 coupe l'in
   await racing(page, "/?debug&scenario=plat&touch=1");
   expect(await page.evaluate(() => window.__cdj.touch)).toBe(true);
   await polled(page, (i) => i.throttle).toBe(64);
-  await page.mouse.move(200, 400);
-  await page.mouse.down();
-  await page.mouse.move(250, 400);
-  await polled(page, (i) => i.steer).toBeGreaterThan(20);
+  // La glissière se charge à la demande : un appui posé avant qu'elle soit là est ignoré jusqu'à ce qu'on relève la souris ; on le repose.
+  await expect(async () => {
+    await page.mouse.up();
+    await page.mouse.move(200, 400);
+    await page.mouse.down();
+    await page.mouse.move(250, 400);
+    await expect.poll(() => input(page).then((i) => i.steer), { timeout: 2000 }).toBeGreaterThan(20);
+  }).toPass({ timeout: 30_000 });
   await page.mouse.up();
   await polled(page, (i) => i.steer).toBe(0);
   await page.goto("/?debug&scenario=plat&touch=0");
