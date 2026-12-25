@@ -50,7 +50,8 @@ test("depuis les archives (démo) : la lecture finit sur exactement le temps du 
 });
 
 test("pause, ralenti, accéléré et retour de 5 s ne changent pas le temps final", { tag: "@regression" }, async ({ page }) => {
-  await page.goto(`${DAY_URL}&timescale=6`);
+  // ×3 et non ×6 : sur une machine lente la rediffusion (36 s) se terminait avant le second retour de 5 s.
+  await page.goto(`${DAY_URL}&timescale=3`);
   await ready(page);
   const announced = (await state(page)).announcedMs!;
   await page.waitForFunction(() => window.__cdj.watch!.tick > 900, undefined, { timeout: 60_000 });

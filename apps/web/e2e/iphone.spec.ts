@@ -254,9 +254,15 @@ async function dansLesMarges(page: Page, marges: { top: number; right: number; b
       [marges, cotes] as const,
     );
   if (!defile) return lire(cotes);
-  await page.evaluate(() => scrollTo(0, 0));
+  // La page, ou la zone défilante d'un écran (`.cadre__defile`, lot UI3-T).
+  const defiler = (auBout: boolean) =>
+    page.evaluate((bout) => {
+      scrollTo(0, bout ? document.documentElement.scrollHeight : 0);
+      for (const z of document.querySelectorAll<HTMLElement>(".cadre__defile")) z.scrollTop = bout ? z.scrollHeight : 0;
+    }, auBout);
+  await defiler(false);
   const haut = await lire(["top", "right", "left"]);
-  await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
+  await defiler(true);
   return [...haut, ...(await lire(["bottom", "right", "left"]))];
 }
 
