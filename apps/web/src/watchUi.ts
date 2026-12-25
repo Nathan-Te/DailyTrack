@@ -24,7 +24,7 @@ export interface WatchUi {
 }
 
 export function mountWatchUi(root: HTMLElement, h: WatchHandlers): WatchUi {
-  root.classList.add("plaque", "dj-sombre");
+  root.classList.add("plaque");
   root.setAttribute("role", "group");
   let state: { paused: boolean; speed: WatchSpeed; camera: string } | null = null;
 
@@ -91,8 +91,9 @@ export function mountWatchUi(root: HTMLElement, h: WatchHandlers): WatchUi {
     group.setAttribute("aria-label", t("revoir.vitesses"));
     const retour = t("revoir.retour", { n: REWIND_SECONDS });
     back.title = retour;
-    back.setAttribute("aria-label", retour);
-    back.replaceChildren(t("revoir.retourCourt", { n: fNombre(REWIND_SECONDS) }));
+    const court = t("revoir.retourCourt", { n: fNombre(REWIND_SECONDS) });
+    back.setAttribute("aria-label", `${court} : ${retour}`); // le nom lu contient le texte visible (WCAG 2.5.3)
+    back.replaceChildren(court);
     for (const [s, b] of speeds) {
       b.textContent = speedShort(s);
       b.title = t("revoir.vitesse", { vitesse: speedLabel(s) });

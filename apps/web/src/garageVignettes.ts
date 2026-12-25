@@ -5,6 +5,7 @@ import { DirectionalLight, HemisphereLight, MeshBasicMaterial, NeutralToneMappin
 import type { FicheVoiture } from "./voiture/catalogue";
 import { MOTIF_DEFAUT, PALETTE } from "./voiture/livree";
 import { construireVoiture, type Voiture } from "./voiture/modele";
+import { RENDU_DOUX } from "./voiture/pieces";
 
 export const VIGNETTE_L = 240;
 export const VIGNETTE_H = 110;
@@ -29,7 +30,7 @@ const cache = new Map<string, Promise<string | null>>();
 
 /** L'image d'une voiture (adresse `data:`), ou `null` (pas de WebGL, modèle introuvable). */
 export function vignette(fiche: FicheVoiture, silhouette: boolean, moteur: () => WebGLRenderer | null): Promise<string | null> {
-  const cle = `${fiche.id}|${silhouette}`;
+  const cle = `${fiche.id}|${silhouette}|${!!RENDU_DOUX.recette}`;
   let p = cache.get(cle);
   if (!p) {
     p = dessiner(fiche, silhouette, moteur).catch(() => null);
@@ -48,7 +49,9 @@ async function dessiner(fiche: FicheVoiture, silhouette: boolean, moteur: () => 
   const soleil = new DirectionalLight(0xffffff, 2.2);
   soleil.position.set(-4, 8, 6);
   scene.add(soleil);
-  const v = construireVoiture(plan, { palier: 1, couleur: PALETTE[0]!.hex, numero: "", motif: MOTIF_DEFAUT });
+  // Lot TR6 : sous le rendu doux, la voiture fine (elle n'est dessinée qu'une fois).
+  const materiaux = RENDU_DOUX.recette?.materiaux(true);
+  const v = construireVoiture(plan, { palier: materiaux ? 2 : 1, materiaux, couleur: PALETTE[0]!.hex, numero: "", motif: MOTIF_DEFAUT });
   if (silhouette) enSilhouette(v);
   v.group.rotation.y = 0.6;
   v.update({ forward: 0, steerAngle: 0.25, braking: false, droop: [0, 0, 0, 0], dt: 0 });

@@ -43,7 +43,6 @@ export const PLAN_CIVILE: PlanVoiture = {
     capotPlat(1.8, 0.28, [0.84, 0.32], [0.93, 0.5], [0.9, 0.828], 0.835),
     capotPlat(ZF, 0.3, [0.74, 0.33], [0.86, 0.5], [0.82, 0.770], 0.780),
   ],
-  bombe: { 2: 0.05, 3: 0.07, 4: 0.1, 5: 0.05, 6: 0.12, 7: 0.03 },
   tronçons: { dessous: [0], bas: [1], vitre: [5], dessus: [7] },
   zones: { pareBrise: [0.3, 0.9], lunette: [ZR, -1.72], vitres: [-1.45, 0.8] },
   tole: { boutArriere: 0.34, boutAvant: 0.4 },

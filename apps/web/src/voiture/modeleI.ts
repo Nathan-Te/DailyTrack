@@ -36,7 +36,6 @@ export const PLAN_I: PlanVoiture = {
     capotPlat(1.74, 0.46, [0.55, 0.5], [0.6, 0.66], [0.58, 0.92], 0.93),
     capotPlat(ZF, 0.48, [0.5, 0.52], [0.55, 0.64], [0.53, 0.88], 0.89),
   ],
-  bombe: { 2: 0.04, 3: 0.06, 4: 0.08, 5: 0.04, 6: 0.14, 7: 0.03 },
   tronçons: { dessous: [0], bas: [1], vitre: [5], dessus: [7] },
   // Seule la cabine a des vitres (le fourgon est plein) ; la lunette est une pièce sur la porte arrière.
   zones: { pareBrise: [1.04, 1.3], lunette: [ZR - 1, ZR - 0.9], vitres: [0.7, 1.28] },

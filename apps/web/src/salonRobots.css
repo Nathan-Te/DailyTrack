@@ -5,9 +5,9 @@
   flex: none;
   margin-right: 4px;
   vertical-align: -2px;
-  color: var(--track-texte-doux);
+  color: var(--dj-doux);
 }
 .ligne--robot .ligne__nom {
   font-style: italic;
-  color: var(--track-texte-doux);
+  color: var(--dj-doux);
 }

@@ -14,7 +14,7 @@
   font-weight: 700;
   letter-spacing: 2px;
   text-transform: uppercase;
-  color: var(--track-texte-doux);
+  color: var(--dj-doux);
 }
 .reglage {
   display: grid;
@@ -22,14 +22,14 @@
   gap: 6px 14px;
   align-items: center;
   padding: 8px 0;
-  border-bottom: 1px solid var(--track-coque);
+  border-bottom: 1px solid var(--dj-bord);
 }
 .reglage__titre {
   font-weight: 700;
   font-size: var(--dj-taille-14);
 }
 .reglage__aide {
-  color: var(--track-texte-doux);
+  color: var(--dj-doux);
   font-size: var(--dj-taille-12);
   font-weight: 400;
 }
@@ -68,14 +68,14 @@
   gap: 2px;
   margin-top: auto;
   padding-top: 6px;
-  border-top: 1px solid var(--track-coque);
+  border-top: 1px solid var(--dj-bord);
 }
 .reglages__lien {
   display: flex;
   align-items: center;
   justify-content: space-between;
   min-height: var(--dj-cible);
-  color: var(--track-texte);
+  color: var(--dj-texte);
   font-size: var(--dj-taille-14);
   font-weight: 400;
   text-decoration: none;
@@ -85,17 +85,17 @@
   font-size: var(--dj-taille-15);
 }
 .reglages__lien:not(.reglages__lien--profil) {
-  color: var(--track-texte-doux);
+  color: var(--dj-doux);
 }
 .reglages__lien:hover {
-  color: var(--track-livree-texte);
+  color: var(--doux-accent);
 }
 
 /* --- Commandes (réglages et aide) : touches, listes repliables ----------------------------------------------------------------------------------- */
 .repli {
   margin: 4px 0;
-  border: var(--dj-trait) solid var(--track-route);
-  border-radius: var(--dj-rayon-bouton);
+  border: var(--dj-trait) solid var(--dj-bord);
+  border-radius: var(--dj-rayon-pastille);
 }
 .repli > summary {
   display: flex;
@@ -134,18 +134,18 @@
   align-items: center;
 }
 .touches .ou {
-  color: var(--track-texte-doux);
+  color: var(--dj-doux);
 }
 kbd {
   display: inline-flex;
   align-items: center;
   gap: 4px;
   padding: 2px 7px;
-  background: var(--track-piste);
-  border: var(--dj-trait) solid var(--track-route);
+  background: var(--dj-creux);
+  border: var(--dj-trait) solid var(--dj-bord);
   border-bottom-width: var(--dj-trait-fort);
-  border-radius: var(--dj-rayon-bouton);
-  color: var(--track-texte);
+  border-radius: var(--dj-rayon-pastille);
+  color: var(--dj-texte);
   font-family: var(--dj-police-chiffres);
   font-size: var(--dj-taille-12);
   font-weight: 700;
@@ -169,6 +169,13 @@ kbd {
     grid-template-columns: minmax(0, 1fr) minmax(0, 260px);
   }
 }
+/* Dans la colonne étroite de l'aide, la touche prend sa largeur et le geste le reste. */
+.aide__schema .commandes {
+  padding: 0;
+}
+.aide__schema .commande {
+  grid-template-columns: auto minmax(0, 1fr);
+}
 .points {
   display: grid;
   gap: 8px;
@@ -188,10 +195,10 @@ kbd {
   justify-content: center;
   width: 28px;
   height: 28px;
-  background: var(--track-livree);
-  color: var(--track-asphalte);
-  border: var(--dj-trait) solid var(--dj-encre);
-  border-radius: var(--dj-rayon-bouton);
+  background: var(--dj-action);
+  color: var(--dj-action-texte);
+  border: 0;
+  border-radius: var(--dj-rayon-pastille);
   font-family: var(--track-police);
   font-style: italic;
   font-weight: 800;
@@ -210,7 +217,7 @@ kbd {
 }
 .aide__legende {
   margin: 0;
-  color: var(--track-texte-doux);
+  color: var(--dj-doux);
   font-size: var(--dj-taille-12);
   line-height: 1.3;
 }
@@ -219,20 +226,20 @@ kbd {
   position: relative;
   width: 100%;
   aspect-ratio: 844 / 390;
-  background: var(--track-piste);
-  border: var(--dj-trait) solid var(--track-route);
-  border-radius: var(--dj-rayon-bouton);
+  background: var(--dj-creux);
+  border: var(--dj-trait) solid var(--dj-bord);
+  border-radius: var(--dj-rayon-pastille);
   overflow: hidden;
 }
 .schema__btn {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--track-asphalte);
-  color: var(--track-texte);
-  border: var(--dj-trait) solid var(--dj-encre);
-  border-radius: var(--dj-rayon-bouton);
-  box-shadow: 1px 1px 0 var(--dj-encre);
+  background: var(--dj-carte);
+  color: var(--dj-texte);
+  border: 0;
+  border-radius: var(--dj-rayon-pastille);
+  box-shadow: none;
 }
 .schema__haut {
   position: absolute;
@@ -252,9 +259,9 @@ kbd {
   width: 34%;
   height: 12%;
   transform: translateX(-50%);
-  background: var(--track-asphalte);
-  border: var(--dj-trait) solid var(--dj-encre);
-  border-radius: var(--dj-rayon-bouton);
+  background: var(--dj-carte);
+  border: 0;
+  border-radius: var(--dj-rayon-pastille);
 }
 .schema__rang {
   position: absolute;
@@ -262,9 +269,9 @@ kbd {
   top: 6%;
   width: 14%;
   height: 12%;
-  background: var(--track-asphalte);
-  border: var(--dj-trait) solid var(--dj-encre);
-  border-radius: var(--dj-rayon-bouton);
+  background: var(--dj-carte);
+  border: 0;
+  border-radius: var(--dj-rayon-pastille);
 }
 .schema__centre {
   position: absolute;
@@ -275,9 +282,9 @@ kbd {
   display: flex;
   align-items: center;
   justify-content: center;
-  border: var(--dj-trait) dashed var(--track-texte-doux);
-  border-radius: var(--dj-rayon-bouton);
-  color: var(--track-texte-doux);
+  border: var(--dj-trait) dashed var(--dj-doux);
+  border-radius: var(--dj-rayon-pastille);
+  color: var(--dj-doux);
   font-size: var(--dj-taille-legende-petite);
   font-weight: 700;
   letter-spacing: 1px;
@@ -316,9 +323,9 @@ kbd {
 .schema__gaz {
   width: 40px;
   height: 38px;
-  background: var(--track-livree);
-  color: var(--track-asphalte);
-  box-shadow: 1px 1px 0 var(--track-livree-ombre);
+  background: var(--dj-action);
+  color: var(--dj-action-texte);
+  box-shadow: 0 3px 0 var(--dj-action-bas);
 }
 @media (max-height: 520px) {
   #howto .dialogue__corps {

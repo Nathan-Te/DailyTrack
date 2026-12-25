@@ -12,6 +12,7 @@ import type { ChoixVoiture } from "./choix";
 import { PALETTE } from "./livree";
 import { construireFantome, construireVoiture, type FabriqueMateriaux, type PalierVoiture, type PlanVoiture, type Voiture } from "./modele";
 import { PLAN_CIVILE } from "./modeleCivile";
+import { RENDU_DOUX } from "./pieces";
 
 /** La teinte du fantôme de ton meilleur temps (le bleu froid du lot 9). */
 export const TEINTE_FANTOME = 0x57b4ff;
@@ -41,7 +42,8 @@ export interface OptionsVoitureEnJeu {
   effets?(): { traine: boolean; actif: boolean };
 }
 
-const cleDe = (c: ChoixVoiture, palier: number, silhouette = false, habit = "") => `${c.id}|${c.couleur}|${c.motif}|${c.teinteMotif}|${palier}${silhouette ? "|s" : ""}${habit ? `|${habit}` : ""}`;
+/** Lot TR6 : la clé d'une voiture du rendu doux commence par « + » ; « Avant / Après » de `?debug` la change, et la voiture est refaite aussitôt, même en course. */
+const cleDe = (c: ChoixVoiture, palier: number, silhouette = false, habit = "") => `${RENDU_DOUX.recette ? "+" : ""}${c.id}|${c.couleur}|${c.motif}|${c.teinteMotif}|${palier}${silhouette ? "|s" : ""}${habit ? `|${habit}` : ""}`;
 
 export class VoitureEnJeu {
   voiture: Voiture;
@@ -145,7 +147,7 @@ export class VoitureEnJeu {
         this.prete = null;
         this.preparer(vise, this.o.palier(), voulue, this.regardee?.retouche, pieces && { ...pieces });
       }
-      if (this.prete && this.o.peutChanger()) this.adopter(this.prete);
+      if (this.prete && (this.o.peutChanger() || this.cle.startsWith("+") !== voulue.startsWith("+"))) this.adopter(this.prete);
     } else if (this.prete) {
       this.liberer(this.prete);
       this.prete = null;

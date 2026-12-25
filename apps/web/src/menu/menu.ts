@@ -80,6 +80,8 @@ const ICONES: Record<string, string[]> = {
   reglages: ["M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6", "M12 2v4", "M12 18v4", "M2 12h4", "M18 12h4", "M5 5l3 3", "M16 16l3 3", "M19 5l-3 3", "M8 16l-3 3"],
   editeur: ["M4 20l4-1 11-11-3-3L5 16z", "M14 7l3 3"],
   suite: ["M9 6l6 6-6 6"],
+  aide: ["M9 9a3 3 0 1 1 4 3c-1 .6-1 1.2-1 2", "M12 18h.01", "M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20"],
+  profil: ["M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8", "M4 21c0-4 4-6 8-6s8 2 8 6"],
 };
 
 /** Le temps jusqu'au prochain circuit : « 08:42:10 » (heures, minutes, secondes). */
@@ -113,13 +115,21 @@ export function monterMenu(accueil: HomeHost, p: PlateauMenu): MenuUi {
     pauseMenu.textContent = t("menu.retour");
   }
 
+  /** La barre du bas : les écrans rares, une icône et un mot (lot UI3-T). */
+  const dock = (nom: string, ...entrees: HTMLElement[]) => el("div", { classe: "menu-colonne menu-colonne--bas doux-barre-bas", attrs: { role: "group", "aria-label": nom } }, ...entrees);
+  function entree(id: string, texte: string, ic: string, o: { onClick?: () => void; href?: string; classe?: string; grisee?: string } = {}): HTMLElement {
+    const n = el(o.href ? "a" : "button", { classe: o.classe ?? "menu-lien", attrs: { id, ...(o.href ? { href: o.href } : { type: "button", disabled: o.grisee ? "" : null }) } }, icone(ic, ICONES[ic]!, 20), el("span", { texte }), ...(o.grisee ? [el("small", { texte: o.grisee })] : []));
+    if (o.onClick) n.addEventListener("click", o.onClick);
+    return n;
+  }
+
   function tuile(o: { id: string; nom: string; etat?: string | null; icone: string; principal?: boolean; grisee?: boolean; barre?: number; onClick?: () => void; classe?: string }): HTMLElement {
     const corps = el("span", { classe: "menu-tuile__texte" }, el("span", { classe: "menu-tuile__nom", texte: o.nom }));
     if (o.etat) corps.append(el("span", { classe: "menu-tuile__etat", texte: o.etat }));
     if (o.barre !== undefined) corps.append(el("span", { classe: "menu-tuile__barre", attrs: { "aria-hidden": "true" } }, el("span", { style: { width: `${Math.round(o.barre * 100)}%` } })));
     const b = el(
       "button",
-      { classe: ["menu-tuile", o.principal && "menu-tuile--principale", o.grisee && "menu-tuile--grisee", o.classe], attrs: { type: "button", id: o.id, disabled: o.grisee ? "" : null } },
+      { classe: ["menu-tuile", "doux-tuile", o.principal && "menu-tuile--principale doux-tuile--action", o.grisee && "menu-tuile--grisee", o.classe], attrs: { type: "button", id: o.id, disabled: o.grisee ? "" : null } },
       el("span", { classe: "menu-tuile__icone" }, icone(o.icone, ICONES[o.icone]!, 24)),
       corps,
       ...(o.grisee ? [] : [el("span", { classe: "menu-tuile__suite" }, icone("suite", ICONES.suite!, 18))]),
@@ -172,13 +182,6 @@ export function monterMenu(accueil: HomeHost, p: PlateauMenu): MenuUi {
 
   const nomVoiture = el("p", { classe: "menu-voiture", attrs: { "aria-live": "polite" } });
 
-  /** Lot PDJ1 : un lien secondaire du menu de Du Jour (classement, jours passés, aide, profil). */
-  function lien(id: string, texte: string, onClick: () => void): HTMLElement {
-    const b = el("button", { classe: "menu-lien", attrs: { type: "button", id }, texte });
-    b.addEventListener("click", onClick);
-    return b;
-  }
-
   /**
    * Lot PDJ1 — **le menu de Track sur Du Jour** : la tuile « Circuit du jour » est la plus grande (le cœur de Du Jour), puis Campagne, Salon, Garage, Réglages ; pas d'Éditeur (pas d'annonce « bientôt »).
    * Tout ce que l'ancien accueil offrait reste là : « ‹ DU JOUR » (le portail), le classement, les jours passés, « Comment jouer », le profil (amis et groupes y sont), le message en direct (le bandeau
@@ -187,14 +190,13 @@ export function monterMenu(accueil: HomeHost, p: PlateauMenu): MenuUi {
   function dessinerDuJour(): void {
     zone = null;
     const c = etatCampagne();
-    const jour = tuile({ id: "menu-jour", nom: t("parcours.jour"), icone: "jour", principal: true, classe: "menu-tuile--grande", onClick: () => accueil.playDaily() });
+    const jour = tuile({ id: "menu-jour", nom: t("parcours.jour"), icone: "jour", principal: true, onClick: () => accueil.playDaily() });
     jour.querySelector(".menu-tuile__texte")!.append(etatJour, etatMecanique, etatTemps);
     majJour();
     const salon = tuile({ id: "menu-salon", nom: t("parcours.salon"), icone: "salon", onClick: () => accueil.playSalon() });
     salon.querySelector(".menu-tuile__texte")!.append(etatSalon(salon));
     const id = voitureChoisie().id;
     nomVoiture.replaceChildren(el("b", { texte: t(`voiture.${id}.nom`) }), el("span", { texte: t("menu.tourner") }));
-    const profil = el("a", { classe: "menu-lien", attrs: { id: "menu-profil", href: accueil.profileHref() }, texte: t("parcours.profil") });
     const retour = el("a", { classe: "menu-retour", attrs: { id: "home-portail", href: "../", "aria-label": t("barre.retour.aria") }, texte: `‹ ${t("barre.retour")}` });
     const bandeau = racine.querySelector(":scope > .annonce-track"); // le message en direct (`annonceUi.ts`) reste posé quand le menu se redessine
     racine.replaceChildren(
@@ -215,14 +217,13 @@ export function monterMenu(accueil: HomeHost, p: PlateauMenu): MenuUi {
           salon,
           tuile({ id: "menu-garage", nom: t("menu.garage"), etat: t("menu.garage.etat", { n: voituresDebloquees().size, total: VOITURES.length }), icone: "garage", onClick: ouvrirGarage }),
         ),
-        el(
-          "div",
-          { classe: "menu-colonne menu-colonne--bas", attrs: { role: "group", "aria-label": t("parcours.liens") } },
-          tuile({ id: "menu-reglages", nom: t("menu.reglages"), icone: "reglages", classe: "menu-tuile--petite", onClick: () => accueil.openSettings() }),
-          lien("menu-classement", t("parcours.classement"), () => accueil.openBoard()),
-          lien("menu-archives", t("parcours.archives"), () => accueil.openArchive()),
-          lien("menu-aide", t("parcours.aide"), () => accueil.openHowto()),
-          profil,
+        dock(
+          t("parcours.liens"),
+          entree("menu-reglages", t("menu.reglages"), "reglages", { classe: "menu-tuile menu-tuile--petite", onClick: () => accueil.openSettings() }),
+          entree("menu-classement", t("parcours.classement"), "coupe", { onClick: () => accueil.openBoard() }),
+          entree("menu-archives", t("parcours.archives"), "jour", { onClick: () => accueil.openArchive() }),
+          entree("menu-aide", t("parcours.aide"), "aide", { onClick: () => accueil.openHowto() }),
+          entree("menu-profil", t("parcours.profil"), "profil", { href: accueil.profileHref() }),
         ),
       ),
       nomVoiture,
@@ -258,11 +259,10 @@ export function monterMenu(accueil: HomeHost, p: PlateauMenu): MenuUi {
           salon,
           tuile({ id: "menu-garage", nom: t("menu.garage"), etat: t("menu.garage.etat", { n: voituresDebloquees().size, total: VOITURES.length }), icone: "garage", onClick: ouvrirGarage }),
         ),
-        el(
-          "div",
-          { classe: "menu-colonne menu-colonne--bas" },
-          tuile({ id: "menu-reglages", nom: t("menu.reglages"), icone: "reglages", classe: "menu-tuile--petite", onClick: () => accueil.openSettings() }),
-          tuile({ id: "menu-editeur", nom: t("menu.editeur"), etat: t("menu.editeur.etat"), icone: "editeur", grisee: true, classe: "menu-tuile--petite" }),
+        dock(
+          t("menu.aria"),
+          entree("menu-reglages", t("menu.reglages"), "reglages", { classe: "menu-tuile menu-tuile--petite", onClick: () => accueil.openSettings() }),
+          entree("menu-editeur", t("menu.editeur"), "editeur", { classe: "menu-tuile menu-tuile--petite menu-tuile--grisee", grisee: t("menu.editeur.etat") }),
         ),
       ),
       nomVoiture,

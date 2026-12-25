@@ -33,7 +33,7 @@ body.tutoriel #board {
   font-style: italic;
   font-weight: 800;
   text-transform: uppercase;
-  color: var(--track-livree);
+  color: var(--dj-action);
 }
 .tuto__pips {
   display: flex;
@@ -43,16 +43,16 @@ body.tutoriel #board {
   width: 18px;
   height: 6px;
   border-radius: 3px;
-  background: var(--track-route);
+  background: var(--dj-creux);
 }
 .tuto__pips i.fait {
-  background: var(--track-texte);
+  background: var(--dj-texte);
 }
 .tuto__pips i.ici {
-  background: var(--track-livree);
+  background: var(--dj-action);
 }
 .tuto__pips i.passe {
-  background: var(--track-coque);
+  background: var(--dj-creux);
 }
 
 .tuto__passer {
@@ -90,7 +90,7 @@ body.tutoriel #board {
   width: min(560px, calc(100vw - 2 * max(10px, var(--sure-gauche), var(--sure-droite))));
   box-sizing: border-box;
   padding: 12px 18px 12px 12px;
-  box-shadow: 4px 4px 0 var(--dj-encre);
+  box-shadow: none;
   pointer-events: none;
 }
 .tuto__consigne--entre {
@@ -111,9 +111,9 @@ body.tutoriel #board {
   height: 68px;
   padding: 0 8px;
   box-sizing: border-box;
-  border-radius: var(--dj-rayon-bouton);
-  background: var(--track-piste);
-  color: var(--track-texte);
+  border-radius: var(--dj-rayon-pastille);
+  background: var(--dj-creux);
+  color: var(--dj-texte);
 }
 .tuto__trace {
   width: 44px;
@@ -133,16 +133,16 @@ body.tutoriel #board {
   height: 44px;
   padding: 0 6px;
   box-sizing: border-box;
-  border: var(--dj-trait) solid var(--track-livree);
-  border-radius: var(--dj-rayon-bouton);
-  background: var(--track-asphalte);
+  border: var(--dj-trait) solid var(--dj-action);
+  border-radius: var(--dj-rayon-pastille);
+  background: var(--dj-carte);
   font-size: var(--dj-taille-12);
   font-weight: 800;
   text-transform: uppercase;
 }
 .tuto__bouton--gaz {
-  background: var(--track-livree);
-  color: var(--track-asphalte);
+  background: var(--dj-action);
+  color: var(--dj-action-texte);
 }
 .tuto__bouton .tuto__trace {
   width: 20px;
@@ -159,20 +159,20 @@ body.tutoriel #board {
   font-weight: 800;
   line-height: 1;
   text-transform: uppercase;
-  color: var(--track-texte);
+  color: var(--dj-texte);
 }
 .tuto__texte p {
   margin: 4px 0 0;
   font-size: var(--dj-taille-16);
   font-weight: 600;
   line-height: 1.25;
-  color: var(--track-texte-doux);
+  color: var(--dj-doux);
 }
 
 /* Le bouton tactile de la consigne : contour de la livrée et pulsation (la même forme que la maquette). */
 #touch .tbtn.tuto-allume,
 #menu .tuto-allume {
-  outline: var(--dj-trait-fort) solid var(--track-livree);
+  outline: var(--dj-trait-fort) solid var(--dj-action);
   outline-offset: 3px;
   animation: tuto-pulse 1s ease-in-out infinite;
 }

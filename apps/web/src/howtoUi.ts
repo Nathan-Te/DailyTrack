@@ -87,7 +87,7 @@ export function mountHowto(root: HTMLElement, device: Device, hooks: { onSeen?: 
   const racine = el("div", "voile voile--aide");
   racine.id = "howto";
   racine.hidden = true;
-  const dialogue = el("section", "dialogue dj-sombre");
+  const dialogue = el("section", "dialogue doux-panneau");
   dialogue.setAttribute("role", "dialog");
   dialogue.setAttribute("aria-modal", "true");
   const corps = el("div", "dialogue__corps");

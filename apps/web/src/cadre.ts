@@ -4,8 +4,8 @@ import { onLangue, t, traducteurDuSocle } from "./i18n";
 export type { Cadre };
 
 // Les écrans hors partie de Track (lot I4, **lot I4b : tous posés sur la scène**, charte rév. 8 § 9 — « quand on entre dans un jeu, on y reste ») :
-// le cadre commun de @cdj/ui (`creerCadre`, cadre.css : voile à rayures sur la scène, barre des jeux en plaque crème, l'étiquette asphalte et, dessous, le
-// pied), avec la barre de Track (« ‹ DU JOUR » vers le portail, ou « ‹ TRACK » qui ferme l'écran) et l'étiquette asphalte (`.etiquette`, interface.css).
+// le cadre commun de @cdj/ui (`creerCadre`, cadre.css : un aplat uni sur la scène, la barre des jeux, un panneau doux et, dessous, le
+// pied), avec la barre de Track (« ‹ DU JOUR » vers le portail, ou « ‹ TRACK » qui ferme l'écran) et le panneau (`.etiquette.doux-panneau`, interface.css).
 // Accueil, arrivée (jour, Salon, rediffusion), podium, archives, classement, réglages ; la pause et « Comment jouer » sont des dialogues sur le voile.
 // La barre se redessine d'elle-même au changement de langue et quand le jour du jeu change (`definirJour`).
 
@@ -47,7 +47,7 @@ export function creerCadre(o: OptionsCadre): Cadre {
     racine: o.racine,
     id: o.id,
     haut: o.haut,
-    etiquette: "etiquette dj-sombre",
+    etiquette: "etiquette doux-panneau",
     aria: () => t(o.titreAria),
     barre: () =>
       barreJeu(traducteurDuSocle(), {

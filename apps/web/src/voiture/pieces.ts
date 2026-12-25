@@ -12,6 +12,9 @@ import {
   type Material,
   type Matrix4,
 } from "three";
+import type { PlanRoue } from "./forme";
+import type { Contexte, FabriqueMateriaux, PlanVoiture } from "./modele";
+import type { Coque } from "./surfaces";
 import { GLSL_LIVREE_COULEUR, GLSL_LIVREE_PARS, type LivreeNuanceur } from "./nuanceurLivree";
 
 export type V3 = readonly [number, number, number];
@@ -47,8 +50,27 @@ export const brute = (hex: number): Color =>
 /** Une couleur de matériau (sRGB, convertie en linéaire comme `material.color`). */
 export const srgb = (hex: number): Color => new Color(hex);
 
+/**
+ * Lot TR6 : ce que le rendu doux change à la construction d'une voiture (`scene/douxVoiture.ts`, à la demande, jamais en production). Sans recette, le constructeur et les
+ * formes communes dessinent la voiture d'origine.
+ */
+export interface RecetteDouce {
+  materiaux(fin: boolean): FabriqueMateriaux;
+  caisse(p: Pieces, plan: PlanVoiture, c: Contexte): Coque;
+  /** `false` : la boîte est trop petite, elle reste droite. */
+  boite(p: Pieces, y0: number, w0: number, z0: number, z1: number, y1: number, w1: number, t0: number, t1: number, f: Fini, dx: number): boolean;
+  levre(p: Pieces, cote: number, x0: number, x1: number, zc: number, yc: number, r0: number, r1: number, a0: number, a1: number, f: Fini, dessous: Fini): void;
+  roue(p: Pieces, cote: number, r: PlanRoue): void;
+}
+export const RENDU_DOUX: { recette?: RecetteDouce } = {};
+
 /** Des pièces fondues en une géométrie. */
 export class Pieces {
+  /** `doux` : la recette du rendu doux (caisse et roues d'une voiture ; jamais un fantôme), `palier` : la finesse des formes qu'elle dessine. */
+  constructor(
+    readonly doux?: RecetteDouce,
+    readonly palier = 1,
+  ) {}
   readonly pos: number[] = [];
   readonly nor: number[] = [];
   readonly col: number[] = [];

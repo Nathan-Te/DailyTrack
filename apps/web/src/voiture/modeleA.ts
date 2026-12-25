@@ -39,7 +39,6 @@ export const PLAN_A: PlanVoiture = {
     capotPlat(1.85, 0.28, [0.83, 0.32], [0.9, 0.5], [0.88, 0.8], 0.765),
     capotPlat(ZF, 0.3, [0.7, 0.33], [0.78, 0.44], [0.74, 0.64], 0.65),
   ],
-  bombe: { 2: 0.06, 3: 0.09, 4: 0.12, 5: 0.06, 6: 0.14, 7: 0.03 },
   tronçons: { dessous: [0], bas: [1], vitre: [5], dessus: [7] },
   zones: { pareBrise: [0.22, 0.84], lunette: [-1.02, -0.62], vitres: [-0.95, 0.74] },
   tole: { boutArriere: 0.36, boutAvant: 0.38 },
