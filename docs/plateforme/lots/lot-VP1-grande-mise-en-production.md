@@ -1,12 +1,10 @@
 # Lot VP1 (plateforme) — Préparer la grande mise en production (25/12)
 
 ## Ce que Nathan doit faire, dans l'ordre
-1. Attendre la fusion de UI3-T et TR6 (UI3-J est là), puis fusionner cette PR.
-2. Décider des écrans encore fermés (tableau) : les ouvrir demande un lot à part, avant la mise en production.
-3. Donner la date de bascule (le lendemain du clic ; surlendemain après 22 h). Un agent lance `npm run regrouper-bascules -- <date>`, tu fusionnes sa PR. **Sans elle, le bouton refuse.**
-4. Vérifier que la sauvegarde est installée et son jeton Turso valable (annexe C).
-5. Bouton en mode `repetition` (rien ne part), puis en mode `production`.
-6. Après le ✅ : ouvrir le portail, Track, Jump ; publier la nouveauté (brouillon en bas).
+1. Fusionner cette PR (CI verte). Elle porte la bascule du **26/12** : UI3-T, UI3-J et TR6 sont là.
+2. Vérifier que la sauvegarde est installée et son jeton Turso valable (annexe C).
+3. **Avant 22 h (Paris) le 25/12** : « Mettre en production », mode `production`. Après 22 h, la bascule du 26 est refusée : `npm run regrouper-bascules -- 2026-12-27`, nouvelle PR, puis le bouton.
+4. Après le ✅ : ouvrir le portail, Track, Jump ; après minuit, lancer les niveaux du 26 ; publier la nouveauté (brouillon en bas).
 
 ## État des lieux
 - Production : `prod-2026-12-05-2229`, commit `ba40952f`, bascule du 07/12. Vérifié en ligne le 25/12 : Track générateur v23, Jump v26 (simulation 14), `smoke --lecture-seule` tout vert.
@@ -17,11 +15,11 @@
   - **Plateforme et autres** : #383 (jours figés), #443–#453 (nouveau portail U7/U8, socle d'interface), #395–#403, #410, #413, #415 (CrazyGames, maquettes, budgets, Tower), #408 (parcours, hors production).
   - Blocks, Gravity, Pinball : aucun changement. Tower : une fonction exportée, mêmes versions.
 
-## Si `main` partait tel quel
+## Si `main` partait sans les bascules regroupées
 **Rien ne partirait** : le garde-fou refuse (répétition locale). Personne ne verrait de changement.
 - Jump : les bascules g27 à g30 sont datées du 18 au 25/12, avant le jour de bascule. Les jours 23 à 28/12 du dépôt ont été figés avec un code que la production n'a jamais eu : ils seraient en conflit.
 - Track : 97 jours du dépôt identiques, 19 ajoutés (07 au 25/12) avec le code en production.
-- Après `regrouper-bascules` (essayé au 26/12, 02/01 et 08/01, chacun suivi de la répétition) : les jours d'avant la date gardent le niveau servi ; temps, fantômes et archives ne bougent pas ; 0 différence.
+- **Fait dans cette PR, au 26/12** : jours 23 à 25/12 refaits avec le code en production, 26 à 28/12 retirés, Jump passe à g32 le 26. Après `regrouper-bascules` (essayé au 26/12, 02/01 et 08/01, chacun suivi de la répétition) : les jours d'avant la date gardent le niveau servi ; temps, fantômes et archives ne bougent pas ; 0 différence.
 
 ## Base de données
 Dans l'ordre : tables `campaign_runs`, `jump_campaign_runs`, `jump_looks` (et 4 index), colonne `garage_choices.pieces` (la colonne `stars` arrive avec sa table). Essayé sur base neuve et sur base créée par l'ancien serveur : **l'ancien serveur tourne sur la base migrée** (smoke complet), donc pendant le déploiement et après un retour arrière. Un retour arrière après le jour de bascule reste refusé par le bouton.
@@ -43,10 +41,10 @@ Salon : les robots du circuit du jour arrivent. Les autres jeux gardent leur ét
 **Aucun nouveau** pour playdujour.com (ni secret GitHub, ni variable, ni `firebase.json`). Facultatif, CrazyGames seulement : ajouter `track=<gameId>` à la variable `CG_JEUX` (GitHub › Settings › Secrets and variables › Actions › Variables), quand Daily Track a son identifiant.
 
 ## Risques, du plus grave au moins grave
-1. **Bascules dépassées** : le bouton refuse tant que l'étape 3 n'est pas faite. Chaque jour d'attente change la date.
+1. **Heure limite** : la bascule du 26 demande un clic avant 22 h le 25.
 2. **CI complète rouge sur `main`** (le bouton l'exige) : 10 specs Track. Corrigés ici ; à confirmer par la nuit ou le bouton.
 3. **Adresses d'essai ouvertes** : `/track/?menu` et `?campagne` montrent le menu et la campagne en production (voulu par le code, à toi de dire si ça te va).
-4. UI3-T et TR6 peuvent casser des specs que seule la CI complète lance.
+4. UI3-T, UI3-J et TR6 viennent d'arriver : des specs que seule la CI complète lance peuvent encore être rouges ; le bouton s'arrête alors sans rien envoyer.
 5. `tactile.spec.ts` « la souris simule le doigt » échoue ici, passait en CI la nuit : à surveiller.
 
 ## Recherche de défauts
@@ -64,8 +62,8 @@ Construction locale : joueur existant (amis, série, temps, Garage) passé de l'
 - [Run 51786290251](https://github.com/Nathan-Te/DailyTrack/actions/runs/51786290251) : rouge, mon test neuf n'avait pas de durée déclarée (corrigé).
 - [Run 51789668260](https://github.com/Nathan-Te/DailyTrack/actions/runs/51789668260) : tous les tests verts ; seul le job de synthèse `e2e` a échoué (« Artifact download failed after 5 retries », panne de GitHub). Relancé une fois par ce commit.
 
-## Attend les autres lots
-Après UI3-T et TR6 : `npm run relecture`, CI complète, relevé de fluidité, puis date de bascule.
+## Après la fusion de UI3-T, UI3-J et TR6
+Les specs corrigés (13) repassent sur le code fusionné. **Non faits** : `npm run relecture` et le parcours ancien → nouveau sur ces écrans ; le relevé de fluidité (le rendu doux reste fermé).
 
 ## « Quoi de neuf » (brouillon)
 - FR : Du Jour change de peau : nouvelle page d'accueil, épingle tes jeux préférés. Sur Track, de nouveaux décors, des obstacles, des murs et des boucles. Sur Jump, des canons, le désert, des plateformes qui bougent et la gravité à l'envers. Tes temps, tes fantômes et ta série ne bougent pas.

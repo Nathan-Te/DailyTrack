@@ -114,7 +114,7 @@ export function regrouper({ racine, date, verifier = false, maintenant = Date.no
   journal(
     verifier
       ? "\n--verifier : rien n'a été écrit."
-      : `\nFini. Committer, ouvrir la PR, CI verte, fusionner, puis « Mettre en production » AVANT le ${date} à 22 h la veille (heure de Paris)${bouton}.`,
+      : `\nFini. Committer, ouvrir la PR, CI verte, fusionner, puis « Mettre en production » AVANT 22 h (heure de Paris) la veille du ${date}${bouton}.`,
   );
 }
 
