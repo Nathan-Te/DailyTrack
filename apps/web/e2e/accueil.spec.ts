@@ -158,19 +158,29 @@ test.describe("l'accueil", () => {
     await ctx.close();
   });
 
-  test("clavier : tout l'accueil se parcourt à la tabulation, focus visible (contour ambre de 3 px sur l'asphalte)", { tag: "@regression" }, async ({ browser }) => {
+  test("clavier : tout l'accueil se parcourt à la tabulation, focus visible (contour de 3 px, contrasté sur le panneau, clair et nuit)", { tag: "@regression" }, async ({ browser }) => {
     const ctx = await fresh(browser);
     const page = await ctx.newPage();
     await open(page, "/?api=demo&home=1");
     await expect(page.locator("#home-daily")).toBeVisible();
-    const vus = new Map<string, { sombre: boolean; style: string; largeur: string; couleur: string }>();
+    for (const ambiance of ["claire", "nuit"]) {
+    await page.evaluate((a) => (document.documentElement.dataset.ambiance = a), ambiance);
+    const vus = new Map<string, { contraste: number | null; style: string; largeur: string }>();
     for (let i = 0; i < 40; i++) {
       await page.keyboard.press("Tab");
       const info = await page.evaluate(() => {
         const e = document.activeElement as HTMLElement | null;
         if (!e || !e.closest("#home")) return null;
         const cs = getComputedStyle(e);
-        return { cle: e.id || (e.getAttribute("aria-label") ?? e.textContent ?? "").trim().slice(0, 40), sombre: !!e.closest(".etiquette"), style: cs.outlineStyle, largeur: cs.outlineWidth, couleur: cs.outlineColor };
+        // Contraste du contour avec le fond du panneau où il se dessine (WCAG 1.4.11 : 3:1 au moins).
+        const lum = (c: string) => c.match(/[\d.]+/g)!.slice(0, 3).reduce((s, v, i) => s + [0.2126, 0.7152, 0.0722][i]! * (Number(v) / 255 <= 0.04045 ? Number(v) / 255 / 12.92 : ((Number(v) / 255 + 0.055) / 1.055) ** 2.4), 0);
+        const panneau = e.closest(".etiquette");
+        let contraste: number | null = null;
+        if (panneau) {
+          const [haut, bas] = [lum(cs.outlineColor), lum(getComputedStyle(panneau).backgroundColor)].sort((x, y) => y - x);
+          contraste = (haut! + 0.05) / (bas! + 0.05);
+        }
+        return { cle: e.id || (e.getAttribute("aria-label") ?? e.textContent ?? "").trim().slice(0, 40), contraste, style: cs.outlineStyle, largeur: cs.outlineWidth };
       });
       if (info) vus.set(info.cle, info);
     }
@@ -179,7 +189,8 @@ test.describe("l'accueil", () => {
     for (const [cle, v] of vus) {
       expect(v.style, `${cle} : un contour au focus`).toBe("solid");
       expect(parseFloat(v.largeur), `${cle} : contour d'au moins 3 px`).toBeGreaterThanOrEqual(3);
-      if (v.sombre) expect(v.couleur, `${cle} : ambre sur asphalte`).toBe("rgb(242, 181, 68)"); // --dj-ambre
+      if (v.contraste !== null) expect(v.contraste, `${cle} (${ambiance}) : contour contrasté`).toBeGreaterThanOrEqual(3);
+    }
     }
     await ctx.close();
   });

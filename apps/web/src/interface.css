@@ -333,3 +333,11 @@ textarea.champ {
     gap: 8px;
   }
 }
+
+/* Le plein écran de la barre : un rond en creux (le socle garde le contour « cartouche »). */
+[data-dj-doux] .dj-barre-jeu .dj-plein-ecran--barre {
+  border: 0;
+  border-radius: 50%;
+  background: var(--dj-creux);
+  box-shadow: none;
+}

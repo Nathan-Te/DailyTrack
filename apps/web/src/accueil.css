@@ -192,6 +192,12 @@ body.home #hud-droite {
 .home-liens .dj-bouton {
   min-width: 0;
 }
+.home-garage {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
 .home-tactile,
 .next-day {
   text-align: center;
@@ -270,8 +276,9 @@ body.home #hud-droite {
 .row .you {
   margin-left: 6px;
   padding: 1px 6px;
-  background: var(--dj-encre);
-  color: var(--dj-moutarde);
+  border-radius: var(--dj-rayon-pastille);
+  background: var(--dj-carte);
+  color: var(--dj-texte);
   font-size: var(--dj-taille-legende-petite);
   font-weight: 700;
   letter-spacing: 1px;
@@ -279,7 +286,36 @@ body.home #hud-droite {
   vertical-align: 1px;
 }
 .ligne--moi .dj-medaille--pastille {
-  color: var(--dj-encre);
+  color: var(--doux-moi-texte);
+}
+/* Lot UI3-T : la grammaire des classements du portail — le podium en pastilles, ta ligne qui reste à l'écran. */
+.classement-page .ligne__rang,
+.home-classement .ligne__rang {
+  flex: none;
+  min-width: 28px;
+  text-align: center;
+}
+.ligne:is([data-rang="1"], [data-rang="2"], [data-rang="3"]) .ligne__rang {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--dj-or);
+  color: var(--dj-action-texte);
+}
+.ligne[data-rang="2"] .ligne__rang {
+  background: var(--dj-argent);
+}
+.ligne[data-rang="3"] .ligne__rang {
+  background: var(--dj-bronze);
+}
+.classement-page .ligne--moi {
+  position: sticky;
+  top: 0;
+  bottom: 0;
+  z-index: 1;
 }
 .gap {
   min-height: 24px;
@@ -587,27 +623,11 @@ body.finished #board {
   }
 }
 
-/* --- Lot 41 : l'entrée du Garage, dans la tête de l'étiquette (à gauche de la livrée), et sa pastille « Nouveau » (aussi sur les cartes du Garage) ---- */
-.home-garage {
-  position: absolute;
-  right: 90px;
-  top: 0;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-}
-@media (max-width: 560px) {
-  .home-garage {
-    position: static;
-    align-self: flex-start;
-    margin-top: 6px;
-  }
-}
+/* La pastille « Nouveau » du Garage (lien de l'accueil et cartes du Garage). */
 .garage-pastille {
   padding: 1px 6px;
-  background: var(--dj-moutarde);
-  color: var(--dj-encre);
-  border: 0;
+  background: var(--dj-creux);
+  color: var(--dj-texte);
   border-radius: var(--dj-rayon-pastille);
   font-size: var(--dj-taille-legende);
   font-weight: 700;

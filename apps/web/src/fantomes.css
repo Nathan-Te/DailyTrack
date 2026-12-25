@@ -22,13 +22,12 @@
   align-items: center;
   justify-content: center;
   border: var(--dj-trait) solid var(--dj-doux);
-  border-radius: 3px;
+  border-radius: 50%;
 }
 .tg[aria-pressed="true"] .tg__case {
   background: var(--teinte);
-  border-color: 0;
-  color: var(--dj-encre);
-  box-shadow: none;
+  border-color: var(--teinte);
+  color: var(--dj-action-texte);
 }
 .tg:disabled {
   cursor: default;
@@ -37,7 +36,7 @@
   border-style: dashed;
 }
 .tg:focus-visible .tg__case {
-  outline: var(--dj-trait-fort) solid var(--dj-moutarde);
+  outline: var(--dj-trait-fort) solid var(--dj-focus);
   outline-offset: 2px;
 }
 .tg-pt {
@@ -52,7 +51,7 @@
   flex: none;
   padding: 0 5px;
   border: var(--dj-trait) solid var(--dj-action);
-  border-radius: 2px;
+  border-radius: var(--dj-rayon-pastille);
   color: var(--doux-accent);
   font-size: 10px;
   font-weight: 700;

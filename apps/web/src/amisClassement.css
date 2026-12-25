@@ -13,8 +13,9 @@
 .amis-ligne .you {
   margin-left: 6px;
   padding: 1px 6px;
-  background: var(--dj-encre);
-  color: var(--dj-moutarde);
+  border-radius: var(--dj-rayon-pastille);
+  background: var(--dj-carte);
+  color: var(--dj-texte);
   font-size: var(--dj-taille-legende-petite);
   font-weight: 700;
   letter-spacing: 1px;
