@@ -1,0 +1,17 @@
+{
+  "format": 1,
+  "jeu": "tower",
+  "date": "2026-12-30",
+  "g": 3,
+  "tirage": 0,
+  "sim": 5,
+  "contenu": {
+    "pieces": "LTZJISOITZJSOLOSZJLITOIZTJSLTLZIOJSSIZTL",
+    "plateformeDemi8": 32,
+    "paliers": [{"metres":8,"effet":"lierre"},{"metres":16,"effet":"glissante"},{"metres":24,"effet":"petite"},{"metres":32,"effet":"vent"},{"metres":40,"effet":"figee"},{"metres":48,"effet":"geante"}],
+    "ventSens": 1,
+    "theme": "canyon"
+  },
+  "medailles": { "auteur": 33525, "or": 16762, "argent": 10057, "bronze": 5028 },
+  "preuve": "AQUDANGiARQEOAMMAwgnDAMKAQgmCgEILAwDCgEIJQwBCgEIIQoBCCwKAQgsDAEKAQgiDAMKAQgmDAEKAQgoDAEKBQgzDAEKAQgtCgIIVwwBCEEJAQgtCQEINw"
+}

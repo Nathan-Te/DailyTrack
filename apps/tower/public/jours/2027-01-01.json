@@ -1,0 +1,17 @@
+{
+  "format": 1,
+  "jeu": "tower",
+  "date": "2027-01-01",
+  "g": 3,
+  "tirage": 1,
+  "sim": 5,
+  "contenu": {
+    "pieces": "SILZOTJZSILOJTSJIOZLTSJTOZLISOZJILTZILJT",
+    "plateformeDemi8": 20,
+    "paliers": [{"metres":8,"effet":"lierre"},{"metres":16,"effet":"glissante"},{"metres":24,"effet":"figee"},{"metres":32,"effet":"geante"},{"metres":40,"effet":"petite"},{"metres":48,"effet":"vent"}],
+    "ventSens": -1,
+    "theme": "banquise"
+  },
+  "medailles": { "auteur": 45538, "or": 22769, "argent": 13661, "bronze": 6830 },
+  "preuve": "AQUDAtOiAQEUBDgDDAEIKQwBCQIIJwwBCQEIKAkCCFgMAwkCCCUMAQgpDAEJAggnDAEILwwBCQIIJwwBCQMIJgkECCkMAwkDCCQMAQkDCC8JAwgqDAEJBAglDAEJAwgjCQMIKgkECCkMAggrDAIKBAgrDAEJBQhrDAEJBQhi"
+}
