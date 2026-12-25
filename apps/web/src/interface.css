@@ -1,8 +1,6 @@
-/* Interface de DailyTrack (lot I4, charte « Cartouches » : docs/plateforme/identite.md, maquettes docs/plateforme/maquettes/cartouches/track-*.html).
-   Les primitives communes à tous les écrans hors partie : le cadre posé sur la scène (lot I4b, cadre.css de @cdj/ui), l'étiquette Track (asphalte, sans rayures ni cadre depuis le lot UI2-T),
-   les boutons et choix sur asphalte, les lignes de classement, le dialogue de pause. Chaque zone a sa feuille (accueil.css, arrivee.css, reglages.css,
-   salon.css, hud.css) ; elles n'écrivent ni couleur, ni police, ni ombre floue, ni transparence : tout vient des jetons de @cdj/ui (test
-   apps/web/test/interface.test.ts). Seule exception, assumée : effets.css (les effets de rendu de la course). */
+/* Interface de DailyTrack — la variante douce (charte rév. 23 ; lots UI2-T et UI3-T) : les panneaux clairs ou de nuit posés sur la scène. `doux.css` (@cdj/ui) habille les boutons, le choix
+   de langue, la barre et le pied d'un écran ; il ne reste ici que les primitives propres à Track (panneau d'un écran, lignes, choix en rail, dialogue). Valeurs : jetons de @cdj/ui
+   seulement (test apps/web/test/interface.test.ts). Seule exception, assumée : les effets de rendu de la course (hud.css). */
 
 /* --- Couches -------------------------------------------------------------------------------------------------------------------------------- */
 :root {
@@ -55,24 +53,17 @@ body:has(#howto:not([hidden])) :is(.cadre, #pause) {
   visibility: hidden;
 }
 
-/* --- L'étiquette Track ----------------------------------------------------------------------------------------------------------------------- */
-.etiquette {
+/* --- Le panneau d'un écran (`.etiquette`, posé en `.doux-panneau` par cadre.ts) ------------------------------------------------------------- */
+[data-dj-doux] .etiquette {
   position: relative;
-  display: flex;
-  flex-direction: column;
-  background: var(--track-asphalte);
-  color: var(--track-texte);
-  border-radius: var(--dj-rayon-coque);
+  gap: 0;
+  padding: 0;
   overflow: hidden;
 }
-/* Track : l'étiquette se resserre à la hauteur de l'écran et c'est son corps qui défile (« Courir » reste collé en bas de l'accueil ; le pied du cadre, « Jeu
-   suivant du jour », reste visible sous l'étiquette). */
+/* Le panneau se resserre à la hauteur de l'écran et c'est son corps qui défile. */
 .cadre__defile > .etiquette {
   flex-shrink: 1;
   min-height: 0;
-}
-.cadre__pied {
-  padding: 4px 8px 8px;
 }
 .etiquette__corps {
   position: relative;
@@ -94,36 +85,28 @@ body:has(#howto:not([hidden])) :is(.cadre, #pause) {
   flex-shrink: 0;
 }
 .etiquette__titre {
-  position: relative;
+  margin: 0;
   font-family: var(--track-police);
   font-style: italic;
   font-weight: 800;
-  font-size: var(--dj-taille-38);
+  font-size: var(--doux-titre);
   line-height: 0.95;
-  letter-spacing: 1px;
   text-transform: uppercase;
   overflow-wrap: anywhere;
 }
-.etiquette__sous-titre {
-  font-family: var(--track-police);
-  font-weight: 600;
-  font-size: var(--dj-taille-16);
+.etiquette__sous-titre,
+.legende {
+  margin: 0;
+  font-size: var(--dj-taille-legende);
+  font-weight: 700;
   letter-spacing: 1px;
   text-transform: uppercase;
-  color: var(--track-texte-doux);
+  color: var(--dj-doux);
 }
 .etiquette__tete {
-  position: relative;
   display: flex;
   flex-direction: column;
   gap: 2px;
-}
-.legende {
-  font-size: var(--dj-taille-legende);
-  font-weight: 700;
-  letter-spacing: 2px;
-  text-transform: uppercase;
-  color: var(--track-texte-doux);
 }
 .chiffres {
   font-family: var(--dj-police-chiffres);
@@ -139,43 +122,13 @@ body:has(#howto:not([hidden])) :is(.cadre, #pause) {
 }
 .note {
   font-size: var(--dj-taille-13);
-  color: var(--track-texte-doux);
+  color: var(--dj-doux);
 }
 .note--erreur {
-  color: var(--track-livree-texte);
+  color: var(--doux-accent);
 }
 
-/* --- Boutons sur asphalte -------------------------------------------------------------------------------------------------------------------- */
-.etiquette .dj-bouton--secondaire,
-.dialogue .dj-bouton--secondaire {
-  background: transparent;
-  color: var(--track-texte);
-  border-color: var(--track-route);
-  box-shadow: none;
-}
-.etiquette .dj-bouton--secondaire:hover,
-.dialogue .dj-bouton--secondaire:hover {
-  background: var(--track-coque);
-}
-.etiquette .dj-bouton--secondaire:active,
-.dialogue .dj-bouton--secondaire:active {
-  transform: translate(var(--dj-enfonce), var(--dj-enfonce));
-}
-.etiquette .dj-bouton--secondaire:disabled,
-.etiquette .dj-bouton--secondaire[aria-disabled="true"] {
-  background: var(--dj-creme-2);
-  color: var(--dj-encre-douce);
-  border-color: var(--dj-encre-douce);
-}
-.bouton--tete {
-  font-family: var(--track-police);
-  font-style: italic;
-  font-weight: 700;
-  font-size: var(--dj-taille-22);
-  letter-spacing: 1px;
-  text-transform: uppercase;
-}
-/* Un lien discret sur asphalte (« Réessayer », « Revoir le meilleur tour ») : texte de livrée souligné, 44 px de haut. */
+/* Un lien discret (« Réessayer », « Revoir le meilleur tour ») : texte d'accent souligné, 44 px de haut. */
 .lien {
   display: inline-flex;
   align-items: center;
@@ -183,15 +136,12 @@ body:has(#howto:not([hidden])) :is(.cadre, #pause) {
   padding: 0 4px;
   background: transparent;
   border: 0;
-  color: var(--track-livree-texte);
+  color: var(--doux-accent);
   font-size: var(--dj-taille-14);
   font-weight: 700;
   text-decoration: underline;
   text-underline-offset: 3px;
   cursor: pointer;
-}
-.lien:hover {
-  color: var(--track-texte);
 }
 .actions {
   display: flex;
@@ -210,53 +160,33 @@ body:has(#howto:not([hidden])) :is(.cadre, #pause) {
   gap: 8px;
 }
 
-/* Le choix de la langue sur asphalte (maquette track-reglages) : contour crème, le choix actif en crème. */
-.dj-sombre .dj-choix-langue {
-  border-color: var(--track-texte);
-  border-radius: var(--dj-rayon-etiquette);
-}
-.dj-sombre .dj-choix-langue__bouton {
-  background: transparent;
-  color: var(--track-texte);
-}
-.dj-sombre .dj-choix-langue__bouton[aria-pressed="true"] {
-  background: var(--track-texte);
-  color: var(--track-asphalte);
-}
-
-/* --- Choix exclusifs, curseurs, lignes de réglage --------------------------------------------------------------------------------------------- */
+/* --- Choix exclusifs : un rail creux, le choix en plein --------------------------------------------------------------------------------------- */
 .segment {
   display: flex;
   flex-wrap: wrap;
-  border: var(--dj-trait) solid var(--track-route);
-  border-radius: var(--dj-rayon-bouton);
-  overflow: hidden;
+  gap: 2px;
+  padding: 3px;
+  border-radius: var(--dj-rayon-doux);
+  background: var(--dj-creux);
 }
 .segment__bouton {
-  flex: 1 1 auto; /* lot I6 : la case suit son texte (« AUTOMATIC » en anglais touchait le bord) ; trop long, le choix passe à la ligne */
+  flex: 1 1 auto; /* lot I6 : la case suit son texte ; trop long, le choix passe à la ligne */
   min-width: 0;
   min-height: var(--dj-cible);
   padding: 0 10px;
   border: 0;
+  border-radius: var(--dj-rayon-pastille);
   background: transparent;
-  color: var(--track-texte);
-  font-family: var(--track-police);
-  font-style: italic;
+  color: var(--dj-texte);
+  font-size: var(--dj-taille-14);
   font-weight: 700;
-  font-size: var(--dj-taille-16);
-  letter-spacing: 1px;
-  text-transform: uppercase;
   touch-action: manipulation;
-}
-.segment__bouton:hover {
-  background: var(--track-coque);
 }
 .segment__bouton[aria-checked="true"],
 .segment__bouton[aria-pressed="true"],
 .segment__bouton[aria-selected="true"] {
-  background: var(--track-livree);
-  color: var(--track-asphalte);
-  font-weight: 800;
+  background: var(--dj-onglet);
+  color: var(--dj-onglet-texte);
 }
 .curseur {
   display: grid;
@@ -268,7 +198,7 @@ body:has(#howto:not([hidden])) :is(.cadre, #pause) {
 .curseur input[type="range"] {
   width: 100%;
   min-width: 0;
-  accent-color: var(--track-livree);
+  accent-color: var(--dj-action);
 }
 .curseur__valeur {
   font-family: var(--dj-police-chiffres);
@@ -278,10 +208,10 @@ body:has(#howto:not([hidden])) :is(.cadre, #pause) {
 .champ {
   min-height: var(--dj-cible);
   padding: 0 12px;
-  border: var(--dj-trait) solid var(--track-route);
-  border-radius: var(--dj-rayon-bouton);
-  background: var(--track-piste);
-  color: var(--track-texte);
+  border: var(--dj-trait) solid var(--dj-bord);
+  border-radius: var(--dj-rayon-pastille);
+  background: var(--dj-creux);
+  color: var(--dj-texte);
   font-size: var(--dj-taille-15);
   font-weight: 600;
 }
@@ -292,11 +222,10 @@ textarea.champ {
   resize: vertical;
 }
 
-/* --- Lignes de classement : ta ligne en moutarde (charte § 9) ---------------------------------------------------------------------------------- */
+/* --- Lignes de classement (la grammaire du portail : traits fins, ta ligne en ambre, les trois premiers en pastille) --------------------------- */
 .lignes {
   display: flex;
   flex-direction: column;
-  gap: 2px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -307,19 +236,20 @@ textarea.champ {
   gap: 8px;
   min-height: var(--dj-cible);
   padding: 0 6px;
-  border-bottom: 1px solid var(--track-coque);
+  border-bottom: 1px solid var(--dj-bord);
 }
 .ligne--moi {
-  margin: 4px 0;
-  background: var(--dj-moutarde);
-  color: var(--dj-encre);
-  border: var(--dj-trait-fort) solid var(--dj-encre);
-  box-shadow: var(--dj-ombre-bouton);
+  --dj-doux: var(--doux-moi-texte);
+  --doux-accent: var(--doux-moi-texte);
+  border-bottom: 0;
+  border-radius: var(--dj-rayon-pastille);
+  background: var(--doux-moi);
+  color: var(--doux-moi-texte);
 }
 .ligne--trou {
   min-height: 24px;
   justify-content: center;
-  color: var(--track-texte-doux);
+  color: var(--dj-doux);
 }
 .ligne__rang {
   flex: none;
@@ -341,14 +271,13 @@ textarea.champ {
   flex: none;
   min-width: 62px;
   text-align: right;
-  font-family: var(--track-police);
-  font-style: italic;
-  font-weight: 800;
-  font-size: var(--dj-taille-21);
+  font-family: var(--dj-police-chiffres);
+  font-weight: 700;
+  font-size: var(--dj-taille-14);
   font-variant-numeric: tabular-nums;
 }
 
-/* --- Dialogue (pause, confirmations) : voile à rayures, étiquette au premier plan ------------------------------------------------------------------ */
+/* --- Dialogue (pause, aide, confirmations) : un panneau au centre, sur l'aplat ----------------------------------------------------------------- */
 .voile {
   position: fixed;
   inset: 0;
@@ -360,33 +289,29 @@ textarea.champ {
   background: var(--dj-voile);
   touch-action: none;
 }
-.dialogue {
+[data-dj-doux] .dialogue {
   position: relative;
-  width: min(380px, calc(100vw - 32px));
+  width: min(420px, calc(100vw - 24px));
   max-height: calc(100% - 24px);
-  display: flex;
-  flex-direction: column;
-  background: var(--track-asphalte);
-  color: var(--track-texte);
-  border-radius: var(--dj-rayon-coque);
+  padding: 0;
   overflow: hidden;
 }
 .dialogue__corps {
-  position: relative;
   display: flex;
   flex-direction: column;
   gap: 10px;
-  padding: 16px;
+  padding: var(--doux-marge);
   overflow-y: auto;
   overscroll-behavior: contain;
   touch-action: pan-y;
 }
 .dialogue__titre {
+  margin: 0;
   font-family: var(--track-police);
   font-style: italic;
   font-weight: 800;
-  font-size: var(--dj-taille-38);
-  line-height: 0.9;
+  font-size: var(--doux-titre);
+  line-height: 0.95;
   text-transform: uppercase;
 }
 
@@ -406,8 +331,5 @@ textarea.champ {
     --corps-x: 14px;
     --corps-y: 10px;
     gap: 8px;
-  }
-  .etiquette__titre {
-    font-size: var(--dj-taille-32);
   }
 }

@@ -3,11 +3,11 @@
    `#touch`). Valeurs : jetons de @cdj/ui seulement. */
 #touch .glissiere {
   box-sizing: border-box;
-  background: var(--track-asphalte);
-  color: var(--track-texte);
-  border: var(--dj-trait) solid var(--dj-encre);
-  border-radius: var(--dj-rayon-bouton);
-  box-shadow: 2px 2px 0 var(--dj-encre);
+  background: var(--dj-carte);
+  color: var(--dj-texte);
+  border: 0;
+  border-radius: var(--dj-rayon-pastille);
+  box-shadow: none;
 }
 #touch .glissiere[hidden] {
   display: none;
@@ -20,8 +20,8 @@
   height: 8px;
   margin-top: -4px;
   box-sizing: border-box;
-  background: var(--track-piste);
-  border: var(--dj-trait) solid var(--dj-encre);
+  background: var(--dj-creux);
+  border: 0;
   border-radius: 4px;
 }
 #touch .glissiere__graduation {
@@ -30,13 +30,13 @@
   width: 2px;
   height: 12px;
   margin: -6px 0 0 -1px;
-  background: var(--track-route);
+  background: var(--dj-creux);
 }
 #touch .glissiere__graduation--centre {
   width: 4px;
   height: 26px;
   margin: -13px 0 0 -2px;
-  background: var(--track-livree);
+  background: var(--dj-action);
 }
 #touch .glissiere__curseur {
   position: absolute;
@@ -49,22 +49,22 @@
   align-items: center;
   justify-content: center;
   gap: 4px;
-  background: var(--track-livree);
-  border: var(--dj-trait) solid var(--dj-encre);
-  border-radius: var(--dj-rayon-bouton);
-  box-shadow: 2px 2px 0 var(--track-livree-ombre);
+  background: var(--dj-action);
+  border: 0;
+  border-radius: var(--dj-rayon-pastille);
+  box-shadow: 0 3px 0 var(--dj-action-bas);
   transition: left 0.12s ease-out;
 }
 #touch .glissiere__curseur i {
   width: 3px;
   height: 45%;
-  background: var(--track-asphalte);
+  background: var(--dj-carte);
 }
 /* Sous le doigt : le curseur le suit sans retard ; enfoncé et plus clair. */
 #touch .glissiere__curseur.on {
-  background: var(--track-livree-texte);
+  background: var(--doux-accent);
   transform: translate(var(--dj-enfonce), var(--dj-enfonce));
-  box-shadow: 1px 1px 0 var(--track-livree-ombre);
+  box-shadow: 0 3px 0 var(--dj-action-bas);
   transition: none;
 }
 @media (prefers-reduced-motion: reduce) {

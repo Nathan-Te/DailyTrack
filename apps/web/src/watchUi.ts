@@ -24,7 +24,7 @@ export interface WatchUi {
 }
 
 export function mountWatchUi(root: HTMLElement, h: WatchHandlers): WatchUi {
-  root.classList.add("plaque", "dj-sombre");
+  root.classList.add("plaque");
   root.setAttribute("role", "group");
   let state: { paused: boolean; speed: WatchSpeed; camera: string } | null = null;
 

@@ -17,7 +17,6 @@ import "./accueil.css";
 import "./arrivee.css";
 import "./reglages.css";
 import "./tactile.css";
-import "./salon.css";
 import "@cdj/ui/src/doux.css";
 import { aCle, appliquerTextes, chargerLangue, demarrerLangue, fDateCourte, fEcart, fNombre, fNumero, fRang, fTemps, ajouterTextes, langueCourante, messageErreur, nomTheme, onLangue, t, traducteurDuSocle } from "./i18n";
 import { boutonFantome, boutonPleinEcran, iconeFantome, el as elDuSocle, icone, majPleinEcran, modeApplication, nomMedaille, pleinEcranBoutonVisible, reglerAideIphone, suivreDialogue } from "@cdj/ui";

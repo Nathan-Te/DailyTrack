@@ -12,7 +12,7 @@
   padding: 0;
   background: none;
   border: 0;
-  color: var(--track-texte-doux);
+  color: var(--dj-doux);
   cursor: pointer;
 }
 .tg__case {
@@ -21,14 +21,14 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  border: var(--dj-trait) solid var(--track-texte-doux);
+  border: var(--dj-trait) solid var(--dj-doux);
   border-radius: 3px;
 }
 .tg[aria-pressed="true"] .tg__case {
   background: var(--teinte);
-  border-color: var(--dj-encre);
+  border-color: 0;
   color: var(--dj-encre);
-  box-shadow: 2px 2px 0 var(--dj-encre);
+  box-shadow: none;
 }
 .tg:disabled {
   cursor: default;
@@ -44,16 +44,16 @@
   flex: none;
   width: 10px;
   height: 10px;
-  border: var(--dj-trait) solid var(--dj-encre);
+  border: 0;
   border-radius: 50%;
   background: var(--teinte);
 }
 .tg-propose {
   flex: none;
   padding: 0 5px;
-  border: var(--dj-trait) solid var(--track-livree);
+  border: var(--dj-trait) solid var(--dj-action);
   border-radius: 2px;
-  color: var(--track-livree-texte);
+  color: var(--doux-accent);
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 1px;
@@ -83,8 +83,8 @@
 .fantomes-compteur__barre i {
   width: 14px;
   height: 10px;
-  border: var(--dj-trait) solid var(--dj-encre);
-  background: var(--track-piste);
+  border: 0;
+  background: var(--dj-creux);
 }
 .fantomes-compteur__barre i[data-teinte] {
   background: var(--teinte);
@@ -98,7 +98,7 @@
   margin: 0 0 4px;
   font-size: var(--dj-taille-12);
   font-weight: 700;
-  color: var(--track-livree-texte);
+  color: var(--doux-accent);
 }
 .fantomes-compteur__max[hidden] {
   display: none;
@@ -166,16 +166,16 @@ body.paused #board .fantomes-compteur .lien {
   display: flex;
   align-items: center;
   justify-content: center;
-  border: var(--dj-trait) solid var(--dj-encre);
+  border: 0;
   border-radius: 8px;
-  background: var(--track-livree);
-  color: var(--track-asphalte);
+  background: var(--dj-action);
+  color: var(--dj-action-texte);
   font-size: 10px;
   font-weight: 800;
   line-height: 1;
 }
 #btn-ghost[data-mode="off"] {
-  color: var(--track-texte-doux);
+  color: var(--dj-doux);
 }
 #btn-ghost[data-mode="off"]::before {
   content: "";
@@ -184,7 +184,7 @@ body.paused #board .fantomes-compteur .lien {
   right: 8px;
   top: 50%;
   height: var(--dj-trait-fort);
-  background: var(--track-texte);
+  background: var(--dj-texte);
   transform: rotate(-35deg);
 }
 

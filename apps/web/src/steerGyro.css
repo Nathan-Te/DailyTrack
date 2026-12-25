@@ -4,9 +4,9 @@
   position: relative;
   box-sizing: border-box;
   height: 26px;
-  background: var(--track-asphalte);
-  border: var(--dj-trait) solid var(--dj-encre);
-  border-radius: var(--dj-rayon-bouton);
+  background: var(--dj-carte);
+  border: 0;
+  border-radius: var(--dj-rayon-pastille);
 }
 .gyro-jauge[hidden] {
   display: none;
@@ -16,18 +16,18 @@
   bottom: 8px;
   left: calc(50% - 154px);
   width: 96px;
-  box-shadow: 2px 2px 0 var(--dj-encre);
+  box-shadow: none;
 }
 .gyro-jauge--essai {
   height: 34px;
-  background: var(--track-piste);
-  border-color: var(--track-route);
+  background: var(--dj-creux);
+  border-color: var(--dj-bord);
 }
 .gyro-jauge__zone {
   position: absolute;
   top: 4px;
   bottom: 4px;
-  background: var(--track-coque);
+  background: var(--dj-creux);
 }
 .gyro-jauge__graduation {
   position: absolute;
@@ -35,12 +35,12 @@
   width: 2px;
   height: 8px;
   margin: -4px 0 0 -1px;
-  background: var(--track-route);
+  background: var(--dj-creux);
 }
 .gyro-jauge__graduation--centre {
   height: 16px;
   margin-top: -8px;
-  background: var(--track-texte-doux);
+  background: var(--dj-doux);
 }
 .gyro-jauge__curseur {
   position: absolute;
@@ -48,8 +48,8 @@
   bottom: 3px;
   width: 6px;
   margin-left: -3px;
-  background: var(--track-livree);
-  border: 1px solid var(--dj-encre);
+  background: var(--dj-action);
+  border: 0;
 }
 /* « Calage » et « Prêt » prennent la place du curseur. */
 .gyro-jauge__etat {
@@ -58,7 +58,7 @@
   display: none;
   align-items: center;
   justify-content: center;
-  background: var(--track-asphalte);
+  background: var(--dj-carte);
   font-family: var(--track-police);
   font-style: italic;
   font-weight: 800;
@@ -78,19 +78,19 @@
   align-items: flex-start;
   gap: 12px;
   padding: 10px 12px;
-  background: var(--track-piste);
-  border: var(--dj-trait) solid var(--track-route);
-  border-radius: var(--dj-rayon-bouton);
+  background: var(--dj-creux);
+  border: var(--dj-trait) solid var(--dj-bord);
+  border-radius: var(--dj-rayon-pastille);
   font-size: var(--dj-taille-13);
 }
 .gyro-carte svg {
   flex: none;
 }
 .gyro-carte--ok {
-  border-color: var(--track-texte-doux);
+  border-color: var(--dj-doux);
 }
 .gyro-carte--refus {
-  border-color: var(--track-livree);
+  border-color: var(--dj-action);
 }
 .gyro-carte__corps {
   display: flex;
@@ -103,7 +103,7 @@
 }
 .gyro-carte__petit {
   font-size: var(--dj-taille-12);
-  color: var(--track-texte-doux);
+  color: var(--dj-doux);
 }
 .gyro-carte .dj-bouton {
   margin-top: 4px;
@@ -120,7 +120,7 @@
   left: 0;
   bottom: 0;
   height: 4px;
-  background: var(--track-livree);
+  background: var(--dj-action);
   animation: gyro-progres 1.5s linear forwards;
 }
 @keyframes gyro-progres {

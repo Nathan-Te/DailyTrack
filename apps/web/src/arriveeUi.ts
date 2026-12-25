@@ -91,7 +91,7 @@ export function creerArrivee(racine: HTMLElement): Arrivee {
   return {
     ouvrir({ sousTitre: texte }) {
       // Tout est refait à chaque arrivée : l'arrivée du Salon et celle de la rediffusion partagent le même cadre (`#finish`) et le vident à leur façon.
-      cadre.etiquette.className = "doux-panneau";
+      cadre.etiquette.className = "etiquette doux-panneau";
       cadre.corps.className = "etiquette__corps arrivee";
       const titre = el("h1", { classe: "etiquette__titre arrivee__titre", texte: t("arrivee.titre") });
       const sousTitre = el("p", { classe: "doux-legende arrivee__circuit", texte });

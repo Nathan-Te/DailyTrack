@@ -44,8 +44,8 @@ body.home #hud-droite {
   aspect-ratio: 16 / 9;
   max-height: min(200px, 24vh); /* lot S1b : sur un écran bas la miniature se réduit d'abord (94 px à 390 de haut), avant que l'écran défile */
   width: 100%;
-  background: var(--track-piste);
-  border-radius: var(--dj-rayon-bouton);
+  background: var(--dj-creux);
+  border-radius: var(--dj-rayon-pastille);
   overflow: hidden;
 }
 .home-apercu img {
@@ -71,7 +71,7 @@ body.home #hud-droite {
 }
 .home-temps__unite {
   font-size: var(--dj-taille-32);
-  color: var(--track-texte-doux);
+  color: var(--dj-doux);
 }
 .home-resume__rang {
   display: flex;
@@ -89,7 +89,7 @@ body.home #hud-droite {
 }
 .rang-sur {
   font-size: var(--dj-taille-12);
-  color: var(--track-texte-doux);
+  color: var(--dj-doux);
 }
 .mine .label {
   font-size: var(--dj-taille-legende);
@@ -115,8 +115,8 @@ body.home #hud-droite {
   flex-wrap: wrap;
   gap: 2px 10px;
   padding: 9px 0;
-  border-top: 1px solid var(--track-coque);
-  border-bottom: 1px solid var(--track-coque);
+  border-top: 1px solid var(--dj-bord);
+  border-bottom: 1px solid var(--dj-bord);
   font-size: var(--dj-taille-13);
 }
 /* Lot G1 : le fantôme choisi (un bouton de 44 px qui passe au suivant). */
@@ -129,9 +129,9 @@ body.home #hud-droite {
   min-height: var(--dj-cible);
   padding: 0;
   border: 0;
-  border-bottom: 1px solid var(--track-coque);
+  border-bottom: 1px solid var(--dj-bord);
   background: transparent;
-  color: var(--track-texte);
+  color: var(--dj-texte);
   font: inherit;
   font-size: var(--dj-taille-14);
   text-align: left;
@@ -142,13 +142,13 @@ body.home #hud-droite {
   display: none;
 }
 .home-choix:hover {
-  color: var(--track-livree-texte);
+  color: var(--doux-accent);
 }
 .home-fantome__legende {
-  color: var(--track-texte-doux);
+  color: var(--dj-doux);
 }
 .home-fantome__ecart {
-  color: var(--track-livree-texte);
+  color: var(--doux-accent);
 }
 .home-section {
   font-family: var(--track-police);
@@ -203,8 +203,8 @@ body.home #hud-droite {
   z-index: 1;
   margin: auto calc(-1 * var(--corps-x)) calc(-1 * var(--corps-y));
   padding: 10px var(--corps-x) var(--corps-y);
-  background: var(--track-asphalte);
-  border-top: 1px solid var(--track-coque);
+  background: var(--dj-carte);
+  border-top: 1px solid var(--dj-bord);
 }
 
 /* Tablette : deux colonnes (le Salon et les liens sous les deux). Grand écran : trois colonnes, voir plus bas. */
@@ -283,7 +283,7 @@ body.home #hud-droite {
 }
 .gap {
   min-height: 24px;
-  color: var(--track-texte-doux);
+  color: var(--dj-doux);
   text-align: center;
   line-height: 1.7;
 }
@@ -292,7 +292,7 @@ body.home #hud-droite {
 #board {
   position: fixed;
   right: max(10px, var(--sure-droite));
-  top: calc(max(8px, var(--sure-haut)) + 48px); /* sous la pastille du rang (#rang) qui l'ouvre ; jamais au centre (charte rév. 7 : le centre reste libre) */
+  top: calc(max(8px, var(--sure-haut)) + 48px); /* sous la pastille du rang (#rang) qui l'ouvre ; jamais au centre (charte rév. 7: le centre reste libre) */
   z-index: var(--z-hud);
   width: min(240px, 28vw);
   pointer-events: none;
@@ -311,7 +311,7 @@ body.home #hud-droite {
   padding: 4px 10px;
   border: 0;
   background: transparent;
-  color: var(--track-texte);
+  color: var(--dj-texte);
   font-family: var(--track-police);
   font-style: italic;
   font-weight: 700;
@@ -377,9 +377,9 @@ body.home #hud-droite {
   display: flex;
   justify-content: center;
   margin-top: 4px;
-  background: var(--track-coque);
+  background: var(--dj-creux);
   text-decoration: none;
-  color: var(--track-texte);
+  color: var(--dj-texte);
 }
 body.touch #board .bhead {
   min-height: var(--dj-cible);
@@ -426,20 +426,20 @@ body.finished #board {
   align-items: center;
   min-height: var(--dj-cible);
   padding: 0 12px;
-  border: var(--dj-trait) solid var(--track-route);
-  border-radius: var(--dj-rayon-bouton);
-  color: var(--track-texte);
+  border: var(--dj-trait) solid var(--dj-bord);
+  border-radius: var(--dj-rayon-pastille);
+  color: var(--dj-texte);
   font-size: var(--dj-taille-13);
   font-weight: 700;
   text-decoration: none;
 }
 #archive .puce:hover {
-  background: var(--track-coque);
+  background: var(--dj-creux);
 }
 #archive .puce.on {
-  background: var(--track-livree);
-  border-color: var(--track-livree);
-  color: var(--track-asphalte);
+  background: var(--dj-action);
+  border-color: var(--dj-action);
+  color: var(--dj-action-texte);
 }
 #archive .list {
   display: flex;
@@ -453,17 +453,17 @@ body.finished #board {
   align-items: center;
   gap: 4px 12px;
   padding: 8px 6px;
-  border-bottom: 1px solid var(--track-coque);
-  color: var(--track-texte);
+  border-bottom: 1px solid var(--dj-bord);
+  color: var(--dj-texte);
   text-decoration: none;
   font-variant-numeric: tabular-nums;
 }
 #archive .day:hover,
 #archive .day:focus-visible {
-  background: var(--track-coque);
+  background: var(--dj-creux);
 }
 #archive .day.current {
-  border-left: 4px solid var(--track-livree);
+  border-left: 4px solid var(--dj-action);
   padding-left: 4px;
 }
 #archive .thumb {
@@ -471,8 +471,8 @@ body.finished #board {
   position: relative;
   aspect-ratio: 16 / 9;
   overflow: hidden;
-  background: var(--track-piste);
-  border-radius: var(--dj-rayon-bouton);
+  background: var(--dj-creux);
+  border-radius: var(--dj-rayon-pastille);
 }
 #archive .thumb img {
   display: block;
@@ -488,7 +488,7 @@ body.finished #board {
   bottom: 0;
   left: 0;
   width: 40%;
-  background: repeating-linear-gradient(115deg, var(--track-route) 0 6px, transparent 6px 14px);
+  background: repeating-linear-gradient(115deg, var(--dj-creux) 0 6px, transparent 6px 14px);
   animation: archives-attente 1.2s ease-in-out infinite;
 }
 @keyframes archives-attente {
@@ -516,7 +516,7 @@ body.finished #board {
 }
 #archive .theme {
   flex-basis: 100%;
-  color: var(--track-texte-doux);
+  color: var(--dj-doux);
   font-size: var(--dj-taille-13);
 }
 #archive .watch {
@@ -524,7 +524,7 @@ body.finished #board {
   align-items: center;
   gap: 4px;
   min-height: var(--dj-cible);
-  color: var(--track-livree-texte);
+  color: var(--doux-accent);
   font-size: var(--dj-taille-13);
   font-weight: 700;
   text-decoration: underline;
@@ -533,7 +533,7 @@ body.finished #board {
 }
 #archive .sub {
   grid-area: sub;
-  color: var(--track-texte-doux);
+  color: var(--dj-doux);
   font-size: var(--dj-taille-12);
   white-space: pre-wrap;
 }
@@ -607,15 +607,15 @@ body.finished #board {
   padding: 1px 6px;
   background: var(--dj-moutarde);
   color: var(--dj-encre);
-  border: var(--dj-trait) solid var(--dj-encre);
-  border-radius: var(--dj-rayon-bouton);
+  border: 0;
+  border-radius: var(--dj-rayon-pastille);
   font-size: var(--dj-taille-legende);
   font-weight: 700;
   letter-spacing: 1px;
   text-transform: uppercase;
 }
 .garage-pastille--nouveau {
-  background: var(--track-livree);
-  color: var(--track-asphalte);
+  background: var(--dj-action);
+  color: var(--dj-action-texte);
 }
 

@@ -8,8 +8,8 @@
 .cp {
   position: fixed;
   inset: 0;
-  z-index: var(--z-hud); /* posé après le menu (même couche) : au-dessus de lui, sous la rangée d'outils (`#menu`, couche 2 : le plein écran reste en vue) */
-  color: var(--track-texte);
+  z-index: var(--z-hud); /* posé après le menu (même couche) : au-dessus de lui, sous la rangée d'outils (`#menu`, couche 2: le plein écran reste en vue) */
+  color: var(--dj-texte);
   font-family: var(--track-police);
 }
 
@@ -18,7 +18,7 @@
   position: absolute;
   inset: 0;
   overflow: hidden;
-  background: var(--track-asphalte);
+  background: var(--dj-carte);
 }
 .cp-fond {
   position: absolute;
@@ -57,10 +57,10 @@
   }
 }
 .cp-plaque {
-  border: var(--dj-trait) solid var(--track-route);
+  border: var(--dj-trait) solid var(--dj-bord);
   border-radius: var(--dj-rayon-tuile);
-  background: var(--track-piste);
-  box-shadow: 0 4px 0 var(--track-asphalte);
+  background: var(--dj-creux);
+  box-shadow: 0 4px 0 var(--dj-carte);
 }
 .cp button {
   font-family: inherit;
@@ -83,7 +83,7 @@
   height: 1em;
   font-size: 18px;
   border-radius: 50%;
-  border: 2px solid var(--track-asphalte);
+  border: 2px solid var(--dj-carte);
   background: var(--cp-med, transparent);
 }
 .cp-med--bronze {
@@ -101,7 +101,7 @@
   transform: rotate(45deg) scale(0.8);
 }
 .cp-med--vide {
-  border: 2px solid var(--track-route);
+  border: 2px solid var(--dj-bord);
 }
 
 /* --- La barre du haut ---------------------------------------------------------------------------------------------------------------------------------- */
@@ -120,7 +120,7 @@
   height: 48px;
   border: 0;
   border-radius: var(--dj-rayon-tuile);
-  background: var(--track-coque);
+  background: var(--dj-creux);
 }
 .cp-titre {
   margin: 0;
@@ -143,7 +143,7 @@
 }
 .cp-voiture small {
   grid-area: q;
-  color: var(--track-texte-doux);
+  color: var(--dj-doux);
   font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.06em;
@@ -167,14 +167,14 @@
   height: 6px;
   margin-top: 4px;
   border-radius: 99px;
-  background: var(--track-asphalte);
+  background: var(--dj-carte);
   overflow: hidden;
 }
 .cp-voiture__barre span,
 .cp-barre span {
   display: block;
   height: 100%;
-  background: var(--track-livree);
+  background: var(--dj-action);
   border-radius: inherit;
 }
 .cp-voiture--fini b {
@@ -199,7 +199,7 @@
   height: 7px;
   margin: 5px 0 5px auto;
   border-radius: 99px;
-  background: var(--track-asphalte);
+  background: var(--dj-carte);
   overflow: hidden;
 }
 .cp-compte__meds {
@@ -208,7 +208,7 @@
   justify-content: flex-end;
   font-size: 16px;
   font-weight: 700;
-  color: var(--track-texte-doux);
+  color: var(--dj-doux);
 }
 .cp-compte__meds span {
   display: inline-flex;
@@ -228,10 +228,10 @@
   height: 112px;
   padding: 0;
   overflow: hidden;
-  border: var(--dj-trait) solid var(--track-route);
+  border: var(--dj-trait) solid var(--dj-bord);
   border-radius: var(--dj-rayon-tuile);
-  background: var(--track-piste);
-  box-shadow: 0 4px 0 var(--track-asphalte);
+  background: var(--dj-creux);
+  box-shadow: 0 4px 0 var(--dj-carte);
   text-align: left;
 }
 .cp-coupe__image,
@@ -251,11 +251,11 @@
   flex-direction: column;
   gap: 2px;
   padding: 5px 8px 6px;
-  background: var(--track-asphalte);
+  background: var(--dj-carte);
 }
 .cp-coupe__texte small {
   overflow: hidden;
-  color: var(--track-texte-doux);
+  color: var(--dj-doux);
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.05em;
@@ -291,10 +291,10 @@
   width: 28px;
   height: 28px;
   border-radius: 50%;
-  background: var(--track-asphalte);
+  background: var(--dj-carte);
 }
 .cp-coupe--vue {
-  border-color: var(--track-texte);
+  border-color: var(--dj-texte);
   transform: translateY(-4px);
 }
 .cp-coupe--fermee {
@@ -321,11 +321,11 @@
   flex-wrap: wrap;
   gap: 4px 14px;
   padding: 8px 16px;
-  border: var(--dj-trait) solid var(--track-asphalte);
+  border: var(--dj-trait) solid var(--dj-carte);
   border-radius: var(--dj-rayon-tuile);
   background: var(--dj-or);
-  box-shadow: 0 4px 0 var(--track-asphalte);
-  color: var(--track-asphalte);
+  box-shadow: 0 4px 0 var(--dj-carte);
+  color: var(--dj-action-texte);
   pointer-events: auto;
   animation: cp-annonce 0.55s cubic-bezier(0.2, 1.4, 0.4, 1) both;
 }
@@ -345,8 +345,8 @@
   min-height: 44px;
   border: 0;
   border-radius: var(--dj-rayon-tuile);
-  background: var(--track-asphalte);
-  color: var(--track-texte);
+  background: var(--dj-carte);
+  color: var(--dj-texte);
   font-size: 20px;
   font-style: italic;
   font-weight: 800;
@@ -354,7 +354,7 @@
 }
 .cp-annonce__bouton:disabled {
   cursor: default;
-  color: var(--track-texte-doux);
+  color: var(--dj-doux);
 }
 @keyframes cp-annonce {
   from {
@@ -379,10 +379,10 @@
   height: 168px;
   padding: 0;
   overflow: hidden;
-  border: var(--dj-trait) solid var(--track-route);
+  border: var(--dj-trait) solid var(--dj-bord);
   border-radius: var(--dj-rayon-tuile);
-  background: var(--track-piste);
-  box-shadow: 0 4px 0 var(--track-asphalte);
+  background: var(--dj-creux);
+  box-shadow: 0 4px 0 var(--dj-carte);
 }
 .cp-carte__texte {
   position: absolute;
@@ -392,7 +392,7 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
-  text-shadow: 0 2px 0 var(--track-asphalte);
+  text-shadow: 0 2px 0 var(--dj-carte);
 }
 .cp-carte__id {
   font-size: 34px;
@@ -410,7 +410,7 @@
   height: 28px;
 }
 .cp-carte__etat--rond {
-  border: 3px solid var(--track-texte);
+  border: 3px solid var(--dj-texte);
   border-radius: 50%;
 }
 .cp-carte small {
@@ -419,7 +419,7 @@
   right: 0;
   bottom: 0;
   padding: 5px 6px;
-  background: var(--track-asphalte);
+  background: var(--dj-carte);
   font-size: 14px;
   font-weight: 700;
   text-shadow: none;
@@ -428,18 +428,18 @@
   line-height: 1.1;
 }
 .cp-carte--vue {
-  border-color: var(--track-texte);
+  border-color: var(--dj-texte);
   transform: translateY(-4px);
 }
 .cp-carte--en-cours {
-  border-color: var(--track-livree);
+  border-color: var(--dj-action);
 }
 .cp-carte--en-cours.cp-carte--vue {
-  border-color: var(--track-texte);
-  box-shadow: 0 0 0 3px var(--track-livree), 0 4px 0 var(--track-asphalte);
+  border-color: var(--dj-texte);
+  box-shadow: 0 0 0 3px var(--dj-action), 0 4px 0 var(--dj-carte);
 }
 .cp-carte--verrouille .cp-carte__id {
-  color: var(--track-texte-doux);
+  color: var(--dj-doux);
 }
 
 .cp-detail {
@@ -450,7 +450,7 @@
 .cp-detail__coupe {
   margin: 0;
   overflow: hidden;
-  color: var(--track-texte-doux);
+  color: var(--dj-doux);
   font-size: 14px;
   font-weight: 700;
   letter-spacing: 0.06em;
@@ -467,7 +467,7 @@
   text-transform: uppercase;
 }
 .cp-detail__id {
-  color: var(--track-livree-texte);
+  color: var(--doux-accent);
 }
 .cp-temps {
   display: grid;
@@ -483,7 +483,7 @@
   gap: 8px;
   padding: 6px 8px;
   border-radius: var(--dj-rayon-tuile);
-  background: var(--track-asphalte);
+  background: var(--dj-carte);
   font-size: 19px;
   font-weight: 700;
 }
@@ -491,16 +491,16 @@
   margin-left: auto;
 }
 .cp-temps__ligne--gagnee {
-  color: var(--track-texte-doux);
+  color: var(--dj-doux);
 }
 .cp-temps__ligne--gagnee .cp-chiffres {
   text-decoration: line-through;
 }
 .cp-temps__ligne--visee {
-  box-shadow: inset 0 0 0 3px var(--track-livree);
+  box-shadow: inset 0 0 0 3px var(--dj-action);
 }
 .cp-temps__ligne em {
-  color: var(--track-livree-texte);
+  color: var(--doux-accent);
   font-size: 12px;
   font-style: normal;
   text-transform: uppercase;
@@ -516,10 +516,10 @@
   flex-direction: column;
   padding: 6px 8px;
   border-radius: var(--dj-rayon-tuile);
-  background: var(--track-asphalte);
+  background: var(--dj-carte);
 }
 .cp-moi small {
-  color: var(--track-texte-doux);
+  color: var(--dj-doux);
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.05em;
@@ -532,7 +532,7 @@
   line-height: 1.1;
 }
 .cp-moi i {
-  color: var(--track-texte-doux);
+  color: var(--dj-doux);
   font-size: 12px;
   font-style: normal;
 }
@@ -543,8 +543,8 @@
   margin: 0;
   padding: 8px 10px;
   border-radius: var(--dj-rayon-tuile);
-  background: var(--track-asphalte);
-  color: var(--track-texte-doux);
+  background: var(--dj-carte);
+  color: var(--dj-doux);
   font-size: 19px;
   font-weight: 700;
 }
@@ -556,9 +556,9 @@
   min-height: 62px;
   border: 0;
   border-radius: var(--dj-rayon-tuile);
-  background: var(--track-livree);
+  background: var(--dj-action);
   box-shadow: var(--track-epaisseur-courir);
-  color: var(--track-texte);
+  color: var(--dj-texte);
   font-size: 40px;
   font-style: italic;
   font-weight: 800;
@@ -568,7 +568,7 @@
 .cp-jouer small {
   padding: 3px 8px;
   border-radius: var(--dj-rayon-tuile);
-  background: var(--track-livree-ombre);
+  background: var(--dj-action-bas);
   font-size: 18px;
   font-style: normal;
 }
@@ -576,9 +576,9 @@
   transform: translateY(2px);
 }
 .cp-jouer:disabled {
-  background: var(--track-coque);
-  box-shadow: 0 4px 0 var(--track-asphalte);
-  color: var(--track-texte-doux);
+  background: var(--dj-creux);
+  box-shadow: 0 4px 0 var(--dj-carte);
+  color: var(--dj-doux);
   cursor: default;
 }
 /* --- Téléphone en paysage (844 × 390) : tout se resserre ---------------------------------------------------------------------------------------------- */
