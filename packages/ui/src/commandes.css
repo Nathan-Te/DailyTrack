@@ -100,3 +100,36 @@
   display: flex;
   justify-content: flex-start;
 }
+
+/* Variante douce (lot UI3-J) : dans un jeu qui l'active, des lignes à traits fins et des touches en creux (cette feuille est à la demande : rien au premier chargement). */
+[data-dj-doux] .dj-commandes__onglet {
+  border: 0;
+  border-radius: var(--dj-rayon-doux);
+  background: var(--dj-creux);
+  color: var(--dj-texte);
+}
+[data-dj-doux] .dj-commandes .dj-commandes__onglet[aria-selected="true"] {
+  background: var(--dj-onglet);
+  color: var(--dj-onglet-texte);
+  box-shadow: none;
+}
+[data-dj-doux] .dj-commande {
+  border: 0;
+  border-bottom: 1px solid var(--dj-bord);
+  border-radius: 0;
+  background: transparent;
+}
+[data-dj-doux] .dj-commande--perdue {
+  background: var(--dj-moutarde);
+  color: var(--dj-pastille-texte);
+}
+[data-dj-doux] .dj-commande--fixe {
+  background: var(--dj-creux);
+  border-radius: var(--dj-rayon-pastille);
+}
+[data-dj-doux] .dj-commande__touche {
+  border: 0;
+  border-radius: var(--dj-rayon-pastille);
+  background: var(--dj-creux);
+  box-shadow: none;
+}
