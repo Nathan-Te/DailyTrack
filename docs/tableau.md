@@ -9,7 +9,7 @@
 | Zone | Fiche | Dernier lot | Passation |
 |---|---|---|---|
 | **Plateforme** | — | UI1 — le socle de la nouvelle interface des… (24/12) | 24/12 |
-| **Track** | jour · `on` | UI2-T (Track) — la nouvelle interface :… (24/12) | 25/12 |
+| **Track** | jour · `on` | UI3-T (Track) — la nouvelle interface :… (25/12) | 25/12 |
 | **Jump** | jour · `on` | UI2-J — Jump : la nouvelle interface,… (24/12) | 25/12 |
 | **Tower** | arcade · `off` | TW-S (Tower) — Un jour figé de Tower garde… (14/12) | 14/12 |
 | **Cibles** | jour · `off` · témoin | — | aucune |
@@ -54,7 +54,7 @@
 
 ## Track — jour
 - **Fiche** : état de départ `on`, premier jour 2026-10-13 ; identité complète. Production et recette : `/admin/` › Jeux.
-- **Dernier lot** : UI2-T (Track) — la nouvelle interface : l'arrivée et la course — 24/12 (`lot-UI2-T-interface-douce.md`).
+- **Dernier lot** : UI3-T (Track) — la nouvelle interface : tous les autres écrans — 25/12 (`lot-UI3-T-interface-douce.md`).
 - **Passation** : mise à jour le 25/12 (`docs/track/passation.md`).
 - **Où on en est** :
   - 25/12 : lot UI3-T (Track), **la nouvelle interface : tous les autres écrans** (menu, campagne, jour, archives, classement, pause, réglages, aide, Garage, Salon, rediffusion ; trois retouches de l'arrivée ; ancien habillage retiré ; `docs/lots/lot-UI3-T-interface-douce.md`).
