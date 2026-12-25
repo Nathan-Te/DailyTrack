@@ -1,0 +1,17 @@
+{
+  "format": 1,
+  "jeu": "tower",
+  "date": "2026-12-27",
+  "g": 3,
+  "tirage": 0,
+  "sim": 5,
+  "contenu": {
+    "pieces": "TLSZOJISJLOTZITLISZJOTOSZJLISILJTOZZIJST",
+    "plateformeDemi8": 32,
+    "paliers": [{"metres":8,"effet":"figee"},{"metres":16,"effet":"vent"},{"metres":24,"effet":"lierre"},{"metres":32,"effet":"geante"},{"metres":40,"effet":"petite"},{"metres":48,"effet":"glissante"}],
+    "ventSens": -1,
+    "theme": "chantier"
+  },
+  "medailles": { "auteur": 27413, "or": 13706, "argent": 8223, "bronze": 4111 },
+  "preuve": "AQUDAM6iARQEOAMMAQgpDAMJAQgmDAEJAQgoCQEIWAwDCCYMAQoBCCEMAQoBCC0MAwoCCCMMAQoDCCQKAQgqDAMIJgoCCCoMAQoCCBYMAQoBCFMKAQgqCgEIhQEKAggwDAEJAwgrCgEINwwBCQEILQwBCQEIJgwCCDAMAQkECCUJAggzDAEKAwheDAEJAgh9"
+}

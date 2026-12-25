@@ -1,0 +1,17 @@
+{
+  "format": 1,
+  "jeu": "tower",
+  "date": "2027-01-08",
+  "g": 3,
+  "tirage": 0,
+  "sim": 5,
+  "contenu": {
+    "pieces": "JLISOTZTSIOJZLLIZOTSJZTLSJOITJZSOILJSZIT",
+    "plateformeDemi8": 20,
+    "paliers": [{"metres":8,"effet":"lierre"},{"metres":16,"effet":"vent"},{"metres":24,"effet":"petite"},{"metres":32,"effet":"glissante"},{"metres":40,"effet":"figee"},{"metres":48,"effet":"geante"}],
+    "ventSens": -1,
+    "theme": "canyon"
+  },
+  "medailles": { "auteur": 27095, "or": 13547, "argent": 8128, "bronze": 4064 },
+  "preuve": "AQUDANqiARQEOAMMAgkBCCoMAQoFCDAKBQgoDAEJBQg2CQUIJwwCCgUIMgwBCDQMAgoECC0JAwg9CQUIMwkFCC8MAQoFCCcJBQg2CgUIKAwCCDcKBQgmCQUINAoECCcMAwkCCDcKBQgmDAEJBQhCDAEJBQguDAMKBAgoDAMKBQghCgUIJwwBCgQINQ"
+}

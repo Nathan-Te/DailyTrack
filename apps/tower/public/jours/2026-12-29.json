@@ -1,0 +1,17 @@
+{
+  "format": 1,
+  "jeu": "tower",
+  "date": "2026-12-29",
+  "g": 3,
+  "tirage": 1,
+  "sim": 5,
+  "contenu": {
+    "pieces": "ZILTJSOTSOIZLJISJOLTZZJOLITSSZOTJILLZIJT",
+    "plateformeDemi8": 28,
+    "paliers": [{"metres":8,"effet":"figee"},{"metres":16,"effet":"geante"},{"metres":24,"effet":"petite"},{"metres":32,"effet":"vent"},{"metres":40,"effet":"lierre"},{"metres":48,"effet":"glissante"}],
+    "ventSens": 1,
+    "theme": "jungle"
+  },
+  "medailles": { "auteur": 25223, "or": 12611, "argent": 7566, "bronze": 3783 },
+  "preuve": "AQUDAtCiAQEUBDgDDAEIKQwBCgIIJwwBCgIIJwwBCgIIJwwCCQIIKQoBCCwKAQgsDAMJAQgiCgEILAkBCCwMAQhQDAEKAQgoDAEJAQgoDAEIIwkBCCsKAghWCQEIKwwDCCYMAQoBCCcMAQgoDAMKAQgmCgUI6AE"
+}
