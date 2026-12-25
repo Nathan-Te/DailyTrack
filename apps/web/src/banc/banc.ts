@@ -207,6 +207,7 @@ async function executer(racine: HTMLElement, page: HTMLElement, sortie: HTMLElem
   PAS_DU_JEU.vie = () => import("../scene/vieJeu");
   PAS_DU_JEU.ciel = () => import("../scene/cielJeu");
   PAS_DU_JEU.ombres = () => import("../scene/ombres3");
+  PAS_DU_JEU.bord = () => import("../scene/bordJeu"); // comme `main.ts` : sans lui le banc s'arrête (« pas inconnu : bord »)
   await chargerPas(pasVoulus("P3", ["vie", "ciel"]));
   const jour = parseDay(BANC_JOUR)!;
   const circuit = dailyCircuit(jour);

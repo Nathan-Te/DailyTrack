@@ -402,7 +402,7 @@ async function settle(page: Page, ok: (i: Cmd) => boolean): Promise<Cmd> {
   }
   return got;
 }
-const BUTTONS_URL = "/?debug&scenario=plat&touch=1&steer=boutons&r=";
+const BUTTONS_URL = "/?debug&scenario=plat&touch=1&steer=boutons&rendu=ancien&fps=0&r="; // `rendu=ancien` : sans le comparateur « Avant / Après » (rendu doux, hors production) ; `fps=0` : sans le compteur de débogage et son bouton « Copier » ; les deux couvraient une zone
 const NOM = { left: "←", right: "→", brake: "frein", gas: "gaz" } as const;
 
 for (const p of PHONES) {
@@ -528,7 +528,7 @@ for (const p of PHONES) {
 
     test("?zones=1 dessine les zones et un point par doigt, de la couleur de la zone ; gris au milieu, rouge hors de la zone de jeu", { tag: "@regression" }, async ({ browser }) => {
       const { context, page } = await phone(browser, p);
-      await racing(page, "/?debug&scenario=plat&touch=1&steer=boutons&zones=1&r=" + Math.random());
+      await racing(page, "/?debug&scenario=plat&touch=1&steer=boutons&zones=1&rendu=ancien&fps=0&r=" + Math.random());
       await expect(page.locator("#touch .zspan")).toHaveCount(3); // ←, →, frein (accélérateur automatique)
       const f = await fingersOf(page);
       await f.down(1, 40, 200);

@@ -48,14 +48,18 @@ test("?palier=2 : le palier 2 (la finition, à la demande) ; sans paramètre, le
 // couverts par l'unitaire test/finitionJeu.test.ts « aucun appel de rendu de plus que le palier 1 : %s », et par vitrine.spec.ts (14 sujets, Régression).
 test("palier 2 : aucun appel de rendu de plus que le palier 1 — nuit", async ({ page }) => {
   await page.setViewportSize({ width: 640, height: 360 });
-  const base = "/?debug&home=0&seed=2026-10-14&theme=nuit&ghost=off&fx=off&quality=2";
+  // `rendu=ancien` : le rendu de la production. La finition se mesure sans le bord de route vivant (`2-bord`), puis le bord seul (lot TCG2 : un appel par famille).
+  const base = "/?debug&home=0&rendu=ancien&seed=2026-10-14&theme=nuit&ghost=off&fx=off&quality=2";
   const p1 = await appels(page, `${base}&palier=1`);
-  const p2 = await appels(page, `${base}&palier=2`);
+  const p2 = await appels(page, `${base}&reglages=2-bord`);
   expect(await palier(page)).toBe("P2");
   expect(p2, "nuit : palier 2 = palier 1").toBe(p1);
+  const bord = (await appels(page, `${base}&palier=2`)) - p2;
+  expect(bord, "nuit : le bord de route, trois familles au plus").toBeGreaterThan(0);
+  expect(bord).toBeLessThanOrEqual(3);
   // Avec la vie et le ciel (le palier 2 des téléphones) : la finition n'ajoute rien non plus.
   const v1 = await appels(page, `${base}&reglages=1+vie+ciel`);
-  const v2 = await appels(page, `${base}&reglages=2+vie+ciel`);
+  const v2 = await appels(page, `${base}&reglages=2+vie+ciel-bord`);
   expect(v2, "nuit : vie et ciel, palier 2 = palier 1").toBe(v1);
 });
 

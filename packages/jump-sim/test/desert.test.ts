@@ -46,7 +46,9 @@ import {
   type AttemptState,
   type Level,
   calendrierDuCodePartout,
+  calendrierPourLesTests,
 } from "../src/index";
+import { CALENDRIER_ECHELONNE } from "./calendrierEchelonne";
 
 // Lot JC2 : le Désert — sables mouvants, tourbillons de sable, statues à dards et scorpions (sim v16, générateur g28). Les niveaux sont de petits textes écrits ici.
 
@@ -266,6 +268,7 @@ describe("lot JC2 — les jours du Désert", () => {
   const first = parseDay("2026-12-21")!;
 
   it("sur 60 jours à partir de la bascule, les six thèmes sortent dix fois chacun (à un près), sans répétition d'un jour à l'autre ni alternance A B A", () => {
+    calendrierPourLesTests(CALENDRIER_ECHELONNE); // lot VP1 : la bascule du 21/12 de ce test, quel que soit le calendrier réel
     const days = Array.from({ length: 60 }, (_, i) => jumpThemeForDay(first + i));
     for (const theme of JUMP_THEME_NAMES) {
       const n = days.filter((t) => t === theme).length;

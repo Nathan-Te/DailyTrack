@@ -20,6 +20,7 @@
     "e2e:jump": "VITE_LANCEMENT_PREMIER_JOUR=2026-10-13 npm run build -w @cdj/jump && npm run e2e -w @cdj/jump --",
     "solve:modules": "npm run solve:modules -w @cdj/jump-sim --",
     "measure:jump": "npm run measure:jump -w @cdj/jump-sim --",
+    "regrouper-bascules": "node scripts/regrouper-bascules.mjs",
     "freeze:days": "npm run freeze:days -w @cdj/jump --",
     "history:seed": "npm run history:seed -w @cdj/api",
     "measure:generator": "npm run measure:generator -w @cdj/api",

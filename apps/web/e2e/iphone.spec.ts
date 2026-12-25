@@ -299,7 +299,8 @@ for (const format of FORMES) {
     await avecProfil(context);
     await context.route(/\/api\//, (route) => route.abort());
     const page = await context.newPage();
-    await page.goto(`${SITE}/track/?debug&home=0&touch=1`);
+    // `rendu=ancien` : le rendu de la production ; hors production, le rendu doux ajoute son comparateur « Avant / Après », un outil d'essai.
+    await page.goto(`${SITE}/track/?debug&home=0&touch=1&rendu=ancien`);
     test.skip(!(await hasWebGL(page)), "ce navigateur n'a pas WebGL : le jeu ne démarre pas");
     await page.waitForFunction(() => window.__cdj?.phase);
     await page.evaluate(() => window.__cdj.manual(true));
