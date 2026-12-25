@@ -10,8 +10,8 @@ import { ligneMecanique } from "./mecaniqueUi";
 import type { RankRowView } from "./rankView";
 
 // L'accueil (lot 10, **refait au lot I5** : maquettes `jump-accueil.html` — ordinateur, deux colonnes — et `jump.html` — téléphone, une colonne ; charte
-// rév. 6 et 7, § 9). Il est **posé sur la scène du niveau du jour**, derrière un **voile à rayures** (motif net, ni flou ni transparence), avec la barre des
-// jeux dans une plaque crème (« ‹ DU JOUR », date et numéro) et **l'étiquette jaune dans sa coque moutarde** (stries de préhension) : « JUMP », le niveau
+// rév. 6 et 7, § 9). Il est **posé sur la scène du niveau du jour**, derrière un aplat uni, avec la barre des jeux en plaques foncées (« ‹ DU JOUR », date et
+// numéro) et **le panneau de la variante douce** (lot UI3-J) : « JUMP », le niveau
 // et son thème, la réplique du thème, ton record (ou « Pas encore ») et la médaille à viser, ta série Jump, **JOUER** / **CONTINUER** / **REJOUER** selon
 // l'état du jour (qui est aussi le geste qui réveille le son), Archives, Comment jouer, Réglages ; à côté (ou dessous sur téléphone) : le carnage du jour
 // (les morts de tout le monde), les cinq premiers du classement, le compte à rebours et « Mon profil Du Jour › ». Ouvert, la partie est en pause (aucun pas

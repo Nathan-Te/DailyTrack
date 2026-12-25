@@ -350,8 +350,11 @@
 .schema {
   position: relative;
   aspect-ratio: 844 / 390;
-  background: var(--dj-encre);
-  border: var(--dj-trait-fort) solid var(--dj-encre);
+  --dj-encre: var(--dj-pastille-texte);
+  --dj-papier: var(--doux-papier);
+  overflow: hidden;
+  border-radius: var(--dj-rayon-doux);
+  background: var(--doux-plaque);
   color: var(--dj-encre);
 }
 .schema__btn {

@@ -140,7 +140,7 @@ export function mountResult(opts: ResultOptions): ResultSticker {
   };
 }
 
-/** L'écart au record d'avant, pour l'autocollant : `fEcart` (« −0,418 ») et si c'est mieux ; `null` sans record d'avant (le premier temps du jour). */
+/** L'écart au record d'avant, pour le panneau : `fEcart` (« −0,418 ») et si c'est mieux ; `null` sans record d'avant (le premier temps du jour). */
 export function resultGap(time: number, record: number | null): ResultView["gap"] {
   if (record === null) return { kind: "premier" };
   if (time < record) return { kind: "record" };

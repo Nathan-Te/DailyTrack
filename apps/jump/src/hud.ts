@@ -8,11 +8,11 @@ import type { JumpSession } from "./session";
 // DOM et affichage seulement : on lit la session, rien ne touche à la simulation.
 //   - **Une seule bande de 30 px** au centre en haut (`#chrono`) : le chrono (Lilita One, `.time`), le point de passage avec un petit drapeau (`.pc`,
 //     « 2/4 ») et l'écart signé au record (`.ecart`, `+` / `−`, couleur **et** signe), collés en une plaque ; rien d'empilé dessous en permanence.
-//   - En haut à droite : l'objectif de médaille compact (`#objectif` : pastille + seuil) puis l'autocollant des morts (`#morts` : crâne + nombre, penché).
+//   - En haut à droite : l'objectif de médaille compact (`#objectif` : pastille + seuil) puis la plaque des morts (`#morts` : crâne + nombre, penché).
 //   - **Le centre reste libre** : le titre du niveau (`#dayline`) ne s'affiche qu'au départ, les messages courts (`#toast`) passent sous la bande.
 //   - Fluidité : **le DOM n'est écrit que si le texte change** (une clé par plaque) ; chaque plaque est `contain: layout paint style` (hud.css).
 // Le bandeau d'arrivée (`#finish`) sert aux morceaux, scénarios, lectures et essais (le niveau du jour a son écran d'arrivée, `arrival.ts`) ; le
-// carnage (`#carnage`) a son titre en autocollant, son compteur, sa vague et sa barre de lecture.
+// carnage (`#carnage`) a son titre en plaque, son compteur, sa vague et sa barre de lecture.
 
 export interface FinishOptions {
   /** « Arrivée ! » par défaut (« Rediffusion » en lecture). */

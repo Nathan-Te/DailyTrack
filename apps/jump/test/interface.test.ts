@@ -39,6 +39,28 @@ describe("feuilles de style de Jump", () => {
   }
 });
 
+// Lot UI3-J : tout Jump est en variante douce. L'ancien habillage (étiquette à coque, stries, autocollants penchés, ombres « cartouche » décalées à l'encre, gros
+// contours) ne doit revenir dans aucune feuille, y compris celles des sous-dossiers, ni dans le code qui pose des classes.
+const toutes = (dir: string, motif: RegExp): string[] => readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? toutes(join(dir, e.name), motif) : motif.test(e.name) ? [join(dir, e.name)] : []));
+const sansCommentaires = (f: string): string => readFileSync(f, "utf8").replace(/\/\*[\s\S]*?\*\/|<!--[\s\S]*?-->|(?<![:\\])\/\/[^\n]*/g, "");
+
+describe("l'ancien habillage ne revient pas (lot UI3-J)", () => {
+  it("aucune feuille (sous-dossiers compris) : ni coque, ni stries, ni autocollant, ni ombre décalée à l'encre, ni gros contour d'encre, ni couleur en dur", () => {
+    for (const f of toutes(SRC, /\.css$/)) {
+      const texte = sansCommentaires(f);
+      expect(texte, f).not.toMatch(/\.coque|\.autocollant|--stries|\bstries\b/);
+      expect(texte, f).not.toMatch(/box-shadow:\s*[3-9]px\s+[3-9]px\s+0\s+var\(--(dj|jump)-encre\)/);
+      expect(texte, f).not.toMatch(/solid var\(--(dj|jump)-encre\)[^;]*;\s*[^}]*transform:\s*rotate|trait-fort\) solid var\(--(dj|jump)-encre\)/);
+      expect(texte, f).not.toMatch(/#[0-9a-fA-F]{3,8}\b|\brgba?\(/);
+    }
+  });
+  it("aucun écran ne pose les classes de l'ancien habillage", () => {
+    for (const f of [...toutes(SRC, /\.ts$/), join(__dirname, "../index.html")]) {
+      expect(sansCommentaires(f), f).not.toMatch(/(classe:|class=)[^\n]*["\s](coque|autocollant(--[\w-]+)?)["\s]/);
+    }
+  });
+});
+
 describe("catalogues de Jump", () => {
   // Chaque clé écrite en toutes lettres dans le code (`t("…")`, `lier(…, "…")`, `data-t="…"`) existe dans le catalogue du jeu ou le catalogue commun : une clé
   // absente s'afficherait telle quelle. (La parité fr / en est vérifiée par packages/ui/test/catalogues.test.ts.)

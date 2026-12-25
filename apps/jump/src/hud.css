@@ -196,7 +196,7 @@ body:has(#arrival:not([hidden])) :is(#hud-gauche, #chrono, #hud-droite, #dayline
   color: var(--dj-diamant-texte);
 }
 
-/* --- En haut à droite : l'objectif de médaille (pastille + seuil) et l'autocollant des morts ------------------------------------------------------------ */
+/* --- En haut à droite : l'objectif de médaille (pastille + seuil) et la plaque des morts ------------------------------------------------------------ */
 #hud-droite {
   position: fixed;
   z-index: var(--z-hud);
@@ -233,7 +233,7 @@ body:has(#arrival:not([hidden])) :is(#hud-gauche, #chrono, #hud-droite, #dayline
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
-/* Écran étroit (téléphone en portrait) : la bande occupe le haut du milieu ; l'objectif passe sous l'autocollant des morts, le titre et les messages
+/* Écran étroit (téléphone en portrait) : la bande occupe le haut du milieu ; l'objectif passe sous la plaque des morts, le titre et les messages
    sous l'objectif — toujours au-dessus de la zone du personnage (e2e/hud-compact.spec.ts). */
 @media (max-width: 599px) {
   #hud-droite {
@@ -244,6 +244,13 @@ body:has(#arrival:not([hidden])) :is(#hud-gauche, #chrono, #hud-droite, #dayline
   #toast {
     top: calc(max(8px, env(safe-area-inset-top)) + 70px);
   }
+}
+/* La tête de mort du compteur : claire sur la plaque foncée. */
+.crane__os {
+  fill: var(--doux-plaque-texte);
+}
+.crane__oeil {
+  fill: var(--doux-plaque);
 }
 #morts {
   display: flex;
