@@ -1,5 +1,5 @@
 import { lireNouveauDepart } from "@cdj/profile";
-import { astuceIphone, avisNouveauDepart, el, icone } from "@cdj/ui";
+import { astuceIphone, avisNouveauDepart, el, icone, svg } from "@cdj/ui";
 import { barreDuJour, onJour } from "../cadre";
 import { en as TEXTES_EN } from "../catalogue.menu.dujour.en";
 import { fr as TEXTES_FR } from "../catalogue.menu.dujour.fr";
@@ -13,6 +13,15 @@ import type { ExtrasMenu, HotesExtras } from "./course-menu";
 
 /** Les textes qui ne servent qu'à Du Jour (le nom du site, le classement). */
 export const TEXTES_DUJOUR = { fr: TEXTES_FR, en: TEXTES_EN };
+
+/** Les signes de la barre que le socle n'a pas : un carton (les jours passés), une coupe (le classement), une flèche qui sort (le partage). */
+const SIGNES = {
+  archives: "M3 4h18v4H3z M5 8v12h14V8 M10 12h4",
+  coupe: "M7 4h10v5a5 5 0 0 1-10 0z M7 6H4a3 3 0 0 0 3 4 M17 6h3a3 3 0 0 1-3 4 M12 14v4 M8 20h8",
+  partage: "M12 15V4 M8 8l4-4 4 4 M5 12v8h14v-8",
+};
+const signe = (nom: keyof typeof SIGNES): SVGSVGElement =>
+  svg("svg", { classe: "dj-icone", attrs: { viewBox: "0 0 24 24", width: 20, height: 20, fill: "none", stroke: "currentColor", "stroke-width": 2.25, "stroke-linecap": "square", "aria-hidden": "true", focusable: "false" } }, svg("path", { attrs: { d: SIGNES[nom] } }));
 
 export interface OptionsExtras extends HomeOptions {
   /** Partager le résultat du jour : rend le message à montrer (« Copié dans le presse-papiers »…), ou `null` si rien à dire (annulé, rien à partager). */
@@ -37,15 +46,15 @@ export function extrasDuJour(o: OptionsExtras): (h: HotesExtras) => ExtrasMenu {
     const astuce = o.store ? astuceIphone({ textes: () => ({ astuce: t("pleinEcran.iphone"), fermer: t("pleinEcran.iphone.fermer") }), stockage: o.store }) : null;
     h.notes.prepend(...[depart, astuce, alerte].filter((e): e is HTMLElement => e !== null));
 
-    // Le pied : jours passés, classement, partage, profil (à côté de « Comment jouer »).
-    const archives = h.petit("menu-archives", "accueil.archives", () => o.onArchives());
-    const classement = h.petit("menu-classement", "menu.dujour.classement", () => o.onBoard());
-    const partager = h.petit("menu-partager", "arrivee.partager", () => void o.onShare?.().then((m) => (retour.textContent = m ?? "")));
+    // La barre du bas : jours passés, classement, partage, profil (après « Réglages » et « Comment jouer »).
+    const archives = h.petit("menu-archives", "accueil.archives", () => o.onArchives(), signe("archives"));
+    const classement = h.petit("menu-classement", "menu.dujour.classement", () => o.onBoard(), signe("coupe"));
+    const partager = h.petit("menu-partager", "arrivee.partager", () => void o.onShare?.().then((m) => (retour.textContent = m ?? "")), signe("partage"));
     partager.hidden = true;
     const profil = el("a", { classe: "menu__petit", attrs: { id: "menu-profil", href: o.profilHref } }, icone("profil", { taille: 20 }));
     profil.append(lier(el("span"), "accueil.profil"));
-    const retour = el("p", { classe: "menu__retour", attrs: { id: "menu-partage-retour", "aria-live": "polite" } });
-    h.pied.append(archives, classement, partager, profil, retour);
+    const retour = h.retour;
+    h.pied.append(archives, classement, partager, profil);
 
     // Les plaques de la communauté (Discord, Ko-fi) : deux plaques de 44 px en bas à gauche de l'écran, à la demande.
     let plaques: HTMLElement | null = null;

@@ -1,11 +1,10 @@
-import { barreJeu, creerCadre as cadreDuSocle, el, type Cadre } from "@cdj/ui";
+import { barreJeu, creerCadre as cadreDuSocle, type Cadre } from "@cdj/ui";
 import { onLangue, t, traducteurDuSocle } from "./i18n";
 
 export type { Cadre };
 
 // Les écrans de Jump posés sur la scène (lot I5 ; lot I4b : le cadre commun de @cdj/ui, `creerCadre` et cadre.css, partagé avec Track) : la barre des jeux
-// (`barreJeu` : « ‹ DU JOUR » vers le portail, ou « ‹ JUMP » qui ferme l'écran) en plaque crème, l'étiquette jaune (`.etiquette`, interface.css) dans sa coque
-// moutarde, et ce qui défile. L'arrivée, le classement du jour, les archives, les réglages ; l'accueil pose sa propre barre (`barreDuJour`, home.ts) ; la
+// (`barreJeu` : « ‹ DU JOUR » vers le portail, ou « ‹ JUMP » qui ferme l'écran) en plaques foncées, le panneau (`.etiquette`, variante douce), et ce qui défile. L'arrivée, le classement du jour, les archives, les réglages ; l'accueil pose sa propre barre (`barreDuJour`, home.ts) ; la
 // pause, « Comment jouer » et le carnage sont des dialogues sur le voile. La barre se redessine d'elle-même au changement de langue et de jour (`definirJour`).
 
 /** Le jour du jeu pour la barre : le numéro de jour civil (Paris, `@cdj/clock`) et le numéro du niveau (absent avant le premier). */
@@ -44,24 +43,22 @@ export interface OptionsCadre {
   onRetour?: () => void;
   /** Au-dessus des autres écrans (réglages ouverts depuis la pause ou l'accueil). */
   haut?: boolean;
-  /** Lot UI2-J : un panneau de la variante douce, sans l'étiquette jaune ni sa coque (l'arrivée). */
+  /** Lot UI2-J : l'arrivée, un panneau sans la classe `etiquette` (sa mise en page est à part : arrivee.css). */
   panneau?: boolean;
 }
 
 /**
- * Un écran **dans le jeu** (lot I5, retour de Nathan ; règle de la charte rév. 8 § 9) : posé sur la scène sous le voile à rayures, la barre des jeux en plaque
- * crème, l'étiquette jaune dans sa coque moutarde, caché au départ. Lot I4b : le cadre est celui de @cdj/ui (`creerCadre`, cadre.css), commun avec Track.
+ * Un écran **dans le jeu** (lot I5 ; variante douce aux lots UI2-J et UI3-J) : posé sur la scène sous un aplat uni, la barre des jeux en plaques foncées,
+ * un panneau à l'ambiance, caché au départ. Lot I4b : le cadre est celui de @cdj/ui (`creerCadre`, cadre.css), commun avec Track.
  */
 export function creerCadre(o: OptionsCadre): Cadre {
   const cadre = cadreDuSocle({
     id: o.id,
     haut: o.haut,
-    etiquette: o.panneau ? "doux-panneau" : "etiquette",
+    etiquette: o.panneau ? "doux-panneau" : "etiquette doux-panneau",
     aria: () => t(o.titreAria),
     barre: () => barreDuJour(o.retour === "jeu" ? { retourJeu: () => o.onRetour?.() } : {}),
   });
-  // L'étiquette dans la coque moutarde (stries de préhension), comme à l'accueil.
-  if (!o.panneau) cadre.defile.prepend(el("div", { classe: "coque" }, el("div", { classe: "coque__stries", attrs: { "aria-hidden": "true" } }), cadre.etiquette));
   barres.add(cadre.majBarre);
   onLangue(cadre.majBarre);
   return cadre;

@@ -1,6 +1,7 @@
 // Lot UI1 (charte rév. 23) — les pièces neuves de la variante douce des jeux (les habillages des composants existants sont dans `doux.css`, aucun code). **Module à part, jamais dans `index.ts`** :
 // un jeu qui ne l'importe pas ne paie rien. Les textes sont donnés par l'appelant (aucune clé au catalogue commun) et posés en `textContent`.
 import { el } from "./dom";
+import "./medailles.css";
 
 export type MedailleDouce = "diamant" | "or" | "argent" | "bronze";
 
@@ -14,9 +15,14 @@ export interface CibleDouce {
   mention?: string;
 }
 
-/** La grande pastille d'une arrivée. `nom` : lu (la couleur ne porte pas l'information). */
+/** La grande médaille d'une arrivée (dessin : `medailles.css`), avec son éclat. `nom` : lu (la couleur ne porte pas l'information). */
 export function medailleDouce(type: MedailleDouce, nom: string): HTMLElement {
-  return el("span", { classe: `doux-medaille dj-medaille--${type} dj-medaille`, attrs: { role: "img", "aria-label": nom } });
+  return el("span", { classe: `doux-medaille doux-medaille--heros dj-medaille--${type} dj-medaille`, attrs: { role: "img", "aria-label": nom } });
+}
+
+/** La même en petit (listes, course, tuiles) : sans éclat. Sans `nom`, elle est décorative (le texte à côté dit le métal). */
+export function petiteMedaille(type: MedailleDouce, nom?: string): HTMLElement {
+  return el("span", { classe: `doux-medaille doux-medaille--petite dj-medaille--${type} dj-medaille`, attrs: nom ? { role: "img", "aria-label": nom } : { "aria-hidden": "true" } });
 }
 
 /** L'échelle des seuils, dans l'ordre donné. */
