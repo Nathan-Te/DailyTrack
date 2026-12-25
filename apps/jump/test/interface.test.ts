@@ -16,8 +16,8 @@ const SRC = join(__dirname, "../src");
 const feuilles = readdirSync(SRC).filter((f) => f.endsWith(".css"));
 
 describe("feuilles de style de Jump", () => {
-  it("les huit feuilles du jeu existent (lot UI2-J : `arrivee.css`, les deux arrivées ; lot JCG3 : `sensations.css`, à la demande ; lot 31 : `course.css`, à la demande ; lot F2 : `amis.css`, à la demande)", () => {
-    expect(feuilles.sort()).toEqual(["amis.css", "arrivee.css", "course.css", "ecrans.css", "hud.css", "interface.css", "outils.css", "sensations.css"]);
+  it("les neuf feuilles du jeu existent (lot UI3-J : `commandes-doux.css`, à la demande ; lot UI2-J : `arrivee.css`, les deux arrivées ; lot JCG3 : `sensations.css`, à la demande ; lot 31 : `course.css`, à la demande ; lot F2 : `amis.css`, à la demande)", () => {
+    expect(feuilles.sort()).toEqual(["amis.css", "arrivee.css", "commandes-doux.css", "course.css", "ecrans.css", "hud.css", "interface.css", "outils.css", "sensations.css"]);
   });
 
   for (const f of feuilles) {

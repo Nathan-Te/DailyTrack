@@ -1,10 +1,10 @@
-# Jump — la variante douce : l'arrivée et la partie (lot UI2-J)
+# Jump — la variante douce : tous les écrans (lots UI2-J et UI3-J)
 
-Règle détaillée de la section « Variante douce (lot UI2-J) » de `apps/jump/CLAUDE.md`. Le socle : `docs/plateforme/variante-douce.md`, charte § 9 et § 14. Maquette : `docs/jump/maquettes/interface-moderne.html`, variante A.
+Règle détaillée de la section « Variante douce (lots UI2-J et UI3-J) » de `apps/jump/CLAUDE.md`. Le socle : `docs/plateforme/variante-douce.md`, charte § 9 et § 14. Maquette : `docs/jump/maquettes/interface-moderne.html`, variante A.
 
 ## Activation
 - `<body data-dj-doux="jump">` (`index.html`), `@cdj/ui/src/doux.css` puis `./arrivee.css` après les feuilles du socle et du jeu (`boot.ts`). L'ambiance (claire ou nuit) suit `cdj:ambiance`, sinon l'appareil ; CrazyGames : claire.
-- Les autres écrans (menu, campagne, classement, pause, réglages, Look, archives) ne sont pas refaits : ils gardent l'étiquette jaune jusqu'à leur lot.
+- **Plus aucun écran n'a l'ancien habillage** (étiquette à coque, stries, autocollants penchés, ombres décalées à l'encre, voile à rayures) : `test/interface.test.ts`, « l'ancien habillage ne revient pas », le garde sur toutes les feuilles (sous-dossiers compris) et sur les classes posées.
 
 ## Les deux arrivées (`arrival.ts`, `campagne/course-campagne.ts`, `arriveePieces.ts`, `arrivee.css`)
 - Un `.doux-panneau` sur le côté (en bas en portrait), le niveau visible derrière un aplat uni (`--dj-voile`).
@@ -24,3 +24,15 @@ Règle détaillée de la section « Variante douce (lot UI2-J) » de `apps/jump/
 ## Dans un panneau : ce qui trompe
 - Les jetons `--dj-encre`, `--dj-papier`, `--dj-creme` y renvoient au panneau (nuit : sombres). Un bloc à fond toujours sombre (`.lkd`, la carte de déblocage) les redéfinit (`arrivee.css`).
 - `[data-dj-doux] .doux-panneau` pose `display: flex` : un panneau qui se cache par `hidden` doit redire `display: none` (`.bandeau[hidden]`).
+
+## Les autres écrans (lot UI3-J)
+- **Cadre commun** (`cadre.ts`) : la barre « ‹ DU JOUR » / « ‹ JUMP » et la date en plaques foncées posées sur la scène, puis un `.doux-panneau`. Au défi du jour, l'arrivée sépare la barre du panneau (`.cadre--arrivee`).
+- **Menu** : scène ouverte, Jumpy au centre, tuiles `.doux-tuile` (l'action forte en jaune : Défi du jour sur Du Jour, Campagne sur CrazyGames), barre du bas (`.doux-barre-bas`) avec Réglages.
+- **Campagne** : mondes avec la vignette de leur premier niveau, niveaux en blocs numérotés (plus de vignette par niveau), fiche à côté.
+- **Classement, archives, réglages** : lignes séparées d'un trait fin, places 1 à 3 en pastilles, ta ligne en ambre (`--doux-moi`).
+- **Pause et « Comment jouer »** : `.dialogue.doux-panneau` sur l'aplat.
+- **Look** : la scène du menu sans aplat ; en-tête et objets dans des panneaux, Jumpy en grand à gauche. Les vignettes des objets redéfinissent `--dj-encre` et `--dj-papier` (yeux et contours de la marque).
+- **Carnage, résultat, grands mots** : plaques foncées ou panneau ; jamais d'autocollant jaune.
+- **Médailles** : `medailleDouce` à l'arrivée, `petiteMedaille` partout ailleurs (charte § 14). `body.doux-calme` coupe l'éclat (`calmerLesMedailles`, `main.ts`).
+- **Noms lus** (axe) : un bouton à texte n'a pas d'`aria-label` qui remplace ce texte ; un complément se met dans un `span.dj-cache`.
+- Captures : `CAPTURES=1 npx playwright test captures-lot-ui3j --project=chromium` ; axe de chaque écran, deux ambiances : `e2e/accessibilite.spec.ts`.

@@ -2,7 +2,7 @@ import "@cdj/ui/src/doux.css"; // lot UI1 : la variante douce des jeux (la vitri
 import { avatar, barreJeu, bouton, el, icone, medaille, traducteur, formatDate, formatNumeroJour, formatRang, formatTemps, type Langue, type NomIcone } from "@cdj/ui";
 import { CATALOGUE_COMMUN } from "@cdj/ui";
 import { parisDay } from "@cdj/clock";
-import { barreDuBas, boutonTactile, echelleMedailles, medailleDouce, plaqueCourse } from "@cdj/ui/src/doux";
+import { barreDuBas, boutonTactile, echelleMedailles, medailleDouce, petiteMedaille, plaqueCourse } from "@cdj/ui/src/doux";
 import { CATALOGUE_VITRINE } from "./catalogueVitrine";
 
 // Lot UI1 (charte rév. 23, § 14) : la section « Nouvelle interface des jeux » de la vitrine `/ui/` — les pièces de la variante douce posées comme dans les maquettes du lot MQ3, aux couleurs de Track ou de Jump,
@@ -94,6 +94,7 @@ export function remplirDoux(l: Langue): HTMLElement {
         "div",
         { classe: "doux-panneau" },
         legende(`${nomJeu()} · ${formatNumeroJour(15, l)}`),
+        el("div", { classe: "vitrine-doux__rang" }, ...(["bronze", "argent", "or", "diamant"] as const).map((m) => petiteMedaille(m, nomMedaille(m)))),
         el("div", { classe: "vitrine-doux__rang" }, medailleDouce("argent", nomMedaille("argent")), el("div", {}, el("p", { classe: "doux-titre dj-chiffres", texte: temps(TEMPS) }), el("p", { texte: t.t("vitrine.doux.argent") }))),
         el("ul", { classe: "doux-puces" }, puce(t.t("vitrine.doux.record"), "forte"), puce(formatRang(3, l)), puce(t.t("vitrine.doux.ecart", { ecart: temps(TEMPS - SEUILS[2].ms) }), "visee")),
         echelleMedailles(
