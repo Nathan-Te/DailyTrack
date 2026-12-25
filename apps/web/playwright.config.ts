@@ -126,5 +126,12 @@ export default defineConfig({
       reuseExistingServer: false,
       env: { PORT: "8802", DB_PATH: ":memory:", ALLOW_ORIGIN: "*", NODE_NO_WARNINGS: "1", TEST_CLOCK_OFFSET_MS },
     },
+    {
+      // Réservé à e2e/leaderboard.spec.ts (lot VP1) : il part d'un classement vide, et d'autres specs de la même part classent des temps sur 8787.
+      command: "node ../api/dist/server.mjs",
+      url: "http://127.0.0.1:8804/api/health",
+      reuseExistingServer: false,
+      env: { PORT: "8804", DB_PATH: ":memory:", ALLOW_ORIGIN: "*", NODE_NO_WARNINGS: "1", ADMIN_TOKEN: "e2e-admin-token-0123456789", TEST_CLOCK_OFFSET_MS },
+    },
   ],
 });

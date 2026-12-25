@@ -14,7 +14,7 @@ test.skip(({ browserName }) => browserName !== "chromium", "WebGL : Chromium seu
 test.describe.configure({ mode: "serial" });
 test.setTimeout(180_000);
 
-const API = "http://127.0.0.1:8787";
+const API = "http://127.0.0.1:8804"; // un serveur à lui : le classement doit être vide au départ
 const day = TODAY;
 const circuit = dailyCircuit(day);
 const fast = runPilot(circuit.track, { grip: 1 });
