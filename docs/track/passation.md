@@ -13,7 +13,7 @@
 **La suite de la nouvelle interface de Track** (menu, campagne, classement, pause, réglages, Garage, Salon), dans la marge de budget laissée par UI2-T ; et essayer les dix thèmes doux et les voitures (TR6) sur un téléphone avant la bascule.
 
 ## Décisions en attente
-- TR6 : l'allure des dix voitures à valider sur la vitrine ; vignettes de campagne, couvertures et vidéos à refaire avec elles (lot suivant) ; `track.js` à 203 o de son plafond ; **fluidité non mesurée sur un vrai téléphone** — README du lot.
+- TR6 : l'allure des dix voitures à valider sur la vitrine ; vignettes de campagne, couvertures et vidéos à refaire avec elles (lot suivant) ; `track.js` à 197 o de son plafond ; **fluidité non mesurée sur un vrai téléphone** — README du lot.
 - UI2-T : **marge de budget très courte** pour la suite (`track.jsCss` et `track.horsThree` : chiffres au README) ; échelle sous les actions au premier passage sur téléphone couché (saisie du pseudo) ; « Auteur à … » retiré de l'arrivée ; non essayé sur un vrai téléphone — README du lot.
 - TR5 : **bascule en production** (`DOUX_EN_PRODUCTION`) à décider après le relevé de fluidité, non mesurée sur un vrai téléphone ; rebords vert et blanc au Stade — README du lot.
 - TR4 : **`track.decor` sans marge** : la ligne compte les anciens décors, encore servis en production ; la place revient à la bascule. **Fluidité non mesurée sur un vrai téléphone** — README du lot.

@@ -34,8 +34,8 @@ Recette et aperçus seulement ; `DOUX_EN_PRODUCTION` reste à `false`. Règle : 
 | monoplace | 3 972 → 3 440 | 10 300 → 10 136 |
 
 ## Poids
-- Premier chargement : `track.js` **307 871 → 307 797 o** (plafond 308 000). `horsThree` 172 903 → 172 829.
-- À la demande : le morceau `douxJeu` porte les voitures (12 860 o compressés). La construction de production n'en contient rien (vérifié).
+- Premier chargement : `track.js` **307 871 → 307 803 o** (plafond 308 000). `horsThree` 172 903 → 172 835.
+- À la demande : le morceau `douxJeu` porte les voitures (12 912 o compressés). La construction de production n'en contient rien (vérifié).
 
 ## Vérifié / non vérifié
 - `test/voituresDouces.test.ts`, pour chaque voiture : plafonds, silhouette, points de contact, vue capot, kits et jantes du Garage, huit motifs, feux stop, fantôme identique, et sans la recette la voiture d'avant sommet pour sommet.
