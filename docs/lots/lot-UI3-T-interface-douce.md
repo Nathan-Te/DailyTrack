@@ -50,12 +50,12 @@ Outil : `CAPTURES=1 npx playwright test captures-lot-ui3` (les vignettes du Gara
 ## Poids (gzip, octets)
 | ligne | avant | après | plafond |
 |---|---|---|---|
-| `track.jsCss` | 322 128 | 321 349 | 323 000 |
-| `track.js` | 307 871 | 307 953 | 308 000 |
-| `track.css` | 14 257 | 13 396 | — |
-| `track.horsThree` | 172 903 | 172 985 | 174 000 |
+| `track.jsCss` | 322 128 | 321 305 | 323 000 |
+| `track.js` | 307 871 | 307 949 | 308 000 |
+| `track.css` | 14 257 | 13 356 | — |
+| `track.horsThree` | 172 903 | 172 981 | 174 000 |
 
-Le premier chargement perd 779 o au total. `track.js` seul prend 82 o (cadrage de l'arrivée, classes des panneaux) : **il ne reste que 47 o**. Aucun relèvement. Les lignes à la demande tiennent toutes (`budgets-controle` vert). Pour regagner de la marge sur `track.js`, un lot devra sortir un écran de plus du premier chargement.
+Le premier chargement perd 823 o au total. `track.js` seul prend 78 o (cadrage de l'arrivée, classes des panneaux) : **il ne reste que 51 o**. Mesures après fusion de UI3-J, dont les médailles dessinées (socle commun) s'affichent aussi à l'arrivée de Track. Aucun relèvement. Les lignes à la demande tiennent toutes (`budgets-controle` vert). Pour regagner de la marge sur `track.js`, un lot devra sortir un écran de plus du premier chargement.
 
 ## Accessibilité
 `e2e/accessibilite.spec.ts` passe axe sur chaque écran, en clair et de nuit. Il a trouvé, et le lot corrige : des noms lus sans le texte visible (retour de 5 s, coupes et circuits, Turbo et Drift) et des miniatures d'archives sans nom pendant l'attente.
