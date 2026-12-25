@@ -30,7 +30,7 @@ export interface ArrivalView {
   /** « Nouveau record du jour ! » ou « Meilleur du jour : … ». */
   best: string;
   newBest: boolean;
-  /** Morts du jour (l'autocollant) et la phrase de leur palier. */
+  /** Morts du jour (la plaque) et la phrase de leur palier. */
   deaths: number;
   phrase: string;
   /** « 12 morts aujourd'hui · 5 essais », les morts de cet essai, la série. */

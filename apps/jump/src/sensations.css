@@ -46,10 +46,11 @@ body.home-open .fx {
   font-weight: 400;
   line-height: 1;
   white-space: nowrap;
-  color: var(--jump-encre);
-  background: var(--jump-jaune);
-  border-width: var(--dj-trait-fort);
-  box-shadow: 4px 4px 0 var(--dj-encre);
+  color: var(--jump-jaune);
+  background: var(--doux-plaque);
+  border: 0;
+  border-radius: var(--dj-rayon-doux);
+  box-shadow: var(--doux-plaque-ombre);
   padding: 6px 22px 3px;
 }
 .fx--mot {
@@ -64,7 +65,7 @@ body.home-open .fx {
   letter-spacing: 1px;
 }
 .fx--record {
-  background: var(--dj-ambre);
+  color: var(--dj-ambre);
 }
 .fx--ecart {
   top: 36%;
@@ -80,12 +81,12 @@ body.home-open .fx {
   color: var(--dj-terre-texte);
 }
 .fx--ecart.fx--ambre {
-  background: var(--jump-papier);
+  color: var(--doux-plaque-texte);
 }
 #fx-serie {
   top: 46%;
   font-size: 26px;
-  background: var(--jump-papier);
+  color: var(--doux-plaque-texte);
 }
 
 /* La mort : l'anneau qui s'ouvre et le nom de la cause, posés à l'endroit où l'on est mort (leur position est écrite à chaque image). */

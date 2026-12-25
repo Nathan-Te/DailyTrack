@@ -4,7 +4,7 @@ import { bouton, el, medaille } from "@cdj/ui";
 import { MEDAL_TYPE } from "./dailyInfo";
 import { fEcart, lier, onLangue, t, traducteurDuSocle } from "./i18n";
 
-// Lot 27 — **le résultat pendant la rediffusion et le carnage**. Avant, l'écran d'arrivée s'ouvrait *après* le carnage ; maintenant, dès l'arrivée, un autocollant compact de la charte « Cartouches »
+// Lot 27 — **le résultat pendant la rediffusion et le carnage**. Avant, l'écran d'arrivée s'ouvrait *après* le carnage ; maintenant, dès l'arrivée, un panneau compact (variante douce, lot UI3-J)
 // (l'étiquette jaune cernée d'encre, ombre portée nette) est posé sur la scène **à gauche, sous le titre du carnage** : le temps en grand, la médaille (pastille du socle et son nom écrit), les morts de
 // l'essai, la place au classement, l'écart au record d'avant ; puis les boutons de suite — REJOUER, le classement, le jeu suivant du jour — qui restent accessibles. Il ne cache ni l'arrivée (elle est
 // devant le héros, à droite) ni l'essentiel du carnage (le milieu et la droite de l'écran). DOM seulement : les chiffres et les phrases viennent de `main.ts`. L'écran d'arrivée complet (cadre crème,
@@ -41,7 +41,7 @@ export interface ResultSticker {
 }
 
 export function mountResult(opts: ResultOptions): ResultSticker {
-  const racine = el("aside", { classe: ["autocollant", "autocollant--resultat"], attrs: { id: "resultat", hidden: true } });
+  const racine = el("aside", { classe: "doux-panneau", attrs: { id: "resultat", hidden: true } });
   const medalSlot = el("span", { classe: "resultat__medaille" });
   const temps = el("span", { classe: "resultat__temps" });
   const tete = el("div", { classe: "resultat__tete" }, temps);
@@ -140,7 +140,7 @@ export function mountResult(opts: ResultOptions): ResultSticker {
   };
 }
 
-/** L'écart au record d'avant, pour l'autocollant : `fEcart` (« −0,418 ») et si c'est mieux ; `null` sans record d'avant (le premier temps du jour). */
+/** L'écart au record d'avant, pour le panneau : `fEcart` (« −0,418 ») et si c'est mieux ; `null` sans record d'avant (le premier temps du jour). */
 export function resultGap(time: number, record: number | null): ResultView["gap"] {
   if (record === null) return { kind: "premier" };
   if (time < record) return { kind: "record" };

@@ -1157,6 +1157,7 @@ session.prev = session.state;
 // Lot 8 : réglages du joueur (son, vibrations, tremblement, effets, mouvement réduit), lus avant tout effet.
 const systemCalm = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
 let settings: PlayerSettings = loadSettings(store, systemCalm);
+calmerLesMedailles(); // lot UI3-J
 let levels: FeelLevels = feelLevels(settings, options.fx);
 // Les éclats de la mort existent toujours ; ils ne partent que si les réglages le permettent (`levels.particles`).
 const burst = new BurstPool();
@@ -1694,7 +1695,7 @@ function startCarnage(hero: JumpReplay, others: JumpReplay[], demo: boolean, bit
   return true;
 }
 
-/** Lot I5 : la barre du carnage (titre en autocollant, compteur, « Vague 3 / 12 », lecture ou pause). */
+/** Lot I5 : la barre du carnage (titre en plaque, compteur, « Vague 3 / 12 », lecture ou pause). */
 function showCarnageBar(c: CarnageRun): void {
   if (c.course) {
     // Lot 31 : la barre de la course est celle de `course.ts` (chargée à la demande) ; avant qu'elle soit là, rien.
@@ -1993,9 +1994,9 @@ function arriveeCampagne(ctl: NonNullable<typeof campagneCtl>, time: number): vo
   if (!(sensations && scene && sensations.arrivee({ record: res.record, temps: fTicks(time) }, vueDuChamp(), suite))) suite();
 }
 
-/** Lot 27 : le résultat du dernier essai arrivé (l'autocollant du carnage, y compris « Revoir le carnage »). */
+/** Lot 27 : le résultat du dernier essai arrivé (le panneau du carnage, y compris « Revoir le carnage »). */
 let lastResult: ResultView | null = null;
-/** Lot 27 : ce que l'autocollant dit d'une arrivée au temps `time` (pas), `record` étant le record d'avant (ou `null`). */
+/** Lot 27 : ce que le panneau dit d'une arrivée au temps `time` (pas), `record` étant le record d'avant (ou `null`). */
 function resultViewOf(time: number, record: number | null): ResultView {
   const medal = daily && !isTrial && !session.tuned ? jumpMedalFor(time, daily.medals) : null;
   const deaths = session.attemptDeaths === 0 ? t("arrivee.sansFaute") : t("commun.morts", { n: session.attemptDeaths });
@@ -2115,7 +2116,7 @@ function refreshRank(): void {
       board: ranking.boards.get(daily.date) ?? null,
     });
     if (arrival.shown) arrival.setRank(view);
-    // Lot 27 : l'autocollant ne dit que la place ou l'envoi en cours ; un refus, une panne, le pseudo à choisir sont l'affaire de l'écran d'arrivée.
+    // Lot 27 : le panneau du résultat ne dit que la place ou l'envoi en cours ; un refus, une panne, le pseudo à choisir sont l'affaire de l'écran d'arrivée.
     if (resultat.shown) resultat.setRank(view.shown && !view.askName && view.tone !== "warn" && view.status ? view.status : null);
   }
   if (home?.isOpen) home.update(homeView());
@@ -2431,7 +2432,7 @@ const arrival = mountArrival({
   onEveryone: () => void startEveryone(),
   onFirst: () => location.assign(location.pathname + watchFirstHref(choice?.mode === "archive" && daily ? daily.date : null, options)),
 });
-// Lot 27 : le résultat pendant la rediffusion et le carnage (un autocollant compact à gauche, sous le titre du carnage) ; REJOUER recommence à zéro, « Classement » ouvre l'écran du classement.
+// Lot 27 : le résultat pendant la rediffusion et le carnage (un panneau compact à gauche, sous le titre du carnage) ; REJOUER recommence à zéro, « Classement » ouvre l'écran du classement.
 const resultat = mountResult({ onReplay: () => controls.requestRestart(), onBoard: () => openBoard() });
 // Lot P1 : l'état du classement change (envoi, réponse, lecture) : l'écran d'arrivée et l'accueil suivent. Le réseau revient : ce qui attend repart.
 ranking.onChange(() => {
@@ -3178,12 +3179,17 @@ function setPanel(open: boolean): void {
 // ——— Lot 8 : menu ⏸ (Échap, P, Start, bouton) : la partie est en pause, les réglages du joueur s'appliquent tout de suite ———
 let menuOpen = false;
 let lastPreview = 0;
+/** Lot UI3-J : « Mouvement réduit » ou « Réduire les effets » coupent aussi l'éclat d'une médaille (la préférence du système est lue par sa feuille). */
+function calmerLesMedailles(): void {
+  document.body.classList.toggle("doux-calme", settings.reducedMotion || settings.reduceFx);
+}
 function applySettings(next: PlayerSettings, changed: keyof PlayerSettings): void {
   settings = next;
   saveSettings(store, settings);
   levels = feelLevels(settings, options.fx);
   particles.amount = levels.particles;
   if (dosageFx) sensations?.doser(dosageFx, settings.reduceFx); // lot JCG3 : « Réduire les effets »
+  calmerLesMedailles();
   if (scene) {
     scene.animate = levels.animate;
     scene.windParticles = levels.particles;

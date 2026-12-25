@@ -144,3 +144,51 @@ for (const ambiance of ["claire", "nuit"] as const) {
     );
   });
 }
+
+// Lot UI3-J : **chaque écran** refait, dans les deux ambiances. Une page neuve par écran (chacun a son adresse) ; mouvement réduit : axe juge l'écran posé.
+for (const ambiance of ["claire", "nuit"] as const) {
+  test(`Jump (ambiance ${ambiance}) : menu, campagne, Look, accueil, archives, classement, réglages, commandes, aide, carnage et tutoriel — axe`, async ({ browser }) => {
+    test.setTimeout(300_000);
+    await atInstant(
+      browser,
+      FIXED_NOW,
+      async (page, context) => {
+        await context.addInitScript((a) => {
+          localStorage.setItem("cdj:ambiance", a);
+          localStorage.setItem("jump:aide", "1");
+        }, ambiance);
+        await page.emulateMedia({ reducedMotion: "reduce" });
+        const pret = () => page.waitForFunction(() => (window as unknown as { __jump?: J }).__jump?.phase === "ready");
+        const ecran = async (nom: string, url: string, zone: string, ouvrir: string[] = []) => {
+          await page.goto(url);
+          if (!url.includes("menu") && !url.includes("tutoriel")) await pret();
+          // La démonstration ouvre « Comment jouer » par-dessus l'accueil (son stockage est à part) : Échap le ferme.
+          if (url.includes("api=demo")) await page.keyboard.press("Escape");
+          for (const bouton of ouvrir) await page.locator(bouton).click({ timeout: 30_000 });
+          await expect(page.locator(zone)).toBeVisible();
+          await auditAxe(page, `jump-${nom}-${ambiance}`, zone);
+        };
+        await page.goto("/?debug");
+        test.skip(!(await hasWebGL(page)), "WebGL indisponible");
+        await ecran("menu", "/?menu&debug", "#menu-principal");
+        await ecran("campagne", "/?menu&campagne&debug", "#campagne-panneau");
+        await ecran("look", "/?menu&debug", "#look", ["#menu-look"]);
+        await ecran("accueil", "/?debug", "#home");
+        await ecran("archives", "/?debug", "#archives", ["#home-archives"]);
+        await ecran("classement", "/?debug&api=demo", "#leaderboard", ["#home-board"]);
+        await ecran("reglages", "/?debug", "#settings", ["#home-settings"]);
+        await ecran("commandes", "/?debug", "#settings", ["#home-settings", "#settings-commandes"]);
+        await ecran("aide", "/?debug", ".dialogue--aide", ["#home-help"]);
+        await page.goto("/?tutoriel&debug");
+        await expect(page.locator("#tutoriel-consigne")).toBeVisible({ timeout: 30_000 });
+        await auditAxe(page, `jump-tutoriel-${ambiance}`, "#tutoriel");
+        await page.goto("/?accueil=0&debug");
+        await pret();
+        await page.evaluate(() => (window as unknown as { __jump: { carnage: { demo(): void } } }).__jump.carnage.demo());
+        await expect(page.locator("#carnage")).toBeVisible();
+        await auditAxe(page, `jump-carnage-${ambiance}`, "#carnage");
+      },
+      { locale: "fr-FR" },
+    );
+  });
+}

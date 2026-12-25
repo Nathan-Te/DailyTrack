@@ -129,7 +129,7 @@ export function mountSettings(opts: SettingsUiOptions): SettingsUi {
   const monterCommandes = () => {
     if (ecranCommandes) return;
     ecranCommandes = { maj() {}, annuler() {} }; // un seul chargement
-    void import("@cdj/ui/src/commandesEcran").then((m) => {
+    void Promise.all([import("@cdj/ui/src/commandesEcran"), import("./commandes-doux.css")]).then(([m]) => {
       const ecran = m.ecranCommandes({
         commandes,
         t,

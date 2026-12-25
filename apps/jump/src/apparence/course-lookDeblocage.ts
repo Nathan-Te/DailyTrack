@@ -108,7 +108,7 @@ export function carteDeblocage(o: OptionsDeblocage): CarteDeblocage | null {
   // L'acteur se pose une fois la carte dans la page (sa taille).
   requestAnimationFrame(() => {
     if (ferme) return;
-    acteur.redimensionner(Math.max(28, vitrine.clientWidth * 0.36));
+    acteur.redimensionner(Math.max(18, vitrine.clientWidth * 0.36));
     acteur.demarrer();
     window.setTimeout(() => !ferme && montrer(), 350);
   });
