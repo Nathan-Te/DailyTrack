@@ -100,3 +100,26 @@ test("captures — la prévision : ce que la pose va déclencher", async ({ brow
   await planche(context, images, "prevision");
   await context.close();
 });
+
+test("captures — les symboles collés, la chaîne et sa fête", async ({ browser }) => {
+  test.skip(!DOSSIER, "CAPTURES=<dossier> pour produire les images");
+  const { context, page } = await appareil(browser, "/?debug&manuel&tactile=1&theme=port&scenario=fusion");
+  await page.setViewportSize({ width: 390, height: 844 });
+  await lancer(page);
+  await page.waitForTimeout(900);
+  const images = [await page.screenshot()];
+  await page.evaluate(() => window.__jeu.action("pose:0:6:7"));
+  const quand = async (n: number): Promise<void> => {
+    await page.waitForFunction((x) => (window as unknown as { __surprises: PorteSurprises }).__surprises.etat().symboles <= x, n, { polling: "raf" });
+    await page.waitForTimeout(130);
+    images.push(await page.screenshot());
+  };
+  await quand(2); // le superéclair
+  await quand(0); // la mégabombe
+  await page.waitForFunction(() => (window as unknown as { __surprises: PorteSurprises }).__surprises.etat().reste === 0, undefined, { polling: "raf" });
+  await page.waitForTimeout(250);
+  images.push(await page.screenshot());
+  await planche(context, images.slice(0, 2), "fusion");
+  await planche(context, images.slice(2), "grande-chaine");
+  await context.close();
+});

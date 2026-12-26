@@ -84,7 +84,7 @@ describe("l'essai du lot B4 : `?scenario=partage` (lot B5 : `?scenario=fantome` 
     expect(lireEssai("?scenario=partage", true).mode).toBeUndefined();
   });
   it("lot B9 : les surprises à l'essai (`pouvoirs`, `?scenario=chaine`) sont reconnues, et jamais classables", () => {
-    for (const a of ["?debug&pouvoirs", "?debug&pouvoirs=A", "?pouvoirs=AB&rythme=6", "?scenario=chaine", "?debug&scenario=chaine&theme=nuit"]) {
+    for (const a of ["?debug&pouvoirs", "?debug&pouvoirs=A", "?pouvoirs=AB&rythme=6", "?scenario=chaine", "?scenario=fusion", "?debug&scenario=chaine&theme=nuit"]) {
       expect(demandeSurprises(a), a).toBe(true);
       expect(DEFINITION.classable!(a), a).toBe(false);
     }

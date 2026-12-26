@@ -26,8 +26,8 @@ export interface Essai {
   exemple?: MedailleExemple;
 }
 
-/** Lot B9 — l'adresse demande-t-elle les surprises à l'essai : `?debug&pouvoirs[=A|B|AB][&rythme=9][&sans=bombe,…]` ou `?scenario=chaine` ? Leur code (`tune-surprises.ts`) est à la demande et n'existe pas dans la construction de production. */
-export const demandeSurprises = (adresse: string): boolean => /[?&](scenario=chaine|pouvoirs)(?![^=&])/.test(adresse);
+/** Lot B9 — l'adresse demande-t-elle les surprises à l'essai : `?debug&pouvoirs[=A|B|AB][&rythme=9][&sans=bombe,…]` ou `?scenario=chaine|fusion` ? Leur code (`tune-surprises.ts`) est à la demande et n'existe pas dans la construction de production. */
+export const demandeSurprises = (adresse: string): boolean => /[?&](scenario=(chaine|fusion)|pouvoirs)(?![^=&])/.test(adresse);
 
 /** La vitesse du bot par défaut : environ 3 poses par seconde, lisible. */
 export const VITESSE_BOT = 3;

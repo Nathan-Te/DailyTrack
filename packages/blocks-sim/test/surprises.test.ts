@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { actionDe, BLOCKS_SIM_VERSION, COLONNES, dailyBlocks, decoderRediffusion, NB_CASES, Partie, PIECES, SCENARIOS } from "../src/index";
 import { jouerGlouton } from "../src/glouton";
 import {
-  BLOCKS_SURPRISES_VERSION, caseDe, casesDePiece, configSurprises, contenuDeChaine, DEPART_CHAINE, derouler, dureteConseillee, type Element, ELEMENTS, enregistrerSurprises, estSpecial, MASQUE_A, MASQUE_B, NOM_CHAINE, OCTET_DONNER, OCTET_POUVOIR,
+  ACCELERE, BLOCKS_SURPRISES_VERSION, BONUS_GRANDE_CHAINE, COMBINAISONS, fusionDe, POINTS_CASE, rythmeA, caseDe, casesDePiece, configSurprises, contenuDeChaine, DEPART_CHAINE, derouler, dureteConseillee, type Element, ELEMENTS, enregistrerSurprises, estSpecial, MASQUE_A, MASQUE_B, NOM_CHAINE, NOM_FUSION, departDe, OCTET_DONNER, OCTET_POUVOIR,
   OCTET_REGLER, OCTET_TOUR, octetsDeConfig, PartieSurprises, rejouerSurprises, ROTATION, type Special, typeDeSurprise,
 } from "../src/surprises/index";
 import { contenuDEssai } from "./aide";
@@ -92,7 +92,12 @@ describe("le rythme et l'annonce", () => {
   it("un sac : chaque élément actif une fois par tour, jamais deux fois de suite le même", () => {
     for (let graine = 1; graine < 60; graine++) {
       const s = Array.from({ length: 36 }, (_, k) => typeDeSurprise(graine, k, MASQUE_A | MASQUE_B));
-      for (let t = 0; t < 4; t++) expect(new Set(s.slice(t * 9, t * 9 + 9)).size).toBe(9);
+      // Un cycle : les neuf, puis les huit sans l'aimant.
+      for (let t = 0; t < 2; t++) {
+        expect(new Set(s.slice(t * 17, t * 17 + 9)).size).toBe(9);
+        const second = s.slice(t * 17 + 9, t * 17 + 17);
+        if (second.length === 8) expect([new Set(second).size, second.includes("aimant")]).toEqual([8, false]);
+      }
       for (let k = 1; k < s.length; k++) expect(s[k]).not.toBe(s[k - 1]);
     }
     expect(typeDeSurprise(1, 0, 0)).toBeNull();
@@ -117,6 +122,25 @@ describe("le rythme et l'annonce", () => {
     expect([-1, 1.4, 9, NaN].map((d) => configSurprises(MASQUE_A, 9, d).durete)).toEqual([0, 1, 3, 0]);
     expect([0, MASQUE_A, masque("bombe", "tourner"), MASQUE_B].map(dureteConseillee)).toEqual([0, 1, 2, 3]);
   });
+  it("les surprises se rapprochent après 30 pièces, sauf si on le coupe ; la partie suit ce rythme", () => {
+    const c = configSurprises(MASQUE_A);
+    expect([0, 9, 10, 60].map((serie) => rythmeA(c, serie))).toEqual([9, 9, 6, 6]);
+    expect(rythmeA(configSurprises(MASQUE_A, 3), 60)).toBe(3);
+    expect(rythmeA(configSurprises(MASQUE_A, 9, 1, COMBINAISONS), 60)).toBe(9);
+    for (const [options, attendu] of [[ACCELERE, 6], [0, 9]] as const) {
+      const p = new PartieSurprises(dailyBlocks(5), configSurprises(MASQUE_A, 9, 0, options));
+      const arrivees: number[] = [];
+      while (p.serie < 30 && !p.finie) {
+        const serie = p.serie;
+        p.jouerAction(Array.from({ length: 192 }, (_, i) => i).find((i) => p.copie().jouerAction(i))!);
+        p.cases.fill(0); // une grille toujours vide : la partie ne finit pas
+        p.grille = { lo: 0, hi: 0 };
+        if (p.serie !== serie && p.portes.some(Boolean)) arrivees.push(p.serie);
+      }
+      const ecarts = arrivees.slice(1).map((x, i) => 3 * (x - arrivees[i]!));
+      expect([ecarts[0], ecarts.at(-1)]).toEqual([9, attendu]);
+    }
+  });
   it("le rythme se règle de 3 à 30, par séries entières", () => {
     expect([1, 3, 10, 30, 99].map((r) => configSurprises(MASQUE_A, r).rythme)).toEqual([3, 3, 9, 30, 30]);
   });
@@ -130,7 +154,7 @@ describe("les blocs spéciaux", () => {
   it("bombe : les cases autour d'elle (3 × 3)", () => {
     const r = un([VIDE, VIDE, VIDE, VIDE, VIDE, "XXXXXXXX", "XX.XXXXX", "XXXXXXXX"], "bombe", 58);
     expect(texte(r.c).slice(5)).toEqual(["XXXXXXXX", "X...XXXX", VIDE]);
-    expect(r.total).toBe(10 + 2 * 2); // deux cases détruites, à 2 points, combo 1, rang 1
+    expect(r.total).toBe(10 + 2 * 20); // deux cases détruites, à 20 points, combo 1, rang 1
   });
   it("éclair : sa ligne et sa colonne", () => {
     expect(texte(un(["X.XX....", "..X.....", "..X.....", VIDE, VIDE, VIDE, "XXX.....", "XXXXXXXX"], "eclair", 58).c)).toEqual(["X..X....", VIDE, VIDE, VIDE, VIDE, VIDE, "XX......", VIDE]);
@@ -141,6 +165,46 @@ describe("les blocs spéciaux", () => {
   it("étoile : double tout l'effacement ; deux étoiles : quatre fois", () => {
     expect(un([VIDE, VIDE, VIDE, VIDE, VIDE, VIDE, VIDE, "XXXXXXXX"], "etoile", 58).total).toBe(20);
     expect(derouler(cases([VIDE, VIDE, VIDE, VIDE, VIDE, VIDE, VIDE, "XXXXXXXX"], { 56: "etoile", 60: "etoile" }), ligne(7), 10, 1).total).toBe(40);
+  });
+  describe("deux symboles collés s'amplifient", () => {
+    const PLEINE = Array.from({ length: 8 }, () => "XXXXXXXX");
+    const jouer = (symboles: Record<number, Special>, combinaisons = true) => {
+      const c = cases(PLEINE.map((l, i) => (i === 0 ? ".XXXXXXX" : i === 7 ? l : `.${l.slice(1, 7)}.`)), symboles);
+      return { c, ...derouler(c, ligne(7), 10, 1, combinaisons) };
+    };
+    const vides = (c: Uint8Array): number => c.filter((x) => x === 0).length;
+    it("deux bombes : 5 × 5, une seule étape qui compte pour deux", () => {
+      const r = jouer({ 59: "bombe", 51: "bombe" });
+      expect(r.etapes.map((e) => [e.genre, e.fusion, e.avec, e.rang])).toEqual([["lignes", null, -1, 0], ["bombe", "megabombe", 51, 2]]);
+      expect(r.etapes[1]!.cases).toHaveLength(10); // cinq colonnes, deux lignes au-dessus de celle du bas
+    });
+    it("éclair et bombe, dans les deux sens, et deux éclairs : trois lignes et trois colonnes", () => {
+      for (const [a, b] of [["eclair", "bombe"], ["bombe", "eclair"], ["eclair", "eclair"]] as const) {
+        const r = jouer({ 59: a, 51: b });
+        expect(r.etapes.map((e) => e.fusion)).toEqual([null, "supereclair"]);
+        expect(texte(r.c)).toEqual([".X...XXX", ...Array.from({ length: 5 }, () => ".X...XX."), VIDE, VIDE]);
+      }
+    });
+    it("une étoile collée triple, et l'autre symbole joue quand même ; sans combinaisons, rien ne s'amplifie", () => {
+      const r = jouer({ 59: "etoile", 58: "bombe" });
+      expect(r.etapes.map((e) => [e.genre, e.fusion])).toEqual([["lignes", null], ["etoile", "superetoile"], ["bombe", null]]);
+      expect(r.total).toBe(3 * r.etapes.reduce((n, e) => n + e.points, 0));
+      const sans = jouer({ 59: "bombe", 51: "bombe" }, false);
+      expect(sans.etapes.map((e) => e.fusion)).toEqual([null, null, null]);
+      expect(vides(sans.c)).toBeLessThan(vides(jouer({ 59: "bombe", 51: "bombe" }).c));
+    });
+    it("en diagonale ou pour une paire sans effet, rien de plus ; une bombe entre une étoile et une bombe choisit la bombe", () => {
+      expect(jouer({ 59: "bombe", 52: "bombe" }).etapes.every((e) => e.fusion === null)).toBe(true);
+      expect(fusionDe("peinture", "aimant")).toBeNull();
+      expect(fusionDe("etoile", "etoile")).toBeNull();
+      expect(jouer({ 58: "etoile", 59: "bombe", 60: "bombe" }).etapes.map((e) => e.fusion)).toEqual([null, "superetoile", "megabombe"]);
+    });
+  });
+  it("une grande chaîne (rang 3 ou plus) ajoute son bonus à la dernière étape qui marque", () => {
+    const c = cases([VIDE, VIDE, VIDE, VIDE, "X.......", "X.......", "X.X.X...", "XXXXXXXX"], { 56: "eclair", 58: "bombe", 60: "bombe" });
+    const r = derouler(c, ligne(7), 10, 1);
+    expect(r.etapes.at(-1)!.rang).toBe(3);
+    expect(r.total).toBe(r.etapes.reduce((n, e) => n + (e.genre === "lignes" ? 10 : POINTS_CASE * e.cases.length * e.rang), 0) + 3 * BONUS_GRANDE_CHAINE);
   });
   it("aimant : tasse vers le bas, et la ligne ainsi remplie s'efface en chaîne", () => {
     const r = un(["XX......", "..XX....", "....XX..", "......XX", VIDE, "X.......", VIDE, "XXXXXXXX"], "aimant", 58);
@@ -163,6 +227,12 @@ describe("les blocs spéciaux", () => {
   it("`?scenario=chaine` : une seule pose, sept étapes, les cinq symboles", () => {
     const p = new PartieSurprises(contenuDeChaine(), configSurprises(MASQUE_A), { cases: DEPART_CHAINE });
     expect(p.poser(0, 6, 7)!.etapes.map((e) => e.genre)).toEqual(["lignes", "etoile", "bombe", "peinture", "aimant", "lignes", "eclair"]);
+    expect(p.meilleureChaine).toBe(6);
+  });
+  it("le scénario « fusion » : les trois fusions en une pose", () => {
+    const c = contenuDeChaine(NOM_FUSION);
+    const p = new PartieSurprises(c, configSurprises(MASQUE_A), departDe(c));
+    expect(p.poser(0, 6, 7)!.etapes.map((e) => e.fusion ?? e.genre)).toEqual(["lignes", "superetoile", "peinture", "supereclair", "megabombe"]);
     expect(p.fin).toBeNull();
   });
 });
@@ -265,7 +335,7 @@ describe("la rediffusion", () => {
   it("les actions d'essai (« Donner maintenant », un réglage changé) y sont aussi ; une action illégale ou tronquée est refusée", () => {
     const contenu = dailyBlocks(9);
     const config = configSurprises(MASQUE_A);
-    const nouveau = configSurprises(MASQUE_B, 3, 2);
+    const nouveau = configSurprises(MASQUE_B, 3, 2, ACCELERE);
     const p = new PartieSurprises(contenu, config);
     const octets = [OCTET_DONNER + ELEMENTS.indexOf("tourner"), OCTET_REGLER, ...octetsDeConfig(nouveau)];
     for (let i = 0; i < octets.length; ) i = p.jouerOctets(octets, i);

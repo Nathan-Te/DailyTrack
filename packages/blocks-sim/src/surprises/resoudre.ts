@@ -4,14 +4,33 @@ import { familleDeCase, type Special, specialDeCase } from "./regles";
 
 // LA RÉSOLUTION d'un effacement avec symboles (lot B9) : pure, entière, sans aléa. Les cases sont un tableau de 64 octets (`caseDe`). Chaque effet est une ÉTAPE, une à la fois, dans un ordre fixe : l'écran les montre telles quelles.
 
-/** Un point par case détruite par un effet : `POINTS_CASE × cases × combo × rang de l'effet dans la chaîne`. */
-export const POINTS_CASE = 2;
+/** Les points d'un effet : `POINTS_CASE × cases détruites × combo × rang de l'effet dans la chaîne` (le 2ᵉ compte double, le 3ᵉ triple…). */
+export const POINTS_CASE = 20;
+/** Une grande chaîne : à partir de ce rang, chaque effet ajoute `BONUS_GRANDE_CHAINE × combo`. */
+export const GRANDE_CHAINE = 3;
+export const BONUS_GRANDE_CHAINE = 100;
+
+/**
+ * Deux symboles collés (par un côté) s'amplifient : quand l'un part, il emporte l'autre. **Mégabombe** (deux bombes) : 5 × 5. **Superéclair** (éclair + éclair, ou éclair + bombe) : trois lignes et trois colonnes. Ils comptent pour deux
+ * effets dans la chaîne. **Superétoile** (une étoile collée à un autre symbole, qui joue quand même) : les points triplent au lieu de doubler. Les autres paires ne font rien de plus.
+ */
+export type Fusion = "megabombe" | "supereclair" | "superetoile";
+export function fusionDe(a: Special, b: Special): Fusion | null {
+  if ((a === "etoile") !== (b === "etoile")) return "superetoile";
+  if (a === "bombe" && b === "bombe") return "megabombe";
+  return (a === "eclair" && (b === "eclair" || b === "bombe")) || (a === "bombe" && b === "eclair") ? "supereclair" : null;
+}
+/** Les cases voisines par un côté, dans l'ordre : haut, gauche, droite, bas. */
+export const voisines = (i: number): number[] => [i - COLONNES, (i & 7) > 0 ? i - 1 : -1, (i & 7) < 7 ? i + 1 : -1, i + COLONNES].filter((v) => v >= 0 && v < NB_CASES);
 
 export interface Etape {
   /** `lignes` : l'effacement de départ, ou celui que l'aimant provoque ; sinon l'effet du symbole. */
   genre: "lignes" | Special;
   /** La case du symbole (-1 pour `lignes`). */
   origine: number;
+  /** La fusion, et la case de l'autre symbole (-1 : aucune). */
+  fusion: Fusion | null;
+  avec: number;
   /** Les cases détruites, dans l'ordre de lecture. */
   cases: number[];
   /** L'aimant : chaque case qui tombe, `[de, vers]`. */
@@ -69,7 +88,7 @@ interface Attente {
  * Détruit `depart` (points `points`, déjà comptés par l'appelant) puis déroule la chaîne. Change `cases` sur place ; rend les étapes et le total, étoiles comprises. `combo` : le multiplicateur (au moins 1).
  * Ordre : les étoiles d'abord (le « ×2 » se voit avant ce qu'il double), puis les effets dans l'ordre où ils se déclenchent, **l'aimant en dernier** (il tasse ce que les autres ont laissé).
  */
-export function derouler(cases: Uint8Array, depart: readonly number[], points: number, combo: number): { etapes: Etape[]; total: number } {
+export function derouler(cases: Uint8Array, depart: readonly number[], points: number, combo: number, combinaisons = true): { etapes: Etape[]; total: number } {
   const etapes: Etape[] = [];
   const file: Attente[] = [];
   let multi = 1;
@@ -83,16 +102,35 @@ export function derouler(cases: Uint8Array, depart: readonly number[], points: n
     }
     return parties;
   };
-  etapes.push({ genre: "lignes", origine: -1, cases: detruire(depart), chutes: [], points, rang: 0 });
+  /** Le symbole collé à `pos` avec lequel celui-ci fusionne : encore sur la grille, ou déjà dans la file. */
+  const partenaire = (special: Special, pos: number): { fusion: Fusion; pos: number } | null => {
+    if (!combinaisons) return null;
+    for (const v of voisines(pos)) {
+      const autre = specialDeCase(cases[v]!) ?? file.find((a) => a.pos === v)?.special;
+      const fusion = autre ? fusionDe(special, autre) : null;
+      // Une bombe ou un éclair collé à une étoile n'en sait rien : c'est l'étoile qui triple.
+      if (fusion && (fusion === "superetoile") === (special === "etoile")) return { fusion, pos: v };
+    }
+    return null;
+  };
+  etapes.push({ genre: "lignes", origine: -1, fusion: null, avec: -1, cases: detruire(depart), chutes: [], points, rang: 0 });
   while (file.length > 0) {
     let k = file.findIndex((a) => a.special === "etoile");
     if (k < 0) k = file.findIndex((a) => a.special !== "aimant");
     if (k < 0) k = 0;
     const { special, pos, famille } = file.splice(k, 1)[0]!;
-    rang++;
-    const base = { genre: special, origine: pos, rang };
+    const paire = partenaire(special, pos);
+    const grande = paire !== null && paire.fusion !== "superetoile";
+    if (grande) {
+      // L'autre symbole part avec lui : il ne jouera pas une seconde fois.
+      cases[paire.pos] = familleDeCase(cases[paire.pos]!);
+      const j = file.findIndex((a) => a.pos === paire.pos);
+      if (j >= 0) file.splice(j, 1);
+    }
+    rang += grande ? 2 : 1;
+    const base = { genre: special, origine: pos, rang, fusion: paire?.fusion ?? null, avec: paire?.pos ?? -1 };
     if (special === "etoile") {
-      multi *= 2;
+      multi *= paire ? 3 : 2;
       etapes.push({ ...base, cases: [], chutes: [], points: 0 });
       continue;
     }
@@ -102,7 +140,7 @@ export function derouler(cases: Uint8Array, depart: readonly number[], points: n
       for (let p = casesPleines(cases); p.n > 0; p = casesPleines(cases)) {
         rang++;
         const parties = detruire(p.liste);
-        etapes.push({ genre: "lignes", origine: -1, cases: parties, chutes: tasser(cases), points: POINTS_EFFACEMENT * p.n * p.n * combo * rang, rang });
+        etapes.push({ genre: "lignes", origine: -1, fusion: null, avec: -1, cases: parties, chutes: tasser(cases), points: POINTS_EFFACEMENT * p.n * p.n * combo * rang, rang });
       }
       continue;
     }
@@ -112,10 +150,14 @@ export function derouler(cases: Uint8Array, depart: readonly number[], points: n
     for (let i = 0; i < NB_CASES; i++) {
       const l = i >> 3;
       const c = i & 7;
-      if (special === "bombe" ? Math.abs(l - l0) <= 1 && Math.abs(c - c0) <= 1 : special === "eclair" ? l === l0 || c === c0 : familleDeCase(cases[i]!) === famille) cible.push(i);
+      const [dl, dc] = [Math.abs(l - l0), Math.abs(c - c0)];
+      const rayon = grande ? 1 : 0;
+      if (base.fusion === "supereclair" || special === "eclair" ? dl <= rayon || dc <= rayon : special === "bombe" ? dl <= 1 + rayon && dc <= 1 + rayon : familleDeCase(cases[i]!) === famille) cible.push(i);
     }
     const parties = detruire(cible);
     etapes.push({ ...base, cases: parties, chutes: [], points: POINTS_CASE * parties.length * combo * rang });
   }
+  // La fête d'une grande chaîne : son bonus va à la dernière étape qui compte des points.
+  if (rang >= GRANDE_CHAINE) ([...etapes].reverse().find((e) => e.points > 0) ?? etapes[0]!).points += BONUS_GRANDE_CHAINE * rang * combo;
   return { etapes, total: etapes.reduce((s, e) => s + e.points, 0) * multi };
 }

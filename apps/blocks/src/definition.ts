@@ -35,10 +35,10 @@ export const DEFINITION: DefinitionJeu<Contenu> = {
   classable: (adresse) => {
     if (import.meta.env.VITE_PRODUCTION === "1") return true; // écrit en clair : la construction de production retire tout ce qui suit
     const q = new URLSearchParams(adresse);
-    // Lot B9 : `?scenario=chaine` et `pouvoirs` sont les surprises à l'essai (`demandeSurprises`, `essai.ts`).
+    // Lot B9 : `?scenario=chaine|fusion` et `pouvoirs` sont les surprises à l'essai (`demandeSurprises`, `essai.ts`).
     const nom = q.get("scenario") ?? "";
     const regle = q.has("debug") && q.has("tune") && ["rampe", "essais", "posable", "pouce"].some((cle) => (q.get(cle) ?? "").split(",").some((x) => /^\d+(\.\d+)?$/.test(x)));
-    return !(estScenario(nom) || nom === "partage" || nom === "chaine" || q.has("bot") || q.has("pouvoirs") || regle);
+    return !(estScenario(nom) || nom === "partage" || nom === "chaine" || nom === "fusion" || q.has("bot") || q.has("pouvoirs") || regle);
   },
   sansFantome: true, // lot « manques de Blocks » : l'option du kit remplace le bouton, la ligne des Réglages et la commande cachés par `partie.css` (seed § 5 : une grille en transparence est illisible)
   formatScore: (score, langue, t) => ecrireScore(score[0] ?? 0, t, langue),

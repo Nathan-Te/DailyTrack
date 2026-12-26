@@ -33,8 +33,27 @@ test("chaine : une seule pose, toute la chaîne ; la pose suivante n'attend pas 
     return { reste, etat: window.__blocks.etat() };
   });
   expect(apres.reste).toBeGreaterThan(1);
-  expect(apres.etat).toMatchObject({ poses: 2, score: 282 + 4, fin: null });
+  expect(apres.etat).toMatchObject({ poses: 2, score: 2922 + 4, fin: null });
   expect((await etat(page)).symboles).toBe(0);
+  await context.close();
+});
+
+test("fusion : les paires s'annoncent, partent en une étape ; la meilleure chaîne est dans l'écran de fin", async ({ browser }) => {
+  const { context, page } = await appareil(browser, "/?debug&manuel&tactile=0&scenario=fusion");
+  await lancer(page);
+  const d = await page.evaluate(() => window.__blocks.disposition());
+  await page.mouse.click(d.grille.x + 3.5 * d.cote, d.grille.y + 6.5 * d.cote);
+  expect((await etat(page)).bande).toContain("trois lignes et trois colonnes");
+  await page.evaluate(() => window.__jeu.action("pose:0:6:7"));
+  expect((await etat(page)).meilleure).toBe(6);
+  // La partie se finit : on pose tout ce qui rentre, dans l'ordre.
+  await page.evaluate(() => {
+    for (let n = 0; n < 400 && window.__blocks.etat().fin === null; n++) for (let e = 0; e < 3; e++) for (let i = 0; i < 64; i++) window.__jeu.action(`pose:${e}:${i % 8}:${i >> 3}`);
+  });
+  expect((await page.evaluate(() => window.__blocks.etat())).fin).toBe("bloquee");
+  await page.evaluate(() => window.__jeu.avancer(400));
+  await expect(page.locator("#jeu-fin-bilan")).toContainText("Meilleure chaîne");
+  await expect(page.locator("#jeu-fin-bilan")).toContainText(/×\d+/);
   await context.close();
 });
 

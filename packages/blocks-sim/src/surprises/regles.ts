@@ -6,7 +6,7 @@ import { type Famille, PIECES, type Piece } from "../pieces";
 // (`version_inconnue`). La grille, le tirage et le barème du jeu ne changent pas d'un bit (golden). Règle entière : `docs/regles/blocks/surprises.md`.
 
 /** La version des règles « avec surprises » : loin des versions du jeu (1 à 3), pour qu'aucune rediffusion ne passe de l'une à l'autre. */
-export const BLOCKS_SURPRISES_VERSION = 102;
+export const BLOCKS_SURPRISES_VERSION = 103;
 
 /** Famille A — un symbole sur une case d'une pièce : son effet part quand sa case disparaît (ligne, colonne, autre effet ou marteau). */
 export const SPECIAUX = ["bombe", "eclair", "etoile", "peinture", "aimant"] as const;
@@ -33,13 +33,23 @@ export interface ConfigSurprises {
   rythme: number;
   /** La dureté du tirage, de 0 (celui du jeu) à 3 (`TIRAGES`) : les surprises aident, les pièces compensent. */
   durete: number;
+  /** Ce qu'on peut couper pour comparer, un bit chacun : `ACCELERE`, `COMBINAISONS`. */
+  options: number;
 }
+/** Les surprises se rapprochent en cours de partie (`rythmeA`). */
+export const ACCELERE = 1;
+/** Deux symboles collés s'amplifient (`Fusion`, `resoudre.ts`). */
+export const COMBINAISONS = 2;
+export const OPTIONS_PAR_DEFAUT = ACCELERE | COMBINAISONS;
+/** Le nombre de pièces entre deux surprises, à la série `serie` : trois de moins à partir de la série `SERIE_ACCELEREE` (30 pièces). Une seule fois : à 3 pièces, le bot fort jouait deux fois plus longtemps (mesures du lot B9). */
+export const SERIE_ACCELEREE = 10;
+export const rythmeA = (c: ConfigSurprises, serie: number): number => (c.options & ACCELERE && serie >= SERIE_ACCELEREE ? Math.max(RYTHME_MIN, c.rythme - TAILLE_SERIE) : c.rythme);
 /** Le tirage de chaque dureté : les grosses pièces montent plus vite, la garantie « les trois pièces rentrent » s'arrête plus tôt, le coup de pouce est plus rare. */
 export const TIRAGES: readonly ReglageSaisi[] = [
   {},
-  { rampe: { pente: 2 }, posable: { jusqua: 18, rang: 60 }, pouce: { pct: 50, pctFin: 25 } },
-  { rampe: { pente: 3 }, posable: { jusqua: 12, rang: 45 }, pouce: { pct: 40, pctFin: 20 } },
-  { rampe: { pente: 5 }, posable: { jusqua: 8, rang: 30 }, pouce: { pct: 30, pctFin: 10 } },
+  { rampe: { pente: 2, apres: 3 }, posable: { jusqua: 16, rang: 45 }, pouce: { pct: 50, pctFin: 10, rang: 50 } },
+  { rampe: { pente: 3, apres: 3 }, posable: { jusqua: 12, rang: 40 }, pouce: { pct: 40, pctFin: 10, rang: 50 } },
+  { rampe: { pente: 5, apres: 5 }, posable: { jusqua: 8, rang: 30 }, pouce: { pct: 30, pctFin: 5, rang: 40 } },
 ];
 export const DURETE_PAR_DEFAUT = 0;
 /** La dureté conseillée (mesures du lot B9) : 0 sans surprise, 1 avec les blocs spéciaux seuls, 2 avec un pouvoir, 3 avec plusieurs. La partie garde ainsi à peu près la durée du jeu. */
@@ -47,26 +57,35 @@ export function dureteConseillee(elements: number): number {
   const pouvoirs = POUVOIRS.filter((_, i) => elements & (1 << (SPECIAUX.length + i))).length;
   return pouvoirs > 0 ? Math.min(3, 1 + pouvoirs) : elements & MASQUE_A ? 1 : 0;
 }
-export const configSurprises = (elements: number = MASQUE_A | MASQUE_B, rythme: number = RYTHME_PAR_DEFAUT, durete: number = DURETE_PAR_DEFAUT): ConfigSurprises => ({
+export const configSurprises = (elements: number = MASQUE_A | MASQUE_B, rythme: number = RYTHME_PAR_DEFAUT, durete: number = DURETE_PAR_DEFAUT, options: number = OPTIONS_PAR_DEFAUT): ConfigSurprises => ({
   elements: elements & (MASQUE_A | MASQUE_B),
   rythme: Math.max(RYTHME_MIN, Math.min(RYTHME_MAX, Math.round(rythme / TAILLE_SERIE) * TAILLE_SERIE)) || RYTHME_PAR_DEFAUT,
   durete: Math.max(0, Math.min(TIRAGES.length - 1, Math.round(durete) || 0)),
+  options: options & OPTIONS_PAR_DEFAUT,
 });
 
 const SEL_TYPE = 0x5a9e;
 const SEL_PLACE = 0x5a9f;
 
-/** Le type de la surprise de rang `k` : un sac (chaque élément actif une fois par tour), tiré de la graine du jour et de rien d'autre ; jamais deux fois de suite le même. `null` si rien n'est actif. */
+/** Le type de la surprise de rang `k` : un sac (chaque élément actif une fois par tour, **l'aimant un tour sur deux** : c'est le plus fort), tiré de la graine du jour et de rien d'autre ; jamais deux fois de suite le même. `null` si rien n'est actif. */
 export function typeDeSurprise(graine: number, k: number, elements: number): Element | null {
   const actifs = ELEMENTS.filter((_, i) => elements & (1 << i));
   const n = actifs.length;
   if (n === 0) return null;
-  const sac = (tour: number): Element[] => new Rng(mixSeed(mixSeed(graine, SEL_TYPE), tour)).shuffle(actifs);
-  const tour = Math.floor(k / n);
+  const sac = (tour: number): Element[] => new Rng(mixSeed(mixSeed(graine, SEL_TYPE), tour)).shuffle(tour % 2 === 1 && n > 2 ? actifs.filter((e) => e !== "aimant") : actifs);
   if (n <= 2) return sac(0)[k % n]!; // un ou deux éléments : ils alternent
-  const ici = sac(tour);
-  if (tour > 0 && sac(tour - 1)[n - 1] === ici[0]) [ici[0], ici[1]] = [ici[1]!, ici[0]!];
-  return ici[k % n]!;
+  // Deux tours font un cycle : le second est sans aimant. Un sac dont la tête répète la fin du précédent échange ses deux premiers ; il en reste au moins deux, et la fin ne change que s'il n'en a que deux.
+  const cycle = sac(0).length + sac(1).length;
+  const reste = k % cycle;
+  const second = reste >= n;
+  const tour = 2 * Math.floor(k / cycle) + (second ? 1 : 0);
+  const range = (t: number): Element[] => {
+    const ici = sac(t);
+    const avant = t > 0 ? (ici.length > 2 && sac(t - 1).length > 2 ? sac(t - 1) : range(t - 1)) : null;
+    if (avant && avant.at(-1) === ici[0]) [ici[0], ici[1]] = [ici[1]!, ici[0]!];
+    return ici;
+  };
+  return range(tour)[second ? reste - n : reste]!;
 }
 /** Où va le symbole de la surprise de rang `k` : l'emplacement (0 à 2) et un nombre qui choisit la case de la pièce (modulo son nombre de cases). De la graine seulement. */
 export function placeDeSurprise(graine: number, k: number): { emplacement: number; choix: number } {

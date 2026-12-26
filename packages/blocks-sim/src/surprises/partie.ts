@@ -5,7 +5,7 @@ import { caseOccupee, peutPoser, tientQuelquePart } from "../grille";
 import { Partie, type Pose } from "../partie";
 import { PIECES, type Piece } from "../pieces";
 import { resoudreReglage, tirerSerie } from "../suite";
-import { caseDe, casesDePiece, caseTournee, type ConfigSurprises, configSurprises, type Element, ELEMENTS, estSpecial, FAMILLE_DEPART, numeroDeFamille, placeDeSurprise, type Pouvoir, RESERVE_MAX, ROTATION, type Special, TIRAGES, typeDeSurprise } from "./regles";
+import { caseDe, casesDePiece, caseTournee, COMBINAISONS, type ConfigSurprises, configSurprises, type Element, ELEMENTS, estSpecial, FAMILLE_DEPART, numeroDeFamille, placeDeSurprise, type Pouvoir, RESERVE_MAX, ROTATION, rythmeA, type Special, TIRAGES, typeDeSurprise } from "./regles";
 import { casesPleines, derouler, type Etape, grilleDeCases } from "./resoudre";
 
 // LA PARTIE AVEC SURPRISES (lot B9) : la partie du jeu (`Partie` : même grille, même tirage des séries, même barème de base), plus les symboles et les pouvoirs. Déterministe : la graine, la configuration et les actions la rejouent entière.
@@ -44,12 +44,12 @@ export interface DepartSurprises {
 }
 
 // Les octets de la rediffusion. Une pose : 0 à 191, comme dans le jeu. Un pouvoir : `192 + rang dans la réserve`, puis sa cible. Tourner encore une pièce déjà tournée : `196 + emplacement`.
-// Essai seulement : « Donner maintenant » (`200 + élément`) et un réglage changé en pleine partie (`209`, puis quatre octets).
+// Essai seulement : « Donner maintenant » (`200 + élément`) et un réglage changé en pleine partie (`209`, puis cinq octets).
 export const OCTET_POUVOIR = 192;
 export const OCTET_TOUR = 196;
 export const OCTET_DONNER = 200;
 export const OCTET_REGLER = 209;
-export const octetsDeConfig = (c: ConfigSurprises): number[] => [c.elements & 255, c.elements >> 8, c.rythme, c.durete];
+export const octetsDeConfig = (c: ConfigSurprises): number[] => [c.elements & 255, c.elements >> 8, c.rythme, c.durete, c.options];
 
 const SEL_ECHANGE = 0x5aa0;
 const TOUJOURS_POSABLE = { jusqua: PLAFOND_PIECES, rang: PLAFOND_PIECES + 1, pct: 100 };
@@ -65,6 +65,8 @@ export class PartieSurprises extends Partie {
   reserve: Pouvoir[] = [];
   /** Aucune pièce ne rentre, mais un pouvoir en réserve peut débloquer la partie. */
   sursis = false;
+  /** La plus longue chaîne de la partie (le rang de son dernier effet ; 0 : aucune). */
+  meilleureChaine = 0;
   config!: ConfigSurprises;
   /** Le nombre de surprises déjà arrivées, et la série où est arrivée la dernière. */
   private rang = 0;
@@ -97,7 +99,11 @@ export class PartieSurprises extends Partie {
 
   // --- Les surprises ---
   private get serieSuivante(): number {
-    return Math.max(this.serie + 1, this.derniereSerie + this.config.rythme / TAILLE_SERIE);
+    return Math.max(this.serie + 1, this.echeance);
+  }
+  /** La série de la prochaine surprise : le rythme est celui de la série où la dernière est arrivée. */
+  private get echeance(): number {
+    return this.derniereSerie + rythmeA(this.config, this.derniereSerie) / TAILLE_SERIE;
   }
   /** La prochaine surprise, annoncée à l'avance ; `null` si rien n'est actif. */
   annonce(): Annonce | null {
@@ -107,7 +113,7 @@ export class PartieSurprises extends Partie {
   }
   protected override remplir(): void {
     if (this.prete && this.serie > 0) {
-      const due = this.derniereSerie + this.config.rythme / TAILLE_SERIE;
+      const due = this.echeance;
       super.remplir();
       this.portes = [null, null, null];
       this.tournantes = [false, false, false];
@@ -150,7 +156,8 @@ export class PartieSurprises extends Partie {
   // --- Poser ---
   /** Ces cases disparaissent, puis la chaîne se déroule. Ne touche pas au combo. */
   private effacer(depart: readonly number[], points: number): Suite {
-    const { etapes, total } = derouler(this.cases, depart, points, Math.max(1, this.combo));
+    const { etapes, total } = derouler(this.cases, depart, points, Math.max(1, this.combo), (this.config.options & COMBINAISONS) !== 0);
+    this.meilleureChaine = Math.max(this.meilleureChaine, etapes.at(-1)!.rang);
     this.grille = grilleDeCases(this.cases);
     const plateauVide = this.grille.lo === 0 && this.grille.hi === 0;
     this.score += total + (plateauVide ? BONUS_PLATEAU_VIDE : 0);
@@ -291,8 +298,8 @@ export class PartieSurprises extends Partie {
     if (a < OCTET_TOUR) return this.jouerPouvoir(a - OCTET_POUVOIR, o[i + 1] ?? -1) ? i + 2 : -1;
     if (a < OCTET_DONNER) return this.tournerEncore(a - OCTET_TOUR) ? i + 1 : -1;
     if (a < OCTET_REGLER) return this.donner(ELEMENTS[a - OCTET_DONNER]!) ? i + 1 : -1;
-    if (a !== OCTET_REGLER || i + 4 >= o.length || this.fin !== null) return -1;
-    this.regler(configSurprises(o[i + 1]! | (o[i + 2]! << 8), o[i + 3]!, o[i + 4]!));
-    return i + 5;
+    if (a !== OCTET_REGLER || i + 5 >= o.length || this.fin !== null) return -1;
+    this.regler(configSurprises(o[i + 1]! | (o[i + 2]! << 8), o[i + 3]!, o[i + 4]!, o[i + 5]!));
+    return i + 6;
   }
 }

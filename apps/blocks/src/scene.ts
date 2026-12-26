@@ -158,6 +158,8 @@ export interface Greffe {
   dessiner(): void;
   surPiece(emplacement: number, x: number, y: number, cote: number): void;
   rediffusion(actions: readonly number[]): string;
+  /** Le bilan de la partie finie, montré par l'écran de fin du kit. */
+  bilan(): { lignes: { cle: string; valeur: string }[] } | null;
   detruire(): void;
 }
 export interface OutilsScene {
@@ -1140,6 +1142,7 @@ export function nouvellePartieBlocks(contenu: Contenu, hote: HTMLElement, o: Opt
     },
     // Lot B5 : plus de fantôme (seed § 5). Le kit appelle encore cette méthode (son bouton est caché par `blocks.css`, la touche G et le réglage « Fantôme » existent) : elle ne fait rien.
     fantome() {},
+    ...(greffe ? { bilan: () => greffe.bilan() } : {}),
     dessiner,
     detruire() {
       greffe?.detruire();
