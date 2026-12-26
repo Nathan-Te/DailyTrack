@@ -20,6 +20,7 @@ Relevé de Nathan : « il est actuellement possible de tout poser sur une ligne 
 - Le serveur refuse (`version`) une partie sans rafale sur un jour qui en a, et l'inverse (`SIM_RAFALES`).
 - **Tout réglage qui change une médaille d'un jour servi dépend de `g`** (`medailles.ts`) : des jours en g3 sans médailles écrites sont lus par l'estimation géométrique ; changer leur coefficient changerait un jour joué (la mise en production s'arrêterait).
 - `MAX_TICKS_REJEU` contient la dernière rafale : la fiche (`rejeu.maxTicks`) la suit, puis `npm run fiches`.
+- **Coût d'un rejeu** : 1,1 à 1,6 s pour une partie complète (0,3 s sans rafale) : le solveur porte toute la tour éveillée. Les 30 unités du plafond de rejeux datent d'avant.
 
 ## Le bot et les mesures
 - **`bot/batisseur.ts`** : à chaque pièce, les meilleures poses d'une note géométrique (`surface.ts` : hauteur, trous, relief, débord d'un COULOIR), essayées sur une copie, la prochaine rafale comprise (son sens, sa force plus un quart). `bot.ts` en tire l'auteur : plusieurs couloirs (`VARIANTES_BOT`), la meilleure partie gagne.

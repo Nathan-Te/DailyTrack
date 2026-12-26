@@ -32,14 +32,21 @@
 Un mât effondré laissait sa pièce boulonnée accrochée dans le ciel, et gardait ainsi 34 à 47 m. Désormais, après une rafale, une pièce boulonnée sous laquelle il n'y a plus rien se dévisse et tombe (simulation 6 seulement).
 
 ## Les vies
-@@VIES@@
+Aujourd'hui chaque bloc tombé coûte une vie, rafale ou non. Mesuré sur les mêmes 60 jours avec **« une vie au plus par rafale »** (réglage `viesMax`, écrit et **éteint**) :
+
+| | parties finies sans vie : mât, large, mixte | hauteur médiane | mât sous la tour large |
+|---|---|---|---|
+| actuel | 60, 18, 21 | 13, 27, 30 m | 55 sur 60 |
+| une vie au plus | 53, 9, **5** | 13, 27, 30 m | 53 sur 60 |
+
+**Je te le recommande** : les hauteurs ne bougent pas, et bien moins de bonnes parties s'arrêtent sur une seule rafale. Le mât passe toutefois à 88 %, juste sous ton objectif : c'est à toi de trancher, après essai (curseur « vies perdues au plus par rafale »).
 
 ## L'ancien « coup de vent » devient l'aimant
 Même effet (la pièce en main dérive pendant trois pièces), autre nom et autre image : un fer à cheval qui la tire. Je l'ai gardé plutôt que remplacé : il marche, il est différent des cinq autres, et changer son mécanisme aurait demandé un nouvel équilibrage. Il n'y a plus qu'un vent dans le jeu.
 
 ## Bot et médailles
 - Le bot bâtit dans un couloir large qui se resserre en montant, essaie chaque pose avec la prochaine rafale, et garde la meilleure de trois façons de bâtir.
-- **Diamant** : la hauteur du bot, entre 28 et 50 m (avant : 25 à 60). **Or 70 %, Argent 50 %, Bronze 30 %** (avant : 50, 30, 15). @@MED@@
+- **Diamant** : la hauteur du bot, entre 28 et 50 m (avant : 25 à 60). **Or 70 %, Argent 50 %, Bronze 30 %** (avant : 50, 30, 15). Le Diamant médian est à 31 m, donc le Bronze à 9 m, l'Argent à 15 m et l'Or à 22 m environ. Un débutant simulé (il bâtit large, sans essayer ses poses, et se trompe d'une case une fois sur quatre) finit à 13 m en médiane.
 
 ## Les jours
 - Simulation 6, générateur 4, médailles version 3. **Aucun jour déjà joué ne change** : l'empreinte des 86 jours préparés (16/10 au 09/01) est la même avant et après le lot.
@@ -47,7 +54,10 @@ Même effet (la pièce en main dérive pendant trois pièces), autre nom et autr
 - « Mettre en production » remplace les jours à venir déjà préparés sans rafales, s'ils n'ont aucun résultat.
 
 ## Coût
-@@COUT@@
+- **Rejeu serveur** : 1,1 à 1,6 s pour une partie complète, contre 0,3 s avant (0,65 s au pire). Tous les blocs sont réveillés à chaque rafale, et une partie dure deux fois plus de ticks. Le délai de 15 s et la file de 4 tiennent. **Mais** les 30 unités par rejeu supposaient 0,45 s : à pleine charge (20 parties par minute et par instance), le fil de calcul travaille jusqu'à 30 s par minute au lieu de 9. Je n'ai pas relevé ce poids : cela refuserait des parties plus tôt.
+- **Préparer un jour** : environ 40 s par jour et par cœur (90 s au plus avant).
+- **Poids** : accueil 41,3 Ko (plafond 42), jeu 177,4 Ko (193), anglais 5,6 Ko (7) : les plafonds tiennent.
+- Une partie dure environ 45 s de plus.
 
 ## Ce que tu dois sentir en jouant
 La manche à air qui se lève, les blocs qui guettent le bon côté, puis deux grandes poussées où tu regardes ta tour pencher sans pouvoir rien faire. Avec une tour large, un « Ouf ! ». Avec un mât, le regret d'avoir visé haut trop tôt. Entre deux rafales, rien ne bouge.
@@ -56,9 +66,12 @@ La manche à air qui se lève, les blocs qui guettent le bon côté, puis deux g
 - [Tower] Le vent se lève : des rafales mettent la tour à l'épreuve. Bâtis large avant de viser haut. // The wind picks up: gusts now test your tower. Build wide before you build high.
 
 ## Vérifié / non vérifié
-@@VERIF@@
+- **Vérifié** : tests unitaires (dont : une partie sans rafale est la même au bit près qu'en simulation 5) ; golden de la simulation 6 identique sur Node et Chromium ; rediffusions des simulations 3, 4 et 5 intactes ; e2e de Tower (dont les deux scénarios).
+- **Non vérifié** : le golden sur Firefox et WebKit (ils ne tournent que dans la CI de nuit et la CI complète) ; un vrai téléphone ; le son à l'oreille ; le plaisir de jeu.
+- La référence du banc du serveur change exprès : un jour sans fichier passe au générateur 4.
 
 ## Décisions laissées à Nathan
 - La force, après essai : les curseurs donnent les nombres à me rendre.
 - « Une vie au plus par rafale » : voir « Les vies ».
+- Le poids d'un rejeu (`unitesServeur`, 30) : le garder, ou le relever si le serveur peine.
 - `docs/plateforme/kit-de-jeu.md` cite encore 20 300 ticks pour Tower (20 645 maintenant) : zone de la plateforme, non touchée.
