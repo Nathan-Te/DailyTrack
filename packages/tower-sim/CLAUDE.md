@@ -24,6 +24,9 @@ Relevé de Nathan (1er novembre 2026) : « les pièces ne s'emboîtent pas, les 
 ## Une tour qui tient, la tolérance et le taquet (lot T8, simulation 5)
 Relevé de Nathan (2 novembre 2026) : « beaucoup trop de scénarios où les blocs bougent un tout petit peu et où l'on ne peut plus rien emboîter, parfois sans raison » ; « on ne peut pas […] **→ Détail : [docs/regles/tower/une-tour-qui-tient-la-tolerance-et-le-taquet-lot-t8-simu.md](../../docs/regles/tower/une-tour-qui-tient-la-tolerance-et-le-taquet-lot-t8-simu.md)**
 
+## Les rafales (lot T10, simulation 6)
+**Une poussée latérale sur toute la tour, comptée en pièces, entière, dans un sens puis l'autre ; une dernière après la dernière pièce.** Un jour sans rafales (générateurs 1 à 3) se joue en simulation 5 (`simDuContenu`). Avant de toucher un réglage : `npm run rafales:tower`. **→ Détail : [docs/regles/tower/les-rafales-lot-t10-simulation-6.md](../../docs/regles/tower/les-rafales-lot-t10-simulation-6.md)**
+
 ## Les paliers (lot T2, `paliers.ts` et `partie.ts`)
 **Six paliers, de 10 m en 10 m jusqu'à 60 m** pour les générateurs 1 et 2 (`PALIERS_METRES`), **de 8 m en 8 m jusqu'à 48 m dès le générateur 3** (lot T3b : `PALIERS_METRES_V3` — 8, 16, 24, […] **→ Détail : [docs/regles/tower/les-paliers-lot-t2-paliers-ts-et-partie-ts.md](../../docs/regles/tower/les-paliers-lot-t2-paliers-ts-et-partie-ts.md)**
 

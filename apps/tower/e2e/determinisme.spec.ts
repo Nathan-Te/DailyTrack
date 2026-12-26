@@ -74,7 +74,7 @@ test("la page de démonstration charge le moteur B (Rapier) à la demande et le 
   await page.waitForFunction(() => /pièces 1/.test(document.getElementById("hud")!.textContent ?? ""));
 });
 
-test("les rediffusions de référence (simulations 3 et 4) se rejouent dans le navigateur au bit près : Resultat et état final de Node", { tag: "@navigateurs" }, async ({ page }, info) => {
+test("les rediffusions de référence (simulations 3 à 6) se rejouent dans le navigateur au bit près : Resultat et état final de Node", { tag: "@navigateurs" }, async ({ page }, info) => {
   await page.goto("/verify.html");
   await page.waitForSelector("html[data-ready=true]");
   const toutes = [...(goldenTower.anciennesSim ?? []).flatMap((a) => a.rediffusions.map((r) => ({ ...r, nom: `s${a.sim}-${r.nom}` }))), ...goldenTower.rediffusions];

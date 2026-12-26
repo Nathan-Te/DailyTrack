@@ -32,7 +32,11 @@ export interface ParamsRafales {
   viesMax: number;
 }
 
-export const PARAMS_RAFALES: Readonly<ParamsRafales> = { force0: 10, force20: 40, force40: 60, forceMax: 90, periode: 0, attente: 60, montee: 20, plein: 50, calme: 45, viesMax: 0 };
+/**
+ * Les réglages retenus, mesurés sur 60 jours (`npm run rafales:tower`) : 1 % de la pesanteur au sol, 5,5 % à 20 m, 8 % à 40 m, jamais plus de 11 %. **C'est la durée du plein souffle (1,3 s par sens) qui abat un mât** : il bascule
+ * lentement, une poussée plus courte qui change de sens le rattrape. Tout changement qui touche une partie monte `TOWER_SIM_VERSION`.
+ */
+export const PARAMS_RAFALES: Readonly<ParamsRafales> = { force0: 10, force20: 55, force40: 80, forceMax: 110, periode: 0, attente: 60, montee: 20, plein: 80, calme: 45, viesMax: 0 };
 
 export function rafalesResolues(partiel: Partial<ParamsRafales> | undefined): ParamsRafales {
   return { ...PARAMS_RAFALES, ...(partiel ?? {}) };

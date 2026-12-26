@@ -1,80 +1,80 @@
 {
   "versions": {
-    "sim": 5,
-    "g": 3
+    "sim": 6,
+    "g": 4
   },
   "contenus": [
     {
       "date": "2026-11-02",
-      "empreinte": "537ec8e91b7337c6"
+      "empreinte": "ffdde2e804315c4d"
     },
     {
       "date": "2026-11-03",
-      "empreinte": "2045d361d8285eda"
+      "empreinte": "e962f590ca715275"
     },
     {
       "date": "2026-11-04",
-      "empreinte": "e7e931fb8806cbba"
+      "empreinte": "fe572c6c5862f31b"
     },
     {
       "date": "2026-11-05",
-      "empreinte": "f9e1d50d2038b7ce"
+      "empreinte": "85c4b8efe4de93d4"
     },
     {
       "date": "2026-11-06",
-      "empreinte": "304b45121b01345f"
+      "empreinte": "4e9b06dba5317c94"
     },
     {
       "date": "2026-11-07",
-      "empreinte": "bf34865fc016e1c8"
+      "empreinte": "7989fec7afdd6ea4"
     },
     {
       "date": "2026-11-08",
-      "empreinte": "e01ec6ba0d6630f9"
+      "empreinte": "d74ef82f61321b7a"
     },
     {
       "date": "2026-11-09",
-      "empreinte": "69da9e45164c1d3e"
+      "empreinte": "3dbea989e87f651e"
     },
     {
       "date": "2026-11-10",
-      "empreinte": "6167b61b783bd45c"
+      "empreinte": "4c2b085e9e7ad42f"
     },
     {
       "date": "2026-11-11",
-      "empreinte": "b66ae73962771860"
+      "empreinte": "230cf9b91876241c"
     }
   ],
   "tirages": [
     {
       "date": "2026-11-02",
       "tirage": 1,
-      "empreinte": "1e4564e753240d2c"
+      "empreinte": "a709085f9b2399b4"
     },
     {
       "date": "2026-11-02",
       "tirage": 2,
-      "empreinte": "28c23d8e338b80b7"
+      "empreinte": "c4eac7e28603758f"
     },
     {
       "date": "2026-11-03",
       "tirage": 3,
-      "empreinte": "54e0f5006cbe88c9"
+      "empreinte": "d0e40b33bed8e054"
     },
     {
       "date": "2026-11-04",
       "tirage": 1,
-      "empreinte": "16c01897f8d3c15e"
+      "empreinte": "2ca14113257caf56"
     },
     {
       "date": "2026-11-07",
       "tirage": 2,
-      "empreinte": "e47c272f83180324"
+      "empreinte": "296f59887a060f95"
     },
     {
       "date": "2026-11-11",
       "tirage": 3,
-      "empreinte": "9764c03906c7c784"
+      "empreinte": "07969427e64de932"
     }
   ],
   "anciennes": [
@@ -165,6 +165,51 @@
         {
           "date": "2026-11-11",
           "empreinte": "15eaa7ea5d9a2dd5"
+        }
+      ]
+    },
+    {
+      "g": 3,
+      "contenus": [
+        {
+          "date": "2026-11-02",
+          "empreinte": "537ec8e91b7337c6"
+        },
+        {
+          "date": "2026-11-03",
+          "empreinte": "2045d361d8285eda"
+        },
+        {
+          "date": "2026-11-04",
+          "empreinte": "e7e931fb8806cbba"
+        },
+        {
+          "date": "2026-11-05",
+          "empreinte": "f9e1d50d2038b7ce"
+        },
+        {
+          "date": "2026-11-06",
+          "empreinte": "304b45121b01345f"
+        },
+        {
+          "date": "2026-11-07",
+          "empreinte": "bf34865fc016e1c8"
+        },
+        {
+          "date": "2026-11-08",
+          "empreinte": "e01ec6ba0d6630f9"
+        },
+        {
+          "date": "2026-11-09",
+          "empreinte": "69da9e45164c1d3e"
+        },
+        {
+          "date": "2026-11-10",
+          "empreinte": "6167b61b783bd45c"
+        },
+        {
+          "date": "2026-11-11",
+          "empreinte": "b66ae73962771860"
         }
       ]
     }
@@ -388,6 +433,135 @@
           "paliers": 4
         }
       ]
+    },
+    {
+      "sim": 5,
+      "rediffusions": [
+        {
+          "nom": "essai",
+          "contenu": {
+            "scenario": "essai"
+          },
+          "code": "AQUAAQVlc3NhaRQEOAkEAQAMCCYABAEBAAoIKgQBAAwIIAQBAAwIJgQBAAwIJgAEAQEACggvBAMACggmBAMACggmBAEADAgmAA0IKQQDAAoIJgAEAgEAAQIBAAoIKAAEAgEAAQIBAAoIKAAEAQEAAQEBAAoI5QE",
+          "resultat": {
+            "hauteurMm": 3364,
+            "vies": 0,
+            "ticks": 935,
+            "ticksGel": 1091,
+            "hauteurMaxMm": 33914,
+            "posees": 14,
+            "tombees": 12,
+            "motif": "vies"
+          },
+          "empreinteFinale": "ccf70c37b45f0314",
+          "ticks": 935,
+          "paliers": 0
+        },
+        {
+          "nom": "alignement",
+          "contenu": {
+            "scenario": "alignement"
+          },
+          "code": "AQUAAQphbGlnbmVtZW50FAQ4CQAEAQEAAQEBAAoIKAAEAQEAAQEBAAEBAQAKCCkEAQAMCCwEAQAMCCYEAQAMCCYEAQAMCCYEAQAMCCYEAQAMCCYABAEBAAEBAQAKCC0ABAEBAAoIKAANCCcABAIBAAECAQAKCDs",
+          "resultat": {
+            "hauteurMm": 3013,
+            "vies": 0,
+            "ticks": 674,
+            "ticksGel": 974,
+            "hauteurMaxMm": 25495,
+            "posees": 12,
+            "tombees": 9,
+            "motif": "pieces"
+          },
+          "empreinteFinale": "4c88dbe90879c5cc",
+          "ticks": 674,
+          "paliers": 0
+        },
+        {
+          "nom": "jour-avec-paliers",
+          "contenu": {
+            "date": "2026-11-02",
+            "g": 3
+          },
+          "code": "AQUDAJeiARQEOAMADQgpBAEADAgmBAEADAgmAAQBAQAKCCoEAwAKCCYABAEBAAEBAQAKCCgADQhfAA0ILA",
+          "resultat": {
+            "hauteurMm": 3086,
+            "vies": 0,
+            "ticks": 486,
+            "ticksGel": 742,
+            "hauteurMaxMm": 14912,
+            "posees": 7,
+            "tombees": 5,
+            "motif": "vies"
+          },
+          "empreinteFinale": "f31d49802ace7deb",
+          "ticks": 486,
+          "paliers": 1
+        },
+        {
+          "nom": "zero-vie",
+          "contenu": {
+            "date": "2026-11-03",
+            "g": 3
+          },
+          "code": "AQUDAJiiARQEOAMCKAAGCCMCKAAGCCMCKAAGCCU",
+          "resultat": {
+            "hauteurMm": 0,
+            "vies": 0,
+            "ticks": 245,
+            "ticksGel": 245,
+            "hauteurMaxMm": 0,
+            "posees": 0,
+            "tombees": 3,
+            "motif": "vies"
+          },
+          "empreinteFinale": "11e3da7b1def03cf",
+          "ticks": 245,
+          "paliers": 0
+        },
+        {
+          "nom": "tirage",
+          "contenu": {
+            "date": "2026-11-02",
+            "g": 3,
+            "tirage": 2
+          },
+          "code": "AQUDApeiAQIUBDgDAAQCAQABAgEACggoAAQCAQABAgEAAQIBAAoIKQQDAAoIJgQBAAwIJgQCAAsILwANCDQADQgqAA0IGA",
+          "resultat": {
+            "hauteurMm": 12704,
+            "vies": 0,
+            "ticks": 436,
+            "ticksGel": 516,
+            "hauteurMaxMm": 12820,
+            "posees": 7,
+            "tombees": 4,
+            "motif": "vies"
+          },
+          "empreinteFinale": "22ca5b387617a793",
+          "ticks": 436,
+          "paliers": 1
+        },
+        {
+          "nom": "emboitement",
+          "contenu": {
+            "scenario": "emboitement"
+          },
+          "code": "AQUAAQtlbWJvaXRlbWVudBQEOAMBBQgjAGQgAQgGAAEEAQAFBAEABQQBAgsABggyAB8IJgAfCCYAHwgmAB8IKAAfCCoAHwgmAB8IKQAfCCY",
+          "resultat": {
+            "hauteurMm": 12457,
+            "vies": 3,
+            "ticks": 789,
+            "ticksGel": 1089,
+            "hauteurMaxMm": 16912,
+            "posees": 10,
+            "tombees": 0,
+            "motif": "pieces"
+          },
+          "empreinteFinale": "46427ad0e83ce18d",
+          "ticks": 789,
+          "paliers": 0
+        }
+      ]
     }
   ],
   "rediffusions": [
@@ -396,7 +570,7 @@
       "contenu": {
         "scenario": "essai"
       },
-      "code": "AQUAAQVlc3NhaRQEOAkEAQAMCCYABAEBAAoIKgQBAAwIIAQBAAwIJgQBAAwIJgAEAQEACggvBAMACggmBAMACggmBAEADAgmAA0IKQQDAAoIJgAEAgEAAQIBAAoIKAAEAgEAAQIBAAoIKAAEAQEAAQEBAAoI5QE",
+      "code": "AQYAAQVlc3NhaRQEOAkEAQAMCCYABAEBAAoIKgQBAAwIIAQBAAwIJgQBAAwIJgAEAQEACggvBAMACggmBAMACggmBAEADAgmAA0IKQQDAAoIJgAEAgEAAQIBAAoIKAAEAgEAAQIBAAoIKAAEAQEAAQEBAAoI5QE",
       "resultat": {
         "hauteurMm": 3364,
         "vies": 0,
@@ -416,7 +590,7 @@
       "contenu": {
         "scenario": "alignement"
       },
-      "code": "AQUAAQphbGlnbmVtZW50FAQ4CQAEAQEAAQEBAAoIKAAEAQEAAQEBAAEBAQAKCCkEAQAMCCwEAQAMCCYEAQAMCCYEAQAMCCYEAQAMCCYEAQAMCCYABAEBAAEBAQAKCC0ABAEBAAoIKAANCCcABAIBAAECAQAKCDs",
+      "code": "AQYAAQphbGlnbmVtZW50FAQ4CQAEAQEAAQEBAAoIKAAEAQEAAQEBAAEBAQAKCCkEAQAMCCwEAQAMCCYEAQAMCCYEAQAMCCYEAQAMCCYEAQAMCCYABAEBAAEBAQAKCC0ABAEBAAoIKAANCCcABAIBAAECAQAKCDs",
       "resultat": {
         "hauteurMm": 3013,
         "vies": 0,
@@ -435,72 +609,72 @@
       "nom": "jour-avec-paliers",
       "contenu": {
         "date": "2026-11-02",
-        "g": 3
+        "g": 4
       },
-      "code": "AQUDAJeiARQEOAMADQgpBAEADAgmBAEADAgmAAQBAQAKCCoEAwAKCCYABAEBAAEBAQAKCCgADQhfAA0ILA",
+      "code": "AQYEAJeiARQEOAMEAwAKCCYEAQAMCCAEAQAMCCYADQgpAAQBAQAKCCgEAwAKCGQATQ",
       "resultat": {
-        "hauteurMm": 3086,
+        "hauteurMm": 6038,
         "vies": 0,
-        "ticks": 486,
-        "ticksGel": 742,
-        "hauteurMaxMm": 14912,
-        "posees": 7,
-        "tombees": 5,
+        "ticks": 446,
+        "ticksGel": 1014,
+        "hauteurMaxMm": 12996,
+        "posees": 6,
+        "tombees": 3,
         "motif": "vies"
       },
-      "empreinteFinale": "f31d49802ace7deb",
-      "ticks": 486,
+      "empreinteFinale": "210f8c0ac7a15c8b",
+      "ticks": 446,
       "paliers": 1
     },
     {
       "nom": "zero-vie",
       "contenu": {
         "date": "2026-11-03",
-        "g": 3
+        "g": 4
       },
-      "code": "AQUDAJiiARQEOAMCKAAGCCMCKAAGCCMCKAAGCCU",
+      "code": "AQYEAJiiARQEOAMCKAAGCCUCKAAGCCICKAAGCCU",
       "resultat": {
         "hauteurMm": 0,
         "vies": 0,
-        "ticks": 245,
-        "ticksGel": 245,
+        "ticks": 246,
+        "ticksGel": 591,
         "hauteurMaxMm": 0,
         "posees": 0,
         "tombees": 3,
         "motif": "vies"
       },
-      "empreinteFinale": "11e3da7b1def03cf",
-      "ticks": 245,
+      "empreinteFinale": "50b456b044049ae6",
+      "ticks": 246,
       "paliers": 0
     },
     {
       "nom": "tirage",
       "contenu": {
         "date": "2026-11-02",
-        "g": 3,
+        "g": 4,
         "tirage": 2
       },
-      "code": "AQUDApeiAQIUBDgDAAQCAQABAgEACggoAAQCAQABAgEAAQIBAAoIKQQDAAoIJgQBAAwIJgQCAAsILwANCDQADQgqAA0IGA",
+      "code": "AQYEApeiAQIUBDgDBAEADAgmAAQCAQABAgEACgguBAMACggmBAEADAggANkCBAEADAgmBAMACggmBAMACggmBAMACggmBAMACggmAAQCAQABAgEACggoAA0IKQDdAgIBAAECAQAKCEQADQgR",
       "resultat": {
-        "hauteurMm": 12704,
+        "hauteurMm": 13998,
         "vies": 0,
-        "ticks": 436,
-        "ticksGel": 516,
-        "hauteurMaxMm": 12820,
-        "posees": 7,
-        "tombees": 4,
+        "ticks": 1381,
+        "ticksGel": 1729,
+        "hauteurMaxMm": 29221,
+        "posees": 12,
+        "tombees": 7,
         "motif": "vies"
       },
-      "empreinteFinale": "22ca5b387617a793",
-      "ticks": 436,
-      "paliers": 1
+      "empreinteFinale": "a665cb286b25e328",
+      "ticks": 1381,
+      "paliers": 3
     },
     {
       "nom": "emboitement",
       "contenu": {
         "scenario": "emboitement"
       },
-      "code": "AQUAAQtlbWJvaXRlbWVudBQEOAMBBQgjAGQgAQgGAAEEAQAFBAEABQQBAgsABggyAB8IJgAfCCYAHwgmAB8IKAAfCCoAHwgmAB8IKQAfCCY",
+      "code": "AQYAAQtlbWJvaXRlbWVudBQEOAMBBQgjAGQgAQgGAAEEAQAFBAEABQQBAgsABggyAB8IJgAfCCYAHwgmAB8IKAAfCCoAHwgmAB8IKQAfCCY",
       "resultat": {
         "hauteurMm": 12457,
         "vies": 3,
@@ -513,6 +687,46 @@
       },
       "empreinteFinale": "46427ad0e83ce18d",
       "ticks": 789,
+      "paliers": 0
+    },
+    {
+      "nom": "mat",
+      "contenu": {
+        "scenario": "mat"
+      },
+      "code": "AQYAAQNtYXQUBDgDCJoG",
+      "resultat": {
+        "hauteurMm": 4000,
+        "vies": 0,
+        "ticks": 794,
+        "ticksGel": 1121,
+        "hauteurMaxMm": 35158,
+        "posees": 5,
+        "tombees": 15,
+        "motif": "vies"
+      },
+      "empreinteFinale": "f856d98df0c6272f",
+      "ticks": 794,
+      "paliers": 0
+    },
+    {
+      "nom": "large",
+      "contenu": {
+        "scenario": "large"
+      },
+      "code": "AQYAAQVsYXJnZRQEOAMI9Qg",
+      "resultat": {
+        "hauteurMm": 18347,
+        "vies": 0,
+        "ticks": 1141,
+        "ticksGel": 1750,
+        "hauteurMaxMm": 25490,
+        "posees": 10,
+        "tombees": 4,
+        "motif": "pieces"
+      },
+      "empreinteFinale": "df7253ece52882cd",
+      "ticks": 1141,
       "paliers": 0
     }
   ]

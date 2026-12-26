@@ -253,7 +253,7 @@ export async function demarrerJeu(ctx: ContexteJeu): Promise<void> {
           if (msg.genre === "fin") {
             diamantBot = msg.hauteurMm;
             if (options.bot) jouer(msg.preuve);
-            if (sansMedailles) medailles = { medailles: medaillesDe(msg.hauteurMm), provisoire: false, enCalcul: false };
+            if (sansMedailles) medailles = { medailles: medaillesDe(msg.hauteurMm, contenu.g), provisoire: false, enCalcul: false };
           } else if (sansMedailles) {
             medailles = SANS_MEDAILLES;
             hud.annoncerTexte(t("chargement.echec"));

@@ -6,6 +6,7 @@ import {
   empreinteContenu,
   ErreurGenerateur,
   seuilsDuJour,
+  SIM_RAFALES,
   simDuContenu,
   type Medailles,
   MEDAILLES_VERSION,
@@ -379,8 +380,9 @@ export function contratTower(platform: Platform, options: TowerOptions | undefin
     memeContenu(r, niveau) {
       const tirage = "jour" in r.contenu ? (r.contenu.tirage ?? 0) : 0;
       if (r.g !== niveau.contenu.g || tirage !== (niveau.contenu.tirage ?? 0)) throw new RefusJeu("version", `Une nouvelle version du jeu est disponible : recharge la page (générateur ${r.g}, tirage ${tirage})`);
-      // Lot T10 : la simulation du jour aussi. Le décodage accepte toutes les versions rejouables : sans ce refus, une partie jouée sans rafale (simulation 5) se classerait un jour qui en a.
-      if (r.sim !== simDuContenu(niveau.contenu)) throw new RefusJeu("version", `Une nouvelle version du jeu est disponible : recharge la page (simulation ${r.sim})`);
+      // Lot T10 : un jour à rafales se joue en simulation 6, un jour sans rafale dans une simulation d'avant (3 à 5, comme toujours : la version que nomme la rediffusion). Sans ce refus, une partie jouée sans rafale se
+      // classerait un jour qui en a.
+      if ((r.sim >= SIM_RAFALES) !== (simDuContenu(niveau.contenu) >= SIM_RAFALES)) throw new RefusJeu("version", `Une nouvelle version du jeu est disponible : recharge la page (simulation ${r.sim})`);
     },
     entrees: (r) => towerInputs(r.plages),
     rejouer: (niveau, texte) => rejouerTower(executeur, { contenu: niveau.contenu, rediffusion: texte }),

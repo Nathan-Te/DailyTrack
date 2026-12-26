@@ -96,15 +96,48 @@ describe("dans la partie", () => {
   });
 
   it("la même rafale : le mât de 30 m s'abat, la tour large de même masse n'y perd pas un bloc", () => {
+    // Les pièces suivantes tombent toutes au centre (une colonne sur la tour) : la comparaison porte sur la PREMIÈRE rafale, jugée au lever de la deuxième.
     const jouer = (nom: string) => {
       const p = new Partie(R, scenarioNomme(nom)!);
-      while (p.etape !== "fini") p.avancer(COMMANDE.DESCENDRE);
+      let rafales = 0;
+      let avant = false;
+      let perdues = -1;
+      while (p.etape !== "fini") {
+        p.avancer(COMMANDE.DESCENDRE);
+        if (p.rafaleEnCours && !avant && ++rafales === 2) perdues = p.nbTombees;
+        avant = p.rafaleEnCours;
+      }
       const r = p.resultat()!;
       p.dispose();
-      return r;
+      return { perdues, vies: r.vies, motif: r.motif };
     };
-    expect(jouer("mat")).toMatchObject({ vies: 0, motif: "vies" });
-    expect(jouer("large")).toMatchObject({ vies: 3, tombees: 0, motif: "pieces" });
+    const mat = jouer("mat");
+    expect(mat).toMatchObject({ vies: 0, motif: "vies" });
+    expect(mat.perdues).toBeGreaterThan(1);
+    expect(jouer("large").perdues).toBe(0);
+  });
+
+  it("une pièce figée ne reste pas accrochée dans le ciel : quand le mât qui la portait est tombé, elle se dévisse et tombe ; tant qu'une tour la porte, elle ne bouge pas", () => {
+    const jouer = (nom: string) => {
+      const p = new Partie(R, { ...scenarioNomme(nom)!, paliers: [{ metres: 5, effet: "figee" }] });
+      let figee: { x: number; y: number } | null = null;
+      while (p.etape !== "fini") {
+        p.avancer(COMMANDE.DESCENDRE);
+        const q = p.vue().pieces.find((x) => x.fixe);
+        if (q) figee ??= { x: q.x, y: q.y };
+      }
+      const v = p.vue();
+      const r = p.resultat()!;
+      p.dispose();
+      return { figee, reste: v.pieces.filter((x) => x.fixe), hauteur: r.hauteurMm };
+    };
+    const mat = jouer("mat");
+    expect(mat.figee!.y).toBeGreaterThan(29);
+    expect(mat.reste).toEqual([]);
+    expect(mat.hauteur).toBeLessThan(20_000);
+    const large = jouer("large");
+    expect(large.reste).toHaveLength(1);
+    expect({ x: large.reste[0]!.x, y: large.reste[0]!.y }).toEqual(large.figee);
   });
 
   it("une partie avec rafales se rejoue au bit près, et sa copie en pleine rafale continue comme elle", () => {
@@ -124,24 +157,24 @@ describe("dans la partie", () => {
   });
 
   it("`viesMax` (proposé, éteint) : une cascade pendant une rafale ne coûte que le nombre de vies permis", () => {
+    // Le mât perd ses vies à la première rafale, avant la deuxième pièce : on compte celles qui restent au lever de la deuxième.
     const vies = (viesMax: number): number => {
       const p = new Partie(R, scenarioNomme("mat")!, undefined, { rafales: { viesMax } });
-      let minimum = 3;
-      let avant = 3;
-      let enRafale = 0;
+      let rafales = 0;
+      let avant = false;
       while (p.etape !== "fini") {
         p.avancer(COMMANDE.DESCENDRE);
-        const v = p.vue();
-        if (!v.rafale) enRafale = 0;
-        else enRafale += avant - v.vies;
-        minimum = Math.min(minimum, 3 - enRafale);
-        avant = v.vies;
+        const r = p.rafaleEnCours;
+        if (r && !avant && ++rafales === 2) break;
+        avant = r;
       }
+      const v = p.vue();
       p.dispose();
-      return 3 - minimum;
+      expect(v.tombees).toBeGreaterThan(1);
+      return 3 - v.vies;
     };
     expect(PARAMS_RAFALES.viesMax).toBe(0);
-    expect(vies(1)).toBeLessThanOrEqual(1);
+    expect(vies(1)).toBe(1);
     expect(vies(0)).toBeGreaterThan(1);
   });
 });

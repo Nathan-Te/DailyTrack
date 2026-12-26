@@ -68,7 +68,7 @@ export interface PoidsSurface {
   /** Le gain d'une pièce posée à cheval sur deux pièces (ou plus) : elle les lie, la tour ne se fend pas en colonnes. */
   liant: number;
 }
-export const POIDS_SURFACE: Readonly<PoidsSurface> = { hauteur: 1, trou: 4, relief: 1.5, debord: 6, liant: 2 };
+export const POIDS_SURFACE: Readonly<PoidsSurface> = { hauteur: 3, trou: 4, relief: 1.5, debord: 6, liant: 0 };
 
 /** Toutes les poses possibles d'une pièce, de la meilleure à la moins bonne. Une pose dont le centre de masse n'est pas franchement au-dessus de son appui (`MARGE_APPUI`) est écartée, une pose hors de l'écran (`PROFONDEUR_VISIBLE_MM`) aussi : un joueur ne la voit pas. */
 export function poses(surface: Readonly<Surface>, kind: PieceKind, taille: Taille, rotations: number, rotDepart: number, couloir: Couloir, w: Readonly<PoidsSurface> = POIDS_SURFACE): Pose[] {
@@ -148,5 +148,5 @@ export const couloirPar = (points: readonly (readonly [number, number])[]): Coul
     }
     break;
   }
-  return DEMI_CASE_8 * Math.round(largeur * 1);
+  return DEMI_CASE_8 * Math.round(largeur);
 };

@@ -10,6 +10,7 @@ export {
   FIGEE_TICKS,
   FROTTEMENT_GLISSANT,
   GENERATEUR_RAFALES,
+  SIM_RAFALES,
   simDuContenu,
   MARGE_CONTACT,
   PHYSIQUE,
@@ -38,6 +39,7 @@ export { figerJour, FORMAT_JOUR_FIGE, type JourFige, type JourLu, jsonJourFige, 
 export {
   aireDuJour,
   COEFFICIENT_GEOMETRIQUE_PCT,
+  COEFFICIENT_GEOMETRIQUE_V4_PCT,
   diamantDe,
   estimationGeometrique,
   type Medailles,
@@ -52,7 +54,7 @@ export {
   POURCENTAGES_MEDAILLES,
 } from "./medailles";
 // Lot T3b — le tirage du contenu du jour : la plage du Diamant, le nombre d'essais, la règle de choix.
-export { choisirTirage, dansLaPlage, ecartALaPlage, type Essai, PLAGE_DIAMANT_MM, TIRAGES_MAX } from "./tirage";
+export { choisirTirage, dansLaPlage, ecartALaPlage, type Essai, PLAGE_DIAMANT_MM, PLAGE_DIAMANT_V3_MM, TIRAGES_MAX } from "./tirage";
 export { REGLES_THEMES, THEMES_TOWER, themeDuJour } from "./themes";
 export { type EtatPiece, Partie, type PieceDepart, type Phase, type Resultat, type Scenario, type Visee, type VuePartie, type VuePiece, type VueRafale } from "./partie";
 // Lot T6 : la grille de la pièce active (boîte englobante, pivot) et les paramètres de contact de la version 4.

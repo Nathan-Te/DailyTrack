@@ -23,6 +23,7 @@
 import type RAPIER from "@dimforge/rapier2d-deterministic-compat";
 import type { PieceKind } from "../lab/interface";
 import {
+  APPUI_FIGEE_M,
   COMMANDE,
   commandesDeLaVersion,
   DEMI_CASE_8,
@@ -147,6 +148,9 @@ export interface VuePartie {
   prochaineRafale: { dans: number; sens: 1 | -1; derniere: boolean } | null;
 }
 
+/** Pour `viesMax` : un mât ébranlé finit de basculer jusqu'à 6 s après la rafale (mesuré) ; ses blocs, qui étaient posés, sont encore ceux de cette rafale. */
+const CASCADE_TICKS = 360;
+
 /** La rafale en cours : `annonce` (la dernière pièce se pose, rien ne pousse), `souffle`, puis `calme` (la tour s'apaise avant la pièce suivante). `souffle` : la poussée de ce tick en ‰ de la pesanteur, signée (positif : vers la droite) ; `force` : son maximum. */
 export interface VueRafale {
   etape: "annonce" | "souffle" | "calme";
@@ -260,7 +264,9 @@ export class Partie {
   private prochaineRafale = 0;
   /** Le tick où l'attente de stabilisation commence : la fin de la partie, ou de sa dernière rafale. */
   private attenteDepuis = 0;
-  private rafale: { debut: number; sens: 1 | -1; force: number; derniere: boolean; vies: number; essai: boolean; impose?: number } | null = null;
+  private rafale: { debut: number; sens: 1 | -1; force: number; derniere: boolean; essai: boolean; impose?: number } | null = null;
+  /** La dernière rafale levée et les vies qu'elle a prises (pour `viesMax`). */
+  private cascade: { depuis: number; vies: number } | null = null;
   private readonly contact: ParamsContact;
   private readonly secours: boolean;
 
@@ -356,6 +362,7 @@ export class Partie {
     this.prochaineRafale = s.prochaineRafale;
     this.attenteDepuis = s.attenteDepuis;
     this.rafale = s.rafale ? { ...s.rafale } : null;
+    this.cascade = s.cascade ? { ...s.cascade } : null;
     this.parCorps = new Map();
     for (const [h, p] of s.parCorps) this.parCorps.set(h, p ? mapa.get(p)! : null);
   }
@@ -480,7 +487,8 @@ export class Partie {
     const derniere = i === this.rafales.length - 1;
     if (!fin && (derniere || this.distribuees < r.apres)) return false;
     this.prochaineRafale = i + 1;
-    this.rafale = { debut: this.ticks, sens: r.sens, force: 0, derniere, vies: 0, essai: false, impose: r.force };
+    this.rafale = { debut: this.ticks, sens: r.sens, force: 0, derniere, essai: false, impose: r.force };
+    this.cascade = { depuis: this.ticks, vies: 0 };
     return true;
   }
 
@@ -493,16 +501,33 @@ export class Partie {
     const f = souffle(t, r.force, r.sens, p);
     this.world.gravity = { x: accelerationDe(f), y: -PHYSIQUE.gravite };
     if (f !== 0) for (const q of this.pieces) if (q.etat === "libre" && !q.fixe) q.body!.wakeUp();
+    if (t >= p.attente + 2 * ticksDUnSens(p)) this.devisser();
     if (t >= ticksDeRafale(p)) {
       this.rafale = null;
       this.attenteDepuis = this.ticks;
     }
   }
 
+  /**
+   * Le calme après une rafale : une pièce FIGÉE sous laquelle il n'y a plus rien (la tour qui la portait est tombée) se dévisse et tombe. Sans cela elle restait accrochée dans le ciel et gardait au mât effondré toute
+   * sa hauteur. « Rien dessous » est large exprès (la plateforme ou une pièce à moins de `APPUI_FIGEE_M` sous son centre) : une pièce figée au contact, même un peu en l'air, ne bouge jamais.
+   */
+  private devisser(): void {
+    for (const p of this.pieces) {
+      if (p.etat !== "libre" || !p.fixe || p.y < APPUI_FIGEE_M) continue;
+      if (this.pieces.some((q) => q !== p && q.etat === "libre" && q.y < p.y && p.y - q.y < APPUI_FIGEE_M && Math.abs(p.x - q.x) < APPUI_FIGEE_M)) continue;
+      p.fixe = false;
+      p.effet = null; // plus de boulons : elle ne se refige pas au contact suivant
+      p.stabilisee = false;
+      p.endormie = false;
+      p.body!.setBodyType(this.R.RigidBodyType.Dynamic, true);
+    }
+  }
+
   /** Pour les COPIES du bot et des mesures seulement : une rafale d'épreuve se lève tout de suite (sans annonce), de force `force` (‰ de la pesanteur). Jamais utilisé par le jeu ni par un rejeu. */
   eprouver(force: number, sens: 1 | -1): void {
     if (this.rafale || this.phase !== "jeu") return;
-    this.rafale = { debut: this.ticks - this.paramsRafales.attente, sens, force, derniere: false, vies: 0, essai: true };
+    this.rafale = { debut: this.ticks - this.paramsRafales.attente, sens, force, derniere: false, essai: true };
   }
 
   /** Pour le bot et les mesures : les pièces posées qui penchent : de plus de 1,5° à côté d'un quart de tour. */
@@ -1011,10 +1036,10 @@ export class Partie {
     if (p === this.active) this.active = null;
     p.etat = "perdue";
     this.tombees++;
-    const r = this.rafale;
+    // Réglage d'essai (éteint) : au plus `viesMax` vies par rafale, les blocs qui touchent l'eau après le souffle compris.
     const max = this.paramsRafales.viesMax;
-    if (r && max > 0 && r.vies >= max) return; // réglage d'essai : au plus `viesMax` vies par rafale
-    if (r) r.vies++;
+    const c = this.cascade;
+    if (max > 0 && c && p.stabilisee && this.ticks <= c.depuis + ticksDeRafale(this.paramsRafales) + CASCADE_TICKS && ++c.vies > max) return;
     if (this.vies > 0) this.vies--;
   }
 

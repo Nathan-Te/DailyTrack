@@ -20,8 +20,8 @@ export const CALME_MAX_TICKS = 100;
 export const PROFONDEUR_VISIBLE_MM = 6_500;
 
 /**
- * Un jour dont le réglage ordinaire donne moins que `SATISFAIT_MM` (30 m : une tour qui s'effondre dès les premières pièces) est repris avec les variantes de `VARIANTES_BOT` ; le total de
+ * Un jour dont le réglage ordinaire donne moins que `SATISFAIT_MM` (35 m, lot T10 : un Diamant exceptionnel est la meilleure de trois façons de bâtir) est repris avec les variantes de `VARIANTES_BOT` ; le total de
  * ticks de calcul est plafonné par `BUDGET_TICKS` (600 000 : une journée en 90 s au plus sur un cœur, mesuré — c'est un nombre de ticks, jamais une durée lue sur une horloge).
  */
-export const SATISFAIT_MM = 30_000;
+export const SATISFAIT_MM = 35_000;
 export const BUDGET_TICKS = 600_000;

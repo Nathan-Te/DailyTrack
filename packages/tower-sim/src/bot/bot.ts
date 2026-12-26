@@ -28,8 +28,8 @@ export interface OptionsBot {
 
 /** Les réglages essayés l'un après l'autre quand le résultat est médiocre : trois façons de se resserrer en montant. Le premier est le réglage ordinaire. */
 export const VARIANTES_BOT: readonly Readonly<OptionsBot>[] = [
-  { profil: [[0, 0], [8, 0], [22, 3], [30, 2]], essais: ESSAIS_PAR_PIECE },
-  { profil: [[0, 0], [12, 0], [26, 3], [34, 2]], essais: ESSAIS_PAR_PIECE },
+  { profil: [[0, 0], [12, 0], [24, 3]], essais: ESSAIS_PAR_PIECE },
+  { profil: [[0, 0], [16, 0], [28, 3]], essais: ESSAIS_PAR_PIECE },
   { profil: [[0, 0]], essais: ESSAIS_PAR_PIECE },
 ];
 export const OPTIONS_BOT: Readonly<OptionsBot> = VARIANTES_BOT[0]!;

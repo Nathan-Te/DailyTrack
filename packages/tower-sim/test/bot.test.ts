@@ -52,9 +52,9 @@ describe("les poses du bot (lot T10)", () => {
 
   it("le couloir : large en bas, il se resserre par interpolation, puis garde sa dernière largeur", () => {
     const c = couloirPar([[0, 7], [10, 7], [20, 3]]);
-    expect([c(0), c(10), c(20), c(50)]).toEqual([7, 7, 3, 3]);
-    expect(c(15)).toBeLessThan(7);
-    expect(c(15)).toBeGreaterThan(3);
+    expect([c(0), c(10), c(20), c(50)]).toEqual([28, 28, 12, 12]); // la demi-largeur, en huitièmes de mètre
+    expect(c(15)).toBeLessThan(28);
+    expect(c(15)).toBeGreaterThan(12);
   });
 
   it("une cible est un bord gauche sur la grille des demi-cases, sur la plateforme, choisi sans toucher à la partie", () => {
@@ -138,7 +138,7 @@ describe("le bot joue une vraie partie", () => {
   });
 
   it("un plafond de ticks coupe le calcul : une partie non finie n'est pas une preuve, le résultat est `null`", { timeout: 60_000 }, () => {
-    expect(essayerBot(R, PETITE, { ...OPTIONS_BOT, plafondTicks: 3_000 })).toBeNull();
+    expect(essayerBot(R, PETITE, { ...OPTIONS_BOT, plafondTicks: Math.floor(a.compteurs.ticks / 2) })).toBeNull();
     expect(essayerBot(R, PETITE, { ...OPTIONS_BOT, plafondTicks: 10_000_000 })!.rediffusion).toEqual(a.rediffusion);
   });
 
@@ -164,9 +164,9 @@ describe("le bot joue une vraie partie", () => {
   });
 
   it("les reprises : satisfait, on garde le réglage ordinaire ; sinon on essaie les variantes sous le budget de ticks, et on garde la meilleure preuve", { timeout: 120_000 }, () => {
-    expect(VARIANTES_BOT).toHaveLength(4);
+    expect(VARIANTES_BOT).toHaveLength(3);
     expect(VARIANTES_BOT[0]).toEqual(OPTIONS_BOT);
-    expect(SATISFAIT_MM).toBe(30_000);
+    expect(SATISFAIT_MM).toBe(35_000);
     expect(BUDGET_TICKS).toBe(600_000);
     const content = jouerBotRobuste(R, PETITE, a, { satisfaitMm: 1, budgetTicks: BUDGET_TICKS });
     expect(content.variante).toBe(0);

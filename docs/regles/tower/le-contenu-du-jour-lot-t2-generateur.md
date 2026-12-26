@@ -3,6 +3,8 @@
 > Déplacé **mot pour mot** de `docs/tower/consignes.md` (lot T1, économie de jetons) : rien n'est réécrit, les règles sont en vigueur. Le renvoi est dans [`apps/tower/CLAUDE.md`](../../../apps/tower/CLAUDE.md).
 
 ## Le contenu du jour (lot T2, `generateur/`)
+> **Lot T10** : `TOWER_GENERATOR_VERSION` = 4 : le contenu gagne `rafales`, tiré de sa propre graine. [Les rafales](les-rafales-lot-t10-simulation-6.md).
+
 - **`dailyTower(jour, version = TOWER_GENERATOR_VERSION, tirage = 0)`** : pure ; `jour` est un numéro de jour civil (`daysFromCivil`, `@cdj/core` : aucune `Date` ; la règle de changement de jour, minuit à Paris, est celle de `@cdj/clock` que le jeu lit). La graine est `mixSeed(jour, sel)`, une graine dérivée par sujet (sacs, plateforme, paliers, vent) : ajouter un sujet ne déplace pas les autres. **Lot T3b — le tirage** (voir « Le tirage du contenu ») : dès la version 3, un tirage n décale la graine du jour ; les versions 1 et 2 refusent un tirage non nul.
 - **La suite de 40 pièces** : par **sacs de sept** (`suiteParSacs`) — chaque tétromino une fois par sac, les sacs bout à bout, le sixième coupé à cinq pièces. Au plus deux pièces identiques d'affilée (à la jonction de deux sacs), un même tétromino revient au plus 13 pièces plus loin.
 - **La plateforme** : une demi-largeur tirée parmi `PLATEFORME_DEMI8_CHOIX` = 20, 24, 28, 32 huitièmes de mètre (5, 6, 7, 8 m de large), bornes dans `PLATEFORME_BORNES`. Le calibrage fin viendra aux lots T3 et T5.

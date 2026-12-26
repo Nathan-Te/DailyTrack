@@ -16,12 +16,12 @@ export const JOUEURS: Record<string, (P: number) => Couloir> = {
   mat3: () => couloirPar([[0, 3]]),
   etroit4: () => couloirPar([[0, 4]]),
   large: (P) => couloirPar([[0, P]]),
-  mixte: (P) => couloirPar([[0, P], [8, P], [22, 3], [30, 2]]),
-  mixteA: (P) => couloirPar([[0, P], [4, P], [18, 3], [26, 2]]),
-  mixteB: (P) => couloirPar([[0, P], [12, P], [26, 3], [34, 2]]),
-  mixteC: (P) => couloirPar([[0, P], [10, P], [11, 3]]),
-  mixteD: (P) => couloirPar([[0, P], [10, P], [11, 2]]),
-  mixteE: (P) => couloirPar([[0, P], [30, 2]]),
+  /** Le mixte bien fait : toute la plateforme jusqu'à 12 m, puis de plus en plus étroit, 3 m de large dès 24 m. */
+  mixte: (P) => couloirPar([[0, P], [12, P], [24, 3]]),
+  mixte4: (P) => couloirPar([[0, P], [12, P], [24, 4]]),
+  /** Des mixtes moins bien faits : trop fins en haut, ou trop vite. */
+  mixteFin: (P) => couloirPar([[0, P], [8, P], [22, 3], [30, 2]]),
+  mixteTard: (P) => couloirPar([[0, P], [16, P], [28, 3]]),
 };
 
 export interface Mesure {
@@ -132,6 +132,7 @@ if (!isMainThread) {
       console.log(
         `  ${nom.padEnd(8)} médiane ${f(q(h, 0.5))}  P10 ${f(q(h, 0.1))}  P90 ${f(q(h, 0.9))}  max ${f(Math.max(...h))} | sous la large ${h.filter((x, j) => x < ref[j]!).length}/${n} | pièces ${moy((m) => m.resultat.posees)} vies ${moy((m) => m.resultat.vies)} perdues : rafale ${moy((m) => m.perduesRafale)}, autres ${moy((m) => m.perduesAutres)} | finies à 0 vie ${ms.filter((m) => m.resultat.motif === "vies").length} | hauteur fatale ${f(q(ms.filter((m) => m.hauteurFatale > 0).map((m) => m.hauteurFatale).concat(ms.some((m) => m.hauteurFatale > 0) ? [] : [NaN]), 0.5))} | ticks ${moy((m) => m.resultat.ticksGel)}`,
       );
+      if (process.argv.includes("--detail")) console.log(`    ${ms.map((m, j) => `${j}:${h[j]!.toFixed(0)}/${m.resultat.posees}`).join(" ")}`);
     }
   };
   const restent = configs.map(() => noms.length * n);
