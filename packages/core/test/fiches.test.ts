@@ -250,7 +250,8 @@ describe("Track (lot K1c) : sa fiche", () => {
     refuse("jump", (f) => f.donnees.tables.push({ nom: "results", sort: "videe" }), "doit commencer par « jump_ »");
     refuse("tower", (f) => (f.donnees.stockage.prefixe = "cdj:"), "donnees.stockage");
     refuse("jump", (f) => (f.dossiers = { app: "web", sim: "sim" }), "n'est pas dans les zones du jeu"); // des dossiers déclarés ne rendent pas ceux de Jump permis
-    expect(Object.keys(CHEMINS_HERITES).sort()).toEqual(["jump", "track"]);
+    expect(Object.keys(CHEMINS_HERITES).sort()).toEqual(["jump", "tower", "track"]);
+    refuse("blocks", (f) => f.zones.jeu.push("docs/regles/tower/**"), "n'est pas dans les zones du jeu"); // ceux de Tower ne sont permis qu'à Tower
     expect(PREFIXES_HERITES).toEqual({ track: "cdj:" });
   });
   it("deux jeux ne déclarent pas le même dossier (la fiche de Jump ne peut pas viser `apps/web`)", () => {
