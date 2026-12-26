@@ -1,16 +1,16 @@
 import { CodecError } from "@cdj/core";
 import { decoderEnveloppe, encoderEnveloppe, ErreurEnveloppe, type ContenuEnveloppe } from "@cdj/core/enveloppe";
-import { BLOCKS_GENERATOR_VERSION, BLOCKS_SIM_VERSION, NB_ACTIONS, PLAFOND_PIECES } from "./constantes";
+import { BLOCKS_GENERATOR_VERSION, BLOCKS_SIM_VERSION, GENERATEUR_SANS_SYMBOLE, NB_ACTIONS, PLAFOND_PIECES } from "./constantes";
 import { dailyBlocks, type Contenu, reglesDe } from "./generateur";
 import { ErreurRejeu, jouer, type Resultat } from "./partie";
 
-// La rediffusion d'une partie de Blocks : l'enveloppe commune des jeux neufs (`@cdj/core/enveloppe`) et, pour charge, **la suite des poses : un octet chacune** (règles v2 et v3, lots B8 et B8c : `emplacement × 64 + ligne × 8 + colonne`,
+// La rediffusion d'une partie de Blocks : l'enveloppe commune des jeux neufs (`@cdj/core/enveloppe`) et, pour charge, **la suite des poses : un octet chacune** (depuis les règles v2 : `emplacement × 64 + ligne × 8 + colonne`,
 // le coin haut-gauche de la boîte de la pièce posée ; règles v1 : `ligne × 8 + colonne`, une seule pièce à la fois). Une partie est la suite de ses poses : tout le reste se rejoue. 2 000 poses au plus (le plafond).
 // Les règles v1 ne se rejouent que pour un jour figé en v1 (`v1.ts`) : une rediffusion v2 d'un jour v1 (ou l'inverse) est refusée, `contenu_different`.
 
 /** Une longueur de texte au-delà de laquelle on ne lit rien : 2 000 octets de charge + l'en-tête, en base64url. */
 export const MAX_CARACTERES = 2800;
-export const LIMITES = { maxCaracteres: MAX_CARACTERES, sims: [1, BLOCKS_SIM_VERSION], generateurs: [3, BLOCKS_GENERATOR_VERSION] } as const;
+export const LIMITES = { maxCaracteres: MAX_CARACTERES, sims: [1, reglesDe(GENERATEUR_SANS_SYMBOLE), BLOCKS_SIM_VERSION], generateurs: [3, GENERATEUR_SANS_SYMBOLE, BLOCKS_GENERATOR_VERSION] } as const;
 
 /** Le rejeu des règles v1, inscrit par `activerReglesV1` (`v1.ts`, le serveur) : le jeu ne l'a jamais, donc ne l'embarque pas. */
 export type RejeuAncien = (contenu: { suite: readonly number[]; depart?: Contenu["depart"] }, actions: readonly number[]) => { resultat: Resultat } | { erreur: "action_illegale" | "apres_la_fin" | "non_terminee" | "trop_longue"; message: string };

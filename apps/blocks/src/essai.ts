@@ -1,12 +1,12 @@
 import { estScenario, type NomScenario, type ReglageSaisi } from "@cdj/blocks-sim";
 
 // Les options d'ESSAI de Blocks, lues dans l'adresse. **Jamais sur la production** (`restreint`, règle R9) :
-//   · `?scenario=presque-plein|blocage|plateau-vide|combo|ordre|coup-de-pouce` : une grille de départ fixée (seed § 9 ; `combo` : quatre poses qui effacent chacune une ligne ; lot B8, `ordre` : une série où l'ordre des trois pièces décide de tout — `suivantes`, du lot B7, n'existe plus : plus de pièce suivante ; lot B8c, `coup-de-pouce` : deux lignes attendent chacune une barre de 3, et la série tirée pour cette grille en contient une) ;
+//   · `?scenario=presque-plein|blocage|plateau-vide|combo|ordre|coup-de-pouce|chaine|fusion` : une grille de départ fixée (seed § 9 ; `combo` : quatre poses qui effacent chacune une ligne ; lot B8, `ordre` : une série où l'ordre des trois pièces décide de tout — `suivantes`, du lot B7, n'existe plus : plus de pièce suivante ; lot B8c, `coup-de-pouce` : deux lignes attendent chacune une barre de 3, et la série tirée pour cette grille en contient une ; lot B10, `chaine` et `fusion` : une seule pose déclenche les cinq symboles, ou les symboles collés) ;
 //   · (`?theme=` n'est plus ici : le kit le lit pour tous les jeux — `OptionsUrl.theme`, local et jamais classé ; lot « manques de Blocks ».)
 //   · `&bot` (lot B3), avec `?seed=AAAA-MM-JJ` : le bot Diamant joue à la place du joueur (`&bot=<n>` : n poses par seconde, de 1 à 30 ; 3 par défaut). **La partie n'est jamais classée** (`classable` de la définition) ;
 //   · `?scenario=partage` (lot B4) : l'écran de fin tout de suite, avec un résultat d'exemple (le début de la partie du bot, arrêté dans la bande d'une médaille : `&medaille=aucune|bronze|argent|or|diamant`, argent par défaut)
 //     pour essayer la ligne à partager en français et en anglais ;
-//   · `?debug&tune` : règle le tirage — `&rampe=<pente>,<rangMax>,<apres>` (défaut `1,80,0.5` : la rampe s'applique au rang de la série), `&essais=<n>` (40), `&posable=<jusqua>,<rang>,<pct>` (l'exigence « série posable » : `25,75,0`), `&pouce=<pct>,<pctFin>,<rang>` (le coup de pouce : `60,30,80`) ; un nombre manquant garde sa valeur. (Le décalage de la pièce au-dessus du doigt n'existe plus depuis B2 : elle reste sous le doigt.)
+//   · `?debug&tune` : règle le tirage — `&rampe=<pente>,<rangMax>,<apres>` (défaut `2,80,3` : la rampe s'applique au rang de la série), `&essais=<n>` (40), `&posable=<jusqua>,<rang>,<pct>` (l'exigence « série posable » : `16,45,0`), `&pouce=<pct>,<pctFin>,<rang>` (le coup de pouce : `50,10,50`) ; un nombre manquant garde sa valeur. (Le décalage de la pièce au-dessus du doigt n'existe plus depuis B2 : elle reste sous le doigt.)
 // Une partie d'essai n'est JAMAIS classée ni envoyée : `classable` de la définition (`definition.ts`) répond `false` pour un scénario, un tirage réglé, `&bot` et `?scenario=partage`, et le kit le dit au joueur
 // (« Partie d'essai : non classée ») sans passer la page en archive (lot « manques de Blocks » : l'ancien détour par `?seed=` de la veille n'existe plus) ; la rediffusion d'un scénario nomme le scénario et le serveur la refuse.
 // `?seed=AAAA-MM-JJ` (le jour d'une date) est celui du kit.
@@ -25,9 +25,6 @@ export interface Essai {
   /** Lot B4 — pour `partage` : la médaille du résultat d'exemple. */
   exemple?: MedailleExemple;
 }
-
-/** Lot B9 — l'adresse demande-t-elle les surprises à l'essai : `?debug&pouvoirs[=A|B|AB][&rythme=9][&sans=bombe,…]` ou `?scenario=chaine|fusion` ? Leur code (`tune-surprises.ts`) est à la demande et n'existe pas dans la construction de production. */
-export const demandeSurprises = (adresse: string): boolean => /[?&](scenario=(chaine|fusion)|pouvoirs)(?![^=&])/.test(adresse);
 
 /** La vitesse du bot par défaut : environ 3 poses par seconde, lisible. */
 export const VITESSE_BOT = 3;

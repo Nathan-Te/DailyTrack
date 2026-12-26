@@ -16,7 +16,7 @@
     "mesure:rampe": "esbuild tools/mesure-rampe.ts --bundle --platform=node --format=esm --target=node22 --outfile=dist/mesure-rampe.mjs --log-level=warning && node dist/mesure-rampe.mjs",
     "mesure:repartition": "esbuild tools/mesure-repartition.ts --bundle --platform=node --format=esm --target=node22 --outfile=dist/mesure-repartition.mjs --log-level=warning && node dist/mesure-repartition.mjs",
     "mesure:tirage": "esbuild tools/mesure-tirage.ts --bundle --platform=node --format=esm --target=node22 --outfile=dist/mesure-tirage.mjs --log-level=warning && node dist/mesure-tirage.mjs",
-    "mesure:surprises": "esbuild tools/mesure-surprises.ts --bundle --platform=node --format=esm --target=node22 --outfile=dist/mesure-surprises.mjs --log-level=warning && node dist/mesure-surprises.mjs",
+    "mesure:symboles": "esbuild tools/mesure-symboles.ts --bundle --platform=node --format=esm --target=node22 --outfile=dist/mesure-symboles.mjs --log-level=warning && node dist/mesure-symboles.mjs",
     "courbe:medailles": "esbuild tools/courbe-medailles.ts --bundle --platform=node --format=esm --target=node22 --outfile=dist/courbe-medailles.mjs --log-level=warning && node dist/courbe-medailles.mjs"
   },
   "exports": {
@@ -25,7 +25,6 @@
     "./glouton": "./src/glouton.ts",
     "./faible": "./src/faible.ts",
     "./diamant": "./src/diamant.ts",
-    "./v1": "./src/v1.ts",
-    "./surprises": "./src/surprises/index.ts"
+    "./v1": "./src/v1.ts"
   }
 }

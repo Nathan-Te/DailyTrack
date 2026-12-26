@@ -22,6 +22,8 @@ const parties = [
   { nom: "diamant-jour-1", jour: jours[0]!, bot: "diamant" as const },
   { nom: "diamant-jour-4", jour: jours[3]!, bot: "diamant" as const },
   { nom: "diamant-presque-plein", jour: 0, scenario: "presque-plein" as const, bot: "diamant" as const },
+  { nom: "moyen-chaine", jour: 0, scenario: "chaine" as const, bot: "moyen" as const },
+  { nom: "diamant-fusion", jour: 0, scenario: "fusion" as const, bot: "diamant" as const },
   { nom: "diamant-ordre", jour: 0, scenario: "ordre" as const, bot: "diamant" as const },
 ].map((p) => {
   const scenario = "scenario" in p ? p.scenario : undefined;
@@ -31,7 +33,7 @@ const parties = [
 });
 
 const sortie = {
-  _: "Golden de Blocks (lots B1, B3, B8 et B8c). Régénérer : npm run golden:blocks -w @cdj/blocks-sim, seulement en montant la version concernée.",
+  _: "Golden de Blocks (lots B1, B3, B8, B8c et B10). Régénérer : npm run golden:blocks -w @cdj/blocks-sim, seulement en montant la version concernée.",
   sim: BLOCKS_SIM_VERSION,
   generateur: BLOCKS_GENERATOR_VERSION,
   bot: BLOCKS_BOT_VERSION,

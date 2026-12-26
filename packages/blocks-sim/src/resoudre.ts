@@ -1,12 +1,12 @@
-import { COLONNES, LIGNES, NB_CASES, POINTS_EFFACEMENT } from "../constantes";
-import { compterPleines, type Grille, pleines } from "../grille";
-import { familleDeCase, type Special, specialDeCase } from "./regles";
+import { COLONNES, LIGNES, NB_CASES, POINTS_EFFACEMENT } from "./constantes";
+import { compterPleines, type Grille, pleines } from "./grille";
+import { familleDeCase, type Special, specialDeCase } from "./symboles";
 
-// LA RÉSOLUTION d'un effacement avec symboles (lot B9) : pure, entière, sans aléa. Les cases sont un tableau de 64 octets (`caseDe`). Chaque effet est une ÉTAPE, une à la fois, dans un ordre fixe : l'écran les montre telles quelles.
+// LA RÉSOLUTION d'un effacement avec symboles (lots B9 et B10) : pure, entière, sans aléa. Les cases sont un tableau de 64 octets (`caseDe`). Chaque effet est une ÉTAPE, une à la fois, dans un ordre fixe : l'écran les montre telles quelles.
 
 /** Les points d'un effet : `POINTS_CASE × cases détruites × combo × rang de l'effet dans la chaîne` (le 2ᵉ compte double, le 3ᵉ triple…). */
 export const POINTS_CASE = 20;
-/** Une grande chaîne : à partir de ce rang, chaque effet ajoute `BONUS_GRANDE_CHAINE × combo`. */
+/** Une grande chaîne : à partir de ce rang, un bonus de `BONUS_GRANDE_CHAINE × rang × combo`. */
 export const GRANDE_CHAINE = 3;
 export const BONUS_GRANDE_CHAINE = 100;
 
@@ -88,7 +88,7 @@ interface Attente {
  * Détruit `depart` (points `points`, déjà comptés par l'appelant) puis déroule la chaîne. Change `cases` sur place ; rend les étapes et le total, étoiles comprises. `combo` : le multiplicateur (au moins 1).
  * Ordre : les étoiles d'abord (le « ×2 » se voit avant ce qu'il double), puis les effets dans l'ordre où ils se déclenchent, **l'aimant en dernier** (il tasse ce que les autres ont laissé).
  */
-export function derouler(cases: Uint8Array, depart: readonly number[], points: number, combo: number, combinaisons = true): { etapes: Etape[]; total: number } {
+export function derouler(cases: Uint8Array, depart: readonly number[], points: number, combo: number): { etapes: Etape[]; total: number } {
   const etapes: Etape[] = [];
   const file: Attente[] = [];
   let multi = 1;
@@ -104,7 +104,6 @@ export function derouler(cases: Uint8Array, depart: readonly number[], points: n
   };
   /** Le symbole collé à `pos` avec lequel celui-ci fusionne : encore sur la grille, ou déjà dans la file. */
   const partenaire = (special: Special, pos: number): { fusion: Fusion; pos: number } | null => {
-    if (!combinaisons) return null;
     for (const v of voisines(pos)) {
       const autre = specialDeCase(cases[v]!) ?? file.find((a) => a.pos === v)?.special;
       const fusion = autre ? fusionDe(special, autre) : null;

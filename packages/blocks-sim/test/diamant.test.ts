@@ -9,7 +9,7 @@ const PREMIER = daysFromCivil(2026, 11, 2);
 const jours = (n: number): number[] => Array.from({ length: n }, (_, i) => PREMIER + i);
 
 describe("le bot Diamant (recherche en faisceau)", () => {
-  it("ne voit jamais les séries à venir (lots B8b et B8c) : son plan ne lit que la grille, le combo et les pièces restantes de la série — aucune autre information sur la partie ; changer le contenu du jour n'y change rien", () => {
+  it("ne voit jamais les séries à venir (lots B8b et B8c) : son plan ne lit que la grille et ses symboles, le combo et les pièces restantes de la série — aucune autre information sur la partie ; changer le contenu du jour n'y change rien", () => {
     for (const j of jours(6)) {
       // Une seule partie par jour : à l'arrivée de chaque série, le plan du Diamant sur la partie est celui qu'il fait sur un objet réduit à ce qu'il est censé lire.
       const p = new Partie(dailyBlocks(j));
@@ -17,9 +17,9 @@ describe("le bot Diamant (recherche en faisceau)", () => {
       while (!p.finie && p.serie < 40) {
         if (p.serie !== serieVue) {
           serieVue = p.serie;
-          const seul = { grille: p.grille, dernieresPieces: p.dernieresPieces, combo: p.combo, sansEffacement: p.sansEffacement, serie: p.serie, finie: p.finie };
+          const seul = { grille: p.grille, dernieresPieces: p.dernieresPieces, combo: p.combo, sansEffacement: p.sansEffacement, serie: p.serie, finie: p.finie, cases: p.cases, portes: p.portes };
           expect(planDuDiamant(seul), `jour ${j}, série ${p.serie} : Diamant`).toEqual(planDuDiamant(p));
-          expect(coupGlouton({ grille: p.grille, pieces: p.pieces, finie: p.finie, combo: p.combo }), `jour ${j}, série ${p.serie} : bot moyen`).toEqual(coupGlouton(p));
+          expect(coupGlouton({ grille: p.grille, pieces: p.pieces, finie: p.finie, combo: p.combo, cases: p.cases, portes: p.portes }), `jour ${j}, série ${p.serie} : bot moyen`).toEqual(coupGlouton(p));
         }
         p.jouerAction(planDuDiamant(p)[0]!);
       }

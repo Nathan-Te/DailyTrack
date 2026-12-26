@@ -57,14 +57,14 @@
 - **Ne pas modifier** les visions (`docs/seed.md`, `docs/*/seed*.md`, `docs/plateforme/seed-phase-*.md`) ni la charte : c'est Nathan qui le fait.
 
 ## Où on en est
-- Blocks (arcade, branché par le kit) est en ligne ; dernier README de lot : B9 (26/12), des surprises à l'essai (`docs/blocks/lots/lot-B9-surprises.md`). Le jeu des joueurs n'a pas changé : règles v3, tirage v6, bot v5.
-- B9 : cinq blocs spéciaux et quatre pouvoirs, dans une version de règles séparée et un panneau d'essai absents de la production ; premières mesures sur 300 jours. Deuxième passe : effets redessinés, zone montrée avant de poser, pièces plus dures en trois crans (essai seulement). Troisième passe, **choix de Nathan : les blocs spéciaux seuls, sans pouvoir** : plus de points, symboles collés, grande chaîne, rythme 9 puis 6 ; scores +60 à +110 %, durée inchangée.
+- Blocks (arcade, branché par le kit) est en ligne ; dernier README de lot : B10 (`docs/blocks/lots/lot-B10-symboles.md`), les symboles en version finale. Règles v4, tirage v7, bot v6 ; médailles 1 100 / 2 700 / 6 500 / 16 000. Les joueurs les auront à la prochaine mise en production.
+- Les jours figés d'avant (tirage 6) gardent leurs règles, leurs seuils et leurs scores.
 - Vérifié au dernier lot : voir la fin de son README. Non vérifié : un vrai téléphone, le plaisir de jeu (Nathan), Firefox et WebKit.
 - L'état de publication est réglé par Nathan dans `/admin/` ; il n'est pas dans le dépôt.
 
 ## Prochain lot
-B10 : la version finale des blocs spéciaux (tri, équilibrage, médailles recalibrées, textes, rendu par thème).
+Aucun d'écrit. Pistes : recaler les médailles sur les vrais scores ; garder le record de la meilleure chaîne ; adopter « Vibration » et « Volume des effets » du kit.
 
 ## Décisions en attente
-- Nathan : jouer la troisième passe (symboles collés, longueur des parties) avant B10 (questions du README de B9).
-- Nathan : le ressenti du jeu avec le tirage adapté (B8c).
+- Nathan : jouer une vraie partie au téléphone, puis mettre en production (questions du README de B10).
+- Nathan : les médailles, après quelques jours de vrais scores (une ligne de la fiche).

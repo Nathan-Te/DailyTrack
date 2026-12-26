@@ -27,8 +27,8 @@ import { type ContratMinimal, definirJeuNeuf, type FicheServeur, RefusJeu, type 
 // (`invalid_replay`). Les routes, l'ordre de validation, le classement, les copies, l'aperçu, l'effacement et les crochets sont ceux du module des jeux (`jeux/`) ; la table est la table commune `resultats_jeu`.
 // Médailles (lots B3, B8 et B8b) : des **constantes** (`SEUILS_MEDAILLES`, `medailles.ts`) : le score de bots de référence arrêtés après un nombre fixe de pièces, les mêmes tous les jours d'une version de règles ; le Diamant est la clé `auteur`.
 // Aucun bot n'est appelé par le serveur. Un jour figé (fichier de jour) garde les seuils de son fichier (`seuilsDuJour`).
-// **Règles v1 (lot B8)** : le rejeu (`rejouer` de `@cdj/blocks-sim`) rejoue toujours les règles v1 pour un jour figé avant le lot B8 (fichier de jour `sim` 1, tirage 3) et ses seuils sont ceux du fichier ; v2 pour tous les autres jours.
-// La route d'envoi ne les accepte pourtant pas encore de bout en bout : le contrôle de version du module (`memeContenu`, `jeux/defauts.ts`, zone de la plateforme) compare la rediffusion au SEUL générateur courant — manque de plateforme, README du lot B8.
+// **Un jour figé garde ses règles** : le rejeu (`rejouer` de `@cdj/blocks-sim`) prend celles du tirage du fichier — v1 (tirage 3, avant le lot B8), v3 (tirage 6, avant les symboles du lot B10) ou les courantes — et `generateurDuNiveau`
+// dit ce tirage au module, qui accepte alors la rediffusion de ce jour-là (et refuse `version` toute autre).
 
 activerReglesV1(); // le serveur rejoue les règles v1 d'un jour figé avant le lot B8 ; le jeu, lui, ne les embarque pas (`v1.ts`)
 
@@ -73,6 +73,7 @@ const refus = (e: unknown): never => {
 export const contratBlocks = (o: BlocksOptions = {}): ContratMinimal<Niveau, Rejeu, Mesure> => ({
   versions: () => ({ simVersion: BLOCKS_SIM_VERSION, generatorVersion: BLOCKS_GENERATOR_VERSION }),
   niveauDuJour: (jour) => ({ jour, contenu: contenuDeBlocks(jour, o.frozen) }),
+  generateurDuNiveau: (niveau) => niveau.contenu.g, // un jour figé avant une montée de version se joue, se classe et se rejoue avec son tirage
   decoder(texte) {
     try {
       return decoderRediffusion(texte);

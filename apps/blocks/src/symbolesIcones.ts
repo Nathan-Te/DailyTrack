@@ -1,13 +1,13 @@
-import type { Element } from "@cdj/blocks-sim/surprises";
+import type { Special } from "@cdj/blocks-sim";
 
-// Les icônes des surprises à l'essai (lot B9) : des formes simples, tracées dans un carré de côté 1 centré sur (0, 0). Dessins de prototype, sans finition par thème.
+// Les icônes des symboles (lots B9 et B10) : des formes simples, tracées dans un carré de côté 1 centré sur (0, 0). Encre et accent viennent de l'appelant : aucune couleur ici.
 type Trace = (g: CanvasRenderingContext2D, encre: string, accent: string) => void;
 const poly = (g: CanvasRenderingContext2D, pts: readonly (readonly [number, number])[]): void => {
   g.beginPath();
   pts.forEach(([x, y], i) => (i === 0 ? g.moveTo(x, y) : g.lineTo(x, y)));
   g.closePath();
 };
-const TRACES: Record<Element, Trace> = {
+const TRACES: Record<Special, Trace> = {
   bombe(g, encre, accent) {
     g.beginPath();
     g.arc(-0.05, 0.09, 0.28, 0, 2 * Math.PI);
@@ -63,42 +63,8 @@ const TRACES: Record<Element, Trace> = {
     g.fillRect(0.115, 0.18, 0.17, 0.15);
     g.strokeStyle = encre;
   },
-  tourner(g, encre) {
-    g.beginPath();
-    g.arc(0, 0, 0.27, -0.2, 1.5 * Math.PI);
-    g.stroke();
-    poly(g, [[-0.02, -0.42], [0.2, -0.27], [-0.02, -0.12]]);
-    g.fillStyle = encre;
-    g.fill();
-  },
-  echanger(g, encre) {
-    g.fillStyle = encre;
-    for (const s of [1, -1]) {
-      g.beginPath();
-      g.moveTo(-0.32 * s, -0.15 * s);
-      g.lineTo(0.14 * s, -0.15 * s);
-      g.stroke();
-      poly(g, [[0.12 * s, -0.31 * s], [0.38 * s, -0.15 * s], [0.12 * s, 0.01 * s]]);
-      g.fill();
-    }
-  },
-  marteau(g, encre, accent) {
-    g.save();
-    g.rotate(0.7);
-    g.fillStyle = accent;
-    g.fillRect(-0.055, -0.16, 0.11, 0.54);
-    g.strokeRect(-0.055, -0.16, 0.11, 0.54);
-    g.fillStyle = encre;
-    g.fillRect(-0.26, -0.36, 0.52, 0.22);
-    g.restore();
-  },
-  case(g, _encre, accent) {
-    g.fillStyle = accent;
-    g.fillRect(-0.24, -0.24, 0.48, 0.48);
-    g.strokeRect(-0.24, -0.24, 0.48, 0.48);
-  },
 };
-export function dessinerIcone(g: CanvasRenderingContext2D, element: Element, x: number, y: number, taille: number, encre: string, accent: string): void {
+export function dessinerIcone(g: CanvasRenderingContext2D, special: Special, x: number, y: number, taille: number, encre: string, accent: string): void {
   g.save();
   g.translate(x, y);
   g.scale(taille, taille);
@@ -106,6 +72,6 @@ export function dessinerIcone(g: CanvasRenderingContext2D, element: Element, x: 
   g.lineJoin = "round";
   g.lineCap = "round";
   g.strokeStyle = encre;
-  TRACES[element](g, encre, accent);
+  TRACES[special](g, encre, accent);
   g.restore();
 }

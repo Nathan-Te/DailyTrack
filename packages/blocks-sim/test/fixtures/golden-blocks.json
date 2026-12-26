@@ -1,107 +1,107 @@
 {
-  "_": "Golden de Blocks (lots B1, B3, B8 et B8c). Régénérer : npm run golden:blocks -w @cdj/blocks-sim, seulement en montant la version concernée.",
-  "sim": 3,
-  "generateur": 6,
-  "bot": 5,
+  "_": "Golden de Blocks (lots B1, B3, B8, B8c et B10). Régénérer : npm run golden:blocks -w @cdj/blocks-sim, seulement en montant la version concernée.",
+  "sim": 4,
+  "generateur": 7,
+  "bot": 6,
   "jours": [
     {
       "date": "2026-11-02",
-      "empreinte": "a584012b",
+      "empreinte": "419305bd",
       "arrets": {
-        "bronze": 646,
-        "silver": 1889,
-        "gold": 6375,
-        "author": 12219
+        "bronze": 876,
+        "silver": 883,
+        "gold": 15087,
+        "author": 25220
       }
     },
     {
       "date": "2026-11-05",
-      "empreinte": "346e6067",
+      "empreinte": "9bf58dca",
       "arrets": {
-        "bronze": 973,
-        "silver": 2941,
-        "gold": 3186,
-        "author": 14187
+        "bronze": 1586,
+        "silver": 2054,
+        "gold": 6726,
+        "author": 10496
       }
     },
     {
       "date": "2026-11-08",
-      "empreinte": "d80864ee",
+      "empreinte": "87933dad",
       "arrets": {
-        "bronze": 1217,
-        "silver": 2268,
-        "gold": 8979,
-        "author": 13314
+        "bronze": 1070,
+        "silver": 2048,
+        "gold": 10889,
+        "author": 17106
       }
     },
     {
       "date": "2026-11-11",
-      "empreinte": "14e8898e",
+      "empreinte": "f564e9e5",
       "arrets": {
-        "bronze": 1356,
-        "silver": 3884,
-        "gold": 4704,
-        "author": 8555
+        "bronze": 1958,
+        "silver": 2666,
+        "gold": 8115,
+        "author": 18781
       }
     },
     {
       "date": "2026-11-14",
-      "empreinte": "f3eb25c3",
+      "empreinte": "78c354c5",
       "arrets": {
-        "bronze": 1066,
-        "silver": 1732,
-        "gold": 5333,
-        "author": 13476
+        "bronze": 977,
+        "silver": 4682,
+        "gold": 2973,
+        "author": 16535
       }
     },
     {
       "date": "2026-11-17",
-      "empreinte": "825d35e5",
+      "empreinte": "9d113d46",
       "arrets": {
-        "bronze": 1347,
-        "silver": 3270,
-        "gold": 2923,
-        "author": 6387
+        "bronze": 1318,
+        "silver": 3115,
+        "gold": 7456,
+        "author": 11531
       }
     },
     {
       "date": "2026-11-20",
-      "empreinte": "211b7f44",
+      "empreinte": "a1f519fa",
       "arrets": {
-        "bronze": 804,
-        "silver": 2086,
-        "gold": 4247,
-        "author": 17714
+        "bronze": 1265,
+        "silver": 1265,
+        "gold": 6412,
+        "author": 26027
       }
     },
     {
       "date": "2026-11-23",
-      "empreinte": "e9a02610",
+      "empreinte": "65cbe56b",
       "arrets": {
-        "bronze": 1044,
-        "silver": 2199,
-        "gold": 3642,
-        "author": 22727
+        "bronze": 703,
+        "silver": 703,
+        "gold": 5464,
+        "author": 12166
       }
     },
     {
       "date": "2026-11-26",
-      "empreinte": "180c0dc7",
+      "empreinte": "fd0ecfdb",
       "arrets": {
-        "bronze": 1087,
-        "silver": 2114,
-        "gold": 3488,
-        "author": 6159
+        "bronze": 495,
+        "silver": 495,
+        "gold": 5327,
+        "author": 16028
       }
     },
     {
       "date": "2026-11-29",
-      "empreinte": "31984277",
+      "empreinte": "cafb58dd",
       "arrets": {
-        "bronze": 1487,
-        "silver": 2179,
-        "gold": 3549,
-        "author": 10338
+        "bronze": 1897,
+        "silver": 16890,
+        "gold": 4562,
+        "author": 14906
       }
     }
   ],
@@ -109,36 +109,36 @@
     {
       "nom": "faible-jour-1",
       "date": "2026-11-02",
-      "g": 6,
-      "code": "AQMGAJeiAXAzvW6rIFqDNByQUwVAsVUGnVEdrU2uAWmp",
+      "g": 7,
+      "code": "AQQHAJeiAXAzvSRgphpQgQJjsQhAuak2Yp4hW0EYpARphnMbq2wDpmiZ",
       "resultat": {
-        "score": 211,
-        "combo": 4,
-        "poses": 26,
+        "score": 899,
+        "combo": 8,
+        "poses": 35,
         "raison": "bloquee"
       }
     },
     {
       "nom": "moyen-jour-1",
       "date": "2026-11-02",
-      "g": 6,
-      "code": "AQMGAJeiAYAwQUY2rXMloBCDXU2xNThFtQ1mlgaIaawSaiugQUCwBJ1YHJhhMIAYaWSDIJ5wIQF1hQBAk5AyQ0WwK6AzcxyoR6NAA0QCiw6FYohiM1KCAFgYsTaBZWKqIJNDLSqoSUIqrG0ionkIjUqFHYwWaEGrFBtsrRyEXphAKS1xmr0dXEKYEQC-YgOBYWeQDXicLIEoYGiZGBGFbapxLC-YQCmZY3QoiFA4mlejE0IMtJQzcRKyS6NELCK2WmyeHE0ggUCQHhmqQBi8arAAYG4wkTGGTnoElQo",
+      "g": 7,
+      "code": "AQQHAJeiAYAwQYguQwaFQGACkJsGU4FzDqgwbQVqmK5lA1o2hx2CZnUFnFAI",
       "resultat": {
-        "score": 10955,
-        "combo": 32,
-        "poses": 214,
+        "score": 883,
+        "combo": 8,
+        "poses": 38,
         "raison": "bloquee"
       }
     },
     {
       "nom": "moyen-jour-4",
       "date": "2026-11-11",
-      "g": 6,
-      "code": "AQMGAKCiAXa4KABGplCoEBalZwlAgBOCSowgTVsqmIYCdWKmEghBi40FSbgAYYYtZJNRMhBqnpkgQG0Doah4BQWUQRKaZVQWhFycLglgkIEAcJIOYKR8KrQYXpojUq5EOJxTIpUEQTtbrVAolQBDnUCoCQJa",
+      "g": 7,
+      "code": "AQQHAKCiAXa4KAema3WwHABwsjWgWIBAA0AooW4zpiyRVlOqCyBpo2aiBqBVAIlDGlucAq5dAzN9hQBYiZFMKbBAEGgSgoBsIGkfkVCSBRaeSKhaGF0MkKpHJQGcRQRAvAiAQ4UAQ0OHHS1EmQ6wWAiASCijS5sqaVEdpTqQQxJGoo0BQ2SQGxtarpkxWGOgBYBQKkQrnQOGcWgAiQCgQIg4YIlHBRZCjBttnUQGuYhRDEAAmCihRBx0g0mFHgFUo4MiUqNlMIIo",
       "resultat": {
-        "score": 6725,
-        "combo": 23,
-        "poses": 110,
+        "score": 13994,
+        "combo": 17,
+        "poses": 194,
         "raison": "bloquee"
       }
     },
@@ -146,12 +146,12 @@
       "nom": "moyen-presque-plein",
       "date": "1970-01-01",
       "scenario": "presque-plein",
-      "g": 6,
-      "code": "AQMGAQ1wcmVzcXVlLXBsZWluNUGwEEOGAFiYsEgSMYdBUYMFSwWSgHgoAJBWaLUanGs",
+      "g": 7,
+      "code": "AQQHAQ1wcmVzcXVlLXBsZWluNUGwEEOGYACgrkMLgFcciRlBKWmicyKBIXWHqUYrMWWqZYwtqGcNUJkssUYdAGiEciyNJ619DqdibbgYux1bu0ASJIxzA6BysDlAAF2FgXgQbSiEEJ1AdYUdBXKGghhFgHgAg0MNW4AEEoJqUzOVGLJWZqgbLq1oI51DgQxSMbRpIJliCIJbHYVRWACQixZRSwacXoYtNaZEWwCjZoUDcoAYSyGosDNghEUdtgRdnmwAGKpSAlWAcDWrhUMYsQBaghNHViyEAJJlRQStF2uSqCtxaa8DrEUsaIAgkAVdjmotAmqCZCCWoGAFLFyYHpVLLXSmsANjS6sCgARMFZprc4otYAKprgZCEJ1UUoAuDIhJsSBwB0CdmClDEGCGbQ",
       "resultat": {
-        "score": 431,
-        "combo": 5,
-        "poses": 32,
+        "score": 19678,
+        "combo": 15,
+        "poses": 286,
         "raison": "bloquee"
       }
     },
@@ -159,8 +159,8 @@
       "nom": "blocage",
       "date": "1970-01-01",
       "scenario": "blocage",
-      "g": 6,
-      "code": "AQMGAQdibG9jYWdl",
+      "g": 7,
+      "code": "AQQHAQdibG9jYWdl",
       "resultat": {
         "score": 0,
         "combo": 0,
@@ -171,24 +171,24 @@
     {
       "nom": "diamant-jour-1",
       "date": "2026-11-02",
-      "g": 6,
-      "code": "AQMGAJeiAb4wdIUOZksQqWwWoFU1rBlAgBCYaB2ERW4SjCmCSG0asgGqaQaAUK1oM1SpBAFOhZxLHwOrRTCKbVWdMnW2BZo0ZU2UHa1DDA5ApLVGMmsFhIRCElykM5hsDYFQEwyWSSJZqgBCgnuhIFKAATCoRUCDEJRACg1IiogLahWdQoIFTGAigRpblpk-X0Qaq3icLG2GA121JEq6DQCLQCpCiZsGQ4hWE4odWoIFVgO1bZUrRROxRVS0PR2uVQ5eriiAc6BbAJkobDtEhSOYQSadW6pGC1SrAwRMg0CKDYJRIgSsVVCUJmSoM1gjsRmLapodYAiqfGEBkUIcpogLRXi1AINwMhaScq0oaoAGSkEgmWK4CJFYLKgDYpwYQJMAaShMnT2zSFqCBUuZCVy8AEGxA7QdXUWBBkyAFLg0YHYyiQSLcIlBIXKjBZAVWACeQJJrICNEiVCnD0WBNa0wSKUidQaVVqNuBFaGAEWKAwtVnRBAiYcEUmqCFC2Ybh1YsHEjiVWIGoBNGAhwmGmrAAmLWBClWYNzBR1TjEAu",
+      "g": 7,
+      "code": "AQQHAJeiAb4wdCpzmIABUaQocKhmABhloa5pNlUFsRqBUQ5oprRAAyyUQgaSa0MGo4UwWIBQCxBmnWsNg0C9MIUSVjVlgBCcbUaKDE4CgIVDEQaNQ6hIIIAoWkCAKIIQUkCDK65hNTBQqHqwAGCxMJhoMkGACohKIIAGVUUJgjeWaEWCMACYRjG0W4FdC5sIdxVdhQ1DgGAJtUWbM4oTVEgBnVkrmqFDGABxpytEs0UkrJpDKoNYGpwEe4IObWMAiWCVKAJRmYhAMgRImiuobEQOtmmHJRiaTDJijXWcLJRoLbIlbgxDgK5GNAurRoFDLJZCAAJGnUUEgQqCVVOIDKQ7c5tQHEObDQharShrnYQ0axhohQuc",
       "resultat": {
-        "score": 30413,
-        "combo": 35,
-        "poses": 410,
+        "score": 57209,
+        "combo": 38,
+        "poses": 272,
         "raison": "bloquee"
       }
     },
     {
       "nom": "diamant-jour-4",
       "date": "2026-11-11",
-      "g": 6,
-      "code": "AQMGAKCiATC7cABgiVAAgWEwhBhymkaIC1GIMgxUiGkAlQJsqoI2cJFODJkYQEACrkYDo2ipAQKWZAOSQ1y0ISOgW4YvZSuCU1GjHihwnnKiHZo2WH0pgEihBUESi4M4aoJbMUK1Lqo7ZAGFSQxUlZgwUx-ZXU-sFiJ1owZlp64aQI4ue7hzKIRPN7kyaIxYEBObah2aXpgYQIJIDoAYbkwRjnAQgAqUSFIrqqNzKGgBmEKSCweBXQhivUKOKk0OkgiKQlkMonSQGlMduXUYsGihMiFSgkYNg6ZkGqpuAVCeGJtdLEYFmrwEbJwUVWagGGMGgR2ZXSNTtYQ6UVatBFwAqQigam4lp1sGgZlpKARkvKRCBACOS2yKCByYWQ5ypYBWBaAc",
+      "g": 7,
+      "code": "AQQHAKCiATC7cABghkGDAGgQgUmOBEAgrod8K24opWalEAOoeEARgDCQWDFtgWCgNQCwSSlIgCBsmYpAGHAxiFKwLKlpLjOqQEIggmimLWOiGCiBZRhzmalBEGspoXAYuECIMoBZGL0wQIIFbgFDmTG6aKQcapxoDEKaBUGbLBliiIQKbQ5JgLFZGgFZuSGnaLEyYlCFAE4Dq5pDDEYAg6s6WEIApRKDaqIxRQK7SZMaQyxcsEMypEcfrkCFCjOoQEMNiDCRYJAkUIZuHXSFKABCtRmpbDNwmG4WlQFToWqiLKgeUKRFBFOOFbdFLHYduEaOBjxqlWYemS2Gba0DeGEsoUASlYhgKG2FBEAAmgJTrUQCgJUQRUQcnIJrDKJJDbQDUyBcqVmDJoAYeJMARSR1lUQqiQCTUA2SY0OzIJwiWAChRmYNjmkRgQtklZoE",
       "resultat": {
-        "score": 23160,
-        "combo": 38,
-        "poses": 287,
+        "score": 97681,
+        "combo": 54,
+        "poses": 329,
         "raison": "bloquee"
       }
     },
@@ -196,12 +196,38 @@
       "nom": "diamant-presque-plein",
       "date": "1970-01-01",
       "scenario": "presque-plein",
-      "g": 6,
-      "code": "AQMGAQ1wcmVzcXVlLXBsZWluNUGwQ4YHAEiGGaBAhQtCiFIITCCwI2igAUCGgzBMoUAqlxB2vAZxIECsm202dYUmRQ2QXhSYRooVpl42SA6GCotTn2sgCJpJQ4Y7gDhhQrIsAVKIFkqbkDBAaqgCRQCvCZxgMaporTVEnQVISqswgVAiVACPtjtGRAKAAEuwgihBSCiEAVqJbLInaRu1LoprgAdNCKVoaBmtrGkIIbNoJWWdoyh1Ia1FRQWyLZ5BhBpZRZUmBYNaRIMzMEmgQQiOC1yDPm2NG12oKoNhG5htskINcogRmFs0SpUUGrNTA6JUZR-YMptao0IGXaEkNIxAXTq1TgORJY1VIKRhRSymrAtDVKwidRKYRR2ScjuljUoLhCNeqRhBiCFaLFSDQimchHQBGUqwGIBIpTNxEaJsaKgADY51EYFAGapYglMBcKwZRYEAMFmYGXKogUcQA4hFUACQIYJShkAwQIoUAJBonlgqUhWEnHgtRBiBWhWQm0gOu0AwmQs",
+      "g": 7,
+      "code": "AQQHAQ1wcmVzcXVlLXBsZWluNUGwQ4YHl3cAcastb7YFiSJZdLABRIAJA4dAabgtHmychA1GZgGIYYEMthVFtnwEqHMrbSeeNY5lRr0AhAVTqAJltCttdjWFEmiwsgJJI3iDGYBoQBGIgRlgQI0rgApwmG4EiyNTZg6mFU2UK1iIO1KWkGIUEoxQWRaUHUiKRbA7mBFkX6stgghEXhuENmyYMFOYcIYlHlqVLLJzaKA0I6lwVSWETLg0qwNYRYgJoixtaqkCaqwmWh2gQKAotxptsEoqcgObO3OlJaNYBFuDKK1paJgAkUgFsEMBWIAFTbUlALBAdR2OWAWeu2UobRSzsXUDqxxNCl2yBU2oHo1FZhutLVCpgGAEc5sALmWdEKBhkFswRR6KowFaWIMzSBGwTymCQpgBboUhnmsnpjFJnApYTYoxRgSdKmyebTCzXJsBG4NFmQBKbQ6FthxrE2WhmCpsHmimtkUCGEmATCSHiBJmA0mNSw6MJVCWpAZNbiKqaC2FGIFolgBwsixpbTCFgkI8FZxydRqAB0OYAIBhrnArcKAcbC6QHZNaGJtighpqnShWlFIBF0WFCI1uNKJ4HW2uLI1ebTuFLIRFjSBrcKoCgEEdRYUsAEuSSZwEoBFABUKDM41dqGYbGZhjC1yrQwCTZYY1a4UNrEQEnStAdZwEYxWRRq4dXq4VBXSUDWqacAGZEolxBWaBm0MGnUAQLU2Yg1wygBlwI5NChF0FAUqcOmuaYgSDqBBIaS6GuyRoGWOoXZgdToMKhUAEgVUrAEWwZYIAmRljq0oChS1HYRCbWBSlO1KxK5VZQA",
       "resultat": {
-        "score": 40804,
-        "combo": 60,
-        "poses": 374,
+        "score": 143835,
+        "combo": 75,
+        "poses": 604,
+        "raison": "bloquee"
+      }
+    },
+    {
+      "nom": "moyen-chaine",
+      "date": "1970-01-01",
+      "scenario": "chaine",
+      "g": 7,
+      "code": "AQQHAQZjaGFpbmU-QJARqEIFl3eGBEKHUglfI5NNBZUQg2IdhmWgLWUUW4xllhhDBZEdQJG2MWxcnh1AGJwGqEUDQKQuaoJEgBi4bQYopkKqVQAYdaCaWipEkwyBXRgfSg",
+      "resultat": {
+        "score": 8845,
+        "combo": 18,
+        "poses": 86,
+        "raison": "bloquee"
+      }
+    },
+    {
+      "nom": "diamant-fusion",
+      "date": "1970-01-01",
+      "scenario": "fusion",
+      "g": 7,
+      "code": "AQQHAQZmdXNpb24AdpBVtQCBcQIBbZYSh0ajIlmpXBIgnWgYoUCzSCu1Kl1juCBRqCVHBK4EtmgAikJkDKoKr2wMYIl0sSm5I2xaAZhdC4h1rTBQG7IAWJAPRbICWZqGKFEFQIgDjkRFFbSsezEtoGJulh9lqCIstW1kMK5goSBACLGtK3BuIKM5aIAKfKqsRQqoK3WmaCEQqEFEqgKrKVqCaSkAU7VZEYFbgyVNhQBHrjIQsG1fsAmwYCqxWABIsCCQZSMuc7QRpFx3BYJNkhY7cKyqWhOBYBuBQC4ERoVvgBKCRQSdFWxNhh0AmWKuMHNHkTIQo1qwQRF1KICxM1wJXZhBqTVxAJiKLXG5RwSwI1MhgFADc4JxgTVIMIUQa62ZCmgNnkqcbCWFAltLHIpitCQZmmBoI6ZPDIwAg0IxWoOCUCmzAEROEKlFAYACSIoYW6ZCjAUzQ4pMqACABkNYI5AMn1OYAFUtpGphA6togCMtQoYFQIVDgSAFSbtaA4gATYFGiwATRaWQOGKVGFABaYB4EaCgPVylIlBhnREekmAHQK6jBl2tMWBjKrSISgwHpXUwtW56MKgAklBrILVahDhFji0jg1WeRQB4IoKCG1YZQ6pbmgJZnSyhRR6rI1kFgEpCFISMQAEbg3ScBEWgaigMUK4oa4q6ZTSNayhRAISOLUBhkQgxQoNAEIOaMXIDmlxrBqEsjVgTiUADSoZeGIVdNaRuLZAwjktdhTuMQBuBCkVroRiIDWKQYwIEQJkBlFNLKYKMUAGaCGCwKFBrgRloArJBgC1ohQ4AkFMJgFgiUKhQkwWdJFJQlBYyRJWSSANSoQ",
+      "resultat": {
+        "score": 120957,
+        "combo": 57,
+        "poses": 620,
         "raison": "bloquee"
       }
     },
@@ -209,12 +235,12 @@
       "nom": "diamant-ordre",
       "date": "1970-01-01",
       "scenario": "ordre",
-      "g": 6,
-      "code": "AQMGAQVvcmRyZbB3MDxshI0tbXIhtqxjNJ1gKptCEkQDo7obVLNdI12FIIRQE5x1JHEBgxqXWa1NM2WMGqwCRp1MLKM8Z0ojgGgYuLcwe7MAWWYpqJUtdUGeF2AqoLUpWKgrbW-1DR-YQEmUBAVIg6JGCEAXhXObLoRsIIUnY4RgNFYWklqFHKVaCVyZHaMYXbFhGBCiWp0gZn0YrKVaCYsIQQ9MpnC7BKQURQiYQy2BRUCLBJFTLAKlXKkHWIQITTCPYTSNaqBsLmc2pT2mY3QElaAkRQCKQqkJRRiTebEHQEIJhZUAQwZCihqIWQlVsAOGXRBGgACLYSxojAhShC26bGsjgwyGfZZtIwuQaCJggkAYqgBRolsoiKFGARZFlohTKLIKbgBUohWQR0OMCoBEGV6rBJRqLa0FSEuoIGyqKhSPRaloALQdY22VJKdtLrBhNqZgI3MwgEiKFbxFBBNzqQuDSCZkgEkFgQNGpkYNngZgsZRbHAaIQFmBIHUVhBFDswVNgluZE2odkChCooEgZSOebEsbhYFBIrIZaYMqTi1-hgGAaIpQCVQbnoBKDWABs50bU1CAIEOSFReCRnGwEEMThUiNEBq0VYBw",
+      "g": 7,
+      "code": "AQQHAQVvcmRyZbB3MC12smGbIJ10GyWLYA1OkACdRR-FdUixOG-7KG2jDS1YqKoFXl-AIB1GhUGzI2YprQWoe0gAh4QCQ5QWbgWTQAaBRQKFcACAQ4gCVCB9h4lYAEaPBYRRAAGGbLAARUMAgKgYWoBDKKZDFaszbJwKY0cpi6ATQCNtqJAAUmCgOHyBBUKpAxSYYGybG3KjELBMAoAJRSCWbQBTsHM1q4sIUAWDbli9MGKrB0auKmOeLiaGWIUDaIEYQEADrStwsI1AEAZ2gGmcAwCaSQdDrYBYECVSr4ZfJRSCRDRqhRqLQB5VrIkpRYFhHZktTE2aEJgbXTSEYLBh",
       "resultat": {
-        "score": 29489,
-        "combo": 31,
-        "poses": 452,
+        "score": 25026,
+        "combo": 20,
+        "poses": 248,
         "raison": "bloquee"
       }
     }

@@ -1386,7 +1386,7 @@
             "blocks-jeu",
             "ui"
           ],
-          "surprises.spec.ts": [
+          "symboles.spec.ts": [
             "blocks-sim",
             "blocks-jeu"
           ]

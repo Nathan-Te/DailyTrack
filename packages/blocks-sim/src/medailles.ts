@@ -1,5 +1,5 @@
 // Les MÉDAILLES (lot B3, refaites aux lots B8, B8b et B8c pour des humains, seed § 5). **Chaque seuil est le score d'un bot de référence arrêté après un nombre fixe de pièces** (`BOTS_DE_REFERENCE`) : la médiane de ce score sur 1 000 jours,
-// arrondie. Cela figure une partie de quelques minutes ; la survie sans fin d'un bot (qui ne se fatigue jamais) ne mesure pas un humain. Le Diamant (clé `auteur`, `author`) est le score du bot fort arrêté à 180 pièces : un humain
+// arrondie. Cela figure une partie de quelques minutes ; la survie sans fin d'un bot (qui ne se fatigue jamais) ne mesure pas un humain. Le Diamant (clé `auteur`, `author`) est le score du bot fort arrêté à `PIECES_DU_DIAMANT` pièces : un humain
 // qui tient plus longtemps peut le dépasser. **Mêmes seuils tous les jours** d'une version de règles : un seuil se retient d'un jour à l'autre.
 // **Lot B8c : les seuils sont une DONNÉE de la fiche du jeu** (`config/jeux/blocks.json`, `medailles.seuils` : bronze, argent, or, diamant), lue ici par le jeu et par le serveur — Nathan les retouche en une ligne, puis `npm run fiches`, sans toucher
 // au code ni changer de version du bot. Ce fichier est pur et léger (il est dans le premier chargement du jeu) ; les bots (qui les mesurent) sont dans `glouton.ts` et `diamant.ts`, hors de l'index.
@@ -17,13 +17,13 @@ export interface Seuils {
 /**
  * Les bots de référence des médailles (lot B8c, seed § 5) : chaque seuil est le score d'un bot **arrêté après un nombre fixe de pièces** (une partie humaine de quelques minutes), pris en médiane sur 1 000 jours ; s'il meurt avant, son
  * score final. « moyen » : `glouton.ts` ; « fort » : le Diamant (`diamant.ts`). Le bronze figure une partie de 3 à 4 minutes (30 pièces), l'argent une partie de 6 à 8 minutes (60 pièces) : le bot moyen y est un repère honnête d'un joueur
- * expérimenté (README du lot B8c). **Ces nombres servent à CALCULER les seuils de la fiche** (`npm run calibrer:medailles`) ; le jeu et le serveur lisent la fiche, pas ces bots.
+ * expérimenté (README du lot B8c). **Lot B10** : 57, 81 et 144 pièces au lieu de 60, 90 et 165 — avec les symboles les scores montent plus vite, et chaque médaille reste au plus à 2,5 fois la précédente. **Ces nombres servent à CALCULER les seuils de la fiche** (`npm run calibrer:medailles`) ; le jeu et le serveur lisent la fiche, pas ces bots.
  */
 export const BOTS_DE_REFERENCE = {
   bronze: { bot: "moyen", pieces: 36 },
-  silver: { bot: "moyen", pieces: 60 },
-  gold: { bot: "fort", pieces: 90 },
-  author: { bot: "fort", pieces: 165 },
+  silver: { bot: "moyen", pieces: 57 },
+  gold: { bot: "fort", pieces: 81 },
+  author: { bot: "fort", pieces: 144 },
 } as const;
 /** Le nombre de pièces après lequel le Diamant s'arrête : sa rediffusion (`&bot`, « revoir la partie du Diamant ») s'arrête là aussi. */
 export const PIECES_DU_DIAMANT = BOTS_DE_REFERENCE.author.pieces;

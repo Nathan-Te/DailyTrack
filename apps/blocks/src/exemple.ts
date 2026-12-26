@@ -1,5 +1,6 @@
-import { medailleDe, Partie, seuilsDuJour, type Contenu, type Medaille } from "@cdj/blocks-sim";
+import { COLONNES, medailleDe, Partie, type Piece, seuilsDuJour, type Contenu, type Medaille } from "@cdj/blocks-sim";
 import { jouerDiamant } from "@cdj/blocks-sim/diamant";
+import { casesDe } from "./boites";
 import type { MedailleExemple } from "./essai";
 
 // Le résultat d'EXEMPLE de `?scenario=partage` (lot B4, essai local, jamais classé) : le début de la partie du bot Diamant sur la suite du jour, arrêté au premier score qui tombe dans la bande de la médaille voulue
@@ -25,4 +26,21 @@ export function exempleDePartage(contenu: Contenu, voulue: MedailleExemple): num
     } else if (RANG.indexOf(m) >= RANG.indexOf(but)) return actions.slice(0, k);
   }
   return actions;
+}
+
+/** Joue ces poses sur la partie de la scène, sans effets : la grille montrée suit (la famille de chaque pose, la pose d'origine de chaque case, chaînes et chutes comprises). */
+export function appliquerExemple(poses: readonly number[], { partie, actions, familles, poseDe }: { partie: Partie; actions: number[]; familles: (Piece["famille"] | null)[]; poseDe: Int16Array }): void {
+  for (const a of poses) {
+    const pose = partie.jouerAction(a);
+    if (!pose) break;
+    actions.push(a);
+    familles[actions.length - 1] = pose.piece.famille;
+    for (const c of casesDe(pose.piece)) poseDe[(pose.ligne + c.ligne) * COLONNES + pose.col + c.col] = actions.length;
+    for (const e of pose.etapes) {
+      for (const i of e.cases) poseDe[i] = 0;
+      const tombees = e.chutes.map(([de]) => poseDe[de]!);
+      for (const [de] of e.chutes) poseDe[de] = 0;
+      e.chutes.forEach(([, vers], k) => (poseDe[vers] = tombees[k]!));
+    }
+  }
 }

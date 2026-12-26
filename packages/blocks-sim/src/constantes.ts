@@ -1,12 +1,14 @@
 // « Blocks » (lot B1) — les constantes de la simulation. Règles : `docs/blocks/seed.md` § 3 à 5. Tout est entier ; aucune horloge.
 
-/** La version des RÈGLES (la pose, l'effacement, le barème, la fin). Elle monte à tout changement qui change une partie rejouée. v2 (lot B8) : séries de trois pièces posées dans l'ordre qu'on veut, action = (emplacement, colonne, ligne), fin quand aucune pièce restante ne rentre. v3 (lot B8c) : le tirage de chaque série dépend de la grille au moment où elle est tirée (`suite.ts`), donc la partie rejouée tire ses séries elle-même ; la pose, l'effacement, le barème et la fin sont ceux de la v2. v1 (une pièce à la fois) n'est plus qu'un rejeu (`v1.ts`). */
-export const BLOCKS_SIM_VERSION = 3;
-/** La version du TIRAGE (la suite du jour : catalogue, poids, rampe, garde-fous). Elle monte à tout changement de ce que `dailyBlocks` produit. v2 (lot B2) : 40 pièces (grand T ajouté, pièce de 1 case retirée). v3 (lot B3) : poids de base et rampe recalibrés avec le bot Diamant (`pieces.ts`, `RAMPE_PAR_DEFAUT`). v4 (lot B8) : des SÉRIES de trois pièces (garde-fous par série, rampe au rang de la série), poids et rampe recalibrés pour les trois bots de référence. v5 (lot B8b) : une suite variée (seed § 4) — au plus un domino, jamais deux fois la même pièce, au moins une pièce de 4 cases ou plus par série ; poids de base et rampe (pente 1, rang maximal 80) réglés sur la répartition des pièces, plus sur la survie des bots. v6 (lot B8c, seed § 4) : un tirage ADAPTÉ À LA GRILLE — chaque série est tirée de la graine, de son rang et de la grille du moment, par essais successifs (exigence 1 : série posable ; exigence 2 : coup de pouce) ; le v4 et le v5 ne sont pas gardés (aucun jour n'a été figé avec eux). */
-export const BLOCKS_GENERATOR_VERSION = 6;
+/** La version des RÈGLES (la pose, l'effacement, le barème, la fin). Elle monte à tout changement qui change une partie rejouée. v2 (lot B8) : séries de trois pièces posées dans l'ordre qu'on veut, action = (emplacement, colonne, ligne), fin quand aucune pièce restante ne rentre. v3 (lot B8c) : le tirage de chaque série dépend de la grille au moment où elle est tirée (`suite.ts`), donc la partie rejouée tire ses séries elle-même ; la pose, l'effacement, le barème et la fin sont ceux de la v2. v4 (lot B10) : les symboles (`symboles.ts`, `resoudre.ts`). **Les jours de règles v3 (tirage v6) se jouent et se rejouent toujours** : la même `Partie`, sans symbole et avec leur tirage. v1 (une pièce à la fois) n'est plus qu'un rejeu (`v1.ts`). */
+export const BLOCKS_SIM_VERSION = 4;
+/** La version du TIRAGE (la suite du jour : catalogue, poids, rampe, garde-fous). Elle monte à tout changement de ce que `dailyBlocks` produit. v2 (lot B2) : 40 pièces (grand T ajouté, pièce de 1 case retirée). v3 (lot B3) : poids de base et rampe recalibrés avec le bot Diamant (`pieces.ts`, `RAMPE_PAR_DEFAUT`). v4 (lot B8) : des SÉRIES de trois pièces (garde-fous par série, rampe au rang de la série), poids et rampe recalibrés pour les trois bots de référence. v5 (lot B8b) : une suite variée (seed § 4) — au plus un domino, jamais deux fois la même pièce, au moins une pièce de 4 cases ou plus par série ; poids de base et rampe (pente 1, rang maximal 80) réglés sur la répartition des pièces, plus sur la survie des bots. v6 (lot B8c, seed § 4) : un tirage ADAPTÉ À LA GRILLE — chaque série est tirée de la graine, de son rang et de la grille du moment, par essais successifs (exigence 1 : série posable ; exigence 2 : coup de pouce) ; le v4 et le v5 ne sont pas gardés (aucun jour n'a été figé avec eux). v7 (lot B10) : les surprises du jour (`symboles.ts`) et un tirage un peu plus dur, qui compense leur aide (`REGLAGE_PAR_DEFAUT`) ; **le v6 est gardé** (`REGLAGE_V6`) : des jours ont été servis et figés avec lui. */
+export const BLOCKS_GENERATOR_VERSION = 7;
+/** Le dernier tirage sans symbole (règles v3) : celui des jours servis avant le lot B10. */
+export const GENERATEUR_SANS_SYMBOLE = 6;
 
-/** La version du BOT DIAMANT (`diamant.ts` : sa logique et ses poids). Le bot fait partie des règles du classement (les seuils des médailles en dépendent) : elle monte à tout changement de ce qu'il joue ou des seuils. v3 (lot B8b) : les seuils des médailles sont des constantes (`SEUILS_MEDAILLES` : score de bots arrêtés après un nombre fixe de pièces) et le Diamant s'arrête à `PIECES_DU_DIAMANT` pièces. v4 (lot B8b) : le Diamant ne lit plus la série suivante (un joueur ne la voit pas) ; seuils recalibrés. v5 (lot B8c) : les bots jouent des séries adaptées à leur grille ; les nombres de pièces des bots de référence changent (30, 60, 105, 180) et les seuils ne sont plus des constantes du code : ils sont la donnée `medailles.seuils` de la fiche du jeu (changer un seuil ne monte pas cette version). */
-export const BLOCKS_BOT_VERSION = 5;
+/** La version du BOT DIAMANT (`diamant.ts` : sa logique et ses poids). Le bot fait partie des règles du classement (les seuils des médailles en dépendent) : elle monte à tout changement de ce qu'il joue ou des seuils. v3 (lot B8b) : les seuils des médailles sont des constantes (`SEUILS_MEDAILLES` : score de bots arrêtés après un nombre fixe de pièces) et le Diamant s'arrête à `PIECES_DU_DIAMANT` pièces. v4 (lot B8b) : le Diamant ne lit plus la série suivante (un joueur ne la voit pas) ; seuils recalibrés. v5 (lot B8c) : les bots jouent des séries adaptées à leur grille ; les nombres de pièces des bots de référence changent (30, 60, 105, 180) et les seuils ne sont plus des constantes du code : ils sont la donnée `medailles.seuils` de la fiche du jeu (changer un seuil ne monte pas cette version). v6 (lot B10) : le moyen et le Diamant comptent l'effet des symboles ; seuils recalibrés (sur un jour de règles v3, ils jouent comme avant). */
+export const BLOCKS_BOT_VERSION = 6;
 
 /** Les pièces d'une série (lot B8) : on les pose dans l'ordre qu'on veut ; la série suivante arrive quand la troisième est posée. */
 export const TAILLE_SERIE = 3;
@@ -47,7 +49,7 @@ export interface Rampe {
   /** Lot B8c : le gain de poids par rang et par point de grosseur APRÈS `rangMax` (même unité que `pente`) ; absent : 0, le poids reste là. Il garantit qu'une partie finit toujours (seed § 3), sans changer la répartition des pièces jusqu'à `rangMax`. */
   apres?: number;
 }
-export const RAMPE_PAR_DEFAUT: Rampe = { pente: 1, rangMax: 80, apres: 0.5 };
+export const RAMPE_PAR_DEFAUT: Rampe = { pente: 2, rangMax: 80, apres: 3 };
 
 /**
  * LE TIRAGE ADAPTÉ À LA GRILLE (lot B8c, tirage v6, seed § 4). Chaque série est tirée de la graine du jour, de son rang et de la grille au moment où elle arrive, par essais successifs : on tire une série candidate (poids et règles de série de
@@ -62,8 +64,16 @@ export interface ReglageTirage {
   /** Exigence 2, « coup de pouce » : une pièce de la série, posée seule, complète une ligne ou une colonne de la grille. Exigée avec `pct` % de chances à la série 0, qui baissent en ligne droite jusqu'à `pctFin` % à la série `rang` (celui de la rampe par défaut) et y restent. Jamais sur une grille vide. */
   pouce: { pct: number; pctFin: number; rang: number };
 }
+/** Le réglage du jeu (tirage v7, lot B10 : les grosses pièces montent plus vite, l'aide s'arrête plus tôt ; les symboles compensent). */
 export const REGLAGE_PAR_DEFAUT: ReglageTirage = {
   rampe: RAMPE_PAR_DEFAUT,
+  essais: 40,
+  posable: { jusqua: 16, rang: 45, pct: 0 },
+  pouce: { pct: 50, pctFin: 10, rang: 50 },
+};
+/** Le réglage du tirage v6 (lot B8c), pour les jours servis avant le lot B10 : il ne change plus jamais. */
+export const REGLAGE_V6: ReglageTirage = {
+  rampe: { pente: 1, rangMax: 80, apres: 0.5 },
   essais: 40,
   posable: { jusqua: 25, rang: 75, pct: 0 },
   pouce: { pct: 60, pctFin: 30, rang: 80 },

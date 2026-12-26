@@ -1,5 +1,7 @@
 # Lot B9 — Des blocs spéciaux et des pouvoirs, à essayer avant de choisir
 
+**Historique : le lot B10 a remplacé ce prototype.** Les adresses `?pouvoirs=` et le bouton « Essai » n'existent plus.
+
 **À jouer, Nathan** (aperçu de la PR, rien n'est classé) :
 1. <https://playdujour-recette--pr-466-4azoltqs.web.app/blocks/?debug&pouvoirs=A> — **la partie proposée** : les blocs spéciaux
 2. <https://playdujour-recette--pr-466-4azoltqs.web.app/blocks/?scenario=fusion> — les symboles collés : pose le domino dans le trou du bas

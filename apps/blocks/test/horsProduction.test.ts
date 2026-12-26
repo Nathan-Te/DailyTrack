@@ -4,10 +4,13 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-// Lot B9 — la **vraie construction de production** de Blocks (`VITE_PRODUCTION=1`, comme `deploy-site.yml`) ne contient ni le panneau d'essai ni les règles des surprises ; la construction ordinaire (l'aperçu d'une PR), elle, les contient : le contrôle n'est pas vide.
+// Lots B9 et B10 — la **vraie construction de production** de Blocks (`VITE_PRODUCTION=1`, comme `deploy-site.yml`) : les cinq symboles choisis par Nathan y sont, dans le corps du jeu (à la demande, jamais dans le premier chargement) ;
+// rien ne reste du panneau d'essai ni des pouvoirs qu'il a écartés, ni en production ni sur l'aperçu.
 const APP = join(__dirname, "..");
-/** Des chaînes que la construction garde telles quelles : le nom des éléments, un texte de l'écran, le panneau, la porte de test, le paramètre d'adresse. */
-const TEMOINS = ["marteau", "echanger", "peinture", "Donner maintenant", "surprises-panneau", "__surprises", "pouvoirs"];
+/** Ce que le lot B9 essayait et que le lot B10 a retiré. */
+const RETIRES = ["marteau", "echanger", "Donner maintenant", "surprises-panneau", "__surprises", "pouvoirs"];
+/** Des textes et des noms que la construction garde tels quels. */
+const PRESENTS = ["Superéclair", "Grande chaîne ×{n} !", "symbole.peinture.aide", "megabombe"];
 let tmp = "";
 const fichiers: Record<"production" | "apercu", { nom: string; texte: string }[]> = { production: [], apercu: [] };
 
@@ -23,16 +26,19 @@ afterAll(() => {
   if (tmp) rmSync(tmp, { recursive: true, force: true });
 });
 
-describe("les surprises à l'essai ne partent pas en production", () => {
-  it("production : aucun fichier `tune-…`, aucun témoin des règles ni du panneau, dans aucun fichier", () => {
-    expect(fichiers.production.length).toBeGreaterThan(20);
-    expect(fichiers.production.filter((f) => /tune-|surprise/i.test(f.nom)).map((f) => f.nom)).toEqual([]);
-    for (const t of [...TEMOINS, "scenario=chaine"]) expect(fichiers.production.filter((f) => f.texte.includes(t)).map((f) => f.nom), t).toEqual([]);
+describe("les symboles partent en production, l'essai non", () => {
+  it.each(["production", "apercu"] as const)("%s : aucun reste du panneau ni des pouvoirs", (nom) => {
+    expect(fichiers[nom].length).toBeGreaterThan(20);
+    expect(fichiers[nom].filter((f) => /surprise/i.test(f.nom)).map((f) => f.nom)).toEqual([]);
+    for (const t of RETIRES) expect(fichiers[nom].filter((f) => f.texte.includes(t)).map((f) => f.nom), t).toEqual([]);
   });
-  it("aperçu : tout y est, dans le seul morceau à la demande `tune-surprises`, que la page d'accueil ne demande pas", () => {
-    const js = fichiers.apercu.find((f) => /tune-surprises-.*\.js$/.test(f.nom))!;
-    for (const t of TEMOINS) expect(js.texte.includes(t), t).toBe(true);
-    for (const t of ["marteau", "Donner maintenant", "surprises-panneau"]) expect(fichiers.apercu.filter((f) => f.nom.endsWith(".js") && f.texte.includes(t)).map((f) => f.nom), t).toEqual([js.nom]);
-    expect(fichiers.apercu.find((f) => f.nom === "index.html")!.texte).not.toContain("tune-");
+  it.each(["production", "apercu"] as const)("%s : les symboles sont dans le seul corps du jeu, que la page d'accueil ne demande pas", (nom) => {
+    const corps = fichiers[nom].filter((f) => /corps-.*\.js$/.test(f.nom)).map((f) => f.nom);
+    expect(corps).toHaveLength(1);
+    for (const t of PRESENTS) expect(fichiers[nom].filter((f) => /\.js$/.test(f.nom) && !/catalogue\.en-/.test(f.nom) && f.texte.includes(t)).map((f) => f.nom), t).toEqual(corps);
+    expect(fichiers[nom].find((f) => f.nom === "index.html")!.texte).not.toContain("corps-");
+    // Les essais locaux (scénarios, bot, porte des tests) sont dans leur morceau, jamais dans celui que le joueur charge.
+    const essais = fichiers[nom].filter((f) => f.texte.includes("__blocks")).map((f) => f.nom);
+    expect(essais.every((f) => f.includes("tune-essais-")), essais.join()).toBe(true);
   });
 });
