@@ -106,6 +106,13 @@ Les valeurs sont un point de départ, à calibrer en jouant. Le score est un ent
 ## 10. Hors du premier jalon
 Rotation des pièces, aperçu des séries suivantes, bonus et jokers, seconde chance, partie libre à graine aléatoire, grilles d'autres tailles, mode aventure, multijoueur, publicité.
 
+## 10 bis. Surprises (à l'essai, lot B9)
+Section autorisée par Nathan ; la version définitive viendra avec le lot B10. Rien de ceci n'est dans le jeu des joueurs.
+- **Une surprise toutes les 9 pièces**, annoncée à l'avance. Son type et son moment viennent de la graine du jour, jamais de la grille du joueur. Aucun chrono.
+- **Blocs spéciaux** : un symbole sur une case d'une pièce ; l'effet part quand cette case disparaît. Bombe (3 × 3), Éclair (ligne et colonne), Étoile (points doublés), Peinture (toute la famille), Aimant (tout tombe, les lignes remplies s'effacent). Les effets s'enchaînent.
+- **Pouvoirs** : gardés en main, deux au plus, joués quand on veut. Tourner, Échanger, Marteau, Case seule. La partie n'est pas finie tant qu'un pouvoir peut la débloquer.
+- **À choisir par Nathan en jouant** : la liste à garder et le rythme (`docs/blocks/lots/lot-B9-surprises.md`).
+
 ## 11. Découpage suggéré (conversation de Blocks)
 0. **Création** (lot de plateforme) : `nouveau-jeu`, et ce seed versé.
 1. **Le cœur jouable** : grille, une pièce et la suivante, glisser-déposer, effacement, fin, suite du jour et sa rampe, rendu avec les blocs communs. **À tester** : `/blocks/?seed=<date>` au téléphone.

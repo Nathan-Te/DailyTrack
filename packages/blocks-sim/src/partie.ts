@@ -76,8 +76,8 @@ export class Partie {
   comboMax = 0;
   fin: Raison | null = null;
   /** Les trois emplacements de la série en cours : la pièce, ou `null` une fois posée. */
-  private restantes: (Piece | null)[] = [];
-  private readonly reglage: ReglageTirage;
+  protected restantes: (Piece | null)[] = [];
+  protected readonly reglage: ReglageTirage;
 
   constructor(readonly contenu: ContenuJouable) {
     this.grille = contenu.depart ?? VIDE;
@@ -87,7 +87,7 @@ export class Partie {
   }
 
   /** La série de rang `serie` arrive : celle qu'un scénario impose, sinon celle que le tirage donne pour la grille du moment (après les effacements de la dernière pose). */
-  private remplir(): void {
+  protected remplir(): void {
     const imposee = this.contenu.imposees?.[this.serie];
     const pieces = (imposee ? imposee.map((id) => PIECES[id]!) : serieAuRang(this.contenu.graine, this.serie, this.grille, this.reglage, PLAFOND_PIECES)).slice(0, Math.max(0, PLAFOND_PIECES - this.serie * TAILLE_SERIE)); // le plafond coupe la dernière série
     this.restantes = Array.from({ length: TAILLE_SERIE }, (_, k) => pieces[k] ?? null);
@@ -175,7 +175,7 @@ export class Partie {
     return actionBienFormee(action) ? this.poser(emplacementDe(action), colonneDe(action), ligneDe(action)) : null;
   }
 
-  private verifierFin(): void {
+  protected verifierFin(): void {
     if (this.poses >= PLAFOND_PIECES) this.fin = "plafond";
     else if (!this.restantes.some((p) => p !== null && tientQuelquePart(this.grille, p))) this.fin = "bloquee";
   }

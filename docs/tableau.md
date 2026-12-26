@@ -13,7 +13,7 @@
 | **Jump** | jour · `on` | UI3-J — Jump : tous les autres écrans, et… (25/12) | 25/12 |
 | **Tower** | arcade · `off` | TW-S (Tower) — Un jour figé de Tower garde… (14/12) | 14/12 |
 | **Cibles** | jour · `off` · témoin | — | aucune |
-| **Blocks** | arcade · `off` | B8c — Blocks : un tirage adapté à la… (08/11) | 20/11 |
+| **Blocks** | arcade · `off` | B8c — Blocks : un tirage adapté à la… (08/11) | 26/12 |
 | **Rush** | arcade · `off` | BR-A2 — Rush : le niveau, la lumière et… (09/11) | 20/11 |
 | **Vertige** | arcade · `off` | V3 — « Vertige » : le niveau du jour, le… (13/11) | 20/11 |
 | **Gravity** | arcade · `off` | GR7 — Gravity : plus vite, plus varié, de… (18/11) | 20/11 |
@@ -157,15 +157,16 @@
 ## Blocks — arcade
 - **Fiche** : état de départ `off`, premier jour 2026-11-02 ; identité complète. Production et recette : `/admin/` › Jeux.
 - **Dernier lot** : B8c — Blocks : un tirage adapté à la grille, des médailles à la mesure d'un joueur — 08/11 (`lot-B8c-tirage-adapte.md`).
-- **Passation** : mise à jour le 20/11 (`docs/blocks/passation.md`).
+- **Passation** : mise à jour le 26/12 (`docs/blocks/passation.md`).
 - **Où on en est** :
-  - Blocks (arcade, `off`, branché par le kit) ; dernier README de lot : B8c (08/11), tirage v6, règles v3, bot v5 : chaque série est tirée selon la grille, médailles recalibrées (`docs/blocks/lots/lot-B8c-tirage-adapte.md`).
-  - Vérifié au dernier lot : tests unitaires, typecheck, e2e Chromium (87 tests). Non vérifié : un vrai téléphone, Firefox et WebKit.
-  - La publication (`off` → `preview` → `on`) est faite par Nathan dans `/admin/` ; l'état réel n'est pas dans le dépôt.
-  - Repris le 20/11 (lot O1) des README de lots et des CLAUDE.md ; à compléter par la conversation du jeu.
-- **Prochain lot** : à compléter par la conversation du jeu (le README de B8c n'annonce pas de suite).
+  - Blocks (arcade, branché par le kit) est en ligne ; dernier README de lot : B9 (26/12), des surprises à l'essai (`docs/blocks/lots/lot-B9-surprises.md`). Le jeu des joueurs n'a pas changé : règles v3, tirage v6, bot v5.
+  - B9 : cinq blocs spéciaux et quatre pouvoirs, dans une version de règles séparée et un panneau d'essai absents de la production ; premières mesures sur 300 jours.
+  - Vérifié au dernier lot : voir la fin de son README. Non vérifié : un vrai téléphone, le plaisir de jeu (Nathan), Firefox et WebKit.
+  - L'état de publication est réglé par Nathan dans `/admin/` ; il n'est pas dans le dépôt.
+- **Prochain lot** : B10 : la version finale des surprises que Nathan aura choisies (tri, équilibrage, médailles recalibrées, textes, rendu par thème).
 - **Décisions en attente (Nathan)** : 
-  - Nathan : juger le ressenti du jeu avec le tirage adapté (B8c : non vérifié, « Nathan »).
+  - Nathan : la liste des surprises à garder et leur rythme (questions du README de B9).
+  - Nathan : le ressenti du jeu avec le tirage adapté (B8c).
 
 ## Rush — arcade
 - **Fiche** : état de départ `off`, premier jour 2026-11-02 ; identité complète. Production et recette : `/admin/` › Jeux.

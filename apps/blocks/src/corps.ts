@@ -8,9 +8,11 @@ import type { OptionsPartie, PartieDuJeu } from "@cdj/kit/jeu/types";
 import type { ThemeBlocks } from "@cdj/blocks-sim";
 import { chargerPalette, poserPalette } from "./couleurs";
 import { chargerDecorTheme, poserDecor } from "./decors/index";
-import { lireEssai } from "./essai";
+import { demandeSurprises, lireEssai } from "./essai";
 import { exempleDePartage } from "./exemple";
 import { nouvellePartieBlocks as scene } from "./scene";
+
+let surprises: typeof import("./tune-surprises") | null = null;
 
 /** Pour la page de vérification (`verify.ts`) : la simulation du corps du jeu, rien de plus. */
 export { contenuDeScenario, dailyBlocks, rejouer };
@@ -24,6 +26,8 @@ export { contenuDeScenario, dailyBlocks, rejouer };
  */
 export function nouvellePartieBlocks(contenu: Contenu, hote: HTMLElement, o: OptionsPartie): PartieDuJeu {
   const essai = lireEssai(location.search, BUILD_RESTRICTED);
+  // Lot B9 — les surprises à l'essai : `import.meta.env.VITE_PRODUCTION` est écrit en clair pour que la construction de production retire le bloc, et avec lui tout leur code (`test/horsProduction.test.ts`).
+  if (import.meta.env.VITE_PRODUCTION !== "1" && surprises) return scene(contenu, hote, o, { greffe: surprises.greffer(contenu, location.search) });
   return scene(contenu, hote, o, { bot: essai.bot, exemple: essai.mode === "partage" ? exempleDePartage(contenu, essai.exemple ?? "argent") : null });
 }
 
@@ -52,6 +56,11 @@ export async function contenuDuJour(jour: number, base: string, theme: string): 
 }
 
 async function contenuSansPalette(jour: number, base: string): Promise<Contenu> {
+  if (import.meta.env.VITE_PRODUCTION !== "1" && demandeSurprises(location.search)) {
+    surprises = await import("./tune-surprises");
+    const chaine = surprises.contenuEssaye(location.search);
+    if (chaine) return chaine;
+  }
   const essai = lireEssai(location.search, BUILD_RESTRICTED);
   if (essai.scenario) return contenuDeScenario(essai.scenario);
   if (essai.reglage) return dailyBlocks(jour, BLOCKS_GENERATOR_VERSION, essai.reglage);

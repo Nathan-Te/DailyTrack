@@ -1385,6 +1385,10 @@
           "plein-ecran.spec.ts": [
             "blocks-jeu",
             "ui"
+          ],
+          "surprises.spec.ts": [
+            "blocks-sim",
+            "blocks-jeu"
           ]
         },
         "regression": [
