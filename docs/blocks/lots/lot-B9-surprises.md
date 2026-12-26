@@ -50,7 +50,7 @@ Aucune partie au plafond. Par emploi (bot moyen) : Peinture 752 points, Bombe 46
 4. Les pièces sont-elles trop dures, ou encore trop gentilles ?
 
 ## Vérifié, non vérifié
-- **Vérifié** : les golden et les rediffusions du jeu n'ont pas bougé ; sans élément actif, la partie est celle du jeu, pose par pose ; la vraie construction de production ne contient ni panneau ni règles (`horsProduction.test.ts`) ; les 94 tests e2e de Blocks. L'état de la CI est sur la PR 466.
-- **Premier chargement** (script d'accueil, gzip) : 14 097 octets en production, contre 14 210 avant ; sur l'aperçu, qui porte le prototype, 14 197 contre 14 224
+- **Vérifié** : les golden et les rediffusions du jeu n'ont pas bougé ; sans élément actif, la partie est celle du jeu, pose par pose ; la vraie construction de production ne contient ni panneau ni règles (`horsProduction.test.ts`) ; tous les tests e2e de Blocks. L'état de la CI est sur la PR 466.
+- **Premier chargement** (script d'accueil, gzip) : 14 096 octets en production, contre 14 210 avant ; sur l'aperçu, qui porte le prototype, 14 208 contre 14 224
 - **Non vérifié** : un vrai téléphone, le plaisir de jeu, Firefox et WebKit. Les bots ne sont pas des joueurs : le sens des écarts est sûr, pas leur taille exacte. Le bot n'a utilisé Échanger que bloqué, par construction.
 - **À décider côté plateforme** : `docs/regles/blocks/` n'est pas une zone de jeu permise par le contrôle des fiches ; ce lot y écrit parce que son prompt le demande.
