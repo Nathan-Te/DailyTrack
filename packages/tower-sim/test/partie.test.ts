@@ -388,9 +388,20 @@ describe("une partie scriptée", () => {
     p.dispose();
   });
 
-  it(`TOWER_SIM_VERSION vaut 5 (lot T8 : une tour qui tient, et le taquet) : la partie scriptée a sa propre empreinte de fin, celle de Node, qui n'est ni celle de la version 3 ni celle de la 4`, () => {
-    expect(TOWER_SIM_VERSION).toBe(5);
-    const p = new Partie(R, SCENARIO_ESSAI);
+  it("TOWER_SIM_VERSION vaut 6 (lot T10 : les rafales) ; sans rafale, une partie de la simulation 6 est celle de la 5, au bit près : entre deux rafales la tour est aussi calme qu'avant", () => {
+    expect(TOWER_SIM_VERSION).toBe(6);
+    const [p, q] = [6, 5].map((version) => new Partie(R, SCENARIO_ESSAI, undefined, { version }));
+    partieScriptee(p!, SCRIPT);
+    partieScriptee(q!, SCRIPT);
+    expect(new Partie(R, SCENARIO_ESSAI).version).toBe(6);
+    expect(p!.resultat()).toEqual(q!.resultat());
+    expect(p!.vue().pieces).toEqual(q!.vue().pieces);
+    p!.dispose();
+    q!.dispose();
+  });
+
+  it(`la simulation 5 (lot T8 : une tour qui tient, et le taquet), jouable telle quelle : la partie scriptée a sa propre empreinte de fin, celle de Node, qui n'est ni celle de la version 3 ni celle de la 4`, () => {
+    const p = new Partie(R, SCENARIO_ESSAI, undefined, { version: 5 });
     expect(p.version).toBe(5);
     partieScriptee(p, SCRIPT);
     const r = p.resultat()!;

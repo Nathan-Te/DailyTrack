@@ -6,6 +6,8 @@ import {
   empreinteContenu,
   ErreurGenerateur,
   seuilsDuJour,
+  SIM_RAFALES,
+  simDuContenu,
   type Medailles,
   MEDAILLES_VERSION,
   medailleObtenue,
@@ -271,7 +273,7 @@ export function contratTower(platform: Platform, options: TowerOptions | undefin
   };
 
   function infoDe(day: number, c: Contenu, m: Medailles, source: "prepare" | "genere"): TowerDayInfo {
-    return { date: formatDay(day), empreinte: empreinteContenu(c), number: nombre(day), theme: c.theme, tirage: c.tirage ?? 0, medals: par(m), source, provisoire: source === "genere", simVersion: TOWER_SIM_VERSION, generatorVersion: c.g };
+    return { date: formatDay(day), empreinte: empreinteContenu(c), number: nombre(day), theme: c.theme, tirage: c.tirage ?? 0, medals: par(m), source, provisoire: source === "genere", simVersion: simDuContenu(c), generatorVersion: c.g };
   }
 
   function contenuDuFichier(day: number): Contenu {
@@ -378,6 +380,9 @@ export function contratTower(platform: Platform, options: TowerOptions | undefin
     memeContenu(r, niveau) {
       const tirage = "jour" in r.contenu ? (r.contenu.tirage ?? 0) : 0;
       if (r.g !== niveau.contenu.g || tirage !== (niveau.contenu.tirage ?? 0)) throw new RefusJeu("version", `Une nouvelle version du jeu est disponible : recharge la page (générateur ${r.g}, tirage ${tirage})`);
+      // Lot T10 : un jour à rafales se joue en simulation 6, un jour sans rafale dans une simulation d'avant (3 à 5, comme toujours : la version que nomme la rediffusion). Sans ce refus, une partie jouée sans rafale se
+      // classerait un jour qui en a.
+      if ((r.sim >= SIM_RAFALES) !== (simDuContenu(niveau.contenu) >= SIM_RAFALES)) throw new RefusJeu("version", `Une nouvelle version du jeu est disponible : recharge la page (simulation ${r.sim})`);
     },
     entrees: (r) => towerInputs(r.plages),
     rejouer: (niveau, texte) => rejouerTower(executeur, { contenu: niveau.contenu, rediffusion: texte }),

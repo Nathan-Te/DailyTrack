@@ -11,7 +11,7 @@
 | **Plateforme** | — | VP1 (plateforme) — Préparer la grande mise… (25/12) | 25/12 |
 | **Track** | jour · `on` | UI3-T (Track) — la nouvelle interface :… (25/12) | 25/12 |
 | **Jump** | jour · `on` | UI3-J — Jump : tous les autres écrans, et… (25/12) | 25/12 |
-| **Tower** | arcade · `off` | TW-S (Tower) — Un jour figé de Tower garde… (14/12) | 14/12 |
+| **Tower** | arcade · `off` | T10 (Tower) — Une tour doit être large pour… (26/12) | 26/12 |
 | **Cibles** | jour · `off` · témoin | — | aucune |
 | **Blocks** | arcade · `off` | B8c — Blocks : un tirage adapté à la… (08/11) | 20/11 |
 | **Rush** | arcade · `off` | BR-A2 — Rush : le niveau, la lumière et… (09/11) | 20/11 |
@@ -136,15 +136,16 @@
 
 ## Tower — arcade
 - **Fiche** : état de départ `off`, premier jour 2026-11-02 ; identité complète. Production et recette : `/admin/` › Jeux.
-- **Dernier lot** : TW-S (Tower) — Un jour figé de Tower garde ses seuils — 14/12 (`lot-TW-S-seuils-figes.md`).
-- **Passation** : mise à jour le 14/12 (`docs/tower/passation.md`).
+- **Dernier lot** : T10 (Tower) — Une tour doit être large pour monter — 26/12 (`lot-T10-rafales.md`).
+- **Passation** : mise à jour le 26/12 (`docs/tower/passation.md`).
 - **Où on en est** :
-  - Tower (arcade, `off`) ; dernier README de lot : TW-S (14/12), les seuils d'un jour figé : `seuilsDuJour`, serveur, jeu et empreinte (`docs/tower/lots/lot-TW-S-seuils-figes.md`) ; avant : T9 (02/11), les visuels.
-  - Non vérifié à T9 : un vrai téléphone, iPhone, Firefox et WebKit, les six effets en partie réelle de bout en bout.
-  - Repris le 20/11 (lot O1) des README de lots et des CLAUDE.md ; à compléter par la conversation du jeu.
-- **Prochain lot** : à compléter par la conversation du jeu (T9 note qu'une ligne de budget `tower.decors` / `tower.habits` est un lot de plateforme).
+  - Tower (arcade, **`on`**, en ligne) ; dernier README de lot : T10 (26/12), les rafales : simulation 6, générateur 4, médailles version 3 (`docs/tower/lots/lot-T10-rafales.md`) ; avant : TW-S (14/12), les seuils d'un jour figé.
+  - Les jours du générateur 3 déjà servis restent en simulation 5 ; la bascule se fait au prochain « Mettre en production », le lendemain.
+  - Non vérifié à T10 : un vrai téléphone, un iPhone, l'oreille (le souffle de la rafale).
+- **Prochain lot** : À choisir par Nathan après avoir joué : la nouvelle interface douce pour Tower (hors périmètre de T10), ou un réglage des rafales d'après son ressenti (`?debug&tune`, puis `npm run rafales:tower`).
 - **Décisions en attente (Nathan)** : 
-  - Nathan (T9) : les textes anglais des tampons (IVY!, BOLTED!, MINI!, GIANT…, GUST…, SLIPPERY…).
+  - Nathan (T10) : la force des rafales après essai, et « une vie au plus par rafale » (`viesMax`, mesuré, éteint).
+  - Nathan (T9) : les textes anglais des tampons (IVY!, BOLTED!, MINI!, GIANT…, MAGNET…, GUST!, SLIPPERY…).
   - Nathan (T9) : les fissures de la géante restent-elles sur la pièce écrasée, ou 3 s suffisent ?
   - Nathan (T9) : des habits plus gros que la pièce (décors à 20 px par mètre plus calmes que la planche) ?
   - Nathan (T9) : valider les nouveaux ciels du canyon et de la jungle (contraste).

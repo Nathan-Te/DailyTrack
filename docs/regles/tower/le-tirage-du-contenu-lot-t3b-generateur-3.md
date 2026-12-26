@@ -3,6 +3,8 @@
 > Déplacé **mot pour mot** de `docs/tower/consignes.md` (lot T1, économie de jetons) : rien n'est réécrit, les règles sont en vigueur. Le renvoi est dans [`apps/tower/CLAUDE.md`](../../../apps/tower/CLAUDE.md).
 
 ## Le tirage du contenu (lot T3b, générateur 3)
+> **Lot T10** : dès le générateur 4, `PLAGE_DIAMANT_MM` est la plage des jours à rafales ; les chiffres ci-dessous sont ceux du générateur 3 (`PLAGE_DIAMANT_V3_MM`). Même règle de choix. [Les rafales](les-rafales-lot-t10-simulation-6.md).
+
 Au lot T3 le Diamant (la hauteur du bot) allait de 4,1 m à 103,4 m selon le jour : un jour à 4 m n'a rien à gagner, un jour à 100 m est hors de portée. Le contenu du jour est donc **choisi par essais sur la valeur du bot**, comme les variantes de circuit de Track (lot 14).
 - **`dailyTower(jour, version, tirage = 0)`** : un tirage n > 0 décale la graine du jour de façon déterministe (`generateur/v3.ts`) ; **le tirage 0 de la version 3 suit les mêmes règles que les autres** (sa graine est décalée comme eux : ce n'est pas le contenu de la version 2). Le thème (sac commun) ne dépend pas du tirage. Les versions 1 et 2 refusent un tirage non nul. `Contenu.tirage` et l'empreinte du contenu portent le tirage dès la version 3 (celles des versions 1 et 2 ne changent pas).
 - **La préparation** (`preparer:tower`, `bot/preparer.ts`) essaie les tirages 0, 1, 2… et garde **le premier dont le Diamant tombe dans `PLAGE_DIAMANT_MM` = [25 m ; 60 m]**, **au plus `TIRAGES_MAX` = 4 essais** (les tirages 0 à 3). **Si aucun n'y tombe, elle garde le plus proche de la plage** (`choisirTirage` : le premier à égalité ; la règle est pure, dans `tirage.ts`, testée). L'outil le dit (« HORS PLAGE : le plus proche »).

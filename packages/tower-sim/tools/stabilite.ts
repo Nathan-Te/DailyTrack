@@ -15,7 +15,7 @@
 import { isMainThread, parentPort, Worker, workerData } from "node:worker_threads";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import type RAPIER from "@dimforge/rapier2d-deterministic-compat";
-import { bot, ROTATIONS } from "../src/bot/bot";
+import { bot, OPTIONS_BOT, ROTATIONS } from "../src/bot/bot";
 import { COMMANDE, DEMI_CASE_8 } from "../src/constantes";
 import { dailyTower } from "../src/generateur";
 import { Partie, type PieceKind, type Rapier, REGLAGES_DEFAUT, type Scenario, SCENARIO_ALIGNEMENT, SCENARIO_ESSAI, boitesE } from "../src";
@@ -305,7 +305,7 @@ const CACHE_BOT = new URL("../dist/stabilite-bot.json", import.meta.url);
 type CacheBot = Record<string, number[][]>;
 
 export function calculerBot(R: Rapier, e: EntreeCorpus): number[][] {
-  const g = bot(R, e.contenu, { positionsParCote: 3, largeurPct: 50, decalage: (n) => (n % 7 === 6 ? (n % 14 === 6 ? -1 : 1) : 0) });
+  const g = bot(R, e.contenu, { ...OPTIONS_BOT, decalage: (n) => (n % 7 === 6 ? (n % 14 === 6 ? -1 : 1) : 0) });
   const plans: number[][] = [];
   for (;;) {
     const n = g.next();

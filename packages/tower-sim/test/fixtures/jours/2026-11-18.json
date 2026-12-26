@@ -1,0 +1,18 @@
+{
+  "format": 1,
+  "jeu": "tower",
+  "date": "2026-11-18",
+  "g": 4,
+  "tirage": 0,
+  "sim": 6,
+  "contenu": {
+    "pieces": "SJLOITZOLITSZJSTZLOJISIOLJZTOSJZITLOZJTS",
+    "plateformeDemi8": 20,
+    "paliers": [{"metres":8,"effet":"figee"},{"metres":16,"effet":"glissante"},{"metres":24,"effet":"lierre"},{"metres":32,"effet":"geante"},{"metres":40,"effet":"petite"},{"metres":48,"effet":"vent"}],
+    "ventSens": 1,
+    "rafales": [{"apres":5,"sens":-1},{"apres":10,"sens":1},{"apres":14,"sens":1},{"apres":21,"sens":-1},{"apres":26,"sens":1},{"apres":29,"sens":1},{"apres":35,"sens":1},{"apres":40,"sens":-1}],
+    "theme": "chantier"
+  },
+  "medailles": { "auteur": 28240, "or": 19768, "argent": 14120, "bronze": 8472 },
+  "preuve": "AQYEAKeiARQEOAMJAggrDAIKAgg1CgIIKwkDCDYKAQgsANkCDAEJAwgsCgIINwkBCDIMAgkCCC8MAQoCCC0A2QIJAgg3DAEJAwgsCgIINgwBCQMILADZAgwBCgEIOQwCCFwMAQoFCEEKAQgrDAEKBQg7DAEJAggyANkCCgQINAoBCCsKAwgpDAIJAgg6CQIIMADZAgwBCQMIKwoCCDsKAggwANkCCCsMAQoDCCwJAgg2DAEKAQgZCgIIWADZAgkGCHYMAQg8DAIJAQgG"
+}

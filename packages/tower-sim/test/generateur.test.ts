@@ -14,6 +14,7 @@ import {
   PLATEFORME_BORNES,
   PLATEFORME_DEMI8_CHOIX,
   problemePaliers,
+  problemeRafales,
   THEMES_TOWER,
   themeDuJour,
   TIRAGES_MAX,
@@ -39,12 +40,12 @@ describe("dailyTower : pure et versionnée", () => {
     expect(c.jour).toBe(PREMIER);
     expect(c.nom).toBe("2026-11-02");
     expect(c.g).toBe(TOWER_GENERATOR_VERSION);
-    expect(TOWER_GENERATOR_VERSION).toBe(3); // lot T3 : le thème entre dans le contenu ; lot T3b : le tirage, les paliers tous les 8 m
+    expect(TOWER_GENERATOR_VERSION).toBe(4); // lot T3 : le thème entre dans le contenu ; lot T3b : le tirage, les paliers tous les 8 m ; lot T10 : les rafales
     expect(THEMES_TOWER).toContain(c.theme);
   });
 
   it("la version 1 reste appelable et donne `port` pour tous les jours ; la version 2 n'en diffère QUE par la version et le thème (un thème n'a aucun effet physique)", () => {
-    expect(VERSIONS_GENERATEUR).toEqual([1, 2, 3]);
+    expect(VERSIONS_GENERATEUR).toEqual([1, 2, 3, 4]);
     for (const j of JOURS) {
       const v1 = dailyTower(j, 1);
       const v2 = dailyTower(j, 2);
@@ -70,8 +71,27 @@ describe("dailyTower : pure et versionnée", () => {
     expect(() => dailyTower(1.5)).toThrow(ErreurGenerateur);
   });
 
+  it("lot T10 — la version 4 ajoute les rafales : une toutes les cinq pièces (à une près), la dernière après la dernière pièce, un sens par rafale, tirés de la graine du jour ; les versions passées n'en ont pas", () => {
+    const sens = new Set<string>();
+    for (const j of JOURS) {
+      const v4 = dailyTower(j, 4);
+      const apres = v4.rafales!.map((r) => r.apres);
+      expect(apres).toHaveLength(8);
+      expect(apres.at(-1)).toBe(NB_PIECES);
+      apres.slice(0, -1).forEach((n, i) => expect(Math.abs(n - 5 * (i + 1)), `${j} rafale ${i}`).toBeLessThanOrEqual(1));
+      expect(v4.rafales!.every((r) => (r.sens === 1 || r.sens === -1) && Object.keys(r).length === 2)).toBe(true);
+      expect(problemeRafales(v4.rafales!, v4.pieces.length)).toBeNull();
+      sens.add(v4.rafales!.map((r) => (r.sens > 0 ? ">" : "<")).join(""));
+      expect(v4.paliers.map((p) => p.metres)).toEqual([...PALIERS_METRES_V3]);
+      expect(v4.theme).toBe(themeDuJour(j));
+      expect(dailyTower(j, 3)).not.toHaveProperty("rafales");
+    }
+    expect(sens.size).toBeGreaterThan(20); // la météo change d'un jour à l'autre
+  });
+
   it("lot T3b — le tirage : déterministe, le tirage 0 est par défaut, chaque tirage donne un autre contenu, le thème du jour reste le même, et les versions 1 et 2 refusent un tirage", () => {
-    expect(dailyTower(PREMIER)).toEqual(dailyTower(PREMIER, 3, 0));
+    expect(dailyTower(PREMIER)).toEqual(dailyTower(PREMIER, 4, 0));
+    expect(dailyTower(PREMIER, 3)).toEqual(dailyTower(PREMIER, 3, 0));
     for (let t = 0; t < TIRAGES_MAX; t++) {
       expect(dailyTower(PREMIER, 3, t)).toEqual(dailyTower(PREMIER, 3, t)); // pur
       expect(dailyTower(PREMIER, 3, t).tirage).toBe(t);

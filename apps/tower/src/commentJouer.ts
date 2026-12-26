@@ -80,7 +80,7 @@ export function monterAide(racine: HTMLElement, o: { tactile: boolean; surFermet
   let schemaCourant = schema(o.tactile);
   dialogue.append(
     el("h2", { classe: "dialogue__titre", texte: t("aide.titre") }),
-    el("ol", { classe: "aide__points" }, ...(["aide.point1", "aide.point2", "aide.point3"] as const).map((cle) => el("li", { texte: t(cle) }))),
+    el("ol", { classe: "aide__points" }, ...(["aide.point1", "aide.point2", "aide.point3", "aide.point4"] as const).map((cle) => el("li", { texte: t(cle) }))),
     schemaCourant,
     ok,
   );

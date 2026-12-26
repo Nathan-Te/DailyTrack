@@ -6,7 +6,7 @@ import { type Effet, estBonus } from "@cdj/tower-sim";
 export interface Tampon {
   bonus: boolean;
   classe: "tampon--bonus" | "tampon--malus";
-  /** La clé du texte (« LIERRE ! », « COUP DE VENT… ») dans les catalogues français et anglais. */
+  /** La clé du texte (« LIERRE ! », « AIMANT… ») dans les catalogues français et anglais. */
   cle: string;
   penche: -1 | 1;
   /** La ponctuation que le texte du catalogue doit porter. */

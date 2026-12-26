@@ -10,15 +10,16 @@ import type { ThemeTower } from "../themes";
 import { dailyTowerV1 } from "./v1";
 import { dailyTowerV2 } from "./v2";
 import { dailyTowerV3 } from "./v3";
+import { dailyTowerV4 } from "./v4";
 
 export type { ThemeTower };
 
 /**
  * Version courante du générateur du contenu du jour. Version 2 (lot T3) : le thème vient du sac de thèmes commun (`themes.ts`) ; la version 1 (tout `port`) reste appelable.
  * Version 3 (lot T3b) : le TIRAGE (`dailyTower(jour, version, tirage)`), les paliers tous les 8 m (8 à 48 m), le Diamant plafonné (`medailles.ts`) et les médailles à 15, 30 et 50 % ;
- * les versions 1 et 2 restent appelables et inchangées.
+ * les versions 1 et 2 restent appelables et inchangées. **Version 4 (lot T10) : les rafales du jour** (leur rythme et leur sens) ; ses jours se jouent en simulation 6 (`simDuContenu`), ceux d'avant restent en 5.
  */
-export const TOWER_GENERATOR_VERSION = 3;
+export const TOWER_GENERATOR_VERSION = 4;
 
 /** Première version qui connaît le tirage, les paliers tous les 8 m et le plafond du Diamant. */
 export const GENERATEUR_TIRAGE = 3;
@@ -42,7 +43,7 @@ export class ErreurGenerateur extends Error {
 }
 
 /** Les générateurs par version. Une nouvelle version s'AJOUTE ; on ne retire une ancienne que lorsqu'aucun jour figé ne la nomme plus. */
-const GENERATEURS: Readonly<Record<number, (jour: number, tirage: number) => Contenu>> = { 1: dailyTowerV1, 2: dailyTowerV2, 3: dailyTowerV3 };
+const GENERATEURS: Readonly<Record<number, (jour: number, tirage: number) => Contenu>> = { 1: dailyTowerV1, 2: dailyTowerV2, 3: dailyTowerV3, 4: dailyTowerV4 };
 
 
 /** Les versions que `dailyTower` sait appeler. */

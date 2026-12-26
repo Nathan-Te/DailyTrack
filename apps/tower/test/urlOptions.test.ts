@@ -11,6 +11,7 @@ describe("paramètres d'adresse de Tower", () => {
     expect(lireOptions("", false)).toEqual({ scenario: "jour", seed: null, effet: "lierre", debug: false, tune: false, bot: false, tirage: 0, theme: null, simuler: null, tactile: null, visee: true, apercu: false, api: null });
     expect(lireOptions("?scenario=essai&debug&tune&tactile=1", false)).toEqual({ scenario: "essai", seed: null, effet: "lierre", debug: true, tune: true, bot: false, tirage: 0, theme: null, simuler: null, tactile: "1", visee: true, apercu: false, api: null });
     expect(lireOptions("?scenario=banc&engine=b", false).scenario).toBe("banc");
+    for (const x of ["mat", "large"]) expect([lireOptions(`?scenario=${x}`, false).scenario, lireOptions(`?scenario=${x}`, true).scenario]).toEqual([x, "jour"]); // lot T10
     expect(lireOptions("?scenario=inconnu", false).scenario).toBe("jour");
     expect(lireOptions("?tune", false).tune).toBe(false); // `tune` ne va pas sans `debug`
     expect(lireOptions("?tactile=2", false).tactile).toBeNull();

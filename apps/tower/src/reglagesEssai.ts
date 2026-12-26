@@ -1,4 +1,4 @@
-import { PARAMS_STABILITE, type ParamsStabilite, PHYSIQUE_REGLEE_DEFAUT, type Reglages, REGLAGES_DEFAUT, type ReglagesPhysique } from "@cdj/tower-sim";
+import { PARAMS_RAFALES, type ParamsRafales, PARAMS_STABILITE, type ParamsStabilite, PHYSIQUE_REGLEE_DEFAUT, type Reglages, REGLAGES_DEFAUT, type ReglagesPhysique } from "@cdj/tower-sim";
 import { ENTREES_DEFAUT, type ReglagesEntrees } from "./entrees";
 import { VOLUMES_DEFAUT, type VolumesFamilles } from "./sonsLogique";
 
@@ -38,17 +38,19 @@ export interface ReglagesTune {
   physique: ReglagesPhysique;
   /** Lot T8 : la pose douce, la tolérance d'emboîtement et le taquet (tolérance, recalage, coup du taquet : pas, durée, choc, nombre de coups) de la simulation 5. */
   stabilite: ParamsStabilite;
+  /** Lot T10 : les rafales de la simulation 6 (la courbe de force, le rythme, la durée). */
+  rafales: ParamsRafales;
   /** La largeur de la plateforme forcée (demi-largeur en huitièmes de mètre) ; `null` : celle du jour. Sans toucher au générateur. */
   plateformeDemi8: number | null;
   rendu: ReglagesRendu;
 }
 
 export function reglagesDeDepart(): ReglagesTune {
-  return { entrees: { ...ENTREES_DEFAUT }, sim: { ...REGLAGES_DEFAUT }, physique: { ...PHYSIQUE_REGLEE_DEFAUT }, stabilite: { ...PARAMS_STABILITE }, plateformeDemi8: null, rendu: { ...RENDU_DEFAUT, volumes: { ...RENDU_DEFAUT.volumes } } };
+  return { entrees: { ...ENTREES_DEFAUT }, sim: { ...REGLAGES_DEFAUT }, physique: { ...PHYSIQUE_REGLEE_DEFAUT }, stabilite: { ...PARAMS_STABILITE }, rafales: { ...PARAMS_RAFALES }, plateformeDemi8: null, rendu: { ...RENDU_DEFAUT, volumes: { ...RENDU_DEFAUT.volumes } } };
 }
 
 /** La partie jouée avec ces réglages est-elle une partie d'ESSAI ? Vrai dès qu'une valeur du groupe 1 diffère de la valeur normale (le groupe 2 n'y change rien). Jamais classée. */
 export function reglagesEssai(r: ReglagesTune): boolean {
   const diff = <T extends object>(a: T, b: Readonly<T>): boolean => (Object.keys(b) as (keyof T)[]).some((k) => a[k] !== b[k]);
-  return diff(r.entrees, ENTREES_DEFAUT) || diff(r.sim, REGLAGES_DEFAUT) || diff(r.physique, PHYSIQUE_REGLEE_DEFAUT) || diff(r.stabilite, PARAMS_STABILITE) || r.plateformeDemi8 !== null;
+  return diff(r.entrees, ENTREES_DEFAUT) || diff(r.sim, REGLAGES_DEFAUT) || diff(r.physique, PHYSIQUE_REGLEE_DEFAUT) || diff(r.stabilite, PARAMS_STABILITE) || diff(r.rafales, PARAMS_RAFALES) || r.plateformeDemi8 !== null;
 }

@@ -3,13 +3,13 @@
   "secondes": {
     "classement.spec.ts": 40,
     "determinisme.spec.ts": 2,
-    "partie.spec.ts": 18,
+    "partie.spec.ts": 24,
     "poids.spec.ts": 1
   },
   "essentiel": {
     "classement.spec.ts": 40,
     "determinisme.spec.ts": 2,
-    "partie.spec.ts": 18,
+    "partie.spec.ts": 24,
     "poids.spec.ts": 1
   }
 }

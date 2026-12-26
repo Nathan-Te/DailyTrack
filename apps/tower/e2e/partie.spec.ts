@@ -206,6 +206,35 @@ test("?bot : le bot rejoue la preuve du jour et finit exactement sur son Diamant
   await expect(page.locator("#fin-medaille")).toHaveText(/Diamant/i);
 });
 
+// Lot T10 — les rafales : la manche à air annonce, la même rafale abat le mât et laisse la tour large debout.
+for (const [scenario, tient] of [["mat", false], ["large", true]] as const) {
+  test(`?scenario=${scenario} : la manche à air annonce la rafale, ${tient ? "la tour large tient (« Ouf ! »)" : "le mât s'écroule"}`, async ({ page }) => {
+    await page.goto(`/?scenario=${scenario}&tactile=0`);
+    await page.waitForFunction(() => window.__tower?.vue().phase === "jeu");
+    await expect(page.locator("#rafale")).toBeVisible();
+    await expect(page.locator("#rafale")).toHaveAttribute("aria-label", /rafale|gust/i);
+    const r = await page.evaluate(() => {
+      const T = window.__tower;
+      T.manuel(true);
+      // Jusqu'au lever de la deuxième rafale : un mât ébranlé met quelques secondes à basculer.
+      let souffles = 0;
+      let rafales = 0;
+      let avant = false;
+      for (let i = 0; i < 6000 && T.vue().phase === "jeu"; i++) {
+        T.avancer(1, 8);
+        const r = T.vue().rafale;
+        if (r && !avant && ++rafales === 2) break;
+        avant = r !== null;
+        if (r?.etape === "souffle") souffles++;
+      }
+      return { souffles, vies: T.vue().vies };
+    });
+    expect(r.souffles).toBeGreaterThan(60);
+    if (tient) expect(r.vies).toBe(3);
+    else expect(r.vies).toBeLessThan(3);
+  });
+}
+
 // Lot T7 (règle M2, comme le test de Jump) — LE test de navigateur du nouveau parcours : Réglages › Commandes, « Tourner » sur Z, et la nouvelle touche agit en partie ; l'aide et « Comment jouer » citent Z.
 // Tout le reste (actions, touches d'origine, mêmes bits et même rediffusion, manette, stockage, archives…) est testé sans navigateur (`apps/tower/test`).
 test("Réglages › Commandes : Tourner sur Z, puis Z fait tourner la pièce en partie, et l'aide dit Z (lot T7)", async ({ page }) => {

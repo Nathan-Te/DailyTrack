@@ -340,6 +340,7 @@
     "docs/rush/lots/lot-BR6-contenu.md": "2026-11-08",
     "docs/tower/lots/lot-T0-physique.md": "2026-10-30",
     "docs/tower/lots/lot-T1-partie.md": "2026-10-30",
+    "docs/tower/lots/lot-T10-rafales.md": "2026-12-26",
     "docs/tower/lots/lot-T2-rediffusion-jour.md": "2026-10-30",
     "docs/tower/lots/lot-T3-bot-medailles-themes.md": "2026-10-31",
     "docs/tower/lots/lot-T3b-calibrage.md": "2026-10-31",
@@ -364,7 +365,7 @@
     "docs/pinball/passation.md": {"empreinte":"c4e48fa922e4","jour":"2026-11-20"},
     "docs/plateforme/passation.md": {"empreinte":"136f28f7a07e","jour":"2026-12-25"},
     "docs/rush/passation.md": {"empreinte":"817af8b16644","jour":"2026-11-20"},
-    "docs/tower/passation.md": {"empreinte":"4b7a8f30f3fe","jour":"2026-12-14"},
+    "docs/tower/passation.md": {"empreinte":"55021ff8fe44","jour":"2026-12-26"},
     "docs/track/passation.md": {"empreinte":"b8235b676c0f","jour":"2026-12-25"},
     "docs/vertige/passation.md": {"empreinte":"5d1799a29bbb","jour":"2026-11-20"}
   }

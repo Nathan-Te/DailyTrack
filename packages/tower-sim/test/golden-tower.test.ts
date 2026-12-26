@@ -53,8 +53,8 @@ describe("golden-tower.json", () => {
     for (const c of golden.contenus) expect(empreinteContenu(dailyTower(parseDay(c.date)!, golden.versions.g)), c.date).toBe(c.empreinte);
   });
 
-  it("lot T3b : les versions 1 et 2 du générateur sont inchangées (leurs empreintes du golden des lots T2 et T3 sont gardées, sur leurs dix dates) et la version 3 s'y ajoute", () => {
-    expect(golden.anciennes.map((a) => a.g)).toEqual([1, 2]);
+  it("lot T3b : les versions 1, 2 et 3 du générateur sont inchangées (leurs empreintes des golden passés sont gardées, sur leurs dix dates) et la version 4 (lot T10) s'y ajoute", () => {
+    expect(golden.anciennes.map((a) => a.g)).toEqual([1, 2, 3]);
     for (const a of golden.anciennes) {
       expect(a.contenus).toHaveLength(10);
       for (const c of a.contenus) expect(empreinteContenu(dailyTower(parseDay(c.date)!, a.g)), `g${a.g} ${c.date}`).toBe(c.empreinte);
@@ -62,12 +62,12 @@ describe("golden-tower.json", () => {
     // La version 2 ne diffère de la version 1 que par le thème (les empreintes de l'une et de l'autre se calculent sur les mêmes dates).
     expect(golden.anciennes[1]!.contenus.map((c) => c.date)).toEqual(golden.anciennes[0]!.contenus.map((c) => c.date));
     expect(new Set(golden.anciennes[1]!.contenus.map((c) => dailyTower(parseDay(c.date)!, 2).theme)).size).toBeGreaterThanOrEqual(4);
-    // La version 3 : ses dix dates, le tirage 0 ; ses empreintes ne sont celles d'aucune version passée.
+    // La version 4 : ses dix dates, le tirage 0 ; ses empreintes ne sont celles d'aucune version passée.
     const passees = new Set(golden.anciennes.flatMap((a) => a.contenus.map((c) => c.empreinte)));
     for (const c of golden.contenus) expect(passees.has(c.empreinte)).toBe(false);
   });
 
-  it("lot T3b : des tirages non nuls de la version 3, chacun avec son empreinte (le tirage est dans l'empreinte) ; ils diffèrent du tirage 0", () => {
+  it("lot T3b : des tirages non nuls de la version courante, chacun avec son empreinte (le tirage est dans l'empreinte) ; ils diffèrent du tirage 0", () => {
     expect(golden.tirages.length).toBeGreaterThanOrEqual(6);
     expect(new Set(golden.tirages.map((t) => t.tirage))).toEqual(new Set([1, 2, 3]));
     for (const t of golden.tirages) {
@@ -88,19 +88,29 @@ describe("golden-tower.json", () => {
     expect(new Set(cs.map((c) => c.plateformeDemi8))).toEqual(new Set([20, 24, 28, 32]));
   });
 
-  it("lot T8 — six rediffusions de référence de la SIMULATION 5 : le scénario d'essai à neuf vies, la suite d'alignement, un jour avec paliers, une partie à 0 vie, un tirage non nul, et la tour du taquet (`emboitement`, jouée avec des poussées de taquet)", () => {
-    expect(golden.rediffusions.map((r) => r.nom)).toEqual(["essai", "alignement", "jour-avec-paliers", "zero-vie", "tirage", "emboitement"]);
-    const [essai, alignement, paliers, zero, tirage, emboitement] = golden.rediffusions as [Golden["rediffusions"][number], Golden["rediffusions"][number], Golden["rediffusions"][number], Golden["rediffusions"][number], Golden["rediffusions"][number], Golden["rediffusions"][number]];
-    expect(decoderRediffusion(essai.code)).toMatchObject({ sim: 5, contenu: { scenario: "essai" }, g: 0, reglages: { vies: 9 } });
-    expect(decoderRediffusion(alignement.code)).toMatchObject({ sim: 5, contenu: { scenario: "alignement" }, g: 0 });
-    expect(decoderRediffusion(paliers.code)).toMatchObject({ sim: 5, contenu: { jour: parseDay("2026-11-02") }, g: 3 });
-    expect(decoderRediffusion(tirage.code)).toMatchObject({ sim: 5, contenu: { jour: parseDay("2026-11-02"), tirage: 2 }, g: 3 });
-    const e = decoderRediffusion(emboitement.code);
-    expect(e).toMatchObject({ sim: 5, contenu: { scenario: "emboitement" }, g: 0 });
-    expect(e.plages.some((x) => x.masque & COMMANDE.TAQUET_DROITE)).toBe(true); // le golden contient les bits du taquet
-    expect(paliers.paliers).toBeGreaterThanOrEqual(1);
-    expect(zero.resultat).toMatchObject({ vies: 0, tombees: 3, posees: 0, motif: "vies" });
+  it("lot T10 — huit rediffusions de référence de la SIMULATION 6 : celles des lots passés rejouées à neuf sur un jour de la version 4 (paliers et rafales), et la même rafale sur le mât et sur la tour large", () => {
+    expect(golden.rediffusions.map((r) => r.nom)).toEqual(["essai", "alignement", "jour-avec-paliers", "zero-vie", "tirage", "emboitement", "mat", "large"]);
     expect(golden.rediffusions.every((r) => decoderRediffusion(r.code).sim === TOWER_SIM_VERSION)).toBe(true);
+    const par = (nom: string): Golden["rediffusions"][number] => golden.rediffusions.find((r) => r.nom === nom)!;
+    expect(decoderRediffusion(par("essai").code)).toMatchObject({ sim: 6, contenu: { scenario: "essai" }, g: 0, reglages: { vies: 9 } });
+    expect(decoderRediffusion(par("jour-avec-paliers").code)).toMatchObject({ sim: 6, contenu: { jour: parseDay("2026-11-02") }, g: 4 });
+    expect(decoderRediffusion(par("tirage").code)).toMatchObject({ sim: 6, contenu: { jour: parseDay("2026-11-02"), tirage: 2 }, g: 4 });
+    expect(decoderRediffusion(par("emboitement").code).plages.some((x) => x.masque & COMMANDE.TAQUET_DROITE)).toBe(true);
+    expect(par("jour-avec-paliers").paliers).toBeGreaterThanOrEqual(1);
+    expect(par("zero-vie").resultat).toMatchObject({ vies: 0, tombees: 3, posees: 0, motif: "vies" });
+    // La même rafale : le mât s'abat, la tour large tient.
+    const [mat, large] = [par("mat"), par("large")].map((r) => r.resultat as { hauteurMm: number; vies: number });
+    expect(mat!.vies).toBe(0);
+    expect(mat!.hauteurMm).toBeLessThan(15_000);
+    expect(large!.hauteurMm).toBeGreaterThanOrEqual(10_000);
+  });
+
+  it("lot T10 — la SIMULATION 5 reste rejouable telle quelle : ses six rediffusions (lot T8) sont GARDÉES et rejouées par la version qu'elles nomment, bits du taquet compris", () => {
+    const v5 = golden.anciennesSim.find((a) => a.sim === 5)!.rediffusions;
+    expect(v5.map((r) => r.nom)).toEqual(["essai", "alignement", "jour-avec-paliers", "zero-vie", "tirage", "emboitement"]);
+    for (const r of v5) expect(decoderRediffusion(r.code).sim, r.nom).toBe(5);
+    expect(decoderRediffusion(v5[2]!.code)).toMatchObject({ contenu: { jour: parseDay("2026-11-02") }, g: 3 });
+    expect(decoderRediffusion(v5[5]!.code).plages.some((x) => x.masque & COMMANDE.TAQUET_DROITE)).toBe(true);
   });
 
   it("lot T8 — la SIMULATION 4 reste rejouable telle quelle : ses cinq rediffusions (lot T6) sont GARDÉES et rejouées par la version qu'elles nomment", () => {
@@ -110,7 +120,7 @@ describe("golden-tower.json", () => {
   });
 
   it("lot T6 — la SIMULATION 3 reste rejouable telle quelle : ses cinq rediffusions (lots T2 et T3b) sont GARDÉES (codes, résultats, empreintes finales, ticks) et rejouées par la version qu'elles nomment", () => {
-    expect(golden.anciennesSim.map((a) => a.sim)).toEqual([3, 4]);
+    expect(golden.anciennesSim.map((a) => a.sim)).toEqual([3, 4, 5]);
     const v3 = golden.anciennesSim.find((a) => a.sim === 3)!.rediffusions;
     expect(v3.map((r) => r.nom)).toEqual(["essai", "jour-avec-paliers", "zero-vie", "jour-v3", "tirage-v3"]);
     const [essai, paliers, zero] = v3 as [Golden["rediffusions"][number], Golden["rediffusions"][number], Golden["rediffusions"][number]];

@@ -9,6 +9,9 @@ export {
   DISTANCE_SOUDURE,
   FIGEE_TICKS,
   FROTTEMENT_GLISSANT,
+  GENERATEUR_RAFALES,
+  SIM_RAFALES,
+  simDuContenu,
   MARGE_CONTACT,
   PHYSIQUE,
   REGLAGES_DEFAUT,
@@ -24,6 +27,8 @@ export {
 export { PHYSIQUE_REGLEE_DEFAUT, PHYSIQUE_REGLEE_V4, physiqueDeLaVersion, physiqueEstDEssai, physiqueResolue, type ReglagesPhysique } from "./physique";
 // Lot T8 : les réglages de la simulation 5 (pose douce, repos, tolérance, taquet).
 export { PARAMS_STABILITE, type ParamsStabilite, paramsResolus } from "./stabilite";
+// Lot T10 : les rafales (simulation 6).
+export { forceDeRafale, PARAMS_RAFALES, type ParamsRafales, problemeRafales, type Rafale, rafalesResolues, ticksDeRafale } from "./rafales";
 export { numeroTower, PREMIER_JOUR_TOWER } from "./calendrier";
 export { empreinteContenu, empreinteVue } from "./empreinte";
 export { type Contenu, dailyTower, dateDuContenu, ErreurGenerateur, GENERATEUR_TIRAGE, type ThemeTower, TOWER_GENERATOR_VERSION, VERSIONS_GENERATEUR } from "./generateur";
@@ -34,6 +39,7 @@ export { figerJour, FORMAT_JOUR_FIGE, type JourFige, type JourLu, jsonJourFige, 
 export {
   aireDuJour,
   COEFFICIENT_GEOMETRIQUE_PCT,
+  COEFFICIENT_GEOMETRIQUE_V4_PCT,
   diamantDe,
   estimationGeometrique,
   type Medailles,
@@ -48,9 +54,9 @@ export {
   POURCENTAGES_MEDAILLES,
 } from "./medailles";
 // Lot T3b — le tirage du contenu du jour : la plage du Diamant, le nombre d'essais, la règle de choix.
-export { choisirTirage, dansLaPlage, ecartALaPlage, type Essai, PLAGE_DIAMANT_MM, TIRAGES_MAX } from "./tirage";
+export { choisirTirage, dansLaPlage, ecartALaPlage, type Essai, PLAGE_DIAMANT_MM, PLAGE_DIAMANT_V3_MM, TIRAGES_MAX } from "./tirage";
 export { REGLES_THEMES, THEMES_TOWER, themeDuJour } from "./themes";
-export { type EtatPiece, Partie, type PieceDepart, type Phase, type Resultat, type Scenario, type Visee, type VuePartie, type VuePiece } from "./partie";
+export { type EtatPiece, Partie, type PieceDepart, type Phase, type Resultat, type Scenario, type Visee, type VuePartie, type VuePiece, type VueRafale } from "./partie";
 // Lot T6 : la grille de la pièce active (boîte englobante, pivot) et les paramètres de contact de la version 4.
 export { cadreDe, type Cadre, departGauche8, PAS_GRILLE_8, pivoter } from "./grille";
 export { CONTACT_V3, CONTACT_V4, DECALAGES_SECOURS, MARGE_LATERALE, type ParamsContact, ROTATION_SECOURS } from "./contact";
@@ -87,7 +93,8 @@ export { DEPART_EMBOITEMENT, SCENARIO_EMBOITEMENT } from "../scenarios/emboiteme
 import { SCENARIO_ALIGNEMENT as ALIGNEMENT } from "../scenarios/alignement";
 import { SCENARIO_EMBOITEMENT as EMBOITEMENT } from "../scenarios/emboitement";
 import { SCENARIO_ESSAI as ESSAI } from "../scenarios/essai";
+import { SCENARIO_LARGE as LARGE, SCENARIO_MAT as MAT } from "../scenarios/rafales";
 import type { Scenario as ScenarioNomme } from "./partie";
 /** Lot T6 : un scénario nommé d'une rediffusion (`essai`, `alignement`), pour les outils et les tests qui rejouent une partie de référence ; undefined s'il est inconnu. */
-export const scenarioNomme = (nom: string): ScenarioNomme | undefined => (nom === ESSAI.nom ? ESSAI : nom === ALIGNEMENT.nom ? ALIGNEMENT : nom === EMBOITEMENT.nom ? EMBOITEMENT : undefined);
+export const scenarioNomme = (nom: string): ScenarioNomme | undefined => [ESSAI, ALIGNEMENT, EMBOITEMENT, MAT, LARGE].find((s) => s.nom === nom);
 export { HAUTEUR_TOUR_DEPART_MM, HAUTEUR_TOUR_DEPART_V3_MM, scenarioPaliers, TOUR_DEPART, TOUR_DEPART_V3 } from "../scenarios/paliers";

@@ -1,201 +1,38 @@
-// Lot T3 — le bot de l'auteur : glouton, pièce par pièce. Il joue une vraie partie (celle d'un jour), dont la rediffusion est la preuve de l'auteur et dont la hauteur est le Diamant.
+// Le bot de l'auteur (lot T3 ; **lot T10 : il bâtit large et anticipe la rafale**). Il joue une vraie partie (celle d'un jour), dont la rediffusion est la preuve de l'auteur et dont la hauteur est le Diamant.
 //
-// À chaque pièce (dès qu'elle naît), il essaie des positions × rotations sur une COPIE de la partie (`Partie.cloner`) : il envoie les vraies commandes (tourner, déplacer, descendre),
-// laisse la tour se calmer et la mesure. Il garde le meilleur compromis hauteur / stabilité (la note : `noteEssai`, en millimètres entiers) et joue ces commandes sur la vraie partie. Rien
-// n'est tiré au hasard : l'ordre des essais est fixe (du centre vers les bords), à note égale le premier essayé l'emporte ; deux passages donnent la même preuve. Les paliers et leurs effets
-// s'appliquent au bot comme au joueur (les copies les portent). La pièce suivante est retenue en l'air pendant un essai (`Partie.retenir`) : elle ne vient pas heurter la tour avant la fin du jugement.
+// À chaque pièce il choisit une pose dans un COULOIR (large en bas, étroit en haut) et l'essaie sur une copie de la partie, la prochaine rafale comprise (`batisseur.ts`), puis joue les vraies commandes (tourner, déplacer,
+// descendre). Rien n'est tiré au hasard : deux passages donnent la même preuve. Les paliers et leurs effets s'appliquent au bot comme au joueur (les copies les portent).
 //
-// **Le bot joue comme un joueur : il ne pose une pièce que là où un joueur la voit.** La caméra ne montre que `PROFONDEUR_VISIBLE_MM` sous le sommet de la tour ; un coup dont la pièce se pose plus
-// bas (au pied de la tour, sur la plateforme, hors de l'écran) est INTERDIT, et **jeter une pièce à la mer ou s'arrêter en jetant ses dernières pièces n'existe pas** : le Diamant est la hauteur
-// où finit une vraie partie, effondrements compris. (Premier essai du lot T3 : le bot s'y servait de la plateforme et de la mer comme d'une poubelle ; relevé par Nathan.)
-//
-// **Arrêt anticipé** : un essai dont la borne haute (le point le plus haut de la tour au lâcher, plus `MARGE_BORNE_MM`) ne peut plus battre la
-// meilleure note est abandonné sans être jugé. Les essais sont d'abord menés jusqu'au lâcher, puis jugés du plus haut au plus bas.
-import type { PieceKind } from "../../lab/interface";
-import { COMMANDE, DEMI_CASE_8 } from "../constantes";
+// **Le bot joue comme un joueur : il ne pose une pièce que là où un joueur la voit** (`PROFONDEUR_VISIBLE_MM` sous le sommet, vérifié par `poses`), et **jeter une pièce à la mer n'existe pas** : le Diamant est la hauteur où
+// finit une vraie partie, effondrements compris.
 import { Partie, type Resultat, type Scenario } from "../partie";
 import type { Rapier } from "../rapier";
 import { enregistrer, type Rediffusion } from "../rediffusion";
-import {
-  CALME_MAX_TICKS,
-  CALME_MIN_TICKS,
-  CALME_TICKS,
-  CALME_VITESSE,
-  MARGE_BORNE_MM,
-  PENALITE_MOUVEMENT,
-  PENALITE_VIE,
-  POSITIONS_PAR_COTE,
-  PROFONDEUR_VISIBLE_MM,
-  BUDGET_TICKS,
-  SATISFAIT_MM,
-  FINALISTES,
-  LARGEUR_POIDS_PCT,
-  LARGEUR_PROFONDEUR_MM,
-} from "./constantes";
+import { choisirCible, commandeVers, type Compteurs } from "./batisseur";
+import { BUDGET_TICKS, EPREUVE_MARGE_PCT, EPREUVE_MIN, ESSAIS_PAR_PIECE, SATISFAIT_MM } from "./constantes";
+import { couloirPar } from "./surface";
 
-/** Les quarts de tour qui donnent des formes distinctes : 1 pour O, 2 pour I, S et Z, 4 pour les autres. */
-export const ROTATIONS: Readonly<Record<PieceKind, number>> = { O: 1, I: 2, S: 2, Z: 2, T: 4, L: 4, J: 4 };
+export { type Compteurs, ROTATIONS } from "./batisseur";
 
 export interface OptionsBot {
-  /** Positions essayées de chaque côté de l'apparition (pas de la demi-case). */
-  positionsParCote: number;
-  /** Le poids de la largeur du sommet dans la note, en pourcentage. */
-  largeurPct: number;
+  /** Le couloir, par points [hauteur, largeur] en mètres ; une largeur de 0 : celle de la plateforme. */
+  profil: readonly (readonly [number, number])[];
+  essais: number;
   /**
-   * Pour les MESURES seulement (un joueur imparfait, `tools/mesures-t3.ts`) : le décalage, en demi-cases, appliqué au coup retenu de la pièce `numero` (0 : aucun). Le bot de l'auteur n'en a
-   * jamais ; il ne change pas le calcul des autres pièces, qui se fait sur la partie réellement jouée.
+   * Pour les MESURES seulement (un joueur imparfait, `tools/mesures-t3.ts`) : le décalage, en demi-cases, appliqué au coup retenu de la pièce `numero` (0 : aucun). Le bot de l'auteur n'en a jamais.
    */
   decalage?: (numero: number) => number;
   /** Le plafond de ticks de calcul de cette partie (voir `BUDGET_TICKS`) : au-delà, le calcul est abandonné (`bot` rend `null`) — réservé aux reprises. Absent : aucun plafond. */
   plafondTicks?: number;
 }
-export const OPTIONS_BOT: Readonly<OptionsBot> = { positionsParCote: POSITIONS_PAR_COTE, largeurPct: LARGEUR_POIDS_PCT };
 
-/** La note d'un coup (millimètres entiers) : la hauteur stable, moins une pénalité par vie perdue, moins une pénalité par pièce qui bouge encore à la fin du jugement. */
-export const noteEssai = (hauteurMm: number, viesPerdues: number, mouvantes: number): number => hauteurMm - PENALITE_VIE * viesPerdues - PENALITE_MOUVEMENT * mouvantes;
-
-/** Un coup : `rot` quarts de tour, puis `dx` pas de demi-case (négatif : à gauche). Les commandes sont une par tick, DESCENDRE levé tout du long (confort, sans effet physique). */
-export interface Coup {
-  rot: number;
-  dx: number;
-}
-
-/** Les commandes d'un coup jusqu'à la fin des déplacements ; au-delà, DESCENDRE seul. */
-export function commandesDuCoup(c: Coup): number[] {
-  const m: number[] = [];
-  for (let i = 0; i < c.rot; i++) m.push(COMMANDE.TOURNER | COMMANDE.DESCENDRE);
-  for (let i = 0; i < Math.abs(c.dx); i++) m.push((c.dx < 0 ? COMMANDE.GAUCHE : COMMANDE.DROITE) | COMMANDE.DESCENDRE);
-  return m;
-}
-
-/** Les coups essayés pour une pièce, dans l'ordre fixe : du centre vers les bords (0, −1, +1, −2…), chaque rotation. */
-export function coupsDe(kind: PieceKind, plateformeDemi8: number, o: Readonly<OptionsBot> = OPTIONS_BOT): Coup[] {
-  const k = Math.min(o.positionsParCote, Math.floor(plateformeDemi8 / DEMI_CASE_8) + 1);
-  const dxs = [0];
-  for (let i = 1; i <= k; i++) dxs.push(-i, i);
-  const coups: Coup[] = [];
-  for (const dx of dxs) for (let rot = 0; rot < ROTATIONS[kind]; rot++) coups.push({ rot, dx });
-  return coups;
-}
-
-interface Essai {
-  coup: Coup;
-  masques: number[];
-  copie: Partie;
-  /** Borne haute de la note, connue au lâcher. */
-  borne: number;
-  note: number | null;
-  /** La pièce se pose hors de la zone visible (plus bas que `PROFONDEUR_VISIBLE_MM` sous le sommet de la tour) : le coup n'existe pas pour le bot. */
-  interdit: boolean;
-}
-
-/** Un coup est interdit si la pièce se pose (centre à `yMm`) plus bas que `PROFONDEUR_VISIBLE_MM` sous le sommet de la tour d'avant (`sommetAvantMm`) : hors de l'écran, un joueur ne la voit pas. */
-export const coupInterdit = (yMm: number, sommetAvantMm: number): boolean => yMm < sommetAvantMm - PROFONDEUR_VISIBLE_MM;
-
-/** Les chiffres d'un tour de calcul (pour les mesures). */
-export interface Compteurs {
-  essais: number;
-  elagues: number;
-  ticks: number;
-  /** Ticks de l'anticipation (compris dans `ticks`). */
-  ticksAnticipation: number;
-}
-
-/** Joue les commandes du coup sur une copie jusqu'au lâcher de la pièce `id`. */
-function jusquAuLacher(base: Partie, coup: Coup, id: number, n: Compteurs): { masques: number[]; copie: Partie } {
-  const copie = base.cloner();
-  const plan = commandesDuCoup(coup);
-  const masques: number[] = [];
-  for (let k = 0; k < 4000; k++) {
-    const m = k < plan.length ? plan[k]! : COMMANDE.DESCENDRE;
-    masques.push(m);
-    copie.avancer(m);
-    n.ticks++;
-    if (copie.idActive !== id) break;
-  }
-  return { masques, copie };
-}
-
-/** Laisse la partie `c` avancer sans commande jusqu'au calme (ou `max` ticks) : une pièce qui tombe n'arrête pas l'essai, on veut voir si la tour suit. `min` : pas de jugement avant ce tick. */
-function calmer(c: Partie, min: number, max: number, n: Compteurs): void {
-  let calmes = 0;
-  for (let t = 0; t < max; t++) {
-    if (c.etape === "fini") return;
-    c.avancer(0);
-    n.ticks++;
-    if (t + 1 < min) continue;
-    calmes = c.agitees(CALME_VITESSE) === 0 ? calmes + 1 : 0;
-    if (calmes >= CALME_TICKS) return;
-  }
-}
-
-/** Le premier jugement d'un coup : la tour se calme (la pièce suivante retenue en l'air) ; la note est celle de la tour calme. */
-function juger(e: Essai, tombeesAvant: number, options: Readonly<OptionsBot>, n: Compteurs): number {
-  const c = e.copie;
-  c.retenir(true);
-  calmer(c, CALME_MIN_TICKS, CALME_MAX_TICKS, n);
-  const l = c.lecture();
-  return noteEssai(l.hauteurMm, l.tombees - tombeesAvant, c.agitees(CALME_VITESSE)) + Math.floor((c.largeurSommetMm(LARGEUR_PROFONDEUR_MM) * options.largeurPct) / 100);
-}
-
-/**
- * Essaie les `coups` de la pièce active `id` de `base` et rend les `k` meilleurs (du premier au dernier), avec tous les essais (à libérer par l'appelant). Chaque coup est mené jusqu'au
- * lâcher ; puis, du plus haut au plus bas, on ne juge un coup que si sa borne haute peut encore le placer parmi les `k` meilleurs (arrêt anticipé).
- */
-function classer(base: Partie, id: number, coups: readonly Coup[], tombeesAvant: number, k: number, options: Readonly<OptionsBot>, n: Compteurs): { classes: Essai[]; tous: Essai[] } {
-  const tous: Essai[] = [];
-  const sommetAvant = base.lecture().sommetMm;
-  for (const coup of coups) {
-    const { masques, copie } = jusquAuLacher(base, coup, id, n);
-    const l = copie.lecture();
-    n.essais++;
-    // La pièce posée : où ? Une pièce déjà tombée sous la plateforme n'est « posée » nulle part (c'est une vie perdue, que la note compte), les autres le sont à la hauteur de leur centre.
-    const p = copie.vue().pieces[id]!;
-    tous.push({
-      coup,
-      masques,
-      copie,
-      borne: l.sommetMm + MARGE_BORNE_MM + Math.floor(((copie.largeurSommetMm(LARGEUR_PROFONDEUR_MM) + MARGE_BORNE_MM) * options.largeurPct) / 100) - PENALITE_VIE * (l.tombees - tombeesAvant),
-      note: null,
-      interdit: p.etat === "libre" && coupInterdit(Math.round(p.y * 1000), sommetAvant),
-    });
-  }
-  // Les coups permis ; s'il n'y en a aucun (jamais en pratique : poser la pièce sur le sommet est toujours possible), le moins mauvais des interdits.
-  const permis = tous.some((e) => !e.interdit);
-  const ordre = tous.map((_, i) => i).filter((i) => !permis || !tous[i]!.interdit).sort((a, b) => tous[b]!.borne - tous[a]!.borne || a - b);
-  const classes: number[] = [];
-  const avant = (a: number, b: number): boolean => tous[a]!.note! > tous[b]!.note! || (tous[a]!.note === tous[b]!.note && a < b);
-  for (const i of ordre) {
-    const e = tous[i]!;
-    if (e.note === null) {
-      const pire = classes.length >= k ? tous[classes[k - 1]!]!.note! : -Infinity;
-      if (e.borne < pire) {
-        n.elagues++;
-        continue;
-      }
-      e.note = juger(e, tombeesAvant, options, n);
-    }
-    classes.push(i);
-    for (let j = classes.length - 1; j > 0 && avant(classes[j]!, classes[j - 1]!); j--) [classes[j], classes[j - 1]] = [classes[j - 1]!, classes[j]!];
-    if (classes.length > k) classes.pop();
-  }
-  return { classes: classes.map((i) => tous[i]!), tous };
-}
-
-/**
- * L'anticipation : la valeur d'un coup est celle du meilleur coup de la pièce SUIVANTE (connue : la plaque « Suivante »), jugé de la même façon. Un coup qui laisse une tour où
- * plus rien ne se pose vaut peu, même s'il est le plus haut ; c'est ce qui évite les mâts qui s'effondrent à la pièce d'après. Les positions de la suivante sont une sur deux.
- */
-function anticiper(e: Essai, tombeesAvant: number, options: Readonly<OptionsBot>, plateformeDemi8: number, n: Compteurs): number {
-  const l = e.copie.lecture();
-  if (l.phase !== "jeu" || l.active < 0) return e.note!;
-  const suivante = e.copie.vue().pieces[l.active]!.kind;
-  const coups = coupsDe(suivante, plateformeDemi8, options).filter((c) => c.dx % 2 === 0 && Math.abs(c.dx) <= options.positionsParCote);
-  const { classes, tous } = classer(e.copie, l.active, coups, tombeesAvant, 1, options, n);
-  const valeur = classes[0]!.note!;
-  for (const x of tous) x.copie.dispose();
-  return valeur;
-}
+/** Les réglages essayés l'un après l'autre quand le résultat est médiocre : trois façons de se resserrer en montant. Le premier est le réglage ordinaire. */
+export const VARIANTES_BOT: readonly Readonly<OptionsBot>[] = [
+  { profil: [[0, 0], [12, 0], [24, 3]], essais: ESSAIS_PAR_PIECE },
+  { profil: [[0, 0], [16, 0], [28, 3]], essais: ESSAIS_PAR_PIECE },
+  { profil: [[0, 0]], essais: ESSAIS_PAR_PIECE },
+];
+export const OPTIONS_BOT: Readonly<OptionsBot> = VARIANTES_BOT[0]!;
 
 export interface ResultatBot {
   rediffusion: Rediffusion;
@@ -204,41 +41,31 @@ export interface ResultatBot {
 }
 
 /**
- * Joue le jour (ou le scénario) `contenu`. Un générateur : il rend la main à chaque pièce décidée en rendant ses masques de commandes (un par tick, jusqu'au lâcher de la pièce), de
- * quoi la jouer à l'écran (`&bot`) ; la valeur finale est la preuve, le résultat et les compteurs — **`null` si le plafond de ticks (`options.plafondTicks`) a coupé le calcul** : une partie
- * non finie n'est pas une preuve. La partie est jouée jusqu'au bout, comme celle d'un joueur. `R` est le module Rapier chargé.
+ * Joue le jour (ou le scénario) `contenu`. Un générateur : il rend la main à chaque pièce lâchée en rendant ses masques de commandes (un par tick, jusqu'au lâcher de la pièce, l'attente d'une rafale comprise), de quoi la jouer
+ * à l'écran ; la valeur finale est la preuve, le résultat et les compteurs — **`null` si le plafond de ticks (`options.plafondTicks`) a coupé le calcul** : une partie non finie n'est pas une preuve. La partie est jouée
+ * jusqu'au bout, comme celle d'un joueur. `R` est le module Rapier chargé.
  */
 export function* bot(R: Rapier, contenu: Scenario, options: Readonly<OptionsBot> = OPTIONS_BOT): Generator<number[], ResultatBot | null> {
   const partie = new Partie(R, contenu);
-  const compteurs: Compteurs = { essais: 0, elagues: 0, ticks: 0, ticksAnticipation: 0 };
+  const compteurs: Compteurs = { essais: 0, ticks: 0 };
+  const large = contenu.plateformeDemi8 / 4;
+  const couloir = couloirPar(options.profil.map(([h, l]) => [h, l === 0 ? large : l] as const));
   try {
-    for (let numero = 0; ; numero++) {
-      const l0 = partie.lecture();
-      if (l0.phase !== "jeu" || l0.active < 0) break;
+    for (let numero = 0; partie.etape === "jeu"; numero++) {
       if (options.plafondTicks !== undefined && compteurs.ticks > options.plafondTicks) return null;
-      const kind = partie.vue().pieces[l0.active]!.kind;
-      // 1. Les meilleurs coups de la pièce.
-      const { classes, tous: essais } = classer(partie, l0.active, coupsDe(kind, contenu.plateformeDemi8, options), l0.tombees, FINALISTES, options, compteurs);
-      const classesI = classes.map((e) => essais.indexOf(e));
-      // 2. L'anticipation des finalistes.
-      let meilleur = -1;
-      let valeur = -Infinity;
-      const t0 = compteurs.ticks;
-      for (const i of classesI) {
-        const v = anticiper(essais[i]!, l0.tombees, options, contenu.plateformeDemi8, compteurs);
-        if (v > valeur) {
-          valeur = v;
-          meilleur = i;
-        }
+      const masques: number[] = [];
+      const jouer = (m: number): void => {
+        masques.push(m);
+        partie.avancer(m);
+      };
+      // Une rafale souffle, ou la pièce n'est pas encore née : le bot attend, comme un joueur.
+      while (partie.idActive < 0 && partie.etape === "jeu") jouer(0);
+      const id = partie.idActive;
+      if (id >= 0) {
+        const cible = choisirCible(partie, { couloir, essais: options.essais, margePct: EPREUVE_MARGE_PCT, epreuveMin: EPREUVE_MIN }, compteurs);
+        cible.g8 += 4 * (options.decalage?.(numero) ?? 0);
+        while (partie.idActive === id && partie.etape === "jeu") jouer(commandeVers(partie, cible));
       }
-      compteurs.ticksAnticipation += compteurs.ticks - t0;
-      // 3. Le coup retenu, sur la vraie partie.
-      let choix = essais[meilleur]!;
-      const d = options.decalage?.(numero) ?? 0;
-      if (d !== 0) choix = essais.find((e) => e.coup.rot === choix.coup.rot && e.coup.dx === choix.coup.dx + d) ?? choix;
-      const masques = choix.masques;
-      for (const e of essais) e.copie.dispose();
-      for (const m of masques) partie.avancer(m);
       yield masques;
     }
     while (partie.etape !== "fini") partie.avancer(0);
@@ -262,9 +89,6 @@ export function jouerBot(R: Rapier, contenu: Scenario, options: Readonly<Options
   const r = essayerBot(R, contenu, { ...options, plafondTicks: undefined });
   return r!;
 }
-
-/** Les réglages essayés l'un après l'autre quand le résultat est médiocre (le poids de la largeur du sommet) : le premier est le réglage ordinaire. */
-export const VARIANTES_BOT: readonly Readonly<OptionsBot>[] = [OPTIONS_BOT, { ...OPTIONS_BOT, largeurPct: 20 }, { ...OPTIONS_BOT, largeurPct: 100 }, { ...OPTIONS_BOT, largeurPct: 0 }];
 
 export interface ResultatRobuste extends ResultatBot {
   /** Le rang de la variante qui a donné la preuve (0 : le réglage ordinaire). */
