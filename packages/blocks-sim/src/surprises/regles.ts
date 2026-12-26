@@ -1,12 +1,12 @@
 import { mixSeed, Rng } from "@cdj/core";
-import { COLONNES, TAILLE_SERIE } from "../constantes";
+import { COLONNES, type ReglageSaisi, TAILLE_SERIE } from "../constantes";
 import { type Famille, PIECES, type Piece } from "../pieces";
 
 // LES SURPRISES, À L'ESSAI (lot B9) — une version de règles SÉPARÉE, que le jeu du jour n'utilise pas : rien d'ici n'est dans l'index du paquet (`@cdj/blocks-sim/surprises`), le serveur ne la connaît pas et refuse ses rediffusions
 // (`version_inconnue`). La grille, le tirage et le barème du jeu ne changent pas d'un bit (golden). Règle entière : `docs/regles/blocks/surprises.md`.
 
 /** La version des règles « avec surprises » : loin des versions du jeu (1 à 3), pour qu'aucune rediffusion ne passe de l'une à l'autre. */
-export const BLOCKS_SURPRISES_VERSION = 101;
+export const BLOCKS_SURPRISES_VERSION = 102;
 
 /** Famille A — un symbole sur une case d'une pièce : son effet part quand sa case disparaît (ligne, colonne, autre effet ou marteau). */
 export const SPECIAUX = ["bombe", "eclair", "etoile", "peinture", "aimant"] as const;
@@ -31,10 +31,26 @@ export interface ConfigSurprises {
   elements: number;
   /** Une surprise toutes les `rythme` pièces : un multiple de 3 (des séries entières), de 3 à 30. */
   rythme: number;
+  /** La dureté du tirage, de 0 (celui du jeu) à 3 (`TIRAGES`) : les surprises aident, les pièces compensent. */
+  durete: number;
 }
-export const configSurprises = (elements: number = MASQUE_A | MASQUE_B, rythme: number = RYTHME_PAR_DEFAUT): ConfigSurprises => ({
+/** Le tirage de chaque dureté : les grosses pièces montent plus vite, la garantie « les trois pièces rentrent » s'arrête plus tôt, le coup de pouce est plus rare. */
+export const TIRAGES: readonly ReglageSaisi[] = [
+  {},
+  { rampe: { pente: 2 }, posable: { jusqua: 18, rang: 60 }, pouce: { pct: 50, pctFin: 25 } },
+  { rampe: { pente: 3 }, posable: { jusqua: 12, rang: 45 }, pouce: { pct: 40, pctFin: 20 } },
+  { rampe: { pente: 5 }, posable: { jusqua: 8, rang: 30 }, pouce: { pct: 30, pctFin: 10 } },
+];
+export const DURETE_PAR_DEFAUT = 0;
+/** La dureté conseillée (mesures du lot B9) : 0 sans surprise, 1 avec les blocs spéciaux seuls, 2 avec un pouvoir, 3 avec plusieurs. La partie garde ainsi à peu près la durée du jeu. */
+export function dureteConseillee(elements: number): number {
+  const pouvoirs = POUVOIRS.filter((_, i) => elements & (1 << (SPECIAUX.length + i))).length;
+  return pouvoirs > 0 ? Math.min(3, 1 + pouvoirs) : elements & MASQUE_A ? 1 : 0;
+}
+export const configSurprises = (elements: number = MASQUE_A | MASQUE_B, rythme: number = RYTHME_PAR_DEFAUT, durete: number = DURETE_PAR_DEFAUT): ConfigSurprises => ({
   elements: elements & (MASQUE_A | MASQUE_B),
   rythme: Math.max(RYTHME_MIN, Math.min(RYTHME_MAX, Math.round(rythme / TAILLE_SERIE) * TAILLE_SERIE)) || RYTHME_PAR_DEFAUT,
+  durete: Math.max(0, Math.min(TIRAGES.length - 1, Math.round(durete) || 0)),
 });
 
 const SEL_TYPE = 0x5a9e;

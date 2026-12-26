@@ -160,12 +160,12 @@
 - **Passation** : mise à jour le 26/12 (`docs/blocks/passation.md`).
 - **Où on en est** :
   - Blocks (arcade, branché par le kit) est en ligne ; dernier README de lot : B9 (26/12), des surprises à l'essai (`docs/blocks/lots/lot-B9-surprises.md`). Le jeu des joueurs n'a pas changé : règles v3, tirage v6, bot v5.
-  - B9 : cinq blocs spéciaux et quatre pouvoirs, dans une version de règles séparée et un panneau d'essai absents de la production ; premières mesures sur 300 jours.
+  - B9 : cinq blocs spéciaux et quatre pouvoirs, dans une version de règles séparée et un panneau d'essai absents de la production ; premières mesures sur 300 jours. Deuxième passe : effets redessinés, zone montrée avant de poser, pièces plus dures en trois crans (essai seulement).
   - Vérifié au dernier lot : voir la fin de son README. Non vérifié : un vrai téléphone, le plaisir de jeu (Nathan), Firefox et WebKit.
   - L'état de publication est réglé par Nathan dans `/admin/` ; il n'est pas dans le dépôt.
 - **Prochain lot** : B10 : la version finale des surprises que Nathan aura choisies (tri, équilibrage, médailles recalibrées, textes, rendu par thème).
 - **Décisions en attente (Nathan)** : 
-  - Nathan : la liste des surprises à garder et leur rythme (questions du README de B9).
+  - Nathan : la liste des surprises à garder, leur rythme et la dureté des pièces (questions du README de B9).
   - Nathan : le ressenti du jeu avec le tirage adapté (B8c).
 
 ## Rush — arcade

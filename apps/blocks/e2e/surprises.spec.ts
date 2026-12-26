@@ -14,6 +14,17 @@ test("chaine : une seule pose, toute la chaîne ; la pose suivante n'attend pas 
   await expect(page.locator("#jeu-archive")).toBeVisible(); // un essai : jamais classé
   await lancer(page);
   expect((await etat(page)).symboles).toBe(5);
+  // Avant de poser : tenir le domino au-dessus du trou annonce toute la chaîne ; un symbole touché s'explique.
+  const d = await page.evaluate(() => window.__blocks.disposition());
+  await page.mouse.click(d.grille.x + 2.5 * d.cote, d.grille.y + 7.5 * d.cote);
+  expect((await etat(page)).bande).toContain("tout autour");
+  const r = (await page.evaluate(() => window.__blocks.repos(0)))!.rect;
+  await page.mouse.move(r.x + r.w / 2, r.y + r.h / 2);
+  await page.mouse.down();
+  await page.mouse.move(d.grille.x + 7 * d.cote, d.grille.y + 7.5 * d.cote, { steps: 5 });
+  expect((await etat(page)).prevision).toEqual(["lignes", "etoile", "bombe", "peinture", "aimant", "lignes", "eclair"]);
+  await page.mouse.move(r.x + r.w / 2, r.y + r.h / 2); // reposée : rien n'est joué
+  await page.mouse.up();
   // La pose, puis tout de suite la suivante : la chaîne se termine aussitôt, la partie n'a pas attendu.
   const apres = await page.evaluate(() => {
     window.__jeu.action("pose:0:6:7");

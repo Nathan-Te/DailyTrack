@@ -77,7 +77,7 @@ export class Partie {
   fin: Raison | null = null;
   /** Les trois emplacements de la série en cours : la pièce, ou `null` une fois posée. */
   protected restantes: (Piece | null)[] = [];
-  protected readonly reglage: ReglageTirage;
+  protected reglage: ReglageTirage;
 
   constructor(readonly contenu: ContenuJouable) {
     this.grille = contenu.depart ?? VIDE;

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { actionDe, BLOCKS_SIM_VERSION, COLONNES, dailyBlocks, decoderRediffusion, NB_CASES, Partie, PIECES, SCENARIOS } from "../src/index";
 import { jouerGlouton } from "../src/glouton";
 import {
-  BLOCKS_SURPRISES_VERSION, caseDe, casesDePiece, configSurprises, contenuDeChaine, DEPART_CHAINE, derouler, type Element, ELEMENTS, enregistrerSurprises, estSpecial, MASQUE_A, MASQUE_B, NOM_CHAINE, OCTET_DONNER, OCTET_POUVOIR,
+  BLOCKS_SURPRISES_VERSION, caseDe, casesDePiece, configSurprises, contenuDeChaine, DEPART_CHAINE, derouler, dureteConseillee, type Element, ELEMENTS, enregistrerSurprises, estSpecial, MASQUE_A, MASQUE_B, NOM_CHAINE, OCTET_DONNER, OCTET_POUVOIR,
   OCTET_REGLER, OCTET_TOUR, octetsDeConfig, PartieSurprises, rejouerSurprises, ROTATION, type Special, typeDeSurprise,
 } from "../src/surprises/index";
 import { contenuDEssai } from "./aide";
@@ -96,6 +96,26 @@ describe("le rythme et l'annonce", () => {
       for (let k = 1; k < s.length; k++) expect(s[k]).not.toBe(s[k - 1]);
     }
     expect(typeDeSurprise(1, 0, 0)).toBeNull();
+  });
+  it("la dureté change le tirage seulement : 0 = celui du jeu, plus de grosses pièces ensuite ; elle est dans la rediffusion", () => {
+    const cases = (durete: number): number => {
+      let n = 0;
+      for (let jour = 1; jour <= 40; jour++) {
+        const p = new PartieSurprises(dailyBlocks(jour), configSurprises(0, 9, durete));
+        while (!p.finie && p.serie < 12) {
+          const a = Array.from({ length: 192 }, (_, i) => i).find((i) => p.copie().jouerAction(i));
+          if (a === undefined) break;
+          p.cases.fill(0); // une grille toujours vide : seul le tirage compte
+          p.grille = { lo: 0, hi: 0 };
+          p.jouerAction(a);
+        }
+        n += p.dernieresPieces.reduce((s, x) => s + (x?.cases ?? 0), 0);
+      }
+      return n;
+    };
+    expect(cases(3)).toBeGreaterThan(cases(0));
+    expect([-1, 1.4, 9, NaN].map((d) => configSurprises(MASQUE_A, 9, d).durete)).toEqual([0, 1, 3, 0]);
+    expect([0, MASQUE_A, masque("bombe", "tourner"), MASQUE_B].map(dureteConseillee)).toEqual([0, 1, 2, 3]);
   });
   it("le rythme se règle de 3 à 30, par séries entières", () => {
     expect([1, 3, 10, 30, 99].map((r) => configSurprises(MASQUE_A, r).rythme)).toEqual([3, 3, 9, 30, 30]);
@@ -236,7 +256,7 @@ describe("la fin de partie", () => {
 describe("la rediffusion", () => {
   it("chaque partie se rejoue au même résultat, pouvoirs compris ; la grille et les cases restent d'accord", () => {
     for (const [jour, elements, rythme] of [[1, MASQUE_A, 3], [2, MASQUE_B, 3], [3, MASQUE_A | MASQUE_B, 3], [4, MASQUE_A | MASQUE_B, 9]] as const) {
-      const config = configSurprises(elements, rythme);
+      const config = configSurprises(elements, rythme, jour - 1);
       const { octets, partie } = auHasard(jour, config);
       for (let i = 0; i < NB_CASES; i++) expect(((i < 32 ? partie.grille.lo : partie.grille.hi) >>> (i % 32)) & 1).toBe(partie.cases[i] ? 1 : 0);
       expect(rejouerSurprises(dailyBlocks(jour), enregistrerSurprises(dailyBlocks(jour), config, octets))).toEqual(partie.resultat());
@@ -245,7 +265,7 @@ describe("la rediffusion", () => {
   it("les actions d'essai (« Donner maintenant », un réglage changé) y sont aussi ; une action illégale ou tronquée est refusée", () => {
     const contenu = dailyBlocks(9);
     const config = configSurprises(MASQUE_A);
-    const nouveau = configSurprises(MASQUE_B, 3);
+    const nouveau = configSurprises(MASQUE_B, 3, 2);
     const p = new PartieSurprises(contenu, config);
     const octets = [OCTET_DONNER + ELEMENTS.indexOf("tourner"), OCTET_REGLER, ...octetsDeConfig(nouveau)];
     for (let i = 0; i < octets.length; ) i = p.jouerOctets(octets, i);

@@ -1,4 +1,4 @@
-import { type Page, test } from "@playwright/test";
+import { type BrowserContext, type Page, test } from "@playwright/test";
 import { dailyBlocks } from "@cdj/blocks-sim";
 import { configSurprises, type Element, ELEMENTS, estSpecial, PartieSurprises } from "@cdj/blocks-sim/surprises";
 import { parseDay } from "@cdj/core";
@@ -35,6 +35,14 @@ function poses(element: Element): number[] {
 }
 const poser = (page: Page, actions: readonly number[]) => page.evaluate((as) => as.forEach((a) => window.__jeu.action(`pose:${a >> 6}:${a & 7}:${(a >> 3) & 7}`)), actions);
 
+/** Deux images côte à côte, dans un seul fichier. */
+async function planche(context: BrowserContext, images: Buffer[], nom: string): Promise<void> {
+  const page = await context.newPage();
+  await page.setViewportSize({ width: 600, height: 640 });
+  await page.setContent(`<body style="margin:0;display:flex;gap:10px">${images.map((x) => `<img height="640" src="data:image/png;base64,${x.toString("base64")}">`).join("")}</body>`);
+  await page.screenshot({ path: `${DOSSIER}/b9-${nom}.jpg`, type: "jpeg", quality: 80 });
+}
+
 for (const element of ELEMENTS) {
   test(`captures — ${element}`, async ({ browser }) => {
     test.skip(!DOSSIER, "CAPTURES=<dossier> pour produire les images");
@@ -68,10 +76,27 @@ for (const element of ELEMENTS) {
       await page.waitForTimeout(150);
     }
     images.push(await page.screenshot());
-    const planche = await context.newPage();
-    await planche.setViewportSize({ width: 600, height: 640 });
-    await planche.setContent(`<body style="margin:0;display:flex;gap:10px">${images.map((x) => `<img height="640" src="data:image/png;base64,${x.toString("base64")}">`).join("")}</body>`);
-    await planche.screenshot({ path: `${DOSSIER}/b9-${element}.jpg`, type: "jpeg", quality: 80 });
+    await planche(context, images, element);
     await context.close();
   });
 }
+
+test("captures — la prévision : ce que la pose va déclencher", async ({ browser }) => {
+  test.skip(!DOSSIER, "CAPTURES=<dossier> pour produire les images");
+  const { context, page } = await appareil(browser, "/?debug&manuel&tactile=1&theme=port&scenario=chaine");
+  await page.setViewportSize({ width: 390, height: 844 });
+  await lancer(page);
+  await page.waitForTimeout(900);
+  const d = await page.evaluate(() => window.__blocks.disposition());
+  await page.mouse.click(d.grille.x + 2.5 * d.cote, d.grille.y + 7.5 * d.cote);
+  await page.waitForTimeout(200);
+  const images = [await page.screenshot()];
+  const r = (await page.evaluate(() => window.__blocks.repos(0)))!.rect;
+  await page.mouse.move(r.x + r.w / 2, r.y + r.h / 2);
+  await page.mouse.down();
+  await page.mouse.move(d.grille.x + 7 * d.cote, d.grille.y + 7.5 * d.cote, { steps: 5 });
+  await page.waitForTimeout(200);
+  images.push(await page.screenshot());
+  await planche(context, images, "prevision");
+  await context.close();
+});

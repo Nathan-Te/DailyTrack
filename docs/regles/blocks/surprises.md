@@ -8,7 +8,7 @@ Un prototype pour que Nathan choisisse en jouant. **Hors production, jamais clas
 - **Production** : `corps.ts` et `definition.ts` testent `import.meta.env.VITE_PRODUCTION` **écrit en clair**, pour que la construction retire tout le code. `apps/blocks/test/horsProduction.test.ts` construit la vraie production et le vérifie.
 
 ## Adresses
-- `?debug&pouvoirs=A|B|AB` (vide : les deux), `&rythme=3…30` (par séries entières, 9 par défaut), `&sans=bombe,marteau…`, plus `?seed=` et `?theme=`. Le panneau écrit ses réglages dans l'adresse : « Recommencer » et un rechargement les gardent.
+- `?debug&pouvoirs=A|B|AB` (vide : les deux), `&rythme=3…30` (par séries entières, 9 par défaut), `&sans=bombe,marteau…`, `&durete=0…3`, plus `?seed=` et `?theme=`. Le panneau écrit ses réglages dans l'adresse : « Recommencer » et un rechargement les gardent.
 - `?scenario=chaine` : la chaîne préparée ; seul, avec la famille A et sans panneau.
 
 ## Règles
@@ -19,11 +19,15 @@ Un prototype pour que Nathan choisisse en jouant. **Hors production, jamais clas
 - **Pouvoirs** : réserve de deux ; le troisième chasse le plus ancien, et l'annonce le dit. *Tourner* libère une pièce, qui pivote à volonté jusqu'à sa pose. *Échanger* tire de nouvelles pièces dont une au moins rentre. *Marteau* n'use pas le combo. *Case seule* peut effacer et fait alors monter le combo ; sans effacement, elle ne l'use pas.
 - **Fin** : `sursis` est vrai quand aucune pièce ne rentre mais qu'un pouvoir (ou deux, l'un après l'autre) peut débloquer. La bande le dit et la réserve bat.
 
+- **Dureté du tirage** (`TIRAGES`, `regles.ts`) : 0 = le tirage du jeu, puis trois crans (rampe plus raide, série posable garantie moins longtemps, coup de pouce plus rare). Sans choix : `dureteConseillee` (blocs spéciaux seuls 1, avec un pouvoir 2, plusieurs 3). Elle s'applique à la série suivante et ne touche jamais `REGLAGE_PAR_DEFAUT`.
+
 ## Rediffusion
-Version de règles **101** : le décodeur du jeu, donc le serveur, la refuse (`version_inconnue`). Charge : la configuration (3 octets), puis les actions. Pose : 0 à 191, comme dans le jeu. Pouvoir : `192 + rang`, puis la cible. Tourner encore : `196 + emplacement`. Essai seulement : « Donner maintenant » `200 + élément`, réglage changé `209` et 3 octets.
+Version de règles **102** : le décodeur du jeu, donc le serveur, la refuse (`version_inconnue`). Charge : la configuration (4 octets : éléments sur 2, rythme, dureté), puis les actions. Pose : 0 à 191, comme dans le jeu. Pouvoir : `192 + rang`, puis la cible. Tourner encore : `196 + emplacement`. Essai seulement : « Donner maintenant » `200 + élément`, réglage changé `209` et 4 octets.
 
 ## À l'écran
-La simulation rend toute la chaîne d'un coup (`etapes`) ; la greffe la montre étape par étape (0,37 s par effet, puis de plus en plus vite, 0,22 s au moins), un demi-ton plus haut à chaque étape. **La pose suivante termine la chaîne aussitôt** (`presser`) : elle n'attend jamais. Clavier : 4 et 5 arment un pouvoir, les flèches et « poser » visent, 1 à 3 choisissent la pièce, T tourne encore.
+La simulation rend toute la chaîne d'un coup (`etapes`) ; la greffe la montre étape par étape (0,37 s par effet, puis de plus en plus vite, 0,22 s au moins), un demi-ton plus haut à chaque étape. **La pose suivante termine la chaîne aussitôt** (`presser`) : elle n'attend jamais. 
+**Avant de poser** : la pièce tenue au-dessus d'une place joue la pose sur une copie (`previsionCourante`, une fois par position) ; les cases que chaque effet emportera prennent sa couleur, l'aimant montre des flèches, la bande nomme la chaîne et les points. Après un aimant, rien n'est plus marqué : les cases auront bougé. Toucher un symbole montre sa zone 3 s et l'explique. Une couleur par effet (`teinte`), prise dans les jetons ; la goutte prend la couleur qu'elle effacera. « Mouvements réduits » : ni secousse, ni reflet, ni vol.
+Clavier : 4 et 5 arment un pouvoir, les flèches et « poser » visent, 1 à 3 choisissent la pièce, T tourne encore.
 
 ## Mesurer
-`npm run mesure:surprises -w @cdj/blocks-sim -- [--graines=300] [--bots=faible,moyen,fort] [--configs=sans,A,B,AB,bombe,A+tourner…] [--rythme=9] [--jusqua=2000]`. Les images du README : `CAPTURES=<dossier> npx playwright test captures-b9` dans `apps/blocks`.
+`npm run mesure:surprises -w @cdj/blocks-sim -- [--graines=300] [--bots=faible,moyen,fort] [--configs=sans,A,B,AB,bombe,A+tourner…] [--rythme=9] [--durete=0] [--jusqua=2000]`. Les images du README : `CAPTURES=<dossier> npx playwright test captures-b9` dans `apps/blocks`.

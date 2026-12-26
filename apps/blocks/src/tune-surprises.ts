@@ -6,6 +6,7 @@ import {
   contenuDeChaine,
   type CoupDePouvoir,
   DEPART_CHAINE,
+  dureteConseillee,
   type Element,
   ELEMENTS,
   enregistrerSurprises,
@@ -40,12 +41,12 @@ import "./tune-surprises.css";
 const TEXTES = {
   fr: {
     bombe: "Bombe", eclair: "Éclair", etoile: "Étoile", peinture: "Peinture", aimant: "Aimant", tourner: "Tourner", echanger: "Échanger", marteau: "Marteau", case: "Case seule",
-    dans: "dans {n} séries", prochaine: "à la prochaine série", remplace: "remplacera {x}", chaine: "Chaîne ×{n}", total: "Chaîne ×{n}  +{x}", bloque: "Plus de place : joue un pouvoir !", vide: "Plateau vide ! +{n}",
+    dans: "dans {n} séries", prochaine: "à la prochaine série", remplace: "remplacera {x}", chaine: "Chaîne ×{n}", total: "Chaîne ×{n}  +{x}", quoi: { bombe: "Efface-la : elle détruit tout autour", eclair: "Efface-le : sa ligne et sa colonne partent", etoile: "Efface-la : tous les points doublent", peinture: "Efface-la : toute sa couleur part", aimant: "Efface-le : tout tombe vers le bas" }, puis: " puis ", va: "{x}  +{n}", bloque: "Plus de place : joue un pouvoir !", vide: "Plateau vide ! +{n}",
     faire: { tourner: "Touche une pièce à tourner", echanger: "Touche tes pièces pour les changer", marteau: "Touche une case à retirer", case: "Touche une case vide" }, encore: "Touche encore la pièce pour la tourner", domino: "Pose le domino dans le trou, en bas",
   },
   en: {
     bombe: "Bomb", eclair: "Lightning", etoile: "Star", peinture: "Paint", aimant: "Magnet", tourner: "Rotate", echanger: "Swap", marteau: "Hammer", case: "Single cell",
-    dans: "in {n} sets", prochaine: "next set", remplace: "will replace {x}", chaine: "Chain ×{n}", total: "Chain ×{n}  +{x}", bloque: "No room: play a power!", vide: "Board cleared! +{n}",
+    dans: "in {n} sets", prochaine: "next set", remplace: "will replace {x}", chaine: "Chain ×{n}", total: "Chain ×{n}  +{x}", quoi: { bombe: "Clear it: it blows up all around", eclair: "Clear it: its row and column go", etoile: "Clear it: all points double", peinture: "Clear it: its whole color goes", aimant: "Clear it: everything falls down" }, puis: " then ", va: "{x}  +{n}", bloque: "No room: play a power!", vide: "Board cleared! +{n}",
     faire: { tourner: "Tap a piece to rotate", echanger: "Tap your pieces to swap them", marteau: "Tap a cell to remove", case: "Tap an empty cell" }, encore: "Tap the piece again to rotate it", domino: "Drop the domino in the gap at the bottom",
   },
 } as const;
@@ -53,16 +54,18 @@ const TEXTES = {
 /** Le panneau d'essai : un outil de Nathan, en français seulement, comme ceux des autres jeux. */
 const PANNEAU = {
   nomPanneau: "Surprises à l'essai", ouvrir: "Essai", fermer: "Fermer", familleA: "Blocs spéciaux", familleB: "Pouvoirs", lesDeux: "Les deux",
-  rythme: "Toutes les {n} pièces", nomRythme: "Rythme : pièces entre deux surprises", donner: "Donner maintenant", nomDonner: "Donner maintenant : {x}",
+  rythme: "Toutes les {n} pièces", nomRythme: "Rythme : pièces entre deux surprises", donner: "Donner maintenant", durete: "Pièces", duretes: ["Comme le jeu", "Un peu dures", "Dures", "Très dures"],  nomDonner: "Donner maintenant : {x}",
 } as const;
 
-/** `?debug&pouvoirs=A|B|AB`, `&rythme=3…30`, `&sans=bombe,marteau`. Sans valeur : les deux familles. `?scenario=chaine` seul : la famille A. */
+/** `?debug&pouvoirs=A|B|AB`, `&rythme=3…30`, `&durete=0…3` (sinon la conseillée), `&sans=bombe,marteau`. Sans valeur : les deux familles. `?scenario=chaine` seul : la famille A. */
 export function configDeLAdresse(adresse: string): ConfigSurprises {
   const q = new URLSearchParams(adresse);
   const f = (q.get("pouvoirs") ?? (q.get("scenario") === NOM_CHAINE ? "A" : "")).toUpperCase();
   const masque = f === "A" ? MASQUE_A : f === "B" ? MASQUE_B : MASQUE_A | MASQUE_B;
   const sans = (q.get("sans") ?? "").split(",");
-  return configSurprises(ELEMENTS.reduce((m, e, i) => (sans.includes(e) ? m & ~(1 << i) : m), masque), Number(q.get("rythme")) || RYTHME_PAR_DEFAUT);
+  const elements = ELEMENTS.reduce((m, e, i) => (sans.includes(e) ? m & ~(1 << i) : m), masque);
+  const durete = q.get("durete");
+  return configSurprises(elements, Number(q.get("rythme")) || RYTHME_PAR_DEFAUT, durete ? Number(durete) : dureteConseillee(elements));
 }
 /** Le contenu de `?scenario=chaine`, ou `null` : la partie du jour demandé. */
 export const contenuEssaye = (adresse: string): Contenu | null => (new URLSearchParams(adresse).get("scenario") === NOM_CHAINE ? contenuDeChaine() : null);
@@ -70,7 +73,9 @@ export const contenuEssaye = (adresse: string): Contenu | null => (new URLSearch
 /** Le temps entre deux étapes de la chaîne (s) : il raccourcit quand elle s'allonge. */
 export const delaiEtape = (k: number): number => Math.max(0.22, 0.4 - 0.03 * k);
 const DUREE_CHUTE = 0.2;
-const DUREE_ECLAT = 0.5;
+const DUREE_ECLAT = 0.62;
+/** Le temps où un symbole touché sur la grille s'explique (s). */
+const DUREE_EXPLICATION = 3;
 /** La bande des surprises, au téléphone en portrait. */
 const HAUTEUR_BANDE = 64;
 const BOUTON = 44;
@@ -87,7 +92,7 @@ export function disposerAvecBande(largeur: number, hauteur: number): Disposition
 }
 
 export interface PorteSurprises {
-  etat(): { reserve: string[]; portes: (string | null)[]; symboles: number; annonce: Annonce | null; sursis: boolean; arme: string | null; reste: number; rythme: number; elements: number };
+  etat(): { reserve: string[]; portes: (string | null)[]; symboles: number; annonce: Annonce | null; sursis: boolean; bande: string; prevision: string[]; arme: string | null; reste: number; rythme: number; elements: number; durete: number };
   /** En coordonnées de la mise en page (celles de la scène). */
   reserve(): Rect[];
 }
@@ -107,13 +112,16 @@ export function greffer(contenu: Contenu, adresse: string): Greffe {
   let attente = 0;
   let finChaine: { total: number; vide: boolean } | null = null;
   let chute: { t0: number; blocs: { de: number; vers: number; pose: number; special: Special | null }[] } | null = null;
-  let eclats: { genre: Special; origine: number; cases: number[]; t0: number }[] = [];
+  let eclats: { genre: Special; origine: number; cases: number[]; t0: number; teinte: string }[] = [];
   let compteur: { n: number; t0: number; genre: Etape["genre"] } = { n: 0, t0: -9, genre: "lignes" };
   /** Le pouvoir choisi dans la réserve, en attente de sa cible ; -1 : aucun. */
   let arme = -1;
   let geste: { x: number; y: number; x0: number; y0: number; reserve: number; dejaArme: boolean } | null = null;
   let curseur = { col: 3, ligne: 3, visible: false };
   let recu = -9;
+  let explique: { pos: number; t0: number } | null = null;
+  let secousse = -9;
+  let vue: { cle: string; pose: PoseSurprises | null } = { cle: "", pose: null };
   let avant: { portes: PartieSurprises["portes"]; annonce: Annonce | null } = { portes: [], annonce: null };
 
   // --- La chaîne, étape par étape ---
@@ -139,17 +147,19 @@ export function greffer(contenu: Contenu, adresse: string): Greffe {
   const montrerEtape = (e: Etape): void => {
     poserChute();
     const t = s.maintenant();
+    // La couleur de la goutte se lit avant que ses cases partent (la sienne est déjà partie : celle d'une case qu'elle emporte, sinon le rouge).
+    const teintePeinte = e.genre === "peinture" && e.cases.length > 0 ? familleEn(e.cases[0]!) : s.couleurs.terre;
     if (e.cases.length > 0) {
       const c = s.effacerCases(e.cases);
       for (const i of e.cases) symboles[i] = null;
-      // Un effet écrit son nom au-dessus de son symbole : son gain va dessous (au bas de la grille : au-dessus du nom).
-      const l = e.origine >> 3;
-      const lieu = e.genre === "lignes" ? c : { x: (e.origine % COLONNES) + 0.5, y: l + 0.5 + (l >= LIGNES - 1 ? -1.6 : 1) };
+      // Un effet écrit son nom au-dessus de son symbole : son gain monte à côté.
+      const col = e.origine % COLONNES;
+      const lieu = e.genre === "lignes" ? c : { x: col + (col < 5 ? 2 : -1), y: (e.origine >> 3) + 1.3 };
       s.gains.push({ texte: `+${e.points}`, x: Math.max(1, Math.min(COLONNES - 1, lieu.x)), y: lieu.y, t0: t, grand: false });
       s.reconstruire();
     }
     if (e.genre !== "lignes") {
-      eclats.push({ genre: e.genre, origine: e.origine, cases: e.cases, t0: t });
+      eclats.push({ genre: e.genre, origine: e.origine, cases: e.cases, t0: t, teinte: teintePeinte });
       // Un gain encore affiché là où le nom de l'effet s'écrit monte d'un cran.
       const x = (e.origine % COLONNES) + 0.5;
       const y = (e.origine >> 3) - 0.45;
@@ -160,7 +170,10 @@ export function greffer(contenu: Contenu, adresse: string): Greffe {
     compteur = { n: e.rang, t0: t, genre: e.genre };
     // Le son monte d'un demi-ton à chaque étape, au-dessus de celui du combo ; la bombe ajoute un coup sourd.
     s.jouerSon({ son: "effacement", n: Math.min(4, 1 + Math.floor(e.cases.length / 4)), combo: Math.max(1, partie.combo) + e.rang });
-    if (e.genre === "bombe") s.jouerSon({ son: "pose", cases: 9 });
+    if (e.genre === "bombe") {
+      s.jouerSon({ son: "pose", cases: 9 });
+      secousse = t;
+    }
   };
   const finirChaine = (): void => {
     if (!finChaine) return;
@@ -198,6 +211,7 @@ export function greffer(contenu: Contenu, adresse: string): Greffe {
       prochaine = t + delaiEtape(e.rang) + (e.chutes.length > 0 ? 0.1 : 0);
     } else finirChaine();
     eclats = eclats.filter((x) => t - x.t0 < DUREE_ECLAT);
+    if (explique && t - explique.t0 > DUREE_EXPLICATION) explique = null;
   };
   const reste = (): number => (file.length === 0 && !finChaine ? 0 : Math.max(0, prochaine - s.maintenant()) + file.reduce((n, e) => n + delaiEtape(e.rang) + 0.1, 0) + 0.3);
   const presser = (): void => {
@@ -283,9 +297,20 @@ export function greffer(contenu: Contenu, adresse: string): Greffe {
       const element = compteur.genre === "lignes" ? null : compteur.genre;
       return { texte: compteur.n < 2 && element ? `${T[element]} !` : T.chaine.replace("{n}", String(compteur.n)), element, fort: true };
     }
+    const p = previsionCourante();
+    const effets = p?.etapes.filter((e) => e.genre !== "lignes") ?? [];
+    if (effets.length > 0) {
+      const noms = effets.slice(0, 3).map((e) => T[e.genre as Special]).join(T.puis) + (effets.length > 3 ? "…" : "");
+      return { texte: T.va.replace("{x}", noms).replace("{n}", String(p!.gain)), element: effets[0]!.genre as Special, fort: true };
+    }
+    const touche = explique && symboles[explique.pos];
+    if (touche) return { texte: T.quoi[touche], element: touche, fort: false };
     if (partie.sursis) return { texte: T.bloque, element: null, fort: true };
     if (chaineDEssai && partie.poses === 0) return { texte: T.domino, element: null, fort: true };
     if (partie.tournantes.some((x, e) => x && partie.piece(e))) return { texte: T.encore, element: "tourner", fort: false };
+    // Une pièce qui attend porte un symbole : on dit ce qu'il fait.
+    const special = partie.portes.find((x, e) => x && partie.piece(e))?.special;
+    if (special) return { texte: T.quoi[special], element: special, fort: false };
     if (!a) return { texte: "—", element: null, fort: false };
     const quand = a.dans <= 1 ? T.prochaine : T.dans.replace("{n}", String(a.dans));
     const texte = [`${T[a.element]} ${quand}`, ...(a.remplace ? [T.remplace.replace("{x}", T[a.remplace])] : [])].join(" · ");
@@ -325,7 +350,8 @@ export function greffer(contenu: Contenu, adresse: string): Greffe {
     const finTexte = m.portrait ? (avecReserve ? cadres[0]!.x : bande.x + bande.w) - 8 : bande.x + bande.w - 8;
     const hTexte = m.portrait || !avecReserve ? bande.h : cadres[0]!.y - bande.y;
     const ic = Math.min(40, hTexte - 12);
-    if (d.element) dessinerIcone(g, d.element, bande.x + 8 + ic / 2, bande.y + hTexte / 2, ic, couleurs.encre, !d.fort && (d.element === "etoile" || d.element === "eclair") ? couleurs.surligne : couleurs.terre);
+    if (d.element && estSpecial(d.element)) tuile(d.element, bande.x + 8 + ic / 2, bande.y + hTexte / 2, ic, null);
+    else if (d.element) dessinerIcone(g, d.element, bande.x + 8 + ic / 2, bande.y + hTexte / 2, ic, couleurs.encre, couleurs.terre);
     const x = bande.x + 8 + (d.element ? ic + 8 : 0);
     ecrire(d.texte, { x, y: bande.y + 4, w: finTexte - x, h: hTexte - 8 }, m.portrait ? 16 : Math.max(13, Math.min(22, m.cote * 0.22)));
     if (avecReserve) cadres.forEach((r, k) => {
@@ -348,16 +374,149 @@ export function greffer(contenu: Contenu, adresse: string): Greffe {
   };
 
   // --- Les symboles et les éclats ---
-  const badge = (special: Special, x: number, y: number, cote: number, echelle = 1): void => {
+  /** La tuile d'un symbole : chaque effet a sa couleur, la même sur la grille, dans la bande, dans la prévision et dans l'éclat. La goutte prend la couleur de la famille qu'elle effacera. */
+  const teinte = (x: Special): string => (x === "bombe" ? s.couleurs.terre : x === "aimant" ? couleur("diamant") : x === "peinture" ? s.couleurs.papier : x === "eclair" ? s.couleurs.surligne : s.couleurs.encre);
+  const teintes = new Map<string, string>();
+  const couleur = (nom: string): string => {
+    if (!teintes.has(nom)) teintes.set(nom, s.jeton(nom));
+    return teintes.get(nom)!;
+  };
+  const tuile = (special: Special, x: number, y: number, cote: number, famille: string | null, reflet = false): void => {
     const { g, couleurs } = s;
+    const c = cote * 0.86;
+    g.save();
+    g.fillStyle = couleurs.encre;
+    g.fillRect(x - c / 2, y - c / 2, c, c);
+    const b = Math.max(1.5, cote * 0.05);
+    g.fillStyle = teinte(special);
+    g.fillRect(x - c / 2 + b, y - c / 2 + b, c - 2 * b, c - 2 * b);
+    if (reflet && !s.o.reduit) {
+      // Un reflet passe de temps en temps : la case se remarque sans clignoter.
+      const k = ((s.maintenant() * 0.45 + x * 0.004) % 1) * 3 - 0.5;
+      if (k < 1.5) {
+        g.beginPath();
+        g.rect(x - c / 2 + b, y - c / 2 + b, c - 2 * b, c - 2 * b);
+        g.clip();
+        g.globalAlpha = 0.45;
+        g.fillStyle = couleurs.papier;
+        g.beginPath();
+        const d = x - c / 2 + k * c;
+        g.moveTo(d, y - c / 2);
+        g.lineTo(d + c * 0.22, y - c / 2);
+        g.lineTo(d - c * 0.18, y + c / 2);
+        g.lineTo(d - c * 0.4, y + c / 2);
+        g.fill();
+        g.globalAlpha = 1;
+      }
+    }
+    const [encre, accent] = special === "etoile" ? [couleurs.papier, couleurs.surligne] : special === "eclair" ? [couleurs.encre, couleurs.papier] : special === "peinture" ? [famille ?? s.couleurs.terre, couleurs.papier] : [couleurs.encre, special === "bombe" ? couleurs.surligne : couleurs.papier];
+    dessinerIcone(g, special, x, y, c * 0.92, encre, accent);
+    g.restore();
+  };
+  const familleEn = (i: number): string => {
+    const p = s.poseDe[i]!;
+    return s.couleurDe(p > 0 ? (s.familles[p - 1] ?? null) : null);
+  };
+  /** Ce que la pose sous l'ombre déclencherait : calculé une fois par position, sur une copie. */
+  const previsionCourante = (): PoseSurprises | null => {
+    const o = reste() > 0 ? null : s.ombre();
+    if (!o?.legale) return null;
+    const cle = [partie.poses, partie.reserve.length, o.emplacement, o.col, o.ligne, partie.piece(o.emplacement)?.id, partie.portes[o.emplacement]?.special].join();
+    if (vue.cle !== cle) vue = { cle, pose: partie.copie().poser(o.emplacement, o.col, o.ligne) };
+    return vue.pose;
+  };
+  /** Les cases qu'un effet emportera, dans sa couleur : un voile et un cadre ; l'aimant : des flèches vers le bas. */
+  const marquer = (cases: readonly number[], fond: string): void => {
+    const { g, couleurs } = s;
+    const { grille, cote } = s.mep();
+    const pouls = s.o.reduit ? 0.45 : 0.4 + 0.12 * Math.sin(s.maintenant() * 6);
+    for (const i of cases) {
+      const x = grille.x + (i % COLONNES) * cote;
+      const y = grille.y + (i >> 3) * cote;
+      g.globalAlpha = pouls;
+      g.fillStyle = fond;
+      g.fillRect(x + 1, y + 1, cote - 2, cote - 2);
+      g.globalAlpha = 1;
+      g.lineWidth = Math.max(4, cote * 0.12);
+      g.strokeStyle = couleurs.encre;
+      g.strokeRect(x + 4, y + 4, cote - 8, cote - 8);
+      g.lineWidth = Math.max(2, cote * 0.06);
+      g.strokeStyle = fond;
+      g.strokeRect(x + 4, y + 4, cote - 8, cote - 8);
+    }
+  };
+  const flechesBas = (k: number, alpha: number): void => {
+    const { g, couleurs } = s;
+    const { grille, cote } = s.mep();
+    g.globalAlpha = alpha;
+    g.lineCap = "round";
+    for (let c = 0; c < COLONNES; c++) for (let l = 0; l < 3; l++) {
+      const x = grille.x + (c + 0.5) * cote;
+      const y = grille.y + ((((l + k) / 3 + (c % 2) * 0.12) % 1) * (LIGNES - 0.6) + 0.1) * cote;
+      for (const [epais, teint] of [[0.2, couleurs.encre], [0.1, couleur("diamant")]] as const) {
+        g.lineWidth = cote * epais;
+        g.strokeStyle = teint;
+        g.beginPath();
+        g.moveTo(x - cote * 0.2, y);
+        g.lineTo(x, y + cote * 0.2);
+        g.lineTo(x + cote * 0.2, y);
+        g.stroke();
+      }
+    }
+    g.globalAlpha = 1;
+  };
+  /** La zone d'un symbole seul, sans tenir compte de la chaîne : montrée quand on le touche. */
+  const zoneDe = (special: Special, pos: number): number[] => Array.from({ length: NB_CASES }, (_, i) => i).filter((i) => {
+    if (special === "bombe") return Math.abs((i >> 3) - (pos >> 3)) <= 1 && Math.abs((i & 7) - (pos & 7)) <= 1;
+    if (special === "eclair") return i >> 3 === pos >> 3 || (i & 7) === (pos & 7);
+    return special === "peinture" ? s.poseDe[i] !== 0 && familleEn(i) === familleEn(pos) : i === pos;
+  });
+  const dessinerPrevision = (): void => {
+    const { g } = s;
+    const p = previsionCourante();
+    const { grille } = s.mep();
+    g.save();
     g.beginPath();
-    g.arc(x, y, cote * 0.43 * echelle, 0, 2 * Math.PI);
-    g.fillStyle = couleurs.papier;
-    g.fill();
-    g.lineWidth = Math.max(1.5, cote * 0.05);
-    g.strokeStyle = couleurs.encre;
-    g.stroke();
-    dessinerIcone(g, special, x, y, cote * 0.72 * echelle, couleurs.encre, special === "etoile" || special === "eclair" ? couleurs.surligne : couleurs.terre);
+    g.rect(grille.x, grille.y, grille.w, grille.h);
+    g.clip();
+    if (p) {
+      let aimant = false;
+      for (const e of p.etapes) {
+        if (e.genre === "aimant") aimant = true;
+        // Après l'aimant, les cases ont bougé : on ne montre que ce qui est vrai avant la chute.
+        if (!aimant && e.genre !== "lignes") marquer(e.cases, e.genre === "peinture" ? couleurPeinte(p, e.origine) : teinte(e.genre));
+      }
+      if (aimant) flechesBas(s.o.reduit ? 0 : s.maintenant() * 1.2, 0.9);
+    } else if (explique && symboles[explique.pos] && !s.ombre()) {
+      const x = symboles[explique.pos]!;
+      if (x === "aimant") flechesBas(s.o.reduit ? 0 : s.maintenant() * 1.2, 0.9);
+      else marquer(zoneDe(x, explique.pos), x === "peinture" ? familleEn(explique.pos) : teinte(x));
+    }
+    g.restore();
+  };
+  /** La couleur que la goutte en `pos` effacera : celle de la pièce tenue si la goutte est dessus. */
+  const couleurPeinte = (p: PoseSurprises, pos: number): string => {
+    const porte = partie.portes[p.emplacement];
+    const dessus = porte && (p.ligne + (porte.case >> 3)) * COLONNES + p.col + (porte.case & 7) === pos;
+    return dessus ? s.couleurDe(p.piece.famille) : familleEn(pos);
+  };
+  /** Un éclair brisé de `a` à `b`, déterministe : ses angles viennent de `graine`. */
+  const zigzag = (ax: number, ay: number, bx: number, by: number, graine: number, largeur: number): void => {
+    const { g, couleurs } = s;
+    const n = 9;
+    const pas = (i: number): number => (i === 0 || i === n ? 0 : (((graine * 37 + i * 53) % 17) / 8 - 1) * largeur);
+    for (const [epais, teint] of [[1, couleurs.encre], [0.62, couleurs.surligne], [0.26, couleurs.papier]] as const) {
+      g.lineWidth = largeur * epais;
+      g.strokeStyle = teint;
+      g.beginPath();
+      for (let i = 0; i <= n; i++) {
+        const [x, y] = [ax + ((bx - ax) * i) / n, ay + ((by - ay) * i) / n];
+        const [dx, dy] = ay === by ? [0, pas(i)] : [pas(i), 0];
+        if (i === 0) g.moveTo(x, y);
+        else g.lineTo(x + dx, y + dy);
+      }
+      g.stroke();
+    }
   };
   const dessinerEclat = (e: (typeof eclats)[number], t: number): void => {
     const { g, couleurs } = s;
@@ -365,43 +524,96 @@ export function greffer(contenu: Contenu, adresse: string): Greffe {
     const k = Math.max(0, Math.min(1, (t - e.t0) / DUREE_ECLAT));
     const x = grille.x + ((e.origine % COLONNES) + 0.5) * cote;
     const y = grille.y + ((e.origine >> 3) + 0.5) * cote;
+    const sortie = 1 - Math.max(0, (k - 0.55) / 0.45);
     g.save();
     g.beginPath();
     g.rect(grille.x, grille.y, grille.w, grille.h);
     g.clip();
-    g.globalAlpha = 1 - k;
-    g.strokeStyle = couleurs.surligne;
-    g.fillStyle = couleurs.surligne;
+    g.lineJoin = "round";
+    g.globalAlpha = sortie;
     if (e.genre === "bombe") {
-      g.lineWidth = cote * 0.5 * (1 - k) + 2;
+      // Une boule de feu en étoile, puis une onde.
+      const r = cote * (0.5 + 1.35 * Math.sqrt(Math.min(1, k * 2)));
+      for (const [part, teint] of [[1.08, couleurs.encre], [1, s.couleurs.terre], [0.72, couleurs.surligne], [0.4, couleurs.papier]] as const) {
+        g.beginPath();
+        for (let i = 0; i < 24; i++) {
+          const a = (i * Math.PI) / 12 + k * 0.3;
+          const q = r * part * (i % 2 ? 0.74 : 1);
+          if (i === 0) g.moveTo(x + Math.cos(a) * q, y + Math.sin(a) * q);
+          else g.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q);
+        }
+        g.closePath();
+        g.fillStyle = teint;
+        g.fill();
+      }
+      g.lineWidth = cote * 0.16 * (1 - k) + 1;
+      g.strokeStyle = couleurs.papier;
       g.beginPath();
-      g.arc(x, y, cote * (0.4 + 1.6 * Math.sqrt(k)), 0, 2 * Math.PI);
+      g.arc(x, y, cote * (0.6 + 2.4 * k), 0, 2 * Math.PI);
       g.stroke();
     } else if (e.genre === "eclair") {
-      const l = cote * (0.7 * (1 - k) + 0.06);
-      const long = cote * COLONNES * Math.min(1, k * 4 + 0.2);
-      g.fillRect(x - long, y - l / 2, 2 * long, l);
-      g.fillRect(x - l / 2, y - long, l, 2 * long);
+      const long = cote * COLONNES * Math.min(1, k * 5 + 0.15);
+      const graine = s.o.reduit ? 1 : Math.floor((t - e.t0) * 18);
+      for (const d of [-1, 1]) {
+        zigzag(x, y, x + d * long, y, graine + d, cote * 0.3);
+        zigzag(x, y, x, y + d * long, graine + 3 * d, cote * 0.3);
+      }
     } else if (e.genre === "peinture") {
-      g.lineWidth = 4;
-      for (const i of e.cases) g.strokeRect(grille.x + (i % COLONNES) * cote + 3, grille.y + (i >> 3) * cote + 3, cote - 6, cote - 6);
+      // Une goutte part vers chaque case de la couleur, puis s'y écrase.
+      const vol = s.o.reduit ? 1 : Math.min(1, k / 0.45);
+      for (const i of e.cases) {
+        const cx = grille.x + ((i % COLONNES) + 0.5) * cote;
+        const cy = grille.y + ((i >> 3) + 0.5) * cote;
+        const px = x + (cx - x) * vol;
+        const py = y + (cy - y) * vol - Math.sin(vol * Math.PI) * cote * 0.8;
+        const rayon = cote * (vol < 1 ? 0.2 : 0.46);
+        g.fillStyle = couleurs.encre;
+        g.beginPath();
+        g.arc(px, py, rayon + 2, 0, 2 * Math.PI);
+        g.fill();
+        g.fillStyle = e.teinte;
+        g.beginPath();
+        g.arc(px, py, rayon, 0, 2 * Math.PI);
+        g.fill();
+      }
+    } else if (e.genre === "aimant") flechesBas(s.o.reduit ? 0 : k * 3, sortie);
+    else {
+      // L'étoile : des rayons tournent sur toute la grille.
+      g.globalAlpha = 0.55 * sortie;
+      g.fillStyle = couleurs.surligne;
+      for (let i = 0; i < 10; i++) {
+        const a = (i * Math.PI) / 5 + (s.o.reduit ? 0 : k * 0.7);
+        g.beginPath();
+        g.moveTo(x, y);
+        g.lineTo(x + Math.cos(a) * cote * 12, y + Math.sin(a) * cote * 12);
+        g.lineTo(x + Math.cos(a + 0.26) * cote * 12, y + Math.sin(a + 0.26) * cote * 12);
+        g.fill();
+      }
     }
     g.restore();
     g.save();
-    g.globalAlpha = Math.min(1, 2 - 2 * k);
-    badge(e.genre, x, y, cote, s.o.reduit ? 1.2 : 1.1 + 0.7 * Math.sqrt(k));
-    g.font = s.police(cote * 0.3);
+    g.globalAlpha = sortie;
+    const rebond = s.o.reduit ? 1.2 : 1.15 + 0.45 * Math.sin(Math.min(1, k * 2.2) * Math.PI);
+    tuile(e.genre, x, y, cote * rebond, e.teinte);
+    g.font = s.police(cote * (e.genre === "etoile" ? 0.6 : 0.36));
     g.textAlign = "center";
     g.textBaseline = "middle";
     const nom = e.genre === "etoile" ? "×2" : `${T[e.genre]} !`;
-    const w = g.measureText(nom).width + cote * 0.3;
+    const h = cote * (e.genre === "etoile" ? 0.85 : 0.56);
+    const w = g.measureText(nom).width + cote * 0.35;
     const cx = Math.max(grille.x + w / 2, Math.min(grille.x + grille.w - w / 2, x));
-    const cy = y - cote * 0.95 < grille.y ? y + cote * 0.95 : y - cote * 0.95;
+    const cy = y - cote * 1.05 < grille.y ? y + cote * 1.05 : y - cote * 1.05;
     g.fillStyle = couleurs.encre;
-    g.fillRect(cx - w / 2, cy - cote * 0.25, w, cote * 0.5);
-    g.fillStyle = couleurs.papier;
+    g.fillRect(cx - w / 2, cy - h / 2, w, h);
+    g.fillStyle = e.genre === "etoile" ? couleurs.surligne : couleurs.papier;
     g.fillText(nom, cx, cy + 1);
     g.restore();
+  };
+  /** Une bombe secoue le canevas, un instant (jamais avec « mouvements réduits »). */
+  const secouer = (t: number): void => {
+    const k = (t - secousse) / 0.28;
+    const vif = k >= 0 && k < 1 && !s.o.reduit;
+    s.g.canvas.style.transform = vif ? `translate(${(Math.sin(k * 31) * 5 * (1 - k)).toFixed(1)}px, ${(Math.cos(k * 27) * 4 * (1 - k)).toFixed(1)}px)` : "";
   };
   const caseSous = (x: number, y: number): number => {
     const { grille, cote } = s.mep();
@@ -453,8 +665,10 @@ export function greffer(contenu: Contenu, adresse: string): Greffe {
       r.append(...n);
       p.append(r);
     };
-    const appliquer = (elements: number, rythme: number): void => {
-      const c = configSurprises(elements, rythme);
+    /** `durete` : un choix du panneau ; sans lui, celui de l'adresse, sinon la dureté conseillée pour ces éléments. */
+    const appliquer = (elements: number, rythme: number, durete?: number): void => {
+      const choisie = durete ?? (new URL(location.href).searchParams.has("durete") ? partie.config.durete : undefined);
+      const c = configSurprises(elements, rythme, choisie ?? dureteConseillee(elements));
       partie.regler(c);
       s.actions.push(OCTET_REGLER, ...octetsDeConfig(c));
       // L'adresse suit : « Recommencer » et un rechargement gardent le réglage.
@@ -462,6 +676,7 @@ export function greffer(contenu: Contenu, adresse: string): Greffe {
       const familles = `${elements & MASQUE_A ? "A" : ""}${elements & MASQUE_B ? "B" : ""}` || "AB";
       url.searchParams.set("pouvoirs", familles);
       url.searchParams.set("rythme", String(c.rythme));
+      if (choisie !== undefined) url.searchParams.set("durete", String(c.durete));
       const masque = (familles.includes("A") ? MASQUE_A : 0) | (familles.includes("B") ? MASQUE_B : 0);
       url.searchParams.set("sans", ELEMENTS.filter((_, i) => masque & (1 << i) && !(c.elements & (1 << i))).join(","));
       history.replaceState(null, "", url);
@@ -485,6 +700,13 @@ export function greffer(contenu: Contenu, adresse: string): Greffe {
     curseurRythme.oninput = () => (texteRythme.textContent = PANNEAU.rythme.replace("{n}", curseurRythme.value));
     curseurRythme.onchange = () => appliquer(partie.config.elements, Number(curseurRythme.value));
     rangee(texteRythme, curseurRythme);
+    const duretes = PANNEAU.duretes.map((nom, d) => {
+      const b = el("button", nom);
+      b.type = "button";
+      b.onclick = () => appliquer(partie.config.elements, partie.config.rythme, d);
+      return b;
+    });
+    rangee(el("span", PANNEAU.durete), ...duretes);
     const coches = ELEMENTS.map((e, i) => {
       const c = el("input");
       c.type = "checkbox";
@@ -511,6 +733,7 @@ export function greffer(contenu: Contenu, adresse: string): Greffe {
       for (const f of familles) f.b.setAttribute("aria-pressed", String((elements & MASQUE_A ? MASQUE_A : 0) + (elements & MASQUE_B ? MASQUE_B : 0) === f.masque));
       curseurRythme.value = String(rythme);
       texteRythme.textContent = PANNEAU.rythme.replace("{n}", String(rythme));
+      duretes.forEach((b, d) => b.setAttribute("aria-pressed", String(d === partie.config.durete)));
       coches.forEach((c, i) => (c.checked = (elements & (1 << i)) !== 0));
     };
     montrer();
@@ -529,7 +752,7 @@ export function greffer(contenu: Contenu, adresse: string): Greffe {
       if (adresse.includes("pouvoirs")) monterPanneau();
       placer(o.mep());
       const porte: PorteSurprises = {
-        etat: () => ({ reserve: [...partie.reserve], portes: partie.portes.map((x) => x?.special ?? null), symboles: symboles.filter(Boolean).length + (chute?.blocs.filter((b) => b.special).length ?? 0), annonce: partie.annonce(), sursis: partie.sursis, arme: arme < 0 ? null : partie.reserve[arme]!, reste: reste(), ...partie.config }),
+        etat: () => ({ reserve: [...partie.reserve], portes: partie.portes.map((x) => x?.special ?? null), symboles: symboles.filter(Boolean).length + (chute?.blocs.filter((b) => b.special).length ?? 0), annonce: partie.annonce(), sursis: partie.sursis, bande: dire().texte, prevision: previsionCourante()?.etapes.map((e) => e.genre) ?? [], arme: arme < 0 ? null : partie.reserve[arme]!, reste: reste(), ...partie.config }),
         reserve: () => cadres,
       };
       (window as unknown as { __surprises?: PorteSurprises }).__surprises = porte;
@@ -576,6 +799,12 @@ export function greffer(contenu: Contenu, adresse: string): Greffe {
         }
         arme = -1;
       }
+      const i = caseSous(x, y);
+      if (i >= 0 && symboles[i]) {
+        explique = { pos: i, t0: s.maintenant() };
+        return true;
+      }
+      explique = null;
       // Une pièce libérée par « Tourner » qui ne rentre pas dans ce sens : on ne la saisit pas, mais on la tourne.
       if (e >= 0 && partie.tournantes[e] && partie.grisee(e)) {
         tournerEncore(e);
@@ -629,7 +858,6 @@ export function greffer(contenu: Contenu, adresse: string): Greffe {
       const { g } = s;
       const t = s.maintenant();
       const { grille, cote } = s.mep();
-      const pouls = s.o.reduit ? 1 : 1 + 0.05 * Math.sin(t * 4);
       if (chute) {
         const k = s.o.reduit ? 1 : Math.max(0, Math.min(1, (t - chute.t0) / DUREE_CHUTE)) ** 2;
         for (const b of chute.blocs) {
@@ -638,17 +866,19 @@ export function greffer(contenu: Contenu, adresse: string): Greffe {
           const y = grille.y + l * cote;
           const f = b.pose > 0 ? s.familles[b.pose - 1] : null;
           s.peindreCase(f ?? null, x, y, cote);
-          if (b.special) badge(b.special, x + cote / 2, y + cote / 2, cote);
+          if (b.special) tuile(b.special, x + cote / 2, y + cote / 2, cote, s.couleurDe(f ?? null));
         }
       }
-      for (let i = 0; i < NB_CASES; i++) if (symboles[i]) badge(symboles[i]!, grille.x + ((i % COLONNES) + 0.5) * cote, grille.y + ((i >> 3) + 0.5) * cote, cote, pouls);
+      for (let i = 0; i < NB_CASES; i++) if (symboles[i]) tuile(symboles[i]!, grille.x + ((i % COLONNES) + 0.5) * cote, grille.y + ((i >> 3) + 0.5) * cote, cote, familleEn(i), true);
+      dessinerPrevision();
+      secouer(t);
       for (const e of eclats) dessinerEclat(e, t);
       dessinerCible();
       dessinerBande();
     },
     surPiece(e, x, y, cote) {
       const porte = partie.portes[e];
-      if (porte) badge(porte.special, x + ((porte.case & 7) + 0.5) * cote, y + ((porte.case >> 3) + 0.5) * cote, cote);
+      if (porte) tuile(porte.special, x + ((porte.case & 7) + 0.5) * cote, y + ((porte.case >> 3) + 0.5) * cote, cote, s.couleurDe(partie.piece(e)?.famille ?? null), true);
       if (partie.tournantes[e]) dessinerIcone(s.g, "tourner", x - cote * 0.6, y - cote * 0.6, cote * 1.1, s.couleurs.encre, s.couleurs.surligne);
     },
     rediffusion: (actions) => enregistrerSurprises(contenu, depart, actions),
@@ -656,6 +886,7 @@ export function greffer(contenu: Contenu, adresse: string): Greffe {
       removeEventListener("keydown", touches);
       bouton?.remove();
       panneau?.remove();
+      s.g.canvas.style.transform = "";
       delete (window as unknown as { __surprises?: PorteSurprises }).__surprises;
     },
   };

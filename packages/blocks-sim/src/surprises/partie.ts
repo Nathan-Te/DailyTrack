@@ -4,8 +4,8 @@ import type { ContenuJouable } from "../generateur";
 import { caseOccupee, peutPoser, tientQuelquePart } from "../grille";
 import { Partie, type Pose } from "../partie";
 import { PIECES, type Piece } from "../pieces";
-import { tirerSerie } from "../suite";
-import { caseDe, casesDePiece, caseTournee, type ConfigSurprises, configSurprises, type Element, ELEMENTS, estSpecial, FAMILLE_DEPART, numeroDeFamille, placeDeSurprise, type Pouvoir, RESERVE_MAX, ROTATION, type Special, typeDeSurprise } from "./regles";
+import { resoudreReglage, tirerSerie } from "../suite";
+import { caseDe, casesDePiece, caseTournee, type ConfigSurprises, configSurprises, type Element, ELEMENTS, estSpecial, FAMILLE_DEPART, numeroDeFamille, placeDeSurprise, type Pouvoir, RESERVE_MAX, ROTATION, type Special, TIRAGES, typeDeSurprise } from "./regles";
 import { casesPleines, derouler, type Etape, grilleDeCases } from "./resoudre";
 
 // LA PARTIE AVEC SURPRISES (lot B9) : la partie du jeu (`Partie` : même grille, même tirage des séries, même barème de base), plus les symboles et les pouvoirs. Déterministe : la graine, la configuration et les actions la rejouent entière.
@@ -44,12 +44,12 @@ export interface DepartSurprises {
 }
 
 // Les octets de la rediffusion. Une pose : 0 à 191, comme dans le jeu. Un pouvoir : `192 + rang dans la réserve`, puis sa cible. Tourner encore une pièce déjà tournée : `196 + emplacement`.
-// Essai seulement : « Donner maintenant » (`200 + élément`) et un réglage changé en pleine partie (`209`, puis trois octets).
+// Essai seulement : « Donner maintenant » (`200 + élément`) et un réglage changé en pleine partie (`209`, puis quatre octets).
 export const OCTET_POUVOIR = 192;
 export const OCTET_TOUR = 196;
 export const OCTET_DONNER = 200;
 export const OCTET_REGLER = 209;
-export const octetsDeConfig = (c: ConfigSurprises): number[] => [c.elements & 255, c.elements >> 8, c.rythme];
+export const octetsDeConfig = (c: ConfigSurprises): number[] => [c.elements & 255, c.elements >> 8, c.rythme, c.durete];
 
 const SEL_ECHANGE = 0x5aa0;
 const TOUJOURS_POSABLE = { jusqua: PLAFOND_PIECES, rang: PLAFOND_PIECES + 1, pct: 100 };
@@ -65,7 +65,7 @@ export class PartieSurprises extends Partie {
   reserve: Pouvoir[] = [];
   /** Aucune pièce ne rentre, mais un pouvoir en réserve peut débloquer la partie. */
   sursis = false;
-  config: ConfigSurprises;
+  config!: ConfigSurprises;
   /** Le nombre de surprises déjà arrivées, et la série où est arrivée la dernière. */
   private rang = 0;
   private derniereSerie = 0;
@@ -75,7 +75,7 @@ export class PartieSurprises extends Partie {
 
   constructor(contenu: ContenuJouable, config: ConfigSurprises = configSurprises(), depart: DepartSurprises = {}) {
     super(contenu);
-    this.config = config;
+    this.regler(config);
     this.cases = depart.cases ? Uint8Array.from(depart.cases) : Uint8Array.from({ length: NB_CASES }, (_, i) => (caseOccupee(this.grille, i % COLONNES, i >> 3) ? FAMILLE_DEPART : 0));
     this.grille = grilleDeCases(this.cases);
     this.prete = true;
@@ -144,6 +144,7 @@ export class PartieSurprises extends Partie {
   /** Essai : change les éléments actifs ou le rythme en pleine partie. */
   regler(config: ConfigSurprises): void {
     this.config = config;
+    this.reglage = resoudreReglage({ ...this.contenu.reglage, ...TIRAGES[config.durete] });
   }
 
   // --- Poser ---
@@ -290,8 +291,8 @@ export class PartieSurprises extends Partie {
     if (a < OCTET_TOUR) return this.jouerPouvoir(a - OCTET_POUVOIR, o[i + 1] ?? -1) ? i + 2 : -1;
     if (a < OCTET_DONNER) return this.tournerEncore(a - OCTET_TOUR) ? i + 1 : -1;
     if (a < OCTET_REGLER) return this.donner(ELEMENTS[a - OCTET_DONNER]!) ? i + 1 : -1;
-    if (a !== OCTET_REGLER || i + 3 >= o.length || this.fin !== null) return -1;
-    this.regler(configSurprises(o[i + 1]! | (o[i + 2]! << 8), o[i + 3]!));
-    return i + 4;
+    if (a !== OCTET_REGLER || i + 4 >= o.length || this.fin !== null) return -1;
+    this.regler(configSurprises(o[i + 1]! | (o[i + 2]! << 8), o[i + 3]!, o[i + 4]!));
+    return i + 5;
   }
 }

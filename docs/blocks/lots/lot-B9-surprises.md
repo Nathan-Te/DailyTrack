@@ -6,19 +6,20 @@
 3. <https://playdujour-recette--pr-466-4azoltqs.web.app/blocks/?debug&pouvoirs=AB> — les deux
 4. <https://playdujour-recette--pr-466-4azoltqs.web.app/blocks/?scenario=chaine> — pose le domino dans le trou du bas : une pose, sept étapes
 
-Le bouton « Essai » ouvre le panneau : familles, éléments un à un, rythme, « Donner maintenant ». **Rien ne change pour les joueurs.**
-
+Le bouton « Essai » ouvre le panneau : familles, éléments un à un, rythme, dureté des pièces, « Donner maintenant ». **Rien ne change pour les joueurs.**
 ## Une image par élément (avant | pendant ou après)
+Chaque effet a sa couleur. **Tenir une pièce au bon endroit montre ce qui va partir** et les points ; toucher un symbole montre sa zone et l'explique.
+
 | Blocs spéciaux | | |
 |---|---|---|
 | **Bombe** : détruit autour d'elle ![Bombe](captures-b9/b9-bombe.jpg) | **Éclair** : sa ligne et sa colonne ![Éclair](captures-b9/b9-eclair.jpg) | **Étoile** : points doublés ![Étoile](captures-b9/b9-etoile.jpg) |
-| **Peinture** : toute la famille ![Peinture](captures-b9/b9-peinture.jpg) | **Aimant** : tout tombe ![Aimant](captures-b9/b9-aimant.jpg) | |
+| **Peinture** : toute la famille ![Peinture](captures-b9/b9-peinture.jpg) | **Aimant** : tout tombe ![Aimant](captures-b9/b9-aimant.jpg) | **Avant de poser** : symbole touché, puis pièce tenue ![Prévision](captures-b9/b9-prevision.jpg) |
 
 | Pouvoirs | | | |
 |---|---|---|---|
 | **Tourner** ![Tourner](captures-b9/b9-tourner.jpg) | **Échanger** ![Échanger](captures-b9/b9-echanger.jpg) | **Marteau** ![Marteau](captures-b9/b9-marteau.jpg) | **Case seule** ![Case seule](captures-b9/b9-case.jpg) |
 
-## Les mesures (300 jours, une surprise toutes les 9 pièces, médianes)
+## Les mesures (300 jours, une surprise toutes les 9 pièces, médianes, pièces du jeu actuel)
 Trois bots du jeu, adaptés simplement. Une partie s'arrête à 2 000 pièces.
 
 | score / pièces posées | sans rien | A : blocs spéciaux | B : pouvoirs | A + B | A + Tourner |
@@ -43,21 +44,27 @@ Trois bots du jeu, adaptés simplement. Une partie s'arrête à 2 000 pièces.
 
 **Le rythme** (bot moyen, pièces posées ; 113 sans rien). A : 254 toutes les 3 pièces, 194 (6), 173 (9), 140 (15), 131 (30). B : 1 010 (3), 572 (6), 403 (9), 296 (15), 203 (30). La chaîne la plus longue d'une partie A compte 2 effets en médiane au rythme 9, 4 au rythme 3.
 
+## Des pièces plus dures, pour compenser (2ᵉ passe, après l'essai de Nathan)
+Les grosses pièces arrivent plus vite, la garantie « les trois pièces rentrent » s'arrête plus tôt, le coup de pouce est plus rare. Trois crans, réglables dans le panneau ; sans choix, l'essai prend le cran conseillé. **Le tirage du jeu en ligne ne change pas.**
+
+| score / pièces posées | jeu actuel | A, cran 1 | A + Tourner, cran 2 | A + B, cran 3 |
+|---|---|---|---|---|
+| bot faible | 672 / 41 | 965 / 50 | 893 / 47 | 1 304 / 59 |
+| bot moyen | 4 972 / 113 | 5 279 / 122 | 4 986 / 113 | 6 279 / 140 |
+| bot fort | 28 338 / 323 | 27 502 / 327 | 52 177 / 490 (200 jours, 4 au plafond) | 133 263 / 970 (100 jours, 17 au plafond) |
+
 ## Ma recommandation
-**Garder les cinq blocs spéciaux, une surprise toutes les 9 pièces, et aucun pouvoir pour commencer.** Ils servent presque toujours, allongent la partie de moitié environ, et leur place est une décision. Les pouvoirs l'allongent de deux à cinq fois : même toutes les 30 pièces, ils pèsent plus que les blocs spéciaux toutes les 9.
-**S'il en faut un : Tourner**, mêlé aux blocs spéciaux. Le bot moyen joue alors aussi longtemps, le bot fort beaucoup plus (908 pièces contre 512).
-Les scores montent de 40 à 65 % : B10 devra recalibrer les médailles.
-**Malus, si les parties de B10 sont trop longues** : (1) *bloc gelé*, une case qu'il faut effacer deux fois ; (2) *pierre*, une case qui ne part qu'avec un effet.
+**Les cinq blocs spéciaux, toutes les 9 pièces, avec les pièces « un peu dures » (cran 1), sans pouvoir.** La partie retrouve la durée et les scores d'aujourd'hui, à tous les niveaux : les médailles bougeraient peu. **S'il faut un pouvoir : Tourner**, au cran 2 ; un très bon joueur jouera quand même plus longtemps. Avec les quatre pouvoirs, même le cran 3 ne suffit pas pour les meilleurs. Aucun malus n'est nécessaire.
 
 ## Questions pour Nathan
 1. Les cinq blocs spéciaux te plaisent-ils tous, ou lesquels retirer ?
 2. Aucun pouvoir, ou Tourner en plus ?
 3. Une surprise toutes les 9 pièces : trop, assez, pas assez ?
-4. La chaîne va-t-elle à la bonne vitesse à l'écran ?
-5. Des parties plus longues de moitié, d'accord ? Sinon, je prépare un malus dans B10.
+4. Les pièces « un peu dures » : justes, ou encore trop gentilles ?
+5. La zone montrée avant de poser suffit-elle pour comprendre chaque effet ?
 
 ## Vérifié, non vérifié
 - **Vérifié** : les golden et les rediffusions du jeu n'ont pas bougé ; sans élément actif, la partie est celle du jeu, pose par pose ; la vraie construction de production ne contient ni panneau ni règles (`horsProduction.test.ts`) ; les 94 tests e2e de Blocks. L'état de la CI est sur la PR 466.
-- **Premier chargement** (script d'accueil, gzip) : 14 116 octets en production, contre 14 210 avant ; sur l'aperçu, qui porte le prototype, 14 230 contre 14 224
+- **Premier chargement** (script d'accueil, gzip) : 14 097 octets en production, contre 14 210 avant ; sur l'aperçu, qui porte le prototype, 14 197 contre 14 224
 - **Non vérifié** : un vrai téléphone, le plaisir de jeu, Firefox et WebKit. Les bots ne sont pas des joueurs : le sens des écarts est sûr, pas leur taille exacte. Le bot n'a utilisé Échanger que bloqué, par construction.
 - **À décider côté plateforme** : `docs/regles/blocks/` n'est pas une zone de jeu permise par le contrôle des fiches ; ce lot y écrit parce que son prompt le demande.

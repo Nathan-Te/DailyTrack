@@ -4,7 +4,7 @@ import { coupFaible } from "../src/faible";
 import { caseDe, casesDePiece, caseTournee, casesPleines, configSurprises, derouler, type Element, ELEMENTS, estSpecial, grilleDeCases, MASQUE_A, MASQUE_B, numeroDeFamille, PartieSurprises, type Porte, type PoseSurprises, ROTATION } from "../src/surprises/index";
 import { arg, nombre, premierJour } from "./aide";
 
-// Lot B9 — les premières mesures des surprises : `npm run mesure:surprises -w @cdj/blocks-sim -- [--graines=300] [--bots=faible,moyen,fort] [--configs=sans,A,B,AB,bombe…] [--rythme=9] [--jusqua=2000] [--json]`.
+// Lot B9 — les premières mesures des surprises : `npm run mesure:surprises -w @cdj/blocks-sim -- [--graines=300] [--bots=faible,moyen,fort] [--configs=sans,A,B,AB,bombe…] [--rythme=9] [--durete=0] [--jusqua=2000] [--json]`.
 // Les bots du jeu, adaptés simplement : ils voient l'effet entier d'une pose (chaîne comprise), jamais ce qui vient après la série. **Faible** : il joue comme sans surprises et ne sort un pouvoir que bloqué. **Moyen** : la meilleure pose
 // immédiate ; il sort un pouvoir quand il améliore nettement la suite. **Fort** : le meilleur ordre de la série, en faisceau ; il garde ses pouvoirs pour un blocage, ou les joue avant de les perdre.
 
@@ -190,7 +190,7 @@ interface Bilan {
   comptes: Record<Element, Compte>;
 }
 function jouerUne(jour: number, bot: Bot, elements: number, rythme: number, jusqua: number): Bilan {
-  const p = new PartieSurprises(dailyBlocks(jour), configSurprises(elements, rythme));
+  const p = new PartieSurprises(dailyBlocks(jour), configSurprises(elements, rythme, durete));
   const comptes = Object.fromEntries(ELEMENTS.map((e) => [e, { arrives: 0, serts: 0, points: 0, cases: 0, sauves: 0 }])) as Record<Element, Compte>;
   let chaineMax = 0;
   let serie = 0;
@@ -256,6 +256,7 @@ const quantile = (v: number[], q: number): number => [...v].sort((a, b) => a - b
 const N = nombre("graines", 300);
 const rythme = nombre("rythme", 9);
 const jusqua = nombre("jusqua", 2000);
+const durete = nombre("durete", 0);
 const MASQUES: Record<string, number> = { sans: 0, A: MASQUE_A, B: MASQUE_B, AB: MASQUE_A | MASQUE_B, ...Object.fromEntries(ELEMENTS.map((e, i) => [e, 1 << i])) };
 for (const bot of (arg("bots") ?? "faible,moyen,fort").split(",") as Bot[]) {
   for (const nom of (arg("configs") ?? "sans,A,B,AB").split(",")) {
@@ -265,7 +266,7 @@ for (const bot of (arg("bots") ?? "faible,moyen,fort").split(",") as Bot[]) {
     const s = bilans.map((b) => b.score);
     const n = bilans.map((b) => b.poses);
     const c = bilans.map((b) => b.chaineMax);
-    console.log(`${bot} | ${nom} | rythme ${rythme} | score ${quantile(s, 0.1)} / ${quantile(s, 0.5)} / ${quantile(s, 0.9)} | pièces ${quantile(n, 0.1)} / ${quantile(n, 0.5)} / ${quantile(n, 0.9)} | plafond ${n.filter((x) => x >= jusqua).length} | chaîne méd. ${quantile(c, 0.5)} max ${Math.max(...c)} | ${((performance.now() - t0) / 1000).toFixed(0)} s`);
+    console.log(`${bot} | ${nom} | rythme ${rythme} | dureté ${durete} | score ${quantile(s, 0.1)} / ${quantile(s, 0.5)} / ${quantile(s, 0.9)} | pièces ${quantile(n, 0.1)} / ${quantile(n, 0.5)} / ${quantile(n, 0.9)} | plafond ${n.filter((x) => x >= jusqua).length} | chaîne méd. ${quantile(c, 0.5)} max ${Math.max(...c)} | ${((performance.now() - t0) / 1000).toFixed(0)} s`);
     ELEMENTS.forEach((e, i) => {
       if (!(elements & (1 << i))) return;
       const t = bilans.reduce((a, b) => ({ arrives: a.arrives + b.comptes[e].arrives, serts: a.serts + b.comptes[e].serts, points: a.points + b.comptes[e].points, cases: a.cases + b.comptes[e].cases, sauves: a.sauves + b.comptes[e].sauves }), { arrives: 0, serts: 0, points: 0, cases: 0, sauves: 0 });

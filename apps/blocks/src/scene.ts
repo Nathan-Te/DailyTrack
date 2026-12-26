@@ -180,6 +180,10 @@ export interface OutilsScene {
   reconstruire(): void;
   /** Après une action qui a changé la partie : combo, fin, choix au clavier. */
   apresCoup(retardFin: number): void;
+  /** L'ombre montrée (glissement ou clavier), et la couleur d'une famille dans le thème du jour (`null` : une case du départ). */
+  ombre(): { emplacement: number; col: number; ligne: number; legale: boolean } | null;
+  couleurDe(f: Piece["famille"] | null): string;
+  jeton(nom: string): string;
   /** Peint une case de la famille `f` (`null` : une case du départ), coin haut-gauche en (x, y). */
   peindreCase(f: Piece["famille"] | null, x: number, y: number, cote: number): void;
 }
@@ -1001,7 +1005,7 @@ export function nouvellePartieBlocks(contenu: Contenu, hote: HTMLElement, o: Opt
     if (finVisible) pastille(o.t("fin.plusDePlace"), centreGrille.x, centreGrille.y, 1, 1, "fin");
     g.restore();
   }
-  greffe?.brancher({ g, hote, o, couleurs, mep: () => mep, maintenant: () => maintenant, police, policeTexte, actions, poseDe, familles, gains, annonces, jouerSon, effacerCases, reconstruire, apresCoup, peindreCase: (f, x, y, cote) => dessinerPiece(g, { x, y, pxParMetre: cote }, decrirePiece(boitesDeCases([{ col: 0, ligne: 0 }], 0, 0), { couleur: f ? couleurDeFamille(f) : COULEUR_DEPART, encre: ENCRE })) });
+  greffe?.brancher({ g, hote, o, couleurs, mep: () => mep, maintenant: () => maintenant, police, policeTexte, actions, poseDe, familles, gains, annonces, jouerSon, effacerCases, reconstruire, apresCoup, ombre: () => ombreCourante(), couleurDe: (f) => (f ? couleurDeFamille(f) : COULEUR_DEPART), jeton, peindreCase: (f, x, y, cote) => dessinerPiece(g, { x, y, pxParMetre: cote }, decrirePiece(boitesDeCases([{ col: 0, ligne: 0 }], 0, 0), { couleur: f ? couleurDeFamille(f) : COULEUR_DEPART, encre: ENCRE })) });
   const ecrireNombre = (n: number): string => formaterNombre(n, o.langue);
 
   // `?scenario=partage` (lot B4) : les poses du résultat d'exemple, appliquées d'emblée et sans effets (l'écran de fin s'ouvre dessus) ; la partie est alors donnée pour finie.
