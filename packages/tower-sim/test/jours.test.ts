@@ -25,7 +25,7 @@ describe("le format d'un jour figé", () => {
       const f = figerJour(JOUR, g);
       expect(Object.keys(f)).toEqual(["format", "jeu", "date", "g", "sim", "contenu", "medailles"]);
       expect(jsonJourFige(f)).not.toContain("tirage");
-      expect(jsonJourFige(f).startsWith(`{\n  "format": 1,\n  "jeu": "tower",\n  "date": "2026-11-02",\n  "g": ${g},\n  "sim": ${TOWER_SIM_VERSION},\n`)).toBe(true);
+      expect(jsonJourFige(f).startsWith(`{\n  "format": 1,\n  "jeu": "tower",\n  "date": "2026-11-02",\n  "g": ${g},\n  "sim": 5,\n`)).toBe(true); // lot T10 : un contenu sans rafales se joue en simulation 5
       expect(lireJourFige(clone(f), JOUR)).toEqual(dailyTower(JOUR, g));
     }
     expect(() => figerJour(JOUR, 2, 1)).toThrow(/tirage invalide/);

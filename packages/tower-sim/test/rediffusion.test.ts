@@ -15,6 +15,7 @@ import {
   MAX_TICKS_JEU,
   MAX_TICKS_REJEU,
   NB_PIECES,
+  PARAMS_RAFALES,
   Partie,
   type PieceKind,
   type Rapier,
@@ -25,6 +26,7 @@ import {
   rejouerParTranches,
   type Scenario,
   SCENARIO_ESSAI,
+  ticksDeRafale,
   ticksRediffusion,
   TICKS_PAR_SECONDE,
   TIRAGES_MAX,
@@ -147,7 +149,7 @@ describe("l'enregistrement et le rejeu", () => {
     expect(ticksRediffusion(r)).toBeGreaterThan(nominal * 0.9);
     expect(ticksRediffusion(r)).toBeLessThan(nominal * 1.1);
     expect(MAX_TICKS_JEU).toBeGreaterThanOrEqual(nominal * 2.9); // la borne : ≈ trois parties nominales
-    expect(MAX_TICKS_REJEU).toBe(MAX_TICKS_JEU + 300);
+    expect(MAX_TICKS_REJEU).toBe(MAX_TICKS_JEU + ticksDeRafale(PARAMS_RAFALES) + 300); // la partie, la dernière rafale (lot T10), la stabilisation
     const tranches: number[] = [];
     const g = rejouerParTranches(R, contenu, r, 1000);
     for (;;) {
@@ -181,7 +183,7 @@ describe("lot T3b — le tirage du contenu dans la rediffusion", () => {
     const rec0 = enregistrer(jouee0);
     expect(rec0.contenu).toEqual({ jour: JOUR }); // le tirage 0 n'est pas nommé
     const octets0 = Array.from(Buffer.from(encoderRediffusion(rec0), "base64url"));
-    expect(octets0.slice(0, 4)).toEqual([FORMAT_REDIFFUSION, TOWER_SIM_VERSION, 3, 0]);
+    expect(octets0.slice(0, 4)).toEqual([FORMAT_REDIFFUSION, 5, 3, 0]);
     jouee0.dispose();
   });
 
@@ -250,17 +252,17 @@ describe("lot T6 — deux versions de la simulation, la 3 reste rejouable telle 
     b.dispose();
   });
 
-  it("une version que ce code ne joue pas (2, 6) est refusée à la lecture comme au rejeu ; les versions 3, 4 et 5 sont acceptées", () => {
+  it("une version que ce code ne joue pas (2, 7) est refusée à la lecture comme au rejeu ; les versions 3 à 6 sont acceptées", () => {
     for (const sim of VERSIONS_SIM_JOUABLES) expect(() => decoderRediffusion(octets({ sim, genre: 1, g: 0 }))).not.toThrow();
-    for (const sim of [2, 6]) {
+    for (const sim of [2, 7]) {
       expect(refus(() => decoderRediffusion(octets({ sim, genre: 1, g: 0 })))).toBe("version_inconnue");
       expect(refus(() => rejouerComplet(R, contenu, { sim, g: 0, contenu: { scenario: "essai" }, reglages: { ...REGLAGES_DEFAUT }, plages: [{ masque: 0, ticks: 1 }] }))).toBe("version_inconnue");
     }
-    expect(VERSIONS_SIM_JOUABLES).toEqual([3, 4, 5]);
-    expect(TOWER_SIM_VERSION).toBe(5);
+    expect(VERSIONS_SIM_JOUABLES).toEqual([3, 4, 5, 6]);
+    expect(TOWER_SIM_VERSION).toBe(6);
   });
 
-  it("une partie sans version donnée est jouée en version courante (5)", () => {
+  it("une partie sans version donnée est jouée en version courante (6)", () => {
     expect(new Partie(R, contenu).version).toBe(TOWER_SIM_VERSION);
   });
 });

@@ -13,9 +13,10 @@
 // **Seuls les ticks de la phase de jeu sont enregistrés** : après la dernière pièce (ou la dernière vie) la simulation n'a plus besoin de commandes, elle attend la stabilisation.
 // Une rediffusion qui s'arrête avant la fin de la partie est refusée (`inachevee`), qui en porte après (`surplus`) aussi : une partie n'a qu'une rediffusion.
 import { CodecError, fromBase64Url, pushVarint, readVarint, toBase64Url } from "@cdj/core";
-import { commandesDeLaVersion, type Reglages, STABILISATION_MAX_TICKS, TOWER_SIM_VERSION, VERSIONS_SIM_JOUABLES } from "./constantes";
+import { commandesDeLaVersion, type Reglages, simDuContenu, STABILISATION_MAX_TICKS, VERSIONS_SIM_JOUABLES } from "./constantes";
 import { GENERATEUR_TIRAGE, VERSIONS_GENERATEUR } from "./generateur";
 import { Partie, type Resultat, type Scenario, type VuePartie } from "./partie";
+import { PARAMS_RAFALES, ticksDeRafale } from "./rafales";
 import type { Rapier } from "./rapier";
 import { TIRAGES_MAX } from "./tirage";
 
@@ -26,8 +27,8 @@ import { TIRAGES_MAX } from "./tirage";
  * et la mesure du coût.
  */
 export const MAX_TICKS_JEU = 20_000;
-/** Avec l'attente de stabilisation : la borne de tout ce qu'un rejeu peut simuler. */
-export const MAX_TICKS_REJEU = MAX_TICKS_JEU + STABILISATION_MAX_TICKS;
+/** Avec la dernière rafale (lot T10 : elle souffle après la dernière pièce, donc après les commandes) et l'attente de stabilisation : la borne de tout ce qu'un rejeu peut simuler. */
+export const MAX_TICKS_REJEU = MAX_TICKS_JEU + ticksDeRafale(PARAMS_RAFALES) + STABILISATION_MAX_TICKS;
 
 /** Les raisons de refus d'une rediffusion (propres à Tower : l'API aura les siennes au lot T4). */
 export type CodeRefusTower =
@@ -111,7 +112,7 @@ export function enregistrer(partie: Pick<Partie, "commandesJouees" | "scenario" 
     if (derniere && derniere.masque === masque) derniere.ticks++;
     else plages.push({ masque, ticks: 1 });
   }
-  return { sim: partie.version ?? TOWER_SIM_VERSION, g: partie.scenario.g ?? 0, contenu: idDuContenu(partie.scenario), reglages: { ...partie.reglages }, plages };
+  return { sim: partie.version ?? simDuContenu(partie.scenario), g: partie.scenario.g ?? 0, contenu: idDuContenu(partie.scenario), reglages: { ...partie.reglages }, plages };
 }
 
 // ---- encodage ----

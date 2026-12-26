@@ -12,7 +12,8 @@ import { type Contenu, dailyTower, GENERATEUR_TIRAGE, TOWER_GENERATOR_VERSION, V
 import { type Medailles } from "./medailles";
 import { EFFETS, type Effet } from "./paliers";
 import { THEMES_TOWER, type ThemeTower } from "./themes";
-import { TOWER_SIM_VERSION, VERSIONS_SIM_JOUABLES } from "./constantes";
+import { GENERATEUR_RAFALES, simDuContenu, VERSIONS_SIM_JOUABLES } from "./constantes";
+import { problemeRafales, type Rafale } from "./rafales";
 import { TIRAGES_MAX } from "./tirage";
 
 export const FORMAT_JOUR_FIGE = 1;
@@ -35,6 +36,8 @@ export interface JourFige {
     plateformeDemi8: number;
     paliers: { metres: number; effet: Effet }[];
     ventSens: 1 | -1;
+    /** Lot T10 (générateur 4) : les rafales du jour ; absentes des fichiers des générateurs d'avant. */
+    rafales?: Rafale[];
     theme: ThemeTower;
   };
   /** Les médailles du jour (lot T3), ou `null` : un jour seulement figé, dont les médailles sont alors estimées (provisoires). */
@@ -44,7 +47,7 @@ export interface JourFige {
 }
 
 /** Fige un jour : le contenu que le générateur de la version `g` (la courante par défaut) donne, au tirage `tirage` (0 par défaut ; les versions 1 et 2 n'en ont pas). */
-export function figerJour(jour: number, g: number = TOWER_GENERATOR_VERSION, tirage = 0, sim: number = TOWER_SIM_VERSION): JourFige {
+export function figerJour(jour: number, g: number = TOWER_GENERATOR_VERSION, tirage = 0, sim: number = simDuContenu({ g })): JourFige {
   const c = dailyTower(jour, g, tirage);
   return {
     format: FORMAT_JOUR_FIGE,
@@ -53,7 +56,7 @@ export function figerJour(jour: number, g: number = TOWER_GENERATOR_VERSION, tir
     g,
     ...(g >= GENERATEUR_TIRAGE ? { tirage } : {}),
     sim,
-    contenu: { pieces: c.pieces.join(""), plateformeDemi8: c.plateformeDemi8, paliers: c.paliers.map((p) => ({ ...p })), ventSens: c.ventSens, theme: c.theme },
+    contenu: { pieces: c.pieces.join(""), plateformeDemi8: c.plateformeDemi8, paliers: c.paliers.map((p) => ({ ...p })), ventSens: c.ventSens, ...(c.rafales ? { rafales: c.rafales.map((r) => ({ ...r })) } : {}), theme: c.theme },
     medailles: null,
   };
 }
@@ -64,7 +67,7 @@ export function jsonJourFige(f: JourFige): string {
   const medailles = m ? `{ "auteur": ${m.auteur}, "or": ${m.or}, "argent": ${m.argent}, "bronze": ${m.bronze} }` : "null";
   return (
     `{\n  "format": ${f.format},\n  "jeu": "tower",\n  "date": ${JSON.stringify(f.date)},\n  "g": ${f.g},\n${f.g >= GENERATEUR_TIRAGE ? `  "tirage": ${f.tirage ?? 0},\n` : ""}  "sim": ${f.sim},\n` +
-    `  "contenu": {\n    "pieces": ${JSON.stringify(c.pieces)},\n    "plateformeDemi8": ${c.plateformeDemi8},\n    "paliers": ${JSON.stringify(c.paliers)},\n    "ventSens": ${c.ventSens},\n    "theme": ${JSON.stringify(c.theme)}\n  },\n` +
+    `  "contenu": {\n    "pieces": ${JSON.stringify(c.pieces)},\n    "plateformeDemi8": ${c.plateformeDemi8},\n    "paliers": ${JSON.stringify(c.paliers)},\n    "ventSens": ${c.ventSens},\n${c.rafales ? `    "rafales": ${JSON.stringify(c.rafales)},\n` : ""}    "theme": ${JSON.stringify(c.theme)}\n  },\n` +
     `  "medailles": ${medailles}${f.preuve === undefined ? "" : `,\n  "preuve": ${JSON.stringify(f.preuve)}`}\n}\n`
   );
 }
@@ -102,6 +105,8 @@ export function lireJour(json: unknown, jour: number): JourLu | string {
   if (f.g >= GENERATEUR_TIRAGE && !(Number.isInteger(tirage) && tirage >= 0 && tirage < TIRAGES_MAX)) return "tirage illisible";
   // Lot T6 : un jour figé sous la simulation 3 reste lisible (sa preuve se rejoue en version 3) ; une version que ce code ne joue pas est refusée.
   if (typeof f.sim !== "number" || !VERSIONS_SIM_JOUABLES.includes(f.sim)) return `simulation ${String(f.sim)} : ce code joue les versions ${VERSIONS_SIM_JOUABLES.join(" et ")}`;
+  // Lot T10 : un jour des générateurs 1 à 3 se joue sans rafale, au plus en simulation 5 ; un jour du générateur 4 en simulation 6 au moins. Un fichier qui les mélange n'est pas un jour servi.
+  if (f.g >= GENERATEUR_RAFALES !== f.sim >= 6) return `simulation ${f.sim} et générateur ${f.g} ne vont pas ensemble`;
   const c = f.contenu;
   if (typeof c !== "object" || c === null) return "contenu manquant";
   if (typeof c.pieces !== "string" || c.pieces.length === 0 || ![...c.pieces].every((k) => (PIECE_KINDS as readonly string[]).includes(k))) return "suite de pièces illisible";
@@ -109,6 +114,11 @@ export function lireJour(json: unknown, jour: number): JourLu | string {
   if (c.ventSens !== 1 && c.ventSens !== -1) return "sens du vent illisible";
   if (!(THEMES_TOWER as readonly string[]).includes(c.theme)) return "thème inconnu";
   if (!Array.isArray(c.paliers) || !c.paliers.every((p) => p && Number.isInteger(p.metres) && p.metres > 0 && (EFFETS as readonly string[]).includes(p.effet))) return "paliers illisibles";
+  if (f.g >= GENERATEUR_RAFALES) {
+    if (!Array.isArray(c.rafales) || !c.rafales.every((r) => typeof r === "object" && r !== null)) return "rafales illisibles";
+    const pb = problemeRafales(c.rafales, c.pieces.length);
+    if (pb) return pb;
+  } else if (c.rafales !== undefined) return "ce générateur n'a pas de rafales";
   const medailles = lireMedailles(f.medailles === undefined ? null : f.medailles);
   if (typeof medailles === "string") return medailles;
   if (f.preuve !== undefined && (typeof f.preuve !== "string" || !/^[A-Za-z0-9_-]{1,60000}$/.test(f.preuve))) return "preuve illisible";
@@ -123,6 +133,7 @@ export function lireJour(json: unknown, jour: number): JourLu | string {
       plateformeDemi8: c.plateformeDemi8,
       paliers: c.paliers.map((p) => ({ metres: p.metres, effet: p.effet })),
       ventSens: c.ventSens,
+      ...(f.g >= GENERATEUR_RAFALES ? { rafales: c.rafales!.map((r) => ({ apres: r.apres, sens: r.sens })) } : {}),
     },
     medailles,
     preuve: f.preuve ?? null,

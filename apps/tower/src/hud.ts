@@ -149,11 +149,16 @@ export class Hud {
    */
   annoncerPalier(metres: number, effet: Effet): void {
     const def = tamponDe(effet);
-    this.tampon.classList.toggle("tampon--bonus", def.bonus);
-    this.tampon.classList.toggle("tampon--malus", !def.bonus);
-    this.tamponMetres.textContent = formatPalier(metres);
-    this.tamponNom.textContent = t(def.cle);
-    this.tampon.setAttribute("aria-label", t(DUREE_EFFET[effet] > 1 ? "annonce.palier.trois" : "annonce.palier", { metres: formatPalier(metres), effet: t(`effet.${effet}`) }));
+    this.tamponner(t(def.cle), def.bonus, t(DUREE_EFFET[effet] > 1 ? "annonce.palier.trois" : "annonce.palier", { metres: formatPalier(metres), effet: t(`effet.${effet}`) }), formatPalier(metres));
+  }
+
+  /** Lot T10 : « RAFALE ! » (encre) et « OUF ! » (vert) sont des tampons aussi. */
+  tamponner(texte: string, bonus: boolean, aria = texte, metres = ""): void {
+    this.tampon.classList.toggle("tampon--bonus", bonus);
+    this.tampon.classList.toggle("tampon--malus", !bonus);
+    this.tamponMetres.textContent = metres;
+    this.tamponNom.textContent = texte;
+    this.tampon.setAttribute("aria-label", aria);
     // Relance l'animation d'une feuille de style déjà jouée.
     this.tampon.classList.remove("tampon--visible");
     void this.tampon.offsetWidth;

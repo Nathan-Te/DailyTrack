@@ -8,10 +8,19 @@
  * de la grille avec un décalage de secours, la pièce ne lâche plus le long d'un voisin collé, et les paramètres de contact de Rapier changent (`contact.ts`). La version 3 reste rejouable telle quelle.
  * **Version 5 (lot T8) : une tour qui tient, et le taquet** — pose douce, repos de la tour (`stabilite.ts`), tolérance d'emboîtement, les deux actions du taquet (deux bits de plus dans le masque),
  * un coup de vent d'une demi-case (moins souvent). Les versions 3 et 4 restent rejouables telles quelles.
+ * **Version 6 (lot T10) : les rafales** (`rafales.ts`) — toutes les quelques pièces, et après la dernière, une poussée latérale sur toute la tour. Entre deux rafales, exactement la simulation 5, qui reste rejouable.
  */
-export const TOWER_SIM_VERSION = 5;
+export const TOWER_SIM_VERSION = 6;
 /** Les versions de la simulation que ce code sait jouer (lot T6 : la 3 reste rejouable au bit près, la 4 est celle des parties nouvelles). */
-export const VERSIONS_SIM_JOUABLES: readonly number[] = [3, 4, 5];
+export const VERSIONS_SIM_JOUABLES: readonly number[] = [3, 4, 5, 6];
+
+/** Lot T10 : la première version du générateur dont les jours ont des rafales, donc se jouent en simulation 6. */
+export const GENERATEUR_RAFALES = 4;
+/**
+ * **La simulation dans laquelle un contenu se JOUE aujourd'hui** (lot T10), le jeu et le serveur n'ont que cette fonction : un jour des générateurs 1 à 3 garde la simulation 5 (un jour déjà servi ne change pas, même rejoué en archive),
+ * un jour du générateur 4 et un scénario nommé prennent la 6. Une rediffusion, elle, nomme toujours la sienne.
+ */
+export const simDuContenu = (c: { g?: number }): number => (c.g === undefined || c.g >= GENERATEUR_RAFALES ? TOWER_SIM_VERSION : 5);
 
 /** Pas fixe : 60 Hz (décision de Nathan après le lot T0). */
 export const TICKS_PAR_SECONDE = 60;

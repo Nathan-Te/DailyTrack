@@ -36,6 +36,9 @@ function contexteDuNavigateur(): ContexteAudio | null {
   return ouvrirContexteAudio<ContexteAudio>(); // lot S2 : session `ambient`, le son se mêle à celui du téléphone
 }
 
+/** L'intensité (0 à 1) du souffle d'une rafale de `force` ‰ de la pesanteur. */
+export const forceDuSouffle = (force: number): number => Math.min(1, Math.max(0.15, force / 100));
+
 export class Sons {
   private ctx: ContexteAudio | null = null;
   private maitre: GainNode | null = null;
@@ -44,6 +47,7 @@ export class Sons {
   private fins: number[] = [];
   private readonly cris = new FiltreCris();
   private ventVoulu = false;
+  private intensite = 0.6;
   private branche = false;
   private readonly surGeste = (): void => this.deverrouiller();
   /** Pour les tests et `?debug` : combien de sons ont été joués, et lesquels. */
@@ -91,8 +95,8 @@ export class Sons {
     const ctx = this.ctx;
     if (!ctx || !this.maitre) return false;
     const gain = gainDe(e, this.o.reglages(), this.o.volumes());
-    if (e.genre === "ventDebut") this.souffle(true);
-    if (e.genre === "ventFin") this.souffle(false);
+    if (e.genre === "rafaleSouffle") this.souffle(true, forceDuSouffle(e.force));
+    if (e.genre === "rafaleFin") this.souffle(false);
     if (gain <= 0) return false;
     const r = sonDe(e, this.o.hasard());
     const t0 = ctx.currentTime;
@@ -105,9 +109,10 @@ export class Sons {
     return true;
   }
 
-  /** Le souffle du vent : une boucle de bruit filtré dont le gain monte (le vent souffle pendant ses trois pièces) et retombe. Réglé par la famille « vent » et le volume général. */
-  souffle(oui: boolean): void {
+  /** Le souffle d'une rafale (lot T10) : une boucle de bruit filtré dont le gain suit sa force (`intensite`, 0 à 1) et retombe. Réglé par la famille « vent » et le volume général. */
+  souffle(oui: boolean, intensite = this.intensite): void {
     this.ventVoulu = oui;
+    this.intensite = intensite;
     const ctx = this.ctx;
     if (!ctx || !this.maitre) return;
     const g = this.o.reglages();
@@ -128,7 +133,7 @@ export class Sons {
       src.start();
       this.souffleur = { gain };
     }
-    const cible = oui && g.actifs ? gainDe({ genre: "ventDebut" }, g, this.o.volumes()) * 1.2 : 0;
+    const cible = oui && g.actifs ? gainDe({ genre: "rafaleFin", perdues: 0 }, g, this.o.volumes()) * (0.6 + 1.6 * this.intensite) : 0;
     const p = this.souffleur.gain.gain;
     p.cancelScheduledValues?.(ctx.currentTime);
     p.setTargetAtTime?.(cible, ctx.currentTime, 0.25);

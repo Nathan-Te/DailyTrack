@@ -38,6 +38,7 @@ import { creerSession, type Session, suivreGeneration } from "./session";
 import { gameStorage } from "./stockage";
 import { classablePourReglages } from "./classable";
 import { reglagesDeDepart, reglagesEssai } from "./reglagesEssai";
+import type { PlaqueRafale } from "./rafalesHud";
 import { Sons } from "./sons";
 import { monterTune } from "./tune";
 import { type OptionsUrl, PRODUCTION } from "./urlOptions";
@@ -175,10 +176,10 @@ export async function demarrerJeu(ctx: ContexteJeu): Promise<void> {
   const jourLu = preparation.jourLu;
   const date = preparation.date;
   const enTete = (): string =>
-    options.scenario === "essai" || options.scenario === "alignement" || options.scenario === "emboitement"
-      ? t("fin.eyebrow")
-      : options.scenario === "paliers"
-        ? t("fin.eyebrow.paliers")
+    options.scenario === "paliers"
+      ? t("fin.eyebrow.paliers")
+      : options.scenario !== "jour"
+        ? t("fin.eyebrow")
         : preparation.numero !== null
           ? t("fin.eyebrow.tour", { numero: preparation.numero, theme: t(`theme.${preparation.theme}`) })
           : t("fin.eyebrow.jour", { date: formatDateCourte(preparation.jour!, langueCourante()) });
@@ -204,6 +205,8 @@ export async function demarrerJeu(ctx: ContexteJeu): Promise<void> {
   const sons = new Sons({ reglages: () => reglagesSons, volumes: () => reglages.rendu.volumes, hasard: hasardSon });
   sons.brancher();
   let ventEnCours = false;
+  /** Lot T10 : la plaque de la manche à air (`rafalesHud.ts`), à la demande : seulement pour un contenu qui a des rafales. */
+  let plaqueRafale: PlaqueRafale | null = null;
   let derniersEvenements: readonly EvenementJeu[] = [];
   let analyseur = new AnalyseurPanique(contenu.plateformeDemi8, undefined, gainYeux);
   const observateur = new Observateur();
@@ -301,13 +304,19 @@ export async function demarrerJeu(ctx: ContexteJeu): Promise<void> {
     }
   }
 
-  /** Ce que la scène et le HUD montrent des paliers : le trait pointillé du prochain, les traînées d'un coup de vent sur la pièce active. */
+  /** Ce que la scène et le HUD montrent des paliers (le trait pointillé du prochain, l'aimant sur la pièce active) et des rafales (lot T10). */
   let declenchesVus = 0;
   let soudeesVues = 0;
   function synchroPaliers(v: VuePartie): void {
     scene.poserPalier(v.palier?.metres ?? null);
     const active = v.active >= 0 ? v.pieces.find((p) => p.id === v.active) : undefined;
-    scene.poserVent(active?.effet === "vent" ? (contenu.ventSens === -1 ? -1 : 1) : 0);
+    scene.poserAimant(active?.effet === "vent" ? (contenu.ventSens === -1 ? -1 : 1) : 0);
+    // Lot T10 : quelques traînées dès l'annonce, puis à la force du souffle ; les blocs regardent d'où vient la rafale dès la pièce qui la précède.
+    const r = v.rafale;
+    const s = r?.souffle ?? 0;
+    const sens = r ? (s !== 0 ? Math.sign(s) : r.sens) : v.prochaineRafale && v.prochaineRafale.dans <= 1 ? v.prochaineRafale.sens : 0;
+    scene.poserRafale(!r || r.etape === "calme" ? 0 : s === 0 ? 0.12 * r.sens : Math.max(-1, Math.min(1, s / 90)), r?.etape === "calme" ? 0 : (-sens as -1 | 0 | 1));
+    plaqueRafale?.maj(v);
     if (v.declenches > declenchesVus && v.dernierEffet) {
       const palier = contenu.paliers?.[v.declenches - 1];
       if (palier) hud.annoncerPalier(palier.metres, v.dernierEffet);
@@ -323,6 +332,13 @@ export async function demarrerJeu(ctx: ContexteJeu): Promise<void> {
     onPause: () => ouvrirPause(),
     onFantome: () => changerFantome(),
   });
+  if (contenu.rafales?.length)
+    void import("./rafalesHud")
+      .then((m) => {
+        plaqueRafale = new m.PlaqueRafale(hud.element.querySelector(".hud__droite")!);
+        plaqueRafale.maj(partie.vue());
+      })
+      .catch(() => undefined);
   /** Le bouton fantôme (et la touche choisie pour « fantôme ») : Aucun → Ma meilleure → Diamant → Aucun. */
   function changerFantome(): void {
     etatFantome = suivant(etatFantome, dispo());
@@ -461,9 +477,14 @@ export async function demarrerJeu(ctx: ContexteJeu): Promise<void> {
   /** Lot T5 : réagit à un événement de la partie — le son, la secousse, le clignement des vies. Affichage seulement : rien n'en retourne dans la simulation. */
   function reagir(ev: EvenementJeu): void {
     sons.jouer(ev);
-    if (ev.genre === "ventDebut") ventEnCours = true;
-    else if (ev.genre === "ventFin") ventEnCours = false;
-    else if (ev.genre === "perte") {
+    if (ev.genre === "rafaleAnnonce") hud.tamponner(t(ev.derniere ? "annonce.rafale.derniere" : "annonce.rafale"), false);
+    else if (ev.genre === "rafaleSouffle") {
+      ventEnCours = true;
+      if (ev.force >= 40) scene.secouer(false); // jamais avec le mouvement réduit (`secousse.ts`)
+    } else if (ev.genre === "rafaleFin") {
+      ventEnCours = false;
+      if (ev.perdues === 0) hud.tamponner(t("annonce.ouf"), true);
+    } else if (ev.genre === "perte") {
       scene.secouer(ev.cascade >= 1);
       hud.clignerVies();
     } else if (ev.genre === "effondrement" && ev.force === 2) scene.secouer(true);
@@ -481,7 +502,7 @@ export async function demarrerJeu(ctx: ContexteJeu): Promise<void> {
     const scenario: Scenario = reglages.plateformeDemi8 !== null ? { ...contenu, plateformeDemi8: reglages.plateformeDemi8 } : contenu;
     // Lot T8 : une preuve des simulations 3 et 4 (`&bot`) est rejouée avec les réglages de CETTE version (les défauts du jeu courant, le vent d'une demi-case, n'en sont pas).
     const ancienne = versionDuBot !== undefined && versionDuBot < 5;
-    partie = new Partie(R, scenario, { ...reglages.sim }, ancienne ? { version: versionDuBot } : { physique: { ...reglages.physique }, stabilite: { ...reglages.stabilite }, version: versionDuBot });
+    partie = new Partie(R, scenario, { ...reglages.sim }, ancienne ? { version: versionDuBot } : { physique: { ...reglages.physique }, stabilite: { ...reglages.stabilite }, rafales: { ...reglages.rafales }, version: versionDuBot });
     scene.poserPlateforme(scenario.plateformeDemi8);
     scene.poserEchelles(partie.taillesDEssai);
     analyseur = new AnalyseurPanique(scenario.plateformeDemi8, partie.taillesDEssai, gainYeux);

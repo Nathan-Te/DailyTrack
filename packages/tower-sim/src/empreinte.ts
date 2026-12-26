@@ -36,5 +36,10 @@ export function empreinteContenu(c: Contenu): string {
     h.int(p.metres);
     h.byte(EFFETS.indexOf(p.effet));
   }
+  // Lot T10 : les rafales (absentes des générateurs 1 à 3, dont les empreintes ne changent pas).
+  for (const r of c.rafales ?? []) {
+    h.int(r.apres);
+    h.int(r.sens);
+  }
   return h.hex();
 }

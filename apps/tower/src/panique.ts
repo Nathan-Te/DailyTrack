@@ -8,6 +8,7 @@ import type { Niveau } from "@cdj/visuels/blocs";
 //   - la vitesse (m/s, tirée du déplacement entre deux ticks), 4 m/s = 1 ;
 //   - l'inclinaison : l'écart à un quart de tour (une pièce couchée sur sa tranche n'est pas penchée), π/6 = 1 ;
 //   - le porte-à-faux : la part de sa largeur qui n'est pas au-dessus d'un appui (une pièce, ou la plateforme) ;
+//   - (lot T10) pendant une rafale, un plancher de peur : inquiètes à l'annonce, paniquées quand elle souffle, d'autant plus qu'elle est forte et que la pièce est haute (`paniqueDeRafale`) ;
 //   - l'oscillation de la tour : combien de pièces lentes bougent encore (la tour tangue).
 // La PIÈCE ACTIVE panique en approchant du vide : la part de sa largeur qui n'a rien dessous, d'autant plus qu'elle est près d'une surface (`vide` × proximité) ; posée bien à plat, elle se détend.
 // La valeur brute est lissée (monte vite, redescend lentement) puis rangée en quatre états, avec une petite hystérésis : les yeux ne scintillent pas.
@@ -50,6 +51,11 @@ export function paniqueDeFacteurs(f: Facteurs, gain = 1): number {
 export function paniqueDeLActive(vide: number, distance: number, gain = 1): number {
   const proximite = borne(1 - distance / 6);
   return borne(borne(vide) * (0.1 + 0.9 * proximite * proximite) * gain);
+}
+
+/** Lot T10 : la peur d'une pièce posée pendant une rafale : `souffle` en ‰ de la pesanteur (sa valeur absolue ; 0 : l'annonce), `haut` (0 à 1) sa place dans la tour. */
+export function paniqueDeRafale(souffle: number, haut: number, gain = 1): number {
+  return borne((0.24 + (souffle === 0 ? 0 : 0.14 + 0.3 * borne(souffle / 100) * (0.4 + 0.6 * borne(haut)))) * gain);
 }
 
 /** Le niveau d'une valeur lissée, d'après le niveau précédent (hystérésis). */
@@ -201,6 +207,7 @@ export class AnalyseurPanique {
         // Sans aucun appui (une pièce emportée par un effondrement, en plein vide) : tout en porte-à-faux.
         porteAFaux = 1 - couvert / largeur;
         brute = paniqueDeFacteurs({ vitesse: vitesse / VITESSE_REF, inclinaison: inclinaisonDe(p.angle) / INCLINAISON_REF, porteAFaux, oscillation: this.oscillationLissee * (p.endormie ? 0.5 : 1) }, g);
+        if (vue.rafale && vue.rafale.etape !== "calme") brute = Math.max(brute, paniqueDeRafale(Math.abs(vue.rafale.souffle), (p.y * 1000) / Math.max(1, vue.hauteurMm), g));
       } else if (p.etat === "active") {
         const e = ext.get(p.id)!;
         const couverts: (readonly [number, number])[] = [];

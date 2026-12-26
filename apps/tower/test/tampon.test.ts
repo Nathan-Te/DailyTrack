@@ -16,8 +16,8 @@ describe("le tampon d'un palier", () => {
   });
 
   it("les six textes sont dans les catalogues français et anglais, en majuscules, avec la bonne ponctuation (la clé du tampon en dérive)", () => {
-    const fr: Record<string, string> = { lierre: "LIERRE !", figee: "FIGÉE !", petite: "MINI !", geante: "GÉANTE…", vent: "COUP DE VENT…", glissante: "GLISSANTE…" };
-    const en: Record<string, string> = { lierre: "IVY!", figee: "BOLTED!", petite: "MINI!", geante: "GIANT…", vent: "GUST…", glissante: "SLIPPERY…" };
+    const fr: Record<string, string> = { lierre: "LIERRE !", figee: "FIGÉE !", petite: "MINI !", geante: "GÉANTE…", vent: "AIMANT…", glissante: "GLISSANTE…" };
+    const en: Record<string, string> = { lierre: "IVY!", figee: "BOLTED!", petite: "MINI!", geante: "GIANT…", vent: "MAGNET…", glissante: "SLIPPERY…" };
     for (const e of EFFETS) {
       const t = tamponDe(e);
       expect(CATALOGUE_TOWER.fr[t.cle], `fr ${e}`).toBe(fr[e]);

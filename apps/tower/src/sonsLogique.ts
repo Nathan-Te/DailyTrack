@@ -46,6 +46,9 @@ export const FAMILLE_DE: Readonly<Record<GenreEvenement, Famille>> = {
   effondrement: "effondrement",
   ventDebut: "vent",
   ventFin: "vent",
+  rafaleAnnonce: "vent",
+  rafaleSouffle: "vent",
+  rafaleFin: "vent",
   cri: "cris",
   fin: "fin",
   medaille: "fin",
@@ -110,10 +113,18 @@ export function sonDe(e: EvenementJeu, variation = 0.5): Recette {
     case "effondrement":
       return recette("effondrement", 3, [bruit(220, 0.75, 0.22 + 0.06 * (e.force - 1), 0, 70, "lowpass", 0.7), note("sawtooth", 58, 0.7, 0.12, 0, 34)]);
     case "ventDebut":
-      // Le souffle est une boucle : son début est un petit coup de vent qui prend de l'élan (la boucle continue ensuite, `Sons.souffle`).
-      return recette("vent", 1, [bruit(500, 0.5, 0.05, 0, 900, "bandpass", 0.7)]);
+      // Lot T10 : l'aimant prend la pièce : un bourdonnement grave qui monte (le bruit du vent est aux rafales).
+      return recette("vent", 1, [note("sawtooth", 70, 0.45, 0.05, 0, 140), note("sine", 140, 0.45, 0.06, 0, 210)]);
     case "ventFin":
-      return recette("vent", 0, [bruit(800, 0.4, 0.03, 0, 300, "bandpass", 0.7)]);
+      return recette("vent", 0, [note("sine", 180, 0.25, 0.04, 0, 80)]);
+    case "rafaleAnnonce":
+      // La rafale arrive : un sifflement qui monte. Le souffle lui-même est une boucle (`Sons.souffle`).
+      return recette("vent", 2, [bruit(350, 0.9, 0.09, 0, 1100, "bandpass", 1.6)]);
+    case "rafaleSouffle":
+      return recette("vent", 2, [bruit(700, 0.5, 0.06 + 0.1 * borne(e.force / 100), 0, 260, "lowpass", 0.8)]);
+    case "rafaleFin":
+      // Rien n'est tombé : un soupir de soulagement ; sinon le vent retombe seulement.
+      return recette("vent", 1, e.perdues === 0 ? [note("triangle", 520, 0.32, 0.07, 0.05, 260), bruit(900, 0.35, 0.03, 0, 300, "bandpass", 0.7)] : [bruit(800, 0.4, 0.03, 0, 300, "bandpass", 0.7)]);
     case "cri":
       // Un petit cri aigu, discret : deux notes qui montent puis retombent.
       return recette("cris", 0, [note("triangle", 900 * (1 + 0.15 * v), 0.08, 0.05, 0, 1400), note("triangle", 1500 * (1 + 0.15 * v), 0.12, 0.045, 0.07, 800)]);
