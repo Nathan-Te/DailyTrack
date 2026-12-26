@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { lireEssai } from "../src/essai";
+import { demandeSurprises, lireEssai } from "../src/essai";
 import { DEFINITION } from "../src/definition";
 
 // Les options d'essai de Blocks. Lot « manques de Blocks » : un essai n'est plus « mis en archive » (le détour par `?seed=` de la veille est supprimé) — c'est `classable` de la définition qui le dit au kit ; et `?theme=`
@@ -82,5 +82,12 @@ describe("l'essai du lot B4 : `?scenario=partage` (lot B5 : `?scenario=fantome` 
   });
   it("sur la production (`restreint`) rien ne s'ouvre", () => {
     expect(lireEssai("?scenario=partage", true).mode).toBeUndefined();
+  });
+  it("lot B9 : les surprises à l'essai (`pouvoirs`, `?scenario=chaine`) sont reconnues, et jamais classables", () => {
+    for (const a of ["?debug&pouvoirs", "?debug&pouvoirs=A", "?pouvoirs=AB&rythme=6", "?scenario=chaine", "?debug&scenario=chaine&theme=nuit"]) {
+      expect(demandeSurprises(a), a).toBe(true);
+      expect(DEFINITION.classable!(a), a).toBe(false);
+    }
+    for (const a of ["", "?seed=2026-11-02", "?scenario=combo", "?scenario=chaines", "?theme=pouvoirs"]) expect(demandeSurprises(a), a).toBe(false);
   });
 });

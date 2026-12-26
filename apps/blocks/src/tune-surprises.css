@@ -1,0 +1,61 @@
+/* Lot B9 — le panneau d'essai des surprises (`?debug&pouvoirs`), à la demande, jamais en production. */
+.surprises-ouvrir {
+  position: absolute;
+  z-index: 3;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  color: var(--dj-encre);
+  font: 700 12px var(--dj-police-texte);
+  background: var(--dj-moutarde);
+  border: 2px solid var(--dj-encre);
+}
+.surprises-panneau {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 4;
+  box-sizing: border-box;
+  max-width: 420px;
+  max-height: 100%;
+  padding: 12px max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+  margin: auto;
+  overflow: auto;
+  color: var(--dj-encre);
+  font: 600 15px var(--dj-police-texte);
+  background: var(--dj-papier);
+  border: 2px solid var(--dj-encre);
+}
+.surprises-panneau[hidden] {
+  display: none;
+}
+.surprises-panneau button {
+  min-height: 36px;
+  padding: 0 10px;
+  color: inherit;
+  font: inherit;
+  background: var(--dj-creme);
+  border: 2px solid var(--dj-encre);
+}
+.surprises-panneau button[aria-pressed="true"] {
+  background: var(--dj-moutarde);
+}
+.surprises-rangee {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  margin: 4px 0;
+}
+.surprises-rangee label {
+  display: flex;
+  flex: 1;
+  gap: 8px;
+  align-items: center;
+}
+.surprises-rangee input[type="checkbox"] {
+  width: 22px;
+  height: 22px;
+}
+.surprises-rangee input[type="range"] {
+  flex: 1;
+}
