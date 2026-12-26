@@ -242,6 +242,10 @@ export function prefixesDeZones(id: string, dossiers?: { app: string; sim: strin
  */
 export const CHEMINS_HERITES: Readonly<Record<string, readonly string[]>> = {
   jump: ["apps/api/scripts/measure-jump.ts"],
+  tower: [
+    "docs/regles/tower/", // les règles détaillées de Tower, comme `docs/regles/web/` pour Track
+    "apps/api/test/fixtures/banc-tower.json", // la référence de son propre banc
+  ],
   track: [
     "apps/api/src/cdj.ts",
     "apps/api/src/salon.ts",
