@@ -71,6 +71,7 @@ La manche à air qui se lève, les blocs qui guettent le bon côté, puis deux g
 - La référence du banc du serveur change exprès : un jour sans fichier passe au générateur 4.
 
 ## Décisions laissées à Nathan
+- **La garde des zones** : le lot sort des zones de Tower par `docs/regles/tower/` (demandé par ton prompt) et `apps/api/test/fixtures/banc-tower.json` (la référence de son propre banc). Proposition : ajouter ces deux chemins aux `zones.jeu` de la fiche de Tower, comme Track a `docs/regles/web/**`.
 - La force, après essai : les curseurs donnent les nombres à me rendre.
 - « Une vie au plus par rafale » : voir « Les vies ».
 - Le poids d'un rejeu (`unitesServeur`, 30) : le garder, ou le relever si le serveur peine.
