@@ -40,14 +40,20 @@ import "./tune-surprises.css";
 const TEXTES = {
   fr: {
     bombe: "Bombe", eclair: "Éclair", etoile: "Étoile", peinture: "Peinture", aimant: "Aimant", tourner: "Tourner", echanger: "Échanger", marteau: "Marteau", case: "Case seule",
-    dans: "dans {n} séries", prochaine: "à la prochaine série", remplace: "remplacera {x}", chaine: "Chaîne ×{n}", bloque: "Plus de place : joue un pouvoir !", vide: "Plateau vide ! +{n}",
+    dans: "dans {n} séries", prochaine: "à la prochaine série", remplace: "remplacera {x}", chaine: "Chaîne ×{n}", total: "Chaîne ×{n}  +{x}", bloque: "Plus de place : joue un pouvoir !", vide: "Plateau vide ! +{n}",
     faire: { tourner: "Touche une pièce à tourner", echanger: "Touche tes pièces pour les changer", marteau: "Touche une case à retirer", case: "Touche une case vide" }, encore: "Touche encore la pièce pour la tourner", domino: "Pose le domino dans le trou, en bas",
   },
   en: {
     bombe: "Bomb", eclair: "Lightning", etoile: "Star", peinture: "Paint", aimant: "Magnet", tourner: "Rotate", echanger: "Swap", marteau: "Hammer", case: "Single cell",
-    dans: "in {n} sets", prochaine: "next set", remplace: "will replace {x}", chaine: "Chain ×{n}", bloque: "No room: play a power!", vide: "Board cleared! +{n}",
+    dans: "in {n} sets", prochaine: "next set", remplace: "will replace {x}", chaine: "Chain ×{n}", total: "Chain ×{n}  +{x}", bloque: "No room: play a power!", vide: "Board cleared! +{n}",
     faire: { tourner: "Tap a piece to rotate", echanger: "Tap your pieces to swap them", marteau: "Tap a cell to remove", case: "Tap an empty cell" }, encore: "Tap the piece again to rotate it", domino: "Drop the domino in the gap at the bottom",
   },
+} as const;
+
+/** Le panneau d'essai : un outil de Nathan, en français seulement, comme ceux des autres jeux. */
+const PANNEAU = {
+  nomPanneau: "Surprises à l'essai", ouvrir: "Essai", fermer: "Fermer", familleA: "Blocs spéciaux", familleB: "Pouvoirs", lesDeux: "Les deux",
+  rythme: "Toutes les {n} pièces", nomRythme: "Rythme : pièces entre deux surprises", donner: "Donner maintenant", nomDonner: "Donner maintenant : {x}",
 } as const;
 
 /** `?debug&pouvoirs=A|B|AB`, `&rythme=3…30`, `&sans=bombe,marteau`. Sans valeur : les deux familles. `?scenario=chaine` seul : la famille A. */
@@ -163,7 +169,7 @@ export function greffer(contenu: Contenu, adresse: string): Greffe {
     finChaine = null;
     attente = 0;
     if (rangEtape >= 2) {
-      s.annonces.push({ texte: `${T.chaine.replace("{n}", String(rangEtape))}  +${total}`, t0: t, duree: 1.3, genre: "plateau" });
+      s.annonces.push({ texte: T.total.replace("{n}", String(rangEtape)).replace("{x}", String(total)), t0: t, duree: 1.3, genre: "plateau" });
       s.jouerSon({ son: "combo", combo: Math.min(12, partie.combo + rangEtape) });
     }
     if (vide) {
@@ -281,7 +287,9 @@ export function greffer(contenu: Contenu, adresse: string): Greffe {
     if (chaineDEssai && partie.poses === 0) return { texte: T.domino, element: null, fort: true };
     if (partie.tournantes.some((x, e) => x && partie.piece(e))) return { texte: T.encore, element: "tourner", fort: false };
     if (!a) return { texte: "—", element: null, fort: false };
-    return { texte: `${T[a.element]} ${a.dans <= 1 ? T.prochaine : T.dans.replace("{n}", String(a.dans))}${a.remplace ? ` · ${T.remplace.replace("{x}", T[a.remplace])}` : ""}`, element: a.element, fort: a.dans <= 1 };
+    const quand = a.dans <= 1 ? T.prochaine : T.dans.replace("{n}", String(a.dans));
+    const texte = [`${T[a.element]} ${quand}`, ...(a.remplace ? [T.remplace.replace("{x}", T[a.remplace])] : [])].join(" · ");
+    return { texte, element: a.element, fort: a.dans <= 1 };
   };
   const ecrire = (texte: string, r: Rect, taille: number): void => {
     const { g } = s;
@@ -439,7 +447,7 @@ export function greffer(contenu: Contenu, adresse: string): Greffe {
     };
     const p = (panneau = el("section", "", "surprises-panneau"));
     p.hidden = true;
-    p.setAttribute("aria-label", "Surprises à l'essai");
+    p.setAttribute("aria-label", PANNEAU.nomPanneau);
     const rangee = (...n: Node[]): void => {
       const r = el("div", "", "surprises-rangee");
       r.append(...n);
@@ -459,11 +467,11 @@ export function greffer(contenu: Contenu, adresse: string): Greffe {
       history.replaceState(null, "", url);
       montrer();
     };
-    const fermer = el("button", "Fermer");
+    const fermer = el("button", PANNEAU.fermer);
     fermer.type = "button";
     fermer.onclick = () => (p.hidden = true);
-    rangee(el("strong", "Surprises à l'essai"), fermer);
-    const familles = ([["Blocs spéciaux", MASQUE_A], ["Pouvoirs", MASQUE_B], ["Les deux", MASQUE_A | MASQUE_B]] as const).map(([nom, masque]) => {
+    rangee(el("strong", PANNEAU.nomPanneau), fermer);
+    const familles = ([[PANNEAU.familleA, MASQUE_A], [PANNEAU.familleB, MASQUE_B], [PANNEAU.lesDeux, MASQUE_A | MASQUE_B]] as const).map(([nom, masque]) => {
       const b = el("button", nom);
       b.type = "button";
       b.onclick = () => appliquer(masque, partie.config.rythme);
@@ -473,8 +481,8 @@ export function greffer(contenu: Contenu, adresse: string): Greffe {
     const curseurRythme = el("input");
     Object.assign(curseurRythme, { type: "range", min: String(RYTHME_MIN), max: String(RYTHME_MAX), step: String(TAILLE_SERIE) });
     const texteRythme = el("span");
-    curseurRythme.setAttribute("aria-label", "Rythme : pièces entre deux surprises");
-    curseurRythme.oninput = () => (texteRythme.textContent = `Toutes les ${curseurRythme.value} pièces`);
+    curseurRythme.setAttribute("aria-label", PANNEAU.nomRythme);
+    curseurRythme.oninput = () => (texteRythme.textContent = PANNEAU.rythme.replace("{n}", curseurRythme.value));
     curseurRythme.onchange = () => appliquer(partie.config.elements, Number(curseurRythme.value));
     rangee(texteRythme, curseurRythme);
     const coches = ELEMENTS.map((e, i) => {
@@ -483,9 +491,9 @@ export function greffer(contenu: Contenu, adresse: string): Greffe {
       c.onchange = () => appliquer(c.checked ? partie.config.elements | (1 << i) : partie.config.elements & ~(1 << i), partie.config.rythme);
       const l = el("label");
       l.append(c, TEXTES.fr[e]);
-      const b = el("button", "Donner maintenant");
+      const b = el("button", PANNEAU.donner);
       b.type = "button";
-      b.setAttribute("aria-label", `Donner maintenant : ${TEXTES.fr[e]}`);
+      b.setAttribute("aria-label", PANNEAU.nomDonner.replace("{x}", TEXTES.fr[e]));
       b.onclick = () => {
         presser();
         arme = -1;
@@ -502,11 +510,11 @@ export function greffer(contenu: Contenu, adresse: string): Greffe {
       const { elements, rythme } = partie.config;
       for (const f of familles) f.b.setAttribute("aria-pressed", String((elements & MASQUE_A ? MASQUE_A : 0) + (elements & MASQUE_B ? MASQUE_B : 0) === f.masque));
       curseurRythme.value = String(rythme);
-      texteRythme.textContent = `Toutes les ${rythme} pièces`;
+      texteRythme.textContent = PANNEAU.rythme.replace("{n}", String(rythme));
       coches.forEach((c, i) => (c.checked = (elements & (1 << i)) !== 0));
     };
     montrer();
-    bouton = el("button", "Essai", "surprises-ouvrir");
+    bouton = el("button", PANNEAU.ouvrir, "surprises-ouvrir");
     bouton.type = "button";
     bouton.onclick = () => (p.hidden = !p.hidden);
     s.hote.append(bouton, p);

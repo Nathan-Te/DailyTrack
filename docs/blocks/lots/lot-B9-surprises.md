@@ -1,10 +1,10 @@
 # Lot B9 — Des blocs spéciaux et des pouvoirs, à essayer avant de choisir
 
 **À jouer, Nathan** (aperçu de la PR, rien n'est classé) :
-1. LIEN_A — les blocs spéciaux
-2. LIEN_B — les pouvoirs
-3. LIEN_AB — les deux
-4. LIEN_CHAINE — pose le domino dans le trou du bas : une pose, sept étapes
+1. <https://playdujour-recette--pr-466-4azoltqs.web.app/blocks/?debug&pouvoirs=A> — les blocs spéciaux
+2. <https://playdujour-recette--pr-466-4azoltqs.web.app/blocks/?debug&pouvoirs=B> — les pouvoirs
+3. <https://playdujour-recette--pr-466-4azoltqs.web.app/blocks/?debug&pouvoirs=AB> — les deux
+4. <https://playdujour-recette--pr-466-4azoltqs.web.app/blocks/?scenario=chaine> — pose le domino dans le trou du bas : une pose, sept étapes
 
 Le bouton « Essai » ouvre le panneau : familles, éléments un à un, rythme, « Donner maintenant ». **Rien ne change pour les joueurs.**
 
@@ -57,7 +57,7 @@ Les scores montent de 40 à 65 % : B10 devra recalibrer les médailles.
 5. Des parties plus longues de moitié, d'accord ? Sinon, je prépare un malus dans B10.
 
 ## Vérifié, non vérifié
-- **Vérifié** : les golden et les rediffusions du jeu n'ont pas bougé ; sans élément actif, la partie est celle du jeu, pose par pose ; la vraie construction de production ne contient ni panneau ni règles (`horsProduction.test.ts`) ; VERIF
-- **Premier chargement** (script d'accueil, gzip) : 14 116 octets en production, contre 14 210 avant ; sur l'aperçu, qui porte le prototype, 14 233 contre 14 224
+- **Vérifié** : les golden et les rediffusions du jeu n'ont pas bougé ; sans élément actif, la partie est celle du jeu, pose par pose ; la vraie construction de production ne contient ni panneau ni règles (`horsProduction.test.ts`) ; les 94 tests e2e de Blocks. L'état de la CI est sur la PR 466.
+- **Premier chargement** (script d'accueil, gzip) : 14 116 octets en production, contre 14 210 avant ; sur l'aperçu, qui porte le prototype, 14 230 contre 14 224
 - **Non vérifié** : un vrai téléphone, le plaisir de jeu, Firefox et WebKit. Les bots ne sont pas des joueurs : le sens des écarts est sûr, pas leur taille exacte. Le bot n'a utilisé Échanger que bloqué, par construction.
 - **À décider côté plateforme** : `docs/regles/blocks/` n'est pas une zone de jeu permise par le contrôle des fiches ; ce lot y écrit parce que son prompt le demande.
