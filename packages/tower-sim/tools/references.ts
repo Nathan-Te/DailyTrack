@@ -86,7 +86,7 @@ export function choisirDates(g: number = TOWER_GENERATOR_VERSION): number[] {
   return choisies.sort((a, b) => a - b);
 }
 
-import { chercher, joueurEmboitement, perdreTout } from "./joueur";
+import { chercher, joueurEmboitement, laisserTomber, perdreTout } from "./joueur";
 import { decoderRediffusion } from "../src";
 
 function enGolden(R: Rapier, nom: string, contenu: Scenario, code: string, id: GoldenRediffusion["contenu"]): GoldenRediffusion {
@@ -143,12 +143,15 @@ const sources: { nom: string; id: GoldenRediffusion["contenu"]; trouver(): Parti
   { nom: "essai", id: { scenario: "essai" }, trouver: () => chercher(R, SCENARIO_ESSAI, { ...REGLAGES_DEFAUT, vies: 9 }) },
   // Lot T6 : la suite pour essayer de poser juste (O, O, I, J, L, T, T, S, Z, O, I, T) — des quarts de tour, des pivots, des pièces posées contre d'autres.
   { nom: "alignement", id: { scenario: "alignement" }, trouver: () => chercher(R, SCENARIO_ALIGNEMENT, { ...REGLAGES_DEFAUT, vies: 9 }) },
-  // Un jour de la version 3 du générateur (paliers tous les 8 m, tirage 0), une partie à 0 vie, un tirage non nul (le genre 2 de la rediffusion).
-  { nom: "jour-avec-paliers", id: { date: "2026-11-02", g: 3 }, trouver: () => chercher(R, dailyTower(PREMIER, 3), REGLAGES_DEFAUT) },
-  { nom: "zero-vie", id: { date: "2026-11-03", g: 3 }, trouver: () => perdreTout(R, dailyTower(PREMIER + 1, 3)) },
-  { nom: "tirage", id: { date: "2026-11-02", g: 3, tirage: 2 }, trouver: () => chercher(R, dailyTower(PREMIER, 3, 2), REGLAGES_DEFAUT) },
+  // Lot T10 : un jour de la version 4 du générateur (paliers et rafales, tirage 0), une partie à 0 vie, un tirage non nul (le genre 2 de la rediffusion).
+  { nom: "jour-avec-paliers", id: { date: "2026-11-02", g: 4 }, trouver: () => chercher(R, dailyTower(PREMIER, 4), REGLAGES_DEFAUT) },
+  { nom: "zero-vie", id: { date: "2026-11-03", g: 4 }, trouver: () => perdreTout(R, dailyTower(PREMIER + 1, 4)) },
+  { nom: "tirage", id: { date: "2026-11-02", g: 4, tirage: 2 }, trouver: () => chercher(R, dailyTower(PREMIER, 4, 2), REGLAGES_DEFAUT) },
   // Lot T8 : la tour de départ du taquet et de la tolérance (`?scenario=emboitement`), jouée avec deux poussées de taquet après le lâcher.
   { nom: "emboitement", id: { scenario: "emboitement" }, trouver: () => joueurEmboitement(R, scenarioNomme("emboitement")!) },
+  // Lot T10 : la même rafale sur un mât de 30 m et sur une tour large de même masse (`?scenario=mat`, `large`), sans rien commander : les pièces tombent où elles naissent.
+  { nom: "mat", id: { scenario: "mat" }, trouver: () => laisserTomber(R, scenarioNomme("mat")!) },
+  { nom: "large", id: { scenario: "large" }, trouver: () => laisserTomber(R, scenarioNomme("large")!) },
 ];
 for (const s of sources) {
   const contenu = contenuDe(s.id);

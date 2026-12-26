@@ -229,9 +229,9 @@ export const FICHES_SERVEUR = [
     "medailles": {
       "methode": "pourcentage-diamant",
       "bareme": [
+        70,
         50,
-        30,
-        15
+        30
       ],
       "plafondDiamant": 60000
     },
@@ -262,7 +262,7 @@ export const FICHES_SERVEUR = [
     "rejeu": {
       "unitesServeur": 30,
       "fil": true,
-      "maxTicks": 20300
+      "maxTicks": 20645
     },
     "tables": [
       {

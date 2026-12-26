@@ -2,7 +2,7 @@
 
 Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts/traductions.ts`) : ne pas le modifier à la main, modifier les catalogues puis relancer la commande (le test `packages/ui/test/traductions.test.ts` échoue si ce fichier n'est pas à jour). Pour Nathan : toutes les chaînes anglaises, la clé et le français en face, rangées par application puis par écran (le premier mot de la clé). Commencer par les **choix discutables** listés dans `docs/plateforme/lots/lot-I6-finitions.md`.
 
-3892 clés. Les paramètres (`{n}`, `{temps}`…) sont remplacés à l'affichage ; un pluriel s'écrit `one : …` · `other : …`. Les outils internes (`?debug&tune`, administration, galerie des morceaux) restent en français et ne sont pas ici ; les mentions légales anglaises sont une page statique (`apps/portail/legal/`), la page 404 porte les deux langues (`apps/portail/404.html`).
+3901 clés. Les paramètres (`{n}`, `{temps}`…) sont remplacés à l'affichage ; un pluriel s'écrit `one : …` · `other : …`. Les outils internes (`?debug&tune`, administration, galerie des morceaux) restent en français et ne sont pas ici ; les mentions légales anglaises sont une page statique (`apps/portail/legal/`), la page 404 porte les deux langues (`apps/portail/404.html`).
 
 ## Catalogue commun (`@cdj/ui` : composants, noms des jeux, médailles, erreurs du serveur, répliques de Jump)
 
@@ -3124,8 +3124,11 @@ Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts
 | `annonce.tampon.figee` | FIGÉE ! | BOLTED! |
 | `annonce.tampon.petite` | MINI ! | MINI! |
 | `annonce.tampon.geante` | GÉANTE… | GIANT… |
-| `annonce.tampon.vent` | COUP DE VENT… | GUST… |
+| `annonce.tampon.vent` | AIMANT… | MAGNET… |
 | `annonce.tampon.glissante` | GLISSANTE… | SLIPPERY… |
+| `annonce.rafale` | RAFALE ! | GUST! |
+| `annonce.rafale.derniere` | DERNIÈRE RAFALE ! | LAST GUST! |
+| `annonce.ouf` | OUF ! | PHEW! |
 
 ### Archives (`archives.*`, `apps/tower/src/catalogue.*.ts`)
 
@@ -3205,6 +3208,7 @@ Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts
 | `aide.point1` | Pose les pièces une à une, le plus haut possible : la hauteur finale de la tour est ton score. | Stack the pieces one by one, as high as you can: the final height of the tower is your score. |
 | `aide.point2` | Une pièce qui tombe sous la plateforme te coûte une vie. Tu en as trois. | A piece that falls below the platform costs you a life. You have three. |
 | `aide.point3` | Tous les 8 mètres, un bonus ou un malus du jour s'applique à la pièce suivante. | Every 8 metres, a bonus or a penalty of the day applies to the next piece. |
+| `aide.point4` | Toutes les cinq pièces environ, et après la dernière, une rafale secoue toute la tour, plus fort quand elle est haute : bâtis large avant de viser haut. | About every five pieces, and after the last one, a gust shakes the whole tower, harder when it is tall: build wide before you build high. |
 | `aide.commandes` | Commandes | Controls |
 | `aide.deplacer` | Déplacer | Move |
 | `aide.tourner` | Tourner | Rotate |
@@ -3231,7 +3235,7 @@ Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts
 | `effet.figee` | Pièce figée | Frozen piece |
 | `effet.petite` | Petite pièce | Small piece |
 | `effet.geante` | Pièce géante | Giant piece |
-| `effet.vent` | Coup de vent | Gust of wind |
+| `effet.vent` | Aimant | Magnet |
 | `effet.glissante` | Pièce glissante | Slippery piece |
 
 ### Fantômes (`fantome.*`, `apps/tower/src/catalogue.*.ts`)
@@ -3348,6 +3352,11 @@ Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts
 | `hud.objectif.aria` | Prochaine médaille : {medaille}, à {hauteur} | Next medal: {medaille}, at {hauteur} |
 | `hud.objectif.calcul` | Médailles en calcul… | Working out the medals… |
 | `hud.objectif.diamant` | Diamant battu | Diamond beaten |
+| `hud.rafale.gauche` | gauche | left |
+| `hud.rafale.droite` | droite | right |
+| `hud.rafale.aria` | one : Rafale après cette pièce, d'abord vers la {sens} · other : Rafale dans {n} pièces, d'abord vers la {sens} | one : Gust after this piece, first to the {sens} · other : Gust in {n} pieces, first to the {sens} |
+| `hud.rafale.derniere.aria` | one : Dernière rafale après cette pièce, d'abord vers la {sens} · other : Dernière rafale dans {n} pièces, d'abord vers la {sens} | one : Last gust after this piece, first to the {sens} · other : Last gust in {n} pieces, first to the {sens} |
+| `hud.rafale.souffle.aria` | La rafale souffle vers la {sens} | The gust is blowing to the {sens} |
 | `hud.archive` | Archive | Archive |
 
 ### Pause (`pause.*`, `apps/tower/src/catalogue.*.ts`)

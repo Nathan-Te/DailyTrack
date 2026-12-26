@@ -37,12 +37,12 @@ export function preparerJour(
     const diamantMm = diamantDe(bot.resultat.hauteurMm, g);
     essais.push({ tirage, diamantMm, hauteurMm: bot.resultat.hauteurMm, variante: bot.variante, ticks: bot.ticksTotal });
     parties.push(bot);
-    if (g < GENERATEUR_TIRAGE || dansLaPlage(diamantMm)) break;
+    if (g < GENERATEUR_TIRAGE || dansLaPlage(diamantMm, g)) break;
   }
-  const { essai, dedans } = choisirTirage(essais);
+  const { essai, dedans } = choisirTirage(essais, g);
   const bot = parties[essai.tirage]!;
   const fichier = figerJour(jour, g, essai.tirage);
-  fichier.medailles = medaillesDe(essai.diamantMm);
+  fichier.medailles = medaillesDe(essai.diamantMm, g);
   fichier.preuve = encoderRediffusion(bot.rediffusion);
   return { fichier, hauteurMm: bot.resultat.hauteurMm, diamantMm: essai.diamantMm, tirage: essai.tirage, dedans, essais, variante: bot.variante, compteurs: { ...bot.compteurs, ticks: bot.ticksTotal } };
 }

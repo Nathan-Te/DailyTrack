@@ -4,3 +4,4 @@ export { SCENARIO_ALIGNEMENT } from "./alignement";
 export { SCENARIO_EMBOITEMENT } from "./emboitement";
 export { SCENARIO_ESSAI } from "./essai";
 export { scenarioPaliers } from "./paliers";
+export { SCENARIO_LARGE, SCENARIO_MAT } from "./rafales";

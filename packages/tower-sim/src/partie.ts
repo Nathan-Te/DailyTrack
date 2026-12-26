@@ -23,6 +23,7 @@
 import type RAPIER from "@dimforge/rapier2d-deterministic-compat";
 import type { PieceKind } from "../lab/interface";
 import {
+  APPUI_FIGEE_M,
   COMMANDE,
   commandesDeLaVersion,
   DEMI_CASE_8,
@@ -33,9 +34,9 @@ import {
   PHYSIQUE,
   REGLAGES_DEFAUT,
   type Reglages,
+  simDuContenu,
   STABILISATION_MAX_TICKS,
   TICKS_PAR_SECONDE,
-  TOWER_SIM_VERSION,
   VERSIONS_SIM_JOUABLES,
   VITESSE_CALME,
 } from "./constantes";
@@ -43,6 +44,7 @@ import { CONTACT_V3, CONTACT_V4, DECALAGES_SECOURS, GROUPES_FANTOME, GROUPES_NOR
 import { cadreDe, departGauche8, PAS_GRILLE_8, pivoter } from "./grille";
 import { physiqueEstDEssai, physiqueResolue, type ReglagesPhysique } from "./physique";
 import { paramsResolus, type ParamsStabilite } from "./stabilite";
+import { accelerationDe, forceDeRafale, type ParamsRafales, type Rafale, rafalesDeLaPartie, rafalesResolues, souffle, ticksDeRafale, ticksDUnSens } from "./rafales";
 import { DUREE_EFFET, type Effet, estBonus, type Palier, type Taille } from "./paliers";
 import type { Rapier } from "./rapier";
 import { boitesE, type Echelles, etenduePieceE, sommetPieceE } from "./echelles";
@@ -73,6 +75,8 @@ export interface Scenario {
   paliers?: readonly Palier[];
   /** Le sens du coup de vent : −1 vers la gauche, 1 vers la droite (défaut 1). */
   ventSens?: 1 | -1;
+  /** Lot T10 (simulation 6) : les rafales du jour, la dernière après la dernière pièce. Absentes : aucune rafale. */
+  rafales?: readonly Rafale[];
   /** Une tour déjà posée au départ (les pièces `kind` ne sont pas comptées parmi les pièces posées). */
   depart?: readonly PieceDepart[];
   /** Le jour (numéro de jour civil) du contenu du jour ; absent d'un scénario nommé. */
@@ -139,6 +143,21 @@ export interface VuePartie {
   dernierEffet: Effet | null;
   /** Lot T5 : l'effet qui attend la prochaine pièce à naître (celle de la plaque « Suivante »), ou null. Affichage seulement : jamais haché ni rejoué. */
   effetSuivant: Effet | null;
+  /** Lot T10 : la rafale en cours (null : la tour est calme) et la prochaine annoncée. Affichage seulement : jamais hachées. */
+  rafale: VueRafale | null;
+  prochaineRafale: { dans: number; sens: 1 | -1; derniere: boolean } | null;
+}
+
+/** Pour `viesMax` : un mât ébranlé finit de basculer jusqu'à 6 s après la rafale (mesuré) ; ses blocs, qui étaient posés, sont encore ceux de cette rafale. */
+const CASCADE_TICKS = 360;
+
+/** La rafale en cours : `annonce` (la dernière pièce se pose, rien ne pousse), `souffle`, puis `calme` (la tour s'apaise avant la pièce suivante). `souffle` : la poussée de ce tick en ‰ de la pesanteur, signée (positif : vers la droite) ; `force` : son maximum. */
+export interface VueRafale {
+  etape: "annonce" | "souffle" | "calme";
+  sens: 1 | -1;
+  souffle: number;
+  force: number;
+  derniere: boolean;
 }
 
 /** Le résultat figé. Le score est `hauteurMm` ; départage : `vies` (plus = mieux), puis `ticks` (moins = mieux). */
@@ -197,6 +216,8 @@ interface Piece {
 const GAIN_ALIGNEMENT = 0.4;
 /** La portée de la visée (mètres) : plus que toute la hauteur d'une partie. */
 const PORTEE_VISEE = 200;
+/** Un quart de tour, en radians. */
+const QUART = Math.PI / 2;
 
 export class Partie {
   private readonly R: Rapier;
@@ -237,6 +258,15 @@ export class Partie {
   /** Le recouvrement accepté en main (mètres) : 1 mm avant la simulation 5, la tolérance d'emboîtement ensuite ; et le retrait latéral du test de lâcher (5 mm avant, la tolérance au moins ensuite). */
   private readonly tolRefus: number;
   private readonly tolLaterale: number;
+  /** Lot T10 (simulation 6) : les réglages et la suite des rafales, l'indice de la prochaine, et celle qui souffle (le tick de son début, sa force une fois connue, les vies qu'elle a déjà prises). */
+  private readonly paramsRafales: ParamsRafales;
+  private readonly rafales: readonly Rafale[];
+  private prochaineRafale = 0;
+  /** Le tick où l'attente de stabilisation commence : la fin de la partie, ou de sa dernière rafale. */
+  private attenteDepuis = 0;
+  private rafale: { debut: number; sens: 1 | -1; force: number; derniere: boolean; essai: boolean; impose?: number } | null = null;
+  /** La dernière rafale levée et les vies qu'elle a prises (pour `viesMax`). */
+  private cascade: { depuis: number; vies: number } | null = null;
   private readonly contact: ParamsContact;
   private readonly secours: boolean;
 
@@ -249,15 +279,17 @@ export class Partie {
     R: Rapier,
     readonly scenario: Scenario,
     readonly reglages: Readonly<Reglages> = REGLAGES_DEFAUT,
-    private readonly options: { stabilisationMaxTicks?: number; physique?: Partial<ReglagesPhysique>; version?: number; secoursRotation?: boolean; contact?: Partial<ParamsContact>; stabilite?: Partial<ParamsStabilite> } = {},
+    private readonly options: { stabilisationMaxTicks?: number; physique?: Partial<ReglagesPhysique>; version?: number; secoursRotation?: boolean; contact?: Partial<ParamsContact>; stabilite?: Partial<ParamsStabilite>; rafales?: Partial<ParamsRafales> } = {},
     depuis?: Partie,
   ) {
     this.R = R;
-    this.version = options.version ?? TOWER_SIM_VERSION;
+    this.version = options.version ?? simDuContenu(scenario);
     if (!VERSIONS_SIM_JOUABLES.includes(this.version)) throw new Error(`simulation ${this.version} : ce code joue les versions ${VERSIONS_SIM_JOUABLES.join(", ")}`);
     this.v4 = this.version >= 4;
     this.v5 = this.version >= 5;
     this.params = paramsResolus(options.stabilite);
+    this.paramsRafales = rafalesResolues(options.rafales);
+    this.rafales = this.version >= 6 ? rafalesDeLaPartie(scenario.rafales, scenario.pieces.length, this.paramsRafales) : [];
     this.tolRefus = this.v5 ? this.params.tolerance : MARGE_REFUS;
     this.tolLaterale = this.v5 ? Math.max(MARGE_LATERALE, this.params.tolerance) : MARGE_LATERALE;
     this.contact = { ...(this.v4 ? CONTACT_V4 : CONTACT_V3), ...(options.contact ?? {}) };
@@ -327,6 +359,10 @@ export class Partie {
     this.prochainPalier = s.prochainPalier;
     this.declenches = s.declenches;
     this.dernierEffet = s.dernierEffet;
+    this.prochaineRafale = s.prochaineRafale;
+    this.attenteDepuis = s.attenteDepuis;
+    this.rafale = s.rafale ? { ...s.rafale } : null;
+    this.cascade = s.cascade ? { ...s.cascade } : null;
     this.parCorps = new Map();
     for (const [h, p] of s.parCorps) this.parCorps.set(h, p ? mapa.get(p)! : null);
   }
@@ -338,6 +374,19 @@ export class Partie {
 
   get idActive(): number {
     return this.active ? this.active.id : -1;
+  }
+
+  /** Lot T10 — deux autres lectures à coût nul : le bord gauche de la pièce en main (huitièmes de mètre, 0 sans pièce), et si une rafale est en cours (de son annonce à son calme). */
+  bordGauche8(): number {
+    return this.active ? this.active.g8 : 0;
+  }
+
+  get rotActive(): number {
+    return this.active ? this.active.rot : 0;
+  }
+
+  get rafaleEnCours(): boolean {
+    return this.rafale !== null;
   }
 
   /** Lot T3 — lecture légère pour le bot (sans construire une `VuePartie` à chaque tick). `sommetMm` : le point le plus haut d'une pièce libre, qu'elle soit calme ou non. */
@@ -418,8 +467,77 @@ export class Partie {
     this.ticks++;
     if (this.phase === "jeu") this.journal.push(commandes & commandesDeLaVersion(this.version));
     if (this.phase === "jeu" && this.active && !this.retenue) this.piloter(commandes | 0);
+    if (this.rafale) this.souffler();
     this.world.step();
     this.apresPas();
+  }
+
+  // ---- les rafales (lot T10, simulation 6) ----
+
+  /** Le numéro de tick de la rafale en cours. */
+  private get tickRafale(): number {
+    return this.ticks - this.rafale!.debut;
+  }
+
+  /** La rafale due se lève-t-elle ? Elle est comptée en pièces sorties de la main (posées ou tombées à côté), donc au même moment pour tous. `fin` : la partie finit, la DERNIÈRE rafale souffle, quoi qu'il reste. */
+  private leverRafale(fin: boolean): boolean {
+    if (this.rafale || this.prochaineRafale >= this.rafales.length) return false;
+    const i = fin ? this.rafales.length - 1 : this.prochaineRafale;
+    const r = this.rafales[i]!;
+    const derniere = i === this.rafales.length - 1;
+    if (!fin && (derniere || this.distribuees < r.apres)) return false;
+    this.prochaineRafale = i + 1;
+    this.rafale = { debut: this.ticks, sens: r.sens, force: 0, derniere, essai: false, impose: r.force };
+    this.cascade = { depuis: this.ticks, vies: 0 };
+    return true;
+  }
+
+  /** Un tick de rafale, avant le pas : la poussée du tick devient la composante horizontale de la gravité (proportionnelle à la masse), toute la tour est réveillée ; à la fin elle est exactement nulle. */
+  private souffler(): void {
+    const r = this.rafale!;
+    const p = this.paramsRafales;
+    const t = this.tickRafale;
+    if (t === p.attente && !r.essai) r.force = r.impose ?? forceDeRafale(this.hauteurMm, p); // la hauteur de la tour au moment où le vent se lève
+    const f = souffle(t, r.force, r.sens, p);
+    this.world.gravity = { x: accelerationDe(f), y: -PHYSIQUE.gravite };
+    if (f !== 0) for (const q of this.pieces) if (q.etat === "libre" && !q.fixe) q.body!.wakeUp();
+    if (t >= p.attente + 2 * ticksDUnSens(p)) this.devisser();
+    if (t >= ticksDeRafale(p)) {
+      this.rafale = null;
+      this.attenteDepuis = this.ticks;
+    }
+  }
+
+  /**
+   * Le calme après une rafale : une pièce FIGÉE sous laquelle il n'y a plus rien (la tour qui la portait est tombée) se dévisse et tombe. Sans cela elle restait accrochée dans le ciel et gardait au mât effondré toute
+   * sa hauteur. « Rien dessous » est large exprès (la plateforme ou une pièce à moins de `APPUI_FIGEE_M` sous son centre) : une pièce figée au contact, même un peu en l'air, ne bouge jamais.
+   */
+  private devisser(): void {
+    for (const p of this.pieces) {
+      if (p.etat !== "libre" || !p.fixe || p.y < APPUI_FIGEE_M) continue;
+      if (this.pieces.some((q) => q !== p && q.etat === "libre" && q.y < p.y && p.y - q.y < APPUI_FIGEE_M && Math.abs(p.x - q.x) < APPUI_FIGEE_M)) continue;
+      p.fixe = false;
+      p.effet = null; // plus de boulons : elle ne se refige pas au contact suivant
+      p.stabilisee = false;
+      p.endormie = false;
+      p.body!.setBodyType(this.R.RigidBodyType.Dynamic, true);
+    }
+  }
+
+  /** Pour les COPIES du bot et des mesures seulement : une rafale d'épreuve se lève tout de suite (sans annonce), de force `force` (‰ de la pesanteur). Jamais utilisé par le jeu ni par un rejeu. */
+  eprouver(force: number, sens: 1 | -1): void {
+    if (this.rafale || this.phase !== "jeu") return;
+    this.rafale = { debut: this.ticks - this.paramsRafales.attente, sens, force, derniere: false, essai: true };
+  }
+
+  /** Pour le bot et les mesures : les pièces posées qui penchent : de plus de 1,5° à côté d'un quart de tour. */
+  penchees(): number {
+    let n = 0;
+    for (const p of this.pieces) if (p.etat === "libre") {
+      const q = p.angle / QUART;
+      if (Math.abs(q - Math.round(q)) * QUART > 0.026) n++;
+    }
+    return n;
   }
 
   // ---- la pièce active ----
@@ -828,7 +946,8 @@ export class Partie {
     }
     if (this.active && this.active.y < NIVEAU_PLATEFORME) this.perdre(this.active);
     if (this.phase === "jeu" && this.vies <= 0) this.finir("vies");
-    if (this.phase === "jeu" && !this.active) {
+    // Lot T10 : la pièce suivante attend la fin de la rafale (on regarde sa tour tenir).
+    if (this.phase === "jeu" && !this.active && !this.leverRafale(false) && !this.rafale) {
       if (this.distribuees < this.scenario.pieces.length) this.apparaitre();
       else this.finir("pieces");
     }
@@ -848,9 +967,10 @@ export class Partie {
       }
     }
     // 3. la stabilisation.
-    if (this.phase === "stabilisation") {
+    // Lot T10 : la dernière rafale souffle avant que la hauteur soit figée, que la partie finisse faute de pièces ou de vies ; l'attente se compte après elle.
+    if (this.phase === "stabilisation" && !this.rafale && !this.leverRafale(true)) {
       const stable = this.pieces.every((p) => p.etat !== "libre" || p.endormie);
-      if (stable || this.ticks - this.ticksFin >= (this.options.stabilisationMaxTicks ?? STABILISATION_MAX_TICKS)) this.geler();
+      if (stable || this.ticks - this.attenteDepuis >= (this.options.stabilisationMaxTicks ?? STABILISATION_MAX_TICKS)) this.geler();
     }
   }
 
@@ -916,6 +1036,10 @@ export class Partie {
     if (p === this.active) this.active = null;
     p.etat = "perdue";
     this.tombees++;
+    // Réglage d'essai (éteint) : au plus `viesMax` vies par rafale, les blocs qui touchent l'eau après le souffle compris.
+    const max = this.paramsRafales.viesMax;
+    const c = this.cascade;
+    if (max > 0 && c && p.stabilisee && this.ticks <= c.depuis + ticksDeRafale(this.paramsRafales) + CASCADE_TICKS && ++c.vies > max) return;
     if (this.vies > 0) this.vies--;
   }
 
@@ -930,6 +1054,8 @@ export class Partie {
     this.phase = "stabilisation";
     this.motif = motif;
     this.ticksFin = this.ticks;
+    this.attenteDepuis = this.ticks;
+    if (this.rafale) this.prochaineRafale = this.rafales.length; // la dernière vie perdue pendant une rafale : elle va au bout, et c'est la dernière
   }
 
   private geler(): void {
@@ -975,7 +1101,24 @@ export class Partie {
       declenches: this.declenches,
       dernierEffet: this.dernierEffet,
       effetSuivant: this.effetSuivant(),
+      rafale: this.vueRafale(),
+      prochaineRafale: this.annonceRafale(),
     };
+  }
+
+  private vueRafale(): VueRafale | null {
+    const r = this.rafale;
+    if (!r) return null;
+    const p = this.paramsRafales;
+    const t = this.tickRafale;
+    return { etape: t < p.attente ? "annonce" : t < p.attente + 2 * ticksDUnSens(p) ? "souffle" : "calme", sens: r.sens, souffle: souffle(t, r.force, r.sens, p), force: r.force, derniere: r.derniere };
+  }
+
+  /** Lot T10 : dans combien de pièces la prochaine rafale (1 : après celle en main), et de quel côté ; null pendant une rafale ou s'il n'y en a plus. */
+  private annonceRafale(): VuePartie["prochaineRafale"] {
+    const r = this.rafales[this.prochaineRafale];
+    if (!r || this.rafale || this.phase !== "jeu") return null;
+    return { dans: Math.max(0, r.apres - this.distribuees + 1), sens: r.sens, derniere: this.prochaineRafale === this.rafales.length - 1 };
   }
 
   /** Lot T5 : l'effet que prendra la pièce qui naîtra après celle en main (celui qui est en cours, sinon le prochain de la file) : la plaque « Suivante » le montre. Lecture seule (rien n'est consommé). */

@@ -20,13 +20,14 @@ Chaque jour, la même suite de pièces et la même plateforme pour tout le monde
   - Au tactile : des **boutons** par défaut, aux bords de l'écran (règle de la charte).
 - **La plateforme** : la même pour tous le jour donné, assez étroite pour que la tour déborde vite.
 - **Les vies** : 3. **Chaque pièce qui tombe sous le niveau de la plateforme coûte une vie**, y compris les pièces emportées par un effondrement : une cascade peut coûter plusieurs vies. À 0 vie, la partie s'arrête.
+- **Les rafales** (lot T10, ajout autorisé par Nathan) : à intervalles réguliers, comptés **en pièces posées** (jamais au chronomètre), une rafale pousse **toute la tour** d'un côté puis de l'autre. Elle est annoncée (manche à air, compte à rebours, sens), la même pour tous le jour donné, et **sa force monte avec la hauteur de la tour**. Une dernière rafale souffle après la dernière pièce, avant que la hauteur soit figée. Aucune largeur n'est imposée : c'est la physique qui tranche. Entre deux rafales, la tour est calme.
 - **La fin** : toutes les pièces posées, ou plus de vies. On attend alors que la tour se stabilise : toutes les pièces immobiles, 5 s au plus.
 - **Le score** : la **hauteur finale stable**, au millimètre (le point le plus haut d'une pièce posée sur la tour).
   - Départage : vies restantes, puis temps.
   - La hauteur maximale atteinte est affichée, mais ne compte pas.
 - **Les paliers** : tous les 10 m de hauteur stable, un **bonus ou malus du jour** se déclenche, le même pour tous au même palier. Premier jalon :
   - bonus : *lierre* (la pièce suivante se colle à ce qu'elle touche), *pièce figée* (la pièce suivante devient immobile une fois posée), *petite pièce* ;
-  - malus : *pièce géante*, *coup de vent* (poussée latérale pendant trois pièces), *pièce glissante*.
+  - malus : *pièce géante*, *aimant* (il tire la pièce en main de côté, pendant trois pièces ; « coup de vent » avant le lot T10), *pièce glissante*.
 - **Médailles** : Bronze, Argent, Or et **Diamant**. Le Diamant est le score du bot de l'auteur (§ 5) ; dans les données, sa clé est `auteur`, comme dans les autres jeux.
 - **La ligne à partager** : `Du Jour · Tower #12 — 42,7 m — 🥇 — ❤️❤️🖤`. Mêmes règles que les autres jeux : émojis seulement dans ce texte, rien d'identifiant, `💎` pour le Diamant.
 - **Fantômes** :

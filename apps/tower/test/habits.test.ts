@@ -91,7 +91,7 @@ describe("chaque effet produit son habit", () => {
     expect([...cs].some((c) => c !== "#2A1E16" && c !== "#BFE6F5" && Number.parseInt(c.slice(1, 3), 16) < 0x9b)).toBe(true); // l'ombre : un mélange d'encre
   });
 
-  it("coup de vent : un tourbillon et des feuilles, seulement tant que le vent souffle sur la pièce en main", () => {
+  it("l'aimant (`vent`, lot T10) : un fer à cheval et deux arcs, seulement tant qu'il tire la pièce en main", () => {
     const g = new Group();
     const h = habiller(g, demande("vent"))!;
     const visibles = (): number => g.children.filter((c) => c.visible && (c as Group).isGroup).length;

@@ -212,7 +212,8 @@ test("sans serveur : la partie reste jouable et l'arrivée dit « hors ligne, no
 test("« Comment jouer » s'ouvre au premier lancement, une seule fois, puis à la demande", async ({ browser }) => {
   const { context, page } = await appareil(browser, `/?api=${API}&tactile=0`, false);
   await expect(page.locator("#aide-ecran")).toBeVisible();
-  await expect(page.locator(".aide__points li")).toHaveCount(3);
+  await expect(page.locator(".aide__points li")).toHaveCount(4); // lot T10 : la phrase sur les rafales
+  await expect(page.locator(".aide__points")).toContainText(/rafale/i);
   await expect(page.locator("#aide-ok")).toBeFocused();
   await page.locator("#aide-ok").click();
   await expect(page.locator("#aide-ecran")).toBeHidden();

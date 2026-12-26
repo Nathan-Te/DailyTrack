@@ -149,8 +149,21 @@ describe("les événements, sur une vraie partie (Rapier)", () => {
     void TOUR_DEPART;
   });
 
+  it("lot T10 — une rafale : l'annonce, un souffle par sens, puis la fin avec le nombre de pièces tombées pendant qu'elle soufflait", () => {
+    const o = new Observateur();
+    const r = (souffle: number, etape: "annonce" | "souffle" | "calme") => ({ sens: 1 as const, etape, souffle, force: 60, derniere: false, reste: 10 });
+    const posee = piece(0);
+    o.observer(vue(1, [posee]));
+    expect(o.observer(vue(2, [posee], { rafale: r(0, "annonce") }))).toContainEqual({ genre: "rafaleAnnonce", sens: 1, derniere: false });
+    expect(o.observer(vue(3, [posee], { rafale: r(20, "souffle") }))).toContainEqual({ genre: "rafaleSouffle", sens: 1, force: 60 });
+    expect(genres(o.observer(vue(4, [posee], { rafale: r(60, "souffle") })))).not.toContain("rafaleSouffle");
+    expect(o.observer(vue(5, [posee], { rafale: r(-20, "souffle") }))).toContainEqual({ genre: "rafaleSouffle", sens: -1, force: 60 });
+    expect(genres(o.observer(vue(6, [posee], { rafale: r(0, "calme"), tombees: 1 })))).not.toContain("rafaleFin");
+    expect(o.observer(vue(7, [posee], { tombees: 1 }))).toContainEqual({ genre: "rafaleFin", perdues: 1 });
+  });
+
   it("tous les genres d'événements sont connus et ont un nom unique", () => {
     expect(new Set(GENRES_EVENEMENTS).size).toBe(GENRES_EVENEMENTS.length);
-    expect(GENRES_EVENEMENTS).toEqual(expect.arrayContaining(["deplacement", "rotation", "contact", "palier", "effet", "perte", "effondrement", "ventDebut", "ventFin", "cri", "plouf", "fin", "medaille"]));
+    expect(GENRES_EVENEMENTS).toEqual(expect.arrayContaining(["deplacement", "rotation", "contact", "palier", "effet", "perte", "effondrement", "ventDebut", "ventFin", "rafaleAnnonce", "rafaleSouffle", "rafaleFin", "cri", "plouf", "fin", "medaille"]));
   });
 });

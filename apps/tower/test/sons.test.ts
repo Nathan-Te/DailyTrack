@@ -87,6 +87,10 @@ const EXEMPLES: EvenementJeu[] = [
   { genre: "effondrement", force: 2 },
   { genre: "ventDebut" },
   { genre: "ventFin" },
+  { genre: "rafaleAnnonce", sens: 1, derniere: false },
+  { genre: "rafaleSouffle", sens: 1, force: 60 },
+  { genre: "rafaleFin", perdues: 0 },
+  { genre: "rafaleFin", perdues: 2 },
   { genre: "cri", id: 3 },
   { genre: "taquet", id: 4, sens: -1 },
   { genre: "taquet", id: 4, sens: 1 },
@@ -246,15 +250,18 @@ describe("le lecteur : aucun son avant le premier geste", () => {
     expect(ctx.state).toBe("running");
   });
 
-  it("le souffle du vent est une boucle qui suit ventDebut et ventFin, même demandée avant le geste", () => {
+  it("lot T10 : le souffle du vent est une boucle qui suit les rafales (rafaleSouffle, rafaleFin), même demandée avant le geste ; l'aimant (ventDebut) ne la lance pas", () => {
     const { sons, ctx, c } = fabrique();
     sons.souffle(true); // avant le geste : mémorisé, rien ne joue
     expect(ctx.bruits).toBe(0);
     c.geste("keydown");
     expect(ctx.bruits).toBe(1); // la boucle démarre au déverrouillage
-    sons.jouer({ genre: "ventFin" });
+    sons.jouer({ genre: "rafaleFin", perdues: 1 }); // la boucle s'arrête (un bruit : le vent qui retombe)
+    const calme = ctx.bruits;
     sons.jouer({ genre: "ventDebut" });
-    expect(ctx.bruits).toBeGreaterThanOrEqual(2); // + le petit coup de vent du début
+    expect(ctx.bruits).toBe(calme); // l'aimant bourdonne, il ne souffle pas
+    sons.jouer({ genre: "rafaleSouffle", sens: 1, force: 60 });
+    expect(ctx.bruits).toBe(calme + 1); // l'attaque de la rafale (la boucle tourne déjà : son volume monte)
   });
 
   it("le réglage des sons se garde (`tower:sons`), borné, et se relit ; un stockage cassé donne les valeurs par défaut", () => {

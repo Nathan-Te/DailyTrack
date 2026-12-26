@@ -78,6 +78,12 @@ export function perdreTout(R: Rapier, contenu: Scenario): Partie {
   return p;
 }
 
+/** Lot T10 — la partie sans joueur : chaque pièce descend là où elle naît (`?scenario=mat` et `large` : de quoi voir la rafale seule). */
+export function laisserTomber(R: Rapier, contenu: Scenario): Partie {
+  const p = new Partie(R, contenu);
+  while (p.etape !== "fini") p.avancer(COMMANDE.DESCENDRE);
+  return p;
+}
 
 /**
  * Lot T8 — la partie de référence du taquet (`?scenario=emboitement`) : le carré 0 est mené à gauche du bâton couché, descend le long de son bout, et au bon moment (son bas passe sous le bâton) un

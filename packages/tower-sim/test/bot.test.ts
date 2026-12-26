@@ -1,7 +1,9 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { boitesE, COMMANDE, dailyTower, empreinteVue, Partie, type Rapier, rejouer, type Scenario, SCENARIO_ESSAI, scenarioPaliers, TOWER_SIM_VERSION } from "../src";
-import { bot, commandesDuCoup, coupInterdit, coupsDe, essayerBot, jouerBot, jouerBotRobuste, noteEssai, OPTIONS_BOT, ROTATIONS, VARIANTES_BOT } from "../src/bot";
-import { BUDGET_TICKS, PENALITE_MOUVEMENT, PENALITE_VIE, PROFONDEUR_VISIBLE_MM, SATISFAIT_MM } from "../src/bot/constantes";
+import { bot, essayerBot, jouerBot, jouerBotRobuste, OPTIONS_BOT, ROTATIONS, VARIANTES_BOT } from "../src/bot";
+import { choisirCible } from "../src/bot/batisseur";
+import { BUDGET_TICKS, EPREUVE_MARGE_PCT, EPREUVE_MIN, PROFONDEUR_VISIBLE_MM, SATISFAIT_MM } from "../src/bot/constantes";
+import { couloirPar } from "../src/bot/surface";
 import { chargerRapier } from "../src/rapier";
 
 // Lot T3 — le bot de l'auteur. Les tests de calcul jouent une PETITE partie (neuf pièces, une plateforme de 6 m) : une journée entière coûte une minute (mesures-t3, rapport du lot).
@@ -43,32 +45,30 @@ describe("la copie d'une partie (Partie.cloner)", () => {
   });
 });
 
-describe("les coups du bot", () => {
+describe("les poses du bot (lot T10)", () => {
   it("les rotations sans doublon : 1 pour O, 2 pour I, S et Z, 4 pour les autres", () => {
     expect(ROTATIONS).toEqual({ O: 1, I: 2, S: 2, Z: 2, T: 4, L: 4, J: 4 });
   });
-  it("les positions sont au pas de la demi-case, de chaque côté — et rien d'autre : jamais de coup « à la mer »", () => {
-    const o = { ...OPTIONS_BOT, positionsParCote: 3 };
-    const coups = coupsDe("O", 28, o);
-    expect(coups.map((c) => c.dx)).toEqual([0, -1, 1, -2, 2, -3, 3]);
-    // jamais plus loin que ce qui touche encore la plateforme : aucun coup ne jette la pièce hors de la plateforme
-    for (const kind of ["O", "I", "T"] as const) expect(Math.max(...coupsDe(kind, 28).map((c) => Math.abs(c.dx))) * 4).toBeLessThanOrEqual(28 + 4 * 5);
-    expect(coupsDe("T", 28, o).filter((c) => c.dx === 0)).toHaveLength(4);
-    expect(coupsDe("I", 28, o).filter((c) => c.dx === 0)).toHaveLength(2);
-    // une petite plateforme réduit les positions : jamais au-delà de ce qui touche encore la plateforme
-    expect(coupsDe("O", 4, { ...OPTIONS_BOT, positionsParCote: 9 }).map((c) => Math.abs(c.dx))).toContain(2);
-    expect(Math.max(...coupsDe("O", 4, { ...OPTIONS_BOT, positionsParCote: 9 }).map((c) => Math.abs(c.dx)).filter((d) => d < 7))).toBe(2);
+
+  it("le couloir : large en bas, il se resserre par interpolation, puis garde sa dernière largeur", () => {
+    const c = couloirPar([[0, 7], [10, 7], [20, 3]]);
+    expect([c(0), c(10), c(20), c(50)]).toEqual([28, 28, 12, 12]); // la demi-largeur, en huitièmes de mètre
+    expect(c(15)).toBeLessThan(28);
+    expect(c(15)).toBeGreaterThan(12);
   });
-  it("les commandes sont les vraies : tourner, déplacer d'une demi-case par tick, DESCENDRE levé tout du long", () => {
-    expect(commandesDuCoup({ rot: 2, dx: -1 })).toEqual([COMMANDE.TOURNER | COMMANDE.DESCENDRE, COMMANDE.TOURNER | COMMANDE.DESCENDRE, COMMANDE.GAUCHE | COMMANDE.DESCENDRE]);
-    expect(commandesDuCoup({ rot: 0, dx: 2 })).toEqual([COMMANDE.DROITE | COMMANDE.DESCENDRE, COMMANDE.DROITE | COMMANDE.DESCENDRE]);
-  });
-  it("la note : la hauteur, moins une pénalité par vie perdue et par pièce qui bouge encore (entiers)", () => {
-    expect(noteEssai(20_000, 0, 0)).toBe(20_000);
-    expect(noteEssai(20_000, 1, 0)).toBe(20_000 - PENALITE_VIE);
-    expect(noteEssai(20_000, 0, 2)).toBe(20_000 - 2 * PENALITE_MOUVEMENT);
-    expect(PENALITE_VIE).toBeGreaterThan(PENALITE_MOUVEMENT * 20);
-    expect(Number.isInteger(PENALITE_VIE) && Number.isInteger(PENALITE_MOUVEMENT)).toBe(true);
+
+  it("une cible est un bord gauche sur la grille des demi-cases, sur la plateforme, choisi sans toucher à la partie", () => {
+    const p = new Partie(R, PETITE);
+    while (p.idActive < 0) p.avancer(0);
+    const avant = empreinteVue(p.vue());
+    const compteurs = { essais: 0, ticks: 0 };
+    const cible = choisirCible(p, { couloir: () => 6, essais: 4, margePct: EPREUVE_MARGE_PCT, epreuveMin: EPREUVE_MIN }, compteurs);
+    expect(empreinteVue(p.vue())).toBe(avant);
+    expect(((cible.g8 % 4) + 4) % 4).toBe(0);
+    expect(Math.abs(cible.g8)).toBeLessThanOrEqual(24 + 32);
+    expect(compteurs.essais).toBeGreaterThan(0);
+    expect(compteurs.essais).toBeLessThanOrEqual(4);
+    p.dispose();
   });
 });
 
@@ -93,9 +93,9 @@ describe("le bot joue une vraie partie", () => {
     expect(r.rediffusion.contenu).toEqual({ scenario: "petite" });
   });
 
-  it("lot T6 (lot T8 : simulation 5) — le bot joue en simulation 5 : sa preuve la nomme, se rejoue en version 5, et ses pièces sont posées bords sur la grille des demi-cases (rejeu pas à pas des commandes de sa preuve)", () => {
+  it("lot T6 (lot T10 : simulation 6) — le bot joue en simulation 6 : sa preuve la nomme, se rejoue en version 6, et ses pièces sont posées bords sur la grille des demi-cases (rejeu pas à pas des commandes de sa preuve)", () => {
     expect(a.rediffusion.sim).toBe(TOWER_SIM_VERSION);
-    expect(TOWER_SIM_VERSION).toBe(5);
+    expect(TOWER_SIM_VERSION).toBe(6);
     // Rejoue la preuve : au lâcher de chaque pièce, ses bords gauche et droit sont sur la grille (hors vent : PETITE n'a pas de palier).
     const p = new Partie(R, PETITE);
     let verifiees = 0;
@@ -138,7 +138,7 @@ describe("le bot joue une vraie partie", () => {
   });
 
   it("un plafond de ticks coupe le calcul : une partie non finie n'est pas une preuve, le résultat est `null`", { timeout: 60_000 }, () => {
-    expect(essayerBot(R, PETITE, { ...OPTIONS_BOT, plafondTicks: 3_000 })).toBeNull();
+    expect(essayerBot(R, PETITE, { ...OPTIONS_BOT, plafondTicks: Math.floor(a.compteurs.ticks / 2) })).toBeNull();
     expect(essayerBot(R, PETITE, { ...OPTIONS_BOT, plafondTicks: 10_000_000 })!.rediffusion).toEqual(a.rediffusion);
   });
 
@@ -163,18 +163,10 @@ describe("le bot joue une vraie partie", () => {
     expect(n.value!.rediffusion.plages.length).toBeGreaterThan(0);
   });
 
-  it("coupInterdit : la frontière est la zone visible sous le sommet de la tour, au millimètre", () => {
-    expect(PROFONDEUR_VISIBLE_MM).toBe(6_500);
-    expect(coupInterdit(20_000 - 6_500, 20_000)).toBe(false);
-    expect(coupInterdit(20_000 - 6_501, 20_000)).toBe(true);
-    expect(coupInterdit(0, 5_000)).toBe(false); // une tour basse : la plateforme est à l'écran
-    expect(coupInterdit(0, 30_000)).toBe(true);
-  });
-
   it("les reprises : satisfait, on garde le réglage ordinaire ; sinon on essaie les variantes sous le budget de ticks, et on garde la meilleure preuve", { timeout: 120_000 }, () => {
-    expect(VARIANTES_BOT).toHaveLength(4);
+    expect(VARIANTES_BOT).toHaveLength(3);
     expect(VARIANTES_BOT[0]).toEqual(OPTIONS_BOT);
-    expect(SATISFAIT_MM).toBe(30_000);
+    expect(SATISFAIT_MM).toBe(35_000);
     expect(BUDGET_TICKS).toBe(600_000);
     const content = jouerBotRobuste(R, PETITE, a, { satisfaitMm: 1, budgetTicks: BUDGET_TICKS });
     expect(content.variante).toBe(0);

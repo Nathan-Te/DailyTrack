@@ -12,8 +12,8 @@ const TRAITS: Readonly<Record<Effet, readonly string[]>> = {
   petite: ["M7.5 7.5h5v5h-5z", "M3 7V3h4M17 7V3h-4M3 13v4h4M17 13v4h-4"],
   // Un grand carré, des flèches qui s'écartent : la pièce géante.
   geante: ["M6 6h8v8H6z", "M3 7V3h4M3 3l4 4M17 7V3h-4M17 3l-4 4M3 13v4h4M3 17l4-4M17 13v4h-4M17 17l-4-4"],
-  // Des souffles qui s'enroulent : le coup de vent.
-  vent: ["M2 7h10a3 3 0 1 0-3-3", "M2 12h14a3 3 0 1 1-3 3", "M2 17h6"],
+  // Un aimant en fer à cheval (lot T10 : l'ancien « coup de vent », renommé pour ne pas le confondre avec les rafales).
+  vent: ["M4 17V9a6 6 0 0 1 12 0v8h-4V9a2 2 0 0 0-4 0v8z", "M4 13h4M12 13h4"],
   // Lot T9 : un flocon : la pièce glissante, prise dans le verglas.
   glissante: ["M10 2v16M2 10h16M4.5 4.5l11 11M15.5 4.5l-11 11"],
 };
