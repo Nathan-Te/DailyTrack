@@ -67,8 +67,8 @@ export function medailleVisee(hauteurMm: number, m: Medailles): { nom: NomMedail
  * « provisoires » ; seul un jour préparé (`bot/`) en a de fiables.
  */
 export const COEFFICIENT_GEOMETRIQUE_PCT = 165;
-/** Lot T10 : le même coefficient pour un jour à rafales (la médiane du rapport bot / estimation ; le précédent reste celui des générateurs 1 à 3). */
-export const COEFFICIENT_GEOMETRIQUE_V4_PCT = 135;
+/** Lot T10 : le même coefficient pour un jour à rafales (la médiane, sur 60 jours, du rapport entre la meilleure partie du bot et l'estimation à 100 % ; le précédent reste celui des générateurs 1 à 3). */
+export const COEFFICIENT_GEOMETRIQUE_V4_PCT = 125;
 
 /** L'aire des pièces du jour, en huitièmes de mètre au carré (somme des boîtes, tailles normales). */
 export function aireDuJour(pieces: Contenu["pieces"]): number {
