@@ -7,7 +7,7 @@ import { boite, pointesEncre, poly, polyEncre, rond, rondEncre, trait } from "./
 // Lot T9 — **l'habit des effets** : la pièce porte son effet sur tout son corps, tant qu'il dure — ce n'est plus un liseré. Figée : un habit de CHANTIER boulonné (plaques d'acier aux coins, bande rayée jaune et noire,
 // deux équerres vissées avec leurs étincelles, une clé) ; lierre : une liane, des feuilles, une feuille-agrafe à chaque soudure ; glissante : prise dans le VERGLAS (bord de glace épais — dans `construirePiece` —, facettes
 // blanches, glaçons, gouttes de fonte, flocons, traits de glissade) ; petite : des étincelles et le contour pointillé de la taille normale qui se resserre ; géante : une bande d'ombre, des rivets, une goutte de sueur
-// (les fissures et la poussière de sa pose sont dans `taquetFx.ts`) ; coup de vent : un tourbillon et des feuilles qui volent.
+// (les fissures et la poussière de sa pose sont dans `taquetFx.ts`) ; aimant (`vent`) : un fer à cheval qui la tire de côté.
 //
 // **Tout est de l'affichage**, dessiné dans le repère de la pièce (mètres, centre de masse à l'origine), en aplats bordés d'encre, sans dégradé ni image. Les soudures du lierre sont LUES dans les joints de Rapier
 // (`Partie.soudures()`, une lecture seule entre deux ticks) ; rien n'est écrit dans la simulation. Chargé À LA DEMANDE, à la première pièce qui porte un effet (jamais dans l'accueil ni dans le jeu).
@@ -20,6 +20,8 @@ const JAUNE = "#F2B705";
 const ETINCELLE = "#F2B544";
 const GLACE = "#BFE6F5";
 const BLANC = "#FFFFFF";
+/** Le rouge du fer à cheval. */
+const ROUGE = "#C8553D";
 const SUEUR = "#BFE6F5";
 
 /** Une soudure du lierre (`Partie.soudures()`), centres en mètres du monde. */
@@ -308,40 +310,36 @@ function geante(g: Group, geo: Geo, couleur: string): Habit {
 }
 
 // ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-// Le coup de vent : un tourbillon au-dessus de la pièce et des feuilles qui volent dans le sens du vent.
-function vent(g: Group, geo: Geo): Habit {
-  const haut = geo.y1 + 0.55;
-  const cx = (geo.x0 + geo.x1) / 2;
-  const tourbillon = new Group();
-  for (let k = 0; k < 3; k++) {
-    for (let i = 0; i < 6; i++) {
-      const a0 = k * 2.1 + i * 0.32;
-      const a1 = a0 + 0.32;
-      const r0 = 0.1 + i * 0.035;
-      const r1 = r0 + 0.035;
-      tourbillon.add(trait(ENCRE, Math.cos(a0) * r0, Math.sin(a0) * r0, Math.cos(a1) * r1, Math.sin(a1) * r1, 0.11, 0.07));
-      tourbillon.add(trait(BLANC, Math.cos(a0) * r0, Math.sin(a0) * r0, Math.cos(a1) * r1, Math.sin(a1) * r1, 0.06, 0.071));
-    }
+// L'aimant (l'effet `vent`, l'ancien « coup de vent » : lot T10, le vent est aux rafales, qui poussent toute la tour) : un fer à cheval à côté de la pièce, du côté où il la tire, et deux arcs qui se referment vers lui.
+function aimant(g: Group, geo: Geo): Habit {
+  const outil = new Group();
+  // Le fer à cheval, ouvert vers la gauche (vers la pièce quand il est à sa droite) : les deux branches, le dos, les pointes blanches.
+  for (const [couleur, w, z] of [[ENCRE, 0.42, 0.07], [ROUGE, 0.3, 0.071]] as const) {
+    const e = couleur === ENCRE ? 0.06 : 0;
+    outil.add(trait(couleur, -0.4 - e, 0.36, 0.1, 0.36, w, z), trait(couleur, -0.4 - e, -0.36, 0.1, -0.36, w, z), trait(couleur, 0.1, 0.36, 0.42, 0.14, w, z), trait(couleur, 0.42, 0.2, 0.42, -0.2, w, z), trait(couleur, 0.42, -0.14, 0.1, -0.36, w, z));
   }
-  tourbillon.position.set(cx, haut, 0);
-  g.add(tourbillon);
-  const feuilles = [0, 1, 2].map((i) => {
-    const f = feuille(0, 0, 0.5 * i, 0.9);
-    f.children.forEach((c) => (c.position.z += 0.05));
-    g.add(f);
-    return f;
+  for (const y of [-0.36, 0.36]) outil.add(trait(BLANC, -0.4, y, -0.2, y, 0.3, 0.072));
+  g.add(outil);
+  const arcs = [0, 1].map((i) => {
+    const a = new Group();
+    for (const [couleur, w, z] of [[ENCRE, 0.13, 0.07], [BLANC, 0.06, 0.071]] as const) a.add(trait(couleur, 0, 0.42, 0.14, 0, w, z), trait(couleur, 0.14, 0, 0, -0.42, w, z));
+    a.userData.rang = i;
+    g.add(a);
+    return a;
   });
+  const cy = (geo.y0 + geo.y1) / 2;
   return {
     maj: (c) => {
-      const sens = c.sensVent === 0 ? 1 : c.sensVent;
-      tourbillon.visible = c.sensVent !== 0;
-      tourbillon.rotation.z = c.reduit ? 0 : -c.t * 3 * sens;
-      feuilles.forEach((f, i) => {
-        f.visible = c.sensVent !== 0;
-        const span = geo.x1 - geo.x0 + 2.4;
-        const k = c.reduit ? i / 3 : (c.t * 0.55 * sens + i / 3 + 1) % 1;
-        f.position.set(cx + (sens > 0 ? k - 0.5 : 0.5 - k) * span, geo.y1 + 0.15 + i * 0.3 + (c.reduit ? 0 : Math.sin(c.t * 5 + i * 2) * 0.12), 0);
-        f.rotation.z = c.reduit ? 0 : c.t * 4 * sens + i;
+      const sens = c.sensVent;
+      outil.visible = sens !== 0;
+      const bord = sens > 0 ? geo.x1 : geo.x0;
+      outil.position.set(bord + sens * 1.75, cy, 0);
+      outil.rotation.z = sens < 0 ? Math.PI : 0;
+      arcs.forEach((a, i) => {
+        a.visible = sens !== 0;
+        const k = c.reduit ? i / 2 : (c.t * 1.2 + i / 2) % 1;
+        a.position.set(bord + sens * (0.25 + 0.75 * k), cy, 0);
+        a.rotation.z = sens < 0 ? Math.PI : 0;
       });
     },
   };
@@ -364,7 +362,7 @@ export function habiller(g: Group, d: DemandeHabit): Habit | null {
     case "geante":
       return geante(g, geo, d.couleur);
     case "vent":
-      return vent(g, geo);
+      return aimant(g, geo);
     default:
       return null;
   }

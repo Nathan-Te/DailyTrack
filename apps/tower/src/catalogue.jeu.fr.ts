@@ -13,8 +13,18 @@ export const CATALOGUE_JEU_FR = {
   "annonce.tampon.figee": "FIGÉE !",
   "annonce.tampon.petite": "MINI !",
   "annonce.tampon.geante": "GÉANTE…",
-  "annonce.tampon.vent": "COUP DE VENT…",
+  "annonce.tampon.vent": "AIMANT…",
   "annonce.tampon.glissante": "GLISSANTE…",
+
+  // Lot T10 : les rafales — les tampons, et la plaque de la manche à air.
+  "annonce.rafale": "RAFALE !",
+  "annonce.rafale.derniere": "DERNIÈRE RAFALE !",
+  "annonce.ouf": "OUF !",
+  "hud.rafale.gauche": "gauche",
+  "hud.rafale.droite": "droite",
+  "hud.rafale.aria": { one: "Rafale après cette pièce, d'abord vers la {sens}", other: "Rafale dans {n} pièces, d'abord vers la {sens}" },
+  "hud.rafale.derniere.aria": { one: "Dernière rafale après cette pièce, d'abord vers la {sens}", other: "Dernière rafale dans {n} pièces, d'abord vers la {sens}" },
+  "hud.rafale.souffle.aria": "La rafale souffle vers la {sens}",
 
   // Lot T7 : la pause complète, l'aide des commandes, les Réglages, les Archives, l'accueil de Tower depuis la partie.
   "pause.aide": "Comment jouer",

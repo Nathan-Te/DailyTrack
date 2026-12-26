@@ -6,6 +6,8 @@
 //   ?scenario=essai           la suite fixe d'essai du lot T1 : 40 pièces, une plateforme de 7 m, aucun palier — fermé en production
 //   ?scenario=emboitement     (lot T8) une tour de départ avec une niche latérale et un trou du dessus rétréci de 1 cm, pour essayer le taquet et la tolérance d'emboîtement — fermé en production
 //   ?scenario=alignement      la suite fixe pour essayer de poser juste (lot T6) : O, O, I, J, L, T, T, S, Z, O, I, T sur une plateforme de 7 m, sans palier — fermé en production
+//   ?scenario=mat             (lot T10) un mât d'une colonne de 30 m déjà monté, la rafale se lève après la première pièce posée — fermé en production
+//   ?scenario=large           (lot T10) une tour large de même masse, la même rafale — fermé en production
 //   ?scenario=paliers         une tour prête juste sous 10 m (lot T2) ; `&effet=lierre|figee|petite|geante|vent|glissante` force l'effet du premier palier (lierre par défaut) — fermé en production
 //   ?scenario=banc            la démonstration de la physique du lot T0 (`&engine=a|b`, `&libre`) ; son panneau est `&debug&tune` — fermé en production
 //   ?bot                      (lot T3, avec le contenu d'un jour) REGARDER le bot de l'auteur jouer : il rejoue la preuve du fichier du jour si elle existe, sinon il la calcule dans un Web Worker et joue chaque
@@ -24,7 +26,8 @@
 import { parseDay } from "@cdj/core";
 import { EFFETS, type Effet, THEMES_TOWER, type ThemeTower, TIRAGES_MAX } from "@cdj/tower-sim";
 
-export type Scenario = "jour" | "essai" | "paliers" | "banc" | "alignement" | "emboitement";
+export type Scenario = "jour" | "essai" | "paliers" | "banc" | "alignement" | "emboitement" | "mat" | "large";
+const SCENARIOS: readonly Scenario[] = ["banc", "essai", "paliers", "alignement", "emboitement", "mat", "large"];
 export interface OptionsUrl {
   scenario: Scenario;
   /** `?seed=` lu (numéro de jour civil), null s'il est absent, illisible ou fermé (production sans date passée : voir `choisirJour`). */
@@ -59,7 +62,7 @@ export function lireOptions(search: string, restreint: boolean): OptionsUrl {
   const effet = q.get("effet");
   const theme = q.get("theme");
   const tirage = Number(q.get("tirage"));
-  const scenario = restreint ? "jour" : demande === "banc" || demande === "essai" || demande === "paliers" || demande === "alignement" || demande === "emboitement" ? demande : "jour";
+  const scenario = !restreint && (SCENARIOS as readonly (string | null)[]).includes(demande) ? (demande as Scenario) : "jour";
   return {
     scenario,
     seed: parseDay(q.get("seed") ?? ""),

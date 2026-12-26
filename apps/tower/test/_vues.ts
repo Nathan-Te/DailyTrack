@@ -24,6 +24,8 @@ export function vue(tick: number, pieces: VuePiece[], p: Partial<VuePartie> = {}
     declenches: 0,
     dernierEffet: null,
     effetSuivant: null,
+    rafale: null,
+    prochaineRafale: null,
     ...p,
   };
 }

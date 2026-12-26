@@ -68,7 +68,7 @@ describe("lot TW-S — Tower : un jour figé garde ses seuils", () => {
     const ligneA = await a.db.first<{ rule: string }>("SELECT rule FROM tower_levels WHERE day = ?", [D("2026-11-10")]);
     expect(ligneA!.rule).toContain("-m2-");
     try {
-      reglesCourantes.version = 3; // un recalibrage des médailles
+      reglesCourantes.version = 4; // un recalibrage des médailles
       reglesCourantes.faux = true; // et plus aucune estimation permise
       const b = await makeApi({ seed: false, db: a.db, games: gamesAvecTower({ frozen: f }) });
       await creerTablesTower(b.db);
@@ -79,8 +79,8 @@ describe("lot TW-S — Tower : un jour figé garde ses seuils", () => {
       expect(apres.body.medals).toEqual(avant);
       expect(apres.body.medals).toEqual({ author: 46_997, gold: 23_498, silver: 14_099, bronze: 7_049 });
       const ligneB = await b.db.first<{ rule: string; medals: string }>("SELECT rule, medals FROM tower_levels WHERE day = ?", [D("2026-11-10")]);
-      expect(ligneB!.rule, "la règle a changé : le jour a bien été recalculé, pas relu").toContain("-m3-");
-      expect(JSON.parse(ligneB!.medals)).toEqual(medaillesDe(46_997));
+      expect(ligneB!.rule, "la règle a changé : le jour a bien été recalculé, pas relu").toContain("-m4-");
+      expect(JSON.parse(ligneB!.medals)).toEqual(medaillesDe(46_997, 3));
       // Le jour figé n'a pas appelé l'estimation du paquet (interdite ici) : ses seuils viennent de son fichier.
     } finally {
       reglesCourantes.version = 2;

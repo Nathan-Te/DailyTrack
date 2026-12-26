@@ -11,7 +11,8 @@ import { boitesE, COMMANDE, estBonus, TICKS_PAR_SECONDE } from "@cdj/tower-sim";
 //   effet         l'effet entre en jeu : la première pièce qui le porte vient de naître
 //   perte         une pièce passe sous la plateforme (une vie de moins) : `cascade` dit combien d'autres viennent d'être perdues avec elle
 //   effondrement  plusieurs pièces perdues d'affilée, ou la tour qui perd plus de `CHUTE_TOUR_MM` en une seconde et demie
-//   ventDebut / ventFin   la pièce active est soumise au coup de vent / ne l'est plus
+//   ventDebut / ventFin   la pièce active est tirée par l'aimant (l'effet `vent`, l'ancien « coup de vent ») / ne l'est plus
+//   rafaleAnnonce / rafaleSouffle / rafaleFin   (lot T10) la rafale se lève, elle pousse d'un côté (une fois par sens), elle est passée : `perdues` pièces tombées pendant qu'elle soufflait (0 : « Ouf ! »)
 //   cri           une pièce passe à l'état le plus affolé (voir `panique.ts`)
 //   plouf         une pièce tombée touche l'eau (levé par la scène, pas par la vue)
 //   fin / medaille  la partie est finie / la médaille obtenue (levés par le jeu)
@@ -31,13 +32,16 @@ export type EvenementJeu =
   | { genre: "effondrement"; force: 1 | 2 }
   | { genre: "ventDebut" }
   | { genre: "ventFin" }
+  | { genre: "rafaleAnnonce"; sens: 1 | -1; derniere: boolean }
+  | { genre: "rafaleSouffle"; sens: 1 | -1; force: number }
+  | { genre: "rafaleFin"; perdues: number }
   | { genre: "cri"; id: number }
   | { genre: "plouf"; x: number; taille: Taille }
   | { genre: "fin"; motif: "pieces" | "vies" }
   | { genre: "medaille"; nom: NomMedaille };
 
 export type GenreEvenement = EvenementJeu["genre"];
-export const GENRES_EVENEMENTS: readonly GenreEvenement[] = ["deplacement", "rotation", "contact", "palier", "effet", "perte", "effondrement", "ventDebut", "ventFin", "cri", "plouf", "fin", "medaille", "taquet", "choc", "cale", "souffle"];
+export const GENRES_EVENEMENTS: readonly GenreEvenement[] = ["deplacement", "rotation", "contact", "palier", "effet", "perte", "effondrement", "ventDebut", "ventFin", "rafaleAnnonce", "rafaleSouffle", "rafaleFin", "cri", "plouf", "fin", "medaille", "taquet", "choc", "cale", "souffle"];
 
 /** Le coup de taquet avance la pièce de 0,25 m par tick (`taquetPas8` = 2 huitièmes) : au moins cela (moins une marge) la fait compter comme « en train de filer ». */
 export const COUP_AVANCE_MIN = 0.15;
@@ -102,6 +106,8 @@ export class Observateur {
   private plusGrandId = -1;
   private effetDerniere: Effet | null = null;
   private vent = false;
+  /** Lot T10 : la rafale en cours : les pièces tombées avant elle, et le dernier sens qui a soufflé (0 : pas encore). */
+  private rafale: { tombees: number; sens: number } | null = null;
   private pertes: number[] = [];
   private hauteurs: { tick: number; mm: number }[] = [];
   private dernierGrondement = -Infinity;
@@ -183,6 +189,21 @@ export class Observateur {
     if (venteuse && !this.vent) sortie.push({ genre: "ventDebut" });
     if (!venteuse && this.vent) sortie.push({ genre: "ventFin" });
     this.vent = venteuse;
+    // Lot T10 : la rafale. Ses trois temps se lisent dans la vue.
+    const r = vue.rafale;
+    if (r && !this.rafale) {
+      this.rafale = { tombees: a?.tombees ?? vue.tombees, sens: 0 };
+      sortie.push({ genre: "rafaleAnnonce", sens: r.sens, derniere: r.derniere });
+    }
+    if (r && this.rafale && r.souffle !== 0 && Math.sign(r.souffle) !== this.rafale.sens) {
+      const sens = r.souffle > 0 ? 1 : -1;
+      this.rafale.sens = sens;
+      sortie.push({ genre: "rafaleSouffle", sens, force: r.force });
+    }
+    if (!r && this.rafale) {
+      sortie.push({ genre: "rafaleFin", perdues: vue.tombees - this.rafale.tombees });
+      this.rafale = null;
+    }
     for (const id of cris) sortie.push({ genre: "cri", id });
     this.avant = vue;
     return sortie;
@@ -253,6 +274,7 @@ export class Observateur {
     this.plusGrandId = -1;
     this.effetDerniere = null;
     this.vent = false;
+    this.rafale = null;
     this.pertes = [];
     this.hauteurs = [];
     this.dernierGrondement = -Infinity;

@@ -7,7 +7,7 @@ import { DatabaseSync } from "node:sqlite";
 import { fileURLToPath } from "node:url";
 import { parisDay } from "@cdj/clock";
 import { formatDay } from "@cdj/core";
-import { dailyTower, TOWER_GENERATOR_VERSION } from "@cdj/tower-sim";
+import { dailyTower, VERSIONS_GENERATEUR } from "@cdj/tower-sim";
 import { chargerRapier } from "@cdj/tower-sim/rapier";
 import { afterAll, describe, expect, it } from "vitest";
 import { jouerScripte } from "../scripts/tower-aide";
@@ -69,7 +69,8 @@ describe.skipIf(TEST_DB !== "sqlite")("Tower : l'image construite rejoue dans le
     // version de générateur et son tirage sur `GET /api/tower/day/<date>`, comme le fait le jeu. (Supposer le tirage 0 rendait le test rouge dès qu'un jour préparé tirait autrement.)
     const jour = parisDay(Date.now());
     const jourServi = (await (await fetch(`${base}/api/tower/day/${formatDay(jour)}`)).json()) as { generatorVersion?: number; tirage?: number };
-    expect(jourServi.generatorVersion, JSON.stringify(jourServi)).toBe(TOWER_GENERATOR_VERSION);
+    // Lot T10 : un jour figé garde SA version du générateur (3 avant la bascule), un jour sans fichier a la version courante.
+    expect(VERSIONS_GENERATEUR, JSON.stringify(jourServi)).toContain(jourServi.generatorVersion);
     const R = await chargerRapier();
     const { partie, code } = jouerScripte(R, dailyTower(jour, jourServi.generatorVersion!, jourServi.tirage ?? 0));
     partie.dispose();

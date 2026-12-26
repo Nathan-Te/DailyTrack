@@ -11,6 +11,7 @@ Vision : `docs/tower/seed.md` (**ne pas modifier**) ; cadrage : `docs/tower/cadr
 | La partie (lot T1) | `packages/tower-sim/CLAUDE.md` (tel quel) |
 | La grille et la pose juste (lot T6, simulation 4) | `docs/regles/tower/la-grille-et-la-pose-juste-lot-t6-simulation-4.md` |
 | Une tour qui tient, la tolérance et le taquet (lot T8, simulation 5) | `docs/regles/tower/une-tour-qui-tient-la-tolerance-et-le-taquet-lot-t8-simu.md` |
+| Les rafales (lot T10, simulation 6, générateur 4) | `docs/regles/tower/les-rafales-lot-t10-simulation-6.md` |
 | Le dessin, la visée et le fantôme (lot T6) | `docs/regles/tower/le-dessin-la-visee-et-le-fantome-lot-t6.md` |
 | Les paliers (lot T2, `paliers.ts` et `partie.ts`) | `docs/regles/tower/les-paliers-lot-t2-paliers-ts-et-partie-ts.md` |
 | La rediffusion (lot T2, `rediffusion.ts`) | `docs/regles/tower/la-rediffusion-lot-t2-rediffusion-ts.md` |

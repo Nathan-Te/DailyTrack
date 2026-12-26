@@ -104,7 +104,7 @@ export function genreDe(p: Pick<VuePiece, "etat" | "fixe" | "soudee" | "effet">)
   if (p.fixe) return "figee";
   if (p.soudee) return "soulage";
   if (p.effet === "glissante") return "glissante";
-  if (p.effet === "vent" && p.etat === "active") return "plisse"; // lot T9 : le coup de vent plisse les yeux de la pièce en main
+  if (p.effet === "vent" && p.etat === "active") return "plisse"; // lot T9 : l'aimant plisse les yeux de la pièce en main
   return "normal";
 }
 
@@ -163,11 +163,15 @@ export class Scene3D {
   private viseeCle = "";
   private readonly arriveeGroupe = new Group();
   viseeActive = true;
-  /** Lot T2 : le trait pointillé du prochain palier (à la hauteur en mètres, posé sur le monde) et les traînées du coup de vent. */
+  /** Lot T2 : le trait pointillé du prochain palier (à la hauteur en mètres, posé sur le monde) et les traînées des rafales (lot T10). */
   private readonly palier = new Group();
   private readonly trainees: Group[] = [];
   private sensVent: -1 | 0 | 1 = 0;
+  /** Lot T10 : ce que la rafale montre : la poussée (−1 à 1, signée ; 0 : pas de traînées) et le côté d'où elle vient, que les blocs regardent (0 : rien n'approche). */
+  private vent = 0;
+  private guet: -1 | 0 | 1 = 0;
   private temps = 0;
+  private defile = 0;
   private yBas = BAS_MIN;
   private cibleHauteur = 0;
   private premier = true;
@@ -373,10 +377,19 @@ export class Scene3D {
     if (metres !== null) this.palier.position.y = metres;
   }
 
-  /** Le coup de vent : des traînées qui filent dans le sens du vent (−1 gauche, 1 droite), 0 : aucune. Affichage seulement. */
-  poserVent(sens: -1 | 0 | 1): void {
+  /** L'aimant (l'effet `vent`) : le côté vers lequel il tire la pièce en main (−1 gauche, 1 droite), 0 : aucun. Affichage seulement. */
+  poserAimant(sens: -1 | 0 | 1): void {
     this.sensVent = sens;
-    if (sens === 0) for (const m of this.trainees) m.visible = false;
+  }
+
+  /**
+   * Lot T10 — la rafale : `poussee` (−1 à 1, signée) règle le nombre et la vitesse des traînées ; `guet`, le côté d'où elle vient : les pièces posées le regardent. **La tour ne penche que de ce que la simulation dit** :
+   * rien n'est ajouté à la position ni à l'angle des pièces.
+   */
+  poserRafale(poussee: number, guet: -1 | 0 | 1): void {
+    this.vent = poussee;
+    this.guet = guet;
+    if (poussee === 0) for (const m of this.trainees) m.visible = false;
   }
 
   /** L'ordonnée à l'écran (pixels CSS depuis le haut) d'une hauteur du monde, sur la vue courante : la plaque du palier s'y pose. */
@@ -470,7 +483,7 @@ export class Scene3D {
       else if (da < -Math.PI) da += 2 * Math.PI;
       e.groupe.position.x = e.prev.x + (e.cur.x - e.prev.x) * a;
       e.groupe.position.y = e.prev.y + (e.cur.y - e.prev.y) * a;
-      // L'inclinaison au vent : la pièce active penche dans le sens du vent (affichage seulement : la physique ne change pas).
+      // L'aimant : la pièce active penche du côté où il tire (affichage seulement : la physique ne change pas).
       const cibleInclinaison = e.vue.etat === "active" && e.vue.effet === "vent" && this.sensVent !== 0 ? -this.sensVent * ((rendu.inclinaisonVent * Math.PI) / 180) * (0.75 + 0.25 * Math.sin(this.temps * 2.2)) : 0;
       e.penche += (cibleInclinaison - e.penche) * (1 - Math.exp(-8 * dt));
       e.groupe.rotation.z = e.prev.angle + da * a + e.penche;
@@ -491,13 +504,14 @@ export class Scene3D {
     this.camera.updateProjectionMatrix();
     const secousse = this.secousse.avancer(dt * 1000);
     this.camera.position.set(secousse.x, secousse.y, 10);
-    if (this.sensVent !== 0) {
+    if (this.vent !== 0) {
       const portee = 2 * this.W;
-      const n = Math.max(0, Math.min(TRAINEES_MAX, Math.round(rendu.trainees)));
+      const n = Math.max(0, Math.min(TRAINEES_MAX, Math.round(rendu.trainees * (0.3 + 0.7 * Math.abs(this.vent)))));
+      this.defile += dt * Math.sign(this.vent) * (reduit ? 0.25 : 0.6 + 2.2 * Math.abs(this.vent));
       this.trainees.forEach((m, i) => {
         m.visible = i < n;
         if (!m.visible) return;
-        const x = ((((i * 5.3 + this.temps * this.sensVent * (6 + (i % 4) * 2.2)) % portee) + portee) % portee) - portee / 2;
+        const x = ((((i * 5.3 + this.defile * (6 + (i % 4) * 2.2)) % portee) + portee) % portee) - portee / 2;
         m.position.set(x, this.yBas + this.H * (0.08 + (0.84 * ((i * 0.618) % 1))), Z.traineesVent);
       });
     }
@@ -516,6 +530,8 @@ export class Scene3D {
     const monde = { x: e.groupe.position.x, y: e.groupe.position.y };
     let cible = { x: monde.x, y: monde.y - 3 };
     if (active && active !== e && e.vue.endormie && Math.hypot(active.groupe.position.x - monde.x, active.groupe.position.y - monde.y) < PORTEE_REGARD) cible = { x: active.groupe.position.x, y: active.groupe.position.y };
+    // Lot T10 : la rafale approche ou souffle : les pièces posées regardent d'où elle vient.
+    if (this.guet !== 0 && e.vue.etat === "libre") cible = { x: monde.x + this.guet * 8, y: monde.y + 1 };
     const v = regardVers(monde, cible, e.groupe.rotation.z);
     const k = 1 - Math.exp(-14 * dt);
     e.regard.x += (v.x - e.regard.x) * k;
@@ -602,7 +618,8 @@ export class Scene3D {
     this.secousse.arreter();
     this.panique = new Map();
     this.poserPalier(null);
-    this.poserVent(0);
+    this.poserAimant(0);
+    this.poserRafale(0, 0);
   }
 
   /**
