@@ -329,7 +329,7 @@ export function creerStyle(theme: string) {
           n++;
           const t = performance.now();
           if (t - depuis < 1000) return;
-          ligne.textContent = `${Math.round((n * 1000) / (t - depuis))} images/s`;
+          ligne.textContent = `${Math.round((n * 1000) / (t - depuis))} images/s`; // i18n-ok: outil de ?debug
           n = 0;
           depuis = t;
         },

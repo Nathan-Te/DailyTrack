@@ -1,11 +1,13 @@
 import type { ThemeTower } from "@cdj/tower-sim";
 import { colline, degrade, nuage, phare } from "@cdj/visuels/jouets/decor";
 import { CanvasTexture, Group, Mesh, MeshBasicMaterial, PlaneGeometry, SRGBColorSpace } from "three";
-import { decalageParallaxe } from "../decorLogique";
 import { NIVEAU_MER, Z } from "../profondeurs";
 
 // Lot DA3 — les décors « jouets » du PORT et de la NUIT : un ciel en dégradé, des collines rondes, des nuages, un phare et la mer. Peu d'éléments, en plans, toujours en retrait des blocs. Chaque plan est peint UNE
 // fois dans un canevas puis posé sur un rectangle. Les autres thèmes gardent leur décor (`decors.ts`). Affichage seulement.
+
+// La parallaxe de `decorLogique.ts`, recopiée : l'importer mettrait ce morceau des anciens décors dans le jeu (`tower.jeu`, `poids.spec.ts`).
+const decalageParallaxe = (k: number, yBas: number, yRef: number): number => (1 - k) * (yBas - yRef);
 
 export const AMBIANCES = {
   port: {

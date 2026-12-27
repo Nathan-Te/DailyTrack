@@ -197,9 +197,9 @@ export async function demarrerJeu(ctx: ContexteJeu): Promise<void> {
   // Lot T5 : le hasard d'AFFICHAGE (clignements, gouttes, secousses, variations des sons) n'est jamais celui de la simulation ; chaque usage a sa graine.
   const hasardScene = hasardAffichage(0x70e7);
   const hasardSon = hasardAffichage(0x5017);
-  const scene = new Scene3D(racine, contenu.plateformeDemi8, { hasard: hasardScene, rendu: renduEffectif });
-  // Lot DA3 : le style « jouets » (hors production), à la demande ; un échec de chargement laisse l'ancien. `?debug` a un bouton « Avant / Après ».
+  // Lot DA3 : le style « jouets » (hors production), à la demande ; un échec de chargement laisse l'ancien. `?debug` a un bouton « Avant / Après ». Chargé AVANT la scène : rien n'attend entre son apparition et la fin du montage du jeu.
   const jouets = import.meta.env.VITE_PRODUCTION !== "1" || JOUETS_EN_PRODUCTION ? await import("./jouets").then((m) => m.creerJouets(preparation.theme, paletteCourante()), () => null) : null;
+  const scene = new Scene3D(racine, contenu.plateformeDemi8, { hasard: hasardScene, rendu: renduEffectif });
   let apres = jouets !== null;
   // Lot T9 : le décor du thème arrive à la demande (un module par thème) ; sous le voile, le ciel et la mer de la palette suffisent. Affichage seulement.
   const poserDecor = (): void => {
@@ -211,7 +211,7 @@ export async function demarrerJeu(ctx: ContexteJeu): Promise<void> {
   poserDecor();
   if (jouets && options.debug) {
     const bascule = el("button", { classe: "bascule-style", attrs: { id: "avant-apres", type: "button" } });
-    const nommer = (): void => void (bascule.textContent = apres ? "Avant / Après : après (jouets)" : "Avant / Après : avant");
+    const nommer = (): void => void (bascule.textContent = apres ? "Avant / Après : après (jouets)" : "Avant / Après : avant"); // i18n-ok: outil de ?debug
     bascule.addEventListener("click", () => {
       apres = !apres;
       nommer();
@@ -467,8 +467,8 @@ export async function demarrerJeu(ctx: ContexteJeu): Promise<void> {
   musique.scene(`theme:${preparation.theme}`);
   musique.baisser(MUSIQUE_EN_PARTIE);
   const debug = options.debug ? el("pre", { classe: "debug", attrs: { id: "debug" } }) : null;
-  const copier = options.debug ? el("button", { classe: "bascule-style bascule-style--copier", attrs: { type: "button" }, texte: "Copier" }) : null;
-  copier?.addEventListener("click", () => void navigator.clipboard?.writeText(debug!.textContent ?? "").then(() => (copier.textContent = "Copié"), () => (copier.textContent = "Refusé")));
+  const copier = options.debug ? el("button", { classe: "bascule-style bascule-style--copier", attrs: { type: "button" }, texte: "Copier" }) : null; // i18n-ok: outil de ?debug
+  copier?.addEventListener("click", () => void navigator.clipboard?.writeText(debug!.textContent ?? "").then(() => (copier.textContent = "Copié"), () => (copier.textContent = "Refusé"))); // i18n-ok: outil de ?debug
   if (debug) racine.append(debug, copier!);
   // Lot T5 : l'outil de réglage (`?debug&tune`, fermé en production : `options.tune` est faux). Il est importé statiquement, DANS le jeu : un `import()` de plus l'aurait séparé en un morceau à part et
   // fait grossir le premier chargement (la liste des morceaux préchargés de `main` : +16 o, mesuré) ; son poids est dans `tower.jeu`.

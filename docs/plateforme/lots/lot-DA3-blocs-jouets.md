@@ -38,7 +38,7 @@ Violet et bleu étaient presque confondus pour un daltonien (ΔE 3 à 5) : coule
 | ligne | avant → après (o) | plafond |
 |---|---|---|
 | `tower.jsCss` (premier chargement) | 41 298 → 41 300 | 42 Ko |
-| `tower.jeu` | 177 429 → 185 649 | 193 000 |
+| `tower.jeu` | 177 429 → 184 179 | 193 000 |
 | `blocks.jsCss` (premier chargement) | 45 362 → 45 396 (le nom du nouveau morceau) | 47 Ko |
 | `blocks.demande` | 58 925 → 66 173 | **68 Ko** (59 avant, relèvement accepté) |
 Blocks ne charge toujours pas Three.js. `tower.jeu` compte désormais le morceau `jouets-*` (`mesure.mjs`).
