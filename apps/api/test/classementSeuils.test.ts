@@ -23,9 +23,12 @@ const as = (n: number) => ({ headers: { "X-Player-Id": playerId(n) } });
 type Seuils = Record<"author" | "gold" | "silver" | "bronze", number>;
 type JeuAccueil = { jeu: string; site: string; seuils: Seuils | null; provisoire?: true };
 
+/** Le fichier du jour figé `PASSE` des jeux dont le fichier porte les seuils, comme le serveur de production les reçoit de son image : sans eux, le serveur recalcule le jour avec les règles d'aujourd'hui (lot B10 : celles de Blocks ont changé depuis). */
+const JOURS_FIGES = Object.fromEntries(["blocks", "gravity"].map((jeu) => [jeu, { [formatDay(PASSE)]: JSON.parse(readFileSync(new URL(`../../${jeu}/public/jours/${formatDay(PASSE)}.json`, import.meta.url), "utf8")) as unknown }]));
+
 /** Un serveur à cette date, avec **tous les jeux des fiches** ouverts (`on`). */
 async function serveur(jour: number, options: { db?: TestApi["db"]; party?: boolean } = {}): Promise<TestApi> {
-  const t = await makeApi({ seed: false, ...(options.db ? { db: options.db } : {}), ...(options.party ? { games: [...GAMES, defPartyJouet] } : {}) });
+  const t = await makeApi({ seed: false, joursFiges: JOURS_FIGES, ...(options.db ? { db: options.db } : {}), ...(options.party ? { games: [...GAMES, defPartyJouet] } : {}) });
   t.clock.now = midi(jour);
   await t.call("GET", "/api/health");
   for (const id of FICHES) await ouvrirJeu(t, id, 0);

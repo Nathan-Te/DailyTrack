@@ -40,6 +40,9 @@ Premier chargement : 45 363 o, contre 45 626 sur `main`. À la demande : 58 926 
 - **La meilleure chaîne n'est pas gardée** d'une visite à l'autre. La garder demande une donnée de plus dans le navigateur, donc les mentions légales.
 - **Essai de bout en bout** : corrigé pour le jour de la bascule, encore joué sans symbole.
 
+## Zone partagée
+`apps/api/test/classementSeuils.test.ts` reçoit maintenant les fichiers des jours figés, comme le vrai serveur : il ne passait que parce que les médailles de Blocks n'avaient pas changé. Contrôle plus strict, code du serveur inchangé.
+
 ## Proposé à la plateforme
 Les essais de bout en bout prennent la version en cours du jeu, et non celle du jour servi. Je l'ai corrigé pour Blocks ; les autres jeux ont le même risque à leur prochain changement de règles.
 
