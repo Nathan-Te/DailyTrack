@@ -49,3 +49,9 @@
 .jeu-fin__score {
   font-size: min(var(--dj-taille-64), 11vw);
 }
+
+/* Lot DA3 — les boutons de `?debug` (« Avant / Après », « Copier », images par seconde). */
+.blocks-debug { font: 600 12px/1.2 var(--dj-police-texte); padding: 6px 8px; border: 0; border-radius: 8px; background: var(--dj-encre); color: var(--dj-papier); }
+.blocks-debug:empty { display: none; }
+.blocks-debug-barre { position: absolute; left: 8px; bottom: 30%; z-index: 5; display: flex; flex-wrap: wrap; gap: 6px; max-width: 70%; }
+@media (min-aspect-ratio: 1/1) { .blocks-debug-barre { bottom: 4px; } }

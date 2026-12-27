@@ -12,6 +12,8 @@ import type { EvenementJeu } from "./evenements";
 import { Gerbe, VIE_ONDE } from "./gerbe";
 import { graineDePiece, hasardAffichage } from "./hasardAffichage";
 import { mouvementReduit } from "./mouvement";
+import type { Jouets, VisagePose } from "./jouets";
+import { STYLE } from "./styleJouet";
 import { EFFET_HALO, paletteCourante, SCENE } from "./palette";
 import { type Niveau, type PaniquePiece } from "./panique";
 import { NIVEAU_MER, Z } from "./profondeurs";
@@ -60,7 +62,7 @@ interface Etat {
 }
 interface Entree {
   groupe: Group;
-  yeux: Yeux;
+  yeux: VisagePose | Yeux;
   kind: PieceKind;
   /** Ce qui change l'aspect d'une pièce (quarts de tour, taille, effet, corps fixe) : si la clé change, le groupe est reconstruit. */
   cle: string;
@@ -119,7 +121,7 @@ const BORD_GEANTE = BORD * 2.2;
  * Lot T9 : **l'habit de l'effet**, dessiné tout de suite pour ce qui tient aux couches (le bord de glace épais et la teinte givrée de la pièce glissante, le trait d'encre épais de la géante) ; le reste de l'habit
  * (plaques boulonnées, liane, glaçons, rivets…) est posé par `habits.ts` dès qu'il est arrivé.
  */
-function construirePiece(kind: PieceKind, rot: number, taille: Taille, effet: Effet | null, fixe: boolean, echelles: Echelles | undefined, phase: number, id: number, habits: typeof import("./habits") | null): { groupe: Group; yeux: Yeux; rayon: number; habit: Habit | null; demi: { x: number; y: number } } {
+function construirePiece(kind: PieceKind, rot: number, taille: Taille, effet: Effet | null, fixe: boolean, echelles: Echelles | undefined, phase: number, id: number, habits: typeof import("./habits") | null, style: { jouets: Jouets; px: number; ombres: () => boolean } | null = null): { groupe: Group; yeux: VisagePose | Yeux; rayon: number; habit: Habit | null; demi: { x: number; y: number } } {
   const g = new Group();
   const bs = boitesE(kind, rot, taille, echelles);
   const e4 = echelles ?? { petite4: 2, geante4: 8 };
@@ -128,14 +130,20 @@ function construirePiece(kind: PieceKind, rot: number, taille: Taille, effet: Ef
   const glissante = effet === "glissante";
   const halo = glissante ? GLACE : fixe ? EFFET_HALO.figee : effet === "lierre" ? EFFET_HALO.lierre : effet === "figee" ? EFFET_HALO.figee : null;
   // Lot T6 : le dessin est le collider — l'encre est la forme physique, le liseré d'un effet puis la couleur de la pièce sont EN RETRAIT, tous à l'intérieur (`dessinPiece.ts`).
-  const base = paletteCourante().pieces[kind];
+  const base = style ? style.jouets.couleurs[kind] : paletteCourante().pieces[kind];
   const couleur = glissante ? melanger(base, "#FFFFFF", 0.55) : base;
   poserCouches(g, decrirePiece(bs, { couleur, encre: SCENE.encre, halo, bord: taille === "geante" ? BORD_GEANTE : BORD, lisere: glissante ? LISERE_GLACE : LISERE }));
+  const demi = { x: Math.max(...bs.map((b) => Math.abs(b.cx) + b.hw)) / 8, y: Math.max(...bs.map((b) => Math.abs(b.cy) + b.hh)) / 8 };
+  if (style) {
+    // Lot DA3 : un seul objet (corps, visage, ombre) ; le liseré d'un effet est peint dans le corps.
+    const j = style.jouets.piece({ bs, couleur, lisere: halo ? { couleur: halo, largeur: glissante ? LISERE_GLACE : 0.11 } : null, echelle, phase, id }, style.px, style.ombres);
+    const habit = habits && (effet !== null || fixe) ? habits.habiller(j.groupe, { bs, id, effet, fixe, taille, couleur: base }) : null;
+    return { groupe: j.groupe, yeux: j.yeux, rayon: rayonDePiece(bs), habit, demi };
+  }
   const habit = habits && (effet !== null || fixe) ? habits.habiller(g, { bs, id, effet, fixe, taille, couleur: base }) : null;
   // Les yeux, dans la plus grande boîte, droits dans le repère de la pièce.
   const centre = centreDesYeux(bs);
   const yeux = new Yeux(g, centre.x, centre.y, echelle, phase);
-  const demi = { x: Math.max(...bs.map((b) => Math.abs(b.cx) + b.hw)) / 8, y: Math.max(...bs.map((b) => Math.abs(b.cy) + b.hh)) / 8 };
   return { groupe: g, yeux, rayon: rayonDePiece(bs), habit, demi };
 }
 
@@ -188,6 +196,12 @@ export class Scene3D {
   private readonly gerbe = new Gerbe();
   private readonly gouttes: Mesh[] = [];
   private readonly plateforme = new Group();
+  /** Lot DA3 : le style « jouets » (`null` : le style d'avant, le seul de la production), et son palier de qualité. */
+  private jouets: Jouets | null = null;
+  private readonly fond = new Group();
+  private leger = false;
+  private lent = 0;
+  private duree = 1 / 60;
   private echelles: Echelles | undefined;
   private panique: ReadonlyMap<number, PaniquePiece> = new Map();
   private numeroPartie = 0;
@@ -235,10 +249,12 @@ export class Scene3D {
   private decor(): void {
     const s = this.scene;
     const P = paletteCourante();
-    s.add(rect(P.sol, 0, NIVEAU_MER - 60, 400, 120, Z.mer));
+    const f = this.fond;
+    s.add(f);
+    f.add(rect(P.sol, 0, NIVEAU_MER - 60, 400, 120, Z.mer));
     // L'eau de devant : le même aplat que la mer, devant les pièces tombées (`Z.chute`) et derrière la plateforme : une pièce qui tombe entre dans l'eau sans rien couper.
-    s.add(rect(P.sol, 0, NIVEAU_MER - 60, 400, 120, Z.merAvant));
-    for (const [x, y, l] of [[-9, -2.2, 1.5], [-5, -2.7, 2], [3, -2.3, 1.3], [8, -2.8, 1.7], [-14, -3.1, 1.6], [13, -2.4, 1.4]] as const) s.add(rect(P.vague, x, y, l, 0.1, Z.vagues));
+    f.add(rect(P.sol, 0, NIVEAU_MER - 60, 400, 120, Z.merAvant));
+    for (const [x, y, l] of [[-9, -2.2, 1.5], [-5, -2.7, 2], [3, -2.3, 1.3], [8, -2.8, 1.7], [-14, -3.1, 1.6], [13, -2.4, 1.4]] as const) f.add(rect(P.vague, x, y, l, 0.1, Z.vagues));
     this.remplirPlateforme();
     s.add(this.plateforme);
   }
@@ -249,6 +265,7 @@ export class Scene3D {
     const hw = this.plateformeDemi8 / 8;
     const P = paletteCourante();
     const p = this.plateforme;
+    if (this.jouets) return void p.add(...this.jouets.plateforme(hw, this.pxParMetre(), Z.plateforme, Z.pilier));
     // Lot T6 : comme les pièces, l'encre est la forme elle-même (le dessus de la plateforme est exactement à y = 0, celui du collider : les pièces y reposent sans s'enfoncer dans un trait), la couleur est en retrait.
     p.add(rect(SCENE.encre, 0, -1.2 - 0.6, 3, 1.2, Z.pilier));
     p.add(rect(P.pilier, 0, -1.2 - 0.6, 3 - 2 * BORD, 1.2 - 2 * BORD, Z.pilier + 0.1));
@@ -274,11 +291,55 @@ export class Scene3D {
     return this.decorMonte;
   }
 
-  poserDecor(d: DecorScene): void {
+  poserDecor(d: DecorScene | NonNullable<ReturnType<Jouets["decor"]>>): void {
     this.decorMonte?.dispose();
-    this.decorMonte = d;
+    this.decorMonte = d as DecorScene;
+    this.fond.visible = !("remplaceLeFond" in d);
     this.scene.add(d.racine);
     d.poserPlateforme(this.plateformeDemi8 / 8);
+  }
+
+  /** Les pixels par mètre de l'écran (la finesse des images du style jouet). */
+  private pxParMetre(): number {
+    const h = this.conteneur.clientHeight || window.innerHeight;
+    return Math.min(96, Math.max(24, Math.ceil((h * this.renderer.getPixelRatio()) / Math.max(1, this.H))));
+  }
+
+  /** Lot DA3 : pose le style « jouets » (ou revient à l'ancien avec `null`) ; tout ce qui est dessiné est refait aussitôt, le décor est à reposer. */
+  poserStyle(j: Jouets | null): void {
+    this.jouets = j;
+    STYLE.jouet = j !== null;
+    this.decorMonte?.dispose();
+    this.decorMonte = null;
+    this.fond.visible = true;
+    this.viseeCle = "";
+    this.redimensionner();
+    this.remplirPlateforme();
+    for (const e of this.pieces.values()) this.rebatir(e);
+    for (const m of this.gouttes) this.scene.remove(m);
+    this.gouttes.length = 0;
+    this.trainees.forEach((t, i) => this.habillerTrainee(t, i));
+  }
+
+  /** La cadence d'affichage et le palier, pour `?debug`. */
+  get images(): { parSeconde: number; palier: "plein" | "léger" } {
+    return { parSeconde: Math.round(1 / this.duree), palier: this.leger ? "léger" : "plein" };
+  }
+
+  private bati(p: VuePiece): ReturnType<typeof construirePiece> {
+    return construirePiece(p.kind, p.rot, p.taille, p.effet, p.fixe, this.echelles, p.id * 1.3, p.id, this.habits, this.jouets ? { jouets: this.jouets, px: this.pxParMetre(), ombres: () => !this.leger } : null);
+  }
+
+  private rebatir(e: Entree): void {
+    const ancien = e.groupe;
+    this.scene.remove(ancien);
+    jeter(ancien);
+    const c = this.bati(e.vue);
+    Object.assign(e, { groupe: c.groupe, yeux: c.yeux, habit: c.habit, demi: c.demi, cle: cleDe(e.vue) });
+    e.groupe.position.copy(ancien.position);
+    e.groupe.rotation.copy(ancien.rotation);
+    e.groupe.visible = ancien.visible;
+    this.scene.add(e.groupe);
   }
 
   /** Lot T5 : les tailles d'essai (la physique les donne aux pièces ; la scène les dessine à la même taille). À poser avant `vider` et `sync` d'une nouvelle partie. */
@@ -360,15 +421,22 @@ export class Scene3D {
     // Les traînées du vent : des barres plates de longueurs et d'épaisseurs différentes, en aplat (lot T5 : plus nombreuses, plus variées).
     for (let i = 0; i < TRAINEES_MAX; i++) {
       // Lot T9 : des traînées blanches cerclées d'encre (l'encre dessous, un peu plus grande).
-      const l = 1.6 + (i % 4) * 0.8;
-      const ep = 0.07 + (i % 3) * 0.035;
       const m = new Group();
-      m.add(rect(SCENE.encre, 0, 0, l + 0.1, ep + 0.09, 0), rect(SCENE.papier, 0, 0, l, ep, 0.001));
+      this.habillerTrainee(m, i);
       m.position.z = Z.traineesVent;
       m.visible = false;
       this.trainees.push(m);
       this.scene.add(m);
     }
+  }
+
+  /** Une traînée : cerclée d'encre, ou (lot DA3) un galet blanc translucide. */
+  private habillerTrainee(m: Group, i: number): void {
+    const l = 1.6 + (i % 4) * 0.8;
+    const ep = 0.07 + (i % 3) * 0.035;
+    m.clear();
+    if (this.jouets) m.add(this.jouets.galet(l, ep + 0.08, 0.72));
+    else m.add(rect(SCENE.encre, 0, 0, l + 0.1, ep + 0.09, 0), rect(SCENE.papier, 0, 0, l, ep, 0.001));
   }
 
   /** Pose (ou retire, avec `null`) le trait pointillé du prochain palier, à `metres` mètres au-dessus de la plateforme. */
@@ -402,7 +470,7 @@ export class Scene3D {
   redimensionner(): void {
     const w = this.conteneur.clientWidth || window.innerWidth;
     const h = this.conteneur.clientHeight || window.innerHeight;
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, this.leger ? 1.25 : 2));
     this.renderer.setSize(w, h, false);
     const { W, H } = etendueVisible(w, h);
     this.W = W;
@@ -416,7 +484,7 @@ export class Scene3D {
     for (const p of vue.pieces) {
       let e = this.pieces.get(p.id);
       if (!e) {
-        const c = construirePiece(p.kind, p.rot, p.taille, p.effet, p.fixe, this.echelles, p.id * 1.3, p.id, this.habits);
+        const c = this.bati(p);
         e = {
           groupe: c.groupe, yeux: c.yeux, kind: p.kind, cle: cleDe(p), prev: { x: p.x, y: p.y, angle: p.angle }, cur: { x: p.x, y: p.y, angle: p.angle }, chute: null, vue: p,
           clignement: new Clignotement(hasardAffichage(graineDePiece(p.id, this.numeroPartie)), this.temps), regard: { x: 0, y: -0.5 }, penche: 0,
@@ -427,19 +495,7 @@ export class Scene3D {
         this.pieces.set(p.id, e);
       }
       e.vue = p;
-      if (e.cle !== cleDe(p)) {
-        const z = e.groupe.position.z;
-        this.scene.remove(e.groupe);
-        jeter(e.groupe);
-        const c = construirePiece(p.kind, p.rot, p.taille, p.effet, p.fixe, this.echelles, p.id * 1.3, p.id, this.habits);
-        e.groupe = c.groupe;
-        e.yeux = c.yeux;
-        e.habit = c.habit;
-        e.demi = c.demi;
-        e.groupe.position.z = z;
-        this.scene.add(e.groupe);
-        e.cle = cleDe(p);
-      }
+      if (e.cle !== cleDe(p)) this.rebatir(e);
       if (p.etat === "abandonnee") {
         e.groupe.visible = false;
         continue;
@@ -462,6 +518,13 @@ export class Scene3D {
   /** Dessine : `alpha` (0 à 1) place l'image entre les deux derniers ticks, `dt` (secondes) fait avancer la caméra, la chute des pièces tombées, les yeux, la secousse et la gerbe. */
   dessiner(alpha: number, dt: number): void {
     this.temps += dt;
+    // Lot DA3 : sous 45 images par seconde pendant 3 s, le palier léger (sans ombres, moins de pixels), jusqu'à la fin de la page.
+    if (dt > 0 && dt < 0.1) this.duree += (dt - this.duree) * 0.05;
+    this.lent = this.jouets && this.duree > 1 / 45 ? this.lent + dt : 0;
+    if (!this.leger && this.lent > 3) {
+      this.leger = true;
+      this.redimensionner();
+    }
     const reduit = this.reduit();
     // Où est la pièce active (pour le regard des autres) ?
     let active: Entree | undefined;
@@ -498,7 +561,7 @@ export class Scene3D {
     this.yBas = this.premier ? but : this.yBas + (but - this.yBas) * (1 - Math.exp(-SUIVI * dt));
     if (this.premier) this.yRef = but;
     this.premier = false;
-    this.decorMonte?.maj(this.yBas, this.yRef, this.temps, reduit);
+    (this.decorMonte as { maj(...v: unknown[]): void } | null)?.maj(this.yBas, this.yRef, this.temps, reduit, this.W, this.H);
     this.camera.bottom = this.yBas;
     this.camera.top = this.yBas + this.H;
     this.camera.updateProjectionMatrix();
@@ -536,7 +599,8 @@ export class Scene3D {
     const k = 1 - Math.exp(-14 * dt);
     e.regard.x += (v.x - e.regard.x) * k;
     e.regard.y += (v.y - e.regard.y) * k;
-    e.yeux.appliquer(expressionDe({ niveau, genre: this.temps < e.detente && e.vue.etat === "libre" ? "soulage" : genreDe(e.vue), regard: e.regard, clignement: e.clignement.valeur(this.temps, niveau), t: this.temps }), this.temps);
+    const genre = this.temps < e.detente && e.vue.etat === "libre" ? "soulage" : genreDe(e.vue);
+    (e.yeux as VisagePose).appliquer(expressionDe({ niveau, genre, regard: e.regard, clignement: e.clignement.valeur(this.temps, niveau), t: this.temps }), this.temps, genre, niveau, e.groupe.rotation.z);
   }
 
   /** La visée de l'image : deux traits translucides depuis le bas de la pièce en main (à sa position interpolée) et le contour de l'arrivée, reconstruit seulement quand la forme change. */
@@ -555,6 +619,7 @@ export class Scene3D {
       m.position.set(t.x, (haut + bas) / 2, Z.visee);
       m.scale.set(0.05, Math.max(0.001, haut - bas), 1);
     });
+    for (const m of this.traitsVisee) m.material = matiereTransparente(this.jouets ? SCENE.papier : SCENE.encre, this.jouets ? 0.6 : 0.35);
     const cle = `${this.viseePiece.kind}${this.viseePiece.rot}${this.viseePiece.taille}${paletteCourante().pieces[this.viseePiece.kind]}`;
     if (cle !== this.viseeCle) {
       this.viseeCle = cle;
@@ -564,6 +629,8 @@ export class Scene3D {
       }
       const { kind, rot, taille } = this.viseePiece;
       const bs = boitesE(kind, rot, taille, this.echelles);
+      if (this.jouets) this.arriveeGroupe.add(this.jouets.arrivee(bs, this.pxParMetre()));
+      else {
       for (const r of interieur(bs, BORD)) {
         const m = new Mesh(plan1, matiereTransparente(paletteCourante().pieces[kind], 0.22));
         m.position.set(r.cx, r.cy, 0);
@@ -573,6 +640,7 @@ export class Scene3D {
       const contour = new BufferGeometry();
       contour.setAttribute("position", new BufferAttribute(new Float32Array(enQuads(contourDe([{ kind, rot, taille, x: 0, y: 0, angle: 0 }]), 0.05)), 3));
       this.arriveeGroupe.add(new Mesh(contour, matiereTransparente(SCENE.encre, 0.45)));
+      }
     }
     this.arriveeGroupe.visible = v.arrivee !== null;
     if (v.arrivee) this.arriveeGroupe.position.set(v.arrivee.x, v.arrivee.y, Z.visee);
@@ -582,7 +650,7 @@ export class Scene3D {
   private dessinerGerbe(): void {
     const liste = this.gerbe.gouttes;
     while (this.gouttes.length < liste.length) {
-      const m = rect(SCENE.papier, 0, 0, 1, 1, Z.gerbe);
+      const m = this.jouets ? this.jouets.galet(1, 1, 0.95) : rect(SCENE.papier, 0, 0, 1, 1, Z.gerbe);
       this.gouttes.push(m);
       this.scene.add(m);
     }

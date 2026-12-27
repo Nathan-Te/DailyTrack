@@ -110,6 +110,12 @@ test.describe("Blocks : les thèmes du jour", () => {
       // Le ciel du thème est le fond de toute la scène : le pixel (2, 2) du canevas.
       // La première image est peinte à l'image d'écran suivante : on l'attend (le canevas vaut 0, 0, 0, 0 avant), sans relâcher l'assertion.
       const lire = () => page.evaluate(() => [...document.querySelector<HTMLCanvasElement>(".blocks-plateau")!.getContext("2d")!.getImageData(2, 2, 1, 1).data]);
+      // Lot DA3 : hors production, le port et la nuit ont le ciel des blocs jouets (un dégradé, dont le pixel (2, 2) est le haut à 4 niveaux près). « Avant / Après » rend l'ancien, celui de la production, qui reste vérifié au niveau près.
+      const jouet = { port: "#47ACF8", nuit: "#131F45" }[th as string];
+      if (jouet) {
+        await expect.poll(async () => Math.max(...(await lire()).slice(0, 3).map((v, i) => Math.abs(v - rgb(jouet)[i]!)))).toBeLessThanOrEqual(4);
+        await page.locator("#avant-apres").click();
+      }
       await expect.poll(lire).toEqual([...rgb(PALETTES_TOUTES[th].ciel), 255]);
       await context.close();
     });

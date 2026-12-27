@@ -21,6 +21,10 @@
     "./blocs/three": "./src/blocs/three.ts",
     "./plateformes": "./src/plateformes/index.ts",
     "./plateformes/three": "./src/plateformesThree/index.ts",
-    "./plateformes/three/tapis": "./src/plateformesThree/tapis.ts"
+    "./plateformes/three/tapis": "./src/plateformesThree/tapis.ts",
+    "./jouets": "./src/jouets/index.ts",
+    "./jouets/canvas": "./src/jouets/canvas.ts",
+    "./jouets/three": "./src/jouets/three.ts",
+    "./jouets/decor": "./src/jouets/decor.ts"
   }
 }

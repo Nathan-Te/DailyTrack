@@ -7,6 +7,8 @@ import type { OptionsPartie, PartieDuJeu } from "@cdj/kit/jeu/types";
 import type { ThemeBlocks } from "@cdj/blocks-sim";
 import { chargerPalette, poserPalette } from "./couleurs";
 import { chargerDecorTheme, poserDecor } from "./decors/index";
+import { JOUETS_EN_PRODUCTION } from "@cdj/visuels/jouets";
+import { poserStyle } from "./styleCourant";
 import { DEFINITION } from "./definition";
 import { nouvellePartieBlocks as scene } from "./scene";
 
@@ -39,6 +41,8 @@ export async function contenuDuJour(jour: number, base: string, theme: string): 
   const [palette, decor] = await Promise.all([chargerPalette(theme), chargerDecorTheme(theme as ThemeBlocks).catch(() => null)]);
   poserPalette(palette);
   poserDecor(decor);
+  // Lot DA3 : le style « jouets », sur la recette et les aperçus seulement tant que les six thèmes ne sont pas faits (`import.meta.env.VITE_PRODUCTION` en clair : la construction de production retire le chargement).
+  if (import.meta.env.VITE_PRODUCTION !== "1" || JOUETS_EN_PRODUCTION) poserStyle(await import("./jouets").then((m) => m.creerStyle(theme), () => null));
   const contenu = await contenuSansPalette(jour, base);
   return contenu;
 }

@@ -1,10 +1,13 @@
 import { BufferAttribute, BufferGeometry, Color, DoubleSide, Group, Mesh, MeshBasicMaterial } from "three";
-import { ENCRE } from "@cdj/visuels/blocs";
+import { ENCRE, melanger } from "@cdj/visuels/blocs";
+import { STYLE } from "./styleJouet";
 
 // Lot T9 — les formes en aplat de l'habillage des effets et du taquet (polygones, traits épais, étoiles, bordure d'encre). **Affichage seulement**, aucune texture, aucun dégradé. Ce module est chargé À LA DEMANDE avec
 // `habits.ts` et `taquetFx.ts` : il n'est ni dans l'accueil ni dans le jeu. Les matières sont partagées par couleur et opacité ; les deux faces sont dessinées (les polygones n'ont pas de sens imposé).
 const matieres = new Map<string, MeshBasicMaterial>();
-export function aplat(couleur: string, opacite = 1): MeshBasicMaterial {
+export function aplat(demandee: string, opacite = 1): MeshBasicMaterial {
+  // Lot DA3 : en style jouet, l'encre devient un ardoise doux.
+  const couleur = STYLE.jouet && demandee === ENCRE ? "#4A4266" : demandee;
   const cle = `${couleur}/${opacite}`;
   let m = matieres.get(cle);
   if (!m) matieres.set(cle, (m = new MeshBasicMaterial({ color: new Color(couleur), side: DoubleSide, transparent: opacite < 1, opacity: opacite, depthWrite: opacite >= 1 })));
@@ -48,26 +51,32 @@ export function pointes(couleur: string, cx: number, cy: number, re: number, ri:
   return poly(couleur, pts, z, opacite);
 }
 
+/** La couleur et l'épaisseur d'une bordure : l'encre, ou en style jouet (lot DA3) la couleur de la forme assombrie, plus fine. */
+const bordure = (couleur: string, e: number): [string, number] => (STYLE.jouet ? [melanger(couleur, "#3A1030", 0.35), e * 0.6] : [ENCRE, e]);
+
 /** Un polygone bordé d'encre : l'encre dessous (chaque sommet repoussé du centre de `e` mètres), la couleur dessus. */
 export function polyEncre(couleur: string, pts: readonly number[], e = 0.05, z = 0): Group {
   const n = pts.length / 2;
   const cx = pts.filter((_, i) => i % 2 === 0).reduce((a, b) => a + b, 0) / n;
   const cy = pts.filter((_, i) => i % 2 === 1).reduce((a, b) => a + b, 0) / n;
   const g = new Group();
-  g.add(poly(ENCRE, pts.map((v, i) => { const c = i % 2 === 0 ? cx : cy; const d = v - c; return v + (d === 0 ? 0 : Math.sign(d) * e); }), z - 0.0004), poly(couleur, pts, z));
+  const [bord, ep] = bordure(couleur, e);
+  g.add(poly(bord, pts.map((v, i) => { const c = i % 2 === 0 ? cx : cy; const d = v - c; return v + (d === 0 ? 0 : Math.sign(d) * ep); }), z - 0.0004), poly(couleur, pts, z));
   return g;
 }
 
 /** Une étoile bordée d'encre (l'éclat jaune du choc, une étincelle). */
 export function pointesEncre(couleur: string, cx: number, cy: number, re: number, ri: number, n: number, z = 0, rot = 0, e = 0.05): Group {
   const g = new Group();
-  g.add(pointes(ENCRE, cx, cy, re + e, ri + e * 0.7, n, z - 0.0004, rot), pointes(couleur, cx, cy, re, ri, n, z, rot));
+  const [bord, ep] = bordure(couleur, e);
+  g.add(pointes(bord, cx, cy, re + ep, ri + ep * 0.7, n, z - 0.0004, rot), pointes(couleur, cx, cy, re, ri, n, z, rot));
   return g;
 }
 
 /** Un disque bordé d'encre. */
 export function rondEncre(couleur: string, cx: number, cy: number, r: number, e = 0.04, z = 0): Group {
   const g = new Group();
-  g.add(rond(ENCRE, cx, cy, r + e, z - 0.0004), rond(couleur, cx, cy, r, z));
+  const [bord, ep] = bordure(couleur, e);
+  g.add(rond(bord, cx, cy, r + ep, z - 0.0004), rond(couleur, cx, cy, r, z));
   return g;
 }

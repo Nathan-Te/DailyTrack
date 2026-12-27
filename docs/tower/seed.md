@@ -36,6 +36,7 @@ Chaque jour, la même suite de pièces et la même plateforme pour tout le monde
 - **Classement** : à la hauteur, par jour. **Tower n'entre pas dans le classement cumulé au temps** (son score est une hauteur). Il a son classement et son onglet. La liste des jeux du cumul est un réglage de Nathan.
 
 ## 4. Direction artistique
+- **Lot DA3** : les blocs et les décors passent au style « blocs jouets » (`docs/regles/visuels/blocs-jouets.md`), qui remplace les aplats et les ombres nettes ci-dessous pour la scène.
 - Dans la famille du portail (charte `docs/plateforme/identite.md`, direction « Cartouches ») : aplats francs, couleurs vives, ombres nettes, aucun dégradé, zéro asset.
 - **Tower aura sa propre étiquette** (couleur, police, coque ou non), comme Track et Jump. Elle est proposée **en maquettes avant le lot T1** et choisie par Nathan.
 - Les pièces ont **de petits yeux qui paniquent** quand la tour tangue (affichage seulement, comme le personnage de Jump).

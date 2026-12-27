@@ -173,6 +173,7 @@ Raison : Archivo Black donne le côté boîte de jeu imprimée ; la mono donne l
 - **Jump** : bordures épaisses (3 px), petites inclinaisons (−2° à +6°) pour les autocollants et pastilles, texte à ombre nette papier sur le titre.
 - **Motif d'étiquette** (révision 18) : chaque jeu a le sien, dessiné en CSS net (rayures obliques, lignes, quadrillage, losanges, ou uni), dans deux tons proches de sa teinte. Jamais de dégradé.
 - **Illustration d'un jeu** : un petit dessin SVG dans la DA du jeu (aplats, contour encre, petits yeux pour les jeux à personnages ou à blocs), sur son accueil et sur sa carte du profil. Décorative (`aria-hidden`).
+- **Blocs de Tower et de Blocks (lot DA3, décision de Nathan)** : des **jouets en plastique brillant** (coins ronds, arête adoucie, lumière en haut, bas plus sombre, ombre portée douce), **sans contour noir** ni aplat bordé d'encre ; une pièce est un seul objet ; yeux ronds à reflet et petite bouche. Elle déroge aux ombres nettes et au « sans dégradé » pour la scène de ces jeux seulement. Détail : `docs/regles/visuels/blocs-jouets.md`.
 - **Cases de médailles** : **remplies de la couleur de la médaille** (Diamant, or, argent, bronze), bordure 3 px encre, texte encre ; jamais une simple bordure colorée sur fond crème.
 - **Tower** : l'étiquette de Tower garde sa coque vert sapin ; son décor est une petite pile de pièces à yeux.
 

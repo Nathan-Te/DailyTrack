@@ -11,6 +11,7 @@ import { suivreCouche } from "./coucheLogique";
 import { musiqueDuKit } from "./kitSon";
 import { dans, disposer, type Disposition, type Rect, ETIQUETTE, metriquesPlaque, VALEUR_MIN } from "./miseEnPage";
 import { Sons, type SonJoue } from "./sons";
+import { styleCourant } from "./styleCourant";
 import { type Evenement, niveauEffets } from "./sonsLogique";
 import { ecrireScore, formaterNombre } from "./textes";
 import { creerSymboles, type Symboles } from "./symboles";
@@ -176,8 +177,12 @@ export function nouvellePartieBlocks(contenu: Contenu, hote: HTMLElement, o: Opt
   const theme = couleursDeTheme(paletteCourante()); // la palette du jour, posée par `corps.ts` avant la scène
   const couleurs = palette(theme);
   const decor = decorCourant(); // le décor du thème (derrière la grille), posé par `corps.ts` ; absent : le ciel en aplat
-  const couleurDeFamille = (f: Piece["famille"]): string => theme.familles[f];
-  const COULEUR_DEPART = theme.depart;
+  // Lot DA3 : le style « jouets » (absent sur la production) ; `?debug` permet de repasser à l'ancien (« Avant / Après »).
+  const style = styleCourant();
+  let jouet = style !== null;
+  const J = () => (jouet ? style : null);
+  const couleurDeFamille = (f: Piece["famille"]): string => J()?.famille(f) ?? theme.familles[f];
+  const couleurDepart = (): string => J()?.depart ?? theme.depart;
   const canvas = document.createElement("canvas");
   canvas.className = "blocks-plateau";
   canvas.setAttribute("role", "img");
@@ -208,8 +213,8 @@ export function nouvellePartieBlocks(contenu: Contenu, hote: HTMLElement, o: Opt
   const poseDe = new Int16Array(NB_CASES); // 0 : vide ; sinon l'index de la pose + 1 (les cases de départ d'un scénario : -1)
   const familles: (Piece["famille"] | null)[] = [];
   for (let l = 0; l < LIGNES; l++) for (let c = 0; c < COLONNES; c++) if (caseOccupee(partie.grille, c, l)) poseDe[l * COLONNES + c] = -1;
-  const couleurDeCase = (i: number): string => (poseDe[i]! < 0 ? COULEUR_DEPART : couleurDeFamille(familles[poseDe[i]! - 1]!));
-  let groupes: { couches: CoucheRelief[]; yeux: Case[] }[] = [];
+  const couleurDeCase = (i: number): string => (poseDe[i]! < 0 ? couleurDepart() : couleurDeFamille(familles[poseDe[i]! - 1]!));
+  let groupes: { couches: CoucheRelief[]; yeux: Case[]; cases: Case[]; couleur: string }[] = [];
   let casesYeux = new Set<number>();
   const reconstruire = (): void => {
     const parPose = new Map<number, Case[]>();
@@ -217,7 +222,9 @@ export function nouvellePartieBlocks(contenu: Contenu, hote: HTMLElement, o: Opt
       if (p !== 0) parPose.set(p, [...(parPose.get(p) ?? []), { col: i % COLONNES, ligne: Math.floor(i / COLONNES) }]);
     });
     groupes = [...parPose].map(([p, cases]) => ({
-      couches: decrirePiece(boitesDeCases(cases, 0, 0), { couleur: p < 0 ? COULEUR_DEPART : couleurDeFamille(familles[p - 1]!), encre: ENCRE }),
+      couches: decrirePiece(boitesDeCases(cases, 0, 0), { couleur: p < 0 ? couleurDepart() : couleurDeFamille(familles[p - 1]!), encre: ENCRE }),
+      cases,
+      couleur: p < 0 ? couleurDepart() : couleurDeFamille(familles[p - 1]!),
       // Une paire par morceau (une pièce coupée par un effacement en a plusieurs), sur sa case la plus centrale.
       yeux: p < 0 ? [] : morceaux(cases).map(caseDesYeux),
     }));
@@ -249,6 +256,7 @@ export function nouvellePartieBlocks(contenu: Contenu, hote: HTMLElement, o: Opt
   let largeur = 1;
   let hauteur = 1;
   let decalageBord = { x: 0, y: 0 };
+  let densite = 1;
   const redimensionner = (): void => {
     const r = hote.getBoundingClientRect();
     const s = getComputedStyle(hote);
@@ -268,6 +276,9 @@ export function nouvellePartieBlocks(contenu: Contenu, hote: HTMLElement, o: Opt
     decalageBord = { x: gauche, y: haut };
     mep = symboles ? symboles.disposer(w, h) : disposer(w, h);
     decor?.dimensionner(largeur, hauteur, dpr);
+    style?.decor?.dimensionner(largeur, hauteur, dpr);
+    style?.dimensionner(mep.cote, dpr);
+    densite = dpr;
   };
   const observateur = new ResizeObserver(redimensionner);
   observateur.observe(hote);
@@ -535,8 +546,26 @@ export function nouvellePartieBlocks(contenu: Contenu, hote: HTMLElement, o: Opt
   }
   /** Une pièce entière (dans son emplacement ou saisie) : ses couches et ses yeux, posés au centre de sa plus grande boîte. `grise` : la pièce ne rentre nulle part (lot B8) — la couleur des cases de départ, des hachures dessus, les yeux inquiets ; elle ne se saisit pas. */
   function pieceEn(p: Piece, x: number, y: number, cote: number, opts: { e?: number; yeux?: boolean; regard?: { x: number; y: number } | null; niveau?: Niveau; grise?: boolean } = {}): void {
+    const j = J();
+    if (j) {
+      const cases = casesDe(p);
+      const x0 = x - (p.largeur * cote) / 2;
+      const y0 = y - (p.hauteur * cote) / 2;
+      j.ombre(g, cases, x0, y0, cote);
+      j.corps(g, cases, x0, y0, cote, opts.grise ? j.gris : j.famille(p.famille));
+      if (opts.grise) j.hachures(g, cases, x0, y0, cote);
+      if (opts.yeux) {
+        const c = caseDesYeux(cases);
+        const centre = { x: c.col + 0.5 - p.largeur / 2, y: -(c.ligne + 0.5 - p.hauteur / 2) };
+        const regard = opts.regard && !o.reduit ? regardVers(centre, opts.regard, 0) : { x: 0, y: 0 };
+        const niveau = opts.niveau ?? 0;
+        j.visage(g, c, x0, y0, cote, expressionDe({ niveau, genre: "normal", regard, clignement: clignement(-1 - p.id, niveau), t: maintenant }), "normal", niveau, maintenant, p.id * 1.7);
+      }
+      if (symboles && opts.e !== undefined) symboles.surPiece(opts.e, x0, y0, cote);
+      return;
+    }
     const boites = boitesDePiece(p);
-    const couches = decrirePiece(boites, { couleur: opts.grise ? COULEUR_DEPART : couleurDeFamille(p.famille), encre: ENCRE });
+    const couches = decrirePiece(boites, { couleur: opts.grise ? couleurDepart() : couleurDeFamille(p.famille), encre: ENCRE });
     let yeux: PoseOeil[] | undefined;
     if (opts.yeux) {
       const c = centreDesYeux(boites);
@@ -642,6 +671,9 @@ export function nouvellePartieBlocks(contenu: Contenu, hote: HTMLElement, o: Opt
   }
   function carte(r: Rect, fond: string, etiquette: string, actif: boolean): void {
     g.save();
+    const j = J();
+    if (j) j.carte(g, r);
+    else {
     if (actif) {
       g.fillStyle = couleurs.encre;
       g.fillRect(r.x + 2, r.y + 2, r.w, r.h);
@@ -653,6 +685,7 @@ export function nouvellePartieBlocks(contenu: Contenu, hote: HTMLElement, o: Opt
     if (!actif) g.setLineDash([6, 4]);
     g.strokeRect(r.x + 1, r.y + 1, r.w - 2, r.h - 2);
     g.setLineDash([]);
+    }
     g.textAlign = "left";
     g.textBaseline = "alphabetic";
     g.fillStyle = jeton("encre-douce");
@@ -673,6 +706,10 @@ export function nouvellePartieBlocks(contenu: Contenu, hote: HTMLElement, o: Opt
     mep.emplacements.forEach((r, k) => {
       const p = partie.dernieresPieces[k] ?? null;
       const grise = p !== null && (fini || partie.grisee(k));
+      const choisi = clavier && !saisie && !fini && k === selection && p !== null && !grise;
+      const j = J();
+      if (j) j.emplacement(g, r, p === null, choisi, couleurs.encre, couleurs.surligne);
+      else {
       g.save();
       g.fillStyle = couleurs.zoneSuivante;
       g.fillRect(r.x, r.y, r.w, r.h);
@@ -683,7 +720,7 @@ export function nouvellePartieBlocks(contenu: Contenu, hote: HTMLElement, o: Opt
       g.strokeRect(r.x + 0.75, r.y + 0.75, r.w - 1.5, r.h - 1.5);
       g.restore();
       // L'emplacement choisi au clavier ou à la manette : un anneau, plus épais que le pointillé.
-      if (clavier && !saisie && !fini && k === selection && p !== null && !grise) {
+      if (choisi) {
         g.save();
         g.strokeStyle = couleurs.surligne;
         g.lineWidth = 4;
@@ -693,10 +730,16 @@ export function nouvellePartieBlocks(contenu: Contenu, hote: HTMLElement, o: Opt
         g.strokeRect(r.x - 0.5, r.y - 0.5, r.w + 1, r.h + 1);
         g.restore();
       }
+      }
       if (p === null) return;
       const centre = mep.centresMain[k]!;
       const repos = reposDe(k, p);
-      if (saisie && saisie.emplacement === k) {
+      if (saisie && saisie.emplacement === k && j) {
+        g.save();
+        g.globalAlpha = 0.25;
+        j.corps(g, casesDe(p), repos.x, repos.y, repos.cote, j.gris);
+        g.restore();
+      } else if (saisie && saisie.emplacement === k) {
         // Sa place reste en pointillés dans son emplacement pendant qu'on la tient.
         g.save();
         g.strokeStyle = couleurs.texteDouce === couleurs.texte ? couleurs.encre : jeton("encre-douce");
@@ -769,7 +812,10 @@ export function nouvellePartieBlocks(contenu: Contenu, hote: HTMLElement, o: Opt
     while (annonces.length > 0 && maintenant - annonces[0]!.t0 > annonces[0]!.duree) annonces.shift();
 
     g.clearRect(0, 0, largeur, hauteur);
-    if (decor) decor.dessiner(g, maintenant, !!o.reduit); // le décor du thème, sous tout (lot B5)
+    compteur?.image();
+    const j = J();
+    if (j?.decor) j.decor.dessiner(g, maintenant, !!o.reduit);
+    else if (decor) decor.dessiner(g, maintenant, !!o.reduit); // le décor du thème, sous tout (lot B5)
     else {
       g.fillStyle = couleurs.ciel; // le ciel du thème, sous tout
       g.fillRect(0, 0, largeur, hauteur);
@@ -818,6 +864,11 @@ export function nouvellePartieBlocks(contenu: Contenu, hote: HTMLElement, o: Opt
     plateau();
 
     // La grille : les cases vides ; celles que le survol ferait effacer s'éclaircissent.
+    if (j) {
+      const eclairees: Case[] = [];
+      if (apercu) for (let i = 0; i < NB_CASES; i++) if ((apercu.lignes >> Math.floor(i / COLONNES)) & 1 || (apercu.colonnes >> i % COLONNES) & 1) eclairees.push({ col: i % COLONNES, ligne: Math.floor(i / COLONNES) });
+      j.grille(g, grille, cote, eclairees, densite);
+    } else {
     g.fillStyle = couleurs.fond;
     g.fillRect(grille.x, grille.y, grille.w, grille.h);
     for (let l = 0; l < LIGNES; l++) {
@@ -826,6 +877,7 @@ export function nouvellePartieBlocks(contenu: Contenu, hote: HTMLElement, o: Opt
         g.fillStyle = allumee ? couleurs.papier : couleurs.case;
         g.fillRect(grille.x + c * cote + 1, grille.y + l * cote + 1, cote - 2, cote - 2);
       }
+    }
     }
     // « Plus de place ! » : les rares cases vides clignotent en pointillés.
     if (finVisible && !o.reduit && Math.floor(maintenant * 4) % 2 === 0) {
@@ -843,6 +895,12 @@ export function nouvellePartieBlocks(contenu: Contenu, hote: HTMLElement, o: Opt
       const x = grille.x + c.col * cote;
       const y = grille.y + c.ligne * cote;
       const couches = blocsEffaces.get(c.couleur);
+      if (j) {
+        j.corps(g, [{ col: 0, ligne: 0 }], x, y, cote, c.couleur);
+        j.lumiere(g, x, y, cote, illumination(age));
+        if (c.yeux) j.visage(g, { col: 0, ligne: 0 }, x, y, cote, expressionDe({ niveau: 0, genre: "figee", regard: { x: 0, y: 0 }, clignement: 0, t: maintenant }), "figee", 0, maintenant, 0);
+        continue;
+      }
       if (couches) dessinerPiece(g, { x, y, pxParMetre: cote }, couches); // la boîte de la case (0, 0) a son centre à (0,5 ; −0,5) : l'origine est le coin haut-gauche de la case
       g.globalAlpha = illumination(age);
       g.fillStyle = couleurs.papier;
@@ -869,7 +927,22 @@ export function nouvellePartieBlocks(contenu: Contenu, hote: HTMLElement, o: Opt
     dernierRegard = null;
     let paires = 0;
     const niveau = niveauDePanique();
+    // En jouets, les cases de départ d'un scénario ne sont pas une pièce : chacune est son propre bloc.
+    const blocsDe = (grp: (typeof groupes)[number]): Case[][] => (grp.yeux.length === 0 ? grp.cases.map((c) => [c]) : [grp.cases]);
+    if (j) for (const grp of groupes) for (const b of blocsDe(grp)) j.ombre(g, b, grille.x, grille.y, cote);
     for (const grp of groupes) {
+      if (j) {
+        for (const b of blocsDe(grp)) j.corps(g, b, grille.x, grille.y, cote, grp.couleur);
+        for (const c of grp.yeux) {
+          const centre = { x: c.col + 0.5, y: -(c.ligne + 0.5) };
+          const regard = cible && !o.reduit ? regardVers(centre, { x: cible.x, y: -cible.y }, 0) : { x: 0, y: 0 };
+          const x = expressionDe({ niveau, genre: "normal", regard, clignement: clignement(c.ligne * COLONNES + c.col, niveau), t: maintenant });
+          dernierRegard = { x: x.regardX, y: x.regardY };
+          j.visage(g, c, grille.x, grille.y, cote, x, "normal", niveau, maintenant, c.col * 1.3 + c.ligne * 2.1);
+        }
+        paires += grp.yeux.length;
+        continue;
+      }
       const yeux = grp.yeux.flatMap((c) => yeuxSurCase(c.col, c.ligne, cible, niveau));
       paires += grp.yeux.length;
       dessinerPiece(g, { x: grille.x, y: grille.y, pxParMetre: cote }, grp.couches, yeux);
@@ -883,6 +956,10 @@ export function nouvellePartieBlocks(contenu: Contenu, hote: HTMLElement, o: Opt
           if (!((apercu.lignes >> l) & 1 || (apercu.colonnes >> c) & 1)) continue;
           const x = grille.x + c * cote;
           const y = grille.y + l * cote;
+          if (j) {
+            j.anneau(g, x, y, cote, couleurs.surligne);
+            continue;
+          }
           g.strokeStyle = couleurs.surligne;
           g.lineWidth = 3;
           g.strokeRect(x + 2.5, y + 2.5, cote - 5, cote - 5);
@@ -893,13 +970,16 @@ export function nouvellePartieBlocks(contenu: Contenu, hote: HTMLElement, o: Opt
       }
     }
     // L'ombre : hachurée (un motif, ni transparence ni dégradé), aimantée à la case.
-    if (p && ombre) {
+    if (p && ombre && j) j.fantome(g, casesDe(p), grille.x + ombre.col * cote, grille.y + ombre.ligne * cote, cote, j.famille(p.famille), ombre.legale, couleurs.terre);
+    else if (p && ombre) {
       g.fillStyle = (ombre.legale ? ombreLegale : ombreIllegale) ?? couleurs.case;
       for (const c of casesDe(p)) g.fillRect(grille.x + (ombre.col + c.col) * cote + 2, grille.y + (ombre.ligne + c.ligne) * cote + 2, cote - 4, cote - 4);
     }
-    g.strokeStyle = couleurs.trait;
-    g.lineWidth = 3;
-    g.strokeRect(grille.x - 1.5, grille.y - 1.5, grille.w + 3, grille.h + 3);
+    if (!j) {
+      g.strokeStyle = couleurs.trait;
+      g.lineWidth = 3;
+      g.strokeRect(grille.x - 1.5, grille.y - 1.5, grille.w + 3, grille.h + 3);
+    }
 
     // Les particules : de petits carrés de la couleur de la ligne qui s'est effacée.
     for (const part of particules) {
@@ -912,6 +992,11 @@ export function nouvellePartieBlocks(contenu: Contenu, hote: HTMLElement, o: Opt
       g.globalAlpha = e.alpha;
       g.translate(px, py);
       g.rotate(e.rot);
+      if (j) {
+        j.eclat(g, s, part.couleur, Math.floor(part.vie * 100));
+        g.restore();
+        continue;
+      }
       g.fillStyle = part.couleur;
       g.fillRect(-s / 2, -s / 2, s, s);
       g.strokeStyle = ENCRE;
@@ -976,7 +1061,18 @@ export function nouvellePartieBlocks(contenu: Contenu, hote: HTMLElement, o: Opt
     if (finVisible) pastille(o.t("fin.plusDePlace"), centreGrille.x, centreGrille.y, 1, 1, "fin");
     g.restore();
   }
-  symboles?.brancher({ g, o, couleurs, mep: () => mep, maintenant: () => maintenant, police, policeTexte, poseDe, familles, gains, annonces, jouerSon, effacerCases, reconstruire, feterPlateauVide, ombre: () => ombreCourante(), couleurDe: (f) => (f ? couleurDeFamille(f) : COULEUR_DEPART), jeton, peindreCase: (f, x, y, cote) => dessinerPiece(g, { x, y, pxParMetre: cote }, decrirePiece(boitesDeCases([{ col: 0, ligne: 0 }], 0, 0), { couleur: f ? couleurDeFamille(f) : COULEUR_DEPART, encre: ENCRE })) });
+  symboles?.brancher({ g, o, couleurs, mep: () => mep, maintenant: () => maintenant, police, policeTexte, poseDe, familles, gains, annonces, jouerSon, effacerCases, reconstruire, feterPlateauVide, ombre: () => ombreCourante(), couleurDe: (f) => (f ? couleurDeFamille(f) : couleurDepart()), jeton, peindreCase: (f, x, y, cote) => { const couleur = f ? couleurDeFamille(f) : couleurDepart(); const j = J(); if (j) j.corps(g, [{ col: 0, ligne: 0 }], x, y, cote, couleur); else dessinerPiece(g, { x, y, pxParMetre: cote }, decrirePiece(boitesDeCases([{ col: 0, ligne: 0 }], 0, 0), { couleur, encre: ENCRE })); }, tuileJouet: (special, x, y, cote, famille) => { const j = J(); j?.tuile(g, special, x, y, cote, famille); return !!j; }, anneauJouet: (x, y, cote, couleur) => { const j = J(); j?.anneau(g, x, y, cote, couleur); return !!j; } });
+  // `?debug` (hors production, avec le style jouet) : « Avant / Après » et les images par seconde.
+  const compteur = style && new URLSearchParams(location.search).has("debug")
+    ? style.debug(hote, () => {
+        jouet = !jouet;
+        blocsEffaces.clear();
+        effacees = [];
+        particules = [];
+        reconstruire();
+        return jouet;
+      })
+    : null;
   const ecrireNombre = (n: number): string => formaterNombre(n, o.langue);
 
   // `?scenario=partage` (lot B4) : les poses du résultat d'exemple, appliquées d'emblée et sans effets (l'écran de fin s'ouvre dessus) ; la partie est alors donnée pour finie.
@@ -1058,6 +1154,7 @@ export function nouvellePartieBlocks(contenu: Contenu, hote: HTMLElement, o: Opt
     dessiner,
     detruire() {
       symboles?.detruire();
+      compteur?.retirer();
       couche.arreter();
       removeEventListener("keydown", geste);
       observateur.disconnect();

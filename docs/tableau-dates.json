@@ -215,6 +215,7 @@
     "docs/plateforme/lots/lot-D5-smoke-vies-jump.md": "2026-12-05",
     "docs/plateforme/lots/lot-DA1-visuels-blocs.md": "2026-11-04",
     "docs/plateforme/lots/lot-DA2-visuels-plateformes.md": "2026-11-14",
+    "docs/plateforme/lots/lot-DA3-blocs-jouets.md": "2026-12-27",
     "docs/plateforme/lots/lot-F1-mes-jeux-favoris.md": "2026-11-02",
     "docs/plateforme/lots/lot-F2-amis.md": "2026-11-02",
     "docs/plateforme/lots/lot-G1-fantome-diamant.md": "2026-10-28",
@@ -360,14 +361,14 @@
     "docs/vertige/lots/lot-V3-niveau-du-jour.md": "2026-11-13"
   },
   "passations": {
-    "docs/blocks/passation.md": {"empreinte":"3beff0aa7aea","jour":"2026-12-27"},
+    "docs/blocks/passation.md": {"empreinte":"bc2bebf6a6e1","jour":"2026-12-27"},
     "docs/gravity/passation.md": {"empreinte":"94ccd18c8ce8","jour":"2026-11-20"},
     "docs/jump/passation.md": {"empreinte":"a39d923a50a3","jour":"2026-12-25"},
     "docs/pilepoil/passation.md": {"empreinte":"4f5772d9630b","jour":"2026-11-22"},
     "docs/pinball/passation.md": {"empreinte":"c4e48fa922e4","jour":"2026-11-20"},
-    "docs/plateforme/passation.md": {"empreinte":"136f28f7a07e","jour":"2026-12-25"},
+    "docs/plateforme/passation.md": {"empreinte":"8b74db46f5b9","jour":"2026-12-27"},
     "docs/rush/passation.md": {"empreinte":"817af8b16644","jour":"2026-11-20"},
-    "docs/tower/passation.md": {"empreinte":"55021ff8fe44","jour":"2026-12-26"},
+    "docs/tower/passation.md": {"empreinte":"ac231f8f1841","jour":"2026-12-27"},
     "docs/track/passation.md": {"empreinte":"b8235b676c0f","jour":"2026-12-25"},
     "docs/vertige/passation.md": {"empreinte":"5d1799a29bbb","jour":"2026-11-20"}
   }
