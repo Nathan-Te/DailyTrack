@@ -58,7 +58,7 @@ Blocks ne charge toujours pas Three.js. `tower.jeu` compte désormais le morceau
 - `npm run typecheck` échoue ici sur 4 erreurs déjà présentes sans le lot (`curseurs.ts`, `apiTower.test.ts`, `sons.test.ts` de Tower).
 
 ## CI
-Sur `5eb77c3`, un seul rouge, hors du lot : « jeu fictif (3/3) », `apps/api/test/api.test.ts` « rejouer une course coûte quelques dizaines de millisecondes » (libSQL, 157 ms pour moins de 150, serveur de Track non touché) ; relancé une fois par le commit suivant. Les trois échecs du premier passage étaient du lot et sont corrigés.
+Sur `5eb77c3`, un seul rouge, hors du lot : « jeu fictif (3/3) », `apps/api/test/api.test.ts` « rejouer une course coûte quelques dizaines de millisecondes » (libSQL, 157 ms pour moins de 150, serveur de Track non touché) ; relancé une fois par le commit suivant. Sur `5333570`, celui-là est repassé ; un autre rouge, hors du lot aussi : `unit (1/4)`, `apps/api/test/smokeLecture.test.ts`, préparation au-delà de 10 s (passe en local, 12 sur 12) ; relancé une fois. Les échecs du tout premier passage étaient du lot et sont corrigés.
 
 ## Pour les joueurs
 - [Du Jour] Tower et Blocks ont de nouvelles illustrations sur l'accueil. // Tower and Blocks get new artwork on the home page.
