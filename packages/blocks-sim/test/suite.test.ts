@@ -24,6 +24,7 @@ import {
   poidsDeSerie,
   RAMPE_PAR_DEFAUT,
   REGLAGE_PAR_DEFAUT,
+  REGLAGE_V6,
   reglageEstCeluiDuJeu,
   resoudreReglage,
   serieAuRang,
@@ -55,7 +56,7 @@ const parties = (() => {
   };
 })();
 
-describe("le tirage du jour, adapté à la grille (tirage v6, lot B8c ; règles de série du lot B8b)", () => {
+describe("le tirage du jour, adapté à la grille (tirages v6 et v7, lots B8c et B10 ; règles de série du lot B8b)", () => {
   it("déterministe : même jour, même contenu ; jours différents, graines et empreintes différentes ; il n'y a plus de suite fixe", () => {
     const a = dailyBlocks(JOUR);
     expect(a.g).toBe(BLOCKS_GENERATOR_VERSION);
@@ -84,14 +85,14 @@ describe("le tirage du jour, adapté à la grille (tirage v6, lot B8c ; règles 
     const premiere = serieAuRang(g, 0, VIDE).map((p) => p.id);
     expect(new Partie(dailyBlocks(JOUR)).pieces.map((p) => p!.id)).toEqual(premiere);
     expect(premiere).toHaveLength(TAILLE_SERIE);
-    // Deux grilles différentes au rang 20 : les séries diffèrent (pour au moins une des graines essayées).
+    // Deux grilles différentes au rang 10 (les exigences y jouent encore ; au rang 20 le tirage v7 les a presque toutes levées) : les séries diffèrent (pour au moins une des graines essayées).
     const pleine = grilleDepuis(["XXXXXXX.", "XXXXXXX.", "XXXXXXX.", "XXXXXXX.", "........", "........", "........", "........"]);
     const eparse = grilleDepuis(["X.X.X.X.", ".X.X.X.X", "........", "........", "........", "........", "........", "........"]);
     let differe = 0;
-    for (const gr of GRAINES.slice(0, 50)) if (serieAuRang(gr, 20, pleine).map((p) => p.id).join() !== serieAuRang(gr, 20, eparse).map((p) => p.id).join()) differe++;
+    for (const gr of GRAINES.slice(0, 50)) if (serieAuRang(gr, 10, pleine).map((p) => p.id).join() !== serieAuRang(gr, 10, eparse).map((p) => p.id).join()) differe++;
     expect(differe).toBeGreaterThan(10);
     // Le tirage est pur : la même question, la même réponse.
-    expect(serieAuRang(g, 20, pleine).map((p) => p.id)).toEqual(serieAuRang(g, 20, pleine).map((p) => p.id));
+    expect(serieAuRang(g, 10, pleine).map((p) => p.id)).toEqual(serieAuRang(g, 10, pleine).map((p) => p.id));
   });
 
   it("le générateur de l'essai k est tiré de (graine, rang, k) et de rien d'autre : les candidates sont les mêmes quelle que soit la grille ; elles diffèrent d'un essai à l'autre", () => {
@@ -146,10 +147,11 @@ describe("le tirage du jour, adapté à la grille (tirage v6, lot B8c ; règles 
         else expect(w).toBeGreaterThan(poidsDeSerie(p, rang - 1, [])); // monte à chaque rang, avant comme après rangMax
         avant = w;
       }
-      // La pente d'après rangMax est plus douce que celle d'avant.
-      const avantMax = poidsDeSerie(p, RAMPE_PAR_DEFAUT.rangMax, []) - poidsDeSerie(p, RAMPE_PAR_DEFAUT.rangMax - 10, []);
-      const apresMax = poidsDeSerie(p, RAMPE_PAR_DEFAUT.rangMax + 10, []) - poidsDeSerie(p, RAMPE_PAR_DEFAUT.rangMax, []);
-      if (p.grosseur > 0) expect(apresMax).toBeLessThan(avantMax);
+      // Après rangMax, la pente devient `apres` : plus douce qu'avant au tirage v6, plus raide au v7 (lot B10 : les symboles allongent la fin de partie).
+      const pentes = ({ rampe }: { rampe: typeof RAMPE_PAR_DEFAUT }): number[] => [-10, 0].map((d) => poidsDeSerie(p, rampe.rangMax + d + 10, [], rampe) - poidsDeSerie(p, rampe.rangMax + d, [], rampe));
+      const [v6avant, v6apres] = pentes(REGLAGE_V6);
+      const [v7avant, v7apres] = pentes(REGLAGE_PAR_DEFAUT);
+      if (p.grosseur > 0) expect([v6apres! < v6avant!, v7apres! > v7avant!, v7avant! > v6avant!]).toEqual([true, true, true]);
     }
     // Sans `apres`, la rampe s'arrête bien à rangMax (c'était la rampe du lot B8b) : un réglage possible de `?debug&tune`.
     const plate = { pente: 1, rangMax: 80 };
@@ -201,19 +203,27 @@ describe("le tirage du jour, adapté à la grille (tirage v6, lot B8c ; règles 
   // chaque rang : les poids et la rampe, avant toute exigence) ; les pièces réellement tirées au fil des parties s'en écartent un peu (le coup de pouce choisit des pièces qui complètent une ligne, donc plus grosses) : `tirees` plus bas, l'écart
   // est dit au README du lot.
   const famille = (cases: number): number => (cases <= 2 ? 0 : cases === 3 ? 1 : cases === 4 ? 2 : 3);
-  const repartition = (de: number, a: number): number[] => {
+  const repartition = (de: number, a: number, rampe = RAMPE_PAR_DEFAUT): number[] => {
     const c = [0, 0, 0, 0];
-    for (const g of GRAINES) for (let r = de; r < a; r++) for (const p of serieCandidate(g, r, 0)) c[famille(p.cases)]!++;
+    for (const g of GRAINES) for (let r = de; r < a; r++) for (const p of serieCandidate(g, r, 0, rampe)) c[famille(p.cases)]!++;
     const t = c.reduce((x, y) => x + y, 0);
     return c.map((x) => (100 * x) / t);
   };
   const FOURCHETTES = {
     debut: [[6, 9], [20, 25], [40, 50], [15, 22]],
     plafond: [[3, 6], [12, 18], [35, 45], [30, 40]],
+    // Tirage v7 (lot B10) : la même entrée de partie, à un point ou deux près, et des grosses pièces plus nombreuses au plafond.
+    debutV7: [[6, 9], [20, 25], [40, 50], [18, 26]],
+    plafondV7: [[2, 5], [8, 13], [38, 48], [38, 48]],
   } as const;
   const NOMS = ["dominos", "pièces de 3 cases", "pièces de 4 cases", "pièces de 5 cases ou plus"] as const;
-  it.each([["au début (séries 0 à 10)", 0, 11, "debut"], ["au plafond de la rampe (20 séries à partir de rangMax)", RAMPE_PAR_DEFAUT.rangMax, RAMPE_PAR_DEFAUT.rangMax + 20, "plafond"]] as const)("la répartition des pièces candidates %s est dans les fourchettes de B8b", (_nom, de, a, cle) => {
-    const part = repartition(de, a);
+  it.each([
+    ["v6 au début (séries 0 à 10)", REGLAGE_V6.rampe, 0, "debut"],
+    ["v6 au plafond de la rampe (20 séries à partir de rangMax)", REGLAGE_V6.rampe, 80, "plafond"],
+    ["v7 au début", RAMPE_PAR_DEFAUT, 0, "debutV7"],
+    ["v7 au plafond", RAMPE_PAR_DEFAUT, 80, "plafondV7"],
+  ] as const)("la répartition des pièces candidates, tirage %s, est dans ses fourchettes", (_nom, rampe, de, cle) => {
+    const part = repartition(de, de + (de === 0 ? 11 : 20), rampe);
     part.forEach((v, i) => {
       const [min, max] = FOURCHETTES[cle][i]!;
       expect(v, `${NOMS[i]} : ${v.toFixed(1)} %`).toBeGreaterThanOrEqual(min);
@@ -247,7 +257,7 @@ describe("le tirage du jour, adapté à la grille (tirage v6, lot B8c ; règles 
   });
 
   // --- Les exigences du tirage (lot B8c, seed § 4) ---
-  it("exigence 1, série posable : tenue à 100 % jusqu'à la série 25 sur 1 000 parties de bots (la grille que la série voit permet de poser les trois pièces, dans un ordre)", () => {
+  it("exigence 1, série posable : tenue à 100 % jusqu'à la série `jusqua` (16 depuis le lot B10) sur 1 000 parties de bots (la grille que la série voit permet de poser les trois pièces, dans un ordre)", () => {
     let vues = 0;
     for (const { series } of parties()) {
       for (const s of series) {
@@ -256,49 +266,62 @@ describe("le tirage du jour, adapté à la grille (tirage v6, lot B8c ; règles 
         expect(piecesPosables(s.grille, s.pieces), `série ${s.rang}`).toBe(TAILLE_SERIE);
       }
     }
-    expect(vues).toBeGreaterThan(20000);
+    expect(vues).toBeGreaterThan(15000); // 17 séries au plus par partie, moins celles des parties courtes
   }, 120000);
 
-  it("exigence 1 : la probabilité d'être exigée baisse ensuite, comme voulu (100 % jusqu'à la série 25, puis en ligne droite jusqu'à 0 % à la série 75), mesurée sur 1 000 graines", () => {
-    const part = (rang: number): number => (100 * GRAINES.filter((g) => tirerSerie(g, rang, VIDE).exige1).length) / GRAINES.length;
+  it("tirage v6, exigence 1 : la probabilité d'être exigée baisse ensuite, comme voulu (100 % jusqu'à la série 25, puis en ligne droite jusqu'à 0 % à la série 75), mesurée sur 1 000 graines", () => {
+    const part = (rang: number): number => (100 * GRAINES.filter((g) => tirerSerie(g, rang, VIDE, REGLAGE_V6).exige1).length) / GRAINES.length;
     expect(part(0)).toBe(100);
     expect(part(25)).toBe(100);
     let avant = 101;
     for (const rang of [30, 40, 50, 60, 70]) {
       const mesure = part(rang);
-      const attendu = partPosable(rang);
+      const attendu = partPosable(rang, REGLAGE_V6);
       expect(Math.abs(mesure - attendu), `série ${rang} : ${mesure} % contre ${attendu} %`).toBeLessThan(4);
       expect(mesure).toBeLessThan(avant);
       avant = mesure;
     }
     expect(part(75)).toBe(0);
     expect(part(300)).toBe(0);
-    expect(partPosable(25)).toBe(100);
-    expect(partPosable(50)).toBe(50);
-    expect(partPosable(75)).toBe(0);
+    expect(partPosable(25, REGLAGE_V6)).toBe(100);
+    expect(partPosable(50, REGLAGE_V6)).toBe(50);
+    expect(partPosable(75, REGLAGE_V6)).toBe(0);
   });
 
-  it("exigence 2, coup de pouce : exigée environ une fois sur deux à trois (60 % au début, 30 % à la série 80), jamais sur une grille vide ; quand elle est exigée et possible, une pièce de la série complète une ligne", () => {
+  it("tirage v6, exigence 2, coup de pouce : exigée environ une fois sur deux à trois (60 % au début, 30 % à la série 80), jamais sur une grille vide ; quand elle est exigée et possible, une pièce de la série complète une ligne", () => {
     const grille = grilleDepuis(["XXXXXXX.", ".X......", "........", "........", "........", "........", "........", "........"]);
-    const part = (rang: number): number => (100 * GRAINES.filter((g) => tirerSerie(g, rang, grille).exige2).length) / GRAINES.length;
+    const part = (rang: number): number => (100 * GRAINES.filter((g) => tirerSerie(g, rang, grille, REGLAGE_V6).exige2).length) / GRAINES.length;
     expect(Math.abs(part(1) - 60)).toBeLessThan(4);
     expect(Math.abs(part(80) - 30)).toBeLessThan(4);
     expect(part(80)).toBeLessThan(part(1));
-    expect(partPouce(0)).toBe(60);
-    expect(partPouce(80)).toBe(30);
-    expect(partPouce(500)).toBe(30);
-    expect(GRAINES.some((g) => tirerSerie(g, 1, VIDE).exige2)).toBe(false); // grille vide : aucune exigence 2
+    expect(partPouce(0, REGLAGE_V6)).toBe(60);
+    expect(partPouce(80, REGLAGE_V6)).toBe(30);
+    expect(partPouce(500, REGLAGE_V6)).toBe(30);
+    expect(GRAINES.some((g) => tirerSerie(g, 1, VIDE, REGLAGE_V6).exige2)).toBe(false); // grille vide : aucune exigence 2
     // Exigée et possible (la ligne du haut n'attend qu'une case : domino vertical, coin, barre verticale… la complètent) : elle est tenue.
     let exigees = 0;
     let tenues = 0;
     for (const g of GRAINES) {
-      const t = tirerSerie(g, 1, grille);
+      const t = tirerSerie(g, 1, grille, REGLAGE_V6);
       if (!t.exige2) continue;
       exigees++;
       if (t.pouce && completeUneLigne(grille, t.pieces)) tenues++;
     }
     expect(exigees).toBeGreaterThan(500);
     expect(tenues / exigees).toBeGreaterThan(0.9);
+  });
+
+  it("tirage v7 (lot B10) : l'aide s'arrête plus tôt — série posable à 100 % jusqu'à la série 16 puis 0 % à la série 45, coup de pouce de 50 % à 10 % à la série 50 ; la part mesurée sur 1 000 graines suit", () => {
+    const grille = grilleDepuis(["XXXXXXX.", ".X......", "........", "........", "........", "........", "........", "........"]);
+    const part = (rang: number, quoi: "exige1" | "exige2"): number => GRAINES.filter((g) => tirerSerie(g, rang, grille)[quoi]).length / 10;
+    expect([16, 45, 300].map((r) => part(r, "exige1"))).toEqual([100, 0, 0]);
+    expect([0, 50, 500].map((r) => partPouce(r))).toEqual([50, 10, 10]);
+    for (const rang of [20, 30, 40]) {
+      expect(Math.abs(part(rang, "exige1") - partPosable(rang)), `série ${rang}`).toBeLessThan(4);
+      expect(Math.abs(part(rang, "exige2") - partPouce(rang)), `série ${rang}`).toBeLessThan(4);
+      expect(partPosable(rang)).toBeLessThan(partPosable(rang, REGLAGE_V6));
+      expect(partPouce(rang)).toBeLessThan(partPouce(rang, REGLAGE_V6));
+    }
   });
 
   it("sur les parties de bots, plus de la moitié des séries contiennent une pièce qui complète une ligne (le coup de pouce se sent)", () => {
@@ -314,7 +337,7 @@ describe("le tirage du jour, adapté à la grille (tirage v6, lot B8c ; règles 
     expect(pouces / vues).toBeGreaterThan(0.5);
   }, 120000);
 
-  it("une partie finit toujours : le bot moyen ne touche jamais le plafond (1 000 parties) et l'exigence 1 s'éteint avant la série 75", () => {
+  it("une partie finit toujours : le bot moyen ne touche jamais le plafond (1 000 parties) et l'exigence 1 s'éteint", () => {
     for (const { actions } of parties()) expect(actions.length).toBeLessThan(PLAFOND_PIECES);
     expect(partPosable(REGLAGE_PAR_DEFAUT.posable.rang)).toBe(REGLAGE_PAR_DEFAUT.posable.pct);
     expect(REGLAGE_PAR_DEFAUT.posable.pct).toBe(0);
@@ -351,12 +374,13 @@ describe("le tirage du jour, adapté à la grille (tirage v6, lot B8c ; règles 
     expect(mediane(RAMPE_PAR_DEFAUT.pente)).toBeLessThanOrEqual(mediane(0));
   });
 
-  it("le tirage v3 (règles v1) se relit encore pour un jour figé, et diffère du v6 ; les tirages v4 et v5 ne se relisent plus", () => {
+  it("le tirage v3 (règles v1) se relit encore pour un jour figé, et diffère du courant ; le v6 se joue toujours ; les tirages v4 et v5 ne se relisent plus", () => {
     const v3 = dailyBlocks(JOUR, 3);
     expect(v3.g).toBe(3);
     expect(v3.suite).toHaveLength(PLAFOND_PIECES);
     expect(v3.suite!.every((id) => id >= 0 && id < NB_PIECES)).toBe(true);
     expect(dailyBlocks(JOUR).suite).toBeUndefined();
+    expect(dailyBlocks(JOUR, 6)).toEqual({ ...dailyBlocks(JOUR), g: 6 }); // la même graine, d'autres règles
     expect(() => dailyBlocks(JOUR, 2)).toThrow(/version de tirage inconnue/);
     expect(() => dailyBlocks(JOUR, 4)).toThrow(/version de tirage inconnue/);
     expect(() => dailyBlocks(JOUR, 5)).toThrow(/version de tirage inconnue/);

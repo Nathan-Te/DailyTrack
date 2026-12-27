@@ -46,7 +46,7 @@ export function seriesVues(contenu: ContenuJouable, actions: readonly number[]):
 }
 
 /**
- * Les seuils que la CALIBRATION du lot B8c a mesurés (médiane sur 1 000 jours du score de chaque bot de référence, arrondie : `npm run calibrer:medailles`). Ce ne sont PAS les seuils du jeu — ceux-là sont la donnée `medailles.seuils` de la
+ * Les seuils que la CALIBRATION du lot B10 a mesurés (médiane sur 1 000 jours du score de chaque bot de référence, arrondie : `npm run calibrer:medailles`). Ce ne sont PAS les seuils du jeu — ceux-là sont la donnée `medailles.seuils` de la
  * fiche, que Nathan retouche sans toucher au code. Ils servent à repérer qu'un bot, le tirage ou la rampe a dérivé : le test des bots de référence les compare à une mesure fraîche. Refaire la calibration (et mettre à jour ceci) quand ils changent.
  */
-export const CALIBRATION = { bronze: 850, silver: 1900, gold: 4600, author: 11_000 } as const;
+export const CALIBRATION = { bronze: 1100, silver: 2700, gold: 6500, author: 16_000 } as const;

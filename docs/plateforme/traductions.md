@@ -2,7 +2,7 @@
 
 Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts/traductions.ts`) : ne pas le modifier à la main, modifier les catalogues puis relancer la commande (le test `packages/ui/test/traductions.test.ts` échoue si ce fichier n'est pas à jour). Pour Nathan : toutes les chaînes anglaises, la clé et le français en face, rangées par application puis par écran (le premier mot de la clé). Commencer par les **choix discutables** listés dans `docs/plateforme/lots/lot-I6-finitions.md`.
 
-3901 clés. Les paramètres (`{n}`, `{temps}`…) sont remplacés à l'affichage ; un pluriel s'écrit `one : …` · `other : …`. Les outils internes (`?debug&tune`, administration, galerie des morceaux) restent en français et ne sont pas ici ; les mentions légales anglaises sont une page statique (`apps/portail/legal/`), la page 404 porte les deux langues (`apps/portail/404.html`).
+3928 clés. Les paramètres (`{n}`, `{temps}`…) sont remplacés à l'affichage ; un pluriel s'écrit `one : …` · `other : …`. Les outils internes (`?debug&tune`, administration, galerie des morceaux) restent en français et ne sont pas ici ; les mentions légales anglaises sont une page statique (`apps/portail/legal/`), la page 404 porte les deux langues (`apps/portail/404.html`).
 
 ## Catalogue commun (`@cdj/ui` : composants, noms des jeux, médailles, erreurs du serveur, répliques de Jump)
 
@@ -3610,8 +3610,8 @@ Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts
 | Clé | Français | Anglais |
 |---|---|---|
 | `aide.point1` | Pose les trois pièces dans l'ordre que tu veux : fais-les glisser dans la grille de 8 × 8. | Place the three pieces in any order you like: drag them into the 8 × 8 grid. |
-| `aide.point2` | Chaque ligne ou colonne remplie disparaît. Enchaîne les effacements pour faire monter le combo : il survit à deux poses sans effacement. | Every full row or column disappears. Chain clears to build your combo: it survives two placements without a clear. |
-| `aide.point3` | Les séries de pièces sont les mêmes pour tous aujourd'hui. À score égal, le plus grand combo l'emporte. | Everyone gets the same sets of pieces today. On equal scores, the bigger combo wins. |
+| `aide.point2` | Chaque ligne ou colonne remplie disparaît. Enchaîne les effacements : le combo monte, survit à deux poses sans effacement et départage les scores égaux. | Every full row or column disappears. Chain clears: the combo grows, survives two placements without a clear and breaks ties. |
+| `aide.point3` | Une case à symbole joue son effet quand tu l'effaces, et peut en lancer d'autres. Touche-la dans la grille pour savoir lequel. | A cell with a symbol plays its effect when you clear it, and can set off others. Tap it in the grid to see which. |
 
 ### Fin de partie (`fin.*`, `apps/blocks/src/catalogue.*.ts`)
 
@@ -3753,6 +3753,38 @@ Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts
 | Clé | Français | Anglais |
 |---|---|---|
 | `score.valeur` | {n} pts | {n} pts |
+
+### symbole (`symbole.*`, `apps/blocks/src/catalogue.*.ts`)
+
+| Clé | Français | Anglais |
+|---|---|---|
+| `symbole.bombe` | Bombe | Bomb |
+| `symbole.eclair` | Éclair | Lightning |
+| `symbole.etoile` | Étoile | Star |
+| `symbole.peinture` | Peinture | Paint |
+| `symbole.aimant` | Aimant | Magnet |
+| `symbole.megabombe` | Mégabombe | Mega bomb |
+| `symbole.supereclair` | Superéclair | Super lightning |
+| `symbole.superetoile` | Superétoile | Super star |
+| `symbole.bombe.aide` | Efface-la : elle détruit tout autour | Clear it: it blows up everything around |
+| `symbole.eclair.aide` | Efface-le : sa ligne et sa colonne partent | Clear it: its row and column go |
+| `symbole.etoile.aide` | Efface-la : tous les points doublent | Clear it: all points double |
+| `symbole.peinture.aide` | Efface-la : toute sa couleur part | Clear it: its whole color goes |
+| `symbole.aimant.aide` | Efface-le : tout tombe vers le bas | Clear it: everything falls down |
+| `symbole.megabombe.aide` | Deux bombes collées : une explosion géante | Two bombs side by side: a giant blast |
+| `symbole.supereclair.aide` | Collés : trois lignes et trois colonnes partent | Side by side: three rows and three columns go |
+| `symbole.superetoile.aide` | Étoile collée : les points triplent | Star side by side: points triple |
+| `symbole.eclat` | {x} ! | {x}! |
+| `symbole.dans` | {x} dans {n} séries | {x} in {n} sets |
+| `symbole.bientot` | {x} à la prochaine série | {x} in the next set |
+| `symbole.puis` |  puis  |  then  |
+| `symbole.prevision` | {x}  +{n} | {x}  +{n} |
+| `symbole.chaine` | Chaîne ×{n} | Chain ×{n} |
+| `symbole.totalChaine` | Chaîne ×{n}  +{x} | Chain ×{n}  +{x} |
+| `symbole.grandeChaine` | Grande chaîne ×{n} ! | Big chain ×{n}! |
+| `symbole.meilleure` | Meilleure chaîne | Best chain |
+| `symbole.valeur` | ×{n} | ×{n} |
+| `symbole.record` | ×{n}, ta plus longue depuis l'ouverture | ×{n}, your longest since you opened the game |
 
 ### Thèmes (`theme.*`, `apps/blocks/src/catalogue.*.ts`)
 

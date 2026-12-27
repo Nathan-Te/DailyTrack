@@ -2,6 +2,8 @@ export * from "./constantes";
 export * from "./calendrier";
 export * from "./pieces";
 export * from "./grille";
+export * from "./symboles";
+export * from "./resoudre";
 export * from "./suite";
 export * from "./ordre";
 export * from "./empreinte";

@@ -48,15 +48,15 @@
   "medailles": {
     "methode": "pourcentage-diamant",
     "bareme": [
-      42,
+      41,
       17,
-      8
+      7
     ],
     "seuils": {
-      "bronze": 850,
-      "argent": 1900,
-      "or": 4600,
-      "diamant": 11000
+      "bronze": 1100,
+      "argent": 2700,
+      "or": 6500,
+      "diamant": 16000
     }
   },
   "partage": {
@@ -242,6 +242,10 @@
       "plein-ecran.spec.ts": [
         "blocks-jeu",
         "ui"
+      ],
+      "symboles.spec.ts": [
+        "blocks-sim",
+        "blocks-jeu"
       ]
     },
     "regression": [

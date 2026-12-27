@@ -106,6 +106,14 @@ Les valeurs sont un point de départ, à calibrer en jouant. Le score est un ent
 ## 10. Hors du premier jalon
 Rotation des pièces, aperçu des séries suivantes, bonus et jokers, seconde chance, partie libre à graine aléatoire, grilles d'autres tailles, mode aventure, multijoueur, publicité.
 
+## 10 bis. Les symboles (lot B10)
+Section autorisée par Nathan ; choix faits en jouant le prototype du lot B9. Le § 3 et le § 10 écartaient les bonus au premier jalon : cette limite est levée.
+- **Un symbole toutes les 9 pièces, puis toutes les 6 après 30 pièces**, annoncé à l'avance. Son type et son moment viennent de la graine du jour, jamais de la grille du joueur. Aucun chrono.
+- **Cinq symboles**, chacun sur une case d'une pièce ; l'effet part quand cette case disparaît. Bombe (3 × 3), Éclair (ligne et colonne), Étoile (points doublés), Peinture (toute la famille), Aimant (tout tombe, les lignes remplies s'effacent).
+- **Les effets s'enchaînent**, et chaque rang rapporte plus. À partir de trois : la grande chaîne, fêtée. Deux symboles collés s'amplifient.
+- **Aucun pouvoir gardé en main** : ils rendaient les parties trop longues.
+- **De plus gros scores, des parties de même longueur** : les pièces sont un peu plus dures.
+
 ## 11. Découpage suggéré (conversation de Blocks)
 0. **Création** (lot de plateforme) : `nouveau-jeu`, et ce seed versé.
 1. **Le cœur jouable** : grille, une pièce et la suivante, glisser-déposer, effacement, fin, suite du jour et sa rampe, rendu avec les blocs communs. **À tester** : `/blocks/?seed=<date>` au téléphone.

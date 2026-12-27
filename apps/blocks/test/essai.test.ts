@@ -12,8 +12,8 @@ describe("les options d'essai", () => {
     expect(DEFINITION.classable!("?scenario=presque-plein")).toBe(false);
     expect(DEFINITION.classable!("?scenario=blocage&seed=2026-11-02")).toBe(false);
   });
-  it("les six scénarios sont reconnus (coup-de-pouce depuis le lot B8c), un autre nom non", () => {
-    for (const n of ["presque-plein", "blocage", "plateau-vide", "combo", "ordre", "coup-de-pouce"]) expect(lireEssai(`?scenario=${n}`, false).scenario).toBe(n);
+  it("les huit scénarios sont reconnus (coup-de-pouce depuis le lot B8c, chaine et fusion depuis le lot B10), un autre nom non", () => {
+    for (const n of ["presque-plein", "blocage", "plateau-vide", "combo", "ordre", "coup-de-pouce", "chaine", "fusion"]) expect(lireEssai(`?scenario=${n}`, false).scenario).toBe(n);
     expect(lireEssai("?scenario=inconnu", false)).toEqual({ scenario: null, reglage: null, bot: null });
   });
   it("`?debug&tune` règle le tirage (le décalage n'existe plus : le paramètre est ignoré) et la partie n'est pas classable ; sans `tune` ou sans `debug`, rien", () => {
@@ -82,5 +82,10 @@ describe("l'essai du lot B4 : `?scenario=partage` (lot B5 : `?scenario=fantome` 
   });
   it("sur la production (`restreint`) rien ne s'ouvre", () => {
     expect(lireEssai("?scenario=partage", true).mode).toBeUndefined();
+  });
+  it("lot B10 : le panneau d'essai du lot B9 n'existe plus — `pouvoirs` est ignoré, la partie est celle du jour", () => {
+    expect(lireEssai("?debug&pouvoirs=A&rythme=6", false)).toEqual({ scenario: null, reglage: null, bot: null });
+    expect(DEFINITION.classable!("?debug&pouvoirs=A")).toBe(true);
+    expect(DEFINITION.classable!("?scenario=chaine")).toBe(false);
   });
 });

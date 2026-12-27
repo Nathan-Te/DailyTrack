@@ -1,7 +1,9 @@
-import { BONUS_PLATEAU_VIDE, COLONNES, NB_ACTIONS, PLAFOND_PIECES, POINTS_EFFACEMENT, POSES_SANS_EFFACEMENT_MAX, type ReglageTirage, TAILLE_SERIE } from "./constantes";
-import type { ContenuJouable } from "./generateur";
+import { BONUS_PLATEAU_VIDE, COLONNES, NB_ACTIONS, NB_CASES, PLAFOND_PIECES, POINTS_EFFACEMENT, POSES_SANS_EFFACEMENT_MAX, REGLAGE_PAR_DEFAUT, REGLAGE_V6, type ReglageTirage, TAILLE_SERIE } from "./constantes";
+import { type ContenuJouable, reglesDe } from "./generateur";
 import { resoudreReglage, serieAuRang } from "./suite";
-import { compterPleines, effacer, estVide, type Grille, peutPoser, pleines, poser, tientQuelquePart, VIDE } from "./grille";
+import { caseOccupee, estVide, type Grille, peutPoser, pleines, poser, tientQuelquePart, VIDE } from "./grille";
+import { caseDe, casesDePiece, FAMILLE_DEPART, numeroDeFamille, placeDeRang, type Porte, serieSuivante, type Special, symboleDeRang } from "./symboles";
+import { casesPleines, derouler, type Etape, grilleDeCases } from "./resoudre";
 import { PIECES, type Piece } from "./pieces";
 
 // LA PARTIE (seed § 3 et 5, règles v2 du lot B8, v3 du lot B8c : **la partie tire elle-même ses séries**, pour la grille du moment — `suite.ts`). L'état : la grille (deux entiers), le rang de la série, les pièces restantes de la série (trois emplacements, vides une fois posées), le score, le combo, les poses sans effacement
@@ -12,7 +14,9 @@ import { PIECES, type Piece } from "./pieces";
 //   2. toutes les lignes et colonnes pleines sont effacées ENSEMBLE (une case au croisement compte pour les deux) ; `n` = leur nombre ;
 //   3. si n > 0 : le combo augmente de 1, l'effacement rapporte `10 × n × n × combo`, le compteur de poses sans effacement repart à 0 ;
 //   4. sinon ce compteur augmente de 1 et, à la 3ᵉ pose sans effacement, le combo retombe à 0 ;
-//   5. si la grille est vide après un effacement : +300 (fixe).
+//   5. les symboles des cases effacées jouent leur effet, qui peut en déclencher d'autres : la chaîne (`resoudre.ts`, règles v4) ;
+//   6. si la grille est vide après un effacement et sa chaîne : +300 (fixe).
+// **Règles v3 (jours de tirage v6, servis avant le lot B10) : la même partie, sans aucun symbole et avec leur tirage** ; `Contenu.g` le dit, jamais l'appelant.
 // Fin : dès qu'**aucune des pièces restantes** de la série ne tient nulle part (une pièce qui ne tient nulle part est « grisée » : `grisee`), ou que le plafond de pièces est atteint.
 
 export type Raison = "bloquee" | "plafond";
@@ -35,8 +39,12 @@ export interface Pose {
   n: number;
   /** Les points de l'effacement (`10 × n × n × combo`), 0 sans effacement. */
   effacement: number;
-  /** +300 si le plateau est vide. */
+  /** +300 si le plateau est vide (après la chaîne). */
   plateauVide: boolean;
+  /** Ce qui a disparu, étape par étape : l'effacement de départ, puis l'effet de chaque symbole. Vide si rien n'est parti. */
+  etapes: Etape[];
+  /** Les points de l'effacement et de toute sa chaîne (étoiles comprises), sans les cases posées ni le plateau vide. */
+  chaine: number;
   /** Le total gagné par la pose. */
   gain: number;
   /** Le combo après la pose. */
@@ -75,13 +83,26 @@ export class Partie {
   sansEffacement = 0;
   comboMax = 0;
   fin: Raison | null = null;
+  /** Les 64 cases : famille et symbole (`caseDe`). `grille` en est toujours le masque. */
+  readonly cases: Uint8Array;
+  /** Le symbole que porte la pièce de chaque emplacement. */
+  portes: (Porte | null)[] = [null, null, null];
+  /** La plus longue chaîne de la partie (le rang de son dernier effet ; 0 : aucune). De l'affichage : jamais classée. */
+  meilleureChaine = 0;
+  /** Le nombre de surprises déjà arrivées, et la série de la prochaine (jamais pour un jour de règles v3). */
+  private surprises = 0;
+  private echeance: number;
   /** Les trois emplacements de la série en cours : la pièce, ou `null` une fois posée. */
   private restantes: (Piece | null)[] = [];
   private readonly reglage: ReglageTirage;
 
   constructor(readonly contenu: ContenuJouable) {
-    this.grille = contenu.depart ?? VIDE;
-    this.reglage = resoudreReglage(contenu.reglage);
+    const symboles = reglesDe(contenu.g) >= 4;
+    const depart = contenu.depart ?? VIDE;
+    this.cases = contenu.cases ? Uint8Array.from(contenu.cases) : Uint8Array.from({ length: NB_CASES }, (_, i) => (caseOccupee(depart, i % COLONNES, i >> 3) ? FAMILLE_DEPART : 0));
+    this.grille = grilleDeCases(this.cases);
+    this.reglage = resoudreReglage(contenu.reglage, symboles ? REGLAGE_PAR_DEFAUT : REGLAGE_V6);
+    this.echeance = symboles ? serieSuivante(0) : Infinity;
     this.remplir();
     this.verifierFin();
   }
@@ -91,6 +112,20 @@ export class Partie {
     const imposee = this.contenu.imposees?.[this.serie];
     const pieces = (imposee ? imposee.map((id) => PIECES[id]!) : serieAuRang(this.contenu.graine, this.serie, this.grille, this.reglage, PLAFOND_PIECES)).slice(0, Math.max(0, PLAFOND_PIECES - this.serie * TAILLE_SERIE)); // le plafond coupe la dernière série
     this.restantes = Array.from({ length: TAILLE_SERIE }, (_, k) => pieces[k] ?? null);
+    this.portes = [null, null, null];
+    if (this.serie < this.echeance) return;
+    // La surprise due : son symbole sur une case d'une pièce.
+    const special = symboleDeRang(this.contenu.graine, this.surprises);
+    const { emplacement, choix } = placeDeRang(this.contenu.graine, this.surprises++);
+    this.echeance = serieSuivante(this.serie);
+    const p = this.restantes[emplacement];
+    if (!p) return;
+    const cases = casesDePiece(p);
+    this.portes[emplacement] = { special, case: cases[choix % cases.length]! };
+  }
+  /** La prochaine surprise, annoncée à l'avance : son symbole, et dans combien de séries (1 : la prochaine) ; `null` pour un jour de règles v3. */
+  annonce(): { special: Special; dans: number } | null {
+    return this.echeance === Infinity ? null : { special: symboleDeRang(this.contenu.graine, this.surprises), dans: this.echeance - this.serie };
   }
 
   /** Les trois emplacements de la série en cours (une pièce, ou `null` quand elle est posée) ; vide une fois la partie finie. */
@@ -136,19 +171,22 @@ export class Partie {
   poser(emplacement: number, col: number, ligne: number): Pose | null {
     const p = this.piece(emplacement);
     if (p === null || !peutPoser(this.grille, p, col, ligne)) return null;
-    let g = poser(this.grille, p, col, ligne);
-    const m = pleines(g);
-    const n = compterPleines(m);
+    const porte = this.portes[emplacement];
+    const famille = numeroDeFamille(p.famille);
+    for (const c of casesDePiece(p)) this.cases[ligne * COLONNES + col + c] = caseDe(famille, porte?.case === c ? porte.special : null);
+    const m = casesPleines(this.cases);
+    const { n } = m;
     let effacement = 0;
-    let plateauVide = false;
+    let chaine = 0;
+    let etapes: Etape[] = [];
     let comboPerdu = false;
     if (n > 0) {
-      g = effacer(g, m.lignes, m.colonnes);
       this.combo++;
-      effacement = POINTS_EFFACEMENT * n * n * this.combo;
-      this.sansEffacement = 0;
-      plateauVide = estVide(g);
       if (this.combo > this.comboMax) this.comboMax = this.combo;
+      this.sansEffacement = 0;
+      effacement = POINTS_EFFACEMENT * n * n * this.combo;
+      ({ etapes, total: chaine } = derouler(this.cases, m.liste, effacement, this.combo));
+      this.meilleureChaine = Math.max(this.meilleureChaine, etapes.at(-1)!.rang);
     } else {
       this.sansEffacement++;
       if (this.sansEffacement >= POSES_SANS_EFFACEMENT_MAX && this.combo > 0) {
@@ -156,18 +194,27 @@ export class Partie {
         comboPerdu = true;
       }
     }
-    const gain = p.cases + effacement + (plateauVide ? BONUS_PLATEAU_VIDE : 0);
+    this.grille = grilleDeCases(this.cases);
+    const plateauVide = estVide(this.grille);
+    const gain = p.cases + chaine + (plateauVide ? BONUS_PLATEAU_VIDE : 0);
     this.score += gain;
-    this.grille = g;
     this.poses++;
     this.restantes[emplacement] = null;
+    this.portes[emplacement] = null;
     const serieNouvelle = this.restantes.every((x) => x === null);
     if (serieNouvelle) {
       this.serie++;
       this.remplir();
     }
     this.verifierFin();
-    return { emplacement, col, ligne, piece: p, cases: p.cases, lignes: n > 0 ? m.lignes : 0, colonnes: n > 0 ? m.colonnes : 0, n, effacement, plateauVide, gain, combo: this.combo, comboPerdu, serieNouvelle };
+    return { emplacement, col, ligne, piece: p, cases: p.cases, lignes: m.lignes, colonnes: m.colonnes, n, effacement, etapes, chaine, plateauVide, gain, combo: this.combo, comboPerdu, serieNouvelle };
+  }
+
+  /** Ce que cette pose ferait, sans la jouer (l'aperçu de la chaîne pendant le survol) ; `null` si elle est illégale. Ne dit rien de la série suivante. */
+  essayer(emplacement: number, col: number, ligne: number): Pick<Pose, "etapes" | "chaine" | "gain" | "plateauVide"> | null {
+    // Une copie dont les emplacements vides sont remplis : la série n'y finit pas, aucune pièce n'est tirée.
+    const essai: unknown = Object.assign(Object.create(Partie.prototype) as object, this, { cases: this.cases.slice(), portes: [...this.portes], restantes: this.restantes.map((p, e) => p ?? (e === emplacement ? null : PIECES[0]!)) });
+    return (essai as Partie).poser(emplacement, col, ligne);
   }
 
   /** Joue une action (`emplacement × 64 + ligne × 8 + colonne`) ; `null` si elle est illégale (rien ne change). */

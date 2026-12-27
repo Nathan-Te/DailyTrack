@@ -1,6 +1,5 @@
 import { BLOCKS_GENERATOR_VERSION, BLOCKS_SIM_VERSION, estScenario, medailleDe, numeroBlocks, themeDuJour, type Contenu } from "@cdj/blocks-sim";
 import type { DefinitionJeu } from "@cdj/kit/jeu/types";
-import { BUILD_RESTRICTED } from "@cdj/kit/stockage";
 import { ecrireComboPartage, ecrireScore } from "./textes";
 
 // La définition de « Blocks » pour `brancherJeu` : sa simulation, son rendu, son aide. Tout le reste est le kit. **Le corps du jeu (le tirage de la suite, les scénarios, la scène, les blocs communs) est à la demande**
@@ -30,11 +29,11 @@ export const DEFINITION: DefinitionJeu<Contenu> = {
   seuils: (c) => corps!.seuilsDeBlocks(c), // les constantes des médailles (ou celles du fichier du jour), dans le corps du jeu (à la demande)
   medaille: (score, s) => medailleDe(score, s),
   nouvellePartie: (c, hote, o) => corps!.nouvellePartieBlocks(c, hote, o),
-  rediffusionDiamant: (c) => corps!.rediffusionDuDiamant(c), // la partie du bot (le kit l'exige ; lot B5 : plus de fantôme, la partie du Diamant se revoit hors partie)
+  rediffusionDiamant: () => "", // jamais appelée : le jeu n'a pas de fantôme (`sansFantome`) ; le bot n'est donc pas chargé par les joueurs (lot B10)
   // Lot « manques de Blocks » : tout essai local est une partie non classable — un scénario, un tirage réglé (`?debug&tune`), `&bot`, `?scenario=partage` ; le kit ne la classe ni ne l'envoie, sans passer la page en archive.
   // (Écrit ici, court, plutôt que par `lireEssai` (`essai.ts`) : celui-ci est dans le corps du jeu, à la demande, et n'a pas à entrer dans le premier chargement — budget `blocks.jsCss` ; `essai.test.ts` garde les deux d'accord.)
   classable: (adresse) => {
-    if (BUILD_RESTRICTED) return true;
+    if (import.meta.env.VITE_PRODUCTION === "1") return true; // écrit en clair : la construction de production retire tout ce qui suit
     const q = new URLSearchParams(adresse);
     const nom = q.get("scenario") ?? "";
     const regle = q.has("debug") && q.has("tune") && ["rampe", "essais", "posable", "pouce"].some((cle) => (q.get(cle) ?? "").split(",").some((x) => /^\d+(\.\d+)?$/.test(x)));

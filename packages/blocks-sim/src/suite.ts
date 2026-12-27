@@ -16,6 +16,8 @@ import { PIECES, type Piece } from "./pieces";
 //   · **2, coup de pouce** : une pièce de la série, posée seule, complète une ligne ou une colonne de la grille ; exigée avec une probabilité de 60 % qui baisse jusqu'à 30 % à la série 80, tirée de (graine, rang) ; jamais sur une grille vide.
 // La première série d'un jour est la même pour tous (grille vide : aucune exigence 2). Les probabilités et le nombre d'essais se règlent (`?debug&tune`) : `ReglageTirage`, `constantes.ts`.
 //
+// **Tirage v7 (lot B10)** : la même méthode, un réglage plus dur (`REGLAGE_PAR_DEFAUT` ; les nombres ci-dessus sont ceux du v6, `REGLAGE_V6`).
+//
 // La RAMPE s'applique au rang de la série : le poids d'une pièce de grosseur `g > 0` (4 cases : 1, 5 cases : 2, 6 cases ou plus : 3) vaut `poids × (ECHELLE + pente × g × min(rangDeSérie, rangMax))`. Il augmente donc de façon monotone avec la série ;
 // les pièces de 1 à 3 cases gardent un poids fixe. Après `rangMax` la rampe ne s'arrête pas : elle monte de `apres` (0,5) au lieu de `pente` (1), pour qu'aucune partie ne dure sans fin. **Aucune cible de survie d'un bot ne pilote les poids** (lot B8b).
 
@@ -56,9 +58,8 @@ export function serieCandidate(graine: number, serie: number, essai: number, ram
   return out;
 }
 
-/** Un réglage complet : celui du jeu, avec ce que `saisi` en change. */
-export function resoudreReglage(saisi?: ReglageSaisi): ReglageTirage {
-  const d = REGLAGE_PAR_DEFAUT;
+/** Un réglage complet : celui du jeu (`d` : celui d'un ancien tirage), avec ce que `saisi` en change. */
+export function resoudreReglage(saisi?: ReglageSaisi, d: ReglageTirage = REGLAGE_PAR_DEFAUT): ReglageTirage {
   return {
     rampe: { ...d.rampe, ...saisi?.rampe },
     essais: saisi?.essais ?? d.essais,

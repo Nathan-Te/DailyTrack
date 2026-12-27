@@ -57,13 +57,14 @@
 - **Ne pas modifier** les visions (`docs/seed.md`, `docs/*/seed*.md`, `docs/plateforme/seed-phase-*.md`) ni la charte : c'est Nathan qui le fait.
 
 ## Où on en est
-- Blocks (arcade, `off`, branché par le kit) ; dernier README de lot : B8c (08/11), tirage v6, règles v3, bot v5 : chaque série est tirée selon la grille, médailles recalibrées (`docs/blocks/lots/lot-B8c-tirage-adapte.md`).
-- Vérifié au dernier lot : tests unitaires, typecheck, e2e Chromium (87 tests). Non vérifié : un vrai téléphone, Firefox et WebKit.
-- La publication (`off` → `preview` → `on`) est faite par Nathan dans `/admin/` ; l'état réel n'est pas dans le dépôt.
-- Repris le 20/11 (lot O1) des README de lots et des CLAUDE.md ; à compléter par la conversation du jeu.
+- Blocks (arcade, branché par le kit) est en ligne ; dernier README de lot : B10 (`docs/blocks/lots/lot-B10-symboles.md`), les symboles en version finale. Règles v4, tirage v7, bot v6 ; médailles 1 100 / 2 700 / 6 500 / 16 000. Les joueurs les auront à la prochaine mise en production.
+- Les jours figés d'avant (tirage 6) gardent leurs règles, leurs seuils et leurs scores.
+- Vérifié au dernier lot : voir la fin de son README. Non vérifié : un vrai téléphone, le plaisir de jeu (Nathan), Firefox et WebKit.
+- L'état de publication est réglé par Nathan dans `/admin/` ; il n'est pas dans le dépôt.
 
 ## Prochain lot
-à compléter par la conversation du jeu (le README de B8c n'annonce pas de suite).
+Aucun d'écrit. Pistes : recaler les médailles sur les vrais scores ; garder le record de la meilleure chaîne ; adopter « Vibration » et « Volume des effets » du kit.
 
 ## Décisions en attente
-- Nathan : juger le ressenti du jeu avec le tirage adapté (B8c : non vérifié, « Nathan »).
+- Nathan : jouer une vraie partie au téléphone, puis mettre en production (questions du README de B10).
+- Nathan : les médailles, après quelques jours de vrais scores (une ligne de la fiche).

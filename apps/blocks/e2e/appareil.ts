@@ -24,8 +24,10 @@ declare global {
   }
 }
 
-export async function appareil(browser: Browser, adresse = `/?api=${API}&debug&manuel&tactile=0`, aideVue = true, attendreJouer = true, locale = "fr-FR"): Promise<{ context: BrowserContext; page: Page }> {
+export async function appareil(browser: Browser, adresse = `/?api=${API}&debug&manuel&tactile=0`, aideVue = true, attendreJouer = true, locale = "fr-FR", jourFige = false): Promise<{ context: BrowserContext; page: Page }> {
   const context = await browser.newContext({ baseURL: "http://localhost:4179", locale, permissions: ["clipboard-read", "clipboard-write"] });
+  // Le 6 novembre est un jour figé du dépôt, avec les règles d'avant le lot B10. Le serveur d'essai n'a pas de fichiers de jour : la page non plus, sauf demande (`jourFige`) — le jour se joue aux règles courantes.
+  if (!jourFige) await context.route("**/jours/*.json", (r) => r.fulfill({ status: 404 }));
   const decalage = Date.UTC(2026, 10, 6, 12) - Date.now();
   await context.addInitScript(
     ({ decalage, aideVue }) => {

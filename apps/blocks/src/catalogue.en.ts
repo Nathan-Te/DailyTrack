@@ -1,10 +1,11 @@
 import { CATALOGUE_COMMUN_EN } from "@cdj/ui";
 import { CATALOGUE_KIT_EN } from "@cdj/kit/jeu/catalogue";
 import type { CATALOGUE_FR } from "./catalogue.fr";
+import type { CATALOGUE_SYMBOLES } from "./catalogue.symboles";
 
 // L'anglais de « Blocks » (chargé à la demande) : le vocabulaire des écrans (le kit) et ce qui est propre au jeu ; avec l'anglais du catalogue commun de `@cdj/ui`.
 export { CATALOGUE_COMMUN_EN };
-export const CATALOGUE_EN: { readonly [K in keyof typeof CATALOGUE_FR]: string } = {
+export const CATALOGUE_EN: { readonly [K in keyof typeof CATALOGUE_FR | keyof typeof CATALOGUE_SYMBOLES]: string } = {
   ...CATALOGUE_KIT_EN,
   "page.titre": "Blocks — Du Jour",
   "scene.aria": "8 by 8 grid: drag one of the three pieces to place it.",
@@ -21,8 +22,8 @@ export const CATALOGUE_EN: { readonly [K in keyof typeof CATALOGUE_FR]: string }
   "accueil.phrase.jungle": "“The jungle grew back overnight. The pieces cling to it, the same for all.”",
   "accueil.phrase.nuit": "“It is night. The pieces glow in the dark, the same run for everyone.”",
   "aide.point1": "Place the three pieces in any order you like: drag them into the 8 × 8 grid.",
-  "aide.point2": "Every full row or column disappears. Chain clears to build your combo: it survives two placements without a clear.",
-  "aide.point3": "Everyone gets the same sets of pieces today. On equal scores, the bigger combo wins.",
+  "aide.point2": "Every full row or column disappears. Chain clears: the combo grows, survives two placements without a clear and breaks ties.",
+  "aide.point3": "A cell with a symbol plays its effect when you clear it, and can set off others. Tap it in the grid to see which.",
   "commandes.action.gauche": "Shadow left",
   "commandes.action.droite": "Shadow right",
   "commandes.action.haut": "Shadow up",
@@ -44,4 +45,32 @@ export const CATALOGUE_EN: { readonly [K in keyof typeof CATALOGUE_FR]: string }
   "hud.aide.glisser": "Drag one of the three pieces onto the grid",
   "hud.aide.bureau": "Drag a piece onto the grid, or pick it (1, 2, 3) and move the shadow with the arrow keys",
   "fin.plusDePlace": "No room left!",
+  // Les symboles (lot B10) : le français est dans `catalogue.symboles.ts`.
+  "symbole.bombe": "Bomb",
+  "symbole.eclair": "Lightning",
+  "symbole.etoile": "Star",
+  "symbole.peinture": "Paint",
+  "symbole.aimant": "Magnet",
+  "symbole.megabombe": "Mega bomb",
+  "symbole.supereclair": "Super lightning",
+  "symbole.superetoile": "Super star",
+  "symbole.bombe.aide": "Clear it: it blows up everything around",
+  "symbole.eclair.aide": "Clear it: its row and column go",
+  "symbole.etoile.aide": "Clear it: all points double",
+  "symbole.peinture.aide": "Clear it: its whole color goes",
+  "symbole.aimant.aide": "Clear it: everything falls down",
+  "symbole.megabombe.aide": "Two bombs side by side: a giant blast",
+  "symbole.supereclair.aide": "Side by side: three rows and three columns go",
+  "symbole.superetoile.aide": "Star side by side: points triple",
+  "symbole.eclat": "{x}!",
+  "symbole.dans": "{x} in {n} sets",
+  "symbole.bientot": "{x} in the next set",
+  "symbole.puis": " then ",
+  "symbole.prevision": "{x}  +{n}",
+  "symbole.chaine": "Chain ×{n}",
+  "symbole.totalChaine": "Chain ×{n}  +{x}",
+  "symbole.grandeChaine": "Big chain ×{n}!",
+  "symbole.meilleure": "Best chain",
+  "symbole.valeur": "×{n}",
+  "symbole.record": "×{n}, your longest since you opened the game",
 };

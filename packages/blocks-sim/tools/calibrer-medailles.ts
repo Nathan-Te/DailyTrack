@@ -4,7 +4,7 @@ import { LARGEUR_FAISCEAU, planDuDiamant } from "../src/diamant";
 import { jouerGlouton } from "../src/glouton";
 
 // `npm run calibrer:medailles -w @cdj/blocks-sim -- [--graines=1000] [--du=2026-11-02]` : le calibrage des médailles (lots B8b et B8c, seed § 5). Chaque seuil est le score d'un bot de référence ARRÊTÉ APRÈS UN NOMBRE FIXE DE PIÈCES
-// (`BOTS_DE_REFERENCE` : bronze = bot moyen à 30 pièces, argent = moyen à 60, or = fort à 105, Diamant = fort à 180 ; s'il meurt avant, son score final), en médiane sur N jours, arrondie. L'outil écrit
+// (`BOTS_DE_REFERENCE` : voir `medailles.ts` ; s'il meurt avant, son score final), en médiane sur N jours, arrondie. L'outil écrit
 //   1. pour chaque médaille : le score du bot de référence (minimum, quartiles, médiane, maximum), la part des jours où il meurt avant son nombre de pièces, la variation d'un jour à l'autre (part des jours hors de ±25 % de
 //      la médiane), la valeur PROPOSÉE (médiane arrondie) et celle EN VIGUEUR (`medailles.seuils` de la fiche, lue par `SEUILS_MEDAILLES`) ;
 //   2. les contrôles de bon sens : les rapports argent / bronze, or / argent, Diamant / or (cible : entre 1,5 et 2,5) ; la part des jours où le bot fort, joué sans arrêt, dépasse le Diamant ;

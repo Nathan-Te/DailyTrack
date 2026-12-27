@@ -1,0 +1,477 @@
+{
+ "_": "Blocks, règles v3 et tirage v6 : écrit par le code d'avant le lot B10 (commit 311a119), jamais régénéré. Le code d'aujourd'hui doit rendre exactement la même chose pour un jour servi avant le lot B10.",
+ "g": 6,
+ "sim": 3,
+ "jours": [
+  {
+   "date": "2026-11-02",
+   "empreinte": "a584012b"
+  },
+  {
+   "date": "2026-11-05",
+   "empreinte": "346e6067"
+  },
+  {
+   "date": "2026-11-08",
+   "empreinte": "d80864ee"
+  },
+  {
+   "date": "2026-11-11",
+   "empreinte": "14e8898e"
+  },
+  {
+   "date": "2026-11-14",
+   "empreinte": "f3eb25c3"
+  },
+  {
+   "date": "2026-11-17",
+   "empreinte": "825d35e5"
+  },
+  {
+   "date": "2026-11-20",
+   "empreinte": "211b7f44"
+  },
+  {
+   "date": "2026-11-23",
+   "empreinte": "e9a02610"
+  },
+  {
+   "date": "2026-11-26",
+   "empreinte": "180c0dc7"
+  },
+  {
+   "date": "2026-11-29",
+   "empreinte": "31984277"
+  },
+  {
+   "date": "2026-12-02",
+   "empreinte": "019dfc62"
+  },
+  {
+   "date": "2026-12-05",
+   "empreinte": "ae421f75"
+  },
+  {
+   "date": "2026-12-08",
+   "empreinte": "0f69a0ae"
+  },
+  {
+   "date": "2026-12-11",
+   "empreinte": "e3bbb6a4"
+  },
+  {
+   "date": "2026-12-14",
+   "empreinte": "94968be5"
+  },
+  {
+   "date": "2026-12-17",
+   "empreinte": "06331aee"
+  },
+  {
+   "date": "2026-12-20",
+   "empreinte": "d193d538"
+  },
+  {
+   "date": "2026-12-23",
+   "empreinte": "1b6877fd"
+  },
+  {
+   "date": "2026-12-26",
+   "empreinte": "cb8dd638"
+  },
+  {
+   "date": "2026-12-29",
+   "empreinte": "e81b8e0f"
+  },
+  {
+   "date": "2027-01-01",
+   "empreinte": "ca6b4577"
+  },
+  {
+   "date": "2027-01-04",
+   "empreinte": "4e9e9506"
+  },
+  {
+   "date": "2027-01-07",
+   "empreinte": "2f4c2c76"
+  },
+  {
+   "date": "2027-01-10",
+   "empreinte": "e3e028f4"
+  },
+  {
+   "date": "2027-01-13",
+   "empreinte": "74ca0128"
+  },
+  {
+   "date": "2027-01-16",
+   "empreinte": "357a28de"
+  },
+  {
+   "date": "2027-01-19",
+   "empreinte": "10c32c57"
+  },
+  {
+   "date": "2027-01-22",
+   "empreinte": "64d9054d"
+  },
+  {
+   "date": "2027-01-25",
+   "empreinte": "031a7cf2"
+  },
+  {
+   "date": "2027-01-28",
+   "empreinte": "70e97ead"
+  }
+ ],
+ "parties": [
+  {
+   "bot": "faible",
+   "date": "2026-11-02",
+   "code": "AQMGAJeiAXAzvW6rIFqDNByQUwVAsVUGnVEdrU2uAWmp",
+   "resultat": {
+    "score": 211,
+    "combo": 4,
+    "poses": 26,
+    "raison": "bloquee"
+   }
+  },
+  {
+   "bot": "faible",
+   "date": "2026-11-07",
+   "code": "AQMGAJyiAXCqLKVoLpgucy2rcJgjWxBWhYBgFxiAWJNdBl0SpBVxvWUusFiTNEKwMhmQQwJpqYVaASqZ",
+   "resultat": {
+    "score": 924,
+    "combo": 6,
+    "poses": 53,
+    "raison": "bloquee"
+   }
+  },
+  {
+   "bot": "faible",
+   "date": "2026-11-12",
+   "code": "AQMGAKGiAagxezWua3CzNWSZIGa1OKkkQiBEshxIiw1CkYEpfQZAkUKEFUgLgw5blSBIlFiWGBtNgJEeTQKQRRul",
+   "resultat": {
+    "score": 1247,
+    "combo": 12,
+    "poses": 59,
+    "raison": "bloquee"
+   }
+  },
+  {
+   "bot": "faible",
+   "date": "2026-11-17",
+   "code": "AQMGAKaiARhxs6lmPWEtozBZmy2YYFWrNDVwr5AeaBpzkAGYQUOxLFgUo4RdFCxYkSNapbokVQSR",
+   "resultat": {
+    "score": 1315,
+    "combo": 10,
+    "poses": 50,
+    "raison": "bloquee"
+   }
+  },
+  {
+   "bot": "faible",
+   "date": "1970-01-01",
+   "scenario": "presque-plein",
+   "code": "AQMGAQ1wcmVzcXVlLXBsZWluNbB6fDe4qRB0IGGudTGkHkalG5BlIGi-HnacsE0zAohYGkKUI12ioh5YRAWuXIY2pQBoWA",
+   "resultat": {
+    "score": 815,
+    "combo": 6,
+    "poses": 52,
+    "raison": "bloquee"
+   }
+  },
+  {
+   "bot": "faible",
+   "date": "1970-01-01",
+   "scenario": "blocage",
+   "code": "AQMGAQdibG9jYWdl",
+   "resultat": {
+    "score": 0,
+    "combo": 0,
+    "poses": 0,
+    "raison": "bloquee"
+   }
+  },
+  {
+   "bot": "faible",
+   "date": "1970-01-01",
+   "scenario": "plateau-vide",
+   "code": "AQMGAQxwbGF0ZWF1LXZpZGWoL3CyYTcsaKoCdLJjLpgRQJYEbJMFiGQEcKgRfIYsToAE",
+   "resultat": {
+    "score": 352,
+    "combo": 3,
+    "poses": 34,
+    "raison": "bloquee"
+   }
+  },
+  {
+   "bot": "faible",
+   "date": "1970-01-01",
+   "scenario": "combo",
+   "code": "AQMGAQVjb21ibyZutnCzNjRgogJismQumAholEAqhAKwQGgDmJVJACltkBtZ",
+   "resultat": {
+    "score": 579,
+    "combo": 7,
+    "poses": 35,
+    "raison": "bloquee"
+   }
+  },
+  {
+   "bot": "faible",
+   "date": "1970-01-01",
+   "scenario": "ordre",
+   "code": "AQMGAQVvcmRyZbB3MGw5vC2taiFznXUhqBtrpYMTcpsLQixqk7JtKEmwMoI6dilzvqMDa0oago1p",
+   "resultat": {
+    "score": 1455,
+    "combo": 12,
+    "poses": 47,
+    "raison": "bloquee"
+   }
+  },
+  {
+   "bot": "faible",
+   "date": "1970-01-01",
+   "scenario": "coup-de-pouce",
+   "code": "AQMGAQ1jb3VwLWRlLXBvdWNlFbJwZTW8NGCAIGq3i1cwHGStqiBALaNMIHO1Qi2iFUWKmmsCHHOwlCdsaDugYy2hgCRESCGwGGGQQKAsjCRQQBs",
+   "resultat": {
+    "score": 1291,
+    "combo": 7,
+    "poses": 65,
+    "raison": "bloquee"
+   }
+  },
+  {
+   "bot": "moyen",
+   "date": "2026-11-02",
+   "code": "AQMGAJeiAYAwQUY2rXMloBCDXU2xNThFtQ1mlgaIaawSaiugQUCwBJ1YHJhhMIAYaWSDIJ5wIQF1hQBAk5AyQ0WwK6AzcxyoR6NAA0QCiw6FYohiM1KCAFgYsTaBZWKqIJNDLSqoSUIqrG0ionkIjUqFHYwWaEGrFBtsrRyEXphAKS1xmr0dXEKYEQC-YgOBYWeQDXicLIEoYGiZGBGFbapxLC-YQCmZY3QoiFA4mlejE0IMtJQzcRKyS6NELCK2WmyeHE0ggUCQHhmqQBi8arAAYG4wkTGGTnoElQo",
+   "resultat": {
+    "score": 10955,
+    "combo": 32,
+    "poses": 214,
+    "raison": "bloquee"
+   }
+  },
+  {
+   "bot": "moyen",
+   "date": "2026-11-07",
+   "code": "AQMGAJyiAQBBkKE4Q2itMpJwKStArU2tOIU3VYUtaE0mg2yFAFY1rBhoogtzs7hFAWoekK0UZJERaVUdgDhttIZ5E0QCk0CDCFIMsV0irTNCkWA1lYcHbDiwVUW1JqM8eLVQHaElUXCbBQeUQWiKHYQDRYAObQCObLAEaLQETaxMMhBCqGOtJBhAmEWuFSJAgylrgRNQhK1zMCiNQ6NlImAt",
+   "resultat": {
+    "score": 11169,
+    "combo": 31,
+    "poses": 155,
+    "raison": "bloquee"
+   }
+  },
+  {
+   "bot": "moyen",
+   "date": "2026-11-12",
+   "code": "AQMGAKGiAUA2pgaVcBZFtV0EoAJWgAlIklqVEACIbVyYFUqTCqAIUHC5GZpaJCZHgUQCnjp8hQauWE2cEEcohHMdmyRCoy1alG0KhGiGJjNK",
+   "resultat": {
+    "score": 6757,
+    "combo": 33,
+    "poses": 74,
+    "raison": "bloquee"
+   }
+  },
+  {
+   "bot": "moyen",
+   "date": "2026-11-17",
+   "code": "AQMGAKaiAUAQsFEwgFAAqKtYBYhADYIJRINFMEExrWuANYhFBLMebVWoGYIbQYgAaQaGVIlPHABDpzu4SiBks00MhJULUROIaiSZbrwEQFAKnmSiFUIGgFgjoRxDmli4Ml2KAWmILXCoH1gLrJBVFGyTKoV2IYlAEEMdm4ZEKEWANHCNKogRWQhbi4VOFBBSsXwogIgAVZlCKzBomFMaqiyEQ0GCGBKlYYBCNgh0k0gKo4sCQIYdWEYDnhOARoBIKoVZJYINSplWOK17BQyNaB1CiF4ZlQpAmZRgCECm",
+   "resultat": {
+    "score": 9933,
+    "combo": 24,
+    "poses": 215,
+    "raison": "bloquee"
+   }
+  },
+  {
+   "bot": "moyen",
+   "date": "1970-01-01",
+   "scenario": "presque-plein",
+   "code": "AQMGAQ1wcmVzcXVlLXBsZWluNUGwEEOGAFiYsEgSMYdBUYMFSwWSgHgoAJBWaLUanGs",
+   "resultat": {
+    "score": 431,
+    "combo": 5,
+    "poses": 32,
+    "raison": "bloquee"
+   }
+  },
+  {
+   "bot": "moyen",
+   "date": "1970-01-01",
+   "scenario": "blocage",
+   "code": "AQMGAQdibG9jYWdl",
+   "resultat": {
+    "score": 0,
+    "combo": 0,
+    "poses": 0,
+    "raison": "bloquee"
+   }
+  },
+  {
+   "bot": "moyen",
+   "date": "1970-01-01",
+   "scenario": "plateau-vide",
+   "code": "AQMGAQxwbGF0ZWF1LXZpZGU3QIIFgHCJAG4HRYQwkHSCAFlBoitoqAVlgx6YUzFAnihgBYC6dQ0IdIKaJUCLRRxlLIyTbCqVBEWlAm0wYIkFSoI0e6RiFIU4Q6g8ZK2BLmF5KKsujW9EgCptpRmpB20VWI4frF4UsFsLg0eIaxtEtjJEnwhPgBsWm0MSQosxmHBgGYAUpmC1I0ZDEqOtJmAIQJgdl3IMqnCxYQQsbagQmkJcKJlTsiyacgKNQBwDdKdimBtOngWDUgKGZBSRTTZXriI8caArhXaXcAgQbaQYRpuuK0ufMG15kAADtkOKaAYbSZawQRKiHlhdG6szo2iQIGktRaqIeRgjgEUgiG1JKJ6VZiNgqC2AFVqQHEsK",
+   "resultat": {
+    "score": 18418,
+    "combo": 28,
+    "poses": 271,
+    "raison": "bloquee"
+   }
+  },
+  {
+   "bot": "moyen",
+   "date": "1970-01-01",
+   "scenario": "combo",
+   "code": "AQMGAQVjb21ibyZutj5BhEaoAAiXQ4AxUGgekoVtHEQzrRRVqkCbLBBSqSBFl6gIYABwgIpJGFgwiKJzBYFALkSdAE0kiqkCaYwwSVOINVCoGIARXDmsQ41WAxKLbAFHiJURe4ZvBBauaFuWDiCQSxG1SJVXFoJGMmSMLYcvRJMATaNHEEqCLkCrAgytUpJCBSJGsHOsLKhUNh9ooK9aCUUHnWO3AGAAkCKyQVkj",
+   "resultat": {
+    "score": 11876,
+    "combo": 39,
+    "poses": 164,
+    "raison": "bloquee"
+   }
+  },
+  {
+   "bot": "moyen",
+   "date": "1970-01-01",
+   "scenario": "ordre",
+   "code": "AQMGAQVvcmRyZbB3Ni2wbWAqmx6QdZ0VRQmYbbFwCzFCgBNdooNNM6tAGFkjg7omREMmmqNCCLFrFEEj",
+   "resultat": {
+    "score": 1661,
+    "combo": 14,
+    "poses": 50,
+    "raison": "bloquee"
+   }
+  },
+  {
+   "bot": "moyen",
+   "date": "1970-01-01",
+   "scenario": "coup-de-pouce",
+   "code": "AQMGAQ1jb3VwLWRlLXBvdWNlFXCyLW28NYVdSA67FZZrTC6FtgNqRJsCgAhUnkAchGgxghpCBoB0F5FyhgJpEFCNQAS1KECyS6UYvSNQHkaMME2kdK4bhh5LlmEBGIZqfLAsrgVIWIADQAadBLVFN4ZZqAltHq5bnTRJYgqYZCGqA7BrKoNcAa1oQCuzcIYFqEYWjABDhA5YArJAkVMCOG4",
+   "resultat": {
+    "score": 13183,
+    "combo": 42,
+    "poses": 143,
+    "raison": "bloquee"
+   }
+  },
+  {
+   "bot": "diamant",
+   "date": "2026-11-02",
+   "code": "AQMGAJeiAb4wdIUOZksQqWwWoFU1rBlAgBCYaB2ERW4SjCmCSG0asgGqaQaAUK1oM1SpBAFOhZxLHwOrRTCKbVWdMnW2BZo0ZU2UHa1DDA5ApLVGMmsFhIRCElykM5hsDYFQEwyWSSJZqgBCgnuhIFKAATCoRUCDEJRACg1IiogLahWdQoIFTGAigRpblpk-X0Qaq3icLG2GA121JEq6DQCLQCpCiZsGQ4hWE4odWoIFVgO1bZUrRROxRVS0PR2uVQ5eriiAc6BbAJkobDtEhSOYQSadW6pGC1SrAwRMg0CKDYJRIgSsVVCUJmSoM1gjsRmLapodYAiqfGEBkUIcpogLRXi1AINwMhaScq0oaoAGSkEgmWK4CJFYLKgDYpwYQJMAaShMnT2zSFqCBUuZCVy8AEGxA7QdXUWBBkyAFLg0YHYyiQSLcIlBIXKjBZAVWACeQJJrICNEiVCnD0WBNa0wSKUidQaVVqNuBFaGAEWKAwtVnRBAiYcEUmqCFC2Ybh1YsHEjiVWIGoBNGAhwmGmrAAmLWBClWYNzBR1TjEAu",
+   "resultat": {
+    "score": 30413,
+    "combo": 35,
+    "poses": 410,
+    "raison": "bloquee"
+   }
+  },
+  {
+   "bot": "diamant",
+   "date": "2026-11-07",
+   "code": "AQMGAJyiAQBBkKEDRUEwrbJREl0WkwtEhQeCSChYvUulBRpks12IDZEkTKZbO6gTUA6ocaRANTOFXoQASTyDXGkDnAFsrYUGQpVSKgVehF2WLjWFU2uNDIMKQEAGtZgcQEOwAxtQhQBNiQdalYAgWBmmYJ0bRJ4qZAFSglOwMjuaUF2aBoIBVIRoAFiGLQRjgCxuhgSKeGiCABGiQgCgcIppJIERcawEcJA2YrAASHMoigKqSiCIaLRSK7ZYCG4oqWOEDipii0uBAVIdtnIbs2uaKbtMLI48QjBqg1otqrQKY22MAHOoE0IarKtzIgG4cJAobm-rMYEQcEEdmjJZihpUmGCjHlsKoBipcYQBbLBpJWqAGahcCJtsMxqcQ024AAJdhLNaGRuWbXqBKBhRoTu4dqAydViaKDxjhFQTq6ZlEYdeBRW1YoQwVXQLugCYbkkwnkwLoohyIa4PRHsbrFwVlQZmjrBYEYgASyiZQSl2oEgAg2erMxOSVIIHQypwlYZVGBCBVIltBgxxmAKAcUscoSCFWgOza4JwLoBoGmUqg0CEI60gSLFFFbNsHp11N51ZG6UEZEeiGIFCEFYTkq5iNRZRqFWyCVKCBohbCwuDbxaOSoFALEiYIxCpXagsY2mBEBpghLAocq87eSJApYdEA4FFE4ASaIhBCYJOJZkjXAS0aWyFFEADgiyGVJFAKJktTUqyEEmODEiVCUEEha0rQ1KEG4VREmsXhwCM",
+   "resultat": {
+    "score": 57856,
+    "combo": 69,
+    "poses": 551,
+    "raison": "bloquee"
+   }
+  },
+  {
+   "bot": "diamant",
+   "date": "2026-11-12",
+   "code": "AQMGAKGiAUA2pgaVcBa1cjagSFaFDWYGgoMbZrRdASV4mXApqwpKkVu8BQBAkyZGmBCRXFSWG4ADRQZNpQqIWCmcaBOCYSRAh640THswqi-cYIEQdTBFpHYlrWgosnQspqEeTFoJg3C1HROMY5oBWJtYKVWOBQtzg6ghZhprq20rqGW5KG2dGEAohahAIEgVlJNIEEAAkligKoBdG4IJdYVMKXMCq20npShKmGqiLipCtbAgUGitOEgAkiqgbVUgnJhfAwtmnZMFRABoqSSyRrMvbQxGkJYHYHMDiEkRjrQ1QIRSIoYKWLABQJBwJbskWCFgioADchqNQCSQQgpOixBSlEICgBBHlV2hNh1urYZFBZ0FbiiqbQSsXmQ5g0ANoa0FXrUYUZQeQHASpkkAnCiQQKgYbQlxnKFYG5gt",
+   "resultat": {
+    "score": 28469,
+    "combo": 49,
+    "poses": 311,
+    "raison": "bloquee"
+   }
+  },
+  {
+   "bot": "diamant",
+   "date": "2026-11-17",
+   "code": "AQMGAKaiAUYflWYHgEIAlphuEJtLDAxFjh6fdYVdLYVOLB-7cC9tsypYgCiDRKstZrgGSpANRo0AbapoMEgAtKxeDgWCURxMhC6VRYcgcAtAjoEFSUGAAZFpMzlwmAZCi4RAGABBoJpIAChYqIBIDQlhhWa2JKMGWF21ARq1XkWRLTBwqGGCGnIzrqUhdjBrsag1bTBthaQraBRdgIJrGESAAiSKU6gSdLImaiFRgUoGh1WJBSWoQ02AHEScCYYCUZVQErAaW6o8QBStULAgYngAqBaza0SRAkgLg0IqnRq2ZbA1QUSLDkUJjUMGi0i4C54cWGgjkXuIJg59nWEdrRyETZMrWYk1VU6COA1YoSVhrKAkQAyJY2Uag5pqIVoQnVyeIIUUZrtrABlspgSEVr4lXI1dBIMFRwFFgWGeK6REAlmCIqFIMSVgtKhbKYYAQoMEYKECQJMQQoYBaroaRYlpA3Mci0CRAhCARYAOXoIiQBpthYFbNShZoIZlHg6FbpAAaROQcFUVs0QbrE6QE1wdtTumRRxOqCymdpgLRmUmoINjDWiqHmCfKoIAQKgBQQ2IUakBcHMGiytDhUO1HKkAVbgZaXueEJI-QBhjjFCGApAgSypCpiNnrKpgIoBoKIJjGqxrCg",
+   "resultat": {
+    "score": 32825,
+    "combo": 40,
+    "poses": 480,
+    "raison": "bloquee"
+   }
+  },
+  {
+   "bot": "diamant",
+   "date": "1970-01-01",
+   "scenario": "presque-plein",
+   "code": "AQMGAQ1wcmVzcXVlLXBsZWluNUGwQ4YHAEiGGaBAhQtCiFIITCCwI2igAUCGgzBMoUAqlxB2vAZxIECsm202dYUmRQ2QXhSYRooVpl42SA6GCotTn2sgCJpJQ4Y7gDhhQrIsAVKIFkqbkDBAaqgCRQCvCZxgMaporTVEnQVISqswgVAiVACPtjtGRAKAAEuwgihBSCiEAVqJbLInaRu1LoprgAdNCKVoaBmtrGkIIbNoJWWdoyh1Ia1FRQWyLZ5BhBpZRZUmBYNaRIMzMEmgQQiOC1yDPm2NG12oKoNhG5htskINcogRmFs0SpUUGrNTA6JUZR-YMptao0IGXaEkNIxAXTq1TgORJY1VIKRhRSymrAtDVKwidRKYRR2ScjuljUoLhCNeqRhBiCFaLFSDQimchHQBGUqwGIBIpTNxEaJsaKgADY51EYFAGapYglMBcKwZRYEAMFmYGXKogUcQA4hFUACQIYJShkAwQIoUAJBonlgqUhWEnHgtRBiBWhWQm0gOu0AwmQs",
+   "resultat": {
+    "score": 40804,
+    "combo": 60,
+    "poses": 374,
+    "raison": "bloquee"
+   }
+  },
+  {
+   "bot": "diamant",
+   "date": "1970-01-01",
+   "scenario": "blocage",
+   "code": "AQMGAQdibG9jYWdl",
+   "resultat": {
+    "score": 0,
+    "combo": 0,
+    "poses": 0,
+    "raison": "bloquee"
+   }
+  },
+  {
+   "bot": "diamant",
+   "date": "1970-01-01",
+   "scenario": "plateau-vide",
+   "code": "AQMGAQxwbGF0ZWF1LXZpZGU3QIIFuHK1JVWHcAAprHKbRCSgQyQYvFVTBIFZkCmBaANBnxYtvnCSdBWcQBgosECYLUCEAkYIQpQMQKBypDMFikBbiAUKVaEYZIMDm2oodLK8RgADTZABrXoEaKwxbYdotRBeqDlGgAMaQKBBMICFQQEZQ42TQAS6Ui4WRrBCiAMNZqUGtUASsWCwdAWLQToufbSAcRBwqACSQRuBMGClKkUwWIGiWAAVtUuSKA",
+   "resultat": {
+    "score": 20462,
+    "combo": 55,
+    "poses": 173,
+    "raison": "bloquee"
+   }
+  },
+  {
+   "bot": "diamant",
+   "date": "1970-01-01",
+   "scenario": "combo",
+   "code": "AQMGAQVjb21ibyZutj54u64FQCeXQocNUJIMYBtVpYQFSIBwAJhFHZAAS5hUA6kuagBomKtADVsorGkFkFYMrWEJhCNOmwBYmECBBjCaeWGSNZ4DTpUTSJhbGFyrGUkElECtFVcosgiBQittrmAYoi2qaFAvgrkAeKhJIZgAeLAaYpACWFWSCDOGY2Ytlh-zRRNopHIuqSht",
+   "resultat": {
+    "score": 7494,
+    "combo": 18,
+    "poses": 143,
+    "raison": "bloquee"
+   }
+  },
+  {
+   "bot": "diamant",
+   "date": "1970-01-01",
+   "scenario": "ordre",
+   "code": "AQMGAQVvcmRyZbB3MDxshI0tbXIhtqxjNJ1gKptCEkQDo7obVLNdI12FIIRQE5x1JHEBgxqXWa1NM2WMGqwCRp1MLKM8Z0ojgGgYuLcwe7MAWWYpqJUtdUGeF2AqoLUpWKgrbW-1DR-YQEmUBAVIg6JGCEAXhXObLoRsIIUnY4RgNFYWklqFHKVaCVyZHaMYXbFhGBCiWp0gZn0YrKVaCYsIQQ9MpnC7BKQURQiYQy2BRUCLBJFTLAKlXKkHWIQITTCPYTSNaqBsLmc2pT2mY3QElaAkRQCKQqkJRRiTebEHQEIJhZUAQwZCihqIWQlVsAOGXRBGgACLYSxojAhShC26bGsjgwyGfZZtIwuQaCJggkAYqgBRolsoiKFGARZFlohTKLIKbgBUohWQR0OMCoBEGV6rBJRqLa0FSEuoIGyqKhSPRaloALQdY22VJKdtLrBhNqZgI3MwgEiKFbxFBBNzqQuDSCZkgEkFgQNGpkYNngZgsZRbHAaIQFmBIHUVhBFDswVNgluZE2odkChCooEgZSOebEsbhYFBIrIZaYMqTi1-hgGAaIpQCVQbnoBKDWABs50bU1CAIEOSFReCRnGwEEMThUiNEBq0VYBw",
+   "resultat": {
+    "score": 29489,
+    "combo": 31,
+    "poses": 452,
+    "raison": "bloquee"
+   }
+  },
+  {
+   "bot": "diamant",
+   "date": "1970-01-01",
+   "scenario": "coup-de-pouce",
+   "code": "AQMGAQ1jb3VwLWRlLXBvdWNlFXCyLXS2NahdAFuCqxhIIFGoqnMEFVKAhk4sg1sTtEAoEKRqEZNlfpQEAoBoGKBFQIIRYACEE4ZogEIAoRF2gDBocjOwa4gYOnaoqgBwCFm5fBGrUAaTKnqBikgwmQBDDHGorW4ptTNkRS2oXpktRjCghWMHJnWAuGIWmEAIEoZEQyiUArVEgF0gI0GqFUOaCJFAlUUqqF0ZgBhNmghDLKlLZAqFg0wCUJkdgGo",
+   "resultat": {
+    "score": 9295,
+    "combo": 22,
+    "poses": 173,
+    "raison": "bloquee"
+   }
+  }
+ ]
+}

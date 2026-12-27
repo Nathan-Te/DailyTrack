@@ -1,8 +1,10 @@
-import { BONUS_PLATEAU_VIDE, COLONNES, LIGNE_PLEINE, LIGNES, POINTS_EFFACEMENT, POSES_SANS_EFFACEMENT_MAX, TAILLE_SERIE } from "./constantes";
+import { BONUS_PLATEAU_VIDE, COLONNES, LIGNE_PLEINE, LIGNES, NB_CASES, POINTS_EFFACEMENT, POSES_SANS_EFFACEMENT_MAX, TAILLE_SERIE } from "./constantes";
 import { BLOCKS_GENERATOR_VERSION } from "./constantes";
 import { type ContenuJouable } from "./generateur";
 import { figerJour, type JourFigeV3 } from "./jours";
 import { PIECES, type Piece } from "./pieces";
+import { casesPleines, derouler } from "./resoudre";
+import { caseDe, casesDePiece, numeroDeFamille, type Porte } from "./symboles";
 import { actionDe, colonneDe, emplacementDe, ligneDe, Partie, type Resultat, type ResultatDeBot } from "./partie";
 import { PIECES_DU_DIAMANT, SEUILS_MEDAILLES, type Seuils } from "./medailles";
 import { BITS, evaluerGrille, piecesSansPlace, POIDS_DIAMANT } from "./evaluation";
@@ -20,6 +22,8 @@ export { evaluerGrille, piecesSansPlace, POIDS_DIAMANT };
 // **Départage fixe** : à valeur égale, l'enfant engendré en premier garde sa place ; deux chemins qui mènent à la même grille (même combo, mêmes pièces restantes) ne comptent qu'une fois (le meilleur, puis le premier). Une branche où il
 // reste une pièce mais où aucune ne tient est « morte » (la partie s'arrête là) : elle ne passe devant les autres que si toutes meurent. **Il ne regarde jamais la série suivante** (lot B8b : un joueur ne la voit pas, seed § 3 — le bot qui donne les médailles doit jouer à armes égales) : il ne connaît que la grille et les pièces restantes de sa série. Au dernier niveau, les `FINALISTES` meilleures grilles sont départagées par le nombre de pièces du catalogue qui ne tiennent plus nulle part (`sansPlace`), qui ne dit rien d'une pièce à venir.
 // **L'évaluation de la grille** : `evaluation.ts` (partagée avec le bot moyen).
+// **Les symboles (lot B10)** : si la grille ou une pièce restante en porte un, chaque état porte aussi ses 64 cases et une pose qui touche un symbole joue sa chaîne entière (`derouler`, la règle du jeu). Il ne donne aucune valeur à un symbole
+// qui attend : il ne prépare pas de chaîne au-delà de sa série. Sans symbole, tout est comme avant le lot B10, au coup près (`test/v3.test.ts`).
 const L = LIGNES;
 
 /** L'état d'une branche de la recherche : les huit lignes de la grille, le combo, les poses sans effacement depuis le dernier, les points gagnés depuis la racine. */
@@ -28,14 +32,26 @@ interface Etat {
   combo: number;
   sans: number;
   gain: number;
+  /** Les 64 cases (`caseDe`), tenues à jour seulement quand `avecSymboles`. */
+  cases: Uint8Array;
 }
-const etat = (): Etat => ({ r: new Uint8Array(L), combo: 0, sans: 0, gain: 0 });
+const etat = (): Etat => ({ r: new Uint8Array(L), combo: 0, sans: 0, gain: 0, cases: new Uint8Array(NB_CASES) });
+/** Y a-t-il un symbole en jeu dans cette série ? Décidé par `planDuDiamant` ; sinon les cases ne servent à rien. */
+let avecSymboles = false;
+
+/** Les cases de chaque pièce du catalogue. */
+const CASES = PIECES.map(casesDePiece);
 
 /** Pose `p` en (col, ligne) sur `de` (déjà jugée légale), écrit le résultat dans `vers` : même barème que `Partie.poser`. */
-function appliquer(de: Etat, vers: Etat, p: Piece, col: number, ligne: number): void {
+function appliquer(de: Etat, vers: Etat, p: Piece, col: number, ligne: number, porte: Porte | null): void {
   const r = vers.r;
   r.set(de.r);
   for (let k = 0; k < p.hauteur; k++) r[ligne + k]! |= p.rangees[k]! << col;
+  if (avecSymboles) {
+    vers.cases.set(de.cases);
+    const famille = numeroDeFamille(p.famille);
+    for (const c of CASES[p.id]!) vers.cases[ligne * COLONNES + col + c] = caseDe(famille, porte?.case === c ? porte.special : null);
+  }
   // Les lignes et colonnes pleines, effacées ensemble (une case au croisement compte pour les deux).
   let lignes = 0;
   let colonnes = LIGNE_PLEINE;
@@ -48,10 +64,20 @@ function appliquer(de: Etat, vers: Etat, p: Piece, col: number, ligne: number): 
   vers.combo = de.combo;
   vers.sans = de.sans;
   if (n > 0) {
-    for (let l = 0; l < L; l++) r[l] = (lignes >> l) & 1 ? 0 : r[l]! & ~colonnes & LIGNE_PLEINE;
     vers.combo++;
     vers.sans = 0;
-    gain += POINTS_EFFACEMENT * n * n * vers.combo;
+    const points = POINTS_EFFACEMENT * n * n * vers.combo;
+    if (avecSymboles) {
+      gain += derouler(vers.cases, casesPleines(vers.cases).liste, points, vers.combo).total;
+      for (let l = 0; l < L; l++) {
+        let o = 0;
+        for (let c = 0; c < COLONNES; c++) if (vers.cases[l * COLONNES + c] !== 0) o |= 1 << c;
+        r[l] = o;
+      }
+    } else {
+      gain += points;
+      for (let l = 0; l < L; l++) r[l] = (lignes >> l) & 1 ? 0 : r[l]! & ~colonnes & LIGNE_PLEINE;
+    }
     if ((r[0]! | r[1]! | r[2]! | r[3]! | r[4]! | r[5]! | r[6]! | r[7]!) === 0) gain += BONUS_PLATEAU_VIDE;
   } else {
     vers.sans++;
@@ -85,8 +111,11 @@ interface Faisceau {
   acts: Int16Array;
   sigLo: Int32Array;
   sigHi: Int32Array;
+  /** Les cases de chaque grille gardée, et une empreinte de ses symboles (0 sans symbole). */
+  cases: Uint8Array;
+  sigSym: Int32Array;
 }
-const faisceau = (): Faisceau => ({ n: 0, ordre: new Int32Array(K_MAX), val: new Float64Array(K_MAX), rows: new Uint8Array(K_MAX * L), combo: new Int32Array(K_MAX), sans: new Int32Array(K_MAX), gain: new Int32Array(K_MAX), reste: new Int32Array(K_MAX), acts: new Int16Array(K_MAX * TAILLE_SERIE), sigLo: new Int32Array(K_MAX), sigHi: new Int32Array(K_MAX) });
+const faisceau = (): Faisceau => ({ n: 0, ordre: new Int32Array(K_MAX), val: new Float64Array(K_MAX), rows: new Uint8Array(K_MAX * L), combo: new Int32Array(K_MAX), sans: new Int32Array(K_MAX), gain: new Int32Array(K_MAX), reste: new Int32Array(K_MAX), acts: new Int16Array(K_MAX * TAILLE_SERIE), sigLo: new Int32Array(K_MAX), sigHi: new Int32Array(K_MAX), cases: new Uint8Array(K_MAX * NB_CASES), sigSym: new Int32Array(K_MAX) });
 const F1 = faisceau();
 const F2 = faisceau();
 const PARENT = etat();
@@ -97,10 +126,12 @@ function proposer(f: Faisceau, k: number, valeur: number, e: Etat, reste: number
   if (f.n === k && valeur <= f.val[f.ordre[k - 1]!]!) return;
   const lo = e.r[0]! | (e.r[1]! << 8) | (e.r[2]! << 16) | (e.r[3]! << 24);
   const hi = e.r[4]! | (e.r[5]! << 8) | (e.r[6]! << 16) | (e.r[7]! << 24);
+  let sym = 0;
+  if (avecSymboles) for (let i = 0; i < NB_CASES; i++) if (e.cases[i]! > 15) sym = (Math.imul(sym, 31) + i * 16 + (e.cases[i]! >> 4)) | 0;
   let libre = -1;
   for (let j = 0; j < f.n; j++) {
     const s = f.ordre[j]!;
-    if (f.sigLo[s] !== lo || f.sigHi[s] !== hi || f.reste[s] !== reste || f.combo[s] !== e.combo || f.sans[s] !== e.sans) continue;
+    if (f.sigLo[s] !== lo || f.sigHi[s] !== hi || f.reste[s] !== reste || f.combo[s] !== e.combo || f.sans[s] !== e.sans || f.sigSym[s] !== sym) continue;
     if (f.val[s]! >= valeur) return; // la même grille, au moins aussi bonne, est déjà là
     libre = s;
     for (let m = j; m < f.n - 1; m++) f.ordre[m] = f.ordre[m + 1]!;
@@ -126,6 +157,8 @@ function proposer(f: Faisceau, k: number, valeur: number, e: Etat, reste: number
   f.reste[slot] = reste;
   f.sigLo[slot] = lo;
   f.sigHi[slot] = hi;
+  f.sigSym[slot] = sym;
+  if (avecSymboles) f.cases.set(e.cases, slot * NB_CASES);
   for (let a = 0; a < niveau - 1; a++) f.acts[slot * TAILLE_SERIE + a] = parent.acts[pi * TAILLE_SERIE + a]!;
   f.acts[slot * TAILLE_SERIE + niveau - 1] = action;
 }
@@ -143,7 +176,7 @@ function tientRows(r: ArrayLike<number>, p: Piece, col: number, ligne: number): 
  * **Le plan du Diamant pour les pièces restantes de la série en cours** : la suite d'actions (octets `emplacement × 64 + ligne × 8 + colonne`) à jouer, dans l'ordre, ou une liste vide si rien ne tient. Pur : ne change pas la partie.
  * `k` : la largeur du faisceau (mesures seulement ; le jeu et le serveur prennent `LARGEUR_FAISCEAU`).
  */
-export function planDuDiamant(partie: Pick<Partie, "grille" | "dernieresPieces" | "combo" | "sansEffacement" | "serie" | "finie">, k: number = LARGEUR_FAISCEAU): number[] {
+export function planDuDiamant(partie: Pick<Partie, "grille" | "dernieresPieces" | "combo" | "sansEffacement" | "serie" | "finie" | "cases" | "portes">, k: number = LARGEUR_FAISCEAU): number[] {
   if (partie.finie) return [];
   const pieces = partie.dernieresPieces;
   let masque = 0;
@@ -151,6 +184,8 @@ export function planDuDiamant(partie: Pick<Partie, "grille" | "dernieresPieces" 
   const aPoser = (masque & 1) + ((masque >> 1) & 1) + ((masque >> 2) & 1);
   if (aPoser === 0) return [];
   const P = POIDS_DIAMANT;
+  const { portes } = partie;
+  avecSymboles = portes.some(Boolean) || partie.cases.some((v) => v > 15);
   let courant = F1;
   let suivant = F2;
   courant.n = 0;
@@ -164,6 +199,7 @@ export function planDuDiamant(partie: Pick<Partie, "grille" | "dernieresPieces" 
   courant.ordre[0] = 0;
   courant.val[0] = 0;
   courant.rows.set(racine.r, 0);
+  courant.cases.set(partie.cases, 0);
   courant.combo[0] = racine.combo;
   courant.sans[0] = racine.sans;
   courant.gain[0] = 0;
@@ -175,6 +211,7 @@ export function planDuDiamant(partie: Pick<Partie, "grille" | "dernieresPieces" 
     for (let j = 0; j < courant.n; j++) {
       const pi = courant.ordre[j]!;
       for (let l = 0; l < L; l++) PARENT.r[l] = courant.rows[pi * L + l]!;
+      if (avecSymboles) for (let i = 0; i < NB_CASES; i++) PARENT.cases[i] = courant.cases[pi * NB_CASES + i]!;
       PARENT.combo = courant.combo[pi]!;
       PARENT.sans = courant.sans[pi]!;
       PARENT.gain = courant.gain[pi]!;
@@ -188,7 +225,7 @@ export function planDuDiamant(partie: Pick<Partie, "grille" | "dernieresPieces" 
           for (let col = 0; col + p.largeur <= COLONNES; col++) {
             if (!tient(PARENT.r, p, col, ligne)) continue;
             enfants++;
-            appliquer(PARENT, ENFANT, p, col, ligne);
+            appliquer(PARENT, ENFANT, p, col, ligne, portes[e]!);
             proposer(suivant, k, P.point * ENFANT.gain + evaluerGrille(ENFANT.r), ENFANT, apres, courant, pi, niveau, actionDe(e, col, ligne));
           }
         }

@@ -1,4 +1,4 @@
-import { BLOCKS_GENERATOR_VERSION, type ReglageSaisi } from "./constantes";
+import { BLOCKS_GENERATOR_VERSION, GENERATEUR_SANS_SYMBOLE, type ReglageSaisi } from "./constantes";
 import { type Grille } from "./grille";
 import type { Seuils } from "./medailles";
 import { empreinteDeLaMarche } from "./empreinte";
@@ -20,6 +20,8 @@ export interface Contenu {
   suite?: readonly number[];
   /** La grille de départ d'un scénario (vide sinon). */
   depart?: Grille;
+  /** Les 64 cases de départ d'un scénario à symboles (`caseDe`), à la place de `depart`. */
+  cases?: readonly number[];
   /** Le nom du scénario d'essai, s'il y en a un : la rediffusion nomme alors le scénario et non le jour. */
   scenario?: string;
   /** Le réglage du tirage, quand il n'est pas celui du jeu : le contenu est alors « réglé » et ne se classe pas. */
@@ -28,8 +30,8 @@ export interface Contenu {
   seuilsFiges?: Seuils;
 }
 
-/** Ce qu'il faut pour jouer une partie (règles v2 et v3) : la graine, la grille de départ, les séries imposées d'un scénario et le réglage du tirage. */
-export type ContenuJouable = Pick<Contenu, "graine" | "depart" | "imposees" | "reglage">;
+/** Ce qu'il faut pour jouer une partie : la version du tirage (elle dit les règles : `reglesDe`), la graine, la grille de départ, les séries imposées d'un scénario et le réglage du tirage. */
+export type ContenuJouable = Pick<Contenu, "g" | "graine" | "depart" | "cases" | "imposees" | "reglage">;
 
 export class ErreurGenerateur extends Error {
   constructor(message: string) {
@@ -43,13 +45,14 @@ export class ErreurGenerateur extends Error {
  * alourdir son premier chargement. Sans inscription, un jour figé en v1 ne se relit pas (`lireJourFige` rend `null`).
  */
 export const anciensTirages = new Map<number, (jour: number) => readonly number[]>();
-/** La version des règles qui va avec une version du tirage : v1 jusqu'au tirage v3, v2 pour les tirages v4 et v5 (plus jouables), v3 depuis le tirage v6. */
-export const reglesDe = (g: number): number => (g >= 6 ? 3 : g >= 4 ? 2 : 1);
+/** La version des règles qui va avec une version du tirage : v1 jusqu'au tirage v3, v2 pour les tirages v4 et v5 (plus jouables), v3 pour le tirage v6, v4 (les symboles) depuis le v7. */
+export const reglesDe = (g: number): number => (g >= 7 ? 4 : g === 6 ? 3 : g >= 4 ? 2 : 1);
 
-/** Le contenu d'un jour. La version courante du tirage se joue ; la v3 (règles v1) ne se relit que pour rejouer un jour figé en v1, une fois `activerReglesV1` appelée (le serveur). Un réglage du tirage ne s'applique qu'à la version courante. */
+/** Le contenu d'un jour. La version courante du tirage se joue, le v6 aussi (jours servis avant le lot B10) ; la v3 (règles v1) ne se relit que pour rejouer un jour figé en v1, une fois `activerReglesV1` appelée (le serveur). Un réglage du tirage ne s'applique qu'à la version courante. */
 export function dailyBlocks(jour: number, version: number = BLOCKS_GENERATOR_VERSION, reglage?: ReglageSaisi): Contenu {
   const ancien = anciensTirages.get(version);
   if (ancien) return { jour, g: version, graine: graineDuJour(jour), suite: ancien(jour) };
+  if (version === GENERATEUR_SANS_SYMBOLE) return { jour, g: version, graine: graineDuJour(jour) };
   if (version !== BLOCKS_GENERATOR_VERSION) throw new ErreurGenerateur(`version de tirage inconnue : ${version}`);
   return { jour, g: version, graine: graineDuJour(jour), ...(reglage && !reglageEstCeluiDuJeu(reglage) ? { reglage } : {}) };
 }
@@ -59,7 +62,7 @@ export const estClassable = (c: Contenu): boolean => c.scenario === undefined &&
 
 /**
  * L'empreinte du contenu (FNV-1a 32 bits sur ses entiers) : un texte de huit hexadécimaux. Règles v1 : le jour, la version et la suite. Depuis le tirage v6 il n'y a plus de suite à hacher : l'empreinte couvre le jour, la version, la graine et
- * **les séries que tire une partie de référence** (`empreinte.ts` : une marche fixe qui pose chaque pièce au premier endroit où elle tient), donc le tirage lui-même — grille comprise.
+ * **les séries que tire une partie de référence** (`empreinte.ts` : une marche fixe qui pose chaque pièce au premier endroit où elle tient), donc le tirage lui-même — grille comprise, et les symboles depuis le tirage v7.
  */
 export function empreinteContenu(contenu: Contenu): string {
   let h = 0x811c9dc5;

@@ -1,6 +1,4 @@
-import { actionDe, BONUS_PLATEAU_VIDE, COLONNES, LIGNES, NB_CASES, Partie, PIECES, PIECES_DU_DIAMANT, POSES_SANS_EFFACEMENT_MAX, TAILLE_SERIE, VARIANTE, caseOccupee, enregistrer, grilleEnTexte, type Contenu, type Piece } from "@cdj/blocks-sim";
-import { BUILD_RESTRICTED } from "@cdj/kit/stockage";
-import { coupDuDiamant } from "@cdj/blocks-sim/diamant";
+import { actionDe, BONUS_PLATEAU_VIDE, COLONNES, LIGNES, NB_CASES, Partie, PIECES, PIECES_DU_DIAMANT, POSES_SANS_EFFACEMENT_MAX, TAILLE_SERIE, VARIANTE, caseOccupee, enregistrer, type Contenu, type Piece } from "@cdj/blocks-sim";
 import type { OptionsPartie, PartieDuJeu } from "@cdj/kit/jeu/types";
 import { centreDesYeux, Clignotement, decrirePiece, disposerYeux, ENCRE, expressionDe, regardVers, type CoucheRelief, type Niveau, type PoseOeil } from "@cdj/visuels/blocs";
 import { dessinerPiece, placer } from "@cdj/visuels/blocs/canvas";
@@ -15,6 +13,7 @@ import { dans, disposer, type Disposition, type Rect, ETIQUETTE, metriquesPlaque
 import { Sons, type SonJoue } from "./sons";
 import { type Evenement, niveauEffets } from "./sonsLogique";
 import { ecrireScore, formaterNombre } from "./textes";
+import { creerSymboles, type Symboles } from "./symboles";
 import { caseDesYeux, morceaux } from "./yeuxBlocks";
 
 // Le rendu et les entrées de « Blocks » (lots B1 et B2, refait au lot B8) : la grille de 8 × 8 et le plateau des TROIS pièces de la série (trois emplacements, à une même échelle fixe ; on saisit n'importe laquelle des pièces restantes, une pièce qui ne rentre
@@ -45,7 +44,7 @@ const DUREE_PERTE_COMBO = 0.7;
 const VOLUME_AVANT_LECTEUR = 0.8;
 
 const jeton = (nom: string): string => getComputedStyle(document.documentElement).getPropertyValue(`--dj-${nom}`).trim() || "currentColor";
-interface Palette {
+export interface Palette {
   /** Le fond de toute la scène (le ciel du thème). */
   ciel: string;
   /** Le fond de la grille, entre les cases (le sol du thème). */
@@ -129,15 +128,50 @@ export interface PorteBlocks {
   arrivee(): number;
 }
 
+/** Ce que la scène prête à la porte des tests (`porte.ts`) ; `lire` rend l'état du moment. */
+export interface AccesScene {
+  canvas: HTMLCanvasElement;
+  partie: Partie;
+  symboles: Symboles | null;
+  sons: Sons;
+  annonces: Annonce[];
+  gains: GainFlottant[];
+  ombreCourante(): { emplacement: number; col: number; ligne: number; legale: boolean } | null;
+  reposDe(emplacement: number, p: Piece): { x: number; y: number; cote: number };
+  coteSaisie(): number;
+  coinSaisi(cote: number): { x: number; y: number } | null;
+  ecrireNombre(n: number): string;
+  lire(): {
+    maintenant: number;
+    mep: Disposition;
+    decalageBord: { x: number; y: number };
+    saisie: { emplacement: number; x: number; y: number; u: number; v: number } | null;
+    tenueDessinee: boolean;
+    policesVues: { valeur: number; etiquette: number };
+    effacees: CaseEffacee[];
+    particules: Particule[];
+    nbPaires: number;
+    dernierRegard: { x: number; y: number } | null;
+    selection: number | null;
+    decor: boolean;
+    couche: boolean;
+    arrivee: number;
+  };
+}
+
 /** Ce que la scène reçoit en plus du kit : le bot Diamant qui joue à la place du joueur (`&bot`, essai local, jamais classé) à `vitesse` poses par seconde. */
 export interface OptionsScene {
-  bot?: { vitesse: number } | null;
+  /** `?debug` : ouvre `window.__blocks` ; rend de quoi le fermer. */
+  porte?: ((a: AccesScene) => () => void) | null;
+  bot?: { vitesse: number; coup(p: Partie): { emplacement: number; col: number; ligne: number } | null } | null;
   /** Lot B4 — `?scenario=partage` : les poses du résultat d'exemple, appliquées d'emblée ; la partie est donnée pour finie une seconde après (l'écran de fin du kit s'ouvre tout de suite). Essai local, jamais classé. */
-  exemple?: readonly number[] | null;
+  exemple?: ((a: { partie: Partie; actions: number[]; familles: (Piece["famille"] | null)[]; poseDe: Int16Array }) => void) | null;
 }
 
 export function nouvellePartieBlocks(contenu: Contenu, hote: HTMLElement, o: OptionsPartie, extra: OptionsScene = {}): PartieDuJeu {
   const partie = new Partie(contenu);
+  // Lot B10 : la couche des symboles (`symboles.ts`) ; absente pour un jour d'avant (règles v3), qui se joue et s'affiche comme alors.
+  const symboles = partie.annonce() ? creerSymboles(partie) : null;
   const actions: number[] = [];
   const theme = couleursDeTheme(paletteCourante()); // la palette du jour, posée par `corps.ts` avant la scène
   const couleurs = palette(theme);
@@ -198,7 +232,6 @@ export function nouvellePartieBlocks(contenu: Contenu, hote: HTMLElement, o: Opt
   const clignotements = new Map<number, Clignotement>();
   let bosseCombo = -1;
   let perteCombo = -1;
-  let scoreAffiche = partie.score;
   let bosseScore = -1;
   let tArretBot = -1; // lot B8b : le tick où le bot Diamant (`&bot`) s'est arrêté, ses `PIECES_DU_DIAMANT` pièces posées
   let tFin = partie.finie ? 0 : -1; // les ticks de la scène (30 Hz) : seulement la durée de « Plus de place ! »
@@ -233,7 +266,7 @@ export function nouvellePartieBlocks(contenu: Contenu, hote: HTMLElement, o: Opt
     canvas.style.height = `${hauteur}px`;
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     decalageBord = { x: gauche, y: haut };
-    mep = disposer(w, h);
+    mep = symboles ? symboles.disposer(w, h) : disposer(w, h);
     decor?.dimensionner(largeur, hauteur, dpr);
   };
   const observateur = new ResizeObserver(redimensionner);
@@ -317,7 +350,42 @@ export function nouvellePartieBlocks(contenu: Contenu, hote: HTMLElement, o: Opt
     return meilleur;
   };
 
+  /** Ces cases s'illuminent puis éclatent ensemble ; elles quittent le dessin. Les yeux sont ceux du dernier `reconstruire`. Rend leur centre, en cases. */
+  function effacerCases(indices: readonly number[]): { x: number; y: number } {
+    let sx = 0;
+    let sy = 0;
+    for (const i of indices) {
+      const couleur = couleurDeCase(i);
+      effacees.push({ col: i % COLONNES, ligne: Math.floor(i / COLONNES), couleur, yeux: casesYeux.has(i), t0: maintenant });
+      if (!blocsEffaces.has(couleur)) blocsEffaces.set(couleur, decrirePiece(boitesDeCases([{ col: 0, ligne: 0 }], 0, 0), { couleur, encre: ENCRE }));
+      sx += i % COLONNES;
+      sy += Math.floor(i / COLONNES);
+      poseDe[i] = 0;
+    }
+    return { x: sx / indices.length + 0.5, y: sy / indices.length + 0.5 };
+  }
+  /** Ce qui suit toute action qui a changé la partie : la couche de la musique, la fin (`retardFin` : la durée d'une chaîne encore à l'écran), la pièce choisie au clavier. */
+  function apresCoup(retardFin: number, retardSon = 0.1): void {
+    couche.maj(partie.combo, partie.finie);
+    if (partie.finie) {
+      tFin = t + Math.ceil(retardFin * 30);
+      jouerSon({ son: "fin" }, retardFin + retardSon);
+    }
+    normaliserSelection();
+    bornes();
+  }
+
+  /** « Plateau vide ! » : l'accord, l'annonce et les confettis, dans `retard` secondes. */
+  function feterPlateauVide(retard: number): void {
+    jouerSon({ son: "plateauVide" }, retard > 0.2 ? retard : 0);
+    annonces.push({ texte: o.t("hud.plateauVide", { n: BONUS_PLATEAU_VIDE }), t0: maintenant + retard, duree: 1.8, genre: "plateau" });
+    if (o.reduit) return;
+    const confettis = Array.from({ length: NB_CASES }, (_, i) => ({ col: i % COLONNES, ligne: Math.floor(i / COLONNES), couleur: couleurDeFamille(PIECES[Math.floor(hasard() * PIECES.length)]!.famille) }));
+    particules.push(...eclater(confettis, maintenant + retard, hasard, particules.length));
+  }
+
   function poser(emplacement: number, col: number, ligne: number): boolean {
+    symboles?.presser();
     const p = partie.piece(emplacement);
     const avant = { combo: partie.combo };
     const pose = partie.poser(emplacement, col, ligne);
@@ -327,43 +395,23 @@ export function nouvellePartieBlocks(contenu: Contenu, hote: HTMLElement, o: Opt
     familles[index - 1] = p.famille;
     for (const c of casesDe(p)) poseDe[(ligne + c.ligne) * COLONNES + col + c.col] = index;
     jouerSon({ son: "pose", cases: p.cases });
+    // Une chaîne se montre étape par étape (`symboles.ts`) : ses gains et le plateau vide viennent à leur tour.
+    const chaine = pose.etapes.length > 1;
+    const vide = pose.plateauVide && !chaine;
     if (pose.n > 0) {
       // Les lignes et les colonnes d'une même pose s'illuminent ensemble, puis éclatent ensemble. Les yeux sont connus avec la nouvelle pièce posée (avant l'effacement).
       reconstruire();
-      const aEffacer: CaseEffacee[] = [];
-      let sx = 0;
-      let sy = 0;
-      for (let l = 0; l < LIGNES; l++) {
-        for (let c = 0; c < COLONNES; c++) {
-          if (!((pose.lignes >> l) & 1 || (pose.colonnes >> c) & 1)) continue;
-          const i = l * COLONNES + c;
-          aEffacer.push({ col: c, ligne: l, couleur: couleurDeCase(i), yeux: casesYeux.has(i), t0: maintenant });
-          sx += c;
-          sy += l;
-          poseDe[i] = 0;
-        }
-      }
-      effacees.push(...aEffacer);
-      for (const e of aEffacer) {
-        const cle = `${e.couleur}`;
-        if (!blocsEffaces.has(cle)) blocsEffaces.set(cle, decrirePiece(boitesDeCases([{ col: 0, ligne: 0 }], 0, 0), { couleur: e.couleur, encre: ENCRE }));
-      }
-      const centre = { x: sx / aEffacer.length + 0.5, y: sy / aEffacer.length + 0.5 };
-      gains.push({ texte: `+${pose.gain}`, x: centre.x, y: centre.y, t0: maintenant, grand: pose.plateauVide });
+      const lignesPleines: number[] = [];
+      for (let i = 0; i < NB_CASES; i++) if ((pose.lignes >> Math.floor(i / COLONNES)) & 1 || (pose.colonnes >> i % COLONNES) & 1) lignesPleines.push(i);
+      const centre = effacerCases(lignesPleines);
+      gains.push({ texte: `+${chaine ? pose.cases + pose.effacement : pose.gain}`, x: centre.x, y: centre.y, t0: maintenant, grand: vide });
       jouerSon({ son: "effacement", n: pose.n, combo: pose.combo });
       if (pose.combo >= 2) {
         jouerSon({ son: "combo", combo: pose.combo });
         annonces.push({ texte: o.t("hud.combo.annonce", { n: pose.combo }), t0: maintenant, duree: 1.1, genre: "combo" });
       }
       if (pose.combo !== avant.combo) bosseCombo = maintenant;
-      if (pose.plateauVide) {
-        jouerSon({ son: "plateauVide" });
-        annonces.push({ texte: o.t("hud.plateauVide", { n: BONUS_PLATEAU_VIDE }), t0: maintenant + 0.15, duree: 1.8, genre: "plateau" });
-        if (!o.reduit) {
-          const confettis = Array.from({ length: NB_CASES }, (_, i) => ({ col: i % COLONNES, ligne: Math.floor(i / COLONNES), couleur: couleurDeFamille(PIECES[Math.floor(hasard() * PIECES.length)]!.famille) }));
-          particules.push(...eclater(confettis, maintenant + 0.15, hasard, particules.length));
-        }
-      }
+      if (vide) feterPlateauVide(0.15);
     } else {
       if (pose.comboPerdu) perteCombo = maintenant;
     }
@@ -371,13 +419,8 @@ export function nouvellePartieBlocks(contenu: Contenu, hote: HTMLElement, o: Opt
     bosseScore = maintenant;
     // La troisième pièce posée : la série suivante arrive (son entrée ne bloque rien).
     if (pose.serieNouvelle && !partie.finie) debutSerie = maintenant;
-    couche.maj(partie.combo, partie.finie);
-    if (partie.finie) {
-      tFin = t;
-      jouerSon({ son: "fin" }, pose.n > 0 ? 0.45 : 0.1);
-    }
-    normaliserSelection();
-    bornes();
+    symboles?.apresPose(pose);
+    apresCoup(symboles?.reste() ?? 0, pose.n > 0 ? 0.45 : 0.1);
     return true;
   }
 
@@ -395,6 +438,11 @@ export function nouvellePartieBlocks(contenu: Contenu, hote: HTMLElement, o: Opt
     geste();
     if (saisie) return;
     const { x, y } = point(e);
+    if (symboles?.appui(x, y)) {
+      e.preventDefault();
+      canvas.setPointerCapture?.(e.pointerId);
+      return;
+    }
     const k = mep.emplacements.findIndex((r) => dans(r, x, y));
     const p = k >= 0 ? partie.piece(k) : null;
     if (k < 0 || !p) return; // hors des emplacements, ou un emplacement vide (sa pièce est posée)
@@ -486,7 +534,7 @@ export function nouvellePartieBlocks(contenu: Contenu, hote: HTMLElement, o: Opt
     return disposerYeux(centre.x, centre.y, 1, x, maintenant, col * 1.3 + ligne * 2.1);
   }
   /** Une pièce entière (dans son emplacement ou saisie) : ses couches et ses yeux, posés au centre de sa plus grande boîte. `grise` : la pièce ne rentre nulle part (lot B8) — la couleur des cases de départ, des hachures dessus, les yeux inquiets ; elle ne se saisit pas. */
-  function pieceEn(p: Piece, x: number, y: number, cote: number, opts: { yeux?: boolean; regard?: { x: number; y: number } | null; niveau?: Niveau; grise?: boolean } = {}): void {
+  function pieceEn(p: Piece, x: number, y: number, cote: number, opts: { e?: number; yeux?: boolean; regard?: { x: number; y: number } | null; niveau?: Niveau; grise?: boolean } = {}): void {
     const boites = boitesDePiece(p);
     const couches = decrirePiece(boites, { couleur: opts.grise ? COULEUR_DEPART : couleurDeFamille(p.famille), encre: ENCRE });
     let yeux: PoseOeil[] | undefined;
@@ -507,6 +555,7 @@ export function nouvellePartieBlocks(contenu: Contenu, hote: HTMLElement, o: Opt
       for (const c of casesDe(p)) g.fillRect(x0 + c.col * cote + 1, y0 + c.ligne * cote + 1, cote - 2, cote - 2);
       g.restore();
     }
+    if (symboles && opts.e !== undefined) symboles.surPiece(opts.e, x - (p.largeur * cote) / 2, y - (p.hauteur * cote) / 2, cote);
   }
   /** L'ombre à montrer : celle du glisser-déposer (aimantée, toujours légale) ou celle du clavier (légale ou non). */
   function ombreCourante(): { emplacement: number; col: number; ligne: number; legale: boolean } | null {
@@ -668,7 +717,7 @@ export function nouvellePartieBlocks(contenu: Contenu, hote: HTMLElement, o: Opt
           g.scale(0.55 + 0.45 * e, 0.55 + 0.45 * e);
           g.translate(-centre.x, -centre.y);
         }
-        pieceEn(p, centre.x, centre.y, repos.cote, grise ? { yeux: true, niveau: fini ? 3 : 2, grise: true } : { yeux: true });
+        pieceEn(p, centre.x, centre.y, repos.cote, grise ? { e: k, yeux: true, niveau: fini ? 3 : 2, grise: true } : { e: k, yeux: true });
         g.restore();
       }
     });
@@ -707,6 +756,8 @@ export function nouvellePartieBlocks(contenu: Contenu, hote: HTMLElement, o: Opt
     const instant = performance.now();
     maintenant = (instant - t0) / 1000;
     policesVues = { valeur: Infinity, etiquette: Infinity };
+    symboles?.avancer();
+    const finVisible = partie.finie && !symboles?.reste(); // la chaîne se montre jusqu'au bout avant « Plus de place ! »
     // Les effets finis disparaissent : les cases illuminées éclatent en particules de leur couleur.
     if (effacees.some((c) => illuminationFinie(maintenant - c.t0))) {
       const finies = effacees.filter((c) => illuminationFinie(maintenant - c.t0));
@@ -736,7 +787,7 @@ export function nouvellePartieBlocks(contenu: Contenu, hote: HTMLElement, o: Opt
     const carres = partie.combo > 0 ? POSES_SANS_EFFACEMENT_MAX - 1 - sansEff : 0;
     const perdu = perteCombo >= 0 && maintenant - perteCombo < DUREE_PERTE_COMBO;
     const moutarde = partie.combo >= 2;
-    plaque(mep.score, couleurs.plaque, o.t("hud.score"), ecrireNombre(partie.score), { echelle: o.reduit ? 1 : 1 + 0.05 * bosse(maintenant - bosseScore) });
+    plaque(mep.score, couleurs.plaque, o.t("hud.score"), ecrireNombre(partie.score - (symboles?.enAttente() ?? 0)), { echelle: o.reduit ? 1 : 1 + 0.05 * bosse(maintenant - bosseScore) });
     plaque(mep.combo, moutarde || perdu ? couleurs.surligne : couleurs.plaque, o.t("hud.combo"), partie.combo > 0 ? `×${partie.combo}` : "—", {
       echelle: o.reduit ? 1 : 1 + 0.1 * bosse(maintenant - bosseCombo),
       // Un combo perdu se voit sans punir : la plaque se vide en douceur (un léger tremblement qui s'éteint), sans son ni message.
@@ -758,7 +809,7 @@ export function nouvellePartieBlocks(contenu: Contenu, hote: HTMLElement, o: Opt
     }
 
     // L'aide d'avant la première pose.
-    if (partie.poses === 0 && !partie.finie && mep.aide.h >= 24) {
+    if (!symboles && partie.poses === 0 && !partie.finie && mep.aide.h >= 24) {
       g.fillStyle = couleurs.texteDouce;
       texteEnLignes(o.t(o.tactile ? "hud.aide.glisser" : "hud.aide.bureau"), mep.aide, mep.portrait ? (mep.aide.h >= 40 ? 14 : 12) : Math.max(13, Math.min(24, Math.round(mep.cote * 0.2))));
     }
@@ -777,7 +828,7 @@ export function nouvellePartieBlocks(contenu: Contenu, hote: HTMLElement, o: Opt
       }
     }
     // « Plus de place ! » : les rares cases vides clignotent en pointillés.
-    if (partie.finie && !o.reduit && Math.floor(maintenant * 4) % 2 === 0) {
+    if (finVisible && !o.reduit && Math.floor(maintenant * 4) % 2 === 0) {
       g.save();
       g.strokeStyle = couleurs.encre;
       g.lineWidth = 2;
@@ -869,13 +920,15 @@ export function nouvellePartieBlocks(contenu: Contenu, hote: HTMLElement, o: Opt
       g.restore();
     }
 
+    symboles?.dessiner();
+
     // La pièce qui revient à son emplacement (relâchée hors d'un endroit valide) : un petit vol, par-dessus la grille.
     if (retour && !o.reduit && maintenant - retour.t0 < DUREE_RETOUR && partie.piece(retour.emplacement) === retour.piece) {
       const repos = reposDe(retour.emplacement, retour.piece);
       const q = (maintenant - retour.t0) / DUREE_RETOUR;
       const e = 1 - (1 - q) * (1 - q);
       const cote2 = retour.cote + (repos.cote - retour.cote) * e;
-      pieceEn(retour.piece, retour.depart.x + (repos.x - retour.depart.x) * e + (retour.piece.largeur * cote2) / 2, retour.depart.y + (repos.y - retour.depart.y) * e + (retour.piece.hauteur * cote2) / 2, cote2, { yeux: true });
+      pieceEn(retour.piece, retour.depart.x + (repos.x - retour.depart.x) * e + (retour.piece.largeur * cote2) / 2, retour.depart.y + (repos.y - retour.depart.y) * e + (retour.piece.hauteur * cote2) / 2, cote2, { e: retour.emplacement, yeux: true });
     }
     // La pièce saisie : à la taille des cases, SOUS le doigt, au point exact où on l'a touchée ; ses yeux regardent l'ombre.
     tenueDessinee = !!(p && saisie);
@@ -885,7 +938,7 @@ export function nouvellePartieBlocks(contenu: Contenu, hote: HTMLElement, o: Opt
       const regard = ombre ? { x: ombre.col + p.largeur / 2, y: ombre.ligne + p.hauteur / 2 } : null;
       const centre = { x: coin.x + (p.largeur * cotePiece) / 2, y: coin.y + (p.hauteur * cotePiece) / 2 };
       const versOmbre = regard ? { x: regard.x - (centre.x - grille.x) / cote, y: -(regard.y - (centre.y - grille.y) / cote) } : null;
-      pieceEn(p, centre.x, centre.y, cotePiece, { yeux: true, regard: versOmbre });
+      pieceEn(p, centre.x, centre.y, cotePiece, { e: saisie.emplacement, yeux: true, regard: versOmbre });
     }
 
     // Les gains à l'endroit de l'effacement (autocollant moutarde), les annonces.
@@ -920,80 +973,25 @@ export function nouvellePartieBlocks(contenu: Contenu, hote: HTMLElement, o: Opt
       if (e) pastille(a.texte, centreGrille.x, centreGrille.y + (a.genre === "combo" ? -cote * 1.6 : a.genre === "plateau" ? -cote * 0.4 : 0), o.reduit ? 1 : e.echelle, e.alpha, a.genre);
     }
     // « Plus de place ! » : environ 1 s avant l'écran de fin.
-    if (partie.finie) pastille(o.t("fin.plusDePlace"), centreGrille.x, centreGrille.y, 1, 1, "fin");
+    if (finVisible) pastille(o.t("fin.plusDePlace"), centreGrille.x, centreGrille.y, 1, 1, "fin");
     g.restore();
   }
+  symboles?.brancher({ g, o, couleurs, mep: () => mep, maintenant: () => maintenant, police, policeTexte, poseDe, familles, gains, annonces, jouerSon, effacerCases, reconstruire, feterPlateauVide, ombre: () => ombreCourante(), couleurDe: (f) => (f ? couleurDeFamille(f) : COULEUR_DEPART), jeton, peindreCase: (f, x, y, cote) => dessinerPiece(g, { x, y, pxParMetre: cote }, decrirePiece(boitesDeCases([{ col: 0, ligne: 0 }], 0, 0), { couleur: f ? couleurDeFamille(f) : COULEUR_DEPART, encre: ENCRE })) });
   const ecrireNombre = (n: number): string => formaterNombre(n, o.langue);
 
   // `?scenario=partage` (lot B4) : les poses du résultat d'exemple, appliquées d'emblée et sans effets (l'écran de fin s'ouvre dessus) ; la partie est alors donnée pour finie.
   const exempleFin = !!extra.exemple;
-  for (const a of extra.exemple ?? []) {
-    const pose = partie.jouerAction(a);
-    if (!pose) break;
-    const p = pose.piece;
-    actions.push(a);
-    familles[actions.length - 1] = p.famille;
-    for (const c of casesDe(p)) poseDe[(pose.ligne + c.ligne) * COLONNES + pose.col + c.col] = actions.length;
-    for (let i = 0; i < NB_CASES; i++) if ((pose.lignes >> Math.floor(i / COLONNES)) & 1 || (pose.colonnes >> i % COLONNES) & 1) poseDe[i] = 0;
+  extra.exemple?.({ partie, actions, familles, poseDe });
+  if (exempleFin) {
+    symboles?.relire();
+    reconstruire();
   }
-  if (exempleFin) reconstruire();
 
-  // La porte des tests de navigateur (`?debug`, jamais en production) : de quoi viser la grille et la zone de saisie en coordonnées de la page, et lire ce que le joueur voit.
-  if (!BUILD_RESTRICTED && new URLSearchParams(location.search).has("debug")) {
-    const page = (r: Rect): Rect => {
-      const c = canvas.getBoundingClientRect();
-      return { x: c.left + decalageBord.x + r.x, y: c.top + decalageBord.y + r.y, w: r.w, h: r.h };
-    };
-    const pt = (x: number, y: number): { x: number; y: number } => {
-      const c = canvas.getBoundingClientRect();
-      return { x: c.left + decalageBord.x + x, y: c.top + decalageBord.y + y };
-    };
-    const porte: PorteBlocks = {
-      disposition() {
-        return { portrait: mep.portrait, cote: mep.cote, grille: page(mep.grille), plateau: page(mep.plateau), emplacements: mep.emplacements.map(page), score: page(mep.score), combo: page(mep.combo), boutons: page(mep.boutons), coteMain: mep.coteMain, centresMain: mep.centresMain.map((c) => pt(c.x, c.y)) };
-      },
-      pieces: () => partie.dernieresPieces.map((p) => p?.nom ?? null),
-      grisees: () => [0, 1, 2].map((e) => partie.grisee(e)),
-      serie: () => partie.serie,
-      selection: () => (clavier ? selection : null),
-      ombre: () => ombreCourante(),
-      surlignage: () => {
-        const ombre = ombreCourante();
-        return ombre?.legale ? partie.apercu(ombre.emplacement, ombre.col, ombre.ligne) : null;
-      },
-      repos(emplacement) {
-        const p = partie.piece(emplacement);
-        if (!p) return null;
-        const r = reposDe(emplacement, p);
-        return { rect: page({ x: r.x, y: r.y, w: p.largeur * r.cote, h: p.hauteur * r.cote }), cote: r.cote };
-      },
-      saisie() {
-        if (!saisie) return null;
-        const p = partie.piece(saisie.emplacement);
-        if (!p) return null;
-        const cotePiece = coteSaisie();
-        const coin = coinSaisi(cotePiece)!;
-        return { dessinee: tenueDessinee, emplacement: saisie.emplacement, doigt: pt(saisie.x, saisie.y), piece: page({ x: coin.x, y: coin.y, w: p.largeur * cotePiece, h: p.hauteur * cotePiece }), cote: cotePiece, u: saisie.u, v: saisie.v };
-      },
-      grille: () => grilleEnTexte(partie.grille),
-      etat: () => ({ score: partie.score, combo: partie.combo, comboMax: partie.comboMax, poses: partie.poses, serie: partie.serie, sansEffacement: partie.sansEffacement, fin: partie.fin }),
-      hud: () => ({ score: ecrireNombre(partie.score), combo: partie.combo > 0 ? `×${partie.combo}` : null, carres: partie.combo > 0 ? POSES_SANS_EFFACEMENT_MAX - 1 - Math.min(partie.sansEffacement, POSES_SANS_EFFACEMENT_MAX - 1) : 0, moutarde: partie.combo >= 2 }),
-      polices: () => ({ ...policesVues }),
-      decor: () => decor !== null,
-      effets: () => ({
-        effacees: effacees.length,
-        fermees: effacees.filter((c) => c.yeux).length,
-        particules: particules.length,
-        annonces: annonces.filter((a) => etatAnnonce(a, maintenant) !== null).map((a) => a.texte),
-        gains: gains.filter((x) => etatGain(x, maintenant) !== null).map((x) => x.texte),
-      }),
-      yeux: () => ({ paires: nbPaires, regard: dernierRegard }),
-      sons: () => [...sons.joues],
-      couche: () => couche.actif(),
-      arrivee: () => (o.reduit ? 1 : Math.max(0, Math.min(1, (maintenant - debutSerie) / (DUREE_ARRIVEE + 2 * DECALAGE_ARRIVEE)))),
-    };
-    (window as unknown as { __blocks?: PorteBlocks }).__blocks = porte;
-  }
+  // La porte des tests de navigateur (`?debug`, jamais en production) : son code est dans `porte.ts`, avec les essais (un joueur ne le charge pas) ; la scène ne lui prête que de quoi lire.
+  const fermerPorte = extra.porte?.({
+    canvas, partie, symboles, sons, annonces, gains, ombreCourante, reposDe, coteSaisie, coinSaisi, ecrireNombre,
+    lire: () => ({ maintenant, mep, decalageBord, saisie, tenueDessinee, policesVues, effacees, particules, nbPaires, dernierRegard, selection: clavier ? selection : null, decor: decor !== null, couche: couche.actif(), arrivee: o.reduit ? 1 : Math.max(0, Math.min(1, (maintenant - debutSerie) / (DUREE_ARRIVEE + 2 * DECALAGE_ARRIVEE))) }),
+  });
 
   return {
     avancer() {
@@ -1001,7 +999,7 @@ export function nouvellePartieBlocks(contenu: Contenu, hote: HTMLElement, o: Opt
       // Le bot Diamant (`&bot`) : une pose toutes les `cadence` ticks, tant qu'on ne tient pas une pièce. Les poses passent par `poser`, comme celles d'un joueur : mêmes effets, mêmes sons, même rediffusion.
       // Lot B8b : il s'arrête après `PIECES_DU_DIAMANT` pièces (le nombre de pièces du seuil du Diamant) : la partie est alors donnée pour finie, une seconde après, sur le score du moment.
       if (bot && !partie.finie && !saisie && partie.poses < PIECES_DU_DIAMANT && t % cadence === 0) {
-        const coup = coupDuDiamant(partie);
+        const coup = bot.coup(partie);
         if (coup) poser(coup.emplacement, coup.col, coup.ligne);
       }
       if (bot && !partie.finie && partie.poses >= PIECES_DU_DIAMANT && tArretBot < 0) tArretBot = t;
@@ -1056,13 +1054,15 @@ export function nouvellePartieBlocks(contenu: Contenu, hote: HTMLElement, o: Opt
     },
     // Lot B5 : plus de fantôme (seed § 5). Le kit appelle encore cette méthode (son bouton est caché par `blocks.css`, la touche G et le réglage « Fantôme » existent) : elle ne fait rien.
     fantome() {},
+    ...(symboles ? { bilan: () => symboles.bilan() } : {}),
     dessiner,
     detruire() {
+      symboles?.detruire();
       couche.arreter();
       removeEventListener("keydown", geste);
       observateur.disconnect();
       canvas.remove();
-      delete (window as unknown as { __blocks?: PorteBlocks }).__blocks;
+      fermerPorte?.();
     },
   };
 }

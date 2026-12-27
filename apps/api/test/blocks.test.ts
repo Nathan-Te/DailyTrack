@@ -7,7 +7,7 @@ import { figerJourDuDiamant, jouerDiamant } from "@cdj/blocks-sim/diamant";
 import { SEUILS_MEDAILLES } from "@cdj/blocks-sim";
 import { empreinteJour } from "../scripts/blocks-empreintes";
 import { describe, expect, it } from "vitest";
-import { ESSAIS_BLOCKS } from "../scripts/blocks-essais";
+import { contenuDEssai, ESSAIS_BLOCKS } from "../scripts/blocks-essais";
 import { contenuDeBlocks, contratBlocks, seuilsDeBlocks } from "../src/blocks";
 import { crc32Hex } from "../src/identity";
 import { GAMES } from "../src/registry";
@@ -291,21 +291,21 @@ describe("Blocks : les médailles du bot Diamant (lot B3)", () => {
   });
 });
 
-describe("Blocks : les règles v1 d'un jour figé avant le lot B8, v2 pour les autres (lot B8)", () => {
+describe("Blocks : les règles v1 d'un jour figé avant le lot B8, les courantes pour les autres (lot B8)", () => {
   // La partie v1 de référence (produite par l'ancien code, jamais régénérée : `packages/blocks-sim/test/fixtures/v1-reference.json`).
   const ref = (JSON.parse(readFileSync(new URL("../../../packages/blocks-sim/test/fixtures/v1-reference.json", import.meta.url), "utf8")) as { jours: { date: string; code: string; resultat: { score: number; combo: number; poses: number } }[] }).jours[0]!;
   const jourV1 = daysFromCivil(2026, 11, 2);
   const seuilsV1 = { bronze: 100, silver: 400, gold: 1000, author: 3000 };
   const fichierV1 = figerJour(jourV1, seuilsV1, 3, 1);
 
-  it("un jour figé en v1 est servi avec son tirage 3 et ses seuils, et son rejeu est celui des règles v1 ; un jour non figé est en v2", async () => {
+  it("un jour figé en v1 est servi avec son tirage 3 et ses seuils, et son rejeu est celui des règles v1 ; un jour non figé suit les règles courantes", async () => {
     expect(ref.date).toBe(DATE.replace("11-10", "11-02"));
     const contrat = contratBlocks({ frozen: { [ref.date]: fichierV1 } });
     const niveau = await contrat.niveauDuJour(jourV1);
     expect(niveau.contenu.g).toBe(3);
     expect(contrat.seuils(niveau)).toEqual(seuilsV1);
     expect(contrat.rejouer(niveau, ref.code)).toMatchObject(ref.resultat);
-    // Un autre jour, non figé : les règles v2.
+    // Un autre jour, non figé : les règles courantes.
     expect((await contrat.niveauDuJour(jourV1 + 1)).contenu.g).toBe(BLOCKS_GENERATOR_VERSION);
   });
   it("une rediffusion v2 est refusée sur un jour v1 (`invalid_replay`), une v1 sur un jour v2 aussi", async () => {
@@ -315,5 +315,47 @@ describe("Blocks : les règles v1 d'un jour figé avant le lot B8, v2 pour les a
     expect(() => contrat.rejouer(niveau, v2)).toThrow(/pas celle de ce jour/);
     const niveauV2 = await contrat.niveauDuJour(jourV1 + 1);
     expect(() => contrat.rejouer(niveauV2, ref.code)).toThrow();
+  });
+});
+
+describe("Blocks : un jour figé avant les symboles (règles v3, tirage 6) se joue et se classe toujours (lot B10)", () => {
+  // Des parties produites par le code d'avant le lot B10 (jamais régénérées).
+  const ref = JSON.parse(readFileSync(new URL("../../../packages/blocks-sim/test/fixtures/v3-reference.json", import.meta.url), "utf8")) as { parties: { date: string; scenario?: string; code: string; resultat: { score: number; combo: number } }[] };
+  const v3 = ref.parties.find((p) => !p.scenario)!;
+  const jour = Date.parse(v3.date) / DAY_MS;
+  const seuils = { bronze: 850, silver: 1900, gold: 4600, author: 11_000 };
+  const monterLe = async (frozen?: Record<string, unknown>): Promise<TestApi> => {
+    const t = await makeApi({ seed: false, games: GAMES, allowCopies: true, joursFiges: frozen ? { blocks: frozen } : undefined });
+    t.clock.now = jour * DAY_MS + 12 * 3_600_000;
+    await ouvrirJeu(t, "blocks", jour - 3);
+    return t;
+  };
+
+  it("sur le jour figé : la partie v3 est acceptée, avec les seuils du fichier ; une partie aux règles d'aujourd'hui est refusée (409 version)", async () => {
+    const t = await monterLe({ [v3.date]: figerJour(jour, seuils, 6, 5) });
+    expect((await t.call("GET", `/api/blocks/day/${v3.date}`)).body.medals).toEqual(seuils);
+    const ok = await envoyerTexte(t, 1, v3.code);
+    expect([ok.status, ok.body.accepted, ok.body.score]).toEqual([200, true, expect.objectContaining({ score: v3.resultat.score, combo: v3.resultat.combo })]);
+    const neuve = await envoyerTexte(t, 2, ESSAIS_BLOCKS.partie(jour, VERSIONS, 0).rediffusion);
+    expect([neuve.status, neuve.body.error]).toEqual([409, "version"]);
+  });
+  it("sur un jour sans fichier : une partie avec symboles est acceptée, la partie v3 est refusée (409 version)", async () => {
+    const t = await monterLe();
+    const neuve = ESSAIS_BLOCKS.partie(jour, VERSIONS, 0);
+    const ok = await envoyerTexte(t, 1, neuve.rediffusion);
+    expect([ok.status, ok.body.score]).toEqual([200, expect.objectContaining(neuve.attendu)]);
+    const vieille = await envoyerTexte(t, 2, v3.code);
+    expect([vieille.status, vieille.body.error]).toEqual([409, "version"]);
+  });
+  it("l'essai de bout en bout joue le jour réel d'aujourd'hui avec le tirage de son fichier, s'il est figé ; sinon avec la version annoncée", () => {
+    const dossier = mkdtempSync(join(tmpdir(), "blocks-jours-"));
+    try {
+      expect(contenuDEssai(jour, BLOCKS_GENERATOR_VERSION, [dossier], jour).g).toBe(BLOCKS_GENERATOR_VERSION);
+      writeFileSync(join(dossier, `${v3.date}.json`), JSON.stringify(figerJour(jour, seuils, 6, 5)));
+      expect(contenuDEssai(jour, BLOCKS_GENERATOR_VERSION, [dossier], jour).g).toBe(6);
+      expect(contenuDEssai(jour, BLOCKS_GENERATOR_VERSION, [dossier], jour + 1).g).toBe(BLOCKS_GENERATOR_VERSION);
+    } finally {
+      rmSync(dossier, { recursive: true, force: true });
+    }
   });
 });
