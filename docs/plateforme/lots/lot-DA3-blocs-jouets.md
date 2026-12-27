@@ -3,11 +3,12 @@
 Branche `claude/cool-hamilton-ajvdjv-plateforme` (le prompt demande `plateforme` dans le nom ; la session ne donnait que `claude/cool-hamilton-ajvdjv`). PR brouillon.
 
 ## Essayer (aperçu de la PR)
-Les adresses de l'aperçu sont dans le commentaire « recette » de la PR. Ajouter à l'adresse de l'aperçu :
-- `/` (accueil du portail : les illustrations de Tower et Blocks, de jour et de nuit ; les cartes n'apparaissent que si les jeux sont ouverts sur la recette)
-- `/tower/?debug&scenario=essai&theme=port` · `…&theme=nuit` · `/tower/?debug&scenario=large&theme=port` (la rafale)
-- `/blocks/?debug&theme=port` · `/blocks/?debug&scenario=chaine`
+1. Accueil (nouvelles illustrations, de jour et de nuit) : https://playdujour-recette--pr-469-jtawvcsz.web.app/
+2. Tower Port : https://playdujour-recette--pr-469-jtawvcsz.web.app/tower/?debug&scenario=essai&theme=port · Nuit : https://playdujour-recette--pr-469-jtawvcsz.web.app/tower/?debug&scenario=essai&theme=nuit
+3. Tower, la rafale : https://playdujour-recette--pr-469-jtawvcsz.web.app/tower/?debug&scenario=large&theme=port
+4. Blocks Port : https://playdujour-recette--pr-469-jtawvcsz.web.app/blocks/?debug&theme=port · la chaîne : https://playdujour-recette--pr-469-jtawvcsz.web.app/blocks/?debug&scenario=chaine
 Partout : le bouton **« Avant / Après »** ; « Copier » donne les images par seconde et le palier.
+Ces liens n'ont pas été ouverts par l'agent (hôte refusé par son réseau). Si un jeu dit « Bientôt » ou manque à l'accueil, l'ouvrir dans `/admin/` › Jeux de la recette.
 
 ## Ce qui est fait
 - **Illustrations** : les quatre fichiers du zip, mêmes noms. Elles partent à la prochaine mise en production. Accueil vérifié en clair et en nuit, ordinateur et téléphone (publication simulée) : titre, étoile et « Jouer » lisibles.
@@ -55,6 +56,9 @@ Blocks ne charge toujours pas Three.js. `tower.jeu` compte désormais le morceau
 - Vérifié : Vitest des deux jeux et des visuels, budgets, captures, « Réduire les animations » (nuages, particules, regard et secousses arrêtés par les mêmes réglages qu'avant).
 - **Non vérifié : 60 images par seconde sur un téléphone** (Chromium sans carte graphique : chiffres sans valeur), un iPhone, Firefox, WebKit. Palier simple : « léger » ou « complet », affiché par « Copier ».
 - `npm run typecheck` échoue ici sur 4 erreurs déjà présentes sans le lot (`curseurs.ts`, `apiTower.test.ts`, `sons.test.ts` de Tower).
+
+## CI
+Sur `5eb77c3`, un seul rouge, hors du lot : « jeu fictif (3/3) », `apps/api/test/api.test.ts` « rejouer une course coûte quelques dizaines de millisecondes » (libSQL, 157 ms pour moins de 150, serveur de Track non touché) ; relancé une fois par le commit suivant. Les trois échecs du premier passage étaient du lot et sont corrigés.
 
 ## Pour les joueurs
 - [Du Jour] Tower et Blocks ont de nouvelles illustrations sur l'accueil. // Tower and Blocks get new artwork on the home page.
