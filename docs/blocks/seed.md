@@ -78,6 +78,7 @@ Les valeurs sont un point de départ, à calibrer en jouant. Le score est un ent
 - Cibles tactiles larges ; vérifié en portrait **et** en paysage.
 
 ## 7. Direction artistique et sensations
+- **Lot DA3** : les blocs, la grille et les décors passent au style « blocs jouets » (`docs/regles/visuels/blocs-jouets.md`), qui remplace les aplats ci-dessous.
 - **Celle de Tower, reprise telle quelle** : mêmes blocs en aplats, même relief, **mêmes petits yeux** (ils clignent, regardent la pièce qu'on déplace, et ferment les yeux, contents, quand leur ligne s'efface), mêmes palettes par thème du jour.
 - **Ces visuels viennent d'un module commun extrait de Tower** : un lot de plateforme, avant le rendu de Blocks. Tower doit rester identique.
 - **L'effacement** :

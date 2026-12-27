@@ -3,14 +3,15 @@
 > À coller dans une nouvelle conversation d'orchestration de Tower, avec `docs/tower/seed.md`, `docs/tower/cadrage.md` et l'index `docs/tower/consignes.md`. Règles : `CLAUDE.md`, `apps/tower/CLAUDE.md`, `packages/tower-sim/CLAUDE.md`. Trois sections finales aux titres fixes, lues par `npm run tableau` (`docs/tableau.md`) : **tout lot de la zone les met à jour, puis lance `npm run tableau`**.
 
 ## Où on en est
+- 27/12 : lot DA3 (plateforme), **blocs jouets** (`docs/plateforme/lots/lot-DA3-blocs-jouets.md`) : pièces, plateforme, effets et décors Port et Nuit, sur la recette et les aperçus seulement ; non vérifié : 60 images par seconde sur un téléphone.
 - Tower (arcade, **`on`**, en ligne) ; dernier README de lot : T10 (26/12), les rafales : simulation 6, générateur 4, médailles version 3 (`docs/tower/lots/lot-T10-rafales.md`) ; avant : TW-S (14/12), les seuils d'un jour figé.
 - Les jours du générateur 3 déjà servis restent en simulation 5 ; la bascule se fait au prochain « Mettre en production », le lendemain.
-- Non vérifié à T10 : un vrai téléphone, un iPhone, l'oreille (le souffle de la rafale).
 
 ## Prochain lot
 À choisir par Nathan après avoir joué : la nouvelle interface douce pour Tower (hors périmètre de T10), ou un réglage des rafales d'après son ressenti (`?debug&tune`, puis `npm run rafales:tower`).
 
 ## Décisions en attente
+- Nathan (DA3) : essayer le nouveau style (« Avant / Après ») et sa fluidité sur un téléphone — README du lot.
 - Nathan (T10) : la force des rafales après essai, et « une vie au plus par rafale » (`viesMax`, mesuré, éteint).
 - Nathan (T9) : les textes anglais des tampons (IVY!, BOLTED!, MINI!, GIANT…, MAGNET…, GUST!, SLIPPERY…).
 - Nathan (T9) : les fissures de la géante restent-elles sur la pièce écrasée, ou 3 s suffisent ?

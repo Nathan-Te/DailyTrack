@@ -24,7 +24,7 @@ import { type EtatMedailles, SANS_MEDAILLES, TYPE_MEDAILLE } from "./medailles";
 import { vibrationPermise, vibrer } from "./vibration";
 import { hoteMessage, type MessageDirect, monterMessage } from "./messageDirect";
 import { chargerDecor } from "./decors";
-import { chargerPalette, poserPalette } from "./palette";
+import { chargerPalette, paletteCourante, poserPalette } from "./palette";
 import { AnalyseurPanique } from "./panique";
 import { monterPause } from "./pause";
 import { textePartage } from "./partage";
@@ -33,6 +33,7 @@ import { lireRecords, proposerRecord } from "./records";
 import { ecrireSons, lireSons, type ReglagesSons } from "./reglagesSons";
 import { ecrireReglagesJoueur, facteurDe, lireReglagesJoueur, type ReglagesJoueur } from "./reglagesJoueur";
 import { basDeVue, Scene3D } from "./scene";
+import { JOUETS_EN_PRODUCTION } from "@cdj/visuels/jouets";
 import { chargerSuite } from "./jeuSuivant";
 import { creerSession, type Session, suivreGeneration } from "./session";
 import { gameStorage } from "./stockage";
@@ -197,8 +198,31 @@ export async function demarrerJeu(ctx: ContexteJeu): Promise<void> {
   const hasardScene = hasardAffichage(0x70e7);
   const hasardSon = hasardAffichage(0x5017);
   const scene = new Scene3D(racine, contenu.plateformeDemi8, { hasard: hasardScene, rendu: renduEffectif });
+  // Lot DA3 : le style « jouets » (hors production), à la demande ; un échec de chargement laisse l'ancien. `?debug` a un bouton « Avant / Après ».
+  const jouets = import.meta.env.VITE_PRODUCTION !== "1" || JOUETS_EN_PRODUCTION ? await import("./jouets").then((m) => m.creerJouets(preparation.theme, paletteCourante()), () => null) : null;
+  let apres = jouets !== null;
   // Lot T9 : le décor du thème arrive à la demande (un module par thème) ; sous le voile, le ciel et la mer de la palette suffisent. Affichage seulement.
-  void chargerDecor(preparation.theme, basDeVue(0, scene.vue.H, scene.vue.W < scene.vue.H)).then((d) => scene.poserDecor(d)).catch(() => undefined);
+  const poserDecor = (): void => {
+    const neuf = apres ? jouets!.decor() : null;
+    if (neuf) return scene.poserDecor(neuf);
+    void chargerDecor(preparation.theme, basDeVue(0, scene.vue.H, scene.vue.W < scene.vue.H)).then((d) => scene.poserDecor(d)).catch(() => undefined);
+  };
+  if (jouets) scene.poserStyle(jouets);
+  poserDecor();
+  if (jouets && options.debug) {
+    const bascule = el("button", { classe: "bascule-style", attrs: { id: "avant-apres", type: "button" } });
+    const nommer = (): void => void (bascule.textContent = apres ? "Avant / Après : après (jouets)" : "Avant / Après : avant");
+    bascule.addEventListener("click", () => {
+      apres = !apres;
+      nommer();
+      scene.poserStyle(apres ? jouets : null);
+      poserDecor();
+      scene.dessiner(1, 0);
+      bascule.blur();
+    });
+    nommer();
+    racine.append(bascule);
+  }
   scene.viseeActive = options.visee && reglagesJ.visee; // lot T6 : allumée par défaut (`?visee=0` l'éteint) ; lot T7 : et le réglage « Visée » d'Affichage
   const stockageSons = stockage;
   let reglagesSons: ReglagesSons = lireSons(stockageSons);
@@ -443,7 +467,9 @@ export async function demarrerJeu(ctx: ContexteJeu): Promise<void> {
   musique.scene(`theme:${preparation.theme}`);
   musique.baisser(MUSIQUE_EN_PARTIE);
   const debug = options.debug ? el("pre", { classe: "debug", attrs: { id: "debug" } }) : null;
-  if (debug) racine.append(debug);
+  const copier = options.debug ? el("button", { classe: "bascule-style bascule-style--copier", attrs: { type: "button" }, texte: "Copier" }) : null;
+  copier?.addEventListener("click", () => void navigator.clipboard?.writeText(debug!.textContent ?? "").then(() => (copier.textContent = "Copié"), () => (copier.textContent = "Refusé")));
+  if (debug) racine.append(debug, copier!);
   // Lot T5 : l'outil de réglage (`?debug&tune`, fermé en production : `options.tune` est faux). Il est importé statiquement, DANS le jeu : un `import()` de plus l'aurait séparé en un morceau à part et
   // fait grossir le premier chargement (la liste des morceaux préchargés de `main` : +16 o, mesuré) ; son poids est dans `tower.jeu`.
   if (options.tune) monterTune(racine, reglages, { demiJour: contenu.plateformeDemi8, onRecommencer: () => nouvellePartie() });
@@ -741,7 +767,7 @@ export async function demarrerJeu(ctx: ContexteJeu): Promise<void> {
     const active = vue.active >= 0 ? vue.pieces[vue.active] : undefined;
     scene.poserVisee(options.visee && !pause && partie.etape === "jeu" && active ? partie.visee() : null, active?.kind ?? null, active?.rot ?? 0, active?.taille ?? "normale");
     scene.dessiner(pause || manuel || partie.etape === "fini" ? 1 : acc, dt);
-    if (debug && ++compteImages % 6 === 0) debug.textContent = texteDebug(vue);
+    if (debug && ++compteImages % 6 === 0) debug.textContent = texteDebug(vue, scene.images);
     requestAnimationFrame(image);
   }
 

@@ -38,6 +38,10 @@ export interface OutilsScene {
   jeton(nom: string): string;
   /** Peint une case de la famille `f` (`null` : une case du départ), coin haut-gauche en (x, y). */
   peindreCase(f: Piece["famille"] | null, x: number, y: number, cote: number): void;
+  /** Lot DA3 : la tuile en style jouet ; `false` : l'ancien style, à dessiner ici. */
+  /** Lot DA3 : le cadre rond d'une case qu'un effet emportera (même convention). */
+  anneauJouet?(x: number, y: number, cote: number, couleur: string): boolean;
+  tuileJouet?(special: Special, x: number, y: number, cote: number, famille: string | null): boolean;
 }
 /** La plus longue chaîne depuis que la page est ouverte : rien n'est gardé dans le navigateur. */
 let recordChaine = 0;
@@ -273,6 +277,7 @@ export function creerSymboles(partie: Partie) {
   const tuile = (special: Special, x: number, y: number, cote: number, famille: string | null, reflet = false): void => {
     const { g, couleurs } = s;
     const c = cote * 0.86;
+    if (s.tuileJouet?.(special, x, y, cote, famille)) return;
     g.save();
     g.fillStyle = couleurs.encre;
     g.fillRect(x - c / 2, y - c / 2, c, c);
@@ -326,6 +331,7 @@ export function creerSymboles(partie: Partie) {
       g.fillStyle = fond;
       g.fillRect(x + 1, y + 1, cote - 2, cote - 2);
       g.globalAlpha = 1;
+      if (s.anneauJouet?.(x, y, cote, fond)) continue;
       g.lineWidth = Math.max(4, cote * 0.12);
       g.strokeStyle = couleurs.encre;
       g.strokeRect(x + 4, y + 4, cote - 8, cote - 8);

@@ -983,3 +983,21 @@
 .dj-bouton[hidden] {
   display: none;
 }
+
+/* Lot DA3 : les deux boutons de `?debug` (« Avant / Après », « Copier »), jamais en production. */
+.bascule-style {
+  position: absolute;
+  left: max(8px, env(safe-area-inset-left));
+  top: calc(env(safe-area-inset-top) + 112px);
+  z-index: 60;
+  min-height: 34px;
+  padding: 0 10px;
+  font: 600 12px system-ui, sans-serif;
+  color: var(--dj-creme);
+  background: var(--dj-encre);
+  border: 2px solid var(--dj-creme);
+  border-radius: 8px;
+}
+.bascule-style--copier {
+  top: calc(env(safe-area-inset-top) + 152px);
+}

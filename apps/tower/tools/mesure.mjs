@@ -40,7 +40,8 @@ export function mesureTower(dist = DIST) {
   for (const f of graphe(dist, contenu, premier)) premier.add(f);
   const jsPremier = [...premier].filter((f) => f.endsWith(".js"));
   const cssPremier = [...new Set([...dePage.filter((f) => f.endsWith(".css")), ...feuilles(tous, jsPremier)])];
-  const entreeJeu = tous.filter((f) => /^jeu-.*\.js$/.test(f));
+  // Lot DA3 : le style « jouets » (`jouets-*`, chargé par le jeu hors production) compte dans le jeu : c'est ce que la recette fait télécharger, et la production le jour où il y sera.
+  const entreeJeu = tous.filter((f) => /^(jeu|jouets)-.*\.js$/.test(f));
   const jsJeu = [...graphe(dist, entreeJeu, premier)].filter((f) => f.endsWith(".js"));
   // Lot T7 : `commandes-*.css` est la feuille de l'écran des commandes du socle (`@cdj/ui`, Réglages › Commandes), posée par un `<link>` à son ouverture : à la demande, jamais avec le jeu (son nom commence comme celui du
   // module `commandes` de Tower, d'où l'exclusion ; Jump fait de même : `commandes-*.css` hors de sa mesure).
