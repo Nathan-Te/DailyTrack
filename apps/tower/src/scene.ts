@@ -291,7 +291,7 @@ export class Scene3D {
     return this.decorMonte;
   }
 
-  poserDecor(d: DecorScene | NonNullable<ReturnType<Jouets["decor"]>>): void {
+  poserDecor(d: DecorScene | NonNullable<Awaited<ReturnType<Jouets["decor"]>>>): void {
     this.decorMonte?.dispose();
     this.decorMonte = d as DecorScene;
     this.fond.visible = !("remplaceLeFond" in d);

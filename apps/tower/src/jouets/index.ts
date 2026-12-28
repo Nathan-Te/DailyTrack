@@ -7,7 +7,7 @@ import { maillageImage, matiereImage, VisageJouet } from "@cdj/visuels/jouets/th
 import { Group, Mesh } from "three";
 import { chargerDecorJouet } from "./decor";
 
-// Lot DA3 — le style « jouets » de la scène de Tower : les pièces, leur ombre, la plateforme, la visée et les décors du Port et de la Nuit. **Affichage seulement** ; chargé à la demande, jamais sur la production
+// Lot DA3 — le style « jouets » de la scène de Tower : les pièces, leur ombre, la plateforme, la visée et les six décors. **Affichage seulement** ; chargé à la demande, jamais sur la production
 // (`jeu.ts`). La forme dessinée est celle des boîtes de la physique : bords exacts, seuls les coins sont arrondis.
 
 const boite = (l: number, h: number): Box8[] => [{ cx: 0, cy: 0, hw: l * 4, hh: h * 4 }];
@@ -90,7 +90,7 @@ export function creerJouets(theme: ThemeTower, palette: PaletteTheme) {
       m.position.set(0, 0, 0);
       return m;
     },
-    /** Le décor du thème (`null` : ce thème garde son ancien décor, refait au lot suivant). */
+    /** Le décor du thème, à la demande. */
     decor: () => chargerDecorJouet(theme),
   };
 }

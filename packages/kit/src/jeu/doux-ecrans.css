@@ -2,6 +2,41 @@
    la variante. Elle vient après `ecrans.css` (la scène, le HUD, la mise en page) et n'en remplace que l'habillage : aucun contour noir, des cartes à ombre douce. */
 @import "@cdj/ui/src/grammaireDouce.css";
 
+[data-dj-doux] .dj-bouton.jeu-jouer--petit {
+  min-height: var(--dj-cible-jeu);
+  font-size: var(--dj-taille-16);
+}
+[data-dj-doux] .rang__bouton {
+  min-height: var(--dj-cible);
+  display: inline-flex;
+  align-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: 700;
+  color: inherit;
+  text-align: left;
+  text-decoration: underline;
+  cursor: pointer;
+}
+[data-dj-doux] {
+  --z-cadre-haut: 30;
+}
+[data-dj-doux] .jeu-ecran__titre {
+  margin: 0;
+  font-family: var(--doux-police);
+  font-weight: 400;
+  font-size: var(--dj-taille-32);
+  line-height: 1;
+  overflow-wrap: anywhere;
+}
+@media (max-height: 520px) {
+  [data-dj-doux] .jeu-ecran__titre {
+    font-size: var(--dj-taille-24);
+  }
+}
+
 /* L'aplat uni derrière un écran qui arrête la partie (`--dj-voile` : jetons de la variante) vient de `cadre.css`. */
 [data-dj-doux] #jeu-classement-ecran .rang {
   border: 0;

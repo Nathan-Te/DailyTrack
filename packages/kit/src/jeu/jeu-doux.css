@@ -11,7 +11,6 @@ html:has(> [data-dj-doux]) {
 }
 [data-dj-doux] {
   --z-cadre: 20;
-  --z-cadre-haut: 30;
   margin: 0;
   height: 100%;
   background: var(--jeu-fond);
@@ -76,20 +75,15 @@ html:has(> [data-dj-doux]) {
 [data-dj-doux] .jeu-ecran {
   width: 100%;
 }
-[data-dj-doux] .jeu-ecran > .etiquette__corps {
+[data-dj-doux] :is(.jeu-ecran > .etiquette__corps, .jeu-accueil__gauche, .jeu-accueil__droite) {
   display: flex;
   flex-direction: column;
   gap: var(--dj-espace-5);
+  min-width: 0;
+}
+[data-dj-doux] .jeu-ecran > .etiquette__corps {
   box-sizing: border-box;
   padding: var(--doux-marge);
-}
-[data-dj-doux] .jeu-ecran__titre {
-  margin: 0;
-  font-family: var(--doux-police);
-  font-weight: 400;
-  font-size: var(--dj-taille-32);
-  line-height: 1;
-  overflow-wrap: anywhere;
 }
 [data-dj-doux] :is(.jeu-replique, .jeu-message, .jeu-attente) {
   margin: 0;
@@ -110,12 +104,6 @@ html:has(> [data-dj-doux]) {
   background: var(--dj-creux);
   font-size: var(--dj-taille-13);
   font-weight: 700;
-}
-[data-dj-doux] :is(.jeu-accueil__gauche, .jeu-accueil__droite) {
-  display: flex;
-  flex-direction: column;
-  gap: var(--dj-espace-5);
-  min-width: 0;
 }
 [data-dj-doux] .jeu-accueil__gauche {
   container-type: inline-size;
@@ -237,10 +225,6 @@ html:has(> [data-dj-doux]) {
   transform: translateY(var(--dj-enfonce));
   box-shadow: none;
 }
-[data-dj-doux] .dj-bouton.jeu-jouer--petit {
-  min-height: var(--dj-cible-jeu);
-  font-size: var(--dj-taille-16);
-}
 [data-dj-doux] .jeu-secondaires {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 96px), 1fr));
@@ -253,7 +237,6 @@ html:has(> [data-dj-doux]) {
 }
 [data-dj-doux] .jeu-secondaires > :disabled {
   flex-direction: column;
-  justify-content: center;
   line-height: 1.1;
 }
 
@@ -277,7 +260,6 @@ html:has(> [data-dj-doux]) {
   font-size: var(--dj-taille-14);
 }
 [data-dj-doux] .rang--moi {
-  min-height: 36px;
   border-radius: var(--dj-rayon-pastille);
   background: var(--doux-moi);
   color: var(--doux-moi-texte);
@@ -290,7 +272,7 @@ html:has(> [data-dj-doux]) {
 [data-dj-doux] .rang__nom {
   overflow-wrap: anywhere;
 }
-[data-dj-doux] :is(.rang__bouton, .jeu-lien) {
+[data-dj-doux] .jeu-lien {
   min-height: var(--dj-cible);
   display: inline-flex;
   align-items: center;
@@ -322,9 +304,6 @@ html:has(> [data-dj-doux]) {
   }
 }
 @media (max-height: 520px) {
-  [data-dj-doux] .jeu-ecran__titre {
-    font-size: var(--dj-taille-24);
-  }
   [data-dj-doux] .dj-bouton.jeu-jouer {
     min-height: var(--dj-cible-jeu);
     font-size: var(--dj-taille-21);

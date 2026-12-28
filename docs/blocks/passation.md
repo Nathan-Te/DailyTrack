@@ -58,16 +58,17 @@
 
 ## Où on en est
 - 28/12 : lot UI4-B (plateforme), **Blocks prend la nouvelle interface** (`docs/blocks/lots/lot-UI4-B-interface.md`) : écrans du kit en variante douce, partie refaite, grille plus grande au téléphone.
+- 28/12 : lot DA7 (plateforme), **les six décors en style jouet** (`docs/plateforme/lots/lot-DA7-decors-jouets.md`), pièces bloquées endormies ; sur la recette et les aperçus seulement.
 - 27/12 : lot DA3 (plateforme), **blocs jouets** (`docs/plateforme/lots/lot-DA3-blocs-jouets.md`) : pièces, grille, symboles et décors Port et Nuit, sur la recette et les aperçus seulement.
 - Blocks (arcade, branché par le kit) est en ligne ; dernier README de lot : B10 (`docs/blocks/lots/lot-B10-symboles.md`), les symboles en version finale. Règles v4, tirage v7, bot v6 ; médailles 1 100 / 2 700 / 6 500 / 16 000. Les joueurs les auront à la prochaine mise en production.
 - Les jours figés d'avant (tirage 6) gardent leurs règles, leurs seuils et leurs scores.
-- Vérifié au dernier lot : voir la fin de son README. Non vérifié : un vrai téléphone, le plaisir de jeu (Nathan), Firefox et WebKit.
 
 ## Prochain lot
 Aucun d'écrit. Pistes : recaler les médailles sur les vrais scores ; garder le record de la meilleure chaîne ; adopter « Vibration » et « Volume des effets » du kit.
 
 ## Décisions en attente
 - Nathan (UI4-B) : essayer l'aperçu (scénario en tête du README) ; valider le relèvement de `blocks.demande` à 70 Ko (accepté pendant le lot).
+- Nathan (DA7) : juger les six décors et leur fluidité sur un téléphone (liens du README), puis décider de l'allumer en production.
 - Nathan (DA3) : valider le nouveau style (« Avant / Après » dans `?debug`) — README du lot.
 - Nathan : jouer une vraie partie au téléphone, puis mettre en production (questions du README de B10).
 - Nathan : les médailles, après quelques jours de vrais scores (une ligne de la fiche).
