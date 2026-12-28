@@ -1,10 +1,10 @@
 # Lot DA4 (plateforme) — Jump : nouvelle cover et 2D en volume (Forêt et Néon)
 
 ## À essayer (aperçu de la PR)
-1. Accueil du portail : `/` — la nouvelle illustration de Jump.
-2. Forêt : `/jump/?campagne=1-3&debug&ouverte`
-3. Néon, gravité inversée : `/jump/?campagne=5-2&debug&ouverte`
-4. Menu puis Look : `/jump/?menu&debug`
+1. Accueil du portail : https://playdujour-recette--pr-470-vvwhkghj.web.app/ (la nouvelle illustration de Jump)
+2. Forêt : https://playdujour-recette--pr-470-vvwhkghj.web.app/jump/?campagne=1-3&debug&ouverte
+3. Néon, gravité inversée : https://playdujour-recette--pr-470-vvwhkghj.web.app/jump/?campagne=5-2&debug&ouverte
+4. Menu puis Look : https://playdujour-recette--pr-470-vvwhkghj.web.app/jump/?menu&debug
 
 En bas de l'écran : images par seconde, « Copier », « Après → Avant ».
 
