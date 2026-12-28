@@ -1,7 +1,7 @@
 # Lot VP2 (plateforme) — mise en production du 29/12
 
 ## Ce que Nathan doit faire, dans l'ordre
-1. Sur ton téléphone, ouvrir [Tower](APERCU/tower/?debug&scenario=essai&theme=jungle), [Blocks](APERCU/blocks/?debug&theme=banquise) et [Jump](APERCU/jump/?campagne=1-3&debug) ; « Copier » donne les images par seconde et le palier.
+1. Sur ton téléphone, ouvrir [Tower](https://playdujour-recette--pr-477-4ws0lwtr.web.app/tower/?debug&scenario=essai&theme=jungle), [Blocks](https://playdujour-recette--pr-477-4ws0lwtr.web.app/blocks/?debug&theme=banquise) et [Jump](https://playdujour-recette--pr-477-4ws0lwtr.web.app/jump/?campagne=1-3&debug) ; « Copier » donne les images par seconde et le palier.
 2. Si c'est fluide, fusionner cette PR, puis attendre la recette (la PR des jours figés n° 465 est déjà fusionnée : plus rien ne bloque).
 3. Lancer « Mettre en production » **le 29/12 avant 22 h** : les règles neuves arrivent le **mercredi 30/12**. Après 22 h, le 31/12.
 4. Une fois le bouton vert, faire une partie de Tower et une de Blocks sur playdujour.com, puis fusionner la nouvelle PR « Jours figés ».
@@ -30,7 +30,7 @@ Répétition du garde-fou en local (clic simulé le 29/12 à 18 h, production lu
 - Blocks : « Classement en cours… » reste affiché pendant que le jeu demande un pseudo.
 
 ## Vérifié
-Construction de production, vrai serveur, base locale : portail, Jump, Tower, Blocks ; joueur neuf et ancien, ordinateur et téléphone, clair et nuit (Chromium) ; Firefox 162 et WebKitGTK 2.52 sur ordinateur. Six thèmes × deux jeux × deux formats. RESULTATS_E2E
+Construction de production, vrai serveur, base locale : portail, Jump, Tower, Blocks ; joueur neuf et ancien, ordinateur et téléphone, clair et nuit (Chromium) ; Firefox 162 et WebKitGTK 2.52 sur ordinateur. Six thèmes × deux jeux × deux formats. E2e complets en local : Tower 24, Blocks 101, Jump 176 (2 déjà sautés dans le dépôt).
 
 ## Risques et non vérifié
 - **Aucun vrai téléphone** : les temps viennent d'un rendu logiciel, seuls les rapports comptent. Safari d'iPhone non essayé (WebKitGTK n'en est que proche).
