@@ -67,7 +67,7 @@
 Aucun d'écrit. Pistes : recaler les médailles sur les vrais scores ; garder le record de la meilleure chaîne ; adopter « Vibration » et « Volume des effets » du kit.
 
 ## Décisions en attente
-- Nathan (UI4-B) : essayer l'aperçu (scénario en tête du README) ; valider le relèvement de `blocks.demande` à 70 Ko (accepté pendant le lot).
+- Nathan (UI4-B) : essayer l'aperçu (scénario en tête du README) ; valider le relèvement de `blocks.demande` à 76 Ko (accepté pendant le lot).
 - Nathan (DA7) : juger les six décors et leur fluidité sur un téléphone (liens du README), puis décider de l'allumer en production.
 - Nathan (DA3) : valider le nouveau style (« Avant / Après » dans `?debug`) — README du lot.
 - Nathan : jouer une vraie partie au téléphone, puis mettre en production (questions du README de B10).
