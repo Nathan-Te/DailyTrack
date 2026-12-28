@@ -9,7 +9,7 @@
 - **Partie** : une plaque sombre (score, combo, deux points), boutons groupés, annonce compacte, plateau clair sans cases.
 - **Arrivée** : grille finale en vue, médaille et score d'abord, « Encore n points pour le Bronze », étiquettes, « Rejouer » seule action forte, un toucher passe l'animation.
 - **Ménage** : `blocks.css` supprimé ; `apps/blocks/test/habillage.test.ts` empêche son retour.
-- **Les six autres jeux du kit** : leurs feuilles construites sont identiques à l'octet près à celles d'avant (cibles 11/11, rush 12/12, gravity 13/13, pinball 13/13, vertige 11/11, pile poil 13/13). Leur JavaScript grossit d'environ 30 à 40 o (le branchement de la variante), sous les plafonds (`rush.jsCss` : 45 983 o pour 46 000).
+- **Les six autres jeux du kit** : leurs feuilles construites sont identiques à l'octet près à celles d'avant (cibles 11/11, rush 12/12, gravity 13/13, pinball 13/13, vertige 11/11, pile poil 13/13). Leur premier chargement ne bouge que de quelques octets (`rush.jsCss` : 45 954 o pour 46 000) ; seul leur morceau de partie, à la demande, grossit d'environ 0,2 Ko.
 
 ## Taille de la grille (côté d'une case, en pixels, zone utile)
 | écran | avant | après |
@@ -38,8 +38,8 @@ La plaque du score passe au-dessus de la grille (colonne de gauche sur un télé
 ## Poids
 | ligne | avant | après | plafond |
 |---|---|---|---|
-| `blocks.jsCss` | 45 397 o | 46 587 o | 47 000 (inchangé) |
-| `blocks.demande` | 66 160 o | 69 555 o | **70 000** (relevé de 68 000, accepté par Nathan pendant le lot) |
+| `blocks.jsCss` | 45 397 o | 46 561 o | 47 000 (inchangé) |
+| `blocks.demande` | 66 160 o | 69 641 o | **70 000** (relevé de 68 000, accepté par Nathan pendant le lot) |
 
 ## Tests modifiés, et pourquoi
 - `miseEnPage.test.ts`, `disposition.spec.ts` : nouvelles dispositions (la plaque n'est plus à gauche de la grille ; la grille n'est jamais plus petite qu'avant).
@@ -54,7 +54,7 @@ La plaque du score passe au-dessus de la grille (colonne de gauche sur un télé
 - L'ambiance nuit et les six thèmes n'ont pas tous été regardés à l'œil : axe et les tests de décor les couvrent.
 - L'écran « Commandes » et la fenêtre « Un bug ? Une idée ? » ne sont ni capturés ni passés à axe : ils héritent du style des fenêtres, sans vérification propre.
 - « Plus de place ! » garde ses cases en pointillés qui clignotent dans la grille.
-- `blocks.jsCss` n'a plus que 410 o de marge, `rush.jsCss` 17 o : le prochain ajout au code commun du kit devra d'abord libérer de la place.
+- `blocks.jsCss` n'a plus que 440 o de marge. `rush.jsCss` en a 46, et le job « Kit de bout en bout » (deux jeux générés en plus) en mange presque autant : le prochain ajout au code commun du kit devra d'abord libérer de la place.
 
 ## Activer Gravity, Pinball et les autres
 Les gestes sont dans `docs/plateforme/variante-douce.md`, « Un jeu du kit ». Les écrans sont prêts ; il reste par jeu : ses jetons, les quatre phrases « Encore… », sa partie (scène et plaques), et **son budget** (environ 1,3 Ko au premier chargement, 3,3 Ko à la demande).
