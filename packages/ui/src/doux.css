@@ -5,7 +5,7 @@
 @import "./grammaireDouce.css";
 
 /* --- Les panneaux : la seule chose qui suit l'ambiance. Les jetons de la marque y renvoient à ceux du panneau (le texte d'un composant commun reste lisible la nuit). --------- */
-[data-dj-doux] :is(.doux-panneau, .doux-tuile, .doux-barre-bas, .dj-feuille, .dj-retour, .dj-modale__dialogue, .dj-bandeau, .cadre > .dj-barre-jeu, .cadre__pied) {
+[data-dj-doux] :is(.doux-panneau, .doux-tuile, .doux-barre-bas, .dj-feuille, .dj-retour, .dj-modale__dialogue, .dj-bandeau, .cadre > .dj-barre-jeu, .cadre__pied, .jeu-ecran) {
   --dj-encre: var(--dj-texte);
   --dj-encre-douce: var(--dj-doux);
   --dj-creme: var(--dj-carte);

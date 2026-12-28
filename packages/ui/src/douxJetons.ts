@@ -33,7 +33,7 @@ export interface JeuDoux {
   nuit: Readonly<Record<JetonPanneau, string>>;
 }
 
-export const JEUX_DOUX: Readonly<Record<"track" | "jump", JeuDoux>> = {
+export const JEUX_DOUX: Readonly<Record<"track" | "jump" | "blocks", JeuDoux>> = {
   track: {
     propres: {
       "doux-police": "var(--track-police)",
@@ -80,6 +80,30 @@ export const JEUX_DOUX: Readonly<Record<"track" | "jump", JeuDoux>> = {
       "dj-onglet-texte": "#2A1E16",
     },
   },
+  // Lot UI4-B : un jeu du kit. L'action forte est le bleu de son étiquette (entre sa teinte et sa coque), sa police ne sert qu'aux titres et aux chiffres.
+  blocks: {
+    propres: {
+      "doux-police": "\"Rubik Mono One\", \"Archivo\", sans-serif",
+      "doux-style": "normal",
+      "doux-graisse": "400",
+      "doux-casse": "none",
+      "dj-action": "#2A6FB0",
+      "dj-action-texte": "#FFFFFF",
+      "dj-action-bas": "#1F4E79",
+    },
+    claire: { ...CLAIRE, "doux-accent": "#1F4E79", "dj-onglet": "#1F4E79", "dj-onglet-texte": "#FFFFFF" },
+    nuit: {
+      "dj-carte": "#1B2433",
+      "dj-creux": "#2A3547",
+      "dj-texte": "#EEF4FB",
+      "dj-doux": "#C0CDDD",
+      "dj-bord": "#3E4C63",
+      "dj-ombre-douce": "0 10px 30px rgba(0, 0, 0, 0.3)",
+      "doux-accent": "#9CCBF2",
+      "dj-onglet": "#B8D8F4",
+      "dj-onglet-texte": "#14233B",
+    },
+  },
 };
 
 /** Ce qui ne dépend ni du jeu ni de l'ambiance : coins, plaques de course (foncées, opaques), boutons tactiles (translucides), médailles de la charte. */
@@ -110,7 +134,7 @@ export const TAILLES = {
 } as const;
 
 /** Les panneaux : ce qui suit l'ambiance. Les fenêtres communes, la barre et le pied d'un écran de jeu, et les pièces de la variante. */
-export const PANNEAUX: readonly string[] = [".doux-panneau", ".doux-tuile", ".doux-barre-bas", ".dj-feuille", ".dj-retour", ".dj-modale__dialogue", ".dj-bandeau", ".cadre > .dj-barre-jeu", ".cadre__pied"];
+export const PANNEAUX: readonly string[] = [".doux-panneau", ".doux-tuile", ".doux-barre-bas", ".dj-feuille", ".dj-retour", ".dj-modale__dialogue", ".dj-bandeau", ".cadre > .dj-barre-jeu", ".cadre__pied", ".jeu-ecran"];
 
 const bloc = (selecteur: string, valeurs: Readonly<Record<string, string>>): string[] => [`${selecteur} {`, ...Object.entries(valeurs).map(([n, v]) => `  --${n}: ${v};`), "}"];
 

@@ -95,13 +95,13 @@ describe("variante douce des jeux", () => {
     for (const app of readdirSync(APPS).filter((a) => a !== "portail" && a !== "api")) {
       const html = readFileSync(join(APPS, app, "index.html"), "utf8");
       const sources = readdirSync(join(APPS, app, "src"), { recursive: true, encoding: "utf8" }).filter((f) => /\.(ts|css)$/.test(f));
-      const importe = sources.some((f) => /@cdj\/ui\/src\/(doux|grammaireDouce)/.test(readFileSync(join(APPS, app, "src", f), "utf8")));
+      const importe = sources.some((f) => /@cdj\/(ui\/src\/(doux|grammaireDouce)|kit\/jeu-doux)/.test(readFileSync(join(APPS, app, "src", f), "utf8")));
       // Un jeu l'active en entier (attribut et feuille) ou pas du tout.
       expect(importe, app).toBe(/data-dj-doux=/.test(html));
       if (importe) actifs.push(app);
     }
-    // Lot UI1 : le socle seulement. Le lot qui active un jeu l'ajoute ici (UI2-J : Jump ; UI2-T : Track).
-    expect(actifs.sort()).toEqual(["jump", "web"]);
+    // Lot UI1 : le socle seulement. Le lot qui active un jeu l'ajoute ici (UI2-J : Jump ; UI2-T : Track ; UI4-B : Blocks).
+    expect(actifs.sort()).toEqual(["blocks", "jump", "web"]);
   });
 
   it("le script d'ambiance n'arrive que dans une page qui active la variante, au début de <head>", async () => {
