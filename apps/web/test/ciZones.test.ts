@@ -363,7 +363,7 @@ describe("la décision d'une PR", () => {
     expect(d.e2eParts).toHaveLength(1);
     expect(d.e2eParts[0]!.secondes).toBeLessThanOrEqual(120);
     const m = JSON.parse(/e2e_pr_matrice=(.*)/.exec(sorties(d))![1]!);
-    expect(m.include[0]).toMatchObject({ web: "", jump: "", tower: "classement.spec.ts determinisme.spec.ts partie.spec.ts poids.spec.ts" });
+    expect(m.include[0]).toMatchObject({ web: "", jump: "", tower: "accessibilite.spec.ts classement.spec.ts determinisme.spec.ts partie.spec.ts poids.spec.ts" });
   });
 
   it("CI complète (main, nuit) : tous les tests unitaires en 3 parts, aucune part e2e de PR (la matrice complète est celle du workflow)", () => {
