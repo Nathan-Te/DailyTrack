@@ -82,6 +82,7 @@ Versions en vigueur (lot 27 : `JUMP_SIM_VERSION` **11**, `JUMP_GENERATOR_VERSION
 - Jours figés en g4 (16 et 17/10) contenant des passages que la règle actuelle refuserait — [lot 8c](lots/lot-8c-elan.md). Sort d'une archive sous une ancienne physique : question ouverte pour Nathan — [lot 10](lots/lot-10-arrivee.md).
 
 ## 7. Interface
+- **2D en volume (lot DA4)** : Forêt et Néon, à la demande, éteinte en production ; Jumpy neuf avec elle — [règles](../regles/jump/2d-en-volume.md), [lot DA4](lots/lot-da4-2d-en-volume.md).
 - **Accueil** (page du jour, archives, aide « Comment jouer »), **écran d'arrivée** (médaille, temps de l'auteur, partage, série), **historique** `jump:historique` (niveau du jour joué le jour même seulement), **ligne à partager** — [lot 10](lots/lot-10-arrivee.md).
 - Tactile : zones sans trou, cibles ≥ 44 px, cadrage 13 tuiles en paysage — [lot 1b](lots/lot-1b-mobile.md). Sensations (événements → son procédural, particules, secousse, menu ⏸, mouvement réduit) — [lot 8](lots/lot-8-sensations.md) ; animation du personnage calée sur la distance — [lot 8b](lots/lot-8b-animation-elan.md). Carnage et taches (rendu seul) — [lot 3](lots/lot-3-rediffusion.md).
 - « Aujourd'hui » = date de Paris (`@cdj/clock`) ; sur le site publié, une date future est refusée (une porte, pas une protection) — [lot 5](lots/lot-5-niveau-du-jour.md).

@@ -286,3 +286,10 @@ Dessin chargé **à la demande** (`course-gravite.ts`, seulement pour un niveau 
 
 ## Ennemis et dangers nouveaux (lot JM3)
 Dessin chargé **à la demande** (`course-ennemis.ts`, formes dans `ennemiSkins.ts`), annonce 0,4 s avant chaque piqué, bond et lâcher, `?bac=ennemis`. Les formes à pointes passent par `fan` de `ennemiSkins.ts` (le sens des triangles, testé). **→ Détail : [docs/jump/ennemis-et-dangers-lot-jm3.md](../../docs/jump/ennemis-et-dangers-lot-jm3.md)**
+
+## La 2D en volume (lot DA4)
+- **Présentation seule**, à la demande (`src/course-volume.ts`, `jump.volume`) ; hors production et hors CrazyGames ; `?volume=0` rend l'ancien, `?debug` a « Avant / Après » et le compteur d'images.
+- **Un thème a sa ligne (`volume/lignes.ts`) ou garde l'ancien décor** (Forêt et Néon en ont une).
+- **Ce qu'on voit est ce qui tue** : bord dessiné du sol, des pics et des blocs = bord de collision ; Jumpy tient dans sa boîte ; rouge aux dangers, jaune à Jumpy et aux étoiles.
+- **Jumpy n'a ni bouche ni joues** ; ses émotions passent par le regard ; un œil du Look remplace toujours l'œil de base.
+- Le morceau n'importe aucune valeur du jeu. **→ Détail et recette d'un thème : [docs/regles/jump/2d-en-volume.md](../../docs/regles/jump/2d-en-volume.md)**

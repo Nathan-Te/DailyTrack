@@ -44,8 +44,11 @@ import { BurstMesh, type BurstPool } from "./fx";
 import type { Look } from "./look";
 import { artGeometry, creerPersonnage, creerPiques } from "@cdj/visuels/plateformes/three";
 import { tenueDuJoueur } from "./tenueJoueur";
+import { BELT_BAND, PIQUE, STEP, squashScale, trianglesDePiques } from "@cdj/visuels/plateformes";
+import { depthMap, isMatterTile, neighbourMask, tileShape } from "./autotile";
+import { beltDirection } from "./surfaceArt";
 import type { Art } from "./artKit";
-import { buildDecorArt, keepouts, placeDecor, type DecorChunk } from "./decor";
+import { buildDecorArt, keepouts, nearestKeepout, placeDecor, type DecorChunk } from "./decor";
 import { buildParallax, layerOffset, visibleLayers } from "./parallax";
 import { CHUNK_COLUMNS, buildTileArt, sensDuPic } from "./tileArt";
 import { BELT_FRAGMENT, BELT_VERTEX, beltRuns, beltTime, buildBeltArt, iceRuns } from "./surfaceArt";
@@ -112,6 +115,8 @@ export interface SceneOptions {
   slowRoutes?: readonly { zone: number; entryRow: number }[];
   /** Lot 16, `?debug` : les deux trajets de chaque portion dure et leurs temps. */
   slowDebug?: readonly SlowDebugPath[];
+  /** Lot DA4 : la 2D en volume (`course-volume.ts`, à la demande) ; absent : l'ancien dessin, inchangé. */
+  volume?: import("./course-volume").VolumeDeScene;
 }
 
 /** Lot 9 : ce que les réglages demandent au décor et au fond (affichage seulement). */
@@ -273,7 +278,7 @@ export function createScene(canvasParent: HTMLElement, level: Level, theme: Them
   const t0 = performance.now();
   const palette = theme.palette;
   // Pochoir (lot 3) : les blocs pleins l'écrivent, les taches de peinture ne se dessinent que là (`actors.ts`).
-  const renderer = new WebGLRenderer({ antialias: false, powerPreference: "low-power", preserveDrawingBuffer: false, stencil: true });
+  const renderer = new WebGLRenderer({ antialias: !!options.volume?.lisse, powerPreference: "low-power", preserveDrawingBuffer: false, stencil: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.setClearColor(new Color(palette.background), 1);
   canvasParent.appendChild(renderer.domElement);
@@ -362,6 +367,8 @@ export function createScene(canvasParent: HTMLElement, level: Level, theme: Them
   // ——— Pics : triangles francs ———
   // Lot 9 : un cerne sombre autour de chaque pic (le même dans tous les thèmes) : il le détache d'un contour clair, d'un friable, du décor. Lot PG1 : le dessin vient de `@cdj/visuels`.
   world.add(creerPiques(level, sensDuPic, palette.hazard).groupe);
+  /** Lot DA4 : ce que le volume remplace ou garde (sol, décor, pics, tapis). **Pris ici**, avant le premier élément : ce qui suit reste. */
+  const ancien = options.volume ? world.children.slice() : [];
 
   // ——— Blocs friables : aspect distinct (plus clair, fendu, quatre éclats aux coins), ils tremblent pendant leur minuterie ———
   const crumbleColor = new Color(palette.crumble);
@@ -531,12 +538,17 @@ export function createScene(canvasParent: HTMLElement, level: Level, theme: Them
   // Lot DA2 : dessiné par `@cdj/visuels/plateformes/three` ; `player` = bas-milieu de la boîte, posé ici.
   // Lot JCG8 : sur le Désert (thème clair), un cerne sombre derrière le corps et les pieds ; la tenue ne le montre que pour un corps qui n'est pas le jaune de départ (`cerneVisible`, `tenueJoueur.ts`).
   const flipped = { value: 0, scale: 1 };
-  const personnage = creerPersonnage({ couleur: palette.player, largeur: PW, hauteur: PH, contour: theme.contour });
+  const optionsPerso = { couleur: palette.player, largeur: PW, hauteur: PH, contour: theme.contour };
+  const jumpy = options.volume?.personnage(optionsPerso, { STEP, squashScale }); // lot DA4 : le nouveau Jumpy, dans tous les thèmes
+  const personnage = jumpy?.personnage ?? creerPersonnage(optionsPerso);
   const player = personnage.groupe;
   player.position.z = 0.2;
   world.add(player);
   // Lot JCG7 : la tenue (corps, pieds, yeux de base), la même que celle du personnage du menu et de l'écran Look (`tenueJoueur.ts`) ; sans look, rien ne change.
-  const tenue = tenueDuJoueur(player, palette.player);
+  const tenue = jumpy?.tenue ?? tenueDuJoueur(player, palette.player);
+
+  // Lot DA4 : avant la traînée et les éclats, qui n'ont ni trait ni volume.
+  options.volume?.habiller({ scene, world, level, theme, levelId, ancien: [...ancien, ...layers.map((l) => l.mesh)], joueur: player, fanions: checkpoints, fanionAttente: cpIdle, mats: cpPole, mat: pole, arrivee: finish, pochoir: SOLID_STENCIL, outils: { STEP, squashScale, BELT_BAND, PIQUE_CERNE: PIQUE.cerne, trianglesDePiques, sensDuPic, depthMap, isMatterTile, neighbourMask, tileShape, keepouts, nearestKeepout, beltDirection, layerOffset } });
 
   // ——— Lot 8 : traînée à pleine vitesse, quelques carrés pâles (un matériau chacun pour son opacité ; pool fixe) ———
   const trailMeshes: Mesh[] = [];

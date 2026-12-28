@@ -58,6 +58,7 @@ Le pilote automatique de DailyTrack ne se transpose pas : chercher une suite de 
 
 ## 7. Direction artistique
 - **Formes géométriques procédurales, zéro asset** : le personnage est un carré expressif (deux yeux, écrasement et étirement à l'atterrissage et au saut — **à l'affichage seulement**), les tuiles sont des aplats à bord net, les scies tournent, les pics sont francs.
+- **Depuis le lot DA4** (décision de Nathan) : la même 2D, avec plus de relief et de lumière (`docs/jump/maquettes/jump-2d-ajustee.jpg`, `docs/regles/jump/2d-en-volume.md`).
 - Rendu **2D vue de côté en Three.js** (caméra orthographique) pour garder la pile et les outils de DailyTrack (pools de particules, `QualityGovernor`, réglages de qualité).
 - **Un thème par jour** (forêt, usine, glace, nuit, néon ; jamais deux fois de suite) : palette, tuiles qui épousent leur forme, décor qui ne ressemble jamais à un danger, deux ou trois plans de parallaxe, ambiance sonore, et sa mécanique de jeu (§ 4). Dangers en rouge réservé, personnage jaune dans tous les thèmes.
 - **La mort est un spectacle bref** : éclatement en particules de la couleur du personnage, petit tremblement d'écran (coupable), tache qui reste.

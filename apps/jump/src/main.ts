@@ -87,7 +87,7 @@ import { stainFor } from "./stains";
 import { CARNAGE, followCamera, snapCamera, type CameraView, type Follow } from "./camera";
 import { commandes } from "./commandes";
 import { Controls } from "./input";
-import { LOOK, animateLook, motionOf, onSkid, onStep, restLook, stridePhase, type FeetPose, type Look } from "./look";
+import { LOOK, STEP, squashScale, animateLook, motionOf, onSkid, onStep, restLook, stridePhase, type FeetPose, type Look } from "./look";
 import { flipOf, lookPlayers, stepFlip } from "./graviteLook";
 import { PLAYER } from "@cdj/visuels/plateformes";
 import { creerPersonnage } from "@cdj/visuels/plateformes/three";
@@ -115,7 +115,7 @@ import { bridgeTileLooks } from "./bridge";
 import { JumpSession, decompteDigit, formatTicks, readyTicks, type SessionEvent } from "./session";
 import { wantsTouch } from "./touch";
 import { mountTouchUi, type TouchUi } from "./touchUi";
-import { accueilHref, archiveHref, campagneHref, campagneMenuHref, dailyHref, homeHref, jourHref, menuHref, moduleHref, readUrlOptions, tutorielHref, watchFirstHref, type Scenario } from "./urlOptions";
+import { accueilHref, archiveHref, campagneHref, campagneMenuHref, dailyHref, homeHref, jourHref, menuHref, moduleHref, readUrlOptions, tutorielHref, watchFirstHref, type Scenario, basculeVolumeHref } from "./urlOptions";
 import { menuPrincipalJump } from "./menuOption";
 import { FIRST_GHOST_COLOR, FIRST_GHOST_COLOR_CLAIR, OWN_GHOST_COLOR, OWN_GHOST_COLOR_CLAIR, checkFirstGhost, firstGhostLabel, showFirstGhost, type FirstGhost } from "./firstGhost";
 import { browserFrozen, loadDaily, progressMessage, yieldToPaint, type DailyLoad } from "./dailyLoader";
@@ -670,6 +670,14 @@ const options =
 const MENU_CRAZYGAMES = (import.meta.env.VITE_MENU_PRINCIPAL as string | undefined) === "1";
 const MENU = menuPrincipalJump(optionsUrl, MENU_CRAZYGAMES);
 const CAMPAGNE = true; // lot JCG6, ouverte en production au lot VP1
+// Lot DA4 : la 2D en volume (`course-volume.ts`), **à la demande** : recette, aperçus et développement seulement (jamais en production ni au build CrazyGames) jusqu'à ce que les six thèmes
+// soient faits. Elle arrive en moins d'une seconde, sinon le jeu démarre avec l'ancien dessin. `?volume=0` : l'ancien.
+const volumeMod =
+  (import.meta.env.VITE_PRODUCTION as string | undefined) !== "1" && !MENU_CRAZYGAMES && (options.volume !== "0" || options.debug)
+    ? await Promise.race([import("./course-volume").catch(() => null), new Promise<null>((r) => setTimeout(() => r(null), 1000))])
+    : null;
+const volume = volumeMod && options.volume !== "0" ? volumeMod : null;
+if (volumeMod && options.debug) volumeMod.monterOutils(basculeVolumeHref(!volume), !volume);
 const menuMod = MENU ? await import("./menu/course-menu") : null;
 const menuDuJourMod = MENU && !MENU_CRAZYGAMES ? await import("./menu/course-menuDuJour") : null; // les extras de Du Jour : jamais dans le build CrazyGames
 if (menuMod) {
@@ -906,7 +914,9 @@ const lookHote = CAMPAGNE
       // Le personnage du jeu, prêté au menu, à l'écran Look et à la carte du déblocage : on y voit exactement celui de la course (`course-lookPortrait.ts`).
       perso: {
         creer: () => {
-          const personnage = creerPersonnage({ couleur: PLAYER, largeur: PLAYER_WIDTH / UNITS_PER_TILE, hauteur: PLAYER_HEIGHT / UNITS_PER_TILE });
+          const boite = { couleur: PLAYER, largeur: PLAYER_WIDTH / UNITS_PER_TILE, hauteur: PLAYER_HEIGHT / UNITS_PER_TILE };
+          if (volume) return volume.creerJumpy(boite, { STEP, squashScale }); // lot DA4 : le même qu'en course
+          const personnage = creerPersonnage(boite);
           return { personnage, tenue: tenueDuJoueur(personnage.groupe, PLAYER) };
         },
         animer: animateLook,
@@ -1201,7 +1211,7 @@ try {
   const starArt = level.stars.length > 0 ? (await import("./course-etoiles")).createStarArt : undefined;
   // Lot JM4 : de même pour le vent, les plateformes mobiles, les presses, les champignons, les stalactites, les lasers et les ponts.
   const elements = [level.winds, level.platforms, level.presses, level.mushrooms, level.stalactites, level.lasers, level.laserBars, level.bridges].some((l) => l.length > 0) ? await import("./course-elements") : undefined;
-  scene = createScene(document.body, level, theme, { hitbox: options.hitbox, burst, pieces, levelId, detail: sceneDetail(levels), slowRoutes, slowDebug, cannonArt, desertArt, graviteArt, beastArt, starArt, elements });
+  scene = createScene(document.body, level, theme, { hitbox: options.hitbox, burst, pieces, levelId, detail: sceneDetail(levels), slowRoutes, slowDebug, cannonArt, desertArt, graviteArt, beastArt, starArt, elements, volume: volume?.volumeDeScene(options.volume === "simple" || settings.reduceFx, () => sceneDetail(levels).parallaxMotion) });
   scene.animate = levels.animate;
   scene.showStars = !watching; // lot JCG9 : une lecture (`?watch`) ne montre pas les étoiles
   scene.windParticles = levels.particles;

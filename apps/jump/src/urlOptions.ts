@@ -89,6 +89,11 @@ export const URL_OPTIONS: readonly UrlOption[] = [
     values: ["off"],
   },
   {
+    name: "volume",
+    description: "Lot DA4, la 2D en volume (recette et aperçus) : `volume=0` rend l'ancien dessin, `volume=simple` le palier simple (ni ombre portée, ni matière, ni lueurs).",
+    values: ["0", "simple"],
+  },
+  {
     name: "fx",
     description:
       "`off` coupe les effets visuels : éclatement à la mort, poussière, débris, confettis, traînée, tremblement d'écran (comme « Effets visuels : aucun » des Réglages, sans toucher au réglage mémorisé). Les taches restent. Affichage seulement. Lot JCG3 : `?debug&fx` (sans valeur) ouvre le panneau de dosage des sensations — un curseur par effet, « Copier les réglages » — et rend à l'arrivée et à la mort leur ralenti, qu'un `?debug` seul coupe pour les tests ; gardé dans `jump:fx`.",
@@ -243,6 +248,8 @@ export interface UrlChoices {
   pieces: boolean;
   /** Effets visuels (particules, secousses, traînée) ; `?fx=off` les coupe (pas les taches). */
   fx: boolean;
+  /** Lot DA4 : `?volume=0` rend l'ancien dessin, `?volume=simple` le palier simple ; `null` : le dessin en volume là où il est permis (jamais en production, `main.ts`). */
+  volume: "0" | "simple" | null;
   /** Lot JCG3 : le panneau de dosage des sensations (`?debug&fx`, sans `=off`). */
   fxPanneau: boolean;
   /** Fantôme forcé à « caché » (`?ghost=off`, ou `?ghost=first` : seulement celui du premier). */
@@ -328,6 +335,7 @@ export function readUrlOptions(search: string, restricted = false, tutorielAuLan
     hitbox: debug && params.has("hitbox"),
     pieces: debug && params.get("pieces") !== "off",
     fx: params.get("fx") !== "off",
+    volume: params.get("volume") === "0" ? "0" : params.get("volume") === "simple" ? "simple" : null,
     fxPanneau: debug && params.has("fx") && params.get("fx") !== "off",
     ghostOff: ghost === "off" || ghost === "first",
     firstGhostOff: ghost === "off" || ghost === "best",
@@ -378,6 +386,7 @@ function carried(from: UrlChoices, home = false): string[] {
   if (from.touch) out.push(`touch=${from.touch}`);
   if (!from.fx) out.push("fx=off");
   else if (from.fxPanneau) out.push("fx");
+  if (from.volume) out.push(`volume=${from.volume}`);
   if (from.ghost) out.push(`ghost=${from.ghost}`);
   if (from.theme) out.push(`theme=${from.theme}`);
   if (!from.metronome) out.push("metronome=off");
@@ -386,6 +395,12 @@ function carried(from: UrlChoices, home = false): string[] {
   if (from.menu !== null) out.push(from.menu ? "menu" : "menu=0"); // lot JCG5 : une adresse d'essai qui demande (ou coupe) le menu le garde d'un lien interne à l'autre
   if (from.api) out.push(`api=${encodeURIComponent(from.api)}`);
   return out;
+}
+
+/** Lot DA4, `?debug` « Avant / Après » : l'adresse actuelle, avec l'ancien dessin (`volume=0`) ou sans ce paramètre. Lit `location.search`. */
+export function basculeVolumeHref(ancien: boolean): string {
+  const autres = location.search.replace(/^\?/, "").split("&").filter((p) => p !== "" && p !== "volume" && !p.startsWith("volume="));
+  return `?${[...autres, ...(ancien ? [] : ["volume=0"])].join("&")}`;
 }
 
 /** Lien vers un morceau : `?module=<id>&variante=<n>[&entree=elan][&solution]`, plus ce que l'adresse actuelle garde. */
