@@ -1117,6 +1117,11 @@
             "tower-jeu",
             "ui"
           ],
+          "accessibilite.spec.ts": [
+            "tower-jeu",
+            "api-tower",
+            "ui"
+          ],
           "classement.spec.ts": [
             "tower-sim",
             "tower-jeu",
