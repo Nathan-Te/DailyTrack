@@ -2,8 +2,8 @@
   "_": "Durées des specs de « Blocks » (secondes, mesurées en local) : la CI compose ses parts avec elles. `essentiel` : la durée des tests sans `@regression` (aucun test de Blocks n'est « Régression »).",
   "secondes": {
     "determinisme.spec.ts": 3,
-    "partie.spec.ts": 20,
-    "classement.spec.ts": 30,
+    "partie.spec.ts": 17,
+    "classement.spec.ts": 8,
     "poids.spec.ts": 2,
     "glisser.spec.ts": 6,
     "scenarios.spec.ts": 10,
@@ -19,8 +19,8 @@
   },
   "essentiel": {
     "determinisme.spec.ts": 3,
-    "partie.spec.ts": 20,
-    "classement.spec.ts": 30,
+    "partie.spec.ts": 17,
+    "classement.spec.ts": 8,
     "poids.spec.ts": 2,
     "glisser.spec.ts": 6,
     "scenarios.spec.ts": 10,

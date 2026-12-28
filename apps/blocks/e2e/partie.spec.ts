@@ -1,3 +1,4 @@
+import "./varianteDouce";
 import { expect, test } from "@playwright/test";
 import { actionDe, emplacementDe, enregistrer, jouer, dailyBlocks } from "@cdj/blocks-sim";
 import { parseDay } from "@cdj/core";
