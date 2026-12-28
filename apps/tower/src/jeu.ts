@@ -202,10 +202,11 @@ export async function demarrerJeu(ctx: ContexteJeu): Promise<void> {
   const scene = new Scene3D(racine, contenu.plateformeDemi8, { hasard: hasardScene, rendu: renduEffectif });
   let apres = jouets !== null;
   // Lot T9 : le décor du thème arrive à la demande (un module par thème) ; sous le voile, le ciel et la mer de la palette suffisent. Affichage seulement.
+  let demandeDecor = 0;
   const poserDecor = (): void => {
-    const neuf = apres ? jouets!.decor() : null;
-    if (neuf) return scene.poserDecor(neuf);
-    void chargerDecor(preparation.theme, basDeVue(0, scene.vue.H, scene.vue.W < scene.vue.H)).then((d) => scene.poserDecor(d)).catch(() => undefined);
+    const n = ++demandeDecor; // « Avant / Après » : seul le dernier décor demandé se pose
+    const demande = apres ? jouets!.decor() : chargerDecor(preparation.theme, basDeVue(0, scene.vue.H, scene.vue.W < scene.vue.H));
+    void demande.then((d) => (n === demandeDecor ? scene.poserDecor(d) : d.dispose())).catch(() => undefined);
   };
   if (jouets) scene.poserStyle(jouets);
   poserDecor();

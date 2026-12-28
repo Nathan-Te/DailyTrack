@@ -54,7 +54,9 @@ export function mesureTower(dist = DIST) {
   const themes = tous.filter((f) => /^decor(Port|Chantier|Canyon|Banquise|Jungle|Nuit)-.*\.js$/.test(f));
   const scene = tous.filter((f) => /^decorScene-.*\.js$/.test(f));
   const parTheme = Object.fromEntries(themes.map((f) => [f.replace(/^decor(\w+)-.*$/, (_, n) => n.toLowerCase()), aPart([f, ...scene])]));
-  const decors = Math.max(0, ...Object.values(parTheme));
+  // Lot DA7 : les décors « jouets », un module par thème (`jouet<Thème>-*`, avec les formes communes qu'il importe) : la même ligne, le plus gros des deux styles.
+  const jouetsParTheme = tous.filter((f) => /^jouet(Port|Chantier|Canyon|Banquise|Jungle|Nuit)-.*\.js$/.test(f)).map((f) => aPart([f]));
+  const decors = Math.max(0, ...Object.values(parTheme), ...jouetsParTheme);
   const habits = aPart(tous.filter((f) => /^(habits|taquetFx)-.*\.js$/.test(f)));
   const physique = tous.filter((f) => /^rapier-.*\.(js|wasm)$/.test(f));
   return {
