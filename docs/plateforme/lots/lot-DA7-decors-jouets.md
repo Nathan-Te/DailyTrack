@@ -66,6 +66,7 @@ Après `JOUETS_EN_PRODUCTION = true` et une mise en production sans retour arri�
 
 ## Vérifié, non vérifié
 - Vérifié : Vitest des deux jeux et des visuels, budgets, captures en 1280 × 720 et 390 × 844.
+- **Fluidité de Tower** : en rendu logiciel, la première version coûtait 93 à 108 ms par image (ancien style : 15 à 25) et deux e2e dépassaient leur délai en CI. Ciel et aplats opaques, voile masqué au sol, aurore et neige fondues dans le ciel, plans rognés : **46 à 72 ms**. Encore 2 à 4 fois l'ancien style : à juger sur un téléphone avant d'allumer.
 - **Non vérifié : 60 images par seconde sur un téléphone**, iPhone, Firefox, WebKit. « Réduire les animations » est câblé (vie, nuages, filets arrêtés) sans capture dédiée.
 
 ## Pour les joueurs

@@ -34,23 +34,38 @@ function image(c: HTMLCanvasElement, l: number, h: number, z: number): Mesh {
   m.position.z = z;
   return m;
 }
-/** Un plan du monde de `large` m, de `bas` à `haut`, `px` pixels par mètre. */
+/** Le premier rang de pixels qui porte quelque chose : le vide au-dessus d'un plan coûterait à chaque image. */
+function premierRang(c: HTMLCanvasElement, g: CanvasRenderingContext2D): number {
+  const d = g.getImageData(0, 0, c.width, c.height).data;
+  for (let i = 3; i < d.length; i += 4) if (d[i]) return Math.floor(i / 4 / c.width);
+  return 0;
+}
+/** Un plan du monde de `large` m, de `bas` à `haut`, `px` pixels par mètre ; le vide du haut est rogné. */
 function plan(large: number, haut: number, bas: number, px: number, z: number, peindre: (t: Toile) => void): Mesh {
   const [c, g] = toile(large * px, (haut - bas) * px);
   const Y = (m: number): number => (haut - m) * px;
   peindre({ g, X: (m) => (m + large / 2) * px, Y, s: Y(NIVEAU_MER), u: U * px, l: c.width, h: c.height });
-  const m = image(c, large, haut - bas, z);
-  m.position.y = (haut + bas) / 2;
+  const vide = premierRang(c, g);
+  const [utile, gu] = toile(c.width, c.height - vide);
+  gu.drawImage(c, 0, -vide);
+  const sommet = haut - vide / px;
+  const m = image(utile, large, sommet - bas, z);
+  m.position.y = (sommet + bas) / 2;
   return m;
 }
-/** Un aplat ou un dégradé vertical, étiré sur tout l'écran. */
-function aplat(couleurs: readonly string[], z: number): Mesh {
-  const [c, g] = toile(4, 256);
-  const d = g.createLinearGradient(0, 0, 0, 256);
+/** Un aplat ou un dégradé vertical, étiré sur tout l'écran. Opaque : ce qu'il cache n'est pas dessiné. `dessus` : ce qui y est peint en plus, une fois. */
+function aplat(couleurs: readonly string[], z: number, dessus?: (g: CanvasRenderingContext2D, l: number, h: number) => void): Mesh {
+  const [c, g] = dessus ? toile(960, 480) : toile(4, 256);
+  const d = g.createLinearGradient(0, 0, 0, c.height);
   couleurs.forEach((q, i) => d.addColorStop(couleurs.length === 1 ? 0 : i / (couleurs.length - 1), q));
   g.fillStyle = d;
-  g.fillRect(0, 0, 4, 256);
-  return image(c, 1, 1, z);
+  g.fillRect(0, 0, c.width, c.height);
+  dessus?.(g, c.width, c.height);
+  const m = image(c, 1, 1, z);
+  const mat = m.material as MeshBasicMaterial;
+  mat.transparent = false;
+  mat.depthWrite = true;
+  return m;
 }
 
 export async function chargerDecorJouet(theme: ThemeTower) {
@@ -60,10 +75,13 @@ export async function chargerDecorJouet(theme: ThemeTower) {
 
 function monter(theme: ThemeTower, d: ThemeJouet, formes: typeof import("@cdj/visuels/jouets/decor")) {
   const a = AMBIANCES[theme];
+  const matiere = (m: Mesh): MeshBasicMaterial => m.material as MeshBasicMaterial;
   const racine = new Group();
   // Le ciel suit l'écran ; au-dessus, un voile qui le fait tourner avec l'altitude, et des étoiles tout en haut des grandes tours.
-  const ciel = aplat(a.ciel, -9.9);
+  const ciel = aplat(a.ciel, -9.9, d.ecran && ((g, l, h) => d.ecran!(g, l, h, U * 20)));
   const voile = aplat([a.haut], -9.85);
+  matiere(voile).transparent = true;
+  matiere(voile).depthWrite = false;
   const loin = plan(80, 9, -16, 24, -9.4, d.loin);
   const milieu = plan(64, 12, -8, 30, -8.9, d.milieu);
   // Le sol : la même image derrière les pièces qui tombent et devant elles (elles y disparaissent) ; dessous, un aplat.
@@ -99,12 +117,6 @@ function monter(theme: ThemeTower, d: ThemeJouet, formes: typeof import("@cdj/vi
     formes.soleil(g, 128, 128, 72, d.astre.couleur);
     astre = image(c, (d.astre.r * 256) / 72, (d.astre.r * 256) / 72, -9.75);
   }
-  let voileEcran: Mesh | null = null;
-  if (d.ecran) {
-    const [c, g] = toile(48 * 20, 24 * 20);
-    d.ecran(g, c.width, c.height, U * 20);
-    voileEcran = image(c, 48, 24, -9.7);
-  }
   const vivants = d.vie.map((v: Vie) => {
     const px = Math.min(64, 512 / Math.max(v.l, v.h));
     const [c, g] = toile(v.l * px, v.h * px);
@@ -115,9 +127,7 @@ function monter(theme: ThemeTower, d: ThemeJouet, formes: typeof import("@cdj/vi
   });
   racine.add(ciel, voile, etoiles, loin, milieu, fondSol, devantSol, ...dessous, ...nuages, ...vivants.map((x) => x.m));
   if (astre) racine.add(astre);
-  if (voileEcran) racine.add(voileEcran);
   const base = { loin: loin.position.y, milieu: milieu.position.y };
-  const matiere = (m: Mesh): MeshBasicMaterial => m.material as MeshBasicMaterial;
   return {
     /** La mer et le ciel d'avant sont cachés : ce décor les remplace. */
     remplaceLeFond: true,
@@ -129,6 +139,11 @@ function monter(theme: ThemeTower, d: ThemeJouet, formes: typeof import("@cdj/vi
         m.scale.set(W + 4, H + 2, 1);
       }
       matiere(voile).opacity = Math.max(0, Math.min(VOILE_MAX, (yBas - depart - 12) / 90));
+      voile.visible = matiere(voile).opacity > 0;
+      // L'image du ciel est deux fois plus large que haute : un écran plus étroit en montre le milieu, sans l'écraser.
+      const large = Math.min(1, (W + 4) / (H + 2) / 2);
+      matiere(ciel).map!.repeat.x = large;
+      matiere(ciel).map!.offset.x = (1 - large) / 2;
       // Les étoiles : toujours la nuit ; ailleurs elles sortent au-dessus de 30 m.
       etoiles.position.y = yBas + H / 2;
       matiere(etoiles).opacity = theme === "nuit" ? 1 : Math.max(0, Math.min(1, (yBas - depart - 30) / 25));
@@ -142,7 +157,6 @@ function monter(theme: ThemeTower, d: ThemeJouet, formes: typeof import("@cdj/vi
         if (!reduit) m.position.x = ((((i * 9.7 + t * (0.12 + (i % 3) * 0.05)) % 44) + 44) % 44) - 22;
       });
       if (astre) astre.position.set((d.astre!.x * W) / 2, yBas + Math.min(H - 3, d.astre!.y), astre.position.z);
-      if (voileEcran) voileEcran.position.set(0, yBas + Math.max(H - 12, 12), voileEcran.position.z);
       for (const { v, m } of vivants) {
         const b = reduit ? undefined : v.bouger?.(t);
         const x = v.plan === "ecran" ? v.x * (W / 2 - v.l / 2) : v.x;

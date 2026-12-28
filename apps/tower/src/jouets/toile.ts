@@ -35,6 +35,6 @@ export interface ThemeJouet {
   vie: readonly Vie[];
   /** Le soleil ou la lune : `x` en part de la demi-largeur, `y` en mètres au-dessus du bas de l'écran. */
   astre?: { x: number; y: number; r: number; couleur: string };
-  /** Une image qui suit l'écran (aurore, flocons), de 24 m de haut. */
+  /** Ce qui est peint sur le ciel, qui suit l'écran (aurore, flocons) : une image deux fois plus large que haute. */
   ecran?(g: CanvasRenderingContext2D, l: number, h: number, u: number): void;
 }
