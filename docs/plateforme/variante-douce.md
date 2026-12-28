@@ -10,6 +10,18 @@ Règles : charte, [identite.md](identite.md) § 9 (révision 23) et § 14. Aper�
 4. Ajouter le jeu à la liste `actifs` de `packages/ui/test/doux.test.ts`.
 5. **Mentions légales** : elles disent que l'ambiance est celle du portail ; le premier jeu activé ajoute, sur les deux pages (`mentions-legales/`, `legal/`), que les jeux la lisent aussi.
 
+## Un jeu du kit (`brancherJeu`, lot UI4-B)
+
+Blocks l'a fait ; Gravity, Pinball et les autres suivent les mêmes gestes, sans écrire une règle d'écran :
+
+1. Ses jetons dans `JEUX_DOUX` (couleur d'action tirée de son étiquette, sa police pour les titres et les chiffres seulement), puis `MAJ_JETONS=1 npx vitest run packages/ui/test/doux.test.ts`, et son nom dans la liste `actifs`.
+2. `index.html` (et `verify.html`) : `<body data-dj-doux="<id>">`.
+3. Point d'entrée : `@cdj/kit/jeu-doux.css` **à la place de** `@cdj/kit/jeu.css` ; `brancherJeu(…, { doux: () => import("@cdj/kit/jeu/doux") })`.
+4. Catalogues fr et en : `fin.encore.bronze`, `.argent`, `.or`, `.diamant` (« Encore {reste} points pour l'Or »), si le jeu a des médailles.
+5. Fiche : `"doux-"` dans `budget.aLaDemande`, puis `npm run fiches`. **Le budget est à vérifier d'abord** : Blocks a coûté ≈ 1,3 Ko au premier chargement et ≈ 3,3 Ko à la demande.
+6. Retirer l'habillage propre au jeu et l'interdire par un test (`apps/blocks/test/habillage.test.ts`).
+7. La partie (scène, plaques, boutons) est à convertir jeu par jeu ; les vérifications axe de chaque écran : `apps/blocks/e2e/varianteDouce.ts`.
+
 ## Les pièces
 
 | pièce | classe ou fonction |

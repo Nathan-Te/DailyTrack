@@ -57,6 +57,7 @@
 - **Ne pas modifier** les visions (`docs/seed.md`, `docs/*/seed*.md`, `docs/plateforme/seed-phase-*.md`) ni la charte : c'est Nathan qui le fait.
 
 ## Où on en est
+- 28/12 : lot UI4-B (plateforme), **Blocks prend la nouvelle interface** (`docs/blocks/lots/lot-UI4-B-interface.md`) : écrans du kit en variante douce, partie refaite, grille plus grande au téléphone.
 - 27/12 : lot DA3 (plateforme), **blocs jouets** (`docs/plateforme/lots/lot-DA3-blocs-jouets.md`) : pièces, grille, symboles et décors Port et Nuit, sur la recette et les aperçus seulement.
 - Blocks (arcade, branché par le kit) est en ligne ; dernier README de lot : B10 (`docs/blocks/lots/lot-B10-symboles.md`), les symboles en version finale. Règles v4, tirage v7, bot v6 ; médailles 1 100 / 2 700 / 6 500 / 16 000. Les joueurs les auront à la prochaine mise en production.
 - Les jours figés d'avant (tirage 6) gardent leurs règles, leurs seuils et leurs scores.
@@ -66,6 +67,7 @@
 Aucun d'écrit. Pistes : recaler les médailles sur les vrais scores ; garder le record de la meilleure chaîne ; adopter « Vibration » et « Volume des effets » du kit.
 
 ## Décisions en attente
+- Nathan (UI4-B) : essayer l'aperçu (scénario en tête du README) ; valider le relèvement de `blocks.demande` à 70 Ko (accepté pendant le lot).
 - Nathan (DA3) : valider le nouveau style (« Avant / Après » dans `?debug`) — README du lot.
 - Nathan : jouer une vraie partie au téléphone, puis mettre en production (questions du README de B10).
 - Nathan : les médailles, après quelques jours de vrais scores (une ligne de la fiche).
