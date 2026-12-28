@@ -238,6 +238,10 @@
           "apps/jump/src/artKit.ts",
           "apps/jump/src/dynamicArt.ts",
           "apps/jump/src/decor.ts",
+          "apps/jump/src/decors/**",
+          "apps/jump/src/decorsOption.ts",
+          "apps/jump/src/course-decors*.ts",
+          "apps/jump/src/course-essais.ts",
           "apps/jump/src/parallax.ts",
           "apps/jump/src/actors.ts",
           "apps/jump/src/fx.ts",
@@ -366,6 +370,9 @@
       ],
       "gravite.spec.ts": [
         "jump-sim",
+        "jump-rendu"
+      ],
+      "decors.spec.ts": [
         "jump-rendu"
       ],
       "desert.spec.ts": [
@@ -541,7 +548,8 @@
       "jump.polices",
       "jump.sensations",
       "jump.tutoriel",
-      "jump.campagne"
+      "jump.campagne",
+      "jump.decors"
     ]
   }
 }

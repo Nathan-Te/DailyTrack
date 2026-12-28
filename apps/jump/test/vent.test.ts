@@ -25,7 +25,8 @@ import { EVENT_KINDS, eventsBetween, type GameEvent } from "../src/events";
 import { announceTicks, announceWindow } from "../src/announce";
 import { Particles, feelColors, feelEvent } from "../src/feel";
 import { defaultSettings, feelLevels } from "../src/settings";
-import { HAZARD, PLAYER, THEMES, THEME_NAMES, backdropColors } from "../src/themes";
+import { HAZARD, PLAYER, THEMES, THEME_NAMES } from "../src/themes";
+import { backdropColors } from "./fonds";
 import { SCENARIOS, URL_OPTIONS, readUrlOptions } from "../src/urlOptions";
 import {
   WIND_ARROW_IDLE,

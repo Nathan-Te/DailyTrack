@@ -95,6 +95,11 @@ export const URL_OPTIONS: readonly UrlOption[] = [
     values: ["off"],
   },
   {
+    name: "rendu",
+    description: "Lot DA5 : `ancien` garde le rendu de base en Forêt et en Néon (sans les décors ni la lumière chargés à la demande). Affichage seulement ; les autres thèmes n'ont que lui.",
+    values: ["ancien"],
+  },
+  {
     name: "touch",
     description: "Commandes tactiles : `1` les force (la souris simule le doigt, boutons visibles), `0` les coupe ; sans le paramètre, l'appareil décide (pointeur grossier).",
     values: ["1", "0"],
@@ -245,6 +250,8 @@ export interface UrlChoices {
   fx: boolean;
   /** Lot JCG3 : le panneau de dosage des sensations (`?debug&fx`, sans `=off`). */
   fxPanneau: boolean;
+  /** Lot DA5 : les décors et la lumière d'un thème qui en a (faux avec `?rendu=ancien`). */
+  decors: boolean;
   /** Fantôme forcé à « caché » (`?ghost=off`, ou `?ghost=first` : seulement celui du premier). */
   ghostOff: boolean;
   /** Lot P2 : fantôme du premier forcé à « caché » (`?ghost=off` ou `?ghost=best`). */
@@ -328,6 +335,7 @@ export function readUrlOptions(search: string, restricted = false, tutorielAuLan
     hitbox: debug && params.has("hitbox"),
     pieces: debug && params.get("pieces") !== "off",
     fx: params.get("fx") !== "off",
+    decors: params.get("rendu") !== "ancien",
     fxPanneau: debug && params.has("fx") && params.get("fx") !== "off",
     ghostOff: ghost === "off" || ghost === "first",
     firstGhostOff: ghost === "off" || ghost === "best",

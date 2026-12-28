@@ -112,6 +112,7 @@ Versions en vigueur (lot 27 : `JUMP_SIM_VERSION` **11**, `JUMP_GENERATOR_VERSION
 - Le décor ne ressemble jamais à un danger ; couleurs des dangers et du personnage réservées — [lot 9](lots/lot-9-themes.md).
 - Figer avant de changer de version ; le gel se fait avec le code de `main` — [lot 10](lots/lot-10-arrivee.md), [11](lots/lot-11-themes-jouables.md).
 - Seed `seed-dailyjump.md` : jamais modifié par un agent ; DailyTrack et DailyJump ne s'importent pas — [lot 0](lots/lot-0-socle.md).
+- **Les joueurs gardent le rendu et le Jumpy actuels** (28/12) : le style du lot DA4 et la 3D sont écartés ; on améliore le fond, la lumière et les détails autour de la base, thème par thème (Forêt et Néon d'abord) — [lot DA5](lots/lot-da5-decors-et-lumiere.md).
 
 ## 10. Dettes et questions ouvertes
 - Lot 20 : W = 3 toujours (réserve de morceaux communs pour W = 5 mesurée dans le README du lot) ; budget de poids de Jump presque épuisé (marge ≈ 1,9 ko : les intentions des morceaux sont sorties du catalogue embarqué, `public/outils/intentions.json`) ; `VARIETY_FROZEN` généré : à relancer si `VARIETY_ORIGIN` change ; jonction de la règle avec les jours figés si g15 part en production après le 25/10 — [lot 20](lots/lot-20-plateformes.md).

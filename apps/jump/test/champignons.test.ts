@@ -39,7 +39,8 @@ import {
 } from "../src/mushroom";
 import { PALETTES } from "../src/palette";
 import { miniKind, semaineDayOf } from "../src/semaineInfo";
-import { HAZARD, PLAYER, THEMES, backdropColors } from "../src/themes";
+import { HAZARD, PLAYER, THEMES } from "../src/themes";
+import { backdropColors } from "./fonds";
 
 // Lot 23 — les champignons rebonds vus par le jeu : un dôme violet (ni rouge, ni jaune) tourné vers où il lance, qui s'écrase au contact (plus fort sur un rebond renforcé),
 // des spores, un « boup » doux, **aucune secousse de caméra** ; visible dans `?modules` (étiquette « champignon ») et `?semaine`.

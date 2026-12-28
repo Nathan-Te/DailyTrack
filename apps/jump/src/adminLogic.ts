@@ -37,6 +37,8 @@ export interface AdminJumpState {
   fxOff: boolean;
   /** `?debug&fx` : le panneau de dosage des sensations (lot JCG3). */
   fxPanneau: boolean;
+  /** `?rendu=ancien` : la Forêt et le Néon sans leurs décors ni leur lumière (lot DA5). */
+  renduAncien: boolean;
   metronomeOff: boolean;
   touch: "" | "1" | "0";
   zones: boolean;
@@ -68,6 +70,7 @@ export const DEFAULT_ADMIN: Readonly<AdminJumpState> = Object.freeze({
   piecesOff: false,
   fxOff: false,
   fxPanneau: false,
+  renduAncien: false,
   metronomeOff: false,
   touch: "",
   zones: false,
@@ -163,6 +166,7 @@ export function buildQuery(s: Readonly<AdminJumpState>, c: ContexteAdmin): strin
   if (s.piecesOff) p.set("pieces", "off");
   if (s.fxOff) p.set("fx", "off");
   else if (s.fxPanneau) p.set("fx", "");
+  if (s.renduAncien) p.set("rendu", "ancien");
   if (s.metronomeOff) p.set("metronome", "off");
   if (s.touch !== "") p.set("touch", s.touch);
   if (s.zones) p.set("zones", "");
@@ -195,7 +199,7 @@ export function parseAdmin(raw: string | null): AdminJumpState {
     if (typeof o.variante === "string" && /^\d{0,2}$/.test(o.variante)) s.variante = o.variante;
     if (dans(o.entree, ["", "elan"] as const)) s.entree = o.entree;
     if (dans(o.generateur, ["", "13", "14"] as const)) s.generateur = o.generateur;
-    for (const k of ["solution", "debug", "tune", "sprint", "hitbox", "piecesOff", "fxOff", "fxPanneau", "metronomeOff", "zones", "carnageDemo", "archives", "menu"] as const) if (typeof o[k] === "boolean") s[k] = o[k] as boolean;
+    for (const k of ["solution", "debug", "tune", "sprint", "hitbox", "piecesOff", "fxOff", "fxPanneau", "renduAncien", "metronomeOff", "zones", "carnageDemo", "archives", "menu"] as const) if (typeof o[k] === "boolean") s[k] = o[k] as boolean;
     if (dans(o.touch, ["", "1", "0"] as const)) s.touch = o.touch;
     if (dans(o.ghost, ["", "off", "best", "first"] as const)) s.ghost = o.ghost;
     if (dans(o.watch, ["", "best", "first"] as const)) s.watch = o.watch;

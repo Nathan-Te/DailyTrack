@@ -6,7 +6,8 @@ import { CERNE_PERSONNAGE, creerPersonnage } from "@cdj/visuels/plateformes/thre
 import { contrastRatio } from "../src/contrast";
 import { restLook } from "../src/look";
 import { cerneVisible, tenueDuJoueur } from "../src/tenueJoueur";
-import { PLAYER, THEMES, THEME_NAMES, backdropColors, solidColors } from "../src/themes";
+import { PLAYER, THEMES, THEME_NAMES, solidColors } from "../src/themes";
+import { backdropColors } from "./fonds";
 import { cerneDuCorps, fondsDuCorps, lisible, lisibleCorps } from "./lisible";
 
 // Lot JCG8 — **le cerne des corps non jaunes sur le Désert** (décision de Nathan, suite de la question du lot JC2 : « corps sans cerne »). Le Désert, seul thème clair (`Theme.contour`), cerne d'un trait fin et sombre

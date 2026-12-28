@@ -4,7 +4,8 @@ import { parseDay } from "@cdj/core";
 import { dailyLevel, type DailyLevel } from "@cdj/jump-sim";
 import { contrastRatio, hueDistance, hueOf } from "../src/contrast";
 import { SLOW_DEBUG, SLOW_MARK, slowDebugPaths, slowMarkQuads } from "../src/slowRoute";
-import { HAZARD, PLAYER, THEMES, THEME_NAMES, backdropColors } from "../src/themes";
+import { HAZARD, PLAYER, THEMES, THEME_NAMES } from "../src/themes";
+import { backdropColors } from "./fonds";
 import { toPayload, fromPayload } from "../src/dailyWork";
 import "./francais";
 

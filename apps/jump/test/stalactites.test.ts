@@ -48,7 +48,8 @@ import {
   stalactiteLook,
   stalactiteSway,
 } from "../src/stalactite";
-import { HAZARD, PLAYER, THEMES, THEME_NAMES, backdropColors } from "../src/themes";
+import { HAZARD, PLAYER, THEMES, THEME_NAMES } from "../src/themes";
+import { backdropColors } from "./fonds";
 
 // Lot 24 — les stalactites vues par le jeu : un pic de glace à la pointe rouge, qui tremble et laisse tomber de fines gouttes de glace pendant tout le tremblement (signe continu,
 // jamais un clignotement), tombe, se brise en éclats de glace sans aucune secousse de caméra, et reste intact et estompé dans le carnage.

@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { AURORE, COULEURS_CORPS, LOOK_DEFAUT, OBJETS_A_GAGNER, objetLook } from "@cdj/jump-sim/src/look";
 import { contrastRatio, hueDistance, hueOf } from "../src/contrast";
-import { HAZARD, PLAYER, THEMES, THEME_NAMES, backdropColors, solidColors } from "../src/themes";
+import { HAZARD, PLAYER, THEMES, THEME_NAMES, solidColors } from "../src/themes";
+import { backdropColors } from "./fonds";
 import { Box3, Mesh, MeshBasicMaterial } from "three";
 import { PLAYER_HEIGHT, PLAYER_WIDTH, UNITS_PER_TILE } from "@cdj/jump-sim";
 import { creerPersonnage } from "@cdj/visuels/plateformes/three";

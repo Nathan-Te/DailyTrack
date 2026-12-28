@@ -8,7 +8,6 @@ import {
   LineBasicMaterial,
   LineDashedMaterial,
   LineLoop,
-  LineSegments,
   Mesh,
   MeshBasicMaterial,
   OrthographicCamera,
@@ -17,9 +16,6 @@ import {
   ShaderMaterial,
   Vector3,
   WebGLRenderer,
-  CanvasTexture,
-  Sprite,
-  SpriteMaterial,
   AlwaysStencilFunc,
   ReplaceStencilOp,
 } from "three";
@@ -28,28 +24,31 @@ import {
   CRUMBLE_GONE,
   PLAYER_HEIGHT,
   PLAYER_WIDTH,
+  TILE_SOLID,
   TILE_SPRING,
   UNITS_PER_TILE,
   cellOrigin,
   isSolidTile,
   isSpikeTile,
   sawCenters,
-  spikeBox,
   type AttemptState,
   type Level,
 } from "@cdj/jump-sim";
 import { viewHeightTiles, VIEW_TILES_DESKTOP, type Frame } from "./camera";
+import { Rng } from "@cdj/core";
+import { isMatterTile } from "./autotile";
+import { BLOCK_STYLE, blockLooks } from "./blocks";
 import { SOLID_STENCIL } from "./actors";
 import { BurstMesh, type BurstPool } from "./fx";
 import type { Look } from "./look";
 import { artGeometry, creerPersonnage, creerPiques } from "@cdj/visuels/plateformes/three";
 import { tenueDuJoueur } from "./tenueJoueur";
 import type { Art } from "./artKit";
-import { buildDecorArt, keepouts, placeDecor, type DecorChunk } from "./decor";
+import { boxDistance, buildDecorArt, keepoutField, keepouts, nearestKeepout, placeDecor, textSeed, type DecorChunk, type Keepout } from "./decor";
 import { buildParallax, layerOffset, visibleLayers } from "./parallax";
 import { CHUNK_COLUMNS, buildTileArt, sensDuPic } from "./tileArt";
 import { BELT_FRAGMENT, BELT_VERTEX, beltRuns, beltTime, buildBeltArt, iceRuns } from "./surfaceArt";
-import { HAZARD_OUTLINE, backdropColors, type Theme } from "./themes";
+import { HAZARD_OUTLINE, type Theme } from "./themes";
 import { createDynamicBlocks, type DynamicStats } from "./dynamicArt";
 import type { WindStats } from "./windArt";
 import { createSawArt } from "./sawArt";
@@ -65,6 +64,8 @@ import type { createGraviteArt, GraviteStats } from "./course-gravite";
 import type { createBeastArt, BeastStats } from "./course-ennemis";
 import { flipScale } from "./graviteLook";
 import type { BridgeStats } from "./bridgeArt";
+import type { Habillage } from "./course-decors";
+import type { createEssaiArt, PieceMark } from "./course-essais";
 import { SLOW_DEBUG, SLOW_MARK, slowMarkQuads, type SlowDebugPath } from "./slowRoute";
 
 // Rendu 2D vue de côté : caméra orthographique, formes géométriques, zéro asset. Monde en tuiles : x vers la droite, y vers le haut,
@@ -98,6 +99,8 @@ export interface SceneOptions {
   elements?: typeof import("./course-elements");
   /** Lot JM3 : le dessin des volants, sauteurs, épineux, boulets qui roulent et sols en chaîne (`course-ennemis.ts`), chargé à la demande par `main.ts` seulement pour un niveau qui en a. */
   beastArt?: typeof createBeastArt;
+  /** Lot DA5 : le dessin de `?debug` (`course-essais.ts`), chargé à la demande. */
+  essaiArt?: typeof createEssaiArt;
   /** `?debug&hitbox` : boîtes de collision et sections dessinées. */
   hitbox?: boolean;
   /** Éclats de la mort (absent avec `?fx=off`). */
@@ -143,33 +146,26 @@ export interface SceneStats {
   sawOpacity: readonly number[];
 }
 
-/** Un morceau du niveau du jour, dessiné en `?debug`. */
-export interface PieceMark {
-  col0: number;
-  col1: number;
-  /** Rangée du sol de son palier d'entrée : l'étiquette se pose au-dessus. */
-  row: number;
-  label: string;
-}
+const T = UNITS_PER_TILE;
+const PW = PLAYER_WIDTH / T;
+const PH = PLAYER_HEIGHT / T;
 
-/** Étiquette de texte (sprite, sans éclairage) : `height` tuiles de haut. Affichage de debug seulement. */
-function textSprite(text: string, height: number): Sprite {
-  const canvas = document.createElement("canvas");
-  const ctx = canvas.getContext("2d")!;
-  const font = "600 40px system-ui, sans-serif";
-  ctx.font = font;
-  const w = Math.ceil(ctx.measureText(text).width) + 24;
-  canvas.width = w;
-  canvas.height = 56;
-  ctx.font = font;
-  ctx.fillStyle = "rgba(11, 16, 32, 0.78)";
-  ctx.fillRect(0, 0, w, 56);
-  ctx.fillStyle = "#ffd22e";
-  ctx.textBaseline = "middle";
-  ctx.fillText(text, 12, 29);
-  const sprite = new Sprite(new SpriteMaterial({ map: new CanvasTexture(canvas), depthTest: false, transparent: true }));
-  sprite.scale.set((height * w) / 56, height, 1);
-  return sprite;
+/** Lot DA5 : ce que la scène prête aux décors à la demande : ils n'importent rien de la partie, qui resterait sinon coupée en plus de morceaux. */
+const OUTILS = { Rng, PH, TILE_SOLID, isSpikeTile, SOLID_STENCIL, BLOCK_STYLE, blockLooks, isMatterTile, boxDistance, keepoutField, nearestKeepout, placeDecor, textSeed };
+export type OutilsDecors = typeof OUTILS;
+
+/** Lot DA5 : les parties de la scène que les décors à la demande entourent ou remplacent (plans du fond, décor posé). */
+export interface SceneBase {
+  racine: Scene;
+  camera: OrthographicCamera;
+  plans: Group;
+  decor: Group;
+  joueur: Group;
+  evites: readonly Keepout[];
+  outils: OutilsDecors;
+  detail(): SceneDetail;
+  vue(): { x: number; y: number };
+  teinte(): number;
 }
 
 export interface JumpScene {
@@ -240,33 +236,16 @@ export interface JumpScene {
   readonly wind: WindStats | null;
   /** Lot 8 : animations douces (fanion qui se lève, ressort qui rebondit) ; faux : posées tout de suite (mouvement réduit, effets aucun). */
   animate: boolean;
-  /** Lot 9 : le thème dessiné, ses couleurs de fond (ciel et plans : la sonde des pixels les compte comme du fond), ce qui est construit. */
+  /** Lot 9 : le thème dessiné, ce qui est construit. */
   readonly theme: Theme;
-  readonly backdrop: readonly number[];
+  /** Lot DA5 : ce que les décors à la demande lisent (`course-decors.ts`), et eux-mêmes une fois chargés (`null` : le rendu de base). */
+  readonly base: SceneBase;
+  habillage: Habillage | null;
   readonly stats: SceneStats;
   /** Lot 9 : allègements du décor et de la parallaxe (réglages), tout de suite. */
   setDetail(d: SceneDetail): void;
   render(): void;
   dispose(): void;
-}
-
-const T = UNITS_PER_TILE;
-const PW = PLAYER_WIDTH / T;
-const PH = PLAYER_HEIGHT / T;
-
-/** Boîte [x, x + w] × [y, y + h] de la simulation (unités, y vers le bas) → quatre segments (tuiles, y vers le haut). */
-function boxSegments(out: number[], x: number, y: number, w: number, h: number): void {
-  const a = x / T;
-  const b = (x + w) / T;
-  const c = -y / T;
-  const d = -(y + h) / T;
-  out.push(a, c, 0, b, c, 0, b, c, 0, b, d, 0, b, d, 0, a, d, 0, a, d, 0, a, c, 0);
-}
-
-function circlePoints(r: number, n = 40): Vector3[] {
-  const pts: Vector3[] = [];
-  for (let i = 0; i < n; i++) pts.push(new Vector3(Math.cos((i / n) * Math.PI * 2) * r, Math.sin((i / n) * Math.PI * 2) * r, 0));
-  return pts;
 }
 
 export function createScene(canvasParent: HTMLElement, level: Level, theme: Theme, options: SceneOptions = {}): JumpScene {
@@ -332,23 +311,27 @@ export function createScene(canvasParent: HTMLElement, level: Level, theme: Them
   const decorItems = placeDecor(level, theme, levelId, list);
   const decorMat = new MeshBasicMaterial({ vertexColors: true, side: DoubleSide });
   const decorMeshes: { mesh: Mesh; chunk: DecorChunk }[] = [];
+  const decor = new Group();
+  world.add(decor);
   let decorTriangles = 0;
   for (const chunk of buildDecorArt(theme, decorItems, W, CHUNK_COLUMNS)) {
     if (chunk.art.triangles === 0) continue;
     decorTriangles += chunk.art.triangles;
     const mesh = new Mesh(artGeometry(chunk.art), decorMat);
-    world.add(mesh);
+    decor.add(mesh);
     decorMeshes.push({ mesh, chunk });
   }
 
   // ——— Lot 9 : fond en parallaxe, deux ou trois plans (hors du monde : leur position suit la caméra, `setView`) ———
   const layerMat = new MeshBasicMaterial({ vertexColors: true, side: DoubleSide });
+  const plans = new Group();
+  scene.add(plans);
   let parallaxTriangles = 0;
   const layers = buildParallax(theme, W, levelId).map((l) => {
     parallaxTriangles += l.art.triangles;
     const mesh = new Mesh(artGeometry(l.art), layerMat);
     mesh.frustumCulled = false;
-    scene.add(mesh);
+    plans.add(mesh);
     return { layer: l.layer, mesh };
   });
   let detail: SceneDetail = options.detail ?? { decorLite: false, parallaxLite: false, parallaxMotion: 1 };
@@ -526,6 +509,8 @@ export function createScene(canvasParent: HTMLElement, level: Level, theme: Them
   const FLAG_HIGH = 1.12;
   const flagLift = checkpoints.map(() => 0);
   let lastClock = 0;
+  let lastState: Readonly<AttemptState> | null = null;
+  let teinteJoueur: number = palette.player;
 
   // ——— Personnage : un carré et deux yeux ; lot 8b : deux pieds sous le corps (corps + pieds remplissent exactement la boîte au repos) ———
   // Lot DA2 : dessiné par `@cdj/visuels/plateformes/three` ; `player` = bas-milieu de la boîte, posé ici.
@@ -550,84 +535,6 @@ export function createScene(canvasParent: HTMLElement, level: Level, theme: Them
 
   const burst = options.burst ? new BurstMesh(options.burst, palette.player, world) : null;
 
-  // ——— ?debug&hitbox : boîtes « justes » (personnage, pics réduits, disques mortels), sections ———
-  const debugColor = 0x00ff66;
-  let hitPlayer: LineSegments | null = null;
-  const hitSaws: LineLoop[] = [];
-  if (options.hitbox) {
-    const seg: number[] = [];
-    for (let row = 0; row < level.height; row++) {
-      for (let col = 0; col < W; col++) {
-        const t = level.tiles[row * W + col]!;
-        if (!isSpikeTile(t)) continue;
-        const b = spikeBox(t, col, row);
-        boxSegments(seg, b.x, b.y, b.w, b.h);
-      }
-    }
-    for (const s of level.sections) {
-      seg.push(s.c0, 0, 0, s.c0, -level.height, 0);
-      if (s.c1 + 1 < W) seg.push(s.c1 + 1, 0, 0, s.c1 + 1, -level.height, 0);
-    }
-    const g = new BufferGeometry();
-    g.setAttribute("position", new Float32BufferAttribute(seg, 3));
-    const hb = new LineSegments(g, new LineBasicMaterial({ color: debugColor }));
-    hb.position.z = 0.5;
-    world.add(hb);
-    // Lot 11 : les surfaces en surimpression — tapis roulants (cadre de la face du dessus et un chevron par tuile, dans le sens du tapis) et
-    // glace (liseré le long de la face du dessus et un losange par tuile). Cyan et bleu pâle : jamais le vert des boîtes ni le rouge des dangers.
-    const beltSeg: number[] = [];
-    for (const r of beltRuns(level)) {
-      const x0 = r.col0;
-      const x1 = r.col1 + 1;
-      const y = -r.row;
-      beltSeg.push(x0, y, 0, x1, y, 0, x1, y, 0, x1, y - 0.2, 0, x1, y - 0.2, 0, x0, y - 0.2, 0, x0, y - 0.2, 0, x0, y, 0);
-      for (let c = r.col0; c <= r.col1; c++) beltSeg.push(c + 0.5 - r.dir * 0.12, y - 0.19, 0, c + 0.5 + r.dir * 0.12, y - 0.1, 0, c + 0.5 + r.dir * 0.12, y - 0.1, 0, c + 0.5 - r.dir * 0.12, y - 0.01, 0);
-    }
-    const iceSeg: number[] = [];
-    for (const r of iceRuns(level)) {
-      const y = -r.row;
-      iceSeg.push(r.col0, y, 0, r.col1 + 1, y, 0, r.col0, y - 0.06, 0, r.col1 + 1, y - 0.06, 0);
-      for (let c = r.col0; c <= r.col1; c++) iceSeg.push(c + 0.5, y - 0.02, 0, c + 0.6, y - 0.12, 0, c + 0.6, y - 0.12, 0, c + 0.5, y - 0.22, 0, c + 0.5, y - 0.22, 0, c + 0.4, y - 0.12, 0, c + 0.4, y - 0.12, 0, c + 0.5, y - 0.02, 0);
-    }
-    for (const [seg, color] of [[beltSeg, 0x00e5ff], [iceSeg, 0xb0f0ff]] as const) {
-      if (seg.length === 0) continue;
-      const sg = new BufferGeometry();
-      sg.setAttribute("position", new Float32BufferAttribute(seg, 3));
-      const lines = new LineSegments(sg, new LineBasicMaterial({ color }));
-      lines.position.z = 0.5;
-      world.add(lines);
-    }
-    const pg = new BufferGeometry();
-    const ps: number[] = [];
-    boxSegments(ps, 0, 0, PLAYER_WIDTH, PLAYER_HEIGHT);
-    pg.setAttribute("position", new Float32BufferAttribute(ps, 3));
-    hitPlayer = new LineSegments(pg, new LineBasicMaterial({ color: debugColor }));
-    hitPlayer.position.z = 0.5;
-    world.add(hitPlayer);
-    for (const saw of level.saws) {
-      const loop = new LineLoop(new BufferGeometry().setFromPoints(circlePoints(saw.radius / T)), new LineBasicMaterial({ color: debugColor }));
-      loop.position.z = 0.5;
-      world.add(loop);
-      hitSaws.push(loop);
-    }
-  }
-
-  // ——— Lot 5, ?debug : limites des morceaux du niveau du jour, avec leur identifiant, leur variante et leur exigence ———
-  if (options.pieces && options.pieces.length > 0) {
-    const seg: number[] = [];
-    for (const p of options.pieces) seg.push(p.col0, 0, 0, p.col0, -level.height, 0, p.col1 + 1, 0, 0, p.col1 + 1, -level.height, 0);
-    const g = new BufferGeometry();
-    g.setAttribute("position", new Float32BufferAttribute(seg, 3));
-    const lines = new LineSegments(g, new LineBasicMaterial({ color: 0xffd22e, transparent: true, opacity: 0.7 }));
-    lines.position.z = 0.55;
-    world.add(lines);
-    for (const p of options.pieces) {
-      const label = textSprite(p.label, 0.8);
-      label.position.set(p.col0 + 0.2 + label.scale.x / 2, -(p.row - 4.6), 0.6);
-      world.add(label);
-    }
-  }
-
   // ——— Lot 16 : le repère d'entrée de chaque voie lente (cadre et chevrons crème cernés d'encre, jamais rouge, sans texte) ———
   if (options.slowRoutes && options.slowRoutes.length > 0) {
     const face = new MeshBasicMaterial({ color: SLOW_MARK.face });
@@ -646,22 +553,8 @@ export function createScene(canvasParent: HTMLElement, level: Level, theme: Them
       world.add(g);
     }
   }
-  // ——— Lot 16, ?debug : les deux trajets de chaque portion dure (rapide en cyan, lent en crème) et leurs temps ———
-  if (options.slowDebug) {
-    for (const d of options.slowDebug) {
-      for (const [points, color] of [
-        [d.fast, SLOW_DEBUG.fast],
-        [d.slow, SLOW_DEBUG.slow],
-      ] as const) {
-        if (points.length < 2) continue;
-        const line = new Line(new BufferGeometry().setFromPoints(points.map((p) => new Vector3(p.x, -p.y, 0.58))), new LineBasicMaterial({ color, transparent: true, opacity: 0.9 }));
-        world.add(line);
-      }
-      const label = textSprite(d.label, 0.7);
-      label.position.set(d.at.x + label.scale.x / 2, -d.at.y, 0.6);
-      world.add(label);
-    }
-  }
+  // ——— `?debug` : boîtes justes et sections (`hitbox`), limites des morceaux, trajets des portions dures (`course-essais.ts`) ———
+  const essai = options.essaiArt?.(world, level, { hitbox: !!options.hitbox, pieces: options.pieces, slowDebug: options.slowDebug, outils: { beltRuns, iceRuns, SLOW_DEBUG } });
 
   const frame: Frame = { width: level.width, height: level.height, halfW: 1, halfH: VIEW_TILES_DESKTOP / 2 };
   let viewX = 0;
@@ -763,7 +656,8 @@ export function createScene(canvasParent: HTMLElement, level: Level, theme: Them
     get wind() {
       return windArt ? windArt.stats : null;
     },
-    backdrop: backdropColors(theme),
+    base: { racine: scene, camera, plans, decor, joueur: player, evites: list, outils: OUTILS, detail: () => detail, vue: () => ({ x: viewX, y: viewY }), teinte: () => teinteJoueur },
+    habillage: null,
     stats,
     setDetail(d) {
       detail = { ...d };
@@ -788,7 +682,7 @@ export function createScene(canvasParent: HTMLElement, level: Level, theme: Them
     accessoireJoueur: personnage.accessoire,
     teinterJoueur(teinte) {
       tenue.teinter(teinte);
-      for (const t of trailMeshes) (t.material as MeshBasicMaterial).color.setHex(teinte ?? palette.player); // null : la couleur de départ
+      for (const t of trailMeshes) (t.material as MeshBasicMaterial).color.setHex((teinteJoueur = teinte ?? palette.player)); // null : la couleur de départ
     },
     yeuxDeBase(visibles) {
       tenue.yeuxDeBase(visibles);
@@ -804,9 +698,9 @@ export function createScene(canvasParent: HTMLElement, level: Level, theme: Them
       player.scale.y = sy;
       player.position.y = -(pose.y + PH / 2) - (sy * PH) / 2;
       personnage.poser(pose);
-      if (hitPlayer) {
-        hitPlayer.visible = player.visible;
-        hitPlayer.position.set(pose.x, -pose.y, 0.5);
+      if (essai?.joueur) {
+        essai.joueur.visible = player.visible;
+        essai.joueur.position.set(pose.x, -pose.y, 0.5);
       }
     },
     setTrail(points) {
@@ -823,6 +717,7 @@ export function createScene(canvasParent: HTMLElement, level: Level, theme: Them
     setWorld(prev, state, alpha, clock) {
       const dt = Math.max(0, Math.min(0.1, clock - lastClock));
       lastClock = clock;
+      lastState = state;
       const animate = this.animate;
       // Lot 11 : phase des chevrons des tapis (figée sans mouvement).
       const phase = beltTime(clock, animate);
@@ -845,7 +740,7 @@ export function createScene(canvasParent: HTMLElement, level: Level, theme: Them
         saws[k]!.g.position.x = x;
         saws[k]!.g.position.y = y;
         saws[k]!.disc.rotation.z = -time * 0.12;
-        if (hitSaws[k]) hitSaws[k]!.position.set(x, y, 0.5);
+        essai?.scies[k]?.position.set(x, y, 0.5);
       }
       // Lot 20 : plateformes mobiles (estompées dans le carnage, comme les scies mobiles).
       platformArt?.update(prev, state, alpha, fade);
@@ -920,6 +815,7 @@ export function createScene(canvasParent: HTMLElement, level: Level, theme: Them
       burst?.sync();
     },
     render() {
+      this.habillage?.image(lastState, lastClock);
       renderer.render(scene, camera);
     },
     dispose() {
