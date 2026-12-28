@@ -58,7 +58,9 @@ for (const [nom, largeur, hauteur, portrait] of ECRANS) {
       expect(d.grille.h / hauteur).toBeGreaterThan(0.74);
       expect(Math.abs(d.grille.x + d.grille.w / 2 - largeur / 2), "centrée, à quelques pour cent près (la colonne des pièces la pousse au besoin vers la gauche)").toBeLessThanOrEqual(0.03 * largeur);
       expect(d.plateau.x).toBeGreaterThanOrEqual(d.grille.x + d.grille.w);
-      expect(d.score.x + d.score.w).toBeLessThanOrEqual(d.grille.x);
+      // Lot UI4-B : la plaque du score est au-dessus de la grille (écran haut) ou dans la colonne de gauche (téléphone couché).
+      if (hauteur >= 500) expect(d.score.y + d.score.h).toBeLessThanOrEqual(d.grille.y);
+      else expect(d.score.x + d.score.w).toBeLessThanOrEqual(d.grille.x);
     } else expect(d.grille.w / largeur, "en portrait, la grille garde presque toute la largeur (les trois emplacements tiennent côte à côte à leur échelle fixe)").toBeGreaterThanOrEqual(0.88);
     expect(d.plateau.w * d.plateau.h).toBeLessThan(d.grille.w * d.grille.h);
     // Les trois emplacements : de la même taille, rangés (côte à côte en portrait, l'un sous l'autre sinon), dans le plateau, sans se toucher ; chacun est une grande cible tactile (au moins 44 px dans les deux sens, même pour un domino).

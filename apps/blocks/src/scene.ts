@@ -9,7 +9,7 @@ import { decorCourant } from "./decors/index";
 import { type Annonce, bosse, type CaseEffacee, DUREE_GAIN, eclater, etatAnnonce, etatGain, etatParticule, type GainFlottant, hasardAffichage, illumination, illuminationFinie, type Particule } from "./effets";
 import { suivreCouche } from "./coucheLogique";
 import { musiqueDuKit } from "./kitSon";
-import { dans, disposer, type Disposition, type Rect, ETIQUETTE, metriquesPlaque, VALEUR_MIN } from "./miseEnPage";
+import { dans, disposer, grilleSeule, type Disposition, type Rect, metriquesPlaque, VALEUR_MIN } from "./miseEnPage";
 import { Sons, type SonJoue } from "./sons";
 import { styleCourant } from "./styleCourant";
 import { type Evenement, niveauEffets } from "./sonsLogique";
@@ -19,7 +19,7 @@ import { caseDesYeux, morceaux } from "./yeuxBlocks";
 
 // Le rendu et les entrées de « Blocks » (lots B1 et B2, refait au lot B8) : la grille de 8 × 8 et le plateau des TROIS pièces de la série (trois emplacements, à une même échelle fixe ; on saisit n'importe laquelle des pièces restantes, une pièce qui ne rentre
 // nulle part est grisée et ne se saisit pas ; aucune pièce suivante n'est montrée), en Canvas 2D avec les blocs communs
-// (`@cdj/visuels/blocs`, la direction artistique de Tower), le HUD de la maquette A de B0 (plaques du score et du combo ; le fantôme et la pause sont les boutons du kit, `blocks.css`) et les sensations du seed § 7.
+// (`@cdj/visuels/blocs`, la direction artistique de Tower), le HUD de la maquette A de B0 (plaques du score et du combo ; le fantôme et la pause sont les boutons du kit, `jeu-doux.css`) et les sensations du seed § 7.
 // **De l'affichage seulement** : la partie est `Partie` de `@cdj/blocks-sim` ; une pose est une action `emplacement × 64 + ligne × 8 + colonne`, et cette suite d'actions est la rediffusion. Aucun effet, aucun son, aucun regard ne change un
 // octet d'une partie.
 // Le geste (seed § 6, B2) : la pièce saisie grossit à la taille des cases et **reste sous le doigt, au point exact où on l'a touchée** (aucun décalage, souris comme doigt) ; une ombre hachurée est aimantée à la case la plus
@@ -44,6 +44,8 @@ const DUREE_PERTE_COMBO = 0.7;
 /** Le niveau des effets tant que le lecteur du kit n'est pas chargé. */
 const VOLUME_AVANT_LECTEUR = 0.8;
 
+/** Les jetons de la variante douce (posés sur la page, pas sur <html>). */
+const variante = (nom: string): string => getComputedStyle(document.body).getPropertyValue(`--doux-${nom}`).trim() || "currentColor";
 const jeton = (nom: string): string => getComputedStyle(document.documentElement).getPropertyValue(`--dj-${nom}`).trim() || "currentColor";
 export interface Palette {
   /** Le fond de toute la scène (le ciel du thème). */
@@ -61,12 +63,15 @@ export interface Palette {
   encre: string;
   terre: string;
   plaque: string;
+  sombre: string;
+  clair: string;
+  ambre: string;
   famille: string;
   texteFamille: string;
 }
 /** Les couleurs de la scène : celles du thème du jour (la palette commune, `couleurs.ts`) et, pour l'encre, le papier et les textes, les jetons de la charte. */
 function palette(th: CouleursTheme): Palette {
-  const base = { surligne: jeton("moutarde"), papier: jeton("papier"), encre: jeton("encre"), terre: jeton("terre"), plaque: jeton("papier"), famille: jeton("police-chiffres") || "monospace", texteFamille: jeton("police-texte") || "sans-serif" };
+  const base = { surligne: jeton("moutarde"), papier: jeton("papier"), encre: jeton("encre"), terre: jeton("terre"), plaque: jeton("papier"), sombre: variante("plaque"), clair: variante("plaque-texte"), ambre: variante("moi"), famille: "\"Rubik Mono One\", monospace", texteFamille: jeton("police-texte") || "sans-serif" };
   return {
     ...base,
     ciel: th.fond,
@@ -253,6 +258,7 @@ export function nouvellePartieBlocks(contenu: Contenu, hote: HTMLElement, o: Opt
 
   // --- La mise en page ---
   let mep: Disposition = disposer(1, 1);
+  let arrivee = false; // la partie est finie pour le kit : la grille seule
   let largeur = 1;
   let hauteur = 1;
   let decalageBord = { x: 0, y: 0 };
@@ -274,7 +280,8 @@ export function nouvellePartieBlocks(contenu: Contenu, hote: HTMLElement, o: Opt
     canvas.style.height = `${hauteur}px`;
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     decalageBord = { x: gauche, y: haut };
-    mep = symboles ? symboles.disposer(w, h) : disposer(w, h);
+    mep = disposer(w, h);
+    if (arrivee) mep = grilleSeule(mep, w, h); // l'arrivée du kit se pose à côté (ou dessous) : la grille finale reste en vue
     decor?.dimensionner(largeur, hauteur, dpr);
     style?.decor?.dimensionner(largeur, hauteur, dpr);
     style?.dimensionner(mep.cote, dpr);
@@ -504,7 +511,7 @@ export function nouvellePartieBlocks(contenu: Contenu, hote: HTMLElement, o: Opt
 
   // --- Le dessin ---
   let policesVues = { valeur: Infinity, etiquette: Infinity };
-  const police = (px: number): string => `700 ${Math.round(px)}px ${couleurs.famille}`;
+  const police = (px: number): string => `400 ${Math.round(px)}px ${couleurs.famille}`;
   const policeTexte = (px: number): string => `700 ${Math.round(px)}px ${couleurs.texteFamille}`;
   const hachures = (couleur: string, fond: string): CanvasPattern | null => {
     const c = document.createElement("canvas");
@@ -596,156 +603,128 @@ export function nouvellePartieBlocks(contenu: Contenu, hote: HTMLElement, o: Opt
     return clavier && partie.piece(selection) ? { emplacement: selection, col: curseur.col, ligne: curseur.ligne, legale: partie.legale(selection, curseur.col, curseur.ligne) } : null;
   }
 
-  /** Une plaque de la charte (bordure et ombre nette, à l'échelle de la plaque) : le score et le combo. Étiquette jamais sous 12 px, valeur jamais sous 18 px. */
-  function plaque(r: Rect, fond: string, etiquette: string, valeur: string, opts: { echelle?: number; secousse?: number; carres?: { pleins: number; total: number } } = {}): void {
-    const m = metriquesPlaque(r.h);
+  /** Une surface arrondie avec son ombre douce : les plaques sombres et le plateau clair (aucun contour). */
+  function carte(r: Rect, fond: string, rayon = 14): void {
     g.save();
-    g.translate(r.x + r.w / 2 + (opts.secousse ?? 0), r.y + r.h / 2);
-    const e = opts.echelle ?? 1;
-    g.scale(e, e);
-    g.translate(-r.w / 2, -r.h / 2);
-    g.fillStyle = couleurs.encre;
-    g.fillRect(m.trait, m.trait, r.w, r.h);
+    g.shadowColor = "rgba(0,0,0,0.28)";
+    g.shadowBlur = 10 * densite;
+    g.shadowOffsetY = 3 * densite;
     g.fillStyle = fond;
-    g.fillRect(0, 0, r.w, r.h);
-    g.strokeStyle = couleurs.encre;
-    g.lineWidth = m.trait;
-    g.strokeRect(m.trait / 2, m.trait / 2, r.w - m.trait, r.h - m.trait);
-    g.textBaseline = "alphabetic";
+    g.beginPath();
+    g.roundRect(r.x, r.y, r.w, r.h, rayon);
+    g.fill();
+    g.restore();
+  }
+  /** La plaque unique : le score, puis « Combo ×n » et les deux pastilles des poses sans effacement encore permises. */
+  function plaque(score: string, combo: string, pleins: number, echelle: number, echelleCombo: number, secousse: number): void {
+    const r = { x: mep.score.x, y: mep.score.y, w: mep.score.w + mep.combo.w, h: mep.score.h };
+    const m = metriquesPlaque(r.h);
+    const total = POSES_SANS_EFFACEMENT_MAX - 1;
+    const milieu = r.y + r.h / 2 + 1;
+    const mot = o.t("hud.combo");
+    const libelle = mot.charAt(0).toUpperCase() + mot.slice(1).toLowerCase();
+    g.save();
+    g.textBaseline = "middle";
     g.textAlign = "left";
-    g.fillStyle = jeton("encre-douce");
-    (g as unknown as { letterSpacing: string }).letterSpacing = "1px";
-    g.font = policeTexte(m.etiquette);
-    policesVues.etiquette = Math.min(policesVues.etiquette, m.etiquette);
-    g.fillText(etiquette.toUpperCase(), m.pad, m.pad + m.etiquette * 0.8);
-    (g as unknown as { letterSpacing: string }).letterSpacing = "0px";
-    g.fillStyle = couleurs.encre;
+    // Les tailles se réduisent ensemble quand la place manque (un très grand score, un petit téléphone) ; la valeur jamais sous 18 px.
     let taille = m.valeur;
-    const place = r.w - 2 * m.pad - (opts.carres ? opts.carres.total * (m.carre + m.carre * 0.3) + m.pad : 0);
-    g.font = police(taille);
-    while (taille > VALEUR_MIN && g.measureText(valeur).width > place) g.font = police(--taille);
-    policesVues.valeur = Math.min(policesVues.valeur, taille);
-    g.fillText(valeur, m.pad, r.h - m.pad * 0.8);
-    if (opts.carres) {
-      const ecart = Math.round(m.carre * 0.3);
-      for (let k = 0; k < opts.carres.total; k++) {
-        const x = r.w - m.pad - (m.carre + ecart) * (opts.carres.total - k) + ecart;
-        const y = r.h - m.pad - m.carre;
-        g.strokeStyle = couleurs.encre;
-        g.lineWidth = Math.max(2, Math.round(m.carre / 6));
-        g.strokeRect(x + g.lineWidth / 2, y + g.lineWidth / 2, m.carre - g.lineWidth, m.carre - g.lineWidth);
-        if (k < opts.carres.pleins) {
-          g.fillStyle = couleurs.encre;
-          g.fillRect(x + g.lineWidth / 2, y + g.lineWidth / 2, m.carre - g.lineWidth, m.carre - g.lineWidth);
-        }
-      }
+    const mesurer = (): [number, number, number] => {
+      g.font = police(taille);
+      const s1 = g.measureText(score).width;
+      g.font = policeTexte(m.etiquette);
+      const s2 = g.measureText(libelle).width;
+      g.font = police(taille * 0.7);
+      return [s1, s2, g.measureText(combo).width];
+    };
+    let [s1, s2, s3] = mesurer();
+    const fixe = 4 * m.pad + 14 + total * 11;
+    while (taille > VALEUR_MIN && fixe + s1 + s2 + s3 > r.w) {
+      taille--;
+      [s1, s2, s3] = mesurer();
+    }
+    const large = Math.min(r.w, fixe + s1 + s2 + s3);
+    const x0 = r.x + (mep.portrait ? 0 : (r.w - large) / 2);
+    carte({ x: x0, y: r.y, w: large, h: r.h }, couleurs.sombre);
+    policesVues = { valeur: taille, etiquette: m.etiquette };
+    const ecrireAu = (txt: string, x: number, police_: string, couleur: string, e: number, dx: number): void => {
+      g.save();
+      g.translate(x + dx, milieu);
+      g.scale(e, e);
+      g.font = police_;
+      g.fillStyle = couleur;
+      g.fillText(txt, 0, 0);
+      g.restore();
+    };
+    let x = x0 + m.pad;
+    ecrireAu(score, x, police(taille), couleurs.clair, echelle, 0);
+    x += s1 + m.pad;
+    g.fillStyle = couleurs.clair;
+    g.globalAlpha = 0.3;
+    g.fillRect(x, r.y + 10, 1, r.h - 20);
+    g.globalAlpha = 1;
+    x += m.pad;
+    ecrireAu(libelle, x, policeTexte(m.etiquette), couleurs.clair, 1, 0);
+    x += s2 + 7;
+    ecrireAu(combo, x, police(taille * 0.7), partie.combo >= 2 ? couleurs.ambre : couleurs.clair, echelleCombo, secousse);
+    x += s3 + 7;
+    g.strokeStyle = g.fillStyle = couleurs.clair;
+    g.lineWidth = 1.5;
+    for (let k = 0; k < total; k++) {
+      g.beginPath();
+      g.arc(x + 4 + k * 11, milieu - 1, 3.5, 0, 2 * Math.PI);
+      if (k < pleins) g.fill();
+      g.stroke();
     }
     g.restore();
   }
-  /** Une pastille d'annonce (« Combo ×3 ! », « Plus de place ! ») : posée de travers, encre et papier ; plus grande pour un plateau vide (moutarde). */
+  /** Une pastille d'annonce (« Combo ×3 ! », « Plateau vide », « Plus de place ! ») : une plaque sombre, sans contour. */
   function pastille(txt: string, cx: number, cy: number, echelle: number, alpha: number, genre: Annonce["genre"]): void {
-    const taille = mep.cote * (genre === "plateau" ? 0.8 : 0.66);
+    let taille = Math.max(14, Math.min(34, mep.cote * (genre === "plateau" ? 0.5 : 0.4)));
     g.save();
     g.globalAlpha = alpha;
     g.translate(cx, cy);
-    g.rotate(genre === "plateau" ? 0.04 : -0.05);
     g.scale(echelle, echelle);
     g.font = police(taille);
-    const w = Math.min(mep.grille.w - 8, g.measureText(txt).width + taille * 1.2);
-    const h = taille * 1.9;
-    const fond = genre === "plateau" ? couleurs.surligne : couleurs.encre;
-    g.fillStyle = genre === "plateau" ? couleurs.encre : couleurs.encre;
-    g.fillRect(-w / 2 + 4, -h / 2 + 4, w, h);
-    g.fillStyle = fond;
-    g.fillRect(-w / 2, -h / 2, w, h);
-    g.strokeStyle = genre === "plateau" ? couleurs.encre : couleurs.papier;
-    g.lineWidth = 2;
-    g.strokeRect(-w / 2 + 4, -h / 2 + 4, w - 8, h - 8);
+    while (taille > 10 && g.measureText(txt).width > mep.grille.w - 32) g.font = police(--taille);
+    const w = g.measureText(txt).width + taille * 1.4;
+    const h = taille * 2.2;
+    carte({ x: -w / 2, y: -h / 2, w, h }, couleurs.sombre);
     g.textAlign = "center";
     g.textBaseline = "middle";
-    g.fillStyle = genre === "plateau" ? couleurs.encre : couleurs.papier;
-    let t2 = taille;
-    while (t2 > 10 && g.measureText(txt).width > w - 16) g.font = police((t2 -= 1));
-    g.fillText(txt, 0, 2);
-    g.restore();
-  }
-  function carte(r: Rect, fond: string, etiquette: string, actif: boolean): void {
-    g.save();
-    const j = J();
-    if (j) j.carte(g, r);
-    else {
-    if (actif) {
-      g.fillStyle = couleurs.encre;
-      g.fillRect(r.x + 2, r.y + 2, r.w, r.h);
-    }
-    g.fillStyle = fond;
-    g.fillRect(r.x, r.y, r.w, r.h);
-    g.strokeStyle = couleurs.encre;
-    g.lineWidth = 2;
-    if (!actif) g.setLineDash([6, 4]);
-    g.strokeRect(r.x + 1, r.y + 1, r.w - 2, r.h - 2);
-    g.setLineDash([]);
-    }
-    g.textAlign = "left";
-    g.textBaseline = "alphabetic";
-    g.fillStyle = jeton("encre-douce");
-    const px = Math.max(12, Math.min(18, Math.round(mep.cote * 0.17))); // l'étiquette d'une zone : jamais sous 12 px
-    policesVues.etiquette = Math.min(policesVues.etiquette, px);
-    g.font = policeTexte(px);
-    (g as unknown as { letterSpacing: string }).letterSpacing = "1px";
-    g.fillText(etiquette.toUpperCase(), r.x + 12, r.y + ETIQUETTE - 7);
-    (g as unknown as { letterSpacing: string }).letterSpacing = "0px";
+    g.fillStyle = genre === "fin" ? couleurs.clair : couleurs.ambre;
+    g.fillText(txt, 0, 1);
     g.restore();
   }
   /** Une pièce entre dans son emplacement (lot B8) : 0 → 1 en `DUREE_ARRIVEE`, la suivante `DECALAGE_ARRIVEE` après la précédente ; toujours 1 avec « mouvements réduits ». */
   const arriveeDe = (k: number): number => (o.reduit ? 1 : Math.max(0, Math.min(1, (maintenant - debutSerie - k * DECALAGE_ARRIVEE) / DUREE_ARRIVEE)));
-  /** Le plateau des trois pièces : la carte, les trois emplacements (cibles larges), et dans chacun sa pièce — au repos, grisée, saisie (sa place reste en pointillés), qui revient, ou qui arrive. */
+  /** Le plateau des trois pièces : la carte, les trois emplacements (cibles larges), et dans chacun sa pièce — au repos, grisée, saisie (sa place garde son ombre pâle), qui revient, ou qui arrive. */
   function plateau(): void {
-    carte(mep.plateau, couleurs.zone, o.t("hud.pieces"), true);
+    carte(mep.plateau, couleurs.papier, 18);
     const fini = partie.finie;
     mep.emplacements.forEach((r, k) => {
       const p = partie.dernieresPieces[k] ?? null;
       const grise = p !== null && (fini || partie.grisee(k));
       const choisi = clavier && !saisie && !fini && k === selection && p !== null && !grise;
       const j = J();
-      if (j) j.emplacement(g, r, p === null, choisi, couleurs.encre, couleurs.surligne);
-      else {
-      g.save();
-      g.fillStyle = couleurs.zoneSuivante;
-      g.fillRect(r.x, r.y, r.w, r.h);
-      g.strokeStyle = jeton("encre-douce");
-      g.globalAlpha = p === null ? 0.35 : 0.7;
-      g.lineWidth = 1.5;
-      g.setLineDash([5, 4]);
-      g.strokeRect(r.x + 0.75, r.y + 0.75, r.w - 1.5, r.h - 1.5);
-      g.restore();
-      // L'emplacement choisi au clavier ou à la manette : un anneau, plus épais que le pointillé.
+      // L'emplacement choisi au clavier ou à la manette : un anneau (la seule marque : aucun cadre au repos).
       if (choisi) {
         g.save();
-        g.strokeStyle = couleurs.surligne;
-        g.lineWidth = 4;
-        g.strokeRect(r.x + 2, r.y + 2, r.w - 4, r.h - 4);
         g.strokeStyle = couleurs.encre;
-        g.lineWidth = 1.5;
-        g.strokeRect(r.x - 0.5, r.y - 0.5, r.w + 1, r.h + 1);
+        g.lineWidth = 3;
+        g.beginPath();
+        g.roundRect(r.x + 1.5, r.y + 1.5, r.w - 3, r.h - 3, 12);
+        g.stroke();
         g.restore();
-      }
       }
       if (p === null) return;
       const centre = mep.centresMain[k]!;
       const repos = reposDe(k, p);
-      if (saisie && saisie.emplacement === k && j) {
+      if (saisie && saisie.emplacement === k) {
+        // Sa place garde son ombre pâle pendant qu'on la tient.
         g.save();
-        g.globalAlpha = 0.25;
-        j.corps(g, casesDe(p), repos.x, repos.y, repos.cote, j.gris);
-        g.restore();
-      } else if (saisie && saisie.emplacement === k) {
-        // Sa place reste en pointillés dans son emplacement pendant qu'on la tient.
-        g.save();
-        g.strokeStyle = couleurs.texteDouce === couleurs.texte ? couleurs.encre : jeton("encre-douce");
-        g.lineWidth = 2;
-        g.setLineDash([4, 3]);
-        for (const c of casesDe(p)) g.strokeRect(repos.x + c.col * repos.cote + 2, repos.y + c.ligne * repos.cote + 2, repos.cote - 4, repos.cote - 4);
+        g.globalAlpha = 0.2;
+        if (j) j.corps(g, casesDe(p), repos.x, repos.y, repos.cote, j.gris);
+        else pieceEn(p, centre.x, centre.y, repos.cote, { e: k, yeux: false, grise: true });
         g.restore();
       } else if (retour && retour.emplacement === k && !o.reduit && maintenant - retour.t0 < DUREE_RETOUR) {
         // Elle est en plein vol de retour : on la dessine plus tard, par-dessus la grille (`volDeRetour`).
@@ -765,34 +744,9 @@ export function nouvellePartieBlocks(contenu: Contenu, hote: HTMLElement, o: Opt
       }
     });
   }
-  /** Du texte sur plusieurs lignes, centré dans un rectangle (la ligne d'aide d'avant la première pose). */
-  function texteEnLignes(txt: string, r: Rect, taille: number): void {
-    g.font = policeTexte(taille);
-    g.textAlign = "center";
-    g.textBaseline = "middle";
-    const mots = txt.split(" ");
-    const lignes: string[] = [];
-    let courante = "";
-    for (const m of mots) {
-      const essai = courante ? `${courante} ${m}` : m;
-      if (courante && g.measureText(essai).width > r.w - 16) {
-        lignes.push(courante);
-        courante = m;
-      } else courante = essai;
-    }
-    lignes.push(courante);
-    const hl = taille * 1.35;
-    const haut = r.y + r.h / 2 - ((lignes.length - 1) * hl) / 2;
-    // Une plaque de papier sous le texte : l'aide reste lisible sur n'importe quel décor.
-    const large = Math.max(...lignes.map((l) => g.measureText(l).width)) + taille * 1.6;
-    const hauteurPlaque = lignes.length * hl + taille * 0.9;
-    g.save();
-    g.globalAlpha = 0.9;
-    g.fillStyle = couleurs.papier;
-    g.fillRect(r.x + r.w / 2 - large / 2, haut - hl / 2 - taille * 0.2, large, hauteurPlaque);
-    g.restore();
-    g.fillStyle = jeton("encre-douce");
-    lignes.forEach((l, i) => g.fillText(l, r.x + r.w / 2, haut + i * hl));
+  /** La partie est finie pour le kit une seconde après la dernière pose possible : « Plus de place ! » reste à l'écran. */
+  function finie(): boolean {
+    return (partie.finie && tFin >= 0 && t - tFin >= TICKS_PLUS_DE_PLACE) || (exempleFin && t >= 1) || (tArretBot >= 0 && t - tArretBot >= TICKS_PLUS_DE_PLACE);
   }
 
   function dessiner(): void {
@@ -800,6 +754,10 @@ export function nouvellePartieBlocks(contenu: Contenu, hote: HTMLElement, o: Opt
     maintenant = (instant - t0) / 1000;
     policesVues = { valeur: Infinity, etiquette: Infinity };
     symboles?.avancer();
+    if (!arrivee && finie()) {
+      arrivee = true;
+      annonces.length = gains.length = 0;
+    }
     const finVisible = partie.finie && !symboles?.reste(); // la chaîne se montre jusqu'au bout avant « Plus de place ! »
     // Les effets finis disparaissent : les cases illuminées éclatent en particules de leur couleur.
     if (effacees.some((c) => illuminationFinie(maintenant - c.t0))) {
@@ -828,36 +786,32 @@ export function nouvellePartieBlocks(contenu: Contenu, hote: HTMLElement, o: Opt
     const p = saisie ? partie.piece(saisie.emplacement) : ombre ? partie.piece(ombre.emplacement) : null;
     const apercu = p && ombre?.legale ? partie.apercu(ombre.emplacement, ombre.col, ombre.ligne) : null;
 
-    // Le HUD : les plaques du score et du combo (la maquette A).
+    // Le HUD : la plaque unique du score et du combo.
     const sansEff = Math.min(partie.sansEffacement, POSES_SANS_EFFACEMENT_MAX - 1);
     const carres = partie.combo > 0 ? POSES_SANS_EFFACEMENT_MAX - 1 - sansEff : 0;
+    // Un combo perdu se voit sans punir : un léger tremblement qui s'éteint, sans son ni message.
     const perdu = perteCombo >= 0 && maintenant - perteCombo < DUREE_PERTE_COMBO;
-    const moutarde = partie.combo >= 2;
-    plaque(mep.score, couleurs.plaque, o.t("hud.score"), ecrireNombre(partie.score - (symboles?.enAttente() ?? 0)), { echelle: o.reduit ? 1 : 1 + 0.05 * bosse(maintenant - bosseScore) });
-    plaque(mep.combo, moutarde || perdu ? couleurs.surligne : couleurs.plaque, o.t("hud.combo"), partie.combo > 0 ? `×${partie.combo}` : "—", {
-      echelle: o.reduit ? 1 : 1 + 0.1 * bosse(maintenant - bosseCombo),
-      // Un combo perdu se voit sans punir : la plaque se vide en douceur (un léger tremblement qui s'éteint), sans son ni message.
-      secousse: perdu && !o.reduit ? Math.sin((maintenant - perteCombo) * 38) * 3 * (1 - (maintenant - perteCombo) / DUREE_PERTE_COMBO) : 0,
-      carres: { pleins: carres, total: POSES_SANS_EFFACEMENT_MAX - 1 },
-    });
-    if (perdu) {
-      // Le moutarde s'éclaircit vers le papier pendant que le compteur retombe.
-      g.globalAlpha = Math.min(1, (maintenant - perteCombo) / DUREE_PERTE_COMBO);
-      g.fillStyle = couleurs.plaque;
-      const mc = metriquesPlaque(mep.combo.h);
-      g.fillRect(mep.combo.x + mc.trait + 1, mep.combo.y + mc.trait + 1, mep.combo.w - 2 * mc.trait - 2, mep.combo.h - 2 * mc.trait - 2);
-      g.globalAlpha = 1;
-      g.fillStyle = couleurs.encre;
-      g.font = police(mc.valeur);
-      g.textAlign = "left";
-      g.textBaseline = "alphabetic";
-      g.fillText("—", mep.combo.x + mc.pad, mep.combo.y + mep.combo.h - mc.pad * 0.8);
-    }
+    plaque(
+      ecrireNombre(partie.score - (symboles?.enAttente() ?? 0)),
+      partie.combo > 0 ? `×${partie.combo}` : "—",
+      carres,
+      o.reduit ? 1 : 1 + 0.05 * bosse(maintenant - bosseScore),
+      o.reduit ? 1 : 1 + 0.15 * bosse(maintenant - bosseCombo),
+      perdu && !o.reduit ? Math.sin((maintenant - perteCombo) * 38) * 3 * (1 - (maintenant - perteCombo) / DUREE_PERTE_COMBO) : 0,
+    );
 
-    // L'aide d'avant la première pose.
+    // L'aide d'avant la première pose (avec des symboles, l'annonce la dit).
     if (!symboles && partie.poses === 0 && !partie.finie && mep.aide.h >= 24) {
-      g.fillStyle = couleurs.texteDouce;
-      texteEnLignes(o.t(o.tactile ? "hud.aide.glisser" : "hud.aide.bureau"), mep.aide, mep.portrait ? (mep.aide.h >= 40 ? 14 : 12) : Math.max(13, Math.min(24, Math.round(mep.cote * 0.2))));
+      g.save();
+      g.font = policeTexte(13);
+      g.textAlign = "center";
+      g.textBaseline = "middle";
+      const txt = o.t(o.tactile ? "hud.aide.glisser" : "hud.aide.bureau");
+      const w = Math.min(mep.aide.w, g.measureText(txt).width + 24);
+      carte({ x: mep.aide.x + (mep.aide.w - w) / 2, y: mep.aide.y, w, h: 34 }, couleurs.sombre);
+      g.fillStyle = couleurs.clair;
+      g.fillText(txt, mep.aide.x + mep.aide.w / 2, mep.aide.y + 17, w - 16);
+      g.restore();
     }
 
     // Le plateau des trois pièces (lot B8) : trois emplacements, chacun une cible large ; aucune pièce suivante n'est montrée.
@@ -880,7 +834,7 @@ export function nouvellePartieBlocks(contenu: Contenu, hote: HTMLElement, o: Opt
     }
     }
     // « Plus de place ! » : les rares cases vides clignotent en pointillés.
-    if (finVisible && !o.reduit && Math.floor(maintenant * 4) % 2 === 0) {
+    if (finVisible && !arrivee && !o.reduit && Math.floor(maintenant * 4) % 2 === 0) {
       g.save();
       g.strokeStyle = couleurs.encre;
       g.lineWidth = 2;
@@ -1026,42 +980,36 @@ export function nouvellePartieBlocks(contenu: Contenu, hote: HTMLElement, o: Opt
       pieceEn(p, centre.x, centre.y, cotePiece, { e: saisie.emplacement, yeux: true, regard: versOmbre });
     }
 
-    // Les gains à l'endroit de l'effacement (autocollant moutarde), les annonces.
+    // Les gains à l'endroit de l'effacement (la même plaque sombre), les annonces (sous la grille : elles ne cachent aucune case à jouer).
     for (const gain of gains) {
       const e = etatGain(gain, maintenant);
       if (!e) continue;
-      const taille = cote * (gain.grand ? 0.62 : 0.5);
+      const taille = Math.max(12, cote * (gain.grand ? 0.45 : 0.36));
       g.save();
       g.globalAlpha = e.alpha;
       g.translate(grille.x + e.x * cote, grille.y + (o.reduit ? gain.y : e.y) * cote);
-      g.rotate(-0.06);
       g.scale(o.reduit ? 1 : e.echelle, o.reduit ? 1 : e.echelle);
       g.font = police(taille);
       g.textAlign = "center";
       g.textBaseline = "middle";
-      const w = g.measureText(gain.texte).width + taille * 0.9;
-      const h = taille * 1.5;
-      g.fillStyle = couleurs.encre;
-      g.fillRect(-w / 2 + 2, -h / 2 + 2, w, h);
-      g.fillStyle = couleurs.surligne;
-      g.fillRect(-w / 2, -h / 2, w, h);
-      g.strokeStyle = couleurs.encre;
-      g.lineWidth = 2;
-      g.strokeRect(-w / 2 + 1, -h / 2 + 1, w - 2, h - 2);
-      g.fillStyle = couleurs.encre;
+      const w = g.measureText(gain.texte).width + taille * 1.1;
+      carte({ x: -w / 2, y: -taille * 0.85, w, h: taille * 1.7 }, couleurs.sombre, taille * 0.5);
+      g.fillStyle = couleurs.ambre;
       g.fillText(gain.texte, 0, 1);
       g.restore();
     }
     const centreGrille = { x: grille.x + grille.w / 2, y: grille.y + grille.h / 2 };
     for (const a of annonces) {
       const e = etatAnnonce(a, maintenant);
-      if (e) pastille(a.texte, centreGrille.x, centreGrille.y + (a.genre === "combo" ? -cote * 1.6 : a.genre === "plateau" ? -cote * 0.4 : 0), o.reduit ? 1 : e.echelle, e.alpha, a.genre);
+      const sous = Math.min(grille.y + grille.h + 24, hauteur - decalageBord.y - 24);
+      const milieuColonne = !mep.portrait && mep.aide.x < grille.x;
+      if (e) pastille(a.texte, milieuColonne ? mep.aide.x + mep.aide.w / 2 : centreGrille.x, milieuColonne ? mep.aide.y + mep.aide.h / 2 : sous, o.reduit ? 1 : e.echelle, e.alpha, a.genre);
     }
     // « Plus de place ! » : environ 1 s avant l'écran de fin.
-    if (finVisible) pastille(o.t("fin.plusDePlace"), centreGrille.x, centreGrille.y, 1, 1, "fin");
+    if (finVisible && !arrivee) pastille(o.t("fin.plusDePlace"), centreGrille.x, centreGrille.y, 1, 1, "fin");
     g.restore();
   }
-  symboles?.brancher({ g, o, couleurs, mep: () => mep, maintenant: () => maintenant, police, policeTexte, poseDe, familles, gains, annonces, jouerSon, effacerCases, reconstruire, feterPlateauVide, ombre: () => ombreCourante(), couleurDe: (f) => (f ? couleurDeFamille(f) : couleurDepart()), jeton, peindreCase: (f, x, y, cote) => { const couleur = f ? couleurDeFamille(f) : couleurDepart(); const j = J(); if (j) j.corps(g, [{ col: 0, ligne: 0 }], x, y, cote, couleur); else dessinerPiece(g, { x, y, pxParMetre: cote }, decrirePiece(boitesDeCases([{ col: 0, ligne: 0 }], 0, 0), { couleur, encre: ENCRE })); }, tuileJouet: (special, x, y, cote, famille) => { const j = J(); j?.tuile(g, special, x, y, cote, famille); return !!j; }, anneauJouet: (x, y, cote, couleur) => { const j = J(); j?.anneau(g, x, y, cote, couleur); return !!j; } });
+  symboles?.brancher({ g, o, couleurs, mep: () => mep, maintenant: () => maintenant, police, policeTexte, plaqueSombre: (r) => carte(r, couleurs.sombre), poseDe, familles, gains, annonces, jouerSon, effacerCases, reconstruire, feterPlateauVide, ombre: () => ombreCourante(), couleurDe: (f) => (f ? couleurDeFamille(f) : couleurDepart()), jeton, peindreCase: (f, x, y, cote) => { const couleur = f ? couleurDeFamille(f) : couleurDepart(); const j = J(); if (j) j.corps(g, [{ col: 0, ligne: 0 }], x, y, cote, couleur); else dessinerPiece(g, { x, y, pxParMetre: cote }, decrirePiece(boitesDeCases([{ col: 0, ligne: 0 }], 0, 0), { couleur, encre: ENCRE })); }, tuileJouet: (special, x, y, cote, famille) => { const j = J(); j?.tuile(g, special, x, y, cote, famille); return !!j; }, anneauJouet: (x, y, cote, couleur) => { const j = J(); j?.anneau(g, x, y, cote, couleur); return !!j; } });
   // `?debug` (hors production, avec le style jouet) : « Avant / Après » et les images par seconde.
   const compteur = style && new URLSearchParams(location.search).has("debug")
     ? style.debug(hote, () => {
@@ -1100,8 +1048,7 @@ export function nouvellePartieBlocks(contenu: Contenu, hote: HTMLElement, o: Opt
       }
       if (bot && !partie.finie && partie.poses >= PIECES_DU_DIAMANT && tArretBot < 0) tArretBot = t;
     },
-    // La partie est finie pour le kit une seconde après la dernière pose possible : « Plus de place ! » reste à l'écran.
-    finie: () => (partie.finie && tFin >= 0 && t - tFin >= TICKS_PLUS_DE_PLACE) || (exempleFin && t >= 1) || (tArretBot >= 0 && t - tArretBot >= TICKS_PLUS_DE_PLACE),
+    finie,
     // Lot B6 : la partie est jouée, « Plus de place ! » est encore à l'écran : le kit fait retomber la musique avant l'écran de fin.
     finEnCours: () => partie.finie && tFin >= 0,
     action(id) {
@@ -1148,7 +1095,7 @@ export function nouvellePartieBlocks(contenu: Contenu, hote: HTMLElement, o: Opt
       const r = partie.resultat() ?? { score: partie.score, combo: partie.comboMax, poses: partie.poses, raison: "bloquee" as const };
       return { score: VARIANTE.score(r), rediffusion: enregistrer(contenu, actions) };
     },
-    // Lot B5 : plus de fantôme (seed § 5). Le kit appelle encore cette méthode (son bouton est caché par `blocks.css`, la touche G et le réglage « Fantôme » existent) : elle ne fait rien.
+    // Lot B5 : plus de fantôme (seed § 5). Le kit appelle encore cette méthode (son bouton est caché par `jeu-doux.css`, la touche G et le réglage « Fantôme » existent) : elle ne fait rien.
     fantome() {},
     ...(symboles ? { bilan: () => symboles.bilan() } : {}),
     dessiner,
