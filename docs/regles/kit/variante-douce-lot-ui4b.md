@@ -11,9 +11,10 @@ Voir [variante-douce.md](../../plateforme/variante-douce.md), « Un jeu du kit �
 | `src/jeu/jeu-doux.css` (`@cdj/kit/jeu-doux.css`) | premier chargement, **à la place de** `jeu.css` | accueil, boutons, tuiles, zoom des grands écrans |
 | `src/jeu/doux-ecrans.css` | à la demande | « Comment jouer », Réglages, classement, pause, arrivée, pause à deux barres |
 | `src/jeu/doux.ts` (`@cdj/kit/jeu/doux`) | à la demande, par l'option `doux` de `brancherJeu` | `corpsDeFin` (médaille et score d'abord, étiquettes, « Rejouer », échelle des quatre seuils), `passerAuToucher` |
-| `src/jeu/retour.ts` | premier chargement | le nom lu du retour d'une barre (contient le texte vu en variante douce) |
 
 ## Règles
+- En variante douce, le nom lu d'un retour de barre contient le texte vu (`BLOCKS : C'est parti`) ; les autres jeux gardent l'action seule.
+- **Tout ajout au code commun du kit pèse sur sept jeux** : `rush.jsCss` est à moins de 20 o de son plafond ; pas de module partagé de plus (un morceau à part compte dans le premier chargement).
 - **Toute règle des deux feuilles demande `[data-dj-doux]`**, aucune couleur en dur (`packages/kit/test/doux.test.ts`).
 - **Le kit n'importe jamais la variante lui-même** : elle vient du jeu (`doux: () => import("@cdj/kit/jeu/doux")`), sinon les autres jeux la paieraient.
 - `partie.ts` construit les éléments de l'arrivée une seule fois ; seule leur disposition dépend de la variante : mêmes identifiants dans les deux.

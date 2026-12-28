@@ -4,7 +4,6 @@ import type { TraducteurAmis } from "@cdj/ui/src/amis";
 import { surOuverture, type HoteAmis } from "../amisDom";
 import type { ClassementJeu, LigneJeu } from "./source";
 import type { ContexteJeu } from "./types";
-import { retourDeBarre } from "./retour";
 
 // Le classement en dialogue (à la demande) : les 50 premiers et ta ligne, avec **Tous · Amis · Mon groupe** (`@cdj/kit/amisDom`, la colle des amis : à la demande aussi). Une ligne est touchable (`data-ref`) pour
 // ouvrir la feuille du joueur ; un pseudo est une donnée (`textContent`, règle R7). Le filtre se lit seulement au choix (`GET /api/<id>/day/<date>/board?filtre=amis|groupe`).
@@ -18,7 +17,7 @@ export function monterClassement<C>(c: ContexteJeu<C>, idJoueur: () => string | 
     id: "jeu-classement-ecran",
     haut: true,
     etiquette: "jeu-ecran",
-    barre: () => barreJeu(c.i18n.socle() as unknown as TraducteurCommun, { href: "../", jour: c.jour, retour: retourDeBarre(c.o, t(`jeu.${c.fiche.id}.nom`), t("kit.classement.fermer"), () => (cadre.racine.hidden = true)) }),
+    barre: () => barreJeu(c.i18n.socle() as unknown as TraducteurCommun, { href: "../", jour: c.jour, retour: { texte: t(`jeu.${c.fiche.id}.nom`).toUpperCase(), ariaLabel: c.o.doux ? `${t(`jeu.${c.fiche.id}.nom`).toUpperCase()} : ${t("kit.classement.fermer")}` : t("kit.classement.fermer"), onClick: () => (cadre.racine.hidden = true) } }),
     aria: () => t("kit.classement.titre"),
   });
   const tete = el("h2", { classe: "jeu-ecran__titre", texte: t("kit.classement.titre") });

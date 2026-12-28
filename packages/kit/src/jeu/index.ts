@@ -170,7 +170,6 @@ async function accueil<C>(fiche: FicheClient, def: DefinitionJeu<C>, o: OptionsB
   party?.monter(fiche, def, i18n, prets); // lot PA1b : l'état « classé / libre » d'un jeu Party
   const ctxPartie = import("./partie"); // préchargé : JOUER n'attend plus que le contenu du jour
   ctxPartie.catch(() => undefined);
-  const douce = o.doux?.().catch(() => undefined); // lot UI4-B : la variante douce des écrans à la demande, préchargée
   let classement: ClassementJeu | null = null;
   const contenuP = def.contenuDuJour(jour, document.baseURI, theme);
   contenuP.catch(() => undefined);
@@ -246,7 +245,7 @@ async function accueil<C>(fiche: FicheClient, def: DefinitionJeu<C>, o: OptionsB
   const feuilles = async (): Promise<void> => {
     await prets;
     await ctxPartie.catch(() => undefined);
-    await douce;
+    await o.doux?.(); // lot UI4-B : la variante douce de ces écrans (chaque octet ici pèse sur sept jeux)
   };
   const ouvrirAide = async (): Promise<void> => {
     await feuilles();

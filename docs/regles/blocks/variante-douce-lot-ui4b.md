@@ -11,4 +11,4 @@ Référence validée par Nathan : [avant-apres-blocks.jpg](../../blocks/maquette
 - **Le plateau des trois pièces** est une carte claire, sans étiquette, sans cases ni pointillés ; un anneau marque la pièce choisie au clavier. Échelle des pièces inchangée (`PART_PLATEAU` 0,46).
 - **La grille ne bouge jamais pendant la partie** ; à la fin, `grilleSeule` la recentre pour l'arrivée et plus rien ne la couvre.
 - **Pas d'habillage d'écran propre au jeu** : ni `blocks.css`, ni cadre d'encre, ni ombre nette (`test/habillage.test.ts`). Un manque se corrige dans le kit.
-- Poids : `blocks.jsCss` (47 Ko) garde moins de 300 o de marge, `blocks.demande` 70 Ko.
+- Poids : `blocks.jsCss` (47 Ko) garde moins de 500 o de marge, `blocks.demande` 70 Ko.

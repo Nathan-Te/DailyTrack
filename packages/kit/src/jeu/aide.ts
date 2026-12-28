@@ -1,7 +1,6 @@
 import { bouton, creerCadre, barreJeu, el, type TraducteurCommun } from "@cdj/ui";
 import { pointsDAide } from "./bilan";
 import { commandesDuJeu, cleAction } from "./commandes";
-import { retourDeBarre } from "./retour";
 import type { ContexteJeu } from "./types";
 
 // « Comment jouer » (à la demande) : les points du jeu (`DefinitionJeu.aide`, clés de son catalogue) et le rappel des commandes choisies ; ouvert une fois au premier lancement (`<id>:aide:vu`), puis à la demande.
@@ -19,11 +18,12 @@ export function monterAide<C>(c: ContexteJeu<C>): { ouvrir(): void } {
   const ok = bouton({ texte: t("kit.aide.ok"), variante: "marque" }) as HTMLButtonElement;
   ok.id = "jeu-aide-ok";
   ok.classList.add("jeu-jouer", "jeu-jouer--petit");
+  // Variante douce (lot UI4-B) : le nom lu des retours de barre contient le texte vu (WCAG 2.5.3) ; les autres jeux du kit ne changent pas.
   const cadre = creerCadre({
     id: "jeu-aide",
     haut: true,
     etiquette: "jeu-ecran",
-    barre: () => barreJeu(c.i18n.socle() as unknown as TraducteurCommun, { href: "../", jour: c.jour, retour: retourDeBarre(c.o, t(`jeu.${c.fiche.id}.nom`), t("kit.aide.ok"), fermer) }),
+    barre: () => barreJeu(c.i18n.socle() as unknown as TraducteurCommun, { href: "../", jour: c.jour, retour: { texte: t(`jeu.${c.fiche.id}.nom`).toUpperCase(), ariaLabel: c.o.doux ? `${t(`jeu.${c.fiche.id}.nom`).toUpperCase()} : ${t("kit.aide.ok")}` : t("kit.aide.ok"), onClick: fermer } }),
     aria: () => t("kit.aide.aria"),
   });
   const touches = commandesDuJeu(c.fiche, c.def, c.i18n);

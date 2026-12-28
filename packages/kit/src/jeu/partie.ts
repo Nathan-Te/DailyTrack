@@ -12,7 +12,6 @@ import { etatParty, texteParty } from "./party";
 import { creerTenues } from "./tenues";
 import { creerVibreur, creerVolumeEffets, lireReglages } from "./reglagesJoueur";
 import type { CodeMedaille, ContextePartie, PartieDuJeu } from "./types";
-import { retourDeBarre } from "./retour";
 
 // La partie d'un jeu neuf (à la demande, préchargée par l'accueil) : la boucle à pas fixe, le HUD compact, la pause, l'arrivée, l'envoi (la file hors ligne du kit), les records, le classement, la ligne à partager,
 // « Jeu suivant du jour », le fantôme. Le jeu ne fournit que sa simulation et son rendu (`DefinitionJeu`) : il n'ouvre ni réseau ni stockage, il ne lit aucune touche en dur (règle M2) et ne sait rien des écrans.
@@ -197,7 +196,7 @@ export async function demarrerPartie<C>(c: ContextePartie<C>): Promise<void> {
     id: "jeu-pause",
     haut: true,
     etiquette: "jeu-ecran",
-    barre: () => barreJeu(c.i18n.socle() as unknown as TraducteurCommun, { href: "../", jour: c.jour, retour: retourDeBarre(c.o, t(`jeu.${fiche.id}.nom`), t("kit.pause.reprendre"), () => fermerPause()) }),
+    barre: () => barreJeu(c.i18n.socle() as unknown as TraducteurCommun, { href: "../", jour: c.jour, retour: { texte: t(`jeu.${fiche.id}.nom`).toUpperCase(), ariaLabel: c.o.doux ? `${t(`jeu.${fiche.id}.nom`).toUpperCase()} : ${t("kit.pause.reprendre")}` : t("kit.pause.reprendre"), onClick: () => fermerPause() } }),
     aria: () => t("kit.pause.aria"),
   });
   let aideMontee: { ouvrir(): void } | null = null;
@@ -249,7 +248,7 @@ export async function demarrerPartie<C>(c: ContextePartie<C>): Promise<void> {
     id: "jeu-fin",
     haut: true,
     etiquette: "jeu-ecran",
-    barre: () => barreJeu(c.i18n.socle() as unknown as TraducteurCommun, { href: "../", jour: c.jour, retour: retourDeBarre(c.o, t(`jeu.${fiche.id}.nom`), t("kit.fin.accueil"), () => c.retour()) }),
+    barre: () => barreJeu(c.i18n.socle() as unknown as TraducteurCommun, { href: "../", jour: c.jour, retour: { texte: t(`jeu.${fiche.id}.nom`).toUpperCase(), ariaLabel: c.o.doux ? `${t(`jeu.${fiche.id}.nom`).toUpperCase()} : ${t("kit.fin.accueil")}` : t("kit.fin.accueil"), onClick: () => c.retour() } }),
     aria: () => t("kit.fin.aria"),
   });
   finCadre.racine.hidden = true;
