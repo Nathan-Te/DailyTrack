@@ -1,6 +1,6 @@
 # Lot UI4-T — La nouvelle interface de Tower
 
-**Aperçu : voir le commentaire « Recette » de la PR** (l'adresse n'existe qu'après le workflow « Recette »).
+**Aperçu : https://playdujour-recette--pr-475-pgb6lcge.web.app/tower/**
 
 ## Scénario pour Nathan
 Ouvrir `/tower/` sur l'aperçu → « Jouer » → poser quelques pièces → en laisser tomber trois → arrivée → pause, réglages, classement. Refaire sur téléphone, puis dans l'autre ambiance (lune / soleil du portail).
