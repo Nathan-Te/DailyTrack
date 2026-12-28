@@ -6,7 +6,7 @@ import { boite, repereSol } from "../outils";
 import { METAL_SOMBRE } from "../piste";
 import { rectSponsor, sponsorsDuTheme } from "../sponsors";
 import { lampadaire, moduleDecor, versRoute } from "./commun";
-import { frontDeRue } from "./ville";
+import { frontDeRue } from "./villeBase";
 
 /** Pierres claires : rose, beige, crème, bleu-gris. */
 const MURS = [0xd9b4a4, 0xe4cbac, 0xf0e2cc, 0xb9bccb] as const;

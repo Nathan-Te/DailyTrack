@@ -7,7 +7,7 @@
 - **Il n'importe rien de la partie, sauf des types** : la scène lui prête ses outils (`OUTILS`, `scene.ts`). Un import ordinaire redécouperait le premier chargement et ferait grossir `jump.jsCss`.
 - **Ordre de dessin** : le terrain et les pièces, puis le fond du plus proche au plus lointain (la profondeur évite de peindre ce qui est couvert), puis les voiles, l'ombre portée, les halos. Tout est derrière les pièces.
 - **Jamais de mélange additif** : un voile rapproche la couleur du fond de la sienne, donc aucun pixel n'est plus clair que la plus claire des couleurs déclarées. C'est ce qui permet de vérifier les seuils sur une liste de couleurs.
-- **Allègement** : `decorLite` et `parallaxLite` (réglages d'avant) cachent les plans non `leger`, ce qui bouge et la moitié des détails. « Réduire les animations » fige l'horloge des décors.
+- **Allègement** : `decorLite` et `parallaxLite` (réglages d'avant) cachent les plans non `leger`, ce qui bouge et la moitié des détails. « Réduire les animations » fige l'horloge des décors. **Appareil lent (lot VP2)** : sous 45 images par seconde pendant 2 s, les décors passent seuls à cet allègement et la densité des pixels baisse (`cadence` de `@cdj/visuels`, comme Tower : `docs/regles/visuels/blocs-jouets.md`) ; le panneau `?debug` affiche « (léger) ».
 - **Aucune condition de build** : même rendu sur Du Jour et sur CrazyGames (`test/decors.test.ts`).
 
 ## Donner sa ligne à un thème, pas à pas

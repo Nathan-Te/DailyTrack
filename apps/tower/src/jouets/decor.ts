@@ -133,7 +133,7 @@ function monter(theme: ThemeTower, d: ThemeJouet, formes: typeof import("@cdj/vi
     remplaceLeFond: true,
     racine,
     poserPlateforme(): void {},
-    maj(yBas: number, depart: number, t: number, reduit: boolean, W = 40, H = 20): void {
+    maj(yBas: number, depart: number, t: number, reduit: boolean, W = 40, H = 20, leger = false): void {
       for (const m of [ciel, voile]) {
         m.position.y = yBas + H / 2;
         m.scale.set(W + 4, H + 2, 1);
@@ -153,6 +153,7 @@ function monter(theme: ThemeTower, d: ThemeJouet, formes: typeof import("@cdj/vi
       loin.position.y = base.loin + dLoin;
       milieu.position.y = base.milieu + dMilieu;
       nuages.forEach((m, i) => {
+        m.visible = !leger;
         m.position.y = (m.userData.h as number) + dMilieu;
         if (!reduit) m.position.x = ((((i * 9.7 + t * (0.12 + (i % 3) * 0.05)) % 44) + 44) % 44) - 22;
       });

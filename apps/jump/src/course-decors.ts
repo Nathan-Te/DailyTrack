@@ -1,4 +1,5 @@
 import type { AttemptState, Level } from "@cdj/jump-sim";
+import { Cadence, densite } from "@cdj/visuels/cadence";
 import {
   CanvasTexture,
   BufferGeometry,
@@ -44,6 +45,8 @@ export const RYTHMES = { derive: 0.05, lueur: 0.22 } as const;
 
 /** Ce qu'une image donne à la construction (ms). */
 const TRANCHE_MS = 4;
+/** Les pixels par pixel CSS du palier léger sur un écran fin (lot VP2) : les bords restent nets, y compris sur un téléphone bridé à 30 images par seconde. */
+const FIN = 1.5;
 
 const melange = { blending: CustomBlending, side: DoubleSide, depthWrite: false } as const; // un voile : opaque pour Three (trié par `renderOrder`), mélangé par la carte : jamais additif
 
@@ -138,6 +141,8 @@ export interface Habillage {
   readonly pret: boolean;
   /** Le bouton « Avant / Après » : faux rend le rendu de base. */
   actif: boolean;
+  /** Lot VP2 : la cadence, et le palier léger d'un appareil lent (moins de pixels, plans et détails des effets réduits) ; `null` : on ne mesure pas (`comparer`). */
+  cadence: Cadence | null;
   /** Avec `?debug` : compare au pixel les pièces du jeu avec et sans les décors (`course-decorsPanneau.ts`). */
   comparer?: () => { pieces: number; differents: number };
   /** Avec `?debug` : dessine une image et attend qu'elle soit finie (pour mesurer son coût). */
@@ -287,11 +292,13 @@ export function habiller(sc: JumpScene, level: Level, levelId: string, debug = f
     if (change) col.needsUpdate = true;
   };
 
+  let avant = 0;
   const h: Habillage = {
     get pret() {
       return etapes.length === 0;
     },
     actif: true,
+    cadence: new Cadence(),
     stats,
     image(state, clock) {
       if (etapes.length) {
@@ -311,10 +318,14 @@ export function habiller(sc: JumpScene, level: Level, levelId: string, debug = f
       anciensPlans.visible = !on;
       ancienDecor.visible = !on || ligne.terrain === "neon";
       if (!on) return;
+      const now = performance.now();
+      const c = h.cadence;
+      if (c && avant && c.image((now - avant) / 1000)) sc.renderer.setPixelRatio(densite(window.devicePixelRatio || 1, true, FIN));
+      avant = now;
       const { decorLite, parallaxLite, parallaxMotion } = sc.base.detail();
       const { x, y } = sc.base.vue();
       if (sc.animate) horloge.value = clock;
-      for (const m of simple) m.visible = !(m.parent === fond ? parallaxLite : decorLite);
+      for (const m of simple) m.visible = !(c?.leger || (m.parent === fond ? parallaxLite : decorLite));
       for (const { p, mesh } of plans) {
         const px = x * (1 - p.fx * parallaxMotion) - (p.coin ? sc.frame.halfW * 0.48 : 0);
         const py = y - p.fy * parallaxMotion * (y - mid) - p.horizon + (p.coin ? sc.frame.halfH * 0.73 : 0);

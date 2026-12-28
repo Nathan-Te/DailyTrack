@@ -197,7 +197,7 @@ export async function demarrerJeu(ctx: ContexteJeu): Promise<void> {
   // Lot T5 : le hasard d'AFFICHAGE (clignements, gouttes, secousses, variations des sons) n'est jamais celui de la simulation ; chaque usage a sa graine.
   const hasardScene = hasardAffichage(0x70e7);
   const hasardSon = hasardAffichage(0x5017);
-  // Lot DA3 : le style « jouets » (hors production), à la demande ; un échec de chargement laisse l'ancien. `?debug` a un bouton « Avant / Après ». Chargé AVANT la scène : rien n'attend entre son apparition et la fin du montage du jeu.
+  // Lot DA3 : le style « jouets » (en production depuis le lot VP2), à la demande ; un échec de chargement laisse l'ancien. `?debug` a un bouton « Avant / Après ». Chargé AVANT la scène : rien n'attend entre son apparition et la fin du montage du jeu.
   const jouets = import.meta.env.VITE_PRODUCTION !== "1" || JOUETS_EN_PRODUCTION ? await import("./jouets").then((m) => m.creerJouets(preparation.theme, paletteCourante()), () => null) : null;
   const scene = new Scene3D(racine, contenu.plateformeDemi8, { hasard: hasardScene, rendu: renduEffectif });
   let apres = jouets !== null;

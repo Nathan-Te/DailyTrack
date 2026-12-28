@@ -19,6 +19,7 @@ export function cadence(durees: readonly number[]): { moyenne: number; lentes: n
  * un fond blanc, les tuiles ne servant qu'à cacher ce qu'elles cachent ; un pixel translucide laisse voir le fond, il change donc avec lui et ne compte pas.
  */
 export function comparerPieces(sc: JumpScene, h: Habillage): { pieces: number; differents: number } {
+  h.cadence = null; // le palier ne change pas entre deux images comparées
   const gl = sc.renderer.getContext();
   const lire = () => {
     const px = new Uint8Array(gl.drawingBufferWidth * gl.drawingBufferHeight * 4);
@@ -79,7 +80,7 @@ export function monterPanneauDecors(sc: JumpScene, h: Habillage, niveau: string)
     });
     return b;
   };
-  const etat = () => (h.actif ? "Après" : "Avant");
+  const etat = () => `${h.actif ? "Après" : "Avant"}${h.cadence?.leger ? " (léger)" : ""}`;
   let durees: number[] = [];
   const mesure = () => {
     const c = cadence(durees);
