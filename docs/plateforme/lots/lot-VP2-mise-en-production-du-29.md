@@ -2,14 +2,13 @@
 
 ## Ce que Nathan doit faire, dans l'ordre
 1. Sur ton téléphone, ouvrir [Tower](https://playdujour-recette--pr-477-4ws0lwtr.web.app/tower/?debug&scenario=essai&theme=jungle), [Blocks](https://playdujour-recette--pr-477-4ws0lwtr.web.app/blocks/?debug&theme=banquise) et [Jump](https://playdujour-recette--pr-477-4ws0lwtr.web.app/jump/?campagne=1-3&debug) ; « Copier » donne les images par seconde et le palier.
-2. **Trancher le budget `track.decor`, qui bloque cette PR et le bouton** (22 086 o pour 22 000, voir « Ce qui bloque ») ; puis, CI verte, fusionner cette PR et attendre la recette.
+2. Si c'est fluide et la CI verte, fusionner cette PR (elle remet `main` au vert), puis attendre la recette.
 3. Lancer « Mettre en production » **le 29/12 avant 22 h** : les règles neuves arrivent le **mercredi 30/12**. Après 22 h, le 31/12.
 4. Une fois le bouton vert, faire une partie de Tower et une de Blocks sur playdujour.com, puis fusionner la nouvelle PR « Jours figés ».
 5. Le 30/12, publier la nouveauté ci-dessous dans `/admin/`.
 
-## Ce qui bloque
-`main` est rouge depuis la fusion de la PR n° 465 : `track.decor` dépasse de **86 o** (jobs Budgets, Kit de bout en bout, test). Le décor n'a pas grossi : un petit fichier d'aiguillage du Lagon (175 o), que le navigateur charge vraiment, était compté ou non selon l'ordre alphabétique d'empreintes. Au choix de Nathan :
-- **A (conseillée)** : renommer `lagon.ts` et `ville.ts` du décor en `…Base.ts` derrière un fichier d'une ligne ; même code, mesuré à **21 938 o** (marge 62 o). Essayé hors du dépôt, non appliqué. **B** : relever le plafond à 23 Ko.
+## Ce qui bloquait le bouton (corrigé, avec l'accord de Nathan)
+`main` était rouge depuis la PR n° 465 : `track.decor` à 22 086 o pour 22 000. Le décor n'avait pas grossi : un petit fichier d'aiguillage du Lagon (175 o), que le navigateur charge vraiment, était compté ou non selon l'ordre alphabétique d'empreintes. Le décor du Lagon et de la Ville passe dans `lagonBase.ts` et `villeBase.ts`, code inchangé, derrière une porte d'une ligne : **21 938 o**, marge 62 o. Le prochain lot qui touche aux décors de Track devra en retirer ou demander un relèvement.
 
 ## État des lieux
 Dernière étiquette : `prod-2026-12-25-2241` ; rien n'est parti le 28. Fusionné depuis :

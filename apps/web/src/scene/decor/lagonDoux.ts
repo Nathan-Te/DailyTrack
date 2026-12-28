@@ -6,7 +6,7 @@ import { boule, buisson, palmierDoux, rocheRonde, touffe, type STRATES_DOUCES } 
 import { boite, pt, repereSol } from "../outils";
 import { bordDePiste } from "./bordDoux";
 import { moduleDecor, versRoute, type FormeTerrain } from "./commun";
-import { DECOR as ANCIEN } from "./lagon";
+import { DECOR as ANCIEN } from "./lagonBase";
 
 const SABLE = 0xf0d496;
 const MOUILLE = 0xd8bc80;
