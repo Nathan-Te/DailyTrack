@@ -17,7 +17,10 @@
 - **Pièces qui n'entrent plus** (Blocks) : grises, et `endormie(pose)` leur donne les yeux mi-clos.
 
 ## L'interrupteur
-`JOUETS_EN_PRODUCTION` (`jouets`) vaut `false` tant que Nathan ne l'allume pas (les six thèmes sont finis depuis DA7) : les jeux chargent le style par un `import()` sous `VITE_PRODUCTION !== "1" || JOUETS_EN_PRODUCTION`. Recette et aperçus l'ont, la production non (`jouetsProduction.test.ts` de Tower et de Blocks, qui construit aussi avec la valeur à `true`). `?debug` : « Avant / Après » et « Copier » (images par seconde, palier).
+**Le style est actif en production depuis le lot VP2 (29/12/2026)** : `JOUETS_EN_PRODUCTION = true` (`packages/visuels/src/jouets/index.ts`). **Pour l'éteindre : `false` à cette ligne, et rien d'autre**, puis une mise en production ; les deux jeux reprennent l'ancien style (`blocs`). Ils chargent le style par un `import()` sous `VITE_PRODUCTION !== "1" || JOUETS_EN_PRODUCTION` ; `jouetsProduction.test.ts` (Tower, Blocks) construit la production dans les deux positions. L'ancien style se revoit par `?debug`, bouton « Avant / Après » (recette, aperçus, local ; `?debug` est fermé en production) ; « Copier » donne les images par seconde et le palier. Un petit lot retirera l'ancien style une fois la production stable.
+
+## Le palier léger (lot VP2)
+`@cdj/visuels/cadence`, commun à Tower et aux décors de Jump : sous 45 images par seconde pendant 2 s, le jeu passe **seul** au palier léger, une fois, sans retour. Un accroc isolé (chargement) ne le déclenche pas ; un appareil très lent (moins de 10 images par seconde) le déclenche aussi. Léger = moins de pixels (`densite`, aussi sur un écran de densité 1) et, dans Tower, plus de nuages ; les plans et les pièces restent. Toute mesure de coût compare les deux paliers avec `apps/tower/tools/mesure.mjs`.
 
 ## Lisibilité (tests `jouets.test.ts` du module et des deux jeux)
 Les familles se distinguent entre elles, aussi en protanopie et deutéranopie simulées ; chaque pièce se détache du ciel, de la case, du plateau et de la plaque. Changer une couleur = repasser ces tests ; un seuil ne se relâche pas sans mesure.
