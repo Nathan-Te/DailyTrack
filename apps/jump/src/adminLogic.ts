@@ -35,6 +35,8 @@ export interface AdminJumpState {
   /** `?pieces=off` : cache les limites des morceaux dessinées sur le niveau du jour (avec `debug`). */
   piecesOff: boolean;
   fxOff: boolean;
+  /** Lot DA4 : l'ancien dessin (`?volume=0`), hors production (la production n'a que celui-là). */
+  volumeOff: boolean;
   /** `?debug&fx` : le panneau de dosage des sensations (lot JCG3). */
   fxPanneau: boolean;
   metronomeOff: boolean;
@@ -67,6 +69,7 @@ export const DEFAULT_ADMIN: Readonly<AdminJumpState> = Object.freeze({
   hitbox: false,
   piecesOff: false,
   fxOff: false,
+  volumeOff: false,
   fxPanneau: false,
   metronomeOff: false,
   touch: "",
@@ -161,6 +164,7 @@ export function buildQuery(s: Readonly<AdminJumpState>, c: ContexteAdmin): strin
   if (s.sprint) p.set("sprint", "1");
   if (s.hitbox) p.set("hitbox", "");
   if (s.piecesOff) p.set("pieces", "off");
+  if (s.volumeOff && !c.restreint) p.set("volume", "0");
   if (s.fxOff) p.set("fx", "off");
   else if (s.fxPanneau) p.set("fx", "");
   if (s.metronomeOff) p.set("metronome", "off");
@@ -195,7 +199,7 @@ export function parseAdmin(raw: string | null): AdminJumpState {
     if (typeof o.variante === "string" && /^\d{0,2}$/.test(o.variante)) s.variante = o.variante;
     if (dans(o.entree, ["", "elan"] as const)) s.entree = o.entree;
     if (dans(o.generateur, ["", "13", "14"] as const)) s.generateur = o.generateur;
-    for (const k of ["solution", "debug", "tune", "sprint", "hitbox", "piecesOff", "fxOff", "fxPanneau", "metronomeOff", "zones", "carnageDemo", "archives", "menu"] as const) if (typeof o[k] === "boolean") s[k] = o[k] as boolean;
+    for (const k of ["solution", "debug", "tune", "sprint", "hitbox", "piecesOff", "fxOff", "volumeOff", "fxPanneau", "metronomeOff", "zones", "carnageDemo", "archives", "menu"] as const) if (typeof o[k] === "boolean") s[k] = o[k] as boolean;
     if (dans(o.touch, ["", "1", "0"] as const)) s.touch = o.touch;
     if (dans(o.ghost, ["", "off", "best", "first"] as const)) s.ghost = o.ghost;
     if (dans(o.watch, ["", "best", "first"] as const)) s.watch = o.watch;

@@ -177,6 +177,8 @@ export function jumpySvg(look: Look, o: OptionsSvg = {}): SVGSVGElement {
   const pied = (c: string): string => hex(piedsDuPerso(Number.parseInt(c.slice(1), 16)));
   const g = noeud("g", { class: "look-jumpy__corps" });
   const [corps, ...pieds] = corpsDuPerso(corpsC, pied(corpsC)).map(versSvg) as [SVGElement, ...SVGElement[]];
+  // Lot DA4 : avec la 2D en volume (`data-volume`), les vignettes ont le même trait sombre que le personnage (corps et pieds ; les yeux et le chapeau du look se posent comme avant).
+  if (document.documentElement.dataset.volume !== undefined) for (const e of [corps, ...pieds]) for (const [k, v] of [["stroke", "#10141f"], ["stroke-width", "2.4"]] as const) e.setAttribute(k, v);
   if (aurore) {
     animer(corps, TEINTES_AURORE);
     for (const p of pieds) animer(p, TEINTES_AURORE.map(pied));
