@@ -2,6 +2,7 @@ import { barreJeu, cheminMentions, creerCadre, el, type TraducteurCommun } from 
 import { cleAction, commandesDuJeu } from "./commandes";
 import { ecrire, lireReglages, volumeEffetsLu, type ReglagesJoueur } from "./reglagesJoueur";
 import type { ContexteJeu } from "./types";
+import { retourDeBarre } from "./retour";
 
 // Réglages (à la demande), le cadre commun : **Son** (le bloc commun de la musique : volume, couper, morceau suivant), **Affichage** (les animations réduites, le fantôme au départ), **Commandes** (l'écran du socle :
 // Clavier · Manette · Tactile), les liens du profil commun, des mentions légales et de « Un bug ? Une idée ? ». Les réglages s'appliquent tout de suite et se gardent (`<id>:reglages`) ; ils ne touchent jamais à la simulation.
@@ -12,7 +13,7 @@ export function monterReglages<C>(c: ContexteJeu<C>): { ouvrir(): void } {
     id: "jeu-reglages",
     haut: true,
     etiquette: "jeu-ecran",
-    barre: () => barreJeu(c.i18n.socle() as unknown as TraducteurCommun, { href: "../", jour: c.jour, retour: { texte: t(`jeu.${c.fiche.id}.nom`).toUpperCase(), ariaLabel: t("kit.reglages.titre"), onClick: () => (cadre.racine.hidden = true) } }),
+    barre: () => barreJeu(c.i18n.socle() as unknown as TraducteurCommun, { href: "../", jour: c.jour, retour: retourDeBarre(c.o, t(`jeu.${c.fiche.id}.nom`), t("kit.reglages.titre"), () => (cadre.racine.hidden = true)) }),
     aria: () => t("kit.reglages.aria"),
   });
   const segment = <K extends "mouvement" | "fantome" | "vibration">(quoi: K, choix: readonly { valeur: ReglagesJoueur[K]; cle: string }[]): HTMLElement => {

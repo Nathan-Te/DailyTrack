@@ -1,0 +1,332 @@
+/* Lot UI4-B — la **variante douce** des écrans du kit, premier chargement (l'accueil). Un jeu l'active en important cette feuille **à la place de** `jeu.css`
+   (mode d'emploi : docs/plateforme/variante-douce.md, « Un jeu du kit ») : les autres jeux du kit n'en reçoivent pas un octet. Les écrans à la demande : `doux-ecrans.css`.
+   Jetons seulement ; toute règle demande `[data-dj-doux]`. Même mise en page que `jeu.css` (colonnes, tailles, marges de sécurité, cibles de 44 px). */
+@import "@cdj/ui/identite-du-jeu.css";
+@import "@cdj/ui/src/douxJetons.css";
+
+/* La page entière (comme `jeu.css`) : sans elle `body` n'a pas de hauteur et le rebond du défilement reste. */
+html:has(> [data-dj-doux]) {
+  height: 100%;
+  overscroll-behavior: none;
+}
+[data-dj-doux] {
+  --z-cadre: 20;
+  --z-cadre-haut: 30;
+  margin: 0;
+  height: 100%;
+  background: var(--jeu-fond);
+  color: var(--dj-encre);
+  font-family: var(--dj-police-texte);
+  overscroll-behavior: none;
+}
+[data-dj-doux] #app {
+  position: fixed;
+  inset: 0;
+}
+[data-dj-doux] .cadre {
+  --cadre-largeur: 640px;
+}
+[data-dj-doux] #jeu-accueil {
+  --cadre-largeur: 900px;
+  background: none; /* le menu n'a pas d'aplat : le décor reste vif */
+}
+/* Les grands écrans (ce que Blocks réglait lui-même avant le lot UI4-B) : textes, boutons et marges agrandis ensemble. */
+@media (min-width: 1700px) and (min-height: 900px) {
+  [data-dj-doux] {
+    --zoom-cadre: 1.25;
+  }
+}
+@media (min-width: 2200px) and (min-height: 1200px) {
+  [data-dj-doux] {
+    --zoom-cadre: 1.5;
+  }
+}
+[data-dj-doux] :is(.cadre > .dj-barre-jeu, .cadre__defile) {
+  zoom: var(--zoom-cadre, 1);
+}
+[data-dj-doux] .jeu-fond {
+  position: fixed;
+  inset: 0;
+  z-index: calc(var(--z-cadre) - 1);
+  background: var(--peau-ciel, var(--jeu-fond));
+  pointer-events: none;
+}
+[data-dj-doux] .jeu-fond::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 7.4%;
+  background: var(--peau-sol, var(--jeu-coque));
+}
+
+/* La barre et le panneau : deux cartes à coins ronds et ombre douce, sans contour (leurs couleurs suivent l'ambiance). */
+[data-dj-doux] :is(.cadre > .dj-barre-jeu, .cadre__pied, .jeu-ecran) {
+  --dj-encre: var(--dj-texte);
+  --dj-encre-douce: var(--dj-doux);
+  --dj-creme: var(--dj-carte);
+  --dj-creme-2: var(--dj-creux);
+  --dj-papier: var(--dj-carte);
+  box-sizing: border-box;
+  border: 0;
+  border-radius: var(--dj-rayon-carte);
+  background: var(--dj-carte);
+  color: var(--dj-texte);
+  box-shadow: var(--dj-ombre-douce);
+}
+[data-dj-doux] .jeu-ecran {
+  width: 100%;
+}
+[data-dj-doux] .jeu-ecran > .etiquette__corps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dj-espace-5);
+  box-sizing: border-box;
+  padding: var(--doux-marge);
+}
+[data-dj-doux] .jeu-ecran__titre {
+  margin: 0;
+  font-family: var(--doux-police);
+  font-weight: 400;
+  font-size: var(--dj-taille-32);
+  line-height: 1;
+  overflow-wrap: anywhere;
+}
+[data-dj-doux] :is(.jeu-replique, .jeu-message, .jeu-attente) {
+  margin: 0;
+  font-size: var(--dj-taille-14);
+  font-weight: 600;
+}
+[data-dj-doux] .jeu-replique {
+  font-size: var(--dj-taille-16);
+  line-height: 1.3;
+}
+[data-dj-doux] :is(.jeu-attente:empty, .message-direct:empty, .cadre[hidden]) {
+  display: none;
+}
+[data-dj-doux] .jeu-archive {
+  margin: 0;
+  padding: var(--dj-espace-2) var(--dj-espace-4);
+  border-radius: var(--dj-rayon-doux);
+  background: var(--dj-creux);
+  font-size: var(--dj-taille-13);
+  font-weight: 700;
+}
+[data-dj-doux] :is(.jeu-accueil__gauche, .jeu-accueil__droite) {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dj-espace-5);
+  min-width: 0;
+}
+[data-dj-doux] .jeu-accueil__gauche {
+  container-type: inline-size;
+}
+[data-dj-doux] .jeu-accueil__tete {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--dj-espace-4);
+}
+[data-dj-doux] .jeu-accueil__tete .jeu-etiquette {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  gap: var(--dj-espace-2);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--dj-texte);
+}
+[data-dj-doux] .jeu-accueil__tete .jeu-etiquette__titre {
+  font-family: var(--doux-police);
+  font-size: clamp(var(--dj-taille-38), 12vw, var(--dj-taille-64));
+  line-height: 0.95;
+  overflow-wrap: anywhere;
+}
+[data-dj-doux] .jeu-accueil__tete:has(.jeu-accueil__dessin) .jeu-etiquette__titre {
+  font-size: clamp(var(--dj-taille-32), calc((100cqi - 120px) / 5.4), var(--dj-taille-64));
+}
+[data-dj-doux] .jeu-accueil__tete .jeu-etiquette__texte {
+  font-size: var(--dj-taille-13);
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--dj-doux);
+}
+[data-dj-doux] .jeu-accueil__dessin {
+  flex: none;
+  display: inline-flex;
+}
+[data-dj-doux] .jeu-accueil__image {
+  height: 80px;
+  max-width: 110px;
+}
+@media (min-width: 760px), (orientation: landscape) and (min-width: 560px) {
+  [data-dj-doux] .jeu-ecran > .jeu-accueil.etiquette__corps {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    gap: var(--dj-espace-8);
+    align-items: start;
+  }
+}
+[data-dj-doux] .jeu-aujourdhui__corps {
+  min-height: 3em;
+}
+[data-dj-doux] .jeu-tuiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--dj-espace-4);
+}
+[data-dj-doux] .jeu-tuile {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--dj-espace-1);
+  min-width: 0;
+  padding: var(--dj-espace-4) var(--dj-espace-5);
+  border-radius: var(--dj-rayon-doux);
+  background: var(--dj-creux);
+}
+[data-dj-doux] .jeu-tuile__legende {
+  font-size: var(--dj-taille-legende);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--dj-doux);
+}
+[data-dj-doux] .jeu-tuile__valeur {
+  font-family: var(--doux-police);
+  font-size: var(--dj-taille-22);
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+[data-dj-doux] .jeu-tuile__sous {
+  min-height: 1em;
+  font-size: var(--dj-taille-12);
+}
+[data-dj-doux] .jeu-accueil__classement {
+  gap: var(--dj-espace-2);
+}
+
+/* Les boutons : une seule action forte (le bleu de l'étiquette), le reste en creux. */
+[data-dj-doux] .dj-bouton {
+  border: 0;
+  border-radius: var(--dj-rayon-doux);
+  box-shadow: none;
+}
+[data-dj-doux] .dj-bouton--secondaire {
+  background: var(--dj-creux);
+  color: var(--dj-texte);
+}
+[data-dj-doux] .dj-bouton--secondaire:disabled {
+  border: 1.5px dashed var(--dj-bord);
+  color: var(--dj-doux);
+}
+[data-dj-doux] .dj-bouton.jeu-jouer {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: var(--doux-action);
+  padding: 0 var(--dj-espace-7);
+  background: var(--dj-action);
+  color: var(--dj-action-texte);
+  font-family: var(--doux-police);
+  font-weight: 400;
+  font-size: var(--doux-voix);
+  box-shadow: 0 4px 0 var(--dj-action-bas);
+}
+[data-dj-doux] .dj-bouton.jeu-jouer:active {
+  transform: translateY(var(--dj-enfonce));
+  box-shadow: none;
+}
+[data-dj-doux] .dj-bouton.jeu-jouer--petit {
+  min-height: var(--dj-cible-jeu);
+  font-size: var(--dj-taille-16);
+}
+[data-dj-doux] .jeu-secondaires {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 96px), 1fr));
+  gap: var(--dj-espace-3);
+}
+[data-dj-doux] .jeu-secondaires > * {
+  min-width: 0;
+  min-height: var(--dj-cible);
+  padding-inline: var(--dj-espace-2);
+}
+[data-dj-doux] .jeu-secondaires > :disabled {
+  flex-direction: column;
+  justify-content: center;
+  line-height: 1.1;
+}
+
+/* Le classement : des lignes fines, ta ligne en ambre. */
+[data-dj-doux] .jeu-rangs {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--dj-espace-1);
+}
+[data-dj-doux] .rang {
+  display: grid;
+  grid-template-columns: 2.2em minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--dj-espace-2);
+  min-height: 32px;
+  padding: 0 var(--dj-espace-2);
+  border-bottom: 1px solid var(--dj-bord);
+  font-size: var(--dj-taille-14);
+}
+[data-dj-doux] .rang--moi {
+  min-height: 36px;
+  border-radius: var(--dj-rayon-pastille);
+  background: var(--doux-moi);
+  color: var(--doux-moi-texte);
+  font-weight: 700;
+}
+[data-dj-doux] :is(.rang__rang, .rang__score, .jeu-decompte) {
+  font-family: var(--dj-police-chiffres);
+  font-weight: 700;
+}
+[data-dj-doux] .rang__nom {
+  overflow-wrap: anywhere;
+}
+[data-dj-doux] :is(.rang__bouton, .jeu-lien) {
+  min-height: var(--dj-cible);
+  display: inline-flex;
+  align-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: 700;
+  color: inherit;
+  text-align: left;
+  text-decoration: underline;
+  cursor: pointer;
+}
+[data-dj-doux] .jeu-lien {
+  align-self: flex-start;
+}
+[data-dj-doux] .jeu-pied {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--dj-espace-2) var(--dj-espace-4);
+  font-size: var(--dj-taille-13);
+  font-weight: 600;
+}
+@media (max-width: 520px) {
+  [data-dj-doux] .jeu-tuile__valeur {
+    font-size: var(--dj-taille-16);
+  }
+}
+@media (max-height: 520px) {
+  [data-dj-doux] .jeu-ecran__titre {
+    font-size: var(--dj-taille-24);
+  }
+  [data-dj-doux] .dj-bouton.jeu-jouer {
+    min-height: var(--dj-cible-jeu);
+    font-size: var(--dj-taille-21);
+  }
+}

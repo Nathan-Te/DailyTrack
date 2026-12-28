@@ -46,11 +46,12 @@ test.describe("Blocks : le bot Diamant (&bot)", () => {
     expect(await page.evaluate(() => window.__jeu.score())).toEqual([bot.resultat.score, bot.resultat.combo]);
     expect(await page.evaluate(() => window.__blocks.etat())).toMatchObject({ poses: bot.resultat.poses });
     const s = SEUILS_MEDAILLES;
-    const medailles = await page.locator(".jeu-medailles").innerText();
-    for (const v of [s.author, s.gold, s.silver, s.bronze]) expect(medailles).toContain(String(v));
+    const medailles = await page.locator(".doux-echelle").innerText();
+    const chiffres = medailles.replace(/(?<=\d)\s(?=\d{3})/g, ""); // lot UI4-B : les seuils portent leurs séparateurs de milliers
+    for (const v of [s.author, s.gold, s.silver, s.bronze]) expect(chiffres).toContain(String(v));
     // Lot B8c : ces seuils sont ceux de la FICHE du jeu (`medailles.seuils`), lus tels quels par l'écran de fin.
     const f = (JSON.parse(readFileSync(new URL("../../../config/jeux/blocks.json", import.meta.url), "utf8")) as { medailles: { seuils: Record<string, number> } }).medailles.seuils;
-    for (const v of [f.diamant, f.or, f.argent, f.bronze]) expect(medailles).toContain(String(v));
+    for (const v of [f.diamant, f.or, f.argent, f.bronze]) expect(chiffres).toContain(String(v));
     expect(s.bronze).toBeLessThan(s.silver);
     expect(s.silver).toBeLessThan(s.gold);
     expect(s.gold).toBeLessThan(s.author);
@@ -87,11 +88,12 @@ test.describe("Blocks : les médailles de l'écran de fin", () => {
     await poserLesActions(page, glouton.actions);
     await expect(page.locator("#jeu-fin")).toBeVisible();
     const s = SEUILS_MEDAILLES;
-    const medailles = await page.locator(".jeu-medailles").innerText();
-    for (const v of [s.author, s.gold, s.silver, s.bronze]) expect(medailles).toContain(String(v));
+    const medailles = await page.locator(".doux-echelle").innerText();
+    const chiffres = medailles.replace(/(?<=\d)\s(?=\d{3})/g, ""); // lot UI4-B : les seuils portent leurs séparateurs de milliers
+    for (const v of [s.author, s.gold, s.silver, s.bronze]) expect(chiffres).toContain(String(v));
     // Lot B8c : ces seuils sont ceux de la FICHE du jeu (`medailles.seuils`), lus tels quels par l'écran de fin.
     const f = (JSON.parse(readFileSync(new URL("../../../config/jeux/blocks.json", import.meta.url), "utf8")) as { medailles: { seuils: Record<string, number> } }).medailles.seuils;
-    for (const v of [f.diamant, f.or, f.argent, f.bronze]) expect(medailles).toContain(String(v));
+    for (const v of [f.diamant, f.or, f.argent, f.bronze]) expect(chiffres).toContain(String(v));
     expect(medailles).not.toMatch(/\b0\b/);
     expect(await page.evaluate(() => window.__jeu.score())).toEqual([glouton.resultat.score, glouton.resultat.combo]);
     // Un score en dessous du Diamant : « encore … » vers la médaille suivante.

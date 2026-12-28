@@ -2,7 +2,7 @@
 
 Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts/traductions.ts`) : ne pas le modifier à la main, modifier les catalogues puis relancer la commande (le test `packages/ui/test/traductions.test.ts` échoue si ce fichier n'est pas à jour). Pour Nathan : toutes les chaînes anglaises, la clé et le français en face, rangées par application puis par écran (le premier mot de la clé). Commencer par les **choix discutables** listés dans `docs/plateforme/lots/lot-I6-finitions.md`.
 
-3928 clés. Les paramètres (`{n}`, `{temps}`…) sont remplacés à l'affichage ; un pluriel s'écrit `one : …` · `other : …`. Les outils internes (`?debug&tune`, administration, galerie des morceaux) restent en français et ne sont pas ici ; les mentions légales anglaises sont une page statique (`apps/portail/legal/`), la page 404 porte les deux langues (`apps/portail/404.html`).
+3930 clés. Les paramètres (`{n}`, `{temps}`…) sont remplacés à l'affichage ; un pluriel s'écrit `one : …` · `other : …`. Les outils internes (`?debug&tune`, administration, galerie des morceaux) restent en français et ne sont pas ici ; les mentions légales anglaises sont une page statique (`apps/portail/legal/`), la page 404 porte les deux langues (`apps/portail/404.html`).
 
 ## Catalogue commun (`@cdj/ui` : composants, noms des jeux, médailles, erreurs du serveur, répliques de Jump)
 
@@ -3617,6 +3617,10 @@ Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts
 
 | Clé | Français | Anglais |
 |---|---|---|
+| `fin.encore.bronze` | Encore {reste} points pour le Bronze | {reste} more points for Bronze |
+| `fin.encore.argent` | Encore {reste} points pour l'Argent | {reste} more points for Silver |
+| `fin.encore.or` | Encore {reste} points pour l'Or | {reste} more points for Gold |
+| `fin.encore.diamant` | Encore {reste} points pour le Diamant | {reste} more points for Diamond |
 | `fin.plusDePlace` | Plus de place ! | No room left! |
 
 ### kit (`kit.*`, `apps/blocks/src/catalogue.*.ts`)
@@ -3733,12 +3737,10 @@ Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts
 
 | Clé | Français | Anglais |
 |---|---|---|
-| `hud.score` | Score | Score |
 | `hud.combo` | Combo | Combo |
 | `hud.combo.lecteur` | Combo ×{n} | Combo ×{n} |
 | `hud.combo.annonce` | Combo ×{n} ! | Combo ×{n}! |
 | `hud.plateauVide` | Plateau vide ! +{n} | Board cleared! +{n} |
-| `hud.pieces` | Tes pièces | Your pieces |
 | `hud.aide.glisser` | Glisse une des trois pièces dans la grille | Drag one of the three pieces onto the grid |
 | `hud.aide.bureau` | Glisse une pièce dans la grille, ou choisis-la (1, 2, 3) et déplace l'ombre aux flèches | Drag a piece onto the grid, or pick it (1, 2, 3) and move the shadow with the arrow keys |
 

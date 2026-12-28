@@ -33,6 +33,7 @@
     "./jeu": "./src/jeu/index.ts",
     "./jeu/*": "./src/jeu/*.ts",
     "./jeu.css": "./src/jeu/jeu.css",
+    "./jeu-doux.css": "./src/jeu/jeu-doux.css",
     "./crazygames": "./src/crazygames/index.ts"
   }
 }

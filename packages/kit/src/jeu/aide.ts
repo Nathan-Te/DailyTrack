@@ -1,6 +1,7 @@
 import { bouton, creerCadre, barreJeu, el, type TraducteurCommun } from "@cdj/ui";
 import { pointsDAide } from "./bilan";
 import { commandesDuJeu, cleAction } from "./commandes";
+import { retourDeBarre } from "./retour";
 import type { ContexteJeu } from "./types";
 
 // « Comment jouer » (à la demande) : les points du jeu (`DefinitionJeu.aide`, clés de son catalogue) et le rappel des commandes choisies ; ouvert une fois au premier lancement (`<id>:aide:vu`), puis à la demande.
@@ -22,7 +23,7 @@ export function monterAide<C>(c: ContexteJeu<C>): { ouvrir(): void } {
     id: "jeu-aide",
     haut: true,
     etiquette: "jeu-ecran",
-    barre: () => barreJeu(c.i18n.socle() as unknown as TraducteurCommun, { href: "../", jour: c.jour, retour: { texte: t(`jeu.${c.fiche.id}.nom`).toUpperCase(), ariaLabel: t("kit.aide.ok"), onClick: fermer } }),
+    barre: () => barreJeu(c.i18n.socle() as unknown as TraducteurCommun, { href: "../", jour: c.jour, retour: retourDeBarre(c.o, t(`jeu.${c.fiche.id}.nom`), t("kit.aide.ok"), fermer) }),
     aria: () => t("kit.aide.aria"),
   });
   const touches = commandesDuJeu(c.fiche, c.def, c.i18n);

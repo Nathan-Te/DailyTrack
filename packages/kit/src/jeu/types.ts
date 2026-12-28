@@ -251,6 +251,30 @@ export interface OptionsBrancher<C = unknown> {
   musique: import("@cdj/musique/branche").Musique;
   /** L'élément racine de la page (`<div id="app">`). */
   racine: HTMLElement;
+  /** Lot UI4-B — **la variante douce** des écrans à la demande (`() => import("@cdj/kit/jeu/doux")`), avec `jeu-doux.css` au lieu de `jeu.css` et `<body data-dj-doux="<id>">`. Sans elle, les écrans d'avant. */
+  doux?(): Promise<VarianteDouce>;
+}
+
+/** Ce que l'arrivée a construit, rendu à la variante douce qui le range à sa façon. */
+export interface PiecesDeFin {
+  titre: HTMLElement;
+  score: HTMLElement;
+  encore: HTMLElement | null;
+  bilan: HTMLElement | null;
+  rang: HTMLElement;
+  /** « Nouveau record ! », quand le rang ne le dit pas déjà. */
+  nouveau: string | null;
+  pseudo: HTMLElement | null;
+  rejouer: HTMLElement;
+  secondaires: HTMLElement;
+  /** Les seuils du jour (`null` : un jeu sans médaille), la médaille obtenue et la prochaine visée. */
+  medailles: { seuils: Seuils; obtenue: CodeMedaille | null; visee: CodeMedaille | undefined; titre: string; nom(m: CodeMedaille): string; valeur(n: number): string } | null;
+  partage: HTMLElement;
+}
+
+export interface VarianteDouce {
+  corpsDeFin(pieces: PiecesDeFin): HTMLElement[];
+  passerAuToucher(racine: HTMLElement): void;
 }
 
 import type { Donnees } from "./donnees";
