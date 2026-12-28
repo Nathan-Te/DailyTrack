@@ -302,10 +302,10 @@ if (addressNotice) {
   }
 }
 // Lot TR3 : installé **avant le premier `chargerDecor`** (sinon l'ancien module du décor reste en mémoire et le décor doux ne s'affiche jamais).
-// Lot TR2 : le rendu doux (`docs/regles/web/rendu-doux.md`). **La bascule est faite** (lot VP1, décision de Nathan du 25/12) : en production aussi ; le build CrazyGames garde l'ancien rendu.
-// `?rendu=ancien` l'écarte.
+// Lot TR2 : le rendu doux (`docs/regles/web/rendu-doux.md`). **La bascule est faite** (lot VP1, décision de Nathan du 25/12) : en production aussi.
+// Lot TR7 (décision de Nathan, 28/12) : **le build CrazyGames a le même rendu** — aucune option de ce build ici (`test/crazygamesMemeRendu.test.ts`). `?rendu=ancien` l'écarte.
 const DOUX_EN_PRODUCTION = true;
-const rendu = ((DOUX_EN_PRODUCTION && (import.meta.env.VITE_MENU_PRINCIPAL as string | undefined) !== "1") || ((import.meta.env.VITE_PRODUCTION as string | undefined) !== "1" && !restricted)) && params.get("rendu") !== "ancien" ? await import("./scene/douxJeu") : null;
+const rendu = (DOUX_EN_PRODUCTION || ((import.meta.env.VITE_PRODUCTION as string | undefined) !== "1" && !restricted)) && params.get("rendu") !== "ancien" ? await import("./scene/douxJeu") : null;
 rendu?.installer(DECORS);
 let daily: DailyCircuit | null = null;
 const trial = !!forcedTheme || trialVariant !== null; // circuit d'essai : choisi par l'adresse, jamais classé

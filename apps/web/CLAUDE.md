@@ -53,7 +53,7 @@ L'étiquette de `#home` **garde toute sa hauteur** (`flex-shrink: 0`, `overflow:
 **Lot 45 : chaque joueur a la scène que son appareil tient** — le palier vient de **la règle de qualité automatique** (`src/qualite.ts`, premier chargement : le palier au chargement ; […] **→ Détail : [docs/regles/web/scene-lots-39-43-44-45-46-et-47.md](../../docs/regles/web/scene-lots-39-43-44-45-46-et-47.md)**
 
 ## Rendu doux (lots TR1 à TR5)
-**Un thème est doux s'il a sa ligne dans `scene/themesDoux.ts`** ; bascule `DOUX_EN_PRODUCTION` (`main.ts`, `false`) : recette et aperçus seulement. **→ Détail : [docs/regles/web/rendu-doux.md](../../docs/regles/web/rendu-doux.md)**
+**Un thème est doux s'il a sa ligne dans `scene/themesDoux.ts`** ; en production depuis VP1 (`DOUX_EN_PRODUCTION`), **le même sur Du Jour et sur CrazyGames** (lot TR7). **→ Détail : [docs/regles/web/rendu-doux.md](../../docs/regles/web/rendu-doux.md)**
 
 ## Herbe de course (lot 48)
 La surface (`turf`, `S/z`) est décrite dans `packages/sim/CLAUDE.md`, « Herbe de course (lot 48) ». **→ Détail : [docs/regles/web/herbe-de-course-lot-48.md](../../docs/regles/web/herbe-de-course-lot-48.md)**
@@ -179,4 +179,4 @@ règles communes : `packages/kit/CLAUDE.md`, « Des envois sans faux « serveur 
 - **Onglet périmé** : `versionJeu.ts` (à la demande) monte `@cdj/kit/version` : la version du jeu comparée à celle du serveur (`/api/health`) au chargement et au retour sur l'onglet, un refus `sim_version` ou `track_mismatch` (ou `version`) allume « Nouvelle version en ligne — recharger » avec son bouton. **Jamais pendant une course (décompte compris).** `?debug&simuler=lent|perime` (hors production, option de l'adresse) montre les messages sans vrai incident.
 
 ## Build CrazyGames (lot TCG7)
-Build à part (`npm run crazygames -- track`, `apps/web/crazygames/`) : **aucun fichier du jeu n'est modifié pour lui** → `docs/regles/racine/crazygames.md`.
+Build à part (`npm run crazygames -- track`, `apps/web/crazygames/`) : **aucun fichier du jeu n'est modifié pour lui** ; **même rendu et même style que Du Jour** (lot TR7) : toute condition sur une option de ce build s'ajoute à la liste de `test/crazygamesMemeRendu.test.ts` et ne change rien à ce qui est dessiné → `docs/regles/racine/crazygames.md`.

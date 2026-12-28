@@ -343,3 +343,22 @@ test("rien du site de Du Jour sur le menu, les réglages ni le Garage : ni retou
   expect(textes).not.toMatch(/Du Jour|playdujour|mentions légales|Échap/i);
   await context.close();
 });
+
+// Lot TR7 — le même rendu que sur Du Jour : le rendu doux est chargé et installé avant le décor, et l'ambiance suit le réglage de l'appareil (claire ou nuit).
+for (const reglage of ["light", "dark"] as const) {
+  test(`même rendu que sur Du Jour : le rendu doux est chargé, l'ambiance suit l'appareil (${reglage}), les éléments de CrazyGames aussi`, async ({ browser }) => {
+    const { context, page } = await nouvellePage(browser);
+    await page.emulateMedia({ colorScheme: reglage });
+    const demandes: string[] = [];
+    page.on("request", (q) => demandes.push(new URL(q.url()).pathname));
+    await page.goto(MENU);
+    await menuPret(page);
+    expect(demandes.some((p) => /\/assets\/doux[^/]*\.js$/.test(p)), "le rendu doux est chargé").toBe(true);
+    await expect(page.locator("html")).toHaveAttribute("data-ambiance", reglage === "dark" ? "nuit" : "claire");
+    await page.locator("#cg-vie-bouton").click();
+    await expect(page.locator("#cg-vie")).toHaveCSS("background-color", reglage === "dark" ? "rgb(34, 31, 29)" : "rgb(255, 250, 240)");
+    await page.locator("#cg-vie-fermer").click();
+    await expect(page.locator("#cg-vie")).toBeHidden(); // le panneau doux est en `flex` : « hidden » doit l'emporter
+    await context.close();
+  });
+}
