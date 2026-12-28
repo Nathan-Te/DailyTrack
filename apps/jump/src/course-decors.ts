@@ -1,17 +1,18 @@
 import type { AttemptState, Level } from "@cdj/jump-sim";
 import {
   CanvasTexture,
+  BufferGeometry,
   Color,
   CustomBlending,
   DoubleSide,
   EqualStencilFunc,
+  Float32BufferAttribute,
   Group,
   LinearFilter,
   Mesh,
   MeshBasicMaterial,
   PlaneGeometry,
   ShaderMaterial,
-  type BufferGeometry,
   type Material,
 } from "three";
 import type { BlockLook } from "./blocks";
@@ -20,7 +21,7 @@ import { LIGNES, hasard, type Plan } from "./decors/lignes";
 import { poserDetails } from "./decors/terrain";
 import type { JumpScene, OutilsDecors } from "./scene";
 
-// Lot DA5 — **les décors et la lumière autour du jeu** (Forêt, Néon), chargés à la demande (`main.ts`) : la partie commence avec le rendu de base, ce module se construit une étape par image, puis prend
+// Lot DA5 — **les décors et la lumière autour du jeu** (les six thèmes, lots DA5 et DA6), chargés à la demande (`main.ts`) : la partie commence avec le rendu de base, ce module se construit une étape par image, puis prend
 // la place des anciens plans et de l'ancien décor d'un coup. Présentation seule : il lit la scène et l'état, n'écrit que ses propres objets. La base (personnage, pics, blocs, tuiles) ne change pas.
 //
 // **Le fond se peint après le terrain**, du plus proche au plus lointain, avec la profondeur : ce qu'un bloc ou un plan couvre n'est pas peint. Viennent ensuite les voiles (brume, rayons, lueurs),
@@ -49,9 +50,16 @@ const melange = { blending: CustomBlending, side: DoubleSide, depthWrite: false 
 const MOBILE_VERTEX = `attribute vec4 aMouv; uniform float uT; varying vec4 vC;
 void main() {
   vec3 p = position; float t = 6.2832;
+  // Une « phase » de 2 : la forme tourne autour de (x, y) à la vitesse z (les engrenages).
+  if (aMouv.w > 1.5) {
+    float a = aMouv.z * uT; vec2 q = p.xy - aMouv.xy;
+    p.xy = aMouv.xy + mat2(cos(a), sin(a), -sin(a), cos(a)) * q;
+    vC = color; gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.); return;
+  }
   float passe = step(.001, abs(aMouv.x));
   p.x += mix(aMouv.y * sin(t * (aMouv.w + uT * ${RYTHMES.derive})), mod(aMouv.w * 80. + aMouv.x * uT, 80.) - 40., passe);
-  p.y += aMouv.z * sin(t * (aMouv.w * 1.7 + uT * ${RYTHMES.derive} * 1.6));
+  // Un balancement vertical négatif : la forme tombe et revient par le haut (la neige).
+  p.y += aMouv.z < 0. ? mod(aMouv.w * 28. + aMouv.z * uT, 28.) - 14. : aMouv.z * sin(t * (aMouv.w * 1.7 + uT * ${RYTHMES.derive} * 1.6));
   vC = color; vC.a *= 1. - (1. - passe) * step(aMouv.y, .79) * (.3 + .3 * sin(t * (aMouv.w * 3. + uT * ${RYTHMES.lueur})));
   gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.);
 }`;
@@ -67,6 +75,29 @@ void main() {
   gl_FragColor = vec4(uC, uK.y * mix(max(m.r, m.g), bord * bord, uK.x));
 #include <colorspace_fragment>
 }`;
+
+/** Là où l'ombre portée peut tomber : les cases à une tuile au plus de la matière, réunies par rangée. Ailleurs elle est nulle, et la peindre coûtait tout l'écran (lot DA6). Mêmes coordonnées et mêmes
+ * `uv` qu'un `PlaneGeometry` à la taille du niveau. */
+export function autour(level: Level, isMatterTile: OutilsDecors["isMatterTile"]): BufferGeometry {
+  const { width: w, height: h, tiles } = level;
+  const pres = (c: number, l: number) => [-1, 0, 1].some((i) => [-1, 0, 1].some((j) => isMatterTile(tiles[Math.min(h - 1, Math.max(0, l + j)) * w + Math.min(w - 1, Math.max(0, c + i))]!)));
+  const [pos, uv, idx]: [number[], number[], number[]] = [[], [], []];
+  for (let l = 0; l < h; l++) {
+    for (let c = 0; c < w; c++) {
+      if (!pres(c, l)) continue;
+      let fin = c + 1;
+      while (fin < w && pres(fin, l)) fin++;
+      const n = pos.length / 3;
+      for (const [x, y] of [[c, l], [fin, l], [fin, l + 1], [c, l + 1]] as const) {
+        pos.push(x - w / 2, h / 2 - y, 0);
+        uv.push(x / w, 1 - y / h);
+      }
+      idx.push(n, n + 2, n + 1, n, n + 3, n + 2);
+      c = fin;
+    }
+  }
+  return new BufferGeometry().setAttribute("position", new Float32BufferAttribute(pos, 3)).setAttribute("uv", new Float32BufferAttribute(uv, 2)).setIndex(idx);
+}
 
 /** La matière (rouge) et les pics (vert) du niveau, floutés : l'ombre portée et le liseré en sortent. Calculé une fois, par tranches. */
 export function* champ(level: Level, { isMatterTile, isSpikeTile }: Pick<OutilsDecors, "isMatterTile" | "isSpikeTile">, f: number): Generator<void, { w: number; h: number; px: Uint8ClampedArray<ArrayBuffer> }> {
@@ -173,14 +204,15 @@ export function habiller(sc: JumpScene, level: Level, levelId: string, debug = f
     toile.getContext("2d")!.putImageData(new ImageData(px, w, h), 0, 0);
     const uM = { value: Object.assign(new CanvasTexture(toile), { generateMipmaps: false, minFilter: LinearFilter }) };
     const plan = new PlaneGeometry(level.width, level.height);
-    const quad = (couleur: number, k: readonly [number, number], reglages: object, ordre: number, x: number, y: number, z: number) => {
+    const quad = (couleur: number, k: readonly [number, number], reglages: object, ordre: number, x: number, y: number, z: number, forme: BufferGeometry = plan) => {
       const mat = new ShaderMaterial({ uniforms: { uM, uC: { value: new Color(couleur) }, uK: { value: k } }, vertexShader: CHAMP_VERTEX, fragmentShader: CHAMP_FRAGMENT, ...melange, ...reglages });
-      const m = new Mesh(plan, mat);
+      const m = new Mesh(forme, mat);
       m.position.set(level.width / 2 + x, mid + y, z);
       m.renderOrder = ordre;
       return m;
     };
-    fond.add(quad(0, [0, OMBRE.a], {}, ORDRE.ombre, OMBRE.dx, -OMBRE.dy, Z.ombre));
+    const [noir, force] = ligne.ombre ?? [0, OMBRE.a];
+    fond.add(quad(noir, [0, force], {}, ORDRE.ombre, OMBRE.dx, -OMBRE.dy, Z.ombre, autour(level, outils.isMatterTile)));
     const lisere = quad(ligne.lisere[0], [1, ligne.lisere[1]], {}, ORDRE.matiere, 0, 0, Z.matiere);
     pochoir(lisere.material);
     monde.add(lisere);
@@ -202,9 +234,10 @@ export function habiller(sc: JumpScene, level: Level, levelId: string, debug = f
   let haloJoueur: Mesh<BufferGeometry> | null = null;
   let teinte = -1;
   const barres: Mesh[] = [];
+  const eclat = ligne.halo ?? 1;
   const poserHalo = (d: Dessin, mat?: Material) => poser(d, monde, Z.halos, ORDRE.halos, ORDRE.halos, mat)[0]!;
   const rayon = (d: Dessin, l: { axis: "h" | "v"; length: number }, x: number, y: number) =>
-    l.axis === "h" ? d.lueur(x, y - 0.5, x + l.length, y - 0.5, 1.1, sc.theme.palette.hazard, HALO.laser) : d.lueur(x + 0.5, y - l.length, x + 0.5, y, 1.1, sc.theme.palette.hazard, HALO.laser);
+    l.axis === "h" ? d.lueur(x, y - 0.5, x + l.length, y - 0.5, 1.1, sc.theme.palette.hazard, HALO.laser * eclat) : d.lueur(x + 0.5, y - l.length, x + 0.5, y, 1.1, sc.theme.palette.hazard, HALO.laser * eclat);
   etapes.push(() => {
     const fin = () => fins.push(halos.pos.length / 3);
     // Une rangée de blocs qui changent ensemble a une seule lueur : sans cela, elles s'additionneraient à chaque joint.
@@ -213,13 +246,13 @@ export function habiller(sc: JumpScene, level: Level, levelId: string, debug = f
       for (const b of l) {
         let n = 1;
         while (suite({ ...b, col: b.col + n - 1 }, 1)) n++;
-        if (!suite(b, -1)) halos.lueur(b.col + 0.1, -b.row - 0.9, b.col + n - 0.1, -b.row - 0.1, 0.75, c(b), HALO.bloc);
+        if (!suite(b, -1)) halos.lueur(b.col + 0.1, -b.row - 0.9, b.col + n - 0.1, -b.row - 0.1, 0.75, c(b), HALO.bloc * eclat);
         fin();
       }
     };
     rangees(level.blinks, (b) => b.group + b.section * 2, () => BLOCK_STYLE.blink.fill);
     rangees(level.alts, (b) => b.set, (b) => (b.set ? BLOCK_STYLE.altB : BLOCK_STYLE.altA).fill);
-    for (const s of level.stars) (halos.halo(s.col + 0.5, -s.row - 0.5, 1.5, 1.5, 0xffd040, HALO.etoile), fin());
+    for (const s of level.stars) (halos.halo(s.col + 0.5, -s.row - 0.5, 1.5, 1.5, 0xffd040, HALO.etoile * eclat), fin());
     for (const l of level.lasers) (rayon(halos, l, l.col, -l.row), fin());
     if (fins.length) maille = poserHalo(halos);
     for (const b of level.laserBars) {
@@ -228,7 +261,7 @@ export function habiller(sc: JumpScene, level: Level, levelId: string, debug = f
       barres.push(poserHalo(d));
     }
     const j = new Dessin();
-    j.halo(0, 0, 1.9, 1.9, 0xffffff, HALO.joueur, 20);
+    j.halo(0, 0, 1.9, 1.9, 0xffffff, HALO.joueur * eclat, 20);
     haloJoueur = poserHalo(j, matVoile.clone());
   });
   stats.etapes = etapes.length;
@@ -276,7 +309,7 @@ export function habiller(sc: JumpScene, level: Level, levelId: string, debug = f
       const on = h.actif && !etapes.length;
       fond.visible = monde.visible = on;
       anciensPlans.visible = !on;
-      ancienDecor.visible = !on || ligne.terrain !== "foret";
+      ancienDecor.visible = !on || ligne.terrain === "neon";
       if (!on) return;
       const { decorLite, parallaxLite, parallaxMotion } = sc.base.detail();
       const { x, y } = sc.base.vue();

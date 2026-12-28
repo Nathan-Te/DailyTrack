@@ -37,7 +37,7 @@ export interface AdminJumpState {
   fxOff: boolean;
   /** `?debug&fx` : le panneau de dosage des sensations (lot JCG3). */
   fxPanneau: boolean;
-  /** `?rendu=ancien` : la Forêt et le Néon sans leurs décors ni leur lumière (lot DA5). */
+  /** `?rendu=ancien` : les thèmes sans leurs décors ni leur lumière (lots DA5 et DA6). */
   renduAncien: boolean;
   metronomeOff: boolean;
   touch: "" | "1" | "0";

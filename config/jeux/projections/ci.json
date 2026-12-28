@@ -706,7 +706,6 @@
               "apps/jump/src/dynamicArt.ts",
               "apps/jump/src/decor.ts",
               "apps/jump/src/decors/**",
-              "apps/jump/src/decorsOption.ts",
               "apps/jump/src/course-decors*.ts",
               "apps/jump/src/course-essais.ts",
               "apps/jump/src/parallax.ts",
