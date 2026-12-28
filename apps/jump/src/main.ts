@@ -97,7 +97,6 @@ import { mountHud, type Objective } from "./hud";
 import { FixedStepper } from "./loop";
 import { THEMES, themeByName, themeForDay } from "./themes";
 import type { Habillage } from "./course-decors";
-import { THEMES_DECORES } from "./decorsOption";
 import { createScene, type JumpScene, type SceneDetail, type SceneStats } from "./scene";
 import { slowDebugPaths } from "./slowRoute";
 import type { DynamicStats } from "./dynamicArt";
@@ -1214,7 +1213,7 @@ try {
   scene = null;
 }
 // Lot DA5 : les décors et la lumière d'un thème qui a sa ligne, à la demande ; d'ici là (ou s'ils ne viennent pas) le rendu de base, et la partie n'attend jamais.
-if (scene && options.decors && THEMES_DECORES.includes(theme.name)) {
+if (scene && options.decors) {
   const sc = scene;
   void import("./course-decors").then((m) => m.habiller(sc, level, levelId, options.debug), () => {});
 }

@@ -3,7 +3,7 @@ import { Mesh, ReplaceStencilOp, type Material } from "three";
 import type { Habillage } from "./course-decors";
 import type { JumpScene } from "./scene";
 
-// Lot DA5 — le petit panneau des décors (`?debug`, Forêt et Néon) : « Avant / Après » et un compteur d'images par seconde avec « Copier ». Outil interne de Nathan, en français
+// Lot DA5 — le petit panneau des décors (`?debug`) : « Avant / Après » et un compteur d'images par seconde avec « Copier ». Outil interne de Nathan, en français
 // (exempté du test des chaînes en dur : packages/ui/test/applications.ts). Chargé à la demande.
 
 /** Les images par seconde des `durees` (ms) : la moyenne, et celle des 5 % les plus lentes. */

@@ -8,22 +8,23 @@ import { SOLID_STENCIL } from "../src/actors";
 import { isMatterTile } from "../src/autotile";
 import { BLOCK_STYLE, blockLooks } from "../src/blocks";
 import { contrastRatio, hueDistance, hueOf } from "../src/contrast";
-import { HALO, RYTHMES, champ, habiller, type Habillage } from "../src/course-decors";
+import { HALO, RYTHMES, autour, champ, habiller, type Habillage } from "../src/course-decors";
 import { cadence } from "../src/course-decorsPanneau";
 import { DECOR_KEEPOUT, boxDistance, keepoutField, keepouts, nearestKeepout, placeDecor, textSeed } from "../src/decor";
 import { BAS, Dessin, decouper, facettes, melange } from "../src/decors/dessin";
 import { LIGNES, couleursDuFond, hasard } from "../src/decors/lignes";
-import { COULEURS_DES_DETAILS, DISTANCE, aEviter, poserDetails } from "../src/decors/terrain";
-import { THEMES_DECORES } from "../src/decorsOption";
+import { COULEURS_DES_DETAILS, COULEURS_DES_DETAILS_CLAIRS, DISTANCE, LOIN_DES_STALACTITES, aEviter, poserDetails } from "../src/decors/terrain";
 import type { JumpScene, OutilsDecors, SceneDetail } from "../src/scene";
 import { HAZARD, HAZARD_OUTLINE, PLAYER, THEMES, THEME_NAMES, type ThemeName } from "../src/themes";
 import { readUrlOptions } from "../src/urlOptions";
 import { niveauDeCampagne } from "./campagneNiveau";
 
-// Lot DA5 : les décors et la lumière à la demande (Forêt, Néon).
+// Lot DA5 (et DA6) : les décors et la lumière à la demande, les six thèmes.
 
 const OUTILS = { Rng, PH: PLAYER_HEIGHT / UNITS_PER_TILE, TILE_SOLID, isSpikeTile, SOLID_STENCIL, BLOCK_STYLE, blockLooks, isMatterTile, boxDistance, keepoutField, nearestKeepout, placeDecor, textSeed } satisfies OutilsDecors;
 const HABILLES = Object.keys(LIGNES) as ThemeName[];
+const SOMBRES = HABILLES.filter((n) => !LIGNES[n].clair);
+const CLAIRS = HABILLES.filter((n) => LIGNES[n].clair);
 const hex = (c: number) => c.toString(16).padStart(6, "0");
 /** Fait tourner une construction par tranches jusqu'au bout. */
 function finir<T>(g: Generator<void, T>): T {
@@ -41,21 +42,24 @@ function construire(h: Habillage): void {
 const sous = (fond: number, c: number, a: number) => melange(fond, c, a);
 /** Ni rouge de danger, ni jaune de Jumpy ou de l'étoile : une autre teinte (30°), ou presque un gris. */
 const neutre = (c: number) => (hueDistance(c, HAZARD) >= 30 && hueDistance(c, PLAYER) >= 30) || hueOf(c).chroma < 0.16;
+/** Sur un thème clair, le sable est lui-même entre le rouge et le jaune : ni l'un ni l'autre **en vif** (le rouge des dangers et Jumpy ont une saturation de 0,75 et plus). Le soleil est le disque excepté. */
+const pasVif = (c: number) => neutre(c) || hueOf(c).chroma < 0.6;
+/** Le disque du soleil du Désert : la seule tache que la règle de Jumpy (1,35:1) n'englobe pas. */
+const SOLEIL = 0xf3cda6;
 
 describe("la ligne d'un thème", () => {
-  it("la Forêt et le Néon ont la leur, `main.ts` ne charge rien pour les autres", () => {
-    expect([...THEMES_DECORES].sort()).toEqual([...HABILLES].sort());
-    expect(HABILLES.sort()).toEqual(["foret", "neon"]);
-    for (const n of THEME_NAMES) if (!HABILLES.includes(n)) expect(couleursDuFond(n)).toEqual([]);
+  it("chaque thème a la sienne (un nouveau thème la livre dès sa création), et `main.ts` la charge ; le Désert seul est clair", () => {
+    expect([...HABILLES].sort()).toEqual([...THEME_NAMES].sort());
+    for (const n of HABILLES) expect(LIGNES[n].terrain).toBe(n);
+    expect(CLAIRS).toEqual(THEME_NAMES.filter((n) => THEMES[n].contour !== undefined));
   });
 
   it("Du Jour et CrazyGames ont le même rendu : aucune condition de construction dans ces fichiers ni autour de leur chargement", () => {
     const src = join(import.meta.dirname, "../src");
     const code = (f: string) => readFileSync(join(src, f), "utf8");
-    const fichiers = ["course-decors.ts", "decorsOption.ts", ...readdirSync(join(src, "decors")).map((f) => `decors/${f}`)];
+    const fichiers = ["course-decors.ts", ...readdirSync(join(src, "decors")).map((f) => `decors/${f}`)];
     for (const f of fichiers) expect(code(f), f).not.toMatch(/import\.meta\.env|crazygames|VITE_|BUILD_/i);
-    const garde = code("main.ts").match(/if \(([^\n]*THEMES_DECORES[^\n]*)\) \{/)![1];
-    expect(garde).toBe("scene && options.decors && THEMES_DECORES.includes(theme.name)");
+    expect(code("main.ts"), "chargés pour tout thème, sauf `?rendu=ancien`").toContain('if (scene && options.decors) {\n');
     expect(readFileSync(join(src, "../vite.crazygames.config.ts"), "utf8")).not.toMatch(/decors/i);
   });
 
@@ -77,7 +81,8 @@ describe("les couleurs du fond", () => {
           const d = new Dessin();
           peindre(d, hasard(new Rng(7)), -48, 150);
           for (const c of d.couleurs) {
-            expect(contrastRatio(HAZARD, c), `${n}, plan ${i}, #${hex(c)}`).toBeGreaterThanOrEqual(3);
+            // Sur un thème clair, les dangers et les pièces se lisent par leur cerne.
+            expect(contrastRatio(LIGNES[n].clair ? HAZARD_OUTLINE : HAZARD, c), `${n}, plan ${i}, #${hex(c)}`).toBeGreaterThanOrEqual(3);
             [16, 8, 0].forEach((s, k) => expect((c >> s) & 255, `${n}, plan ${i}, #${hex(c)}`).toBeLessThanOrEqual(max[k]!));
           }
         }
@@ -86,11 +91,12 @@ describe("les couleurs du fond", () => {
   });
 
   it("aucun faux signal : ni rouge de danger, ni jaune de Jumpy ou de l'étoile", () => {
-    for (const n of HABILLES) for (const c of couleursDuFond(n)) expect(neutre(c), `${n} #${hex(c)}`).toBe(true);
+    for (const n of SOMBRES) for (const c of couleursDuFond(n)) expect(neutre(c), `${n} #${hex(c)}`).toBe(true);
+    for (const n of CLAIRS) for (const c of couleursDuFond(n)) if (c !== SOLEIL) expect(pasVif(c), `${n} #${hex(c)}`).toBe(true);
   });
 
   it("les grandes surfaces (ciel, corps des plans) restent plus sombres que les plateformes : 1,45:1 au moins, le ciel 1,6:1", () => {
-    for (const n of HABILLES) {
+    for (const n of SOMBRES) {
       const { ciel, corps } = LIGNES[n]!.couleurs;
       const { face } = THEMES[n].tiles;
       for (const c of corps) expect(contrastRatio(face, c), `${n} corps #${hex(c)}`).toBeGreaterThanOrEqual(1.45);
@@ -98,14 +104,40 @@ describe("les couleurs du fond", () => {
     }
   });
 
+  it("thème clair : les plateformes se détachent de chaque grande surface (1,45:1) et Jumpy y gagne sur le rendu de base (1,35:1 au moins, contre 1,08:1 sur l'ancien ciel)", () => {
+    for (const n of CLAIRS) {
+      const { ciel, corps } = LIGNES[n]!.couleurs;
+      expect(contrastRatio(PLAYER, THEMES[n].palette.background), "le repère : le ciel d'avant").toBeLessThan(1.1);
+      for (const c of [...ciel, ...corps]) {
+        expect(contrastRatio(THEMES[n].tiles.face, c), `${n} plateforme sur #${hex(c)}`).toBeGreaterThanOrEqual(1.45);
+        expect(contrastRatio(PLAYER, c), `${n} Jumpy sur #${hex(c)}`).toBeGreaterThanOrEqual(1.35);
+      }
+    }
+  });
+
   it("une fenêtre, une luciole ou une étoile du ciel ne passe pas pour une étoile à ramasser : 5 fois moins lumineuse qu'elle", () => {
-    for (const n of HABILLES) for (const c of LIGNES[n]!.couleurs.accents) expect(contrastRatio(0xffd040, c), `${n} #${hex(c)}`).toBeGreaterThanOrEqual(5);
+    for (const n of SOMBRES) for (const c of LIGNES[n]!.couleurs.accents) expect(contrastRatio(0xffd040, c), `${n} #${hex(c)}`).toBeGreaterThanOrEqual(5);
   });
 });
 
 describe("la lumière", () => {
+  it("thème clair : sous un halo, très faible, Jumpy garde 1,35:1 et le cerne 3:1", () => {
+    for (const n of CLAIRS) {
+      const { ciel, corps } = LIGNES[n]!.couleurs;
+      const force = LIGNES[n]!.halo ?? 1;
+      expect(force).toBeLessThanOrEqual(0.25);
+      for (const f of [...ciel, ...corps]) {
+        for (const [c, a] of [[PLAYER, HALO.joueur * 0.49], [0xffd040, HALO.etoile * 0.49], [BLOCK_STYLE.blink.fill, HALO.bloc * 0.45]] as const) {
+          const vu = sous(f, c, a * force);
+          expect(contrastRatio(PLAYER, vu), `${n} Jumpy sur #${hex(f)} sous #${hex(c)}`).toBeGreaterThanOrEqual(1.35);
+          expect(contrastRatio(HAZARD_OUTLINE, vu), `${n} cerne sur #${hex(f)}`).toBeGreaterThanOrEqual(3);
+        }
+      }
+    }
+  });
+
   it("sous un halo, un danger et Jumpy se lisent encore à 3:1 sur chaque fond (au bord de la pièce, là où le halo est le plus fort)", () => {
-    for (const n of HABILLES) {
+    for (const n of SOMBRES) {
       const { ciel, corps } = LIGNES[n]!.couleurs;
       for (const f of [...ciel, ...corps]) {
         // Le halo de Jumpy à 0,57 tuile de son centre (le coin de son corps), celui de l'étoile à 0,45 tuile.
@@ -154,6 +186,21 @@ describe("la lumière", () => {
     expect(coeurs).toBeGreaterThan(20);
   });
 
+  it("l'ombre portée n'est peinte qu'autour de la matière, et partout où elle n'est pas nulle", () => {
+    for (const id of ["1-3", "2-4", "6-2"]) {
+      const L = niveauDeCampagne(id);
+      const g = autour(L, isMatterTile);
+      const [pos, couvertes] = [g.attributes.position!.array, new Set<number>()];
+      for (let q = 0; q < pos.length; q += 12) {
+        const [c0, c1, l] = [pos[q]! + L.width / 2, pos[q + 3]! + L.width / 2, L.height / 2 - pos[q + 1]!];
+        for (let c = c0; c < c1; c++) couvertes.add(l * L.width + c);
+      }
+      const { w, h, px } = finir(champ(L, OUTILS, 4));
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (px[(y * w + x) * 4]! > 2) expect(couvertes.has((y >> 2) * L.width + (x >> 2)), `${id} ${x >> 2}, ${y >> 2}`).toBe(true);
+      expect(couvertes.size, `${id} : une part du niveau seulement`).toBeLessThan(L.width * L.height);
+    }
+  });
+
   it("rien ne clignote : dérives et lueurs restent sous 3 Hz", () => {
     for (const v of Object.values(RYTHMES)) expect(v * 3).toBeLessThan(3);
   });
@@ -177,6 +224,28 @@ describe("les détails posés sur le terrain", () => {
 
   it("leurs couleurs : ni rouge de danger, ni jaune de Jumpy ou de l'étoile", () => {
     for (const c of COULEURS_DES_DETAILS) expect(neutre(c), `#${hex(c)}`).toBe(true);
+    for (const c of COULEURS_DES_DETAILS_CLAIRS) expect(pasVif(c), `#${hex(c)}`).toBe(true);
+  });
+
+  it("chaque thème du lot DA6 pose les siens, à distance de tout ce qu'il faut voir, hors des tuiles, et jamais un glaçon près d'une stalactite", () => {
+    let pres = 0;
+    for (const [n, ids] of [["glace", ["2-4", "2-7"]], ["usine", ["3-6"]], ["nuit", ["4-3"]], ["desert", ["6-2", "6-5"]]] as const) {
+      for (const id of ids) {
+        const L = niveauDeCampagne(id);
+        const list = aEviter(L, keepouts(L));
+        const d = finir(poserDetails(OUTILS, L, THEMES[n], LIGNES[n], id, new Rng(5), keepouts(L)));
+        expect(d.boites.length, id).toBeGreaterThan(8);
+        for (const b of d.boites) {
+          expect(nearestKeepout(b, list), `${id} ${JSON.stringify(b)}`).toBeGreaterThanOrEqual(DISTANCE - 1e-6);
+          for (let l = Math.floor(b.y0 + 1e-6); l <= Math.floor(b.y1 - 1e-6); l++) for (let c = Math.floor(b.x0 + 1e-6); c <= Math.floor(b.x1 - 1e-6); c++) expect(isMatterTile(L.tiles[l * L.width + c]!), `${id} ${c}, ${l}`).toBe(false);
+          // Les glaçons pendent (ils touchent un plafond : leur haut est un bord de case).
+          if (n !== "glace" || !Number.isInteger(b.y0) || b.y1 - b.y0 > 0.5 || Number.isInteger(b.y1)) continue;
+          pres++;
+          for (const s of L.stalactites) expect(boxDistance(b, { x0: s.col, y0: s.row, x1: s.col + 1, y1: s.row + 2 }), `${id} stalactite`).toBeGreaterThanOrEqual(LOIN_DES_STALACTITES);
+        }
+      }
+    }
+    expect(pres, "des glaçons ont été vérifiés").toBeGreaterThan(3);
   });
 
   it("déterministes : même niveau, mêmes détails", () => {
@@ -247,7 +316,7 @@ describe("la bascule", () => {
     expect([plans.visible, decor.visible, visibles(racine)]).toEqual([true, true, 0]);
   });
 
-  it("effets réduits : moins de plans, rien qui bouge ; un thème sans ligne n'est pas habillé", () => {
+  it("effets réduits : moins de plans, rien qui bouge ; chaque thème s'habille", () => {
     const compte = (d: SceneDetail) => {
       const { sc, L, racine } = fausse("neon", d);
       habiller(sc, L, "5-2");
@@ -255,9 +324,17 @@ describe("la bascule", () => {
       return visibles(racine);
     };
     expect(compte({ decorLite: true, parallaxLite: true, parallaxMotion: 0 })).toBeLessThan(compte(normal));
-    const { sc, L } = fausse("usine", normal);
-    habiller(sc, L, "x");
-    expect(sc.habillage).toBeNull();
+    for (const n of THEME_NAMES) {
+      const f = fausse(n, normal);
+      habiller(f.sc, f.L, "x");
+      construire(f.sc.habillage!);
+      expect(visibles(f.racine), n).toBeGreaterThan(3);
+      // Les quatre thèmes du lot DA6 ne coûtent pas plus de triangles que la Forêt (mesurés sur le même niveau).
+      const foret = fausse("foret", normal);
+      habiller(foret.sc, foret.L, "x");
+      construire(foret.sc.habillage!);
+      if (n !== "neon") expect(f.sc.habillage!.stats.triangles, `${n} : triangles`).toBeLessThanOrEqual(foret.sc.habillage!.stats.triangles);
+    }
   });
 
   it("« Réduire les animations » fige le fond à l'écran", () => {
