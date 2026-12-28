@@ -354,6 +354,7 @@ export async function demarrerJeu(ctx: ContexteJeu): Promise<void> {
     entrees,
     tactile,
     vies: reglages.sim.vies,
+    couleurDe: (piece) => (apres ? jouets!.couleurs[piece] : paletteCourante().pieces[piece]),
     onPause: () => ouvrirPause(),
     onFantome: () => changerFantome(),
   });
@@ -543,6 +544,7 @@ export async function demarrerJeu(ctx: ContexteJeu): Promise<void> {
     declenchesVus = 0;
     soudeesVues = 0;
     fin.cacher();
+    scene.arrivee = false;
     dialogueClassement?.fermer();
     menu.fermer();
     musique.baisser(MUSIQUE_EN_PARTIE);
@@ -628,6 +630,7 @@ export async function demarrerJeu(ctx: ContexteJeu): Promise<void> {
     // Lot T5 : la fin de partie sonne, puis une courte fanfare pour la médaille obtenue.
     for (const ev of evenementsDeFin(r.motif, obtenue)) sons.jouer(ev);
     const franchis = (contenu.paliers ?? []).slice(0, v.declenches).map((p) => p.metres);
+    scene.arrivee = true;
     fin.montrer({ vue: v, r, vies: reglages.sim.vies, medailles, note: lignes.length > 0 ? lignes.join(" · ") : null, franchis, classable, jour: preparation.jour, numero: preparation.numero });
     // Le classement : « envoi en cours » tout de suite pour une partie qui peut être classée (le record s'enregistre juste après) ; sans serveur « hors ligne, non classé ».
     if (classable) fin.majEnvoi({ etat: session.source ? { statut: "sending", code: "", suggestions: [] } : session.envoi.state, reponse: date ? (session.envoi.resultats.get(date) ?? null) : null, nouveauRecord: false, pasMieux: false });

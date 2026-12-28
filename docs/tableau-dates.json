@@ -359,6 +359,7 @@
     "docs/tower/lots/lot-T8-stabilite-taquet.md": "2026-11-02",
     "docs/tower/lots/lot-T9-visuels.md": "2026-11-02",
     "docs/tower/lots/lot-TW-S-seuils-figes.md": "2026-12-14",
+    "docs/tower/lots/lot-UI4-T.md": "2026-12-28",
     "docs/vertige/lots/lot-V0-prototype-deplacements.md": "2026-11-10",
     "docs/vertige/lots/lot-V1-gravite-portails.md": "2026-11-10",
     "docs/vertige/lots/lot-V1b-identite-provisoire.md": "2026-11-10",
@@ -373,7 +374,7 @@
     "docs/pinball/passation.md": {"empreinte":"c4e48fa922e4","jour":"2026-11-20"},
     "docs/plateforme/passation.md": {"empreinte":"1a1e666e7df4","jour":"2026-12-28"},
     "docs/rush/passation.md": {"empreinte":"817af8b16644","jour":"2026-11-20"},
-    "docs/tower/passation.md": {"empreinte":"2c54fd6d1bda","jour":"2026-12-28"},
+    "docs/tower/passation.md": {"empreinte":"26893e684ede","jour":"2026-12-28"},
     "docs/track/passation.md": {"empreinte":"05e87832063d","jour":"2026-12-28"},
     "docs/vertige/passation.md": {"empreinte":"5d1799a29bbb","jour":"2026-11-20"}
   }

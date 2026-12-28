@@ -13,6 +13,7 @@ Voir [variante-douce.md](../../plateforme/variante-douce.md), « Un jeu du kit �
 | `src/jeu/doux.ts` (`@cdj/kit/jeu/doux`) | à la demande, par l'option `doux` de `brancherJeu` | `corpsDeFin` (médaille et score d'abord, étiquettes, « Rejouer », échelle des quatre seuils), `passerAuToucher` |
 
 ## Règles
+- `jeu-doux.css` n'importe pas les jetons : le `main.ts` du jeu importe les siens avant elle (`@cdj/ui/src/douxJetons.<id>.css`, produit par `cssDesJetonsDoux("<id>")` ; à ajouter à `doux.test.ts` de `@cdj/ui` et à l'exception de `jetons.test.ts`).
 - En variante douce, le nom lu d'un retour de barre contient le texte vu (`BLOCKS : C'est parti`) : `doux.ts` le pose ; les écrans du kit ne changent pas.
 - **Tout ajout au code commun du kit pèse sur sept jeux** : `rush.jsCss` est à moins de 20 o de son plafond ; pas de module partagé de plus (un morceau à part compte dans le premier chargement).
 - **Toute règle des deux feuilles demande `[data-dj-doux]`**, aucune couleur en dur (`packages/kit/test/doux.test.ts`).

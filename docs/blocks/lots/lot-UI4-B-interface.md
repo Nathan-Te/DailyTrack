@@ -38,7 +38,7 @@ La plaque du score passe au-dessus de la grille (colonne de gauche sur un télé
 ## Poids
 | ligne | avant | après | plafond |
 |---|---|---|---|
-| `blocks.jsCss` | 45 862 o | 46 995 o | 47 000 (inchangé) |
+| `blocks.jsCss` | 45 862 o | 46 738 o | 47 000 (inchangé) |
 | `blocks.demande` | 71 865 o | 75 485 o | **76 000** (relevé de 72 000, accepté par Nathan pendant le lot) |
 
 ## Tests modifiés, et pourquoi
@@ -54,7 +54,7 @@ La plaque du score passe au-dessus de la grille (colonne de gauche sur un télé
 - L'ambiance nuit et les six thèmes n'ont pas tous été regardés à l'œil : axe et les tests de décor les couvrent.
 - L'écran « Commandes » et la fenêtre « Un bug ? Une idée ? » ne sont ni capturés ni passés à axe : ils héritent du style des fenêtres, sans vérification propre.
 - « Plus de place ! » garde ses cases en pointillés qui clignotent dans la grille.
-- **`blocks.jsCss` n'a plus que 5 o de marge** (le lot DA7, fusionné entre-temps, en a pris une part). `rush.jsCss` en a 46, et le job « Kit de bout en bout » (deux jeux générés en plus) en mange presque autant : le prochain ajout au code commun du kit devra d'abord libérer de la place.
+- `blocks.jsCss` a 260 o de marge. Pour y tenir après la fusion d'UI4-T, Blocks charge ses seuls jetons doux (`douxJetons.blocks.css`) et non ceux de tous les jeux. `rush.jsCss` en a 46, et le job « Kit de bout en bout » (deux jeux générés en plus) en mange presque autant : le prochain ajout au code commun du kit devra d'abord libérer de la place.
 
 ## Activer Gravity, Pinball et les autres
 Les gestes sont dans `docs/plateforme/variante-douce.md`, « Un jeu du kit ». Les écrans sont prêts ; il reste par jeu : ses jetons, les quatre phrases « Encore… », sa partie (scène et plaques), et **son budget** (environ 1,3 Ko au premier chargement, 3,3 Ko à la demande).

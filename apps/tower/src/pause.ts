@@ -7,9 +7,8 @@ import { langueCourante, t, traducteurDuSocle } from "./i18n";
 import type { ReglagesSons } from "./reglagesSons";
 import { monterBlocSons } from "./sonsUi";
 
-// La pause de Tower (lots T1 et T7) — **sur le modèle de `docs/plateforme/maquettes/cartouches/jump-pause.html`** (charte rév. 8 et 9 : un dialogue sans barre des jeux, posé sur le voile à
-// rayures, au-dessus de la scène) avec l'étiquette de Tower : fond menthe, « PAUSE » en Rubik Mono One à l'ombre papier, l'état de la partie, **une** réplique, REPRENDRE (fond encre,
-// texte menthe, épaisseur vert sapin), puis les actions rares : recommencer, « Comment jouer », Réglages, le plein écran et l'accueil de Tower ; les effets sonores et la musique commune ;
+// La pause de Tower (lots T1 et T7) — **sur le modèle de `docs/plateforme/maquettes/cartouches/jump-pause.html`** (charte rév. 8 et 9 : un dialogue sans barre des jeux, posé sur un aplat uni,
+// au-dessus de la scène) en panneau doux (lot UI4-T) : « PAUSE » en Rubik Mono One, l'état de la partie, **une** réplique, REPRENDRE (l'action forte, menthe), puis les actions rares : recommencer, « Comment jouer », Réglages, le plein écran et l'accueil de Tower ; les effets sonores et la musique commune ;
 // le message en direct en tête et le lien des mentions légales en pied. Ouverte, la partie ne fait aucun pas de simulation. Écarts au modèle : voir le rapport du lot T7.
 
 export interface Pause {
@@ -40,9 +39,9 @@ export interface OptionsPause {
 
 export function monterPause(racine: HTMLElement, o: OptionsPause): Pause {
   const voile = el("div", { classe: "voile voile--pause", attrs: { id: "pause-ecran", hidden: true } });
-  const dialogue = el("section", { classe: "dialogue", attrs: { role: "dialog", "aria-modal": "true" } });
+  const dialogue = el("section", { classe: "dialogue doux-panneau", attrs: { role: "dialog", "aria-modal": "true" } });
   const hoteMessage = el("div", { classe: "message-direct message-direct--pause" });
-  const titre = el("h2", { classe: "dialogue__titre" });
+  const titre = el("h2", { classe: "doux-titre" });
   const etat = el("span", { classe: "pause__etat" });
   const replique = el("p", { classe: "pause__replique" });
   const reprendre = boutonJouer("", () => o.onReprendre(), "pause-reprendre");

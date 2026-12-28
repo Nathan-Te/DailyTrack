@@ -1,12 +1,13 @@
 import { DUREE_EFFET, type Effet, estBonus, medailleVisee, type PieceKind, type VuePartie } from "@cdj/tower-sim";
 import { boutonFantome, boutonPleinEcran, el, nomMedaille, svg } from "@cdj/ui";
-import { apercuPiece } from "./apercuPiece";
+import { petiteMedaille } from "@cdj/ui/src/doux";
 import { coeurs, majCoeurs } from "./composants";
 import { type Entrees, type Touche } from "./entrees";
 import { formatHauteur, formatPalier } from "./formatHauteur";
 import { iconeEffet } from "./iconesEffet";
 import { t, traducteurDuSocle } from "./i18n";
 import { type EtatMedailles, TYPE_MEDAILLE } from "./medailles";
+import { suivanteJouet } from "./suivanteJouet";
 import { plaqueDe, tamponDe } from "./tampon";
 
 // Le HUD de la partie (lot T1) — maquettes `tower-hud-paysage.html` et `tower-hud-portrait.html`, charte rév. 13 § 9. Une bande de 30 px en haut au centre (hauteur · pièce n/40 ·
@@ -20,6 +21,8 @@ export interface OptionsHud {
   /** Interface tactile : les boutons de commande sont montrés. */
   tactile: boolean;
   vies: number;
+  /** La couleur d'une pièce comme la scène la dessine (jouets ou palette du thème). */
+  couleurDe(kind: PieceKind): string;
   onPause(): void;
   onFantome(): void;
 }
@@ -33,32 +36,32 @@ export const TAMPON_MS = 1500;
 
 export class Hud {
   readonly element: HTMLElement;
-  private readonly hauteur = el("span", { classe: "bande__hauteur" });
-  private readonly pieces = el("span", { classe: "bande__pieces" });
+  private readonly hauteur = el("span", { classe: "bande__hauteur doux-plaque__case" });
+  private readonly pieces = el("span", { classe: "bande__pieces doux-plaque__case" });
   private readonly piecesTexte = el("span");
   private readonly viesBande: HTMLElement;
   // Lot T3 : l'objectif de médaille (la prochaine médaille à atteindre et son seuil), au-dessus de « Suivante ».
-  private readonly objectif = el("div", { classe: "objectif", attrs: { role: "img", hidden: true } });
+  private readonly objectif = el("div", { classe: "objectif doux-plaque", attrs: { role: "img", hidden: true } });
   private readonly objectifPastille = el("span", { classe: "objectif__pastille", attrs: { "aria-hidden": "true" } });
   private readonly objectifNom = el("span");
   private readonly objectifValeur = el("span", { classe: "objectif__valeur" });
-  private readonly provisoire = el("span", { classe: "objectif__provisoire", attrs: { hidden: true } });
+  private readonly provisoire = el("span", { classe: "objectif__provisoire doux-plaque", attrs: { hidden: true } });
   private ligne: string | null = null;
-  private readonly suivante = el("div", { classe: "suivante", attrs: { role: "img" } });
+  private readonly suivante = el("div", { classe: "suivante doux-plaque", attrs: { role: "img" } });
   private readonly suivanteApercu = el("span", { classe: "suivante__piece" });
   // Lot T5 : l'effet qui attend la prochaine pièce — un liseré (vert pour un bonus, encre pour un malus, comme la plaque du palier) et une petite icône au trait.
   private readonly suivanteEffet = el("span", { classe: "suivante__effet", attrs: { hidden: true } });
   private minuteurVies: ReturnType<typeof setTimeout> | null = null;
   // Lot T2 : la plaque du prochain palier, au bord gauche à la hauteur du trait pointillé (« 10 m » puis l'effet, vert pour un bonus, encre pour un malus), et l'annonce d'un effet qui se déclenche.
-  private readonly palier = el("div", { classe: "palier", attrs: { role: "img", hidden: true } });
+  private readonly palier = el("div", { classe: "palier doux-plaque", attrs: { role: "img", hidden: true } });
   private readonly palierMetres = el("span", { classe: "palier__metres" });
   private readonly palierSigne = el("span", { classe: "palier__signe", attrs: { "aria-hidden": "true" } });
   private readonly palierEffet = el("span", { classe: "palier__nom" });
   // Lot T7 : l'aide des commandes (une ligne sous la bande, `aideLigne.ts`), avant l'annonce : la feuille descend l'annonce d'un cran tant qu'elle est là.
-  private readonly aide = el("div", { classe: "aide-ligne", attrs: { role: "note", hidden: true } });
-  private readonly annonce = el("div", { classe: "annonce", attrs: { role: "status", "aria-live": "polite" } });
+  private readonly aide = el("div", { classe: "aide-ligne doux-plaque", attrs: { role: "note", hidden: true } });
+  private readonly annonce = el("div", { classe: "annonce doux-plaque", attrs: { role: "status", "aria-live": "polite" } });
   // Lot T9 : l'annonce d'un palier est un TAMPON (« LIERRE ! » vert penché à gauche, « COUP DE VENT… » encre penché à droite) qui tombe sous la bande, rebondit et reste 1,5 s.
-  private readonly tampon = el("div", { classe: "tampon", attrs: { role: "status", "aria-live": "polite" } });
+  private readonly tampon = el("div", { classe: "tampon doux-plaque", attrs: { role: "status", "aria-live": "polite" } });
   private readonly tamponMetres = el("span", { classe: "tampon__metres" });
   private readonly tamponNom = el("span", { classe: "tampon__nom" });
   private minuteurTampon: ReturnType<typeof setTimeout> | null = null;
@@ -67,7 +70,7 @@ export class Hud {
   private minuteurAnnonce: ReturnType<typeof setTimeout> | null = null;
   private palierY = NaN;
   // Lot T7 : « Archive » — une tour passée se joue hors classement ; la plaque le dit à côté des boutons du haut.
-  private readonly archive = el("span", { classe: "plaque-mode", attrs: { hidden: true, id: "hud-archive" } });
+  private readonly archive = el("span", { classe: "plaque-mode doux-plaque__case", attrs: { hidden: true, id: "hud-archive" } });
   readonly pause: HTMLButtonElement;
   readonly fantome: HTMLButtonElement;
   readonly plein: HTMLButtonElement;
@@ -86,10 +89,10 @@ export class Hud {
       this.piecesTexte,
     );
     this.viesBande = coeurs(o.vies, o.vies, "");
-    this.viesBande.classList.add("bande__vies");
-    const bande = el("div", { classe: "bande", attrs: { role: "group" } }, this.hauteur, this.pieces, this.viesBande);
+    this.viesBande.classList.add("bande__vies", "doux-plaque__case");
+    const bande = el("div", { classe: "bande doux-plaque", attrs: { role: "group" } }, this.hauteur, this.pieces, this.viesBande);
     this.suivante.append(el("span", { classe: "suivante__legende" }), this.suivanteApercu, this.suivanteEffet);
-    const gauche = el("div", { classe: "hud__gauche" }, this.pause, this.plein, this.fantome, this.archive);
+    const gauche = el("div", { classe: "hud__gauche doux-plaque" }, this.pause, this.plein, this.fantome, this.archive);
     this.objectif.append(this.objectifPastille, this.objectifNom, this.objectifValeur);
     const droite = el("div", { classe: "hud__droite" }, this.objectif, this.provisoire, this.suivante);
     this.palier.append(this.palierMetres, el("span", { classe: "palier__pastille" }, this.palierSigne, this.palierEffet));
@@ -100,7 +103,7 @@ export class Hud {
   }
 
   private bouton(touche: Touche, cle: string, icone: SVGElement, extra?: string): HTMLButtonElement {
-    const b = el("button", { classe: ["commande", `commande--${touche}`, touche.startsWith("taquet") && "commande--taquet"], attrs: { type: "button", "data-cle": cle } }, icone, extra ? el("span", { classe: "commande__texte", attrs: { "data-cle-texte": cle } }) : null);
+    const b = el("button", { classe: ["commande", "doux-doigt", touche === "tourner" && "doux-doigt--action", `commande--${touche}`, touche.startsWith("taquet") && "commande--taquet"], attrs: { type: "button", "data-cle": cle } }, icone, extra ? el("span", { classe: "commande__texte", attrs: { "data-cle-texte": cle } }) : null);
     this.o.entrees.brancherBouton(b, touche);
     this.boutons[touche] = b;
     return b;
@@ -235,15 +238,14 @@ export class Hud {
     this.provisoire.hidden = cle === "" || cle === "calcul" || !e.provisoire;
     if (cle === "") return;
     const type = visee ? TYPE_MEDAILLE[visee.nom] : "diamant";
-    for (const c of ["bronze", "argent", "or", "diamant"]) this.objectif.classList.remove(`objectif--${c}`);
-    this.objectifPastille.hidden = cle === "calcul";
+        this.objectifPastille.hidden = cle === "calcul";
     if (cle === "calcul") {
       this.objectifNom.textContent = t("hud.objectif.calcul");
       this.objectifValeur.textContent = "";
       this.objectif.setAttribute("aria-label", t("hud.objectif.calcul"));
       return;
     }
-    this.objectif.classList.add(`objectif--${type}`);
+    this.objectifPastille.replaceChildren(petiteMedaille(type));
     const nom = nomMedaille(traducteurDuSocle(), type);
     if (visee) {
       this.objectifNom.textContent = nom;
@@ -311,7 +313,7 @@ export class Hud {
     const effet = vue.effetSuivant;
     const plaque = plaqueDe(effet);
     // Lot T9 : la pièce dessinée dans la plaque prend la couleur ou la taille de l'effet (petite : moitié ; géante : trait épais ; glissante : givrée ; figée : bande rayée ; lierre : liane).
-    this.suivanteApercu.replaceChildren(...(vue.suivante ? [apercuPiece(vue.suivante, undefined, undefined, plaque.piece)] : []));
+    this.suivanteApercu.replaceChildren(...(vue.suivante ? [suivanteJouet(vue.suivante, this.o.couleurDe(vue.suivante), plaque.piece)] : []));
     this.suivante.classList.toggle("suivante--bonus", plaque.cadre === "vert");
     this.suivante.classList.toggle("suivante--malus", plaque.cadre === "encre");
     this.suivanteEffet.hidden = effet === null;

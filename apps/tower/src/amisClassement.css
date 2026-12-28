@@ -1,6 +1,11 @@
 /* Lot F2 — les amis dans le classement de Tower (à la demande avec `amisClassement.ts`). Jetons seulement. */
 .dialogue--classement .dj-amis-selecteur {
   align-self: stretch;
+  --sel-fond: var(--dj-creux);
+  --sel-texte: var(--dj-texte);
+  --sel-bord: var(--dj-bord);
+  --sel-actif-fond: var(--dj-onglet);
+  --sel-actif-texte: var(--dj-onglet-texte);
 }
 .amis-extras {
   display: flex;
@@ -48,7 +53,7 @@
   gap: var(--dj-espace-4);
   min-height: 36px;
   font-size: var(--dj-taille-13);
-  border-bottom: 1px solid var(--dj-creme-2);
+  border-bottom: 1px solid var(--dj-bord);
 }
 .amis-absent__vide {
   white-space: nowrap;

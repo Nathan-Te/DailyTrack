@@ -1,178 +1,156 @@
-/* L'accueil de Tower (lot T4) — maquette `docs/tower/maquettes/tower-accueil.html` : l'étiquette menthe dans sa coque vert sapin, sur la scène, sous le voile à rayures ; la barre « ‹ DU JOUR » en
-   plaque crème au-dessus. Premier chargement : aucune scène — le décor est un aplat du thème (ciel et sol, posés par `accueil.ts` depuis la palette), jamais un écran blanc. Jetons seulement. */
+/* L'accueil de Tower (lot UI4-T) : une scène ouverte (le thème du jour et la tour), sans aplat ; à côté, des tuiles ; l'action forte et la barre du bas restent sous le pouce. Premier chargement :
+   aucune scène 3D, le décor est un ciel et des collines posés par `accueil.ts` depuis la palette. Jetons seulement. */
 .accueil__fond {
   position: absolute;
   inset: 0;
-  background: var(--accueil-ciel, var(--dj-creme));
+  overflow: hidden;
+  background: var(--accueil-ciel, var(--tower-menthe));
 }
 .accueil__sol {
   position: absolute;
-  inset: auto 0 0;
-  height: 7.4%;
-  background: var(--accueil-sol, var(--dj-creme-2));
+  inset: auto -20% -12% -20%;
+  height: 30%;
+  border-radius: 50% 50% 0 0;
+  background: var(--accueil-sol, var(--tower-bonus));
 }
-.voile--accueil,
-.voile--fin {
-  overflow-y: auto;
-  align-items: flex-start;
+.voile--accueil {
+  overflow: hidden;
+  background: none;
   touch-action: pan-y;
 }
 .accueil__colonne {
   box-sizing: border-box;
-  width: min(900px, 100%);
-  min-height: 100%;
+  width: min(1000px, 100%);
+  height: 100%;
   display: flex;
   flex-direction: column;
-  justify-content: center;
   gap: var(--dj-espace-3);
-  margin: 0 auto;
 }
-.accueil__colonne > * {
-  flex-shrink: 0;
-}
-/* La barre des jeux en plaque crème (« ‹ DU JOUR », date et numéro de la tour). */
+/* La barre des jeux reste en haut ; c'est le reste qui défile. Une plaque foncée sur la scène. */
 .accueil__barre > .dj-barre-jeu {
+  --dj-encre: var(--doux-plaque-texte);
   box-sizing: border-box;
   padding: 0 var(--dj-espace-5);
-  background: var(--dj-creme);
-  border: var(--dj-trait) solid var(--dj-encre);
-  border-radius: var(--dj-rayon-bouton);
-  box-shadow: var(--dj-ombre-bouton);
+  background: var(--doux-plaque);
+  color: var(--doux-plaque-texte);
+  border-radius: var(--dj-rayon-doux);
 }
-.accueil__barre[hidden] {
-  display: none;
+.accueil__defile {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
-.coque--accueil {
-  width: 100%;
-  max-height: none;
-  overflow: visible;
+.accueil {
+  min-height: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 380px);
+  grid-template-rows: 1fr auto;
+  grid-template-areas: "scene cote" "scene action";
+  gap: var(--doux-ecart);
 }
-.etiquette-tower--accueil {
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-  gap: 20px;
-}
-.accueil__gauche,
-.accueil__droite {
+.accueil__scene {
+  grid-area: scene;
   display: flex;
   flex-direction: column;
-  gap: var(--dj-espace-5);
-  min-width: 0;
-}
-.accueil__droite {
-  gap: var(--dj-espace-4);
-}
-.accueil__tete {
-  display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
-  gap: var(--dj-espace-4);
+  gap: var(--doux-ecart);
+  /* La place des plaques Discord et Ko-fi, en bas à gauche. */
+  padding-bottom: 56px;
 }
-.accueil__titres {
-  display: flex;
-  flex-direction: column;
+.accueil__scene > .doux-panneau {
+  align-self: stretch;
+  gap: var(--dj-espace-2);
 }
 .accueil__titre {
   margin: 0;
   font-family: var(--tower-police);
   font-weight: 400;
-  font-size: 62px;
-  line-height: 0.95;
-  text-shadow: var(--tower-ombre-titre);
+  font-size: var(--doux-titre);
+  line-height: 1;
 }
 .accueil__tour {
   font-family: var(--tower-police);
-  font-size: var(--dj-taille-15);
-}
-.accueil__dessin {
-  flex: none;
-  display: inline-flex;
+  font-size: var(--dj-taille-13);
 }
 .accueil__replique {
   margin: 0;
-  font-size: 17px;
+  font-size: var(--dj-taille-15);
   font-weight: 600;
-  line-height: 1.3;
+}
+.accueil__dessin {
+  display: flex;
+  margin: auto;
+}
+.accueil__dessin > svg {
+  width: min(280px, 40vh);
+  height: auto;
+}
+.accueil__cote {
+  grid-area: cote;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: var(--doux-ecart);
+  min-width: 0;
 }
 .accueil__tuiles {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--dj-espace-4);
+  gap: var(--doux-ecart);
 }
-.accueil__tuile {
-  box-sizing: border-box;
-  display: flex;
+.accueil__tuiles > .doux-tuile {
   flex-direction: column;
+  align-items: flex-start;
   gap: var(--dj-espace-1);
-  padding: var(--dj-espace-3) var(--dj-espace-5);
-  background: var(--dj-papier);
-  border: var(--dj-trait-fort) solid var(--dj-encre);
-}
-.accueil__tuile--serie {
-  background: var(--dj-encre);
-  color: var(--tower-menthe);
-  transform: rotate(-1.5deg);
-}
-.accueil__tuile--serie .legende,
-.accueil__tuile--serie .accueil__sous {
-  color: var(--dj-papier);
-}
-.accueil__tuile[hidden] {
-  display: none;
+  padding: var(--doux-ecart);
+  cursor: auto;
 }
 .accueil__valeur {
+  display: flex;
+  align-items: center;
+  gap: var(--dj-espace-2);
   font-family: var(--tower-police);
-  font-size: 22px;
-  line-height: 1.3;
+  font-size: var(--dj-taille-16);
 }
 .accueil__sous {
   font-size: var(--dj-taille-12);
-  min-height: 1em;
 }
-.accueil__jouer {
-  height: 64px;
-  font-size: 28px;
+.accueil__action {
+  grid-area: action;
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+}
+[data-dj-doux] :is(.accueil__cote > .doux-panneau, .accueil__action) {
+  padding: var(--doux-ecart) var(--doux-marge);
+  gap: var(--dj-espace-2);
+}
+.accueil__action > .dj-bouton--marque {
+  width: 100%;
+}
+.accueil__attente:empty,
+.message-direct:empty {
+  display: none;
 }
 .accueil__attente {
   margin: 0;
-  min-height: 1.2em;
   font-size: var(--dj-taille-13);
   font-weight: 600;
 }
-.accueil__attente:empty {
-  display: none;
+[data-dj-doux] .accueil__action .doux-barre-bas {
+  display: flex;
+  padding: 0;
+  box-shadow: none;
 }
-.accueil__aide {
-  min-height: var(--dj-cible);
-}
-/* Lot T7 : « Comment jouer », « Archives » et « Réglages », trois boutons de 44 px sur une rangée. */
-.accueil__secondaires {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--dj-espace-3);
-}
-.accueil__secondaires > * {
-  min-width: 0;
-  padding-inline: var(--dj-espace-2);
+.accueil__action .doux-barre-bas > * {
+  flex: 1;
 }
 .accueil__archive {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--dj-espace-2) var(--dj-espace-4);
   margin: 0;
-  padding: var(--dj-espace-2) var(--dj-espace-4);
-  background: var(--dj-encre);
-  color: var(--tower-menthe);
   font-size: var(--dj-taille-13);
   font-weight: 700;
-}
-.accueil__archive[hidden] {
-  display: none;
-}
-.accueil__archive .accueil__lien {
-  color: var(--tower-menthe);
-  align-self: center;
 }
 /* Les paliers du jour : « 8 m · Lierre · BONUS » — le mot est toujours écrit, la couleur ne le porte pas seule. */
 .accueil__paliers {
@@ -182,9 +160,9 @@
 }
 .accueil__palier {
   display: grid;
-  grid-template-columns: 52px minmax(0, 1fr) 58px;
+  grid-template-columns: 52px minmax(0, 1fr) auto;
   align-items: center;
-  min-height: 26px;
+  min-height: 22px;
   font-size: var(--dj-taille-13);
 }
 .accueil__metres {
@@ -192,36 +170,31 @@
 }
 .accueil__etiquette {
   justify-self: end;
-  padding: 1px 5px;
-  border: var(--dj-trait) solid var(--dj-encre);
+  padding: 1px var(--dj-espace-3);
+  border: 1.5px solid var(--dj-bord);
+  border-radius: var(--dj-rayon-pastille);
   font-size: var(--dj-taille-legende-petite);
   font-weight: 700;
-  letter-spacing: 1px;
   text-transform: uppercase;
 }
 .accueil__palier--bonus .accueil__etiquette {
-  background: var(--tower-bonus);
+  border-color: var(--tower-menthe);
+  background: var(--tower-menthe);
+  color: var(--dj-action-texte);
 }
-.accueil__palier--malus .accueil__etiquette {
-  background: var(--dj-encre);
-  color: var(--dj-papier);
-}
-/* Le classement : une ligne `rang · pseudo · vies · hauteur` ; ta ligne en moutarde. */
+/* Le classement : une ligne `rang · pseudo · vies · hauteur`, un trait fin entre elles ; ta ligne en ambre. */
 .rangs {
   list-style: none;
   margin: 0;
   padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
 }
 .rang {
   display: grid;
   grid-template-columns: 34px minmax(0, 1fr) 54px 92px;
   align-items: center;
-  min-height: 28px;
+  min-height: 30px;
   font-size: var(--dj-taille-13);
-  border-bottom: 1px solid var(--dj-creme-2);
+  border-bottom: 1px solid var(--dj-bord);
 }
 .rang__n {
   font-family: var(--dj-police-chiffres);
@@ -234,31 +207,24 @@
 .rang__hauteur {
   font-family: var(--tower-police);
   font-weight: 400;
-  font-size: var(--dj-taille-13);
   text-align: right;
   white-space: nowrap;
 }
 .rang--trou {
   display: block;
   min-height: 0;
-  border-bottom: 0;
-  color: var(--dj-encre);
+  border: 0;
 }
 .rang--moi {
-  min-height: 30px;
-  margin: 0 -6px;
-  padding: 0 6px;
-  background: var(--dj-moutarde);
-  border: var(--dj-trait-fort) solid var(--dj-encre);
-  box-shadow: 2px 2px 0 var(--dj-encre);
+  padding: 0 var(--dj-espace-2);
+  border-radius: var(--dj-rayon-pastille);
+  background: var(--doux-moi);
+  color: var(--doux-moi-texte);
   font-weight: 700;
 }
 .accueil__message {
   margin: 0;
   font-size: var(--dj-taille-13);
-}
-.accueil__message[hidden] {
-  display: none;
 }
 .accueil__lien {
   align-self: flex-start;
@@ -268,15 +234,12 @@
   padding: 0;
   border: 0;
   background: transparent;
-  color: var(--dj-encre);
+  color: inherit;
   font: inherit;
   font-size: var(--dj-taille-13);
   font-weight: 700;
   text-decoration: underline;
   cursor: pointer;
-}
-.accueil__lien[hidden] {
-  display: none;
 }
 .accueil__pied {
   display: flex;
@@ -285,15 +248,15 @@
   gap: var(--dj-espace-3);
   font-size: var(--dj-taille-12);
   font-weight: 600;
+  padding-block: 0;
+}
+[data-dj-doux] .accueil__pied {
+  flex-direction: row;
 }
 .accueil__decompte {
   font-family: var(--dj-police-chiffres);
 }
-.accueil__profil {
-  text-decoration: none;
-}
-/* Le classement en dialogue (« Tout le classement ›») : la liste des 50 premiers, défilante. */
-.dialogue--classement {
+[data-dj-doux] .dialogue--classement {
   width: min(560px, 100%);
 }
 .classement__tete {
@@ -302,129 +265,46 @@
   justify-content: space-between;
   gap: var(--dj-espace-5);
 }
-.classement__sous {
-  font-family: var(--tower-police);
-  font-size: var(--dj-taille-13);
-}
+.classement__sous,
 .classement__message {
   margin: 0;
   font-size: var(--dj-taille-13);
 }
-.classement__message[hidden] {
-  display: none;
-}
 .dialogue--classement .rang {
   min-height: 36px;
-  padding: 0 var(--dj-espace-2);
-  background: var(--dj-papier);
-  border: var(--dj-trait) solid var(--dj-encre);
-}
-.dialogue--classement .rang--moi {
-  min-height: 40px;
-  margin: 2px 0;
-  background: var(--dj-moutarde);
-  border: var(--dj-trait-fort) solid var(--dj-encre);
-}
-.dialogue--classement .rang--trou {
-  background: transparent;
-  border: 0;
-  text-align: center;
-}
-/* « Comment jouer » : trois points et le schéma des commandes. */
-.dialogue--aide {
-  width: min(520px, 100%);
-}
-.aide__points {
-  margin: 0;
-  padding-left: var(--dj-espace-8);
-  display: flex;
-  flex-direction: column;
-  gap: var(--dj-espace-3);
-  font-size: var(--dj-taille-15);
-  font-weight: 600;
-  line-height: 1.35;
-}
-.aide__schema {
-  display: flex;
-  flex-direction: column;
-  gap: var(--dj-espace-2);
-  padding: var(--dj-espace-3) var(--dj-espace-5);
-  background: var(--dj-papier);
-  border: var(--dj-trait-fort) solid var(--dj-encre);
-}
-.aide__commande {
-  display: flex;
-  align-items: center;
-  gap: var(--dj-espace-4);
-  min-height: 32px;
-  font-size: var(--dj-taille-13);
-}
-.aide__touches {
-  flex: none;
-  min-width: 96px;
-  display: inline-flex;
-  gap: var(--dj-espace-2);
-}
-.aide__note {
-  margin: 0;
-  font-size: var(--dj-taille-12);
-  font-weight: 600;
-}
-.aide__icone {
-  fill: none;
-  stroke: var(--dj-encre);
-  stroke-width: 4;
-  stroke-linecap: square;
-  stroke-linejoin: miter;
 }
 @media (max-width: 700px) {
-  .etiquette-tower--accueil {
+  .accueil {
     grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto auto;
+    grid-template-areas: "scene" "cote" "action";
   }
-  .accueil__titre {
-    font-size: 48px;
+  .accueil__scene {
+    padding-bottom: 0;
+  }
+  .accueil__dessin > svg {
+    width: min(190px, 24vh);
   }
 }
-@media (max-height: 520px) {
-  .accueil__jouer {
-    height: 52px;
-    font-size: var(--dj-taille-21);
-  }
-  .accueil__titre {
-    font-size: 44px;
+@media (max-height: 500px) {
+  .accueil__dessin > svg {
+    width: min(150px, 34vh);
   }
   .accueil__replique {
-    font-size: var(--dj-taille-15);
-  }
-  .accueil__colonne {
-    justify-content: flex-start;
+    display: none;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .accueil__tuile--serie {
-    transform: none;
-  }
+/* La petite tour : des pièces aux coins ronds (le trait de leur couleur les arrondit), posées sur une plateforme de bois clair. */
+.petite-tour .tour-piece {
+  stroke-width: 7;
+  stroke-linejoin: round;
 }
-
-/* Lot S1b : la barre des jeux (« ‹ DU JOUR », la date) reste en haut, fixe, comme sur Jump : **c'est la coque seule qui défile** (`.accueil__defile`), jamais la barre avec elle. Les plaques Discord / Ko-fi
-   (hors du flux, rien n'est réservé : `liensCommunauteJeu.css`) passent à la fin de ce défilement si elles toucheraient quelque chose. */
-.voile--accueil {
-  overflow-y: hidden;
+.petite-tour .tour-sol {
+  fill: var(--doux-creme);
 }
-.accueil__colonne {
-  min-height: 0;
-  max-height: 100%;
-  /* Lot T7 : centrée dans la fenêtre, en hauteur comme en largeur (l'auto du flex ne déborde jamais : si la place manque, la coque défile) ; sans l'auto, `min-height: 0` la collait en haut. */
-  margin: auto;
+.petite-tour .oeil {
+  fill: var(--doux-doigt-texte);
 }
-.accueil__colonne > .accueil__defile {
-  flex: 0 1 auto;
-  min-height: 0;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  scrollbar-width: none;
-  padding: 0 6px 6px 0;
-}
-.accueil__defile::-webkit-scrollbar {
-  display: none;
+.petite-tour .oeil-pupille {
+  fill: var(--doux-plaque);
 }

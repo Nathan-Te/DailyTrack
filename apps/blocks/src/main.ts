@@ -6,6 +6,7 @@ import "@cdj/ui/src/polices/archivo-400.css";
 import "@cdj/ui/src/polices/archivo-600.css";
 import "@cdj/ui/src/polices/archivo-700.css";
 import "@cdj/ui/src/polices/jetbrains-mono-700.css";
+import "@cdj/ui/src/douxJetons.blocks.css"; // les jetons doux de Blocks seuls (premier chargement compté à l'octet)
 import "@cdj/kit/jeu-doux.css";
 import { brancherJeu } from "@cdj/kit/jeu";
 import { gameStorage } from "@cdj/kit/stockage";

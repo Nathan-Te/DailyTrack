@@ -4,7 +4,7 @@ Règles : charte, [identite.md](identite.md) § 9 (révision 23) et § 14. Aper�
 
 ## Activer (dans le lot du jeu)
 
-1. `index.html` : `<body data-dj-doux="track">` (ou `jump`). Un autre jeu ajoute d'abord ses jetons à `JEUX_DOUX` (`packages/ui/src/douxJetons.ts`), puis `MAJ_JETONS=1 npx vitest run packages/ui/test/doux.test.ts`.
+1. `index.html` : `<body data-dj-doux="track">` (ou `jump`). Un autre jeu ajoute d'abord ses jetons à `JEUX_DOUX` (`packages/ui/src/douxJetons.ts`), puis `MAJ_JETONS=1 npx vitest run packages/ui/test/doux.test.ts`. Un jeu du kit importe en plus, dans son `main.ts`, une feuille de ses seuls jetons avant `jeu-doux.css` (modèle : `douxJetons.blocks.css`).
 2. Point d'entrée : `import "@cdj/ui/src/doux.css";`, après les feuilles du socle. Les pièces neuves : `import … from "@cdj/ui/src/doux"` (absentes de `@cdj/ui`, pour ne rien coûter aux autres).
 3. L'ambiance : **rien à faire**. `pagesDuSocle` voit l'attribut et écrit dans `<head>` un script qui pose `data-ambiance` sur `<html>` avant le premier affichage (`cdj:ambiance` lu, jamais écrit ; sinon le réglage de l'appareil). La construction CrazyGames ne l'a pas : claire.
 4. Ajouter le jeu à la liste `actifs` de `packages/ui/test/doux.test.ts`.

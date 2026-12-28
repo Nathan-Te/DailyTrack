@@ -2,7 +2,6 @@
    (mode d'emploi : docs/plateforme/variante-douce.md, « Un jeu du kit ») : les autres jeux du kit n'en reçoivent pas un octet. Les écrans à la demande : `doux-ecrans.css`.
    Jetons seulement ; toute règle demande `[data-dj-doux]`. Même mise en page que `jeu.css` (colonnes, tailles, marges de sécurité, cibles de 44 px). */
 @import "@cdj/ui/identite-du-jeu.css";
-@import "@cdj/ui/src/douxJetons.css";
 
 /* La page entière (comme `jeu.css`) : sans elle `body` n'a pas de hauteur et le rebond du défilement reste. */
 html:has(> [data-dj-doux]) {

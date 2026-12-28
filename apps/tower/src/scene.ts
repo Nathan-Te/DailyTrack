@@ -181,6 +181,8 @@ export class Scene3D {
   private temps = 0;
   private defile = 0;
   private yBas = BAS_MIN;
+  /** Lot UI4-T : à l'arrivée en portrait, le panneau prend le bas de l'écran ; la caméra monte la tour au-dessus de lui. Affichage seulement. */
+  arrivee = false;
   private cibleHauteur = 0;
   private premier = true;
   /** Lot T9 : le décor monté (s'il est arrivé) et le bas de la vue au départ de la partie, d'où partent les parallaxes. */
@@ -557,7 +559,8 @@ export class Scene3D {
       e.habit?.maj({ t: this.temps, age: this.temps - e.naissance, reduit, sensVent: e.vue.etat === "active" ? this.sensVent : 0, angle: e.cur.angle, soudures: this.soudures });
       this.animerYeux(e, active, rendu.panique, dt);
     }
-    const but = basDeVue(this.cibleHauteur, this.H, this.W < this.H);
+    const suivi = basDeVue(this.cibleHauteur, this.H, this.W < this.H);
+    const but = this.arrivee && this.W < this.H ? Math.min(suivi, this.cibleHauteur - 0.78 * this.H) : suivi;
     this.yBas = this.premier ? but : this.yBas + (but - this.yBas) * (1 - Math.exp(-SUIVI * dt));
     if (this.premier) this.yRef = but;
     this.premier = false;

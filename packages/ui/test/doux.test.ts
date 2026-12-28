@@ -28,6 +28,14 @@ describe("variante douce des jeux", () => {
     expect(readFileSync(fichier, "utf8")).toBe(cssDesJetonsDoux());
   });
 
+  it("douxJetons.blocks.css : les valeurs communes et celles de Blocks, sans celles des autres jeux", () => {
+    const fichier = join(SRC, "douxJetons.blocks.css");
+    if (process.env.MAJ_JETONS) writeFileSync(fichier, cssDesJetonsDoux("blocks"));
+    const css = readFileSync(fichier, "utf8");
+    expect(css).toBe(cssDesJetonsDoux("blocks"));
+    for (const autre of Object.keys(JEUX_DOUX).filter((id) => id !== "blocks")) expect(css).not.toContain(`data-dj-doux="${autre}"`);
+  });
+
   it("contrastes AA des panneaux, claire et nuit, et des boutons d'action", () => {
     for (const [jeu, j] of Object.entries(JEUX_DOUX)) {
       for (const [ambiance, p] of [["claire", j.claire], ["nuit", j.nuit]] as const) {
@@ -100,8 +108,8 @@ describe("variante douce des jeux", () => {
       expect(importe, app).toBe(/data-dj-doux=/.test(html));
       if (importe) actifs.push(app);
     }
-    // Lot UI1 : le socle seulement. Le lot qui active un jeu l'ajoute ici (UI2-J : Jump ; UI2-T : Track ; UI4-B : Blocks).
-    expect(actifs.sort()).toEqual(["blocks", "jump", "web"]);
+    // Lot UI1 : le socle seulement. Le lot qui active un jeu l'ajoute ici (UI2-J : Jump ; UI2-T : Track ; UI4-B : Blocks ; UI4-T : Tower).
+    expect(actifs.sort()).toEqual(["blocks", "jump", "tower", "web"]);
   });
 
   it("le script d'ambiance n'arrive que dans une page qui active la variante, au début de <head>", async () => {

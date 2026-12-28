@@ -1,0 +1,19 @@
+/* Une touche du clavier (« Comment jouer », l'aide en partie) ; `--manette` : un bouton de manette, rond. */
+.touche {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  min-height: 28px;
+  box-sizing: border-box;
+  padding: 0 var(--dj-espace-2);
+  border-radius: var(--dj-rayon-pastille);
+  background: var(--dj-creux);
+  color: var(--dj-texte);
+  font-family: var(--dj-police-chiffres);
+  font-weight: 700;
+  font-size: var(--dj-taille-12);
+}
+.touche--manette {
+  border-radius: 14px;
+}
