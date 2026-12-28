@@ -2,7 +2,7 @@
 
 Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts/traductions.ts`) : ne pas le modifier à la main, modifier les catalogues puis relancer la commande (le test `packages/ui/test/traductions.test.ts` échoue si ce fichier n'est pas à jour). Pour Nathan : toutes les chaînes anglaises, la clé et le français en face, rangées par application puis par écran (le premier mot de la clé). Commencer par les **choix discutables** listés dans `docs/plateforme/lots/lot-I6-finitions.md`.
 
-3928 clés. Les paramètres (`{n}`, `{temps}`…) sont remplacés à l'affichage ; un pluriel s'écrit `one : …` · `other : …`. Les outils internes (`?debug&tune`, administration, galerie des morceaux) restent en français et ne sont pas ici ; les mentions légales anglaises sont une page statique (`apps/portail/legal/`), la page 404 porte les deux langues (`apps/portail/404.html`).
+3930 clés. Les paramètres (`{n}`, `{temps}`…) sont remplacés à l'affichage ; un pluriel s'écrit `one : …` · `other : …`. Les outils internes (`?debug&tune`, administration, galerie des morceaux) restent en français et ne sont pas ici ; les mentions légales anglaises sont une page statique (`apps/portail/legal/`), la page 404 porte les deux langues (`apps/portail/404.html`).
 
 ## Catalogue commun (`@cdj/ui` : composants, noms des jeux, médailles, erreurs du serveur, répliques de Jump)
 
@@ -3118,8 +3118,6 @@ Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts
 
 | Clé | Français | Anglais |
 |---|---|---|
-| `annonce.palier` | Palier {metres} · {effet} sur la pièce suivante | Checkpoint {metres} · {effet} on the next piece |
-| `annonce.palier.trois` | Palier {metres} · {effet} sur les trois pièces suivantes | Checkpoint {metres} · {effet} on the next three pieces |
 | `annonce.tampon.lierre` | LIERRE ! | IVY! |
 | `annonce.tampon.figee` | FIGÉE ! | BOLTED! |
 | `annonce.tampon.petite` | MINI ! | MINI! |
@@ -3129,6 +3127,8 @@ Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts
 | `annonce.rafale` | RAFALE ! | GUST! |
 | `annonce.rafale.derniere` | DERNIÈRE RAFALE ! | LAST GUST! |
 | `annonce.ouf` | OUF ! | PHEW! |
+| `annonce.palier` | Palier {metres} · {effet} sur la pièce suivante | Checkpoint {metres} · {effet} on the next piece |
+| `annonce.palier.trois` | Palier {metres} · {effet} sur les trois pièces suivantes | Checkpoint {metres} · {effet} on the next three pieces |
 
 ### Archives (`archives.*`, `apps/tower/src/catalogue.*.ts`)
 
@@ -3153,8 +3153,8 @@ Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts
 
 | Clé | Français | Anglais |
 |---|---|---|
-| `chargement.texte` | Chargement de la physique… | Loading the physics… |
 | `chargement.echec` | La physique n'a pas pu se charger. Recharge la page. | The physics couldn't load. Reload the page. |
+| `chargement.texte` | Chargement de la physique… | Loading the physics… |
 
 ### Classement (`classement.*`, `apps/tower/src/catalogue.*.ts`)
 
@@ -3193,17 +3193,18 @@ Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts
 
 | Clé | Français | Anglais |
 |---|---|---|
+| `commande.taquetGauche` | Taquet à gauche | Bump left |
+| `commande.taquetDroite` | Taquet à droite | Bump right |
 | `commande.gauche` | Gauche | Left |
 | `commande.droite` | Droite | Right |
 | `commande.tourner` | Tourner | Rotate |
 | `commande.descendre` | Descendre vite (maintenir) | Drop fast (hold) |
-| `commande.taquetGauche` | Taquet à gauche | Bump left |
-| `commande.taquetDroite` | Taquet à droite | Bump right |
 
 ### Comment jouer (`aide.*`, `apps/tower/src/catalogue.*.ts`)
 
 | Clé | Français | Anglais |
 |---|---|---|
+| `aide.ligne` | {gauche} {droite} déplacer · {tourner} tourner · {descendre} descendre · {taquetGauche} {taquetDroite} taquet · {pause} pause | {gauche} {droite} move · {tourner} rotate · {descendre} drop · {taquetGauche} {taquetDroite} bump · {pause} pause |
 | `aide.titre` | Comment jouer | How to play |
 | `aide.point1` | Pose les pièces une à une, le plus haut possible : la hauteur finale de la tour est ton score. | Stack the pieces one by one, as high as you can: the final height of the tower is your score. |
 | `aide.point2` | Une pièce qui tombe sous la plateforme te coûte une vie. Tu en as trois. | A piece that falls below the platform costs you a life. You have three. |
@@ -3214,7 +3215,6 @@ Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts
 | `aide.tourner` | Tourner | Rotate |
 | `aide.descendre` | Descendre vite | Drop fast |
 | `aide.ok` | C'est parti | Let's go |
-| `aide.ligne` | {gauche} {droite} déplacer · {tourner} tourner · {descendre} descendre · {taquetGauche} {taquetDroite} taquet · {pause} pause | {gauche} {droite} move · {tourner} rotate · {descendre} drop · {taquetGauche} {taquetDroite} bump · {pause} pause |
 | `aide.pause` | Pause | Pause |
 | `aide.manette` | À la manette : le stick ou la croix déplacent, {m_tourner} tourne, {m_descendre} descend, {m_taquetGauche} et {m_taquetDroite} lancent le taquet, Start met en pause. | On a gamepad: the stick or d-pad move, {m_tourner} rotates, {m_descendre} drops, {m_taquetGauche} and {m_taquetDroite} bump, Start pauses. |
 | `aide.taquet` | Taquet | Bump |
@@ -3251,10 +3251,15 @@ Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts
 
 | Clé | Français | Anglais |
 |---|---|---|
+| `fin.essai` | Réglage d'essai : partie non classée. | Test settings: run not ranked. |
+| `fin.archive` | Archive : partie non classée. | Archive: this game isn't ranked. |
 | `fin.medailles` | Médailles du jour | Today's medals |
-| `fin.medaille` | Médaille | Medal |
-| `fin.medaille.aucune` | Aucune | None |
-| `fin.medailles.encore` | {medaille} : encore {reste} | {medaille}: {reste} to go |
+| `fin.encore.bronze` | Encore {reste} pour le Bronze | {reste} to go for Bronze |
+| `fin.encore.argent` | Encore {reste} pour l'Argent | {reste} to go for Silver |
+| `fin.encore.or` | Encore {reste} pour l'Or | {reste} to go for Gold |
+| `fin.encore.diamant` | Encore {reste} pour le Diamant | {reste} to go for Diamond |
+| `fin.viser` | à viser | next |
+| `fin.record` | Nouveau record | New record |
 | `fin.medailles.toutes` | Tu as le Diamant. | You got the Diamond. |
 | `fin.medailles.calcul` | Médailles en calcul… | Working out the medals… |
 | `fin.medailles.session` | Meilleure médaille du jour : {medaille} | Best medal of the day: {medaille} |
@@ -3264,7 +3269,6 @@ Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts
 | `fin.eyebrow.paliers` | TOWER · Paliers | TOWER · Checkpoints |
 | `fin.hauteurStable` | Hauteur stable | Stable height |
 | `fin.plusHaute` | Plus haute atteinte : {hauteur} (ne compte pas) | Highest reached: {hauteur} (doesn't count) |
-| `fin.vies` | Vies | Lives |
 | `fin.partie` | Ta partie | Your game |
 | `fin.posees` | Pièces posées | Pieces placed |
 | `fin.tombees` | Pièces tombées | Pieces fallen |
@@ -3294,8 +3298,6 @@ Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts
 | `fin.partage.copie` | Copié dans le presse-papiers. | Copied to the clipboard. |
 | `fin.partage.partage` | Partagé. | Shared. |
 | `fin.partage.echec` | Copie impossible : sélectionne le texte ci-dessous. | Couldn't copy: select the text below. |
-| `fin.essai` | Réglage d'essai : partie non classée. | Test settings: run not ranked. |
-| `fin.archive` | Archive : partie non classée. | Archive: this game isn't ranked. |
 
 ### Jour (`jour.*`, `apps/tower/src/catalogue.*.ts`)
 
@@ -3340,6 +3342,12 @@ Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts
 
 | Clé | Français | Anglais |
 |---|---|---|
+| `hud.rafale.gauche` | gauche | left |
+| `hud.rafale.droite` | droite | right |
+| `hud.rafale.aria` | one : Rafale après cette pièce, d'abord vers la {sens} · other : Rafale dans {n} pièces, d'abord vers la {sens} | one : Gust after this piece, first to the {sens} · other : Gust in {n} pieces, first to the {sens} |
+| `hud.rafale.derniere.aria` | one : Dernière rafale après cette pièce, d'abord vers la {sens} · other : Dernière rafale dans {n} pièces, d'abord vers la {sens} | one : Last gust after this piece, first to the {sens} · other : Last gust in {n} pieces, first to the {sens} |
+| `hud.rafale.souffle.aria` | La rafale souffle vers la {sens} | The gust is blowing to the {sens} |
+| `hud.archive` | Archive | Archive |
 | `hud.aria` | Interface de la partie | Game interface |
 | `hud.pause` | Pause | Pause |
 | `hud.hauteur.aria` | Hauteur de la tour : {hauteur} | Tower height: {hauteur} |
@@ -3352,29 +3360,23 @@ Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts
 | `hud.objectif.aria` | Prochaine médaille : {medaille}, à {hauteur} | Next medal: {medaille}, at {hauteur} |
 | `hud.objectif.calcul` | Médailles en calcul… | Working out the medals… |
 | `hud.objectif.diamant` | Diamant battu | Diamond beaten |
-| `hud.rafale.gauche` | gauche | left |
-| `hud.rafale.droite` | droite | right |
-| `hud.rafale.aria` | one : Rafale après cette pièce, d'abord vers la {sens} · other : Rafale dans {n} pièces, d'abord vers la {sens} | one : Gust after this piece, first to the {sens} · other : Gust in {n} pieces, first to the {sens} |
-| `hud.rafale.derniere.aria` | one : Dernière rafale après cette pièce, d'abord vers la {sens} · other : Dernière rafale dans {n} pièces, d'abord vers la {sens} | one : Last gust after this piece, first to the {sens} · other : Last gust in {n} pieces, first to the {sens} |
-| `hud.rafale.souffle.aria` | La rafale souffle vers la {sens} | The gust is blowing to the {sens} |
-| `hud.archive` | Archive | Archive |
 
 ### Pause (`pause.*`, `apps/tower/src/catalogue.*.ts`)
 
 | Clé | Français | Anglais |
 |---|---|---|
-| `pause.aria` | Pause | Pause |
-| `pause.titre` | Pause | Pause |
-| `pause.etat` | Pièce {n} sur {total} · {hauteur} | Piece {n} of {total} · {hauteur} |
-| `pause.phrase` | Les pièces retiennent leur souffle. | The pieces are holding their breath. |
-| `pause.reprendre` | Reprendre | Resume |
-| `pause.recommencer` | Recommencer | Restart |
 | `pause.sons` | Sons | Sounds |
 | `pause.sons.volume` | Volume | Volume |
 | `pause.aide` | Comment jouer | How to play |
 | `pause.reglages` | Réglages | Settings |
 | `pause.mentions` | Mentions légales | Legal notice |
 | `pause.retours` | Un bug ? Une idée ? | Found a bug? Got an idea? |
+| `pause.aria` | Pause | Pause |
+| `pause.titre` | Pause | Pause |
+| `pause.etat` | Pièce {n} sur {total} · {hauteur} | Piece {n} of {total} · {hauteur} |
+| `pause.phrase` | Les pièces retiennent leur souffle. | The pieces are holding their breath. |
+| `pause.reprendre` | Reprendre | Resume |
+| `pause.recommencer` | Recommencer | Restart |
 
 ### Réglages (`reglages.*`, `apps/tower/src/catalogue.*.ts`)
 

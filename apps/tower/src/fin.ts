@@ -1,20 +1,20 @@
 import type { Resultat, VuePartie } from "@cdj/tower-sim";
 import { medailleObtenue, medailleVisee, NOMS_MEDAILLES, TICKS_PAR_SECONDE } from "@cdj/tower-sim";
 import type { Suite } from "@cdj/profile";
-import { barreJeu, el, formatNombre, formatRang, formatTemps, medaille, nomMedaille, suivreDialogue, type TraducteurCommun } from "@cdj/ui";
+import { barreJeu, el, formatNombre, formatRang, formatTemps, nomMedaille, suivreDialogue, type TraducteurCommun } from "@cdj/ui";
+import { echelleMedailles, medailleDouce } from "@cdj/ui/src/doux";
 import { type EnvoiTower } from "./apiTower";
-import { boutonJouer, coeurs, petiteTour } from "./composants";
+import { boutonJouer, coeurs } from "./composants";
 import type { EtatEnvoi } from "./envoi";
 import { formatHauteur, formatPalier } from "./formatHauteur";
 import { langueCourante, t, traducteurDuSocle } from "./i18n";
 import { hoteSuite, poserSuite } from "./jeuSuivant";
 import { type EtatMedailles, SANS_MEDAILLES, TYPE_MEDAILLE } from "./medailles";
 
-// L'écran d'arrivée de Tower (lots T1, T3 et T4) — maquette `tower-arrivee.html` : la barre « ‹ DU JOUR » avec la date et le numéro ; la hauteur stable, la plus haute atteinte (qui ne compte pas), la
-// médaille obtenue et les vies, le CLASSEMENT (lot T4 : « 31e sur 96 · nouveau record », ce que le serveur a REJOUÉ ; « hors ligne, non classé » sans serveur ; le formulaire du pseudo au premier envoi), REJOUER,
-// Partager (la ligne `Du Jour · Tower #12 — 42,7 m — <médaille> — <cœurs>` : `partage.ts`) et Classement (le classement du jour en dialogue) ; à droite le bloc « Médailles du jour » (« Or : encore 4,094 m »), « Ta
-// partie » (pièces posées et tombées, paliers franchis, temps) et le message en direct. « Jeu suivant du jour » n'est **pas dans le DOM** (aucune place vide) : c'est le crochet `portail` de la plateforme
-// (lot suivant) qui le branchera. Posé sur la scène, sous le voile à rayures, dans la coque vert sapin de l'étiquette de Tower.
+// L'écran d'arrivée de Tower (lots T1, T3, T4 ; habillage : lot UI4-T) : **un panneau de côté** (en bas en portrait), la tour reste visible. La médaille et la hauteur stable d'abord, en grand,
+// « Encore 4,094 m pour l'Or » ; les pièces, les vies et le record en étiquettes ; REJOUER, seule action forte ; le CLASSEMENT (lot T4 : ce que le serveur a REJOUÉ, « hors ligne, non classé »
+// sans serveur, le formulaire du pseudo au premier envoi) ; la réplique, Partager, Classement, l'accueil ; l'échelle des quatre médailles, le détail de la partie, le message en direct. Le panneau
+// entre en glissant et la médaille saute (la fête) ; un toucher ou une touche finit toutes les animations, sans rien avaler. « Jeu suivant du jour » n'est pas dans le DOM tant qu'il n'y a rien.
 
 /** Ce que l'arrivée montre d'une partie finie. */
 export interface DonneesFin {
@@ -77,78 +77,87 @@ export interface OptionsFin {
 export function monterFin(racine: HTMLElement, o: OptionsFin): Fin {
   const voile = el("div", { classe: "voile voile--fin", attrs: { id: "fin-ecran", hidden: true } });
   const barre = el("div", { classe: "accueil__barre fin__barre" });
-  const coque = el("div", { classe: "coque", attrs: { role: "dialog", "aria-modal": "true" } });
-  const eyebrow = el("span", { classe: "fin__eyebrow" });
-  const legendeHauteur = el("span", { classe: "legende" });
+  const eyebrow = el("span", { classe: "doux-legende" });
+  const medailleHote = el("span", { classe: "fin__heros" });
+  const legendeHauteur = el("span", { classe: "doux-legende" });
   const hauteur = el("span", { classe: "fin__hauteur" });
+  const medailleNom = el("span", { classe: "fin__medaille-nom", attrs: { id: "fin-medaille", hidden: true } });
+  const noteMedailles = el("p", { classe: "fin__encore", attrs: { id: "fin-medailles-note" } });
   const plusHaute = el("span", { classe: "fin__max" });
   const replique = el("p", { classe: "fin__replique" });
-  const legendeVies = el("span", { classe: "legende legende--papier" });
-  const viesHote = el("span", { classe: "fin__coeurs" });
-  const tuileVies = el("div", { classe: "fin__tuile fin__tuile--vies" }, legendeVies, viesHote);
-  // Lot T3 : la médaille obtenue (à côté des vies), le bloc « Médailles du jour » (colonne de droite) et, hors production, la ligne du Diamant du bot.
-  const legendeMedaille = el("span", { classe: "legende" });
-  const medailleNom = el("span", { classe: "fin__medaille-nom", attrs: { id: "fin-medaille" } });
-  const tuileMedaille = el("div", { classe: "fin__tuile fin__tuile--medaille", attrs: { hidden: true } }, legendeMedaille, medailleNom);
-  const legendeMedailles = el("span", { classe: "legende" });
-  const grilleMedailles = el("div", { classe: "fin__medailles-grille" });
-  const noteMedailles = el("p", { classe: "fin__medailles-note", attrs: { id: "fin-medailles-note" } });
-  const noteSession = el("p", { classe: "fin__medailles-note", attrs: { id: "fin-medailles-session", hidden: true } });
-  const tuileMedailles = el("div", { classe: "fin__tuile fin__tuile--medailles", attrs: { id: "fin-medailles", hidden: true } }, legendeMedailles, grilleMedailles, noteMedailles, noteSession);
-  // Lot T4 : le classement du jour — ce que le serveur a rejoué (rang, « nouveau record »), l'attente, « hors ligne, non classé », le formulaire du pseudo.
-  const legendeRang = el("span", { classe: "legende" });
+  // Les étiquettes : le record (seulement quand il est battu), les pièces, les vies.
+  const record = el("li", { classe: "doux-puce doux-puce--forte", attrs: { hidden: true, id: "fin-record" } });
+  const legendePosees = el("span");
+  const posees = el("b", { attrs: { id: "fin-posees" } });
+  const viesHote = el("li", { classe: "doux-puce fin__coeurs" });
+  const puces = el("ul", { classe: "doux-puces" }, record, el("li", { classe: "doux-puce" }, legendePosees, posees), viesHote);
+  // Lot T3 : l'échelle des quatre médailles du jour et, hors production, la ligne du Diamant du bot.
+  const legendeMedailles = el("span", { classe: "doux-legende" });
+  const grilleMedailles = el("div", { classe: "fin__echelle" });
+  const noteSession = el("p", { classe: "fin__note", attrs: { id: "fin-medailles-session", hidden: true } });
+  const tuileMedailles = el("div", { classe: "fin__bloc", attrs: { id: "fin-medailles", hidden: true } }, legendeMedailles, grilleMedailles, noteSession);
+  // Lot T4 : la place au classement du jour — ce que le serveur a rejoué, l'attente, « hors ligne, non classé », le formulaire du pseudo.
+  const legendeRang = el("span", { classe: "doux-legende" });
   const rangValeur = el("span", { classe: "fin__rang-valeur", attrs: { id: "fin-rang" } });
   const rangSous = el("span", { classe: "fin__rang-sous", attrs: { id: "fin-rang-statut", role: "status" } });
-  const recharger = el("button", { classe: "dj-bouton dj-bouton--secondaire fin__recharger", attrs: { type: "button", id: "fin-recharger", hidden: true } });
+  const secondaire = (classe: string | null, attrs: Record<string, string | boolean>) => el("button", { classe: ["dj-bouton", "dj-bouton--secondaire", classe], attrs: { type: "button", ...attrs } });
+  const recharger = secondaire("fin__recharger", { id: "fin-recharger", hidden: true });
   const champ = el("input", { classe: "champ", attrs: { id: "fin-pseudo", type: "text", maxlength: 20, autocomplete: "off" } });
-  const pseudoOk = el("button", { classe: "bouton-jouer bouton-jouer--petit", attrs: { type: "submit", id: "fin-pseudo-ok" } });
+  const pseudoOk = secondaire(null, { id: "fin-pseudo-ok" });
+  pseudoOk.type = "submit";
   const pseudoErreur = el("div", { classe: "fin__erreur", attrs: { role: "alert" } });
   const suggestions = el("div", { classe: "fin__suggestions" });
   const formulaire = el("form", { classe: "fin__pseudo", attrs: { hidden: true } }, champ, pseudoOk, pseudoErreur, suggestions);
-  const tuileRang = el("div", { classe: "fin__tuile fin__tuile--rang", attrs: { id: "fin-classement", hidden: true } }, legendeRang, rangValeur, rangSous, recharger, formulaire);
+  const tuileRang = el("div", { classe: "doux-bloc fin__bloc", attrs: { id: "fin-classement", hidden: true } }, legendeRang, rangValeur, rangSous, recharger, formulaire);
   recharger.addEventListener("click", () => o.onRecharger());
   formulaire.addEventListener("submit", (e) => {
     e.preventDefault();
     o.onPseudo(champ.value);
   });
   const rejouer = boutonJouer("", () => o.onRejouer(), "fin-rejouer");
-  const partager = el("button", { classe: "dj-bouton dj-bouton--secondaire", attrs: { type: "button", id: "fin-partager" } });
-  const classement = el("button", { classe: "dj-bouton dj-bouton--secondaire", attrs: { type: "button", id: "fin-voir-classement", hidden: true } });
-  const accueil = el("button", { classe: "dj-bouton dj-bouton--secondaire", attrs: { type: "button", id: "fin-accueil" } });
+  const partager = secondaire(null, { id: "fin-partager" });
+  const classement = secondaire(null, { id: "fin-voir-classement", hidden: true });
+  const accueil = secondaire(null, { id: "fin-accueil" });
   accueil.addEventListener("click", () => o.onAccueil());
   partager.addEventListener("click", () => o.onPartager());
   classement.addEventListener("click", () => o.onClassement());
   const retourPartage = el("p", { classe: "fin__partage", attrs: { role: "status", id: "fin-partage-message" } });
   const secours = el("textarea", { classe: "champ fin__secours", attrs: { readonly: true, rows: 3, hidden: true, id: "fin-partage-texte" } });
-  const legendePartie = el("span", { classe: "legende" });
+  const legendePartie = el("span", { classe: "doux-legende" });
   const ligne = (id: string) => {
     const nom = el("span");
     const valeur = el("b", { attrs: { id } });
     return { racine: el("div", { classe: "fin__ligne" }, nom, valeur), nom, valeur };
   };
-  const posees = ligne("fin-posees");
   const tombees = ligne("fin-tombees");
   const franchis = ligne("fin-paliers");
   const temps = ligne("fin-temps");
   const hoteMessage = el("div", { classe: "message-direct message-direct--fin" });
   const suiteHote = hoteSuite();
-  const gauche = el(
-    "div",
-    { classe: "fin__gauche" },
+  const panneau = el(
+    "main",
+    { classe: "doux-panneau fin__panneau", attrs: { role: "dialog", "aria-modal": "true" } },
     eyebrow,
-    el("div", { classe: "fin__score" }, el("div", { classe: "fin__score-texte" }, legendeHauteur, hauteur, plusHaute), petiteTour()),
-    replique,
-    el("div", { classe: "fin__rang" }, tuileMedaille, tuileVies, tuileRang),
+    el("div", { classe: "fin__score" }, medailleHote, el("div", { classe: "fin__score-texte" }, legendeHauteur, hauteur, medailleNom)),
+    noteMedailles,
+    puces,
+    tuileRang,
     rejouer,
     el("div", { classe: "fin__actions" }, partager, classement, accueil),
     retourPartage,
     secours,
     suiteHote,
+    replique,
+    tuileMedailles,
+    el("div", { classe: "fin__bloc" }, legendePartie, plusHaute, tombees.racine, franchis.racine, temps.racine),
+    hoteMessage,
   );
-  const droite = el("div", { classe: "fin__droite" }, tuileMedailles, el("div", { classe: "fin__tuile fin__tuile--partie" }, legendePartie, posees.racine, tombees.racine, franchis.racine, temps.racine), hoteMessage);
-  coque.append(el("div", { classe: "coque__stries", attrs: { "aria-hidden": "true" } }), el("main", { classe: "etiquette-tower" }, gauche, droite));
-  voile.append(el("div", { classe: "accueil__colonne" }, barre, coque));
+  voile.append(el("div", { classe: "fin__cote" }, barre, panneau));
   racine.append(voile);
+  // Un toucher ou une touche passe la fête : les animations se terminent, l'appui suit son cours.
+  const passer = (): void => voile.getAnimations?.({ subtree: true }).forEach((a) => a.finish());
+  voile.addEventListener("pointerdown", passer, { capture: true });
+  voile.addEventListener("keydown", passer, { capture: true });
   suivreDialogue(voile, { focusInitial: () => rejouer });
 
   let ouverte = false;
@@ -164,6 +173,7 @@ export function monterFin(racine: HTMLElement, o: OptionsFin): Fin {
   const dessinerEnvoi = (): void => {
     const d = donnees;
     tuileRang.hidden = !d?.classable;
+    record.hidden = !(envoi?.nouveauRecord || envoi?.reponse?.improved);
     classement.hidden = !d?.classable;
     if (!d?.classable) return;
     legendeRang.textContent = t("fin.classement");
@@ -209,12 +219,12 @@ export function monterFin(racine: HTMLElement, o: OptionsFin): Fin {
     }
   };
   const traduire = () => {
-    coque.setAttribute("aria-label", t("fin.aria"));
+    panneau.setAttribute("aria-label", t("fin.aria"));
     eyebrow.textContent = o.eyebrow();
     legendeHauteur.textContent = t("fin.hauteurStable");
-    legendeVies.textContent = t("fin.vies");
+    record.textContent = t("fin.record");
+    legendePosees.textContent = t("fin.posees");
     legendePartie.textContent = t("fin.partie");
-    posees.nom.textContent = t("fin.posees");
     tombees.nom.textContent = t("fin.tombees");
     franchis.nom.textContent = t("fin.paliers");
     temps.nom.textContent = t("fin.temps");
@@ -227,18 +237,29 @@ export function monterFin(racine: HTMLElement, o: OptionsFin): Fin {
     const medailles = donnees.medailles ?? SANS_MEDAILLES;
     barre.replaceChildren(barreJeu(communs(), { href: "../", jour: donnees.jour ?? 0, ...(donnees.numero ? { numero: donnees.numero } : {}) }));
     barre.hidden = donnees.jour == null;
-    legendeMedaille.textContent = t("fin.medaille");
     legendeMedailles.textContent = t("fin.medailles");
-    tuileMedaille.hidden = tuileMedailles.hidden = !medailles.medailles && !medailles.enCalcul;
+    tuileMedailles.hidden = !medailles.medailles && !medailles.enCalcul;
+    medailleNom.hidden = noteMedailles.hidden = tuileMedailles.hidden;
+    medailleHote.replaceChildren();
     if (medailles.medailles) {
       const m = medailles.medailles;
       const obtenue = medailleObtenue(r.hauteurMm, m);
-      medailleNom.textContent = obtenue ? nomMedaille(traducteurDuSocle(), TYPE_MEDAILLE[obtenue]) : t("fin.medaille.aucune");
-      // Les quatre médailles, comme la maquette (Bronze, Argent, Or, Diamant) : celle obtenue en aplat, les autres en contour.
-      grilleMedailles.replaceChildren(...NOMS_MEDAILLES.map((nom) => medaille(traducteurDuSocle(), { type: TYPE_MEDAILLE[nom], obtenue: nom === obtenue, forme: "case", valeur: formatHauteur(m[nom]) })));
+      const nomDe = (nom: (typeof NOMS_MEDAILLES)[number]) => nomMedaille(traducteurDuSocle(), TYPE_MEDAILLE[nom]);
+      medailleNom.textContent = obtenue ? nomDe(obtenue) : "";
+      medailleNom.hidden = !obtenue;
+      if (obtenue) medailleHote.append(medailleDouce(TYPE_MEDAILLE[obtenue], nomDe(obtenue)));
       const visee = medailleVisee(r.hauteurMm, m);
-      noteMedailles.replaceChildren();
-      noteMedailles.append(visee ? t("fin.medailles.encore", { medaille: nomMedaille(traducteurDuSocle(), TYPE_MEDAILLE[visee.nom]), reste: formatHauteur(visee.reste) }) : t("fin.medailles.toutes"));
+      // L'échelle des quatre seuils : les obtenues cochées, la prochaine entourée.
+      grilleMedailles.replaceChildren(
+        echelleMedailles(
+          t("fin.medailles"),
+          NOMS_MEDAILLES.map((nom) => {
+            const eue = r.hauteurMm >= m[nom];
+            return { type: TYPE_MEDAILLE[nom], nom: nomDe(nom), valeur: formatHauteur(m[nom]), ...(eue ? { etat: "eue" as const, mention: "✓" } : nom === visee?.nom ? { etat: "viser" as const, mention: t("fin.viser") } : {}) };
+          }),
+        ),
+      );
+      noteMedailles.replaceChildren(visee ? t(`fin.encore.${visee.nom}`, { reste: formatHauteur(visee.reste) }) : t("fin.medailles.toutes"));
       if (medailles.provisoire) noteMedailles.append(` ${t("medailles.provisoire")}.`);
     } else if (medailles.enCalcul) {
       medailleNom.textContent = "…";
@@ -251,7 +272,7 @@ export function monterFin(racine: HTMLElement, o: OptionsFin): Fin {
     plusHaute.textContent = t("fin.plusHaute", { hauteur: formatHauteur(r.hauteurMaxMm) });
     replique.textContent = t(r.motif === "pieces" ? "fin.phrase.pieces" : "fin.phrase.vies");
     viesHote.replaceChildren(coeurs(vies, r.vies, t("hud.vies.aria", { n: r.vies, total: vies })));
-    posees.valeur.textContent = `${r.posees}/${vue.total}`;
+    posees.textContent = `${r.posees}/${vue.total}`;
     tombees.valeur.textContent = String(r.tombees);
     const liste = donnees.franchis ?? [];
     franchis.valeur.textContent = liste.length === 0 ? t("fin.paliers.aucun") : liste.map((m) => formatPalier(m)).join(" · ");
