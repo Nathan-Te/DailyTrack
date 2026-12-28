@@ -214,11 +214,12 @@ Le message de l'administration (`GET /api/annonce`, `ou: "jump"`) : `surveillerA
 ## Sa direction artistique est un module commun (lot DA2)
 **Jump lit sa DA dans `@cdj/visuels/plateformes` et la dessine par `@cdj/visuels/plateformes/three`** (`packages/visuels/CLAUDE.md`). `themes.ts`, `palette.ts`, `autotile.ts`, `look.ts`, `blocks.ts`, `wind.ts`, `decor.ts` (description) et `artKit.ts`, `parallax.ts`, `tileArt.ts` (dessin, façades : `CodesTuiles`, `keepouts`) gardent leurs noms ; le personnage de `scene.ts` est `creerPersonnage`. Jump garde `scene.ts`, le décor posé, les dangers et les blocs animés. **Un changement d'apparence passe par le module** et se voit dans Jump et dans Gravity : ne jamais recopier une couleur ou une distance ici (`test/visuelsPlateformes.test.ts`) ; **`test/dessinFige.test.ts` (empreinte de la géométrie dessinée) échoue au moindre octet** : c'est une décision de Nathan.
 
-## Décors et lumière (lot DA5)
-- **La base du rendu ne change pas (choix des joueurs)** : Jumpy, pics, blocs, étoile, dangers, plateformes gardent dessin, couleurs et tailles ; on n'améliore que ce qui les entoure. Un test les compare au pixel (`e2e/decors.spec.ts`).
-- **Un thème a sa ligne ou garde le rendu d'aujourd'hui** : `LIGNES` (`src/decors/lignes.ts`) et `THEMES_DECORES` ; aujourd'hui la Forêt et le Néon, chargés à la demande (`course-decors.ts`).
+## Décors et lumière (lots DA5 et DA6)
+- **La base du rendu ne change pas (choix des joueurs)** : Jumpy, pics, blocs, étoile, dangers, plateformes gardent dessin, couleurs et tailles ; on n'améliore que ce qui les entoure. Un test les compare au pixel (`e2e/decors.spec.ts`, les six thèmes).
+- **Chaque thème a sa ligne** (`LIGNES`, `src/decors/lignes.ts`), chargée à la demande (`course-decors.ts`) ; un nouveau thème la livre dès sa création.
 - **Aucun faux signal** dans le fond : ni rouge de danger, ni jaune de Jumpy ou de l'étoile, rien qui ressemble à une plateforme ; tous les seuils de contraste se vérifient contre `test/fonds.ts`.
-- `?rendu=ancien` rend le rendu de base ; aucune condition de build : même rendu sur CrazyGames.
+- **Le Désert, thème clair, a ses seuils** : dangers et pièces par leur cerne ; grandes surfaces à 1,45:1 des plateformes et 1,35:1 de Jumpy ; fond assez clair pour les fantômes foncés (3:1).
+- `?rendu=ancien` rend le rendu de base ; aucune condition de build : même rendu sur CrazyGames. Les vignettes de campagne montrent ce rendu : `npm run campagne:vignettes` quand un thème change.
 
 **→ Recette d'un thème : [docs/regles/jump/decors-et-lumiere-lot-da5.md](../../docs/regles/jump/decors-et-lumiere-lot-da5.md)**
 

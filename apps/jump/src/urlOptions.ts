@@ -96,7 +96,7 @@ export const URL_OPTIONS: readonly UrlOption[] = [
   },
   {
     name: "rendu",
-    description: "Lot DA5 : `ancien` garde le rendu de base en Forêt et en Néon (sans les décors ni la lumière chargés à la demande). Affichage seulement ; les autres thèmes n'ont que lui.",
+    description: "Lots DA5 et DA6 : `ancien` garde le rendu de base (sans les décors ni la lumière chargés à la demande), dans tous les thèmes. Affichage seulement.",
     values: ["ancien"],
   },
   {
@@ -250,7 +250,7 @@ export interface UrlChoices {
   fx: boolean;
   /** Lot JCG3 : le panneau de dosage des sensations (`?debug&fx`, sans `=off`). */
   fxPanneau: boolean;
-  /** Lot DA5 : les décors et la lumière d'un thème qui en a (faux avec `?rendu=ancien`). */
+  /** Lots DA5 et DA6 : les décors et la lumière (faux avec `?rendu=ancien`). */
   decors: boolean;
   /** Fantôme forcé à « caché » (`?ghost=off`, ou `?ghost=first` : seulement celui du premier). */
   ghostOff: boolean;

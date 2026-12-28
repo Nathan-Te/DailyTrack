@@ -59,7 +59,7 @@ Le pilote automatique de DailyTrack ne se transpose pas : chercher une suite de 
 ## 7. Direction artistique
 - **Formes géométriques procédurales, zéro asset** : le personnage est un carré expressif (deux yeux, écrasement et étirement à l'atterrissage et au saut — **à l'affichage seulement**), les tuiles sont des aplats à bord net, les scies tournent, les pics sont francs.
 - Rendu **2D vue de côté en Three.js** (caméra orthographique) pour garder la pile et les outils de DailyTrack (pools de particules, `QualityGovernor`, réglages de qualité).
-- **Un thème par jour** (forêt, usine, glace, nuit, néon ; jamais deux fois de suite) : palette, tuiles qui épousent leur forme, décor qui ne ressemble jamais à un danger, deux ou trois plans de parallaxe, ambiance sonore, et sa mécanique de jeu (§ 4). Dangers en rouge réservé, personnage jaune dans tous les thèmes.
+- **Un thème par jour** (forêt, usine, glace, nuit, néon ; jamais deux fois de suite) : palette, tuiles qui épousent leur forme, décor qui ne ressemble jamais à un danger, deux ou trois plans de parallaxe, ambiance sonore, et sa mécanique de jeu (§ 4). Dangers en rouge réservé, personnage jaune dans tous les thèmes. Décors et lumière d'un thème, nouveau compris : recette `docs/regles/jump/decors-et-lumiere-lot-da5.md`.
 - **La mort est un spectacle bref** : éclatement en particules de la couleur du personnage, petit tremblement d'écran (coupable), tache qui reste.
 - **Son** : Web Audio procédural comme DailyTrack (saut, atterrissage, glisse, mort, scie, arrivée).
 - Le jeu se charge en quelques secondes, mobile compris.

@@ -1,8 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
 import { hasWebGL } from "./phone";
 
-// Lot DA5 : les décors et la lumière de la Forêt et du Néon. **Les pièces du jeu ne changent pas d'un pixel** (Jumpy, pics, champignons, blocs, étoile, drapeaux, scies, lasers, ennemis), à plusieurs
-// moments de deux vrais niveaux de la campagne ; `?rendu=ancien` et un autre thème ne chargent rien. Le reste (contrastes, faux signaux, distances, bascule) est en unitaire (`test/decors.test.ts`).
+// Lots DA5 et DA6 : les décors et la lumière des six thèmes. **Les pièces du jeu ne changent pas d'un pixel** (Jumpy, pics, champignons, blocs, étoile, drapeaux, scies, lasers, ennemis), à plusieurs
+// moments de deux vrais niveaux de la campagne ; `?rendu=ancien` ne charge rien. Le reste (contrastes, faux signaux, distances, bascule) est en unitaire (`test/decors.test.ts`).
 
 interface J {
   phase: string;
@@ -20,7 +20,7 @@ async function ouvrir(page: Page, adresse: string): Promise<void> {
   await page.waitForFunction(() => (window as unknown as { __jump?: J }).__jump?.phase === "ready");
 }
 
-for (const [niveau, theme] of [["1-3", "Forêt"], ["5-2", "Néon"]] as const) {
+for (const [niveau, theme] of [["1-3", "Forêt"], ["5-2", "Néon"], ["2-4", "Glace"], ["3-6", "Usine"], ["4-3", "Nuit"], ["6-2", "Désert"]] as const) {
   test(`${theme} : les décors arrivent en jeu, et aucune pièce ne change d'un pixel`, async ({ page }) => {
     await ouvrir(page, `/?campagne=${niveau}&debug&ouverte&pieces=off`);
     await page.waitForFunction(() => ((d) => d?.pret && d.comparer)((window as unknown as { __jump: J }).__jump.decors));
@@ -43,10 +43,10 @@ for (const [niveau, theme] of [["1-3", "Forêt"], ["5-2", "Néon"]] as const) {
   });
 }
 
-test("`?rendu=ancien` et un autre thème gardent le rendu de base, sans rien charger", async ({ page }) => {
+test("`?rendu=ancien` garde le rendu de base, sans rien charger", async ({ page }) => {
   const charges: string[] = [];
   page.on("request", (r) => void (r.url().includes("course-decors") && charges.push(r.url())));
-  for (const adresse of ["/?campagne=1-3&debug&ouverte&rendu=ancien", "/?campagne=3-1&debug&ouverte"]) {
+  for (const adresse of ["/?campagne=1-3&debug&ouverte&rendu=ancien", "/?campagne=6-2&debug&ouverte&rendu=ancien"]) {
     await ouvrir(page, adresse);
     expect(await page.evaluate(() => (window as unknown as { __jump: J }).__jump.decors), adresse).toBeNull();
   }
