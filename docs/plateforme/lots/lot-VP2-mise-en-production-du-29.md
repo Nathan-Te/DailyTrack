@@ -8,9 +8,8 @@
 5. Le 30/12, publier la nouveauté ci-dessous dans `/admin/`.
 
 ## Ce qui bloque
-`main` est rouge depuis la fusion de la PR n° 465 : `track.decor` dépasse de **86 o** (jobs Budgets, Kit de bout en bout, test). Le décor n'a pas grossi : un petit fichier d'aiguillage du Lagon (175 o), que le navigateur charge vraiment, était compté ou non selon l'ordre alphabétique d'empreintes. Deux issues, au choix de Nathan :
-- **A (conseillée)** : renommer `lagon.ts` et `ville.ts` du décor en `…Base.ts` derrière un fichier d'une ligne ; même code, mesuré à **21 938 o** (marge 62 o). Essayé hors du dépôt, non appliqué.
-- **B** : relever le plafond à 23 Ko.
+`main` est rouge depuis la fusion de la PR n° 465 : `track.decor` dépasse de **86 o** (jobs Budgets, Kit de bout en bout, test). Le décor n'a pas grossi : un petit fichier d'aiguillage du Lagon (175 o), que le navigateur charge vraiment, était compté ou non selon l'ordre alphabétique d'empreintes. Au choix de Nathan :
+- **A (conseillée)** : renommer `lagon.ts` et `ville.ts` du décor en `…Base.ts` derrière un fichier d'une ligne ; même code, mesuré à **21 938 o** (marge 62 o). Essayé hors du dépôt, non appliqué. **B** : relever le plafond à 23 Ko.
 
 ## État des lieux
 Dernière étiquette : `prod-2026-12-25-2241` ; rien n'est parti le 28. Fusionné depuis :
