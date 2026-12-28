@@ -81,6 +81,21 @@ body {
 .suite-du-jour__parfaite {
   font-weight: 700;
 }
+/* Une seule action forte par écran : « Jeu suivant du jour » reste en creux. */
+:root [data-dj-doux] .suite-du-jour .dj-bouton.dj-bouton--marque {
+  background: var(--dj-creux);
+  color: var(--dj-texte);
+  font-size: var(--dj-taille-14);
+  box-shadow: none;
+}
+/* « Bientôt » (l'écran du socle) : à l'ambiance, avec la police du jeu. */
+[data-dj-doux="tower"] .dj-bientot {
+  background: var(--dj-carte);
+  color: var(--dj-texte);
+}
+[data-dj-doux="tower"] .dj-bientot__titre {
+  font: 400 var(--doux-titre) var(--tower-police);
+}
 @media (max-height: 500px) {
   [data-dj-doux="tower"] {
     --doux-titre: 24px;

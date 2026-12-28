@@ -633,9 +633,6 @@
   .fin__hauteur {
     font-size: var(--dj-taille-28, 28px);
   }
-  .fin__barre {
-    display: none;
-  }
 }
 @media (prefers-reduced-motion: reduce) {
   [data-dj-doux] .fin__panneau,
