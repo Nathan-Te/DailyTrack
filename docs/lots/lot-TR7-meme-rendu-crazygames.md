@@ -9,7 +9,7 @@ Ouvrir côte à côte le circuit **1-1 de la campagne** (K passe le tutoriel s'i
 - **Rendu doux sur CrazyGames** : l'exception de `main.ts` est retirée (dix thèmes, voitures, personnalisation, effets).
 - **Ambiance jour / nuit** : CrazyGames restait toujours claire ; il suit maintenant le réglage de l'appareil, comme Du Jour. La charte (`identite.md`, § 14) dit encore le contraire : document de Nathan, non modifié.
 - **Compte, confidentialité, mention** (propres à CrazyGames) : couleurs et polices de l'interface douce au lieu du violet et or.
-- **Tests** : `apps/web/test/crazygamesMemeRendu.test.ts` (liste fermée des conditions sur ce build) ; e2e du zip (rendu doux chargé, ambiance claire et nuit).
+- **Tests** : `apps/web/test/crazygamesMemeRendu.test.ts` (liste fermée des conditions sur ce build) ; e2e du zip (rendu doux chargé, ambiance claire et nuit). `doux.test.ts` exigeait l'ancien rendu sur CrazyGames : il attend maintenant la nouvelle condition.
 
 ## Du Jour (gauche) et CrazyGames (droite)
 ![Canyon, 5-1](img/lot-TR7/canyon.jpg)
