@@ -41,7 +41,7 @@ export async function contenuDuJour(jour: number, base: string, theme: string): 
   const [palette, decor] = await Promise.all([chargerPalette(theme), chargerDecorTheme(theme as ThemeBlocks).catch(() => null)]);
   poserPalette(palette);
   poserDecor(decor);
-  // Lot DA3 : le style « jouets », sur la recette et les aperçus seulement tant que Nathan n'a pas allumé `JOUETS_EN_PRODUCTION` (`import.meta.env.VITE_PRODUCTION` en clair : la construction de production retire le chargement).
+  // Lot DA3 : le style « jouets », partout depuis le lot VP2 ; `JOUETS_EN_PRODUCTION` à `false` l'éteint en production (`import.meta.env.VITE_PRODUCTION` en clair : la construction de production retire le chargement).
   if (import.meta.env.VITE_PRODUCTION !== "1" || JOUETS_EN_PRODUCTION) poserStyle(await import("./jouets").then((m) => m.chargerStyle(theme), () => null));
   const contenu = await contenuSansPalette(jour, base);
   return contenu;

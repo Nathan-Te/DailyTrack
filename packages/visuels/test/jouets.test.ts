@@ -39,7 +39,7 @@ describe("la description", () => {
     expect(boucheDe("chute", 0)).toBe("oh");
     expect(boucheDe("figee", 0)).toBe("content");
   });
-  it("le nouveau style n'est pas sur la production tant que les six thèmes ne sont pas faits", () => {
-    expect(JOUETS_EN_PRODUCTION).toBe(false);
+  it("le style jouet est allumé en production (lot VP2)", () => {
+    expect(JOUETS_EN_PRODUCTION).toBe(true);
   });
 });

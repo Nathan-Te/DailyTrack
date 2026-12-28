@@ -2,6 +2,7 @@ import { boitesE, type Echelles, type Effet, type PieceKind, type Taille, type V
 import { BORD, centreDesYeux, Clignotement, decrirePiece, expressionDe, type Genre, interieur, LISERE, melanger, regardVers } from "@cdj/visuels/blocs";
 import { matiere, matiereTransparente, poserCouches, rect, Yeux } from "@cdj/visuels/blocs/three";
 import { BufferAttribute, BufferGeometry, Color, Group, Mesh, OrthographicCamera, PlaneGeometry, Scene, WebGLRenderer } from "three";
+import { Cadence, densite } from "@cdj/visuels/cadence";
 import { contourDe, enQuads } from "./contour";
 import type { DecorScene } from "./decorScene";
 import { avancerChute, type ChuteDecor, commencerChute, rayonDePiece } from "./chute";
@@ -198,12 +199,10 @@ export class Scene3D {
   private readonly gerbe = new Gerbe();
   private readonly gouttes: Mesh[] = [];
   private readonly plateforme = new Group();
-  /** Lot DA3 : le style « jouets » (`null` : le style d'avant, le seul de la production), et son palier de qualité. */
+  /** Lot DA3 : le style « jouets » (`null` : le style d'avant), et son palier de qualité. */
   private jouets: Jouets | null = null;
   private readonly fond = new Group();
-  private leger = false;
-  private lent = 0;
-  private duree = 1 / 60;
+  private readonly cadence = new Cadence();
   private echelles: Echelles | undefined;
   private panique: ReadonlyMap<number, PaniquePiece> = new Map();
   private numeroPartie = 0;
@@ -325,11 +324,11 @@ export class Scene3D {
 
   /** La cadence d'affichage et le palier, pour `?debug`. */
   get images(): { parSeconde: number; palier: "plein" | "léger" } {
-    return { parSeconde: Math.round(1 / this.duree), palier: this.leger ? "léger" : "plein" };
+    return { parSeconde: Math.round(1 / this.cadence.duree), palier: this.cadence.leger ? "léger" : "plein" };
   }
 
   private bati(p: VuePiece): ReturnType<typeof construirePiece> {
-    return construirePiece(p.kind, p.rot, p.taille, p.effet, p.fixe, this.echelles, p.id * 1.3, p.id, this.habits, this.jouets ? { jouets: this.jouets, px: this.pxParMetre(), ombres: () => !this.leger } : null);
+    return construirePiece(p.kind, p.rot, p.taille, p.effet, p.fixe, this.echelles, p.id * 1.3, p.id, this.habits, this.jouets ? { jouets: this.jouets, px: this.pxParMetre(), ombres: () => !this.cadence.leger } : null);
   }
 
   private rebatir(e: Entree): void {
@@ -472,7 +471,7 @@ export class Scene3D {
   redimensionner(): void {
     const w = this.conteneur.clientWidth || window.innerWidth;
     const h = this.conteneur.clientHeight || window.innerHeight;
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, this.leger ? 1.25 : 2));
+    this.renderer.setPixelRatio(densite(window.devicePixelRatio || 1, this.cadence.leger));
     this.renderer.setSize(w, h, false);
     const { W, H } = etendueVisible(w, h);
     this.W = W;
@@ -520,13 +519,8 @@ export class Scene3D {
   /** Dessine : `alpha` (0 à 1) place l'image entre les deux derniers ticks, `dt` (secondes) fait avancer la caméra, la chute des pièces tombées, les yeux, la secousse et la gerbe. */
   dessiner(alpha: number, dt: number): void {
     this.temps += dt;
-    // Lot DA3 : sous 45 images par seconde pendant 3 s, le palier léger (sans ombres, moins de pixels), jusqu'à la fin de la page.
-    if (dt > 0 && dt < 0.1) this.duree += (dt - this.duree) * 0.05;
-    this.lent = this.jouets && this.duree > 1 / 45 ? this.lent + dt : 0;
-    if (!this.leger && this.lent > 3) {
-      this.leger = true;
-      this.redimensionner();
-    }
+    // Lots DA3 et VP2 : sous 45 images par seconde pendant 2 s, le palier léger (moins de pixels, sans ombres ni nuages), jusqu'à la fin de la page (`@cdj/visuels/cadence`).
+    if (this.jouets && this.cadence.image(dt)) this.redimensionner();
     const reduit = this.reduit();
     // Où est la pièce active (pour le regard des autres) ?
     let active: Entree | undefined;
@@ -564,7 +558,7 @@ export class Scene3D {
     this.yBas = this.premier ? but : this.yBas + (but - this.yBas) * (1 - Math.exp(-SUIVI * dt));
     if (this.premier) this.yRef = but;
     this.premier = false;
-    (this.decorMonte as { maj(...v: unknown[]): void } | null)?.maj(this.yBas, this.yRef, this.temps, reduit, this.W, this.H);
+    (this.decorMonte as { maj(...v: unknown[]): void } | null)?.maj(this.yBas, this.yRef, this.temps, reduit, this.W, this.H, this.cadence.leger);
     this.camera.bottom = this.yBas;
     this.camera.top = this.yBas + this.H;
     this.camera.updateProjectionMatrix();

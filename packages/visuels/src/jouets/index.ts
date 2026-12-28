@@ -8,8 +8,8 @@ import type { Forme } from "../blocs/formes";
 // Les blocs « JOUETS » (lot DA3) : la DESCRIPTION, sans moteur de rendu ni navigateur. Du plastique brillant, coins ronds, bord adouci, reflet clair en haut, dessous plus sombre, ombre douce, aucun contour noir.
 // Une pièce est UN objet : son contour est l'union de ses boîtes (celles de la physique), sans joint entre ses cases. Le peintre est `./canvas` ; `./three` pose les mêmes images en textures.
 
-/** Le nouveau style est-il actif sur la production ? Non tant que les six thèmes ne sont pas faits (décision du lot DA3). La recette et les aperçus l'ont toujours. */
-export const JOUETS_EN_PRODUCTION = false;
+/** Le style jouet est-il actif sur la production ? Oui depuis le lot VP2 (29/12/2026). Pour revenir à l’ancien style : `false` ici, et rien d’autre. La recette et les aperçus l’ont toujours. */
+export const JOUETS_EN_PRODUCTION = true;
 
 export interface Point {
   x: number;

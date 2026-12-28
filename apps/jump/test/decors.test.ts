@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { Rng } from "@cdj/core";
 import { PLAYER_HEIGHT, TILE_SOLID, UNITS_PER_TILE, isSpikeTile } from "@cdj/jump-sim";
 import { Group, Mesh, Scene, type Object3D } from "three";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { SOLID_STENCIL } from "../src/actors";
 import { isMatterTile } from "../src/autotile";
 import { BLOCK_STYLE, blockLooks } from "../src/blocks";
@@ -335,6 +335,29 @@ describe("la bascule", () => {
       construire(foret.sc.habillage!);
       if (n !== "neon") expect(f.sc.habillage!.stats.triangles, `${n} : triangles`).toBeLessThanOrEqual(foret.sc.habillage!.stats.triangles);
     }
+  });
+
+  it("un appareil lent passe seul au palier léger : moins de plans, moins de pixels ; un appareil rapide jamais (lot VP2)", () => {
+    const joue = (ms: number) => {
+      const { sc, L, racine } = fausse("neon", normal);
+      const densites: number[] = [];
+      Object.assign(sc, { renderer: { setPixelRatio: (d: number) => densites.push(d) } });
+      habiller(sc, L, "5-2");
+      construire(sc.habillage!);
+      let t = 1e6;
+      const horloge = vi.spyOn(performance, "now").mockImplementation(() => (t += ms));
+      for (let i = 0; i < 6000 / ms; i++) sc.habillage!.image(null, i);
+      horloge.mockRestore();
+      return { plans: visibles(racine), densites };
+    };
+    const ecran = globalThis.window;
+    Object.assign(globalThis, { window: { devicePixelRatio: 3 } });
+    const [rapide, lent, tresLent] = [joue(16), joue(50), joue(200)];
+    Object.assign(globalThis, { window: ecran });
+    expect(rapide.densites).toEqual([]);
+    expect([lent.densites, tresLent.densites]).toEqual([[1.5], [1.5]]);
+    expect(lent.plans).toBeLessThan(rapide.plans);
+    expect(tresLent.plans).toBe(lent.plans);
   });
 
   it("« Réduire les animations » fige le fond à l'écran", () => {

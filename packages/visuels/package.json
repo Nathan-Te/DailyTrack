@@ -22,6 +22,7 @@
     "./plateformes": "./src/plateformes/index.ts",
     "./plateformes/three": "./src/plateformesThree/index.ts",
     "./plateformes/three/tapis": "./src/plateformesThree/tapis.ts",
+    "./cadence": "./src/cadence.ts",
     "./jouets": "./src/jouets/index.ts",
     "./jouets/canvas": "./src/jouets/canvas.ts",
     "./jouets/three": "./src/jouets/three.ts",
