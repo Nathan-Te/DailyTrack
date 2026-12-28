@@ -101,6 +101,27 @@
   --dj-onglet: #2A1E16;
   --dj-onglet-texte: #FFD23F;
 }
+[data-dj-doux="tower"] {
+  --doux-police: var(--tower-police);
+  --doux-style: normal;
+  --doux-graisse: 400;
+  --doux-casse: uppercase;
+  --dj-action: #9ED9BE;
+  --dj-action-texte: #123027;
+  --dj-action-bas: #2F7D62;
+  --tower-coeur: #FF6B6B;
+}
+[data-dj-doux="tower"] :is(.doux-panneau, .doux-tuile, .doux-barre-bas, .dj-feuille, .dj-retour, .dj-modale__dialogue, .dj-bandeau, .cadre > .dj-barre-jeu, .cadre__pied) {
+  --dj-carte: #FFFAF0;
+  --dj-creux: #F3E7D0;
+  --dj-texte: #2A1E16;
+  --dj-doux: #6B5847;
+  --dj-bord: #E4D5B9;
+  --dj-ombre-douce: 0 10px 30px rgba(0, 0, 0, 0.3);
+  --doux-accent: #1F6B50;
+  --dj-onglet: #123027;
+  --dj-onglet-texte: #9ED9BE;
+}
 :where(:root[data-ambiance="nuit"]) [data-dj-doux] {
   --dj-voile: rgba(8, 10, 16, 0.55);
 }
@@ -125,6 +146,17 @@
   --doux-accent: #FFD23F;
   --dj-onglet: #FFD23F;
   --dj-onglet-texte: #2A1E16;
+}
+:where(:root[data-ambiance="nuit"]) [data-dj-doux="tower"] :is(.doux-panneau, .doux-tuile, .doux-barre-bas, .dj-feuille, .dj-retour, .dj-modale__dialogue, .dj-bandeau, .cadre > .dj-barre-jeu, .cadre__pied) {
+  --dj-carte: #162A2C;
+  --dj-creux: #213B3D;
+  --dj-texte: #EFF8F3;
+  --dj-doux: #BCD3CA;
+  --dj-bord: #34524F;
+  --dj-ombre-douce: 0 10px 30px rgba(0, 0, 0, 0.3);
+  --doux-accent: #9ED9BE;
+  --dj-onglet: #9ED9BE;
+  --dj-onglet-texte: #123027;
 }
 [data-dj-doux][data-ambiance="claire"] {
   --dj-voile: rgba(16, 20, 30, 0.34);
@@ -175,4 +207,26 @@
   --doux-accent: #FFD23F;
   --dj-onglet: #FFD23F;
   --dj-onglet-texte: #2A1E16;
+}
+[data-dj-doux="tower"][data-ambiance="claire"] :is(.doux-panneau, .doux-tuile, .doux-barre-bas, .dj-feuille, .dj-retour, .dj-modale__dialogue, .dj-bandeau, .cadre > .dj-barre-jeu, .cadre__pied) {
+  --dj-carte: #FFFAF0;
+  --dj-creux: #F3E7D0;
+  --dj-texte: #2A1E16;
+  --dj-doux: #6B5847;
+  --dj-bord: #E4D5B9;
+  --dj-ombre-douce: 0 10px 30px rgba(0, 0, 0, 0.3);
+  --doux-accent: #1F6B50;
+  --dj-onglet: #123027;
+  --dj-onglet-texte: #9ED9BE;
+}
+[data-dj-doux="tower"][data-ambiance="nuit"] :is(.doux-panneau, .doux-tuile, .doux-barre-bas, .dj-feuille, .dj-retour, .dj-modale__dialogue, .dj-bandeau, .cadre > .dj-barre-jeu, .cadre__pied) {
+  --dj-carte: #162A2C;
+  --dj-creux: #213B3D;
+  --dj-texte: #EFF8F3;
+  --dj-doux: #BCD3CA;
+  --dj-bord: #34524F;
+  --dj-ombre-douce: 0 10px 30px rgba(0, 0, 0, 0.3);
+  --doux-accent: #9ED9BE;
+  --dj-onglet: #9ED9BE;
+  --dj-onglet-texte: #123027;
 }

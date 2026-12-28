@@ -1,0 +1,53 @@
+/* « Comment jouer » (lot UI4-T : un panneau doux). Chargée avec `commentJouer.ts`, à la demande. */
+[data-dj-doux] .dialogue--aide {
+  width: min(520px, 100%);
+}
+.aide__points {
+  margin: 0;
+  padding-left: var(--dj-espace-8);
+  display: flex;
+  flex-direction: column;
+  gap: var(--dj-espace-3);
+  font-size: var(--dj-taille-15);
+  font-weight: 600;
+  line-height: 1.35;
+}
+.aide__schema {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dj-espace-2);
+  padding: var(--dj-espace-3) var(--dj-espace-5);
+  border-radius: var(--dj-rayon-doux);
+  background: var(--dj-creux);
+}
+.aide__schema .touche {
+  background: var(--dj-carte);
+}
+.aide__commande {
+  display: flex;
+  align-items: center;
+  gap: var(--dj-espace-4);
+  min-height: 32px;
+  font-size: var(--dj-taille-13);
+}
+.aide__touches {
+  flex: none;
+  min-width: 96px;
+  display: inline-flex;
+  gap: var(--dj-espace-2);
+}
+.aide__note {
+  margin: 0;
+  font-size: var(--dj-taille-12);
+  font-weight: 600;
+}
+.aide__icone {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.voile--aide {
+  z-index: calc(var(--z-voile) + 1);
+}

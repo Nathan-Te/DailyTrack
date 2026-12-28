@@ -1,3 +1,4 @@
+import "./touche.css";
 import type { Commandes } from "@cdj/ui/src/commandes";
 import { el } from "@cdj/ui";
 import { t } from "./i18n";

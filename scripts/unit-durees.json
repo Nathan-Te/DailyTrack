@@ -143,6 +143,7 @@
   "apps/portail/test/retour.test.ts": 1,
   "apps/portail/test/site.test.ts": 1,
   "apps/portail/test/workflows.test.ts": 1,
+  "apps/tower/test/interface.test.ts": 1,
   "apps/tower/test/musiqueScenes.test.ts": 1,
   "apps/tower/test/rapierWasm.test.ts": 1,
   "apps/tower/test/urlOptions.test.ts": 1,

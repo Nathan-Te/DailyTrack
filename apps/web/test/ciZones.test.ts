@@ -113,7 +113,7 @@ describe("les specs e2e d'une PR", () => {
     const r = choix(["apps/tower/src/hud.ts", "packages/tower-sim/src/partie.ts"]);
     expect(r.web).toEqual([]);
     expect(r.jump).toEqual([]);
-    expect(r.tower).toEqual(["classement.spec.ts", "determinisme.spec.ts", "partie.spec.ts", "poids.spec.ts"]); // lot T4 : le classement (le vrai serveur) est un parcours de joueur du jeu
+    expect(r.tower).toEqual(["accessibilite.spec.ts", "classement.spec.ts", "determinisme.spec.ts", "partie.spec.ts", "poids.spec.ts"]); // lot T4 : le classement (le vrai serveur) est un parcours de joueur du jeu Lot UI4-T : plus axe.
     // Ni une PR de Track, ni une PR de Jump, ni un document de Tower ne lancent Tower.
     expect(choix(["apps/web/src/salonMode.ts", "packages/sim/src/car.ts"]).tower).toEqual([]);
     expect(choix(["apps/jump/src/hud.ts", "packages/jump-sim/src/level.ts"]).tower).toEqual([]);
@@ -363,7 +363,7 @@ describe("la décision d'une PR", () => {
     expect(d.e2eParts).toHaveLength(1);
     expect(d.e2eParts[0]!.secondes).toBeLessThanOrEqual(120);
     const m = JSON.parse(/e2e_pr_matrice=(.*)/.exec(sorties(d))![1]!);
-    expect(m.include[0]).toMatchObject({ web: "", jump: "", tower: "classement.spec.ts determinisme.spec.ts partie.spec.ts poids.spec.ts" });
+    expect(m.include[0]).toMatchObject({ web: "", jump: "", tower: "accessibilite.spec.ts classement.spec.ts determinisme.spec.ts partie.spec.ts poids.spec.ts" });
   });
 
   it("CI complète (main, nuit) : tous les tests unitaires en 3 parts, aucune part e2e de PR (la matrice complète est celle du workflow)", () => {

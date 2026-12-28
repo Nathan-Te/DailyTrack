@@ -33,7 +33,7 @@ export interface JeuDoux {
   nuit: Readonly<Record<JetonPanneau, string>>;
 }
 
-export const JEUX_DOUX: Readonly<Record<"track" | "jump", JeuDoux>> = {
+export const JEUX_DOUX: Readonly<Record<"track" | "jump" | "tower", JeuDoux>> = {
   track: {
     propres: {
       "doux-police": "var(--track-police)",
@@ -78,6 +78,31 @@ export const JEUX_DOUX: Readonly<Record<"track" | "jump", JeuDoux>> = {
       "doux-accent": "#FFD23F",
       "dj-onglet": "#FFD23F",
       "dj-onglet-texte": "#2A1E16",
+    },
+  },
+  // Lot UI4-T : menthe pour l'action forte, Rubik Mono One pour les titres et les chiffres ; les cœurs des vies (décoratifs, le nombre est lu) ont leur corail.
+  tower: {
+    propres: {
+      "doux-police": "var(--tower-police)",
+      "doux-style": "normal",
+      "doux-graisse": "400",
+      "doux-casse": "uppercase",
+      "dj-action": "#9ED9BE",
+      "dj-action-texte": "#123027",
+      "dj-action-bas": "#2F7D62",
+      "tower-coeur": "#FF6B6B",
+    },
+    claire: { ...CLAIRE, "doux-accent": "#1F6B50", "dj-onglet": "#123027", "dj-onglet-texte": "#9ED9BE" },
+    nuit: {
+      "dj-carte": "#162A2C",
+      "dj-creux": "#213B3D",
+      "dj-texte": "#EFF8F3",
+      "dj-doux": "#BCD3CA",
+      "dj-bord": "#34524F",
+      "dj-ombre-douce": "0 10px 30px rgba(0, 0, 0, 0.3)",
+      "doux-accent": "#9ED9BE",
+      "dj-onglet": "#9ED9BE",
+      "dj-onglet-texte": "#123027",
     },
   },
 };
