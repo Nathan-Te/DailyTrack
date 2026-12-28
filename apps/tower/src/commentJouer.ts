@@ -1,4 +1,5 @@
 import "./touche.css";
+import "./commentJouer.css";
 import { el, suivreDialogue, svg } from "@cdj/ui";
 import { installerCataloguesDesEcrans } from "./catalogue.ecrans.fr";
 import { installerCataloguesDuJeu } from "./catalogue.jeu.fr";
@@ -76,11 +77,11 @@ export function monterAide(racine: HTMLElement, o: { tactile: boolean; surFermet
   installerCataloguesDuJeu();
   installerCataloguesDesEcrans();
   const voile = el("div", { classe: "voile voile--aide", attrs: { id: "aide-ecran", hidden: true } });
-  const dialogue = el("section", { classe: "dialogue dialogue--aide", attrs: { role: "dialog", "aria-modal": "true", "aria-label": t("aide.titre") } });
+  const dialogue = el("section", { classe: "dialogue doux-panneau dialogue--aide", attrs: { role: "dialog", "aria-modal": "true", "aria-label": t("aide.titre") } });
   const ok = boutonJouer(t("aide.ok"), () => fermer(), "aide-ok");
   let schemaCourant = schema(o.tactile);
   dialogue.append(
-    el("h2", { classe: "dialogue__titre", texte: t("aide.titre") }),
+    el("h2", { classe: "doux-titre", texte: t("aide.titre") }),
     el("ol", { classe: "aide__points" }, ...(["aide.point1", "aide.point2", "aide.point3", "aide.point4"] as const).map((cle) => el("li", { texte: t(cle) }))),
     schemaCourant,
     ok,

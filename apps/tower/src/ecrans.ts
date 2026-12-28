@@ -3,9 +3,9 @@ import { creerEcran as creerEcranKit, type Ecran } from "@cdj/kit/ecrans";
 import type { TraducteurCommun } from "@cdj/ui";
 import { langueCourante, t, traducteurDuSocle } from "./i18n";
 
-// Les écrans « dans le jeu » de Tower (lot T7) : Réglages et Archives, sur le modèle de ceux de Jump (`jump-reglages.html`, `jump-classement.html`) — la barre des jeux en plaque crème avec « ‹ TOWER » qui
-// ferme l'écran, puis l'étiquette de Tower dans sa coque, sur le voile à rayures. **Un module à la demande** (rien au premier chargement) : l'accueil et la pause l'ouvrent. **Lot K3 : le cadre est celui de
-// `@cdj/kit/ecrans`** (commun aux jeux : Échap, focus, barre) ; il ne reste ici que ce qui est propre à Tower — son habillage (`ecrans.css`, `etiquette-tower`), son nom et ses textes.
+// Les écrans « dans le jeu » de Tower (lot T7) : Réglages et Archives, sur le modèle de ceux de Jump (`jump-reglages.html`, `jump-classement.html`) — la barre des jeux en plaque foncée avec « ‹ TOWER » qui
+// ferme l'écran, puis un panneau doux, sur un aplat uni. **Un module à la demande** (rien au premier chargement) : l'accueil et la pause l'ouvrent. **Lot K3 : le cadre est celui de
+// `@cdj/kit/ecrans`** (commun aux jeux : Échap, focus, barre) ; il ne reste ici que ce qui est propre à Tower — son habillage (`ecrans.css`, `ecran-tower`), son nom et ses textes.
 
 export type { Ecran };
 
@@ -28,7 +28,7 @@ export const creerEcran = (racine: HTMLElement, o: OptionsEcran): Ecran =>
     aria: () => t(o.aria),
     jour: o.jour,
     retour: () => ({ texte: t("accueil.titre").toLocaleUpperCase(langueCourante()), ariaLabel: t("ecran.retour") }),
-    classeEtiquette: "etiquette-tower etiquette-tower--ecran",
+    classeEtiquette: "doux-panneau ecran-tower",
     traducteur: communs,
     surOuverture: o.surOuverture,
     surFermeture: o.surFermeture,

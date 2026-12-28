@@ -89,17 +89,17 @@ export interface ControleAmis {
 }
 
 /**
- * `racine` : l'élément qui porte déjà la scène (le voile à rayures est posé dessus, comme la pause). `amis` : d'où lire le contexte des amis.
+ * `racine` : l'élément qui porte déjà la scène (le voile est posé dessus, comme la pause). `amis` : d'où lire le contexte des amis.
  */
 export function monterClassement(racine: HTMLElement, o: { surFermeture?: () => void; amis?: SourceAmis } = {}): DialogueClassement {
   const voile = el("div", { classe: "voile voile--classement", attrs: { id: "classement-ecran", hidden: true } });
-  const dialogue = el("section", { classe: "dialogue dialogue--classement", attrs: { role: "dialog", "aria-modal": "true" } });
-  const titre = el("h2", { classe: "dialogue__titre" });
+  const dialogue = el("section", { classe: "dialogue doux-panneau dialogue--classement", attrs: { role: "dialog", "aria-modal": "true" } });
+  const titre = el("h2", { classe: "doux-titre" });
   const sous = el("span", { classe: "classement__sous" });
   const tete = el("div", { classe: "classement__tete" }, titre, sous);
   const liste = el("ol", { classe: "rangs", attrs: { id: "classement-liste" } });
   const message = el("p", { classe: "classement__message", attrs: { role: "status" } });
-  const fermer = el("button", { classe: "bouton-jouer bouton-jouer--petit", attrs: { type: "button", id: "classement-fermer" } });
+  const fermer = el("button", { classe: "dj-bouton dj-bouton--marque", attrs: { type: "button", id: "classement-fermer" } });
   dialogue.append(tete, message, liste, fermer);
   voile.append(dialogue);
   racine.append(voile);

@@ -1,5 +1,5 @@
-/* Les écrans « dans le jeu » de Tower (lot T7 : Réglages et Archives), à la demande — sur le modèle de `jump-reglages.html` / `jump-classement.html` : la barre des jeux en plaque crème, puis
-   l'étiquette menthe de Tower dans sa coque vert sapin, sur le voile à rayures. Même colonne que l'accueil, mais sans lui : ce fichier ne dépend que de `base.css`. Jetons seulement. */
+/* Les écrans « dans le jeu » de Tower (lot T7 : Réglages et Archives ; lot UI4-T : la variante douce), à la demande : la barre des jeux en plaque foncée, puis un panneau, sur un aplat uni.
+   Même colonne que l'accueil, mais sans lui : ce fichier ne dépend que de `base.css`. Jetons seulement. */
 .voile--ecran {
   overflow-y: auto;
   align-items: flex-start;
@@ -24,21 +24,16 @@ body:has(.voile--ecran:not([hidden])) .voile:not(.voile--ecran) {
   flex-shrink: 0;
 }
 .ecran__barre > .dj-barre-jeu {
+  --dj-encre: var(--doux-plaque-texte);
   box-sizing: border-box;
   padding: 0 var(--dj-espace-5);
-  background: var(--dj-creme);
-  border: var(--dj-trait) solid var(--dj-encre);
-  border-radius: var(--dj-rayon-bouton);
-  box-shadow: var(--dj-ombre-bouton);
+  background: var(--doux-plaque);
+  color: var(--doux-plaque-texte);
+  border-radius: var(--dj-rayon-doux);
 }
-.coque--ecran {
+[data-dj-doux] .ecran-tower {
   width: min(640px, 100%);
-  align-self: center;
-  max-height: none;
-  overflow: visible;
-}
-.etiquette-tower--ecran {
-  display: block;
+  margin: 0 auto;
 }
 .ecran__corps {
   display: flex;
@@ -49,9 +44,8 @@ body:has(.voile--ecran:not([hidden])) .voile:not(.voile--ecran) {
   margin: 0;
   font-family: var(--tower-police);
   font-weight: 400;
-  font-size: var(--dj-taille-38);
+  font-size: var(--doux-titre);
   line-height: 0.95;
-  text-shadow: var(--tower-ombre-titre);
   overflow-wrap: anywhere;
 }
 .etiquette__intro {
@@ -71,6 +65,7 @@ body:has(.voile--ecran:not([hidden])) .voile:not(.voile--ecran) {
   font-weight: 700;
   letter-spacing: 2px;
   text-transform: uppercase;
+  color: var(--dj-doux);
 }
 .reglages__ligne {
   display: grid;
@@ -92,36 +87,31 @@ body:has(.voile--ecran:not([hidden])) .voile:not(.voile--ecran) {
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: minmax(0, 1fr);
-  border: var(--dj-trait-fort) solid var(--dj-encre);
-  border-radius: var(--dj-rayon-bouton);
-  overflow: hidden;
+  padding: 3px;
+  border-radius: var(--dj-rayon-doux);
+  background: var(--dj-creux);
 }
 .segment__bouton {
   min-width: 0;
   min-height: var(--dj-cible);
   padding: 0 10px;
   border: 0;
-  background: var(--dj-papier);
-  color: var(--dj-encre);
+  border-radius: var(--dj-rayon-pastille);
+  background: transparent;
+  color: var(--dj-texte);
   font-family: var(--tower-police);
   font-size: var(--dj-taille-13);
   touch-action: manipulation;
   cursor: pointer;
 }
-.segment__bouton + .segment__bouton {
-  border-left: var(--dj-trait) solid var(--dj-encre);
-}
-.segment__bouton:hover {
-  background: var(--dj-creme-2);
-}
 .segment__bouton[aria-pressed="true"] {
-  background: var(--dj-encre);
-  color: var(--tower-menthe);
+  background: var(--dj-onglet);
+  color: var(--dj-onglet-texte);
 }
 .segment__bouton:focus-visible,
 .reglages__lien:focus-visible,
 .archive:focus-visible {
-  outline: var(--dj-trait-fort) solid var(--dj-encre);
+  outline: 3px solid var(--doux-accent);
   outline-offset: 2px;
 }
 .reglages__liens {
@@ -129,7 +119,7 @@ body:has(.voile--ecran:not([hidden])) .voile:not(.voile--ecran) {
   flex-direction: column;
   gap: 2px;
   padding-top: 6px;
-  border-top: var(--dj-trait-fort) solid var(--dj-encre);
+  border-top: 1px solid var(--dj-bord);
 }
 .reglages__lien--bouton {
   width: 100%;
@@ -143,7 +133,7 @@ body:has(.voile--ecran:not([hidden])) .voile:not(.voile--ecran) {
   display: flex;
   align-items: center;
   min-height: var(--dj-cible);
-  color: var(--dj-encre);
+  color: var(--dj-texte);
   font-size: var(--dj-taille-14);
   font-weight: 700;
 }
@@ -163,14 +153,14 @@ body:has(.voile--ecran:not([hidden])) .voile:not(.voile--ecran) {
   gap: 4px 12px;
   min-height: 52px;
   padding: 6px 12px;
-  background: var(--dj-papier);
-  border: var(--dj-trait) solid var(--dj-encre);
-  color: var(--dj-encre);
+  border-radius: var(--dj-rayon-doux);
+  background: var(--dj-creux);
+  color: var(--dj-texte);
   text-decoration: none;
   touch-action: pan-y;
 }
 .archive:hover {
-  background: var(--dj-creme-2);
+  outline: 2px solid var(--dj-bord);
 }
 .archive__numero {
   min-width: 3em;
@@ -196,9 +186,4 @@ body:has(.voile--ecran:not([hidden])) .voile:not(.voile--ecran) {
   font-family: var(--dj-police-texte);
   font-size: var(--dj-taille-12);
   font-weight: 600;
-}
-@media (max-height: 520px) {
-  .etiquette__titre {
-    font-size: var(--dj-taille-32);
-  }
 }
