@@ -11,7 +11,7 @@
 | **Plateforme** | — | DA3 (plateforme) — Tower et Blocks changent… (27/12) | 28/12 |
 | **Track** | jour · `on` | TR7 (Track) — le même rendu sur CrazyGames… (28/12) | 28/12 |
 | **Jump** | jour · `on` | DA5 — Jump : décors, lumière et détails… (28/12) | 28/12 |
-| **Tower** | arcade · `off` | T10 (Tower) — Une tour doit être large pour… (26/12) | 27/12 |
+| **Tower** | arcade · `off` | UI4-T — La nouvelle interface de Tower (28/12) | 28/12 |
 | **Cibles** | jour · `off` · témoin | — | aucune |
 | **Blocks** | arcade · `off` | B10 — Les symboles, version finale (27/12) | 27/12 |
 | **Rush** | arcade · `off` | BR-A2 — Rush : le niveau, la lumière et… (09/11) | 20/11 |
@@ -140,14 +140,16 @@
 
 ## Tower — arcade
 - **Fiche** : état de départ `off`, premier jour 2026-11-02 ; identité complète. Production et recette : `/admin/` › Jeux.
-- **Dernier lot** : T10 (Tower) — Une tour doit être large pour monter — 26/12 (`lot-T10-rafales.md`).
-- **Passation** : mise à jour le 27/12 (`docs/tower/passation.md`).
+- **Dernier lot** : UI4-T — La nouvelle interface de Tower — 28/12 (`lot-UI4-T.md`).
+- **Passation** : mise à jour le 28/12 (`docs/tower/passation.md`).
 - **Où on en est** :
+  - 28/12 : lot UI4-T (plateforme), **la nouvelle interface de Tower sur tous les écrans** (`docs/tower/lots/lot-UI4-T.md`) ; simulation, golden et jours figés inchangés.
   - 27/12 : lot DA3 (plateforme), **blocs jouets** (`docs/plateforme/lots/lot-DA3-blocs-jouets.md`) : pièces, plateforme, effets et décors Port et Nuit, sur la recette et les aperçus seulement ; non vérifié : 60 images par seconde sur un téléphone.
   - Tower (arcade, **`on`**, en ligne) ; dernier README de lot : T10 (26/12), les rafales : simulation 6, générateur 4, médailles version 3 (`docs/tower/lots/lot-T10-rafales.md`) ; avant : TW-S (14/12), les seuils d'un jour figé.
   - Les jours du générateur 3 déjà servis restent en simulation 5 ; la bascule se fait au prochain « Mettre en production », le lendemain.
-- **Prochain lot** : À choisir par Nathan après avoir joué : la nouvelle interface douce pour Tower (hors périmètre de T10), ou un réglage des rafales d'après son ressenti (`?debug&tune`, puis `npm run rafales:tower`).
+- **Prochain lot** : À choisir par Nathan après avoir joué : un réglage des rafales d'après son ressenti (`?debug&tune`, puis `npm run rafales:tower`), ou les retouches de la nouvelle interface.
 - **Décisions en attente (Nathan)** : 
+  - Nathan (UI4-T) : essayer la nouvelle interface sur son téléphone, dans les deux ambiances (scénario du README).
   - Nathan (DA3) : essayer le nouveau style (« Avant / Après ») et sa fluidité sur un téléphone — README du lot.
   - Nathan (T10) : la force des rafales après essai, et « une vie au plus par rafale » (`viesMax`, mesuré, éteint).
   - Nathan (T9) : les textes anglais des tampons (IVY!, BOLTED!, MINI!, GIANT…, MAGNET…, GUST!, SLIPPERY…).
