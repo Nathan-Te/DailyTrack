@@ -56,6 +56,7 @@ Mesurée sans carte graphique (le processeur dessine tout, 844 × 390) : une ima
 - **60 images par seconde sur un vrai téléphone**, carnage compris ; la chauffe et la batterie.
 - iPhone (Safari) et Firefox à l'œil.
 - Le rendu dans la page de CrazyGames : le zip est construit et contient les décors, il n'a pas été ouvert dans leur page.
+- **CI, hors de la zone du lot** : `apps/web/e2e/tactile.spec.ts:79` (Track, Pixel 7, pause et reprise au toucher) a échoué au run 52288325677, relance comprise (« Expected > 155, Received 135 »). Vert au run 52283687568 avec le même code (seuls les liens de ce README avaient changé). Non corrigé ici.
 
 ## Décisions pour Nathan
 - La fluidité et le goût, sur ton téléphone. En cas de souci : `?rendu=ancien`, et vider `THEMES_DECORES` éteint tout.
