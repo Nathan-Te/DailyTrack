@@ -2,8 +2,8 @@
 
 ## Scénario de test
 Ouvrir côte à côte le circuit **1-1 de la campagne** (K passe le tutoriel s'il s'affiche) :
-- **Du Jour** (aperçu) : APERCU_DU_JOUR
-- **CrazyGames** : pas d'aperçu en ligne. Télécharger l'artefact `daily-track-zip` de la CI de la PR, puis `npm run crazygames:essayer -- track --zip <chemin du zip>` → <http://127.0.0.1:4178/?campagne=1-1>
+- **Du Jour** (aperçu) : [1-1 sur Du Jour](https://playdujour-recette--pr-471-79juz39w.web.app/track/?campagne=1-1)
+- **CrazyGames** : pas d'aperçu en ligne. Télécharger l'artefact `daily-track-zip` du [run de CI](https://github.com/Nathan-Te/DailyTrack/actions/runs/52281782814), puis `npm run crazygames:essayer -- track --zip <chemin du zip>` → <http://127.0.0.1:4178/?campagne=1-1>
 
 ## Ce qui a changé
 - **Rendu doux sur CrazyGames** : l'exception de `main.ts` est retirée (dix thèmes, voitures, personnalisation, effets).
@@ -47,5 +47,4 @@ Processeur ralenti × 4 : 5,9 – 6,9 s → 7,0 – 7,4 s ; menu 3,0 – 3,2 s �
 - **Couvertures et vidéos CrazyGames** : elles montrent l'ancien rendu, à refaire dans un lot à part.
 - **Pour Jump (DA5)** : `pagesDuSocle` laisse aussi son build CrazyGames toujours clair.
 
-## Pour les joueurs
-rien
+**Pour les joueurs : rien.**
