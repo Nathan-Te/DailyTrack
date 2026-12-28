@@ -1,10 +1,14 @@
 import type { Rng } from "@cdj/core";
 import type { ThemeName } from "../themes";
 import type { Dessin } from "./dessin";
+import { DESERT } from "./desert";
 import { FORET } from "./foret";
+import { GLACE } from "./glace";
 import { NEON } from "./neon";
+import { NUIT } from "./nuit";
+import { USINE } from "./usine";
 
-// Lot DA5 — **un thème a sa ligne ou garde le rendu de base** : ce qu'un thème ajoute autour du jeu (fond, détails, lumière). La recette, pas à pas : `docs/regles/jump/decors-et-lumiere-lot-da5.md`.
+// Lot DA5 — **chaque thème a sa ligne** (un nouveau thème la livre dès sa création) : ce qu'un thème ajoute autour du jeu (fond, détails, lumière). La recette, pas à pas : `docs/regles/jump/decors-et-lumiere-lot-da5.md`.
 
 /** Un plan du fond, du plus lointain au plus proche. */
 export interface Plan {
@@ -40,15 +44,21 @@ export interface Ligne {
   lisere: readonly [number, number];
   sol: readonly [number, number, number];
   /** Ce qui se dessine dans la matière du terrain et devant le fond (`terrain.ts`). */
-  terrain: "foret" | "neon";
+  terrain: ThemeName;
+  /** Un thème clair : ses pièces se lisent par leur cerne (`Theme.contour`), ses seuils sont les siens (`test/decors.test.ts`). */
+  clair?: boolean;
+  /** L'ombre portée (couleur, opacité) quand celle des thèmes sombres ne convient pas. */
+  ombre?: readonly [number, number];
+  /** La force des halos, en part de celle des thèmes sombres. */
+  halo?: number;
 }
 
-export const LIGNES: Partial<Record<ThemeName, Ligne>> = { foret: FORET, neon: NEON };
+export const LIGNES: Record<ThemeName, Ligne> = { foret: FORET, usine: USINE, glace: GLACE, nuit: NUIT, neon: NEON, desert: DESERT };
 
 /** Toutes les couleurs du fond d'un thème. */
 export const couleursDuFond = (n: ThemeName): number[] => {
-  const c = LIGNES[n]?.couleurs;
-  return c ? [...c.ciel, ...c.corps, ...c.accents] : [];
+  const c = LIGNES[n].couleurs;
+  return [...c.ciel, ...c.corps, ...c.accents];
 };
 
 export const hasard = (r: Rng) => () => r.int(10_000) / 10_000;
