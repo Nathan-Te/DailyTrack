@@ -44,3 +44,19 @@ export const passerAuToucher: VarianteDouce["passerAuToucher"] = (racine) => {
   racine.classList.remove("doux-passe");
   racine.addEventListener("pointerdown", () => racine.classList.add("doux-passe"), { once: true, capture: true });
 };
+
+/**
+ * Le retour de la barre d'un écran : son nom lu doit contenir le texte vu (WCAG 2.5.3, `label-content-name-mismatch` d'axe) — « BLOCKS : C'est parti ». Fait ici, et non dans chaque écran du kit : un octet
+ * ajouté à ces écrans compte dans le premier chargement des sept jeux (les barres sont redessinées à chaque ouverture et à chaque changement de langue : d'où l'observation).
+ */
+function nommerLesRetours(): void {
+  for (const b of document.querySelectorAll(".dj-barre-jeu__retour[aria-label]")) {
+    const vu = b.textContent!.trim();
+    const lu = b.getAttribute("aria-label")!;
+    if (!lu.includes(vu)) b.setAttribute("aria-label", `${vu} : ${lu}`);
+  }
+}
+if (typeof document !== "undefined") {
+  new MutationObserver(nommerLesRetours).observe(document.body, { childList: true, subtree: true });
+  nommerLesRetours();
+}

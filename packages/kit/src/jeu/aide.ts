@@ -18,12 +18,11 @@ export function monterAide<C>(c: ContexteJeu<C>): { ouvrir(): void } {
   const ok = bouton({ texte: t("kit.aide.ok"), variante: "marque" }) as HTMLButtonElement;
   ok.id = "jeu-aide-ok";
   ok.classList.add("jeu-jouer", "jeu-jouer--petit");
-  // Variante douce (lot UI4-B) : le nom lu des retours de barre contient le texte vu (WCAG 2.5.3) ; les autres jeux du kit ne changent pas.
   const cadre = creerCadre({
     id: "jeu-aide",
     haut: true,
     etiquette: "jeu-ecran",
-    barre: () => barreJeu(c.i18n.socle() as unknown as TraducteurCommun, { href: "../", jour: c.jour, retour: { texte: t(`jeu.${c.fiche.id}.nom`).toUpperCase(), ariaLabel: c.o.doux ? `${t(`jeu.${c.fiche.id}.nom`).toUpperCase()} : ${t("kit.aide.ok")}` : t("kit.aide.ok"), onClick: fermer } }),
+    barre: () => barreJeu(c.i18n.socle() as unknown as TraducteurCommun, { href: "../", jour: c.jour, retour: { texte: t(`jeu.${c.fiche.id}.nom`).toUpperCase(), ariaLabel: t("kit.aide.ok"), onClick: fermer } }),
     aria: () => t("kit.aide.aria"),
   });
   const touches = commandesDuJeu(c.fiche, c.def, c.i18n);

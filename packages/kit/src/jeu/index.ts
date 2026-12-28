@@ -245,7 +245,6 @@ async function accueil<C>(fiche: FicheClient, def: DefinitionJeu<C>, o: OptionsB
   const feuilles = async (): Promise<void> => {
     await prets;
     await ctxPartie.catch(() => undefined);
-    await o.doux?.(); // lot UI4-B : la variante douce de ces écrans (chaque octet ici pèse sur sept jeux)
   };
   const ouvrirAide = async (): Promise<void> => {
     await feuilles();

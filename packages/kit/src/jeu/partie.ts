@@ -196,7 +196,7 @@ export async function demarrerPartie<C>(c: ContextePartie<C>): Promise<void> {
     id: "jeu-pause",
     haut: true,
     etiquette: "jeu-ecran",
-    barre: () => barreJeu(c.i18n.socle() as unknown as TraducteurCommun, { href: "../", jour: c.jour, retour: { texte: t(`jeu.${fiche.id}.nom`).toUpperCase(), ariaLabel: c.o.doux ? `${t(`jeu.${fiche.id}.nom`).toUpperCase()} : ${t("kit.pause.reprendre")}` : t("kit.pause.reprendre"), onClick: () => fermerPause() } }),
+    barre: () => barreJeu(c.i18n.socle() as unknown as TraducteurCommun, { href: "../", jour: c.jour, retour: { texte: t(`jeu.${fiche.id}.nom`).toUpperCase(), ariaLabel: t("kit.pause.reprendre"), onClick: () => fermerPause() } }),
     aria: () => t("kit.pause.aria"),
   });
   let aideMontee: { ouvrir(): void } | null = null;
@@ -248,7 +248,7 @@ export async function demarrerPartie<C>(c: ContextePartie<C>): Promise<void> {
     id: "jeu-fin",
     haut: true,
     etiquette: "jeu-ecran",
-    barre: () => barreJeu(c.i18n.socle() as unknown as TraducteurCommun, { href: "../", jour: c.jour, retour: { texte: t(`jeu.${fiche.id}.nom`).toUpperCase(), ariaLabel: c.o.doux ? `${t(`jeu.${fiche.id}.nom`).toUpperCase()} : ${t("kit.fin.accueil")}` : t("kit.fin.accueil"), onClick: () => c.retour() } }),
+    barre: () => barreJeu(c.i18n.socle() as unknown as TraducteurCommun, { href: "../", jour: c.jour, retour: { texte: t(`jeu.${fiche.id}.nom`).toUpperCase(), ariaLabel: t("kit.fin.accueil"), onClick: () => c.retour() } }),
     aria: () => t("kit.fin.aria"),
   });
   finCadre.racine.hidden = true;

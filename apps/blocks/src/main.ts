@@ -19,9 +19,12 @@ import { fournirMusique } from "./kitSon";
 // Une partie d'essai (scénario, tirage réglé, `&bot`) n'est jamais classée ni envoyée : `classable` de la définition le dit au kit (`essai.ts`). Le traducteur, le thème forcé (`?theme=`) viennent du kit.
 const musique = brancherMusique("blocks", gameStorage);
 fournirMusique(musique);
+// Les écrans doux : demandés tout de suite (à part du premier chargement), pour que « Comment jouer » et les Réglages de l'accueil les trouvent prêts — le kit n'ajoute rien pour les autres jeux.
+const doux = import("@cdj/kit/jeu/doux");
+doux.catch(() => undefined);
 void brancherJeu(FICHE, DEFINITION, {
   catalogues: { fr: CATALOGUE_FR, chargerEn: () => import("./catalogue.en").then((m) => ({ jeu: m.CATALOGUE_EN, commun: m.CATALOGUE_COMMUN_EN })) },
   musique,
-  doux: () => import("@cdj/kit/jeu/doux"),
+  doux: () => doux,
   racine: document.getElementById("app")!,
 });

@@ -12,7 +12,8 @@ describe("l'habillage de Blocks est celui de la variante douce", () => {
     const main = lire("src/main.ts");
     expect(main).toContain('"@cdj/kit/jeu-doux.css"');
     expect(main).not.toMatch(/"@cdj\/kit\/jeu\.css"/);
-    expect(main).toContain('doux: () => import("@cdj/kit/jeu/doux")');
+    expect(main).toContain('import("@cdj/kit/jeu/doux")');
+    expect(main).toContain("doux: () => doux");
   });
 
   it("aucune feuille d'écran propre au jeu, aucun cadre d'encre ni ombre nette dans celle de la partie", () => {

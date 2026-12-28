@@ -12,7 +12,7 @@ export function monterReglages<C>(c: ContexteJeu<C>): { ouvrir(): void } {
     id: "jeu-reglages",
     haut: true,
     etiquette: "jeu-ecran",
-    barre: () => barreJeu(c.i18n.socle() as unknown as TraducteurCommun, { href: "../", jour: c.jour, retour: { texte: t(`jeu.${c.fiche.id}.nom`).toUpperCase(), ariaLabel: c.o.doux ? `${t(`jeu.${c.fiche.id}.nom`).toUpperCase()} : ${t("kit.reglages.titre")}` : t("kit.reglages.titre"), onClick: () => (cadre.racine.hidden = true) } }),
+    barre: () => barreJeu(c.i18n.socle() as unknown as TraducteurCommun, { href: "../", jour: c.jour, retour: { texte: t(`jeu.${c.fiche.id}.nom`).toUpperCase(), ariaLabel: t("kit.reglages.titre"), onClick: () => (cadre.racine.hidden = true) } }),
     aria: () => t("kit.reglages.aria"),
   });
   const segment = <K extends "mouvement" | "fantome" | "vibration">(quoi: K, choix: readonly { valeur: ReglagesJoueur[K]; cle: string }[]): HTMLElement => {

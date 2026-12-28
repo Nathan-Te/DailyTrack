@@ -16,7 +16,7 @@ Blocks l'a fait ; Gravity, Pinball et les autres suivent les mêmes gestes, sans
 
 1. Ses jetons dans `JEUX_DOUX` (couleur d'action tirée de son étiquette, sa police pour les titres et les chiffres seulement), puis `MAJ_JETONS=1 npx vitest run packages/ui/test/doux.test.ts`, et son nom dans la liste `actifs`.
 2. `index.html` (et `verify.html`) : `<body data-dj-doux="<id>">`.
-3. Point d'entrée : `@cdj/kit/jeu-doux.css` **à la place de** `@cdj/kit/jeu.css` ; `brancherJeu(…, { doux: () => import("@cdj/kit/jeu/doux") })`.
+3. Point d'entrée : `@cdj/kit/jeu-doux.css` **à la place de** `@cdj/kit/jeu.css` ; `const doux = import("@cdj/kit/jeu/doux"); brancherJeu(…, { doux: () => doux })` (demandé dès le départ : l'accueil ouvre « Comment jouer » et les Réglages sans attendre, et le kit ne coûte rien aux autres jeux).
 4. Catalogues fr et en : `fin.encore.bronze`, `.argent`, `.or`, `.diamant` (« Encore {reste} points pour l'Or »), si le jeu a des médailles.
 5. Fiche : `"doux-"` dans `budget.aLaDemande`, puis `npm run fiches`. **Le budget est à vérifier d'abord** : Blocks a coûté ≈ 1,3 Ko au premier chargement et ≈ 3,3 Ko à la demande.
 6. Retirer l'habillage propre au jeu et l'interdire par un test (`apps/blocks/test/habillage.test.ts`).

@@ -17,7 +17,7 @@ export function monterClassement<C>(c: ContexteJeu<C>, idJoueur: () => string | 
     id: "jeu-classement-ecran",
     haut: true,
     etiquette: "jeu-ecran",
-    barre: () => barreJeu(c.i18n.socle() as unknown as TraducteurCommun, { href: "../", jour: c.jour, retour: { texte: t(`jeu.${c.fiche.id}.nom`).toUpperCase(), ariaLabel: c.o.doux ? `${t(`jeu.${c.fiche.id}.nom`).toUpperCase()} : ${t("kit.classement.fermer")}` : t("kit.classement.fermer"), onClick: () => (cadre.racine.hidden = true) } }),
+    barre: () => barreJeu(c.i18n.socle() as unknown as TraducteurCommun, { href: "../", jour: c.jour, retour: { texte: t(`jeu.${c.fiche.id}.nom`).toUpperCase(), ariaLabel: t("kit.classement.fermer"), onClick: () => (cadre.racine.hidden = true) } }),
     aria: () => t("kit.classement.titre"),
   });
   const tete = el("h2", { classe: "jeu-ecran__titre", texte: t("kit.classement.titre") });

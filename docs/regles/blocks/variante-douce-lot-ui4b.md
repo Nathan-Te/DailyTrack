@@ -3,7 +3,7 @@
 Référence validée par Nathan : [avant-apres-blocks.jpg](../../blocks/maquettes/avant-apres-blocks.jpg).
 
 ## Activation
-`index.html` et `verify.html` : `<body data-dj-doux="blocks">` ; `main.ts` : `@cdj/kit/jeu-doux.css` et `doux: () => import("@cdj/kit/jeu/doux")`. Jetons : `JEUX_DOUX.blocks` (action `#2A6FB0`, Rubik Mono One pour les titres et les chiffres).
+`index.html` et `verify.html` : `<body data-dj-doux="blocks">` ; `main.ts` : `@cdj/kit/jeu-doux.css` et `doux` : `@cdj/kit/jeu/doux`, demandé au lancement. Jetons : `JEUX_DOUX.blocks` (action `#2A6FB0`, Rubik Mono One pour les titres et les chiffres).
 
 ## La partie
 - **Une plaque sombre** (score, « Combo ×n », deux points = poses sans effacement encore permises), dessinée par la scène ; les boutons plein écran et pause du kit sont groupés dans une autre (`partie.css`).
