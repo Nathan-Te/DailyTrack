@@ -1,8 +1,8 @@
 # Lot DA6 — Jump : décors et lumière de la Glace, de l'Usine, de la Nuit et du Désert
 
 **À tester (aperçu de la PR, 2 clics)**
-1. Glace, Usine, Nuit, Désert : APERCU/jump/?campagne=2-4&debug · APERCU/jump/?campagne=3-6&debug · APERCU/jump/?campagne=4-3&debug · APERCU/jump/?campagne=6-2&debug — bouton « Avant / Après », puis « Copier » pour m'envoyer les images par seconde de ton téléphone.
-2. Le menu et la campagne : APERCU/jump/
+1. Glace, Usine, Nuit, Désert : https://playdujour-recette--pr-473-vcvizodw.web.app/jump/?campagne=2-4&debug · https://playdujour-recette--pr-473-vcvizodw.web.app/jump/?campagne=3-6&debug · https://playdujour-recette--pr-473-vcvizodw.web.app/jump/?campagne=4-3&debug · https://playdujour-recette--pr-473-vcvizodw.web.app/jump/?campagne=6-2&debug — bouton « Avant / Après », puis « Copier » pour m'envoyer les images par seconde de ton téléphone.
+2. Le menu et la campagne : https://playdujour-recette--pr-473-vcvizodw.web.app/jump/
 
 ## Ce qui change
 - Les quatre thèmes ont leur ligne (recette du lot DA5) : fond en plans, détails sur le terrain et sous les plafonds, lumière. Désert en fin de journée.
