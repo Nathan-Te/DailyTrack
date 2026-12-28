@@ -36,7 +36,9 @@ Révision 21 (décision de Nathan, 23/12/2026, lot U7, maquette `maquettes/accue
 
 Révision 22 (décision de Nathan, lot U8) : **toutes les pages du portail** prennent la grammaire de l'accueil, classements, amis et groupes, profil, messages, nouveautés et 404 compris (mentions légales : typographie et espacements seulement). Elle remplace, sur le portail seulement, les règles « Classements » (bordure 3 px et ombre nette de ta ligne) et « Avatar d'un joueur » (bordure) du § 9. Les règles : § 13.
 
-Révision 23 (décisions de Nathan, 24/12/2026, lot UI1, maquettes validées du lot MQ3 : `docs/track/maquettes/interface-moderne.html`, `docs/jump/maquettes/interface-moderne.html`) : **Track et Jump passent à la grammaire douce**, écran par écran dans les lots qui suivent (§ 9, « La nouvelle interface des jeux » ; § 11 ; § 14). Tant qu'un jeu n'a pas activé la variante, il garde les règles d'avant ; Tower, Blocks, Rush et les autres jeux les gardent aussi.
+Révision 23 (décisions de Nathan, 24/12/2026, lot UI1, maquettes validées du lot MQ3 : `docs/track/maquettes/interface-moderne.html`, `docs/jump/maquettes/interface-moderne.html`) : **Track et Jump passent à la grammaire douce**, écran par écran dans les lots qui suivent (§ 9, « La nouvelle interface des jeux » ; § 11 ; § 14). Tant qu'un jeu n'a pas activé la variante, il garde les règles d'avant ; Tower, Rush et les autres jeux les gardent aussi.
+
+Révision 25 (demande de Nathan, lot UI4-B, qui l'autorise) : **Blocks passe à la grammaire douce** (référence : `docs/blocks/maquettes/avant-apres-blocks.jpg`), et **un nouveau jeu du kit naît avec elle** (§ 14 ; mode d'emploi : `variante-douce.md`, « Un jeu du kit »).
 
 Révision 24 (demande de Nathan, lot UI3-J, qui l'autorise) : **le dessin des médailles** dans les jeux en variante douce (§ 14, « Médailles dessinées »).
 
@@ -300,7 +302,7 @@ Raison : les ombres nettes et les coques dissymétriques font « objet » ; le f
 
 ## 14. La grammaire douce dans les jeux (révision 23)
 
-La grammaire du § 13, portée dans les jeux qui l'activent (Track, Jump et Tower). Tower : action forte menthe, Rubik Mono One pour les titres et les chiffres seulement, plaques de course sombres, arrivée en panneau de côté (en bas en portrait). Mode d'emploi : [variante-douce.md](variante-douce.md).
+La grammaire du § 13, portée dans les jeux qui l'activent (Track, Jump, Tower et Blocks ; tout nouveau jeu du kit). Tower : action forte menthe, Rubik Mono One pour les titres et les chiffres seulement, plaques de course sombres, arrivée en panneau de côté (en bas en portrait). Mode d'emploi : [variante-douce.md](variante-douce.md).
 
 **Commun à tous les jeux activés** (fourni par `@cdj/ui`, jamais recopié dans un jeu) :
 
@@ -320,5 +322,5 @@ La grammaire du § 13, portée dans les jeux qui l'activent (Track, Jump et Towe
 - **Héros** : un éclat bref quand la médaille tombe ; rien avec « Réduire les animations » (système) ni « Mouvement réduit » ou « Réduire les effets » (jeu).
 - Le nom de la médaille reste écrit ou lu à côté.
 
-**Propre à chaque jeu** : la police de sa voix (§ 4), sa couleur d'action (Track : livrée orange ; Jump : jaune), la couleur de ses panneaux de nuit, la disposition du menu et de la campagne, son HUD, son Garage ou son Look, son décor et son illustration.
+**Propre à chaque jeu** : la police de sa voix (§ 4), sa couleur d'action (Track : livrée orange ; Jump : jaune ; Blocks : le bleu de son étiquette), la couleur de ses panneaux de nuit, la disposition du menu et de la campagne, son HUD, son Garage ou son Look, son décor et son illustration.
 

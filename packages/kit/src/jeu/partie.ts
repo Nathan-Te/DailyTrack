@@ -50,6 +50,7 @@ export async function demarrerPartie<C>(c: ContextePartie<C>): Promise<void> {
   c.musique.scene(`theme:${c.theme}`);
   c.musique.baisser(0.6);
   const fondFin = creerFondFin(c.musique, (ms, fn) => void setTimeout(fn, ms)); // lot B6 : la musique retombe à la fin de la partie et remonte à l'écran de fin
+  const douce = c.o.doux ? await c.o.doux() : null; // lot UI4-B : la variante douce, seulement chez un jeu qui l'active
 
   // --- La scène et le HUD compact ---
   const plateau = el("div", { classe: "jeu-plateau" });
@@ -60,7 +61,7 @@ export async function demarrerPartie<C>(c: ContextePartie<C>): Promise<void> {
   // Lot K9 : le plein écran reste en vue en partie (charte § 9), en portrait comme en paysage, à droite avec le fantôme et la pause. Caché si le navigateur ne le permet pas (`boutonPleinEcran`) ; sur iPhone il ouvre
   // l'astuce « Sur l'écran d'accueil » et la partie se met en pause. L'orientation est celle que le jeu choisit (défaut : celle du moment).
   const pleinEcranBtn = boutonPleinEcran({ t: (cle) => c.i18n.socle().t(cle as never), id: "jeu-hud-plein-ecran", classe: "jeu-hud__bouton", avantAide: () => ouvrirPause(), ...(def.orientation ? { orientation: def.orientation } : {}) });
-  const pauseBtn = el("button", { classe: "jeu-hud__bouton jeu-hud__pause", attrs: { type: "button", id: "jeu-hud-pause", "aria-label": t("kit.hud.pause") }, texte: "II" });
+  const pauseBtn = el("button", { classe: "jeu-hud__bouton jeu-hud__pause", attrs: { type: "button", id: "jeu-hud-pause", "aria-label": t("kit.hud.pause") }, texte: c.o.doux ? "" : "II" }); // variante douce : deux barres dessinées (doux-ecrans.css)
   pauseBtn.addEventListener("click", () => ouvrirPause());
   pauseBtn.addEventListener("pointerup", () => pauseBtn.blur());
   const surimpression = def.hud === "surimpression" || def.hud === "surimpression-claire" ? creerSurimpression(def.hud === "surimpression-claire") : null; // lot PG1 : le HUD sur le plateau ; le texte de la barre n'est plus visible (`ecrans.css`), il reste lu
@@ -274,6 +275,7 @@ export async function demarrerPartie<C>(c: ContextePartie<C>): Promise<void> {
     desabonner = d.envoi.surChangement(() => dessinerFin(med, nouveau));
     finCadre.majBarre();
     finCadre.racine.hidden = false;
+    douce?.passerAuToucher(finCadre.racine);
     document.getElementById("jeu-rejouer")?.focus({ preventScroll: true }); // lot PG2 : l'écran de fin s'ouvre en haut (avec un bilan, il est plus long : le focus ne le fait plus défiler jusqu'à « Rejouer »)
     finCadre.defile.scrollTop = 0;
     // Le classement après l'envoi : déjà dans la réponse du serveur ; à l'accueil de la partie suivante, `suite` se relit.
@@ -303,33 +305,59 @@ export async function demarrerPartie<C>(c: ContextePartie<C>): Promise<void> {
     const e = d.envoi.state;
     const score = def.formatScore(resultat.score, c.i18n.langue, t);
     const s = def.sansMedaille ? null : def.seuils(c.contenu);
-    const reste = s ? el("div", { classe: "jeu-medailles" }, el("h3", { texte: t("kit.fin.medailles") })) : null;
+    const reste = s && !douce ? el("div", { classe: "jeu-medailles" }, el("h3", { texte: t("kit.fin.medailles") })) : null;
     if (s && reste) {
       for (const m of ["author", "gold", "silver", "bronze"] as const) reste.append(medailleUi(c.i18n.socle() as unknown as TraducteurCommun, { type: TYPE[m], obtenue: med !== null && ["author", "gold", "silver", "bronze"].indexOf(m) >= ["author", "gold", "silver", "bronze"].indexOf(med), forme: "case", jeu: fiche.id as Jeu, valeur: String(s[m]) }));
     }
     const sens = fiche.colonnes[0]!.sens;
     const premier = resultat.score[0] ?? 0;
     const suivante = s ? (["bronze", "silver", "gold", "author"] as const).find((m) => (sens === "desc" ? s[m] > premier : s[m] < premier)) : undefined;
-    const encore = s && suivante ? el("p", { classe: "jeu-message", attrs: { id: "jeu-fin-encore" }, texte: t("kit.fin.medaille.encore", { medaille: c.i18n.t(`medaille.${TYPE[suivante]}`), reste: Math.abs(s[suivante] - premier) }) }) : null;
+    const manque = s && suivante ? Math.abs(s[suivante] - premier) : 0;
+    // La variante douce dit « Encore 420 points pour l'Or » : une phrase par métal, au catalogue du jeu (`fin.encore.<métal>`, avec son unité et son article).
+    const encore = s && suivante ? el("p", { classe: "jeu-message", attrs: { id: "jeu-fin-encore" }, texte: douce ? c.i18n.t(`fin.encore.${TYPE[suivante]}`, { reste: manque }) : t("kit.fin.medaille.encore", { medaille: c.i18n.t(`medaille.${TYPE[suivante]}`), reste: manque }) }) : null;
     const rang = el("p", { classe: "jeu-fin__rang", attrs: { id: "jeu-fin-rang", role: "status" }, texte: lu ? t("kit.fin.rang", { rang: lu.rank, n: lu.participants }) + (lu.improved ? ` · ${t("kit.fin.record.nouveau")}` : lu.deja ? "" : ` · ${t("kit.fin.record.pasMieux")}`) : classable ? (messageEnvoi() || t("kit.fin.rang.attente")) : c.archive ? t("kit.fin.archive") : libre && !c.essai ? texteParty("kit.party.finLibre", c.i18n.langue) : t("kit.fin.essai") });
     const pseudo = e.statut === "name" ? formulairePseudo(e.code, e.suggestions) : null;
     const partager = bouton1("jeu-partager", "kit.fin.partager", () => void partagerLigne(med, lu?.rank, lu?.participants));
     const etatPartage = el("p", { classe: "jeu-message", attrs: { id: "jeu-partage-etat", role: "status" } });
     partagerEtat = etatPartage;
     const hoteSuite = el("div", { classe: "suite-du-jour", attrs: { hidden: true, id: "jeu-fin-suite" } });
-    finCadre.corps.replaceChildren(
-      el("h2", { classe: "jeu-ecran__titre", texte: t("kit.fin.titre") }),
-      // Lot « écrans du kit » : le score, la médaille et le rang dans une tuile (papier bordé d'encre), puis le reste.
-      el("section", { classe: "jeu-tuile jeu-resume" }, el("p", { classe: "jeu-fin__score", attrs: { id: "jeu-fin-score" }, texte: score }), ...(med ? [medailleUi(c.i18n.socle() as unknown as TraducteurCommun, { type: TYPE[med], obtenue: true, jeu: fiche.id as Jeu })] : []), rang),
-      ...(bilanFin ? [tuileBilan(bilanFin)] : []),
-      ...(pseudo ? [pseudo] : []),
-      ...(nouveau && !lu ? [el("p", { classe: "jeu-message", texte: t("kit.fin.record.nouveau") })] : []),
-      ...(encore ? [encore] : []),
-      ...(reste ? [reste] : []),
-      bouton1("jeu-rejouer", "kit.fin.rejouer", () => recommencer(), "marque"),
-      el("div", { classe: "jeu-secondaires" }, partager, bouton1("jeu-fin-classement", "kit.fin.classement", () => void ouvrirClassement()), bouton1("jeu-fin-accueil", "kit.fin.accueil", () => c.retour())),
-      etatPartage,
-    );
+    const titre = el("h2", { classe: "jeu-ecran__titre", texte: t("kit.fin.titre") });
+    const scoreP = el("p", { classe: "jeu-fin__score", attrs: { id: "jeu-fin-score" }, texte: score });
+    const rejouer = bouton1("jeu-rejouer", "kit.fin.rejouer", () => recommencer(), "marque");
+    const secondaires = el("div", { classe: "jeu-secondaires" }, partager, bouton1("jeu-fin-classement", "kit.fin.classement", () => void ouvrirClassement()), bouton1("jeu-fin-accueil", "kit.fin.accueil", () => c.retour()));
+    const bilanEl = bilanFin ? tuileBilan(bilanFin) : null;
+    if (douce) {
+      // Lot UI4-B : la variante douce range les mêmes éléments à sa façon (la médaille et le score d'abord, des étiquettes, une seule action forte).
+      finCadre.corps.replaceChildren(
+        ...douce.corpsDeFin({
+          titre,
+          score: scoreP,
+          encore,
+          bilan: bilanEl,
+          rang,
+          nouveau: nouveau && !lu ? t("kit.fin.record.nouveau") : null,
+          pseudo,
+          rejouer,
+          secondaires,
+          medailles: s && { seuils: s, obtenue: med, visee: suivante, titre: t("kit.fin.medailles"), nom: (m) => c.i18n.t(`medaille.${TYPE[m]}`), valeur: (n) => def.formatScore([n], c.i18n.langue, t) },
+          partage: etatPartage,
+        }),
+      );
+    } else {
+      finCadre.corps.replaceChildren(
+        titre,
+        // Lot « écrans du kit » : le score, la médaille et le rang dans une tuile (papier bordé d'encre), puis le reste.
+        el("section", { classe: "jeu-tuile jeu-resume" }, scoreP, ...(med ? [medailleUi(c.i18n.socle() as unknown as TraducteurCommun, { type: TYPE[med], obtenue: true, jeu: fiche.id as Jeu })] : []), rang),
+        ...(bilanEl ? [bilanEl] : []),
+        ...(pseudo ? [pseudo] : []),
+        ...(nouveau && !lu ? [el("p", { classe: "jeu-message", texte: t("kit.fin.record.nouveau") })] : []),
+        ...(encore ? [encore] : []),
+        ...(reste ? [reste] : []),
+        rejouer,
+        secondaires,
+        etatPartage,
+      );
+    }
     finCadre.pied.replaceChildren(hoteSuite);
     if (lu && readPlayerId(d.stockage ?? { getItem: () => null })) void chargerSuite(hoteSuite);
   }
@@ -358,7 +386,7 @@ export async function demarrerPartie<C>(c: ContextePartie<C>): Promise<void> {
   }
   function formulairePseudo(code: string, suggestions: readonly string[]): HTMLElement {
     const champ = el("input", { classe: "jeu-pseudo__champ", attrs: { type: "text", id: "jeu-pseudo", maxlength: "20", autocomplete: "off", "aria-label": t("kit.fin.pseudo.label") } }) as HTMLInputElement;
-    const ok = bouton1("jeu-pseudo-ok", "kit.fin.pseudo.valider", () => void d.envoi.choisirPseudo(champ.value), "marque");
+    const ok = bouton1("jeu-pseudo-ok", "kit.fin.pseudo.valider", () => void d.envoi.choisirPseudo(champ.value), douce ? "secondaire" : "marque");
     const erreur = code ? el("p", { classe: "jeu-message", attrs: { role: "alert" }, texte: t(`erreur.${code}` as never) }) : null;
     const libres = suggestions.length > 0 ? el("p", { classe: "jeu-message" }, `${t("kit.fin.pseudo.suggestions")} `, ...suggestions.map((n) => { const b = el("button", { classe: "jeu-lien", attrs: { type: "button" }, texte: n }); b.addEventListener("click", () => (champ.value = n)); return b; })) : null;
     return el("form", { classe: "jeu-pseudo", attrs: { id: "jeu-pseudo-form" } }, el("label", { texte: t("kit.fin.pseudo.label") }, champ), erreur, libres, ok);

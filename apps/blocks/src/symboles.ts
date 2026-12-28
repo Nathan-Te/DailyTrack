@@ -2,7 +2,7 @@ import { BONUS_PLATEAU_VIDE, COLONNES, type Etape, type Fusion, fusionDe, GRANDE
 import { type Parametres, remplir } from "@cdj/ui";
 import { CATALOGUE_SYMBOLES } from "./catalogue.symboles";
 import type { Annonce, GainFlottant } from "./effets";
-import { dans, disposer, type Disposition, type Rect } from "./miseEnPage";
+import { dans, type Disposition, type Rect } from "./miseEnPage";
 import type { OptionsPartie } from "@cdj/kit/jeu/types";
 import type { Piece } from "@cdj/blocks-sim";
 import type { Palette } from "./scene";
@@ -22,6 +22,7 @@ export interface OutilsScene {
   maintenant(): number;
   police(px: number): string;
   policeTexte(px: number): string;
+  plaqueSombre(r: Rect): void;
   poseDe: Int16Array;
   familles: (Piece["famille"] | null)[];
   gains: GainFlottant[];
@@ -52,20 +53,6 @@ const DUREE_CHUTE = 0.2;
 const DUREE_ECLAT = 0.62;
 /** Le temps où un symbole touché sur la grille s'explique (s). */
 const DUREE_EXPLICATION = 3;
-/** La bande des surprises, au téléphone en portrait. */
-const HAUTEUR_BANDE = 64;
-
-/** La mise en page du jeu, avec toujours une place pour la bande (la zone de l'aide). Au petit téléphone, la grille cède un peu de hauteur. */
-export function disposerAvecBande(largeur: number, hauteur: number): Disposition {
-  const m = disposer(largeur, hauteur);
-  if (!m.portrait || m.aide.h >= HAUTEUR_BANDE) return m;
-  const p = disposer(largeur, hauteur - HAUTEUR_BANDE);
-  if (!p.portrait) return m;
-  const bas = (r: Rect): Rect => ({ ...r, y: r.y + HAUTEUR_BANDE });
-  const centre = (c: { x: number; y: number }): { x: number; y: number } => ({ x: c.x, y: c.y + HAUTEUR_BANDE });
-  return { ...p, plateau: bas(p.plateau), emplacements: [bas(p.emplacements[0]), bas(p.emplacements[1]), bas(p.emplacements[2])], centresMain: [centre(p.centresMain[0]), centre(p.centresMain[1]), centre(p.centresMain[2])], aide: { ...p.aide, h: p.aide.h + HAUTEUR_BANDE } };
-}
-
 export type Symboles = ReturnType<typeof creerSymboles>;
 export function creerSymboles(partie: Partie) {
   let s: OutilsScene;
@@ -203,11 +190,6 @@ export function creerSymboles(partie: Partie) {
   };
 
   // --- La bande : ce qui arrive, ce que la pose va déclencher, la consigne ---
-  let bande: Rect = { x: 0, y: 0, w: 0, h: 0 };
-  const placer = (m: Disposition): void => {
-    const a = m.aide;
-    bande = m.portrait ? { x: 0, y: a.y, w: a.w, h: Math.min(84, a.h) } : { x: a.x, y: a.y, w: a.w, h: Math.min(a.h, 230) };
-  };
   /** Le texte de la bande : une consigne, la chaîne en cours, ou la prochaine surprise (son icône devant). */
   const dire = (): { texte: string; special: Special | null; fort: boolean } => {
     if (reste() > 0 && s.maintenant() - compteur.t0 < 1) {
@@ -226,47 +208,44 @@ export function creerSymboles(partie: Partie) {
     const a = partie.annonce()!;
     return { texte: a.dans <= 1 ? t_("symbole.bientot", { x: nomDe(a.special) }) : t_("symbole.dans", { x: nomDe(a.special), n: a.dans }), special: a.special, fort: a.dans <= 1 };
   };
-  const ecrire = (texte: string, r: Rect, taille: number): void => {
+  // Lot UI4-B : une plaque sombre compacte, à la taille de son texte, sous la grille (dans la colonne de gauche d'un écran couché bas) : icône puis une à trois lignes.
+  const dessinerBande = (): void => {
     const { g } = s;
-    let px = taille;
+    const bande = s.mep().aide;
+    if (!bande.h) return; // la partie finie : la grille seule, rien ne la couvre
+    const d = dire();
+    const ic = d.special ? 24 : 0;
+    const marge = 12 + (ic ? ic + 8 : 0);
+    let px = 15;
     let lignes: string[] = [];
+    let large = 0;
     policeBande = 0;
+    g.save();
     for (; px >= 12; px--) {
       g.font = s.policeTexte(px);
       lignes = [];
-      for (const m of texte.split(" ")) {
+      for (const m of d.texte.split(" ")) {
         const l = lignes.at(-1);
-        if (l !== undefined && g.measureText(`${l} ${m}`).width <= r.w) lignes[lignes.length - 1] = `${l} ${m}`;
+        if (l !== undefined && g.measureText(`${l} ${m}`).width <= bande.w - marge - 12) lignes[lignes.length - 1] = `${l} ${m}`;
         else lignes.push(m);
       }
-      if (lignes.length * px * 1.25 <= r.h && lignes.every((l) => g.measureText(l).width <= r.w)) {
+      large = Math.max(...lignes.map((l) => g.measureText(l).width));
+      if (lignes.length * px * 1.25 + 10 <= bande.h && large <= bande.w - marge - 12) {
         policeBande = px;
         break;
       }
     }
+    const w = Math.min(bande.w, large + marge + 12);
+    const h = Math.min(bande.h, Math.max(34, lignes.length * px * 1.25 + 12));
+    const x = bande.x + (bande.w - w) / 2;
+    s.plaqueSombre({ x, y: bande.y, w, h });
+    if (d.special) tuile(d.special, x + 12 + ic / 2, bande.y + h / 2, ic, null);
     g.textAlign = "left";
     g.textBaseline = "middle";
-    g.fillStyle = s.couleurs.encre;
-    lignes.forEach((l, i) => g.fillText(l, r.x, r.y + r.h / 2 + (i - (lignes.length - 1) / 2) * px * 1.25));
-  };
-  const dessinerBande = (): void => {
-    const { g, couleurs } = s;
-    const m = s.mep();
-    const d = dire();
-    g.save();
-    g.fillStyle = d.fort ? couleurs.surligne : couleurs.papier;
-    g.fillRect(bande.x, bande.y, bande.w, bande.h);
-    g.strokeStyle = couleurs.encre;
-    g.lineWidth = 2;
-    g.strokeRect(bande.x + 1, bande.y + 1, bande.w - 2, bande.h - 2);
-    const ic = Math.min(40, bande.h - 12);
-    if (d.special) tuile(d.special, bande.x + 8 + ic / 2, bande.y + bande.h / 2, ic, null);
-    const x = bande.x + 8 + (d.special ? ic + 8 : 0);
-    ecrire(d.texte, { x, y: bande.y + 4, w: bande.x + bande.w - 8 - x, h: bande.h - 8 }, m.portrait ? 16 : Math.max(13, Math.min(22, m.cote * 0.22)));
+    g.fillStyle = d.fort ? s.couleurs.ambre : s.couleurs.clair;
+    lignes.forEach((l, i) => g.fillText(l, x + marge, bande.y + h / 2 + (i - (lignes.length - 1) / 2) * px * 1.25));
     g.restore();
   };
-
-  // --- Les symboles et les éclats ---
   /** La tuile d'un symbole : chaque effet a sa couleur, la même sur la grille, dans la bande, dans la prévision et dans l'éclat. La goutte prend la couleur de la famille qu'elle effacera. */
   const teinte = (x: Special): string => (x === "bombe" ? s.couleurs.terre : x === "aimant" ? couleur("diamant") : x === "peinture" ? s.couleurs.papier : x === "eclair" ? s.couleurs.surligne : s.couleurs.encre);
   const teintes = new Map<string, string>();
@@ -577,16 +556,9 @@ export function creerSymboles(partie: Partie) {
   return {
     brancher(o: OutilsScene): void {
       s = o;
-      placer(o.mep());
     },
     /** Ce que l'écran montre, pour la porte des tests (`porte.ts`). `police` : la taille du texte de la bande à la dernière image (0 : il ne tient pas). */
     vue: () => ({ symboles, chute, bande: dire().texte, police: policeBande, prevision: previsionCourante()?.etapes, reste: reste() }),
-    /** La mise en page, avec la place de la bande. */
-    disposer(l: number, h: number): Disposition {
-      const m = disposerAvecBande(l, h);
-      placer(m);
-      return m;
-    },
     /** Une pose va être jouée : la chaîne encore à l'écran finit tout de suite. */
     presser,
     /** Un exemple a joué des poses sans les montrer : les symboles de la grille se relisent. */

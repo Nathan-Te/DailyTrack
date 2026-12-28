@@ -1,0 +1,267 @@
+/* Lot UI4-B — la variante douce des écrans **à la demande** (« Comment jouer », Réglages, classement, pause, arrivée, fenêtres). Chargée par `doux.ts`, donc seulement chez un jeu qui active
+   la variante. Elle vient après `ecrans.css` (la scène, le HUD, la mise en page) et n'en remplace que l'habillage : aucun contour noir, des cartes à ombre douce. */
+@import "@cdj/ui/src/grammaireDouce.css";
+
+[data-dj-doux] .dj-bouton.jeu-jouer--petit {
+  min-height: var(--dj-cible-jeu);
+  font-size: var(--dj-taille-16);
+}
+[data-dj-doux] .rang__bouton {
+  min-height: var(--dj-cible);
+  display: inline-flex;
+  align-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: 700;
+  color: inherit;
+  text-align: left;
+  text-decoration: underline;
+  cursor: pointer;
+}
+[data-dj-doux] {
+  --z-cadre-haut: 30;
+}
+[data-dj-doux] .jeu-ecran__titre {
+  margin: 0;
+  font-family: var(--doux-police);
+  font-weight: 400;
+  font-size: var(--dj-taille-32);
+  line-height: 1;
+  overflow-wrap: anywhere;
+}
+@media (max-height: 520px) {
+  [data-dj-doux] .jeu-ecran__titre {
+    font-size: var(--dj-taille-24);
+  }
+}
+
+/* L'aplat uni derrière un écran qui arrête la partie (`--dj-voile` : jetons de la variante) vient de `cadre.css`. */
+[data-dj-doux] #jeu-classement-ecran .rang {
+  border: 0;
+  border-bottom: 1px solid var(--dj-bord);
+  background: none;
+}
+[data-dj-doux] #jeu-classement-ecran .rang--moi {
+  background: var(--doux-moi);
+}
+[data-dj-doux] .jeu-segment {
+  gap: 0;
+  padding: 3px;
+  border: 0;
+  border-radius: var(--dj-rayon-doux);
+  background: var(--dj-creux);
+}
+[data-dj-doux] .jeu-segment__bouton {
+  border: 0;
+  border-radius: var(--dj-rayon-pastille);
+  background: transparent;
+  color: var(--dj-texte);
+  font-family: var(--dj-police-texte);
+  font-weight: 700;
+}
+[data-dj-doux] .jeu-segment__bouton + .jeu-segment__bouton {
+  border: 0;
+}
+[data-dj-doux] .jeu-segment__bouton[aria-pressed="true"] {
+  background: var(--dj-onglet);
+  color: var(--dj-onglet-texte);
+}
+[data-dj-doux] :is(.jeu-aide__commandes, .jeu-pseudo__champ) {
+  border: 0;
+  border-radius: var(--dj-rayon-doux);
+  background: var(--dj-creux);
+  color: var(--dj-texte);
+}
+[data-dj-doux] .jeu-touche {
+  border: 1px solid var(--dj-bord);
+  border-radius: var(--dj-rayon-pastille);
+  background: var(--dj-carte);
+  box-shadow: none;
+}
+[data-dj-doux] .jeu-reglages__liens {
+  border-top: 1px solid var(--dj-bord);
+}
+[data-dj-doux] .jeu-reglages__curseur {
+  accent-color: var(--dj-action);
+}
+
+/* --- La scène : le HUD en plaques foncées (les mêmes dans les deux ambiances). --- */
+[data-dj-doux] .jeu-scene {
+  background: var(--jeu-fond);
+}
+[data-dj-doux] .jeu-hud {
+  border: 0;
+  background: var(--doux-plaque);
+  color: var(--doux-plaque-texte);
+}
+[data-dj-doux] .jeu-hud__bouton {
+  border: 0;
+  border-radius: var(--dj-rayon-doux);
+  background: transparent;
+  color: inherit;
+}
+
+/* --- L'arrivée : la partie reste visible ; la carte se pose à droite (large) ou en bas (étroit), le plateau se serre à côté. --- */
+[data-dj-doux] #jeu-fin {
+  --cadre-largeur: 400px;
+  align-items: flex-end;
+  justify-content: center;
+  pointer-events: auto;
+}
+[data-dj-doux]:has(#jeu-fin:not([hidden])) .jeu-plateau {
+  padding-right: min(430px, 50vw);
+}
+[data-dj-doux]:has(#jeu-fin:not([hidden])) .jeu-hud {
+  visibility: hidden;
+}
+/* L'échelle des quatre seuils, côte à côte ; celle qu'on vise est entourée. */
+[data-dj-doux] .doux-echelle {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--dj-espace-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+[data-dj-doux] .doux-cible {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--dj-espace-1);
+  padding: var(--dj-espace-3) var(--dj-espace-1);
+  border-radius: var(--dj-rayon-doux);
+  background: var(--dj-creux);
+  font-size: var(--dj-taille-12);
+  font-weight: 700;
+}
+[data-dj-doux] .doux-cible--viser {
+  outline: 3px solid var(--dj-action);
+  outline-offset: -3px;
+}
+[data-dj-doux] .doux-cible__valeur {
+  font-family: var(--dj-police-chiffres);
+}
+[data-dj-doux] .doux-cible__mention {
+  min-height: 14px;
+  color: var(--doux-accent);
+}
+[data-dj-doux] #jeu-fin .jeu-ecran > .etiquette__corps {
+  gap: var(--doux-ecart);
+  text-align: center;
+}
+[data-dj-doux] #jeu-fin .jeu-ecran__titre {
+  font-size: var(--dj-taille-22);
+}
+[data-dj-doux] .doux-fin__resultat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--dj-espace-2);
+}
+[data-dj-doux] .doux-fin__resultat .jeu-fin__score {
+  font-family: var(--doux-police);
+  font-weight: 400;
+  font-size: min(var(--doux-titre), 11vw);
+}
+[data-dj-doux] :is(.doux-fin__puces, .jeu-bilan__lignes) {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--dj-espace-2);
+  margin: 0;
+  padding: 0;
+}
+[data-dj-doux] :is(.doux-fin__puces > *, .jeu-bilan__lignes > div) {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--dj-espace-2);
+  margin: 0;
+  padding: var(--dj-espace-1) var(--dj-espace-4);
+  border-radius: var(--dj-rayon-carte);
+  background: var(--dj-creux);
+  font-size: var(--dj-taille-12);
+  font-weight: 700;
+}
+[data-dj-doux] .doux-fin__puces > .doux-fin__forte {
+  background: var(--doux-moi);
+  color: var(--doux-moi-texte);
+}
+[data-dj-doux] .jeu-bilan {
+  padding: 0;
+  background: none;
+}
+[data-dj-doux] .jeu-bilan > h3 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+[data-dj-doux] .jeu-bilan__lignes dd {
+  margin: 0;
+}
+/* La fête : la médaille, le score puis les étiquettes entrent l'un après l'autre ; un toucher passe tout (`.doux-passe`). */
+@media (prefers-reduced-motion: no-preference) {
+  [data-dj-doux] #jeu-fin .doux-fin__resultat > *,
+  [data-dj-doux] #jeu-fin :is(.doux-fin__puces, .jeu-bilan) {
+    animation: doux-entre 420ms cubic-bezier(0.2, 1.6, 0.4, 1) both;
+  }
+  [data-dj-doux] #jeu-fin .jeu-fin__score {
+    animation-delay: 180ms;
+  }
+  [data-dj-doux] #jeu-fin :is(.doux-fin__puces, .jeu-bilan) {
+    animation-delay: 420ms;
+  }
+  [data-dj-doux] #jeu-fin.doux-passe * {
+    animation: none;
+  }
+}
+@keyframes doux-entre {
+  from {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+}
+/* En portrait : la carte en bas, le plateau au-dessus. */
+@media (orientation: portrait) {
+  [data-dj-doux] #jeu-fin {
+    --cadre-largeur: 640px;
+    align-items: center;
+    justify-content: flex-end;
+  }
+  [data-dj-doux] #jeu-fin .cadre__defile {
+    max-height: 54dvh;
+  }
+  [data-dj-doux]:has(#jeu-fin:not([hidden])) .jeu-plateau {
+    padding-right: max(8px, env(safe-area-inset-right));
+    padding-bottom: calc(54dvh + 64px);
+  }
+}
+
+/* Pause : deux barres, sans texte (le nom lu reste « Pause »). */
+[data-dj-doux] .jeu-hud__pause::before {
+  content: "";
+  display: inline-block;
+  box-sizing: border-box;
+  width: 14px;
+  height: 16px;
+  vertical-align: middle;
+  border-style: solid;
+  border-width: 0 5px;
+}
+
+/* Le classement ouvert par-dessus l'arrivée la remplace : ni deux en-têtes ni deux `main` à la fois. */
+[data-dj-doux]:has(#jeu-classement-ecran:not([hidden])) #jeu-fin {
+  visibility: hidden;
+}
+
+/* « Tous / Amis » : les segments de la variante douce (lisibles de jour comme de nuit). */
+[data-dj-doux] .dj-amis-selecteur.dj-amis-selecteur {
+  --sel-fond: var(--dj-creux);
+  --sel-texte: var(--dj-texte);
+  --sel-bord: var(--dj-creux);
+  --sel-actif-fond: var(--dj-onglet);
+  --sel-actif-texte: var(--dj-onglet-texte);
+}

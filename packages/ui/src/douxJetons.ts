@@ -33,7 +33,7 @@ export interface JeuDoux {
   nuit: Readonly<Record<JetonPanneau, string>>;
 }
 
-export const JEUX_DOUX: Readonly<Record<"track" | "jump" | "tower", JeuDoux>> = {
+export const JEUX_DOUX: Readonly<Record<"track" | "jump" | "blocks" | "tower", JeuDoux>> = {
   track: {
     propres: {
       "doux-police": "var(--track-police)",
@@ -78,6 +78,30 @@ export const JEUX_DOUX: Readonly<Record<"track" | "jump" | "tower", JeuDoux>> = 
       "doux-accent": "#FFD23F",
       "dj-onglet": "#FFD23F",
       "dj-onglet-texte": "#2A1E16",
+    },
+  },
+  // Lot UI4-B : un jeu du kit. L'action forte est le bleu de son étiquette (entre sa teinte et sa coque), sa police ne sert qu'aux titres et aux chiffres.
+  blocks: {
+    propres: {
+      "doux-police": "\"Rubik Mono One\", \"Archivo\", sans-serif",
+      "doux-style": "normal",
+      "doux-graisse": "400",
+      "doux-casse": "none",
+      "dj-action": "#2A6FB0",
+      "dj-action-texte": "#FFFFFF",
+      "dj-action-bas": "#1F4E79",
+    },
+    claire: { ...CLAIRE, "doux-accent": "#1F4E79", "dj-onglet": "#1F4E79", "dj-onglet-texte": "#FFFFFF" },
+    nuit: {
+      "dj-carte": "#1B2433",
+      "dj-creux": "#2A3547",
+      "dj-texte": "#EEF4FB",
+      "dj-doux": "#C0CDDD",
+      "dj-bord": "#3E4C63",
+      "dj-ombre-douce": "0 10px 30px rgba(0, 0, 0, 0.3)",
+      "doux-accent": "#9CCBF2",
+      "dj-onglet": "#B8D8F4",
+      "dj-onglet-texte": "#14233B",
     },
   },
   // Lot UI4-T : menthe pour l'action forte, Rubik Mono One pour les titres et les chiffres ; les cœurs des vies (décoratifs, le nombre est lu) ont leur corail.
@@ -135,13 +159,14 @@ export const TAILLES = {
 } as const;
 
 /** Les panneaux : ce qui suit l'ambiance. Les fenêtres communes, la barre et le pied d'un écran de jeu, et les pièces de la variante. */
-export const PANNEAUX: readonly string[] = [".doux-panneau", ".doux-tuile", ".doux-barre-bas", ".dj-feuille", ".dj-retour", ".dj-modale__dialogue", ".dj-bandeau", ".cadre > .dj-barre-jeu", ".cadre__pied"];
+export const PANNEAUX: readonly string[] = [".doux-panneau", ".doux-tuile", ".doux-barre-bas", ".dj-feuille", ".dj-retour", ".dj-modale__dialogue", ".dj-bandeau", ".cadre > .dj-barre-jeu", ".cadre__pied", ".jeu-ecran"];
 
 const bloc = (selecteur: string, valeurs: Readonly<Record<string, string>>): string[] => [`${selecteur} {`, ...Object.entries(valeurs).map(([n, v]) => `  --${n}: ${v};`), "}"];
 
-export function cssDesJetonsDoux(): string {
+/** `seulement` : la feuille d'un seul jeu (les valeurs communes et les siennes), pour un premier chargement compté à l'octet (`douxJetons.blocks.css`, lot UI4-B). */
+export function cssDesJetonsDoux(seulement?: keyof typeof JEUX_DOUX): string {
   const p = `:is(${PANNEAUX.join(", ")})`;
-  const jeux = Object.entries(JEUX_DOUX);
+  const jeux = Object.entries(JEUX_DOUX).filter(([id]) => !seulement || id === seulement);
   const aplat = (a: keyof typeof APLATS): Record<string, string> => ({ "dj-voile": APLATS[a] });
   return (
     [

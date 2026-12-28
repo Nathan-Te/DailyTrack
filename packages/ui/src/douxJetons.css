@@ -70,7 +70,7 @@
   --dj-action-texte: #1E1B19;
   --dj-action-bas: #8E2E14;
 }
-[data-dj-doux="track"] :is(.doux-panneau, .doux-tuile, .doux-barre-bas, .dj-feuille, .dj-retour, .dj-modale__dialogue, .dj-bandeau, .cadre > .dj-barre-jeu, .cadre__pied) {
+[data-dj-doux="track"] :is(.doux-panneau, .doux-tuile, .doux-barre-bas, .dj-feuille, .dj-retour, .dj-modale__dialogue, .dj-bandeau, .cadre > .dj-barre-jeu, .cadre__pied, .jeu-ecran) {
   --dj-carte: #FFFAF0;
   --dj-creux: #F3E7D0;
   --dj-texte: #2A1E16;
@@ -90,7 +90,7 @@
   --dj-action-texte: #2A1E16;
   --dj-action-bas: #C2401F;
 }
-[data-dj-doux="jump"] :is(.doux-panneau, .doux-tuile, .doux-barre-bas, .dj-feuille, .dj-retour, .dj-modale__dialogue, .dj-bandeau, .cadre > .dj-barre-jeu, .cadre__pied) {
+[data-dj-doux="jump"] :is(.doux-panneau, .doux-tuile, .doux-barre-bas, .dj-feuille, .dj-retour, .dj-modale__dialogue, .dj-bandeau, .cadre > .dj-barre-jeu, .cadre__pied, .jeu-ecran) {
   --dj-carte: #FFFAF0;
   --dj-creux: #F3E7D0;
   --dj-texte: #2A1E16;
@@ -100,6 +100,26 @@
   --doux-accent: #A5381A;
   --dj-onglet: #2A1E16;
   --dj-onglet-texte: #FFD23F;
+}
+[data-dj-doux="blocks"] {
+  --doux-police: "Rubik Mono One", "Archivo", sans-serif;
+  --doux-style: normal;
+  --doux-graisse: 400;
+  --doux-casse: none;
+  --dj-action: #2A6FB0;
+  --dj-action-texte: #FFFFFF;
+  --dj-action-bas: #1F4E79;
+}
+[data-dj-doux="blocks"] :is(.doux-panneau, .doux-tuile, .doux-barre-bas, .dj-feuille, .dj-retour, .dj-modale__dialogue, .dj-bandeau, .cadre > .dj-barre-jeu, .cadre__pied, .jeu-ecran) {
+  --dj-carte: #FFFAF0;
+  --dj-creux: #F3E7D0;
+  --dj-texte: #2A1E16;
+  --dj-doux: #6B5847;
+  --dj-bord: #E4D5B9;
+  --dj-ombre-douce: 0 10px 30px rgba(0, 0, 0, 0.3);
+  --doux-accent: #1F4E79;
+  --dj-onglet: #1F4E79;
+  --dj-onglet-texte: #FFFFFF;
 }
 [data-dj-doux="tower"] {
   --doux-police: var(--tower-police);
@@ -111,7 +131,7 @@
   --dj-action-bas: #2F7D62;
   --tower-coeur: #FF6B6B;
 }
-[data-dj-doux="tower"] :is(.doux-panneau, .doux-tuile, .doux-barre-bas, .dj-feuille, .dj-retour, .dj-modale__dialogue, .dj-bandeau, .cadre > .dj-barre-jeu, .cadre__pied) {
+[data-dj-doux="tower"] :is(.doux-panneau, .doux-tuile, .doux-barre-bas, .dj-feuille, .dj-retour, .dj-modale__dialogue, .dj-bandeau, .cadre > .dj-barre-jeu, .cadre__pied, .jeu-ecran) {
   --dj-carte: #FFFAF0;
   --dj-creux: #F3E7D0;
   --dj-texte: #2A1E16;
@@ -125,7 +145,7 @@
 :where(:root[data-ambiance="nuit"]) [data-dj-doux] {
   --dj-voile: rgba(8, 10, 16, 0.55);
 }
-:where(:root[data-ambiance="nuit"]) [data-dj-doux="track"] :is(.doux-panneau, .doux-tuile, .doux-barre-bas, .dj-feuille, .dj-retour, .dj-modale__dialogue, .dj-bandeau, .cadre > .dj-barre-jeu, .cadre__pied) {
+:where(:root[data-ambiance="nuit"]) [data-dj-doux="track"] :is(.doux-panneau, .doux-tuile, .doux-barre-bas, .dj-feuille, .dj-retour, .dj-modale__dialogue, .dj-bandeau, .cadre > .dj-barre-jeu, .cadre__pied, .jeu-ecran) {
   --dj-carte: #221F1D;
   --dj-creux: #332E2A;
   --dj-texte: #F4EFE6;
@@ -136,7 +156,7 @@
   --dj-onglet: #F4EFE6;
   --dj-onglet-texte: #1E1B19;
 }
-:where(:root[data-ambiance="nuit"]) [data-dj-doux="jump"] :is(.doux-panneau, .doux-tuile, .doux-barre-bas, .dj-feuille, .dj-retour, .dj-modale__dialogue, .dj-bandeau, .cadre > .dj-barre-jeu, .cadre__pied) {
+:where(:root[data-ambiance="nuit"]) [data-dj-doux="jump"] :is(.doux-panneau, .doux-tuile, .doux-barre-bas, .dj-feuille, .dj-retour, .dj-modale__dialogue, .dj-bandeau, .cadre > .dj-barre-jeu, .cadre__pied, .jeu-ecran) {
   --dj-carte: #221C3B;
   --dj-creux: #312A52;
   --dj-texte: #FFF4E0;
@@ -147,7 +167,18 @@
   --dj-onglet: #FFD23F;
   --dj-onglet-texte: #2A1E16;
 }
-:where(:root[data-ambiance="nuit"]) [data-dj-doux="tower"] :is(.doux-panneau, .doux-tuile, .doux-barre-bas, .dj-feuille, .dj-retour, .dj-modale__dialogue, .dj-bandeau, .cadre > .dj-barre-jeu, .cadre__pied) {
+:where(:root[data-ambiance="nuit"]) [data-dj-doux="blocks"] :is(.doux-panneau, .doux-tuile, .doux-barre-bas, .dj-feuille, .dj-retour, .dj-modale__dialogue, .dj-bandeau, .cadre > .dj-barre-jeu, .cadre__pied, .jeu-ecran) {
+  --dj-carte: #1B2433;
+  --dj-creux: #2A3547;
+  --dj-texte: #EEF4FB;
+  --dj-doux: #C0CDDD;
+  --dj-bord: #3E4C63;
+  --dj-ombre-douce: 0 10px 30px rgba(0, 0, 0, 0.3);
+  --doux-accent: #9CCBF2;
+  --dj-onglet: #B8D8F4;
+  --dj-onglet-texte: #14233B;
+}
+:where(:root[data-ambiance="nuit"]) [data-dj-doux="tower"] :is(.doux-panneau, .doux-tuile, .doux-barre-bas, .dj-feuille, .dj-retour, .dj-modale__dialogue, .dj-bandeau, .cadre > .dj-barre-jeu, .cadre__pied, .jeu-ecran) {
   --dj-carte: #162A2C;
   --dj-creux: #213B3D;
   --dj-texte: #EFF8F3;
@@ -164,7 +195,7 @@
 [data-dj-doux][data-ambiance="nuit"] {
   --dj-voile: rgba(8, 10, 16, 0.55);
 }
-[data-dj-doux="track"][data-ambiance="claire"] :is(.doux-panneau, .doux-tuile, .doux-barre-bas, .dj-feuille, .dj-retour, .dj-modale__dialogue, .dj-bandeau, .cadre > .dj-barre-jeu, .cadre__pied) {
+[data-dj-doux="track"][data-ambiance="claire"] :is(.doux-panneau, .doux-tuile, .doux-barre-bas, .dj-feuille, .dj-retour, .dj-modale__dialogue, .dj-bandeau, .cadre > .dj-barre-jeu, .cadre__pied, .jeu-ecran) {
   --dj-carte: #FFFAF0;
   --dj-creux: #F3E7D0;
   --dj-texte: #2A1E16;
@@ -175,7 +206,7 @@
   --dj-onglet: #2A1E16;
   --dj-onglet-texte: #FFF4E0;
 }
-[data-dj-doux="track"][data-ambiance="nuit"] :is(.doux-panneau, .doux-tuile, .doux-barre-bas, .dj-feuille, .dj-retour, .dj-modale__dialogue, .dj-bandeau, .cadre > .dj-barre-jeu, .cadre__pied) {
+[data-dj-doux="track"][data-ambiance="nuit"] :is(.doux-panneau, .doux-tuile, .doux-barre-bas, .dj-feuille, .dj-retour, .dj-modale__dialogue, .dj-bandeau, .cadre > .dj-barre-jeu, .cadre__pied, .jeu-ecran) {
   --dj-carte: #221F1D;
   --dj-creux: #332E2A;
   --dj-texte: #F4EFE6;
@@ -186,7 +217,7 @@
   --dj-onglet: #F4EFE6;
   --dj-onglet-texte: #1E1B19;
 }
-[data-dj-doux="jump"][data-ambiance="claire"] :is(.doux-panneau, .doux-tuile, .doux-barre-bas, .dj-feuille, .dj-retour, .dj-modale__dialogue, .dj-bandeau, .cadre > .dj-barre-jeu, .cadre__pied) {
+[data-dj-doux="jump"][data-ambiance="claire"] :is(.doux-panneau, .doux-tuile, .doux-barre-bas, .dj-feuille, .dj-retour, .dj-modale__dialogue, .dj-bandeau, .cadre > .dj-barre-jeu, .cadre__pied, .jeu-ecran) {
   --dj-carte: #FFFAF0;
   --dj-creux: #F3E7D0;
   --dj-texte: #2A1E16;
@@ -197,7 +228,7 @@
   --dj-onglet: #2A1E16;
   --dj-onglet-texte: #FFD23F;
 }
-[data-dj-doux="jump"][data-ambiance="nuit"] :is(.doux-panneau, .doux-tuile, .doux-barre-bas, .dj-feuille, .dj-retour, .dj-modale__dialogue, .dj-bandeau, .cadre > .dj-barre-jeu, .cadre__pied) {
+[data-dj-doux="jump"][data-ambiance="nuit"] :is(.doux-panneau, .doux-tuile, .doux-barre-bas, .dj-feuille, .dj-retour, .dj-modale__dialogue, .dj-bandeau, .cadre > .dj-barre-jeu, .cadre__pied, .jeu-ecran) {
   --dj-carte: #221C3B;
   --dj-creux: #312A52;
   --dj-texte: #FFF4E0;
@@ -208,7 +239,29 @@
   --dj-onglet: #FFD23F;
   --dj-onglet-texte: #2A1E16;
 }
-[data-dj-doux="tower"][data-ambiance="claire"] :is(.doux-panneau, .doux-tuile, .doux-barre-bas, .dj-feuille, .dj-retour, .dj-modale__dialogue, .dj-bandeau, .cadre > .dj-barre-jeu, .cadre__pied) {
+[data-dj-doux="blocks"][data-ambiance="claire"] :is(.doux-panneau, .doux-tuile, .doux-barre-bas, .dj-feuille, .dj-retour, .dj-modale__dialogue, .dj-bandeau, .cadre > .dj-barre-jeu, .cadre__pied, .jeu-ecran) {
+  --dj-carte: #FFFAF0;
+  --dj-creux: #F3E7D0;
+  --dj-texte: #2A1E16;
+  --dj-doux: #6B5847;
+  --dj-bord: #E4D5B9;
+  --dj-ombre-douce: 0 10px 30px rgba(0, 0, 0, 0.3);
+  --doux-accent: #1F4E79;
+  --dj-onglet: #1F4E79;
+  --dj-onglet-texte: #FFFFFF;
+}
+[data-dj-doux="blocks"][data-ambiance="nuit"] :is(.doux-panneau, .doux-tuile, .doux-barre-bas, .dj-feuille, .dj-retour, .dj-modale__dialogue, .dj-bandeau, .cadre > .dj-barre-jeu, .cadre__pied, .jeu-ecran) {
+  --dj-carte: #1B2433;
+  --dj-creux: #2A3547;
+  --dj-texte: #EEF4FB;
+  --dj-doux: #C0CDDD;
+  --dj-bord: #3E4C63;
+  --dj-ombre-douce: 0 10px 30px rgba(0, 0, 0, 0.3);
+  --doux-accent: #9CCBF2;
+  --dj-onglet: #B8D8F4;
+  --dj-onglet-texte: #14233B;
+}
+[data-dj-doux="tower"][data-ambiance="claire"] :is(.doux-panneau, .doux-tuile, .doux-barre-bas, .dj-feuille, .dj-retour, .dj-modale__dialogue, .dj-bandeau, .cadre > .dj-barre-jeu, .cadre__pied, .jeu-ecran) {
   --dj-carte: #FFFAF0;
   --dj-creux: #F3E7D0;
   --dj-texte: #2A1E16;
@@ -219,7 +272,7 @@
   --dj-onglet: #123027;
   --dj-onglet-texte: #9ED9BE;
 }
-[data-dj-doux="tower"][data-ambiance="nuit"] :is(.doux-panneau, .doux-tuile, .doux-barre-bas, .dj-feuille, .dj-retour, .dj-modale__dialogue, .dj-bandeau, .cadre > .dj-barre-jeu, .cadre__pied) {
+[data-dj-doux="tower"][data-ambiance="nuit"] :is(.doux-panneau, .doux-tuile, .doux-barre-bas, .dj-feuille, .dj-retour, .dj-modale__dialogue, .dj-bandeau, .cadre > .dj-barre-jeu, .cadre__pied, .jeu-ecran) {
   --dj-carte: #162A2C;
   --dj-creux: #213B3D;
   --dj-texte: #EFF8F3;
