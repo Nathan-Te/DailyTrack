@@ -353,6 +353,7 @@ export async function demarrerJeu(ctx: ContexteJeu): Promise<void> {
     entrees,
     tactile,
     vies: reglages.sim.vies,
+    couleurDe: (piece) => (apres ? jouets!.couleurs[piece] : paletteCourante().pieces[piece]),
     onPause: () => ouvrirPause(),
     onFantome: () => changerFantome(),
   });

@@ -32,7 +32,7 @@ export class PlaqueRafale {
     const bande = (d: string, claire = false): SVGElement => svg("path", { classe: ["rafale__bande", claire && "rafale__bande--claire"], attrs: { d } });
     this.element = el(
       "div",
-      { classe: "rafale", attrs: { id: "rafale", role: "img", hidden: true } },
+      { classe: "rafale doux-plaque", attrs: { id: "rafale", role: "img", hidden: true } },
       svg(
         "svg",
         { classe: "rafale__manche", attrs: { viewBox: "0 0 34 28", "aria-hidden": "true" } },
@@ -52,7 +52,7 @@ export class PlaqueRafale {
     this.cle = cle;
     this.element.hidden = e === null;
     if (!e) return;
-    this.element.className = `rafale rafale--${e.pose} rafale--${e.sens > 0 ? "droite" : "gauche"}`;
+    this.element.className = `rafale doux-plaque rafale--${e.pose} rafale--${e.sens > 0 ? "droite" : "gauche"}`;
     this.chiffre.textContent = e.dans > 0 ? String(e.dans) : "!";
     const sens = t(e.sens > 0 ? "hud.rafale.droite" : "hud.rafale.gauche");
     this.element.setAttribute("aria-label", e.dans > 0 ? t(e.derniere ? "hud.rafale.derniere.aria" : "hud.rafale.aria", { n: e.dans, sens }) : t("hud.rafale.souffle.aria", { sens }));

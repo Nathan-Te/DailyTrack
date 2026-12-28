@@ -8,142 +8,81 @@
   display: block;
   touch-action: none;
 }
-/* --- Le HUD ----------------------------------------------------------------------------------------------------------------------------------------- */
+/* --- Le HUD (lot UI4-T) : des plaques foncées et opaques (`.doux-plaque`, charte § 14), les mêmes dans les deux ambiances ; des boutons tactiles translucides, « Tourner » en menthe. ------ */
 .hud {
   position: absolute;
   inset: 0;
   z-index: var(--z-hud);
   pointer-events: none;
-}
-.hud[hidden] {
-  display: none;
+  --hud-haut: var(--marge-h);
+  /* Sous la première rangée (l'annonce, le tampon, l'aide). */
+  --hud-sous: calc(var(--hud-haut) + 50px);
 }
 .hud > * {
   pointer-events: auto;
 }
-.plaque-bouton {
-  box-sizing: border-box;
-  width: var(--dj-cible);
-  height: var(--dj-cible);
-  padding: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  background: var(--dj-papier);
-  color: var(--dj-encre);
-  border: var(--dj-trait-fort) solid var(--dj-encre);
-  border-radius: var(--dj-rayon-bouton);
-  box-shadow: 3px 3px 0 var(--dj-encre);
-  cursor: pointer;
-  touch-action: manipulation;
+.hud__gauche,
+.hud__droite {
+  position: absolute;
+  top: var(--hud-haut);
 }
-/* Lot T7 : la plaque « Archive » à côté des boutons du haut (une tour passée, jouée hors classement). */
+.hud__gauche {
+  left: var(--marge-g);
+}
+[data-dj-doux] .hud__gauche {
+  min-height: var(--dj-cible);
+}
+.plaque-bouton.est-appuye,
+.plaque-bouton:active {
+  transform: translateY(var(--dj-enfonce));
+}
+/* Lot T7 : « Archive » (une tour passée, hors classement). */
 .plaque-mode {
-  align-self: center;
-  box-sizing: border-box;
-  padding: 4px 10px;
-  background: var(--dj-encre);
-  color: var(--tower-menthe);
-  border-radius: var(--dj-rayon-bouton);
   font-family: var(--tower-police);
-  font-size: var(--dj-taille-13);
-  letter-spacing: 1px;
+  font-size: var(--dj-taille-12);
+  color: var(--tower-menthe);
   text-transform: uppercase;
-}
-.plaque-mode[hidden] {
-  display: none;
-}
-.plaque-bouton:active,
-.plaque-bouton.est-appuye {
-  transform: translate(var(--dj-enfonce), var(--dj-enfonce));
-  box-shadow: 1px 1px 0 var(--dj-encre);
-}
-.plaque-bouton[hidden] {
-  display: none;
-}
-.pause-barres span {
-  display: block;
-  width: 5px;
-  height: 16px;
-  background: var(--dj-encre);
 }
 .pause-barres {
   display: flex;
   gap: 5px;
 }
-.hud__gauche {
-  position: absolute;
-  left: var(--marge-g);
-  top: max(10px, env(safe-area-inset-top, 0px));
-  display: flex;
-  gap: var(--dj-espace-3);
+.pause-barres span {
+  width: 5px;
+  height: 16px;
+  border-radius: 2px;
+  background: currentColor;
 }
 .hud__droite {
-  position: absolute;
   right: var(--marge-d);
-  top: max(10px, env(safe-area-inset-top, 0px));
   display: flex;
   flex-direction: column;
   align-items: flex-end;
   gap: var(--dj-espace-3);
 }
-/* La bande : hauteur · pièce n/40 · vies en cœurs (30 px de haut, une seule plaque, au centre en haut). */
-.bande {
+/* La plaque du centre : hauteur · pièce n/40 · vies. */
+[data-dj-doux] .bande {
   position: absolute;
   left: 50%;
-  top: var(--marge-h);
+  top: var(--hud-haut);
   transform: translateX(-50%);
-  display: flex;
-  align-items: stretch;
-  height: 30px;
-  box-sizing: border-box;
-  border: var(--dj-trait) solid var(--dj-encre);
-  border-radius: var(--dj-rayon-bouton);
-  box-shadow: var(--dj-ombre-bouton);
-  overflow: hidden;
-  white-space: nowrap;
+  min-height: var(--dj-cible);
 }
-.bande > * {
-  display: flex;
-  align-items: center;
-}
-.bande__hauteur {
-  padding: 0 10px;
-  background: var(--dj-papier);
-  font-family: var(--tower-police);
-  font-size: var(--dj-taille-14);
-  min-width: 7.2em;
+[data-dj-doux] .bande__hauteur {
   justify-content: flex-end;
-}
-.bande__pieces {
-  gap: 5px;
-  padding: 0 8px;
-  background: var(--tower-menthe);
-  color: var(--dj-encre);
-  border-left: var(--dj-trait) solid var(--dj-encre);
-  font-family: var(--dj-police-chiffres);
-  font-weight: 700;
-  font-size: var(--dj-taille-14);
+  min-width: 6.6em;
+  font: 400 var(--dj-taille-15) var(--tower-police);
 }
 .bande__icone {
   fill: none;
-  stroke: var(--dj-encre);
+  stroke: var(--tower-menthe);
   stroke-width: 2;
 }
-.bande__vies {
-  gap: 4px;
-  padding: 0 8px;
-  background: var(--dj-encre);
-}
-/* Lot T5 : les vies clignotent une fois quand une pièce est perdue (un seul clignement ; coupé avec `prefers-reduced-motion`). */
+/* Lot T5 : les vies clignotent une fois quand une pièce est perdue. */
 .bande__vies--clignote {
   animation: vies-clignote 0.6s ease-out 1;
 }
 @keyframes vies-clignote {
-  0% {
-    opacity: 1;
-  }
   25% {
     opacity: 0.1;
   }
@@ -157,72 +96,56 @@
   gap: 4px;
 }
 .coeur {
-  fill: var(--dj-papier);
-  stroke: none;
+  fill: var(--tower-coeur);
 }
 .coeur--vide {
   fill: none;
-  stroke: var(--dj-papier);
+  stroke: var(--tower-coeur);
   stroke-width: 1.5;
 }
-/* « Suivante » : la pièce qui naîtra après celle en main. */
-.suivante {
-  box-sizing: border-box;
-  min-width: 64px;
-  padding: 4px 8px 6px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  background: var(--dj-papier);
-  border: var(--dj-trait) solid var(--dj-encre);
-  border-radius: var(--dj-rayon-bouton);
-  box-shadow: var(--dj-ombre-bouton);
-}
-.suivante[hidden] {
-  display: none;
-}
-/* Lot T9 : la plaque « Suivante » MARQUE l'effet qui attend la prochaine pièce — un bonus a un cadre vert épais ; un malus un cadre d'encre et une bande rayée en haut ; un macaron rond au coin bas gauche (pas contre l'étiquette ni contre le bord de l'écran) porte l'icône au trait de l'effet.
-   Le mot « bonus » ou « malus » reste dans l'étiquette de la plaque : la couleur ne porte jamais seule le sens. */
-.suivante {
+/* « Suivante » : la vraie pièce en jouet. Lot T9 : la plaque MARQUE l'effet qui attend — un bonus a un cadre menthe, un malus un cadre corail et une bande rayée ; le mot est dans l'étiquette de la plaque. */
+[data-dj-doux] .suivante {
   position: relative;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  min-width: 76px;
+  padding: var(--dj-espace-2) var(--dj-espace-3);
 }
-.suivante--bonus {
-  border-width: 4px;
-  border-color: var(--tower-bonus);
-  outline: var(--dj-trait) solid var(--dj-encre);
+.suivante__legende {
+  font-size: var(--dj-taille-legende-petite);
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
 }
-.suivante--malus {
-  border-width: 4px;
-  border-color: var(--dj-encre);
+.suivante__piece {
+  display: flex;
+}
+[data-dj-doux] .suivante--bonus {
+  outline: 3px solid var(--tower-menthe);
+}
+[data-dj-doux] .suivante--malus {
+  outline: 3px solid var(--tower-coeur);
   padding-top: 10px;
-  background-image: repeating-linear-gradient(135deg, var(--dj-encre) 0 4px, var(--dj-papier) 4px 9px);
+  background-image: repeating-linear-gradient(135deg, var(--tower-coeur) 0 4px, transparent 4px 9px);
   background-size: 100% 6px;
   background-repeat: no-repeat;
 }
 .suivante__effet {
   position: absolute;
-  bottom: -13px;
-  left: -13px;
+  bottom: -11px;
+  left: -11px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  box-sizing: border-box;
   width: 26px;
   height: 26px;
-  border: var(--dj-trait) solid var(--dj-encre);
   border-radius: 50%;
-}
-.suivante__effet[hidden] {
-  display: none;
-}
-.suivante--bonus .suivante__effet {
-  background: var(--tower-bonus);
-  color: var(--dj-encre);
+  color: var(--dj-action-texte);
+  background: var(--tower-menthe);
 }
 .suivante--malus .suivante__effet {
-  background: var(--dj-encre);
-  color: var(--dj-papier);
+  background: var(--tower-coeur);
 }
 .effet-icone {
   width: 15px;
@@ -231,16 +154,26 @@
   stroke: currentColor;
   stroke-width: 2.2;
   stroke-linecap: square;
-  stroke-linejoin: miter;
 }
-.suivante__legende,
-.legende {
+/* L'objectif de médaille, au-dessus de « Suivante ». */
+[data-dj-doux] .objectif {
+  gap: var(--dj-espace-2);
+  padding: 0 var(--dj-espace-4);
+  font-size: var(--dj-taille-12);
+  font-weight: 700;
+}
+.objectif__pastille {
+  display: inline-flex;
+}
+.objectif__valeur {
+  font-family: var(--dj-police-chiffres);
+}
+.objectif__provisoire {
   font-size: var(--dj-taille-legende-petite);
   font-weight: 700;
-  letter-spacing: 1px;
-  text-transform: uppercase;
+  padding: 0 var(--dj-espace-3);
 }
-/* Les commandes tactiles, aux bords du bas : jamais devant la tour (le centre reste libre). Montrées seulement sur un appareil tactile (`hud--tactile`). */
+/* Les commandes tactiles, aux bords du bas (le centre reste libre) ; montrées seulement sur un appareil tactile. */
 .commandes {
   display: none;
 }
@@ -257,292 +190,177 @@
 }
 .commandes__gauche {
   left: max(14px, env(safe-area-inset-left, 0px));
-  /* Lot T8 : une grille de deux colonnes — le taquet (petits boutons) au-dessus de gauche et de droite. */
+  /* Lot T8 : deux colonnes — le taquet (petits boutons) au-dessus de gauche et de droite. */
   display: grid;
   grid-template-columns: repeat(2, auto);
-  align-items: end;
 }
 .commandes__droite {
   right: max(14px, env(safe-area-inset-right, 0px));
 }
-.commande {
-  box-sizing: border-box;
+[data-dj-doux] .commande {
+  flex-direction: column;
+  gap: 4px;
   width: 76px;
   height: 76px;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  background: var(--dj-papier);
-  color: var(--dj-encre);
-  border: var(--dj-trait-fort) solid var(--dj-encre);
-  border-radius: var(--dj-rayon-bouton);
-  box-shadow: 3px 3px 0 var(--dj-encre);
   cursor: pointer;
-  touch-action: none;
 }
 .commande__icone {
   fill: none;
   stroke: currentColor;
-  stroke-linecap: square;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
-.commande--taquet {
+[data-dj-doux] .commande--taquet {
   height: 40px;
   gap: 0;
 }
-/* Lot T9 : le bouton du taquet s'allume un instant quand le coup part (un clignement de couleur, sans mouvement). */
-.commande--clignote {
-  background: var(--dj-ambre);
-}
-.commande--tourner {
+[data-dj-doux] .commande--tourner {
   width: 104px;
   height: 92px;
-  background: var(--dj-encre);
-  color: var(--tower-menthe);
-  box-shadow: var(--tower-epaisseur-jouer);
-  font-family: var(--tower-police);
   font-size: var(--dj-taille-12);
-  text-transform: uppercase;
 }
-.commande:active,
-.commande.est-appuye {
-  transform: translate(var(--dj-enfonce), var(--dj-enfonce));
-  box-shadow: 1px 1px 0 var(--dj-encre);
+[data-dj-doux] .commande.est-appuye,
+[data-dj-doux] .commande:active {
+  transform: translateY(var(--dj-enfonce));
+  box-shadow: none;
 }
-.commande--tourner:active,
-.commande--tourner.est-appuye {
-  box-shadow: 0 2px 0 var(--tower-coque);
+/* Lot T9 : le bouton du taquet s'allume un instant quand le coup part. */
+[data-dj-doux] .commande--clignote {
+  background: var(--dj-ambre);
 }
-/* Lot T2 — la plaque du prochain palier (maquettes : « 10 m » puis l'effet, au bord gauche) : posée à la hauteur du trait pointillé de la scène (la variable `--palier-y` vient du jeu,
-   bornée entre les boutons du haut et les commandes du bas). L'effet d'un bonus est sur le vert de Tower ; celui d'un malus sur l'encre, texte papier. Le signe + / − le dit aussi sans couleur. */
-.palier {
+/* Lot T2 — la plaque du prochain palier, à la hauteur du trait pointillé de la scène (`--palier-y`). Le signe + / − dit bonus ou malus sans la couleur. */
+[data-dj-doux] .palier {
   position: absolute;
   left: var(--marge-g);
   top: var(--palier-y, 122px);
   transform: translateY(-50%);
-  display: flex;
-  align-items: stretch;
-  height: 26px;
-  box-sizing: border-box;
-  border: var(--dj-trait) solid var(--dj-encre);
-  border-radius: var(--dj-rayon-bouton);
-  box-shadow: var(--dj-ombre-bouton);
+  min-height: 28px;
   overflow: hidden;
-  white-space: nowrap;
   pointer-events: none;
   font-size: var(--dj-taille-legende);
   font-weight: 700;
-  letter-spacing: 1px;
   text-transform: uppercase;
 }
-.palier[hidden] {
-  display: none;
-}
-.palier > * {
-  display: flex;
-  align-items: center;
-}
 .palier__metres {
-  padding: 0 6px;
-  background: var(--dj-papier);
+  padding: 0 var(--dj-espace-3);
   font-family: var(--dj-police-chiffres);
-  font-size: var(--dj-taille-12);
-  letter-spacing: 0;
   text-transform: none;
 }
 .palier__pastille {
+  align-self: stretch;
+  display: flex;
+  align-items: center;
   gap: 4px;
-  padding: 0 6px;
-  border-left: var(--dj-trait) solid var(--dj-encre);
-}
-.palier--bonus .palier__pastille {
-  background: var(--tower-bonus);
-  color: var(--dj-encre);
+  padding: 0 var(--dj-espace-3);
+  color: var(--dj-action-texte);
+  background: var(--tower-menthe);
 }
 .palier--malus .palier__pastille {
-  background: var(--dj-encre);
-  color: var(--dj-papier);
+  background: var(--tower-coeur);
 }
-/* Lot T2 — l'annonce d'un effet qui se déclenche : une ligne courte sous la bande, qui disparaît (charte § 9). */
-.annonce {
+/* L'annonce d'un effet, l'aide des commandes (lot T7) et le tampon d'un palier (lot T9) : sous la plaque du centre, jamais au milieu de l'écran. */
+[data-dj-doux] :is(.annonce, .aide-ligne, .tampon) {
   position: absolute;
   left: 50%;
-  top: calc(var(--marge-h) + 38px);
+  top: var(--hud-sous);
   transform: translateX(-50%);
-  box-sizing: border-box;
+  justify-content: center;
+  width: max-content;
   max-width: min(92vw, 440px);
-  padding: 5px 10px;
-  background: var(--dj-papier);
-  color: var(--dj-encre);
-  border: var(--dj-trait) solid var(--dj-encre);
-  border-radius: var(--dj-rayon-bouton);
-  box-shadow: var(--dj-ombre-bouton);
+  padding: var(--dj-espace-2) var(--dj-espace-4);
+  white-space: normal;
+  text-align: center;
   font-size: var(--dj-taille-13);
   font-weight: 700;
-  text-align: center;
   pointer-events: none;
+}
+[data-dj-doux] .annonce {
   opacity: 0;
   visibility: hidden;
   transition: opacity 0.25s linear, visibility 0s linear 0.25s;
 }
-.annonce--visible {
+[data-dj-doux] .annonce--visible {
   opacity: 1;
   visibility: visible;
   transition: opacity 0.12s linear;
 }
-@media (prefers-reduced-motion: reduce) {
-  .annonce,
-  .annonce--visible {
-    transition: none;
-  }
+[data-dj-doux] .aide-ligne {
+  flex-wrap: wrap;
+  gap: 4px 5px;
+  max-width: min(96vw, 700px);
 }
-/* Lot T9 — l'annonce d'un palier en TAMPON, sous la bande (le centre reste libre) : « 8 m · LIERRE ! » vert, penché à gauche, avec un point d'exclamation ; « 40 m · COUP DE VENT… » encre, penché à droite, ombré terre
-   cuite, avec des points de suspension. Il tombe avec un court rebond, reste environ 1,5 s (le jeu le retire). Le mouvement réduit le montre sans tomber. */
-.tampon {
-  position: absolute;
-  left: 50%;
-  top: calc(var(--marge-h) + 38px);
-  box-sizing: border-box;
-  max-width: min(92vw, 440px);
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 12px;
-  border: var(--dj-trait-fort) solid var(--dj-encre);
+.aide-ligne .touche {
+  min-width: 22px;
+  min-height: 22px;
+}
+.aide-ligne__touches {
+  display: inline-flex;
+  gap: 3px;
+}
+.aide-ligne:not([hidden]) ~ :is(.annonce, .tampon) {
+  --hud-sous: calc(var(--hud-haut) + 94px);
+}
+/* Le tampon : un bonus a un cadre menthe et un « ! », un malus un cadre corail et des « … » ; il tombe avec un court rebond et reste 1,5 s. */
+[data-dj-doux] .tampon {
+  gap: var(--dj-espace-3);
   white-space: nowrap;
-  pointer-events: none;
   z-index: calc(var(--z-hud) + 1);
   opacity: 0;
   visibility: hidden;
-  transform: translateX(-50%) rotate(var(--tampon-angle, 0deg));
+  outline: 3px solid var(--tower-menthe);
 }
-.tampon--bonus {
-  --tampon-angle: -2deg;
-  background: var(--tower-bonus);
-  color: var(--dj-encre);
-  box-shadow: 4px 4px 0 var(--dj-encre);
-}
-.tampon--malus {
-  --tampon-angle: 2deg;
-  background: var(--dj-encre);
-  color: var(--dj-papier);
-  box-shadow: 4px 4px 0 var(--dj-terre);
+[data-dj-doux] .tampon--malus {
+  outline-color: var(--tower-coeur);
 }
 .tampon__metres {
   font-family: var(--dj-police-chiffres);
-  font-size: var(--dj-taille-13);
-  font-weight: 700;
 }
 .tampon__nom {
-  font-family: var(--tower-police);
-  font-size: var(--dj-taille-15);
+  font: 400 var(--dj-taille-15) var(--tower-police);
   text-transform: uppercase;
 }
-.tampon--visible {
+[data-dj-doux] .tampon--visible {
   opacity: 1;
   visibility: visible;
   animation: tampon-tombe 0.42s cubic-bezier(0.3, 1.5, 0.5, 1) both;
 }
 @keyframes tampon-tombe {
   from {
-    transform: translate(-50%, -70px) rotate(calc(var(--tampon-angle, 0deg) * 3));
+    transform: translate(-50%, -70px);
   }
   60% {
-    transform: translate(-50%, 6px) rotate(var(--tampon-angle, 0deg));
+    transform: translate(-50%, 6px);
   }
-  to {
-    transform: translate(-50%, 0) rotate(var(--tampon-angle, 0deg));
+}
+@media (max-aspect-ratio: 1/1) {
+  /* Portrait : la plaque du centre en haut ; pause et « Suivante » sur une deuxième rangée (charte § 9). */
+  .hud__gauche,
+  .hud__droite {
+    top: calc(var(--hud-haut) + 52px);
+  }
+  .hud {
+    --hud-sous: calc(var(--hud-haut) + 104px);
+  }
+  .aide-ligne {
+    --hud-sous: calc(var(--hud-haut) + 164px);
+  }
+  .aide-ligne:not([hidden]) ~ :is(.annonce, .tampon) {
+    --hud-sous: calc(var(--hud-haut) + 224px);
+  }
+  [data-dj-doux] .bande__hauteur {
+    font-size: var(--dj-taille-13);
+  }
+  [data-dj-doux] .commande--tourner {
+    width: 92px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .tampon--visible {
+  .bande__vies--clignote,
+  [data-dj-doux] .tampon--visible {
     animation: none;
   }
-}
-.aide-ligne:not([hidden]) ~ .tampon {
-  top: calc(var(--marge-h) + 38px + 40px);
-}
-@media (max-aspect-ratio: 1/1) {
-  .tampon {
-    top: calc(max(8px, env(safe-area-inset-top, 0px)) + 40px + var(--dj-cible) + 10px);
-  }
-  .aide-ligne:not([hidden]) ~ .tampon {
-    top: calc(max(8px, env(safe-area-inset-top, 0px)) + 156px + 56px);
-  }
-}
-/* Lot T7 — l'aide des commandes : une ligne sous la bande, comme l'annonce (qui descend d'un cran tant que l'aide est là). Pas d'interaction : le centre reste libre. */
-.aide-ligne {
-  position: absolute;
-  left: 50%;
-  top: calc(var(--marge-h) + 38px);
-  transform: translateX(-50%);
-  box-sizing: border-box;
-  width: max-content;
-  max-width: min(96vw, 700px);
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 4px 5px;
-  padding: 4px 8px;
-  background: var(--dj-papier);
-  color: var(--dj-encre);
-  border: var(--dj-trait) solid var(--dj-encre);
-  border-radius: var(--dj-rayon-bouton);
-  box-shadow: var(--dj-ombre-bouton);
-  font-size: var(--dj-taille-13);
-  font-weight: 700;
-  line-height: 1.2;
-  text-align: center;
-  pointer-events: none;
-  z-index: var(--z-hud);
-}
-.aide-ligne .touche {
-  min-width: 22px;
-  min-height: 22px;
-  font-size: var(--dj-taille-11, 11px);
-}
-.aide-ligne[hidden] {
-  display: none;
-}
-.aide-ligne__touches {
-  display: inline-flex;
-  gap: 3px;
-}
-.aide-ligne:not([hidden]) ~ .annonce {
-  top: calc(var(--marge-h) + 38px + 40px);
-}
-@media (max-aspect-ratio: 1/1) {
-  /* Sous la plaque « Suivante » (à droite, haute d'une centaine de pixels), qu'elle ne doit pas recouvrir. */
-  .aide-ligne {
-    top: calc(max(8px, env(safe-area-inset-top, 0px)) + 156px);
-  }
-  .aide-ligne:not([hidden]) ~ .annonce {
-    top: calc(max(8px, env(safe-area-inset-top, 0px)) + 156px + 56px);
-  }
-}
-/* Portrait (rapport largeur / hauteur ≤ 1) : la bande reste en haut au centre ; pause, plein écran et fantôme passent sur une deuxième rangée à gauche, la pièce suivante à droite ;
-   les commandes restent aux bords du bas (charte rév. 13, § 9). */
-@media (max-aspect-ratio: 1/1) {
-  .hud__gauche,
-  .hud__droite {
-    top: calc(max(8px, env(safe-area-inset-top, 0px)) + 40px);
-  }
-  .annonce {
-    top: calc(max(8px, env(safe-area-inset-top, 0px)) + 40px + var(--dj-cible) + 10px);
-  }
-  .bande__hauteur {
-    font-size: var(--dj-taille-13);
-    padding: 0 9px;
-  }
-  .bande__pieces {
-    font-size: var(--dj-taille-13);
-    padding: 0 7px;
-  }
-  .commande--tourner {
-    width: 92px;
+  [data-dj-doux] .annonce {
+    transition: none;
   }
 }
 /* --- Le voile à rayures et les écrans posés dessus ------------------------------------------------------------------------------------------------------ */
@@ -803,63 +621,7 @@
   word-break: break-all;
   user-select: text;
 }
-@media (prefers-reduced-motion: reduce) {
-  .bande__vies--clignote {
-    animation: none;
-  }
-  .plaque-bouton,
-  .commande,
-  .bouton-jouer {
-    transition: none;
-  }
-}
-/* --- Lot T3 : l'objectif de médaille (au-dessus de « Suivante ») et le bloc « Médailles du jour » de l'écran de fin ------------------------------------------------ */
-.objectif {
-  box-sizing: border-box;
-  height: 24px;
-  padding: 0 6px;
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  background: var(--dj-papier);
-  border: var(--dj-trait) solid var(--dj-encre);
-  border-radius: 2px;
-  font-size: var(--dj-taille-legende-petite);
-  font-weight: 700;
-  white-space: nowrap;
-}
-.objectif[hidden] {
-  display: none;
-}
-.objectif__pastille {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: var(--medaille);
-  border: 1.5px solid var(--dj-encre);
-}
-.objectif__pastille[hidden] {
-  display: none;
-}
-.objectif__valeur {
-  font-family: var(--dj-police-chiffres);
-}
-.objectif__provisoire {
-  align-self: flex-end;
-  font-size: var(--dj-taille-legende-petite);
-  font-weight: 700;
-  color: var(--dj-encre);
-  background: var(--dj-papier);
-  border: var(--dj-trait) solid var(--dj-encre);
-  padding: 0 4px;
-}
-.objectif__provisoire[hidden] {
-  display: none;
-}
-.objectif--bronze { --medaille: var(--dj-bronze); }
-.objectif--argent { --medaille: var(--dj-argent); }
-.objectif--or { --medaille: var(--dj-or); }
-.objectif--diamant { --medaille: var(--dj-diamant); }
+/* --- Lot T3 : le bloc « Médailles du jour » de l'écran de fin ------------------------------------------------ */
 .fin__tuile--medaille {
   align-self: flex-start;
 }
