@@ -8,12 +8,12 @@
 
 | Zone | Fiche | Dernier lot | Passation |
 |---|---|---|---|
-| **Plateforme** | — | DA3 (plateforme) — Tower et Blocks changent… (27/12) | 28/12 |
+| **Plateforme** | — | DA7 (plateforme) — les quatre décors qui… (28/12) | 28/12 |
 | **Track** | jour · `on` | TR7 (Track) — le même rendu sur CrazyGames… (28/12) | 28/12 |
 | **Jump** | jour · `on` | DA5 — Jump : décors, lumière et détails… (28/12) | 28/12 |
-| **Tower** | arcade · `off` | T10 (Tower) — Une tour doit être large pour… (26/12) | 27/12 |
+| **Tower** | arcade · `off` | T10 (Tower) — Une tour doit être large pour… (26/12) | 28/12 |
 | **Cibles** | jour · `off` · témoin | — | aucune |
-| **Blocks** | arcade · `off` | B10 — Les symboles, version finale (27/12) | 27/12 |
+| **Blocks** | arcade · `off` | B10 — Les symboles, version finale (27/12) | 28/12 |
 | **Rush** | arcade · `off` | BR-A2 — Rush : le niveau, la lumière et… (09/11) | 20/11 |
 | **Vertige** | arcade · `off` | V3 — « Vertige » : le niveau du jour, le… (13/11) | 20/11 |
 | **Gravity** | arcade · `off` | GR7 — Gravity : plus vite, plus varié, de… (18/11) | 20/11 |
@@ -21,16 +21,17 @@
 | **Pile poil** | party · `off` | PA2 — « Pile poil », le premier jeu Party… (22/11) | 22/11 |
 
 ## Plateforme
-- **Dernier lot** : DA3 (plateforme) — Tower et Blocks changent d'allure : des blocs-jouets — 27/12 (`lot-DA3-blocs-jouets.md`).
+- **Dernier lot** : DA7 (plateforme) — les quatre décors qui manquent, en style jouet — 28/12 (`lot-DA7-decors-jouets.md`).
 - **Passation** : mise à jour le 28/12 (`docs/plateforme/passation.md`).
 - **Où on en est** :
+  - 28/12 : lot DA7 (plateforme), **les six décors jouets de Tower et Blocks** (`docs/plateforme/lots/lot-DA7-decors-jouets.md`) : formes communes dans `jouets/decor`, éteint en production ; `blocks.demande` à 72 Ko (marge 24 o).
   - 28/12 : lot DA5 (plateforme et Jump), **décors et lumière de Jump en Forêt et en Néon, nouvelle illustration de l'accueil** (`docs/jump/lots/lot-da5-decors-et-lumiere.md`) : actif partout, ligne `jump.decors` (20 Ko), règle « même rendu sur Du Jour et sur CrazyGames ».
   - 27/12 : lot DA3 (plateforme), **Tower et Blocks en blocs jouets** (`docs/plateforme/lots/lot-DA3-blocs-jouets.md`) : `@cdj/visuels/jouets`, éteint en production ; nouvelles illustrations de l'accueil ; `blocks.demande` à 68 Ko.
   - 25/12 : lot VP1 (plateforme), **préparation de la grande mise en production** (`docs/plateforme/lots/lot-VP1-grande-mise-en-production.md`) : `npm run regrouper-bascules`, specs Track de la CI complète remis d'aplomb, banc de fluidité réparé ; production vérifiée en lecture seule (`prod-2026-12-05-2229`).
   - 24/12 : lot UI1 (plateforme), **le socle de la nouvelle interface des jeux** (`docs/plateforme/lots/lot-UI1-socle-interface-des-jeux.md`, charte rév. 23) : variante douce de `@cdj/ui` à activer jeu par jeu (`docs/plateforme/variante-douce.md`), ambiance dans les jeux, vitrine `/ui/`, podium lisible partout ; **aucun jeu ne l'active**. Puis 25/12 : lot UI3-J (Jump, avec `packages/ui`), **médailles dessinées dans `@cdj/ui`** (charte rév. 24 : `medailleDouce`, `petiteMedaille`) ; Track les reçoit sans changement de son premier chargement ; Jump est entièrement en variante douce. Avant (24/12) : lot MQ3 (plateforme), **maquettes de l'interface de Track et de Jump dans le style du portail** (`docs/plateforme/lots/lot-MQ3-interface-des-jeux.md`) : aucun code ; `docs/track/maquettes/interface-moderne.html` et `docs/jump/maquettes/interface-moderne.html`, **validées par Nathan le 24/12**.
-  - 24/12 : lot U8b (plateforme), **finitions du portail** (`docs/plateforme/lots/lot-U8b-finitions.md`) : boutons de l'arcade neutres, compteur « … épinglé », partage en une ligne, pastilles du podium, feuille d'un joueur, fenêtre de retour et bandeau (ajoutés à la relecture), `recette:seed` efface les temps de la campagne de Jump des niveaux changés. Les deux règles d'U8 (épinglés / tous les jeux) sont gardées. Avant : lot U8 (plateforme), **tout le portail dans la grammaire de l'accueil** (`docs/plateforme/lots/lot-U8-pages-du-portail.md`, charte rév. 22) : variante des composants `apps/portail/src/composantsDoux.css`, classements en une surface, finitions de l'accueil, « Journée terminée » attend tous les jeux du jour. Avant : lot U7 (plateforme), **l'accueil modernisé et les deux ambiances** (`docs/plateforme/lots/lot-U7-accueil-modernise.md`, charte rév. 21) : cartes illustrées, `ambiances.ts`, script d'ambiance sur toutes les pages des joueurs, clé `cdj:ambiance` (`CLES_GARDEES`, mentions FR et EN) ; illustrations provisoires (celles de la maquette).
 - **Prochain lot** : Fusionner VP1 (bascule du 26/12 comprise), puis le bouton avant 22 h le 25/12 (README de VP1) ; relecture du site après. Ensuite : UI1 fait : les arrivées de Track et de Jump avec la variante douce, puis en course, menus, classement et le reste (découpage au README de MQ3). PE1 (le look de Jumpy chez les autres) ; après les choix de Nathan sur MQ2 : TCG11b (le Garage enrichi de Track), PL1 (le stockage) — découpage au README du lot. **Passer le parcours de Track en production** (lot à part : voir la passation de Track). Après la relecture des maquettes du lot MQ1 et les choix de Nathan : TCG10 (la campagne de Track dans le menu), puis JCG5 (le menu de Jump) et JCG6 (sa campagne) — découpage au README du lot. Nathan dépose les trois couvertures dans `crazygames/jump/couvertures/` (`paysage.*`, `portrait.*`), lance « Vidéos CrazyGames » et téléverse les deux MP4 ; il finit `docs/crazygames/mise-en-place.md` (étape 6 : « Mettre en production » puis le workflow « Zip CrazyGames » avec l'adresse de production, et téléverse les fichiers sur CrazyGames) ; ensuite, les publicités, ou un autre jeu sur CrazyGames (une ligne de `CRAZYGAMES_JEUX`, une configuration `vite.crazygames.config.ts`).
 - **Décisions en attente (Nathan)** : 
+  - Nathan (DA7) : juger les six décors et leur fluidité sur un téléphone (liens du README), puis décider de l'allumer en production. Après l'allumage : un petit lot retire l'ancien style.
   - Nathan (DA5) : juger la fluidité des décors de Jump sur un téléphone moyen — README du lot (`docs/jump/lots/lot-da5-decors-et-lumiere.md`).
   - Nathan (DA3) : valider le style ; les décors des quatre autres thèmes avant de l'allumer en production — README du lot.
   - Nathan (VP1) : ouvrir ou non parcours, menus, campagnes et pièces avant la mise en production ; laisser ou fermer `/track/?menu` et `?campagne` en production — README du lot.
@@ -141,13 +142,15 @@
 ## Tower — arcade
 - **Fiche** : état de départ `off`, premier jour 2026-11-02 ; identité complète. Production et recette : `/admin/` › Jeux.
 - **Dernier lot** : T10 (Tower) — Une tour doit être large pour monter — 26/12 (`lot-T10-rafales.md`).
-- **Passation** : mise à jour le 27/12 (`docs/tower/passation.md`).
+- **Passation** : mise à jour le 28/12 (`docs/tower/passation.md`).
 - **Où on en est** :
+  - 28/12 : lot DA7 (plateforme), **les six décors en style jouet** (`docs/plateforme/lots/lot-DA7-decors-jouets.md`) : ciel qui change avec l'altitude ; sur la recette et les aperçus seulement.
   - 27/12 : lot DA3 (plateforme), **blocs jouets** (`docs/plateforme/lots/lot-DA3-blocs-jouets.md`) : pièces, plateforme, effets et décors Port et Nuit, sur la recette et les aperçus seulement ; non vérifié : 60 images par seconde sur un téléphone.
   - Tower (arcade, **`on`**, en ligne) ; dernier README de lot : T10 (26/12), les rafales : simulation 6, générateur 4, médailles version 3 (`docs/tower/lots/lot-T10-rafales.md`) ; avant : TW-S (14/12), les seuils d'un jour figé.
   - Les jours du générateur 3 déjà servis restent en simulation 5 ; la bascule se fait au prochain « Mettre en production », le lendemain.
 - **Prochain lot** : À choisir par Nathan après avoir joué : la nouvelle interface douce pour Tower (hors périmètre de T10), ou un réglage des rafales d'après son ressenti (`?debug&tune`, puis `npm run rafales:tower`).
 - **Décisions en attente (Nathan)** : 
+  - Nathan (DA7) : juger les six décors et leur fluidité sur un téléphone (liens du README), puis décider de l'allumer en production.
   - Nathan (DA3) : essayer le nouveau style (« Avant / Après ») et sa fluidité sur un téléphone — README du lot.
   - Nathan (T10) : la force des rafales après essai, et « une vie au plus par rafale » (`viesMax`, mesuré, éteint).
   - Nathan (T9) : les textes anglais des tampons (IVY!, BOLTED!, MINI!, GIANT…, MAGNET…, GUST!, SLIPPERY…).
@@ -163,14 +166,16 @@
 ## Blocks — arcade
 - **Fiche** : état de départ `off`, premier jour 2026-11-02 ; identité complète. Production et recette : `/admin/` › Jeux.
 - **Dernier lot** : B10 — Les symboles, version finale — 27/12 (`lot-B10-symboles.md`).
-- **Passation** : mise à jour le 27/12 (`docs/blocks/passation.md`).
+- **Passation** : mise à jour le 28/12 (`docs/blocks/passation.md`).
 - **Où on en est** :
+  - 28/12 : lot DA7 (plateforme), **les six décors en style jouet** (`docs/plateforme/lots/lot-DA7-decors-jouets.md`), pièces bloquées endormies ; sur la recette et les aperçus seulement.
   - 27/12 : lot DA3 (plateforme), **blocs jouets** (`docs/plateforme/lots/lot-DA3-blocs-jouets.md`) : pièces, grille, symboles et décors Port et Nuit, sur la recette et les aperçus seulement.
   - Blocks (arcade, branché par le kit) est en ligne ; dernier README de lot : B10 (`docs/blocks/lots/lot-B10-symboles.md`), les symboles en version finale. Règles v4, tirage v7, bot v6 ; médailles 1 100 / 2 700 / 6 500 / 16 000. Les joueurs les auront à la prochaine mise en production.
   - Les jours figés d'avant (tirage 6) gardent leurs règles, leurs seuils et leurs scores.
   - Vérifié au dernier lot : voir la fin de son README. Non vérifié : un vrai téléphone, le plaisir de jeu (Nathan), Firefox et WebKit.
 - **Prochain lot** : Aucun d'écrit. Pistes : recaler les médailles sur les vrais scores ; garder le record de la meilleure chaîne ; adopter « Vibration » et « Volume des effets » du kit.
 - **Décisions en attente (Nathan)** : 
+  - Nathan (DA7) : juger les six décors et leur fluidité sur un téléphone (liens du README), puis décider de l'allumer en production.
   - Nathan (DA3) : valider le nouveau style (« Avant / Après » dans `?debug`) — README du lot.
   - Nathan : jouer une vraie partie au téléphone, puis mettre en production (questions du README de B10).
   - Nathan : les médailles, après quelques jours de vrais scores (une ligne de la fiche).

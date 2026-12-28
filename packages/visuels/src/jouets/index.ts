@@ -127,7 +127,7 @@ export function boucheDe(genre: Genre, niveau: Niveau): Bouche {
 }
 
 export interface PoseYeuxJouet {
-  yeux: (PoseOeil & { ferme: boolean })[];
+  yeux: (PoseOeil & { ferme: boolean; miclos?: boolean })[];
   bouche: { genre: Bouche; x: number; y: number; taille: number };
 }
 
@@ -149,4 +149,9 @@ export function disposerYeuxJouet(ex: number, ey: number, echelle: number, x: Ex
     })),
     bouche: { genre: bouche, x: ex, y: ey - 0.27 * echelle, taille: echelle },
   };
+}
+
+/** La même pose, endormie et triste (lot DA7) : yeux mi-clos, sans sourcils, bouche vers le bas. Une pièce qui ne rentre plus se reconnaît ainsi sans la couleur. */
+export function endormie(p: PoseYeuxJouet): PoseYeuxJouet {
+  return { yeux: p.yeux.map((o) => ({ ...o, ferme: false, miclos: true, sourcil: { ...o.sourcil, visible: false } })), bouche: { ...p.bouche, genre: "inquiet" } };
 }

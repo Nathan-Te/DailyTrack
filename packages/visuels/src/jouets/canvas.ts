@@ -142,7 +142,7 @@ export function poser(g: CanvasRenderingContext2D, i: Image, ox: number, oy: num
 }
 
 // --- Les pièces du visage, chacune préparée une fois ---
-export type Visage = "blanc" | "pupille" | "ferme" | "sourcil" | Bouche;
+export type Visage = "blanc" | "pupille" | "ferme" | "miclos" | "sourcil" | Bouche;
 const COTE_VISAGE = 96;
 const SOMBRE = "#1F1B2C";
 
@@ -174,6 +174,21 @@ export function imageVisage(v: Visage): HTMLCanvasElement {
       g.lineWidth = s * 0.13;
       g.beginPath();
       g.arc(m, m * 1.3, m * 0.68, 1.2 * Math.PI, 1.8 * Math.PI);
+      g.stroke();
+    } else if (v === "miclos") {
+      // La moitié basse de l'œil, la paupière en trait droit et la pupille tombée.
+      g.save();
+      g.beginPath();
+      g.rect(0, m * 0.92, s, s);
+      g.clip();
+      disque(m, m, m - 1, "rgba(40,20,60,0.28)");
+      disque(m, m * 0.97, m - 5, "#F2F0F8");
+      disque(m, m * 1.32, m * 0.34, SOMBRE);
+      g.restore();
+      g.lineWidth = s * 0.12;
+      g.beginPath();
+      g.moveTo(s * 0.06, m * 0.94);
+      g.lineTo(s * 0.94, m * 0.94);
       g.stroke();
     } else if (v === "sourcil") {
       g.lineWidth = s * 0.2;
@@ -214,6 +229,7 @@ export function dessinerVisage(g: CanvasRenderingContext2D, pose: PoseYeuxJouet,
   for (const o of pose.yeux) {
     const d = 2 * o.rBlanc;
     if (o.ferme) image("ferme", o.x, o.y, d * o.sx, d * o.sx);
+    else if (o.miclos) image("miclos", o.x, o.y, d * o.sx, d * o.sx);
     else {
       image("blanc", o.x, o.y, d * o.sx, d * o.sy);
       const r = 2 * o.pupille.r;
