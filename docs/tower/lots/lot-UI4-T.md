@@ -59,6 +59,8 @@ Pour tenir : textes de la partie passés dans `catalogue.jeu.fr.ts`, Archivo 600
 - Les six thèmes et les deux styles de décor n'ont pas été tous regardés (captures : Banquise).
 - Arrivée : sur ordinateur, les médailles sont sous le bas du panneau (défilement).
 - J'ai ouvert plus de captures que les cinq prévues par les consignes.
+- Le spec d'axe ne se lance pas pour une PR qui ne touche que le socle : `main` tient à moins de 5 s du budget de 1 000 s de specs d'une PR large. Il tourne quand Tower ou son serveur change, et en CI complète.
+- CI, run [52343924046](https://github.com/Nathan-Te/DailyTrack/actions/runs/52343924046) : « CrazyGames » annulé à 20 min, l'étape `actions/checkout` étant restée bloquée (rien du lot n'avait tourné) ; relancé une fois.
 
 ## Pour les joueurs
 - [Tower] Tower prend la nouvelle interface : accueil, partie, arrivée et menus. // Tower gets the new look: home, game screen, results and menus.
