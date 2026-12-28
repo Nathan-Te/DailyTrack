@@ -7,7 +7,8 @@ import { FLICKER_MAX_HZ, PRESS_DUST_TICKS, PRESS_WARN_TICKS, pressLook } from ".
 import { contrastRatio } from "../src/contrast";
 import { FOOTPRINT_FULL, FOOTPRINT_REST, PRESS_LOOK, TREMBLE, TREMBLE_HZ, createPressArt } from "../src/pressArt";
 import { galleryOrder, TAG_LABELS } from "../src/modulesInfo";
-import { HAZARD, THEMES, THEME_NAMES, backdropColors } from "../src/themes";
+import { HAZARD, THEMES, THEME_NAMES } from "../src/themes";
+import { backdropColors } from "./fonds";
 import { semaineDayOf } from "../src/semaineInfo";
 
 // Lot 22 — les presses vues par le jeu : un bloc sombre à la face basse rouge, qui frémit 0,5 s avant de tomber pendant que son empreinte s'assombrit (signe continu,

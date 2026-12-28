@@ -86,7 +86,9 @@ export function mesureJump(dist = join(ROOT, "apps/jump/dist/assets")) {
   // Lot PCG5 : le tutoriel (JCG4) et la campagne (JCG6) de Jump sont des morceaux à la demande avec leur ligne, `jump.tutoriel` et `jump.campagne`, hors de `jump.jsCss`. JCG4 a nommé son morceau `course-tutoriel` (le préfixe `course-` l'excluait déjà de `jump.jsCss` : il y reste exclu) ; `tutoriel-` et `campagne` sont les noms sans ce détour.
   const tutoriel = jumpMorceaux(dist, /^(course-)?tutoriel-/);
   const campagne = jumpMorceaux(dist, /^(course-)?campagne/) + jumpDossier(join(dist, "../campagne"));
-  return { js: total, css, jsCss: total + css, sensations, tutoriel, campagne, anglais: js.filter((f) => f.startsWith("catalogue.en-")).reduce((n, f) => n + gz(join(dist, f)), 0), polices: polices(dist) };
+  // Lot DA5 : les décors et la lumière de la Forêt et du Néon (`course-decors-`), chargés seulement un jour de ces thèmes ; ni leur panneau `?debug` ni le dessin de débogage (`course-decorsPanneau-`, `course-essais-`), jamais chargés par un joueur.
+  const decors = jumpMorceaux(dist, /^course-decors-/);
+  return { js: total, css, jsCss: total + css, sensations, tutoriel, campagne, decors, anglais: js.filter((f) => f.startsWith("catalogue.en-")).reduce((n, f) => n + gz(join(dist, f)), 0), polices: polices(dist) };
 }
 
 /**
@@ -273,7 +275,7 @@ export const CLES_MESUREES = [
   "portail.premier", "portail.polices", "portail.classement",
   "track.jsCss", "track.js", "track.horsThree", "track.anglais", "track.miniatures", "track.salon", "track.admin", "track.decor", "track.palier2", "track.vieCiel", "track.post", "track.qualiteMesure", "track.garage", "track.pieces", "track.polices",
   "track.ombres", "track.fantomes", "track.son", "track.sonBoucles", "track.steerSlider", "track.steerWheel", "track.steerGyro", "track.touchReglages", "track.bord", "track.menu", "track.campagne",
-  "jump.jsCss", "jump.anglais", "jump.polices", "jump.sensations", "jump.tutoriel", "jump.campagne",
+  "jump.jsCss", "jump.anglais", "jump.polices", "jump.sensations", "jump.tutoriel", "jump.campagne", "jump.decors",
   "tower.jsCss", "tower.jeu", "tower.physique", "tower.anglais", "tower.polices", "tower.decors", "tower.habits",
   "musique.lecteur", "retours.dialogue",
   // Lot K4e : les lignes des jeux neufs, lues dans leurs fiches (vide tant qu'aucun jeu neuf n'existe).
@@ -303,6 +305,7 @@ export function mesuresParLigne({ portail = mesurePortail } = {}) {
     "jump.sensations": jump.sensations,
     "jump.tutoriel": jump.tutoriel,
     "jump.campagne": jump.campagne,
+    "jump.decors": jump.decors,
     "tower.jsCss": tower.jsCss,
     "tower.jeu": tower.jeu,
     "tower.physique": tower.physique,

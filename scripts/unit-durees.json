@@ -62,6 +62,7 @@
   "apps/jump/test/blocks.test.ts": 1,
   "apps/jump/test/campagneClassement.test.ts": 1,
   "apps/jump/test/canons.test.ts": 1,
+  "apps/jump/test/decors.test.ts": 2,
   "apps/jump/test/desert.test.ts": 1,
   "apps/jump/test/carnageAdaptatif.test.ts": 1,
   "apps/jump/test/carnageLisible.test.ts": 1,

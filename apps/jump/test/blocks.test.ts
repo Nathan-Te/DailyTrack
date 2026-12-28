@@ -27,7 +27,8 @@ import { MODULES } from "@cdj/jump-sim";
 import { THEME_FILTERS, galleryOrder, matchesTheme, moduleTheme } from "../src/modulesInfo";
 import { galleryHref, moduleHref, readUrlOptions } from "../src/urlOptions";
 import { feelLevels, defaultSettings } from "../src/settings";
-import { HAZARD, PLAYER, THEMES, THEME_NAMES, backdropColors } from "../src/themes";
+import { HAZARD, PLAYER, THEMES, THEME_NAMES } from "../src/themes";
+import { backdropColors } from "./fonds";
 
 // Lot 12 : blocs clignotants (nuit) et alternés (néon) vus par le jeu — couleurs réservées, aspect, événements, tempo, sons, particules, dessin.
 

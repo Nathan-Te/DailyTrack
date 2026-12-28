@@ -79,7 +79,8 @@ import { TAG_LABELS, galleryOrder, matchesFilter } from "../src/modulesInfo";
 import { PALETTES } from "../src/palette";
 import { semaineDayOf } from "../src/semaineInfo";
 import { defaultSettings, feelLevels } from "../src/settings";
-import { HAZARD, PLAYER, THEMES, THEME_NAMES, backdropColors } from "../src/themes";
+import { HAZARD, PLAYER, THEMES, THEME_NAMES } from "../src/themes";
+import { backdropColors } from "./fonds";
 
 // Lot 25 — les lasers vus par le jeu : le rayon allumé porte le rouge des dangers (cœur clair, exactement la bande mortelle), une visée neutre s'intensifie pendant les 0,5 s qui
 // précèdent l'allumage (signe continu, jamais un clignotement), les émetteurs suivent le style du néon, une barre coulissante montre son trajet en pointillés neutres et son ralenti ;

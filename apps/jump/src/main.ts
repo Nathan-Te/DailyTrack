@@ -96,6 +96,8 @@ import { BurstMesh, BurstPool, Shake } from "./fx";
 import { mountHud, type Objective } from "./hud";
 import { FixedStepper } from "./loop";
 import { THEMES, themeByName, themeForDay } from "./themes";
+import type { Habillage } from "./course-decors";
+import { THEMES_DECORES } from "./decorsOption";
 import { createScene, type JumpScene, type SceneDetail, type SceneStats } from "./scene";
 import { slowDebugPaths } from "./slowRoute";
 import type { DynamicStats } from "./dynamicArt";
@@ -380,6 +382,8 @@ export interface StalactitesDebug extends Partial<StalactiteStats> {
 }
 
 export interface JumpDebug {
+  /** Lot DA5 : les décors et la lumière à la demande (null : pas chargés, `?rendu=ancien`, ou un thème qui garde le rendu de base). */
+  readonly decors: Habillage | null;
   /**
    * Lot P0 (plateforme) : l'identité commune lue dans ce navigateur (clés `cdj:*` de la plateforme, même stockage et même préfixe que
    * DailyTrack), sans rien créer ni afficher : existe-t-elle, et quel est son pseudo.
@@ -1201,12 +1205,18 @@ try {
   const starArt = level.stars.length > 0 ? (await import("./course-etoiles")).createStarArt : undefined;
   // Lot JM4 : de même pour le vent, les plateformes mobiles, les presses, les champignons, les stalactites, les lasers et les ponts.
   const elements = [level.winds, level.platforms, level.presses, level.mushrooms, level.stalactites, level.lasers, level.laserBars, level.bridges].some((l) => l.length > 0) ? await import("./course-elements") : undefined;
-  scene = createScene(document.body, level, theme, { hitbox: options.hitbox, burst, pieces, levelId, detail: sceneDetail(levels), slowRoutes, slowDebug, cannonArt, desertArt, graviteArt, beastArt, starArt, elements });
+  const essaiArt = options.hitbox || pieces || slowDebug ? (await import("./course-essais")).createEssaiArt : undefined;
+  scene = createScene(document.body, level, theme, { essaiArt, hitbox: options.hitbox, burst, pieces, levelId, detail: sceneDetail(levels), slowRoutes, slowDebug, cannonArt, desertArt, graviteArt, beastArt, starArt, elements });
   scene.animate = levels.animate;
   scene.showStars = !watching; // lot JCG9 : une lecture (`?watch`) ne montre pas les étoiles
   scene.windParticles = levels.particles;
 } catch {
   scene = null;
+}
+// Lot DA5 : les décors et la lumière d'un thème qui a sa ligne, à la demande ; d'ici là (ou s'ils ne viennent pas) le rendu de base, et la partie n'attend jamais.
+if (scene && options.decors && THEMES_DECORES.includes(theme.name)) {
+  const sc = scene;
+  void import("./course-decors").then((m) => m.habiller(sc, level, levelId, options.debug), () => {});
 }
 const particleMesh = scene ? new ParticleMesh(particles, scene.world) : null;
 
@@ -2609,6 +2619,9 @@ const info: JumpDebug = {
   day: dayText,
   simVersion: JUMP_SIM_VERSION,
   palette: palette.name,
+  get decors() {
+    return scene?.habillage ?? null;
+  },
   get theme(): ThemeView {
     return {
       name: theme.name,
@@ -3137,19 +3150,24 @@ const info: JumpDebug = {
     const gl = scene.renderer.getContext();
     const width = gl.drawingBufferWidth;
     const height = gl.drawingBufferHeight;
-    const px = new Uint8Array(width * height * 4);
-    gl.readPixels(0, 0, width, height, gl.RGBA, gl.UNSIGNED_BYTE, px);
+    const read = () => {
+      const px = new Uint8Array(width * height * 4);
+      gl.readPixels(0, 0, width, height, gl.RGBA, gl.UNSIGNED_BYTE, px);
+      return new Uint32Array(px.buffer);
+    };
+    // Le fond (lot DA5) : les pixels que le monde ne change pas.
+    const all = read();
+    scene.world.visible = false;
+    scene.render();
+    const back = read();
+    scene.world.visible = true;
     const seen = new Set<number>();
-    // Lot 9 : le fond = le ciel et les plans de parallaxe (aplats : à 2 près par canal, l'arrondi des couleurs de sommet).
-    const backdrop = scene.backdrop;
-    const near = (rgb: number, c: number) => Math.abs(((rgb >> 16) & 255) - ((c >> 16) & 255)) <= 2 && Math.abs(((rgb >> 8) & 255) - ((c >> 8) & 255)) <= 2 && Math.abs((rgb & 255) - (c & 255)) <= 2;
     let background = 0;
     let total = 0;
-    for (let i = 0; i < px.length; i += 4 * 5) {
-      const rgb = (px[i]! << 16) | (px[i + 1]! << 8) | px[i + 2]!;
-      seen.add(rgb);
+    for (let i = 0; i < all.length; i += 5) {
+      seen.add(all[i]!);
       total++;
-      if (backdrop.some((c) => near(rgb, c))) background++;
+      if (all[i] === back[i]) background++;
     }
     return { width, height, colors: seen.size, background: total ? background / total : 0 };
   },
