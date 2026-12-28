@@ -5,16 +5,16 @@ Branche `claude/fervent-tesla-czne3e` (le prompt demande `plateforme` dans le no
 ## Essayer (aperçu de la PR)
 | thème | Tower | Blocks |
 |---|---|---|
-| Chantier | [Tower](https://playdujour-recette--pr-474-jtawvcsz.web.app/tower/?debug&scenario=essai&theme=chantier) | [Blocks](https://playdujour-recette--pr-474-jtawvcsz.web.app/blocks/?debug&theme=chantier) |
-| Canyon | [Tower](https://playdujour-recette--pr-474-jtawvcsz.web.app/tower/?debug&scenario=essai&theme=canyon) | [Blocks](https://playdujour-recette--pr-474-jtawvcsz.web.app/blocks/?debug&theme=canyon) |
-| Banquise | [Tower](https://playdujour-recette--pr-474-jtawvcsz.web.app/tower/?debug&scenario=essai&theme=banquise) | [Blocks](https://playdujour-recette--pr-474-jtawvcsz.web.app/blocks/?debug&theme=banquise) |
-| Jungle | [Tower](https://playdujour-recette--pr-474-jtawvcsz.web.app/tower/?debug&scenario=essai&theme=jungle) | [Blocks](https://playdujour-recette--pr-474-jtawvcsz.web.app/blocks/?debug&theme=jungle) |
-| Port | [Tower](https://playdujour-recette--pr-474-jtawvcsz.web.app/tower/?debug&scenario=essai&theme=port) | [Blocks](https://playdujour-recette--pr-474-jtawvcsz.web.app/blocks/?debug&theme=port) |
-| Nuit | [Tower](https://playdujour-recette--pr-474-jtawvcsz.web.app/tower/?debug&scenario=essai&theme=nuit) | [Blocks](https://playdujour-recette--pr-474-jtawvcsz.web.app/blocks/?debug&theme=nuit) |
+| Chantier | [Tower](https://playdujour-recette--pr-474-w37x548k.web.app/tower/?debug&scenario=essai&theme=chantier) | [Blocks](https://playdujour-recette--pr-474-w37x548k.web.app/blocks/?debug&theme=chantier) |
+| Canyon | [Tower](https://playdujour-recette--pr-474-w37x548k.web.app/tower/?debug&scenario=essai&theme=canyon) | [Blocks](https://playdujour-recette--pr-474-w37x548k.web.app/blocks/?debug&theme=canyon) |
+| Banquise | [Tower](https://playdujour-recette--pr-474-w37x548k.web.app/tower/?debug&scenario=essai&theme=banquise) | [Blocks](https://playdujour-recette--pr-474-w37x548k.web.app/blocks/?debug&theme=banquise) |
+| Jungle | [Tower](https://playdujour-recette--pr-474-w37x548k.web.app/tower/?debug&scenario=essai&theme=jungle) | [Blocks](https://playdujour-recette--pr-474-w37x548k.web.app/blocks/?debug&theme=jungle) |
+| Port | [Tower](https://playdujour-recette--pr-474-w37x548k.web.app/tower/?debug&scenario=essai&theme=port) | [Blocks](https://playdujour-recette--pr-474-w37x548k.web.app/blocks/?debug&theme=port) |
+| Nuit | [Tower](https://playdujour-recette--pr-474-w37x548k.web.app/tower/?debug&scenario=essai&theme=nuit) | [Blocks](https://playdujour-recette--pr-474-w37x548k.web.app/blocks/?debug&theme=nuit) |
 
 - Sur chaque page : **« Avant / Après »** (l'ancien style et le nouveau) et **« Copier »** (images par seconde, palier).
-- Tour haute : https://playdujour-recette--pr-474-jtawvcsz.web.app/tower/?debug&scenario=mat&theme=canyon
-- Pièces endormies : https://playdujour-recette--pr-474-jtawvcsz.web.app/blocks/?debug&scenario=blocage&theme=jungle
+- Tour haute : https://playdujour-recette--pr-474-w37x548k.web.app/tower/?debug&scenario=mat&theme=canyon
+- Pièces endormies : https://playdujour-recette--pr-474-w37x548k.web.app/blocks/?debug&scenario=blocage&theme=jungle
 - Ces liens n'ont pas été ouverts par l'agent (hôte refusé par son réseau). Un jeu qui dit « Bientôt » s'ouvre par `/admin/` › Jeux de la recette.
 
 ## Ce qui est fait
