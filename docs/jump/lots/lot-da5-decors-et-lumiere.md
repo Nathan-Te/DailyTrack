@@ -60,6 +60,7 @@ Mesurée sans carte graphique (le processeur dessine tout, 844 × 390) : une ima
 ## Décisions pour Nathan
 - La fluidité et le goût, sur ton téléphone. En cas de souci : `?rendu=ancien`, et vider `THEMES_DECORES` éteint tout.
 - Donner leur ligne aux quatre autres thèmes : recette dans `docs/regles/jump/decors-et-lumiere-lot-da5.md`. Le Désert, thème clair, demande une décision à part.
+- Un seuil de la CI bouge, sur mesure : la sélection des tests d'une PR de Jump passe de 66 à 68 s (le nouveau test dure 1,9 s).
 
 ## Pour les joueurs
 - [Du Jour] Jump a une nouvelle illustration sur l'accueil. // Jump gets new artwork on the home page.
