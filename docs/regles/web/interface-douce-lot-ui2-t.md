@@ -2,7 +2,7 @@
 
 > Le renvoi est dans [`apps/web/CLAUDE.md`](../../../apps/web/CLAUDE.md), « Interface Du Jour ». Grammaire : charte `docs/plateforme/identite.md` § 9 et § 14 ; mode d'emploi : `docs/plateforme/variante-douce.md`. Lots : `docs/lots/lot-UI2-T-interface-douce.md`, `docs/lots/lot-UI3-T-interface-douce.md`.
 
-**Activation** : `<body data-dj-doux="track">` (`index.html`) et `@cdj/ui/src/doux.css` importé par `main.ts` après les feuilles du jeu. L'ambiance (claire ou nuit) est celle du portail ; CrazyGames : claire. **Cette page remplace, sur tous les écrans, l'habillage « Cartouches » des lots I4 et I4b** (voile à rayures, cadres noirs, étiquette asphalte, liseré de livrée, ombres dures) : `test/interface.test.ts` empêche qu'il revienne (seules exceptions : le fond derrière le canvas, les échantillons de peinture du Garage, la page d'administration).
+**Activation** : `<body data-dj-doux="track">` (`index.html`) et `@cdj/ui/src/doux.css` importé par `main.ts` après les feuilles du jeu. L'ambiance (claire ou nuit) est celle du portail, sinon le réglage de l'appareil ; CrazyGames suit de même le réglage de l'appareil (lot TR7 : script posé par `vite.crazygames.config.ts`). **Cette page remplace, sur tous les écrans, l'habillage « Cartouches » des lots I4 et I4b** (voile à rayures, cadres noirs, étiquette asphalte, liseré de livrée, ombres dures) : `test/interface.test.ts` empêche qu'il revienne (seules exceptions : le fond derrière le canvas, les échantillons de peinture du Garage, la page d'administration).
 
 ## La course
 - **Plaques douces** foncées et opaques (`--doux-plaque`) : leur contraste ne dépend pas du thème. Boutons du haut groupés en une barre (`#menu`) ; bande du centre de 34 px ; vitesse en mono.

@@ -9,6 +9,7 @@ export function monterConnexion(compte: CompteCG, doc: Document = document, rech
   if (!compte.disponible()) return;
   const racine = doc.createElement("div");
   racine.id = "cg-compte";
+  racine.className = "doux-panneau"; // lot TR7 : les couleurs de l'interface douce (clair ou nuit), comme les panneaux du jeu
   doc.body.append(racine);
   const dessiner = (): void => {
     const u = compte.utilisateur();

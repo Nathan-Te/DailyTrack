@@ -9,7 +9,7 @@
 | Zone | Fiche | Dernier lot | Passation |
 |---|---|---|---|
 | **Plateforme** | — | DA3 (plateforme) — Tower et Blocks changent… (27/12) | 28/12 |
-| **Track** | jour · `on` | UI3-T (Track) — la nouvelle interface :… (25/12) | 25/12 |
+| **Track** | jour · `on` | TR7 (Track) — le même rendu sur CrazyGames… (28/12) | 28/12 |
 | **Jump** | jour · `on` | DA5 — Jump : décors, lumière et détails… (28/12) | 28/12 |
 | **Tower** | arcade · `off` | T10 (Tower) — Une tour doit être large pour… (26/12) | 27/12 |
 | **Cibles** | jour · `off` · témoin | — | aucune |
@@ -57,16 +57,17 @@
 
 ## Track — jour
 - **Fiche** : état de départ `on`, premier jour 2026-10-13 ; identité complète. Production et recette : `/admin/` › Jeux.
-- **Dernier lot** : UI3-T (Track) — la nouvelle interface : tous les autres écrans — 25/12 (`lot-UI3-T-interface-douce.md`).
-- **Passation** : mise à jour le 25/12 (`docs/track/passation.md`).
+- **Dernier lot** : TR7 (Track) — le même rendu sur CrazyGames que sur Du Jour — 28/12 (`lot-TR7-meme-rendu-crazygames.md`).
+- **Passation** : mise à jour le 28/12 (`docs/track/passation.md`).
 - **Où on en est** :
+  - 28/12 : lot TR7 (Track), **le même rendu sur CrazyGames que sur Du Jour** (rendu doux et ambiance jour / nuit ; `docs/lots/lot-TR7-meme-rendu-crazygames.md`).
   - 25/12 : lot TR6 (Track), **les dix voitures au rendu doux** (`docs/lots/lot-TR6-voitures-douces.md`, règle `docs/regles/web/rendu-doux.md` « Les voitures ») : une recette commune, mêmes plans, vignettes du Garage comprises ; halos de la Nuit et route du Volcan repris ; recette et aperçus seulement.
   - 25/12 : lot UI3-T (Track), **la nouvelle interface : tous les autres écrans** (menu, campagne, jour, archives, classement, pause, réglages, aide, Garage, Salon, rediffusion ; trois retouches de l'arrivée ; ancien habillage retiré ; `docs/lots/lot-UI3-T-interface-douce.md`).
   - 24/12 : lot UI2-T (Track), **la nouvelle interface : l'arrivée et la course** (variante douce activée ; `docs/lots/lot-UI2-T-interface-douce.md`, règle `docs/regles/web/interface-douce-lot-ui2-t.md`) ; la suite est le lot UI3-T.
-  - 24/12 : lot TR5 (Track), **le rendu doux sur les dix thèmes** (Nuit, Volcan, puis relecture d'ensemble) et la liste de la bascule (`docs/lots/lot-TR5-rendu-doux.md`, règle `docs/regles/web/rendu-doux.md`) ; recette et aperçus seulement.
-  - 24/12 : lot TR4 (Track), **le rendu doux sur Lagon, Col et Banquise**, routes de la Ville et du Rallye retouchées, fenêtres de la Ville, sapins au bord de la piste au Rallye, consignes d'une session Track sous 52 000 jetons (`docs/lots/lot-TR4-rendu-doux.md`) ; avant, TR3 (Canyon, Stade, Campagne, Rallye, Ville : `docs/lots/lot-TR3-rendu-doux.md`) ; recette et aperçus seulement, règle `docs/regles/web/rendu-doux.md`.
-- **Prochain lot** : **Essayer la nouvelle interface et les dix thèmes doux, voitures comprises (TR6), sur un vrai téléphone**, puis les zips CrazyGames et la bascule de la production.
+  - 24/12 : lot TR5 (Track), **le rendu doux sur les dix thèmes** (Nuit, Volcan, puis relecture d'ensemble) et la liste de la bascule (`docs/lots/lot-TR5-rendu-doux.md`, règle `docs/regles/web/rendu-doux.md`) ; recette et aperçus seulement. Avant : lot TR4 (Track), **le rendu doux sur Lagon, Col et Banquise**, routes de la Ville et du Rallye retouchées, fenêtres de la Ville, sapins au bord de la piste au Rallye, consignes d'une session Track sous 52 000 jetons (`docs/lots/lot-TR4-rendu-doux.md`) ; avant, TR3 (Canyon, Stade, Campagne, Rallye, Ville : `docs/lots/lot-TR3-rendu-doux.md`) ; recette et aperçus seulement, règle `docs/regles/web/rendu-doux.md`.
+- **Prochain lot** : **Refaire les couvertures et les vidéos CrazyGames avec le rendu doux**, après l'essai sur un vrai téléphone.
 - **Décisions en attente (Nathan)** : 
+  - TR7 : garder ou retirer l'habillage propre au Live Lobby (chrono « LIVE », podium en marches) ; la charte `identite.md` dit encore « CrazyGames : toujours claire » (à corriger par Nathan) ; démarrage CrazyGames + 0,6 s en rendu logiciel, non mesuré sur un vrai téléphone — README du lot.
   - TR6 : l'allure des dix voitures à valider sur la vitrine ; vignettes de campagne, couvertures et vidéos à refaire avec elles (lot suivant) ; `track.js` à 140 o de son plafond ; **fluidité non mesurée sur un vrai téléphone** — README du lot.
   - UI3-T : **`track.js` n'a presque plus de marge** ; en portrait, au premier passage, le panneau d'arrivée du jour cache la voiture ; tests de Régression déjà rouges sur `main` (Salon, rediffusion) à reprendre ; non essayé sur un vrai téléphone — README du lot.
   - UI2-T : **marge de budget très courte** pour la suite (`track.jsCss` et `track.horsThree` : chiffres au README) ; échelle sous les actions au premier passage sur téléphone couché (saisie du pseudo) ; « Auteur à … » retiré de l'arrivée ; non essayé sur un vrai téléphone — README du lot.
