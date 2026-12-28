@@ -4,7 +4,7 @@
 
 ## Socle et bascule
 - **Un thème est doux s'il a sa ligne** dans `THEMES_DOUX` (`apps/web/src/scene/themesDoux.ts`), ancien sinon. Les tables d'origine (`lumiere.ts`, `lumiere3.ts`, `palier1.ts`, `trackMesh.ts`) restent celles de l'ancien rendu ; `douxJeu.ts` pose les lignes à la place au démarrage, avec le pas de scène `doux`. Tout est chargé à la demande.
-- **La bascule est faite** (lot VP1, décision de Nathan du 25/12) : `DOUX_EN_PRODUCTION = true` (`main.ts`). Le build CrazyGames garde l'ancien rendu ; `?rendu=ancien` (case de la page d'admin) le rend aussi. **Relevé de fluidité sur un vrai téléphone : non fait avant la bascule.**
+- **La bascule est faite** (lot VP1, décision de Nathan du 25/12) : `DOUX_EN_PRODUCTION = true` (`main.ts`). **Du Jour et CrazyGames ont le même rendu** (lot TR7, décision de Nathan du 28/12) : aucune option du build CrazyGames ne touche à la scène ni à l'ambiance (`test/crazygamesMemeRendu.test.ts`, et l'e2e du zip) ; `?rendu=ancien` (case de la page d'admin) rend l'ancien sur les deux. **Relevé de fluidité sur un vrai téléphone : non fait avant la bascule.**
 - `?debug` : bouton « Avant / Après » ; compteur d'images avec relevé de la course (moyenne, pire seconde, niveau) et « Copier ».
 - **Garde** : `apps/web/test/doux.test.ts` — les thèmes sans ligne sont identiques à l'ancien, budgets de triangles, lisibilité, jamais l'orange de la voiture.
 
@@ -81,7 +81,7 @@ Les dix voitures gardent leurs plans, leurs clés, leurs roues et leurs plafonds
 
 ## Bascule en production (étape 2 faite au lot VP1 ; les autres restent)
 1. **Avant** : relevé de fluidité d'un vrai téléphone (`?debug`, « Copier »). Sous 50 images/s de moyenne, alléger d'abord la piste au palier simple.
-2. `main.ts` : `DOUX_EN_PRODUCTION = true`. Le rendu doux devient un module à la demande de la production : `douxJeu` ≈ 13 Ko (voitures comprises), `douxFormes` 4,8, `bordDoux` 0,8, décors doux 10,8 (gzip), soit ≈ 30 Ko chargés après le premier écran. Le premier chargement ne doit pas bouger : `node scripts/budgets.mjs` avant / après.
+2. `main.ts` : `DOUX_EN_PRODUCTION = true` (CrazyGames compris depuis TR7). Le rendu doux devient un module à la demande de la production : `douxJeu` ≈ 13 Ko (voitures comprises), `douxFormes` 4,8, `bordDoux` 0,8, décors doux 10,8 (gzip), soit ≈ 30 Ko chargés après le premier écran. Le premier chargement ne doit pas bouger : `node scripts/budgets.mjs` avant / après.
 3. **Budgets** : `track.decor` compte les anciens décors ; y compter les décors doux (`mesureDecor`, `scripts/budgets.mjs`, zone partagée : lot de la plateforme) et poser une ligne pour `douxJeu` + `douxFormes`.
 4. **Retrait de l'ancien** (lot à part, après une mise en production sans retour) : les anciens `decor/<thème>.ts` (≈ 13,5 Ko gzip à la demande, moins ce que le doux réutilise : `commun.ts`, `lagon.ts` pour l'eau, `ville.ts` pour le front de rue) ; l'aiguillage de `douxJeu.ts`, en écrivant les valeurs douces dans `lumiere.ts`, `lumiere3.ts`, `palier1.ts`, `trackMesh.ts` (le premier chargement lit ces tables : remesurer) ; `?rendu=ancien`, « Avant / Après » et les cas « ancien » de `doux.test.ts`. Gain de premier chargement : quasi nul, le doux est à la demande.
 5. **Après** : vignettes, couvertures et vidéos, une seule fois, après les voitures et la nouvelle interface.

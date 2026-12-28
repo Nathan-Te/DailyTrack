@@ -1,6 +1,7 @@
+import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { defineConfig, type Plugin } from "vite";
-import { pagesDuSocle } from "../../packages/ui/outils/vite";
+import { ajouterAmbiance, pagesDuSocle, scriptAmbiance } from "../../packages/ui/outils/vite";
 import { CATALOGUE_COMMUN } from "../../packages/ui/src/catalogue";
 import { glslResserre } from "./outils/glsl";
 import { CATALOGUE_APERCU } from "./src/catalogue.apercu";
@@ -40,6 +41,18 @@ function pageSansPartage(): Plugin {
   };
 }
 
+/** Lot TR7 — l'ambiance claire ou nuit, **comme sur Du Jour** (le réglage de l'appareil) : `pagesDuSocle` ne la pose pas dans une construction CrazyGames ; Track la pose ici, avec son script (Jump n'est pas touché). */
+function ambianceCommeDuJour(): Plugin {
+  const fichier = `assets/ambiance-${createHash("sha256").update(scriptAmbiance()).digest("hex").slice(0, 8)}.js`;
+  return {
+    name: "cg-ambiance",
+    buildStart() {
+      this.emitFile({ type: "asset", fileName: fichier, source: scriptAmbiance() });
+    },
+    transformIndexHtml: { order: "post", handler: (html) => ajouterAmbiance(html, `./${fichier}`) },
+  };
+}
+
 /** Le HTML pré-rempli (après `pagesDuSocle`) : les mêmes renommages. */
 function pageRenommee(): Plugin {
   return {
@@ -65,6 +78,7 @@ export default defineConfig({
     glslResserre(),
     ...musiqueDuBuild(),
     pageSansPartage(),
+    ambianceCommeDuJour(),
     pageRenommee(),
     pagesDuSocle({ catalogue: neutraliserObjet({ ...CATALOGUE_COMMUN.en, ...baseEn, ...accueilEn, ...courseEn, ...reglagesEn, ...salonEn, ...CATALOGUE_APERCU.en }), prechargees: ["barlow-condensed-latin-800-italic", "archivo-latin-400-normal"], absolues: false }),
   ],

@@ -24,10 +24,12 @@ export function monterVie(doc: Document = document): { ouvrir(): void; fermer():
   const bouton = doc.createElement("button");
   bouton.type = "button";
   bouton.id = "cg-vie-bouton";
+  bouton.className = "doux-panneau"; // lot TR7 : les couleurs de l'interface douce (de même l'écran et la mention)
   lier(bouton, "cg.vie.bouton");
 
   const ecran = doc.createElement("section");
   ecran.id = "cg-vie";
+  ecran.className = "doux-panneau";
   ecran.setAttribute("role", "dialog");
   ecran.setAttribute("aria-modal", "true");
   ecran.hidden = true;
@@ -63,6 +65,7 @@ export function monterMention(vie: { ouvrir(): void }, doc: Document = document,
   ecrit(doc, CLE_MENTION);
   const mention = doc.createElement("div");
   mention.id = "cg-mention";
+  mention.className = "doux-panneau";
   mention.setAttribute("role", "status");
   const texte = lier(doc.createElement("span"), "cg.vie.mention");
   const ouvrir = lier(doc.createElement("button"), "cg.vie.bouton");
