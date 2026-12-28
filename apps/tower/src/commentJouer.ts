@@ -1,3 +1,4 @@
+import "./touche.css";
 import { el, suivreDialogue, svg } from "@cdj/ui";
 import { installerCataloguesDesEcrans } from "./catalogue.ecrans.fr";
 import { installerCataloguesDuJeu } from "./catalogue.jeu.fr";

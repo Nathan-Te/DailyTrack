@@ -100,8 +100,8 @@ describe("variante douce des jeux", () => {
       expect(importe, app).toBe(/data-dj-doux=/.test(html));
       if (importe) actifs.push(app);
     }
-    // Lot UI1 : le socle seulement. Le lot qui active un jeu l'ajoute ici (UI2-J : Jump ; UI2-T : Track).
-    expect(actifs.sort()).toEqual(["jump", "web"]);
+    // Lot UI1 : le socle seulement. Le lot qui active un jeu l'ajoute ici (UI2-J : Jump ; UI2-T : Track ; UI4-T : Tower).
+    expect(actifs.sort()).toEqual(["jump", "tower", "web"]);
   });
 
   it("le script d'ambiance n'arrive que dans une page qui active la variante, au début de <head>", async () => {

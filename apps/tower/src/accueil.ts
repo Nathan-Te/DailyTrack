@@ -1,9 +1,9 @@
 import "@cdj/ui/src/styles.css";
 import "@cdj/ui/src/polices/rubik-mono-one-400.css";
 import "@cdj/ui/src/polices/archivo-400.css";
-import "@cdj/ui/src/polices/archivo-600.css";
 import "@cdj/ui/src/polices/archivo-700.css";
 import "@cdj/ui/src/polices/jetbrains-mono-700.css";
+import "@cdj/ui/src/doux.css";
 import "./base.css";
 import "./accueil.css";
 import { msUntilNextParisDay } from "@cdj/clock";
@@ -27,9 +27,9 @@ import { creerSession, type Session, suivreGeneration } from "./session";
 import { CLE_IDENTITE_VUE, gameStorage } from "./stockage";
 import { choisirJour, type OptionsUrl, PRODUCTION } from "./urlOptions";
 
-// L'accueil de Tower (lot T4) — maquette `docs/tower/maquettes/tower-accueil.html` : l'étiquette menthe dans sa coque, sur la scène, sous le voile à rayures ; à gauche le titre, « Tour n° N · Thème »,
-// la réplique du thème, ton record et ta série, JOUER et « Comment jouer » ; à droite les paliers du jour (le mot « bonus » ou « malus » toujours écrit), le classement du jour (les trois premiers, « … »,
-// ta ligne en moutarde, « Tout le classement › »), « Prochaine tour dans » et « Mon profil Du Jour › ; le message en direct sur l'étiquette.
+// L'accueil de Tower (lot T4 ; habillage : lot UI4-T, la variante douce) : une scène ouverte — le ciel et le sol du thème du jour, le titre, « Tour n° N · Thème », sa réplique et la tour —, sans aplat ;
+// à côté, des tuiles : ton record et ta série, les paliers du jour (le mot « bonus » ou « malus » toujours écrit), le classement (les trois premiers, « … », ta ligne en ambre), « Prochaine tour dans »
+// et « Mon profil Du Jour › » ; en bas, l'action forte JOUER et la barre « Comment jouer · Archives · Réglages » ; le message en direct sur le panneau du titre.
 //
 // **C'est le premier chargement, et lui seul** : l'interface, l'identité, la lecture du serveur, les catalogues. Il n'embarque ni three.js, ni la simulation (`Partie`), ni Rapier. Le contenu du jour (le
 // générateur, les paliers) est un morceau à part chargé dès que la page est dessinée ; le jeu (la scène, la partie, le HUD, la fin) et Rapier se PRÉCHARGENT dès que l'accueil est affiché. JOUER attend
@@ -93,42 +93,44 @@ export async function demarrerAccueil(options: OptionsUrl, musique: Musique): Pr
   const hoteAccueil = hoteMessage();
   const titre = el("h1", { classe: "accueil__titre", texte: t("accueil.titre") });
   const tour = el("span", { classe: "accueil__tour" });
-  const dessin = el("span", { classe: "accueil__dessin" }, petiteTour());
+  const dessin = el("span", { classe: "accueil__dessin" }, petiteTour(200));
   const replique = el("p", { classe: "accueil__replique" });
   const recordValeur = el("span", { classe: "accueil__valeur", attrs: { id: "accueil-record" } });
   const recordSous = el("span", { classe: "accueil__sous" });
   const serieValeur = el("span", { classe: "accueil__valeur", attrs: { id: "accueil-serie" } });
   const serieSous = el("span", { classe: "accueil__sous" });
-  const tuileRecord = el("div", { classe: "accueil__tuile accueil__tuile--record" }, el("span", { classe: "legende", texte: t("accueil.record") }), recordValeur, recordSous);
-  const tuileSerie = el("div", { classe: "accueil__tuile accueil__tuile--serie" }, el("span", { classe: "legende legende--papier", texte: t("accueil.serie") }), serieValeur, serieSous);
-  const jouer = el("button", { classe: "bouton-jouer accueil__jouer", attrs: { type: "button", id: "accueil-jouer" }, texte: t("accueil.jouer") });
+  const tuileRecord = el("div", { classe: "doux-tuile accueil__tuile accueil__tuile--record" }, el("span", { classe: "legende", texte: t("accueil.record") }), recordValeur, recordSous);
+  const tuileSerie = el("div", { classe: "doux-tuile accueil__tuile accueil__tuile--serie" }, el("span", { classe: "legende", texte: t("accueil.serie") }), serieValeur, serieSous);
+  const jouer = el("button", { classe: "dj-bouton dj-bouton--marque", attrs: { type: "button", id: "accueil-jouer" }, texte: t("accueil.jouer") });
   const attente = el("p", { classe: "accueil__attente", attrs: { role: "status", id: "accueil-attente" } });
-  const aide = el("button", { classe: "dj-bouton dj-bouton--secondaire accueil__aide", attrs: { type: "button", id: "accueil-aide" }, texte: t("accueil.aide") });
-  const archives = el("button", { classe: "dj-bouton dj-bouton--secondaire accueil__aide", attrs: { type: "button", id: "accueil-archives" }, texte: t("accueil.archives") });
-  const reglages = el("button", { classe: "dj-bouton dj-bouton--secondaire accueil__aide", attrs: { type: "button", id: "accueil-reglages" }, texte: t("accueil.reglages") });
-  const secondaires = el("div", { classe: "accueil__secondaires" }, aide, archives, reglages);
+  const entree = (id: string, cle: string): HTMLButtonElement => el("button", { attrs: { type: "button", id }, texte: t(cle) });
+  const aide = entree("accueil-aide", "accueil.aide");
+  const archives = entree("accueil-archives", "accueil.archives");
+  const reglages = entree("accueil-reglages", "accueil.reglages");
+  const secondaires = el("div", { classe: "doux-barre-bas" }, aide, archives, reglages);
   // Une tour passée (ouverte depuis les Archives) : une ligne le dit, avec le retour à la tour du jour.
   const choix = choisirJour(options.seed, session.aujourdhui, PRODUCTION);
   const archive = options.scenario === "jour" && estArchive(choix.jour, session.aujourdhui);
-  const noteArchive = el("p", { classe: "accueil__archive", attrs: { role: "status", id: "accueil-archive", hidden: !archive } }, el("span", { texte: t("accueil.archive.note") }), el("a", { classe: "accueil__lien", attrs: { href: location.pathname, id: "accueil-archive-retour" }, texte: t("accueil.archive.retour") }));
+  const noteArchive = el("p", { classe: "doux-panneau accueil__archive", attrs: { role: "status", id: "accueil-archive", hidden: !archive } }, el("span", { texte: t("accueil.archive.note") }), el("a", { classe: "accueil__lien", attrs: { href: location.pathname, id: "accueil-archive-retour" }, texte: t("accueil.archive.retour") }));
   const hoteDeSuite = el("div", { classe: "suite-du-jour", attrs: { hidden: true } }); // rempli par `jeuSuivant.ts`, chargé à la demande (lot TP)
-  const gauche = el("div", { classe: "accueil__gauche" }, hoteAccueil, el("div", { classe: "accueil__tete" }, el("div", { classe: "accueil__titres" }, titre, tour), dessin), replique, el("div", { classe: "accueil__tuiles" }, tuileRecord, tuileSerie), noteArchive, jouer, attente, secondaires, hoteDeSuite);
+  const scene = el("div", { classe: "accueil__scene" }, el("div", { classe: "doux-panneau" }, hoteAccueil, titre, tour, replique), dessin);
+  const action = el("div", { classe: "doux-panneau accueil__action" }, jouer, attente, secondaires, hoteDeSuite);
 
   const paliersTitre = el("span", { classe: "legende" });
   const paliersListe = el("ul", { classe: "accueil__paliers", attrs: { id: "accueil-paliers" } });
-  const tuilePaliers = el("section", { classe: "accueil__tuile accueil__tuile--paliers", attrs: { hidden: true, "aria-label": t("accueil.paliers.aria") } }, paliersTitre, paliersListe);
+  const tuilePaliers = el("section", { classe: "doux-panneau accueil__tuile accueil__tuile--paliers", attrs: { hidden: true, "aria-label": t("accueil.paliers.aria") } }, paliersTitre, paliersListe);
   const classementTitre = el("span", { classe: "legende" }, t("accueil.classement"));
   const classementListe = el("ol", { classe: "rangs", attrs: { id: "accueil-classement" } });
   const classementMessage = el("p", { classe: "accueil__message", attrs: { role: "status" } });
   const toutLeClassement = el("button", { classe: "accueil__lien", attrs: { type: "button", id: "accueil-tout-le-classement", hidden: true }, texte: t("accueil.toutLeClassement") });
-  const tuileClassement = el("section", { classe: "accueil__tuile accueil__tuile--classement", attrs: { "aria-label": t("classement.titre") } }, classementTitre, classementMessage, classementListe, toutLeClassement);
+  const tuileClassement = el("section", { classe: "doux-panneau accueil__tuile accueil__tuile--classement", attrs: { "aria-label": t("classement.titre") } }, classementTitre, classementMessage, classementListe, toutLeClassement);
   const decompte = el("b", { classe: "accueil__decompte", attrs: { id: "accueil-decompte" } });
-  const profil = el("a", { classe: "accueil__lien accueil__profil", attrs: { href: "../profil/", id: "accueil-profil" }, texte: t("accueil.profil") });
-  const pied = el("div", { classe: "accueil__pied" }, el("span", {}, `${t("accueil.prochaine")} `, decompte), profil);
-  const droite = el("div", { classe: "accueil__droite" }, tuilePaliers, tuileClassement, pied);
+  const profil = el("a", { classe: "accueil__lien", attrs: { href: "../profil/", id: "accueil-profil" }, texte: t("accueil.profil") });
+  const pied = el("div", { classe: "doux-panneau accueil__pied" }, el("span", {}, `${t("accueil.prochaine")} `, decompte), profil);
+  const cote = el("div", { classe: "accueil__cote" }, noteArchive, el("div", { classe: "accueil__tuiles" }, tuileRecord, tuileSerie), tuilePaliers, tuileClassement, pied);
 
-  const coque = el("main", { classe: "coque coque--accueil", attrs: { role: "dialog", "aria-modal": "true", "aria-label": t("accueil.aria") } }, el("div", { classe: "coque__stries", attrs: { "aria-hidden": "true" } }), el("div", { classe: "etiquette-tower etiquette-tower--accueil" }, gauche, droite));
-  const voile = el("div", { classe: "voile voile--accueil", attrs: { id: "accueil-ecran" } }, el("div", { classe: "accueil__colonne" }, barre, el("div", { classe: "accueil__defile" }, coque)));
+  const page = el("main", { classe: "accueil", attrs: { role: "dialog", "aria-modal": "true", "aria-label": t("accueil.aria") } }, scene, cote, action);
+  const voile = el("div", { classe: "voile voile--accueil", attrs: { id: "accueil-ecran" } }, el("div", { classe: "accueil__colonne" }, barre, el("div", { classe: "accueil__defile" }, page)));
   /** Le décor sous le voile : un aplat du thème (le ciel, le sol), posé depuis la palette courante — le port tant que le thème du jour n'est pas connu. Jamais un écran blanc. */
   function habillerFond(): void {
     const palette = paletteCourante();
@@ -306,7 +308,7 @@ export async function demarrerAccueil(options: OptionsUrl, musique: Musique): Pr
   async function habiller(p: Preparation): Promise<void> {
     const m = await import("./preparation");
     habillerFond();
-    dessin.replaceChildren(petiteTour());
+    dessin.replaceChildren(petiteTour(200));
     majBarre(p.numero);
     const theme = t(`theme.${p.theme}`);
     tour.textContent = p.numero !== null ? t("accueil.tour", { numero: formatNombre(p.numero, langueCourante()), theme }) : t("accueil.tourSansNumero", { theme });
@@ -330,6 +332,9 @@ export async function demarrerAccueil(options: OptionsUrl, musique: Musique): Pr
       recordValeur.textContent = formatHauteur(r.hauteurMm);
       const e = m.etatDuRecord(r.hauteurMm, p.medailles.medailles);
       const obtenue = e.obtenue ? nomMedaille(communs(), TYPE_MEDAILLE[e.obtenue]) : null;
+      // La médaille commune (dessin : `@cdj/ui`), à la demande ; son métal est écrit juste dessous.
+      const type = e.obtenue ? TYPE_MEDAILLE[e.obtenue] : null;
+      if (type) void import("@cdj/ui/src/doux").then((d) => recordValeur.prepend(d.petiteMedaille(type)));
       const viseeTexte = e.visee ? { suivante: nomMedaille(communs(), TYPE_MEDAILLE[e.visee.nom]), seuil: formatHauteur(e.visee.seuil) } : null;
       recordSous.textContent = !p.medailles.medailles ? "" : obtenue && viseeTexte ? t("accueil.record.sous", { medaille: obtenue, ...viseeTexte }) : obtenue ? obtenue : viseeTexte ? t("accueil.record.sansMedaille", viseeTexte) : "";
     }

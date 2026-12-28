@@ -25,7 +25,7 @@ export default defineConfig({
   build: {
     target: "es2022",
     // Lot C1 : pas de polyfill du préchargement des modules (≈ 390 o du premier chargement) : un navigateur sans `rel=modulepreload` charge ses modules au besoin, sans précharger — rien ne casse (les budgets sont à l'octet).
-    modulePreload: { polyfill: false },
+    modulePreload: { polyfill: false, resolveDependencies: (_f, deps) => deps.filter((d) => d.endsWith(".css")) },
     rollupOptions: { input: { main: "index.html", verify: "verify.html" } },
     chunkSizeWarningLimit: 4000,
   },

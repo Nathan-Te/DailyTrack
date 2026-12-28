@@ -1001,3 +1001,16 @@
 .bascule-style--copier {
   top: calc(env(safe-area-inset-top) + 152px);
 }
+
+.champ {
+  box-sizing: border-box;
+  min-height: var(--dj-cible);
+  padding: 0 var(--dj-espace-4);
+  border: 1.5px solid var(--dj-bord);
+  border-radius: var(--dj-rayon-pastille);
+  background: var(--dj-creux);
+  color: var(--dj-texte);
+  font: inherit;
+  -webkit-user-select: text;
+  user-select: text;
+}
