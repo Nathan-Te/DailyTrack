@@ -3,7 +3,7 @@
 > À coller dans une nouvelle conversation d'orchestration de la plateforme, avec `CLAUDE.md` (règles communes) et `docs/plateforme/synthese.md` (état d'ensemble). Trois sections finales aux titres fixes, lues par `npm run tableau` (`docs/tableau.md`) : **tout lot de la zone les met à jour, puis lance `npm run tableau`**.
 
 ## Où on en est
-- 28/12 : lot DA7 (plateforme), **les six décors jouets de Tower et Blocks** (`docs/plateforme/lots/lot-DA7-decors-jouets.md`) : formes communes dans `jouets/decor`, éteint en production ; `blocks.demande` à 72 Ko (marge 24 o).
+- 28/12 : lot DA7 (plateforme), **les six décors jouets de Tower et Blocks** (`docs/plateforme/lots/lot-DA7-decors-jouets.md`) : formes communes dans `jouets/decor`, éteint en production ; `blocks.demande` à 72 Ko (marge 135 o).
 - 28/12 : lot DA5 (plateforme et Jump), **décors et lumière de Jump en Forêt et en Néon, nouvelle illustration de l'accueil** (`docs/jump/lots/lot-da5-decors-et-lumiere.md`) : actif partout, ligne `jump.decors` (20 Ko), règle « même rendu sur Du Jour et sur CrazyGames ».
 - 27/12 : lot DA3 (plateforme), **Tower et Blocks en blocs jouets** (`docs/plateforme/lots/lot-DA3-blocs-jouets.md`) : `@cdj/visuels/jouets`, éteint en production ; nouvelles illustrations de l'accueil ; `blocks.demande` à 68 Ko.
 - 25/12 : lot VP1 (plateforme), **préparation de la grande mise en production** (`docs/plateforme/lots/lot-VP1-grande-mise-en-production.md`) : `npm run regrouper-bascules`, specs Track de la CI complète remis d'aplomb, banc de fluidité réparé ; production vérifiée en lecture seule (`prod-2026-12-05-2229`).

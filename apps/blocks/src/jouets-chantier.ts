@@ -1,5 +1,5 @@
 import { degrade, soleil } from "@cdj/visuels/jouets/decor";
-import { barriere, carcasse, cone, CROCHET, crochet, grue, immeuble, route } from "@cdj/visuels/jouets/motifs/chantier";
+import { carcasse, cone, CROCHET, crochet, grue, immeuble, route } from "@cdj/visuels/jouets/motifs/chantier";
 import type { FondJouet } from "./jouets-ciel";
 
 // Le CHANTIER : la ville au couchant, la grue, l'immeuble en construction, la route et ses cônes.
@@ -20,6 +20,5 @@ export const FOND: FondJouet = {
     route(g, l, h, s, u);
     cone(g, l * 0.07, s, u, 1);
     cone(g, l * 0.95, s, u, 0.9);
-    barriere(g, l * 0.3, s, u);
   },
 };

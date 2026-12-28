@@ -33,7 +33,7 @@ Branche `claude/fervent-tesla-czne3e` (le prompt demande `plateforme` dans le no
 ![Blocks, portrait](lot-DA7/blocks-voulu-obtenu.jpg)
 ![Blocks, paysage](lot-DA7/blocks-paysage.jpg)
 
-Écarts voulus avec les références de Blocks (poids) : quelques cônes, cactus, cailloux, glaçons, lianes et fleurs en moins ; cascade sans filets animés. Le toucan est placé sous le bandeau d'aide, ou à droite du plateau en paysage.
+Écarts voulus avec les références de Blocks (poids) : la barrière du Chantier, et quelques cônes, cactus, cailloux, glaçons, lianes et fleurs en moins ; cascade sans filets animés. Le toucan est placé sous le bandeau d'aide, ou à droite du plateau en paysage.
 
 ## Contrastes (le pire cas ; ΔE CIE76)
 | thème | Tower : ciel ΔE · contraste | Blocks : case · plateau · plaque (ΔE) |
@@ -51,12 +51,12 @@ Seuils de DA3 inchangés (Tower : ΔE ≥ 15, contraste ≥ 1,5), mesurés sur l
 | ligne | avant → après | plafond |
 |---|---|---|
 | `blocks.jsCss` | 45 396 → 45 861 | 47 Ko |
-| `blocks.demande` | 66 173 → **71 976** | **72 Ko** (relèvement accepté d'avance) |
+| `blocks.demande` | 66 173 → **71 865** | **72 Ko** (relèvement accepté d'avance) |
 | `tower.jsCss` | 41 300 → 41 301 | 42 Ko |
 | `tower.jeu` | 184 179 → 184 893 | 193 000 |
 | `tower.decors` | → 4 131 | 6 Ko |
 
-Seul le décor du jour est chargé. **Marge de `blocks.demande` : 24 o.** Si UI4-B ajoute à ces morceaux en parallèle, le budget rougira à la fusion.
+Seul le décor du jour est chargé. **Marge de `blocks.demande` : 135 o** (71 o dans la copie du job « Kit de bout en bout », qui ajoute deux jeux). Si UI4-B ajoute à ces morceaux en parallèle, le budget rougira à la fusion.
 
 ## Retirer l'ancien style (pas fait : la production s'en sert)
 Après `JOUETS_EN_PRODUCTION = true` et une mise en production sans retour arrière souhaité :
