@@ -1,13 +1,14 @@
 import type { Famille, Special } from "@cdj/blocks-sim";
 import { type Expression, type Genre, melanger, type Niveau } from "@cdj/visuels/blocs";
-import { boucheDe, disposerYeuxJouet, formeDe, type FormeJouet, PIECES_JOUETS } from "@cdj/visuels/jouets";
+import { boucheDe, disposerYeuxJouet, endormie, formeDe, type FormeJouet, PIECES_JOUETS } from "@cdj/visuels/jouets";
 import { DECALAGE_OMBRE, dessinerVisage, imageCorps, imageOmbre, poser, tracer } from "@cdj/visuels/jouets/canvas";
-import { colline, degrade, nuage, phare } from "@cdj/visuels/jouets/decor";
+import { nuage } from "@cdj/visuels/jouets/decor";
 import { boitesDeCases, type Case } from "./boites";
+import type { FondJouet } from "./jouets-ciel";
 import { dessinerIcone } from "./symbolesIcones";
 
-// Lot DA3 — Blocks en « blocs-jouets » : la grille en plateau creusé, le plateau des trois pièces, les pièces d'un seul tenant, l'ombre, l'aperçu, les éclats de plastique, les tuiles des symboles, et les décors
-// du port et de la nuit. **De l'affichage seulement.** Module à la demande (`jouets-`, ligne `blocks.demande`) ; les blocs viennent de `@cdj/visuels/jouets` (les mêmes images que Tower). Canvas 2D, aucune 3D :
+// Lot DA3 — Blocks en « blocs-jouets » : la grille en plateau creusé, le plateau des trois pièces, les pièces d'un seul tenant, l'ombre, l'aperçu, les éclats de plastique, les tuiles des symboles, et les six
+// décors. **De l'affichage seulement.** Module à la demande (`jouets-`, ligne `blocks.demande`) ; les blocs viennent de `@cdj/visuels/jouets` (les mêmes images que Tower). Canvas 2D, aucune 3D :
 // chaque pièce est peinte une fois puis recopiée.
 
 type G = CanvasRenderingContext2D;
@@ -61,58 +62,54 @@ const boite = (g: G, x: number, y: number, l: number, h: number, r: number, tein
   g.fill();
 };
 
-/** Le décor du port ou de la nuit, derrière la grille : un fond peint une fois, des nuages qui passent. Les autres thèmes gardent leur décor. */
-function decorJouet(theme: string): { dimensionner(l: number, h: number, dpr: number): void; dessiner(g: G, t: number, reduit: boolean): void } | null {
-  if (theme !== "port" && theme !== "nuit") return null;
-  const nuit = theme === "nuit";
-  const c = document.createElement("canvas");
-  const boules = document.createElement("canvas");
-  boules.width = 300;
-  boules.height = 180;
-  nuage(boules.getContext("2d")!, 138, 100, 62, nuit ? "#5A6FA8" : "#FFFFFF", nuit ? "#384A7A" : "#CFE3F5");
+/** Le décor de chaque thème, à la demande : seul celui du jour est chargé (`jouets-<thème>-*` ; port et nuit : `jouets-baie-*`). */
+const FONDS: Readonly<Record<string, () => Promise<{ FOND: FondJouet }>>> = {
+  port: () => import("./jouets-baie").then((m) => ({ FOND: m.PORT })),
+  chantier: () => import("./jouets-chantier"),
+  canyon: () => import("./jouets-canyon"),
+  banquise: () => import("./jouets-banquise"),
+  jungle: () => import("./jouets-jungle"),
+  nuit: () => import("./jouets-baie").then((m) => ({ FOND: m.NUIT })),
+};
+/** Ce que la scène dit de sa mise en page (pixels de la planche) : le décor se montre entre le bas de la grille et le plateau des pièces. `null` : paysage. */
+export type Repere = { grilleBas: number; plateauHaut: number } | null;
+
+/** La ligne du sol et la taille de référence des formes, selon l'écran. */
+export function reperes(l: number, h: number, r: Repere): { s: number; u: number } {
+  if (!r) return { s: h * 0.9, u: h / 10 };
+  const u = Math.max(20, Math.min(l / 6.5, (r.plateauHaut - r.grilleBas) / 2.8));
+  return { s: r.plateauHaut - u * 0.45, u };
+}
+
+/** Le décor derrière la grille : un fond peint une fois par taille, des nuages qui passent. */
+function decorJouet(fond: FondJouet): { dimensionner(l: number, h: number, dpr: number, r?: Repere): void; dessiner(g: G, t: number, reduit: boolean): void } {
+  // Les toiles naissent au premier dimensionnement (le jour se charge aussi sans navigateur, dans les tests).
+  let c: HTMLCanvasElement;
+  let boules: HTMLCanvasElement;
   let l = 1;
   let h = 1;
   return {
-    dimensionner(largeur, hauteur, dpr) {
+    dimensionner(largeur, hauteur, dpr, r = null) {
+      if (!boules) {
+        c = document.createElement("canvas");
+        boules = document.createElement("canvas");
+        boules.width = 300;
+        boules.height = 180;
+        nuage(boules.getContext("2d")!, 138, 100, 62, fond.nuage[0], fond.nuage[1]);
+      }
       l = largeur;
       h = hauteur;
       c.width = Math.max(1, Math.round(l * dpr));
       c.height = Math.max(1, Math.round(h * dpr));
       const g = c.getContext("2d")!;
       g.setTransform(dpr, 0, 0, dpr, 0, 0);
-      degrade(g, 0, 0, l, h, nuit ? "#131F45" : "#47ACF8", nuit ? "#41548C" : "#D3EFFB");
-      if (nuit) {
-        g.fillStyle = "#FFF6E0";
-        for (let i = 0; i < 60; i++) {
-          g.globalAlpha = 0.3 + ((i * 7) % 10) / 16;
-          g.beginPath();
-          g.arc(((i * 397) % 1021) / 1021 * l, ((i * 631) % 1013) / 1013 * h * 0.75, 0.6 + (i % 3) * 0.5, 0, 2 * Math.PI);
-          g.fill();
-        }
-        g.globalAlpha = 1;
-        boite(g, l * 0.82, h * 0.05, 34, 34, 17, "#F7EDC8");
-      }
-      const u = Math.min(l, h);
-      const mer = h - u * 0.1;
-      colline(g, l * 0.12, mer, u * 0.42, u * 0.17, nuit ? "#34508A" : "#A6DCD2", nuit ? "#2C4579" : "#9AD6CF");
-      colline(g, l * 0.86, mer, u * 0.55, u * 0.2, nuit ? "#2A4274" : "#93DDB6", nuit ? "#223763" : "#78BF9C");
-      degrade(g, 0, mer, l, h - mer, nuit ? "#1B2F5C" : "#5FA9CC", nuit ? "#0D1834" : "#3C7FA6");
-      phare(g, l * 0.09, mer + u * 0.01, u * 0.2);
-      colline(g, l * 0.09, mer + u * 0.012, u * 0.11, u * 0.035, nuit ? "#24395F" : "#A2EC90", nuit ? "#1B2C4C" : "#86CE86");
-      g.strokeStyle = "rgba(255,255,255,0.3)";
-      g.lineWidth = 2;
-      g.lineCap = "round";
-      g.beginPath();
-      for (const [x, y, k] of [[0.22, 0.35, 0.06], [0.55, 0.62, 0.09], [0.8, 0.3, 0.05], [0.36, 0.8, 0.07]] as const) {
-        g.moveTo(l * x, mer + (h - mer) * y);
-        g.lineTo(l * (x + k), mer + (h - mer) * y);
-      }
-      g.stroke();
+      const { s, u } = reperes(l, h, r);
+      fond.peindre(g, l, h, s, u);
     },
     dessiner(g, t, reduit) {
       g.drawImage(c, 0, 0, l, h);
       const u = Math.min(l, h);
-      [[0.08, 0.04, 0.34], [0.7, 0.12, 0.26], [0.4, 0.73, 0.3]].forEach(([x, y, k], i) => {
+      [[0.08, 0.04, 0.34], [0.7, 0.12, 0.26], [0.4, 0.73, 0.22]].forEach(([x, y, k], i) => {
         const large = u * k!;
         const x0 = reduit ? l * x! : ((((l * x! + t * (4 + i * 2)) % (l + large)) + l + large) % (l + large)) - large * 0.5;
         g.drawImage(boules, x0, h * y!, large, large * 0.6);
@@ -121,9 +118,15 @@ function decorJouet(theme: string): { dimensionner(l: number, h: number, dpr: nu
   };
 }
 
+/** Le style du thème, son décor compris (un décor qui ne charge pas laisse l'ancien). */
+export async function chargerStyle(theme: string): Promise<ReturnType<typeof creerStyle>> {
+  const fond = await (FONDS[theme] ?? FONDS.port!)().then((m) => m.FOND, () => null);
+  return creerStyle(theme, fond);
+}
+
 export type StyleJouet = ReturnType<typeof creerStyle>;
 
-export function creerStyle(theme: string) {
+export function creerStyle(theme: string, paysage: FondJouet | null = null) {
   const p = PLATEAUX[theme] ?? PLATEAUX.port!;
   const formes = new Map<string, FormeJouet>();
   const formeCases = (cases: readonly Case[]): FormeJouet => {
@@ -148,7 +151,7 @@ export function creerStyle(theme: string) {
 
   return {
     theme,
-    decor: decorJouet(theme),
+    decor: paysage ? decorJouet(paysage) : null,
     famille: (f: Famille): string => familleJouet(theme, f),
     depart: DEPART,
     gris: GRIS,
@@ -157,9 +160,10 @@ export function creerStyle(theme: string) {
     },
     ombre,
     corps,
-    /** Les yeux et la bouche posés sur la case `c` ; `(x, y)` : le pixel du coin de la case (0, 0). */
-    visage(g: G, c: Case, x: number, y: number, cote: number, expression: Expression, genre: Genre, niveau: Niveau, t: number, phase: number): void {
-      dessinerVisage(g, disposerYeuxJouet(c.col + 0.5, -(c.ligne + 0.5), 1, expression, boucheDe(genre, niveau), t, phase), x, y, cote);
+    /** Les yeux et la bouche posés sur la case `c` ; `(x, y)` : le pixel du coin de la case (0, 0). `dort` : une pièce qui ne rentre plus (yeux mi-clos, bouche triste). */
+    visage(g: G, c: Case, x: number, y: number, cote: number, expression: Expression, genre: Genre, niveau: Niveau, t: number, phase: number, dort = false): void {
+      const pose = disposerYeuxJouet(c.col + 0.5, -(c.ligne + 0.5), 1, expression, boucheDe(genre, niveau), t, phase);
+      dessinerVisage(g, dort ? endormie(pose) : pose, x, y, cote);
     },
     /** Le plateau creusé de la grille et ses 64 cases (préparé une fois par taille) ; `eclairees` : les cases que la pose effacerait. */
     grille(g: G, r: Rectangle, cote: number, eclairees: readonly Case[], dpr: number): void {
@@ -301,39 +305,17 @@ export function creerStyle(theme: string) {
       corps(g, [{ col: 0, ligne: 0 }], x - k / 2, y - k / 2, k, t.fond);
       dessinerIcone(g, special, x, y, k * 0.95, special === "peinture" ? (famille ?? t.trait) : t.trait, t.accent);
     },
-    /** `?debug` : le bouton « Avant / Après » et les images par seconde avec « Copier ». Rend le compte d'une image et de quoi tout retirer. */
+    /** `?debug` : « Avant / Après » et les images par seconde, à part (`debugJouets.ts` : un joueur ne le charge pas). */
     debug(hote: HTMLElement, basculer: () => boolean): { image(): void; retirer(): void } {
-      const barre = document.createElement("div");
-      barre.className = "blocks-debug-barre";
-      const bouton = (id: string, texte: string): HTMLButtonElement => {
-        const b = document.createElement("button");
-        b.type = "button";
-        b.id = id;
-        b.textContent = texte;
-        b.className = "blocks-debug";
-        barre.append(b);
-        return b;
-      };
-      const avant = bouton("avant-apres", "Avant / Après : après (jouets)");
-      const copier = bouton("copier-debug", "Copier");
-      const ligne = document.createElement("span");
-      ligne.className = "blocks-debug";
-      barre.append(ligne);
-      avant.addEventListener("click", () => (avant.textContent = basculer() ? "Avant / Après : après (jouets)" : "Avant / Après : avant"));
-      copier.addEventListener("click", () => void navigator.clipboard?.writeText(`${ligne.textContent} · ${theme} · ${innerWidth}×${innerHeight} @${devicePixelRatio} · ${navigator.userAgent}`));
-      hote.append(barre);
-      let n = 0;
-      let depuis = performance.now();
+      let barre: ReturnType<typeof import("./debugJouets").barreDebug> | null = null;
+      let retiree = false;
+      void import("./debugJouets").then((m) => (retiree ? undefined : (barre = m.barreDebug(hote, theme, basculer))));
       return {
-        image() {
-          n++;
-          const t = performance.now();
-          if (t - depuis < 1000) return;
-          ligne.textContent = `${Math.round((n * 1000) / (t - depuis))} images/s`; // i18n-ok: outil de ?debug
-          n = 0;
-          depuis = t;
+        image: () => barre?.image(),
+        retirer() {
+          retiree = true;
+          barre?.retirer();
         },
-        retirer: () => barre.remove(),
       };
     },
   };

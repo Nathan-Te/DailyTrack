@@ -25,6 +25,7 @@
     "./jouets": "./src/jouets/index.ts",
     "./jouets/canvas": "./src/jouets/canvas.ts",
     "./jouets/three": "./src/jouets/three.ts",
-    "./jouets/decor": "./src/jouets/decor.ts"
+    "./jouets/decor": "./src/jouets/decor.ts",
+    "./jouets/motifs/*": "./src/jouets/motifs/*.ts"
   }
 }

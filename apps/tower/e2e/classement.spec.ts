@@ -143,7 +143,8 @@ test("une partie scriptée est envoyée, rejouée par le serveur et classée ; l
   await page.locator("#fantome").click();
   await expect.poll(() => page.evaluate(() => window.__tower.etatFantome().etat)).toBe("diamant");
   await expect(page.locator("#fantome")).toHaveAttribute("aria-label", /Diamant/);
-  await expect.poll(() => page.evaluate(() => window.__tower.fantome())).toBeGreaterThan(0);
+  // La silhouette vient du serveur. L'état et elle se lisent ensemble : un échec dit si le serveur a refusé (« aucun ») ou si la réponse n'est pas arrivée (« diamant sans silhouette »).
+  await expect.poll(() => page.evaluate(() => `${window.__tower.etatFantome().etat} ${window.__tower.fantome() > 0 ? "avec" : "sans"} silhouette`)).toBe("diamant avec silhouette");
   await page.locator("#fantome").click();
   await expect.poll(() => page.evaluate(() => window.__tower.etatFantome().etat)).toBe("aucun");
 

@@ -276,7 +276,7 @@ export function nouvellePartieBlocks(contenu: Contenu, hote: HTMLElement, o: Opt
     decalageBord = { x: gauche, y: haut };
     mep = symboles ? symboles.disposer(w, h) : disposer(w, h);
     decor?.dimensionner(largeur, hauteur, dpr);
-    style?.decor?.dimensionner(largeur, hauteur, dpr);
+    style?.decor?.dimensionner(largeur, hauteur, dpr, mep.portrait ? { grilleBas: decalageBord.y + mep.grille.y + mep.grille.h, plateauHaut: decalageBord.y + mep.plateau.y } : null);
     style?.dimensionner(mep.cote, dpr);
     densite = dpr;
   };
@@ -559,7 +559,7 @@ export function nouvellePartieBlocks(contenu: Contenu, hote: HTMLElement, o: Opt
         const centre = { x: c.col + 0.5 - p.largeur / 2, y: -(c.ligne + 0.5 - p.hauteur / 2) };
         const regard = opts.regard && !o.reduit ? regardVers(centre, opts.regard, 0) : { x: 0, y: 0 };
         const niveau = opts.niveau ?? 0;
-        j.visage(g, c, x0, y0, cote, expressionDe({ niveau, genre: "normal", regard, clignement: clignement(-1 - p.id, niveau), t: maintenant }), "normal", niveau, maintenant, p.id * 1.7);
+        j.visage(g, c, x0, y0, cote, expressionDe({ niveau, genre: "normal", regard, clignement: clignement(-1 - p.id, niveau), t: maintenant }), "normal", niveau, maintenant, p.id * 1.7, opts.grise);
       }
       if (symboles && opts.e !== undefined) symboles.surPiece(opts.e, x0, y0, cote);
       return;
