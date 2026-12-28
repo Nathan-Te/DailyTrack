@@ -49,10 +49,12 @@ try {
   for (const place of places) {
     if (seulement.length && !seulement.includes(place)) continue;
     const page = await contexte.newPage();
-    await page.goto(`${origine}?${morceaux.length ? `module=${place}&accueil=0` : `campagne=${place}`}&fx=off`, { waitUntil: "load" });
+    // Sans `fx=off` : il allège aussi les décors (lots DA5 et DA6). Les particules et le tremblement ne se voient pas sur un départ immobile (mouvement réduit).
+    await page.goto(`${origine}?${morceaux.length ? `module=${place}&accueil=0` : `campagne=${place}`}`, { waitUntil: "load" });
     // Sans `?debug` (ses cadres de sections se dessineraient dans l'image) : le titre du niveau est posé quand le jeu est prêt ; un morceau d'essai n'en a pas.
     await page.waitForSelector(morceaux.length ? "canvas" : "#campagne-titre", { state: "attached", timeout: 60_000 });
-    await page.waitForTimeout(morceaux.length ? 3000 : 1200);
+    // Les décors se construisent une étape par image après le départ : on leur laisse le temps de prendre leur place.
+    await page.waitForTimeout(morceaux.length ? 5000 : 3500);
     // Tout ce qui n'est pas le dessin du niveau (HUD, titre, cibles, astuces) est caché : la vignette est le niveau seul.
     await page.evaluate(() => {
       const toile = document.querySelector("canvas");
