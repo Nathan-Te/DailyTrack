@@ -1,9 +1,9 @@
 # Lot DA5 — Jump : décors, lumière et détails (Forêt et Néon), nouvelle cover
 
-**À tester (aperçu de la PR, 2 clics)** — `APERCU`
-1. L'accueil du portail, clair et de nuit : APERCU/
-2. Forêt : APERCU/jump/?campagne=1-3&debug · Néon : APERCU/jump/?campagne=5-2&debug — bouton « Avant / Après », puis « Copier » pour m'envoyer les images par seconde de ton téléphone.
-3. Un jour en Forêt : APERCU/jump/?seed=2026-12-25&debug · en Néon : APERCU/jump/?seed=2026-12-23&debug
+**À tester (aperçu de la PR, 2 clics)**
+1. L'accueil du portail, clair et de nuit : https://playdujour-recette--pr-472-tjqajkg1.web.app/
+2. Forêt : https://playdujour-recette--pr-472-tjqajkg1.web.app/jump/?campagne=1-3&debug · Néon : https://playdujour-recette--pr-472-tjqajkg1.web.app/jump/?campagne=5-2&debug — bouton « Avant / Après », puis « Copier » pour m'envoyer les images par seconde de ton téléphone.
+3. Un jour en Forêt : https://playdujour-recette--pr-472-tjqajkg1.web.app/jump/?seed=2026-12-25&debug · en Néon : https://playdujour-recette--pr-472-tjqajkg1.web.app/jump/?seed=2026-12-23&debug
 4. CrazyGames : pas d'aperçu en ligne ; le zip se construit avec le workflow « Zip CrazyGames » (même rendu, gardé par un test).
 
 ## Ce qui change
