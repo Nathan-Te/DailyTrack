@@ -1,15 +1,19 @@
-// Le monde de Gravity dessiné avec Three.js (lot GR3) : **les fonds, les tuiles et les couleurs viennent de `@cdj/visuels/plateformes`** (la DA de Jump : cinq thèmes, tuiles à bord clair selon leurs voisines, fonds en parallaxe), le reste
-// — piques, blocs qui changent, inverseur, vent, tapis animé, pièces, gemmes, bonus — est propre à Gravity (`dessins.ts`). **Ce fichier ne lit que l'état de la simulation** (le terrain, les objets pris, le pas) : aucune logique de jeu.
+// Le monde de Gravity dessiné avec Three.js (lot GR3, contre-jour : lot DA8). La forme des tuiles vient de `@cdj/visuels/plateformes` ; leurs couleurs, leur lumière et leurs détails sont le contre-jour (`contreJour.ts`, `lumiere.ts`) ; le
+// reste — piques, blocs qui changent, inverseur, vent, tapis animé, pièces, gemmes, bonus — est propre à Gravity (`dessins.ts`). **Ce fichier ne lit que l'état de la simulation** (le terrain, les objets pris, le pas) : aucune logique de jeu.
 //
-// Le monde est infini : un morceau (16 colonnes) est construit quand il entre dans le champ et libéré quand il en sort ; un fond (une « bande » de 19 morceaux, un thème) est construit de même, **coupé net à la frontière du thème**
-// par deux plans de découpe. Repère : x vers la droite en cases, y = −rangée (la rangée 0 est en haut), comme `@cdj/visuels`.
+// Le monde est infini : un morceau (16 colonnes) est construit quand il entre dans le champ et libéré quand il en sort. Le fond n'est pas ici (`ciel.ts`). Repère : x vers la droite en cases, y = −rangée (la rangée 0 est en haut),
+// comme `@cdj/visuels`. **Le sol et le plafond continuent au-delà des 12 rangées** (`rab`), jusqu'aux bords de l'écran d'un téléphone en portrait.
 import { BufferGeometry, DoubleSide, Float32BufferAttribute, Group, Mesh, MeshBasicMaterial, Plane, Vector3, type Material } from "three";
-import { ALTERNE_A, ALTERNE_B, BLOC, CASE, CLIGNOTANT, FRAGILE, FRAGILE_DELAI, GLACE, INVERSEUR, LARGEUR_MORCEAU, LIGNES, MORCEAUX_PAR_THEME, PIQUE, TAPIS, VENT, VIDE, caseDe, etatLaser, positionScie, type Fragile, type Laser, type Partie, type Scie, type Terrain, type TypePortail } from "@cdj/gravity-sim";
-import { BELT_BAND, BELT_GAP, BELT_STYLE, THEMES, WIND_STYLE, type Theme } from "@cdj/visuels/plateformes";
-import { Art, artGeometry, buildParallax, buildTileArt, layerOffset, visibleLayers, type CodesTuiles } from "@cdj/visuels/plateformes/three";
+import { ALTERNE_A, ALTERNE_B, BLOC, CASE, CLIGNOTANT, FRAGILE, FRAGILE_DELAI, GLACE, INVERSEUR, LARGEUR_MORCEAU, LIGNES, PIQUE, TAPIS, VENT, VIDE, caseDe, etatLaser, positionScie, type Fragile, type Laser, type Partie, type Scie, type Terrain, type TypePortail } from "@cdj/gravity-sim";
+import { BELT_BAND, BELT_GAP, BELT_STYLE, THEMES, WIND_STYLE, mix, type TileStyle } from "@cdj/visuels/plateformes";
+import { Dessin } from "@cdj/visuels/decors/dessin";
+import { Art, artGeometry, buildTileArt, type CodesTuiles } from "@cdj/visuels/plateformes/three";
+import { ORDRE, VOILE } from "./ciel";
+import { CONTRE_JOUR, styleContreJour } from "./contreJour";
 import type { CouleursGravity } from "./couleurs";
-import { dessinCadrePortail, dessinIconePortail, dessinVoilePortail } from "./dessinsModes";
-import { CHUTE_VISIBLE, ajouterPique, dessinAnnonceLaser, dessinBloc, dessinBonus, dessinChevrons, dessinFaisceau, dessinFleche, dessinFragile, dessinGemme, dessinInverseur, dessinLentille, dessinPiece, dessinRail, dessinScie, etatDuBloc, niveauDeFissure, type TypeBloc, type VarianteBloc } from "./dessins";
+import { DISTANCE_DES_DETAILS, detailler, eclairer, type Terrain2D } from "./lumiere";
+import { couleurDuPortail, dessinCadrePortail, dessinIconePortail, dessinVoilePortail } from "./dessinsModes";
+import { CHUTE_VISIBLE, ajouterContourDePique, ajouterPique, dessinAnnonceLaser, dessinBloc, dessinBonus, dessinChevrons, dessinContourDeFaisceau, dessinContourDeFragile, dessinContourDeLentille, dessinContourDeScie, dessinFaisceau, dessinFleche, dessinFragile, dessinGemme, dessinInverseur, dessinLentille, dessinPiece, dessinRail, dessinScie, etatDuBloc, niveauDeFissure, type TypeBloc, type VarianteBloc } from "./dessins";
 
 /** Colonnes de contexte lues de chaque côté d'un morceau pour que ses bords se raccordent à ses voisins (tuiles, ombres de profondeur). */
 const MARGE = 4;
@@ -55,16 +59,16 @@ export function geometrieDesColonnes(art: Art, x0: number, x1: number): BufferGe
 }
 
 /** Pour chaque case de la grille : la distance (cases) au pique le plus proche, que la garniture des tuiles évite (pas de bosse près d'un danger). */
-function degagement(tuiles: ArrayLike<number>, largeur: number): Float32Array {
-  const d = new Float32Array(largeur * LIGNES).fill(99);
-  for (let r = 0; r < LIGNES; r++)
+function degagement(tuiles: ArrayLike<number>, largeur: number, hauteur: number): Float32Array {
+  const d = new Float32Array(largeur * hauteur).fill(99);
+  for (let r = 0; r < hauteur; r++)
     for (let c = 0; c < largeur; c++) {
       if (tuiles[r * largeur + c] !== PIQUE) continue;
       for (let dr = -2; dr <= 2; dr++)
         for (let dc = -2; dc <= 2; dc++) {
           const rr = r + dr;
           const cc = c + dc;
-          if (rr < 0 || rr >= LIGNES || cc < 0 || cc >= largeur) continue;
+          if (rr < 0 || rr >= hauteur || cc < 0 || cc >= largeur) continue;
           d[rr * largeur + cc] = Math.min(d[rr * largeur + cc]!, Math.hypot(dr, dc));
         }
     }
@@ -128,14 +132,10 @@ interface MorceauVu {
   geometries: BufferGeometry[];
   materiaux: Material[];
 }
-interface BandeVue {
-  groupe: Group;
-  plans: { mesh: Mesh; index: number }[];
-  theme: Theme;
-  debut: number;
-  geometries: BufferGeometry[];
-  materiau: Material;
-}
+/** Le filet papier d'un danger, à demi fondu dans le ciel de son thème (62 % de papier, comme la référence). */
+const PART_DU_FILET = 0.62;
+/** L'opacité des halos au centre (il en reste la moitié au bord de l'objet) : le fond y reste assez sombre pour le héros et les pièces (`test/contreJour.test.ts`). */
+export const HALO = { heros: 0.17, gemme: 0.17, portail: 0.15 } as const;
 
 export interface EtatDuMonde {
   /** Le bord gauche de l'écran, et la largeur de l'écran, en cases ; le centre vertical visé (−6 : le milieu du monde). */
@@ -149,8 +149,14 @@ export interface EtatDuMonde {
 export class Monde {
   readonly groupe = new Group();
   private readonly morceaux = new Map<number, MorceauVu>();
-  private readonly bandes = new Map<number, BandeVue>();
   private readonly mat = new MeshBasicMaterial({ vertexColors: true, side: DoubleSide });
+  /** Lot DA8 : un voile (ombre, lumière, halo) — opaque pour Three, donc à sa place dans l'ordre, mélangé par la carte. */
+  private readonly matVoile2 = new MeshBasicMaterial({ vertexColors: true, ...VOILE });
+  private readonly geoContours = new Map<string, BufferGeometry>();
+  private readonly geoHaloGemme: BufferGeometry;
+  private readonly haloHeros: Mesh;
+  /** Ce que le sol et le plafond ajoutent au-delà des 12 rangées (rangées de chaque côté) : jusqu'aux bords de l'écran. */
+  private rab = 1;
   private readonly matVentFond = new MeshBasicMaterial({ color: WIND_STYLE.leaf, transparent: true, opacity: 0.14, side: DoubleSide, depthWrite: false });
   private readonly matVentBord = new MeshBasicMaterial({ color: WIND_STYLE.edge, transparent: true, opacity: 0.55, side: DoubleSide, depthWrite: false });
   private readonly matFleche = new MeshBasicMaterial({ color: WIND_STYLE.arrow, transparent: true, opacity: 0.85, side: DoubleSide, depthWrite: false });
@@ -174,18 +180,13 @@ export class Monde {
   private readonly geoPortails = new Map<string, BufferGeometry>();
   private readonly matVoile = new MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.24, side: DoubleSide, depthWrite: false });
 
-  /** Lot GR5 : la longueur d'un thème (un essai peut la régler : `?longueur=`) vient des règles du terrain, plus d'une constante. */
-  private readonly morceauxParTheme: number;
-  private readonly colonnesParBande: number;
-
   constructor(
     private readonly terrain: Terrain,
-    private readonly jour: number,
     private readonly c: CouleursGravity,
     private readonly reduit: boolean,
+    /** Faux : le rendu d'avant le lot DA8 (`?debug`, « Avant / Après »). */
+    private readonly contreJour = true,
   ) {
-    this.morceauxParTheme = terrain.regles?.morceauxParTheme ?? MORCEAUX_PAR_THEME;
-    this.colonnesParBande = this.morceauxParTheme * LARGEUR_MORCEAU;
     const garder = (a: Art): BufferGeometry => {
       const g = artGeometry(a);
       this.partagees.push(g);
@@ -202,34 +203,73 @@ export class Monde {
     this.geoLentille = garder(dessinLentille(c.encre));
     this.geoFaisceau = garder(dessinFaisceau());
     this.geoAnnonceLaser = garder(dessinAnnonceLaser());
+    const halo = (r: number, couleur: number, a: number): BufferGeometry => {
+      const d = new Dessin();
+      d.halo(0, 0, r, r, couleur, a, 20);
+      const g = d.geometries()[1]!;
+      this.partagees.push(g);
+      return g;
+    };
+    this.geoHaloGemme = halo(1.35, c.diamant, HALO.gemme);
+    this.haloHeros = this.voile(halo(1.9, c.papier, HALO.heros), ORDRE.halos);
+    this.haloHeros.position.z = -0.4;
+    this.haloHeros.visible = false;
+    this.groupe.add(this.haloHeros);
   }
 
-  /** Le thème d'un morceau : celui de la bande où il se trouve. */
-  themeDe(k: number): Theme {
-    return THEMES[this.terrain.morceau(k).theme];
+  private voile(g: BufferGeometry, ordre: number): Mesh {
+    const mesh = new Mesh(g, this.matVoile2);
+    mesh.renderOrder = ordre;
+    return mesh;
+  }
+  /** Le contour d'un danger (lot DA8), gardé par danger et par thème (le filet est teinté par le ciel). Rien dans le rendu d'avant. */
+  private contourner(hote: Mesh, nom: string, filet: number, dessin: (filet: number) => Art): void {
+    if (!this.contreJour) return;
+    const cle = `${nom}:${filet}`;
+    let g = this.geoContours.get(cle);
+    if (!g) this.geoContours.set(cle, (g = artGeometry(dessin(filet))));
+    hote.add(new Mesh(g, this.mat));
+  }
+  /** La hauteur de la vue (cases) : au-delà de 12, le sol et le plafond continuent jusqu'aux bords. Une vue plus haute refait les morceaux. */
+  hauteur(vue: number): void {
+    const rab = this.contreJour ? Math.max(1, Math.ceil((vue - LIGNES) / 2) + 1) : 0;
+    if (rab === this.rab) return;
+    this.rab = rab;
+    for (const vu of this.morceaux.values()) this.libererMorceau(vu);
+    this.morceaux.clear();
   }
 
   // ——— Les morceaux ———
   private construireMorceau(k: number): MorceauVu {
     const m = this.terrain.morceau(k);
-    const theme = THEMES[m.theme];
+    const style: TileStyle = this.contreJour ? styleContreJour(m.theme) : THEMES[m.theme].tiles;
+    const filet = mix(CONTRE_JOUR[m.theme].ciel[2], this.c.papier, PART_DU_FILET);
     const groupe = new Group();
     const vu: MorceauVu = { groupe, fragiles: [], scies: [], lasers: [], portails: [], decalage: m.decalage, blocs: [], chevrons: [], vent: [], pieces: [], gemmes: [], bonus: [], geometries: [], materiaux: [] };
     const x0 = k * LARGEUR_MORCEAU;
 
     // Les tuiles : la grille du morceau avec `MARGE` colonnes de ses voisins de chaque côté ; seules les colonnes du morceau sont gardées.
+    // Lot DA8 : au-dessus de la rangée 0 et au-dessous de la 11, la matière du bord continue (`rab` rangées).
     const L = LARGEUR_MORCEAU + 2 * MARGE;
-    const tuiles = new Uint8Array(L * LIGNES);
-    for (let r = 0; r < LIGNES; r++) for (let j = 0; j < L; j++) tuiles[r * L + j] = caseDe(this.terrain, x0 - MARGE + j, r);
-    const art = buildTileArt({ width: L, height: LIGNES, tiles: tuiles }, theme.tiles, CODES, degagement(tuiles, L));
+    const rab = this.rab;
+    const H = LIGNES + 2 * rab;
+    /** La case `(cx, r)`, le prolongement compris : un bord qui n'est pas de la matière ne se prolonge pas. */
+    const lire = (cx: number, r: number): number => {
+      if (r >= 0 && r < LIGNES) return caseDe(this.terrain, cx, r);
+      return CODES.estMatiere(caseDe(this.terrain, cx, r < 0 ? 0 : LIGNES - 1)) ? BLOC : VIDE;
+    };
+    const tuiles = new Uint8Array(L * H);
+    for (let r = 0; r < H; r++) for (let j = 0; j < L; j++) tuiles[r * L + j] = lire(x0 - MARGE + j, r - rab);
+    const art = buildTileArt({ width: L, height: H, tiles: tuiles }, style, CODES, degagement(tuiles, L, H));
     for (const ch of art.chunks) {
       const g = geometrieDesColonnes(ch.art, MARGE, MARGE + LARGEUR_MORCEAU);
       if (!g) continue;
       vu.geometries.push(g);
       const mesh = new Mesh(g, this.mat);
-      mesh.position.x = x0 - MARGE;
+      mesh.position.set(x0 - MARGE, rab, 0);
       groupe.add(mesh);
     }
+    if (this.contreJour) this.eclairerMorceau(vu, k, lire);
 
     // Les cases qui ne sont pas de la matière : piques (un tampon), blocs qui changent, inverseurs, vent.
     const piques = new Art();
@@ -245,7 +285,9 @@ export class Monde {
         if (type === PIQUE) {
           // pointe vers la surface en face : base posée sur la matière dessous, sinon accrochée au-dessus
           const dessous = caseDe(this.terrain, cx, r + 1);
-          ajouterPique(piques, cx, r, dessous !== VIDE && dessous !== PIQUE && dessous !== VENT);
+          const versLeHaut = dessous !== VIDE && dessous !== PIQUE && dessous !== VENT;
+          ajouterPique(piques, cx, r, versLeHaut);
+          if (this.contreJour) ajouterContourDePique(piques, cx, r, versLeHaut, filet);
         } else if (type === CLIGNOTANT || type === ALTERNE_A || type === ALTERNE_B) {
           const mesh = new Mesh(this.geoBloc.get(`${type}:plein`)!, this.mat);
           mesh.position.set(cx, -r - 1, 0);
@@ -255,6 +297,7 @@ export class Monde {
           const mesh = new Mesh(this.geoFragile[0]!, this.mat);
           mesh.position.set(cx, -r - 1, 0);
           groupe.add(mesh);
+          this.contourner(mesh, "fragile", filet, dessinContourDeFragile);
           vu.fragiles.push({ mesh, cx, rangee: r, niveau: 0 });
         } else if (type === INVERSEUR) {
           const mesh = new Mesh(this.geoInverseur, this.mat);
@@ -328,6 +371,7 @@ export class Monde {
       groupe.add(r);
       const disque = new Mesh(this.geoScie, this.mat);
       groupe.add(disque);
+      this.contourner(disque, "scie", filet, dessinContourDeScie);
       vu.scies.push({ scie: sc, disque, phase: i * 1.7 });
     });
     // Les lasers (lot GR7) : deux lentilles aux bouts, le mince trait pâle de l'annonce et le rayon (qui ne se montrent qu'à leur tour).
@@ -345,8 +389,10 @@ export class Monde {
       };
       const annonce = poserLaser(new Mesh(this.geoAnnonceLaser, this.matAnnonceLaser));
       const faisceau = poserLaser(new Mesh(this.geoFaisceau, this.matFaisceau));
+      this.contourner(faisceau, "faisceau", filet, dessinContourDeFaisceau);
       const lentilles = [haut, bas].map((y) => {
         const lentille = new Mesh(this.geoLentille, this.mat);
+        this.contourner(lentille, "lentille", filet, dessinContourDeLentille);
         lentille.position.set(x, y, 0);
         groupe.add(lentille);
         return lentille;
@@ -379,6 +425,7 @@ export class Monde {
     for (const g of m.gemmes) {
       const o = this.objet(groupe, this.geoGemme);
       o.position.set(g.x / 4096, -g.y / 4096, 0);
+      if (this.contreJour) o.add(this.voile(this.geoHaloGemme, ORDRE.halos));
       vu.gemmes.push(o);
     }
     for (const b of m.bonus) {
@@ -387,6 +434,58 @@ export class Monde {
       vu.bonus.push(o);
     }
     return vu;
+  }
+
+  /** Lot DA8 : l'ombre et la lumière des blocs du morceau, ses détails (loin des dangers, des objets, des portails et des blocs qui changent), et le halo de ses portails. */
+  private eclairerMorceau(vu: MorceauVu, k: number, lire: (cx: number, r: number) => number): void {
+    const m = this.terrain.morceau(k);
+    const x0 = k * LARGEUR_MORCEAU;
+    const t: Terrain2D = {
+      matiere: (c, r) => CODES.estMatiere(lire(c, r)),
+      glace: (c, r) => lire(c, r) === GLACE,
+      tapis: (c, r) => lire(c, r) === TAPIS,
+      vide: (c, r) => lire(c, r) === VIDE,
+      pique: (c, r) => lire(c, r) === PIQUE,
+    };
+    const poser = (d: Dessin, z: number, ordre: number): void =>
+      d.geometries().forEach((g, voile) => {
+        if (!g) return;
+        vu.geometries.push(g);
+        const mesh = voile ? this.voile(g, ordre) : new Mesh(g, this.mat);
+        mesh.position.z = z;
+        vu.groupe.add(mesh);
+      });
+    const [c1, r0, r1] = [x0 + LARGEUR_MORCEAU, -this.rab, LIGNES + this.rab];
+    const { ombre, lumiere } = eclairer(t, m.theme, x0, c1, r0, r1);
+    poser(ombre, -0.6, ORDRE.ombre);
+    poser(lumiere, 0.008, 1);
+    // Ce qu'un détail doit laisser lire, du morceau et de ses voisins (leurs bords touchent les siens).
+    const evites: (readonly [number, number])[] = [];
+    for (const v of [k - 1, k, k + 1]) {
+      if (v < 0) continue;
+      const w = this.terrain.morceau(v);
+      const base = v * LARGEUR_MORCEAU;
+      for (const o of [...w.pieces, ...w.gemmes, ...w.bonus]) evites.push([o.x / CASE, -o.y / CASE]);
+      for (const s of w.scies) for (let i = 0; i <= 8; i++) evites.push([(s.x0 + ((s.x1 - s.x0) * i) / 8) / CASE, -(s.y0 + ((s.y1 - s.y0) * i) / 8) / CASE]);
+      for (const l of w.lasers) for (let r = l.r0; r <= l.r1; r++) evites.push([base + l.c + 0.5, -r - 0.5]);
+      for (const p of w.portails) for (let r = 0; r < LIGNES; r++) evites.push([base + p.c + 0.5, -r - 0.5]);
+      for (let c = 0; c < LARGEUR_MORCEAU; c++) for (let r = 0; r < LIGNES; r++) if (!CODES.estMatiere(w.cases[c * LIGNES + r]!) && w.cases[c * LIGNES + r] !== VIDE) evites.push([base + c + 0.5, -r - 0.5]);
+    }
+    const interdit = (x: number, y: number): boolean => evites.some(([a, b]) => Math.hypot(a - x, b - y) < DISTANCE_DES_DETAILS);
+    poser(detailler(t, m.theme, x0, c1, 0, LIGNES, interdit), 0.0095, 2);
+    for (const p of m.portails) {
+      const o = this.ouverture(m.cases, p.c);
+      if (!o) continue;
+      const d = new Dessin();
+      d.halo(x0 + p.c + 0.5, -(o.haut + o.bas + 1) / 2, 1.9, (o.bas - o.haut + 1) / 2 + 0.4, couleurDuPortail(p.type, this.c.papier), HALO.portail, 20);
+      poser(d, -0.4, ORDRE.halos);
+    }
+  }
+  /** Le halo du héros le suit (`x`, `y` : son centre, en cases) ; caché quand il est mort. */
+  eclairerHeros(x: number, y: number, vu: boolean): void {
+    this.haloHeros.visible = vu && this.contreJour;
+    this.haloHeros.position.x = x;
+    this.haloHeros.position.y = y;
   }
 
   /** La plus grande ouverture (rangées `haut` à `bas`, comprises) de la colonne `c` du morceau : ce que traverse le joueur (le vide, le vent et les piques ne sont pas de la matière). Null s'il n'y en a pas. */
@@ -429,33 +528,6 @@ export class Monde {
     for (const mt of vu.materiaux) mt.dispose();
   }
 
-  // ——— Les fonds : un thème par bande, coupé net à sa frontière ———
-  private construireBande(b: number): BandeVue {
-    const debut = b * this.colonnesParBande;
-    const fin = debut + this.colonnesParBande;
-    const theme = this.themeDe(b * this.morceauxParTheme);
-    const materiau = new MeshBasicMaterial({ vertexColors: true, side: DoubleSide, clippingPlanes: [new Plane(new Vector3(1, 0, 0), -debut), new Plane(new Vector3(-1, 0, 0), fin)] });
-    const groupe = new Group();
-    const geometries: BufferGeometry[] = [];
-    const ciel = new Art();
-    ciel.rect(debut - 80, -150, fin + 80, 150, -9, theme.palette.background);
-    const gc = artGeometry(ciel);
-    geometries.push(gc);
-    groupe.add(new Mesh(gc, materiau));
-    const plans: BandeVue["plans"] = [];
-    const couches = buildParallax(theme, this.colonnesParBande, `${this.jour}:${b}`);
-    // mouvement réduit : tous les plans restent, mais collés à l'écran (`layerOffset`, mouvement 0) — rien ne défile
-    const n = visibleLayers(couches.length, false);
-    for (let i = 0; i < n; i++) {
-      const g = artGeometry(couches[i]!.art);
-      geometries.push(g);
-      const mesh = new Mesh(g, materiau);
-      groupe.add(mesh);
-      plans.push({ mesh, index: i });
-    }
-    return { groupe, plans, theme, debut, geometries, materiau };
-  }
-
   /** Construit ce qui entre dans le champ, libère ce qui en sort, et pose tout ce qui bouge. */
   maj(e: EtatDuMonde, partie: Partie): void {
     const k0 = Math.max(0, Math.floor(e.cam / LARGEUR_MORCEAU) - 1);
@@ -472,33 +544,6 @@ export class Monde {
       this.morceaux.set(k, vu);
       this.groupe.add(vu.groupe);
     }
-    const b0 = Math.floor(k0 / this.morceauxParTheme);
-    const b1 = Math.floor(k1 / this.morceauxParTheme);
-    for (const [b, bande] of this.bandes) {
-      if (b < b0 || b > b1) {
-        this.groupe.remove(bande.groupe);
-        for (const g of bande.geometries) g.dispose();
-        bande.materiau.dispose();
-        this.bandes.delete(b);
-      }
-    }
-    for (let b = b0; b <= b1; b++) {
-      if (!this.bandes.has(b)) {
-        const bande = this.construireBande(b);
-        this.bandes.set(b, bande);
-        this.groupe.add(bande.groupe);
-      }
-    }
-
-    // Les fonds suivent la caméra selon le facteur de chaque plan (mouvement réduit : ils restent collés à l'écran).
-    const centre = e.cam + e.largeur / 2;
-    for (const bande of this.bandes.values()) {
-      for (const { mesh, index } of bande.plans) {
-        const o = layerOffset(bande.theme.parallax[index]!, centre - bande.debut, -LIGNES / 2, -LIGNES / 2, this.reduit ? 0 : 1);
-        mesh.position.set(bande.debut + o.x, o.y, 0);
-      }
-    }
-
     const decalageTapis = (e.temps * 1.5) % 0.5;
     for (const [k, vu] of this.morceaux) {
       for (const bloc of vu.blocs) {
@@ -595,17 +640,14 @@ export class Monde {
   detruire(): void {
     for (const vu of this.morceaux.values()) this.libererMorceau(vu);
     this.morceaux.clear();
-    for (const bande of this.bandes.values()) {
-      for (const g of bande.geometries) g.dispose();
-      bande.materiau.dispose();
-    }
-    this.bandes.clear();
     for (const g of this.partagees) g.dispose();
     for (const g of this.geoPortails.values()) g.dispose();
     this.geoPortails.clear();
+    for (const g of this.geoContours.values()) g.dispose();
+    this.geoContours.clear();
     for (const g of this.geoRails.values()) g.dispose();
     this.geoRails.clear();
-    for (const mt of [this.mat, this.matVentFond, this.matVentBord, this.matFleche, this.matVoile, this.matFaisceau, this.matAnnonceLaser]) mt.dispose();
+    for (const mt of [this.mat, this.matVoile2, this.matVentFond, this.matVentBord, this.matFleche, this.matVoile, this.matFaisceau, this.matAnnonceLaser]) mt.dispose();
     this.groupe.clear();
   }
 }

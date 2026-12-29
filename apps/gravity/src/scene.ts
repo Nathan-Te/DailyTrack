@@ -1,4 +1,5 @@
 // La scène de « Gravity » (lot GR3) : le rendu définitif, avec **la DA de Jump reprise par `@cdj/visuels/plateformes`** (cinq thèmes, tuiles à bord clair, fonds en parallaxe, cube jaune) et ce qui est propre à Gravity —
+// **lot DA8 : le contre-jour** (`contreJour.ts`, `ciel.ts`, `decors.ts` à la demande, `lumiere.ts` ; `docs/regles/gravity/contre-jour.md`) —
 // `monde3d.ts` (le monde : piques, blocs qui changent, inverseur, vent, objets), `heros.ts` (le héros à bandeau, l'aura, l'aimant), `effets.ts` (poussière, étincelles, traînée, éclat, secousse), `hud.ts` (le HUD), `dessins.ts` (les dessins purs).
 //
 // **De l'affichage et des entrées seulement : aucun dessin ne lit autre chose que l'état de la simulation** (`Partie` de `@cdj/gravity-sim`, entière, 120 pas par seconde) ; aucune décision de jeu ici. Le rendu interpole entre l'état d'avant
@@ -40,6 +41,7 @@ import {
   type Seuils,
   type ThemeGravity,
 } from "@cdj/gravity-sim";
+import { Cadence, densite } from "@cdj/visuels/cadence";
 import type { OptionsPartie, PartieDuJeu } from "@cdj/kit/jeu/types";
 import { THEMES } from "@cdj/visuels/plateformes";
 import { couleursGravity, enCss } from "./couleurs";
@@ -48,6 +50,7 @@ import type { EssaiRecette } from "./essai";
 import { libellesDesReglages } from "./reglagesEssai";
 import { Heros, TAILLE_HEROS } from "./heros";
 import { Hud } from "./hud";
+import { Ciel, type Fond, type VueDuFond } from "./ciel";
 import { Monde } from "./monde3d";
 import { couleurDuPortail } from "./dessinsModes";
 import { Annonces, estPortailDeVitesse, type AnnonceMode, type AnnonceVitesse } from "./modesLogique";
@@ -62,8 +65,15 @@ const CLE_MORT: Record<number, string> = { [MORT_VIDE]: "vide", [MORT_PIQUE]: "p
 /** Combien de temps (ms) la mort se montre avant l'écran de fin ; rien avec « réduire les animations ». */
 const DELAI_MORT_MS = 1500;
 const MILIEU = -LIGNES / 2;
-/** La clarté (0 à 1) d'une couleur 0xRRGGBB : les lignes de vitesse sont de l'encre sur un décor clair, du papier sur un décor sombre. */
-const luminance = (c: number): number => (0.299 * ((c >> 16) & 255) + 0.587 * ((c >> 8) & 255) + 0.114 * (c & 255)) / 255;
+/** Lot DA8 : les pixels par pixel CSS du palier allégé, sur un écran fin (`cadence` de `@cdj/visuels`). */
+const FIN = 1.5;
+/** Les paysages (morceau `decors-`), demandés avec la première partie, **jamais attendus** : une panne laisse le ciel seul, et la partie suivante les redemande. */
+let paysages: Promise<typeof import("./decors")> | null = null;
+const chargerPaysages = (): Promise<typeof import("./decors")> => {
+  paysages ??= import("./decors");
+  paysages.catch(() => (paysages = null));
+  return paysages;
+};
 
 /** Un contenu dont les seuils se calculent en arrière-plan (`niveau.ts`) : `pretSeuils` les rend s'ils sont prêts, **sans jamais forcer le calcul** (lire les seuils du contenu le forcerait, et gèlerait la partie). */
 type ContenuDeScene = Contenu & { essai?: EssaiRecette; pretSeuils?: () => Seuils | null };
@@ -107,16 +117,30 @@ export function nouvellePartieGravity(contenu: Contenu, hote: HTMLElement, o: Op
 
   // --- Three.js : une caméra orthographique, le monde en cases (x vers la droite, y = −rangée) ---
   const renderer = new WebGLRenderer({ canvas, antialias: false, powerPreference: "low-power" });
-  renderer.localClippingEnabled = true; // les fonds sont coupés net à la frontière du thème, les chevrons du tapis à ses bouts
+  renderer.localClippingEnabled = true; // les chevrons du tapis sont coupés à ses bouts
   renderer.setClearColor(THEMES[contenu.ordre[0]!].palette.background);
   const scene = new Scene();
   const camera = new OrthographicCamera(-1, 1, 1, -1, 0.1, 40);
   camera.position.z = 10;
-  const monde = new Monde(terrain, contenu.jour, couleurs, o.reduit);
+  const parTheme = terrain.regles!.morceauxParTheme; // lot GR5 : les règles du contenu (un essai règle la longueur d'un thème)
+  let monde = new Monde(terrain, couleurs, o.reduit);
+  // Lot DA8 : le ciel est là tout de suite, les paysages se posent devant quand ils sont chargés.
+  const nouveauCiel = (): Ciel => {
+    const c = new Ciel((b) => terrain.morceau(b * parTheme).theme, parTheme * LARGEUR_MORCEAU);
+    void chargerPaysages().then((m) => {
+      if (fond !== c) return;
+      c.paysages = new m.Paysages(c, contenu.jour, o.reduit);
+      c.paysages.leger = cadence.leger;
+    }, () => undefined);
+    return c;
+  };
+  const cadence = new Cadence();
+  let fond: Fond = nouveauCiel();
   const heros = new Heros(couleurs);
   const effets = new Effets(o.reduit);
   const lignes = new LignesDeVitesse();
-  scene.add(lignes.mesh, monde.groupe, heros.traine, heros.groupe, effets.mesh);
+  lignes.colorer(couleurs.papier);
+  scene.add(fond.groupe, lignes.mesh, monde.groupe, heros.traine, heros.groupe, effets.mesh);
   const hud = new Hud(hote, o);
   // Les sons (lot GR4, règle S2 : `sons.ts` ouvre son contexte par `ouvrirContexteAudio`) : aucun avant le premier geste du joueur, le volume des effets est celui du kit.
   const sons = new Sons({ niveau: o.volumeEffets });
@@ -137,7 +161,7 @@ export function nouvellePartieGravity(contenu: Contenu, hote: HTMLElement, o: Op
     const r = hote.getBoundingClientRect();
     const L = Math.max(1, Math.floor(r.width));
     const H = Math.max(1, Math.floor(r.height));
-    renderer.setPixelRatio(Math.min(2, devicePixelRatio || 1));
+    renderer.setPixelRatio(densite(devicePixelRatio || 1, cadence.leger, FIN));
     renderer.setSize(L, H, false);
     canvas.style.width = `${L}px`;
     canvas.style.height = `${H}px`;
@@ -151,6 +175,7 @@ export function nouvellePartieGravity(contenu: Contenu, hote: HTMLElement, o: Op
     camera.top = hauteurVue / 2;
     camera.bottom = -hauteurVue / 2;
     camera.updateProjectionMatrix();
+    monde.hauteur(hauteurVue);
   };
   const observateur = new ResizeObserver(redimensionner);
   observateur.observe(hote);
@@ -204,8 +229,7 @@ export function nouvellePartieGravity(contenu: Contenu, hote: HTMLElement, o: Op
   addEventListener("keydown", surTouche);
 
   // --- L'état du rendu ---
-  const morceauxParTheme = terrain.regles!.morceauxParTheme; // lot GR5 : les règles du contenu (un essai règle la longueur d'un thème)
-  const themeDe = (cx: number): ThemeGravity => contenu.ordre[Math.trunc(Math.trunc(cx / LARGEUR_MORCEAU) / morceauxParTheme) % NB_THEMES]!;
+  const themeDe = (cx: number): ThemeGravity => contenu.ordre[Math.trunc(Math.trunc(cx / LARGEUR_MORCEAU) / parTheme) % NB_THEMES]!;
   let themeVu: ThemeGravity | null = null;
   let themeDepuis = -1000;
   let tMort = 0;
@@ -220,7 +244,6 @@ export function nouvellePartieGravity(contenu: Contenu, hote: HTMLElement, o: Op
   /** Le recul de la caméra et l'intensité des lignes de vitesse affichés (lissés : un portail de vitesse ne les change jamais d'un coup). */
   let recul = 0;
   let intensite = 0;
-  let themeClair = false;
 
   /** Les événements du dernier pas (`EV_*`) : de quoi dessiner les sensations, rien d'autre. */
   function evenements(): void {
@@ -273,9 +296,39 @@ export function nouvellePartieGravity(contenu: Contenu, hote: HTMLElement, o: Op
     }
   }
 
+  const vue: VueDuFond = { cam: 0, largeur: 0, hauteur: 0, centreX: 0, centreY: 0, temps: 0, dt: 0 };
+  function alleger(): void {
+    if (fond instanceof Ciel && fond.paysages) fond.paysages.leger = true;
+    redimensionner();
+  }
+  // Lot DA8 : `?debug` — « Avant / Après », les images par seconde, « Copier » (`debug.ts`, à la demande). « Avant » refait le monde et le fond avec le rendu d'avant le lot ; la partie, elle, ne change pas.
+  const oteDebug = new URLSearchParams(location.search).has("debug")
+    ? import("./debug").then((m) => {
+        if (detruite) return () => undefined;
+        return m.monterDebug({
+          cadence,
+          renderer,
+          etat: () => (fond instanceof Ciel ? (fond.paysages?.etat ?? null) : null),
+          jour: contenu.jour,
+          basculer(apres) {
+            scene.remove(fond.groupe, monde.groupe);
+            fond.detruire();
+            monde.detruire();
+            monde = new Monde(terrain, couleurs, o.reduit, apres);
+            fond = apres ? nouveauCiel() : new m.AncienFond(terrain, contenu.jour, o.reduit);
+            scene.add(fond.groupe, monde.groupe);
+            redimensionner();
+          },
+        });
+      }, () => () => undefined)
+    : null;
+  let detruite = false;
+
   function dessiner(): void {
     const maintenant = performance.now();
     const dt = Math.max(0, Math.min(0.05, (maintenant - tDernierRendu) / 1000));
+    // Lot DA8 : sous 45 images par seconde pendant 2 s de jeu, le palier allégé (moins de pixels, moins de plans) jusqu'à la fin de la page.
+    if (maintenant - tDernierPas < 250 && cadence.image((maintenant - tDernierRendu) / 1000)) alleger();
     tDernierRendu = maintenant;
     const a = Math.max(0, Math.min(1, (maintenant - tDernierPas) / (1000 / TICKS_PAR_SECONDE)));
     const cam = (partie.precCam + (partie.cam - partie.precCam) * a) / CASE;
@@ -306,12 +359,21 @@ export function nouvellePartieGravity(contenu: Contenu, hote: HTMLElement, o: Op
       mode: partie.mode,
       vyUp: -partie.vy / CASE,
     });
+    monde.eclairerHeros(xU / CASE + TAILLE_HEROS / 2, -(yU / CASE + TAILLE_HEROS / 2), partie.mort === 0);
     effets.dessiner();
     const secousse = effets.decalage(horloge);
     // le recul : la caméra se décale vers l'avant, le héros se voit plus près du bord gauche (on voit plus loin devant) — en portrait comme en paysage, jamais d'effet sous le seuil
     camera.position.x = cam + largeurVue / 2 + secousse.x + recul;
     camera.position.y = MILIEU + secousse.y;
     lignes.maj(intensite, temps, vitesse, { largeur: largeurVue, hauteur: camera.top - camera.bottom, gauche: camera.position.x - largeurVue / 2, centreY: camera.position.y });
+    vue.cam = cam + recul + secousse.x;
+    vue.largeur = largeurVue;
+    vue.hauteur = camera.top - camera.bottom;
+    vue.centreX = camera.position.x;
+    vue.centreY = MILIEU;
+    vue.temps = o.reduit ? 0 : temps;
+    vue.dt = dt;
+    fond.maj(vue);
     renderer.render(scene, camera);
 
     const prets = (contenu as ContenuDeScene).pretSeuils;
@@ -358,8 +420,6 @@ export function nouvellePartieGravity(contenu: Contenu, hote: HTMLElement, o: Op
         if (themeVu !== null) sons.jouer({ son: "theme" }); // pas au départ : seulement quand le décor change
         themeVu = th;
         themeDepuis = partie.tick;
-        themeClair = luminance(THEMES[th].palette.background) > 0.5;
-        lignes.colorer(themeClair ? couleurs.encre : couleurs.papier);
         musique.scene(`theme:${th}`); // la musique suit le thème (le kit n'annonce que celui du départ)
       }
       heros.avancerPas((partie.x - partie.precX) / CASE, partie.sol, partie.mode, (partie.x + TAILLE / 2) / CASE, -(partie.y + TAILLE / 2) / CASE, -partie.vy / CASE);
@@ -399,6 +459,9 @@ export function nouvellePartieGravity(contenu: Contenu, hote: HTMLElement, o: Op
     },
     dessiner,
     detruire() {
+      detruite = true;
+      void oteDebug?.then((oter) => oter());
+      fond.detruire();
       observateur.disconnect();
       removeEventListener("keydown", surTouche);
       removeEventListener("pointerup", surLever);
