@@ -11,7 +11,7 @@ import { contrastRatio, hueDistance, hueOf } from "../src/contrast";
 import { HALO, RYTHMES, autour, champ, habiller, type Habillage } from "../src/course-decors";
 import { cadence } from "../src/course-decorsPanneau";
 import { DECOR_KEEPOUT, boxDistance, keepoutField, keepouts, nearestKeepout, placeDecor, textSeed } from "../src/decor";
-import { BAS, Dessin, decouper, facettes, melange } from "../src/decors/dessin";
+import { BAS, Dessin, decouper, facettes, melange } from "@cdj/visuels/decors/dessin";
 import { LIGNES, couleursDuFond, hasard } from "../src/decors/lignes";
 import { COULEURS_DES_DETAILS, COULEURS_DES_DETAILS_CLAIRS, DISTANCE, LOIN_DES_STALACTITES, aEviter, poserDetails } from "../src/decors/terrain";
 import type { JumpScene, OutilsDecors, SceneDetail } from "../src/scene";

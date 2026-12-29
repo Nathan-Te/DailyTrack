@@ -3,8 +3,9 @@ import type { Level } from "@cdj/jump-sim";
 import type { Box, DecorItem, Keepout } from "../decor";
 import type { OutilsDecors } from "../scene";
 import type { DecorKind, Theme } from "../themes";
-import { Dessin, decouper, facettes } from "./dessin";
-import { hasard, type Ligne } from "./lignes";
+import { Dessin, decouper, facettes } from "@cdj/visuels/decors/dessin";
+import type { Ligne } from "@cdj/visuels/decors/plan";
+import { hasard } from "./lignes";
 
 // Lot DA5 (et DA6 : Glace, Usine, Nuit, Désert, plus bas) — ce qui se pose sur le terrain et dedans : touffes, fougères, fleurs, lierre, lianes, racines et pierres (Forêt) ; joints éclairés et voyants (Néon) ; le dégradé sous les surfaces où l'on
 // court. Les règles sont celles du décor du lot 9 (`decor.ts`) : tout reste derrière le personnage et les dangers, et à 1,5 tuile au moins de ce qu'il faut voir (`DISTANCE`).

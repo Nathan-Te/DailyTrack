@@ -1,5 +1,5 @@
 import { BAS, TOUR, crete, decouper, facettes, hauteurDe, melange, type Dessin, type Points } from "./dessin";
-import type { Ligne } from "./lignes";
+import type { Ligne } from "./plan";
 
 // Lot DA5 — le fond de la Forêt : ciel étoilé et lune, montagnes et lisière de sapins, deux rangées d'arbres à trois tons, sous-bois, brume, rayons de lune, lucioles.
 // Aplats sombres et formes à facettes. Les tons sont ceux des références, assombris jusqu'aux seuils de lisibilité (`test/decors.test.ts`).

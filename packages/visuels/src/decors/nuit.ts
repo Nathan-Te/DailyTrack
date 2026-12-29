@@ -1,6 +1,6 @@
 import { ciel, etoiles, gelule, px, relief, ty, voile } from "./commun";
 import { BAS, TOUR, crete, facettes, hauteurDe, type Dessin } from "./dessin";
-import type { Ligne } from "./lignes";
+import type { Ligne } from "./plan";
 
 // Lot DA6 — le fond de la Nuit : grande lune voilée de nuages, étoiles, château sur sa colline, village et lanternes bleutées, arbres nus, grille, brume. Aucun carré ni rectangle clair (ce serait un
 // bloc de nuit) : les fenêtres sont étroites et en arc, les étoiles en losanges. Aucune chauve-souris.

@@ -1,6 +1,6 @@
 import { ciel, etoiles, px, ty, voile } from "./commun";
 import { BAS, facettes, type Dessin } from "./dessin";
-import type { Ligne } from "./lignes";
+import type { Ligne } from "./plan";
 
 // Lot DA6 — le fond de la Glace : nuit polaire étoilée, aurore en rubans, deux chaînes à facettes avec leur neige, lisière de sapins, lac gelé et ses fêlures, neige qui tombe.
 
