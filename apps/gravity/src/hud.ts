@@ -1,7 +1,7 @@
 // Le HUD de la partie (lot DA8, d'après `docs/gravity/maquettes/3-interface.jpg`) : des plaques foncées, les mêmes dans les deux ambiances. À gauche le score et le multiplicateur (sa jauge des 10 pièces), puis les bonus en cours ;
 // à droite la médaille visée, à côté de la pause du kit ; **rien au centre** ; en bas, une seule plaque : l'annonce du moment (la mort et sa cause, un danger, un mode, un thème, une vitesse), sur une ligne. La distance et les pièces
 // sont dans la pause (`PartieDuJeu.hud().pause`) et à l'arrivée (`bilan()`). **Il ne lit que des nombres de la simulation** (`EtatHud`) ; couleurs : les jetons de la variante douce (`hud.css`) ; textes : les catalogues, rien en dur.
-// Les plaques tiennent dans les deux rangées du haut et la rangée et demie du bas, où il n'y a ni pièce, ni danger, ni portail (`test/interface.test.ts`, `e2e/interface.ts`).
+// Les plaques tiennent dans les deux rangées du haut et la rangée et demie du bas, où il n'y a ni pièce, ni danger, ni portail (`test/interface.test.ts`, `e2e/interface.spec.ts`).
 import { grouper, type Seuils } from "@cdj/gravity-sim";
 import type { OptionsPartie } from "@cdj/kit/jeu/types";
 import { MODE_AFFICHE, VITESSE_AFFICHEE, type AnnonceMode, type AnnonceVitesse } from "./modesLogique";

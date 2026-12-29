@@ -326,6 +326,17 @@ export function nouvellePartieGravity(contenu: Contenu, hote: HTMLElement, o: Op
     : null;
   let detruite = false;
 
+  // Lot DA8 : un seul rendu par tâche, à sa fin (donc dans la même image). La porte des essais fait avancer une journée entière d'un trait : sans cela, des centaines d'images que personne ne voit attendraient la carte graphique.
+  let renduDemande = false;
+  function rendre(): void {
+    if (renduDemande) return;
+    renduDemande = true;
+    queueMicrotask(() => {
+      renduDemande = false;
+      if (!detruite) renderer.render(scene, camera);
+    });
+  }
+
   function dessiner(): void {
     const maintenant = performance.now();
     const dt = Math.max(0, Math.min(0.05, (maintenant - tDernierRendu) / 1000));
@@ -376,7 +387,7 @@ export function nouvellePartieGravity(contenu: Contenu, hote: HTMLElement, o: Op
     vue.temps = o.reduit ? 0 : temps;
     vue.dt = dt;
     fond.maj(vue);
-    renderer.render(scene, camera);
+    rendre();
 
     const prets = (contenu as ContenuDeScene).pretSeuils;
     hud.maj({

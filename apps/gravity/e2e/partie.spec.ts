@@ -1,8 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { dailyGravity, medailleDe, ordreDesThemes, seuilsDe, VARIANTE } from "@cdj/gravity-sim";
 import { parseDay } from "@cdj/core";
-import "./interface"; // lot DA8 : les plaques ne cachent rien, sur la partie du robot, à cinq tailles
-import "./varianteDouce"; // lot DA8 : chaque écran dans les deux ambiances, axe compris
 import { appareil, jouerLeJour, JOUR, lancer } from "./appareil";
 
 // « Gravity » — LE parcours de joueur, sans serveur : l'accueil (l'étiquette, JOUER, les plaques Discord et Ko-fi), une partie jouée appui par appui, le HUD (score, distance, multiplicateur), la pause (le temps s'arrête),

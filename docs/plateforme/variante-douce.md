@@ -20,7 +20,7 @@ Blocks et Gravity (lot DA8) l'ont fait ; Pinball et les autres suivent les même
 4. Catalogues fr et en : `fin.encore.bronze`, `.argent`, `.or`, `.diamant` (« Encore {reste} points pour l'Or »), si le jeu a des médailles.
 5. Fiche : `"doux-"` dans `budget.aLaDemande`, puis `npm run fiches`. **Le budget est à vérifier d'abord** : Blocks a coûté ≈ 1,3 Ko au premier chargement et ≈ 3,3 Ko à la demande.
 6. Retirer l'habillage propre au jeu et l'interdire par un test (`apps/blocks/test/habillage.test.ts`, `apps/gravity/test/habillage.test.ts`).
-7. La partie (scène, plaques, boutons) est à convertir jeu par jeu ; les vérifications axe de chaque écran : `apps/blocks/e2e/varianteDouce.ts`. Une partie en plein écran, plaques comptées en rangées : Gravity (`apps/gravity/src/hud.css`, `e2e/interface.ts`). Ce que la pause ajoute au score (distance, pièces) : `hud().pause`.
+7. La partie (scène, plaques, boutons) est à convertir jeu par jeu ; les vérifications axe de chaque écran : `apps/blocks/e2e/varianteDouce.ts`. Une partie en plein écran, plaques comptées en rangées : Gravity (`apps/gravity/src/hud.css`, `e2e/interface.spec.ts`). Ce que la pause ajoute au score (distance, pièces) : `hud().pause`.
 
 ## Les pièces
 

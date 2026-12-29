@@ -47,7 +47,7 @@ Le rouge et son cerne ne changent pas. Derrière (`Z_CONTOUR` < 0), un cerne som
 3. `npx vitest run --project sqlite apps/gravity`, puis `node scripts/budgets.mjs` (`gravity.decors` : 20 Ko pour tous les thèmes).
 
 ## L'interface de la partie
-Aucune pièce, aucun danger, aucun portail à lire n'est dans les rangées 0 et 1 ni sous la rangée 10,5 : les plaques y tiennent (`hud.css`, hauteurs comptées pour un téléphone couché de 390 px). Une plaque de plus passe par les zones du kit et par `e2e/interface.ts` (cinq tailles, la partie du robot).
+Aucune pièce, aucun danger, aucun portail à lire n'est dans les rangées 0 et 1 ni sous la rangée 10,5 : les plaques y tiennent (`hud.css`, hauteurs comptées pour un téléphone couché de 390 px). Une plaque de plus passe par les zones du kit et par `e2e/interface.spec.ts` (cinq tailles, la partie du robot).
 
 ## Allègement
 Sous 45 images par seconde pendant 2 s (`cadence` de `@cdj/visuels`) : plus rien ne bouge dans le fond, les plans non `leger` disparaissent, la densité des pixels baisse. « Réduire les animations » fige le fond. La partie n'attend jamais les paysages : le ciel seul est là, puis un plan par image.

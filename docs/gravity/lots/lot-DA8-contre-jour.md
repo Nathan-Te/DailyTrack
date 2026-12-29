@@ -1,15 +1,15 @@
 # Lot DA8 (plateforme) — Gravity : le contre-jour, la nouvelle interface et la cover
 
 ## Essayer en deux clics
-Base : le lien d'aperçu posé par la CI sur la PR (`APERCU` ci-dessous). Ouvrir, toucher « Jouer ».
+Ouvrir un lien, toucher « Jouer ».
 | quoi | lien |
 |---|---|
-| un thème (touche **T** : le suivant) | `APERCU/gravity/?theme=foret&debug` · `nuit` · `glace` · `neon` · `usine` |
-| un mode | `APERCU/gravity/?mode=avion&debug` · `onde` · `ressort` |
-| un danger | `APERCU/gravity/?danger=scies&debug` · `fragiles` · `lasers` |
-| le robot joue | `APERCU/gravity/?robot&debug` |
-| le passage entre deux thèmes | `APERCU/gravity/?morceau=18&robot&debug` (la frontière arrive au bout de deux secondes) |
-| une partie normale | `APERCU/gravity/` |
+| un thème (touche **T** : le suivant) | [Forêt](https://playdujour-recette--pr-478-4vaxnjtn.web.app/gravity/?theme=foret&debug) · [Nuit](https://playdujour-recette--pr-478-4vaxnjtn.web.app/gravity/?theme=nuit&debug) · [Glace](https://playdujour-recette--pr-478-4vaxnjtn.web.app/gravity/?theme=glace&debug) · [Néon](https://playdujour-recette--pr-478-4vaxnjtn.web.app/gravity/?theme=neon&debug) · [Usine](https://playdujour-recette--pr-478-4vaxnjtn.web.app/gravity/?theme=usine&debug) |
+| un mode | [avion](https://playdujour-recette--pr-478-4vaxnjtn.web.app/gravity/?mode=avion&debug) · [onde](https://playdujour-recette--pr-478-4vaxnjtn.web.app/gravity/?mode=onde&debug) · [ressort](https://playdujour-recette--pr-478-4vaxnjtn.web.app/gravity/?mode=ressort&debug) |
+| un danger | [scies](https://playdujour-recette--pr-478-4vaxnjtn.web.app/gravity/?danger=scies&debug) · [sols fragiles](https://playdujour-recette--pr-478-4vaxnjtn.web.app/gravity/?danger=fragiles&debug) · [lasers](https://playdujour-recette--pr-478-4vaxnjtn.web.app/gravity/?danger=lasers&debug) |
+| le robot joue | [robot](https://playdujour-recette--pr-478-4vaxnjtn.web.app/gravity/?robot&debug) |
+| le passage entre deux thèmes | [Forêt puis Usine](https://playdujour-recette--pr-478-4vaxnjtn.web.app/gravity/?jour=2026-11-17&morceau=18&robot&debug) (la frontière arrive au bout de deux secondes) |
+| une partie normale | [partie du jour](https://playdujour-recette--pr-478-4vaxnjtn.web.app/gravity/) |
 
 `?debug` montre en bas à droite « Avant / Après », les images par seconde et « Copier ». « Avant » remet l'ancien rendu du monde, pas l'ancienne interface.
 
@@ -60,7 +60,7 @@ Les lignes de Jump ne bougent pas.
 - **Réglages** : le bloc « Commandes » garde ses cadres, comme dans Blocks (écran commun).
 
 ## Tests
-- **Nouveaux** : `contreJour.test.ts` (contrastes, passage, contour, détails, dessins inchangés), `interface.test.ts` (rien d'utile dans les rangées des plaques, l'annonce), `habillage.test.ts` ; dans `partie.spec.ts` : `interface.ts` (la partie du robot à cinq tailles, aucune plaque sur le jeu) et `varianteDouce.ts` (axe sur chaque écran, deux ambiances).
+- **Nouveaux** : `contreJour.test.ts` (contrastes, passage, contour, détails, dessins inchangés), `interface.test.ts` (rien d'utile dans les rangées des plaques, l'annonce), `habillage.test.ts` ; parcours `interface.spec.ts` (la partie du robot à cinq tailles, aucune plaque sur le jeu) et `variante-douce.spec.ts` (axe sur chaque écran, deux ambiances).
 - **Modifiés**, avec leur raison :
   - `essais.spec.ts`, `dangers.test.ts`, `identite.test.ts` : l'annonce est une seule plaque d'une ligne, le panneau prend les nouveaux ciels.
   - `partie.spec.ts` : la médaille de l'arrivée est celle de la variante douce.
@@ -68,6 +68,9 @@ Les lignes de Jump ne bougent pas.
   - `rendu.test.ts` : le constructeur du monde, le thème lu dans le ciel, quatre fichiers de plus sous les mêmes règles.
   - `doux.test.ts`, `jetons.test.ts`, `applications.ts` : Gravity activé, sa feuille de jetons générée, l'outil `?debug` en français.
   - `illustrations.test.ts`, `decors.test.ts` (Jump) : une règle de plus chacun.
+
+- **Un seul rendu par image** (`scene.ts`) : l'outil d'essai faisait dessiner des centaines d'images d'un trait, que le rendu logiciel de la CI mettait plus de 20 s à écouler (deux parcours rouges à la première CI). Aucun délai de test n'a été relevé.
+- **Constat hors du lot** : `apps/blocks/e2e/varianteDouce.ts`, importé par `partie.spec.ts`, **ne tourne pas en CI** (`--test-list` ne retient que les tests écrits dans le fichier nommé). Même remède : en faire un vrai spec, déclaré dans la fiche de Blocks.
 
 ## Non vérifié
 - **Un vrai téléphone** : la fluidité (60 images par seconde visées), les couleurs en plein soleil, l'encoche d'un iPhone. Ici le rendu est logiciel : ses images par seconde ne disent rien.

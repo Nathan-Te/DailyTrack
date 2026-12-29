@@ -1762,6 +1762,13 @@
             "gravity-jeu",
             "ui"
           ],
+          "interface.spec.ts": [
+            "gravity-sim",
+            "gravity-jeu"
+          ],
+          "variante-douce.spec.ts": [
+            "gravity-jeu"
+          ],
           "classement.spec.ts": [
             "gravity-sim",
             "gravity-jeu",

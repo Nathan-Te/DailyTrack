@@ -6,7 +6,7 @@ import { THEME_AFFICHE, annonceDuMoment, type EtatHud } from "../src/hud";
 import { MODE_AFFICHE, MODES_DE_VOL, VITESSE_AFFICHEE } from "../src/modesLogique";
 
 // Lot DA8 — l'interface de la partie : les plaques tiennent dans les deux rangées du haut et la rangée et demie du bas. Ici, la moitié « monde » : rien de ce qu'il faut voir n'y est jamais. La moitié « écran »
-// (les plaques mesurées dans le navigateur, sur la partie du robot, à cinq tailles) est dans `e2e/interface.ts`.
+// (les plaques mesurées dans le navigateur, sur la partie du robot, à cinq tailles) est dans `e2e/interface.spec.ts`.
 const HAUT = 2;
 const BAS = LIGNES - 1.5;
 
