@@ -8,7 +8,7 @@
 
 | Zone | Fiche | Dernier lot | Passation |
 |---|---|---|---|
-| **Plateforme** | — | VP2 (plateforme) — mise en production du… (28/12) | 28/12 |
+| **Plateforme** | — | VP2 (plateforme) — mise en production du… (28/12) | 29/12 |
 | **Track** | jour · `on` | TR7 (Track) — le même rendu sur CrazyGames… (28/12) | 28/12 |
 | **Jump** | jour · `on` | DA6 — Jump : décors et lumière de la Glace,… (28/12) | 28/12 |
 | **Tower** | arcade · `off` | UI4-T — La nouvelle interface de Tower (28/12) | 28/12 |
@@ -16,21 +16,22 @@
 | **Blocks** | arcade · `off` | UI4-B (plateforme) — Blocks : la nouvelle… (28/12) | 28/12 |
 | **Rush** | arcade · `off` | BR-A2 — Rush : le niveau, la lumière et… (09/11) | 20/11 |
 | **Vertige** | arcade · `off` | V3 — « Vertige » : le niveau du jour, le… (13/11) | 20/11 |
-| **Gravity** | arcade · `off` | GR7 — Gravity : plus vite, plus varié, de… (18/11) | 20/11 |
+| **Gravity** | arcade · `off` | DA8 (plateforme) — Gravity : le… (29/12) | 29/12 |
 | **Pinball** | arcade · `off` | PBR1 — Pinball : un robot des médailles 4,5… (18/11) | 20/11 |
 | **Pile poil** | party · `off` | PA2 — « Pile poil », le premier jeu Party… (22/11) | 22/11 |
 
 ## Plateforme
 - **Dernier lot** : VP2 (plateforme) — mise en production du 29/12 — 28/12 (`lot-VP2-mise-en-production-du-29.md`).
-- **Passation** : mise à jour le 28/12 (`docs/plateforme/passation.md`).
+- **Passation** : mise à jour le 29/12 (`docs/plateforme/passation.md`).
 - **Où on en est** :
   - 29/12 : lot VP2, **préparation de la mise en production du 29/12** (`docs/plateforme/lots/lot-VP2-mise-en-production-du-29.md`) : style jouet allumé en production, passage seul au palier léger dans Tower et dans les décors de Jump.
+  - 29/12 : lot DA8 (plateforme), **Gravity à contre-jour, en variante douce, et sa cover** (`docs/gravity/lots/lot-DA8-contre-jour.md`) ; les paysages de Jump sont dans `@cdj/visuels/decors` ; `gravity.demande` à 236 Ko (accepté).
   - 28/12 : lot UI4-B, la **variante douce du kit** et Blocks converti (`docs/blocks/lots/lot-UI4-B-interface.md`). Gravity, Pinball et les autres : `variante-douce.md`, « Un jeu du kit ».
   - 28/12 : lot DA7 (plateforme), **les six décors jouets de Tower et Blocks** (`docs/plateforme/lots/lot-DA7-decors-jouets.md`) : formes communes dans `jouets/decor` ; `blocks.demande` à 72 Ko (marge 135 o).
-  - 28/12 : lot DA6 (plateforme), **décors et lumière des quatre autres thèmes de Jump** (`docs/jump/lots/lot-da6-quatre-mondes.md`) : les six thèmes ont leur ligne, `jump.decors` à 17,3 Ko pour 20.
-  - 28/12 : lot DA5 (plateforme et Jump), **décors et lumière de Jump en Forêt et en Néon, nouvelle illustration de l'accueil** (`docs/jump/lots/lot-da5-decors-et-lumiere.md`) : actif partout, ligne `jump.decors` (20 Ko), règle « même rendu sur Du Jour et sur CrazyGames ».
+  - 28/12 : lots DA5 et DA6 (plateforme et Jump), **décors et lumière des six thèmes de Jump, nouvelle illustration de l'accueil** (`docs/jump/lots/lot-da5-decors-et-lumiere.md`, `lot-da6-quatre-mondes.md`) : actif partout, `jump.decors` à 17,3 Ko pour 20, règle « même rendu sur Du Jour et sur CrazyGames ».
 - **Prochain lot** : Fusionner VP2, puis le bouton avant 22 h le 29/12 (README de VP2) ; relecture du site après. **Une fois la production stable, un petit lot retire l'ancien style** de Tower et de Blocks (`JOUETS_EN_PRODUCTION`, les `blocs` que plus aucun jeu ne lit, le bouton « Avant / Après »). Ensuite : UI1 fait : les arrivées de Track et de Jump avec la variante douce, puis en course, menus, classement et le reste (découpage au README de MQ3). PE1 (le look de Jumpy chez les autres) ; après les choix de Nathan sur MQ2 : TCG11b (le Garage enrichi de Track), PL1 (le stockage) — découpage au README du lot. **Passer le parcours de Track en production** (lot à part : voir la passation de Track). Après la relecture des maquettes du lot MQ1 et les choix de Nathan : TCG10 (la campagne de Track dans le menu), puis JCG5 (le menu de Jump) et JCG6 (sa campagne) — découpage au README du lot. Nathan dépose les trois couvertures dans `crazygames/jump/couvertures/` (`paysage.*`, `portrait.*`), lance « Vidéos CrazyGames » et téléverse les deux MP4 ; il finit `docs/crazygames/mise-en-place.md` (étape 6 : « Mettre en production » puis le workflow « Zip CrazyGames » avec l'adresse de production, et téléverse les fichiers sur CrazyGames) ; ensuite, les publicités, ou un autre jeu sur CrazyGames (une ligne de `CRAZYGAMES_JEUX`, une configuration `vite.crazygames.config.ts`).
 - **Décisions en attente (Nathan)** : 
+  - Nathan (DA8) : juger le contre-jour de Gravity sur un téléphone moyen, et le texte clair sur voile de sa petite carte d'accueil — README du lot.
   - Track (VP2) : `track.decor` à 21 938 o pour 22 000 (62 o de marge) — README du lot.
   - Nathan (VP2) : juger sur son téléphone la fluidité de Tower, de Blocks et de Jump (trois liens du README du lot) ; relancer la production suivante au plus tard le 13/01 (jours préparés de Tower).
   - Nathan (DA5, DA6) : juger sur un téléphone moyen la fluidité et le rendu des décors de Jump — README des lots (`docs/jump/lots/lot-da6-quatre-mondes.md`).
@@ -211,16 +212,17 @@
 
 ## Gravity — arcade
 - **Fiche** : état de départ `off`, premier jour 2026-11-02 ; identité complète. Production et recette : `/admin/` › Jeux.
-- **Dernier lot** : GR7 — Gravity : plus vite, plus varié, de nouveaux dangers (scies, sols fragiles, lasers) — 18/11 (`lot-GR7-dangers-et-difficulte.md`).
-- **Passation** : mise à jour le 20/11 (`docs/gravity/passation.md`).
+- **Dernier lot** : DA8 (plateforme) — Gravity : le contre-jour, la nouvelle interface et la cover — 29/12 (`lot-DA8-contre-jour.md`).
+- **Passation** : mise à jour le 29/12 (`docs/gravity/passation.md`).
 - **Où on en est** :
-  - Gravity (arcade, `off`, branché par le kit) ; dernier README de lot : GR7 (18/11), vitesse relevée, générateur 5, simulation 4, robot 4, trois dangers (scies, sols fragiles, lasers), 48 motifs.
+  - 29/12 : lot DA8 (plateforme), **le contre-jour** (cinq ciels colorés, blocs sombres, contour des dangers), la nouvelle interface en variante douce et la cover (`docs/gravity/lots/lot-DA8-contre-jour.md`). À relire avant un lot visuel : `docs/regles/gravity/contre-jour.md`.
+  - Gravity (arcade, `off`, branché par le kit) ; dernier lot de jeu : GR7 (18/11), vitesse relevée, générateur 5, simulation 4, robot 4, trois dangers (scies, sols fragiles, lasers), 48 motifs.
   - Aucun jour n'est figé (le jeu est `off`).
   - Non vérifié à GR7 : le son à l'oreille, un vrai téléphone, Firefox et WebKit, la longueur du préavis de la Nuit à l'œil.
   - Repris le 20/11 (lot O1) des README de lots et des CLAUDE.md ; à compléter par la conversation du jeu.
-- **Prochain lot** : à compléter par la conversation du jeu (le README de GR7 n'annonce pas de suite).
+- **Prochain lot** : GR8 (écraseurs, plateformes mobiles, projectiles) : « Ajouter un danger » de `docs/regles/gravity/contre-jour.md`.
 - **Décisions en attente (Nathan)** : 
-  - Nathan : relever le plafond `gravity.demande` de 203 à 230 Ko (proposé par GR7, noté « à confirmer » dans `docs/plateforme/budgets.md` ; sans cela le job « Budgets » reste rouge).
+  - Nathan (DA8) : juger sur un téléphone moyen la fluidité et le rendu du contre-jour (liens en tête du README). *(Le plafond `gravity.demande` est tranché : 236 Ko.)*
   - Plateforme : `scripts/unit-durees.json` n'a pas de ligne pour les trois nouveaux fichiers de tests de `gravity-sim` (GR7, 5 s par défaut).
 
 ## Pinball — arcade

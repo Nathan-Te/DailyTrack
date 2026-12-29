@@ -65,14 +65,15 @@
 - **Ne pas modifier** les visions (`docs/seed.md`, `docs/*/seed*.md`, `docs/plateforme/seed-phase-*.md`) ni la charte : c'est Nathan qui le fait.
 
 ## Où on en est
-- Gravity (arcade, `off`, branché par le kit) ; dernier README de lot : GR7 (18/11), vitesse relevée, générateur 5, simulation 4, robot 4, trois dangers (scies, sols fragiles, lasers), 48 motifs.
+- 29/12 : lot DA8 (plateforme), **le contre-jour** (cinq ciels colorés, blocs sombres, contour des dangers), la nouvelle interface en variante douce et la cover (`docs/gravity/lots/lot-DA8-contre-jour.md`). À relire avant un lot visuel : `docs/regles/gravity/contre-jour.md`.
+- Gravity (arcade, `off`, branché par le kit) ; dernier lot de jeu : GR7 (18/11), vitesse relevée, générateur 5, simulation 4, robot 4, trois dangers (scies, sols fragiles, lasers), 48 motifs.
 - Aucun jour n'est figé (le jeu est `off`).
 - Non vérifié à GR7 : le son à l'oreille, un vrai téléphone, Firefox et WebKit, la longueur du préavis de la Nuit à l'œil.
 - Repris le 20/11 (lot O1) des README de lots et des CLAUDE.md ; à compléter par la conversation du jeu.
 
 ## Prochain lot
-à compléter par la conversation du jeu (le README de GR7 n'annonce pas de suite).
+GR8 (écraseurs, plateformes mobiles, projectiles) : « Ajouter un danger » de `docs/regles/gravity/contre-jour.md`.
 
 ## Décisions en attente
-- Nathan : relever le plafond `gravity.demande` de 203 à 230 Ko (proposé par GR7, noté « à confirmer » dans `docs/plateforme/budgets.md` ; sans cela le job « Budgets » reste rouge).
+- Nathan (DA8) : juger sur un téléphone moyen la fluidité et le rendu du contre-jour (liens en tête du README). *(Le plafond `gravity.demande` est tranché : 236 Ko.)*
 - Plateforme : `scripts/unit-durees.json` n'a pas de ligne pour les trois nouveaux fichiers de tests de `gravity-sim` (GR7, 5 s par défaut).
