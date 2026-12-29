@@ -132,8 +132,6 @@ interface MorceauVu {
   geometries: BufferGeometry[];
   materiaux: Material[];
 }
-/** Le filet papier d'un danger, à demi fondu dans le ciel de son thème (62 % de papier, comme la référence). */
-export const PART_DU_FILET = 0.62;
 /** L'opacité des halos au centre (il en reste la moitié au bord de l'objet) : le fond y reste assez sombre pour le héros et les pièces (`test/contreJour.test.ts`). */
 export const HALO = { heros: 0.17, gemme: 0.17, portail: 0.15 } as const;
 
@@ -222,12 +220,11 @@ export class Monde {
     mesh.renderOrder = ordre;
     return mesh;
   }
-  /** Le contour d'un danger (lot DA8), gardé par danger et par thème (le filet est teinté par le ciel). Rien dans le rendu d'avant. */
-  private contourner(hote: Mesh, nom: string, filet: number, dessin: (filet: number) => Art): void {
+  /** Le contour d'un danger (lot DA8), gardé par danger. Rien dans le rendu d'avant. */
+  private contourner(hote: Mesh, nom: string, dessin: () => Art): void {
     if (!this.contreJour) return;
-    const cle = `${nom}:${filet}`;
-    let g = this.geoContours.get(cle);
-    if (!g) this.geoContours.set(cle, (g = artGeometry(dessin(filet))));
+    let g = this.geoContours.get(nom);
+    if (!g) this.geoContours.set(nom, (g = artGeometry(dessin())));
     hote.add(new Mesh(g, this.mat));
   }
   /** La hauteur de la vue (cases) : au-delà de 12, le sol et le plafond continuent jusqu'aux bords. Une vue plus haute refait les morceaux. */
@@ -243,7 +240,6 @@ export class Monde {
   private construireMorceau(k: number): MorceauVu {
     const m = this.terrain.morceau(k);
     const style: TileStyle = this.contreJour ? styleContreJour(m.theme) : THEMES[m.theme].tiles;
-    const filet = mix(CONTRE_JOUR[m.theme].ciel[2], this.c.papier, PART_DU_FILET);
     const groupe = new Group();
     const vu: MorceauVu = { groupe, fragiles: [], scies: [], lasers: [], portails: [], decalage: m.decalage, blocs: [], chevrons: [], vent: [], pieces: [], gemmes: [], bonus: [], geometries: [], materiaux: [] };
     const x0 = k * LARGEUR_MORCEAU;
@@ -287,7 +283,7 @@ export class Monde {
           const dessous = caseDe(this.terrain, cx, r + 1);
           const versLeHaut = dessous !== VIDE && dessous !== PIQUE && dessous !== VENT;
           ajouterPique(piques, cx, r, versLeHaut);
-          if (this.contreJour) ajouterContourDePique(piques, cx, r, versLeHaut, filet);
+          if (this.contreJour) ajouterContourDePique(piques, cx, r, versLeHaut);
         } else if (type === CLIGNOTANT || type === ALTERNE_A || type === ALTERNE_B) {
           const mesh = new Mesh(this.geoBloc.get(`${type}:plein`)!, this.mat);
           mesh.position.set(cx, -r - 1, 0);
@@ -297,7 +293,7 @@ export class Monde {
           const mesh = new Mesh(this.geoFragile[0]!, this.mat);
           mesh.position.set(cx, -r - 1, 0);
           groupe.add(mesh);
-          this.contourner(mesh, "fragile", filet, dessinContourDeFragile);
+          this.contourner(mesh, "fragile", dessinContourDeFragile);
           vu.fragiles.push({ mesh, cx, rangee: r, niveau: 0 });
         } else if (type === INVERSEUR) {
           const mesh = new Mesh(this.geoInverseur, this.mat);
@@ -371,7 +367,7 @@ export class Monde {
       groupe.add(r);
       const disque = new Mesh(this.geoScie, this.mat);
       groupe.add(disque);
-      this.contourner(disque, "scie", filet, dessinContourDeScie);
+      this.contourner(disque, "scie", dessinContourDeScie);
       vu.scies.push({ scie: sc, disque, phase: i * 1.7 });
     });
     // Les lasers (lot GR7) : deux lentilles aux bouts, le mince trait pâle de l'annonce et le rayon (qui ne se montrent qu'à leur tour).
@@ -389,10 +385,10 @@ export class Monde {
       };
       const annonce = poserLaser(new Mesh(this.geoAnnonceLaser, this.matAnnonceLaser));
       const faisceau = poserLaser(new Mesh(this.geoFaisceau, this.matFaisceau));
-      this.contourner(faisceau, "faisceau", filet, dessinContourDeFaisceau);
+      this.contourner(faisceau, "faisceau", dessinContourDeFaisceau);
       const lentilles = [haut, bas].map((y) => {
         const lentille = new Mesh(this.geoLentille, this.mat);
-        this.contourner(lentille, "lentille", filet, dessinContourDeLentille);
+        this.contourner(lentille, "lentille", dessinContourDeLentille);
         lentille.position.set(x, y, 0);
         groupe.add(lentille);
         return lentille;

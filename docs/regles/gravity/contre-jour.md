@@ -16,7 +16,7 @@ Le shader (`decors.ts`) ne lit que la **luminance** des paysages communs (`@cdj/
 | le fond | luminance 0,15 au plus |
 | le héros sur le fond, halo compris | 3:1 |
 | une pièce sur le fond | 4:1 |
-| un danger : le rouge, le cerne **ou** le filet | 3:1 |
+| un danger : le rouge **ou** le cerne sombre | 2,36:1 (accepté par Nathan ; c’est le plancher de ces deux couleurs, quel que soit le ciel ; 3:1 demanderait un filet clair, qu'il a refusé) |
 | un bloc qui change, plein, qui s'annonce ou qui revient | 3:1 |
 | un bloc absent (un simple contour) | 2,6:1 sur le ciel, 1,5:1 sur le reflet le plus clair |
 | le liseré d'un bloc | 7:1 sur le bloc, 2,4:1 sur le plus clair des ciels |
@@ -32,11 +32,13 @@ La frontière traverse l'écran de droite à gauche : son avancement (`passage`)
 - Aucun détail à moins de `DISTANCE_DES_DETAILS` (1,3 case) de ce que liste `aEviter` : objets, portails, dangers, cases à mécanique.
 
 ## Le contour des dangers (`dessins.ts`)
-Le rouge et son cerne ne changent pas. Derrière (`Z_CONTOUR` < 0), un cerne sombre qui dépasse de 0,03 case, puis un filet papier teinté par le ciel, à 0,06 : les blocs les cachent, ils ne se voient **que dans le vide**. La zone mortelle est celle de la simulation. Moins d'un dixième de case : au-delà, le danger paraît plus grand qu'il n'est.
+Le rouge et son cerne ne changent pas. Derrière (`Z_CONTOUR` < 0), un cerne sombre qui dépasse de 0,05 case : les blocs le cachent, il ne se voit **que dans le vide**. La zone mortelle est celle de la simulation. Moins d'un dixième de case : au-delà, le danger paraît plus grand qu'il n'est.
+
+**Jamais de filet clair autour d'un danger** (les planches de référence en montrent un) : en jeu, on aurait dit une image mal détourée.
 
 ## Ajouter un danger (lot GR8)
 1. Son dessin, rouge (`HAZARD`) et cerné (`HAZARD_OUTLINE`), dans `dessins.ts`.
-2. Son contour : `dessinContourDe…(filet)`, écrit avec `contour(filet, trait)`, puis `this.contourner(mesh, "<nom>", filet, dessinContourDe…)` dans `monde3d.ts`.
+2. Son contour : `dessinContourDe…()`, écrit avec `contour(trait)`, puis `this.contourner(mesh, "<nom>", dessinContourDe…)` dans `monde3d.ts`.
 3. Sa place dans `aEviter` (`lumiere.ts`), s'il n'est pas déjà une case à mécanique.
 4. Son annonce : `NOMS_DES_DANGERS`, clé `annonce.<danger>` en français et en anglais (« Nouveau : … », 48 signes au plus).
 5. Le test : une ligne dans « le contour des dangers » (`contreJour.test.ts`) ; si le danger peut être dans les rangées des plaques, `test/interface.test.ts` échoue : c'est le générateur ou la plaque qui cède, à décider avec Nathan.

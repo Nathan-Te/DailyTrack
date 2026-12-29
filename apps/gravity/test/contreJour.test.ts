@@ -11,15 +11,13 @@ import { PAYSAGES } from "../src/decors";
 import { CONTOUR, Z_CONTOUR, dessinAnneau, dessinBloc, dessinBonus, dessinContourDeFaisceau, dessinContourDeFragile, dessinContourDeLentille, dessinContourDeScie, dessinFaisceau, dessinFragile, dessinGemme, dessinLentille, dessinPan, dessinPiece, dessinRuban, dessinScie, type TypeBloc } from "../src/dessins";
 import { dessinAvion, dessinCadrePortail, dessinIconePortail, dessinRessort, dessinVoilePortail } from "../src/dessinsModes";
 import { DISTANCE_DES_DETAILS, aEviter, detailler, eclairer, type Terrain2D } from "../src/lumiere";
-import { CODES, HALO, PART_DU_FILET } from "../src/monde3d";
+import { CODES, HALO } from "../src/monde3d";
 
 // Lot DA8 — le contre-jour : les contrastes sur **toutes** les couleurs que le fond peut prendre, les dangers cernés, les détails sans pointe et loin de ce qu'il faut lire, le fondu des ciels. Le fond cède, jamais les pièces.
 const c = couleursGravity();
 const contraste = (a: number, b: number): number => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
 const L = (n: number): number => luminanceDe(rvb(n));
 const vers = (a: Rvb, b: Rvb, t: number): Rvb => [0, 1, 2].map((i) => a[i]! + (b[i]! - a[i]!) * t) as unknown as Rvb;
-/** Le filet papier, teinté par le ciel du thème (`monde3d.ts`). */
-const filetDe = (t: (typeof THEMES_GRAVITY)[number]): number => mix(CONTRE_JOUR[t].ciel[2], c.papier, PART_DU_FILET);
 /** Tout ce que le shader peut peindre : la rampe entre ses crans, le ciel entre ses hauteurs, leur mélange, et les ciels du passage au thème suivant. */
 const fonds = (t: (typeof THEMES_GRAVITY)[number]): Rvb[] => {
   const [r, ciel] = [rampe(t), CONTRE_JOUR[t].ciel.map(rvb)];
@@ -48,9 +46,9 @@ describe("le fond", () => {
         expect(contraste(L(c.papier), luminanceDe(vers(f, rvb(c.papier), HALO.portail * 0.49))), `${t} pièce, halo`).toBeGreaterThanOrEqual(4);
       }
   });
-  it("pour chaque danger, le rouge, le cerne ou le filet papier ressort à 3:1", () => {
+  it("pour chaque danger, le rouge ou le cerne sombre ressort à 2,36:1 (le plancher de ce rouge et de ce cerne, quel que soit le ciel ; 3:1 avec le filet papier du premier jet, que Nathan a refusé : on aurait dit une image mal détourée)", () => {
     for (const t of THEMES_GRAVITY)
-      for (const f of fonds(t)) expect(Math.max(...[HAZARD, HAZARD_OUTLINE, filetDe(t)].map((x) => contraste(L(x), luminanceDe(f)))), t).toBeGreaterThanOrEqual(3);
+      for (const f of fonds(t)) expect(Math.max(...[HAZARD, HAZARD_OUTLINE].map((x) => contraste(L(x), luminanceDe(f)))), t).toBeGreaterThanOrEqual(2.36);
   });
   it("ni rouge de danger, ni jaune du héros : 30° de teinte au moins, ou presque un gris", () => {
     for (const t of THEMES_GRAVITY)
@@ -66,7 +64,7 @@ describe("le fond", () => {
       for (const n of [s.face, s.fill, s.deep]) expect(L(n), t).toBeLessThan(0.03);
       expect(s.rimBottom).toBe(s.rimTop);
       expect(contraste(L(s.rimTop), L(s.face)), `${t} liseré, bloc`).toBeGreaterThanOrEqual(7);
-      for (const f of fonds(t)) expect(contraste(L(s.rimTop), luminanceDe(f)), `${t} liseré, ciel`).toBeGreaterThanOrEqual(2.4);
+      for (const f of fonds(t)) expect(contraste(L(s.rimTop), luminanceDe(f)), `${t} liseré, ciel`).toBeGreaterThanOrEqual(2.36);
     }
   });
   it("chaque thème a son paysage, les cinq de Jump, sans condition de construction : Du Jour et CrazyGames ont le même rendu", () => {
@@ -100,18 +98,18 @@ describe("le contour des dangers", () => {
     return [Math.min(...axe(0)), Math.max(...axe(0)), Math.min(...axe(1)), Math.max(...axe(1)), Math.max(...axe(2))];
   };
   it("fin (moins d'un dixième de case) et derrière les blocs : il ne se voit que dans le vide, et le danger ne paraît pas plus grand", () => {
-    expect(CONTOUR.cerne).toBeLessThan(CONTOUR.filet);
-    expect(CONTOUR.filet).toBeLessThanOrEqual(0.08);
+    expect(CONTOUR).toBeLessThanOrEqual(0.08);
     expect(Z_CONTOUR).toBeLessThan(0);
     for (const [nom, dessin, avec] of [
-      ["scie", dessinScie(c.encre, c.papier), dessinContourDeScie(c.papier)],
-      ["fragile", dessinFragile(0, c.encre), dessinContourDeFragile(c.papier)],
-      ["lentille", dessinLentille(c.encre), dessinContourDeLentille(c.papier)],
-      ["faisceau", dessinFaisceau(), dessinContourDeFaisceau(c.papier)],
+      ["scie", dessinScie(c.encre, c.papier), dessinContourDeScie()],
+      ["fragile", dessinFragile(0, c.encre), dessinContourDeFragile()],
+      ["lentille", dessinLentille(c.encre), dessinContourDeLentille()],
+      ["faisceau", dessinFaisceau(), dessinContourDeFaisceau()],
     ] as const) {
       const [a, b] = [boite(dessin), boite(avec)];
       for (let i = 0; i < 4; i++) expect(Math.abs(b[i]! - a[i]!), nom).toBeLessThan(0.1);
       expect(b[4], nom).toBeLessThan(0);
+      expect(new Set(Array.from(avec.col.slice(0, avec.vertexCount * 3))).size, `${nom} : une seule couleur, le cerne sombre (jamais un filet clair)`).toBeLessThanOrEqual(3);
     }
   });
 });

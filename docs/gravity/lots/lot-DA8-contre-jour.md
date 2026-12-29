@@ -17,7 +17,7 @@ Ouvrir un lien, toucher « Jouer ».
 - **Cinq décors** : les paysages de Jump, repeints dans les couleurs de la référence, en plans avec parallaxe, à la demande. Les formes et les outils sont partagés (`@cdj/visuels/decors`) : le JavaScript construit de Jump est identique à l'octet.
 - **Passage d'un thème à l'autre** : les ciels fondent pendant que la frontière traverse l'écran ; les blocs gardent leur frontière exacte.
 - **Blocs et lumière** : corps presque noirs, le même liseré au plafond et au sol, un dégradé depuis chaque surface où l'on court, ombre portée, halos du héros, des gemmes et des portails, petits détails sans pointe.
-- **Dangers** : rouge et forme inchangés, un cerne sombre puis un filet papier, dans le vide seulement (0,06 case en tout).
+- **Dangers** : rouge et forme inchangés, un cerne sombre plus épais, dans le vide seulement (0,05 case).
 - **La partie** : score, multiplicateur et bonus à gauche ; médaille visée et pause à droite ; rien au centre ; une seule annonce, en bas. Distance et pièces dans la pause et à l'arrivée. En portrait, sol et plafond vont jusqu'aux bords.
 - **Tous les écrans du kit** en variante douce, « Encore … points pour l'Or » (fr et en), ambiances claire et nuit.
 - **La cover** : carte du portail (256 et 508 px), et redessinée en aplats pour l'accueil du jeu et le profil.
@@ -37,7 +37,7 @@ Ouvrir un lien, toucher « Jouer ».
 | fond | 0,15 de luminance au plus | oui, par construction (la rampe) |
 | héros, son halo compris | 3:1 | oui |
 | pièces | 4:1 | oui |
-| dangers : rouge, cerne ou filet | 3:1 | oui |
+| dangers : rouge ou cerne | 3:1, ramené à 2,36:1 avec l’accord de Nathan | 2,36:1 au moins |
 | blocs qui changent : plein, s'annonce, revient | qu'ils ressortent | 4:1 au moins |
 | bloc absent (un contour, dessin inchangé) | qu'il ressorte | 2,7:1 au moins sur le ciel, **1,5:1 sur le reflet le plus clair du paysage** |
 
@@ -51,6 +51,7 @@ Ouvrir un lien, toucher « Jouer ».
 Les lignes de Jump ne bougent pas.
 
 ## Écarts avec les références
+- **Contour des dangers sans filet papier** : essayé, puis retiré à la demande de Nathan (« on dirait une image mal détourée »). Comparaison : ![contour](../captures/DA8/8-contour-des-dangers.jpg) — à gauche le premier jet, au milieu **la version retenue**, à droite un filet rouge clair, écarté.
 - **Portrait** : la médaille visée est sous la pause ; la référence ne la montre pas.
 - **« Plein écran » n'est plus en partie** : il reste à l'accueil et dans la pause.
 - **Glaçons** plus courts et plus ronds que sur la référence, comme demandé.
