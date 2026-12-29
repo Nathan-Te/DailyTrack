@@ -5,6 +5,8 @@ import type { Browser, BrowserContext, BrowserContextOptions, Page } from "@play
 // Un appareil neuf : l'horloge du serveur d'essai (le 06/11/2026 à midi UTC, comme `GRAVITY_AUJOURDHUI`), l'aide « Comment jouer » déjà vue (elle a son propre test), les droits du presse-papiers.
 export const API = "http://127.0.0.1:8798";
 export const JOUR = "2026-11-06";
+/** Le délai de l'arrivée : la mort se montre 1,5 s, puis le jour d'essai (sans fichier figé) termine d'un trait le calcul de ses seuils — 2 à 6 s sur une machine chargée (lot DA8, mesuré, le même avant et après le lot). */
+export const ARRIVEE = { timeout: 20_000 };
 
 export interface Porte {
   manuel(oui?: boolean): void;

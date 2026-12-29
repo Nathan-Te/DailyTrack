@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { decoderRediffusion } from "@cdj/gravity-sim";
-import { appareil, lancer } from "./appareil";
+import { ARRIVEE, appareil, lancer } from "./appareil";
 
 // Les essais de recette du lot GR2 (hors production, jamais classés) : `?robot` — on regarde le robot jouer le niveau du jour — et `?morceau=<n>` — la partie commence juste avant le morceau n, dans l'état où le robot
 // y arrive. La logique (lecture de l'adresse, rien en production) est testée en unitaire (`test/essai.test.ts`) ; ici, seulement ce que le joueur voit.
@@ -18,7 +18,7 @@ test.describe("Gravity : les essais de recette", () => {
     expect(Number((await page.locator("#jeu-hud-score").textContent())?.replace(/\D/g, ""))).toBeGreaterThan(100);
     // Le robot passe plusieurs minutes de jeu : la partie finit un jour, non classée.
     await page.evaluate(() => window.__jeu.avancer(100000));
-    await expect(page.locator("#jeu-fin")).toBeVisible();
+    await expect(page.locator("#jeu-fin")).toBeVisible(ARRIVEE);
     await expect(page.locator("#jeu-fin-rang")).toContainText("essai"); // « Partie d'essai : non classée »
     await context.close();
   });
@@ -32,7 +32,7 @@ test.describe("Gravity : les essais de recette", () => {
     expect(distance).toBeLessThan(30 * 16);
     expect(Number((await page.locator("#jeu-hud-score").textContent())?.replace(/\D/g, ""))).toBeGreaterThan(distance);
     await page.evaluate(() => window.__jeu.avancer(100000));
-    await expect(page.locator("#jeu-fin")).toBeVisible();
+    await expect(page.locator("#jeu-fin")).toBeVisible(ARRIVEE);
     await expect(page.locator("#jeu-fin-rang")).toContainText("essai");
     await context.close();
   });
@@ -51,7 +51,7 @@ test.describe("Gravity : les essais de recette", () => {
     const texte = (await page.locator("#jeu-hud-temps").textContent()) ?? "";
     expect(Number(texte.split(" m")[0])).toBeGreaterThan(28); // 400 pas (3,3 s) à 9 m/s : ≈ 31 m (à 7 m/s : ≈ 25 m)
     await page.evaluate(() => window.__jeu.avancer(100000));
-    await expect(page.locator("#jeu-fin")).toBeVisible();
+    await expect(page.locator("#jeu-fin")).toBeVisible(ARRIVEE);
     await expect(page.locator("#jeu-fin-rang")).toContainText("essai"); // « Partie d'essai : non classée »
     await context.close();
   });
@@ -69,7 +69,7 @@ test.describe("Gravity : les essais de recette", () => {
       await expect(page.locator(".g-annonce")).toBeVisible();
       await expect(page.locator(".g-annonce")).toHaveText(new RegExp(`^${NOMS[mode]} : .+`)); // la première fois du mode : son nom et sa consigne, en une ligne
       await page.evaluate(() => window.__jeu.avancer(100000));
-      await expect(page.locator("#jeu-fin")).toBeVisible();
+      await expect(page.locator("#jeu-fin")).toBeVisible(ARRIVEE);
       await expect(page.locator("#jeu-fin-rang")).toContainText("essai"); // « Partie d'essai : non classée »
       await context.close();
     });
@@ -82,7 +82,7 @@ test.describe("Gravity : les essais de recette", () => {
     await page.evaluate(() => window.__jeu.avancer(260));
     await expect(page.locator(".g-annonce")).toHaveText(/^Avion : /); // le portail d'entrée de la section
     await page.evaluate(() => window.__jeu.avancer(100000));
-    await expect(page.locator("#jeu-fin")).toBeVisible();
+    await expect(page.locator("#jeu-fin")).toBeVisible(ARRIVEE);
     const code = await page.evaluate(() => window.__jeu.rediffusion());
     const r = decoderRediffusion(code!);
     expect(r.changements.length).toBeGreaterThan(4); // des appuis ET des relâchés
@@ -103,7 +103,7 @@ test.describe("Gravity : les essais de recette", () => {
     await page.evaluate(() => window.__jeu.avancer(20));
     await page.mouse.up();
     await page.evaluate(() => window.__jeu.avancer(100000));
-    await expect(page.locator("#jeu-fin")).toBeVisible();
+    await expect(page.locator("#jeu-fin")).toBeVisible(ARRIVEE);
     const r = decoderRediffusion((await page.evaluate(() => window.__jeu.rediffusion()))!);
     // la rediffusion commence par ce que le robot a joué pour amener la partie jusque-là, puis nos quatre changements : deux appuis, deux relâchés, à 40, 30 puis 20 pas d'écart
     const [a, b, c, d] = r.changements.slice(-4) as [number, number, number, number];
@@ -124,7 +124,7 @@ test.describe("Gravity : les essais de recette", () => {
       await expect(page.locator(".g-annonce")).toBeVisible();
       await expect(page.locator(".g-annonce")).toHaveText(new RegExp(`^${NOUVEAU[danger]}, .+`)); // le danger et sa consigne, en une ligne
       await page.evaluate(() => window.__jeu.avancer(100000));
-      await expect(page.locator("#jeu-fin")).toBeVisible();
+      await expect(page.locator("#jeu-fin")).toBeVisible(ARRIVEE);
       await expect(page.locator("#jeu-fin-rang")).toContainText("essai"); // « Partie d'essai : non classée »
       await context.close();
     });

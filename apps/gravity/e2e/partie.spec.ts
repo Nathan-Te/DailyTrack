@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { dailyGravity, medailleDe, ordreDesThemes, seuilsDe, VARIANTE } from "@cdj/gravity-sim";
 import { parseDay } from "@cdj/core";
-import { appareil, jouerLeJour, JOUR, lancer } from "./appareil";
+import { ARRIVEE, appareil, jouerLeJour, JOUR, lancer } from "./appareil";
 
 // « Gravity » — LE parcours de joueur, sans serveur : l'accueil (l'étiquette, JOUER, les plaques Discord et Ko-fi), une partie jouée appui par appui, le HUD (score, distance, multiplicateur), la pause (le temps s'arrête),
 // l'arrivée avec son score et sa médaille, « Rejouer ». Le classement avec le vrai serveur est dans `classement.spec.ts`. Les règles de la partie sont dans `packages/gravity-sim/test` : ici, seulement ce que le joueur voit.
@@ -38,7 +38,7 @@ test.describe("Gravity : une partie", () => {
     await lancer(page);
     const attendu = await jouerLeJour(page);
     // Le jour de l'essai n'est pas figé : l'écran de fin termine d'un trait le calcul des seuils (le robot, ≈ 1,5 s sous Node, plus avec les modes de vol et le rendu logiciel d'une machine chargée) — 20 s comme `classement.spec.ts`.
-    await expect(page.locator("#jeu-fin")).toBeVisible({ timeout: 20_000 });
+    await expect(page.locator("#jeu-fin")).toBeVisible(ARRIVEE);
     const score = VARIANTE.score(attendu);
     await expect(page.locator("#jeu-fin-score")).toHaveText(VARIANTE.formatScore(score, "fr"));
     expect(await page.evaluate(() => window.__jeu.score())).toEqual(score);
@@ -59,7 +59,7 @@ test.describe("Gravity : une partie", () => {
     await page.keyboard.press("KeyT");
     await page.evaluate(() => window.__jeu.avancer(30));
     await page.evaluate(() => window.__jeu.avancer(100000));
-    await expect(page.locator("#jeu-fin")).toBeVisible();
+    await expect(page.locator("#jeu-fin")).toBeVisible(ARRIVEE);
     await expect(page.locator("#jeu-fin-rang")).toContainText("essai"); // « Partie d'essai : non classée »
     await context.close();
   });

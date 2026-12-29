@@ -69,7 +69,9 @@ Les lignes de Jump ne bougent pas.
   - `doux.test.ts`, `jetons.test.ts`, `applications.ts` : Gravity activé, sa feuille de jetons générée, l'outil `?debug` en français.
   - `illustrations.test.ts`, `decors.test.ts` (Jump) : une règle de plus chacun.
 
-- **Un seul rendu par image** (`scene.ts`) : l'outil d'essai faisait dessiner des centaines d'images d'un trait, que le rendu logiciel de la CI mettait plus de 20 s à écouler (deux parcours rouges à la première CI). Aucun délai de test n'a été relevé.
+- **Un seul rendu par image** (`scene.ts`) : l'outil d'essai faisait dessiner des centaines d'images d'un trait, que le rendu logiciel de la CI mettait plus de 20 s à écouler (deux parcours rouges à la première CI). 
+- **Un délai relevé, mesuré** : l'attente de l'arrivée passe de 5 à 20 s dans `essais.spec.ts` et un test de `partie.spec.ts` (`ARRIVEE`), comme leurs voisins. Le jour d'essai n'est pas figé, le jeu y termine d'un trait le calcul des seuils : sur un cœur partagé, 4,5 à 7,1 s sur `main`, 4,2 à 5,3 s avec ce lot. Aucune assertion n'a changé. En production le jour a son fichier.
+- **Un échec passager hors du lot** : `tactile.spec.ts:79` de Track (« pause, reprise au point de contrôle… au toucher », `Expected > 153, Received 133`), rouge à la première CI (run 52510974145), vert à la suivante sans rien y changer.
 - **Constat hors du lot** : `apps/blocks/e2e/varianteDouce.ts`, importé par `partie.spec.ts`, **ne tourne pas en CI** (`--test-list` ne retient que les tests écrits dans le fichier nommé). Même remède : en faire un vrai spec, déclaré dans la fiche de Blocks.
 
 ## Non vérifié
