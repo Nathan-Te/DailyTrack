@@ -1,5 +1,5 @@
 import { BAS, decouper, facettes, melange, type Dessin } from "./dessin";
-import type { Ligne } from "./lignes";
+import type { Ligne } from "./plan";
 
 // Lot DA5 — le fond du Néon : horizon violet, soleil à bandes, deux rangées d'immeubles (côté sombre, fenêtres, antennes), enseignes aux formes simples, véhicules au loin, sol en grille.
 // Tous les plans ont le même zéro (l'horizon) et la même parallaxe en hauteur : les immeubles et le soleil restent posés sur la grille quand la caméra monte.

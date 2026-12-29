@@ -184,6 +184,13 @@
         "gravity-jeu",
         "ui"
       ],
+      "interface.spec.ts": [
+        "gravity-sim",
+        "gravity-jeu"
+      ],
+      "variante-douce.spec.ts": [
+        "gravity-jeu"
+      ],
       "classement.spec.ts": [
         "gravity-sim",
         "gravity-jeu",
@@ -215,7 +222,8 @@
   "budget": {
     "lignes": [
       "gravity.jsCss",
-      "gravity.demande"
+      "gravity.demande",
+      "gravity.decors"
     ],
     "aLaDemande": [
       "partie-",
@@ -228,7 +236,18 @@
       "retours-",
       "version-",
       "niveau-",
-      "rediffusion-"
+      "rediffusion-",
+      "doux-",
+      "contreJour-",
+      "three.core-"
+    ],
+    "demande": [
+      {
+        "nom": "decors",
+        "prefixes": [
+          "decors-"
+        ]
+      }
     ]
   },
   "temoin": false

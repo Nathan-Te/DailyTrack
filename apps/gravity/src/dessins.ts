@@ -329,3 +329,55 @@ export function niveauDeFissure(age: number, delai: number): 0 | 1 | 2 | 3 {
 }
 /** Combien de pas un sol tombé s'affiche encore en chutant (0,25 s) avant de disparaître. */
 export const CHUTE_VISIBLE = 30;
+
+// ——— Lot DA8 : le contour des dangers. Sur un ciel coloré le rouge seul ne suffit plus : autour du danger (rouge et cerne d'avant, inchangés), un cerne sombre plus épais, et lui seul (un filet clair ferait un autocollant mal découpé : décision de Nathan). **Ces tampons se posent derrière
+// les blocs** (`Z_CONTOUR` < 0 : la matière les cache, ils ne se voient que dans le vide) et ne changent rien à la zone mortelle. ———
+/** De combien le cerne sombre dépasse du cerne d'avant (cases) : assez fin pour ne pas grossir le danger. */
+export const CONTOUR = 0.05;
+export const Z_CONTOUR = -0.05;
+type Trait = (marge: number, z: number, couleur: number) => void;
+const contour = (trait: Trait): void => trait(CONTOUR, Z_CONTOUR, HAZARD_OUTLINE);
+/** Le contour d'un pique (les deux pointes de sa case) : à ajouter au tampon du morceau. */
+export function ajouterContourDePique(a: Art, cx: number, r: number, versLeHaut: boolean): void {
+  const base = versLeHaut ? -r - 1 : -r;
+  const sens = versLeHaut ? 1 : -1;
+  contour((m, z, couleur) => {
+    for (let k = 0; k < 2; k++) {
+      const x = cx + k * 0.5;
+      const v = [a.vertex(x - 0.005 - m * 1.2, base, z, couleur), a.vertex(x + 0.25 - m * 0.4, base + sens * (0.82 + m * 1.6), z, couleur), a.vertex(x + 0.25 + m * 0.4, base + sens * (0.82 + m * 1.6), z, couleur), a.vertex(x + 0.505 + m * 1.2, base, z, couleur)];
+      a.tri(v[0]!, v[1]!, v[2]!);
+      a.tri(v[0]!, v[2]!, v[3]!);
+    }
+  });
+}
+export function dessinContourDeScie(): Art {
+  const a = new Art();
+  contour((m, z, couleur) => {
+    a.disc(0, 0, 0.43 + m, z, couleur, 28);
+    for (let k = 0; k < 12; k++) {
+      const t = (k / 12) * Math.PI * 2;
+      const p = ([da, r]: readonly [number, number]): number => a.vertex(Math.cos(t + da) * r, Math.sin(t + da) * r, z, couleur);
+      const v = ([[-0.174 - m, 0.4], [0.174 + m, 0.4], [0.3 + m, 0.52 + m], [0.3 - m, 0.54 + m]] as const).map(p);
+      a.tri(v[0]!, v[1]!, v[2]!);
+      a.tri(v[0]!, v[2]!, v[3]!);
+    }
+  });
+  return a;
+}
+/** Le contour d'un sol fragile (une case) : sa case entière est rouge, le cerne dépasse autour. */
+export function dessinContourDeFragile(): Art {
+  const a = new Art();
+  contour((m, z, couleur) => a.rect(-m, -m, 1 + m, 1 + m, z, couleur));
+  return a;
+}
+export function dessinContourDeLentille(): Art {
+  const a = new Art();
+  contour((m, z, couleur) => a.disc(0, 0, 0.27 + m, z, couleur, 16));
+  return a;
+}
+/** Le contour du rayon, de 0 à 1 en hauteur (étiré comme lui). */
+export function dessinContourDeFaisceau(): Art {
+  const a = new Art();
+  contour((m, z, couleur) => a.rect(-0.25 - m, 0, 0.25 + m, 1, z, couleur));
+  return a;
+}

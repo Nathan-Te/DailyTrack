@@ -1,4 +1,4 @@
-// Les DANGERS côté jeu (lot GR7), la **décision**, pure : l'annonce « Nouveau : … » d'un danger qu'on rencontre pour la première fois (une seule fois par partie), et la couleur du rouge. **Aucun rendu ici** : `hud.ts` écrit
+// Les DANGERS côté jeu (lot GR7), la **décision**, pure : l'annonce « Nouveau : … » d'un danger qu'on rencontre pour la première fois (une seule fois par partie). **Aucun rendu ici** : `hud.ts` écrit
 // l'annonce, `monde3d.ts` dessine, `sonsLogique.ts` joue. Ce fichier ne touche ni la simulation ni la rediffusion.
 
 /** Les dangers qu'on annonce (le premier passage de chacun : le plan du jour le marque `intro`, `Morceau.intro`). Les écraseurs, plateformes mobiles et projectiles sont pour le GR8. */
@@ -16,8 +16,4 @@ export interface AnnonceDanger {
   danger: NomDeDanger;
   /** Le pas où elle a paru. */
   depuis: number;
-  /** Le rouge des dangers, en `#rrggbb`. */
-  couleur: string;
 }
-/** Le rouge de l'accent de l'annonce : celui des dangers (jamais une autre couleur). */
-export const couleurDuDanger = (danger: number): number => danger;

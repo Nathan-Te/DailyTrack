@@ -17,6 +17,8 @@ const TAILLES = [
 ] as const;
 /** L'espace minimal entre deux boutons, en px de la fenêtre : `--jeu-esp-boutons` (8 px des jetons) ; un peu de tolérance pour l'arrondi des positions. */
 const ESPACE_MIN = 7.5;
+/** Lot DA8 : au téléphone, l'écart de la variante douce est de 7 px (`--doux-ecart`, `douxJetons.ts`). */
+const ESPACE_TEL = 6.5;
 const CIBLE_MIN = 43.5;
 
 interface Boite {
@@ -61,20 +63,21 @@ const recouvre = (a: Boite, b: Boite): boolean => a.x < b.x + b.w - 0.5 && b.x <
 /** La distance entre deux boîtes (0 si elles se touchent ou se recouvrent). */
 const ecart = (a: Boite, b: Boite): number => Math.max(Math.max(0, b.x - (a.x + a.w), a.x - (b.x + b.w)), Math.max(0, b.y - (a.y + a.h), a.y - (b.y + b.h)));
 
-async function verifier(page: Page, ecran: string, taille: (typeof TAILLES)[number], accueil = false): Promise<void> {
+async function verifier(page: Page, ecran: string, taille: (typeof TAILLES)[number], accueil = false, arrivee = false): Promise<void> {
   const m = await mesurer(page);
   const lieu = `${ecran} à ${taille.nom}`;
   expect(m.fenetre.defilementH, `${lieu} : pas de défilement horizontal de la page`).toBe(false);
-  // La carte est dans la fenêtre ; au PC sa largeur est bornée (900 px à 1 920 × 1 080 comme Tower, 1,25 fois plus au grand écran ; 640 px pour les autres écrans).
+  // La carte est dans la fenêtre ; au PC sa largeur est bornée (900 px à l'accueil, 640 px pour les autres écrans). Lot DA8 : la variante douce agrandit ses écrans dès 1 700 × 900 (1,25, puis 1,5 au grand écran :
+  // `jeu-doux.css`), et la carte de l'arrivée fait 400 px, posée à côté du plateau.
   expect(m.carte.x, `${lieu} : la carte dans la fenêtre (gauche)`).toBeGreaterThanOrEqual(0);
   expect(m.carte.x + m.carte.w, `${lieu} : la carte dans la fenêtre (droite)`).toBeLessThanOrEqual(m.fenetre.w + 0.5);
   if (taille.pc) {
-    const zoom = taille.width >= 2200 && taille.height >= 1200 ? 1.25 : 1;
-    const max = (accueil ? 900 : 640) * zoom;
+    const zoom = taille.width >= 2200 && taille.height >= 1200 ? 1.5 : taille.width >= 1700 && taille.height >= 900 ? 1.25 : 1;
+    const max = (accueil ? 900 : arrivee ? 400 : 640) * zoom;
     expect(m.carte.w, `${lieu} : la carte est bornée au PC`).toBeLessThanOrEqual(max + 1);
     expect(m.carte.w, `${lieu} : ni minuscule`).toBeGreaterThanOrEqual(max * 0.9);
   } else {
-    expect(m.carte.w, `${lieu} : la carte occupe la largeur du téléphone`).toBeGreaterThanOrEqual(Math.min(m.fenetre.w - 40, 560));
+    expect(m.carte.w, `${lieu} : la carte occupe la largeur du téléphone`).toBeGreaterThanOrEqual(Math.min(m.fenetre.w - 40, arrivee ? 390 : 560));
   }
   // Aucun recouvrement entre deux éléments touchables ; les boutons sont à `ESPACE_MIN` l'un de l'autre au moins ; chaque cible fait 44 px.
   const t = m.touchables;
@@ -82,7 +85,7 @@ async function verifier(page: Page, ecran: string, taille: (typeof TAILLES)[numb
     expect(Math.min(t[i]!.boite.w, t[i]!.boite.h), `${lieu} : « ${t[i]!.texte} » a une cible d'au moins 44 px`).toBeGreaterThanOrEqual(CIBLE_MIN);
     for (let j = i + 1; j < t.length; j++) {
       expect(recouvre(t[i]!.boite, t[j]!.boite), `${lieu} : « ${t[i]!.texte} » et « ${t[j]!.texte} » se recouvrent`).toBe(false);
-      if (t[i]!.bouton && t[j]!.bouton) expect(ecart(t[i]!.boite, t[j]!.boite), `${lieu} : « ${t[i]!.texte} » et « ${t[j]!.texte} » sont trop proches`).toBeGreaterThanOrEqual(ESPACE_MIN);
+      if (t[i]!.bouton && t[j]!.bouton) expect(ecart(t[i]!.boite, t[j]!.boite), `${lieu} : « ${t[i]!.texte} » et « ${t[j]!.texte} » sont trop proches`).toBeGreaterThanOrEqual(taille.pc ? ESPACE_MIN : ESPACE_TEL);
     }
   }
   if (accueil) for (const p of m.plaques) expect(recouvre(p, m.carte), `${lieu} : une plaque de la communauté recouvre la carte`).toBe(false);
@@ -115,7 +118,7 @@ test.describe("les écrans du kit : mise en page", () => {
       await page.locator("#jeu-reprendre").click();
       await page.evaluate(() => window.__jeu.avancer(6000)); // le temps est écoulé : l'arrivée
       await expect(page.locator("#jeu-fin")).toBeVisible({ timeout: 20_000 }); // l'arrivée termine d'un trait le calcul des seuils du jour (le robot : lot GR6, plus long avec les modes de vol)
-      await verifier(page, "la fin de partie", taille);
+      await verifier(page, "la fin de partie", taille, false, true);
       await context.close();
     });
   }
@@ -138,8 +141,7 @@ test.describe("les écrans du kit : mise en page", () => {
     expect(peau.coque).toMatch(/^#[0-9A-F]{6}$/i);
     expect(peau.ciel).not.toBe("rgba(0, 0, 0, 0)");
     expect(peau.ciel).toBe(peau.teinte); // sans peau dans la définition, le décor est la teinte de l'étiquette de la fiche…
-    expect(peau.bouton).toBe(peau.teinte); // …et l'accent du bouton principal aussi, posé sur une plaque d'encre
-    expect(peau.boutonFond).not.toBe(peau.bouton);
+    expect([peau.boutonFond, peau.bouton]).toEqual(["rgb(240, 138, 75)", "rgb(42, 22, 8)"]); // …et le bouton principal est celui de la variante douce de Gravity (lot DA8 : `douxJetons.ts`), l'orange de sa coque, son texte foncé
     await context.close();
   });
 

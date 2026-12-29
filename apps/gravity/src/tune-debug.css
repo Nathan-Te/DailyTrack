@@ -1,0 +1,29 @@
+/* Le panneau `?debug` de Gravity (lot DA8) : un outil, en bas à droite, hors de la partie. */
+.g-debug {
+  position: fixed;
+  right: max(8px, env(safe-area-inset-right));
+  bottom: max(8px, env(safe-area-inset-bottom));
+  z-index: 10; /* sous les écrans du kit */
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 4px;
+  max-width: calc(100vw - 16px);
+  font: 12px monospace;
+  pointer-events: none;
+}
+.g-debug output {
+  padding: 4px 8px;
+  color: var(--doux-plaque-texte);
+  background: var(--doux-plaque);
+}
+.g-debug button {
+  min-height: 44px;
+  padding: 0 10px;
+  font: inherit;
+  color: var(--doux-plaque-texte);
+  background: var(--doux-plaque);
+  border: 1px solid currentColor;
+  pointer-events: auto;
+}

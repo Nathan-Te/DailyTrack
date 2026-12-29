@@ -40,6 +40,8 @@ Révision 23 (décisions de Nathan, 24/12/2026, lot UI1, maquettes validées du 
 
 Révision 25 (demande de Nathan, lot UI4-B, qui l'autorise) : **Blocks passe à la grammaire douce** (référence : `docs/blocks/maquettes/avant-apres-blocks.jpg`), et **un nouveau jeu du kit naît avec elle** (§ 14 ; mode d'emploi : `variante-douce.md`, « Un jeu du kit »).
 
+Révision 26 (demande de Nathan, lot DA8, qui l'autorise) : **Gravity passe à la grammaire douce** (référence : `docs/gravity/maquettes/3-interface.jpg`) et sa partie au « contre-jour » (`docs/regles/gravity/contre-jour.md`). Sa cover est foncée : sur sa petite carte d'accueil, le texte est clair et posé sur le voile des grandes cartes (§ 13).
+
 Révision 24 (demande de Nathan, lot UI3-J, qui l'autorise) : **le dessin des médailles** dans les jeux en variante douce (§ 14, « Médailles dessinées »).
 
 Maquettes de référence (sources HTML, à lire, jamais à copier telles quelles ni à construire) : `docs/plateforme/maquettes/cartouches/portail.html` (remplacée pour le portail par `portail-cartouches-salle.html` et `portail-classements-amis.html`, révision 19), `track.html`, `jump.html`. Toutes les valeurs de ce document priment sur les maquettes en cas d'écart.
@@ -295,14 +297,14 @@ Raison : les ombres nettes et les coques dissymétriques font « objet » ; le f
 - **Îlots clairs** : ce qui garde ses couleurs la nuit (étiquettes des jeux, médailles, aplats moutarde) est nommé dans `ILOTS_CLAIRS` ; un aplat clair nouveau qui porte du texte s'y ajoute.
 - **Formes** : contours fins (1,5 px) ou aucun, ombres douces (`--dj-ombre-douce`), coins de 18 px (cartes), 16 px (blocs), 12 px (boutons et plaques), 10 px (pastilles).
 - **Accueil** : deux grandes cartes illustrées pour les jeux du jour, **seules à porter le bouton rouge** (épaisseur de 4 px, Archivo Black) ; « Rejouer » en crème ; l'arcade et Party en petit, bouton neutre ; une colonne secondaire discrète ; la navigation en bas sur téléphone.
-- **Texte sur image** : sur un voile ou une plaque sombre qui garantit 4,5:1 (grandes cartes). Les petites cartes n'ont **pas de voile** (révision 22) : leurs illustrations sont claires et leur texte reste foncé.
+- **Texte sur image** : sur un voile ou une plaque sombre qui garantit 4,5:1 (grandes cartes). Les petites cartes n'ont **pas de voile** (révision 22) : leurs illustrations sont claires et leur texte reste foncé ; une illustration foncée (Gravity, révision 26) prend le voile et le texte clair.
 - **Illustrations** : sans texte, une par jeu, deux largeurs en WebP (`apps/portail/illustrations/<jeu>-<largeur>.webp`) ; plus tard une par thème (`<jeu>.<thème>-<largeur>.webp`), l'image du jeu à défaut. Espace réservé : rien ne saute. Mouvement réduit : pas de zoom au survol.
 - **Classements (révision 22)** : une seule surface, lignes sans cadre séparées d'un trait fin ; ta ligne en ambre, gardée à l'écran sur ordinateur (« Ta course » sous 1100 px) ; podium sans contours, chiffres des médailles en texte foncé ; onglets en pastilles, qui défilent sur téléphone.
 - **Composants (révision 22, variante du portail : `apps/portail/src/composantsDoux.css`)** : bouton secondaire à bord fin, sans ombre ; **un seul bouton en relief** (la marque) par écran ; champs à bord de 1,5 px et 44 px de haut ; segments en rail creux, choix en plein ; fenêtres, tuiles, bandeau et avatars sans contour ; états vides en tirets fins. Les jeux gardent leur apparence.
 
 ## 14. La grammaire douce dans les jeux (révision 23)
 
-La grammaire du § 13, portée dans les jeux qui l'activent (Track, Jump, Tower et Blocks ; tout nouveau jeu du kit). Tower : action forte menthe, Rubik Mono One pour les titres et les chiffres seulement, plaques de course sombres, arrivée en panneau de côté (en bas en portrait). Mode d'emploi : [variante-douce.md](variante-douce.md).
+La grammaire du § 13, portée dans les jeux qui l'activent (Track, Jump, Tower, Blocks et Gravity ; tout nouveau jeu du kit). Tower : action forte menthe, Rubik Mono One pour les titres et les chiffres seulement, plaques de course sombres, arrivée en panneau de côté (en bas en portrait). Mode d'emploi : [variante-douce.md](variante-douce.md).
 
 **Commun à tous les jeux activés** (fourni par `@cdj/ui`, jamais recopié dans un jeu) :
 
@@ -322,5 +324,5 @@ La grammaire du § 13, portée dans les jeux qui l'activent (Track, Jump, Tower 
 - **Héros** : un éclat bref quand la médaille tombe ; rien avec « Réduire les animations » (système) ni « Mouvement réduit » ou « Réduire les effets » (jeu).
 - Le nom de la médaille reste écrit ou lu à côté.
 
-**Propre à chaque jeu** : la police de sa voix (§ 4), sa couleur d'action (Track : livrée orange ; Jump : jaune ; Blocks : le bleu de son étiquette), la couleur de ses panneaux de nuit, la disposition du menu et de la campagne, son HUD, son Garage ou son Look, son décor et son illustration.
+**Propre à chaque jeu** : la police de sa voix (§ 4), sa couleur d'action (Track : livrée orange ; Jump : jaune ; Blocks : le bleu de son étiquette ; Gravity : l'orange de la sienne), la couleur de ses panneaux de nuit, la disposition du menu et de la campagne, son HUD, son Garage ou son Look, son décor et son illustration.
 

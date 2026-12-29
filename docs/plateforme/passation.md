@@ -4,15 +4,16 @@
 
 ## Où on en est
 - 29/12 : lot VP2, **préparation de la mise en production du 29/12** (`docs/plateforme/lots/lot-VP2-mise-en-production-du-29.md`) : style jouet allumé en production, passage seul au palier léger dans Tower et dans les décors de Jump.
+- 29/12 : lot DA8 (plateforme), **Gravity à contre-jour, en variante douce, et sa cover** (`docs/gravity/lots/lot-DA8-contre-jour.md`) ; les paysages de Jump sont dans `@cdj/visuels/decors` ; `gravity.demande` à 236 Ko (accepté).
 - 28/12 : lot UI4-B, la **variante douce du kit** et Blocks converti (`docs/blocks/lots/lot-UI4-B-interface.md`). Gravity, Pinball et les autres : `variante-douce.md`, « Un jeu du kit ».
 - 28/12 : lot DA7 (plateforme), **les six décors jouets de Tower et Blocks** (`docs/plateforme/lots/lot-DA7-decors-jouets.md`) : formes communes dans `jouets/decor` ; `blocks.demande` à 72 Ko (marge 135 o).
-- 28/12 : lot DA6 (plateforme), **décors et lumière des quatre autres thèmes de Jump** (`docs/jump/lots/lot-da6-quatre-mondes.md`) : les six thèmes ont leur ligne, `jump.decors` à 17,3 Ko pour 20.
-- 28/12 : lot DA5 (plateforme et Jump), **décors et lumière de Jump en Forêt et en Néon, nouvelle illustration de l'accueil** (`docs/jump/lots/lot-da5-decors-et-lumiere.md`) : actif partout, ligne `jump.decors` (20 Ko), règle « même rendu sur Du Jour et sur CrazyGames ».
+- 28/12 : lots DA5 et DA6 (plateforme et Jump), **décors et lumière des six thèmes de Jump, nouvelle illustration de l'accueil** (`docs/jump/lots/lot-da5-decors-et-lumiere.md`, `lot-da6-quatre-mondes.md`) : actif partout, `jump.decors` à 17,3 Ko pour 20, règle « même rendu sur Du Jour et sur CrazyGames ».
 
 ## Prochain lot
 Fusionner VP2, puis le bouton avant 22 h le 29/12 (README de VP2) ; relecture du site après. **Une fois la production stable, un petit lot retire l'ancien style** de Tower et de Blocks (`JOUETS_EN_PRODUCTION`, les `blocs` que plus aucun jeu ne lit, le bouton « Avant / Après »). Ensuite : UI1 fait : les arrivées de Track et de Jump avec la variante douce, puis en course, menus, classement et le reste (découpage au README de MQ3). PE1 (le look de Jumpy chez les autres) ; après les choix de Nathan sur MQ2 : TCG11b (le Garage enrichi de Track), PL1 (le stockage) — découpage au README du lot. **Passer le parcours de Track en production** (lot à part : voir la passation de Track). Après la relecture des maquettes du lot MQ1 et les choix de Nathan : TCG10 (la campagne de Track dans le menu), puis JCG5 (le menu de Jump) et JCG6 (sa campagne) — découpage au README du lot. Nathan dépose les trois couvertures dans `crazygames/jump/couvertures/` (`paysage.*`, `portrait.*`), lance « Vidéos CrazyGames » et téléverse les deux MP4 ; il finit `docs/crazygames/mise-en-place.md` (étape 6 : « Mettre en production » puis le workflow « Zip CrazyGames » avec l'adresse de production, et téléverse les fichiers sur CrazyGames) ; ensuite, les publicités, ou un autre jeu sur CrazyGames (une ligne de `CRAZYGAMES_JEUX`, une configuration `vite.crazygames.config.ts`).
 
 ## Décisions en attente
+- Nathan (DA8) : juger le contre-jour de Gravity sur un téléphone moyen, et le texte clair sur voile de sa petite carte d'accueil — README du lot.
 - Track (VP2) : `track.decor` à 21 938 o pour 22 000 (62 o de marge) — README du lot.
 - Nathan (VP2) : juger sur son téléphone la fluidité de Tower, de Blocks et de Jump (trois liens du README du lot) ; relancer la production suivante au plus tard le 13/01 (jours préparés de Tower).
 - Nathan (DA5, DA6) : juger sur un téléphone moyen la fluidité et le rendu des décors de Jump — README des lots (`docs/jump/lots/lot-da6-quatre-mondes.md`).

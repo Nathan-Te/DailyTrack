@@ -54,7 +54,7 @@ describe("les fissures d'un sol fragile", () => {
   it("dans le monde : le maillage change de niveau puis disparaît en tombant", () => {
     const grille = couloir().map((l, r) => (r === 10 ? l.slice(0, 4) + "f".repeat(12) : r === 11 ? l.slice(0, 4) + ".".repeat(12) : l));
     const { terrain, partie } = sur(grille);
-    const monde = new Monde(terrain, 1, c, false);
+    const monde = new Monde(terrain, c, false);
     monde.maj({ cam: 0, largeur: 20, tick: 0, temps: 0 }, partie);
     const vues = new Set<unknown>();
     const noter = (): void => void monde.groupe.children.flatMap((g) => g.children).forEach((m) => vues.add((m as { geometry?: unknown }).geometry));
@@ -81,7 +81,7 @@ describe("la scie et le laser dans le monde", () => {
     const scie: Scie = { x0: 5 * CASE, y0: 9 * CASE + CASE / 2, x1: 9 * CASE, y1: 9 * CASE + CASE / 2, periode: 100, decalage: 0 };
     for (const reduit of [false, true]) {
       const { terrain, partie } = sur(couloir(), { scies: [scie] });
-      const monde = new Monde(terrain, 1, c, reduit);
+      const monde = new Monde(terrain, c, reduit);
       monde.maj({ cam: 0, largeur: 20, tick: 0, temps: 0 }, partie);
       const maillages = monde.groupe.children.flatMap((g) => g.children);
       expect(maillages.length).toBeGreaterThan(2);
@@ -98,7 +98,7 @@ describe("la scie et le laser dans le monde", () => {
   it("un laser : le trait pâle puis le rayon, jamais les deux ensemble ; éteint, rien", () => {
     const laser: Laser = { c: 8, r0: 5, r1: 9, decalage: 0 };
     const { terrain, partie } = sur(couloir(), { lasers: [laser] });
-    const monde = new Monde(terrain, 1, c, true);
+    const monde = new Monde(terrain, c, true);
     const visibles = (tick: number): number => {
       monde.maj({ cam: 0, largeur: 20, tick, temps: tick / 120 }, partie);
       return monde.groupe.children.flatMap((g) => g.children).filter((m) => m.visible && Math.abs(m.position.x - 8.5) < 1e-6 && m.scale.y > 3 && m.scale.y < 6).length;
@@ -127,11 +127,10 @@ describe("tout est rouge : le rouge reste celui des dangers, cerné de sombre", 
 });
 
 describe("l'annonce « Nouveau : … »", () => {
-  it("chaque danger a son nom, sa consigne et son aide, en français et en anglais ; la mort a son texte", () => {
+  it("chaque danger a son annonce (son nom et sa consigne, en une ligne) et son aide, en français et en anglais ; la mort a son texte", () => {
     for (const langue of ["fr", "en"] as const) {
       const cat = CATALOGUE_GRAVITY[langue] as Record<string, string>;
-      expect(cat["danger.nouveau"]).toContain("{danger}");
-      for (const d of NOMS_DES_DANGERS) for (const cle of [`danger.${d}`, `danger.${d}.consigne`, `aide.danger.${d}`]) expect(cat[cle], `${langue} ${cle}`).toBeTruthy();
+      for (const d of NOMS_DES_DANGERS) for (const cle of [`annonce.${d}`, `aide.danger.${d}`]) expect(cat[cle], `${langue} ${cle}`).toBeTruthy();
       expect(cat["mort.scie"]).toBeTruthy();
       expect(cat["mort.laser"]).toBeTruthy();
       expect(cat["essai.reglage.courbe"]).toBeTruthy();

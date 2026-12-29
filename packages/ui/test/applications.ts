@@ -114,6 +114,7 @@ export const EXCLUSIONS: Record<string, string> = {
   "apps/jump/src/tune.ts": "outil de réglage du personnage (`?debug&tune`) : outil interne de Nathan, en français",
   "apps/jump/src/sensationsPanneau.ts": "dosage des sensations de Jump (`?debug&fx`, lot JCG3) : outil interne de Nathan, en français",
   "apps/jump/src/course-decorsPanneau.ts": "« Avant / Après » et compteur d'images des décors de Jump (`?debug`, lot DA5) : outil interne de Nathan, en français",
+  "apps/gravity/src/tune-debug.ts": "« Avant / Après » et compteur d'images du contre-jour de Gravity (`?debug`, lot DA8) : outil interne de Nathan, en français",
   "apps/jump/src/touchDebug.ts": "ligne de vérification des commandes tactiles (`?debug`, lot 29) : outil interne de Nathan, en français",
   "apps/jump/src/gallery.ts": "galerie des morceaux (`?modules`, lot 4) : outil interne de conception des niveaux, en français",
   "apps/jump/src/verify.ts": "page de vérification des rediffusions (`verify.html`, tests de navigateur) : aucun texte d'interface",

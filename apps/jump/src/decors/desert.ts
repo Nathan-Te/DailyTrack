@@ -1,6 +1,6 @@
-import { ciel, gelule, px, relief, ty } from "./commun";
-import { BAS, facettes, type Dessin, type Points } from "./dessin";
-import type { Ligne } from "./lignes";
+import { ciel, gelule, px, relief, ty } from "@cdj/visuels/decors/commun";
+import { BAS, facettes, type Dessin, type Points } from "@cdj/visuels/decors/dessin";
+import type { Ligne } from "@cdj/visuels/decors/plan";
 
 // Lot DA6 — le fond du Désert, en fin de journée (décision de Nathan) : ciel rosé, soleil bas, mesas, pyramides, temple à fronton, palmiers, dunes à deux tons. **Thème clair** : ses seuils passent
 // par le cerne des pièces ; les grandes surfaces restent entre les plateformes (1,45:1) et Jumpy (1,35:1). Le soleil est la seule tache plus claire.

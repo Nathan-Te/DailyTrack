@@ -17,8 +17,9 @@ import {
   type Material,
 } from "three";
 import type { BlockLook } from "./blocks";
-import { Dessin } from "./decors/dessin";
-import { LIGNES, hasard, type Plan } from "./decors/lignes";
+import { Dessin } from "@cdj/visuels/decors/dessin";
+import type { Plan } from "@cdj/visuels/decors/plan";
+import { LIGNES, hasard } from "./decors/lignes";
 import { poserDetails } from "./decors/terrain";
 import type { JumpScene, OutilsDecors } from "./scene";
 

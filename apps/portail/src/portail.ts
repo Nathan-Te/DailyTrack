@@ -53,6 +53,7 @@ import { choixPourDemain, epinglesEnTete } from "./mesJeux";
 import { barreSalle, cloche, compteDuFronton, emblemeDeGroupe, fronton, navigation, panneau, progression, selecteurDeVue, semaineEnLampes, titreDeZone, type Lampe } from "./salle";
 import { lignesDeCloche } from "./clocheLignes";
 import { boutonRetours } from "./retoursLien";
+import { ILLUSTRATIONS_FONCEES } from "./illustrations";
 import { illustrationDe } from "./illustrationsDuSite";
 import { categorieDuJeu, ficheDuJeu, titreDeCarte } from "./jeuxFiches";
 import { cartes, numeroDeJournee, type CarteJeu } from "./jours";
@@ -220,7 +221,7 @@ function carteDeJeu(c: CarteJeu, t: T, jeu: JeuDuJour | undefined, genre: "jour"
   const favori = etoileDe(c, t, opts.epingle);
   const carte = el(
     "article",
-    { classe: ["dj-cartouche", "carte", `carte--${genre}`, `carte--${c.code}`, `jeu-etiquette--${c.code}`], attrs: { "data-jeu": c.code, "data-epingle": opts.epingle ? "oui" : "non" } },
+    { classe: ["dj-cartouche", "carte", `carte--${genre}`, `carte--${c.code}`, ...(genre === "petite" && ILLUSTRATIONS_FONCEES.includes(c.code) ? ["carte--sombre"] : []), `jeu-etiquette--${c.code}`], attrs: { "data-jeu": c.code, "data-epingle": opts.epingle ? "oui" : "non" } },
     image,
     el(
       "div",

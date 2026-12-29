@@ -1,11 +1,11 @@
 // Le panneau « Aujourd'hui » de l'accueil de « Gravity » (lot GR4, charte rév. 18 § 9) : l'ordre des cinq thèmes du jour, en tuiles à la couleur du thème avec leur mécanique, puis les seuils des médailles.
 // **Les thèmes s'affichent tout de suite** (ils sont dans le contenu du jour). **Les seuils s'affichent quand ils sont prêts** : `pretSeuils()` (jamais `seuilsFiges`, qui forcerait le calcul du robot d'un trait) ; un jour sans fichier
 // figé les calcule en arrière-plan (`niveau.ts`), le panneau les attend en lisant `pretSeuils()` toutes les demi-secondes, avec une mention discrète. Un jour figé les a d'emblée.
-// Lot GR5 : il a son propre morceau (`panneau-`, chargé par `definition.ts` quand le kit l'appelle, le contenu du jour lu) — la scène, elle, n'est plus demandée qu'à JOUER (`chargerPartie`) : rien de plus au premier chargement. Textes : catalogues du jeu ; couleurs : jetons de la charte et couleurs
-// des thèmes de `@cdj/visuels/plateformes` ; jamais de HTML injecté (tout se pose en `textContent`).
+// Lot GR5 : il a son propre morceau (`panneau-`, chargé par `definition.ts` quand le kit l'appelle, le contenu du jour lu) — la scène, elle, n'est plus demandée qu'à JOUER (`chargerPartie`) : rien de plus au premier chargement. Textes : catalogues du jeu ; couleurs : jetons de la variante douce et ciels
+// des thèmes (`contreJour.ts`) ; jamais de HTML injecté (tout se pose en `textContent`).
 import { MORCEAUX_PAR_THEME, LARGEUR_MORCEAU, grouper, reglesDuContenu, type Contenu, type Seuils } from "@cdj/gravity-sim";
 import type { ContexteAujourdhui } from "@cdj/kit/jeu/types";
-import { THEMES } from "@cdj/visuels/plateformes";
+import { CONTRE_JOUR } from "./contreJour";
 import { enCss } from "./couleurs";
 import "./panneau.css";
 
@@ -40,10 +40,9 @@ export function remplirAujourdhui(contenu: Contenu, hote: HTMLElement, ctx: Cont
     "ol",
     "g-themes",
     ...contenu.ordre.map((id, i) => {
-      const th = THEMES[id].tiles;
       const tuile = el("li", "g-themes__tuile", el("b", "g-themes__nom", `${i + 1}. ${t(`theme.${id}`)}`), el("span", "g-themes__meca", t(`theme.${id}.meca`)));
-      tuile.style.setProperty("--g-fond", enCss(th.rimBottom)); // la couleur sombre du thème : le texte papier y tient (test)
-      tuile.style.setProperty("--g-bord", enCss(th.rimTop)); // son bord clair, comme les tuiles du jeu
+      tuile.style.setProperty("--g-fond", enCss(CONTRE_JOUR[id].ciel[1])); // le ciel du thème : le texte clair y tient (test)
+      tuile.style.setProperty("--g-bord", enCss(CONTRE_JOUR[id].lumiere)); // la lumière de ses blocs
       return tuile;
     }),
   );

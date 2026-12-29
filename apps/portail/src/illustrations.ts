@@ -2,6 +2,9 @@
 // `<jeu>-<largeur>.webp` (le jeu) ou `<jeu>.<thème>-<largeur>.webp` (un thème ; aucune pour l'instant), en deux largeurs. Un jeu sans fichier montre son `illustration.svg` (fiche, lot K5).
 // Pour en ajouter : déposer les fichiers, rien d'autre.
 
+/** Lot DA8 : les jeux dont l'illustration est foncée. Sur une petite carte, le texte passe en clair sur le voile des grandes cartes (`carte--sombre`, `accueil.css`) : le texte foncé des autres ne s'y lirait pas. */
+export const ILLUSTRATIONS_FONCEES: readonly string[] = ["gravity"];
+
 export interface Illustration {
   src: string;
   srcset: string;

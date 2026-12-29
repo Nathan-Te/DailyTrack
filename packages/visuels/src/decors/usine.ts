@@ -1,6 +1,6 @@
 import { ciel, px, ty, voile } from "./commun";
 import { BAS, TOUR, facettes, type Dessin, type Points } from "./dessin";
-import type { Ligne } from "./lignes";
+import type { Ligne } from "./plan";
 
 // Lot DA6 — le fond de l'Usine : ciel de fumées, cheminées, halles à toits en dents de scie et fenêtres froides, pont de poutrelles, engrenages lents (loin, sombres, à dents plates),
 // crochets, lampes froides et leurs cônes, tuyaux. Ni orange ni rouge : rien ne passe pour un voyant de danger.

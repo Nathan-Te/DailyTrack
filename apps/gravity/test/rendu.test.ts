@@ -18,6 +18,7 @@ import {
 } from "@cdj/gravity-sim";
 import { THEMES, HAZARD, BLOCK_STYLE } from "@cdj/visuels/plateformes";
 import { Art } from "@cdj/visuels/plateformes/three";
+import { Ciel } from "../src/ciel";
 import { couleursGravity } from "../src/couleurs";
 import { dessinAvion, dessinCadrePortail, dessinIconePortail, dessinRessort, dessinVoilePortail } from "../src/dessinsModes";
 import { dessinAnneau, dessinBloc, dessinBonus, dessinChevrons, dessinDisque, dessinFleche, dessinGemme, dessinInverseur, dessinPan, dessinPiece, dessinRuban, dessinTirets, etatDuBloc, type TypeBloc, type VarianteBloc } from "../src/dessins";
@@ -26,7 +27,7 @@ import { Monde, geometrieDesColonnes } from "../src/monde3d";
 // Lot GR3 — le rendu de Gravity : la DA de Jump vient de `@cdj/visuels`, le reste est propre au jeu. Ce que ces tests tiennent : le rendu ne lit que l'état de la simulation, le rouge n'est qu'aux dangers, les blocs qui changent
 // s'annoncent toujours, le monde se construit et se libère sur tout un niveau.
 // Lot GR6 : les fichiers des modes de vol (dessins, décisions d'annonce, vitesse) sont du rendu comme les autres.
-const FICHIERS = ["scene.ts", "monde3d.ts", "heros.ts", "effets.ts", "hud.ts", "dessins.ts", "couleurs.ts", "dessinsModes.ts", "modesLogique.ts", "vitesse.ts"];
+const FICHIERS = ["scene.ts", "monde3d.ts", "heros.ts", "effets.ts", "hud.ts", "dessins.ts", "couleurs.ts", "dessinsModes.ts", "modesLogique.ts", "vitesse.ts", "contreJour.ts", "ciel.ts", "lumiere.ts", "decors.ts"];
 const SRC = new URL("../src/", import.meta.url);
 
 describe("le rendu ne décide rien du jeu", () => {
@@ -177,7 +178,7 @@ describe("le monde se construit, se libère, et ne dessine que les colonnes de s
     for (const jour of [20_400, 20_401, 20_402]) {
       const contenu = dailyGravity(jour, GRAVITY_GENERATOR_VERSION);
       const terrain = terrainDuJour(contenu);
-      const monde = new Monde(terrain, jour, couleursGravity(), false);
+      const monde = new Monde(terrain, couleursGravity(), false);
       const partie = new Partie(terrain);
       let pic = 0;
       for (let k = 0; k < 2 * MORCEAUX_PAR_BOUCLE; k += 2) {
@@ -193,8 +194,8 @@ describe("le monde se construit, se libère, et ne dessine que les colonnes de s
   it("chaque thème a son fond : la bande du thème est celle des morceaux de ce thème", () => {
     const contenu = dailyGravity(20_400, GRAVITY_GENERATOR_VERSION);
     const terrain = terrainDuJour(contenu);
-    const monde = new Monde(terrain, 20_400, couleursGravity(), true);
-    for (let b = 0; b < 5; b++) expect(monde.themeDe(b * 19)).toBe(THEMES[contenu.ordre[b]!]);
+    const ciel = new Ciel((b) => terrain.morceau(b * 19).theme, 19 * LARGEUR_MORCEAU);
+    for (let b = 0; b < 5; b++) expect(ciel.themeDeBande(b)).toBe(contenu.ordre[b]!);
   });
 });
 
@@ -204,7 +205,7 @@ describe("les portails se construisent avec leur morceau et se libèrent avec lu
   it("un terrain de test avec un portail par type : chaque morceau garde ses arches (cadre, voile, icône) tant qu'il est dans le champ", () => {
     const types = PORTAILS;
     const terrain = terrainDeTest([], { portails: types.map((type, i) => ({ type, c: 1 + i, m: 0 })) });
-    const monde = new Monde(terrain, 1, couleursGravity(), false);
+    const monde = new Monde(terrain, couleursGravity(), false);
     const partie = new Partie(terrain);
     monde.maj({ cam: 0, largeur: 20, tick: 0, temps: 0 }, partie);
     const meshes = monde.groupe.children.flatMap((g) => g.children).length;
