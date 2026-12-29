@@ -1,0 +1,18 @@
+{
+  "format": 1,
+  "jeu": "tower",
+  "date": "2027-01-11",
+  "g": 4,
+  "tirage": 0,
+  "sim": 6,
+  "contenu": {
+    "pieces": "ZLITJSOLTSZJIOOTJILZSOZLJISTJILTSZOIJOZS",
+    "plateformeDemi8": 28,
+    "paliers": [{"metres":8,"effet":"lierre"},{"metres":16,"effet":"vent"},{"metres":24,"effet":"petite"},{"metres":32,"effet":"glissante"},{"metres":40,"effet":"figee"},{"metres":48,"effet":"geante"}],
+    "ventSens": 1,
+    "rafales": [{"apres":6,"sens":1},{"apres":11,"sens":1},{"apres":15,"sens":-1},{"apres":21,"sens":-1},{"apres":25,"sens":1},{"apres":30,"sens":-1},{"apres":35,"sens":1},{"apres":40,"sens":1}],
+    "theme": "jungle"
+  },
+  "medailles": { "auteur": 33030, "or": 23121, "argent": 16515, "bronze": 9909 },
+  "preuve": "AQYEAN2iARQEOAMKBAgpCQIINwwBCQYIKQwCCgIIOwwDCQMIaQDZAgkBCCwMAwkFCEAMAwoFCEAMAQoFCDYKBAgvANkCDAMJBQg0DAEJBggoCQEIPQoFCDQA2QIMAQkDCDEMAgkECCsMAQoCCD8MAgoCCDUJBAgoCgIINwDZAgkECCgMAQoDCDgMAQoHCCAJAQglDAEKAQgmCQEIDQDZAgwBCgYIIQkBCEAMAwkFCDMMAQoFCDwJAQgrANkCDAMKBAgvCQEIMQoBCF0KAQgrANkCDAEJAQhlCgEIMQkCCFw"
+}

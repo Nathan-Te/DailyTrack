@@ -2,16 +2,17 @@
   "format": 1,
   "jeu": "tower",
   "date": "2026-12-31",
-  "g": 3,
+  "g": 4,
   "tirage": 0,
-  "sim": 5,
+  "sim": 6,
   "contenu": {
-    "pieces": "ZTJSOILOSTLIZJOTIJSZLJZSITLOSOJIZLTOJZIL",
-    "plateformeDemi8": 24,
+    "pieces": "TSZLIJOOTIZJSLLSITZOJZTISOLJOJLSTZISJLOZ",
+    "plateformeDemi8": 28,
     "paliers": [{"metres":8,"effet":"petite"},{"metres":16,"effet":"geante"},{"metres":24,"effet":"figee"},{"metres":32,"effet":"glissante"},{"metres":40,"effet":"lierre"},{"metres":48,"effet":"vent"}],
     "ventSens": 1,
+    "rafales": [{"apres":4,"sens":1},{"apres":10,"sens":1},{"apres":16,"sens":1},{"apres":21,"sens":-1},{"apres":24,"sens":1},{"apres":31,"sens":-1},{"apres":36,"sens":1},{"apres":40,"sens":-1}],
     "theme": "nuit"
   },
-  "medailles": { "auteur": 51346, "or": 25673, "argent": 15403, "bronze": 7701 },
-  "preuve": "AQUDANKiARQEOAMMAQgpDAEKAggtDAMIJwwBCgIIJwkBCEoMAQoBCCgMAwgnCgIIKwwBCgIIJAwCCgIIKQwCCgUIJQwBCgMIHwwBCgIIJQwBCgQIKQoDCCkMAwoDCCMMAQoECB0MAwoDCCMKBAgoDAEKAggmDAMKAwgpDAEKBAgjDAEKAwglDAEKBQgpDAEKBAgjDAEKBQgjDAMKAwgjCgQIKAwBCgMIJQoBCDAMAQgoDAEIIgwBCgQIVQoECC0JAghKCQIItgE"
+  "medailles": { "auteur": 34997, "or": 24497, "argent": 17498, "bronze": 10499 },
+  "preuve": "AQYEANKiARQEOAMKBAgpDAEKAQg0CQQIOwwCCQQIMwDZAgwBCgYIKQwCCgIIOwkDCDYKAQgyDAEKBQgwDAEJBgg1ANkCCQIINwwCCDEKBAgvDAEJAwg4DAIJBAgzDAEKAQguANkCDAEKBggvCQQIdAkDCDAMAgoCCDUA2QIMAQoFCGMMAQkGCDsA2QIMAQkDCDIKBAgvDAIJAQg2CQIIKwoDCDYMAwkBCCwMAwoCCDEA2QIMAQgvDAMJBAhBCQEIMgwBCgMIMgwBCQIIMwDZAgwCCF4JAQgyDAEKAQgu"
 }

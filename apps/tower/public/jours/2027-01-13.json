@@ -1,0 +1,18 @@
+{
+  "format": 1,
+  "jeu": "tower",
+  "date": "2027-01-13",
+  "g": 4,
+  "tirage": 0,
+  "sim": 6,
+  "contenu": {
+    "pieces": "ZSIJLTOTISZOLJSTZILJOSOLJTZILOIZTJSIOZLS",
+    "plateformeDemi8": 20,
+    "paliers": [{"metres":8,"effet":"petite"},{"metres":16,"effet":"geante"},{"metres":24,"effet":"lierre"},{"metres":32,"effet":"vent"},{"metres":40,"effet":"figee"},{"metres":48,"effet":"glissante"}],
+    "ventSens": 1,
+    "rafales": [{"apres":4,"sens":-1},{"apres":10,"sens":1},{"apres":16,"sens":-1},{"apres":21,"sens":1},{"apres":24,"sens":-1},{"apres":29,"sens":1},{"apres":34,"sens":1},{"apres":40,"sens":1}],
+    "theme": "banquise"
+  },
+  "medailles": { "auteur": 34009, "or": 23806, "argent": 17004, "bronze": 10202 },
+  "preuve": "AQYEAN-iARQEOAMKAggrDAEJAQg0DAEJBAgxDAIINwDZAgwDCgMIMAkCCDEKAwgwDAMJAQgyDAEJBAgxCgMINgDZAggzCQMIMAoCCJcBDAMKAwgwANkCCgIIMQwBCQQIPQwBCQMIKQwCCEkJAQg-ANkCCQIIMQkDCCoMAQoDCEoA2QIMAgoCCEEKAgg3DAEKAwgsDAEINQwBCQMIOADZAgkCCCsMAQoECDcJAggrDAMKAwhjANkCCgIIJgkBCAkKAQgnCQEIAgoDCCUJAQgBCgIIKwwCCgEIMwoCCCw"
+}

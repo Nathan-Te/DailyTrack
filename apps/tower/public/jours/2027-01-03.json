@@ -2,16 +2,17 @@
   "format": 1,
   "jeu": "tower",
   "date": "2027-01-03",
-  "g": 3,
+  "g": 4,
   "tirage": 0,
-  "sim": 5,
+  "sim": 6,
   "contenu": {
-    "pieces": "TSJOZLILITSZOJSZOLJITZOTLIJSZLJTOISOJITS",
-    "plateformeDemi8": 28,
-    "paliers": [{"metres":8,"effet":"petite"},{"metres":16,"effet":"vent"},{"metres":24,"effet":"lierre"},{"metres":32,"effet":"geante"},{"metres":40,"effet":"figee"},{"metres":48,"effet":"glissante"}],
-    "ventSens": -1,
+    "pieces": "JZSILTOIJOZLSTJSZIOLTLITJSZOTSLOIZJSZLOT",
+    "plateformeDemi8": 24,
+    "paliers": [{"metres":8,"effet":"figee"},{"metres":16,"effet":"vent"},{"metres":24,"effet":"lierre"},{"metres":32,"effet":"geante"},{"metres":40,"effet":"petite"},{"metres":48,"effet":"glissante"}],
+    "ventSens": 1,
+    "rafales": [{"apres":5,"sens":-1},{"apres":10,"sens":-1},{"apres":14,"sens":1},{"apres":21,"sens":1},{"apres":24,"sens":-1},{"apres":31,"sens":-1},{"apres":35,"sens":-1},{"apres":40,"sens":1}],
     "theme": "chantier"
   },
-  "medailles": { "auteur": 53110, "or": 26555, "argent": 15933, "bronze": 7966 },
-  "preuve": "AQUDANWiARQEOAMMAwgnDAEKAggnDAMILQoBCCwMAQgpDAMJAQgpDAEIIwwDCCcMAQgjDAMIJwoBCCwMAQhWDAEKAQgkCQMIKQoCCC8KAwgqDAMKAQgmDAEKBQg2DAEKAQgw"
+  "medailles": { "auteur": 32055, "or": 22438, "argent": 16027, "bronze": 9616 },
+  "preuve": "AQYEANWiARQEOAMJAwgqCgMINgkDCDAKAggxCgMIKgDZAgkDCDYKAggxDAEJAQguDAIKAwg6CgQILwDZAgwBCDUMAwkECEEKAQgyDAMJBAg1ANkCDAIKAQgwDAEJAggtCgMINgwBCQUINgoECCkMAgkBCDwJAQgnCQEICgDZAgoDCCUJAQgKDAEJBQgiCQEIEwwBCQIIMwDZAgwCCgEINgkBCCwMAQoCCDMJAggxDAMKAggxCQEIMgwBCgIILQDZAgkCCDcMAQoDCCsJAQhkANkCCgEIXQwDCgEIIgoBCCsMAgoDCCc"
 }

@@ -2,16 +2,17 @@
   "format": 1,
   "jeu": "tower",
   "date": "2027-01-08",
-  "g": 3,
+  "g": 4,
   "tirage": 0,
-  "sim": 5,
+  "sim": 6,
   "contenu": {
-    "pieces": "JLISOTZTSIOJZLLIZOTSJZTLSJOITJZSOILJSZIT",
-    "plateformeDemi8": 20,
-    "paliers": [{"metres":8,"effet":"lierre"},{"metres":16,"effet":"vent"},{"metres":24,"effet":"petite"},{"metres":32,"effet":"glissante"},{"metres":40,"effet":"figee"},{"metres":48,"effet":"geante"}],
-    "ventSens": -1,
+    "pieces": "OILSJZTZILOTJSJTILZOSSTLZJIOZITJOLSSOZJT",
+    "plateformeDemi8": 32,
+    "paliers": [{"metres":8,"effet":"petite"},{"metres":16,"effet":"geante"},{"metres":24,"effet":"figee"},{"metres":32,"effet":"glissante"},{"metres":40,"effet":"lierre"},{"metres":48,"effet":"vent"}],
+    "ventSens": 1,
+    "rafales": [{"apres":6,"sens":-1},{"apres":10,"sens":1},{"apres":14,"sens":-1},{"apres":20,"sens":1},{"apres":25,"sens":1},{"apres":31,"sens":-1},{"apres":36,"sens":-1},{"apres":40,"sens":-1}],
     "theme": "canyon"
   },
-  "medailles": { "auteur": 27095, "or": 13547, "argent": 8128, "bronze": 4064 },
-  "preuve": "AQUDANqiARQEOAMMAgkBCCoMAQoFCDAKBQgoDAEJBQg2CQUIJwwCCgUIMgwBCDQMAgoECC0JAwg9CQUIMwkFCC8MAQoFCCcJBQg2CgUIKAwCCDcKBQgmCQUINAoECCcMAwkCCDcKBQgmDAEJBQhCDAEJBQguDAMKBAgoDAMKBQghCgUIJwwBCgQINQ"
+  "medailles": { "auteur": 35998, "or": 25198, "argent": 17999, "bronze": 10799 },
+  "preuve": "AQYEANqiARQEOAMKBghgDAEJBggvCQMINgwCCgEINgwBCgQIKwDZAgkBCDgJBQg0DAEKBwguDAIKAwg0ANkCCQIIMQwBCQYINQoDCDAMAQkECDEA2QIMAwoJCDAMAQkGCC8MAQkBCDQMAwoCCD0MAQkGCC8KAgg3ANkCCQUILgwBCDUMAgkDCDQMAgkFCCwMAQkCCC0A2QIMAQkECC4JBAgpCQMIKgkECCkMAQkDCCAMAQkGCEEA2QIMAQkFCDAJBAgpDAEJBAglCQUIKAkDCDAA2QIJAwgqCQQIKAkDCCkMAQkBCC0"
 }
