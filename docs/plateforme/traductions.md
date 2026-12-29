@@ -2,7 +2,7 @@
 
 Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts/traductions.ts`) : ne pas le modifier à la main, modifier les catalogues puis relancer la commande (le test `packages/ui/test/traductions.test.ts` échoue si ce fichier n'est pas à jour). Pour Nathan : toutes les chaînes anglaises, la clé et le français en face, rangées par application puis par écran (le premier mot de la clé). Commencer par les **choix discutables** listés dans `docs/plateforme/lots/lot-I6-finitions.md`.
 
-3932 clés. Les paramètres (`{n}`, `{temps}`…) sont remplacés à l'affichage ; un pluriel s'écrit `one : …` · `other : …`. Les outils internes (`?debug&tune`, administration, galerie des morceaux) restent en français et ne sont pas ici ; les mentions légales anglaises sont une page statique (`apps/portail/legal/`), la page 404 porte les deux langues (`apps/portail/404.html`).
+3935 clés. Les paramètres (`{n}`, `{temps}`…) sont remplacés à l'affichage ; un pluriel s'écrit `one : …` · `other : …`. Les outils internes (`?debug&tune`, administration, galerie des morceaux) restent en français et ne sont pas ici ; les mentions légales anglaises sont une page statique (`apps/portail/legal/`), la page 404 porte les deux langues (`apps/portail/404.html`).
 
 ## Catalogue commun (`@cdj/ui` : composants, noms des jeux, médailles, erreurs du serveur, répliques de Jump)
 
@@ -4375,6 +4375,23 @@ Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts
 | `accueil.phrase.nuit` | Les blocs s'allument et s'éteignent : traverse en rythme. | Blocks switch on and off: cross on the beat. |
 | `accueil.phrase.neon` | Deux couleurs, une seule solide à la fois : suis le battement. | Two colors, only one solid at a time: follow the beat. |
 
+### annonce (`annonce.*`, `apps/gravity/src/catalogue.*.ts`)
+
+| Clé | Français | Anglais |
+|---|---|---|
+| `annonce.foret` | Forêt : les courants d'air te portent | Forest: air currents carry you |
+| `annonce.usine` | Usine : les tapis roulants te poussent | Factory: conveyor belts push you |
+| `annonce.glace` | Glace : impossible de t'inverser dessus | Ice: no flipping on it |
+| `annonce.nuit` | Nuit : les blocs clignotent avant de s'éteindre | Night: blocks blink before they go out |
+| `annonce.neon` | Néon : une seule couleur est solide | Neon: only one color is solid |
+| `annonce.gravite` | Gravité : touche pour l'inverser | Gravity: touch to flip it |
+| `annonce.avion` | Avion : maintiens pour monter | Plane: hold to climb |
+| `annonce.onde` | Onde : maintiens pour monter en diagonale | Wave: hold to climb diagonally |
+| `annonce.ressort` | Ressort : touche pour bondir, même en l'air | Spring: touch to bounce, even in midair |
+| `annonce.scies` | Nouveau : les scies, passe de l'autre côté | New: saws, go around the other side |
+| `annonce.fragiles` | Nouveau : les sols fragiles, ne t'y attarde pas | New: fragile floors, don't linger |
+| `annonce.lasers` | Nouveau : les lasers, un trait pâle prévient | New: lasers, a pale line warns you |
+
 ### aujourdhui (`aujourdhui.*`, `apps/gravity/src/catalogue.*.ts`)
 
 | Clé | Français | Anglais |
@@ -4390,8 +4407,8 @@ Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts
 |---|---|---|
 | `bilan.distance` | Distance | Distance |
 | `bilan.metres` | {m} m | {m} m |
-| `bilan.pieces` | Pièces × 10 | Coins × 10 |
-| `bilan.gemmes` | Gemmes × 100 | Gems × 100 |
+| `bilan.pieces` | Pièces | Coins |
+| `bilan.gemmes` | Gemmes | Gems |
 | `bilan.theme` | Thème atteint | Theme reached |
 | `bilan.mult` | Multiplicateur max | Max multiplier |
 
@@ -4425,18 +4442,6 @@ Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts
 | `aide.aimant` | Aimant : pendant 8 secondes, les pièces proches viennent à toi. | Magnet: for 8 seconds, nearby coins fly to you. |
 | `aide.mult` | Multiplicateur : +1 toutes les 10 pièces d'affilée, jusqu'à ×5. Une pièce ratée, et il retombe à ×1. | Multiplier: +1 every 10 coins in a row, up to ×5. Miss a coin and it drops back to ×1. |
 
-### danger (`danger.*`, `apps/gravity/src/catalogue.*.ts`)
-
-| Clé | Français | Anglais |
-|---|---|---|
-| `danger.scies` | les scies | saws |
-| `danger.fragiles` | les sols fragiles | fragile floors |
-| `danger.lasers` | les lasers | lasers |
-| `danger.nouveau` | Nouveau : {danger} | New: {danger} |
-| `danger.scies.consigne` | Des disques rouges sur un rail : passe de l'autre côté | Red discs on a rail: go around on the other side |
-| `danger.fragiles.consigne` | Ils tombent peu après ton passage : ne t'y attarde pas | They fall soon after you pass: don't linger |
-| `danger.lasers.consigne` | Un trait pâle prévient, puis le rayon brûle | A pale line warns you, then the beam burns |
-
 ### essai (`essai.*`, `apps/gravity/src/catalogue.*.ts`)
 
 | Clé | Français | Anglais |
@@ -4450,6 +4455,15 @@ Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts
 | `essai.reglage.gravite` | gravité {v} | gravity {v} |
 | `essai.reglage.longueur` | {v} morceaux par thème | {v} chunks per theme |
 | `essai.reglage.medailles` | médailles à {v} % | medals at {v}% |
+
+### Fin de partie (`fin.*`, `apps/gravity/src/catalogue.*.ts`)
+
+| Clé | Français | Anglais |
+|---|---|---|
+| `fin.encore.bronze` | Encore {reste} points pour le Bronze | {reste} more points for Bronze |
+| `fin.encore.argent` | Encore {reste} points pour l'Argent | {reste} more points for Silver |
+| `fin.encore.or` | Encore {reste} points pour l'Or | {reste} more points for Gold |
+| `fin.encore.diamant` | Encore {reste} points pour le Diamant | {reste} more points for Diamond |
 
 ### kit (`kit.*`, `apps/gravity/src/catalogue.*.ts`)
 
@@ -4554,13 +4568,9 @@ Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts
 | Clé | Français | Anglais |
 |---|---|---|
 | `mode.gravite` | Gravité | Gravity |
-| `mode.gravite.consigne` | Touche pour inverser la gravité | Touch to flip gravity |
 | `mode.avion` | Avion | Plane |
-| `mode.avion.consigne` | Maintiens pour monter, relâche pour descendre | Hold to climb, release to dive |
 | `mode.onde` | Onde | Wave |
-| `mode.onde.consigne` | Maintiens pour monter, relâche pour descendre : toujours en diagonale | Hold to climb, release to drop: always diagonal |
 | `mode.ressort` | Ressort | Spring |
-| `mode.ressort.consigne` | Touche pour bondir, même en l'air | Touch to bounce, even in midair |
 
 ### mort (`mort.*`, `apps/gravity/src/catalogue.*.ts`)
 
@@ -4586,10 +4596,8 @@ Fichier **produit** par `npm run traductions` (lot I6 de la plateforme, `scripts
 | `hud.detail` | {m} m · ×{mult} | {m} m · ×{mult} |
 | `hud.pieces.une` | {n} pièce | {n} coin |
 | `hud.pieces.autres` | {n} pièces | {n} coins |
-| `hud.mult.aria` | Multiplicateur ×{mult} | Multiplier ×{mult} |
-| `hud.medaille` | {medaille} · {seuil} | {medaille} · {seuil} |
-| `hud.bouclier` | Bouclier | Shield |
-| `hud.aimant` | Aimant · {s} s | Magnet · {s} s |
+| `hud.obtenue` | {medaille} obtenu | {medaille} earned |
+| `hud.aimant` | {s} s | {s} s |
 
 ### Portail (`portail.*`, `apps/gravity/src/catalogue.*.ts`)
 

@@ -227,7 +227,8 @@ export async function demarrerPartie<C>(c: ContextePartie<C>): Promise<void> {
     if (phase !== "jeu") return;
     enfonce.toutRelacher(); // la simulation s'arrête : aucune action ne reste tenue
     phase = "pause";
-    etatPause.textContent = t("kit.pause.etat", { score: partie.hud().principal });
+    const h = partie.hud();
+    etatPause.textContent = t("kit.pause.etat", { score: h.principal }) + (h.pause ? ` · ${h.pause}` : "");
     pauseCadre.majBarre();
     pauseCadre.racine.hidden = false;
     c.musique.baisser(1);

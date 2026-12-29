@@ -3,7 +3,7 @@
   position: fixed;
   right: max(8px, env(safe-area-inset-right));
   bottom: max(8px, env(safe-area-inset-bottom));
-  z-index: 60;
+  z-index: 10; /* sous les écrans du kit */
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-end;
@@ -15,15 +15,15 @@
 }
 .g-debug output {
   padding: 4px 8px;
-  color: var(--dj-doux-plaque-texte);
-  background: var(--dj-doux-plaque);
+  color: var(--doux-plaque-texte);
+  background: var(--doux-plaque);
 }
 .g-debug button {
   min-height: 44px;
   padding: 0 10px;
   font: inherit;
-  color: var(--dj-doux-plaque-texte);
-  background: var(--dj-doux-plaque);
+  color: var(--doux-plaque-texte);
+  background: var(--doux-plaque);
   border: 1px solid currentColor;
   pointer-events: auto;
 }

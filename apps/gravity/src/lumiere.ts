@@ -1,7 +1,7 @@
 // Lot DA8 — **la lumière du contre-jour autour des blocs** et les petits détails, écrits avec le morceau (`monde3d.ts`) : l'ombre portée, le dégradé qui part de chaque surface où l'on court (au sol **et** au plafond), la lueur du
 // bord des blocs, le liseré du dessous, et ce qui pousse dessus et pend dessous. Pur : des tampons (`Dessin`), une grille lue par une fonction. Aucun détail près d'un danger, d'un objet ou d'un portail (`interdit`), et **rien de
 // pointu** : une pointe se lirait comme une pique (`test/contreJour.test.ts`).
-import type { ThemeGravity } from "@cdj/gravity-sim";
+import { CASE, LARGEUR_MORCEAU, LIGNES, VIDE, type Terrain, type ThemeGravity } from "@cdj/gravity-sim";
 import { THEMES } from "@cdj/visuels/plateformes";
 import { Dessin, facettes, type Points } from "@cdj/visuels/decors/dessin";
 import { CONTRE_JOUR } from "./contreJour";
@@ -101,6 +101,22 @@ const capsule = (d: Dessin, x: number, y: number, l: number, h: number, sens: 1 
   for (let i = 0; i <= 6; i++) p.push([x + r * Math.cos((i / 6) * Math.PI), y + sens * (h - r + r * Math.sin((i / 6) * Math.PI))]);
   d.poly(p, c, a);
 };
+
+/** Ce qu'un détail doit laisser lire autour du morceau `k`, de lui et de ses voisins (leurs bords touchent les siens) : les objets, les portails, les dangers et les cases à mécanique. Les centres, en cases, y vers le haut. */
+export function aEviter(terrain: Terrain, k: number, estMatiere: (code: number) => boolean): (readonly [number, number])[] {
+  const evites: (readonly [number, number])[] = [];
+  for (const v of [k - 1, k, k + 1]) {
+    if (v < 0) continue;
+    const w = terrain.morceau(v);
+    const base = v * LARGEUR_MORCEAU;
+    for (const o of [...w.pieces, ...w.gemmes, ...w.bonus]) evites.push([o.x / CASE, -o.y / CASE]);
+    for (const s of w.scies) for (let i = 0; i <= 8; i++) evites.push([(s.x0 + ((s.x1 - s.x0) * i) / 8) / CASE, -(s.y0 + ((s.y1 - s.y0) * i) / 8) / CASE]);
+    for (const l of w.lasers) for (let r = l.r0; r <= l.r1; r++) evites.push([base + l.c + 0.5, -r - 0.5]);
+    for (const p of w.portails) for (let r = 0; r < LIGNES; r++) evites.push([base + p.c + 0.5, -r - 0.5]);
+    for (let c = 0; c < LARGEUR_MORCEAU; c++) for (let r = 0; r < LIGNES; r++) if (!estMatiere(w.cases[c * LIGNES + r]!) && w.cases[c * LIGNES + r] !== VIDE) evites.push([base + c + 0.5, -r - 0.5]);
+  }
+  return evites;
+}
 
 /** Les détails des cases `c0` à `c1`, rangées `r0` à `r1` : sur les surfaces du dessus (`sens` 1) et sous les plafonds (−1). `interdit(x, y)` : trop près de ce qu'il faut lire. */
 export function detailler(t: Terrain2D, theme: ThemeGravity, c0: number, c1: number, r0: number, r1: number, interdit: (x: number, y: number) => boolean): Dessin {

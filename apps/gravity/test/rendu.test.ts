@@ -27,7 +27,7 @@ import { Monde, geometrieDesColonnes } from "../src/monde3d";
 // Lot GR3 — le rendu de Gravity : la DA de Jump vient de `@cdj/visuels`, le reste est propre au jeu. Ce que ces tests tiennent : le rendu ne lit que l'état de la simulation, le rouge n'est qu'aux dangers, les blocs qui changent
 // s'annoncent toujours, le monde se construit et se libère sur tout un niveau.
 // Lot GR6 : les fichiers des modes de vol (dessins, décisions d'annonce, vitesse) sont du rendu comme les autres.
-const FICHIERS = ["scene.ts", "monde3d.ts", "heros.ts", "effets.ts", "hud.ts", "dessins.ts", "couleurs.ts", "dessinsModes.ts", "modesLogique.ts", "vitesse.ts"];
+const FICHIERS = ["scene.ts", "monde3d.ts", "heros.ts", "effets.ts", "hud.ts", "dessins.ts", "couleurs.ts", "dessinsModes.ts", "modesLogique.ts", "vitesse.ts", "contreJour.ts", "ciel.ts", "lumiere.ts", "decors.ts"];
 const SRC = new URL("../src/", import.meta.url);
 
 describe("le rendu ne décide rien du jeu", () => {

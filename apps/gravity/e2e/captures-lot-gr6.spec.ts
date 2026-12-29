@@ -9,7 +9,7 @@ const DOSSIER = process.env.CAPTURES;
 async function jusquAuPortail(page: Page, apres: number): Promise<void> {
   for (let i = 0; i < 120; i++) {
     await page.evaluate(() => window.__jeu.avancer(6));
-    if (await page.locator(".g-mode--vu").count()) break;
+    if (await page.locator(".g-annonce:not([hidden])").count()) break;
   }
   await page.evaluate((n) => window.__jeu.avancer(n), apres);
   await page.waitForTimeout(900); // quelques images : le mode s'installe doucement (rendu au temps du mur), la scène se dessine

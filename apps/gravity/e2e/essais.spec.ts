@@ -59,18 +59,15 @@ test.describe("Gravity : les essais de recette", () => {
   // Lot GR6 : `?mode=avion|onde|ressort` — la partie commence juste avant la première section de ce mode. La lecture, « rien en production » et « jamais classée » sont en unitaire (`test/essai.test.ts`, `test/modes.test.ts`).
   const NOMS = { avion: "Avion", onde: "Onde", ressort: "Ressort" } as const;
   for (const mode of ["avion", "onde", "ressort"] as const) {
-    test(`lot GR6 — ?mode=${mode} : la partie commence avant la section, le portail annonce « ${NOMS[mode]} » avec sa consigne, l'icône du mode est près du multiplicateur ; jamais classée`, async ({ browser }) => {
+    test(`lot GR6 — ?mode=${mode} : la partie commence avant la section, le portail annonce « ${NOMS[mode]} » avec sa consigne, dans la plaque d'en bas ; jamais classée`, async ({ browser }) => {
       const { context, page } = await appareil(browser, `/?debug&manuel&tactile=0&mode=${mode}`);
       await lancer(page);
       const texte = (await page.locator("#jeu-hud-temps").textContent()) ?? "";
       expect(Number(texte.split(" m")[0])).toBeGreaterThan(30); // une section du mode : loin du départ
-      await expect(page.locator(".g-modeicone")).toBeHidden(); // encore en gravité
-      await expect(page.locator(".g-mode")).not.toHaveClass(/g-mode--vu/);
+      await expect(page.locator(`.g-annonce[data-annonce="annonce.${mode}"]`)).toHaveCount(0); // encore en gravité
       await page.evaluate(() => window.__jeu.avancer(260)); // treize colonnes : le portail est franchi
-      await expect(page.locator(".g-mode")).toHaveClass(/g-mode--vu/);
-      await expect(page.locator(".g-mode__nom")).toHaveText(NOMS[mode]);
-      await expect(page.locator(".g-mode__consigne")).not.toHaveText(""); // la première fois du mode : la consigne
-      await expect(page.locator(".g-modeicone")).toBeVisible();
+      await expect(page.locator(".g-annonce")).toBeVisible();
+      await expect(page.locator(".g-annonce")).toHaveText(new RegExp(`^${NOMS[mode]} : .+`)); // la première fois du mode : son nom et sa consigne, en une ligne
       await page.evaluate(() => window.__jeu.avancer(100000));
       await expect(page.locator("#jeu-fin")).toBeVisible();
       await expect(page.locator("#jeu-fin-rang")).toContainText("essai"); // « Partie d'essai : non classée »
@@ -83,7 +80,7 @@ test.describe("Gravity : les essais de recette", () => {
     await lancer(page);
     await expect(page.locator(".g-robot")).toBeVisible();
     await page.evaluate(() => window.__jeu.avancer(260));
-    await expect(page.locator(".g-mode__nom")).toHaveText("Avion"); // le portail d'entrée de la section
+    await expect(page.locator(".g-annonce")).toHaveText(/^Avion : /); // le portail d'entrée de la section
     await page.evaluate(() => window.__jeu.avancer(100000));
     await expect(page.locator("#jeu-fin")).toBeVisible();
     const code = await page.evaluate(() => window.__jeu.rediffusion());
@@ -124,8 +121,8 @@ test.describe("Gravity : les essais de recette", () => {
       const texte = (await page.locator("#jeu-hud-temps").textContent()) ?? "";
       expect(Number(texte.split(" m")[0])).toBeGreaterThan(19 * 16 - 20); // le danger arrive à partir du 2e thème, loin du départ
       await page.evaluate(() => window.__jeu.avancer(60));
-      await expect(page.locator(".g-danger")).toHaveClass(/g-danger--vu/);
-      await expect(page.locator(".g-danger__nom")).toHaveText(NOUVEAU[danger]);
+      await expect(page.locator(".g-annonce")).toBeVisible();
+      await expect(page.locator(".g-annonce")).toHaveText(new RegExp(`^${NOUVEAU[danger]}, .+`)); // le danger et sa consigne, en une ligne
       await page.evaluate(() => window.__jeu.avancer(100000));
       await expect(page.locator("#jeu-fin")).toBeVisible();
       await expect(page.locator("#jeu-fin-rang")).toContainText("essai"); // « Partie d'essai : non classée »

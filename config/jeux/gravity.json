@@ -215,7 +215,8 @@
   "budget": {
     "lignes": [
       "gravity.jsCss",
-      "gravity.demande"
+      "gravity.demande",
+      "gravity.decors"
     ],
     "aLaDemande": [
       "partie-",
@@ -228,7 +229,18 @@
       "retours-",
       "version-",
       "niveau-",
-      "rediffusion-"
+      "rediffusion-",
+      "doux-",
+      "contreJour-",
+      "three.core-"
+    ],
+    "demande": [
+      {
+        "nom": "decors",
+        "prefixes": [
+          "decors-"
+        ]
+      }
     ]
   },
   "temoin": false

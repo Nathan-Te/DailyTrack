@@ -33,7 +33,7 @@ export interface JeuDoux {
   nuit: Readonly<Record<JetonPanneau, string>>;
 }
 
-export const JEUX_DOUX: Readonly<Record<"track" | "jump" | "blocks" | "tower", JeuDoux>> = {
+export const JEUX_DOUX: Readonly<Record<"track" | "jump" | "blocks" | "tower" | "gravity", JeuDoux>> = {
   track: {
     propres: {
       "doux-police": "var(--track-police)",
@@ -127,6 +127,30 @@ export const JEUX_DOUX: Readonly<Record<"track" | "jump" | "blocks" | "tower", J
       "doux-accent": "#9ED9BE",
       "dj-onglet": "#9ED9BE",
       "dj-onglet-texte": "#123027",
+    },
+  },
+  // Lot DA8 : un jeu du kit. L'action forte est l'orangé de son étiquette, avivé entre sa teinte et sa coque ; Lilita One pour les titres et les chiffres.
+  gravity: {
+    propres: {
+      "doux-police": "var(--jump-police)",
+      "doux-style": "normal",
+      "doux-graisse": "400",
+      "doux-casse": "none",
+      "dj-action": "#F08A4B",
+      "dj-action-texte": "#2A1608",
+      "dj-action-bas": "#A34A1C",
+    },
+    claire: { ...CLAIRE, "doux-accent": "#8F3F14", "dj-onglet": "#8F3F14", "dj-onglet-texte": "#FFFFFF" },
+    nuit: {
+      "dj-carte": "#261D1C",
+      "dj-creux": "#3A2C29",
+      "dj-texte": "#FBF1EA",
+      "dj-doux": "#D8C4BA",
+      "dj-bord": "#54413B",
+      "dj-ombre-douce": "0 10px 30px rgba(0, 0, 0, 0.3)",
+      "doux-accent": "#FFB892",
+      "dj-onglet": "#FFB892",
+      "dj-onglet-texte": "#2A1608",
     },
   },
 };

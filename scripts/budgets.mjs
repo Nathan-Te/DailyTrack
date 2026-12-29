@@ -131,6 +131,7 @@ export const A_LA_DEMANDE_PAR_DEFAUT = ["catalogue.en-", "interrupteur-", "manet
 /**
  * Les lignes de budget qu'un jeu neuf obtient d'office (les autres demandent leur propre mesure). Lot K8 : **sa fiche peut en déclarer d'autres, « à la demande »** (`budget.demande` : `{ nom, prefixes }`,
  * la ligne `<id>.<nom>` = la somme gzip des fichiers JS et CSS dont le nom commence par l'un des préfixes) : aucune retouche de ce script pour un jeu qui charge un gros morceau à la demande.
+ * Lot DA8 : ces fichiers ne sont jamais dans le premier chargement ; un préfixe écrit là **et pas** dans `budget.aLaDemande` a son plafond à lui, à part de `<id>.demande` (`gravity.decors`).
  * Lot PG1 : **`<id>.demande`**, la ligne « à la demande » de tout jeu du kit, se mesure d'elle-même : la somme gzip de **tout ce que sa fiche liste dans `budget.aLaDemande`** (la partie, le classement, les
  * Réglages, la scène, le niveau…, l'exact complément du premier chargement) ; elle ne grossit pas quand un jeu déplace du code du premier chargement vers la demande, et elle dit ce qu'un joueur télécharge en jouant.
  * Un jeu la déclare en l'écrivant dans `budget.lignes` de sa fiche (`<id>.demande`) et dans `budgets.md` (famille `demande`).
@@ -138,7 +139,7 @@ export const A_LA_DEMANDE_PAR_DEFAUT = ["catalogue.en-", "interrupteur-", "manet
 export const LIGNES_DE_JEU_NEUF = ["jsCss", "anglais", "polices", "demande"];
 export function mesureJeuNeuf(fiche, dist = join(ROOT, "apps", fiche.app, "dist/assets")) {
   if (!existsSync(join(dist, "../index.html"))) return null; // pas construit : aucune mesure
-  const aLaDemande = (f) => [...A_LA_DEMANDE_PAR_DEFAUT, ...(fiche.budgetALaDemande ?? [])].some((p) => f.startsWith(p));
+  const aLaDemande = (f) => [...A_LA_DEMANDE_PAR_DEFAUT, ...(fiche.budgetALaDemande ?? []), ...(fiche.budgetDemande ?? []).flatMap((d) => d.prefixes)].some((p) => f.startsWith(p));
   const js = readdirSync(dist).filter((f) => f.endsWith(".js"));
   const total = js.filter((f) => !aLaDemande(f)).reduce((n, f) => n + gz(join(dist, f)), 0);
   const html = readFileSync(join(dist, "../index.html"), "utf8");

@@ -6,7 +6,7 @@ import type { Cadence } from "@cdj/visuels/cadence";
 import { THEMES } from "@cdj/visuels/plateformes";
 import { Art, artGeometry, buildParallax, layerOffset } from "@cdj/visuels/plateformes/three";
 import type { Fond, VueDuFond } from "./ciel";
-import "./debug.css";
+import "./tune-debug.css";
 
 interface Bande {
   groupe: Group;

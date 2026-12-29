@@ -208,7 +208,7 @@
   background: var(--dj-image-fond);
   color: var(--dj-sur-image);
 }
-.carte--jour::after {
+.carte:is(.carte--jour, .carte--sombre)::after {
   content: "";
   position: absolute;
   z-index: -1;
@@ -371,6 +371,11 @@
   background: var(--jeu-fond, var(--dj-action-texte));
   color: var(--dj-clair-texte);
   scroll-snap-align: start;
+}
+/* Lot DA8 : une illustration foncée (la cover de Gravity) — le texte clair, sur le voile des grandes cartes. */
+.carte--petite.carte--sombre .carte__tete {
+  color: var(--dj-sur-image);
+  text-shadow: var(--dj-image-ombre-texte);
 }
 .carte--petite .carte__image {
   object-position: right;

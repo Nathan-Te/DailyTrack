@@ -5,7 +5,8 @@ import "@cdj/ui/src/polices/archivo-400.css";
 import "@cdj/ui/src/polices/archivo-600.css";
 import "@cdj/ui/src/polices/archivo-700.css";
 import "@cdj/ui/src/polices/jetbrains-mono-700.css";
-import "@cdj/kit/jeu.css";
+import "@cdj/ui/src/douxJetons.gravity.css"; // lot DA8 : la variante douce, les jetons de Gravity seuls (premier chargement compté à l'octet)
+import "@cdj/kit/jeu-doux.css";
 import "./gravity.css";
 import { brancherJeu } from "@cdj/kit/jeu";
 import { CATALOGUE_FR } from "./catalogue.fr";
@@ -21,9 +22,13 @@ if (adresse.has("jour") && !adresse.has("seed")) {
   adresse.delete("jour");
   history.replaceState(null, "", `${location.pathname}?${adresse.toString()}${location.hash}`);
 }
+// Les écrans doux : demandés tout de suite, à part du premier chargement (comme Blocks) : « Comment jouer » et les Réglages les trouvent prêts.
+const doux = import("@cdj/kit/jeu/doux");
+doux.catch(() => undefined);
 void brancherJeu(FICHE, DEFINITION, {
   catalogues: { fr: CATALOGUE_FR, chargerEn: () => import("./catalogue.en").then((m) => ({ jeu: m.CATALOGUE_EN, commun: m.CATALOGUE_COMMUN_EN })) },
   aujourdhui,
   musique,
+  doux: () => doux,
   racine: document.getElementById("app")!,
 });

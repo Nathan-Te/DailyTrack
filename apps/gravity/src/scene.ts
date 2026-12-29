@@ -8,6 +8,7 @@
 // les pas (figées en pause), jamais `Math.random`. **Lot GR6 aussi** : le héros de chaque mode, les portails, les lignes de vitesse et le recul de la caméra, l'annonce des modes, les sons des modes.
 import { OrthographicCamera, Scene, WebGLRenderer } from "three";
 import {
+  grouper,
   CASE,
   EV_ATTERRISSAGE,
   EV_BONUS,
@@ -44,6 +45,7 @@ import {
 import { Cadence, densite } from "@cdj/visuels/cadence";
 import type { OptionsPartie, PartieDuJeu } from "@cdj/kit/jeu/types";
 import { THEMES } from "@cdj/visuels/plateformes";
+import { CONTRE_JOUR } from "./contreJour";
 import { couleursGravity, enCss } from "./couleurs";
 import { Effets } from "./effets";
 import type { EssaiRecette } from "./essai";
@@ -54,7 +56,7 @@ import { Ciel, type Fond, type VueDuFond } from "./ciel";
 import { Monde } from "./monde3d";
 import { couleurDuPortail } from "./dessinsModes";
 import { Annonces, estPortailDeVitesse, type AnnonceMode, type AnnonceVitesse } from "./modesLogique";
-import { COLONNES_AVANT_ANNONCE, couleurDuDanger, type AnnonceDanger } from "./dangersLogique";
+import { COLONNES_AVANT_ANNONCE, type AnnonceDanger } from "./dangersLogique";
 import { LignesDeVitesse, TAUX_LIGNES, TAUX_RECUL, intensiteLignes, lisser, reculVoulu } from "./vitesse";
 import { musique } from "./musiqueDuJeu";
 import { Sons } from "./sons";
@@ -110,7 +112,6 @@ export function nouvellePartieGravity(contenu: Contenu, hote: HTMLElement, o: Op
   canvas.setAttribute("aria-label", o.libelle);
   hote.append(canvas);
   hote.style.touchAction = "none";
-  hote.style.padding = "0"; // le monde occupe tout le cadre sous la barre du kit
   hote.style.userSelect = "none";
   // Le thème d'essai : `?theme=` hors production (le kit refuse déjà de classer une telle page).
   const essaiDeTheme = import.meta.env.VITE_PRODUCTION !== "1" && new URLSearchParams(location.search).has("theme");
@@ -118,7 +119,8 @@ export function nouvellePartieGravity(contenu: Contenu, hote: HTMLElement, o: Op
   // --- Three.js : une caméra orthographique, le monde en cases (x vers la droite, y = −rangée) ---
   const renderer = new WebGLRenderer({ canvas, antialias: false, powerPreference: "low-power" });
   renderer.localClippingEnabled = true; // les chevrons du tapis sont coupés à ses bouts
-  renderer.setClearColor(THEMES[contenu.ordre[0]!].palette.background);
+  const nuit = CONTRE_JOUR[contenu.ordre[0]!].corps;
+  renderer.setClearColor(nuit);
   const scene = new Scene();
   const camera = new OrthographicCamera(-1, 1, 1, -1, 0.1, 40);
   camera.position.z = 10;
@@ -150,7 +152,7 @@ export function nouvellePartieGravity(contenu: Contenu, hote: HTMLElement, o: Op
   const dangersAnnonces = new Set<string>();
   let annonceDanger: AnnonceDanger | null = null;
   let compteurDanger = 0;
-  let annonceMode: (AnnonceMode & { couleur: string }) | null = null;
+  let annonceMode: AnnonceMode | null = null;
   let annonceVitesse: AnnonceVitesse | null = null;
   const geste = (): void => sons.deverrouiller();
   const GESTES = ["pointerdown", "pointerup", "touchend", "keydown", "click"] as const;
@@ -274,7 +276,7 @@ export function nouvellePartieGravity(contenu: Contenu, hote: HTMLElement, o: Op
       effets.poussiere(cx, cy, 6, couleurDuPortail(partie.portail, couleurs.papier));
       const a = annonces.portail(partie.portail, partie.tick);
       if (estPortailDeVitesse(partie.portail)) annonceVitesse = a as AnnonceVitesse;
-      else annonceMode = { ...(a as AnnonceMode), couleur: enCss(couleurDuPortail(partie.portail, couleurs.papier)) };
+      else annonceMode = a as AnnonceMode;
     }
     if (ev & EV_BOND) {
       effets.poussiere(cx, pieds, 4, couleurs.papier, partie.g > 0 ? 1 : -1);
@@ -301,9 +303,9 @@ export function nouvellePartieGravity(contenu: Contenu, hote: HTMLElement, o: Op
     if (fond instanceof Ciel && fond.paysages) fond.paysages.leger = true;
     redimensionner();
   }
-  // Lot DA8 : `?debug` — « Avant / Après », les images par seconde, « Copier » (`debug.ts`, à la demande). « Avant » refait le monde et le fond avec le rendu d'avant le lot ; la partie, elle, ne change pas.
+  // Lot DA8 : `?debug` — « Avant / Après », les images par seconde, « Copier » (`tune-debug.ts`, à la demande). « Avant » refait le monde et le fond avec le rendu d'avant le lot ; la partie, elle, ne change pas.
   const oteDebug = new URLSearchParams(location.search).has("debug")
-    ? import("./debug").then((m) => {
+    ? import("./tune-debug").then((m) => {
         if (detruite) return () => undefined;
         return m.monterDebug({
           cadence,
@@ -379,19 +381,15 @@ export function nouvellePartieGravity(contenu: Contenu, hote: HTMLElement, o: Op
     const prets = (contenu as ContenuDeScene).pretSeuils;
     hud.maj({
       score: partie.score,
-      distance: partie.distance,
-      pieces: partie.pieces,
       mult: partie.mult,
       chaine: partie.chaine,
       bouclier: partie.bouclier,
       aimant: partie.aimant,
       seuils: prets ? prets() : (contenu.seuilsFiges ?? null),
-      theme: themeVu ? { id: themeVu, nom: o.t(`theme.${themeVu}`), meca: o.t(`theme.${themeVu}.meca`), couleur: enCss(THEMES[themeVu].tiles.rimSide), age: partie.tick - themeDepuis } : null,
+      theme: themeVu ? { id: themeVu, age: partie.tick - themeDepuis } : null,
       mort: partie.mort !== 0 ? (CLE_MORT[partie.mort] ?? "vide") : null,
-      bilan: partie.mort !== 0 ? { distance: partie.distance, pieces: partie.pieces, gemmes: partie.gemmes, theme: themeVu ? o.t(`theme.${themeVu}`) : "", mult: partie.multMax } : null,
       robot: changementsDuRobot !== null,
       reglage: mentionDesReglages,
-      mode: partie.mode,
       tick: partie.tick,
       annonceMode,
       annonceVitesse,
@@ -420,6 +418,7 @@ export function nouvellePartieGravity(contenu: Contenu, hote: HTMLElement, o: Op
         if (themeVu !== null) sons.jouer({ son: "theme" }); // pas au départ : seulement quand le décor change
         themeVu = th;
         themeDepuis = partie.tick;
+        hote.parentElement!.style.background = enCss(CONTRE_JOUR[th].corps); // à côté du plateau, quand l'arrivée le serre
         musique.scene(`theme:${th}`); // la musique suit le thème (le kit n'annonce que celui du départ)
       }
       heros.avancerPas((partie.x - partie.precX) / CASE, partie.sol, partie.mode, (partie.x + TAILLE / 2) / CASE, -(partie.y + TAILLE / 2) / CASE, -partie.vy / CASE);
@@ -430,7 +429,7 @@ export function nouvellePartieGravity(contenu: Contenu, hote: HTMLElement, o: Op
       const devant = terrain.morceau(Math.trunc((partie.x + COLONNES_AVANT_ANNONCE * CASE) / (LARGEUR_MORCEAU * CASE)));
       if (devant.intro && !dangersAnnonces.has(devant.intro)) {
         dangersAnnonces.add(devant.intro);
-        annonceDanger = { id: ++compteurDanger, danger: devant.intro as AnnonceDanger["danger"], depuis: partie.tick, couleur: enCss(couleurDuDanger(couleurs.danger)) };
+        annonceDanger = { id: ++compteurDanger, danger: devant.intro as AnnonceDanger["danger"], depuis: partie.tick };
       }
       effets.avancerPas();
     },
@@ -445,7 +444,18 @@ export function nouvellePartieGravity(contenu: Contenu, hote: HTMLElement, o: Op
       if (id === "toucher") lacher();
     },
     // La barre du kit : le score, puis la distance et le multiplicateur (le HUD de la scène les montre en grand ; la pause et les lecteurs d'écran lisent ceux-ci).
-    hud: () => ({ principal: VARIANTE.formatScore([partie.score], o.langue), secondaire: o.t("hud.detail", { m: partie.distance, mult: partie.mult }) }),
+    hud: () => ({ principal: VARIANTE.formatScore([partie.score], o.langue), secondaire: o.t("hud.detail", { m: partie.distance, mult: partie.mult }), pause: `${partie.distance} m · ${o.t(partie.pieces === 1 ? "hud.pieces.une" : "hud.pieces.autres", { n: partie.pieces })}` }),
+    // Lot DA8 : la distance, les pièces, les gemmes, le thème et le multiplicateur sont à l'arrivée du kit, avec la cause ; en scène, seule la cause se lit (l'annonce du bas).
+    bilan: () => ({
+      cause: { cle: `mort.${CLE_MORT[partie.mort] ?? "vide"}` },
+      lignes: [
+        { cle: "bilan.distance", valeur: o.t("bilan.metres", { m: grouper(partie.distance, o.langue) }) },
+        { cle: "bilan.pieces", valeur: grouper(partie.pieces, o.langue) },
+        { cle: "bilan.gemmes", valeur: grouper(partie.gemmes, o.langue) },
+        { cle: "bilan.theme", valeur: themeVu ? o.t(`theme.${themeVu}`) : "" },
+        { cle: "bilan.mult", valeur: `×${partie.multMax}` },
+      ],
+    }),
     resultat: () => ({ score: VARIANTE.score(partie.resultat()), rediffusion: enregistrer(contenu, partie.changements) }),
     fantome(r) {
       // Pas de fantôme (`sansFantome`) ; la rediffusion d'un autre jour ou abîmée ne se lit pas.
@@ -472,7 +482,6 @@ export function nouvellePartieGravity(contenu: Contenu, hote: HTMLElement, o: Op
       lignes.detruire();
       for (const g of GESTES) removeEventListener(g, geste);
       hote.removeEventListener("pointerdown", surPointeur);
-      hud.detruire();
       monde.detruire();
       heros.detruire();
       effets.detruire();

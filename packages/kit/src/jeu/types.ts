@@ -107,7 +107,8 @@ export interface PartieDuJeu {
    */
   actionRelachee?(id: string): void;
   /** Ce que le HUD compact montre : le score et le temps restant, déjà formatés. */
-  hud(): { principal: string; secondaire: string };
+  /** `pause` (facultatif, lot DA8) : un détail que la pause ajoute au score (« 571 m · 176 pièces »), pour un jeu qui ne le montre pas en jouant. */
+  hud(): { principal: string; secondaire: string; pause?: string };
   /** Le résultat : les colonnes de classement (dans l'ordre de la fiche) et la rediffusion à envoyer. */
   resultat(): { score: number[]; rediffusion: string };
   /**

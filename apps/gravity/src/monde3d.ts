@@ -11,7 +11,7 @@ import { Art, artGeometry, buildTileArt, type CodesTuiles } from "@cdj/visuels/p
 import { ORDRE, VOILE } from "./ciel";
 import { CONTRE_JOUR, styleContreJour } from "./contreJour";
 import type { CouleursGravity } from "./couleurs";
-import { DISTANCE_DES_DETAILS, detailler, eclairer, type Terrain2D } from "./lumiere";
+import { DISTANCE_DES_DETAILS, aEviter, detailler, eclairer, type Terrain2D } from "./lumiere";
 import { couleurDuPortail, dessinCadrePortail, dessinIconePortail, dessinVoilePortail } from "./dessinsModes";
 import { CHUTE_VISIBLE, ajouterContourDePique, ajouterPique, dessinAnnonceLaser, dessinBloc, dessinBonus, dessinChevrons, dessinContourDeFaisceau, dessinContourDeFragile, dessinContourDeLentille, dessinContourDeScie, dessinFaisceau, dessinFleche, dessinFragile, dessinGemme, dessinInverseur, dessinLentille, dessinPiece, dessinRail, dessinScie, etatDuBloc, niveauDeFissure, type TypeBloc, type VarianteBloc } from "./dessins";
 
@@ -20,7 +20,7 @@ const MARGE = 4;
 const VARIANTES: readonly VarianteBloc[] = ["plein", "alerte", "absent", "retour"];
 const TYPES_BLOC: readonly TypeBloc[] = [CLIGNOTANT, ALTERNE_A, ALTERNE_B];
 
-const CODES: CodesTuiles = {
+export const CODES: CodesTuiles = {
   estMatiere: (t) => t === BLOC || t === TAPIS || t === GLACE,
   estGlace: (t) => t === GLACE,
   estPic: (t) => t === PIQUE,
@@ -133,7 +133,7 @@ interface MorceauVu {
   materiaux: Material[];
 }
 /** Le filet papier d'un danger, à demi fondu dans le ciel de son thème (62 % de papier, comme la référence). */
-const PART_DU_FILET = 0.62;
+export const PART_DU_FILET = 0.62;
 /** L'opacité des halos au centre (il en reste la moitié au bord de l'objet) : le fond y reste assez sombre pour le héros et les pièces (`test/contreJour.test.ts`). */
 export const HALO = { heros: 0.17, gemme: 0.17, portail: 0.15 } as const;
 
@@ -459,18 +459,7 @@ export class Monde {
     const { ombre, lumiere } = eclairer(t, m.theme, x0, c1, r0, r1);
     poser(ombre, -0.6, ORDRE.ombre);
     poser(lumiere, 0.008, 1);
-    // Ce qu'un détail doit laisser lire, du morceau et de ses voisins (leurs bords touchent les siens).
-    const evites: (readonly [number, number])[] = [];
-    for (const v of [k - 1, k, k + 1]) {
-      if (v < 0) continue;
-      const w = this.terrain.morceau(v);
-      const base = v * LARGEUR_MORCEAU;
-      for (const o of [...w.pieces, ...w.gemmes, ...w.bonus]) evites.push([o.x / CASE, -o.y / CASE]);
-      for (const s of w.scies) for (let i = 0; i <= 8; i++) evites.push([(s.x0 + ((s.x1 - s.x0) * i) / 8) / CASE, -(s.y0 + ((s.y1 - s.y0) * i) / 8) / CASE]);
-      for (const l of w.lasers) for (let r = l.r0; r <= l.r1; r++) evites.push([base + l.c + 0.5, -r - 0.5]);
-      for (const p of w.portails) for (let r = 0; r < LIGNES; r++) evites.push([base + p.c + 0.5, -r - 0.5]);
-      for (let c = 0; c < LARGEUR_MORCEAU; c++) for (let r = 0; r < LIGNES; r++) if (!CODES.estMatiere(w.cases[c * LIGNES + r]!) && w.cases[c * LIGNES + r] !== VIDE) evites.push([base + c + 0.5, -r - 0.5]);
-    }
+    const evites = aEviter(this.terrain, k, CODES.estMatiere);
     const interdit = (x: number, y: number): boolean => evites.some(([a, b]) => Math.hypot(a - x, b - y) < DISTANCE_DES_DETAILS);
     poser(detailler(t, m.theme, x0, c1, 0, LIGNES, interdit), 0.0095, 2);
     for (const p of m.portails) {

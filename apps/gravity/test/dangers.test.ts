@@ -127,11 +127,10 @@ describe("tout est rouge : le rouge reste celui des dangers, cerné de sombre", 
 });
 
 describe("l'annonce « Nouveau : … »", () => {
-  it("chaque danger a son nom, sa consigne et son aide, en français et en anglais ; la mort a son texte", () => {
+  it("chaque danger a son annonce (son nom et sa consigne, en une ligne) et son aide, en français et en anglais ; la mort a son texte", () => {
     for (const langue of ["fr", "en"] as const) {
       const cat = CATALOGUE_GRAVITY[langue] as Record<string, string>;
-      expect(cat["danger.nouveau"]).toContain("{danger}");
-      for (const d of NOMS_DES_DANGERS) for (const cle of [`danger.${d}`, `danger.${d}.consigne`, `aide.danger.${d}`]) expect(cat[cle], `${langue} ${cle}`).toBeTruthy();
+      for (const d of NOMS_DES_DANGERS) for (const cle of [`annonce.${d}`, `aide.danger.${d}`]) expect(cat[cle], `${langue} ${cle}`).toBeTruthy();
       expect(cat["mort.scie"]).toBeTruthy();
       expect(cat["mort.laser"]).toBeTruthy();
       expect(cat["essai.reglage.courbe"]).toBeTruthy();

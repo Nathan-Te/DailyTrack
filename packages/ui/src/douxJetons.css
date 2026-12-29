@@ -142,6 +142,26 @@
   --dj-onglet: #123027;
   --dj-onglet-texte: #9ED9BE;
 }
+[data-dj-doux="gravity"] {
+  --doux-police: var(--jump-police);
+  --doux-style: normal;
+  --doux-graisse: 400;
+  --doux-casse: none;
+  --dj-action: #F08A4B;
+  --dj-action-texte: #2A1608;
+  --dj-action-bas: #A34A1C;
+}
+[data-dj-doux="gravity"] :is(.doux-panneau, .doux-tuile, .doux-barre-bas, .dj-feuille, .dj-retour, .dj-modale__dialogue, .dj-bandeau, .cadre > .dj-barre-jeu, .cadre__pied, .jeu-ecran) {
+  --dj-carte: #FFFAF0;
+  --dj-creux: #F3E7D0;
+  --dj-texte: #2A1E16;
+  --dj-doux: #6B5847;
+  --dj-bord: #E4D5B9;
+  --dj-ombre-douce: 0 10px 30px rgba(0, 0, 0, 0.3);
+  --doux-accent: #8F3F14;
+  --dj-onglet: #8F3F14;
+  --dj-onglet-texte: #FFFFFF;
+}
 :where(:root[data-ambiance="nuit"]) [data-dj-doux] {
   --dj-voile: rgba(8, 10, 16, 0.55);
 }
@@ -188,6 +208,17 @@
   --doux-accent: #9ED9BE;
   --dj-onglet: #9ED9BE;
   --dj-onglet-texte: #123027;
+}
+:where(:root[data-ambiance="nuit"]) [data-dj-doux="gravity"] :is(.doux-panneau, .doux-tuile, .doux-barre-bas, .dj-feuille, .dj-retour, .dj-modale__dialogue, .dj-bandeau, .cadre > .dj-barre-jeu, .cadre__pied, .jeu-ecran) {
+  --dj-carte: #261D1C;
+  --dj-creux: #3A2C29;
+  --dj-texte: #FBF1EA;
+  --dj-doux: #D8C4BA;
+  --dj-bord: #54413B;
+  --dj-ombre-douce: 0 10px 30px rgba(0, 0, 0, 0.3);
+  --doux-accent: #FFB892;
+  --dj-onglet: #FFB892;
+  --dj-onglet-texte: #2A1608;
 }
 [data-dj-doux][data-ambiance="claire"] {
   --dj-voile: rgba(16, 20, 30, 0.34);
@@ -282,4 +313,26 @@
   --doux-accent: #9ED9BE;
   --dj-onglet: #9ED9BE;
   --dj-onglet-texte: #123027;
+}
+[data-dj-doux="gravity"][data-ambiance="claire"] :is(.doux-panneau, .doux-tuile, .doux-barre-bas, .dj-feuille, .dj-retour, .dj-modale__dialogue, .dj-bandeau, .cadre > .dj-barre-jeu, .cadre__pied, .jeu-ecran) {
+  --dj-carte: #FFFAF0;
+  --dj-creux: #F3E7D0;
+  --dj-texte: #2A1E16;
+  --dj-doux: #6B5847;
+  --dj-bord: #E4D5B9;
+  --dj-ombre-douce: 0 10px 30px rgba(0, 0, 0, 0.3);
+  --doux-accent: #8F3F14;
+  --dj-onglet: #8F3F14;
+  --dj-onglet-texte: #FFFFFF;
+}
+[data-dj-doux="gravity"][data-ambiance="nuit"] :is(.doux-panneau, .doux-tuile, .doux-barre-bas, .dj-feuille, .dj-retour, .dj-modale__dialogue, .dj-bandeau, .cadre > .dj-barre-jeu, .cadre__pied, .jeu-ecran) {
+  --dj-carte: #261D1C;
+  --dj-creux: #3A2C29;
+  --dj-texte: #FBF1EA;
+  --dj-doux: #D8C4BA;
+  --dj-bord: #54413B;
+  --dj-ombre-douce: 0 10px 30px rgba(0, 0, 0, 0.3);
+  --doux-accent: #FFB892;
+  --dj-onglet: #FFB892;
+  --dj-onglet-texte: #2A1608;
 }

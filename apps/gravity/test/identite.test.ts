@@ -1,8 +1,8 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { THEMES } from "@cdj/visuels/plateformes";
 import { THEMES_GRAVITY } from "@cdj/gravity-sim";
 import { CATALOGUE_GRAVITY } from "../src/catalogue";
+import { CONTRE_JOUR } from "../src/contreJour";
 import { DEFINITION } from "../src/definition";
 import { MEDAILLES_DU_PANNEAU } from "../src/panneau";
 
@@ -17,8 +17,8 @@ const hex = (n: number): string => `#${n.toString(16).padStart(6, "0")}`;
 const jeton = (nom: string): string => new RegExp(`${nom}:\\s*(#[0-9A-Fa-f]{6})`).exec(lire("../../../packages/ui/src/jetons.css"))![1]!;
 
 describe("« Gravity » : le panneau « Aujourd'hui »", () => {
-  it("le texte papier se lit (4,5:1) sur la teinte sombre de chacun des cinq thèmes", () => {
-    for (const id of THEMES_GRAVITY) expect(contraste(hex(THEMES[id].tiles.rimBottom), jeton("--dj-papier")), id).toBeGreaterThanOrEqual(4.5);
+  it("le texte papier se lit (4,5:1) sur le ciel de chacun des cinq thèmes", () => {
+    for (const id of THEMES_GRAVITY) expect(contraste(hex(CONTRE_JOUR[id].ciel[1]), jeton("--dj-papier")), id).toBeGreaterThanOrEqual(4.5);
   });
   it("le texte des cases de médailles se lit (4,5:1) : l'encre sur le bronze, l'argent et l'or, le texte Diamant sur le Diamant", () => {
     const fond = { bronze: "--dj-bronze", argent: "--dj-argent", or: "--dj-or", diamant: "--dj-diamant" } as const;
@@ -66,7 +66,7 @@ describe("« Gravity » : les textes", () => {
   it("lot GR6 : chaque mode a son nom et sa consigne, chaque portail de vitesse son annonce — en français et en anglais, courts", () => {
     for (const langue of ["fr", "en"] as const) {
       const c = CATALOGUE_GRAVITY[langue] as Record<string, string>;
-      for (const mode of ["gravite", "avion", "onde", "ressort"]) for (const cle of [`mode.${mode}`, `mode.${mode}.consigne`]) expect(c[cle], `${langue} ${cle}`).toBeTruthy();
+      for (const mode of ["gravite", "avion", "onde", "ressort"]) for (const cle of [`mode.${mode}`, `annonce.${mode}`]) expect(c[cle], `${langue} ${cle}`).toBeTruthy();
       for (const v of ["lent", "v1", "v2", "v3"]) expect(c[`portail.${v}`], `${langue} portail.${v}`).toBeTruthy();
       for (const cle of ["aide.mode.avion", "aide.mode.onde", "aide.mode.ressort", "aide.vitesse", "aide.danger.scies", "aide.danger.fragiles", "aide.danger.lasers"]) expect(c[cle]!.length, `${langue} ${cle}`).toBeLessThan(150); // « comment jouer » reste court
     }

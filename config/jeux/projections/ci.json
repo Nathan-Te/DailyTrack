@@ -1813,7 +1813,8 @@
       "sim": "gravity-sim",
       "budget": [
         "gravity.jsCss",
-        "gravity.demande"
+        "gravity.demande",
+        "gravity.decors"
       ],
       "budgetALaDemande": [
         "partie-",
@@ -1826,7 +1827,18 @@
         "retours-",
         "version-",
         "niveau-",
-        "rediffusion-"
+        "rediffusion-",
+        "doux-",
+        "contreJour-",
+        "three.core-"
+      ],
+      "budgetDemande": [
+        {
+          "nom": "decors",
+          "prefixes": [
+            "decors-"
+          ]
+        }
       ],
       "outilsAdmin": false
     },
