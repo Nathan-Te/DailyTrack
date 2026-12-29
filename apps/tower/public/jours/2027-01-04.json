@@ -2,16 +2,17 @@
   "format": 1,
   "jeu": "tower",
   "date": "2027-01-04",
-  "g": 3,
+  "g": 4,
   "tirage": 0,
-  "sim": 5,
+  "sim": 6,
   "contenu": {
-    "pieces": "OLZSITJZSJTOILTSOIJLZLSTOZIJLIOZJTSJTOZS",
+    "pieces": "ZTJIOSLISOLZTJZOTJSILITOZJLSTZIJLOSJTOZI",
     "plateformeDemi8": 24,
-    "paliers": [{"metres":8,"effet":"lierre"},{"metres":16,"effet":"vent"},{"metres":24,"effet":"figee"},{"metres":32,"effet":"glissante"},{"metres":40,"effet":"petite"},{"metres":48,"effet":"geante"}],
+    "paliers": [{"metres":8,"effet":"figee"},{"metres":16,"effet":"glissante"},{"metres":24,"effet":"lierre"},{"metres":32,"effet":"vent"},{"metres":40,"effet":"petite"},{"metres":48,"effet":"geante"}],
     "ventSens": 1,
+    "rafales": [{"apres":5,"sens":1},{"apres":11,"sens":1},{"apres":14,"sens":-1},{"apres":19,"sens":1},{"apres":26,"sens":1},{"apres":31,"sens":-1},{"apres":34,"sens":-1},{"apres":40,"sens":1}],
     "theme": "jungle"
   },
-  "medailles": { "auteur": 31003, "or": 15501, "argent": 9300, "bronze": 4650 },
-  "preuve": "AQUDANaiARQEOAMJAQgsDAEIKQwBCQIIJwwBCC8MAQgjDAIIKwwDCQEIJgwBCC8JAQgrDAEJAQgoDAEJAQgoCQQIKQwBCQQIHwwDCQQIIwwDCQUIIgwBCQQIJQkFCC4MAQkECB8MAwkFCCIMAQkDCCMJBAgpDAEJAwglDAEJBAglCQQIKQkECCgJAwgoDAEJAwgeDAMJBAghDAMJBQgiDAEJBAimAg"
+  "medailles": { "auteur": 31996, "or": 22397, "argent": 15998, "bronze": 9598 },
+  "preuve": "AQYEANaiARQEOAMKAwgqCQMINgwDCC0MAQkFCDAJAgg9ANkCCQMIMAwBCgQIPQwBCgUIMAwBCgIIOQkECC8MAgoDCDQA2QIKAwgqCQMINgwDCC0A2QIJAwg2CgQINQwBCQQIKwoBCDgKAQgyANkCDAEKBQgwDAMJBAg1DAEKBQgeCgEISgkCCEMMAQg7DAEJBAg9ANkCDAIKAwguDAEJAggzCgMIMAkDCGMA2QIMAQkECDEKAQgyCQQILwDZAgwBCgIIMwwBCDMMAQkECGoMAQkECCsMAQoDCDg"
 }

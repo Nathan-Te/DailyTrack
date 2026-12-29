@@ -1,0 +1,27 @@
+{
+  "format": 1,
+  "jeu": "pinball",
+  "date": "2027-01-11",
+  "g": 8,
+  "sim": 9,
+  "bot": 8,
+  "seuils": {
+    "bronze": 786200,
+    "silver": 1834400,
+    "gold": 3144600,
+    "author": 5241000
+  },
+  "contenu": {
+    "theme": "foire",
+    "plan": "bretelle",
+    "modules": [
+      "manege",
+      "trou",
+      "mini",
+      "mini",
+      "bumpers",
+      "mini"
+    ],
+    "empreinte": "d9306ca1"
+  }
+}

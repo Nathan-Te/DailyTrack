@@ -2,16 +2,17 @@
   "format": 1,
   "jeu": "tower",
   "date": "2027-01-09",
-  "g": 3,
+  "g": 4,
   "tirage": 0,
-  "sim": 5,
+  "sim": 6,
   "contenu": {
-    "pieces": "OTSJLIZZSLIOJTOSLIZTJJOIZLTSJOISLTZLIZJS",
-    "plateformeDemi8": 32,
-    "paliers": [{"metres":8,"effet":"petite"},{"metres":16,"effet":"glissante"},{"metres":24,"effet":"lierre"},{"metres":32,"effet":"vent"},{"metres":40,"effet":"figee"},{"metres":48,"effet":"geante"}],
+    "pieces": "JLIOTZSTSIOZLJOIZJTLSTJIOSZLZJITLSOTZLOS",
+    "plateformeDemi8": 24,
+    "paliers": [{"metres":8,"effet":"petite"},{"metres":16,"effet":"vent"},{"metres":24,"effet":"lierre"},{"metres":32,"effet":"geante"},{"metres":40,"effet":"figee"},{"metres":48,"effet":"glissante"}],
     "ventSens": -1,
+    "rafales": [{"apres":4,"sens":-1},{"apres":10,"sens":1},{"apres":14,"sens":1},{"apres":21,"sens":-1},{"apres":26,"sens":1},{"apres":31,"sens":1},{"apres":36,"sens":-1},{"apres":40,"sens":-1}],
     "theme": "nuit"
   },
-  "medailles": { "auteur": 60000, "or": 30000, "argent": 18000, "bronze": 9000 },
-  "preuve": "AQUDANuiARQEOAMJAQgsDAMIJwwBCgEIKAwDCQEILAwBCgIIJwwBCCMMAQoBCC4KAQgsDAEJAQgtDAMJAQgmDAEJAQgiCgEILAwBCCkMAQoBCCgKAQgsCgEILAwDCCcMAQkDCCAMAQkECCUMAQkCCC0MAQkBCCUJBAgoCQIIMQwBCQIIIQwBCQMIJgwBCQEILgwBCQIIJgkDCCoMAQkCCCcJAwgqDAEJAQgiCQEILAwDCQMIJAwBCQEIKAwBCQIIJwwDCQIIKwwBCQIIIQwBCQIIJwwBCC8MAQkCCC0"
+  "medailles": { "auteur": 40536, "or": 28375, "argent": 20268, "bronze": 12160 },
+  "preuve": "AQYEANuiARQEOAMJAwgqCgMIaQoECCkA2QIJAQg4CQMIMAwBCgIIMwwBCQQIMQkBCDgMAQoFCDAA2QIKAQg4DAEKAggzCQMINgwDCgQIKQDZAgkECDsMAQoDCCwMAQkCCD8MAQkECDcMAQg1DAMKBAg1DAEKAggtANkCDAIJAwgjCgEIFgkCCCYKAQgKCgEIJwoBCAoKAwgqCQIINwDZAgwBCQEILgwBCgMIMgwBCQEINAwDCgEILAwBCQQIQwDZAgwBCQEINAwBCgEIWwkBCCwMAQoDCDgA2QIJAQhZCQEIXw"
 }

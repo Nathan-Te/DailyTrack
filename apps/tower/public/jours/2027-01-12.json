@@ -1,0 +1,18 @@
+{
+  "format": 1,
+  "jeu": "tower",
+  "date": "2027-01-12",
+  "g": 4,
+  "tirage": 1,
+  "sim": 6,
+  "contenu": {
+    "pieces": "OTSILZJTJOIZLSTZIJOSLOZSIJLTZLOSJTILZSTI",
+    "plateformeDemi8": 20,
+    "paliers": [{"metres":8,"effet":"lierre"},{"metres":16,"effet":"vent"},{"metres":24,"effet":"petite"},{"metres":32,"effet":"geante"},{"metres":40,"effet":"figee"},{"metres":48,"effet":"glissante"}],
+    "ventSens": -1,
+    "rafales": [{"apres":5,"sens":-1},{"apres":11,"sens":1},{"apres":14,"sens":1},{"apres":19,"sens":1},{"apres":26,"sens":1},{"apres":29,"sens":1},{"apres":34,"sens":1},{"apres":40,"sens":-1}],
+    "theme": "chantier"
+  },
+  "medailles": { "auteur": 35025, "or": 24517, "argent": 17512, "bronze": 10507 },
+  "preuve": "AQYEAt6iAQEUBDgDCgMIKgkCCDcMAQkDCCwMAQg1DAEKAwg4ANkCCQIIMQwCCDEMAQoFCDwMAQkDCDIKAQgyDAEKBAgxANkCCQIINwwCCQIILwwBCgMIMQDZAggyDAEKAQgsDAEJBAg3DAIILwoBCCoA2QIMAQkDCCQKAQgSDAIJAggkCgEICQkCCCYKAQgDDAEKAgg4CQEIKwwBCgMIMQwDCQIIKgDZAgwBCgIIQQwDCgIIYgDZAgwCCDAJAQhXDAIIMAwBCQEIJADZAgwBCDQMAwkDCDwJAgge"
+}
